@@ -45,8 +45,8 @@ namespace SecondFace.Core.Combat
         private static readonly Dictionary<string, (double Man, double Woman)> BlowReach = new()
         {
             ["knife"] = (0.82, 0.67), ["hatchet"] = (0.87, 0.73), ["crowbar"] = (1.10, 0.94), ["machete"] = (1.30, 1.14),
-            // (two-handed: the bat, and the crowbar that stands in for the spear)
-            ["bat/2"] = (0.78, 0.80), ["crowbar/2"] = (0.73, 0.52),
+            // (two-handed: the bat, and the crowbar that stands in for the spear: the captured cut of 2026-12-26, read by StepInPlayTests the same day)
+            ["bat/2"] = (1.36, 1.24), ["crowbar/2"] = (1.13, 1.00),
             ["fists"] = (0.76, 0.59),
         };
 

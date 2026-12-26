@@ -68,7 +68,7 @@ namespace SecondFace.Tests
                 foreach (var female in new[] { false, true })
                 {
                     var u = At("u", 1, 1, false, w, female);
-                    Assert.That(Battle.Contact(u), Is.InRange(Battle.Apart, 1.3), w);
+                    Assert.That(Battle.Contact(u), Is.InRange(Battle.Apart, 1.35), w);
                     Assert.That(Battle.Touches(u), Is.InRange(Battle.Contact(u) + 0.05 - 1e-9, Math.Min(Reach(u), Battle.Contact(u) + 0.15 + 1e-9)), w);
                 }
             Assert.That(Battle.Contact(At("m", 1, 1, false, "w_machete")), Is.GreaterThan(Battle.Contact(At("p", 1, 1, false, "w_pipe"))).And.GreaterThan(Battle.Contact(At("f", 1, 1, false, "w_machete", true))));
