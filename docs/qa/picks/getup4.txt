@@ -25,3 +25,5 @@ THE RECORD'S FIRST RUN IS HALF A RECORD (52011049341, part 2: ten people, 80 fal
  U   14 falls, 0.9 cm under at the worst; 16.6 and 51.6 m/s, 46; the trunk in 4
  UW  13 falls, 0.6 cm; 6.2 and 19.3 m/s, 18; the trunk in 2
  C1 (one reading a fall): fails in 6 falls of 80 in A, 19 in U, 27 in UW. The way kept (W) halves the jumps and does not take the arm out of the trunk; that is what V is for.
+
+W ELSEWHERE IS OUT (way pick 2, 2026-12-26; written 22:22Z, before any row of VW or VWM was seen). UW, VW and VWM use it. If one of them goes on trial it uses W while a body gets up and nowhere else, and that is how the trial is built.
