@@ -2797,11 +2797,15 @@ namespace SecondFace.Game.Fighting
         /// the off arm's chain to the wrist, the chain this IK solves), the weapon's line
         /// tipped and turned by the hold, the main hand put on its grip with the elbow bent down and out; the off hand goes to
         /// grip_off after (<see cref="OffHand"/>).</summary>
+        private Transform _neckBone;   // (TEMP club pick 3)
         private void ReadyHold(float w, bool crouched)
         {
             // (the hips' height over the avatar's own scale, which no pose changes: _hipHeight is taken in the pose the fight finds the body in)
             var hips = _hips != null ? (_hips.position.y - (Body != null ? Body.position.y : transform.position.y)) / Mathf.Max(0.5f, _a.humanScale * _a.transform.lossyScale.y) : 1f;
-            var h = CombatMotion.Hold(Held.Arms, crouched || Crouched, Female, hips);
+            // (TEMP club pick 3: how far the trunk leans, from the hips to the neck)
+            _neckBone ??= _a.GetBoneTransform(HumanBodyBones.Neck);
+            var lean = _hips != null && _neckBone != null ? Vector3.Angle(_neckBone.position - _hips.position, Vector3.up) : (float)CombatMotion.ClubLeanReadyM;
+            var h = CombatMotion.Hold(Held.Arms, crouched || Crouched, Female, hips, lean);
             if (h == null || _w == null || !_w.HasOff || !_right.Ready || !_left.Ready) return;
             var hold = h.Value;
             // (the trunk and what it wears in the hold's way: the clearance tried every elbow plane last frame and none stood clear, so the gun

@@ -795,17 +795,24 @@ namespace SecondFace.Core.Combat
         public static int PickClubLow;
         /// <summary>TEMP club pick 2 (2026-12-26, never to land as it is): the club hangs from the higher shoulder (docs/qa/picks/club2.txt).</summary>
         public static bool PickClubHigh;
+        /// <summary>TEMP club pick 3 (2026-12-26, never to land as it is): a man upright holds the club as the swordsman did (docs/qa/picks/club3.txt).</summary>
+        public static bool PickClubUpright;
+        /// <summary>How far the trunk leans (degrees, hips to neck off the vertical) in his ready's loop at the least, and in the swordsman's, which she plays, at the most (2 and 98 in 100 of the gate's frames): between them the hold goes from the one to the other.</summary>
+        public const double ClubLeanReadyM = 34.2, ClubLeanUpright = 5.5;
         public static readonly ReadyHold ClubLowM1 = new(-60, -20, (-0.25, -0.30, 0.42)), ClubLowM2 = new(-60, -20, (-0.25, -0.25, 0.55));
 
         /// <summary>The hold a body wants now, by how high its hips are (<paramref name="hips"/>, a share of its humanScale). He stood upright: his guard
         /// says nothing of a crouch, where the hold stays as it was. How fast a hold goes over is <see cref="HoldTowards"/>'s alone.</summary>
-        public static ReadyHold? Hold(Arms a, bool crouched, bool female, double hips)
+        public static ReadyHold? Hold(Arms a, bool crouched, bool female, double hips, double lean = ClubLeanReadyM)
         {
             var h = Hold(a, crouched);
             if (a == Arms.Club2 && !female && PickClubLow > 0)   // TEMP club pick 1: a man's crouched hold, up from it by how high his hips are, as hers
             {
                 var c = PickClubLow == 1 ? ClubLowM1 : ClubLowM2; var kk = Math.Max(0.0, Math.Min(1.0, (hips - ClubHipsCrouchF) / (ClubHipsReadyF - ClubHipsCrouchF)));
-                return new ReadyHold(c.Pitch + (ClubReady.Pitch - c.Pitch) * kk, c.Across + (ClubReady.Across - c.Across) * kk, Add(c.Grip, Mul(Sub(ClubReady.Grip, c.Grip), kk)));
+                // (TEMP club pick 3: his standing hold is made for a trunk that leans 39 degrees and hangs the arms clear of it; upright it pressed the off arm into his side)
+                var u = PickClubUpright ? Math.Max(0.0, Math.Min(1.0, (ClubLeanReadyM - lean) / (ClubLeanReadyM - ClubLeanUpright))) : 0.0;
+                var up = new ReadyHold(ClubReady.Pitch + (ClubReadyF.Pitch - ClubReady.Pitch) * u, ClubReady.Across + (ClubReadyF.Across - ClubReady.Across) * u, Add(ClubReady.Grip, Mul(Sub(ClubReadyF.Grip, ClubReady.Grip), u)));
+                return new ReadyHold(c.Pitch + (up.Pitch - c.Pitch) * kk, c.Across + (up.Across - c.Across) * kk, Add(c.Grip, Mul(Sub(up.Grip, c.Grip), kk)));
             }
             if (!female || a != Arms.Club2 || h is not { } low) return h;
             var k = Math.Max(0.0, Math.Min(1.0, (hips - ClubHipsCrouchF) / (ClubHipsReadyF - ClubHipsCrouchF)));
