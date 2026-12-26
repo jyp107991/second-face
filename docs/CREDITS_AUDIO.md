@@ -225,7 +225,7 @@ Taken from FSD50K (E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra, 2020, http
   - https://archive.org/details/SSE_Library_METAL (machine_down, machine_hurt_1/2, machine_step_1/2/3, spot_hammer_far_3, trap_snap)
   - https://archive.org/details/SSE_Library_NATURAL_DISASTER (spot_rockfall_2)
   - https://archive.org/details/SSE_Library_WATER (loop_steam, loop_stream)
-  - https://archive.org/details/SSE_Library_WEAPONS (hit_flesh_1/2/3, whizz_2/3)
+  - https://archive.org/details/SSE_Library_WEAPONS (hit_flesh_1/2/3)
   - https://archive.org/details/SSE_Library_WEATHER (spot_thunder_1/2/3)
   - https://archive.org/details/SSE_Library_WIND (spot_gust_1/2)
   - https://archive.org/details/SSE_Library_WOOD (trap_snap)
@@ -239,3 +239,5 @@ Taken from FSD50K (E. Fonseca, X. Favory, J. Pons, F. Font, X. Serra, 2020, http
 
 - loop_radio_static: synthesised by `tools/build_loops.py`
 - machine_alert: synthesised by `tools/build_rest.py`
+- whizz_2: synthesised by `tools/audio/build_whizz.py`
+- whizz_3: synthesised by `tools/audio/build_whizz.py`
