@@ -34,8 +34,8 @@ half a centimetre into a sleeve, a coat or a bag): real faults nothing had read,
 total falls, but a batch that needs a waiver has to bring the everyday failures down as well, and they stood at 213 both times. So the garments' cut and edges, built
 for batch 4, are in it now, with the men's club held higher in a crouch (form B; lines for all three in `docs/qa/batch3_rules.md` there). **What is in it now and what is left** (`wip/pick-cloth3`, which becomes
 `wip/batch3`): nothing of the clothes is given to an arm at rest any more, five bodies are slimmed (the fifth, a soldier's pouch, found by a check of ten people at ease, run 51973624198, before the verdict was started), and the garment points' shares of their bones are made whole (cloth pick 3: one point in eleven
-flew off by its wearer's distance from the scene's origin, in the mesh the gate reads). In order: (1) its people built again (run 51970428406 for all; once more on 2026-12-26 from 17:12Z for the soldier: copy `LAND8-generate` over the tree) and
-committed; (2) its whole-cast verdict, alone on the runners until it has signed in, with the held gun arm's way (R) in it; at the same time crouch pick 6 (`wip/pick-crouch6`,
+flew off by its wearer's distance from the scene's origin, in the mesh the gate reads). In order: (1) its people built again (done, 11d8389e: run 51970428406 for all, 51980746146 for the soldier alone) and
+committed; (2) its whole-cast verdict (**run 51983730816, sent 2026-12-26 17:37Z, some four hours**; its files are the artifact `Unity-test-results-picked`), with the held gun arm's way (R) in it; at the same time crouch pick 6 (`wip/pick-crouch6`,
 `docs/qa/picks/crouch6.txt`) reads R by itself: if R falls the verdict is void; the waiver C1 combat:crouch has to be at 0 now; (3) read it by `docs/qa/batch3_rules.md` and `cloth3.txt`; (4) a
 waiver row for every key worse than main's verdict; (5) `new_states.md`'s numbers; (6) land it by `gate_ratchet.mjs`.
 **Then the measure batch of three limits** on `wip/measure-steps` (the owner, 12-26: "apply best practice"): the elbow in a punch from 56 captured karate takes, a step's first five and last three
