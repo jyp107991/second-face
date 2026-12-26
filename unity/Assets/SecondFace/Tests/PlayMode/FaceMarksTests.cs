@@ -87,7 +87,7 @@ namespace SecondFace.Tests
                             if (x >= at.xMin * s - 1 && x <= at.xMax * s + 1 && y >= at.yMin * s - 1 && y <= at.yMax * s + 1) inside++; else outside++;
                         }
                         Assert.That(outside, Is.EqualTo(0), $"{id} {mark}: the rest of the face is their own");
-                        Assert.That(inside, Is.GreaterThan(60), $"{id} {mark}: it is to be seen");
+                        Assert.That(inside, FaceMarks.Under(mark, id) ? Is.LessThan(60) : Is.GreaterThan(60), $"{id} {mark}: it is to be seen, unless their hair lies over it");
                         figure.Yaw = FaceMarks.Turn(mark);
                         for (var i = 0; i < 2; i++) yield return null;
                         figure.Draw();

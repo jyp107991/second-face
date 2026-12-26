@@ -33,6 +33,17 @@ namespace SecondFace.Game.Play
             ["eye_band"] = new Rect(296, 250, 432, 90),
         };
 
+        /// <summary>The faces whose own hair lies over a mark (over 85 % of its ink by the hair's masks, Resources/Ageing): nothing of it is seen,
+        /// and creation does not offer it with them. (<c>FaceMarksTests</c> looks at one of them.)</summary>
+        private static readonly Dictionary<string, HashSet<string>> Covered = new()
+        {
+            ["brow_dots"] = new() { "Business_Female_03", "Female_Adult_12" },
+            ["temple_spiral"] = new() { "Business_Female_02", "Business_Female_03", "Female_Adult_03", "Female_Adult_05", "Female_Adult_12" },
+        };
+
+        /// <summary>Whether a mark lies wholly under the hair of a face of the library.</summary>
+        public static bool Under(string mark, string rb) => mark != null && rb != null && Covered.TryGetValue(mark, out var who) && who.Contains(rb);
+
         /// <summary>Where a mark's skin is taken from for the hair it cuts (a brow has none in its scar): texels up the face, 0 for the rest.</summary>
         private static float Bare(string mark) => mark is "brow_cut" or "eye_line" ? 30f : 0f;
 
