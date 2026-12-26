@@ -29,3 +29,6 @@ READ, 2026-12-26 (runs FeetFive1..3 over all 25 women, FeetFiveSeen 51935605578 
  C1 rise:unarmed 2, C1 cover:pistol 1, F4 cover_up:rifle 1, C1 crouch:rifle 1.
  LOOKED INTO AFTER THE READING (2026-12-26): batch 4's own line for this part (docs/qa/batch4_rules.md) allows no F1, F2, F4, K1 or Kb cell opened on anybody, and seven of the twelve
  are of those. So K as it is would miss it. FeetFiveTrace3 and _1 play the same people again and keep the two women's frames, to find the cause. No rule above is read by them.
+
+PICTURES, corrected 2026-12-26 16:00Z: this trial's pictures were taken with the game's time stopped. In a frame in which no time passes the Animator writes the recording's pose and the rules of the
+feet do not run, so they show the recording's feet and hips in every arm, and not what is tried here (found when two arms' pictures of feet pick 7 came out the same to the byte). Its rule 4 was read as held on them: that reading is void, and K is not proved by it. K2 (feet pick 7) is tried in its place, with pictures that show it.
