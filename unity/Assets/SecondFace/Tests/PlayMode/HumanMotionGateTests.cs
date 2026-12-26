@@ -786,7 +786,7 @@ namespace SecondFace.Tests
         // a crouched held arm on the top of a thigh: A at its surface, as before; T with the air it keeps from every other place of the body. The fight alone, every weapon, the whole cast in
         // four parts, on batch 3's own people. Rules: docs/qa/picks/crouch7.txt
         private static bool FightAlone;
-        private static void CrouchSevenArm(string arm) => ArmClearance.PickThigh = arm == "T" ? 0.009f : 0f;
+        private static void CrouchSevenArm(string arm) { ArmClearance.PickThigh = arm == "A" ? 0f : 0.009f; ArmClearance.PickFar = arm.Contains('E'); Fighter.PickClubOut = arm.Contains('S'); }   // (elbow pick 1's arms: T, E, S, ES, all with crouch pick 7's T)
         private static IEnumerator CrouchSeven(HumanMotionGateTests on, string part, string[] these, string[] arms)
         {
 #if UNITY_EDITOR
@@ -859,7 +859,16 @@ namespace SecondFace.Tests
 #endif
         }
         private static readonly System.Reflection.FieldInfo SkinSet = typeof(BodySkin).GetField("_set", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-        private static bool ArmLow(BodySkin sk, int i) => SkinSet.GetValue(sk) is { } set && set.GetType().GetField("Flags").GetValue(set) is byte[] f && (f[i] & BodySkin.ArmLowFlag) != 0;
+        private static readonly System.Reflection.FieldInfo SkinLow = typeof(BodySkin).GetField("_armLow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        private static bool ArmLow(BodySkin sk, int i) => SkinLow.GetValue(sk) is not byte[] low || (i < low.Length && low[i] != 0);
+        // TEMP elbow pick 1's record: the arms the held rule finds no clear way for (docs/qa/picks/elbow1.txt)
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator ElbowWhy()
+        {
+            MotionProbe.WhyIn = s => s != null && (s.EndsWith(":club2") || s.EndsWith(":rifle"));
+            try { var all = CrouchSeven(this, "elbow", new[] { "Business_Female_03", "Female_Adult_01", "Female_Adult_02", "Female_Adult_04", "Female_Adult_15", "Male_Adult_05", "Medical_Female_03", "Sports_Female_02", "cap_Fire_Male_07n", "rel_MA15s" }, new[] { "T", "E", "S", "ES" }); while (all.MoveNext()) yield return all.Current; }
+            finally { MotionProbe.WhyIn = null; }
+        }
         // TEMP: the arm contacts nobody has a mend for yet: the women's cover without a long gun, the bare-handed guard, the rifle's ready and hit
         [UnityTest, Timeout(18000000)]
         public IEnumerator CoverWhy()

@@ -30,6 +30,7 @@ namespace SecondFace.Game.People
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, GiveMost, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
             public float ThighAir;   // TEMP crouch pick 7
+            public int HeldPlanes;   // TEMP elbow pick 1: how many of the elbow's planes are tried (13: to 30 degrees; 31: to 75)
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages;
         }
 
@@ -286,7 +287,7 @@ namespace SecondFace.Game.People
                 Keep(upper, lower, from, to, 2);
                 var h0 = Rot(hand);
                 var best = float.MaxValue; var bestDeg = 0f; var tried = 0; var found = false; var deg = 0f; var deep = 0f;
-                for (var k = 0; k < 13; k++)
+                for (var k = 0; k < S.HeldPlanes; k++)
                 {
                     deg = k == 0 ? 0f : ((k + 1) / 2) * 5f * ((k & 1) == 1 ? 1f : -1f);
                     if (k > 0) { Back(upper, lower, from, to, 2); SetRot(hand, h0); }

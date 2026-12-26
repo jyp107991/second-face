@@ -2810,7 +2810,11 @@ namespace SecondFace.Game.Fighting
             var low = crouched || Crouched ? 1 : 0;
             if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
                 && _clear.HeldOut[2] < 0.5f && _clear.HeldOut[3] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
-            if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
+            // TEMP elbow pick 1: S, a woman's club too, by the off arm, the one that lies across her
+            var clubOut = PickClubOut && Held.Arms == Arms.Club2 && Female;
+            if (clubOut && low == 0 && w > 0.99f && _clear != null && _clear.HeldSolvedL && Time.frameCount - _clear.HeldSolvedFrame <= 1
+                && _clear.HeldOut[6] < 0.5f && _clear.HeldOut[7] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
+            if (low == 0 && _standOff[low] > 0f && (Held.Arms == Arms.Rifle || clubOut)) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
             var lags = Held.Arms == Arms.Rifle;
@@ -2842,6 +2846,8 @@ namespace SecondFace.Game.Fighting
         /// most: the most any of the 79 needs is 4.5 cm.</summary>
         private readonly float[] _standOff = new float[2];
         private const float StandOffMost = 0.05f, StandOffRate = 0.05f;
+        /// <summary>TEMP elbow pick 1: S, a woman's two-handed club stands off her as a long gun does.</summary>
+        public static bool PickClubOut;
         public float StandOff => _standOff[Crouched ? 1 : 0];
 
         // (the hold laid last frame, whose weapon it was: CombatMotion.HoldTowards goes on from it)

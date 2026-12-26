@@ -385,7 +385,7 @@ namespace SecondFace.Game.People
             ElbowRest = ElbowRest, UpperAim = UpperAim, PoleIn = PoleIn, UpperMax = UpperMax, RestFrontMax = RestFrontMax, FrontRate = FrontRate,
             ClothGive = ClothGive, SleeveGive = SleeveGive, GiveMost = GiveMost, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
-            ElbowMargin = ElbowMargin, RestCap = RestCap, ThighAir = PickThigh,
+            ElbowMargin = ElbowMargin, RestCap = RestCap, ThighAir = PickThigh, HeldPlanes = PickFar ? 31 : 13,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
             KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
         };
@@ -433,6 +433,8 @@ namespace SecondFace.Game.People
         [System.NonSerialized] public float[] HeldOut = new float[8];
         /// <summary>TEMP crouch pick 7 (docs/qa/picks/crouch7.txt): the air a crouched held arm keeps over the top of a thigh (m).</summary>
         public static float PickThigh;
+        /// <summary>TEMP elbow pick 1: E, where no plane of a held arm's elbow within 30 degrees of the natural one clears the body the search goes on to 75.</summary>
+        public static bool PickFar;
         private static float3 F3(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
         /// <summary>(3a) This frame's held arms start (none): call before <see cref="HoldArm"/>.</summary>
