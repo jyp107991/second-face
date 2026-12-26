@@ -211,23 +211,30 @@ namespace SecondFace.Tests
             return things.Count > 0 ? new Lead { It = things[0], Why = "nothing better to do" } : null;
         }
 
+        /// <summary>How long the bot walks without coming nearer (the way round a building), and stands without a step, before it gives a thing up:
+        /// seconds of the game.</summary>
+        private const double NoNearer = 30.0, NoStep = 5.0;
+
         private IEnumerator Go(Interactable it, string why)
         {
             var id = it.Id; var title = it.Title; _tried.Add(id); _when[id] = Story();
             var from = Walk.Walker.transform.position; var t = Now; var walked = 0f; var last = from;
             if (!NavMesh.SamplePosition(it.transform.position, out var hit, 4f, NavMesh.AllAreas)) { Row("out of reach", title, "no ground to stand on by it"); yield break; }
             var shot = false;
-            // (given up when it comes no nearer for a while, or after ten minutes)
+            // (given up when it comes no nearer for a while, or after ten minutes. The while is the game's own, not the machine's: a runner that draws a
+            // frame in a second and more had walked a few steps of the way round when ninety of its seconds were up, and three shelves and the sheriff
+            // were written down as out of reach, 2026-12-26)
             var nearest = float.PositiveInfinity; var set = Now; var clock = Time.timeAsDouble; var frames = 0; var sent = 0;
-            while (it != null && Now - t < 90f && Now - set < 600f && Flat(Walk.Walker.transform.position, it.transform.position) > 2.4f)
+            var came = clock; var went = clock;   // (when it last came nearer, and last took a step)
+            while (it != null && Time.timeAsDouble - came < NoNearer && Time.timeAsDouble - went < NoStep && Now - set < 600f && Flat(Walk.Walker.transform.position, it.transform.position) > 2.4f)
             {
                 var gap = Flat(Walk.Walker.transform.position, it.transform.position);
-                if (gap < nearest - 1f) { nearest = gap; t = Now; }
-                if (Asks) { yield return Quiet(0.5f); t = Now; if (_boot.Title is { IsOpen: true }) yield break; continue; }
+                if (gap < nearest - 1f) { nearest = gap; came = Time.timeAsDouble; }
+                if (Asks) { yield return Quiet(0.5f); came = went = Time.timeAsDouble; if (_boot.Title is { IsOpen: true }) yield break; continue; }
                 if (!Walk.Placed) yield break;
                 if (Walk.Walker.Goal is not { } goal || Flat(goal, it.transform.position) > 2.5f) { sent++; if (!Walk.Walker.GoTo(it.transform.position)) break; }
                 yield return Cards();
-                var here = Walk.Walker.transform.position; var step = Flat(here, last); if (step < 5f) walked += step; last = here; frames++;
+                var here = Walk.Walker.transform.position; var step = Flat(here, last); if (step < 5f) walked += step; if (step > 0.01f) went = Time.timeAsDouble; last = here; frames++;
                 if (!shot && walked > 12f) { shot = true; yield return Shot("walk"); }
                 yield return null;
             }
