@@ -891,14 +891,15 @@ namespace SecondFace.EditorTools
                 var mends = mud ? new[] { "scrub_soil", "scrub_soil", "tin", "planks" } : felt == "concrete" ? new[] { "asphalt", "asphalt", "tin" } : new[] { "tin", "planks", "tin" };
                 if (ruin)
                 {
-                    // a ruin's roof has come down but for a corner or two
+                    // a ruin's roof has come down but for a corner or two (its pieces at one height, as the slab they are left of: up to 2.5 cm apart, their edges
+                    // drew a dotted line across every roof, V88)
                     int nx = Mathf.Max(1, Mathf.RoundToInt((ix1 - ix0) / 3.2f)), nz = Mathf.Max(1, Mathf.RoundToInt((iz1 - iz0) / 3.2f));
                     for (var a = 0; a < nx; a++)
                         for (var b = 0; b < nz; b++)
                         {
                             if (rng.Noise(a * 0.45f + 5f, b * 0.45f) < 0.62f) continue;
                             float px0 = Mathf.Lerp(ix0, ix1, (float)a / nx), px1 = Mathf.Lerp(ix0, ix1, (float)(a + 1) / nx), pz0 = Mathf.Lerp(iz0, iz1, (float)b / nz), pz1 = Mathf.Lerp(iz0, iz1, (float)(b + 1) / nz);
-                            geo.Box(new Vector3((px0 + px1) / 2, top - 0.08f + rng.Range(200 + a * 17 + b, 0f, 0.025f), (pz0 + pz1) / 2), new Vector3(px1 - px0, 0.16f, pz1 - pz0), felt);
+                            geo.Box(new Vector3((px0 + px1) / 2, top - 0.08f, (pz0 + pz1) / 2), new Vector3(px1 - px0, 0.16f, pz1 - pz0), felt);
                         }
                 }
                 else
