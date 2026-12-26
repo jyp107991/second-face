@@ -572,7 +572,7 @@ namespace SecondFace.Game.Fighting
         /// play's: its own.</summary>
         private float HitFade(MotionState s, float at)
         {
-            if (_gunW <= 0f || _fullW < 0.5f || LongGunStance.HitRise(s) <= 0.0 || Set == null || !HipLine(s, at, out var to)) return s.Fade;
+            if ((LongGunStance.ReadyTurned ? _gunW <= 0f : !LongGunStance.Holds(Held.Arms)) || _fullW < 0.5f || LongGunStance.HitRise(s) <= 0.0 || Set == null || !HipLine(s, at, out var to)) return s.Fade;
             var info = _a.GetCurrentAnimatorStateInfo(_full);
             if (!HipLine(info, out var now)) return s.Fade;
             if (_a.IsInTransition(_full) && HipLine(_a.GetNextAnimatorStateInfo(_full), out var next))
@@ -888,7 +888,7 @@ namespace SecondFace.Game.Fighting
             var gun = LongGunStance.Holds(Held.Arms) ? 1f : 0f;
             _gunW = _drawnAgain || (_fullW <= 0.02f && _standW <= 0.02f) ? gun : Mathf.MoveTowards(_gunW, gun, dt / 0.35f);
             // (LongGunStance.TwoSteps: from a walk's start or end until the trunk has come round; a cull puts it there at once)
-            if (_drawnAgain || _gunW <= 0f || Mathf.Approximately(_standW, _fullWant)) _standSlow = false;
+            if (_drawnAgain || _gunW <= 0f || !LongGunStance.ReadyTurned || Mathf.Approximately(_standW, _fullWant)) _standSlow = false;
             _standW = _standSlow ? Mathf.MoveTowards(_standW, _fullWant, dt * Rate / (float)LongGunStance.TwoSteps) : _fullW;
             _a.SetLayerWeight(_full, Smooth(_fullW));
             _a.SetLayerWeight(_armsLayer, Smooth(_armsW));
