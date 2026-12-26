@@ -284,16 +284,19 @@ namespace SecondFace.Game.People
                 int from = Sk.Begin(first), to = Sk.End(first + 2);
                 Keep(upper, lower, from, to, 2);
                 var h0 = Rot(hand);
-                var best = float.MaxValue; var bestDeg = 0f; var tried = 0; var found = false; var deg = 0f; var deep = 0f;
+                var best = float.MaxValue; var bestIn = float.MaxValue; var bestDeg = 0f; var tried = 0; var found = false; var deg = 0f; var deep = 0f;
                 for (var k = 0; k < 13; k++)
                 {
                     deg = k == 0 ? 0f : ((k + 1) / 2) * 5f * ((k & 1) == 1 ? 1f : -1f);
                     if (k > 0) { Back(upper, lower, from, to, 2); SetRot(hand, h0); }
                     ReachArm(first, upper, lower, hand, wrist, rot, q, deg);
                     tried++;
-                    deep = Deep(first, q.Crouched != 0, q.W < 0.9999f);
+                    deep = Deep(first, q.Crouched != 0, q.W < 0.9999f, out var into);
                     if (deep <= 0f) { found = true; break; }
-                    if (deep < best) { best = deep; bestDeg = deg; }
+                    // (none clear: the way least in the body itself, and of those alike the one least short of air. The air alone weighed a forearm
+                    // 0.8 cm in the thigh the same as one 0.1 cm off the trunk; docs/qa/picks/crouch4.txt)
+                    into = CM.Max(0f, into);
+                    if (into < bestIn - 1e-5f || (into <= bestIn + 1e-5f && deep < best)) { best = deep; bestDeg = deg; bestIn = into; }
                 }
                 if (!found)
                 {
@@ -336,8 +339,9 @@ namespace SecondFace.Game.People
             /// <paramref name="withHand"/> false at the hold's full weight: ReachArm then puts the hand on its target whatever the
             /// plane, so no plane moves it (its depth is the target's, a hold's). Crouched, a point on a thigh's top (its normal up
             /// past 0.5) may sit at the surface (the triceps on the knee).</summary>
-            private float Deep(BodySkin.Part first, bool crouched, bool withHand)
+            private float Deep(BodySkin.Part first, bool crouched, bool withHand, out float into)
             {
+                into = -1f;   // (how far the arm is in the body itself, m)
                 int from = Sk.Begin(first), to = withHand ? Sk.End(first + 2) : Sk.Begin(first + 2), fore = Sk.Begin(first + 1);
                 Sk.DepthRange(from, to);
                 var worst = float.MinValue;
@@ -346,6 +350,7 @@ namespace SecondFace.Game.People
                     if (i < fore && (Sk.Flags[i] & BodySkin.ArmLowFlag) == 0) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
                     var limit = -HeldAir;
+                    if (d > into) into = d;
                     if (crouched && n.y > 0.5f) { var bp = Sk.PartOf(Sk.Near); if (bp == BodySkin.Part.ThighL || bp == BodySkin.Part.ThighR) limit = 0f; }
                     if (d - limit > worst) worst = d - limit;
                 }

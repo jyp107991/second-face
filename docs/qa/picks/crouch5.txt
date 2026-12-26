@@ -16,3 +16,9 @@ Rules, each arm against A:
  4. The pictures: judged and held for both (pick 4).
 Both hold: R, the simpler, unless RS leaves more than two cells fewer. One holds: that one. It goes into batch 3, whose verdict over the whole cast reads it once more: C1 combat:crouch has to stand at 0.
 Neither: out, and batch 3 waits for another mend of that arm.
+
+READ (all four parts, 40 people, 16,435 cells in the states with a weapon; run 51958919918 last, 2026-12-26 15:52Z). A and A2 differ in none of them.
+ R and RS each close nothing and open nothing. 1 holds. 2 FAILS: it asks for a cell closed, and among these forty A has none in the crouch to close. 3 holds (R 0.146 % of frames against 0.142,
+ RS 0.145). 4 was held before. BOTH ARE OUT, as written.
+ What that says and does not: no harm in either on forty more people, and no evidence of good, because there was nobody to do good to. The one person of the 79 whose gun arm still rests in her
+ thigh, Medical_Female_03, was among the 39 read before. That line should have been written for people among whom the fault is; it was not, and it is not read any other way now.
