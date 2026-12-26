@@ -20,3 +20,11 @@ Rules:
  5. Before it goes in: a fight's arms cost no more than 5 % more with it (measured as way pick 1's WayCostFight).
 All hold: K goes into batch 4. One of 1 to 4 fails: it is out. Only 5 fails: a cheaper search is written and only the cost and the cells' identity are read again.
 No line is changed after its result is known.
+
+THE PICTURES (run 52010626168; read 2026-12-26 21:43Z, before any of the numbers). RULE 4 HOLDS. Three with a club (two women, one man) and a man with a rifle, down and up, 61 pictures of each arm. No elbow stands out like a
+wing, none jerks, the hands stay on the haft. The woman whose pictures differ most (Medical_Female_03, going down) is steadier with K: with T her off elbow goes in, out and in again within four tenths of a second and with K it stays
+where it went. The man's comes to rest a little further across his belly. (Coming up, both women shoot up and hang half-way, in T and K alike: the take of feet pick 15.)
+
+RULE 5, HOW IT IS READ (written 2026-12-26 21:44Z, before any of its runs and before the numbers): as way pick 2 read its own (way2.txt), because pick 1's sixty turns proved too short to tell: 240 turns, two launches, one beginning
+with each arm (ElbowCostFightT, ElbowCostFightK), a person's first 60 frames in the rule left out, the two launches together. The line is the one above: no more than 5 in 100 over T. The arms held on a weapon are counted beside it:
+K costs only where an arm is held, and a fight in which few are would prove little; under one held arm for every four people a frame it is read again in a fight of people with rifles and clubs before anything goes in.
