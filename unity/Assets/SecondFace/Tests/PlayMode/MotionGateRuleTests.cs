@@ -167,7 +167,7 @@ namespace SecondFace.Tests
         public void AFightIsJudgedByTheWorkingArm()
         {
             const string fight = "combat:strike:unarmed";   // A1 ≤ 88.5 (112), A2 100.4 … 149.3 (41.1 … 161.3)
-            var jab = Enumerable.Range(0, 60).Select(i => (20f + 50f * Mathf.Sin(i * 0.1f) * Mathf.Sin(i * 0.1f), 12f, 100f + 30f * Mathf.Sin(i * 0.1f) * Mathf.Sin(i * 0.1f), 18f)).ToList();
+            var jab = Enumerable.Range(0, 60).Select(i => (20f + 50f * Mathf.Sin(i * 0.1f) * Mathf.Sin(i * 0.1f), 12f, 105f + 30f * Mathf.Sin(i * 0.1f) * Mathf.Sin(i * 0.1f), 18f)).ToList();
             // (i) a working arm jabbing with the off arm idle at the side
             var w = Arms(fight, jab);
             Pass(fight, "A1", w["A1"], "a jab, the off arm idle"); Pass(fight, "A2", w["A2"], "a jab, the off arm idle");
