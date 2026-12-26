@@ -33,3 +33,7 @@ A FIFTH BODY, ADDED 2026-12-26 17:00Z, before anything of this trial was read by
  So the tool's rule for the flank is applied again to a side whose gear, once drawn in, still stands 2 cm or more over the line (body_slim.py, FLANK_MOST): 2.10 to 1.28 cm, 44 points of the pouch, 8.3 mm at
  most. No other body changes (the other nine come out as they are in the game to a thousandth of a millimetre), and no setting of the tool was moved.
  One of rule 4's pictures is of him.
+
+N COUNTED BY ITSELF (2026-12-26 17:50Z; wip/pick-shares, runs 51972485893 and 51972692831 as it was, 51972901508 and 51973102840 with N; all 79 people in the gate's own places, the everyday states,
+33,692 cells): 209 failing to 185. 29 close, all C1 (Construction_Male_07 12, cap_Police_Male_04n 7, rel_MA19k 6, four others one each), and 5 open by a hair (0.49 to 0.51 cm against 0.5 four times;
+Female_Adult_08's turn 0.46 to 0.59). So some 24 of what the batch closes at rest is a reading put right and nobody looking better; the batch's report says so beside its count.
