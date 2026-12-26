@@ -945,6 +945,37 @@ namespace SecondFace.Tests
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("throw", "Business_Female_02", null, 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_12", "w_pistol9", 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_01", "w_carbine556", 6f, (v, r) => Thrown(v)) }));
 
+        private static bool EveryFrame;   // TEMP feet pick 16 (docs/qa/picks/feet16.txt): the drawn body read on every frame, not on every seventh
+        public sealed class RisePickSetup : IPrebuildSetup
+        {
+            public void Setup()
+            {
+#if UNITY_EDITOR
+                if (!EditorApplication.ExecuteMenuItem("Second Face/TEMP rise pick")) Debug.LogError("TEMP feet pick 16: the menu step did not run");
+#endif
+            }
+        }
+        private static IEnumerator FeetSixteen(HumanMotionGateTests on, int part, int parts)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var f = Path.Combine(Path.GetDirectoryName(Application.dataPath), "test-results/rise_pick_build.txt"); Assert.That(File.Exists(f) ? File.ReadAllText(f) : "no report", Does.StartWith("OK"), "TEMP feet pick 16: the build before play");
+            var arm = CombatMotion.State("cover_rise").ClipFor(true) == "rise_f2_built" ? "ESRU" : "A";
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { } who && !who.Male).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % parts == part - 1).ToArray();
+            var measured = new int[1]; var failed = new List<string>(); FightAlone = EveryFrame = true;
+            var inner = Fixed(on.Gate(ids, $"motion_gate_feet16_w{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { FightAlone = EveryFrame = false; }
+            Debug.Log($"TEMP feet pick 16: w{part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            Assert.That(measured[0], Is.GreaterThan(0), "TEMP feet pick 16: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetSixteenWomen1() => FeetSixteen(this, 1, 3);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetSixteenWomen2() => FeetSixteen(this, 2, 3);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetSixteenWomen3() => FeetSixteen(this, 3, 3);
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -997,7 +1028,7 @@ namespace SecondFace.Tests
                 else amb = PeopleService.Animate(a, assets.Locomotion, ids[i], p?.Male ?? true);
                 a.cullingMode = AnimatorCullingMode.AlwaysAnimate;   // measured every frame, seen or not
                 if (amb != null) { amb.MinGap = amb.MaxGap = 1e6f; }   // the gestures are played by the gate, each in turn
-                var probe = a.gameObject.AddComponent<MotionProbe>();
+                var probe = a.gameObject.AddComponent<MotionProbe>(); if (EveryFrame) probe.BakeHz = 60f;   // TEMP feet pick 16
                 probe.Person = ids[i] + (asPlayer ? " (player)" : "");
                 probe.Ground = grounds;
                 // the first person, and the first man (their strides differ: one woman's trace hid the men's skate), traced
