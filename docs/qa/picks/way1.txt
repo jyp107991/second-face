@@ -41,5 +41,5 @@ RULE 6, HALF READ (run 51998450009, read 2026-12-26 20:08Z). The town, A W W A o
 
 RULE 6, THE FIGHT (run 52007522371, read 2026-12-26 21:14Z; one fight, 60 turns of 20 frames, A W W A): A 1.376 ms a person a frame (753 person-frames), W 1.650 (767): 20 in 100 more, where no more than 10 are allowed.
 RULE 6 FAILS AS READ, and by the last line of the rules W IS OUT IN THIS FORM. (Rules 3 and 4 hold on the 30 people read so far; the rest is running and is read all the same.)
-Seen after the fact, and so deciding nothing here: one turn of the thirty (the sixth of all, W's, when a second person had just joined) reads 9.15 ms and holds 284 of W's 1,266 ms; without it W reads 1.33. The test counted
-the frames in which the rule is set up for a person it has not seen before, and they fell to W. Way pick 2 reads the cost once more, by the same line (docs/qa/picks/way2.txt).
+Seen after the fact, and so deciding nothing here: one turn of the thirty (the sixth of all, W's, when a second person had just joined) reads 9.15 ms and holds 284 of W's 1,266 ms; without it W reads 1.33. The likely cause,
+read from the turn's place and not proved: the test counted the frames in which the rule is set up for a person it has not seen before, and here they fell to W. Way pick 2 reads the cost once more, by the same line (docs/qa/picks/way2.txt).
