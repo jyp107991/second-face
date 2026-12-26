@@ -1032,6 +1032,71 @@ namespace SecondFace.Tests
         }
         private static IEnumerator DownAndUp(AnimatedUnitView v, float held) { v.OnStance("crouch"); yield return Wait(held); v.OnStance("stand"); }
 
+        // TEMP elbow pick 2's rule 5 (docs/qa/picks/elbow2.txt): what the arms cost a person a frame among five people with long guns and five with two-handed clubs who hold, shoot or strike, go down and
+        // come up; T and KB in turns of 20 frames among the same people, the first 4 of each left out, and a person's first 60. Two launches, one beginning with each
+        [UnityTest, Timeout(7200000)] public IEnumerator ElbowCostArmedT() => Fixed(CostArmed(new[] { 0, 1, 1, 0 }));
+        [UnityTest, Timeout(7200000)] public IEnumerator ElbowCostArmedK() => Fixed(CostArmed(new[] { 1, 0, 0, 1 }));
+        private static IEnumerator ArmedLoop(AnimatedUnitView v, bool gun, float wait)
+        {
+            yield return Wait(wait);
+            while (true)
+            {
+                v.OnStance("stand"); yield return Wait(1.2f); var ahead = v.Body.position + v.Body.forward * 0.96f;
+                if (gun) for (var i = 0; i < 2; i++) yield return v.OnFire(v.Body.position + v.Body.forward * 8f + Vector3.up * 1.1f, true, i, 2);
+                else yield return v.OnStrike(ahead, true);
+                yield return Wait(0.8f); v.OnStance("crouch"); yield return Wait(1.6f);
+            }
+        }
+        private static IEnumerator CostArmed(int[] turns)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            yield return BootTests.Clear();
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var root = new GameObject("elbow cost"); var runner = root.AddComponent<Runner>(); var fx = new CombatFx(root.transform);
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube); flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(90f, 1f, 60f); flat.transform.position = new Vector3(30f, -0.5f, 0f);
+            Physics.SyncTransforms();
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 8 == 3).Take(10).ToArray(); var clears = new List<ArmClearance>();
+            for (var i = 0; i < ids.Length; i++)
+            {
+                var gun = i % 2 == 0; var p = RbPeople.Of(ids[i]);
+                var go = Object.Instantiate(cat.Get(ids[i]), new Vector3(i * 7f, 0f, 0f), Quaternion.identity, root.transform); go.name = "gate_" + ids[i];
+                RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null));
+                var a = go.GetComponentInChildren<Animator>(); var amb = PeopleService.Animate(a, assets.Locomotion, ids[i], p?.Male ?? false); if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate; yield return Wait(0.5f);
+                var view = CombatViews.ForBody(GateUnit(ids[i], gun ? "w_carbine556" : "w_sledge"), go.transform, runner, fx, assets.Combat, Female(ids[i]), theirs: false);
+                clears.Add(go.GetComponentInChildren<ArmClearance>()); runner.StartCoroutine(ArmedLoop(view, gun, 1f + i * 0.37f));
+            }
+            Assert.That(clears.All(c => c != null), Is.True, "TEMP elbow pick 2: every one of them has the arms' rule");
+            yield return Wait(3f);
+            var held = new long[2]; var ms = new double[2]; var n = new long[2]; const int Turns = 240, Long = 20;
+            for (var b = 0; b < Turns; b++)
+            {
+                var arm = turns[b % 4]; ArmClearance.PickKeep = arm == 1; var was = new (double Ms, int Frames)[clears.Count];
+                for (var f = 0; f < Long; f++)
+                {
+                    if (f == 4) for (var i = 0; i < clears.Count; i++) was[i] = (clears[i].CostMs, clears[i].CostFrames);
+                    yield return null;
+                    if (f >= 4) foreach (var c in clears) if (c.HeldSolvedFrame >= Time.frameCount - 1) held[arm] += (c.HeldSolvedL ? 1 : 0) + (c.HeldSolvedR ? 1 : 0);
+                }
+                for (var i = 0; i < clears.Count; i++) if (was[i].Frames >= 60) { ms[arm] += clears[i].CostMs - was[i].Ms; n[arm] += clears[i].CostFrames - was[i].Frames; }
+            }
+            ArmClearance.PickKeep = false;
+            Debug.Log(System.FormattableString.Invariant($"TEMP elbow pick 2: the cost among armed people: T {ms[0] / System.Math.Max(1, n[0]):0.0000} ms ({n[0]} person-frames, {held[0]} held arms), KB {ms[1] / System.Math.Max(1, n[1]):0.0000} ms ({n[1]} person-frames, {held[1]} held arms), {100.0 * (ms[1] / System.Math.Max(1, n[1]) / System.Math.Max(1e-9, ms[0] / System.Math.Max(1, n[0])) - 1.0):+0.0;-0.0} in 100"));
+            Object.Destroy(root);
+            Assert.That(System.Math.Min(held[0], held[1]), Is.GreaterThan(System.Math.Min(n[0], n[1]) / 4), "TEMP elbow pick 2: arms were held in it");
+#else
+            yield break;
+#endif
+        }
+
         private static readonly List<string> OldC1Fails = new();
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
