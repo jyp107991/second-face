@@ -24,3 +24,9 @@ line is changed after its result is known.
 READ SO FAR (2026-12-26 15:50Z). Part 1 (18 men, run 51963814950): U closes 4 and opens none, 1 of 17 in cover_up:club2 (rule 1 asks 13); UT closes 17 and opens none, 13 of 17.
 Rule 4 (run 51964395791, three men going down and coming up, 61 pictures each, ten of each laid side by side and every picture held against the one before it): holds for both. Upright, the club is
 held a forearm further ahead of the belly with both hands on it, clear of the face; between any two pictures no more changes than in A (at most 14.2 % of the picture in all three, 14.1 and 13.4 %).
+
+READ (all three parts, 54 men; runs 51963814950, 51964008948, 51964199810; 2026-12-26 15:58Z). A and A2 differ in no cell.
+ U: closes 8, opens 0. Rule 1 FAILS (4 of 50 in cover_up:club2). 2 and 3 hold. OUT.
+ UT: closes 48, opens 1 (one man, C1 in strike2:club2). 1 holds (42 of 50, the line 3 in 4); 2 holds; 3 holds (3 failing in cover:club2 against 9); 4 was read before, and its arms and hands are
+ what this pick is about (its pictures were taken with the time stopped, in which the fighter's FEET are the raw recording's; the arms, the hands and the club are as in play).
+UT GOES INTO BATCH 4, for men as it was tried: the lean for his standing hold, the club hung from the higher shoulder. Its line there: batch4_rules.md.
