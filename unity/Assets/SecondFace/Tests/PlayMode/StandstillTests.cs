@@ -32,6 +32,11 @@ namespace SecondFace.Tests
 
         private static Vector3[] Pose(Animator a) => a.GetComponentsInChildren<Transform>().Select(t => t.position).ToArray();
         private static float Most(Vector3[] a, Vector3[] b) => a.Zip(b, (x, y) => (x - y).magnitude).Max();
+        private static string Which(Animator a, Vector3[] x, Vector3[] y)
+        {
+            var k = 0; for (var i = 1; i < x.Length; i++) if ((x[i] - y[i]).sqrMagnitude > (x[k] - y[k]).sqrMagnitude) k = i;
+            return a.GetComponentsInChildren<Transform>()[k].name;
+        }
 
         [UnityTest, Timeout(600000)]
         public IEnumerator PeopleKeepTheirPoseWhileNoTimePasses()
@@ -50,6 +55,9 @@ namespace SecondFace.Tests
             Time.captureDeltaTime = 1f / 60f;
             var wrong = new List<string>();
             // (two who stand about, and three in a fight's stances: crouched bare-handed, on guard with a club, down with a rifle)
+            // (each twice: first with no pause at all, so that a quick move of its own is not taken for a jump out of the pause)
+            var free = new Dictionary<string, float>();
+            foreach (var pause in new[] { false, true })
             foreach (var (id, item, stance) in new[] { ("Female_Adult_11", null, null), ("Male_Adult_05", null, null), ("Female_Adult_11", "", "crouch"), ("Male_Adult_05", "w_pipe", "stand"), ("Female_Adult_04", "w_carbine556", "crouch") })
             {
                 var prefab = assets.Rocketbox.Get(id); Assert.That(prefab, Is.Not.Null, id);
@@ -72,25 +80,26 @@ namespace SecondFace.Tests
                 // (a test's step runs after the frame's Update and before its Animators: the bones are as the last frame drew them)
                 yield return null;
                 var before = Pose(a); var at = Enumerable.Range(0, a.layerCount).Select(l => a.GetCurrentAnimatorStateInfo(l)).ToArray();
-                Time.timeScale = 0f;
+                if (pause) Time.timeScale = 0f;
                 yield return null;   // (the frame that was under way when the time stopped: time still ran in it)
                 var stopped = Pose(a); at = Enumerable.Range(0, a.layerCount).Select(l => a.GetCurrentAnimatorStateInfo(l)).ToArray();
                 var most = 0f;
-                for (var i = 0; i < 10; i++) { yield return null; most = Mathf.Max(most, Most(stopped, Pose(a))); }
+                for (var i = 0; pause && i < 10; i++) { yield return null; most = Mathf.Max(most, Most(stopped, Pose(a))); }
                 if (most > Moved) wrong.Add($"{who}: moved {most * 100f:0.00} cm while no time passed");
                 var step = Most(before, stopped);
                 Time.timeScale = 1f;
-                yield return null;   // (no time passed in the frame it was set in)
+                if (pause) yield return null;   // (no time passed in the frame it was set in)
                 for (var l = 0; l < a.layerCount; l++)
                 {
                     var now = a.GetCurrentAnimatorStateInfo(l);
                     if (now.shortNameHash != at[l].shortNameHash) wrong.Add($"{who}: layer {l} in another state after");
                 }
-                var was = Pose(a); var jump = 0f;
-                for (var i = 0; i < 10; i++) { yield return null; var next = Pose(a); jump = Mathf.Max(jump, Most(was, next)); was = next; }
+                var was = Pose(a); var jump = 0f; var where = "";
+                for (var i = 0; i < 10; i++) { yield return null; var next = Pose(a); var far = Most(was, next); if (far > jump) { jump = far; where = $"{Which(a, was, next)}, frame {i + 1}"; } was = next; }
                 if (!a.enabled) wrong.Add($"{who}: the Animator still off after");
-                if (jump > Mathf.Max(0.02f, 4f * step)) wrong.Add($"{who}: jumped {jump * 100f:0.0} cm in one frame when time ran on ({step * 100f:0.0} cm in the frame before it stopped)");
-                Debug.Log(System.FormattableString.Invariant($"STANDSTILL {who}: {most * 100f:0.000} cm while no time passed; a frame before {step * 100f:0.00} cm, after {jump * 100f:0.00} cm"));
+                if (!pause) free[who] = jump;
+                else if (jump > Mathf.Max(0.02f, 1.5f * free[who])) wrong.Add($"{who}: {where} jumped {jump * 100f:0.0} cm in one frame when time ran on ({free[who] * 100f:0.0} cm with no pause)");
+                Debug.Log(System.FormattableString.Invariant($"STANDSTILL {(pause ? "paused" : "no pause")} {who}: {most * 100f:0.000} cm while no time passed; a frame before {step * 100f:0.00} cm, after {jump * 100f:0.00} cm ({where})"));
                 view?.OnEnd(); Object.Destroy(body);
                 yield return null;
             }
