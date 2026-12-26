@@ -55,6 +55,51 @@ namespace SecondFace.Tests
             Assert.That(read, Is.EqualTo(4));
         }
 
+        /// <summary>Rule 6, the fight: in WayCost the raiders came for its first reading alone (a fight torn down with its test still held the next one's bystanders; the game itself abandons it properly).
+        /// So the fight is begun once and read in turns of 20 frames, A W W A and again, in the same fight with the same people; the first 4 frames after each change are left out.</summary>
+        [UnityTest, Timeout(7200000)]
+        public IEnumerator WayCostFight()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            Bootstrap boot = null;
+            yield return PartyTests.Boot(b => boot = b);
+            var walk = boot.Walkabout; var g = walk.Game; var town = walk.People.Town("shale");
+            var plaza = boot.Stage.Marker("shale", "spot", "plaza").transform.position;
+            UnityEngine.AI.NavMesh.SamplePosition(plaza, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas);
+            walk.Walker.Agent.Warp(hit.position); boot.Stage.Clock.SetHour(12);
+            yield return BootTests.TownSettled(() => town.People.Count, "Shale at noon");
+            g.SetFlag("tribute_day", true); walk.Settle();
+            Townsperson raider = null; var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && (raider = walk.People.StandingPeople.FirstOrDefault(p => p != null && p.Def != null && p.Def.Id == "npc_rd_t1")) == null) { PartyTests.Quiet(walk); yield return null; }
+            Assert.That(raider, Is.Not.Null, "the raiders came to the town");
+            var near = raider.transform.position + (walk.Walker.transform.position - raider.transform.position).normalized * 9f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(near, out var nh, 4f, UnityEngine.AI.NavMesh.AllAreas)) walk.Walker.Agent.Warp(nh.position);
+            g.SetFlag("tribute_fight", true); walk.Settle(); t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && !walk.Combat.Active) { PartyTests.Quiet(walk); if (!walk.Busy) walk.Combat.Check(true); yield return null; }
+            Assert.That(walk.Combat.Active, Is.True, "the fight began");
+            var driving = false; IEnumerator Drive() { driving = true; yield return walk.Combat.PlayerTurnByAi(); driving = false; }
+            var ms = new double[2]; var n = new long[2]; var blocks = new int[2]; var frames = 0;
+            var turns = new[] { 0, 1, 1, 0 };
+            for (var b = 0; b < 60 && walk.Combat.Active; b++)
+            {
+                var arm = turns[b % 4]; ArmClearance.PickWay = arm == 1 ? 2 : 0;
+                Dictionary<ArmClearance, (double Ms, int Frames)> was = null;
+                for (var f = 0; f < 20 && walk.Combat.Active; f++)
+                {
+                    if (f == 4) { was = new(); foreach (var a in UnityEngine.Object.FindObjectsByType<ArmClearance>(FindObjectsSortMode.None)) was[a] = (a.CostMs, a.CostFrames); }
+                    if (walk.Combat.PlayersTurn && !driving) boot.StartCoroutine(Drive());
+                    yield return null; frames++;
+                }
+                if (was == null) break;
+                double m = 0; long c = 0; foreach (var (a, w) in was) if (a != null) { m += a.CostMs - w.Ms; c += a.CostFrames - w.Frames; }
+                ms[arm] += m; n[arm] += c; blocks[arm]++;
+                Debug.Log($"TEMP way pick 1: the fight, block {b}, arm {(arm == 1 ? "W" : "A")}: {(c > 0 ? m / c : 0):0.0000} ms a person a frame over {c} person-frames");
+            }
+            ArmClearance.PickWay = 0;
+            Debug.Log($"TEMP way pick 1: the fight in all: A {ms[0] / System.Math.Max(1, n[0]):0.0000} ms ({blocks[0]} blocks, {n[0]} person-frames), W {ms[1] / System.Math.Max(1, n[1]):0.0000} ms ({blocks[1]} blocks, {n[1]} person-frames), {frames} frames");
+            Assert.That(System.Math.Min(blocks[0], blocks[1]), Is.GreaterThanOrEqualTo(6), "both were read often enough");
+        }
+
         private static IEnumerator Watch(int part)
         {
             LogAssert.ignoreFailingMessages = true;

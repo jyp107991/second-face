@@ -34,3 +34,7 @@ THE PICTURES (run 51998254674, three people crouched bare-handed and on guard wi
  Crouched, Female_Adult_02: in A the right arm goes over to the outside at 20 and the left goes through her skirt from 24 to 40; in W both hands stay in front of the knee, together, and nothing goes through the cloth.
  Crouched, cap_Military_Male_03n: the same in both. On guard: nothing jumps in either; the soldier's off hand is nearer his chest in W, and still.
 Left: rules 3 and 4 (WayGate1..8) and 6 (WayCost).
+
+RULE 6, HALF READ (run 51998450009, read 2026-12-26 20:08Z). The town, A W W A on one machine: A 5.909 and 5.023 ms a person a frame, W 5.325 and 5.462: means 5.47 and 5.39, no growth.
+ The fight was read in the first A alone (2.739 ms): the test tears its fight down while it is on, and the next reading's bystanders are held by a fight that is gone, so the raiders never came again (the test's own fault:
+ the game leaves a fight through Combat.Abandon). WayCostFight begins the fight once and reads it in turns of 20 frames, A W W A and so on. The rule for the fight is as it stands: W's mean no more than a tenth over A's.
