@@ -784,6 +784,41 @@ namespace SecondFace.Tests
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP cloth pick 2 (2026-12-26, branch wip/pick-cloth2; never to land)
+        // everyday states alone, the whole cast in four parts, two arms: A batch 3 as it is with its people built again (no cap on what cloth gives); C0 nothing given between an
+        // arm and the body at rest (ArmClearance.GiveMost). Rules: docs/qa/picks/cloth2.txt
+        private static bool EverydayAlone;
+        private static IEnumerator ClothArms(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 4 == part - 1).ToArray();
+            var all = 0;
+            foreach (var (arm, most) in new[] { ("A", 1f), ("C0", 0f) })
+            {
+                for (int at = 0, k = 0; at < ids.Length; at += 10, k++)
+                {
+                    var ten = ids.Skip(at).Take(10).ToArray();
+                    var measured = new int[1]; var failed = new List<string>();
+                    ArmClearance.PickGiveMost = most; EverydayAlone = true;
+                    var inner = Fixed(on.Gate(ten, $"motion_gate_cloth2_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { EverydayAlone = false; ArmClearance.PickGiveMost = float.NaN; }
+                    all += measured[0];
+                    Debug.Log($"TEMP cloth pick: part {part}.{k}, arm {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                }
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP cloth pick: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator ClothTwo1() => ClothArms(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClothTwo2() => ClothArms(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClothTwo3() => ClothArms(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClothTwo4() => ClothArms(this, 4);
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -1089,7 +1124,8 @@ namespace SecondFace.Tests
             Stop();
 
             // 8. fighting (§2.7)
-            if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
+            if (EverydayAlone) { }   // TEMP cloth pick
+            else if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");
 
