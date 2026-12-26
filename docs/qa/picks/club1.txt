@@ -22,5 +22,7 @@ without the trace's saying why. It goes into batch 3 if that batch's last whole-
 
 READ, 2026-12-26 (runs 51936144933, 51936319811, 51936492014: all 54 men; A and A2 differ on no cell). Failing: A 161, B 121, C 121.
  B closes 40 of cover:club2's 49 C1 cells and opens none; C closes 41 and opens 1. cover_up:club2 C1 fails for 51 men with each, as before. Rules 1 to 3 hold for both.
- Within 3 of each other: B is the one. Rule 4 waits for its pictures (ClubOneSeen, run 51939031252).
+ Within 3 of each other: B is the one. Rule 4 HOLDS (ClubOneSeen, run 51939031252, 366 pictures of Male_Adult_02 and Medical_Male_01, read 2026-12-26): crouched and coming up, both hands are
+closed on the club in every frame looked at, and it stands before the chest as before, a little higher. So B is decided, unless club pick 2's T closes 3 in 4 of
+the same cells by itself (its own rules): then T alone.
  The rise's cause is read from the same frames: club2.txt. If the hold hung from the higher shoulder (T there) closes as many of these cells by itself, it takes B's place.
