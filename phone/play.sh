@@ -25,6 +25,9 @@ if [ -f libVkLayer_SF_chip.so ]; then
   adb shell setprop debug.vulkan.layers VK_LAYER_SF_chip
 fi
 adb shell cmd gpu vkjson > out/vkjson.txt 2>&1; adb shell dumpsys SurfaceFlinger | grep -i 'GLES' > out/gl.txt; head -3 out/gl.txt; head -c 300 out/vkjson.txt
+# (root before the log is followed: asked for later, for the threads' places, it restarts the phone's end of adb, and the log ended there: the app
+# stood at its title after eight minutes and nobody heard it, 12-26)
+adb root; sleep 5; adb wait-for-device
 adb logcat -c; adb logcat -G 16M; adb logcat -v time > out/logcat.txt &
 adb shell am start -n "$P/com.unity3d.player.UnityPlayerActivity" -e unity "'$ARGS'"
 T0=$SECONDS; n=0
@@ -38,7 +41,6 @@ begun() { grep -q "Bootstrap: started" out/logcat.txt; }
 # where the app's threads stand and which of them work (twice, so that a slow one can be told from a stuck one)
 stacks() {
   local p; p=$(adb shell pidof "$P" | tr -d '\r'); [ -n "$p" ] || return 0
-  adb root > /dev/null; sleep 3; adb wait-for-device
   { echo "== $((SECONDS-T0)) s"; adb shell top -H -b -n 1 -p "$p" | head -25; adb shell "debuggerd -b $p"; } > "out/stacks_$1.txt" 2>&1
 }
 # the taps mean nothing until the title stands: waited for ten minutes (the emulated Vulkan unpacks our pictures on the processor), or for WAIT times ten seconds, and said if it never comes
