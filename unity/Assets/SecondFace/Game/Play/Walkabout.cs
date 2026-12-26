@@ -1065,7 +1065,7 @@ namespace SecondFace.Game.Play
             {
                 // (whoever speaks first, when they stand near: a word a place or a quest brings is a conversation like any other)
                 var id = runner.View()?.Speaker;
-                var by = string.IsNullOrEmpty(id) || Walker == null ? null : People?.Of(id) is { } p ? p.transform : Party?.Of(id) is { } f ? f.transform : null;
+                var by = string.IsNullOrEmpty(id) || Walker == null ? null : Standing(id) is { } p ? p.transform : Party?.Of(id) is { } f ? f.transform : null;
                 Closer(panel, by != null && (by.position - Walker.transform.position).sqrMagnitude < 12f * 12f ? by : null);
             }
             TimeFollows(panel);
@@ -1083,11 +1083,18 @@ namespace SecondFace.Game.Play
             if (with == null)
                 with = string.IsNullOrEmpty(id) || id == "narrator" ? null
                     : id == "pc" ? Walker != null ? Walker.gameObject : null
-                    : People?.Of(id) is { } p ? p.gameObject
+                    : Standing(id) is { } p ? p.gameObject
                     : Party?.Of(id) is { } f ? f.gameObject : null;
             // (still being dressed: as they were last seen)
             return with == null ? null : with.GetComponentInChildren<Animator>() != null ? FacePictures.Of(with) : FacePictures.Last(with);
         }
+
+        /// <summary>One of the content's people as they stand in the world, the nearest when they stand twice. (A quarter of the places somebody has
+        /// go by an id of their own, for a second post or a later hour: asked for by who they are, nobody was found, and their page showed the letter
+        /// of their name; the first hour played, 2026-12-26.)</summary>
+        private Townsperson Standing(string id) =>
+            People?.StandingPeople.Where(p => p.Id == id || p.Def?.Id == id)
+                .OrderBy(p => Walker != null ? (p.transform.position - Walker.transform.position).sqrMagnitude : 0f).FirstOrDefault();
 
         /// <summary>A speaker's name in a conversation with no face: nobody's for the narrator, the player's own, a person's
         /// from the content, the tree's name for its owner.</summary>
@@ -1745,7 +1752,7 @@ namespace SecondFace.Game.Play
             GameObject Face() => who != null && who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
             var panel = new DialoguePanel(runner,
                 id => Registry.Npcs.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n.Name) ? n.Name : who.Title,
-                id => FaceOf(id, id == who.Id || !Registry.Npcs.ContainsKey(id ?? "") ? Face() : null));
+                id => FaceOf(id, id == who.Id || id == npc.Id || !Registry.Npcs.ContainsKey(id ?? "") ? Face() : null));
             Closer(panel, who.transform);
             TimeFollows(panel);
             Conversation = ui.Open(panel);
