@@ -40,7 +40,7 @@ What they leave here is only the build: every person's data on this branch is of
 
 Read on 2026-12-26: **J, a landed foot stands a quarter of a second before it steps again or turns with the take, and W, no foot sets off for a stance the body will not come to** (`Fighter.StandLeast`,
 `Fighter.Passing`) hold feet pick 6's five rules over all 79 people (W closes none and opens 2; J with it closes 32 and opens 4; men giving up in a slip slide in 0 frames at the median, from 3) and are in
-the code. They were tried with K in every arm. Their line here is the trial's own: against batch 3's verdict no more than 5 cells of the feet and knees open that K's, K2's or the shoes' lines do not already count.
+the code (the pictures of the first reading were taken with the time stopped and said nothing; taken again with the time running on 2026-12-26 they hold: docs/qa/picks/feet6.txt). They were tried with K in every arm. Their line here is the trial's own: against batch 3's verdict no more than 5 cells of the feet and knees open that K's, K2's or the shoes' lines do not already count.
 
 Read on 2026-12-26 in batch 3's rehearsal, before this batch was run: every woman whose heel stands past F2's line in a throw (17 cells of five women; the waiver F2 combat:throw, due at this batch's verdict) is one
 of the fifteen S gives flat shoes. S's line stays what it is; that those cells close is what is expected of it and is read with it, for the waiver blocks the batch if they do not.

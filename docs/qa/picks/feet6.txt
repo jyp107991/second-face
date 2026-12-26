@@ -1,0 +1,31 @@
+FEET PICK 6: A LANDED FOOT STANDS, AND NONE SETS OFF FOR A STANCE THE BODY WILL NOT COME TO (registered 2026-12-26, before any run)
+
+Pick 4 put J (a landed foot stands a quarter of a second before it steps again or turns with the take) out by its second rule: it closed 80 cells and opened 11,
+eight of them in one state and measure, the men's yield:unarmed F4 (3-4 sliding frames of some 283 became 6, 2.1 % against 2 %). The value was not tuned and is
+not: this pick is made because those eight have a cause of their own, found in the traces.
+
+The cause (feet pick 4's traces, a man in each part, A and J): a man asked to give up while he slips a blow plays his hands-up at the slip's end, on a take built on the
+stance the slip leaves him in (yield_enter_slip). The slip's own way back to the guard begins at 0.97 of its clip, in the very frame the waiting play is let go. The
+feet are read after that: the crossfade to the guard carries the right foot off, 17 cm back, and once it has landed it steps 15 cm forward to where it had stood.
+Two steps for nothing, seen in the game whenever an order waits over a slip. J, which makes the foot stand between the two, only spreads them over more frames.
+
+W: while a play let go has not been taken by the Animator, or one waits and the layer is on its way out of the play it waits for, no foot is carried or stepped
+(Fighter.Passing); the next frame the feet are read against the state the body goes to.
+
+Arms, on batch 3 (73784e5c) with pick 5's K in every arm: A; W; WJ (W and pick 4's J, unchanged); A2 as A (a cell that differs between A and A2 is left out). The
+fight alone, every weapon, all 79 people in eight parts.
+
+Rules.
+ W against A: 1. it opens at most 2 cells in all. 2. in yield:unarmed the men's sliding frames fall to 1 or fewer at the median.
+ WJ against W: 3. in the measures of feet and knees (F1, F2, F3w, F4, K1, Kb) it closes, over every state, at least five times what it opens, and opens nothing
+ for more than 2 people in any one state and measure. 4. No other measure opens more than 5 cells in all.
+ 5. Two people seen, before and after, at the game's camera: a man slipping a blow and giving up; a woman coming out of a throw. No foot jumps, none sticks.
+W goes in by 1, 2 and 5; J by 3, 4 and 5 and only with W. K is pick 5's to decide: if K is out, this is read as it is and what passes is tried once more without it.
+
+PICTURES, corrected 2026-12-26 16:00Z: this trial's pictures were taken with the game's time stopped. In a frame in which no time passes the Animator writes the recording's pose and the rules of the
+feet do not run, so they show the recording's feet and hips in every arm, and not what is tried here (found when two arms' pictures of feet pick 7 came out the same to the byte). Its last rule was read as held on them. That reading is void; they are taken again with the time running (cd77ef59), and J and W stay in batch 4's code only if the rule holds then.
+
+PICTURES TAKEN AGAIN WITH THE TIME RUNNING (run 51972073823, 2026-12-26 16:35Z; 51 and 41 pictures of each arm): rule 5 holds, for W and for J.
+ The man who slips a blow and gives up: in A his feet shuffle once more after they have landed (pictures 25 to 30, the two steps the trial was made for); with W and with WJ they stand.
+ The woman out of a throw: A and W are the same but for the turn of the thing thrown, in the air; J differs from W in the foot she draws in at the end of the throw (pictures 35 to 42), by a few pixels.
+ No foot jumps and none sticks. J and W stay in batch 4's code.
