@@ -42,6 +42,9 @@ namespace SecondFace.Tests
             public string FastWho;
         }
         private static List<Read> _run;
+        /// <summary>Every frame of every blow about its beat (stepin/arcs.csv): where the point goes, so that a swing's angle is read off its whole way
+        /// through and not off the one frame of its beat, in which a slash turns ten degrees and more.</summary>
+        private static readonly List<string> _arcs = new();
 
         [DefaultExecutionOrder(10000)]
         private sealed class EachFrame : MonoBehaviour { public System.Action Tick; private void LateUpdate() => Tick?.Invoke(); }
@@ -101,7 +104,7 @@ namespace SecondFace.Tests
             foreach (var u in b.Units)
                 if (c.BodyOf(u) != null)
                     foreach (var a in c.BodyOf(u).GetComponentsInChildren<Animator>()) a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
-            var run = new List<Read>();
+            var run = new List<Read>(); _arcs.Clear();
             foreach (var woman in new[] { false, true })
             {
                 var att = b.Units.Where(u => u.InFight && u.Female == woman && u != b.Current && c.ViewFor(u) is AnimatedUnitView { Fighter: { } f } && f.Female == woman).OrderBy(u => u.Hostile).FirstOrDefault();
@@ -119,6 +122,7 @@ namespace SecondFace.Tests
             }
             File.WriteAllLines(Path.Combine(Dir(), "blows.csv"), run.Select(r => $"{r.Who},{r.State},{r.Far:0.00},{r.Start:0.00},{r.AtBeat:0.000},{r.Nearest:0.000},{r.Ahead:0.00},{r.Aside:0.00},{r.Height:0.00},{r.FacingOff:0.0},{r.PointOff:0.0},{r.WalkSeconds:0.00},{r.ToBeat:0.00}")
                 .Prepend("blow,state,from_m,struck_from_m,skin_at_beat_m,skin_nearest_m,point_ahead_m,point_aside_m,point_height_m,target_off_facing_deg,point_off_target_deg,walk_s,to_beat_s"));
+            File.WriteAllLines(Path.Combine(Dir(), "arcs.csv"), _arcs.Prepend("blow,state,progress,beat,dt_s,ahead_m,aside_m,height_m,skin_m,facing_off_deg"));
             Assert.That(run.Count, Is.GreaterThan(20), "blows struck");
             _run = run;
         }
@@ -194,7 +198,7 @@ namespace SecondFace.Tests
             var last = b.Units.Where(u => c.BodyOf(u) != null).ToDictionary(u => u, u => c.BodyOf(u).position);
             var skins = tb.GetComponentsInChildren<SkinnedMeshRenderer>().Where(s => s.enabled && s.gameObject.activeInHierarchy && s.sharedMesh != null).ToList();
             var baked = new Mesh(); var verts = new List<Vector3>();
-            var beat = -1f; var beaten = false; var began = false;
+            var beat = -1f; var beaten = false; var began = false; var past = 12;   // (the frames read past the beat)
             float ToSkin(Vector3 p)
             {
                 var best = float.PositiveInfinity;
@@ -218,8 +222,8 @@ namespace SecondFace.Tests
             eyes.Tick = () =>
             {
                 var dt = Time.deltaTime;
-                if (dt <= 0f || beaten) return;
-                foreach (var u in last.Keys.ToList())
+                if (dt <= 0f || (beaten && past <= 0)) return;
+                if (!beaten) foreach (var u in last.Keys.ToList())
                 {
                     var bd = c.BodyOf(u);
                     if (bd == null) continue;
@@ -239,12 +243,14 @@ namespace SecondFace.Tests
                 }
                 if (t < beat - 0.25f) return;
                 var at = Point(out var skin);
-                r.Nearest = Mathf.Min(r.Nearest, skin);
-                if (t < beat) return;
-                beaten = true; Time.captureDeltaTime = 0f;
-                r.AtBeat = skin; r.ToBeat = Time.time - t0;
                 var from = WorldOrigin.ToUnity(play.FromX, 0f, play.FromZ); var to = Flat(WorldOrigin.ToUnity(def.PX, 0f, def.PZ) - from).normalized;
                 var d = Flat(at - from);
+                _arcs.Add(System.FormattableString.Invariant($"{name},{play.State},{t:0.0000},{beat:0.0000},{dt:0.0000},{Vector3.Dot(d, to):0.000},{Vector3.Dot(d, Vector3.Cross(Vector3.up, to)):0.000},{at.y - body.position.y:0.000},{skin:0.000},{Vector3.SignedAngle(to, Flat(body.forward), Vector3.up):0.0}"));
+                if (beaten) { if (--past <= 0) Time.captureDeltaTime = 0f; return; }
+                r.Nearest = Mathf.Min(r.Nearest, skin);
+                if (t < beat) return;
+                beaten = true;
+                r.AtBeat = skin; r.ToBeat = Time.time - t0;
                 r.Ahead = Vector3.Dot(d, to); r.Aside = Vector3.Dot(d, Vector3.Cross(Vector3.up, to)); r.Height = at.y - body.position.y;
                 r.FacingOff = Vector3.SignedAngle(Flat(body.forward), Flat(tb.position - body.position), Vector3.up);
                 r.PointOff = Vector3.SignedAngle(Flat(tb.position - body.position), Flat(at - body.position), Vector3.up);
