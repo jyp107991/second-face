@@ -71,6 +71,9 @@ rec s0
 # (the women's flat soles: the bases with a slim beside their FBX imported with it, their skin points, soles, layers and flanks built again)
 ul bs run SecondFace.EditorTools.BodySlim.Rebuild
 ul c run SecondFace.EditorTools.MotionImportPostprocessor.ConfigureAll
+# (the stance blocks are of a clip's own playback: only a clip new to the tree, its sidecar seeded, needs them; a batch of bodies has none, and
+# swcap refuses to make nothing: run 51948009939 stopped there)
+if grep -qE '"seed \([A-Za-z0-9_-]+\): puts the clip in StanceWidthBuild' unity/Assets/SecondFace/Combat/Motion/*.json; then
 ul sc run SecondFace.EditorTools.StanceWidthBuild.Capture
 [ -f "$TRS/stance_capture.json" ] && mv -n "$TRS/stance_capture.json" "$OUT/stance/stance_capture.json" || { say "STOP at sw: no capture"; fin; exit 1; }
 porc sw_b; python3 -I -B "$G/swcap_l8.py" make "$PWD" "$OUT/stance/stance_capture.json" "$OUT/stance/made.sha256" > "$OUT/stance/make.txt" 2>&1 \
@@ -78,6 +81,7 @@ porc sw_b; python3 -I -B "$G/swcap_l8.py" make "$PWD" "$OUT/stance/stance_captur
 rec sw; python3 -I -B tools/unity/motion/stance_sidecar.py --root "$PWD" --capture "$OUT/stance/stance_capture.json" --check --report "$OUT/stance/check_report.tsv" > "$OUT/stance/check.txt" 2>&1
 say "sw: $(tail -1 "$OUT/stance/make.txt" | cut -c1-200); stance_sidecar.py --check exit $? (reported)"
 ul si run SecondFace.EditorTools.StanceWidthBuild.Reimport
+else say "sc, sw, si: no sidecar carries a seed; the stance blocks stand as they are"; fi
 ul r run SecondFace.EditorTools.CombatAnimatorBuild.Rebuild
 # (every body's layers, skin points and soles, recorded: the garments' cut changed for everybody, not for the women with a slim alone)
 ul s run SecondFace.EditorTools.DerivedAssets.BuildSkins
