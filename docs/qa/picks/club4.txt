@@ -18,3 +18,9 @@ All three: M goes into batch 4. If not: out, and the cells wait for a woman's ow
 RULE 3, JUDGED ON THE PICTURES OF RUN 51961273774 (2026-12-26 15:00Z, before any count was read): Female_Adult_01, Female_Adult_15, Medical_Female_03 in the ready, 4 s, 41 pictures
 an arm, the game's camera. Holds: with M the club stands a hand's breadth further over, both hands on it, the off upper arm beside the chest and no longer against it; it goes over in
 about 0.6 s as she takes her stand and does not move of itself afterwards (picture to picture M changes as A does, by her breathing).
+
+READ 2026-12-26 15:15Z, run 51961089540 (25 women, 1950 cells, A and A2 agree in every one): failing 108 in A, 98 in M.
+ 1. ready:club2: 4 of the 5 close (Medical_Female_03 4.25 to 1.24 cm). after_throw:club2: 3 of the 5 close (Medical_Female_03 4.29 to 1.20, Sports_Female_02 1.67 to 0.66), and four were asked. FAILS.
+ 2. Closes 10, opens none. Holds.
+ 3. Holds (above).
+M is OUT, as written: the cells wait for a woman's own capture of the hold. (The reader passed over the contact lists only after the first try to read them as cells; its rules are as registered.)

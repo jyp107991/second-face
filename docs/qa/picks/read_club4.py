@@ -2,6 +2,7 @@
 import json,sys,os,glob,collections
 C={a:{} for a in('A','M','A2')}; groups=set()
 for f in glob.glob(os.path.join(sys.argv[1],'club4_*','**','motion_gate_club4_*.json'),recursive=True):
+    if f.endswith('_c1v.json'): continue
     g,a=os.path.basename(f)[:-5].split('_')[3:5]; groups.add((g,a))
     for r in json.load(open(f)): C[a][(r['person'].replace(' (player)',''),r['state'],r['measure'])]=(bool(r['pass']),r['p98'])
 print('' if len(groups)==9 else f'NOT A VERDICT: {len(groups)} of 9 parts\n','people',len({k[0] for k in C['A']}),{a:sum(not v[0] for v in c.values()) for a,c in C.items()})
