@@ -127,9 +127,9 @@ namespace SecondFace.Tests
             _core = own; _at = "the app"; _given.Clear();
         }
 
-        /// <summary>How long a stretch may take (minutes; SF_STORY_MINUTES): what is left then is said and not played. Several are played in one
+        /// <summary>How long a stretch may take (minutes; SF_STORY_MINUTES; at 50 the longest were cut off after four fifths of their deeds): what is left then is said and not played. Several are played in one
         /// job, whose own limit would lose what they found: none goes on past <see cref="Whole"/> of the editor's running.</summary>
-        private float Budget => Mathf.Min(float.TryParse(Environment.GetEnvironmentVariable("SF_STORY_MINUTES"), out var m) ? m : 50f, _left);
+        private float Budget => Mathf.Min(float.TryParse(Environment.GetEnvironmentVariable("SF_STORY_MINUTES"), out var m) ? m : 100f, _left);
         private const float Whole = 255f;
         private float _left;
         private static float Left() => Whole - (float)(DateTime.Now - System.Diagnostics.Process.GetCurrentProcess().StartTime).TotalMinutes;
