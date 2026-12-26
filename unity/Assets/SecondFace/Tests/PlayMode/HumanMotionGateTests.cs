@@ -881,6 +881,51 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator FeetEightMen3() => FeetEight(this, true, 3, 4);
         [UnityTest, Timeout(18000000)] public IEnumerator FeetEightMen4() => FeetEight(this, true, 4, 4);
 
+        // ---------------------------------------------------------------- TEMP feet pick 9 (2026-12-26, branch wip/pick-feet9; never to land)
+        // the fight alone, every weapon, on batch 3's own people. C: the women's throw is left in the middle of the stretch in which both her feet stand after the release (HerCutSetup);
+        // H: a foot on its heel is held by its heel (Fighter.PickHeel). The women A, C, H, CH; the men A, H (the cut is the women's). Rules: docs/qa/picks/feet9.txt
+        private static WorldAssets _heldAssets;
+        private static void FeetNineArm(string arm)
+        {
+            Fighter.PickHeel = arm.Contains('H'); var cut = arm[0] == 'C';
+            CombatMotion.State("throw").CutF = cut ? HerCutSetup.Cut : 0f;
+#if UNITY_EDITOR
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            var with = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>(cut ? HerCutSetup.Copy : HerCutSetup.From());
+            Assert.That(with, Is.Not.Null, "TEMP feet pick 9: the table of states");
+            assets.Locomotion = with; _heldAssets = assets;   // (held, so that no unloading between the arms brings the file's own back)
+#endif
+        }
+        private static IEnumerator FeetNine(HumanMotionGateTests on, bool men, int part, int parts)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { } who && who.Male == men).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % parts == part - 1).ToArray();
+            var all = 0;
+            foreach (var arm in men ? new[] { "A", "H" } : new[] { "A", "C", "H", "CH" })
+            {
+                var measured = new int[1]; var failed = new List<string>();
+                FeetNineArm(arm); FightAlone = true;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_feet9_{(men ? "m" : "w")}{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = false; FeetNineArm("A"); }
+                all += measured[0];
+                Debug.Log($"TEMP feet pick 9: {(men ? "men" : "women")} {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 9: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineWomen1() => FeetNine(this, false, 1, 4);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineWomen2() => FeetNine(this, false, 2, 4);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineWomen3() => FeetNine(this, false, 3, 4);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineWomen4() => FeetNine(this, false, 4, 4);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen1() => FeetNine(this, true, 1, 3);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen2() => FeetNine(this, true, 2, 3);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen3() => FeetNine(this, true, 3, 3);
+
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
         /// seen_&lt;pick&gt;_&lt;scene&gt;_&lt;person&gt;_&lt;arm&gt;_&lt;frame&gt;. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
@@ -1061,6 +1106,16 @@ namespace SecondFace.Tests
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("down", "Female_Adult_11", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)), ("down", "Business_Female_03", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)) }));
 
+        private static IEnumerator Thrown(AnimatedUnitView v)
+        {
+            var arc = new List<Vector3>(); PlaceholderUnitView.ArcPoints(Vector3.up * 1.5f, Vector3.forward * 8f, arc);
+            yield return v.OnThrow(arc, "w_frag");
+        }
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(HerCutSetup))]
+        public IEnumerator FeetNineSeen() => Fixed(Seen("feet9", new (string, System.Action)[] { ("A", () => FeetNineArm("A")), ("CH", () => FeetNineArm("CH")) },
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("throw", "Business_Female_02", null, 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_12", "w_pistol9", 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_01", "w_carbine556", 6f, (v, r) => Thrown(v)) }));
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -1071,6 +1126,7 @@ namespace SecondFace.Tests
             yield return BootTests.Clear();
             foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
             var root = new GameObject("motion gate");
+            Debug.Log($"TEMP feet pick 9: {report}: states from {AssetDatabase.GetAssetPath(assets.Locomotion)}, her cut {CombatMotion.State("throw").CutFor(true):0.0000}, heel {Fighter.PickHeel}");
             var runner = root.AddComponent<Runner>();
             // the ground: flat, and a 10° slope beyond it
             var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -1955,6 +2011,28 @@ namespace SecondFace.Tests
             foreach (var r in table.Where(r => !(bool)r["pass"]))
                 sb.AppendLine($"- {r["person"]} · {r["state"]} · {r["measure"]}: {r["why"]}");
             return sb.ToString();
+        }
+    }
+
+    /// <summary>TEMP feet pick 9: the people's table of states with the women's throw left at her own cut, a copy beside the real one, which is not touched.</summary>
+    public sealed class HerCutSetup : IPrebuildSetup
+    {
+        /// <summary>Key 78 of the take's 106 (its feet's own record, throw_full_c_f_cmu.json: the left stands to key 81, the right from key 75): the middle of the stretch in which both stand after the release.</summary>
+        public const float Cut = 78f / 106f;
+        public const string Copy = "Assets/SecondFace/Combat/TempLocomotionHerCut.controller";
+        public static string From() => (string)System.Type.GetType("SecondFace.EditorTools.LocomotionBuild, SecondFace.Editor", true).GetField("ControllerPath").GetRawConstantValue();
+        public void Setup()
+        {
+#if UNITY_EDITOR
+            AssetDatabase.DeleteAsset(Copy); Assert.That(AssetDatabase.CopyAsset(From(), Copy), Is.True, Copy);
+            var ctl = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(Copy); var name = CombatMotion.State("throw").AnimName(true);
+            Assert.That(name, Is.Not.EqualTo(CombatMotion.State("throw").AnimName(false)), "the women's throw is a state of its own");
+            var ways = ctl.layers.Single(l => l.name == CombatMotion.FullLayer).stateMachine.states.Single(x => x.state.name == name).state.transitions;
+            Assert.That(ways, Is.Not.Empty, name + " goes on");
+            foreach (var w in ways) { Assert.That(w.hasExitTime && Mathf.Abs(w.exitTime - 0.97f) < 1e-4f, Is.True, name + " leaves at 0.97 as built"); w.exitTime = Cut; EditorUtility.SetDirty(w); }
+            EditorUtility.SetDirty(ctl); AssetDatabase.SaveAssets();
+            Debug.Log($"TEMP feet pick 9: {name} leaves at {Cut:0.0000} by {ways.Length} ways in {Copy}");
+#endif
         }
     }
 }

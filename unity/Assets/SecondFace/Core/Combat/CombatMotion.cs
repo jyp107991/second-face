@@ -106,6 +106,9 @@ namespace SecondFace.Core.Combat
         /// <summary>Where the fight leaves it, crossfading on (normalized; 1: its end). A long cover transition is cut at its
         /// first full stride.</summary>
         public float Cut = 1f;
+        /// <summary>The women's own <see cref="Cut"/> (0: the same): their take does what the men's does, at another time.</summary>
+        public float CutF;
+        public float CutFor(bool female) => female && CutF > 0f ? CutF : Cut;
         /// <summary>Where it goes at its end: <see cref="CombatMotion.ToIdle"/> (the weapon's idle, or its crouch when
         /// crouched), <see cref="CombatMotion.ToCover"/> (the weapon's crouch), or a state's name; null: it holds (a loop).</summary>
         public string Then;
