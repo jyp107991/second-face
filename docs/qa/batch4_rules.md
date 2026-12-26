@@ -71,7 +71,7 @@ Out on trial, each by rules written before its runs, to join when it holds (docs
 | pick | what | cells it is for | branch |
 |---|---|---|---|
 | feet 11, D or DSR | the same going down into a crouch and coming up out of one; for the women the way down entered when both feet have turned, the hips as high as the knees need | cover, cover_up, crouch:rifle F4 | wip/pick-feet11 |
-| feet 12, O | the first foot out of a throw lands wide | after_throw F3w, the women | wip/pick-feet12 |
+| feet 13, O | the first foot out of a throw lands wide (pick 12 closed all 50 cells and missed its rule 2 on three women's high heels; read once more, by the same rules, on this batch's flat shoes) | after_throw F3w, the women | this one, once its people are built |
 | way 1, W | a hand keeps the way round the body it took | none (V75: a hand that jumps up to 40 cm) | wip/pick-way1 |
 | parry 1, P | a man parries with the off arm in his blade guard | A2 in strike:melee_block (measure batch 2) | wip/pick-parry1 |
 | get-up 4 | a body gets up over the ground, trunk and all, its arms going with the trunk and keeping the side they took (picks 2 and 3 are out: the arms went through the trunk and were thrown from side to side) | rise C1, V85 | wip/pick-getup4 |
