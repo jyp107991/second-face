@@ -1,0 +1,19 @@
+GET-UP PICK 3: THE TRUNK OVER THE GROUND TOO (registered 2026-12-26 19:53Z, before any run of it; the numbers of get-up pick 2 not read yet)
+
+Get-up pick 2's forms are out by their pictures: a woman getting up from her front had her neck and both upper arms in the ground for half a second. Its elbows, hands, knees and feet went over the ground as meant.
+A   as it is.
+U   pick 2's S (every bone goes on from where it was last frame; an upper arm round by the body's outside and front; elbows, hands and fingers over the ground until the hips are up, knees and feet while the lying pose goes
+    over) AND THE TRUNK: the hips' middle at least 8 cm over the ground (lifted by what they lack), then the back bent up from the waist until the neck's joint (6.5 cm) and both shoulders' (4.5 cm) are over it, then the
+    neck until the head's joint is (5 cm). Each is less than what the fallen body's own shape holds it at (the ragdoll's: 13, 14 and 5 cm round the bone), so a body that lies is not lifted.
+UM  U, and a body on its left side gets up by the mirror image of the take (pick 2's SM).
+Everybody, eight falls each, bare-handed, three arms (GetUpThree1..4), on batch 3's own tree 23b0deeb. Read by read_getup3.py.
+Rules, U and UM each against A (1 to 6 as get-up pick 2 had them, the trunk's joints counted in 2 and 4):
+ 1. The falls that fail C1 are at most half of A's.
+ 2. While the lying pose goes over, a joint's middle is under 1 cm over the ground in at most 1 fall in 20, and nowhere more than 3 cm under it.
+ 3. The fastest joint's 98th in 100 is at most half of A's, and the falls with a joint faster than 10 m/s at most a quarter of A's.
+ 4. From there to the end of the getting up a joint of an arm or of the trunk is under 1 cm over the ground in at most 1 fall in 20, and the fastest joint's 98th in 100 at most 1.1 times A's.
+ 5. Six falls seen (ahead, right, left; behind for two women and a man; the game's camera, every 0.1 s): one movement, no part of the body through the ground or through the body, nothing jumps, nobody rolls over for no reason.
+ 6. For UM alone: of the falls that lie on the left side, no more fail C1 than in U, and their fastest joint's middle one is no faster than in U.
+ 7. The trunk (neck, both shoulders, chest, hips, head): from the first frame to the last its lowest joint is under 3 cm over the ground in at most 1 fall in 20.
+UM holds all: UM into batch 4. UM fails and U holds 1 to 5 and 7: U. Both fail: out. No line is changed after its result is known.
+Not covered here, as before: a fighter told to come up into a crouch gets the take that lies face down (rise_crouch) however the body lies; nobody in these falls crouches.

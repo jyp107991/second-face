@@ -17,7 +17,11 @@ namespace SecondFace.Game.People
     {
         /// <summary>How far a joint's middle stays over the ground (m): what lies round it on a body.</summary>
         public const float Elbow = 0.045f, Wrist = 0.03f, Finger = 0.012f, Knee = 0.055f, Ankle = 0.05f, Toe = 0.015f;
-        private Animator _a; private Ragdoll _rag; private Transform[] _arms, _legs; private Transform _hips;
+        /// <summary>The same for the trunk: the shoulder's joint, the neck's, the head's (the foot of the skull) and the hips' middle; each less than what the fallen body's own shape keeps it at, so nothing lifts a body that lies.</summary>
+        public const float Shoulder = 0.045f, Neck = 0.065f, Skull = 0.05f, Hip = 0.08f;
+        /// <summary>TEMP get-up pick 3 (docs/qa/picks/getup3.txt): the trunk is kept over the ground too.</summary>
+        public static bool PickTrunk;
+        private Animator _a; private Ragdoll _rag; private Transform[] _arms, _legs; private Transform _hips, _lean, _neck, _skull;
         private Vector3 _at, _up = Vector3.up; private bool _moved; private float _since;
 
         public void OnRebase(Vector3 d) => _at += d;
@@ -31,6 +35,13 @@ namespace SecondFace.Game.People
                 Transform B(HumanBodyBones b) => _a.GetBoneTransform(b);
                 _arms = new[] { B(HumanBodyBones.LeftUpperArm), B(HumanBodyBones.LeftLowerArm), B(HumanBodyBones.LeftHand), B(HumanBodyBones.LeftMiddleDistal), B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), B(HumanBodyBones.RightMiddleDistal) };
                 _legs = new[] { B(HumanBodyBones.LeftUpperLeg), B(HumanBodyBones.LeftLowerLeg), B(HumanBodyBones.LeftFoot), B(HumanBodyBones.LeftToes), B(HumanBodyBones.RightUpperLeg), B(HumanBodyBones.RightLowerLeg), B(HumanBodyBones.RightFoot), B(HumanBodyBones.RightToes) };
+            }
+            if (_lean == null)
+            {
+                // (the trunk's first bone above the legs: Biped's thighs hang from its Spine, and turning that would swing them)
+                var thigh = _a.GetBoneTransform(HumanBodyBones.LeftUpperLeg);
+                foreach (var b in new[] { HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest }) { var t = _a.GetBoneTransform(b); if (t != null && (thigh == null || !thigh.IsChildOf(t))) { _lean = t; break; } }
+                _neck = _a.GetBoneTransform(HumanBodyBones.Neck); _skull = _a.GetBoneTransform(HumanBodyBones.Head);
             }
             _at = at; _up = up.y > 0.7f ? up.normalized : Vector3.up; _since = 0f; enabled = true;
         }
@@ -69,10 +80,25 @@ namespace SecondFace.Game.People
             if (t != null) Lift(c, t, tip);
         }
 
+        /// <summary>The trunk over the ground: the hips lifted by what they lack, then the back bent up from the waist until the neck and both shoulders are clear, then the neck until the head is.
+        /// The hips' turn goes over by its share a frame and carried the chest and the shoulders with it through the ground (a woman getting up from her front: neck and both upper arms gone for half a second).</summary>
+        private void Trunk()
+        {
+            if (_hips != null) { var lack = Hip - Over(_hips.position); if (lack > 0f) { _hips.position += _up * lack; _moved = true; } }
+            if (_lean == null) return;
+            for (var pass = 0; pass < 2; pass++)
+            {
+                if (_neck != null) Lift(_lean, _neck, Neck);
+                for (var i = 0; i < 8; i += 4) if (_arms[i] != null) Lift(_lean, _arms[i], Shoulder);
+            }
+            if (_neck != null && _skull != null) Lift(_neck, _skull, Skull);
+        }
+
         /// <summary>The limbs over the ground, as the pose stands now.</summary>
         public void Keep()
         {
             _moved = false;
+            if (PickTrunk) Trunk();
             for (var i = 0; i < 8; i += 4) Limb(_arms, i, Elbow, Wrist, Finger);
             if (_rag != null && _rag.Blending) for (var i = 0; i < 8; i += 4) Limb(_legs, i, Knee, Ankle, Toe);
         }
