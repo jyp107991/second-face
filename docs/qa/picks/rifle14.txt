@@ -17,3 +17,6 @@ Read 2026-12-26 10:10Z. Rule 1 HOLDS over the 79 (24,968 cells an arm: PSW and P
 Rule 3 HOLDS (TheGripThirteen: the bolt rifle PS 2.01, PSW 2.04, PSV 2.05 cm; the carbine 1.51, 1.55, 1.56. The 5.8 cm that prompted this pick did not come back with PSW either: what
 moved it that once is not known). Rule 2 was NOT READ: the parts play the slip out of the aim for today's arm and the arms with the ready's turn only (pick 13's list), so none of the
 three arms here had it. FourteenSlip_1 and _2 play it for all three, the rule as it was registered; PSV goes in when it holds.
+
+Read 2026-12-26 11:15Z. Rule 2 HOLDS over the 79 (FourteenSlip_1 and _2, runs 51935783712 and 51935959284): the slip out of the aim, C1 p98 deeper than 0.5 cm: PS 17 people (the worst
+4.2 cm), PSW 0, PSV 0. All three rules hold: PSV takes w's place in batch 3.
