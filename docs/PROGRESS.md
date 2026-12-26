@@ -42,7 +42,9 @@ waiver row for every key worse than main's verdict; (5) `new_states.md`'s number
 frames, frames in which one move goes over into the next. Written down before measured (`docs/qa/motion_calibration.md` §15 there), landed by itself, the count by the old reading beside the new.
 **Then batch 4** on `wip/flat-shoes`, by `docs/qa/batch4_rules.md` there: flat shoes, a landed foot that stands (J, W), the women's crouch set down where they will stand (K2 is out by its rules; `wip/pick-feet8`, K3 and the hips' room R, on trial), a man
 upright with the club (`wip/pick-club3`: UT holds its rules, in), the pose held while time stands still (`People/Standstill.cs`), and next the long gun's ready turned onto its actor (158 cells; to be tried
-again as pick 16 on that tree), the men's captured punches (`wip/pick-fists3`, 108 cells; half the men read: all rules hold), the getting up (`wip/pick-getup1`). **Every picture of a trial taken with the time stopped shows the recording's
+again as pick 16 on that tree), the getting up (`wip/pick-getup1`, on trial). The men's captured punches are in it (fists3: its rules hold on all 54 men, the second with nothing to spare; a man's reach and angle with bare
+hands are read again by `StepInPlayTests` before it lands), and so are the crowd's faces apart (V82). Its generated files are all to be built again. **No batch owns yet** the women's feet after a throw (F4, F3w: some 100 cells left under
+the three limits); the cause is being read frame by frame (`wip/pick-athrow`, `AfterThrowWatch`). **Every picture of a trial taken with the time stopped shows the recording's
 feet, not the game's** (V87): draw with `PlacesPlayTests.Shot` while time runs.
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
