@@ -1,0 +1,21 @@
+FEET PICK 16: THE WOMEN'S WAY OUT OF COVER, ITS CONTACTS READ ON EVERY FRAME (written 2026-12-26 22:37Z, before any run of it; the last trial of this form)
+
+Pick 15 (feet15.txt): ESRU closed 109 foot slides of 109 and is out by its rule 4: 7 cells of other measures opened where 5 may, all C1, five of them in a blow, a block, a throw or a getting up, where nothing of ESRU is at work.
+The gate reads the drawn body (C1, WG, GH) on every seventh frame, 16 to 43 readings a state. ESRU's way up is 0.62 s shorter, so every state after it is read on other frames of the same movement. One form against itself, begun at another
+ time, opened 4 such cells and closed 7. That reading cannot say whether ESRU puts an arm into a body or not.
+
+WHAT IS CHANGED, and nothing else: in both forms the drawn body is read on EVERY frame (MotionProbe.BakeHz, for this trial alone; the gate and its limits stay as they are). It is the stricter reading: a contact between two samples is seen
+ in A and in ESRU alike.
+A      batch 4's own women as built (flat shoes; the men's D, N, T, J, W(feet), UT, H, V in).
+ESRU   A with pick 15's down, new way up and up-and-over.
+All 25 women, every state. A cell counts as opened or closed as before (A holds and ESRU fails; A fails and ESRU holds).
+
+RULES, pick 15's lines 1 to 5 as they stand, word for word, for ESRU alone:
+ 1. of the F4 cells failing in cover_up (every weapon) at least 3 in 4 close;
+ 2. of the F4 cells failing in cover (every weapon) and crouch:rifle at least 3 in 4 close;
+ 3. in F1, F2, F3w, F4, K1 and Kb no more than one cell opens for every eight that close, and in no one state and measure on more than 2 people;
+ 4. no more than 5 cells of all the other measures open;
+ 5. the four women's pictures and their hips' height frame by frame, taken anew on batch 4's people.
+All hold: ESRU into batch 4. One fails: ESRU is out for good, and there is no pick 17 of it. If rule 4 fails here the contacts are ESRU's own, and what comes next begins with them.
+Read once. SRU is out by pick 15 and does not come back.
+NOT ASKED TO EXCUSE PICK 15: it failed as registered. This asks its question again with a reading that can answer it.
