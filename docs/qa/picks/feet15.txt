@@ -29,3 +29,14 @@ RULE 5 READ (run 52012836767, 568 pictures and the hips' height frame by frame; 
  jumps, none stands across the other. SRU and ESRU cannot be told apart by eye.
  Seen beside it, in both forms, and no line of rule 5's: the pistol woman's gun hand goes from one side of her knee to the other and back while she holds (pictures 8 to 12 and 32 to 36), a tenth of a second apart.
  It is the hand that jumps round the body (V75), which way pick 2's W is for; this pick does nothing for it and does not count it as mended.
+
+RULES 1 TO 4 READ over all 25 women, 12,007 cells an arm (runs 52013032775, 52013228977, 52013424329; written 2026-12-26 22:34Z):
+ ESRU  failing 350 to 237; 125 closed, 12 opened. 1 HOLDS (46 of 46 in cover_up). 2 HOLDS (63 of 63). 3 HOLDS (114 closed, 5 opened, 2 people at the most). 4 FAILS: 7 opened, 5 allowed, all C1.
+ SRU   failing 350 to 317; 92 closed, 59 opened. 2 FAILS (40 of 63). 3 FAILS (54 opened, 15 people in one state). 4 holds (5).
+BOTH ARE OUT, as written above. The line is not moved.
+What the seven are: strike2:club2 (Female_Adult_14, Female_Adult_08), strike:melee and cover:pistol (Female_Adult_15), dodge:club2_block (Sports_Female_02), throw_more:club2 (Medical_Female_03), rise:unarmed (Medical_Female_01). The first four
+ open in SRU with the same numbers. Nothing of the form is at work in a blow, a block or a throw. The gate reads C1 on every seventh frame, 16 to 43 readings a cell, so that one of them decides it; the new way up is 0.62 s shorter, and every state after it
+ is read on other frames of the same movement. A against A2, one form begun at two times, opens 4 and closes 7 such cells by itself. In the same reading ESRU closes 11 of C1.
+ So rule 4 asked of 25 women what this reading cannot tell apart from nothing. That is said here and excuses nothing.
+WHAT COMES NEXT, feet pick 16, registered in a file of its own before it is run, and the last of this form: ESRU against A on batch 4's own people (flat shoes), with C1 read on EVERY frame in both, which can speak against it as well as for it, and these
+ same lines 1 to 5.
