@@ -942,6 +942,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(3600000)]
         public IEnumerator CrouchSevenSeen() => Fixed(Seen("crouch7", new[] { "A", "T" }.Select(m => (m, (System.Action)(() => CrouchSevenArm(m)))).ToArray(),
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("down", "Female_Adult_04", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)), ("down", "Business_Female_02", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)),
                 ("down", "Medical_Female_03", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)), ("down", "cap_Fire_Male_07n", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)) }));
 
         private static readonly List<string> OldC1Fails = new();

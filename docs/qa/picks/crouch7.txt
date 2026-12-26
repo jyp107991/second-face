@@ -1,0 +1,22 @@
+CROUCH PICK 7: A CROUCHED FOREARM KEEPS THE SAME AIR OVER THE TOP OF A THIGH AS EVERYWHERE ELSE (registered 2026-12-26 18:42Z, after the record below and before any run on the whole cast)
+
+The record (CrouchWhy, run 51987275659: six people in one row, the same on both arms of the trial). Where the gate reads a sleeve or a forearm in the body in the rifle's crouch, it is the gun arm's
+forearm on the top of the right thigh for five of the six (for the sixth the other forearm on the other thigh, whose rule had no clear way and said so). The arm's rule called that way clear in those very
+frames: 0.1 to 0.3 cm to spare by its own reckoning, while the drawn forearm was 0.3 to 1.2 cm in. The cause is in the rule: a crouched arm's point over the top of a thigh may stand AT the thigh's
+surface, where everywhere else on the body it keeps 9 mm (3 for the skin, 6 for what moves between the reckoning and the drawing). What moves is the same there, so it goes in.
+
+T  Over the top of a thigh the crouched held arm keeps the same 9 mm. Nothing else changes.
+On the six people the deepest reading of the crouch, A and T, in cm: 1.16 and 0; 0.63 and 0.17; 0.72 and 0; 0.30 and 0; 0.55 and 0.24; 0.27 and 0. Arm frames with no way clear rose from 18 to 34 of 360, hops fell
+from 26 to 20. One cell opened, C1 in combat:rise:unarmed, a getting up from a fall as the physics ends it.
+
+On all 79, batch 3's own people, the fight alone, every weapon, A and T, four parts. States: those with a weapon in the hands; the bare-handed ones are reported beside and decide nothing (as in pick 6, for its
+reason: they follow a fall, and no two falls end alike).
+Rules, T against A:
+ 1. C1 in combat:crouch:rifle fails for nobody.
+ 2. The people whose deepest reading of C1 in combat:crouch:rifle is over 0.5 cm are at most half as many as in A. (The gate lets one frame in fifty over 0.5 pass, and which frame it reads turns on where a person
+    stands in the row: the same woman passed here and failed in the row of the verdict.)
+ 3. It opens no more than one cell in any one state and measure, none in combat:ready:rifle nor in any combat:crouch state, and no more than 5 in all.
+ 4. The elbow does not hop: at most a tenth more often than in A.
+ 5. Four people seen going down with the rifle and staying down (every 0.1 s, before and after, the game's camera): the hands stay on the gun, the forearm lies on or just over the thigh and does not float, nothing jumps.
+All hold: T is batch 3's (and batch 4's). One fails: T is out in this form, and batch 3 waits.
+To lose no hours the batch's whole-cast verdict is run with T in it at the same time. If T falls here, that verdict is void.
