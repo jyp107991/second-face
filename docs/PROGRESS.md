@@ -40,8 +40,6 @@ crouches with a rifle. The held gun arm's way (R) did not mend it (crouch pick 6
 `docs/qa/picks/crouch7.txt`): the arm's rule let a crouched forearm stand at the very top of the thigh, with none of the 9 mm it keeps everywhere else. With that air given (T) the deepest reading of six people falls from 1.16 cm to 0.24.
 T holds its five rules on all 79 (read 2026-12-26), so **the whole-cast verdict of `wip/batch3` 23b0deeb, run 51992488879, counts** (it ends about 22:50Z); (3) read it by `docs/qa/batch3_rules.md` and `cloth3.txt`; (4) a
 waiver row for every key worse than main's verdict; (5) `new_states.md`'s numbers; (6) land it by `gate_ratchet.mjs`.
-**Then the measure batch of three limits** on `wip/measure-steps` (the owner, 12-26: "apply best practice"): the elbow in a punch from 56 captured karate takes, a step's first five and last three
-frames, frames in which one move goes over into the next. Written down before measured (`docs/qa/motion_calibration.md` §15 there), landed by itself, the count by the old reading beside the new.
 **Then batch 4** on `wip/flat-shoes`, by `docs/qa/batch4_rules.md` there: flat shoes, a landed foot that stands (J, W), (the women's crouch set down where they will stand is out for good: K, K2 and K3 each missed their own rules, `docs/qa/picks/feet8.txt` on `wip/pick-feet8`), the women's feet after a throw (`wip/pick-feet9`: the standing foot keeps its heading until it steps, holds on all 25 women, the men being read; leaving the throw early is out; `wip/pick-feet12`: the first foot out of a throw lands wide, on trial), the feet going down into cover and coming up out of it (`wip/pick-feet11`,
 on trial: the crossfade turned the standing foot 20 to 40 degrees on the floor just before it stepped, so it keeps its heading until it steps; pick 10 is out), the hands' air at the club upright (`wip/pick-club3`: UT holds its
 rules, in), the pose held while time stands still (`People/Standstill.cs`, in), the men's captured punches (`wip/pick-fists3`: hold on all 54 men, in), a man's parry with the off arm in his guard (`wip/pick-parry1`: the pictures hold, the
@@ -49,6 +47,8 @@ numbers running), the getting up over the ground (`wip/pick-getup3`, on trial; p
 more on any of the 79; the whole gate with it running), and two records of what is left of the body contacts in fights: the held arm no plane of the elbow clears (`wip/pick-elbow1`) and the arms that hold nothing
 (`wip/pick-free1`). Then the long gun's ready turned onto its actor (158 cells; to be tried again as pick 16 on that tree). **Every picture of a trial taken with the time stopped shows the recording's
 feet, not the game's** (V87): draw with `PlacesPlayTests.Shot` while time runs.
+**After batch 4, the measure batch of three limits** on `wip/measure-steps` (the owner, 12-26: "apply best practice"): the elbow in a punch from 56 captured karate takes, a step's first five and last three
+frames, frames in which one move goes over into the next. Written down before measured (`docs/qa/motion_calibration.md` §15 there), landed by itself, the count by the old reading beside the new. (Batch 4 goes first: the waiver F2 combat:throw is due at the second verdict from main's, and batch 4's flat shoes are its mend.)
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
