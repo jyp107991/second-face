@@ -46,7 +46,7 @@ namespace SecondFace.Game.World
         public Transform Eye;
         public System.Func<bool> Peopled;
         /// <summary>The way round's lines so far, its header first, and whether it was gone to its end.</summary>
-        public readonly List<string> Lines = new() { "place,hour,came_in_s,mean_ms,worst_ms,draws,memory_mb,graphics_mb,managed_mb" };
+        public readonly List<string> Lines = new() { "place,hour,came_in_s,mean_ms,worst_ms,draws,memory_mb,graphics_mb,managed_mb,draws_least,people" };
         public bool WentRound { get; private set; }
 
         /// <summary>The ground, the props and the town are in round Shale and the tour is running.</summary>
@@ -62,6 +62,8 @@ namespace SecondFace.Game.World
             public float Pitch, Yaw, Distance, Spin;
             public readonly List<float> Frames = new();
             public double Draws;
+            /// <summary>The fewest calls of any of its frames: the view's own. The sky's cube, made anew when the hour jumps, adds some ninety to a few.</summary>
+            public long Least = long.MaxValue;
             public string Result;
         }
 
@@ -168,11 +170,14 @@ namespace SecondFace.Game.World
                     yield return null;
                     if (t < PlaceSeconds * 0.25f && v.Frames.Count == 0) continue;
                     v.Frames.Add(Time.unscaledDeltaTime * 1000f);
-                    if (_draws.Valid) v.Draws += _draws.LastValue;
+                    if (_draws.Valid) { v.Draws += _draws.LastValue; if (_draws.LastValue > 0 && _draws.LastValue < v.Least) v.Least = _draws.LastValue; }
                 }
+                // (the people in the picture: each is a few calls, and as many again in the sun's map)
+                var people = FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None).Where(q => q.isVisible).Select(q => q.GetComponentInParent<Animator>()).Where(a => a != null).Distinct().Count();
                 const double mb = 1024.0 * 1024.0;
-                Lines.Add(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2:0.0},{3:0.0},{4:0.0},{5:0},{6:0},{7:0},{8:0}", id, hour, came, v.Frames.Average(), v.Frames.Max(), v.Draws / v.Frames.Count,
-                    Profiler.GetTotalAllocatedMemoryLong() / mb, Profiler.GetAllocatedMemoryForGraphicsDriver() / mb, Profiler.GetMonoUsedSizeLong() / mb));
+                Lines.Add(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2:0.0},{3:0.0},{4:0.0},{5:0},{6:0},{7:0},{8:0},{9},{10}", id, hour, came, v.Frames.Average(), v.Frames.Max(), v.Draws / v.Frames.Count,
+                    Profiler.GetTotalAllocatedMemoryLong() / mb, Profiler.GetAllocatedMemoryForGraphicsDriver() / mb, Profiler.GetMonoUsedSizeLong() / mb,
+                    v.Least == long.MaxValue ? 0 : v.Least, people));
             }
             File.WriteAllLines(Path.Combine(Application.persistentDataPath, "tour.csv"), Lines);
         }

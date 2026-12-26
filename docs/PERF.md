@@ -83,6 +83,14 @@ Views over the budget: draws 27, lights 16.
   335 MB is what is expected of one, but Vulkan is what a phone runs: this line is to be read on the first real phone.
 - The measuring tour round the whole country (`-tour-everywhere`, the emulated phone alone) writes tour.csv: every place by day and by night
   with its people, the memory at each, and Shale's before and after.
+- Its first whole round (2026-12-26, the app of 987bac43, 91 places twice each, no crash on either phone): PSS (Vulkan) 1,233 MB before it, 1,763 after,
+  the last quarter of an hour within 25 MB, so it settles. Shale at the end held 209 MB more than at the start by Unity's own count on Vulkan and 180 on
+  OpenGL ES (graphics 253 and 134 of it). What is kept by design: every kind of prop once met with the pool of its copies (`ScatterSpawner`), the people's
+  skin and soles (`BodySkin`, `SoleSkin`), the portraits. Not told apart yet: `DebugOverlay.Weigh` before and after would.
+- Draws on that round, with the people: the middle view 103 (Vulkan, Mid) and 99 (OpenGL ES, Low); 41 of 184 looks over 150 on one of the two phones, 14 on
+  both, the most 277. The same places without people are 137 at the most (`PlacesPlayTests`). The round's number was the mean of three to twenty frames after
+  the hour had jumped, when the sky's cube is made anew (some ninety little calls a frame for a few frames), so it says too much; the tour now writes the
+  least of a look's frames and how many people were in it (`draws_least`, `people`). To be read on the next round before anything is thinned.
 
 ## Starts
 Seventy-five starts from the app's scene to a walk begun (`StartsTests`, 2026-12-22, a server without a graphics card): none stood still.
