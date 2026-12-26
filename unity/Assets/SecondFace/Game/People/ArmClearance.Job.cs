@@ -300,6 +300,20 @@ namespace SecondFace.Game.People
                     Back(upper, lower, from, to, 2); SetRot(hand, h0);
                     ReachArm(first, upper, lower, hand, wrist, rot, q, bestDeg);
                     deg = bestDeg; deep = best;
+                    // (a hold on its way, 2026-12-26) A hold coming on or going off is a blend of two poses, each clear of the body; the way between them
+                    // need not be, and no plane of the elbow clears it: a woman taking her long gun back after a throw had her elbow 1.5-2.5 cm in her
+                    // side for two to four frames (docs/COMBAT_ROOT_CAUSE.md 27). Until the hand is on its grip the arm gives way as any other does,
+                    // less and less over the last quarter.
+                    if (q.W < 0.9999f)
+                    {
+                        var share = CM.Clamp01((1f - q.W) * 4f);
+                        for (var pass = 0; pass < 3; pass++)
+                        {
+                            var r = SkinNeed(upper, first);
+                            if (r.x <= 0.01f) break;
+                            TurnArm(upper, first, r.x * share, r.yzw);
+                        }
+                    }
                 }
                 var o = OHeld + side * 4;
                 OutF[o] = tried; OutF[o + 1] = deg; OutF[o + 2] = found ? 1f : 0f; OutF[o + 3] = deep * 100f;
