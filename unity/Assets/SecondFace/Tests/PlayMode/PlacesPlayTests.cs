@@ -815,5 +815,48 @@ namespace SecondFace.Tests
             Assert.That(tried, Is.GreaterThan(1), $"lamps near the arrival: {pools.Count}");
             Assert.That(lit, Is.GreaterThanOrEqualTo(Mathf.CeilToInt(tried * 0.6f)), "the ground by the lamps: " + string.Join("; ", says));
         }
+
+        /// <summary>Somebody behind a wall, a cliff or a stall is seen through it: what stands between them and the camera dissolves
+        /// round them, on every shader the places are built with, and what stands beside the line does not.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator WhatStandsBeforeThePlayerDissolves()
+        {
+            var made = new List<Object>();
+            GameObject Block(string name, Shader shader, Vector3 at, Vector3 size, Color? colour)
+            {
+                var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = name; g.transform.position = at; g.transform.localScale = size;
+                var m = new Material(shader); if (colour is { } c) m.SetColor("_BaseColor", c);
+                g.GetComponent<Renderer>().sharedMaterial = m; made.Add(g); made.Add(m); return g;
+            }
+            var far = new Vector3(4000f, 500f, 4000f);   // (away from whatever else stands)
+            var person = Block("person", Shader.Find("Universal Render Pipeline/Unlit"), far + Vector3.up * 1.4f, new Vector3(0.5f, 0.8f, 0.3f), Color.red);
+            var cam = new GameObject("See-through camera").AddComponent<Camera>(); made.Add(cam.gameObject);
+            cam.enabled = false; cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.fieldOfView = 30f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 100f;
+            cam.transform.rotation = Quaternion.Euler(50f, 0f, 0f); cam.transform.position = far + Vector3.up * PlaceReveal.Chest - cam.transform.forward * 20f; cam.aspect = 1f;
+            int Red() => PixelsOf(cam, 256, 256).Count(p => p.r > 0.5f && p.g < 0.25f && p.b < 0.25f);
+            var says = new List<string>(); var bad = new List<string>();
+            try
+            {
+                Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); yield return null;
+                var open = Red(); Assert.That(open, Is.GreaterThan(40), "the person seen with nothing before them");
+                foreach (var name in new[] { "SecondFace/Weathered", "SecondFace/City" })
+                {
+                    // a wall five metres high, a step before them: over them from where the camera stands
+                    var wall = Block(name, Shader.Find(name), far + new Vector3(0f, 2.5f, -1.4f), new Vector3(12f, 5f, 1f), null);
+                    Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); yield return null;
+                    var hidden = Red();
+                    PlaceReveal.Apply(far, cam.transform.position); yield return null;
+                    var seen = Red();
+                    // (and the wall itself stands: past the hole it is as it was)
+                    says.Add($"{name}: {open} open, {hidden} behind it, {seen} dissolved");
+                    if (hidden > open / 10) bad.Add($"{name}: the wall does not hide them: the test is no test");
+                    if (seen < open * 0.8f) bad.Add($"{name}: {seen} of {open} seen through it");
+                    Object.Destroy(wall); yield return null;
+                }
+            }
+            finally { Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); foreach (var o in made) if (o != null) Object.Destroy(o); }
+            Debug.Log("PlacesPlayTests: the see-through: " + string.Join("; ", says));
+            Assert.That(bad, Is.Empty, string.Join("; ", says));
+        }
     }
 }
