@@ -1,0 +1,22 @@
+FEET PICK 5: THE WOMEN'S FEET SET DOWN IN THE CROUCH AS THEY WILL STAND (registered 2026-12-26, before any run)
+
+Pick 4 (feet4.txt) is decided: J (a landed foot stands) closed 80 cells and opened 8 in one state and measure (yield:unarmed F4, men, one frame each over
+the 2 %); FJ the same; both fail rule 2, and F its own line. Its rule for that case: "out, and the clip's own swivel is taken out of the captured take instead
+(the feet's record says they stand all through it)". This is that.
+
+The take (crouch_down_f_accad, ACCAD Female1 A07), read from the baked yaws: the left foot turns 22 degrees out and the right 21-25 in the first 0.8 s of 3.3,
+on the balls of both feet, then neither moves. It is the only take of a way down whose feet stand all through and turn; the men's is another take.
+The mend (Fighter.Settle): in that state each foot has the heading it ends at from the first frame, turned about its ball, the ankle and the leg after it;
+the places the crossfade's carry and steps go to are turned with it (PlantAt), and the standing foot keeps its heading through the crossfade (mend 1b's rule).
+Nothing else reads it: no other state, no man.
+
+Arms, on batch 3 (wip/batch3 73784e5c), the fight alone, every weapon, all the women in three parts: A batch 3 as it is; K the mend; A2 as A again (any cell that
+differs between A and A2 is left out of the reading).
+
+Rules, K against A over all the women (pick 4's, unchanged):
+ 1. At least 10 in 14 of the F4 cells failing in crouch:rifle close.
+ 2. In the measures of feet and knees (F1, F2, F3w, F4, K1, Kb) it closes, over every state, at least five times what it opens, and opens nothing for more than
+    2 people in any one state and measure.
+ 3. No other measure opens more than 5 cells in all.
+ 4. Two women seen going down (every 0.1 s, the game's camera, before and after): no foot jumps, neither knee folds inward.
+All hold: K goes into batch 4. 1 to 3 hold and 4 does not, or 1 or 2 fails: out, and the crouch's cells stay as they are, named, for a better take.
