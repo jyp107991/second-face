@@ -24,3 +24,8 @@ All four hold: P goes into batch 4 (a generate run builds its tables). One fails
 THE PICTURES (run 51995271591, three men parrying twice, 40 pictures each of A and P; read 2026-12-26 19:45Z, before any of the numbers).
 Rule 4 HOLDS. The blade's arm goes the way it went. The off hand stays up before the shoulder where it dropped and hung away from him before; it touches neither the blade nor the body in any of the pictures of the
 block itself, looked at enlarged. From one picture to the next no more changes in P than in A (at most 10.7, 12.0 and 9.7 against 10.7, 12.3 and 9.7).
+
+THE NUMBERS (runs 51994856158 and 51995066777, all 54 men, 49,896 cells; against fists3a 1 and 2; read 2026-12-26 21:12Z).
+Rule 1 HOLDS: A2 in strike:melee_block closes on 54 of 54. Rule 2 HOLDS: no other cell of strike:melee_block opens. Rule 3 HOLDS: 1 cell opens in the rest (Male_Adult_09 rise:unarmed_b C1); 5 others close there.
+904 failing before, 846 after. The more bent elbow is 105 degrees at the 2nd percentile and 118 at the 98th over all the men, inside the limits decided on 2026-12-26 (100.4 to 149.3) and those before them (83.9 to 140.5).
+ALL FOUR RULES HOLD: P goes into batch 4.
