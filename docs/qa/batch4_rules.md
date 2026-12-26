@@ -72,7 +72,7 @@ Out on trial, each by rules written before its runs, to join when it holds (docs
 | feet 12, O | the first foot out of a throw lands wide | after_throw F3w, the women | wip/pick-feet12 |
 | way 1, W | a hand keeps the way round the body it took | none (V75: a hand that jumps up to 40 cm) | wip/pick-way1 |
 | parry 1, P | a man parries with the off arm in his blade guard | A2 in strike:melee_block (measure batch 2) | wip/pick-parry1 |
-| get-up 3 | a body gets up over the ground, trunk and all (pick 2 is out: her neck and shoulders went under) | rise C1, V85 | wip/pick-getup3 |
+| get-up 4 | a body gets up over the ground, trunk and all, its arms going with the trunk and keeping the side they took (picks 2 and 3 are out: the arms went through the trunk and were thrown from side to side) | rise C1, V85 | wip/pick-getup4 |
 
 **The order of the batches, set on 2026-12-26: batch 3, then this one, then the measure batch of the three limits (`wip/measure-steps`).** The waiver F2 combat:throw (three women's heels in a throw, since main's verdict of
 2026-12-26T09:22Z) falls due at the second verdict after it. Batch 3's is the first; this batch's flat shoes are what mends it, so this batch's has to be the second. With the measure batch between them that one would be blocked by it.
