@@ -128,7 +128,7 @@ Shader "SecondFace/Water"
                 half perceptual = 1.0 - _Smoothness;
                 half3 sky = GlossyEnvironmentReflection(R, i.positionWS, perceptual, 1.0h, GetNormalizedScreenSpaceUV(i.positionCS));
                 half3 H = normalize(sun.direction + V);
-                half glint = pow(saturate(dot(n, H)), 380.0) * 6.0 * shadow;
+                half glint = pow(saturate(dot(n, H)), 380.0) * 0.7 * shadow;   // (at 6 a calm canal under the noon sun was white blots with cut edges)
                 half3 spec = sun.color * glint;
 
                 // foam: a thin broken lace where the sea runs up the shore, moving a little; a river's edge barely has any

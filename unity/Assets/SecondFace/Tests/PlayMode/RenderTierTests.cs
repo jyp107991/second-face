@@ -51,6 +51,7 @@ namespace SecondFace.Tests
             Assert.That(((UniversalRendererData)vulkan.rendererDataList[0]).renderingMode, Is.EqualTo(RenderingMode.ForwardPlus));
             Assert.That(((UniversalRendererData)gles.rendererDataList[0]).renderingMode, Is.EqualTo(RenderingMode.Forward));
             Assert.That(vulkan.useSRPBatcher && gles.useSRPBatcher, Is.True);
+            foreach (var p in new[] { vulkan, gles }) Assert.That(((UniversalRendererData)p.rendererDataList[0]).copyDepthMode, Is.EqualTo(CopyDepthMode.AfterOpaques), "the lamps' light reads the depth among what is see-through");
             // (both grade the picture: without the package's data a renderer draws no tone mapping and no grade, silently, and every
             // picture the tests took showed nights a phone draws nearly black as grey, to 2026-12-22)
             foreach (var p in new[] { vulkan, gles }) Assert.That(((UniversalRendererData)p.rendererDataList[0]).postProcessData, Is.Not.Null, p.name + ": the look's passes");

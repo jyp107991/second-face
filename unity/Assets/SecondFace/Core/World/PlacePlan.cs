@@ -78,20 +78,29 @@ namespace SecondFace.Core.World
             public readonly List<Opening> Gates = new();
             public float Length => (float)Math.Sqrt((Bx - Ax) * (Bx - Ax) + (Bz - Az) * (Bz - Az));
 
-            /// <summary>The stretches of wire (each middle and length along the fence, from its first end), in pieces of about
-            /// <paramref name="piece"/> metres: all of it but the gates, which stand open over their whole width wherever they fall.</summary>
-            public IEnumerable<(float At, float Length)> Panels(float piece = 2f)
+            /// <summary>What of it stands between its gates (metres along it from A): the gates stand open over their whole width
+            /// wherever they fall. Its cover is laid by these, its wire by <see cref="Panels"/>.</summary>
+            public List<(float From, float To)> Stretches()
             {
+                var list = new List<(float, float)>();
                 var from = 0f; var len = Length;
                 foreach (var g in Gates.OrderBy(g => g.At).Append(new Opening { At = len, Width = 0f }))
                 {
                     var to = Math.Min(len, g.At - g.Width / 2);
-                    if (to - from > 0.1f)
-                    {
-                        var n = Math.Max(1, (int)Math.Round((to - from) / piece));
-                        for (var i = 0; i < n; i++) yield return (from + (to - from) * (i + 0.5f) / n, (to - from) / n);
-                    }
+                    if (to - from > 0.1f) list.Add((from, to));
                     from = Math.Max(from, g.At + g.Width / 2);
+                }
+                return list;
+            }
+
+            /// <summary>The panels of its wire (each middle and length along the fence, from its first end), in pieces of about
+            /// <paramref name="piece"/> metres, over all its <see cref="Stretches"/>.</summary>
+            public IEnumerable<(float At, float Length)> Panels(float piece = 2f)
+            {
+                foreach (var (from, to) in Stretches())
+                {
+                    var n = Math.Max(1, (int)Math.Round((to - from) / piece));
+                    for (var i = 0; i < n; i++) yield return (from + (to - from) * (i + 0.5f) / n, (to - from) / n);
                 }
             }
         }
@@ -189,6 +198,10 @@ namespace SecondFace.Core.World
             var tiles = Halves(room);
             return Join(tiles.Select(k => k >= 0).ToArray());
         }
+
+        /// <summary>Whether a room's floor of this kind is drawn as laid ground is (slabs, stains, the worn way): one sheet a surface at the top of the
+        /// room's slab, which has no top of its own there (two floors a hair apart cut through each other in great angular patches).</summary>
+        public static bool Sheeted(string floor) => floor is "concrete" or "tile" or "metal" or "wood" or "grate" or "rubble" or "dirt" or "sand";
 
         /// <summary>A room's floor as the map lays it: the same rectangles, each of one kind (lanes of tile through rough ground,
         /// a grating beside a pit). Where water stands in the room there is "water" and no floor; a dry edge goes round it at the
@@ -698,7 +711,8 @@ namespace SecondFace.Core.World
             }
         }
 
-        private static (float Chance, float Width, float Sill, float Top) WindowOf(string kind) => kind switch
+        /// <summary>A wall's windows by its kind: how often one stands where it may, its width, its sill and its top over the floor.</summary>
+        public static (float Chance, float Width, float Sill, float Top) WindowOf(string kind) => kind switch
         {
             "adobe" => (0.55f, 0.8f, 1.1f, 1.9f),
             "brick" => (0.7f, 1.0f, 0.9f, 2.0f),

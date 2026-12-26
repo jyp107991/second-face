@@ -68,7 +68,7 @@ namespace SecondFace.Core.World
                 var tile = (I: (int)((area.X + plan.Width / 2) / PlacePlan.Tile), J: (int)((plan.Depth / 2 - area.Z) / PlacePlan.Tile));
                 var room = plan.RoomAt[Math.Clamp(tile.J, 0, plan.Rows - 1) * plan.Columns + Math.Clamp(tile.I, 0, plan.Columns - 1)];
                 var floor = room >= 0 ? CityKit.FloorTop(plan.Rooms[room]) : 0f;
-                if (side == 0) { if (room >= 0) Threshold(gate, floor, lamp); else Stairhead(gate, map, plan, lamp, clean); }
+                if (side == 0) { if (room >= 0) Threshold(gate, plan, floor, lamp); else Stairhead(gate, map, plan, lamp, clean); }
                 else Door(gate, plan, side, floor, lamp, clean, city != null);
                 list.Add(gate);
             }
@@ -117,15 +117,32 @@ namespace SecondFace.Core.World
             g.X = alongX ? middle : at; g.Z = alongX ? at : middle; g.W = alongX ? width : 0.5f; g.D = alongX ? 0.5f : width; g.H = h;
         }
 
+        /// <summary>The side a way is entered from: the nearest spawn's.</summary>
+        private static int Open(PlaceExits.Area a, PlacePlan plan)
+        {
+            var spawn = plan.Markers.Where(m => m.Kind == "spawn").OrderBy(m => (m.X - a.X) * (m.X - a.X) + (m.Z - a.Z) * (m.Z - a.Z)).FirstOrDefault();
+            float dx = spawn != null ? spawn.X - a.X : 0, dz = spawn != null ? spawn.Z - a.Z : -1;
+            return Math.Abs(dx) - a.W / 2 > Math.Abs(dz) - a.D / 2 ? dx > 0 ? 2 : 4 : dz > 0 ? 1 : 3;
+        }
+
+        /// <summary>Steps painted on its floor, darker the farther in (the ground is not cut).</summary>
+        private static void Steps(Gate g, int open, float floor, Rgb tint)
+        {
+            var a = g.Area; float ox = open == 2 ? 1 : open == 4 ? -1 : 0, oz = open == 1 ? 1 : open == 3 ? -1 : 0;
+            var deep = ox != 0 ? a.W : a.D; var n = (int)(deep / 0.32f);
+            for (var s = 0; s < n; s++)
+            {
+                var u = deep / 2 - (s + 0.5f) * deep / n;
+                Box(g, "concrete", a.X + ox * u, floor + 0.05f, a.Z + oz * u, ox != 0 ? deep / n - 0.05f : a.W - 0.3f, 0.02f, ox != 0 ? a.D - 0.3f : deep / n - 0.05f, tint * (0.85f - 0.8f * s / n), 0.3f);
+            }
+        }
+
         /// <summary>A stairhead in open ground: three low-walled sides under a canopy, open towards the spawn the way comes back to (its
         /// steps down painted dark on its floor: the ground is not cut).</summary>
         private static void Stairhead(Gate g, MapDef map, PlacePlan plan, Rgb lamp, bool clean)
         {
             var a = g.Area;
-            // the open side: towards the nearest spawn
-            var spawn = plan.Markers.Where(m => m.Kind == "spawn").OrderBy(m => (m.X - a.X) * (m.X - a.X) + (m.Z - a.Z) * (m.Z - a.Z)).FirstOrDefault();
-            float dx = spawn != null ? spawn.X - a.X : 0, dz = spawn != null ? spawn.Z - a.Z : -1;
-            var open = Math.Abs(dx) - a.W / 2 > Math.Abs(dz) - a.D / 2 ? dx > 0 ? 2 : 4 : dz > 0 ? 1 : 3;
+            var open = Open(a, plan);
             var body = clean ? "painted" : "concrete"; var tint = clean ? C(0xeef0ec) : C(0x9a968c); var steel = C(0x3e4042);
             const float h = 2.7f;
             foreach (var side in new[] { 1, 2, 3, 4 })
@@ -140,26 +157,27 @@ namespace SecondFace.Core.World
             Box(g, clean ? "painted" : "tin", a.X, h + 0.06f, a.Z, a.W + 0.7f, 0.12f, a.D + 0.7f, tint);
             float ox = open == 2 ? 1 : open == 4 ? -1 : 0, oz = open == 1 ? 1 : open == 3 ? -1 : 0;
             Tube(g, a.X + ox * (a.W / 2 + 0.36f), h + 0.06f, a.Z + oz * (a.D / 2 + 0.36f), ox != 0 ? 0.07f : a.W * 0.7f, 0.1f, ox != 0 ? a.D * 0.7f : 0.07f, lamp);
-            // the steps, darker the farther in
-            var deep = ox != 0 ? a.W : a.D; var n = (int)(deep / 0.32f);
-            for (var s = 0; s < n; s++)
-            {
-                var u = deep / 2 - (s + 0.5f) * deep / n;
-                Box(g, "concrete", a.X + ox * u, 0.05f, a.Z + oz * u, ox != 0 ? deep / n - 0.05f : a.W - 0.3f, 0.02f, ox != 0 ? a.D - 0.3f : deep / n - 0.05f, C(0x8a867e) * (0.85f - 0.8f * s / n), 0.3f);
-            }
+            Steps(g, open, 0f, C(0x8a867e));
             g.X = a.X; g.Z = a.Z; g.W = a.W; g.D = a.D; g.H = h;
         }
 
-        /// <summary>A way inside a room: its floor edged in warning paint, a lamp at its corner.</summary>
-        private static void Threshold(Gate g, float floor, Rgb lamp)
+        /// <summary>A way inside a room: its floor edged in warning paint, its steps between, a lamp at each of its far corners.</summary>
+        private static void Threshold(Gate g, PlacePlan plan, float floor, Rgb lamp)
         {
-            var a = g.Area; var paint = C(0xd8a020);
+            var a = g.Area; var paint = C(0xb8902c); var open = Open(a, plan);
             foreach (var s in new[] { -1f, 1f })
             {
                 Box(g, "painted", a.X, floor + 0.015f, a.Z + s * (a.D / 2 - 0.12f), a.W, 0.03f, 0.14f, paint, 1f);
                 Box(g, "painted", a.X + s * (a.W / 2 - 0.12f), floor + 0.015f, a.Z, 0.14f, 0.03f, a.D, paint, 1f);
             }
-            Tube(g, a.X, floor + 0.03f, a.Z, 0.5f, 0.04f, 0.5f, lamp);
+            Steps(g, open, floor - 0.02f, C(0x8a867e));
+            float ox = open == 2 ? 1 : open == 4 ? -1 : 0, oz = open == 1 ? 1 : open == 3 ? -1 : 0;
+            foreach (var s in new[] { -1f, 1f })
+            {
+                float x = a.X - ox * (a.W / 2 - 0.12f) + (ox == 0 ? s * (a.W / 2 - 0.12f) : 0), z = a.Z - oz * (a.D / 2 - 0.12f) + (oz == 0 ? s * (a.D / 2 - 0.12f) : 0);
+                Box(g, "metal", x, floor + 0.5f, z, 0.1f, 1f, 0.1f, C(0x3e4042));
+                Tube(g, x, floor + 1.06f, z, 0.12f, 0.12f, 0.12f, lamp);
+            }
             g.X = a.X; g.Z = a.Z; g.W = a.W; g.D = a.D; g.H = 0.1f;
         }
     }

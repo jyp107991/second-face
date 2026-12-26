@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using SecondFace.Core.Content;
+using SecondFace.Core.Inventory;
 using SecondFace.Core.Scene;
 using SecondFace.Core.World;
 using SecondFace.Game;
@@ -81,10 +82,11 @@ namespace SecondFace.Tests
             var catalog = AssetDatabase.LoadAssetAtPath<ScatterCatalog>("Assets/SecondFace/World/ScatterCatalog.asset");
             var details = AssetDatabase.LoadAssetAtPath<DetailSet>("Assets/SecondFace/World/DetailSet.asset");
             var places = AssetDatabase.LoadAssetAtPath<PlaceSet>("Assets/SecondFace/World/PlaceSet.asset");
+            var look = AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/SecondFace/Settings/Look.asset");
             const string manifest = "Assets/SecondFace/Prefabs/places/built.json";
             var built = File.Exists(manifest) ? Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(manifest)) : new Newtonsoft.Json.Linq.JObject();
 #else
-            BiomeLayerSet layers = null; SkyProfile profile = null; ScatterCatalog catalog = null; DetailSet details = null; PlaceSet places = null;
+            BiomeLayerSet layers = null; SkyProfile profile = null; ScatterCatalog catalog = null; DetailSet details = null; PlaceSet places = null; VolumeProfile look = null;
             var built = new Newtonsoft.Json.Linq.JObject();
 #endif
             Assert.That(places, Is.Not.Null, "the place set (Second Face/Build places)");
@@ -102,6 +104,7 @@ namespace SecondFace.Tests
             var cam = new GameObject("Main Camera").AddComponent<Camera>();
             cam.tag = "MainCamera"; cam.fieldOfView = 28f; cam.nearClipPlane = 0.3f; cam.farClipPlane = 3000f;
             cam.clearFlags = CameraClearFlags.Skybox;
+            Look.Apply(cam, look);   // (as the player sees it)
             var nav = new GameObject("WorldNav").AddComponent<WorldNav>();
             var middle = new GameObject("NavCentre").transform;
 
@@ -109,12 +112,54 @@ namespace SecondFace.Tests
             var ids = (ruins ? PlaceWorks.Ruins(world.Layout) : PlaceWorks.Ids).Where(id => only.Length == 0 || only.Contains(id)).ToList();
             if (ids.Count == 0) { Assert.Ignore("none of the places asked for is in this set"); yield break; }
             var wrong = new List<string>();
+#if UNITY_EDITOR
+            // the terrain, the roads, a place's ground, the marks on it, then all that stands there (from 2000 on)
+            var order = new[] { "SecondFace/Terrain/Lit", "SecondFace/Road", "SecondFace/Ground", "SecondFace/Dress Marks" }.Select(n => Shader.Find(n)).ToArray();
+            if (order.Any(q => q == null) || order.Zip(order.Skip(1), (a, b) => a.renderQueue < b.renderQueue).Any(q => !q) || order[^1].renderQueue >= 2000)
+                wrong.Add("the ground is not drawn between the terrain and what stands on it: " + string.Join(", ", order.Select(q => q == null ? "missing" : $"{q.name} {q.renderQueue}")));
+            // a texture that did not load is silent: the shader draws its grey stand-in (the noise of every ground, the sheet of every mark)
+            foreach (var (path, slots) in Directory.GetFiles("Assets/SecondFace/Terrain", "Ground_*.mat").Select(f => (f, new[] { "_BaseMap", "_BumpMap", "_MaskMap", "_NoiseMap" }))
+                         .Concat(Directory.Exists("Assets/SecondFace/Materials/Dress") ? Directory.GetFiles("Assets/SecondFace/Materials/Dress", "DressMarks*.mat").Select(f => (f, new[] { "_Sheet" })) : Enumerable.Empty<(string, string[])>()))
+            {
+                var mat = AssetDatabase.LoadAssetAtPath<Material>(path.Replace('\\', '/')); if (mat == null) { wrong.Add($"{path} is no material"); continue; }
+                foreach (var slot in slots) { var tex = mat.GetTexture(slot); if (tex == null) wrong.Add($"{mat.name} has no {slot}"); else if (slot is "_NoiseMap" or "_Sheet") Debug.Log($"PlacesPlayTests: {mat.name} {slot}: {tex.name}, {tex.GetType().Name} {tex.width} x {tex.height}, {tex.mipmapCount} mips, {tex.graphicsFormat}"); }
+            }
+            foreach (var name in new[] { "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City", "SecondFace/Dress", "SecondFace/Dress Marks", "SecondFace/Dress Light", "SecondFace/Shade" })
+            {
+                var shader = Shader.Find(name);
+                if (shader == null) { wrong.Add($"{name} is missing"); continue; }
+                foreach (var e in ShaderUtil.GetShaderMessages(shader).Where(e => e.severity == UnityEditor.Rendering.ShaderCompilerMessageSeverity.Error)) wrong.Add($"{name}: {e.message} (line {e.line})");
+            }
+#endif
             using var draws = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Draw Calls Count");
             using var batches = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Batches Count");
             using var passes = ProfilerRecorder.StartNew(ProfilerCategory.Render, "SetPass Calls Count");
             using var tris = ProfilerRecorder.StartNew(ProfilerCategory.Render, "Triangles Count");
+            // A view's own cost: drawn again until three frames running cost the same. A stretch of land coming in and the
+            // sky's light being remade add full-screen passes (two triangles each, up to 83 of them seen) for some frames.
+            (long Draws, long Batches, long Passes, long Tris) cost = default; long first = 0; var over = new List<string>();
+            IEnumerator Steady()
+            {
+                var same = 0; cost = (long.MaxValue, 0, 0, 0); first = draws.LastValue;
+                // (the least of ten frames at least: the sky's own cube is made again whenever the hour jumps, some ninety little draws a frame for a few
+                // frames, SkyController, and three frames of those agree as well)
+                for (var n = 0; n < 32 && (same < 3 || n < 10); n++)
+                {
+                    if (n > 0) { Shot(cam, null); yield return null; }
+                    var now = (draws.LastValue, batches.LastValue, passes.LastValue, tris.LastValue);
+                    if (now.Item1 == cost.Draws) same++;
+                    else if (now.Item1 > 0 && now.Item1 < cost.Draws) { cost = now; same = 1; }
+                }
+            }
             var csv = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins.csv" : "places.csv");
-            File.WriteAllText(csv, "place,map,kind,view,hour,draws,batches,setpass,triangles,seen_renderers,seen_submeshes,seen_triangles,seen_lights,nav_m2,nav_s,markers,unreached,prefab_mb,prefab_triangles,prefab_renderers,build_s\n");
+            var parts = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins_parts.csv" : "places_parts.csv");
+            File.WriteAllText(parts, "map,view,without,draws,setpass,triangles\n");
+            File.WriteAllText(csv, "place,map,kind,view,hour,draws,batches,setpass,triangles,seen_renderers,seen_submeshes,seen_triangles,seen_lights,nav_m2,nav_s,markers,unreached,prefab_mb,prefab_triangles,prefab_renderers,build_s,draws_at_first\n");
+
+            // what the sun's meshes add to the app and take in memory, of all the places built
+            var cast = built.Properties().Select(b => (Id: b.Name, Bytes: (long?)b.Value["SunBytes"] ?? 0)).ToList(); var heaviest = cast.OrderByDescending(c => c.Bytes).FirstOrDefault();
+            Debug.Log($"PlacesPlayTests: the sun's meshes: {cast.Sum(c => c.Bytes) / 1048576.0:0.0} MB in {cast.Count} places, the most in one {heaviest.Bytes / 1024} KB ({heaviest.Id})");
+            if (cast.Sum(c => c.Bytes) > 20L << 20) wrong.Add("the sun's meshes are over 20 MB");
 
             foreach (var id in ids)
             {
@@ -127,6 +172,7 @@ namespace SecondFace.Tests
                 var place = streamer.PlaceSpawner?.Instance(id);
                 if (place == null) { wrong.Add($"{id}: did not come in"); continue; }
                 var interiors = place.GetComponent<PlaceInteriors>();
+                var dressings = place.GetComponentsInChildren<PlaceDressing>(true);
                 var made = built[id];
                 var maps = new List<(string Map, string Kind, Vector3 At, bool Below)> { (info.Map, "surface", Vector3.zero, false) };
                 maps.AddRange(PlaceCells.Of(id).Select(c => (c.Map, c.Kind.ToString().ToLowerInvariant(), new Vector3(c.X, c.Y, c.Z), c.Below)));
@@ -137,7 +183,7 @@ namespace SecondFace.Tests
                     var markers = place.GetComponentsInChildren<PlaceMarker>().Where(m => m.Map == mapId).ToList();
                     var spawns = markers.Where(m => m.Kind == "spawn").ToList();
                     if (markers.Count == 0) { wrong.Add($"{mapId}: nothing of it stands in {id}"); continue; }
-                    var arrive = (spawns.FirstOrDefault(m => m.Id == "start") ?? spawns.FirstOrDefault() ?? markers[0]).transform.position;
+                    var door = spawns.FirstOrDefault(m => m.Id == "start") ?? spawns.FirstOrDefault() ?? markers[0]; var arrive = door.transform.position;
                     // the NavMesh as the game builds it, over the map
                     world.Focus = arrive;
                     for (var i = 0; i < 3; i++) yield return null;
@@ -159,15 +205,29 @@ namespace SecondFace.Tests
                     }
                     var unreached = Unreached(markers, spawns, mapId);
                     foreach (var u in unreached) wrong.Add($"{mapId}: {u}");
+                    foreach (var u in Unanswered(markers, mapId)) wrong.Add($"{mapId}: {u}");
+                    foreach (var u in Unshaded(markers[0].transform.parent.parent)) wrong.Add($"{mapId}: {u}");
+                    // nobody is set down, stands or leaves inside what stops a shot (Core PlaceCover, as it stands here)
+                    Physics.SyncTransforms();
+                    foreach (var m in markers.Where(m => m.Kind is "npc" or "spot" or "spawn" or "exit"))
+                    {
+                        var foot = NavMesh.SamplePosition(m.transform.position + Vector3.up * 0.2f, out var on, 0.8f, NavMesh.AllAreas) ? on.position.y : m.transform.position.y;
+                        var p = new Vector3(m.transform.position.x, foot, m.transform.position.z);
+                        if (Physics.CheckCapsule(p + Vector3.up * 0.35f, p + Vector3.up * 1.5f, 0.05f, 1 << PlaceCovers.Layer, QueryTriggerInteraction.Ignore)) wrong.Add($"{mapId}: {m.Kind} {m.Id} stands in a box that stops shots");
+                    }
 
                     // over the arrival as the game shows it, and over the middle of the map's life from as far as the rig goes
                     var life = markers.Where(m => m.Kind is "npc" or "talk" or "container").Select(m => m.transform.position).ToList();
                     var heart = life.Count > 0 ? life.Aggregate(Vector3.zero, (a, b) => a + b) / life.Count : origin;
                     heart.y = arrive.y;
+                    // (the middle of them can lie in a rock, where no player looks from: then over the one of them nearest to it)
+                    if (life.Count > 0 && !NavMesh.SamplePosition(heart, out _, 2f, NavMesh.AllAreas)) { heart = life.OrderBy(q => new Vector2(q.x - heart.x, q.z - heart.z).sqrMagnitude).First(); heart.y = arrive.y; }
                     var to = heart - arrive; to.y = 0f;
                     var yaw = to.sqrMagnitude > 16f ? Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg : 30f;
-                    var views = new List<(string Name, Vector3 At, float Pitch, float Yaw, float Distance)> { ("arrival", arrive, 50f, yaw + 20f, 20f) };
+                    var views = new List<(string Name, Vector3 At, float Pitch, float Yaw, float Distance)> { ("arrival", arrive, 50f, door.Open(yaw + 20f), 20f) };
                     if (!ruins) views.Add(("heart", heart, 55f, 30f, OrbitRig.MaxDistance));
+                    // (the farthest and steepest the player can look: no terrain through the place's ground)
+                    if (mapId is "shale" or "rc_fourways" or "orchard" or "nw_sawtown") views.Add(("far", heart, 62f, 30f, OrbitRig.MaxDistance));
                     foreach (var (hour, name) in ruins ? new[] { (12.0, "noon") } : new[] { (12.0, "noon"), (22.5, "night") })
                     {
                         clock.SetHour(hour); sky.Apply();
@@ -178,19 +238,55 @@ namespace SecondFace.Tests
                             cam.transform.position = v.At + Vector3.up * 1.2f - cam.transform.rotation * Vector3.forward * v.Distance;
                             for (var i = 0; i < 4; i++) yield return null;
                             interiors.Refresh(); sky.Apply();
+                            foreach (var u in Lifted(interiors)) wrong.Add($"{mapId} {v.Name}: {u}");
+                            // (what lies about is made where the player is: until it stands)
+                            var d0 = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.4f);
+                            while (Time.realtimeSinceStartup - d0 < 60f && dressings.Any(q => !q.Settled)) yield return null;
+                            if (dressings.Any(q => !q.Settled)) wrong.Add($"{mapId}: its dressing did not come to stand");
                             Shot(cam, $"place_{mapId}_{v.Name}_{name}");
                             yield return null;   // (the counters are the last frame's: the one with the shot in it)
+                            yield return Steady();
+                            var whole = cost; var atFirst = first;
+                            if (whole.Draws > 150 || whole.Tris > 400000) over.Add($"{mapId} {v.Name} {name} {whole.Draws} draws, {whole.Tris / 1000} k triangles");
                             var (renderers, submeshes, triangles, lights) = Seen(cam, place);
                             string N(double x) => x.ToString("0.##", CultureInfo.InvariantCulture);
-                            File.AppendAllText(csv, string.Join(",", id, mapId, kind, v.Name, name, draws.LastValue, batches.LastValue, passes.LastValue, tris.LastValue, renderers, submeshes, triangles, lights,
-                                N(area), N(navS), markers.Count, unreached.Count, N((double?)made?["Bytes"] / 1048576.0 ?? 0), (int?)made?["Triangles"] ?? 0, (int?)made?["Renderers"] ?? 0, N((double?)made?["Seconds"] ?? 0)) + "\n");
+                            File.AppendAllText(csv, string.Join(",", id, mapId, kind, v.Name, name, whole.Draws, whole.Batches, whole.Passes, whole.Tris, renderers, submeshes, triangles, lights,
+                                N(area), N(navS), markers.Count, unreached.Count, N((double?)made?["Bytes"] / 1048576.0 ?? 0), (int?)made?["Triangles"] ?? 0, (int?)made?["Renderers"] ?? 0, N((double?)made?["Seconds"] ?? 0), atFirst) + "\n");
+                            if (whole.Draws <= (name == "noon" ? 130 : 150) && whole.Tris <= (name == "noon" ? 350000 : 400000)) continue;
+                            // what a dear view's calls are made of: the same frame without each part of it in turn
+                            var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.type == LightType.Directional).ToList();
+                            var terrains = Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
+                            var its = place.GetComponentsInChildren<Renderer>().Where(r => r.enabled && !r.forceRenderingOff).ToList();
+                            var shadows = sun.Select(l => l.shadows).ToList();
+                            foreach (var (part, off, on) in new (string, Action, Action)[]
+                            {
+                                ("shadows", () => sun.ForEach(l => l.shadows = LightShadows.None), () => { for (var i = 0; i < sun.Count; i++) sun[i].shadows = shadows[i]; }),
+                                ("place", () => its.ForEach(r => r.forceRenderingOff = true), () => its.ForEach(r => r.forceRenderingOff = false)),
+                                ("dressing", () => Array.ForEach(dressings, q => q.Holder.localScale = Vector3.zero), () => Array.ForEach(dressings, q => q.Holder.localScale = Vector3.one)),
+                                ("scatter", () => streamer.Spawner.SetVisible(false), () => streamer.Spawner.SetVisible(!below)),
+                                ("details", () => { foreach (var t in terrains) t.drawTreesAndFoliage = false; }, () => { foreach (var t in terrains) t.drawTreesAndFoliage = true; }),
+                                ("ground", () => { foreach (var t in terrains) t.drawHeightmap = false; }, () => { foreach (var t in terrains) t.drawHeightmap = true; }),
+                            })
+                            {
+                                off();
+                                yield return null;
+                                Shot(cam, null);
+                                yield return null;
+                                yield return Steady();
+                                File.AppendAllText(parts, string.Join(",", mapId, name == "noon" ? v.Name : $"{v.Name} {name}", part, cost.Draws, cost.Passes, cost.Tris) + "\n");
+                                on();
+                            }
+                            File.AppendAllText(parts, string.Join(",", mapId, name == "noon" ? v.Name : $"{v.Name} {name}", "nothing", whole.Draws, whole.Passes, whole.Tris) + "\n");
                         }
                     }
                     Debug.Log($"PlacesPlayTests: {mapId} ({id}, {kind}): {markers.Count} markers, {unreached.Count} not reached, {area:0} m² walkable, NavMesh in {navS:0.0} s");
                 }
                 world.Focus = centre;
                 for (var i = 0; i < 3; i++) yield return null;
+                world.Focus = centre + Vector3.up * 60f; interiors.Refresh();
+                foreach (var u in Lifted(interiors)) wrong.Add($"{id}, left again: {u}");
             }
+            Debug.Log($"PlacesPlayTests: over the budget of a view: {(over.Count == 0 ? "none" : string.Join("; ", over))}");
             Debug.Log($"PlacesPlayTests: {ids.Count} places measured into {csv}; wrong: {(wrong.Count == 0 ? "nothing" : string.Join("; ", wrong))}");
             Assert.That(wrong, Is.Empty);
         }
@@ -262,6 +358,44 @@ namespace SecondFace.Tests
             return sum;
         }
 
+        /// <summary>What stands fast in a map throws its shadow through the map's own meshes for the sun (PlaceBuilder.Sun): they are there, over
+        /// all the buildings, and what comes and goes (a gate the story opens) is not of them and throws its own.</summary>
+        private static List<string> Unshaded(Transform map)
+        {
+            var not = new List<string>(); var sun = map.Find("sun"); var its = sun != null ? sun.GetComponentsInChildren<MeshRenderer>(true) : Array.Empty<MeshRenderer>();
+            if (its.Any(r => r.shadowCastingMode != ShadowCastingMode.ShadowsOnly || !r.GetComponent<MeshFilter>().sharedMesh)) not.Add("a mesh of the sun's is drawn, or empty");
+            foreach (var g in map.GetComponentsInChildren<PlaceGate>(true)) foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true)) if (r.shadowCastingMode != ShadowCastingMode.On) not.Add($"the gate {g.Way} opens, and its shadow would stay");
+            var all = new Bounds(); for (var k = 0; k < its.Length; k++) if (k == 0) all = its[k].bounds; else all.Encapsulate(its[k].bounds);
+            all.Expand(0.6f);
+            // (a cell stands under its place's surface map and has a sun of its own: its rooms are asked about with it)
+            bool Its(Transform t) { for (t = t.parent; t != null && t != map; t = t.parent) if (t.Find("sun") != null) return false; return true; }
+            foreach (var r in map.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "shell" && r.shadowCastingMode == ShadowCastingMode.Off && Its(r.transform)))
+                if (its.Length == 0 || !all.Contains(r.bounds.min + Vector3.up) || !all.Contains(r.bounds.max)) not.Add($"{r.transform.parent.name}'s walls throw no shadow");
+            foreach (var b in map.GetComponentsInChildren<PlaceBuilding>(true).Where(b => b.Roof != null))
+            {
+                var fast = b.Roof.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "roof" || r.name.StartsWith("ceiling_")).ToList(); var own = b.Roof.Find("sun");
+                if (fast.Any(r => r.shadowCastingMode == ShadowCastingMode.Off) && (own == null || own.GetComponentsInChildren<MeshRenderer>(true).Length == 0)) not.Add($"{b.name}'s roof throws no shadow");
+            }
+            return not;
+        }
+
+        /// <summary>A building the player is in: nothing of its roof is drawn or throws a shadow (over the ground; the hatched shade does in its
+        /// place), nor are its doors and shutters drawn; of the others every roof is there and throws its shadow.</summary>
+        private static List<string> Lifted(PlaceInteriors interiors)
+        {
+            var not = new List<string>();
+            foreach (var b in interiors.GetComponentsInChildren<PlaceBuilding>(true))
+            {
+                if (b.Underground || b.Cavern || b.Roof == null || b.GetComponentsInParent<PlaceBuilding>(true).Length > 1) continue;
+                var shade = b.transform.Find("roof_shade"); var hatched = shade != null && !shade.GetComponent<MeshRenderer>().forceRenderingOff; var its = b.Roof.GetComponentsInChildren<Renderer>(true);
+                if (its.Length == 0) continue;
+                if (hatched ? its.Any(r => !r.forceRenderingOff) : its.Any(r => r.forceRenderingOff)) not.Add($"{b.name}'s roof is {(hatched ? "lifted, and something of it is still drawn or throws its shadow" : "down, and something of it is missing")}");
+                if (b == interiors.Inside != hatched && !(hatched && interiors.Inside != null)) not.Add($"{b.name} is {(hatched ? "open with nobody in it" : "entered, and shut")}");
+                if (b.Fittings != null && b.Fittings.GetComponentsInChildren<Renderer>(true).Any(r => (r.forceRenderingOff || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly) != hatched)) not.Add($"{b.name}'s doors and shutters are {(hatched ? "drawn" : "not drawn")}");
+            }
+            return not;
+        }
+
         /// <summary>What of the place itself the camera has in its frame (its own count: no batching, no terrain, no people).</summary>
         private static (int Renderers, int Submeshes, long Triangles, int Lights) Seen(Camera cam, GameObject place)
         {
@@ -283,21 +417,33 @@ namespace SecondFace.Tests
         /// <summary>The camera's frame as a picture (jpg: there are hundreds).</summary>
         internal static void Shot(Camera cam, string name, int width = 1280, int height = 720)
         {
-            cam.transform.rotation = cam.transform.rotation.normalized;
-            var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
-            var request = new RenderPipeline.StandardRequest { destination = rt };
-            if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
-            else { var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev; }
+            var px = PixelsOf(cam, width, height); if (name == null) return;
             var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
-            var active = RenderTexture.active;
-            RenderTexture.active = rt;
-            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            tex.Apply();
-            RenderTexture.active = active;
-            RenderTexture.ReleaseTemporary(rt);
+            tex.SetPixels(px); tex.Apply();
             File.WriteAllBytes(Path.Combine(ScreenshotTests.OutDir(), name + ".jpg"), tex.EncodeToJPG(88));
             Object.Destroy(tex);
         }
+
+        /// <summary>The camera's frame as the screen shows it. Drawn into a target with room above white, as the game's own frame has: into one of
+        /// 8 bits, where nothing is graded after, every light laid over the ground stopped at its double, channel by channel, and a warm lamp was a
+        /// grey disc in a yellow ring in a red one (the night pictures to 2026-12-22).</summary>
+        private static Color[] PixelsOf(Camera cam, int across, int high)
+        {
+            cam.transform.rotation = cam.transform.rotation.normalized;
+            var rt = RenderTexture.GetTemporary(across, high, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
+            var request = new RenderPipeline.StandardRequest { destination = rt };
+            if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
+            else { var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev; }
+            var tex = new Texture2D(across, high, TextureFormat.RGBAHalf, false, true);
+            var active = RenderTexture.active; RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, across, high), 0, 0); tex.Apply();
+            RenderTexture.active = active; RenderTexture.ReleaseTemporary(rt);
+            var px = tex.GetPixels(); Object.Destroy(tex);
+            for (var i = 0; i < px.Length; i++) { var c = px[i]; px[i] = new Color(Shown(c.r), Shown(c.g), Shown(c.b), 1f); }
+            return px;
+        }
+
+        private static float Shown(float linear) => linear >= 1f ? 1f : linear > 0f ? Mathf.LinearToGammaSpace(linear) : 0f;
 
         // ---- the ways, in the game -------------------------------------------------------------------------------
 
@@ -329,6 +475,24 @@ namespace SecondFace.Tests
             Walkabout.StartAt = start;
             Assert.That(boot.Walkabout.Ready, Is.True, $"set down ({boot.Walkabout.Line()})");
             done(boot);
+        }
+
+        /// <summary>The things the story opens or looks at whose own model does not answer a finger: however much is drawn in one mesh, a
+        /// prop with a mark of its own keeps its object under "props", by its name, and a solid collider a finger's ray meets
+        /// (<see cref="Interactable.Stands"/>, which finds it by that name).</summary>
+        private static List<string> Unanswered(IEnumerable<PlaceMarker> markers, string mapId)
+        {
+            var not = new List<string>(); var items = PlaceWorks.Plan(Registry.Maps[mapId]).Items.Where(i => i.Id != null && PlaceKinds.For(mapId, i.Kind, i.Id) != null).ToLookup(i => i.Id);
+            foreach (var m in markers.Where(m => m.Kind is "container" or "talk" && items[m.Id].Any()))
+            {
+                var props = m.transform.parent.parent.Find("props"); var its = props != null ? props.Find(m.Id) : null;
+                if (its == null) { not.Add($"{m.Kind} {m.Id}: no object of its own under props"); continue; }
+                var solid = its.GetComponentsInChildren<Collider>().Where(c => c.enabled && !c.isTrigger && (PlaceCovers.Seen & (1 << c.gameObject.layer)) != 0).ToList();
+                // (straight down on it, in nine places: a bench is mostly gaps)
+                bool Met(Collider c) { var b = c.bounds; for (var k = 0; k < 9; k++) if (c.Raycast(new Ray(new Vector3(b.center.x + (k % 3 - 1) * 0.3f * b.size.x, b.max.y + 1f, b.center.z + (k / 3 - 1) * 0.3f * b.size.z), Vector3.down), out _, b.size.y + 2f)) return true; return false; }
+                if (!solid.Any(Met)) not.Add($"{m.Kind} {m.Id}: its model has no collider a finger meets ({solid.Count} solid)");
+            }
+            return not;
         }
 
         /// <summary>The Stacks: down their stair to the ninth floor, up to the roof, and out again. Each way takes the walker
@@ -407,6 +571,244 @@ namespace SecondFace.Tests
                 yield return Until(() => !g.gameObject.activeSelf, 2f);
                 Assert.That(g.gameObject.activeSelf, Is.False, $"{g.Way}'s gate is gone when {flag} holds");
             }
+        }
+
+        // ---- what stops a shot, in a fight -------------------------------------------------------------------------
+
+        /// <summary>In three built places (a frontier town, a timber town, a district of the city), a fight's own answers at a
+        /// wall: a shot across it is refused, with its reason in the game's words; whoever stands against it has full cover from
+        /// the other side and none from their own; and with the wall not between them the shot is allowed its line.</summary>
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator AWallStopsAShotAndCoversWhoStandsByIt()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout; var wrong = new List<string>();
+            IEnumerator Quiet() { for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; } }
+            var inv = walk.Game.Pc.Inventory;
+            Inv.AddItem(inv, Inv.MakeItem("w_pistol9"));
+            Inv.Equip(inv, inv.Items.FindIndex(i => i.Def == "w_pistol9"));
+            Inv.AddItem(inv, Inv.MakeItem("a_9mm", 40));
+            Inv.Reload(inv);
+            Inv.SyncGear(walk.Game.Pc.Sheet, inv);
+            foreach (var id in new[] { "shale", "nw_sawtown", "md_bridgeward" })
+            {
+                if (Here.Map(walk.Game) != id) { Assert.That(walk.Move(new GotoOrder { Location = id }), Is.True, id); yield return null; }
+                yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 420f);
+                yield return Quiet();
+                Assert.That(Here.Map(walk.Game), Is.EqualTo(id), "set down there");
+                Physics.SyncTransforms();
+                // the nearest upright, thin box with floor on both sides of its middle, and more on one
+                var here = walk.Walker.transform.position; var mask = NavMesh.AllAreas;
+                bool Floor(Vector3 p, out Vector3 on) { on = p; if (!NavMesh.SamplePosition(p, out var hit, 0.6f, mask) || new Vector2(hit.position.x - p.x, hit.position.z - p.z).magnitude > 0.12f) return false; on = hit.position; return true; }
+                (Vector3 By, Vector3 Across, Vector3 Same)? found = null;
+                var boxes = Object.FindObjectsByType<PlaceCovers>(FindObjectsSortMode.None).SelectMany(q => q.GetComponentsInChildren<BoxCollider>()).ToList();
+                foreach (var box in boxes.OrderBy(b => (b.bounds.center - here).sqrMagnitude))
+                {
+                    var t = box.transform; var size = box.size; var wide = size.x >= size.z; float along = wide ? size.x : size.z, thin = wide ? size.z : size.x;
+                    if (along < 3f || thin > 1.5f || size.y < 1.9f || Mathf.Abs(box.bounds.center.y - here.y) > 6f || (box.bounds.center - here).magnitude > 70f) continue;
+                    var n = t.TransformDirection(wide ? Vector3.forward : Vector3.right); var mid = t.TransformPoint(box.center); mid.y = here.y;
+                    foreach (var side in new[] { 1f, -1f })
+                        if (Floor(mid + n * side * (thin / 2 + 0.6f), out var by) && Floor(mid - n * side * (thin / 2 + 3f), out var across) && Floor(mid + n * side * (thin / 2 + 4.6f), out var same)
+                            && Mathf.Abs(by.y - across.y) < 0.5f && Mathf.Abs(by.y - same.y) < 0.5f && PlaceCovers.Open(same + Vector3.up * 1.5f, by + Vector3.up * 1.1f)) { found = (by, across, same); break; }
+                    if (found != null) break;
+                }
+                Assert.That(found, Is.Not.Null, $"{id}: a wall to try among {boxes.Count} boxes");
+                // (the fight's beginning sets the world's origin anew under the walker: the three places are kept as the world's)
+                var kept = WorldOrigin.Stamp;
+                // (by day, when people are out; they are made one by one as the place comes to stand, and set on its ground when that is walkable)
+                walk.Stage.Clock.SetHour(11);
+                Townsperson them = null;
+                Townsperson Near() => walk.People.StandingPeople.Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh && !walk.Game.World.Party.Contains(p.Def.Id))
+                    .OrderBy(p => (p.transform.position - here).sqrMagnitude).FirstOrDefault();
+                yield return Until(() => (them = Near()) != null, 120f);
+                Assert.That(them, Is.Not.Null, $"{id}: somebody stands near at {walk.Stage.Clock.Hour:0.0} h; made: " + string.Join(", ", walk.People.StandingPeople.Take(12).Select(p =>
+                    $"{(p.Def != null ? p.Def.Id : p.name)}{(p.Inside ? " inside" : "")}{(p.Agent == null ? " no agent" : !p.Agent.enabled ? " agent off" : p.Agent.isOnNavMesh ? "" : " off the mesh")}")));
+                Assert.That(walk.Combat.Begin(them), Is.True, $"{id}: a fight begun");
+                yield return CombatQolTests.MyTurnOf(walk);
+                var battle = walk.Combat.Battle; var me = walk.Combat.Acting; var foe = battle.Units.First(u => u.Hostile && u.InFight);
+                var was = (me.PX, me.PZ, foe.PX, foe.PZ);
+                static void Put(Core.Combat.BattleUnit u, Vector3 p) => u.Place(WorldOrigin.WorldX(p.x), WorldOrigin.WorldZ(p.z));
+                var moved = WorldOrigin.Since(kept); var (stand, beyond, open) = (found.Value.By + moved, found.Value.Across + moved, found.Value.Same + moved);
+                Put(foe, stand); Put(me, beyond);
+                var shot = battle.Preview(me, foe, Core.Combat.ShotOptions.Snap); var cover = battle.Field.Cover(me, foe);
+                Put(me, open);
+                var clear = battle.Preview(me, foe, Core.Combat.ShotOptions.Snap); var none = battle.Field.Cover(me, foe);
+                me.Place(was.Item1, was.Item2); foe.Place(was.Item3, was.Item4);
+                Debug.Log($"PlacesPlayTests: {id}: a wall at {stand}: across it ok {shot.Ok} ({shot.Reason}), cover {cover}; from their own side ok {clear.Ok} ({clear.Reason}), cover {none}");
+                if (shot.Ok || shot.Reason != "No line of sight") wrong.Add($"{id}: a shot through a wall: ok {shot.Ok}, {shot.Reason}");
+                var card = Core.Combat.ShotCard.From(shot, Strings.Get); var said = Strings.Get("combat.why.no_sight");
+                if (said == "combat.why.no_sight" || card.Why != said) wrong.Add($"{id}: the card gives the reason as \"{card.Why}\"");
+                if (cover != "full") wrong.Add($"{id}: {cover} cover behind a wall");
+                if (clear.Reason == "No line of sight") wrong.Add($"{id}: no line with nothing between");
+                if (none != "none") wrong.Add($"{id}: {none} cover from the side they stand on");
+                battle.Truce();
+                yield return Until(() => !walk.Combat.Active, 60f);
+                Assert.That(walk.Combat.Active, Is.False, $"{id}: the fight over");
+                yield return Quiet();
+            }
+            Assert.That(wrong, Is.Empty);
+        }
+
+        // ---- shadows at the feet --------------------------------------------------------------------------------------
+
+        /// <summary>People and things stand on their shadows: from the nearest and the furthest the player can look, at noon, by a low sun
+        /// and by the moon. A picture of each; and beside the player, on open ground, the shadow of a rod as thick as an ankle (10 cm)
+        /// is looked for along the ground from its foot: it begins at the foot.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator ShadowsBeginAtTheFeet()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout; var stage = boot.Stage; var wrong = new List<string>();
+            yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 300f);
+            for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; }
+            var dressings = Object.FindObjectsByType<PlaceDressing>(FindObjectsSortMode.None);
+            yield return Until(() => dressings.All(d => d.Settled), 60f);
+            stage.Clock.Paused = true; stage.Sky.Force = WeatherKind.Clear;
+            var cam = new GameObject("Shadow camera").AddComponent<Camera>(); cam.CopyFrom(stage.Camera); cam.enabled = false;
+#if UNITY_EDITOR
+            Look.Apply(cam, AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/SecondFace/Settings/Look.asset"));
+#endif
+            var rod = GameObject.CreatePrimitive(PrimitiveType.Cylinder); Object.Destroy(rod.GetComponent<Collider>());
+            rod.transform.localScale = new Vector3(0.1f, 0.85f, 0.1f); var body = rod.GetComponent<MeshRenderer>();
+            // (its shadow alone, of the material the places' own shadows are thrown with: it stands in front of nothing)
+            var shade = dressings.First(d => d.Shade != null); body.sharedMaterial = shade.Shade; body.shadowCastingMode = ShadowCastingMode.ShadowsOnly; rod.layer = shade.gameObject.layer;
+            var feet = walk.Walker.transform.position; const int across = 1600, high = 900; var gains = dressings.ToDictionary(d => d, d => d.Light != null ? d.Light.GetFloat("_Gain") : 0f);
+            Color[] Pixels() => PixelsOf(cam, across, high);
+            foreach (var time in new[] { "noon", "low", "moon" })
+            {
+                stage.Clock.SetHour(time == "moon" ? 23.5 : 12.0); stage.Sky.Apply();
+                // (the hour its sun stands some ten degrees over the ground)
+                if (time == "low") for (var h = 15.0; h < 21.0; h += 0.05) { stage.Clock.SetHour(h); stage.Sky.Apply(); if (stage.Sky.Look.LightY < Mathf.Sin(11f * Mathf.Deg2Rad)) break; }
+                var light = new Vector3(stage.Sky.Look.LightX, stage.Sky.Look.LightY, stage.Sky.Look.LightZ); var away = new Vector3(-light.x, 0f, -light.z).normalized;
+                foreach (var d in dressings) if (d.Light != null) d.Light.SetFloat("_Gain", time == "moon" ? 0f : gains[d]);   // (by the moon alone)
+                // open ground between the player and the camera (nobody stands before it) with nothing between it and the light
+                var ahead = Quaternion.Euler(0f, 90f, 0f) * away;
+                Vector3? found = null; var tried = 0;
+                for (var k = 0; k < 160 && found == null; k++)
+                {
+                    var r = 1.2f + k / 16 * 0.7f; var a = k * 2.399f; var p = feet + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r); if (Vector3.Dot(p - feet, ahead) > -0.8f) continue;
+                    bool Down(Vector3 q, out Vector3 on) { on = q; if (!Physics.Raycast(q + Vector3.up * 1.5f, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore)) return false; on = hit.point; return true; }
+                    if (!Down(p, out var foot) || !Down(p + away * 0.3f, out var next) || !Down(p + away * 0.6f, out var last) || Mathf.Abs(next.y - foot.y) > 0.02f || Mathf.Abs(last.y - foot.y) > 0.03f) continue;
+                    if (Physics.Raycast(foot + Vector3.up * 0.1f, light, 60f, ~0, QueryTriggerInteraction.Ignore) || Physics.Raycast(next + Vector3.up * 0.1f, light, 60f, ~0, QueryTriggerInteraction.Ignore) || Physics.CheckSphere(foot + Vector3.up * 0.9f, 0.4f, ~0, QueryTriggerInteraction.Ignore)) continue;
+                    // (the dressing has no colliders and a low sun throws a pole's shadow thirty metres: the picture says whether the light falls here, the
+                    // same with the sun's shadows as without them)
+                    cam.transform.rotation = Quaternion.Euler(50f, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg + 90f, 0f); cam.transform.position = foot + Vector3.up * 0.4f - cam.transform.rotation * Vector3.forward * OrbitRig.MinDistance; cam.aspect = (float)across / high;
+                    var sun = stage.Sky.Sun; var kind = sun.shadows; body.enabled = false; sun.shadows = LightShadows.None; yield return null; yield return null; var open = Pixels();
+                    sun.shadows = kind; yield return null; yield return null; var cast = Pixels(); bool lies = true; tried++;
+                    for (var d = 0.05f; lies && d < 0.65f; d += 0.1f) for (var o = -0.12f; lies && o <= 0.121f; o += 0.06f)
+                    {
+                        var at = cam.WorldToViewportPoint(foot + away * d + ahead * o); int x = Mathf.RoundToInt(at.x * across), y = Mathf.RoundToInt(at.y * high); if (x < 2 || y < 0 || x >= across - 2 || y >= high) { lies = false; break; }
+                        float a0 = 0f, a1 = 0f; for (var i = -2; i <= 2; i++) { a0 += open[y * across + x + i].grayscale; a1 += cast[y * across + x + i].grayscale; }
+                        lies = a1 > a0 * 0.94f;
+                    }
+                    if (!lies) continue;
+                    found = foot;
+                }
+                if (found == null) { wrong.Add($"{time}: no open ground in the light near the player ({tried} spots looked at)"); continue; }
+                rod.transform.position = found.Value + Vector3.up * 0.85f;
+                foreach (var (name, distance, pitch, most) in new[] { ("near", OrbitRig.MinDistance, 50f, 0.05f), ("far", OrbitRig.MaxDistance, 62f, 0.08f) })
+                {
+                    // (the light from the side: the shadow lies across the frame, behind nothing)
+                    cam.transform.rotation = Quaternion.Euler(pitch, Mathf.Atan2(away.x, away.z) * Mathf.Rad2Deg + 90f, 0f);
+                    cam.transform.position = feet + Vector3.up * 1.2f - cam.transform.rotation * Vector3.forward * distance;
+                    body.enabled = false; for (var i = 0; i < 3; i++) yield return null;
+                    Shot(cam, $"shadow_{name}_{time}", across, high);
+                    // (the rod in the middle of the frame, and a frame gone by between each two pictures: what is switched is drawn a frame later)
+                    cam.transform.position = found.Value + Vector3.up * 0.4f - cam.transform.rotation * Vector3.forward * distance; cam.aspect = (float)across / high;
+                    yield return null; var without = Pixels(); body.enabled = true; yield return null; yield return null; var with = Pixels(); Shot(cam, $"rod_{name}_{time}", across, high);
+                    // (its line is looked for a hand to either side and is where it is darkest: the ground's shadows once lay 8 cm beside what threw
+                    // them, looked up where the ground is pulled to and not where it lies, and a rod's shadow is only 10 cm wide)
+                    float Left(float d, float off)
+                    {
+                        var p = found.Value + away * (0.05f + d); if (Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out var on, 1f, ~0, QueryTriggerInteraction.Ignore)) p = on.point;
+                        var at = cam.WorldToViewportPoint(p + ahead * off); int x = Mathf.RoundToInt(at.x * across), y = Mathf.RoundToInt(at.y * high);
+                        if (x < 1 || y < 0 || x >= across - 1 || y >= high) return 1f;
+                        float lit = 0f, dark = 0f; for (var i = -1; i <= 1; i++) { lit += without[y * across + x + i].grayscale; dark += with[y * across + x + i].grayscale; }
+                        return lit < 0.012f ? 1f : dark / lit;
+                    }
+                    var line = 0f; var least = 9f;
+                    for (var o = -0.2f; o <= 0.2f; o += 0.01f) { var sum = 0f; for (var d = 0.1f; d < 0.55f; d += 0.05f) sum += Left(d, o); if (sum < least) { least = sum; line = o; } }
+                    var begins = -1f; var share = 1f;
+                    for (var d = 0f; d < 0.6f; d += 0.01f) { var left = Left(d, line); share = Mathf.Min(share, left); if (begins < 0f && left < 0.88f) begins = d; }
+                    var reach = SunReach.Of(cam, 70f); var tan = Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad / 2f);
+                    Debug.Log($"PlacesPlayTests: shadows, {name}, {time} (the light {Mathf.Asin(light.y) * Mathf.Rad2Deg:0}° over the ground): reach {reach:0.0} m, a texel {ShadowReach.Texel(reach, tan, tan * cam.aspect) * 100:0.0} cm; the rod's begins {begins * 100:0} cm from its foot (at its darkest {share:0.00} of the light; its line {line * 100:0} cm to the side)");
+                    if (begins < 0f) wrong.Add($"{name}, {time}: the rod throws no shadow"); else if (begins > most) wrong.Add($"{name}, {time}: the shadow begins {begins * 100:0} cm from the foot");
+                    if (begins >= 0f && Mathf.Abs(line) > 0.06f) wrong.Add($"{name}, {time}: the shadow lies {line * 100:0} cm beside what throws it");
+                }
+            }
+            foreach (var d in dressings) if (d.Light != null) d.Light.SetFloat("_Gain", gains[d]);
+            Object.Destroy(rod); Object.Destroy(cam.gameObject);
+            Assert.That(wrong, Is.Empty);
+        }
+
+        /// <summary>Something of a place's dressing (a cloth, a table, a stove: none of them has a collider) stands between a spot on the ground and
+        /// the camera.</summary>
+        private static bool Covered(PlaceDressing place, Vector3 spot, Vector3 way)
+        {
+            var o = place.transform.InverseTransformPoint(spot) + Vector3.up * 0.15f; var w = place.transform.InverseTransformDirection(way);
+            for (var k = 0; k < place.Things.Length / PlaceDress.ThingBytes; k++)
+            {
+                var t = PlaceDress.Unpack(place.Things, k); if ((t.X - o.x) * (t.X - o.x) + (t.Z - o.z) * (t.Z - o.z) > 64f || t.Kind.StartsWith("m_")) continue;
+                var m = new DressKit.Made(); DressKit.Make(t, m);
+                foreach (var (v, i) in new[] { (m.V, m.I), (m.CutV, m.CutI) })
+                    for (var n = 0; n < i.Count; n += 3)
+                    {
+                        Vector3 At(int q) => new(v[i[q]].X, v[i[q]].Y, v[i[q]].Z);
+                        Vector3 a = At(n), e = At(n + 1) - a, f = At(n + 2) - a, h = Vector3.Cross(w, f); var det = Vector3.Dot(e, h); if (Mathf.Abs(det) < 1e-9f) continue;
+                        var s = o - a; var u = Vector3.Dot(s, h) / det; if (u < 0f || u > 1f) continue;
+                        var q2 = Vector3.Cross(s, e); var r = Vector3.Dot(w, q2) / det; if (r >= 0f && u + r <= 1f && Vector3.Dot(f, q2) / det > 0f) return true;
+                    }
+            }
+            return false;
+        }
+
+        /// <summary>What a lamp, a fire or a sign shines on is lit by it at night: the ground a step from each is brighter with the lamps' light
+        /// drawn than without. (It was drawn before the picture's depth was there to be read, and lit nothing, for weeks.)</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator ALampLightsTheGroundRoundItAtNight()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout; var stage = boot.Stage;
+            yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 300f);
+            for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; }
+            var dressings = Object.FindObjectsByType<PlaceDressing>(FindObjectsSortMode.None).Where(d => d.Light != null).ToList();
+            yield return Until(() => dressings.All(d => d.Settled), 60f);
+            stage.Clock.Paused = true; stage.Sky.Force = WeatherKind.Clear; stage.Clock.SetHour(23.5); stage.Sky.Apply();
+            for (var i = 0; i < 5; i++) yield return null;
+            var feet = walk.Walker.transform.position; var pools = new List<(PlaceDressing In, Vector3 At, float Reach)>();
+            foreach (var d in dressings)
+                for (var k = 0; k < d.Things.Length / PlaceDress.ThingBytes; k++)
+                {
+                    var t = PlaceDress.Unpack(d.Things, k); if ((d.transform.TransformPoint(t.X, t.Y, t.Z) - feet).sqrMagnitude > 900f) continue;
+                    var made = new DressKit.Made(); DressKit.Make(t, made); foreach (var p in made.Pools) pools.Add((d, d.transform.TransformPoint(p.X, p.Y, p.Z), p.R));
+                }
+            var cam = new GameObject("Lamp camera").AddComponent<Camera>(); cam.CopyFrom(stage.Camera); cam.enabled = false; const int across = 960, high = 540; cam.aspect = (float)across / high;
+            var says = new List<string>(); int lit = 0, tried = 0;
+            foreach (var (d, at, reach) in pools.OrderBy(p => (p.At - feet).sqrMagnitude))
+            {
+                if (tried >= 6) break;
+                // (a step from it on open ground, with nothing between that and the camera)
+                Vector3? on = null; cam.transform.rotation = Quaternion.Euler(62f, 30f, 0f);
+                for (var k = 0; k < 16 && on == null; k++)
+                {
+                    var a = k * 0.785f; var r = k < 8 ? 0.7f : 1.2f; if (!Physics.Raycast(new Vector3(at.x + Mathf.Cos(a) * r, at.y + 1f, at.z + Mathf.Sin(a) * r), Vector3.down, out var hit, 6f, ~0, QueryTriggerInteraction.Ignore) || hit.normal.y < 0.95f || at.y - hit.point.y is > 4f or < 0.15f) continue;   // (the ground under it, not the awning or the table it hangs over)
+                    if (!Physics.Raycast(hit.point - cam.transform.forward * 0.05f, -cam.transform.forward, 14f, ~0, QueryTriggerInteraction.Ignore) && !Covered(d, hit.point, -cam.transform.forward)) on = hit.point;
+                }
+                if (on == null) continue;
+                tried++; cam.transform.position = on.Value - cam.transform.forward * 14f; yield return null;
+                float Bright(Color[] px) { var sum = 0f; for (var j = -3; j <= 3; j++) for (var i = -3; i <= 3; i++) sum += px[(high / 2 + j) * across + across / 2 + i].grayscale; return sum / 49f; }
+                var gain = d.Light.GetFloat("_Gain"); float with, without;
+                try { with = Bright(PixelsOf(cam, across, high)); d.Light.SetFloat("_Gain", 0f); without = Bright(PixelsOf(cam, across, high)); } finally { d.Light.SetFloat("_Gain", gain); }
+                if (tried == 1) Shot(cam, "lamp_ground_night", across, high);
+                if (with > without * 1.4f && with > 0.12f) lit++; says.Add($"{at}: {without:0.00} without, {with:0.00} with");
+            }
+            Object.Destroy(cam.gameObject);
+            Debug.Log($"PlacesPlayTests: lamps by night, {pools.Count} near: " + string.Join("; ", says));
+            Assert.That(tried, Is.GreaterThan(1), $"lamps near the arrival: {pools.Count}");
+            Assert.That(lit, Is.GreaterThanOrEqualTo(Mathf.CeilToInt(tried * 0.6f)), "the ground by the lamps: " + string.Join("; ", says));
         }
     }
 }

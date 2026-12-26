@@ -82,6 +82,8 @@ namespace SecondFace.Core.World
             public Shape Shape;
             public int Sides = 8;
             public bool Bottom;
+            /// <summary>No top: what lies there is drawn by another (a room's slab under its floor, <see cref="PlacePlan.Sheeted"/>).</summary>
+            public bool Open;
             /// <summary>The merge cell (≥ 0 in the place), or a backdrop sector (−1 − sector).</summary>
             public int Cell;
             /// <summary>The room whose building it belongs to (−1 none).</summary>
@@ -207,6 +209,8 @@ namespace SecondFace.Core.World
             public bool[] Wet;
             /// <summary>It stands on towers' tops: its voids are open air, with nothing under them.</summary>
             public bool Aloft;
+            /// <summary>The fronts of the districts that abut this one, near its edge, in this place's metres (<see cref="PlaceSight"/>).</summary>
+            public List<PlaceSight.Tall> Beside = new();
 
             public int CellOf(float x, float z)
             {
@@ -245,6 +249,8 @@ namespace SecondFace.Core.World
             public Rgb Trim = C(0x55585c);
             public Rgb Interior = C(0xd8d2c4);
             public float Grime = 0.5f;
+            /// <summary>How wet the ground lies (0 dry .. 1): puddles stand in the low places.</summary>
+            public float Damp = 0.34f;
             public Rgb[] Neon, Rooms, Canvas;
             public float Lit = 0.5f, ShopLit = 0.7f;
             public float Balcony, Ac, Shutter, Blank, Laundry, Patch, Cornice;
@@ -272,7 +278,7 @@ namespace SecondFace.Core.World
         public static readonly Style Precinct = new()
         {
             // the Ledger's orderly middle: grey, clean-lined, regular; civic screens and cool light; tidy roofs
-            Id = "precinct", StoreysMin = 3, StoreysMax = 5, BayPitch = 2.7f, BayJitter = 0f, Window = 1.3f,
+            Id = "precinct", Damp = 0.28f, StoreysMin = 3, StoreysMax = 5, BayPitch = 2.7f, BayJitter = 0f, Window = 1.3f,
             Facades = new[] { ("concrete", C(0xe6e4de)), ("painted", C(0xb8c4cc)), ("painted", C(0xe9e4d6)), ("concrete", C(0xcfd3d4)), ("painted", C(0xb9c6b3)), ("brick", C(0xd9c9bc)) },
             Trim = C(0x4c5866), Interior = C(0xe8e6e0), Grime = 0.3f,
             Neon = new[] { C(0xd8f0ff), C(0x5fe4ff), C(0x9fc8ff) }, Rooms = new[] { C(0xfff1d6), C(0xdfeaff), C(0xf6fbff) },
@@ -321,7 +327,7 @@ namespace SecondFace.Core.World
         {
             // the megablocks: patched concrete walls of windows rising round the courts, balconies closed in with scrap,
             // dishes and laundry, gardens and shacks on the roofs
-            Id = "stacks", StoreysMin = 2, StoreysMax = 3, BayPitch = 2.0f, BayJitter = 0.15f, Window = 1.0f,
+            Id = "stacks", Damp = 0.4f, StoreysMin = 2, StoreysMax = 3, BayPitch = 2.0f, BayJitter = 0.15f, Window = 1.0f,
             Facades = new[] { ("concrete", C(0xd4cec4)), ("painted", C(0xe0d29a)), ("painted", C(0xa8c4a0)), ("painted", C(0x9cb4cc)), ("painted", C(0xd8a898)), ("concrete", C(0xc0b8ac)) },
             Trim = C(0x5a5650), Interior = C(0xd4ccbc), Grime = 0.65f,
             Neon = new[] { C(0x60ff90), C(0xffb040), C(0x60c0ff) }, Rooms = new[] { C(0xffd8a0), C(0xfff0d0), C(0xd8f0ff) },
@@ -353,7 +359,7 @@ namespace SecondFace.Core.World
 
         public static readonly Style Sink = new()
         {
-            Id = "sink", StoreysMin = 1, StoreysMax = 2, BayPitch = 2.4f, BayJitter = 0.4f, Window = 1.0f,
+            Id = "sink", Damp = 0.5f, StoreysMin = 1, StoreysMax = 2, BayPitch = 2.4f, BayJitter = 0.4f, Window = 1.0f,
             Facades = new[] { ("concrete", C(0x9a948a)), ("brick", C(0x8a6a58)), ("painted", C(0x6a8a80)), ("concrete", C(0x8a8478)) },
             Trim = C(0x3a3430), Interior = C(0xa89a88), Grime = 0.95f,
             Neon = new[] { C(0xffa040), C(0x60ff90), C(0xff4a6a) }, Rooms = new[] { C(0xffb060) }, Canvas = new[] { C(0x5a5040), C(0x3a4a5a) },
@@ -367,7 +373,7 @@ namespace SecondFace.Core.World
         public static readonly Style Crown = new()
         {
             // the Tenured's terraces: clean white and stone, glass, warm gold light, gardens and domes; no grime, no cables
-            Id = "crown", StoreysMin = 2, StoreysMax = 4, BayPitch = 3.2f, BayJitter = 0f, Window = 2.2f,
+            Id = "crown", Damp = 0.12f, StoreysMin = 2, StoreysMax = 4, BayPitch = 3.2f, BayJitter = 0f, Window = 2.2f,
             Facades = new[] { ("painted", C(0xf4f1ea)), ("painted", C(0xece2cc)), ("concrete", C(0xe8e2d6)), ("painted", C(0xdcd8cc)) },
             Trim = C(0xc8b07a), Interior = C(0xf6f2ea), Grime = 0f,
             Neon = new[] { C(0xffe0a0), C(0xfff4e0) }, Rooms = new[] { C(0xffe8c0), C(0xfff6e6) }, Canvas = new[] { C(0xf0ece0), C(0x3a5a4a) },
@@ -379,7 +385,7 @@ namespace SecondFace.Core.World
 
         public static readonly Style Spire = new()
         {
-            Id = "spire", StoreysMin = 3, StoreysMax = 5, BayPitch = 3.0f, Window = 1.8f,
+            Id = "spire", Damp = 0.1f, StoreysMin = 3, StoreysMax = 5, BayPitch = 3.0f, Window = 1.8f,
             Facades = new[] { ("concrete", C(0xdcd8d0)), ("painted", C(0xc8ccd0)), ("painted", C(0xe8e4dc)) },
             Trim = C(0x6a7480), Interior = C(0xeceae4), Grime = 0.15f,
             Neon = new[] { C(0xbfe8ff), C(0xffe8c0) }, Rooms = new[] { C(0xf0f4ff), C(0xfff0d8) }, Canvas = new[] { C(0x6a7a8a) },
@@ -392,7 +398,7 @@ namespace SecondFace.Core.World
         public static readonly Style Ring = new()
         {
             // the dead ring beyond the Wall: ruins, no light but fires
-            Id = "ring", StoreysMin = 1, StoreysMax = 3, BayPitch = 2.8f, BayJitter = 0.3f, Window = 1.2f,
+            Id = "ring", Damp = 0.25f, StoreysMin = 1, StoreysMax = 3, BayPitch = 2.8f, BayJitter = 0.3f, Window = 1.2f,
             Facades = new[] { ("concrete", C(0xa09a90)), ("brick", C(0x8a6a58)), ("concrete", C(0x8a8680)) },
             Trim = C(0x3a3632), Interior = C(0x9a9080), Grime = 1f,
             Neon = new[] { C(0xff8a30) }, Rooms = new[] { C(0xff9040) }, Canvas = new[] { C(0x5a5040) },
@@ -403,7 +409,7 @@ namespace SecondFace.Core.World
 
         public static readonly Style Docks = new()
         {
-            Id = "docks", StoreysMin = 1, StoreysMax = 3, BayPitch = 3.2f, BayJitter = 0.2f, Window = 1.4f,
+            Id = "docks", Damp = 0.46f, StoreysMin = 1, StoreysMax = 3, BayPitch = 3.2f, BayJitter = 0.2f, Window = 1.4f,
             Facades = new[] { ("metal", C(0x4a7a9a)), ("metal", C(0xb85a3a)), ("concrete", C(0xbab2a4)), ("metal", C(0x5a8a5a)), ("brick", C(0x9a6a52)) },
             Trim = C(0x3a3a38), Interior = C(0xb8b0a0), Grime = 0.7f,
             Neon = new[] { C(0xffa040), C(0xffd080) }, Rooms = new[] { C(0xffc080) }, Canvas = new[] { C(0x4a6a8a), C(0xb05a30) },
@@ -417,7 +423,7 @@ namespace SecondFace.Core.World
         {
             // the arcology over the snow: white shells and green glass, planting on every roof, one cool light; nothing worn, nothing
             // hung out, no signs in colour
-            Id = "halcyon", StoreysMin = 1, StoreysMax = 3, BayPitch = 3.0f, BayJitter = 0f, Window = 2.3f,
+            Id = "halcyon", Damp = 0.1f, StoreysMin = 1, StoreysMax = 3, BayPitch = 3.0f, BayJitter = 0f, Window = 2.3f,
             Facades = new[] { ("painted", C(0xf6f7f5)), ("painted", C(0xe9eeec)), ("painted", C(0xdfe7e4)), ("concrete", C(0xf0f0ec)) },
             Trim = C(0x8fa8a0), Interior = C(0xf4f6f4), Grime = 0f,
             Neon = new[] { C(0xe8fff4), C(0xf6ffe8) }, Rooms = new[] { C(0xf4f8ff), C(0xe6fff2), C(0xfff4dc) }, Canvas = new[] { C(0xf4f4f0), C(0x7fa48c) },
@@ -651,7 +657,7 @@ namespace SecondFace.Core.World
             foreach (var t in c.Towers) maker.TowerPieces(t);
         }
 
-        internal static float SegDist(float px, float pz, float ax, float az, float bx, float bz)
+        public static float SegDist(float px, float pz, float ax, float az, float bx, float bz)
         {
             float dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
             var t = l2 < 1e-6f ? 0f : Math.Clamp(((px - ax) * dx + (pz - az) * dz) / l2, 0f, 1f);
@@ -1571,7 +1577,7 @@ namespace SecondFace.Core.World
                     // (concrete and plate take their colour from the piece: a worn grey, a browner one where the ground is broken; boards,
                     // tiles and grating their own)
                     var tint = floor is "rubble" or "dirt" or "sand" ? C(0x8d8070) : key == "slab" ? C(0xa49e94) : key == "plate" ? C(0x8a8c88) : White;
-                    Free(key, (x0 + x1) / 2, (top - 0.1f) / 2, (z0 + z1) / 2, x1 - x0, top + 0.1f, z1 - z0, 0, tint, 0.25f);
+                    Free(key, (x0 + x1) / 2, (top - 0.1f) / 2, (z0 + z1) / 2, x1 - x0, top + 0.1f, z1 - z0, 0, tint, 0.25f).Open = PlacePlan.Sheeted(floor);
                 }
             }
 
@@ -1816,7 +1822,58 @@ namespace SecondFace.Core.World
                             if ((int)(s / 8) % 3 == 1) { var (x, z) = f.At(s, -0.1f); Free("metal", x, height + 1.5f, z, 0.25f, 0.2f, 0.4f, f.Yaw, C(0xe0e0dc)); }
                         }
                     }
+                    // (the walk along it: duckboards, some gone, a cable tray, and what a watch keeps up there; it was a bare grey strip a fifth of a picture wide)
+                    var alongX = w >= d; float run = (alongX ? w : d) - 1.4f, deep = Math.Min(w, d);
+                    void Laid(string what, float s, float across, float y, float along, float high, float wide, Rgb c, float turn = 0) =>
+                        Free(what, alongX ? m.X0 + 0.7f + s : cx + across, y, alongX ? cz + across : m.Z0 + 0.7f + s, alongX ? along : wide, high, alongX ? wide : along, turn, c, 0.9f);
+                    if (deep >= 1.6f)
+                    {
+                        for (float s = 1f, q = 0; s < run - 0.5f; s += 2f, q++) if (H(210, k, (int)q) > 0.14f) Laid("planks", s, -deep * 0.06f, height + 0.12f, 1.92f, 0.05f, Math.Min(1f, deep * 0.45f), White, (H(211, k, (int)q) - 0.5f) * 5f);
+                        Laid("metal", run / 2, deep / 2 - 0.42f, height + 0.16f, run, 0.09f, 0.22f, C(0x6e7470));
+                        for (var s = 3f; s < run - 2f; s += 6.5f)
+                        {
+                            var u = H(212, k, (int)s); var turn = (H(213, k, (int)s) - 0.5f) * 30f;
+                            if (u < 0.3f) Laid("planks", s, -deep / 2 + 0.62f, height + 0.36f, 0.8f, 0.55f, 0.55f, White, turn);
+                            else if (u < 0.55f) { Laid("metal", s, -deep / 2 + 0.6f, height + 0.45f, 0.9f, 0.75f, 0.5f, C(0x9aa09a)); Laid("steel", s, -deep / 2 + 0.6f, height + 0.84f, 0.5f, 0.04f, 0.4f, C(0x2a2c2e)); }
+                            else if (u < 0.75f) Laid("tin", s, -deep * 0.05f, height + 0.17f, 1.7f, 0.03f, 0.9f, White, turn);
+                        }
+                    }
                     mb.Crest = height + 1.7f;
+                }
+                else Pier(m, height, k, key, tint, faces);
+            }
+
+            /// <summary>A pillar was a blank box six metres high. It is what is left standing of a pier: the joints between its pours, a painted
+            /// foot, bills stuck one over another where people pass, a pipe and a box up one side, and at its broken top the rods and the lumps
+            /// that still hang in them, with what has seeded itself there.</summary>
+            private void Pier(PlacePlan.Mass m, float height, int k, string key, Rgb tint, (float, float, float, float, float, float)[] faces)
+            {
+                float w = m.X1 - m.X0, d = m.Z1 - m.Z0, cx = (m.X0 + m.X1) / 2, cz = (m.Z0 + m.Z1) / 2;
+                for (var y = 2.3f; y < height - 0.6f; y += 2.1f) Free("concrete", cx, y, cz, w + 0.05f, 0.06f, d + 0.05f, 0, Darker(tint, 0.7f), 1f);
+                Free("painted", cx, 0.5f, cz, w + 0.04f, 1.0f, d + 0.04f, 0, Pick(_s.Facades, H(191, k)).Tint, 1f);
+                for (var n = 0; n < faces.Length; n++)
+                {
+                    var (ax, az, bx, bz, nx, nz) = faces[n]; var f = new Frame(ax, az, bx, bz, nx, nz);
+                    if (f.Len < 1.5f || !Exposed(f).Any()) continue;
+                    // (bills: a sheet's thickness each over the last)
+                    var bills = 2 + (int)(H(192, k, n) * 5);
+                    for (var q = 0; q < bills; q++)
+                    {
+                        float s = 0.4f + H(193, k, n * 9 + q) * Math.Max(0f, f.Len - 1.5f), y = 1.15f + H(194, k, n * 9 + q) * 0.9f, bw = 0.42f + 0.3f * H(195, k, n * 9 + q), bh = bw * 1.4f;
+                        On(f, s, s + bw, y, y + bh, 0.012f + q * 0.006f, 0.01f, "painted", Pick(_s.Neon, H(196, k, n * 9 + q)) is var c && H(197, k, n * 9 + q) < 0.5f ? Darker(c, 0.75f) : C(0xd8cfb8), 1f);
+                    }
+                    if (n != (int)(H(198, k) * 4)) continue;
+                    var (px, pz) = f.At(f.Len - 0.45f, 0.08f); Prism("steel", px, 0f, pz, 0.1f, height - 0.4f, C(0x6a6a66), 6);
+                    On(f, f.Len - 0.75f, f.Len - 0.2f, 1.5f, 2.3f, 0.1f, 0.2f, "metal", C(0x8c9088), 1f);
+                    if (H(199, k) < 0.6f) Light(f, f.Len / 2 - 0.35f, f.Len / 2 + 0.35f, 2.7f, 2.78f, 0.12f, 0.1f, Pattern.Tube, Pick(_s.Neon, H(200, k)));
+                }
+                Free("soil", cx, height + 0.1f, cz, w - 0.5f, 0.06f, d - 0.5f, 0, C(0x7c8050), 0.4f);
+                var rods = Math.Min(16, 4 + (int)(w * d * 0.9f));
+                for (var q = 0; q < rods; q++)
+                {
+                    float x = m.X0 + 0.25f + H(201, k, q) * (w - 0.5f), z = m.Z0 + 0.25f + H(202, k, q) * (d - 0.5f), up = 0.35f + 0.9f * H(203, k, q);
+                    Free("rust", x, height + up / 2, z, 0.035f, up, 0.035f, H(204, k, q) * 90f, White, -1, (H(205, k, q) - 0.5f) * 40f);
+                    if (q % 2 == 0) { var lump = 0.2f + 0.45f * H(206, k, q); Free("concrete", x, height + 0.08f + lump * 0.2f, z, lump, lump * 0.5f, lump * 0.8f, H(207, k, q) * 180f, Darker(tint, 0.9f), 0.8f, (H(208, k, q) - 0.5f) * 24f); }
                 }
             }
 
@@ -2087,7 +2144,8 @@ namespace SecondFace.Core.World
                             // the channel's wall along this edge, its face toward the water
                             var ex = cx + nx * PlacePlan.Tile / 2; var ez = cz + nz * PlacePlan.Tile / 2;
                             var along = Math.Abs(nx) > 0.5f;
-                            Free("concrete", ex + nx * 0.15f, (floor + 0.02f) / 2, ez + nz * 0.15f, along ? 0.3f : PlacePlan.Tile + 0.3f, -floor + 0.02f, along ? PlacePlan.Tile + 0.3f : 0.3f, 0, C(0x9a968c), 0.8f);
+                            // (its top well under the street laid over it: two tops a hair apart cut through each other on the screen)
+                            Free("concrete", ex + nx * 0.15f, (floor + 0.005f) / 2, ez + nz * 0.15f, along ? 0.3f : PlacePlan.Tile + 0.3f, -floor + 0.005f, along ? PlacePlan.Tile + 0.3f : 0.3f, 0, C(0x9a968c), 0.8f);
                             if (bridge[k] || wade[k]) continue;
                             // the coping and, where people walk, a rail
                             if (inside && Walk(a, b))
@@ -2099,7 +2157,7 @@ namespace SecondFace.Core.World
                         if (bridge[k])
                         {
                             // the deck, flush with the street, a girder under it
-                            Free("grate", cx, -0.13f, cz, PlacePlan.Tile, 0.26f, PlacePlan.Tile, 0, C(0x8a8a84), 0.5f);
+                            Free("grate", cx, -0.16f, cz, PlacePlan.Tile, 0.26f, PlacePlan.Tile, 0, C(0x8a8a84), 0.5f);
                             Free("steel", cx, -0.5f, cz, PlacePlan.Tile * 0.9f, 0.5f, 0.3f, 0, _s.Trim).Bottom = true;
                         }
                         else if (!(empty[k] && _c.Aloft)) Free("slab", cx, floor - 0.1f, cz, PlacePlan.Tile, 0.2f, PlacePlan.Tile, 0, C(0x6a665e), 1f);
@@ -2117,7 +2175,7 @@ namespace SecondFace.Core.World
                 float fx = (float)Math.Sin(rad), fz = (float)Math.Cos(rad);
                 var hull = Pick(_s.Canvas, H(250, (int)(it.X * 10), (int)(it.Z * 10)));
                 Free("planks", it.X, level + 0.1f, it.Z, 1.8f, 0.6f, 4.6f, yaw, White, 0.6f);
-                Free("painted", it.X, level + 0.42f, it.Z, 1.9f, 0.1f, 4.7f, yaw, hull, 0.5f);
+                Free("painted", it.X, level + 0.42f, it.Z, 1.9f, 0.18f, 4.7f, yaw, hull, 0.5f);
                 Free("planks", it.X + fx * 2.55f, level + 0.2f, it.Z + fz * 2.55f, 1.0f, 0.5f, 0.7f, yaw, White, 0.6f);
                 Free("planks", it.X - fx * 0.4f, level + 1.0f, it.Z - fz * 0.4f, 1.5f, 1.1f, 2.0f, yaw, White, 0.5f);
                 var roof = Free("canvas", it.X - fx * 0.4f, level + 1.6f, it.Z - fz * 0.4f, 1.8f, 0.04f, 2.4f, yaw, Pick(_s.Canvas, H(251, (int)it.X)), 0.4f);

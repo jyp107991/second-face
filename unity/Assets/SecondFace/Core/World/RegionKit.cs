@@ -55,6 +55,8 @@ namespace SecondFace.Core.World
             /// <summary>The water's level, the wading depth and the deep's under it (m); its bed's surface.</summary>
             public float Level = -0.45f, Wade = 0.2f, Deep = 1.8f;
             public string Bed = "mud";
+            /// <summary>How wet the ground lies (0 dry .. 1): puddles stand in the low places.</summary>
+            public float Damp;
             /// <summary>The sea is the world's own (a rig): nothing is cut or filled, the decks stand on legs.</summary>
             public bool Offshore;
             /// <summary>Under a deck's edge: piles, a hull's plates, legs.</summary>
@@ -86,54 +88,54 @@ namespace SecondFace.Core.World
 
         private static readonly Look Teeth = new()
         {
-            Id = "teeth", Climate = "teeth", Ground = G("stony_ground", "gravel", "snow"), Worn = 0.55f, Bed = "stony_ground", Level = -0.3f,
+            Id = "teeth", Damp = 0.12f, Climate = "teeth", Ground = G("stony_ground", "gravel", "snow"), Worn = 0.55f, Bed = "stony_ground", Level = -0.3f,
             Trees = new[] { ("pine", 3f), ("fir", 2f), ("dead_tree_trunk", 0.6f) }, Wood = 0.22f, Lit = 0.5f,
             Yards = new() { ["cookfire"] = 1.2, ["stove"] = 2, ["stores"] = 2, ["workbench"] = 1, ["junk"] = 0.8, ["generator"] = 1, ["rest"] = 0.3, ["garden"] = 0, ["water"] = 0.5 },
         };
 
         private static readonly Look Skirts = new()
         {
-            Id = "skirts", Climate = "teeth", Ground = G("trail", "rubble", "snow"), Worn = 0.8f, Reads = PlacePlan.Reads.HighFences,
+            Id = "skirts", Damp = 0.18f, Climate = "teeth", Ground = G("trail", "rubble", "snow"), Worn = 0.8f, Reads = PlacePlan.Reads.HighFences,
             Trees = new[] { ("pine", 1f), ("dead_tree_trunk", 1f) }, Wood = 0.06f, Lit = 0.6f,
             Yards = new() { ["cookfire"] = 1.5, ["stove"] = 2, ["stores"] = 1.5, ["workbench"] = 1, ["junk"] = 1.5, ["generator"] = 0.6, ["rest"] = 0.8, ["garden"] = 0.2, ["water"] = 1 },
         };
 
         private static readonly Look Line = new()
         {
-            Id = "line", Climate = "rail", Ground = G("trail", "gravel"), Worn = 0.6f, Rail = true, Bed = "gravel",
+            Id = "line", Damp = 0.12f, Climate = "rail", Ground = G("trail", "gravel"), Worn = 0.6f, Rail = true, Bed = "gravel",
             Trees = new[] { ("dead_tree_trunk", 1f), ("shrub_02", 3f) }, Wood = 0.05f, Lit = 0.5f,
             Yards = new() { ["cookfire"] = 1, ["stove"] = 0.6, ["stores"] = 2.2, ["workbench"] = 2, ["junk"] = 1, ["generator"] = 1.2, ["rest"] = 1.2, ["garden"] = 0.5, ["water"] = 0.8 },
         };
 
         private static readonly Look Shore = new()
         {
-            Id = "shore", Climate = "shore", Ground = G("mud", "gravel", "coast"), Worn = 0.6f, Level = -0.75f, Deep = 1.7f, Bed = "coast",
+            Id = "shore", Damp = 0.42f, Climate = "shore", Ground = G("mud", "gravel", "coast"), Worn = 0.6f, Level = -0.75f, Deep = 1.7f, Bed = "coast",
             Trees = new[] { ("dead_tree_trunk", 1f) }, Wood = 0.03f, About = new[] { ("net_rack", 7), ("skiff", 8) }, Lit = 0.55f, Lamp = C(0xffc070),
             Yards = new() { ["cookfire"] = 1, ["stove"] = 1, ["stores"] = 2, ["workbench"] = 1, ["junk"] = 1, ["generator"] = 0.4, ["rest"] = 1, ["garden"] = 0.2, ["water"] = 1.6 },
         };
 
         private static readonly Look Hulk = new()
         {
-            Id = "hulk", Climate = "shore", Ground = G("mud", "gravel", "coast"), Level = -0.75f, Deep = 1.7f, Bed = "coast", Under = "hull",
+            Id = "hulk", Damp = 0.36f, Climate = "shore", Ground = G("mud", "gravel", "coast"), Level = -0.75f, Deep = 1.7f, Bed = "coast", Under = "hull",
             About = new[] { ("skiff", 2), ("net_rack", 2) }, Lit = 0.1f, Yards = Shore.Yards,
         };
 
         private static readonly Look Rigs = new()
         {
-            Id = "rigs", Climate = "shore", Ground = G("mud", "gravel", "coast"), Offshore = true, Under = "legs", Lit = 0.5f,
+            Id = "rigs", Damp = 0.34f, Climate = "shore", Ground = G("mud", "gravel", "coast"), Offshore = true, Under = "legs", Lit = 0.5f,
             About = new[] { ("net_rack", 3) }, Yards = Shore.Yards,
         };
 
         private static readonly Look Wet = new()
         {
-            Id = "wet", Climate = "wet", Ground = G("mud", "forest"), Worn = 0.7f, Level = -0.45f, Bed = "mud", Lit = 0.5f,
+            Id = "wet", Damp = 0.5f, Climate = "wet", Ground = G("mud", "forest"), Worn = 0.7f, Level = -0.45f, Bed = "mud", Lit = 0.5f,
             Trees = new[] { ("fir", 3f), ("broadleaf", 1.5f), ("fern_02", 3f), ("tree_stump_01", 1.5f) }, Wood = 0.2f, About = new[] { ("logs", 5) },
             Yards = new() { ["cookfire"] = 0.8, ["stove"] = 1.6, ["stores"] = 2.2, ["workbench"] = 1.6, ["junk"] = 0.6, ["generator"] = 0.8, ["rest"] = 0.8, ["garden"] = 0.6, ["water"] = 0.6 },
         };
 
         private static readonly Look Timber = new()
         {
-            Id = "timber", Climate = "wet", Ground = G("mud", "forest"), Worn = 0.8f, Level = -0.45f, Bed = "mud", Rail = true, Lit = 0.5f,
+            Id = "timber", Damp = 0.46f, Climate = "wet", Ground = G("mud", "forest"), Worn = 0.8f, Level = -0.45f, Bed = "mud", Rail = true, Lit = 0.5f,
             Trees = new[] { ("fir", 3f), ("fern_02", 2f), ("tree_stump_01", 4f) }, Wood = 0.14f, About = new[] { ("logs", 12) }, Yards = Wet.Yards,
         };
 
@@ -145,10 +147,10 @@ namespace SecondFace.Core.World
         };
 
         // the cells' own
-        private static readonly Look Mine = new() { Id = "mine", Climate = "under", Ground = G("stony_ground", "gravel"), Worn = 1f, Bed = "stony_ground", Level = -0.2f, Lit = 0f };
-        private static readonly Look Hollow = new() { Id = "hollow", Climate = "shore", Ground = G("mud", "gravel"), Worn = 1f, Bed = "coast", Level = -0.25f, Lit = 0f };
-        private static readonly Look Gallery = new() { Id = "gallery", Climate = "wet", Ground = G("mud", "gravel"), Worn = 1f, Bed = "concrete", Level = -0.3f, Lit = 0f };
-        private static readonly Look Bunker = new() { Id = "bunker", Climate = "ash", Ground = G("burned", "rubble"), Worn = 1f, Lit = 0f };
+        private static readonly Look Mine = new() { Id = "mine", Damp = 0.26f, Climate = "under", Ground = G("stony_ground", "gravel"), Worn = 1f, Bed = "stony_ground", Level = -0.2f, Lit = 0f };
+        private static readonly Look Hollow = new() { Id = "hollow", Damp = 0.5f, Climate = "shore", Ground = G("mud", "gravel"), Worn = 1f, Bed = "coast", Level = -0.25f, Lit = 0f };
+        private static readonly Look Gallery = new() { Id = "gallery", Damp = 0.46f, Climate = "wet", Ground = G("mud", "gravel"), Worn = 1f, Bed = "concrete", Level = -0.3f, Lit = 0f };
+        private static readonly Look Bunker = new() { Id = "bunker", Damp = 0.55f, Climate = "ash", Ground = G("burned", "rubble"), Worn = 1f, Lit = 0f };
         private static readonly Look Clean = new() { Id = "clean", Climate = "clean", Ground = G("grass", "gravel"), Worn = 1f, Lit = 0.8f, Lamp = C(0xfff0d8), Tower = C(0xe6e4dc), TowerBody = "painted" };
         private static readonly Look Upstairs = new() { Id = "upstairs", Climate = "city", Ground = G("grass_dry", "rubble"), Worn = 1f, Lit = 0.4f, Tower = C(0x9a8a7a),
             Yards = new() { ["cookfire"] = 1, ["stove"] = 1, ["stores"] = 1, ["workbench"] = 1, ["junk"] = 1, ["generator"] = 1, ["rest"] = 1.4, ["garden"] = 2.5, ["water"] = 1.2 } };
@@ -198,6 +200,39 @@ namespace SecondFace.Core.World
             public float[] H;
             public bool[] On;
             public int Cells => On.Count(o => o);
+        }
+
+        /// <summary>Rock as cliffs over the tiles that are <paramref name="rock"/>: a metre grid, at the ground along the foot, up
+        /// steeply, broken on top (some 4 to 9 m, by <paramref name="rise"/>). The regions' rock and the frontier's.</summary>
+        public static Field Cliffs(PlacePlan plan, bool[] rock, int seed, string key, float rise)
+        {
+            const float T = PlacePlan.Tile;
+            int n = plan.Columns, m = plan.Rows, nx = n * 2 + 1, nz = m * 2 + 1;
+            var f = new Field { Key = key, X0 = -plan.Width / 2, Z0 = -plan.Depth / 2, Nx = nx, Nz = nz, H = new float[nx * nz], On = new bool[(nx - 1) * (nz - 1)] };
+            bool Rock(int i, int j) => i >= 0 && j >= 0 && i < n && j < m && rock[j * n + i];
+            for (var q = 0; q < nz; q++)
+                for (var p = 0; p < nx; p++)
+                {
+                    float x = f.X0 + p, z = f.Z0 + q;
+                    int ci = (int)Math.Floor((x + plan.Width / 2) / T), cj = (int)Math.Floor((plan.Depth / 2 - z) / T);
+                    var d = 12f;
+                    for (var dj = -5; dj <= 5; dj++)
+                        for (var di = -5; di <= 5; di++)
+                        {
+                            if (Rock(ci + di, cj + dj)) continue;
+                            float tx = -plan.Width / 2 + (ci + di) * T, tz = plan.Depth / 2 - (cj + dj) * T;
+                            float ex = Math.Max(0, Math.Max(tx - x, x - tx - T)), ez = Math.Max(0, Math.Max(tz - T - z, z - tz));
+                            d = Math.Min(d, (float)Math.Sqrt(ex * ex + ez * ez));
+                        }
+                    if (d <= 0f) { f.H[q * nx + p] = -0.15f; continue; }
+                    // broad blocks (every 3 m a step of its own) and a fine break-up
+                    var block = CityKit.Hash(seed, 321, (int)Math.Floor(x / 3f), (int)Math.Floor(z / 3f));
+                    var top = (3.6f + block * 2.6f + Math.Min(3f, Math.Max(0, d - 3f) * 0.5f)) * rise;
+                    f.H[q * nx + p] = Math.Min(top, 2.6f * d + (CityKit.Hash(seed, 322, p, q) - 0.4f) * 1.1f) + (CityKit.Hash(seed, 323, p, q) - 0.5f) * 0.5f;
+                }
+            for (var q = 0; q < nz - 1; q++)
+                for (var p = 0; p < nx - 1; p++) f.On[q * (nx - 1) + p] = Rock(p / 2, m - 1 - q / 2);
+            return f;
         }
 
         public readonly struct Rectangle
@@ -520,6 +555,28 @@ namespace SecondFace.Core.World
 
             // --- decks -------------------------------------------------------------------------------------------------------
 
+            /// <summary>A steel deck is plates welded edge to edge, some repainted and some gone to rust, with a yellow line round the way that is
+            /// kept clear: one bare slab thirty metres long lay there.</summary>
+            private void Plates(Rectangle a, bool alongX, Rgb plate)
+            {
+                float w = a.X1 - a.X0, d = a.Z1 - a.Z0, cx = (a.X0 + a.X1) / 2, cz = (a.Z0 + a.Z1) / 2;
+                float run = alongX ? w : d, wide = alongX ? d : w; int nl = Math.Max(1, (int)Math.Round(run / 4.6f)), nw = Math.Max(1, (int)Math.Round(wide / 2.3f)); float pl = run / nl, pw = wide / nw;
+                void Lay(string key, float s, float t, float along, float across, float top, Rgb tint, float wear) =>
+                    Box(key, alongX ? a.X0 + s : cx - wide / 2 + t, top - 0.015f, alongX ? cz - wide / 2 + t : a.Z0 + s, alongX ? along : across, 0.03f, alongX ? across : along, tint, wear);
+                // (three centimetres thick, so the joints between them are true gaps down to the slab)
+                var paint = new[] { C(0x5c6e5e), C(0x74604e), C(0x4f6672), C(0x8c5a3a), C(0x6a6258) };
+                for (var p = 0; p < nl; p++)
+                    for (var q = 0; q < nw; q++)
+                    {
+                        var u = H(850, (int)(a.X0 + p * 7), (int)(a.Z0 + q * 5)); var by = 0.86f + 0.24f * H(853, p, q);
+                        var (key, tint) = u < 0.12f ? ("rust", White) : u < 0.34f ? ("painted", paint[(int)(H(851, p, q) * paint.Length) % paint.Length]) : ("metal", new Rgb(plate.R * by, plate.G * by, plate.B * by));
+                        Lay(key, (p + 0.5f) * pl, (q + 0.5f) * pw, pl - 0.05f, pw - 0.05f, 0.05f, tint, 0.9f);
+                    }
+                if (wide < 6f) return;
+                foreach (var side in new[] { 1.25f, wide - 1.25f })
+                    for (var s = 0.6f; s < run - 0.8f; s += 1.1f) if (H(852, (int)(s * 10), (int)side) > 0.25f) Lay("painted", s + 0.4f, side, 0.8f, 0.09f, 0.062f, C(0xb8962e), 1f);
+            }
+
             private void Decks()
             {
                 if (!_over.Any(o => o)) return;
@@ -538,6 +595,7 @@ namespace SecondFace.Core.World
                         var alongX = w >= d;
                         for (var s = 1f; s < (alongX ? w : d); s += 4f)
                             Box(wood ? "planks" : "metal", alongX ? a.X0 + s : cx, -0.36f, alongX ? cz : a.Z0 + s, alongX ? 0.22f : w - 0.2f, 0.26f, alongX ? d - 0.2f : 0.22f, wood ? White : plate, 1f);
+                        if (kind == "metal" && Math.Min(w, d) >= 3.5f) Plates(a, alongX, plate);
                     }
                 // what carries it: piles in pairs under its edges, a hull's side, or a rig's legs
                 foreach (var (alongZ, line, a0, a1, facing) in Edges(k => _over[k], (i, j) => In(i, j) && _water[j * _n + i] > 0))
@@ -584,7 +642,7 @@ namespace SecondFace.Core.World
 
             // --- rock --------------------------------------------------------------------------------------------------------
 
-            /// <summary>Rock as cliffs: a metre grid over the map's rock, at the ground along its foot, up steeply, broken on top.
+            /// <summary>Rock as cliffs (<see cref="Cliffs"/>).
             /// Under the ground (a level cut in rock) it stops at the cutaway's height, flat: the rock goes on over it, unseen.</summary>
             private void Rocks()
             {
@@ -599,32 +657,7 @@ namespace SecondFace.Core.World
                     }
                     return;
                 }
-                int nx = _n * 2 + 1, nz = _m * 2 + 1;
-                var f = new Field { Key = _l.Rock, X0 = -_p.Width / 2, Z0 = -_p.Depth / 2, Nx = nx, Nz = nz, H = new float[nx * nz], On = new bool[(nx - 1) * (nz - 1)] };
-                bool Rock(int i, int j) => In(i, j) && _rock[j * _n + i];
-                for (var q = 0; q < nz; q++)
-                    for (var p = 0; p < nx; p++)
-                    {
-                        float x = f.X0 + p, z = f.Z0 + q;
-                        var (ci, cj) = TileAt(x, z);
-                        var d = 12f;
-                        for (var dj = -5; dj <= 5; dj++)
-                            for (var di = -5; di <= 5; di++)
-                            {
-                                if (Rock(ci + di, cj + dj)) continue;
-                                float tx = -_p.Width / 2 + (ci + di) * T, tz = _p.Depth / 2 - (cj + dj) * T;
-                                float ex = Math.Max(0, Math.Max(tx - x, x - tx - T)), ez = Math.Max(0, Math.Max(tz - T - z, z - tz));
-                                d = Math.Min(d, (float)Math.Sqrt(ex * ex + ez * ez));
-                            }
-                        if (d <= 0f) { f.H[q * nx + p] = -0.15f; continue; }
-                        // broad blocks (every 3 m a step of its own) and a fine break-up
-                        var block = CityKit.Hash(_seed, 321, (int)Math.Floor(x / 3f), (int)Math.Floor(z / 3f));
-                        var top = (3.6f + block * 2.6f + Math.Min(3f, Math.Max(0, d - 3f) * 0.5f)) * _l.RockRise;
-                        f.H[q * nx + p] = Math.Min(top, 2.6f * d + (H(322, p, q) - 0.4f) * 1.1f) + (H(323, p, q) - 0.5f) * 0.5f;
-                    }
-                for (var q = 0; q < nz - 1; q++)
-                    for (var p = 0; p < nx - 1; p++) f.On[q * (nx - 1) + p] = Rock(p / 2, _m - 1 - q / 2);
-                _r.Fields.Add(f);
+                _r.Fields.Add(Cliffs(_p, _rock, _seed, _l.Rock, _l.RockRise));
             }
 
             // --- the railway -------------------------------------------------------------------------------------------------
@@ -803,12 +836,14 @@ namespace SecondFace.Core.World
                     {
                         // under the ground a thick wall is always seen cut: a low block with its cap
                         Box(Body(m.Kind), cx, 0.6f, cz, w, 1.2f, d, Tint(m.Kind), 0.7f);
+                        Box("concrete", cx, 1.217f, cz, w, 0.034f, d, C(0x18181a), 0f);   // (the cut itself: all but black, or half the picture was a bare slab)
                         continue;
                     }
                     if (m.Height >= 10f && m.Kind == "metal") { Lattice(m, _l.Climate == "teeth"); continue; }
                     if (m.Height >= 10f) { Clock(m); continue; }
                     Box(Body(m.Kind), cx, m.Height / 2, cz, w, m.Height, d, Tint(m.Kind), 0.8f);
                     Box("concrete", cx, m.Height + 0.06f, cz, w + 0.2f, 0.12f, d + 0.2f, C(0xb8b3a8), 0.6f);
+                    if (w >= 3.5f && d >= 3.5f && m.Height < 10f) Top(m, q);
                     if (m.Height < 6f || Math.Max(w, d) < 8f) continue;
                     // a great wall: buttresses up its long faces, the lift joints between its pours, damp down it
                     var alongX = w >= d;
@@ -816,6 +851,33 @@ namespace SecondFace.Core.World
                         foreach (var side in new[] { -1f, 1f })
                             Box("concrete", alongX ? m.X0 + s : cx + side * (w / 2 + 0.25f), m.Height * 0.46f, alongX ? cz + side * (d / 2 + 0.25f) : m.Z0 + s, alongX ? 0.9f : 0.5f, m.Height * 0.92f, alongX ? 0.5f : 0.9f, C(0xa8a398), 1f);
                     for (var y = 2.4f; y < m.Height - 1f; y += 2.4f) Box("concrete", cx, y, cz, w + 0.06f, 0.07f, d + 0.06f, C(0x7c776e), 1f);
+                }
+            }
+
+            /// <summary>The top of a block as wide as a house is a roof: felt within a kerb, its seams tarred, and on it what a roof carries. (In the
+            /// ridge's tower it was half the picture, one white slab.)</summary>
+            private void Top(PlacePlan.Mass m, int q)
+            {
+                float x0 = m.X0 + 0.35f, x1 = m.X1 - 0.35f, z0 = m.Z0 + 0.35f, z1 = m.Z1 - 0.35f, y = m.Height + 0.12f, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
+                var felt = _l.Climate == "clean" ? C(0x6c7072) : C(0x5c5a56);
+                Box("concrete", cx, y + 0.01f, cz, x1 - x0, 0.03f, z1 - z0, felt, 0.6f);
+                for (var s = 1.6f + H(840, q); s < x1 - x0 - 0.5f; s += 2.2f) Box("concrete", x0 + s, y + 0.03f, cz, 0.1f, 0.02f, z1 - z0, C(0x3c3b39), 0.3f);
+                var things = Math.Min(12, 1 + (int)((x1 - x0) * (z1 - z0) / 11f)); var taken = new List<(float X, float Z)>();
+                for (var n = 0; n < things; n++)
+                {
+                    float x = x0 + 0.9f + H(841, q, n) * Math.Max(0f, x1 - x0 - 1.8f), z = z0 + 0.9f + H(842, q, n) * Math.Max(0f, z1 - z0 - 1.8f), u = H(843, q, n);
+                    if (taken.Any(t => Math.Abs(t.X - x) < 2f && Math.Abs(t.Z - z) < 2f)) continue; taken.Add((x, z));
+                    if (u < 0.45f)
+                    {
+                        // a cooler on its feet, its fan
+                        Box("metal", x, y + 0.5f, z, 1.2f, 0.8f, 0.9f, C(0xb4b8b4), 0.9f); Post("steel", x, y + 0.9f, z, 0.7f, 0.05f, C(0x26282a), 10, 0.3f);
+                        Box("steel", x, y + 0.06f, z, 1.3f, 0.12f, 0.14f, C(0x4a4c4e));
+                    }
+                    else if (u < 0.65f) { Post("tin", x, y, z, 0.5f, 0.7f, White, 8); Post("tin", x, y + 0.7f, z, 0.8f, 0.08f, White, 8); }
+                    else if (u < 0.82f) Box("metal", x, y + 0.2f, z, 1.5f, 0.4f, 1.1f, C(0x7c8a90), 0.7f);
+                    else Box("tin", x, y + 0.04f, z, 1.7f, 0.03f, 1.1f, White, 0.8f, H(844, q, n) * 14f - 7f);
+                    // a run of pipe to the edge
+                    if (n % 3 == 0) Box("steel", (x + x1) / 2, y + 0.16f, z + 0.3f, x1 - x, 0.1f, 0.1f, C(0x6a6c6a));
                 }
             }
 

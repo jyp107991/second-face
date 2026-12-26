@@ -242,7 +242,9 @@ namespace SecondFace.Game.Play
                 return rag != null && (rag.Fallen || rag.Blending);
             }
         }
-        /// <summary>The most a walk's leg takes (s): a leg not walked by then is given up (Unwalked); Arrive's patience is made of it.</summary>
+        /// <summary>A walk is given up (Unwalked) when it has come no nearer for this long (s); Arrive's patience is made of it. Not so long after it set
+        /// out: a bent fighter goes at the sneak's 0.85 m/s, and any leg of theirs over 5.1 m was given up on the way, the body put onto its place later
+        /// from where it had stopped (a raider running 5.95 m bent, 1.03 m short, 2026-12-22).</summary>
         public const float LegSeconds = 6f;
         /// <summary>The pace a walk goes at (m/s; null: the fight's jog). The animation package walks a crouched fighter at
         /// the captured sneak's pace, so its feet keep to the ground.</summary>
@@ -311,7 +313,17 @@ namespace SecondFace.Game.Play
 
         // (D2) the walk's end: on its spot (within OnSpot), or, within its last centimetre, no closer for two frames (the settle's fallback then)
         private float _leftWas; private int _still; private string _endWhy; private float _cmdDt;
-        private void BeginEnd() { _leftWas = float.MaxValue; _still = 0; _endWhy = null; }
+        private void BeginEnd() { _leftWas = float.MaxValue; _still = 0; _endWhy = null; _least = float.MaxValue; }
+        // what was left of the leg at its least, and when it was so (a leg's start counts, its switch at a joint too)
+        private float _least, _nearer;
+        /// <summary>Whether a leg has come no nearer its goal for <see cref="LegSeconds"/>.</summary>
+        private bool Stuck(NavMeshAgent ag, float t0)
+        {
+            var left = Planned || !ag.pathPending ? LeftNow(ag) : float.MaxValue;
+            if (t0 > _nearer) { _nearer = t0; _least = left; }
+            else if (left < _least - 0.02f) { _least = left; _nearer = Time.time; }
+            return Time.time - _nearer >= LegSeconds;
+        }
         private bool Walks(NavMeshAgent ag)
         {
             if ((!Planned && ag.pathPending) || _legs.Count > 0) { _leftWas = float.MaxValue; _still = 0; return true; }
@@ -323,7 +335,7 @@ namespace SecondFace.Game.Play
             return true;
         }
         private string EndWhy(NavMeshAgent ag, float t0) =>
-            ag == null || !ag.isOnNavMesh ? "its agent off the mesh" : Time.time - t0 >= LegSeconds ? $"gave up after {LegSeconds:0} s" : _endWhy ?? "ended";
+            ag == null || !ag.isOnNavMesh ? "its agent off the mesh" : _endWhy == null && Time.time - Mathf.Max(t0, _nearer) >= LegSeconds ? $"gave up, no nearer for {LegSeconds:0} s" : _endWhy ?? "ended";
 
         /// <summary>One frame of a fight's move on its way to the spot: the agent's top speed from the stop's profile
         /// (<see cref="Arrival.Top"/>: its pace, slow enough to stop on the spot at a person's deceleration, never past it in a frame) and
@@ -601,7 +613,7 @@ namespace SecondFace.Game.Play
                     BeginEnd();
                     // (L1, ruled 2026-12-04) from here the step sets the legs, in its own frame: the walker's Update leaves them
                     if (w != null) w.LegsByStep = true;
-                    while (w != null && ag != null && ag.isOnNavMesh && Walks(ag) && Time.time - t0 < LegSeconds)
+                    while (w != null && ag != null && ag.isOnNavMesh && Walks(ag) && !Stuck(ag, t0))
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && (Planned || !ag.pathPending) && LeftNow(ag) <= Arrived))
                         {
@@ -648,7 +660,7 @@ namespace SecondFace.Game.Play
                     BeginEnd();
                     // (L1, ruled 2026-12-04) from here the step sets the legs, in its own frame: the person's Update leaves them
                     if (p != null) p.LegsByStep = true;
-                    while (p != null && ag != null && ag.isOnNavMesh && Walks(ag) && Time.time - t0 < LegSeconds)
+                    while (p != null && ag != null && ag.isOnNavMesh && Walks(ag) && !Stuck(ag, t0))
                     {
                         if (AtJoint(ag) || (_legs.Count > 0 && (Planned || !ag.pathPending) && LeftNow(ag) <= Arrived))
                         {

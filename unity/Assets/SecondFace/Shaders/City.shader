@@ -183,7 +183,8 @@ Shader "SecondFace/City"
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 half3 tint = i.color.rgb;
                 // a wall's inside, seen where the cut opens it: a dark cap of the wall's own colour
-                if (!front) return half4(MixFog(albedo.rgb * tint * 0.22h, i.fog), 1);
+                // (under the ground, where _SF_CutMin.w is 1, that is all the rock and wall between the rooms, half the picture: all but black, so the rooms are what is seen)
+                if (!front) return half4(MixFog(_SF_CutMin.w > 0.5 ? min(albedo.rgb * tint * 0.05h, 0.02h) : albedo.rgb * tint * 0.22h, i.fog), 1);
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_BaseMap, i.uv);
                 half3 nTS = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, i.uv));
                 half3 bitangent = cross(i.normalWS, i.tangentWS.xyz) * i.tangentWS.w;
@@ -288,7 +289,16 @@ Shader "SecondFace/City"
                 // dust on what faces up
                 half up = saturate((geomN.y - 0.55h) * 3.0h);
                 half dust = up * _DustAmount * saturate(grimeScale) * saturate(0.35h + (1.0h - mask.b) * 0.8h + (half)Noise(p.xz / 2.3) * 0.4h - 0.3h);
-                albedo.rgb = lerp(albedo.rgb, _Dust.rgb, saturate(dust));
+                // (where it lies deep, snow and ash, the wind has scoured it off in places and blown it into drifts in others: a roof under it was
+                // one white sheet, and all of it past what a surface may be, so that no shade in it showed)
+                half3 lies = _Dust.rgb * 0.38h / max(0.38h, max(_Dust.r, max(_Dust.g, _Dust.b)));
+                UNITY_BRANCH if (_DustAmount > 1.0h && geomN.y > 0.5h)
+                {
+                    half drift = (half)(Noise(p.xz / 3.3 + 7.0) * 0.55 + Noise(p.xz / 0.9) * 0.3 + Noise(p.xz / 0.27) * 0.15);
+                    dust = saturate(dust) * smoothstep(0.27h, 0.43h, drift + (mask.b - 0.5h) * 0.2h);
+                    lies *= 0.72h + 0.42h * drift + 0.05h * (half)Noise(p.xz * 14.0);
+                }
+                albedo.rgb = lerp(albedo.rgb, lies, saturate(dust));
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = p;
@@ -302,6 +312,7 @@ Shader "SecondFace/City"
                 inputData.shadowMask = half4(1, 1, 1, 1);
 
                 SurfaceData surface = (SurfaceData)0;
+                albedo.rgb *= 0.38h / max(0.38h, max(albedo.r, max(albedo.g, albedo.b)));   // (nothing out here is whiter than 0.65 on the screen: it burnt out at noon)
                 surface.albedo = albedo.rgb;
                 surface.metallic = saturate(metallic * (1.0h - saturate(grime + dust)));
                 surface.smoothness = saturate(smoothness * (1.0h - saturate(grime + dust) * 0.7h));

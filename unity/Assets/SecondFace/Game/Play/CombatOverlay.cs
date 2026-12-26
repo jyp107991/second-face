@@ -25,7 +25,7 @@ namespace SecondFace.Game.Play
         public void OnRebase(Vector3 d) { for (var i = 0; i < _pts.Count; i++) _pts[i] += d; }
 
         public const float Lift = 0.05f, Line = 0.08f, Soft = 0.06f, Feather = 0.9f;
-        /// <summary>The marks' place in the drawing order: over the roads (Geometry+440), under people and plants (AlphaTest). The arc
+        /// <summary>The marks' place in the drawing order: over the roads and a place's ground (from Geometry-95), under people and plants (AlphaTest). The arc
         /// of a throw flies through the air and is drawn after them.</summary>
         public const int Queue = 2445, ArcQueue = 2980;
 

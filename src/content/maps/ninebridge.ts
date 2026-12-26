@@ -1248,7 +1248,7 @@ export const ninebridge: MapDef = {
       y: 18
     },
     deck_pair_a: {
-      x: 32,
+      x: 34,
       y: 26
     },
     deck_pair_b: {

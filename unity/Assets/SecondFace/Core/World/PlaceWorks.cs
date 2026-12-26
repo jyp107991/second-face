@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using SecondFace.Core.Content;
@@ -60,7 +61,10 @@ namespace SecondFace.Core.World
             var cell = PlaceCells.For(map.Id);
             var style = CityKit.StyleFor(map.Id);
             if (cell != null || layout == null || place == null || !layout.Places.TryGetValue(place, out var me))
-                return CityKit.Build(plan, map, style, Seed(map), aloft: cell is { Below: false });
+            {
+                var own = CityKit.Build(plan, map, style, Seed(map), aloft: cell is { Below: false }); if (cell == null) own.Beside = Beside(map.Id, plan, layout);
+                return own;
+            }
             CityKit.Area Area(PlaceInfo p) => new(p.Id, p.Centre[0], p.Centre[1], p.Size[0], p.Size[1]);
             var city = new List<CityKit.Area>();
             var keepOut = new List<CityKit.Area>();
@@ -80,27 +84,101 @@ namespace SecondFace.Core.World
             foreach (var w in layout.Roads.Concat(layout.Rails).Concat(layout.Rivers))
                 for (var k = 0; k + 1 < w.Points.Count; k++)
                     ways.Add(new CityKit.Way(w.Points[k][0], w.Points[k][1], w.Points[k + 1][0], w.Points[k + 1][1], w.Width / 2));
-            return CityKit.Build(plan, map, style, Seed(map), Area(me), city, keepOut, ways);
+            var built = CityKit.Build(plan, map, style, Seed(map), Area(me), city, keepOut, ways); built.Beside = Beside(map.Id, plan, layout);
+            return built;
+        }
+
+        private static readonly Dictionary<string, List<PlaceSight.Tall>> Tops = new();
+
+        /// <summary>What stands within 30 m of a district in those that abut it, as high as their own kit raises it.</summary>
+        private static List<PlaceSight.Tall> Beside(string map, PlacePlan plan, WorldLayout layout)
+        {
+            const float Reach = 30f; var list = new List<PlaceSight.Tall>();
+            var me = layout?.Places.Values.Where(p => p.Map == map && p.Centre != null).OrderBy(p => p.Id, System.StringComparer.Ordinal).FirstOrDefault(); if (me == null) return list;
+            foreach (var p in layout.Places.Values.OrderBy(p => p.Id, System.StringComparer.Ordinal))
+            {
+                if (p == me || p.Map == null || p.Centre == null || p.Size == null || !City(p.Map) || !Registry.Maps.TryGetValue(p.Map, out var other)) continue;
+                float dx = (float)(p.Centre[0] - me.Centre[0]), dz = (float)(p.Centre[1] - me.Centre[1]);
+                if (System.Math.Abs(dx) > (p.Size[0] + plan.Width) / 2 + Reach || System.Math.Abs(dz) > (p.Size[1] + plan.Depth) / 2 + Reach) continue;
+                if (!Tops.TryGetValue(p.Map, out var tops)) Tops[p.Map] = tops = PlaceSight.Fronts(CityKit.Build(Plan(other), other, CityKit.StyleFor(p.Map), Seed(other))).ToList();
+                list.AddRange(tops.Select(t => t.By(dx, dz)).Where(t => t.X1 > -plan.Width / 2 - Reach && t.X0 < plan.Width / 2 + Reach && t.Z1 > -plan.Depth / 2 - Reach && t.Z0 < plan.Depth / 2 + Reach));
+            }
+            return list;
         }
 
         /// <summary>The walk over a map as it is built.</summary>
-        public static PlaceReach Walk(MapDef map, out PlacePlan plan, string region = null, WorldLayout layout = null)
+        public static PlaceReach Walk(MapDef map, out PlacePlan plan, string region = null, WorldLayout layout = null, IEnumerable<DressKit.Solid> dressing = null) =>
+            Walk(map, out plan, out _, out _, region, layout, dressing);
+
+        /// <summary>The same, and what its kit made of it (one of the two, or neither: the frontier's own).</summary>
+        public static PlaceReach Walk(MapDef map, out PlacePlan plan, out CityKit.City city, out RegionKit.Region country, string region = null, WorldLayout layout = null, IEnumerable<DressKit.Solid> dressing = null)
         {
+            city = null; country = null;
             plan = Plan(map);
             var cell = PlaceCells.For(map.Id);
             var outside = cell == null;
             var gates = PlaceGates.Of(map, plan, layout).Where(g => !g.Opens).SelectMany(g => g.Pieces).ToList();
             if (City(map.Id))
             {
-                var c = District(map, plan);
-                return new PlaceReach(plan, outside, c.Pieces.Concat(gates), c.Bridge, c.Afloat, null, walls: false);
+                var c = city = District(map, plan, null, layout);
+                return new PlaceReach(plan, outside, c.Pieces.Concat(gates), c.Bridge, c.Afloat, null, walls: false, dressing: dressing);
             }
             var look = Look(map.Id, region);
-            if (look == null) return new PlaceReach(plan, outside, gates);
+            if (look == null) return new PlaceReach(plan, outside, gates, dressing: dressing);
             outside &= !look.Offshore;   // (the open sea: nobody walks in)
-            var r = RegionKit.Build(plan, map, look, Seed(map), cell);
+            var r = country = RegionKit.Build(plan, map, look, Seed(map), cell);
             var at = r.Items.ToDictionary(kv => kv.Key, kv => (kv.Value.X, kv.Value.Z, kv.Value.Yaw));
-            return new PlaceReach(plan, outside, r.Pieces.Concat(gates), r.Deck, null, at, extras: r.Extras);
+            return new PlaceReach(plan, outside, r.Pieces.Concat(gates), r.Deck, null, at, extras: r.Extras, dressing: dressing);
+        }
+
+        /// <summary>The scenes in a map's yards (the city's from its kit; none in a room under the ground, nor in a ruin).</summary>
+        public static List<PlaceYards.Vignette> Yards(MapDef map, PlacePlan plan, CityKit.City city, RegionKit.Region country, bool ruin)
+        {
+            if (city != null) return city.Yards;
+            var cell = PlaceCells.For(map.Id);
+            if (ruin || (cell != null && cell.Kind != PlaceCells.Kind.Roof)) return new List<PlaceYards.Vignette>();
+            var weights = country?.Look.Yards;
+            return PlaceYards.For(plan, Seed(map) * 7 + 13, weights == null || weights.Count == 0 ? null : k => weights.TryGetValue(k, out var w) ? w : 0);
+        }
+
+        /// <summary>What stands before the doors that open onto a street: an awning over it, or, along a timber hall's whole front,
+        /// a porch in lengths of four metres, each with what is kept on it (<see cref="DressKit"/> makes them, by their kind). On a
+        /// wall's outer face, turned to it.</summary>
+        public static List<(bool Porch, float X, float Z, float OutX, float OutZ, string Kind)> Fronts(MapDef map, PlacePlan plan, RegionKit.Region country, bool ruin)
+        {
+            var list = new List<(bool, float, float, float, float, string)>();
+            if (ruin || City(map.Id) || PlaceCells.For(map.Id) != null) return list;
+            string GroundAt(float x, float z) { var k = plan.TileAt(x, z); return k < 0 || plan.Ground[k] == "water" || plan.Water[k] > 0 || plan.Void[k] ? null : plan.Ground[k]; }
+            // (on the narrow walks of a place on piles, and by its track, nothing stands out from a wall)
+            bool Room(float x, float z, PlacePlan.Wall w) => country == null || (GroundAt(x + w.OutX * 2f, z + w.OutZ * 2f) != null && !country.Tracks.Any(t =>
+                t.AlongX ? Math.Abs(z - t.Az) < 2.2f && x > Math.Min(t.Ax, t.Bx) && x < Math.Max(t.Ax, t.Bx) : Math.Abs(x - t.Ax) < 2.2f && z > Math.Min(t.Az, t.Bz) && z < Math.Max(t.Az, t.Bz)));
+            for (var wi = 0; wi < plan.Walls.Count; wi++)
+            {
+                var w = plan.Walls[wi];
+                if (!w.Exterior || w.Room < 0 || w.Length < 1f) continue;
+                float dx = (w.Bx - w.Ax) / w.Length, dz = (w.Bz - w.Az) / w.Length;
+                foreach (var o in w.Openings.Where(o => o.Kind == PlacePlan.OpeningKind.Door))
+                {
+                    float x = w.Ax + dx * o.At, z = w.Az + dz * o.At;
+                    if (GroundAt(x + w.OutX * 3f, z + w.OutZ * 3f) != "dirt" || !Room(x + w.OutX * 1.5f, z + w.OutZ * 1.5f, w)) continue;
+                    if (w.Kind == "wood" && plan.Rooms[w.Room].Roof == "pitched" && country != null) continue;   // (a cabin's eaves are its porch)
+                    if (w.Kind == "wood")
+                    {
+                        // (laid from the door: a length has a post at each end, and two of them met before the orchard cabin's door)
+                        var s0 = o.At; while (s0 - 6f > -0.01f) s0 -= 4f;
+                        if (s0 < 1.99f) s0 += 4f;
+                        for (var s = s0; s <= w.Length - 2f + 0.01f; s += 4f)
+                        {
+                            // (before a door it is bare, and a step goes up to it; along the rest somebody sits or keeps something)
+                            var at = s; var door = w.Openings.Any(q => q.Kind != PlacePlan.OpeningKind.Window && Math.Abs(q.At - at) < 2f + q.Width / 2);
+                            list.Add((true, w.Ax + dx * s, w.Az + dz * s, w.OutX, w.OutZ, door ? "porch_door" : Hash.Hash2(wi, (int)s, Seed(map) + 5) < 0.5 ? "porch_bench" : "porch_store"));
+                        }
+                        break;
+                    }
+                    if (w.Kind is "adobe" or "brick" or "scrap" && Hash.Hash2(wi, (int)(o.At * 10), Seed(map)) < 0.6) list.Add((false, x, z, w.OutX, w.OutZ, "door_awning"));
+                }
+            }
+            return list;
         }
     }
 }

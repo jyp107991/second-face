@@ -707,7 +707,9 @@ namespace SecondFace.Tests
             }
             var road = Shader.Find("SecondFace/Road");
             Assert.That(road, Is.Not.Null);
-            Assert.That(road.renderQueue, Is.LessThan(CombatOverlay.Queue).And.GreaterThan(2000), "the marks are drawn over the road, and it over the land");
+            var land = Shader.Find("SecondFace/Terrain/Lit");
+            Assert.That(land, Is.Not.Null);
+            Assert.That(road.renderQueue, Is.LessThan(CombatOverlay.Queue).And.GreaterThan(land.renderQueue), "the marks are drawn over the road, and it over the land");
         }
 
         [UnityTest, Timeout(1200000)]

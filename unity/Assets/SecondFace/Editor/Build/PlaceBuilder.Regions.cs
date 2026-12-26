@@ -74,6 +74,18 @@ namespace SecondFace.EditorTools
             return m;
         }
 
+        /// <summary>A water's bed is drawn before the ground patches, which run down it into the shallows and write no depth: drawn after
+        /// them it wiped them out, and every bank ended on a ruler's line.</summary>
+        private static Material Bed(string key)
+        {
+            var like = Regional(key, false); var path = $"{Path.GetDirectoryName(AssetDatabase.GetAssetPath(like))?.Replace('\\', '/')}/bed_{key}.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path); var fresh = m == null;
+            if (fresh) m = new Material(like); else { m.shader = like.shader; m.CopyPropertiesFromMaterial(like); }
+            m.name = $"bed_{key}"; m.renderQueue = Shader.Find("SecondFace/Ground").renderQueue - 3;
+            if (fresh) AssetDatabase.CreateAsset(m, path); else EditorUtility.SetDirty(m);
+            return m;
+        }
+
         /// <summary>What the look lays round and under a map: its merged pieces, rock, the water and its bed, what stands about.</summary>
         private static void Country(Transform parent, PlacePlan plan, RegionKit.Region region, PlaceCells.Cell cell, string meshDir, string prefix, HashSet<string> stored)
         {
@@ -96,7 +108,7 @@ namespace SecondFace.EditorTools
                 var go = Child(country, name).gameObject;
                 go.AddComponent<MeshFilter>().sharedMesh = Store($"{meshDir}/{prefix}field_{name}.asset", mesh, stored);
                 var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = Regional(field.Key, false);
+                mr.sharedMaterial = field.Key == region.Look.Bed && field.Key != region.Look.Rock ? Bed(field.Key) : Regional(field.Key, false);
                 mr.shadowCastingMode = field.Key == region.Look.Rock ? ShadowCastingMode.On : ShadowCastingMode.Off;
                 // (the deep's bed is not walked)
                 if (!field.Walk) go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
@@ -273,7 +285,7 @@ namespace SecondFace.EditorTools
                 foreach (var p in Directory.GetFiles(dir, pattern).Select(p => p.Replace('\\', '/')).OrderBy(p => p, StringComparer.Ordinal))
                     mats.Add((p, $"{prefix}_{Path.GetFileNameWithoutExtension(p)}"));
             }
-            From(WeatheredDir, "weathered"); From(CityDir, "city"); From(TerrainLayerLibrary.Dir, "ground", "Road*.mat"); From(TerrainLayerLibrary.Dir, "ground", "Water*.mat");
+            From(WeatheredDir, "weathered"); From(CityDir, "city"); From(TerrainLayerLibrary.Dir, "ground", "Road*.mat"); From(TerrainLayerLibrary.Dir, "ground", "Ground_*.mat"); From(DressDir, "dress"); From(TerrainLayerLibrary.Dir, "ground", "Water*.mat");
             if (Directory.Exists(RegionsDir))
                 foreach (var dir in Directory.GetDirectories(RegionsDir).Select(d => d.Replace('\\', '/')).OrderBy(d => d, StringComparer.Ordinal)) From(dir, Path.GetFileName(dir));
             foreach (var (path, name) in mats)

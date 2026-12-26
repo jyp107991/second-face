@@ -64,7 +64,7 @@ namespace SecondFace.Core.World
             ["terminal"] = new(Shelter + "terminal.fbx", -0.4f, -0.32f, 0.4f, 0.3f, 1.4f),
             ["pipe_h"] = new(Shelter + "pipe_straight.fbx", -2, -0.19f, 2, 0.19f, 0.19f),
             ["dead_tree"] = new(Nature + "dead_tree_trunk.fbx", -1.28f, -0.12f, 1.77f, 0.15f, 0.29f),
-            ["rock"] = new(Nature + "boulder_01.fbx", -0.76f, -0.82f, 0.52f, 1.02f, 1.02f),
+            ["rock"] = new(Nature + "namaqualand_boulder_03.fbx", -1.22f, -1.5f, 1.18f, 1.56f, 1.47f, scale: 0.6f),   // (boulder_01 was baked with ten times its triangles)
             ["rock_small"] = new(Nature + "namaqualand_rocks_01_v1.fbx", -0.11f, -0.11f, 0.12f, 0.11f, 0.15f),
             ["cactus"] = new(Nature + "quiver_tree_02.fbx", -0.44f, -0.42f, 0.43f, 0.46f, 1.47f, scale: 0.6f),
             ["hound_dormant"] = new(Regions + "hound.fbx", -1.21f, -0.47f, 0.87f, 0.47f, 1.04f),

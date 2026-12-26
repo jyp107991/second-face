@@ -4,7 +4,8 @@
 // the ground shows through. Vertices are pulled towards the camera along the view ray (no shift on screen) by a few
 // centimetres plus 0.4 % of the distance: the terrain's LOD mesh can sit that far above the true ground far off, and the
 // strip would sink into it.
-// Drawn after the land and the buildings and before people and plants (AlphaTest): the pull would else paint the road over shoes.
+// Drawn straight after the land (Geometry-100) and before a place's ground (-90) and all that stands on either: the pull would else
+// paint the road over shoes, kerbs and the feet of walls.
 Shader "SecondFace/Road"
 {
     Properties
@@ -18,7 +19,7 @@ Shader "SecondFace/Road"
     }
     SubShader
     {
-        Tags { "Queue" = "Geometry+440" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
+        Tags { "Queue" = "Geometry-95" "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "IgnoreProjector" = "True" }
 
         Pass
         {
@@ -81,8 +82,8 @@ Shader "SecondFace/Road"
                 float3 ws = TransformObjectToWorld(v.positionOS.xyz);
                 float3 toCam = _WorldSpaceCameraPos - ws;
                 float dist = length(toCam);
+                o.positionWS = ws;   // (where it truly lies: a shadow looked up at the pulled place lay a shoe's width away from the shoe)
                 ws += toCam / max(dist, 1e-3) * (0.04 + 0.004 * dist);
-                o.positionWS = ws;
                 o.positionCS = TransformWorldToHClip(ws);
                 VertexNormalInputs n = GetVertexNormalInputs(v.normalOS, v.tangentOS);
                 o.normalWS = n.normalWS;
@@ -117,7 +118,8 @@ Shader "SecondFace/Road"
                 input.positionCS = i.positionCS;
                 input.normalWS = normalWS;
                 input.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+                // (up the sun's own ray, which moves no shadow, by as much as the terrain's coarse mesh, which casts too, may stand over it)
+                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS + _MainLightPosition.xyz * (0.015 + 0.003 * distance(_WorldSpaceCameraPos, i.positionWS)));
                 input.fogCoord = i.fog;
                 input.bakedGI = SampleSH(normalWS);
                 input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);

@@ -203,14 +203,14 @@ namespace SecondFace.Game.Play
         /// <summary>No solid thing but the two people stands between a camera spot and the subject.</summary>
         private bool Clear(Vector3 from, Vector3 to)
         {
-            var hits = Physics.RaycastAll(from, (to - from).normalized, Vector3.Distance(from, to) - 0.25f, ~0, QueryTriggerInteraction.Ignore);
+            var hits = Physics.RaycastAll(from, (to - from).normalized, Vector3.Distance(from, to) - 0.25f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore);
             foreach (var h in hits)
             {
                 var t = h.collider.transform;
                 if ((Player != null && t.IsChildOf(Player)) || (Other != null && t.IsChildOf(Other))) continue;
                 return false;
             }
-            foreach (var c in Physics.OverlapSphere(from, 0.15f, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var c in Physics.OverlapSphere(from, 0.15f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore))
             {
                 var t = c.transform;
                 if ((Player != null && t.IsChildOf(Player)) || (Other != null && t.IsChildOf(Other))) continue;
