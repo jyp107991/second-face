@@ -1,0 +1,19 @@
+GET-UP PICK 1: HOW A LYING BODY GOES OVER INTO THE RECORDED GETTING UP (registered 2026-12-26 16:05Z, before any run)
+
+The fault (V85): getting up bare-handed, an arm can pass 1 to 4.6 cm through the body: 23 of 59 people in six repeats of the gate's own fall, 6.5 % of them. A fall ends as the physics takes it, and the pose
+it ended in goes over into the recorded one in 0.7 s.
+The cause, read in the code (Ragdoll.LateUpdate): every bone goes by itself, in a straight line through the world, from the PLACE it lay at to where the bone before it, already moved, now carries it. A hand
+that has to get from one side of the trunk to the other goes through the trunk, and on the way a limb need not have its length. What is written of this elsewhere (the usual way from a ragdoll back to an
+animation) moves the hips by place and every other bone by its turn only, so that each limb keeps its length and goes round.
+
+Arms, bare-handed, everybody, eight falls each (two from ahead, behind, the left, the right), in four parts: A as it is; L the hips' place, each bone's turn against the bone before it; W the hips' place,
+each bone's turn in the world.
+The gate measures of a rise only C1. Beside it, over the frames of the change: the lowest joint over the floor, each limb's length against its own, the fastest joint.
+
+Rules, L and W against A, over all falls (632):
+ 1. The falls in which C1 fails are at most half of A's.
+ 2. A joint is under 1 cm over the floor in no more falls than in A and 2 in 100 more: an arm that goes round must not go through the floor instead.
+ 3. The fastest joint's speed, at the 98th fall in 100, is at most 1.1 times A's: nothing snaps.
+ 4. Three falls seen (every 0.1 s, the game's camera, before and after): no limb folds the wrong way, nothing jumps, a person gets up.
+One holds: that one, into batch 4. Both hold: the one with fewer failing falls, L if they are within 5 of each other. Neither: out; the change is then to be a rule that knows the body (the arms' clearance run
+through it), and that is another pick. The limbs' lengths are reported and decide nothing. No line is changed after its result is known.

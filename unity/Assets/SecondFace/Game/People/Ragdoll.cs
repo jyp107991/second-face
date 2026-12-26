@@ -111,7 +111,7 @@ namespace SecondFace.Game.People
             if (ground == float.MaxValue) at.y = transform.position.y;
             var forward = Vector3.ProjectOnPlane(hips.forward, Vector3.up);
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.ProjectOnPlane(-hips.up, Vector3.up);
-            _snapshot.Clear();
+            _snapshot.Clear(); _before.Clear();
             // (only the bones the avatar maps: the Animator writes those every frame. A bone it does not write, the face's, kept last frame's
             // correction and was corrected again, and stayed centimetres off its head for good, 2026-12-22. Physics never moved it against its
             // parent, so there is nothing to blend)
@@ -132,6 +132,34 @@ namespace SecondFace.Game.People
             _blendT = 0f;
         }
 
+        /// <summary>TEMP get-up pick 1 (docs/qa/picks/getup1.txt): 0 as it is, every bone's place and turn by itself; 1 the hips' place, every bone's turn against the bone before it;
+        /// 2 the hips' place, every bone's turn in the world.</summary>
+        public static int PickBlend;
+        private readonly List<int> _before = new(); private readonly List<Quaternion> _to = new();
+        private void Turned(float w)
+        {
+            if (_before.Count != _snapshot.Count)
+            {
+                _before.Clear();
+                foreach (var (t, _, _) in _snapshot)
+                {
+                    var at = -1;
+                    for (var u = t != null ? t.parent : null; u != null && at < 0; u = u.parent) at = _snapshot.FindIndex(x => x.t == u);
+                    _before.Add(at);
+                }
+            }
+            _to.Clear();
+            foreach (var (t, _, _) in _snapshot) _to.Add(t != null ? t.rotation : Quaternion.identity);
+            for (var i = 0; i < _snapshot.Count; i++)
+            {
+                var (t, p, r) = _snapshot[i]; var b = _before[i];
+                if (t == null) continue;
+                if (b < 0) t.position = Vector3.Lerp(p, t.position, w);
+                t.rotation = b < 0 || PickBlend == 2 || _snapshot[b].t == null ? Quaternion.Slerp(r, _to[i], w)
+                    : _snapshot[b].t.rotation * Quaternion.Slerp(Quaternion.Inverse(_snapshot[b].r) * r, Quaternion.Inverse(_to[b]) * _to[i], w);
+            }
+        }
+
         private bool _blendSkipped;   // (L4) the blend skipped frames the Animator did not write
         private void LateUpdate()
         {
@@ -144,11 +172,13 @@ namespace SecondFace.Game.People
             var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, BlendSeconds));
             w = w * w * (3f - 2f * w);
             // from the lying pose (world) to what the animator just wrote
+            if (PickBlend == 0)
             foreach (var (t, p, r) in _snapshot)
             {
                 if (t == null) continue;
                 t.SetPositionAndRotation(Vector3.Lerp(p, t.position, w), Quaternion.Slerp(r, t.rotation, w));
             }
+            else Turned(w);
             if (w >= 1f) { _blendT = -1f; Others(true); }
         }
 
