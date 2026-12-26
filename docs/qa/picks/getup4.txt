@@ -36,5 +36,5 @@ THE RECORD READ (both parts, 20 people, 160 falls a form; A and U of runs 520108
  the fastest joint, middle and 98th in 100 (m/s)       14.3 46.4   12.7 51.6   6.6 18.2   5.9 16.6   6.7 19.4
  falls with a joint over 10 m/s                        98     85     26     20     24
 NO FORM GOES ON TRIAL: rule 1 (C1 in at most half of A's falls) cannot hold for any of them. VW is the best of them in all but the joints over the ground.
-WHY THE ARMS ARE IN THE BODY (read fall by fall: the arm rule's own trace beside the gate's row, 171 falls of the four people it is kept for): in 18 of the 19 falls that fail C1 in a new form the arms' clearance had left nothing deeper than 1.5 cm.
+WHY THE ARMS ARE IN THE BODY (read fall by fall: the arm rule's own trace beside the gate's row, 192 falls of the four people it is kept for): in 18 of the 19 falls that fail C1 in a new form the arms' clearance had left nothing deeper than 1.5 cm.
  The pass that keeps the body over the ground comes after it (12 after 10) and lifts an elbow, a hand or a finger with no knowledge of the body: back into it. A has no such pass, and fails in 10. That is what get-up pick 5 takes away (getup5.txt).
