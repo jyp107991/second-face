@@ -790,25 +790,25 @@ namespace SecondFace.Tests
         private static bool ClubAlone;
         private static System.IO.StreamWriter _club; private static string _clubArm;
         private static readonly Dictionary<(string, string), int> _clubHad = new();
-        private static IEnumerator ClubArms(HumanMotionGateTests on, int part)
+        private static IEnumerator ClubArms(HumanMotionGateTests on, int part, int pick = 1)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
-            var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { Male: true }).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 3 == part - 1).ToArray();
+            var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { } who && (who.Male || pick == 2)).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % (pick + 2) == part - 1).ToArray();
             var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
-            using (_club = new System.IO.StreamWriter(Path.Combine(dir, $"club1_{part}_frames.csv")))
+            using (_club = new System.IO.StreamWriter(Path.Combine(dir, $"club{pick}_{part}_frames.csv")))
             {
                 _club.WriteLine("arm,person,state,frame,current,hips,lean,c1,standing,triedR,degR,foundR,deepR,triedL,degL,foundL,deepL,gx,gy,gz,srx,sry,srz,slx,sly,slz,elx,ely,elz,wlx,wly,wlz,erx,ery,erz,wrx,wry,wrz");
-                foreach (var arm in new[] { "A", "B", "C", "A2" })
+                foreach (var arm in pick == 1 ? new[] { "A", "B", "C", "A2" } : new[] { "A", "T", "B", "BT", "A2" })
                 {
                     var measured = new int[1]; var failed = new List<string>();
-                    CombatMotion.PickClubLow = arm == "B" ? 1 : arm == "C" ? 2 : 0; ClubAlone = true; _clubArm = arm; _clubHad.Clear();
-                    var inner = Fixed(on.Gate(ids, $"motion_gate_club1_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    CombatMotion.PickClubLow = arm is "B" or "BT" ? 1 : arm == "C" ? 2 : 0; CombatMotion.PickClubHigh = arm is "T" or "BT"; ClubAlone = true; _clubArm = arm; _clubHad.Clear();
+                    var inner = Fixed(on.Gate(ids, $"motion_gate_club{pick}_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                     try { while (inner.MoveNext()) yield return inner.Current; }
-                    finally { ClubAlone = false; CombatMotion.PickClubLow = 0; }
+                    finally { ClubAlone = false; CombatMotion.PickClubLow = 0; CombatMotion.PickClubHigh = false; }
                     all += measured[0];
-                    Debug.Log($"TEMP club pick 1: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                    Debug.Log($"TEMP club pick {pick}: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
                     _club.Flush();
                 }
             }
@@ -821,6 +821,11 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator ClubOne1() => ClubArms(this, 1);
         [UnityTest, Timeout(18000000)] public IEnumerator ClubOne2() => ClubArms(this, 2);
         [UnityTest, Timeout(18000000)] public IEnumerator ClubOne3() => ClubArms(this, 3);
+        // TEMP club pick 2: everybody, in four parts: T the club hung from the higher shoulder, B pick 1's crouched hold, BT both. Rules: docs/qa/picks/club2.txt
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubTwo1() => ClubArms(this, 1, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubTwo2() => ClubArms(this, 2, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubTwo3() => ClubArms(this, 3, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubTwo4() => ClubArms(this, 4, 2);
 
         /// <summary>TEMP club pick 1: one frame of a man in cover or up from it, in his root's frame (the pose as last drawn, as <see cref="Grips"/> reads it).</summary>
         private static void ClubFrame(Subject s, AnimatedUnitView v, string state)
@@ -918,6 +923,11 @@ namespace SecondFace.Tests
                 ("A", () => CombatMotion.PickClubLow = 0), ("B", () => CombatMotion.PickClubLow = 1), ("C", () => CombatMotion.PickClubLow = 2) },
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("down", "Medical_Male_01", "w_sledge", 6f, (v, r) => DownAndUp(v, 3.5f)), ("down", "Male_Adult_02", "w_sledge", 6f, (v, r) => DownAndUp(v, 3.5f)) }));
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator ClubTwoSeen() => Fixed(Seen("club2", new (string, System.Action)[] {
+                ("A", () => { CombatMotion.PickClubLow = 0; CombatMotion.PickClubHigh = false; }), ("T", () => { CombatMotion.PickClubLow = 0; CombatMotion.PickClubHigh = true; }), ("BT", () => { CombatMotion.PickClubLow = 1; CombatMotion.PickClubHigh = true; }) },
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("down", "cap_PM02m", "w_sledge", 6f, (v, r) => DownAndUp(v, 3.5f)), ("down", "Business_Male_06", "w_sledge", 6f, (v, r) => DownAndUp(v, 3.5f)), ("down", "Female_Adult_11", "w_sledge", 6f, (v, r) => DownAndUp(v, 3.5f)) }));
 
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {

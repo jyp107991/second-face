@@ -1,0 +1,24 @@
+CLUB PICK 2: THE CLUB HANGS FROM THE HIGHER SHOULDER (registered 2026-12-26, before any run)
+
+What was read (club pick 1's frames, runs 51936144933 and 51936492014, 36 of the 54 men, every second frame of the rise from cover). Coming up with the two-handed club
+the left upper arm goes into the trunk, up to 6 cm, and none of the clearance's 13 elbow planes is clear. First thought: the trunk turns and the club does not follow. Wrong: the
+off wrist is 16-17 cm ahead of the shoulders' line and 21 across it whether the arm is in or not. What goes with the depth is height. The hold is placed under the
+MAIN shoulder's height; a man who turns as he rises has his left shoulder up to 13 cm over his right one, so the hand is drawn down along his own side:
+
+  the grip under the off shoulder, medians (cm)   today's hold    with pick 1's B
+  the ready                                        27.3            26.6
+  the rise, the arm clear                          32.7            32.0
+  the rise, 0 to 2 cm in                           35.2            34.4
+  the rise, more than 2 cm in                      40.2            39.8
+
+The mend tried, T: the hold's height is taken from the higher of the two shoulders. Level shoulders change nothing (the ready's off shoulder is 1.9 cm under the main one). No number is chosen.
+Arms, on batch 3 4eb13add: A as it is; T; B pick 1's crouched hold; BT both; A2 as A (a cell that differs between A and A2 is left out). The club's states alone, all 79 people in four parts.
+
+Rules, T and BT against A over all 79:
+ 1. Of the C1 cells failing in cover_up:club2 at least 3 in 4 close.
+ 2. Over every state and measure of the club it closes at least five times what it opens, and opens nothing for more than 2 people in any one state and measure.
+ 3. cover:club2 C1 fails for no more people than in A.
+ 4. Two men and a woman seen going down and coming up, before and after, at the game's camera: the club is held as one would hold it, no hand off it, no hold before the face.
+One holds: that one. Both hold: T, unless BT has more than 3 failing cells fewer. T that closes 3 in 4 of cover:club2's C1 as well takes pick 1's place, for it is one law
+instead of two holds. Neither: out, the cause stands as read, and the club's cells wait for a capture of a man rising with a two-handed tool. Into batch 3 if its last whole-cast check has not
+begun, else into batch 4. B alone is here to compare with; pick 1's own rules decide it.

@@ -2815,6 +2815,9 @@ namespace SecondFace.Game.Fighting
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
             var lags = Held.Arms == Arms.Rifle;
             var sR = lags ? _clipShR : _right.Upper.position; var sL = lags ? _clipShL : _left.Upper.position;
+            // (TEMP club pick 2) the hold's height is under the main shoulder, and a body turning as it rises has its off shoulder up to 13 cm over it: hung from the lower
+            // shoulder the club drew the off hand down along the trunk, and the upper arm went into it whatever the elbow's plane. It hangs from the higher one.
+            if (CombatMotion.PickClubHigh && Held.Arms == Arms.Club2) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y + Mathf.Max(0f, sL.y - sR.y) / _right.Reach, hold.Grip.Z));
             var across = sR - sL; across.y = 0f;
             if (across.sqrMagnitude < 1e-4f) across = RightAx;
             var fwd = Vector3.Cross(across.normalized, Vector3.up);

@@ -793,6 +793,8 @@ namespace SecondFace.Core.Combat
 
         /// <summary>TEMP club pick 1 (2026-12-26, never to land): 0 the common hold, 1 and 2 a man's crouched hold (docs/qa/picks/club1.txt).</summary>
         public static int PickClubLow;
+        /// <summary>TEMP club pick 2 (2026-12-26, never to land as it is): the club hangs from the higher shoulder (docs/qa/picks/club2.txt).</summary>
+        public static bool PickClubHigh;
         public static readonly ReadyHold ClubLowM1 = new(-60, -20, (-0.25, -0.30, 0.42)), ClubLowM2 = new(-60, -20, (-0.25, -0.25, 0.55));
 
         /// <summary>The hold a body wants now, by how high its hips are (<paramref name="hips"/>, a share of its humanScale). He stood upright: his guard
