@@ -16,3 +16,6 @@ The rules for H:
 4. pictures of four people, three falls each, before and after: no limb held in the air, nobody folded wrongly.
 All four: H goes into batch 4, with the points written once into a table of the build and a test that they fit the bodies. If only 1 misses, the parts that miss
 are named and the same rules stand for one second form. Otherwise out.
+
+(Run 51939424663 read nothing: the test measured each person before what they wear was laid on them, and stopped at the first pouch. No fall of H was seen, the rules stand
+as written; sent again with everybody measured as they fall, dressed.)

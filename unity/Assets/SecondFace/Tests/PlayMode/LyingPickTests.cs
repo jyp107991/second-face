@@ -65,7 +65,7 @@ namespace SecondFace.Tests
                     for (var i = 0; i < n; i++)
                     {
                         var id = ids[g + i]; var go = Object.Instantiate(cat.Get(id), new Vector3((i - 4.5f) * 5f, 0f, 0f), Quaternion.identity, root.transform); go.name = "lying_" + id;
-                        var p = RbPeople.Of(id); RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                        Dress(go, id);
                         var a = go.GetComponentInChildren<Animator>(); a.runtimeAnimatorController = controller; a.applyRootMotion = false; a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         all.Add(new Body { Id = id, Go = go, A = a, Rag = a.gameObject.AddComponent<Ragdoll>(), Skins = Skins(go) });
                     }
@@ -127,6 +127,8 @@ namespace SecondFace.Tests
             File.WriteAllText(Path.Combine(dir, "lying1.csv"), string.Join("\n", rows) + "\n");
         }
 
+        private static void Dress(GameObject go, string id) { var p = RbPeople.Of(id); RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null)); }
+
         private static SkinnedMeshRenderer[] Skins(GameObject go) => go.GetComponentsInChildren<SkinnedMeshRenderer>().Where(r => r.enabled && r.sharedMesh != null).ToArray();
 
         /// <summary>The points of a skin that are not hair: a bun gives, a skull does not.</summary>
@@ -146,6 +148,7 @@ namespace SecondFace.Tests
         private static void Measure(RocketboxCatalog cat, string id, Transform root)
         {
             var go = Object.Instantiate(cat.Get(id), new Vector3(0f, 0f, 12f), Quaternion.identity, root);
+            Dress(go, id);   // (what they wear is laid on here: bare, a pouch or a coat was missing from the shape and from the parts, the first run)
             var a = go.GetComponentInChildren<Animator>(); var bones = Bones(a); var by = new Dictionary<HumanBodyBones, List<Vector3>>(); var parts = Parts[id] = new Dictionary<string, HumanBodyBones[]>();
             var baked = new Mesh();
             foreach (var r in Skins(go))
