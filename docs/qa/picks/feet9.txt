@@ -36,3 +36,21 @@ READ on 2026-12-26 18:50Z, rule 8 alone, before any number of the trial was seen
 0.1 s, 2 s past the letting go, at two sizes). In A the front foot's toes swing out by some 45 degrees with the foot on the floor, 0.2 to 0.4 s after the throw's end is reached, and she then stands 0.8 s with the arm hanging
 before she comes back into the guard. In CN the arm finishes its swing to beside the hip, the front foot is drawn back and set down pointing as it did, the other foot takes one step back, and the hands come up meanwhile:
 one movement, some 0.8 s earlier than in A. No foot jumps and no hop of the body is seen on any of the three. The gun comes up from hanging to ready in 0.2 s in both arms alike. Rule 8 holds.
+
+THE WOMEN READ, all 25, on 2026-12-26 19:24Z (runs 51989182905, 51989390761, 51989602698, 51989808767); the men still to come, and rules 1 to 3 are read on everybody:
+parts {'wA': 4, 'wN': 4, 'wC': 4, 'wCN': 4, 'wA2': 4} NOT ALL PARTS READ
+N, everybody: people 25, cells 12024, failing 356 -> 300, closes 56 {'F4': 56}, opens 0
+  1. after_throw F4 closed 56 of 56: holds
+  2. feet and knees: 56 closed, 0 opened, at most 0 people in one state and measure: holds
+  3. others opened 0: holds
+C, the women: people 25, cells 12024, failing 356 -> 338, closes 71 {'C1': 5, 'F4': 30, 'F3w': 34, 'F2': 2}, opens 53
+  4. after_throw F3w closed 34 of 50: FAILS
+  5. feet and knees: 66 closed, 46 opened, at most 13 people in one state and measure: FAILS
+  6. others opened 7: FAILS
+CN, the women: people 25, cells 12024, failing 356 -> 312, closes 63 {'F4': 56, 'C1': 5, 'F2': 2}, opens 19
+  1. after_throw F4 closed 56 of 56: holds
+  2. feet and knees: 58 closed, 13 opened, at most 4 people in one state and measure: FAILS
+  3. others opened 6: FAILS
+  4. after_throw F3w closed 0 of 50: FAILS
+C IS OUT (rules 5 and 6), and with it CN. Why C closed F3w and CN did not: leaving the throw at key 78 sets her feet further apart from the start (p2 of the width 22.6 cm against 20.5), but the standing foot is turned on the floor by it (F4), and N,
+which stops that turn, leaves the width between the two feet's steps at 18 cm (pistol, club; the limit is 21.2). What is left of F3w after a throw is some ten frames between one foot's landing and the other's passing, on the women.
