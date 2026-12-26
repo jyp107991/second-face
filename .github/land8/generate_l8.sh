@@ -6,6 +6,9 @@
 #   C   MotionImportPostprocessor.ConfigureAll           SC  StanceWidthBuild.Capture (the capture moved to <out>/stance)
 #   SW  swcap_l8.py make (the seeded sidecars' blocks from the capture; the tree's stance_sidecar.py), stance_sidecar.py --check
 #   SI  StanceWidthBuild.Reimport                        R   CombatAnimatorBuild.Rebuild     B  RefreshFacts     K  DerivedAssets.Check
+#   S   DerivedAssets.BuildSkins (after R, before B, DerivedAssets.cs's order): every body's layers, skin points and soles built again and
+#       recorded; to 2026-12-26 K only said that the records were stale. With .github/land8/ONLY.txt holding "skins": S and K alone, for a
+#       tree whose clips have not changed since they were last generated.
 #   T1  playmode RootMotionTableTests.WriteTheRootMotionStepTable          T3  export_applied_steps.py, then --check
 # Records, per step <s>: logs/<s>.out (unityrun.sh's: start, editor.sh's output, end, exit), logs/<s>.<log or xml> (test-results files
 # newer than its mark), rec/<s>_b.porc and rec/<s>_a.porc (git status --porcelain -uall, sorted), rec/<s>.sha256 (unity/Assets after it,
@@ -68,6 +71,10 @@ say "processor: $(grep -m1 'model name' /proc/cpuinfo | sed 's/.*: //'), $(nproc
 [ -z "$(git status --porcelain -uall)" ] || { say "STOP: git status is not empty at the start"; exit 1; }
 [ ! -e "$TRS/stance_capture.json" ] || { say "STOP: a capture is there before the capture"; exit 1; }
 rec s0
+if [ "$(cat "$G/ONLY.txt" 2>/dev/null)" = skins ]; then
+  ul s run SecondFace.EditorTools.DerivedAssets.BuildSkins; ul k run SecondFace.EditorTools.DerivedAssets.Check
+  fin; say "generate_l8 end: every step ran (the skins alone)"; exit 0
+fi
 ul c run SecondFace.EditorTools.MotionImportPostprocessor.ConfigureAll
 ul sc run SecondFace.EditorTools.StanceWidthBuild.Capture
 [ -f "$TRS/stance_capture.json" ] && mv -n "$TRS/stance_capture.json" "$OUT/stance/stance_capture.json" || { say "STOP at sw: no capture"; fin; exit 1; }
@@ -77,6 +84,7 @@ rec sw; python3 -I -B tools/unity/motion/stance_sidecar.py --root "$PWD" --captu
 say "sw: $(tail -1 "$OUT/stance/make.txt" | cut -c1-200); stance_sidecar.py --check exit $? (reported)"
 ul si run SecondFace.EditorTools.StanceWidthBuild.Reimport
 ul r run SecondFace.EditorTools.CombatAnimatorBuild.Rebuild
+ul s run SecondFace.EditorTools.DerivedAssets.BuildSkins
 ul b run SecondFace.EditorTools.CombatAnimatorBuild.RefreshFacts
 ul k run SecondFace.EditorTools.DerivedAssets.Check
 ul t1 test playmode SecondFace.Tests.RootMotionTableTests.WriteTheRootMotionStepTable
