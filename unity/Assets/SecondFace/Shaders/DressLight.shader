@@ -26,7 +26,7 @@ Shader "SecondFace/Dress Light"
             Cull Front
 
             HLSLPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5   // (eleven things handed from corner to pixel: 3.0 promises ten)
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -35,7 +35,11 @@ Shader "SecondFace/Dress Light"
 
             float _SF_Night;
             #define NAMED 128   // (Core PlaceDress.Named)
-            float4 _SF_LampAt[NAMED], _SF_LampTint[NAMED];   // (the lamps this cell's know of: middle and reach in the place, light and strength)
+            // (the lamps this cell's know of: middle and reach in the place, light and strength. In a block of their own: loose, their 256 numbers of four are
+            // all that OpenGL ES 3 promises a vertex program, and a phone that gives no more would not draw one lamp)
+            CBUFFER_START(SF_Lamps)
+                float4 _SF_LampAt[NAMED], _SF_LampTint[NAMED];
+            CBUFFER_END
             float4 _SF_LampWhite;   // (what takes the night's own blue out of the ground a lamp lights: SkyController; none given, none taken)
             CBUFFER_START(UnityPerMaterial)
                 float _Gain;
