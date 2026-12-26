@@ -3,6 +3,7 @@ using System.Linq;
 using NUnit.Framework;
 using SecondFace.Core.Npc;
 using SecondFace.Game.People;
+using SecondFace.Game.Play;
 using SecondFace.Game.World;
 using UnityEditor;
 using UnityEngine;
