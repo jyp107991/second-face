@@ -1,0 +1,23 @@
+FEET PICK 14: THE WOMEN STRAIGHT DOWN INTO COVER, AND THE FOOT STOOD ON KEEPS ITS HEADING FROM THE CROSSFADE'S FIRST FRAME (registered 2026-12-26 21:02Z, before any run)
+
+After feet pick 11 (feet11.txt): its form for the women, DSR, was out as a whole because one of its two parts, D, did not do what it was for: it was decided only once both feet were down, and with a pistol, a club or a rifle in
+their hands that was after the crossfade. Its other part closed all 63 failing cells going down. This pick reads the two parts each by its own claim, by the same lines.
+
+SR   the way down entered at key 20 of 107 (feet pick 10's S) and the hips as high as the knees need (KneeRoom, for the women). Nothing about headings.
+ESR  SR, and E: on the first frame of the crossfade into a crouch or out of one each foot that is down keeps the heading it has until its own step has landed; a foot already stepping turns in the air with that step.
+     What D did, decided when it can still act.
+
+The 25 women, every fight state, SR and ESR (runs FeetFourteenWomen1 to 3), against feet pick 11's A (runs 52000432860, 52000047031, 51999651111: the same code and people with both off); cells its A and its repeat differ on are
+left out, as there.
+
+Rules (feet pick 11's lines, unchanged):
+ 1. ESR: of the F4 cells failing in cover_up (every weapon) at least 3 in 4 close.
+ 2. Of the F4 cells failing in cover (every weapon) and crouch:rifle at least 3 in 4 close (SR and ESR each).
+ 3. In F1, F2, F3w, F4, K1 and Kb a form opens no more than one cell for every eight it closes, and in no one state and measure on more than 2 people.
+ 4. No more than 5 cells of all the other measures open.
+ 5. Three women seen going down and coming up (every 0.1 s, the game's camera, time running; a blade, a pistol, a rifle): one movement, each foot steps at most once each way, no foot jumps, no foot stands turned more than a quarter
+    turn from the other.
+All hold for ESR: ESR into batch 4. Rule 1 fails, or ESR fails 3, 4 or 5, and SR holds 2 to 5: SR into batch 4, and E is out for good. SR fails one of 2 to 5: it is out too.
+Known beforehand: rule 1 may well fail. On four of the twelve women D left over (Female_Adult_11, 13 and 15, Medical_Female_01) the frames past the limit are the edges of a step, which E does not touch.
+The men: feet pick 11's own runs decide D for them (nothing fails on them coming up out of cover).
+No line is changed after its result is known.

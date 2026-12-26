@@ -85,6 +85,13 @@ It is binding. It sits beside the face and skin gate (`docs/PEOPLE_QA.md`) and i
    window, after another test in its launch) the gate measures and judges as ever, so it passes or fails on the people
    alone, says in a warning that it is outside the regime, and writes no verdict (its whole-cast chunks carry a stamp of
    their own and never assemble into one); no other test and no Play in the editor ever runs on the gate's clock.
+   **The whole cast in parts (2026-12-26).** One launch over all 79 takes 3 h 17 min to over 4 h, by the machine, and one
+   was cut off by its own time limit with nine people to go. So the cast's eight parts (ten people each, in the
+   catalogue's order, as before) are measured side by side, each in a launch of its own on the gate's clock
+   (`EveryPersonPart1`-`8`), and the whole run puts their results together and writes the one verdict (Android's
+   workflow, `land: cast`). A part counts only under the hash of the very tree the verdict is of, and only if it was
+   measured to its end: one with nothing measured is measured again. Each part of a tree is measured once: it is run again
+   only when it did not finish, never for its numbers.
    **Green means the whole cast** (`EveryPersonStandsAndMovesLikePeople`, every body of the
    catalogue, one verdict): the quick ten are a working check and never count as green. **The waiver policy** (owner,
    2026-11-18, replacing "no commit makes people worse"; CLAUDE.md §2): integrate often and never hold a large batch

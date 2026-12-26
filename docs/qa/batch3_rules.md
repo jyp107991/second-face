@@ -26,3 +26,10 @@ Read on 2026-12-26 at 18:10Z: it fell (rules 1 and 2). R is out of the batch and
 
 Added on 2026-12-26 at 18:45Z, before any run of it on the whole cast: **crouch pick 7** (`docs/qa/picks/crouch7.txt`), a crouched held arm keeps the same 9 mm over the top of a thigh as everywhere else on the body (T). Its rules are read in its own
 four parts beside this batch's verdict; if T falls there, the verdict is void.
+
+Read on 2026-12-26 at 22:30Z: **cloth pick 3 fell by its rule 3** on the batch's second rehearsal (five men's arms hang 2.7 to 5.1 degrees further out at ease, 2.5 allowed). C0 and S4 are out, and G and E with them, as written above. In the batch from
+here: what the rehearsal of run 51910150996 had, the long gun's way by depth (rifle pick 14), B, T (crouch pick 7) and N. The verdict running on the tree with all of it (51992488879) lands nothing. The people are built again and a new verdict is run.
+What it has to do is the waiver policy's: the failing cells fall overall and at rest (N alone took the everyday cells from 209 to 185 on these bodies), and C1 in combat:crouch is back at none (T; its waiver is due).
+
+Found with it: that rehearsal was stopped by its test's own limit of four hours with nine people to go, and still wrote a verdict that called itself the whole cast's, for a part cut off before it measured anything counted as measured. No verdict that was
+ever committed is touched (main's counts 55,845 cells, the sum of its eight parts). Such a part is measured again now, and the whole cast is measured in parts side by side (docs/PEOPLE_MOTION.md §1.9).

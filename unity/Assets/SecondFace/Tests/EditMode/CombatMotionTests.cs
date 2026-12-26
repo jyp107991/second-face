@@ -469,6 +469,19 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>While a man's captured two-handed cut plays he holds the club as the captured man did (palms 17.6 cm apart, CMU 02_07); in every
+        /// other state, and a woman in all, as the weapon has the hands.</summary>
+        [Test]
+        public void AMansCutIsHeldAsItsActorHeldIt()
+        {
+            foreach (var s in CombatMotion.States)
+            {
+                Assert.That(CombatMotion.CutPalms(s, true), Is.Null, $"{s.Name}: a woman's hands");
+                Assert.That(CombatMotion.CutPalms(s, false), s.Gate == "strike2" ? Is.EqualTo(0.176) : Is.Null, $"{s.Name}: a man's hands");
+            }
+            Assert.That(CombatMotion.CutPalms(null, false), Is.Null);
+        }
+
         /// <summary>A man's two-handed club goes up out of his crouched hold as his hips rise and ends in the common one; a woman's ends in hers, from the common
         /// one; no other weapon's hold follows the hips. (One hold for both had the club's hands at a crouching man's knees, 2026-12-26.)</summary>
         [Test]
@@ -478,6 +491,10 @@ namespace SecondFace.Tests
                 && System.Math.Abs(h.Grip.X - b.Grip.X) < 1e-9 && System.Math.Abs(h.Grip.Y - b.Grip.Y) < 1e-9 && System.Math.Abs(h.Grip.Z - b.Grip.Z) < 1e-9;
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, false, CombatMotion.ClubHipsCrouchF), CombatMotion.ClubCrouchedM), "a man at the crouch's height");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95), CombatMotion.ClubReady), "a man standing");
+            // (upright, his is the swordsman's, who stood so: his own is made for the lean of his ready, club pick 3)
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95, CombatMotion.ClubLeanUpright), CombatMotion.ClubReadyF), "a man standing upright");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95, 45), CombatMotion.ClubReady), "a man leaning further than his ready");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, false, CombatMotion.ClubHipsCrouchF, CombatMotion.ClubLeanUpright), CombatMotion.ClubCrouchedM), "a man at the crouch's height, upright");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, true, 0.2), CombatMotion.ClubReady), "a woman crouched");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, true, 0.95), CombatMotion.ClubReadyF), "a woman standing");
             var last = double.PositiveInfinity;
