@@ -73,3 +73,8 @@ Out on trial, each by rules written before its runs, to join when it holds (docs
 | way 1, W | a hand keeps the way round the body it took | none (V75: a hand that jumps up to 40 cm) | wip/pick-way1 |
 | parry 1, P | a man parries with the off arm in his blade guard | A2 in strike:melee_block (measure batch 2) | wip/pick-parry1 |
 | get-up 3 | a body gets up over the ground, trunk and all (pick 2 is out: her neck and shoulders went under) | rise C1, V85 | wip/pick-getup3 |
+
+**The order of the batches, set on 2026-12-26: batch 3, then this one, then the measure batch of the three limits (`wip/measure-steps`).** The waiver F2 combat:throw (three women's heels in a throw, since main's verdict of
+2026-12-26T09:22Z) falls due at the second verdict after it. Batch 3's is the first; this batch's flat shoes are what mends it, so this batch's has to be the second. With the measure batch between them that one would be blocked by it.
+So this batch is read by the limits as they stand on main. The men's captured punches hold on all 54 by those too (A2 p98 125.7 against 140.5 where the punches before gave 142.3 to 143.7; A1 82.6 against 88.5), as they do by the
+new ones. The parry (parry pick 1) goes in if its rules hold, though it closes nothing here: the measure batch opens its cells. The long gun's ready (rifle pick 16) needs the measure batch and waits for the one after.
