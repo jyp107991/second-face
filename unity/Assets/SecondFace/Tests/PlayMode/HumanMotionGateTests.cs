@@ -818,6 +818,35 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator FeetFiveTrace3() => FeetArms(this, 3, "Female_Adult_12");
         [UnityTest, Timeout(18000000)] public IEnumerator FeetFiveTrace1() => FeetArms(this, 1, "Female_Adult_17");
 
+        // ---------------------------------------------------------------- TEMP feet pick 7 (2026-12-26, branch wip/pick-feet7; never to land)
+        // as feet pick 5, on batch 3 with the measures' batch in it: A; K as it was; K2 each foot at the place it ends at too (Fighter.ToGo); A2 as A. Rules: docs/qa/picks/feet7.txt
+        private static IEnumerator FeetSeven(HumanMotionGateTests on, int part, string trace)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { Male: false }).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 3 == part - 1).ToArray();
+            var all = 0;
+            var was = System.Environment.GetEnvironmentVariable("GATE_TRACE"); if (trace != null) System.Environment.SetEnvironmentVariable("GATE_TRACE", trace);
+            foreach (var arm in new[] { "A", "K", "K2", "A2" })
+            {
+                var measured = new int[1]; var failed = new List<string>();
+                Fighter.PickSettle = arm[0] == 'K'; Fighter.PickSettlePlace = arm == "K2"; FightAlone = true;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_feet7_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = Fighter.PickSettle = Fighter.PickSettlePlace = false; if (arm == "K2") System.Environment.SetEnvironmentVariable("GATE_TRACE", was); }
+                all += measured[0];
+                Debug.Log($"TEMP feet pick 7: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 7: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetSeven1() => FeetSeven(this, 1, "Female_Adult_17");
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetSeven2() => FeetSeven(this, 2, null);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetSeven3() => FeetSeven(this, 3, "Female_Adult_12");
+
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
         /// seen_&lt;pick&gt;_&lt;scene&gt;_&lt;person&gt;_&lt;arm&gt;_&lt;frame&gt;. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
@@ -894,6 +923,11 @@ namespace SecondFace.Tests
         private static IEnumerator DownAndUp(AnimatedUnitView v, float held) { v.OnStance("crouch"); yield return Wait(held); v.OnStance("stand"); }
         [UnityTest, Timeout(3600000)]
         public IEnumerator FeetFiveSeen() => Fixed(Seen("feet5", new (string, System.Action)[] { ("A", () => Fighter.PickSettle = false), ("K", () => Fighter.PickSettle = true) },
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("down", "Female_Adult_11", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)), ("down", "Female_Adult_12", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)) }));
+
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator FeetSevenSeen() => Fixed(Seen("feet7", new (string, System.Action)[] { ("A", () => Fighter.PickSettle = Fighter.PickSettlePlace = false), ("K2", () => Fighter.PickSettle = Fighter.PickSettlePlace = true) },
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("down", "Female_Adult_11", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)), ("down", "Female_Adult_12", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)) }));
 

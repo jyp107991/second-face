@@ -227,6 +227,8 @@ namespace SecondFace.Game.Fighting
         private Foot _fl, _fr;
         /// <summary>TEMP feet pick 5 (2026-12-26): K, <see cref="Settle"/>.</summary>
         public static bool PickSettle;
+        /// <summary>TEMP feet pick 7 (2026-12-26): K2, with it each foot is at the place it ends at too, not only at its heading.</summary>
+        public static bool PickSettlePlace;
         private bool _turning;
         // each foot's sole in its bone's frame (the heel's and the ball's contact, from the bind with the feet flat; the body's
         // own mesh soles where BodySkin has them), and how far the hips are moved to put the soles on the ground
@@ -2490,7 +2492,7 @@ namespace SecondFace.Game.Fighting
             left = (1f - tr.normalizedTime) * (tr.durationUnit == DurationUnit.Fixed ? tr.duration : tr.duration * _a.GetCurrentAnimatorStateInfo(_full).length);
             var tEnd = next.normalizedTime + left / Mathf.Max(1e-3f, next.length);
             tEnd = next.loop ? tEnd - Mathf.Floor(tEnd) : Mathf.Clamp01(tEnd);
-            if (!PlantAt(s, tEnd, out var pl, out var pr)) return false;
+            if (!PlantAt(s, tEnd, next.normalizedTime, out var pl, out var pr)) return false;
             toL = Flat(_a.transform.TransformPoint(pl)); toR = Flat(_a.transform.TransformPoint(pr));
             return true;
         }
@@ -2513,17 +2515,40 @@ namespace SecondFace.Game.Fighting
                 ? new Vector2(l1 - l, r1 - r) : Vector2.zero;
         }
 
+        /// <summary>(settled, feet pick 7) How far each ankle of such a take is, at a normalized time, from the place it stands at when the state ends, flat, in the
+        /// body root's frame, for a body that is now at <paramref name="now"/> of it: that end's own plant and what the root's path still goes
+        /// (<see cref="AppliedSteps"/>). The take's feet slide back 6-7 cm on these bodies in its first 1.5 s (their hips' path is the actor's, their feet's place
+        /// the legs'): a foot set down by its turn alone was held where the slide began, crept after it at 2 cm/s and, still 2.4 cm short as the crouch was
+        /// reached, was lifted 5 cm for a step at full crouch (Kb 150-152 of Female_Adult_12, 2026-12-26). The hold's feet are this end's to 1 mm.
+        /// False: not one of <see cref="Settles"/>, or nothing baked.</summary>
+        private bool ToGo(MotionState s, float t, float now, out Vector3 l, out Vector3 r)
+        {
+            l = r = Vector3.zero;
+            var clip = s?.ClipFor(Female);
+            if (clip == null || !Settles.ContainsKey(clip) || _skel == null) return false;
+            if (!Set.PlantOf(clip, _skel, t, out var lt, out var rt) || !Set.PlantOf(clip, _skel, s.Cut, out var le, out var re)) return false;
+            var path = Vector3.zero;
+            if (!s.InPlace && !_bodyHeld && AppliedSteps.TryGet(clip, s.Name, out var row))
+            {
+                row.At(now, out var x, out var z, out _);
+                path = new Vector3((float)(row.X - x), 0f, (float)(row.Z - z)) * (float)(_a.humanScale / row.HumanScale);
+            }
+            l = Flat(le - lt) + path; r = Flat(re - rt) + path;
+            return true;
+        }
+
         /// <summary>(settled) The pose with that turn taken out: each foot turned about its ball onto the heading it ends at, by the state's share of the full
         /// layer, its ankle going round the ball and the leg after it, before anything of the feet's is read.</summary>
         private void Settle()
         {
             if (Set == null || _a == null || _full < 0) return;
-            var turn = Vector2.zero; var weight = 0f;
+            var turn = Vector2.zero; var weight = 0f; var goL = Vector3.zero; var goR = Vector3.zero;
             Add(_a.GetCurrentAnimatorStateInfo(_full), false);
             if (_a.IsInTransition(_full)) Add(_a.GetNextAnimatorStateInfo(_full), true);
-            if (weight <= 0f || turn == Vector2.zero) return;
-            turn *= _a.GetLayerWeight(_full) / weight;
-            About(_upL, _loL, _footL, _ballL, turn.x); About(_upR, _loR, _footR, _ballR, turn.y);
+            if (weight <= 0f || turn == Vector2.zero && goL == Vector3.zero && goR == Vector3.zero) return;
+            var full = _a.GetLayerWeight(_full) / weight; turn *= full; goL *= full; goR *= full;
+            if (PickSettlePlace) { To(_upL, _loL, _footL, goL, turn.x); To(_upR, _loR, _footR, goR, turn.y); }
+            else { About(_upL, _loL, _footL, _ballL, turn.x); About(_upR, _loR, _footR, _ballR, turn.y); }
 
             void Add(AnimatorStateInfo info, bool next)
             {
@@ -2532,7 +2557,16 @@ namespace SecondFace.Game.Fighting
                 var w = 0f;
                 foreach (var ci in _plantClips) w += ci.weight;
                 weight += w;
-                turn += w * ToTurn(CombatMotion.State(nm), Mathf.Clamp01(info.normalizedTime));
+                var s = CombatMotion.State(nm); var t = Mathf.Clamp01(info.normalizedTime);
+                turn += w * ToTurn(s, t);
+                if (PickSettlePlace && ToGo(s, t, t, out var l, out var r)) { goL += w * _a.transform.TransformVector(l); goR += w * _a.transform.TransformVector(r); }
+            }
+            static void To(Transform up, Transform lo, Transform foot, Vector3 go, float deg)
+            {
+                if (up == null || lo == null || foot == null) return;
+                var rot = Quaternion.AngleAxis(deg, Vector3.up) * foot.rotation;
+                if (go.sqrMagnitude > 1e-8f) TwoBone.Solve(up, lo, foot, foot.position + Flat(go), 1f);
+                foot.rotation = rot;
             }
             static void About(Transform up, Transform lo, Transform foot, Vector3 ball, float deg)
             {
@@ -2545,11 +2579,12 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>A state's plant on this skeleton (<see cref="CombatSet.PlantOf"/>; the body root's frame); a settled one's with each foot as it will stand, its
         /// ankle gone round its ball.</summary>
-        private bool PlantAt(MotionState s, float t, out Vector3 l, out Vector3 r)
+        private bool PlantAt(MotionState s, float t, float now, out Vector3 l, out Vector3 r)
         {
             var clip = s.ClipFor(Female);
             if (!Set.PlantOf(clip, _skel, t, out l, out r)) return false;
             if (!PickSettle || !Settles.TryGetValue(clip, out var faces)) return true;
+            if (PickSettlePlace) { if (ToGo(s, t, now, out var gl, out var gr)) { l += gl; r += gr; } return true; }
             var turn = ToTurn(s, t); var facts = Set.ClipOf(clip); var scale = Mathf.Max(1e-3f, _a.transform.lossyScale.x);
             if (turn == Vector2.zero || !facts.Yaw(true, t, false, out var yl) || !facts.Yaw(false, t, false, out var yr)) return true;
             Vector3 Way(float deg) => Quaternion.AngleAxis(deg - faces, Vector3.up) * Vector3.forward;
@@ -2589,7 +2624,7 @@ namespace SecondFace.Game.Fighting
             var left = (1f - tr.normalizedTime) * (tr.durationUnit == DurationUnit.Fixed ? tr.duration : tr.duration * _a.GetCurrentAnimatorStateInfo(_full).length);
             var tEnd = next.normalizedTime + left / Mathf.Max(1e-3f, next.length);
             tEnd = next.loop ? tEnd - Mathf.Floor(tEnd) : Mathf.Clamp01(tEnd);
-            if (!PlantAt(s, tEnd, out var pl, out var pr)) return;
+            if (!PlantAt(s, tEnd, next.normalizedTime, out var pl, out var pr)) return;
             var root = _a.transform;
             var toL = Flat(root.TransformPoint(pl)); var toR = Flat(root.TransformPoint(pr));
             var dL = _fl.Pinned ? Flat(toL - _fl.Pin).magnitude : 0f; var dR = _fr.Pinned ? Flat(toR - _fr.Pin).magnitude : 0f;
