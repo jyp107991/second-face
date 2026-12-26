@@ -18,3 +18,12 @@ RULE 1 READ (runs 52009817272, begun with A, and 52010015303, begun with W; 240 
 (By launch: 1.615 and 1.495; 1.597 and 1.466.) The dear turn is the sixth in both launches, 8.17 ms and 8.14, and falls to whichever arm is on: it is of that moment of the fight, not of W. It is not a person's set-up either,
 as was thought likely above: those frames were left out here and it is still there.
 Left: rule 2 (way pick 1's rules 3 and 4 over the gate's eight parts; 40 people read, both hold so far).
+
+RULE 2 READ over all eight parts (79 people, 71,961 cells an arm; runs 52007706518 to 52008318578 and the four before; 2026-12-26 22:21Z). IT FAILS, AND W IS OUT FOR GOOD IN THIS SHAPE. V75 stays named.
+ Failing 1,197 to 1,144. Way pick 1's rule 3 holds: C1 closes 55 and opens 6, two at most in one state. Its rule 4 does not: 6 cells of other measures open where 5 may.
+  A1 strike2:club2 cap_Fire_Male_07n 120.4 to 124.3 (122.5); A2 cover_up:unarmed Male_Adult_04 140.2 to 141.5 and cap_Fire_Male_07n 140.5 to 141.4 (140.7);
+  F2 throw_more:unarmed Female_Adult_11, _13 and _15, 6.9 to 7.3-7.4 cm (7.1).
+ Ten other cells close in the same runs (8 A2, 2 F2). An arm rule does not touch a heel, and the F2 cells go both ways by what a run's sampling meets; but the line says "all the other measures" and was written before the runs, so they
+ count. No line is changed after its result is known, and there is no third reading.
+ What it leaves: 2,140 jumps to none and 55 cells are worth another shape. The three that are the arm's own are all in a blow or in coming up, where the arm moves fast and last frame's turn is carried on into a place it was not made for.
+ Getting up from a fall (get-up pick 4) uses the same code in its forms UW, VW and VWM. If one of them holds by its own rules it goes in for the getting up alone.
