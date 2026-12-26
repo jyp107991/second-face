@@ -37,3 +37,9 @@ K IS OUT BY RULE 2 (its first part, run 52009420647: 20 people, 9,680 cells; wri
   after_throw:club2 C1 cap_Fire_Male_07n 0.33 to 1.00, cover:club2 C1 cap_Military_Male_05n (1.55 at the most, 1.5 allowed) and Male_Adult_02 (1.00 to 1.95): one frame each, the left arm in the trunk, and the rule itself says it has
   no clear plane there: the elbow is on its way to one, at 7.3 degrees a frame (440 a second). K knows where it must go and is not there yet. Whether the hand goes faster than 2 m/s in those frames, where the fighters' elbows swing
   at 728 a second and not 442, the record does not say: not proved.
+
+ITS OTHER PARTS, FOR THE CAUSES (runs 52010213112 and 52010421222; read 22:25Z; 59 people, 28,584 cells): 47 closed, 7 opened, the two A1 among them. The two new ones are single people in a getting up from a fall, which no two falls
+ end alike in, and in the long gun's carry (Construction_Male_08, 0.64 cm). Out all the same. The plane's jumps of 15 degrees and more: none with K in 59 people.
+RULE 5's first launch (52013813521): T 2.328 ms a person a frame, K 2.454, 5.4 in 100 more, WITH NO HELD ARM IN ANY FRAME of either: it says how far two readings of the same work lie apart and nothing of K's cost. A next form is read
+ in a fight of people with rifles and two-handed clubs, as the line above asks.
+THE HAND'S SPEED in the frames K opened: being recorded (ElbowHands: the five people, every state with a two-handed club, every frame).
