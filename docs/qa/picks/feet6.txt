@@ -21,3 +21,6 @@ Rules.
  for more than 2 people in any one state and measure. 4. No other measure opens more than 5 cells in all.
  5. Two people seen, before and after, at the game's camera: a man slipping a blow and giving up; a woman coming out of a throw. No foot jumps, none sticks.
 W goes in by 1, 2 and 5; J by 3, 4 and 5 and only with W. K is pick 5's to decide: if K is out, this is read as it is and what passes is tried once more without it.
+
+PICTURES, corrected 2026-12-26 16:00Z: this trial's pictures were taken with the game's time stopped. In a frame in which no time passes the Animator writes the recording's pose and the rules of the
+feet do not run, so they show the recording's feet and hips in every arm, and not what is tried here (found when two arms' pictures of feet pick 7 came out the same to the byte). Its last rule was read as held on them. That reading is void; they are taken again with the time running (cd77ef59), and J and W stay in batch 4's code only if the rule holds then.
