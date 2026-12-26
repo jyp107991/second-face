@@ -5,7 +5,7 @@
 
 ground.png   512, tiles: R broad patches, G cracks, B stains, A grit (Shaders/Ground.shader: slabs, cracks, stains, wear)
 marks.png    1024, 4 x 4 cells in the order of Core DressKit.Mark: RGB shade (half grey: the mark's own tint), A shape
-paint, plain, print, carton, net, grass, leaf   512: the slices of the dressing's surfaces no library texture gives
+paint, plain, print, carton, net, grass, leaf, clipped   512: the slices of the dressing's surfaces no library texture gives
              (PlaceBuilder.Dressing's DressSlices lays them with the library's in one array); neutral grey, half linear on average: the vertex
              colour tints them; net, grass and leaf are cut out by their alpha (grass, leaf: four plants, 2 x 2); where the paint
              is off, paint's alpha is low and the colour under it is its own (Dress.shader tints a solid surface by its alpha)
@@ -274,8 +274,25 @@ def leaf():
     plants('leaf', one)
 
 
+def clipped():
+    """A clipped hedge's face, 0.8 m a tile: small leaves over leaves, those within in the dark, those outside in the light, no two alike in tone."""
+    n = 512; rng = np.random.default_rng(SEED + 160)
+    im = Image.new('L', (n, n), 34); d = ImageDraw.Draw(im)
+    for layer, (count, lo, hi) in enumerate(((900, 40, 70), (800, 70, 120), (620, 112, 176), (330, 150, 226))):
+        for _ in range(count):
+            x, y, a = rng.random() * n, rng.random() * n, rng.random() * 6.283; L = rng.uniform(24, 40); W = L * rng.uniform(.24, .34); ux, uy = np.cos(a), np.sin(a); g = rng.uniform(lo, hi)
+            for ox in (-n, 0, n):
+                for oy in (-n, 0, n):
+                    X, Y = x + ox, y + oy
+                    if not (-50 < X < n + 50 and -50 < Y < n + 50): continue
+                    tip = (X + ux * L, Y + uy * L); mid = (X + ux * L * .45, Y + uy * L * .45)
+                    d.polygon([(X, Y), (mid[0] - uy * W, mid[1] + ux * W), tip], fill=int(g)); d.polygon([(X, Y), (mid[0] + uy * W, mid[1] - ux * W), tip], fill=int(g * .78))
+    l = (np.asarray(im, float) / 255) ** 2.2 * (0.8 + 0.4 * field(n, 1, 6, SEED + 161, 0.8))
+    png('clipped', grey(norm(l)))
+
+
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    for make in (ground, marks, paint, plain, printed, carton, net, grass, leaf): make()
+    for make in (ground, marks, paint, plain, printed, carton, net, grass, leaf, clipped): make()
     for f in sorted(os.listdir(OUT)):
         if f.endswith('.png'): print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, 'KB')

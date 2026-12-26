@@ -35,6 +35,20 @@ namespace SecondFace.Core.World
                 Under(0, 0, 0.44f, 0.44f); Under(0.62f, -0.05f, 0.6f, 0.6f, 0.4f); Solid(0, 0.3f, 0, 0.36f, 0.6f, 0.36f, 0, true);
             }
 
+            /// <summary>A clipped hedge along x: leaves on all its faces, its edges soft, no side quite straight.</summary>
+            private void Hedge(float x, float y, float z, float l, float h, float w, Rgb tint)
+            {
+                const int Along = 12; float p1 = R(0, 6), p2 = R(0, 6);
+                Sheet(8, Along, (u, v) =>
+                {
+                    // round it: up one side, over, down the other; the first and last step of its length close the ends
+                    float e = Math.Min(1f, Math.Min(v, 1 - v) * Along), t = Math.Min(1f, Math.Max(0f, (v * Along - 1) / (Along - 2))), a = (1 - u) * (float)Math.PI, c = (float)Math.Cos(a), s = (float)Math.Sin(a);
+                    static float Square(float q) => Math.Sign(q) * (float)Math.Pow(Math.Abs(q), 0.42f);
+                    var swell = 1 + 0.05f * (float)Math.Sin(t * 11 + p1 + u * 5) + 0.035f * (float)Math.Sin(t * 23 + p2 - u * 9);
+                    return (x + (t - 0.5f) * l, y + h * Square(s) * swell * (0.45f + 0.55f * e), z + w / 2 * Square(c) * swell * e);
+                }, h * 2 + w, l, Skin.Clipped, (u, v) => Shade(tint, 0.84f + 0.32f * (float)Math.Sin(u * Math.PI) + 0.08f * (float)Math.Sin(v * 17 + p1)), null, false);
+            }
+
             /// <summary>A long trough of dressed stone with clipped green in it and something in flower.</summary>
             private void Trough()
             {
@@ -42,9 +56,9 @@ namespace SecondFace.Core.World
                 Box(0, 0.04f, 0, L - 0.12f, 0.08f, W - 0.12f, Skin.Plain, Dark); Box(0, 0.08f + H / 2 - 0.04f, 0, L, H - 0.08f, W, Skin.Plaster, stone); Box(0, H + 0.005f, 0, L - 0.1f, 0.01f, W - 0.1f, Skin.Earth, C(0x4a3c30));
                 if (Half(0.6))
                 {
-                    // clipped: a hedge in one, cards for its edge
-                    Box(0, H + 0.2f, 0, L - 0.16f, 0.38f, W - 0.12f, Skin.Plaster, Shade(green, 0.62f), 0.96f);
-                    for (var k = 0; k < 22; k++) Card(R(-L / 2 + 0.1f, L / 2 - 0.1f), H + R(0.02f, 0.18f), R(-W / 2 + 0.05f, W / 2 - 0.05f), R(0.22f, 0.34f), R(0.2f, 0.3f), R(0, 360), Skin.Leaf, Shade(green, R(0.85f, 1.2f)), _r.Int(0, 3), R(-40, 40));
+                    // clipped, and grown out a little since
+                    Hedge(0, H - 0.01f, 0, L - 0.14f, 0.4f, W - 0.08f, Shade(green, 0.86f));
+                    for (var k = 0; k < 10; k++) Card(R(-L / 2 + 0.1f, L / 2 - 0.1f), H + R(0.02f, 0.18f), R(-W / 2 + 0.05f, W / 2 - 0.05f), R(0.22f, 0.34f), R(0.2f, 0.3f), R(0, 360), Skin.Leaf, Shade(green, R(0.85f, 1.2f)), _r.Int(0, 3), R(-40, 40));
                 }
                 else
                 {

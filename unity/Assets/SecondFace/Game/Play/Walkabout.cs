@@ -1543,10 +1543,27 @@ namespace SecondFace.Game.Play
             }
             _responding++; if (comes) _called++;
             try { yield return Responding(who, verb, mine, comes); }
-            finally { _responding--; if (comes) _called--; }
+            finally { _responding--; if (comes) _called--; if (mine == _errand) Between(null); }
             if (townsperson != null) townsperson.Held = false;
             if (era == _era) Settle();
         }
+
+        /// <summary>The ground between the walker and who they talk with is theirs: the place's people go round it, not through (V62).
+        /// Narrow enough to touch neither; nothing is cut out of the walkable ground. (null: it is anyone's again.)</summary>
+        private void Between(Transform other)
+        {
+            if (_between != null) { Destroy(_between); _between = null; }
+            if (other == null || Walker == null) return;
+            var way = other.position - Walker.transform.position; way.y = 0f;
+            if (way.magnitude < 1.1f || way.magnitude > 2.6f) return;
+            _between = new GameObject("between them");
+            _between.transform.SetParent(other.parent, false);
+            _between.transform.position = Walker.transform.position + way * 0.5f;
+            var o = _between.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            o.shape = UnityEngine.AI.NavMeshObstacleShape.Capsule; o.radius = way.magnitude * 0.5f - 0.35f; o.height = 1.8f; o.center = new Vector3(0f, 0.9f, 0f);
+            o.carving = false;
+        }
+        private GameObject _between;
 
         private IEnumerator Responding(Interactable who, string verb, int mine, bool comes) => RespondingBody(who, verb, mine, comes);
 
@@ -1630,6 +1647,7 @@ namespace SecondFace.Game.Play
                 if (!comes && mine != _errand) yield break;
             }
             if (person == null || era != _era) yield break;
+            if (verb == "talk" || verb == "trade") Between(person);
             if (gaze != null) gaze.Target = walkerHead;
             if (walkerGaze != null) walkerGaze.Target = head;
             if (ambient != null) ambient.Gesture(verb == "talk" ? "talk" : "wave");   // not ?. on a component

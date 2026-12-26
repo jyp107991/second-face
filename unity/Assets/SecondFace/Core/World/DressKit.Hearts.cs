@@ -42,7 +42,7 @@ namespace SecondFace.Core.World
                 for (var k = 0; k < 6; k++) In((float)Math.Sin(k * Math.PI / 3) * 2.2f, 0, (float)Math.Cos(k * Math.PI / 3) * 2.2f, k * 60, () =>
                 {
                     if (k % 2 == 0) { Box(0, 0.24f, 0, 1.5f, 0.1f, 0.46f, Skin.Plaster, C(0xbcb6aa)); Box(0, 0.1f, 0, 1.2f, 0.2f, 0.3f, Skin.Concrete, Shade(stone, 0.75f)); _life = 1.2f; Box(0, 0.17f, 0, 1.3f, 0.02f, 0.36f, Skin.Plain, glow); _life = 0; Solid(0, 0.23f, 0, 1.45f, 0.46f, 0.44f, 0, true); Under(0, 0, 1.5f, 0.46f); }
-                    else { Box(0, 0.14f, 0, 1.55f, 0.28f, 0.56f, Skin.Concrete, stone); Box(0, 0.48f, 0, 1.45f, 0.44f, 0.46f, Skin.Earth, green, 0.94f); for (var q = 0; q < 9; q++) Card(R(-0.66f, 0.66f), 0.36f, R(-0.2f, 0.2f), 0.5f, 0.42f, R(-25, 25) + (q % 2) * 90, Skin.Leaf, Shade(green, R(0.9f, 1.3f)), _r.Int(0, 3), R(-10, 10)); Solid(0, 0.36f, 0, 1.55f, 0.72f, 0.54f, 0, true); Under(0, 0, 1.55f, 0.56f); }
+                    else { Box(0, 0.14f, 0, 1.55f, 0.28f, 0.56f, Skin.Concrete, stone); Hedge(0, 0.26f, 0, 1.45f, 0.44f, 0.5f, Shade(green, 0.9f)); for (var q = 0; q < 5; q++) Card(R(-0.66f, 0.66f), 0.36f, R(-0.2f, 0.2f), 0.5f, 0.42f, R(-25, 25) + (q % 2) * 90, Skin.Leaf, Shade(green, R(0.9f, 1.3f)), _r.Int(0, 3), R(-10, 10)); Solid(0, 0.36f, 0, 1.55f, 0.72f, 0.54f, 0, true); Under(0, 0, 1.55f, 0.56f); }
                 });
                 Lamp(0, 0, 6.6f, glow, 1f, 1.7f); Blot(Mark.Splash, 0, 0, 4.6f, 4.6f, C(0x3a4a50), 0.35f); Under(0, 0, B * 2, B * 2, 0.6f); Solid(0, 0.23f, 0, B * 1.8f, 0.46f, B * 1.8f, 0, true); Solid(0, 0.23f, 0, B * 1.8f, 0.46f, B * 1.8f, 45, true); Solid(0, 0.9f, 0, 0.9f, 0.9f, 0.9f, 0, true);
             }
