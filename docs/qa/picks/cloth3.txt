@@ -10,7 +10,10 @@ Three causes, each found with evidence and removed once at its source:
  N   A worn garment's points carry their four weights as bytes. Three that round up come to 256 in 255 and nothing took the odd one back, so such a point went with its distance from the scene's
      origin: 7 cm off a jacket worn 17.5 m from it, 12 cm at 31.5 m, where the gate's row ends. 56,278 of 610,541 points, on all 79 people. The gate reads worn clothes there, so what it said of a
      person's clothes changed with their place in the row (cap_Police_Male_04n: 53 contact cells at 17.5 m, none at the origin; Female_Adult_15: 8 everyday cells in one place, 28 in another). The
-     writer gives the odd one back and the reader takes shares of the whole. It is the game's data that was wrong, not the measure: no line of the measure changes.
+     writer gives the odd one back and the reader takes shares of the whole. The data were wrong and are mended; no line of the measure changes.
+     (Corrected 15:36Z, before anything was built or run: that is the mesh Unity bakes for the gate to read. The first hour's pictures, taken much further from the origin, show no torn clothes, so what
+     the player sees was probably never touched; GarmentPlaceTests on wip/pick-sleeve asks that of the old people, baked and drawn, at 0 and 512 m. If the drawing was never touched, what N closes or
+     opens is a fault of the reading, not a change in anybody's looks, and it is counted and reported by itself: the everyday states of all 79 in the same places, with N alone.)
 
 They are read in the batch's own verdict over the whole cast, against the batch's rehearsal (run 51910150996), whose everyday states failed in 213 cells, all C1:
  1. at least 170 of the 213 close;
