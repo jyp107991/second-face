@@ -786,7 +786,23 @@ namespace SecondFace.Tests
         // a crouched held arm on the top of a thigh: A at its surface, as before; T with the air it keeps from every other place of the body. The fight alone, every weapon, the whole cast in
         // four parts, on batch 3's own people. Rules: docs/qa/picks/crouch7.txt
         private static bool FightAlone;
-        private static void CrouchSevenArm(string arm) { ArmClearance.PickThigh = arm == "A" ? 0f : 0.009f; ArmClearance.PickFar = arm.Contains('E'); Fighter.PickClubOut = arm.Contains('S'); }   // (elbow pick 1's arms: T, E, S, ES, all with crouch pick 7's T)
+        private static void CrouchSevenArm(string arm) { ArmClearance.PickThigh = arm == "A" ? 0f : 0.009f; ArmClearance.PickFar = arm.Contains('E'); Fighter.PickClubOut = arm.Contains('S'); ArmClearance.PickKeep = arm.Contains('K'); }   // (elbow pick 1's arms: T, E, S, ES, all with crouch pick 7's T)
+        [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        /// <summary>TEMP elbow pick 1: how fast a held elbow swings about the line from shoulder to wrist, every frame: against the chest, the line's own turn taken out, where the elbow stands 5 cm and more off the line (as
+        /// tools/qa/calibration/swivel.py reads real fighters), and how far its plane moves off the natural one.</summary>
+        private sealed class ElbowRun { public Vector3 Out, Axis; public float Deg; public int Frame = -9; }
+        private static float Swing(ElbowRun run, Transform chest, Transform a, Transform b, Transform c, float deg, out float step)
+        {
+            var axis = chest.InverseTransformDirection(c.position - a.position).normalized; var to = chest.InverseTransformVector(b.position - a.position); var e = to - Vector3.Dot(to, axis) * axis; var r = -1f; step = -1f;
+            if (e.magnitude < 0.05f) { run.Frame = -9; return r; }
+            e.Normalize();
+            if (run.Frame == Time.frameCount - 1)
+            {
+                r = Mathf.Abs(Vector3.SignedAngle(Quaternion.FromToRotation(run.Axis, axis) * run.Out, e, axis)) / Mathf.Max(1e-4f, Time.deltaTime); step = Mathf.Abs(run.Deg - deg);
+            }
+            run.Out = e; run.Axis = axis; run.Deg = deg; run.Frame = Time.frameCount;
+            return r;
+        }
         private static IEnumerator CrouchSeven(HumanMotionGateTests on, string part, string[] these, string[] arms)
         {
 #if UNITY_EDITOR
@@ -797,7 +813,7 @@ namespace SecondFace.Tests
             var inv = System.Globalization.CultureInfo.InvariantCulture; const System.Reflection.BindingFlags Np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
             var why = new List<string> { "arm,person,t,gate_cm,mesh,vertex,height,side,skin_depth_at_it,near_part,normal_y,arm_point,arm_point_off_cm,arm_part,low,cloth_cm,its_depth,its_normal_y,drawn_off_skin_cm,deepR,deepR_part,deepL,deepL_part,"
                 + string.Join(",", Enumerable.Range(0, 8).Select(i => "held" + i)) + ",state,holding,held_solved,push_part0,push_part1,push_deg0,push_deg1,push_depth0,push_depth1,swing0,swing1" };
-            var hops = new Dictionary<(string, string), (int N, int None, int Hops)>();
+            var hops = new Dictionary<(string, string), (int N, int None, int Hops)>(); var swings = new Dictionary<(string, string, string), List<(float V, float Step)>>();
             for (int at = 0, k = 0; at < mine.Length; at += 10, k++)
             foreach (var arm in arms)
             {
@@ -845,12 +861,35 @@ namespace SecondFace.Tests
                         best.ToString(inv), F(Mathf.Sqrt(bd) * 100f), sk.PartOf(best).ToString(), ArmLow(sk, best) ? "1" : "0", F(sk.Off(best) * 100f), own ? F(od * 100f) : "-", F(on2.y), F(off * 100f), F(rd * 100f), rp, F(ld * 100f), lp }.Concat(c.HeldOut.Select(F)).Concat(new[] { pr.State, c.Holding ? "1" : "0", c.HeldSolvedFrame == Time.frameCount ? (c.HeldSolvedR ? "R" : "") + (c.HeldSolvedL ? "L" : "") : "-",
                         c.PushPart[0].ToString(inv), c.PushPart[1].ToString(inv), F(c.PushDeg[0]), F(c.PushDeg[1]), F(c.PushDepth[0] * 100f), F(c.PushDepth[1] * 100f), F(c.SwingDeg[0]), F(c.SwingDeg[1]) })));
                 };
+                var runs = new Dictionary<(ArmClearance, int), ElbowRun>(); var bodies = new Dictionary<ArmClearance, (string Who, Transform Chest, Transform[] B)>(); var every = new GameObject("every").AddComponent<EveryFrame>();
+                every.Do = () =>
+                {
+                    foreach (var (pr, c) in clears)
+                    {
+                        if (c == null || pr == null || c.HeldSolvedFrame != Time.frameCount || pr.State == null || !pr.State.StartsWith("combat:")) continue;
+                        if (!bodies.TryGetValue(c, out var bd))
+                        {
+                            var an = c.GetComponentInChildren<Animator>(); if (an == null) an = c.GetComponentInParent<Animator>(); Transform G(HumanBodyBones q) => an.GetBoneTransform(q); var chest = G(HumanBodyBones.UpperChest); if (chest == null) chest = G(HumanBodyBones.Chest);
+                            bodies[c] = bd = (pr.Person, chest, new[] { G(HumanBodyBones.RightUpperArm), G(HumanBodyBones.RightLowerArm), G(HumanBodyBones.RightHand), G(HumanBodyBones.LeftUpperArm), G(HumanBodyBones.LeftLowerArm), G(HumanBodyBones.LeftHand) });
+                        }
+                        for (var side = 0; side < 2; side++)
+                        {
+                            if (!(side == 0 ? c.HeldSolvedR : c.HeldSolvedL)) continue;
+                            if (!runs.TryGetValue((c, side), out var run)) runs[(c, side)] = run = new ElbowRun();
+                            var v = Swing(run, bd.Chest, bd.B[side * 3], bd.B[side * 3 + 1], bd.B[side * 3 + 2], c.HeldOut[side * 4 + 1], out var step);
+                            if (v < 0f) continue;
+                            var key = (arm, bd.Who, pr.State); swings.TryGetValue(key, out var s); if (s == null) swings[key] = s = new List<(float, float)>(); s.Add((v, step));
+                        }
+                    }
+                };
                 var inner = Fixed(on.Gate(ids, $"motion_gate_crouch7_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
-                finally { CrouchSevenArm("A"); FightAlone = false; MotionProbe.Why = null; }
+                finally { CrouchSevenArm("A"); FightAlone = false; MotionProbe.Why = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0];
                 File.WriteAllLines(Path.Combine(dir, $"crouch7_{part}_why.csv"), why);
                 File.WriteAllLines(Path.Combine(dir, $"crouch7_{part}_hops.csv"), hops.Select(h => System.FormattableString.Invariant($"{h.Key.Item1},{h.Key.Item2},{h.Value.N},{h.Value.None},{h.Value.Hops}")).Prepend("arm,person,arm_frames,none_clear,hops15"));
+                File.WriteAllLines(Path.Combine(dir, $"crouch7_{part}_swings.csv"), swings.Select(h => { var v = h.Value.Select(q => q.V).OrderBy(q => q).ToList(); float P(float q) => v[Mathf.Min(v.Count - 1, (int)(q * v.Count))];
+                    return System.FormattableString.Invariant($"{h.Key.Item1},{h.Key.Item2},{h.Key.Item3},{v.Count},{P(0.5f):0},{P(0.98f):0},{v[v.Count - 1]:0},{v.Count(q => q > 728f)},{v.Count(q => q > 1077f)},{h.Value.Count(q => q.Step >= 14.9f)},{h.Value.Max(q => q.Step):0.0}"); }).Prepend("arm,person,state,n,p50,p98,max,over728,over1077,planes15,plane_max"));
                 Debug.Log($"TEMP crouch pick 7: part {part}.{k}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
             Assert.That(all, Is.GreaterThan(0), "TEMP crouch pick 7: nothing was measured");
@@ -862,6 +901,29 @@ namespace SecondFace.Tests
         private static readonly System.Reflection.FieldInfo SkinLow = typeof(BodySkin).GetField("_armLow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         private static bool ArmLow(BodySkin sk, int i) => SkinLow.GetValue(sk) is not byte[] low || (i < low.Length && low[i] != 0);
         // TEMP elbow pick 1's record: the arms the held rule finds no clear way for (docs/qa/picks/elbow1.txt)
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator ElbowPick1() => ElbowPick("elbow1");
+        [UnityTest, Timeout(18000000)] public IEnumerator ElbowPick2() => ElbowPick("elbow2");
+        [UnityTest, Timeout(18000000)] public IEnumerator ElbowPick3() => ElbowPick("elbow3");
+        [UnityTest, Timeout(18000000)] public IEnumerator ElbowPick4() => ElbowPick("elbow4");
+        // (T what batch 3 has; K the elbow looked for to 75 degrees, its plane kept and moved no faster than a real one's. Rules: docs/qa/picks/elbow1.txt)
+        private IEnumerator ElbowPick(string part)
+        {
+            MotionProbe.WhyIn = s => s != null && (s.EndsWith(":club2") || s.EndsWith(":rifle") || s.StartsWith("combat:aim") || s.StartsWith("combat:lower"));
+#if UNITY_EDITOR
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset"); var q = part[part.Length - 1] - '1';
+            var mine = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 4 == q).ToArray();
+            try { var all = CrouchSeven(this, part, mine, new[] { "T", "K" }); while (all.MoveNext()) yield return all.Current; }
+            finally { MotionProbe.WhyIn = null; }
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator ElbowSeen() => Fixed(Seen("elbow1", new[] { "T", "K" }.Select(m => (m, (System.Action)(() => CrouchSevenArm(m)))).ToArray(),
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("down", "Medical_Female_03", "w_sledge", 6f, (v, r) => DownAndUp(v, 3f)), ("down", "Female_Adult_04", "w_sledge", 6f, (v, r) => DownAndUp(v, 3f)),
+                ("down", "rel_MA15s", "w_carbine556", 6f, (v, r) => DownAndUp(v, 3f)), ("down", "Male_Adult_05", "w_sledge", 6f, (v, r) => DownAndUp(v, 3f)) }));
         [UnityTest, Timeout(18000000)]
         public IEnumerator ElbowWhy()
         {

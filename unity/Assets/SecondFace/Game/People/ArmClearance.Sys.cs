@@ -385,7 +385,7 @@ namespace SecondFace.Game.People
             ElbowRest = ElbowRest, UpperAim = UpperAim, PoleIn = PoleIn, UpperMax = UpperMax, RestFrontMax = RestFrontMax, FrontRate = FrontRate,
             ClothGive = ClothGive, SleeveGive = SleeveGive, GiveMost = GiveMost, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
-            ElbowMargin = ElbowMargin, RestCap = RestCap, ThighAir = PickThigh, HeldPlanes = PickFar ? 31 : 13,
+            ElbowMargin = ElbowMargin, RestCap = RestCap, ThighAir = PickThigh, HeldPlanes = PickFar ? 31 : 13, HeldKeep = PickKeep ? 1 : 0,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
             KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
         };
@@ -398,7 +398,7 @@ namespace SecondFace.Game.People
             AngleL = _angleL, AngleR = _angleR, AxisL = F(_axisL), AxisR = F(_axisR), NeedDepth = _needDepth, FirstDepth = _firstDepth, PushFwd = _pushFwd,
             CarryL = _carryL, CarryR = _carryR, ElbowTurnedL = _elbowTurnedL ? 1 : 0, ElbowTurnedR = _elbowTurnedR ? 1 : 0, GapArm = _gapArm, GapBody = _gapBody,
             NeedAt = _needAt, NeedFirst = _needFirst, PushMode = _pushMode, DiagResting = DiagResting ? 1 : 0,
-            RestL = _restL, RestR = _restR, RestAxisL = F(_restAxisL), RestAxisR = F(_restAxisR),
+            PlaneL = _planeL, PlaneR = _planeR, PlaneAtL = _planeAtL, PlaneAtR = _planeAtR, RestL = _restL, RestR = _restR, RestAxisL = F(_restAxisL), RestAxisR = F(_restAxisR),
         };
 
         private void FromState(State s)
@@ -409,6 +409,7 @@ namespace SecondFace.Game.People
             _angleL = s.AngleL; _angleR = s.AngleR; _axisL = (Vector3)s.AxisL; _axisR = (Vector3)s.AxisR; _needDepth = s.NeedDepth; _firstDepth = s.FirstDepth; _pushFwd = s.PushFwd;
             _carryL = s.CarryL; _carryR = s.CarryR; _elbowTurnedL = s.ElbowTurnedL != 0; _elbowTurnedR = s.ElbowTurnedR != 0; _gapArm = s.GapArm; _gapBody = s.GapBody;
             _needAt = s.NeedAt; _needFirst = s.NeedFirst; _pushMode = s.PushMode; DiagResting = s.DiagResting != 0;
+            _planeL = s.PlaneL; _planeR = s.PlaneR; _planeAtL = s.PlaneAtL; _planeAtR = s.PlaneAtR;
             _restL = s.RestL; _restR = s.RestR; _restAxisL = (Vector3)s.RestAxisL; _restAxisR = (Vector3)s.RestAxisR;
         }
 
@@ -435,6 +436,9 @@ namespace SecondFace.Game.People
         public static float PickThigh;
         /// <summary>TEMP elbow pick 1: E, where no plane of a held arm's elbow within 30 degrees of the natural one clears the body the search goes on to 75.</summary>
         public static bool PickFar;
+        /// <summary>TEMP elbow pick 1: K, a held elbow's plane is kept from frame to frame (StepJob.KeptPlane), looked for to 75 degrees (30 in an aim).</summary>
+        public static bool PickKeep;
+        private float _planeL, _planeR, _planeAtL, _planeAtR;
         private static float3 F3(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
         /// <summary>(3a) This frame's held arms start (none): call before <see cref="HoldArm"/>.</summary>

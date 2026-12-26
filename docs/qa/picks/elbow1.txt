@@ -1,0 +1,22 @@
+ELBOW PICK 1: A HELD ELBOW LOOKS FURTHER FOR ITS WAY, AND KEEPS IT (registered 2026-12-26 21:12Z, before any run of K)
+
+What fails: arms whose hand is held on a weapon touch the body at the elbow and the forearm: the women's two-handed club above all, and the rifle's sleeves on two men (rehearsal of batch 3). A held arm looks for a clear plane
+of its elbow within 30 degrees of the natural one, afresh every frame, and takes the least deep where none is clear.
+
+The record (ElbowWhy, run 51999054246: ten people, every state with a club and a rifle): E, looked for to 75 degrees: 26 cells closed, 2 opened, one of them the upper arm in an aim (A1, 86 to 118 degrees). S, a woman's club
+standing off her as a long gun does: 1 closed, 4 opened: out, before any trial. With E the plane also changed by 15 degrees and more within seven frames (the record's step) more often than before (628 times against 417).
+
+K  E's 75 degrees, but 30 as before while anything is aimed; and the elbow keeps its plane from frame to frame: it stays while the plane is clear, goes back towards the natural one where there is room (3 mm more than clear) and
+   else sets off for the nearest clear plane to where it is, at no more than 440 degrees a second, and back at no more than 120: the 98th percentiles of fourteen karate fighters' elbows about the line from shoulder to wrist
+   while the hand moves at 0.5 to 2 m/s (442) and under 0.5 (123) (tools/qa/calibration/swivel.py; the data as in karate.py).
+
+All 79 people, every fight state, T (what batch 3 has) and K, in four parts (ElbowPick1 to 4), and the elbows' swing read every frame.
+
+Rules:
+ 1. Of the women's C1 cells failing with the club at least half close; and of everybody's C1 cells failing in ready, cover_up, hit and after_throw with the rifle at least 3 in 4.
+ 2. Over all measures no more than one cell opens for every eight that close, in no one state and measure on more than 2 people, and no A1 or A2 cell on anybody.
+ 3. The held elbows swing faster than 1077 degrees a second (the fighters' 99.9th percentile) in fewer frames with K than with T, over all.
+ 4. Three people with a club and one with a rifle seen going down and coming up (every 0.1 s, the game's camera, time running): no elbow stands out like a wing, none jerks, the hands stay on the haft.
+ 5. Before it goes in: a fight's arms cost no more than 5 % more with it (measured as way pick 1's WayCostFight).
+All hold: K goes into batch 4. One of 1 to 4 fails: it is out. Only 5 fails: a cheaper search is written and only the cost and the cells' identity are read again.
+No line is changed after its result is known.
