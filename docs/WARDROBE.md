@@ -80,6 +80,13 @@ the retired ones say why). They lack the genre's own pieces. The plan, in order:
    material (`_Trim`), never on the frontier.
 4. **Faction markers** stay procedural (armbands, ponchos, bandanas worn at the neck).
 
+5. **Footwear is worked in** (the wardrobe rule: salvaged, patched, nothing clean, no prints or logos). `tools/unity/people/shoe_wear.py`
+   paints every base's own shoes in their own patch of its body texture: dust and mud where feet pick them up, scuffs at the toe,
+   the shine and the trainers' prints taken down, and the bare insteps of open pumps bound in strips of cloth. The photograph's
+   leather, laces and stitching stay under it. `flat_shoes.py` works out flat soles, a stacked heel and a rounded toe for the
+   fifteen women whose bases stand on high heels, as `<id>_slim.bytes` beside the FBX (the import applies them, like the broad
+   men's sleeves). Those change the soles the motion gate measures, so they come in a batch of their own, with its own verdict.
+
 ## 4. Evidence
 
 `docs/evidence/unity/p4/shale/` holds the Shale residents sheets before and after each step of P4.14.
