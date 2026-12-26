@@ -1968,6 +1968,34 @@
     -unity-text-align: middle-center;
 }
 .sf-combat__summary-body { font-size: var(--fs-24); margin-top: 8px; color: var(--plate-text); white-space: normal; -unity-text-align: upper-center; }
+/* the button by a won fight's result: what the fallen had */
+.sf-fallen {
+    position: absolute;
+    bottom: 150px;
+    left: 37%;
+    right: 37%;
+    height: 92px;
+    flex-direction: row;
+    margin: 0;
+    padding: 0 20px;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: #E0A645;
+    border-radius: 8px;
+    background-color: var(--plate);
+    color: var(--plate-text);
+    align-items: center;
+    justify-content: center;
+}
+.sf-fallen:enabled:hover { background-color: rgba(40, 35, 30, 0.86); }
+.sf-fallen:enabled:active { background-color: rgba(8, 7, 6, 0.9); }
+.sf-fallen:enabled:focus { border-width: 3px; border-color: var(--ochre); }
+.sf-fallen__label {
+    -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
+    font-size: var(--fs-26);
+    margin-left: 14px;
+    color: var(--plate-text);
+}
 .sf-radial__verb-note {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-16);

@@ -219,8 +219,12 @@ namespace SecondFace.Core.World
                 else if (e.TryGetValue("until", out var until))
                 {
                     // time passes to the next time the clock shows this hour (a night's watch, a sleep to dawn)
+                    // where the player is: what was to happen there in those hours happens, whatever takes them off the next moment (a night
+                    // waited out on a landing, and the barge at six)
+                    Frontier.RunWorldEvents(g, Registry.WorldEvents, host, true);
                     var at = (((double)until * 60 - g.Minutes % 1440) % 1440 + 1440) % 1440;
                     g.Minutes += at == 0 ? 1440 : at;
+                    Frontier.RunWorldEvents(g, Registry.WorldEvents, host, true);
                 }
                 else if (e.TryGetValue("event", out var ev)) host.Event((string)ev, e["data"]);
                 else if (e.TryGetValue("enlist", out var enlist))

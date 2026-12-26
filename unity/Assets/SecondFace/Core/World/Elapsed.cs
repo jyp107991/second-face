@@ -29,9 +29,11 @@ namespace SecondFace.Core.World
         }
 
         /// <param name="indoors">The player is under a roof (the game knows; a road or a camp is not).</param>
-        public static Result Step(GameState g, ILogicHost host = null, bool indoors = false)
+        /// <param name="road">The time passed on the road: nothing that waits for the player in a place happens there meanwhile, whichever
+        /// place the game still has them in.</param>
+        public static Result Step(GameState g, ILogicHost host = null, bool indoors = false, bool road = false)
         {
-            var r = new Result { Timers = Logic.RunTimers(g, host), Events = Frontier.RunWorldEvents(g, Registry.WorldEvents, host) };
+            var r = new Result { Timers = Logic.RunTimers(g, host), Events = Frontier.RunWorldEvents(g, Registry.WorldEvents, host, road ? false : (bool?)null) };
             r.Grew = Growth.KeepPace(g);
             foreach (var s in Traits.Together(g))
             {

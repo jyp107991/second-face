@@ -211,7 +211,10 @@ namespace SecondFace.Tests
         /// <summary>The story brought up to date, and what it asked for done.</summary>
         private void Settle()
         {
-            Count("quests", () => { Q.Update(); Elapsed.Step(G, Q); Q.Update(); });
+            // (first where a word takes one, then the time that has passed: the game looks at the time once nothing is under way)
+            Count("quests", () => Q.Update());
+            Asked();
+            Count("quests", () => { Elapsed.Step(G, Q); Q.Update(); });
             Spend();
             Asked();
             Turned();
@@ -320,7 +323,8 @@ namespace SecondFace.Tests
         private readonly HashSet<string> _away = new();
         public bool Stands(NpcPlacement p) => !(Dead(p.Id ?? p.Def) || Dead(p.Def) || !Logic.Test(p.If, G) || G.World.Party.Contains(p.Def));
         /// <summary>Up and about at this hour: whoever is asleep or away is out of sight, and is not there to be talked to.</summary>
-        private bool Awake(NpcPlacement p) => !Routine.Hidden(Routine.Now(p, Registry.Npcs[p.Def], G.Minutes / 60.0));
+        /// <summary>Up and about at this hour: neither asleep nor away.</summary>
+        public bool Awake(NpcPlacement p) => !Routine.Hidden(Routine.Now(p, Registry.Npcs[p.Def], G.Minutes / 60.0));
         private bool Dead(string id) => G.Npcs.TryGetValue(id, out var s) && s.Dead == true;
 
         /// <summary>Talks to someone until they have nothing new to say (a few goes at most in a visit).</summary>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Npc;
 using SecondFace.Core.State;
@@ -180,8 +181,13 @@ namespace SecondFace.Core.World
         {
             if (npc == null) return 0;
             if (g.Npcs.TryGetValue(npc.Id, out var save) && save.Inventory != null) return save.Inventory.Tolls;
-            return npc.Tolls ?? 0;
+            // (given as their purse, or counted among what they carry: NpcStats.Build puts both in the one)
+            return (npc.Tolls ?? 0) + npc.InventoryItems.Where(i => i.id == "tolls").Sum(i => i.n);
         }
+
+        /// <summary>Whether anything says what is in their purse: the save, or the content (nothing in it counts).</summary>
+        public static bool HasPurse(GameState g, NpcDef npc) =>
+            npc != null && (npc.Tolls != null || npc.InventoryItems.Any(i => i.id == "tolls") || g.Npcs.TryGetValue(npc.Id, out var save) && save.Inventory != null);
 
         /// <summary>Their purse, made theirs in the save (from what the content gives them) when it changes first.</summary>
         private static Inventory.Inventory PurseOf(GameState g, NpcDef npc)

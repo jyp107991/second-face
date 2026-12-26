@@ -20,6 +20,9 @@ namespace SecondFace.Core.State
         /// (Combat.Turn). Never leaving them or time.</summary>
         public bool? Yielded;
         public Inventory.Inventory Inventory;
+        /// <summary>What they have left behind them already, so that nobody gives it twice (<see cref="World.Fallen"/>): null, "weapon" (laid
+        /// down when they gave up) or "all" (they fell).</summary>
+        public string Gave;
     }
 
     public sealed class PlayerCharacter

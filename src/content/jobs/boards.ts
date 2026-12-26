@@ -2,13 +2,13 @@ import type { JobsDef } from '../../engine/world/jobs';
 
 /** What a region pays (tolls lodged, experience), how good its people are, and how much harder its checks are than the Sallow's. */
 export const BANDS: JobsDef['bands'] = {
-  sallow: { tolls: [18, 45], xp: [40, 80], level: 3, dc: 0 },
-  glass_flats: { tolls: [32, 75], xp: [60, 110], level: 5, dc: 6 },
-  rail_corridor: { tolls: [40, 95], xp: [75, 130], level: 7, dc: 10 },
-  drowned_shore: { tolls: [55, 125], xp: [90, 160], level: 9, dc: 15 },
-  meridian: { tolls: [70, 160], xp: [100, 180], level: 9, dc: 15 },
-  northern_wet: { tolls: [60, 140], xp: [110, 190], level: 11, dc: 18 },
-  teeth: { tolls: [80, 190], xp: [120, 220], level: 13, dc: 22 },
+  sallow: { tolls: [25, 55], xp: [40, 80], level: 3, dc: 0 },
+  glass_flats: { tolls: [40, 95], xp: [60, 110], level: 5, dc: 6 },
+  rail_corridor: { tolls: [70, 170], xp: [75, 130], level: 7, dc: 10 },
+  drowned_shore: { tolls: [75, 180], xp: [90, 160], level: 9, dc: 15 },
+  meridian: { tolls: [120, 280], xp: [100, 180], level: 9, dc: 15 },
+  northern_wet: { tolls: [70, 170], xp: [110, 190], level: 11, dc: 18 },
+  teeth: { tolls: [95, 230], xp: [120, 220], level: 13, dc: 22 },
 };
 
 export const BOARDS: JobsDef['boards'] = {

@@ -99,13 +99,14 @@ namespace SecondFace.Core.World
             return picked.Count > 0 && conclusions.Values.Any(c => !g.World.Conclusions.Contains(c.Id) && picked.Count < c.From.Count && picked.All(c.From.Contains)) ? Fit.Part : Fit.None;
         }
 
-        /// <summary>Resolve due events. Each resolves once: world.events[id] = happened | prevented.</summary>
-        public static List<string> RunWorldEvents(GameState g, IReadOnlyDictionary<string, WorldEventDef> events, ILogicHost host = null)
+        /// <summary>Resolve due events. Each resolves once: world.events[id] = happened | prevented. All of them, or only those of the
+        /// place the player is in (<paramref name="places"/> true), or only those that are no place's (false: the player is on the road).</summary>
+        public static List<string> RunWorldEvents(GameState g, IReadOnlyDictionary<string, WorldEventDef> events, ILogicHost host = null, bool? places = null)
         {
             var fired = new List<string>();
             foreach (var e in events.Values)
             {
-                if (g.World.Events.ContainsKey(e.Id)) continue;
+                if (g.World.Events.ContainsKey(e.Id) || places != null && places != (e.At.Where != null)) continue;
                 if (e.ArmedIf != null && !Logic.Test(e.ArmedIf, g)) continue;
                 double due;
                 if (e.At.Day != null) due = (e.At.Day.Value - 1) * 1440 + (e.At.Hour ?? 0) * 60;

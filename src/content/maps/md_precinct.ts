@@ -1810,7 +1810,17 @@ export const md_precinct: MapDef = {
       once: false,
       if: {
         not: {
-          flag: "md_inside"
+          any: [
+            {
+              flag: "md_status"
+            },
+            {
+              flag: "md_hearing_pending"
+            },
+            {
+              flag: "md_detained"
+            }
+          ]
         }
       },
       effects: [

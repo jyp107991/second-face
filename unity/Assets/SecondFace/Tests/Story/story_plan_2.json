@@ -106,6 +106,7 @@
 {"Kind":"talk","Map":"an_spindle","Id":"npc_an_05","Tree":"d_an_radu","Minutes":-1.0,"Said":["radu.go","d_an_radu.pidge.0","radu.shunter","d_an_radu.shunter.0","radu.patrol","d_an_radu.patrol.0","radu.trade"]},
 {"Kind":"talk","Map":"an_spindle","Id":"npc_an_05","Tree":"d_an_radu","Minutes":-1.0,"Said":["radu.walk","radu.walk.pay","d_an_radu.walk_yes.0","d_an_radu.hub.7"]},
 {"Kind":"talk","Map":"an_spindle","Id":"npc_an_03","Tree":"d_an_ingmar","Minutes":-1.0,"Said":["ingmar.ok","d_an_ingmar.kites.0","ingmar.east","d_an_ingmar.east.0","d_an_ingmar.hub.4"]},
+{"Kind":"step","Map":"an_spindle","Id":"kite_day","Minutes":-1.0},
 {"Kind":"look","Map":"rc_halt_e","Id":"rc_he_joint","Tree":"d_rc_joint","Minutes":1320.0,"Said":["joint.fix","d_rc_joint.fixed.0"]},
 {"Kind":"look","Map":"an_pemberton","Id":"an_inverter","Tree":"d_an_inverter","Minutes":-1.0,"Said":["inv.cut","inv.home"],"Then":[
 {"Kind":"go","Place":"spindle","Map":"an_spindle","Minutes":962.0}]},
@@ -157,4 +158,4 @@
 {"Kind":"talk","Map":"md_spire","Tree":"d_a3_end_plan","Minutes":394.0,"Said":["w.go","w.tell","d_a3_end_plan.a2.w_tell>w_end","end.plan.a2"]},
 {"Kind":"talk","Map":"md_spire","Tree":"d_a3_epilogue","Minutes":394.0,"Said":["d_a3_epilogue.steps_refused.0"]},
 {"Kind":"talk","Map":"md_spire","Tree":"d_a3_epilogue","Minutes":394.0,"Said":["d_a3_epilogue.ledger_rerouted.1"]},
-{"Kind":"talk","Map":"md_spire","Tree":"d_a3_epilogue","Minutes":394.0,"Said":["d_a3_epilogue.end.0"]}]}],"Closes":["q_a2_halcyon.done","q_a3_forty.done","q_a3_letters.done","q_a3_ride.failed","q_a3_unwritten.failed","q_an_board.done","q_an_kelso.done","q_an_kite.done","q_ca_squatter.done","q_ds_bell.done","q_hc_funicular.failed","q_hc_longlived.done","q_hs_cavein.done","q_ln_calla.done","q_md_riot.done","q_nw_inquest.done","q_rc_abe.done","q_rc_east.done","q_rc_engine.done"],"Stretches":[{"Name":"1"},{"Name":"2","From":37},{"Name":"3","From":63},{"Name":"4","From":87}]}
+{"Kind":"talk","Map":"md_spire","Tree":"d_a3_epilogue","Minutes":394.0,"Said":["d_a3_epilogue.end.0"]}]}],"Closes":["q_a2_halcyon.done","q_a3_forty.done","q_a3_letters.done","q_a3_ride.failed","q_a3_unwritten.failed","q_an_board.done","q_an_kelso.done","q_an_kite.done","q_ca_squatter.done","q_ds_bell.done","q_hc_funicular.failed","q_hc_longlived.done","q_hs_cavein.done","q_ln_calla.done","q_md_riot.done","q_nw_inquest.done","q_rc_abe.done","q_rc_east.done","q_rc_engine.done"],"Stretches":[{"Name":"1"},{"Name":"2","From":37},{"Name":"3","From":63},{"Name":"4","From":88}]}

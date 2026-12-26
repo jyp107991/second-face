@@ -4611,6 +4611,34 @@ MonoBehaviour:
     m_Localized: "Not now. Finish what you are in the middle of."
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358656
+    m_Localized: "Search"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358657
+    m_Localized: "Search the fallen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358658
+    m_Localized: "The fallen"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358659
+    m_Localized: "What {0} had"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358660
+    m_Localized: "What {0} laid down"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358661
+    m_Localized: "Their clothes stay on them."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358662
+    m_Localized: "The water is too deep to cross here."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

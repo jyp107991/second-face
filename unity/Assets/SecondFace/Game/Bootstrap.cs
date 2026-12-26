@@ -792,7 +792,9 @@ namespace SecondFace.Game
         {
             if (UI == null || Walkabout == null) return null;
             if (UI.Top is NotebookScreen open) return open;
-            return UI.Open(NotebookScreen.FromContent(Walkabout.Game, Walkabout.Quests, Walkabout.Concluded).At("quests", quest));
+            var book = NotebookScreen.FromContent(Walkabout.Game, Walkabout.Quests, Walkabout.Concluded).At("quests", quest);
+            book.Tried = Walkabout.Spent;
+            return UI.Open(book);
         }
 
         private void OpenNotebook() => OpenNotebook(null);

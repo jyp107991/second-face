@@ -38,6 +38,8 @@ namespace SecondFace.Game.Play
         public Func<Vector3, bool> GroundTap;
         /// <summary>The ground was held under a finger (Unity's point).</summary>
         public Action<Vector3> GroundHeld;
+        /// <summary>A tap on the ground asked for somewhere deep water keeps the walker from (they go as near as they can, or nowhere).</summary>
+        public event Action TooDeep;
         /// <summary>The last point a tap sent the walker to (tests read it).</summary>
         public Vector3? LastTap { get; private set; }
 
@@ -190,7 +192,9 @@ namespace SecondFace.Game.Play
             }
             LastTap = point;
             if (GroundTap != null) return GroundTap(point);
-            return Walker.GoTo(point);
+            var goes = Walker.GoTo(point);
+            if (TooDeep != null && DeepWater.Stops(Walker.transform.position, point)) TooDeep();
+            return goes;
         }
     }
 }

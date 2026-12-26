@@ -46,6 +46,9 @@ namespace SecondFace.Tests
             public const double Found = 0.85;
             /// <summary>Rounds, bandages and wear a fight costs, the party's together (ThousandsOfFights' medians, rounded).</summary>
             public const int Rounds = 22, Bandages = 2; public const double Wear = 0.12;
+            /// <summary>Of the fallen's things, what is worth picking up (Tolls a kilogram; rounds and what is eaten or drunk always are), and how
+            /// much of a magazine they had fired.</summary>
+            public const double WorthIt = 6, Fired = 0.5;
             /// <summary>Nights a place takes (with the road to it).</summary>
             public const double Nights = 1.6;
             /// <summary>The next thing up is bought when it costs under this share of the purse.</summary>
@@ -67,12 +70,17 @@ namespace SecondFace.Tests
         private sealed class Run
         {
             public GameState G; public ReferenceBuild Build; public Rng Rng; public Random R;
+            /// <summary>Habits of this player's own, for the lines under the table: papers taken a visit, whether a weapon is ever sold, and
+            /// whether what somebody keeps is taken like the rest.</summary>
+            public double Papers = Habits.Papers; public bool SellsWeapons = true, Steals = true;
             public readonly Dictionary<string, double> In = new(), Out = new();
             public readonly List<(int Purse, int Kit, Dictionary<string, double> In, Dictionary<string, double> Out)> At = new();
             public readonly HashSet<string> Chrome = new(); public readonly List<string> Bought = new();
             public readonly HashSet<string> Been = new();
             /// <summary>What is in the bags on the way into each place (<see cref="Kits"/>).</summary>
             public readonly List<Kit> Kits = new();
+            /// <summary>The guns and blades in the bag that were taken from the fallen (their sales count as the fallen's).</summary>
+            public readonly HashSet<ItemInst> Theirs = new();
             public double Wear; public int Day => Clock.DayOf(G.Minutes);
             public Inventory Inv => G.Pc.Inventory;
             public void Got(string why, double n) { if (n > 0) In[why] = (In.TryGetValue(why, out var w) ? w : 0) + n; }
@@ -106,16 +114,21 @@ namespace SecondFace.Tests
 
         private static void Loot(Run r, IEnumerable<ItemInst> items, int tolls)
         {
-            r.Inv.Tolls += tolls; r.Got("purses", tolls);
+            r.Inv.Tolls += tolls; r.Got("found", tolls);
             foreach (var i in items) Inv.AddItem(r.Inv, i);
         }
+
+        private static readonly Dictionary<string, Dictionary<string, string>> _whose = new();
+        /// <summary>The containers of a place that somebody keeps, as the game has it (taking from one is theft).</summary>
+        private static Dictionary<string, string> Whose(string place) =>
+            _whose.TryGetValue(place, out var o) ? o : _whose[place] = Owners.Of(Registry.Maps[place], PlacePlan.Build(Registry.Maps[place]));
 
         private static void Search(Run r, string place, Dictionary<string, ContainerDef> holds)
         {
             if (holds == null) return;
             foreach (var kv in holds)
             {
-                if (r.R.NextDouble() > Habits.Found) continue;
+                if (r.R.NextDouble() > Habits.Found || !r.Steals && Whose(place).ContainsKey(kv.Key)) continue;
                 Opened o = null;
                 for (var tries = 0; tries < 2 && (o == null || !o.Open); tries++) o = Containers.Open(r.G, place, kv.Key, kv.Value, r.Rng);
                 if (!o.Open) continue;
@@ -123,15 +136,35 @@ namespace SecondFace.Tests
             }
         }
 
-        private static void Fight(Run r, IReadOnlyList<NpcDef> them)
+        /// <summary>The fight's over and the fallen are searched, by the game's own rules for what is on them (<see cref="Fallen"/>): the money, and of
+        /// the things what is worth its weight, the best for its weight first, up to what the party can carry.</summary>
+        private static void Take(Run r, string map, IReadOnlyList<NpcDef> them)
         {
             foreach (var n in them)
             {
-                // (a machine or a dog carries nothing; what a gun has been through takes a third off it)
-                var got = (n.Equip ?? new List<string>()).Select(e => Inv.MakeItem(e, 1, Items.Def(e).Weapon != null || Items.Def(e).Armor != null ? 0.45 + r.R.NextDouble() * 0.4 : (double?)null))
-                    .Concat(n.InventoryItems.Where(i => i.id != "tolls").Select(i => Inv.MakeItem(i.id, i.n))).ToList();
-                Loot(r, got, (n.Tolls ?? 0) + n.InventoryItems.Where(i => i.id == "tolls").Sum(i => i.n));
+                var left = NpcStats.Build(n).inv;
+                foreach (var gun in left.Equipped.Values.Where(i => i.Loaded > 0)) gun.Loaded = (int)(gun.Loaded * (1 - Habits.Fired));
+                Fallen.Fell(r.G, n, left, map, 0, 0, 0);
             }
+            var carry = Sheet.Derived(r.G.Pc.Sheet).Carry * (1 + Habits.Company);
+            double PerKilo(ItemInst i) => Worth(i) / Math.Max(0.05, Items.Def(i.Def).Weight);
+            foreach (var f in Fallen.Left(r.G))
+            {
+                var inv = r.G.Containers[f.Key];
+                r.Inv.Tolls += inv.Tolls; r.Got("the fallen", inv.Tolls); inv.Tolls = 0;
+            }
+            foreach (var (inv, i) in Fallen.Left(r.G).Select(f => r.G.Containers[f.Key]).SelectMany(v => v.Items.Select(i => (v, i))).OrderByDescending(x => PerKilo(x.i)).ToList())
+            {
+                if (Kind(i) is "weapon" or "armor" && PerKilo(i) < Habits.WorthIt || Inv.TotalWeight(r.Inv) + Items.Def(i.Def).Weight * i.Qty > carry) continue;
+                inv.Items.Remove(i); Inv.AddItem(r.Inv, i);
+                if (Kind(i) == "weapon" && !Items.IsStackable(Items.Def(i.Def))) r.Theirs.Add(r.Inv.Items[^1]);
+            }
+            Fallen.Renewed(r.G, map);   // (nobody comes back for the rest)
+        }
+
+        private static void Fight(Run r, string map, IReadOnlyList<NpcDef> them)
+        {
+            Take(r, map, them);
             // (each of the party shoots what they carry; whoever swings something shoots nothing)
             foreach (var gun in Kept(r).Keys.Where(i => Kind(i) == "weapon").ToList())
                 if (Items.Def(gun.Def).Weapon.Ammo is string ammo) Use(r, "a_" + ammo, Habits.Rounds / (1 + Habits.Company), "ammunition");
@@ -186,12 +219,12 @@ namespace SecondFace.Tests
                 foreach (var i in r.Inv.Items.OrderByDescending(Worth).ToList())
                 {
                     var spare = i.Qty - (keep.TryGetValue(i, out var k) ? k : 0);
-                    if (spare <= 0 || Worth(i) <= 0 || !Barter.MerchantBuys(n.Merchant, i.Def)) continue;
+                    if (spare <= 0 || Worth(i) <= 0 || !Barter.MerchantBuys(n.Merchant, i.Def) || !r.SellsWeapons && Kind(i) == "weapon") continue;
                     var before = r.Inv.Tolls; var at = r.Inv.Items.IndexOf(i);
                     // (as many as they can pay for; a dozen of a kind is where a person stops)
                     for (var q = Math.Min(spare, i.Def.StartsWith("a_") ? 60 : 12); q > 0; q /= 2)
                         if (Barter.Execute(r.Inv, ms, n.Merchant, new Deal { Sell = { new DealLine { Index = at, Qty = q } } }, c, r.Day).Ok) break;
-                    r.Got("sales", r.Inv.Tolls - before);
+                    r.Got(r.Theirs.Contains(i) ? "the fallen" : "sales", r.Inv.Tolls - before);
                 }
             }
         }
@@ -243,12 +276,23 @@ namespace SecondFace.Tests
             else if (t is JArray a) foreach (var x in a) foreach (var n in Counts(x, key)) yield return n;
         }
 
-        private static readonly Dictionary<string, (int[] Give, int[] Take)> Money = new();
-        private static (int[] Give, int[] Take) MoneyIn(string tree)
+        /// <summary>The effects in a conversation that hand the player something that is not money.</summary>
+        private static IEnumerable<JObject> Things(JToken t)
+        {
+            if (t is JObject o)
+            {
+                if ((o["give"] as JValue)?.Value is string id && id != "tolls" && Items.Has(id) && Items.Def(id).Category is not ("key" or "note" or "quest")) yield return o;
+                foreach (var p in o.Properties()) foreach (var x in Things(p.Value)) yield return x;
+            }
+            else if (t is JArray a) foreach (var x in a) foreach (var y in Things(x)) yield return y;
+        }
+
+        private static readonly Dictionary<string, (int[] Give, int[] Take, JObject[] Things)> Money = new();
+        private static (int[] Give, int[] Take, JObject[] Things) MoneyIn(string tree)
         {
             if (Money.TryGetValue(tree, out var m)) return m;
             var t = ContentFixture.Db().Table("dialogues")[tree];
-            return Money[tree] = t == null ? (new int[0], new int[0]) : (Counts(t, "give").ToArray(), Counts(t, "take").ToArray());
+            return Money[tree] = t == null ? (new int[0], new int[0], new JObject[0]) : (Counts(t, "give").ToArray(), Counts(t, "take").ToArray(), Things(t).ToArray());
         }
 
         private static void Talk(Run r, string map, bool last)
@@ -258,8 +302,10 @@ namespace SecondFace.Tests
                 .Concat((m.Talk ?? new Dictionary<string, TalkDef>()).Values.Select(t => t.Dialogue)).Where(t => t != null).Distinct();
             foreach (var tree in trees)
             {
-                var (give, take) = MoneyIn(tree);
-                if (give.Length > 0 && r.R.NextDouble() < (give.Max() >= 1000 ? Habits.Bribed : Habits.Rewards)) { var n = give[r.R.Next(give.Length)]; r.Inv.Tolls += n; r.Got("rewards", n); }
+                var (give, take, things) = MoneyIn(tree);
+                if (give.Length > 0 && r.R.NextDouble() < (give.Max() >= 1000 ? Habits.Bribed : Habits.Rewards)) { var n = give[r.R.Next(give.Length)]; Logic.Apply(new JArray { new JObject { ["give"] = "tolls", ["count"] = n } }, r.G); r.Got("rewards", n); }
+                // (the branches of a talk exclude each other: one thing out of all it could hand over)
+                if (things.Length > 0 && r.R.NextDouble() < Habits.Rewards) Logic.Apply(new JArray { things[r.R.Next(things.Length)] }, r.G);
                 foreach (var n in take) if (r.R.NextDouble() < Habits.Pays && n <= r.Inv.Tolls * Habits.PaysUpTo) r.Pay("fees and favours", n);
             }
         }
@@ -268,7 +314,7 @@ namespace SecondFace.Tests
         {
             if (settlement == null || !Registry.Jobs.Boards.ContainsKey(settlement)) return;
             Jobs.Sync(r.G);
-            for (var left = Habits.Papers; left > 0; left--)
+            for (var left = r.Papers; left > 0; left--)
             {
                 if (r.R.NextDouble() > left) break;
                 var paper = r.G.World.Boards[settlement].Select(n => n.Paper).Where(p => p != null).OrderBy(_ => r.R.Next()).FirstOrDefault();
@@ -279,7 +325,7 @@ namespace SecondFace.Tests
                 if (results.Count == 0) continue;
                 var pay = Jobs.PayOf(paper, results[r.R.Next(results.Count)]); r.Inv.Tolls += pay; r.Got("jobs", pay);
                 var foes = Jobs.People(paper).Where(n => n.HostileIf != null).ToList();
-                if (foes.Count > 0 && r.R.NextDouble() < Habits.Fights) Fight(r, foes);
+                if (foes.Count > 0 && r.R.NextDouble() < Habits.Fights) Fight(r, null, foes);
             }
         }
 
@@ -290,7 +336,7 @@ namespace SecondFace.Tests
                 if (r.R.NextDouble() > Habits.Ruins / 2) continue;   // (a region is passed through about twice)
                 Ruins.Arrive(r.G, s.Id);
                 var there = r.G.World.Ruins[s.Id].Paper;
-                if (there != null && r.R.NextDouble() < Habits.RuinFights) { var foes = Jobs.People(there).Where(n => n.HostileIf != null).ToList(); if (foes.Count > 0) Fight(r, foes); }
+                if (there != null && r.R.NextDouble() < Habits.RuinFights) { var foes = Jobs.People(there).Where(n => n.HostileIf != null).ToList(); if (foes.Count > 0) Fight(r, s.Id, foes); }
                 Search(r, s.Id, Registry.Maps[s.Id].Containers);
                 Ruins.Leave(r.G, s.Id);
                 r.G.Minutes += 60 * 5;
@@ -317,7 +363,7 @@ namespace SecondFace.Tests
             return (int)(h & 0x7fffffff);
         }
 
-        private static Run Play(ReferenceBuild build, int seed)
+        private static Run Play(ReferenceBuild build, int seed, Action<Run> habits = null)
         {
             var who = $"{build.Id}/{seed}";
             var g = States.NewGame("cistern9", 1, 1);
@@ -326,6 +372,7 @@ namespace SecondFace.Tests
             g.Pc.Inventory.Items.Clear(); g.Pc.Inventory.Tolls = 0;
             foreach (var a in build.Attrs) g.Pc.Sheet.BaseAttrs[a.Key] = a.Value;
             var r = new Run { G = g, Build = build, Rng = new Rng((uint)Seed(who) + 1), R = new Random(Seed(who)) };
+            habits?.Invoke(r);
             string region = null;
             foreach (var act in Route)
             {
@@ -340,7 +387,7 @@ namespace SecondFace.Tests
                     Search(r, map, m.Containers);
                     if (!again) Talk(r, map, last);
                     if (!again) foreach (var side in People(map, last).Select(p => p.Def).Distinct().Select(p => new NpcPlacement { Def = p }).Select(p => Registry.Npcs.TryGetValue(p.Def, out var n) ? n : null).Where(n => n?.HostileIf != null).GroupBy(n => n.Team))
-                        if (r.R.NextDouble() < (Habits.Owners.Contains(side.Key) ? Habits.Crossed : Habits.Fights)) Fight(r, side.Take(5).ToList());
+                        if (r.R.NextDouble() < (Habits.Owners.Contains(side.Key) ? Habits.Crossed : Habits.Fights)) Fight(r, map, side.Take(5).ToList());
                     if (map != "cistern9")
                     {
                         Work(r, m.Settlement);
@@ -364,15 +411,23 @@ namespace SecondFace.Tests
         /// <summary>One playthrough's bags, place by place in the story's order.</summary>
         internal static List<Kit> Kits(string build, int seed) => Play(Builds().First(b => b.Id == build), seed).Kits;
 
+        private static int Seeds => int.TryParse(Environment.GetEnvironmentVariable("ECON_SEEDS"), out var n) ? n : 48;
+
+        /// <summary>How the medians move with one habit changed (report only: nothing is tuned to it).</summary>
+        private static string With(string what, Action<Run> habits)
+        {
+            var runs = Builds().SelectMany(b => Enumerable.Range(1, Seeds).Select(s => Play(b, s, habits))).ToList();
+            return $"{what,-44}" + string.Join("", Enumerable.Range(0, Route.Length).Select(i => $"{At(runs.Select(r => r.At[i].Purse), 0.5),8}"));
+        }
+
         private static List<Run> _runs;
         private static List<Run> Runs()
         {
             if (_runs != null) return _runs;
             ContentFixture.Db();
             _runs = new List<Run>();
-            var seeds = int.TryParse(Environment.GetEnvironmentVariable("ECON_SEEDS"), out var n) ? n : 48;
             var clock = System.Diagnostics.Stopwatch.StartNew();
-            foreach (var b in Builds()) for (var s = 1; s <= seeds; s++) _runs.Add(Play(b, s));
+            foreach (var b in Builds()) for (var s = 1; s <= Seeds; s++) _runs.Add(Play(b, s));
             TestContext.Out.WriteLine($"{_runs.Count} playthroughs in {clock.Elapsed.TotalSeconds:0.0} s");
             return _runs;
         }
@@ -402,7 +457,11 @@ namespace SecondFace.Tests
             var report = Report(runs);
             TestContext.Out.WriteLine(report);
             var to = Environment.GetEnvironmentVariable("ECON_REPORT");
-            if (!string.IsNullOrEmpty(to)) File.WriteAllText(to, report);
+            if (!string.IsNullOrEmpty(to))
+                File.WriteAllText(to, report + "\nThe medians with one habit changed (nothing is tuned to these):\n"
+                    + $"{"as above",-44}" + string.Join("", Enumerable.Range(0, Route.Length).Select(i => $"{At(runs.Select(r => r.At[i].Purse), 0.5),8}")) + "\n"
+                    + With("a third fewer papers taken", r => r.Papers *= 2 / 3.0) + "\n" + With("never sells a weapon", r => r.SellsWeapons = false) + "\n"
+                    + With("never takes from what somebody keeps", r => r.Steals = false) + "\n");
             var off = new List<string>();
             for (var i = 0; i < Route.Length; i++)
             {

@@ -294,6 +294,14 @@ goods is always possible (value-matched).
   | End Act 1 | 800–1,500 | First real gun or armour upgrade |
   | Mid Act 2 | 2,000–4,000 | Choices between upgrades |
   | Act 3 | 5,000–9,000 | Comfortable, never "infinite" |
+- **What the fallen give**: the weapon they fought with, worn by the fight (15 to 45% condition, by the region's tier), what was
+  still loaded in it, up to half a magazine, at most one of what they threw, their Tolls (small change where the content gives
+  none) and what else they carried; never their clothes. Whoever gives up lays the same weapon down (Core `Fallen`).
+- **What the boards pay** (Tolls lodged, `BANDS` in `src/content/jobs/boards.ts`): the Sallow 25–55, the Glass Flats 40–95, the Rail
+  Corridor 70–170, the Drowned Shore 75–180, Meridian 120–280, the Northern Wet 70–170, the Teeth 95–230; written in fives, from
+  100 in tens. Until 2026-12-23 the simulation counted loot the game did not give (all the fallen wore and carried, at 45 to 85%):
+  without it three of the four points above were missed, and the boards were raised to meet them. The margin at Mid Act 2 is
+  thin: a player who takes a third fewer papers, or never sells a weapon, falls under it (`docs/qa/economy.txt`, last lines).
 - **No level-scaled loot.** Loot tables are tied to *location tier*, so exploring dangerous places early is
   a gamble with a real reward.
 - **Merchant cash is finite** and restocks every few days; each merchant buys only some categories.

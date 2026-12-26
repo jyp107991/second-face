@@ -130,6 +130,7 @@ hud.when	Day {0} · {1}
 verb.talk	Talk
 verb.look	Look
 verb.take	Take
+verb.search	Search
 verb.use	Use
 verb.steal	Steal
 verb.give	Give
@@ -149,6 +150,11 @@ loot.seen	{0} can see you.
 loot.unseen	Nobody is watching.
 loot.seen_taking	{0} saw you take it.
 loot.done	Done
+fallen.search	Search the fallen
+fallen.all	The fallen
+fallen.had	What {0} had
+fallen.left	What {0} laid down
+fallen.clothes	Their clothes stay on them.
 loot.yours	Your pack · {0}
 loot.empty	Nothing left in it.
 loot.weight	Carrying {0} of {1} kg
@@ -193,6 +199,7 @@ map.no_way	No known way there yet.
 map.travel	Travel
 map.hold	Hold to leave a mark; tap it to take it up.
 hud.marked	Marked. It is on the compass and the map.
+hud.too_deep	The water is too deep to cross here.
 map.on_foot	on foot
 map.by_ride	by a line you can ride
 map.under_hour	Under an hour

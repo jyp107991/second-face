@@ -460,6 +460,7 @@ namespace SecondFace.Game.Play
             _pit = pit;
             _undo = null;
             LastSummary = null;
+            if (Walkabout.Search != null) Walkabout.Search.Withdraw();
             var units = new List<BattleUnit>();
             var pc = new Combatant
             {
@@ -617,6 +618,7 @@ namespace SecondFace.Game.Play
             if (_pit != null) { yield return FinishBout(g); yield break; }
             // what the fight did to the world: the dead stay dead, the living keep their wounds; who surrendered and lives has yielded
             // (no fight with them starts by itself again, Turned)
+            var laid = new HashSet<BattleUnit>();
             foreach (var u in _battle.Units)
             {
                 if (u == _player || _companions.Contains(u)) continue;   // (a companion's wounds are on their own sheet)
@@ -624,6 +626,13 @@ namespace SecondFace.Game.Play
                 save.Hp = u.C.Sheet.Hp;
                 // (dead by their own name and by the post they stood at: the story asks for either)
                 var post = _people.TryGetValue(u, out var body) && body != null ? body.Id : null; var where = body != null ? body.Map?.Id : null;
+                // (and what they had is there to be found: on who fell; the weapon of who gave up, on the ground)
+                if (body != null && (!u.Alive || u.Surrendered && !_battle.Parleyed))
+                {
+                    var spot = WorldOrigin.ToWorld(body.transform.position); var def = body.Def ?? (Registry.Npcs.TryGetValue(u.C.Id, out var d0) ? d0 : null);
+                    var left = !u.Alive ? Fallen.Fell(g, def, u.C.Inv, where, spot.x, spot.y, spot.z) : Fallen.Yielded(g, def, u.C.Inv, where, spot.x, spot.y, spot.z);
+                    if (left is { Laid: true }) laid.Add(u);
+                }
                 if (!u.Alive) Deaths.Fell(g, u.C.Id, post, where);
                 // (a parley holds as a surrender does, and who ran from a fight their side lost is beaten too: the story waited for ever for
                 // somebody who got away, 2026-12-22)
@@ -665,12 +674,19 @@ namespace SecondFace.Game.Play
             // (B11: how it ended, in words: the dead, the prisoners, those who got away, the XP)
             LastSummary = FightSummary.Of(_battle, Strings.Get, outcome);
             _hud?.Summary(LastSummary.Title, LastSummary.Lines);
+            if (settled && Walkabout.Search != null) Walkabout.Search.Offer();
             var beat = outcome == "defeat" || outcome == "beaten" ? 2.5f : 1.6f;
             yield return new WaitForSeconds(beat);
             // (beaten, the player gets up off the ground and the story goes on: left lying, the walker stayed a ragdoll)
             if (outcome == "beaten" && _player != null) ViewOf(_player)?.OnRise();
             // (A1: the weapons back in their holsters and slings, the living back to their own motion)
-            foreach (var u in _battle.Units) if (_views.TryGetValue(u, out var ev)) ev.OnEnd();
+            foreach (var u in _battle.Units)
+                if (_views.TryGetValue(u, out var ev))
+                {
+                    // (who laid theirs down goes on without it: a view takes up again what its fighter is said to hold)
+                    if (laid.Contains(u) && ev is SecondFace.Game.Fighting.AnimatedUnitView { Fighter: { } f }) f.Equip(CombatMotion.For(null), false);
+                    ev.OnEnd();
+                }
             // (the clears verified within the end's beat; the living's agents back on the mesh where they stand)
             _carveBound = beat;
             yield return AgentsBack();
@@ -685,6 +701,7 @@ namespace SecondFace.Game.Play
             LetBystandersGo();
             if (Walkabout.Nav != null) Walkabout.Nav.Changed -= NavChanged;
             Walkabout.Quests.Update();
+            if (Walkabout.Piles != null) Walkabout.Piles.Sync(g);
             Ended?.Invoke(outcome);
         }
 

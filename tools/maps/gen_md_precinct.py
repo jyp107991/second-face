@@ -233,7 +233,9 @@ md_precinct = {
     ],
     'triggers': [
         {'id': 'arrive', 'x': 1, 'y': 25, 'w': 8, 'h': 10, 'text': 'Meridian. Towers first, miles off, grey against grey; then the Wall, poured concrete five storeys high, running out of sight both ways; then, when the road reaches it, a gate the size of a door, a booth, a lamp, and a line of people who have been waiting since before you came over the last rise.', 'effects': [{'learn': 'seen_meridian'}, {'learn': 'loc_meridian'}]},
-        {'id': 'gate', 'x': 10, 'y': 28, 'w': 2, 'h': 4, 'once': False, 'if': {'not': {'flag': 'md_inside'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_md_gate', 'name': 'The gate'}}]},
+        # (asked until it is settled, not until one is in: who said "not yet" and walked on past was never asked again, and the
+        # gate's ways to papers were shut, 2026-12-23)
+        {'id': 'gate', 'x': 10, 'y': 28, 'w': 2, 'h': 4, 'once': False, 'if': {'not': {'any': [{'flag': 'md_status'}, {'flag': 'md_hearing_pending'}, {'flag': 'md_detained'}]}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_md_gate', 'name': 'The gate'}}]},
         {'id': 'drain_out', 'x': 7, 'y': 52, 'w': 3, 'h': 2, 'once': False, 'if': {'not': {'flag': 'md_inside'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_md_drain', 'name': 'The storm drain'}}]},
         {'id': 'inside', 'x': 12, 'y': 25, 'w': 9, 'h': 10, 'text': 'The Precinct. Swept asphalt, lamps that all work, a tram rail, buildings with numbers on them, and people walking as if they had somewhere to be by a time. Nobody looks at you. A camera on the lamp-post does.', 'effects': [{'learn': 'seen_precinct'}, {'set': 'md_inside'}, {'set': 'md_market_open'}]},
         {'id': 'square', 'x': 36, 'y': 36, 'w': 4, 'h': 13, 'text': 'A square between the tenements with a standpipe, a bell on a post, and a notice board under glass. Everything that happens here has been posted first.', 'effects': [{'learn': 'seen_square'}]},
