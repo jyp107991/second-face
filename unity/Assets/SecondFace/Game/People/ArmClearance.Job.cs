@@ -307,6 +307,8 @@ namespace SecondFace.Game.People
                     if (q.W < 0.9999f)
                     {
                         var share = CM.Clamp01((1f - q.W) * 4f);
+                        // (it gives way to the body, not to the margin of air round it: whole from the depth flesh and cloth give, less above; pick 14)
+                        share *= CM.Clamp01((deep + HeldAir) / 0.005f);
                         for (var pass = 0; pass < 3; pass++)
                         {
                             var r = SkinNeed(upper, first);
