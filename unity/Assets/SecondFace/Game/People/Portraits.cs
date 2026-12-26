@@ -29,6 +29,10 @@ namespace SecondFace.Game.People
         /// changed it in between: then that change stands).</summary>
         private static readonly Dictionary<Animator, AnimatorCullingMode> Held = new();
         private static readonly Dictionary<RenderTexture, int> Done = new();
+        /// <summary>The portraits drawn with a hand before the face (someone thinking, or wiping their brow, as they were asked): drawn once
+        /// more when it is down, and waited for until the time given at the most.</summary>
+        private static readonly List<(GameObject Person, RenderTexture Rt, bool Aged, float Until)> Again = new();
+        private const float AgainFor = 12f;
         private static bool _hooked;
         /// <summary>The portraits' backdrop (the notebook's dark paper): the texture's colour until it is drawn.</summary>
         public static readonly Color Backdrop = new(0.36f, 0.33f, 0.29f, 1f);
@@ -70,9 +74,20 @@ namespace SecondFace.Game.People
         /// <summary>The step's draws: every portrait asked in an earlier frame, then each subject's culling mode put back.</summary>
         private static void DrawDue()
         {
-            if (Pending.Count == 0) return;
+            if (Pending.Count == 0 && Again.Count == 0) return;
             var f = Time.frameCount;
             var drawn = new List<Animator>();
+            for (var i = 0; i < Again.Count; i++)
+            {
+                var p = Again[i];
+                var gone = p.Person == null || p.Rt == null;
+                if (!gone && HandAtTheFace(p.Person) && Time.time < p.Until) continue;
+                Again.RemoveAt(i--);
+                if (gone) continue;
+                if (!HandAtTheFace(p.Person)) { Render(p.Person, p.Rt, p.Aged); Done[p.Rt] = f; }
+                var a = p.Person.GetComponentInChildren<Animator>();
+                if (a != null) drawn.Add(a);
+            }
             for (var i = 0; i < Pending.Count; i++)
             {
                 var p = Pending[i];
@@ -84,13 +99,15 @@ namespace SecondFace.Game.People
                 Render(p.Person, p.Rt, p.Aged);
                 DrawMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
                 Done[p.Rt] = f;
+                if (HandAtTheFace(p.Person)) Again.Add((p.Person, p.Rt, p.Aged, Time.time + AgainFor));
                 if (a != null) drawn.Add(a);
             }
             // (each subject's own culling mode back once none of its portraits waits)
             foreach (var a in drawn)
             {
                 if (a == null || !Held.TryGetValue(a, out var mode)) continue;
-                if (Pending.Exists(p => p.Person != null && p.Person.GetComponentInChildren<Animator>() == a)) continue;
+                if (Pending.Exists(p => p.Person != null && p.Person.GetComponentInChildren<Animator>() == a)
+                    || Again.Exists(p => p.Person != null && p.Person.GetComponentInChildren<Animator>() == a)) continue;
                 if (a.cullingMode == AnimatorCullingMode.AlwaysAnimate) a.cullingMode = mode;
                 Held.Remove(a);
             }
@@ -106,6 +123,7 @@ namespace SecondFace.Game.People
             foreach (var k in gone) { Done.Remove(Cache[k]); Cache[k].Release(); Object.Destroy(Cache[k]); Cache.Remove(k); }
             // (asked and not drawn: dropped, the culling mode put back)
             Pending.RemoveAll(p => p.Person == person);
+            Again.RemoveAll(p => p.Person == person);
             var a = person.GetComponentInChildren<Animator>();
             if (a != null && Held.TryGetValue(a, out var mode)) { if (a.cullingMode == AnimatorCullingMode.AlwaysAnimate) a.cullingMode = mode; Held.Remove(a); }
         }
@@ -138,6 +156,51 @@ namespace SecondFace.Game.People
             return top;
         }
 
+        /// <summary>Between a person's eyes, by the rig's own eye bones (world), as the head is held now: bowed, turned or raised, and
+        /// whatever a hand does over it; null on a rig without them.</summary>
+        public static Vector3? BetweenTheEyes(GameObject person)
+        {
+            var animator = person != null ? person.GetComponentInChildren<Animator>() : null;
+            if (animator == null || !animator.isHuman) return null;
+            var head = animator.GetBoneTransform(HumanBodyBones.Head);
+            if (head == null) return null;
+            Transform l = animator.GetBoneTransform(HumanBodyBones.LeftEye), r = animator.GetBoneTransform(HumanBodyBones.RightEye);
+            if (l == null || r == null)
+                foreach (var b in head.GetComponentsInChildren<Transform>(true))
+                {
+                    if (l == null && b.name.EndsWith(" LEye", System.StringComparison.Ordinal)) l = b;
+                    else if (r == null && b.name.EndsWith(" REye", System.StringComparison.Ordinal)) r = b;
+                }
+            return l != null && r != null ? (l.position + r.position) * 0.5f : null;
+        }
+
+        /// <summary>Whether a hand is at the person's face now: its knuckles (or the wrist, on a rig without them) within a hand's length and
+        /// a half of the point between the eyes.</summary>
+        public static bool HandAtTheFace(GameObject person)
+        {
+            if (BetweenTheEyes(person) is not { } eyes) return false;
+            var a = person.GetComponentInChildren<Animator>();
+            bool Near(HumanBodyBones knuckle, HumanBodyBones wrist)
+            {
+                var t = a.GetBoneTransform(knuckle); if (t == null) t = a.GetBoneTransform(wrist);
+                return t != null && (t.position - eyes).sqrMagnitude < 0.24f * 0.24f;
+            }
+            return Near(HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftHand) || Near(HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightHand);
+        }
+
+        /// <summary>What of a person their portrait shows: all they are and wear, without the weapon in the hand or on the back (a barrel
+        /// stood behind the face like a white pole).</summary>
+        public static Renderer[] Shown(GameObject person)
+        {
+            var fighter = person.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>();
+            var weapon = fighter != null ? fighter.Weapon : null;
+            var all = person.GetComponentsInChildren<Renderer>();
+            return weapon == null ? all : System.Array.FindAll(all, r => !r.transform.IsChildOf(weapon));
+        }
+
+        /// <summary>The eyes stand this far before the middle of the head and this far over the face's middle (m).</summary>
+        private const float EyesAhead = 0.08f, EyesOver = 0.015f;
+
         private static void Render(GameObject person, RenderTexture rt, bool aged)
         {
             var camera = Studio.Camera;
@@ -150,7 +213,10 @@ namespace SecondFace.Game.People
             var at = head != null ? head.position + Vector3.up * 0.05f : root.position + Vector3.up * 1.6f;
             // checked against the body as drawn (play-ch1 T41: a townsperson's portrait showed her jacket): the face sits about
             // 13 cm under the top of the skull; a head bone that disagrees by more than 8 cm gives way to the drawn body
-            var top = TopOfHead(person, head != null ? head.position : root.position + Vector3.up * 1.6f);
+            // (only where the rig has no eyes to go by: the highest point near the head's line is a hand over the brow, or the back of a
+            // bowed head, and the portrait showed the empty ground over the face: two of ten townspeople in Shale, 2026-12-22)
+            var gaze = BetweenTheEyes(person);
+            var top = gaze == null ? TopOfHead(person, head != null ? head.position : root.position + Vector3.up * 1.6f) : null;
             if (top != null && Mathf.Abs(at.y - (top.Value - 0.13f)) > 0.08f)
             {
                 Debug.Log($"Portraits: {person.name}: the head bone at {at.y - root.position.y:0.00} m, the drawn face at {top.Value - 0.13f - root.position.y:0.00} m: framed on the drawn face");
@@ -166,6 +232,12 @@ namespace SecondFace.Game.People
                 var look = Vector3.ProjectOnPlane(eyes.bounds.center - head.position, Vector3.up);
                 if (look.magnitude > 0.02f) forward = look.normalized;
             }
+            if (gaze is { } g)
+            {
+                var look = Vector3.ProjectOnPlane(g - head.position, Vector3.up);
+                if (look.magnitude > 0.02f) forward = look.normalized;
+                at = g - forward * EyesAhead - Vector3.up * EyesOver;
+            }
             if (forward.sqrMagnitude < 0.5f) forward = Vector3.forward;
             var right = Vector3.Cross(Vector3.up, forward);
             // three-quarter view from the front left, a little above the eyes
@@ -176,7 +248,7 @@ namespace SecondFace.Game.People
             Studio.Light(forward);
 
             // the person alone, near, aged if asked
-            var renderers = person.GetComponentsInChildren<Renderer>();
+            var renderers = Shown(person);
             var layers = new int[renderers.Length];
             for (var i = 0; i < renderers.Length; i++) { layers[i] = renderers[i].gameObject.layer; renderers[i].gameObject.layer = Layer; }
             var lod = person.GetComponentInChildren<LODGroup>();
