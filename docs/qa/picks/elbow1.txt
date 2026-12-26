@@ -43,3 +43,6 @@ ITS OTHER PARTS, FOR THE CAUSES (runs 52010213112 and 52010421222; read 22:25Z; 
 RULE 5's first launch (52013813521): T 2.328 ms a person a frame, K 2.454, 5.4 in 100 more, WITH NO HELD ARM IN ANY FRAME of either: it says how far two readings of the same work lie apart and nothing of K's cost. A next form is read
  in a fight of people with rifles and two-handed clubs, as the line above asks.
 THE HAND'S SPEED in the frames K opened: being recorded (ElbowHands: the five people, every state with a two-handed club, every frame).
+ITS LAST PART (run 52009613524; all 79 now, 38,269 cells): 62 closed, 11 opened, six of them A1: a third woman in strike2:club2 (Medical_Female_03, 125.4) and one man in his rifle's aim three times (Male_Adult_07, aim, shot and
+ burst, 86.4 to 88.3 where 86.2 is allowed). The aim was kept to 30 degrees but the plane was kept from frame to frame there too, off the natural one, where before it went back to it as soon as it was clear. So a next form leaves an
+ aim as it is altogether. Of the rifle's C1 cells in ready, cover_up, hit and after_throw 14 of 14 closed, of the women's with the club 21 of 40.
