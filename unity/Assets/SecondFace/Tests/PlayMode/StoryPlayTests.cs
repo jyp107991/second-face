@@ -811,10 +811,12 @@ namespace SecondFace.Tests
             // on one of days a minute more met somebody the story had not; what they were is kept in the log, should the two still differ)
             var clock = _boot.Stage.Clock; var set = $"{_at} | sets out {here} to {hop.Place} at {_core.G.Minutes:0.000}, the clock {clock.Minutes - _core.G.Minutes:0.000} on, dice {seed}{(G.RngState != seed ? $" (thrown since: {G.RngState})" : "")}";
             clock.Minutes = _core.G.Minutes; G.RngState = seed;
+            var left = Here.Map(G);
             _boot.TravelTo(_core.G.LocationId, hop.Place);
             _log.Add(set + (Journey.Stopped(G) is { } met ? $": stopped by {met.Encounter} from {met.LegFrom} to {met.LegTo} at {met.Along:0.000}, {G.Minutes:0.000}" : ""));
             yield return null;
-            if (Walk.Placed) { Row(true, "way", $"{here} to {hop.Place} by the map", "sets out", $"did not (laden: {Walk.Laden}; {State()})"); yield break; }
+            // (stopped on the road where the world still stood loaded, they are set down within the frame: they did set out)
+            if (Walk.Placed && Journey.Stopped(G) == null && Here.Map(G) == left) { Row(true, "way", $"{here} to {hop.Place} by the map", "sets out", $"did not (laden: {Walk.Laden}; {State()})"); yield break; }
             yield return Down();
             // (some roads always have somebody on them: the word with them, and on when the question comes)
             for (var n = 0; n < 6 && Journey.Stopped(G) is { } stop; n++)

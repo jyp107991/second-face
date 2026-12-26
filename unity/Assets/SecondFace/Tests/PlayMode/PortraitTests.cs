@@ -8,6 +8,7 @@ using SecondFace.Game.People;
 using SecondFace.Game.Play;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 
 namespace SecondFace.Tests
 {
@@ -198,6 +199,33 @@ namespace SecondFace.Tests
                 }
                 Eyes = Portraits.BetweenTheEyes(A.gameObject) ?? Eyes;
             }
+        }
+
+        /// <summary>Somebody the map places under an id of their own (a second post, a later hour) is spoken to with their face beside the words, not
+        /// the letter of their name: 158 of the 640 places people have are such.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator SomebodyPlacedUnderAnotherIdHasTheirFace()
+        {
+            Bootstrap boot = null;
+            yield return KnockTests.NewGame(b => boot = b);
+            yield return Wait(2f);
+            var walk = boot.Walkabout;
+            Townsperson who = null;
+            foreach (var p in walk.People.StandingPeople)
+                if (p.Def?.Dialogue != null && p.Id == p.Def.Id && Registry.Dialogues.ContainsKey(p.Def.Dialogue) && walk.OpenConversation(p.GetComponent<Interactable>())) { who = p; break; }
+            Assert.That(who, Is.Not.Null, "somebody has something to say");
+            walk.Conversation.Close();
+            yield return null; yield return null;
+            var it = who.GetComponent<Interactable>();
+            var was = who.Id;
+            who.Id = it.Id = was + "_post";   // (as the map would have placed them)
+            Assert.That(walk.OpenConversation(it), Is.True, "they speak under it too");
+            yield return Wait(0.6f);
+            var page = walk.Conversation.Root.Q(null, "sf-dialogue__face");
+            Assert.That(page, Is.Not.Null);
+            Assert.That(page.resolvedStyle.backgroundImage.renderTexture, Is.Not.Null, "their face is beside what they say");
+            walk.Conversation.Close();
+            who.Id = it.Id = was;
         }
 
         /// <summary>The top of the skull as drawn (the largest skinned mesh baked, within 25 cm of the head's line).</summary>

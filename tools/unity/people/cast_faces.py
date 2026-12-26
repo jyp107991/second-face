@@ -6,6 +6,11 @@ each apart from the people of their own map only), 55 of the 60 people who say m
 them, and three pairs met in the first hour (2026-12-26). Here everybody is weighed together: what a face costs its person (their trade's
 clothes, their people, their years: RbPeople.Pick's own weights, and a face much too old, which no ageing undoes) against what it costs that
 somebody else wears it, by how near the two are in the story (data place_levels.json: the level a place is met at) and how much they say.
+Whoever is met on the road is in the places of the encounter's regions; those of one encounter stand together.
+
+Two bodies can be one man in other clothes: the 79 have 53 faces (ONE; the played first hour of 2026-12-26 still had two pairs alike, each two
+bodies with one head). Read from the bodies as in the game (the heads' surfaces laid on one another: 17 groups of theirs lie 0-0.6 mm apart, all
+others 0.9 and more) and from the face in their photographs (alike by 0.95 and more on heads up to 3 mm apart), then looked at one by one.
 
     python3 -I tools/unity/people/cast_faces.py [--again | --check]
 
@@ -13,6 +18,7 @@ Writes unity/Assets/SecondFace/Core/Npc/RbCastData.cs. Whoever has a face keeps 
 who stand in one map with their double. --again weighs everybody anew (a face held is worth KEEP); --check writes nothing and fails when
 somebody has none. Prints counts only (names and places are the story's)."""
 import collections, json, os, random, re, sys
+import numpy as np
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 C = os.path.join(ROOT, 'unity/Assets/StreamingAssets/content/')
@@ -22,7 +28,21 @@ SAME, NEAR, MID, FAR = 200.0, 2.0, 1.0, 0.12     # two of one face: in one map, 
 MOST, MOST_BOTH, PRINCIPALS = 3.0, 8.0, 60       # and one of them, or both, among those who say most
 WITH, BOTH_WITH = 3.0, 40.0                      # one of them a companion, who goes wherever the player goes; two companions
 OPENING, EARLY = 6, 3.0                          # and both met by this level: every player meets them, in the first hours
+ROAD = 0.5                                       # and one of them met on the road alone, once and in passing
 KEEP = 0.7
+ONE = ['Business_Female_04 Medical_Female_02 rel_FA06k rel_FA10k', 'Construction_Female_01 Female_Adult_13', 'Female_Adult_09 Medical_Female_03',
+       'Female_Adult_11 Medical_Female_01', 'Business_Male_01 Medical_Male_01', 'Business_Male_02 cap_Police_Male_05n',
+       'Business_Male_03 cap_Police_Male_03n cap_PM01i', 'Business_Male_05 Construction_Male_08 cap_Military_Male_02n rel_MA21pk',
+       'Business_Male_07 Construction_Male_02', 'Construction_Male_03 Male_Adult_12', 'Construction_Male_05 Male_Adult_13',
+       'Construction_Male_06 Male_Adult_01', 'Construction_Male_07 Male_Adult_08', 'Gardener_Male_01 Male_Adult_05 cap_PM02m',
+       'Male_Adult_03 cap_Security_Male_01n', 'Male_Adult_06 Medical_Male_02', 'Male_Adult_14 Medical_Male_03',
+       'Police_Male_07 rel_MA19k', 'Sports_Male_04 cap_Fire_Male_07n Male_Adult_20']
+ONE = {b: g.split()[0] for g in ONE for b in g.split()}
+# one head under another photograph (another beard, another skin): brothers rather than one man, weighed by half
+HALF = [('Business_Male_05', 'cap_MA17k'), ('Construction_Male_05', 'cap_Police_Male_01n'), ('cap_Military_Male_03n', 'cap_Police_Male_04n')]
+def one(b): return ONE.get(b, b)
+LIKE = {(x, y): .5 for a, b in HALF for x, y in ((a, b), (b, a))}
+def alike(a, b): return 1.0 if a == b else .9 if one(a) == one(b) else LIKE.get((one(a), one(b)), 0.0)   # (one face twice: rather in other clothes)
 
 def load(n):
     d = json.load(open(C + n, encoding='utf-8'))
@@ -68,8 +88,17 @@ def main():
     for k in sorted(maps):
         for p in maps[k].get('npcs') or []:
             if p.get('def') in npcs and k not in at[p['def']]: at[p['def']].append(k)
+    spots = json.load(open(C + 'world_map.json', encoding='utf-8'))['locations'].values()
+    region = collections.defaultdict(set)
+    for s in spots: region[s['region']].update(l for l in (levels.get(s['id']), levels.get(s.get('settlement')), s.get('map') and level(s['map'])) if l is not None)
+    road = collections.defaultdict(set)
+    for e in load('road_encounters.json').values():
+        for n in e.get('npcs') or []:
+            d = n if isinstance(n, str) else n.get('def')
+            if d in npcs: at[d].append('road:' + e['id']); road[d].update(l for r in e['regions'] for l in region[r])
     who = [i for i in sorted(npcs) if at.get(i) and float((npcs[i].get('look') or {}).get('age') or 35) >= 16]
-    lv = {i: [l for l in map(level, at[i]) if l is not None] for i in who}
+    lv = {i: sorted({l for k in at[i] if not k.startswith('road:') and (l := level(k)) is not None} | road[i]) for i in who}
+    passing = {i for i in who if all(k.startswith('road:') for k in at[i])}
     say = {i: said.get(npcs[i].get('dialogue') or '', 0) for i in who}
     first = set(sorted(who, key=lambda i: (-say[i], i))[:PRINCIPALS])
     beside = set(re.findall(r'"inParty": ?"(\w+)"', open(C + 'dialogues.json', encoding='utf-8').read())) & set(who)
@@ -84,62 +113,69 @@ def main():
             old = p['age'] - age - 8
             o[p['id']] = (0 if fits else 5) - 4 * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 - (KEEP if held.get(i) == p['id'] else 0)
         b = min(o.values()); return {k: v - b for k, v in o.items()}
-    base = {i: loss(i) for i in who}
+    base = {i: loss(i) for i in who}; bodies = sorted(p['id'] for p in lib)
     def pair(a, b):
         if set(at[a]) & set(at[b]): return SAME
         if a in beside and b in beside: return BOTH_WITH
         g = min((abs(x - y) for x in lv[a] for y in lv[b]), default=99)
         early = EARLY if lv[a] and lv[b] and min(lv[a]) <= OPENING and min(lv[b]) <= OPENING else 1
-        return max(WITH if a in beside or b in beside else 0, NEAR if g <= 1 else MID if g <= 3 else FAR) * (MOST_BOTH if a in first and b in first else MOST if a in first or b in first else 1) * early
+        return max(WITH if a in beside or b in beside else 0, NEAR if g <= 1 else MID if g <= 3 else FAR) * (MOST_BOTH if a in first and b in first else MOST if a in first or b in first else 1) * early * (ROAD if a in passing or b in passing else 1)
     P = {}
     for x, a in enumerate(who):
         for b in who[:x]:
             if male(npcs[a]) == male(npcs[b]): P.setdefault(a, {})[b] = P.setdefault(b, {})[a] = pair(a, b)
+    B = np.array([[base[i].get(b, np.inf) for b in bodies] for i in who]); S = np.array([[alike(a, b) for b in bodies] for a in bodies])
+    W = np.array([[P[i].get(o, 0.0) for o in who] for i in who]); row = {i: k for k, i in enumerate(who)}; col = {b: k for k, b in enumerate(bodies)}
     def settle(face, order):
-        moved = True
+        f = np.array([col[face[i]] if face.get(i) else -1 for i in who]); has = f >= 0
+        c = W[:, has] @ S[f[has]]; moved = True                                   # what each body costs each person, for who else wears its face
         while moved:
             moved = False
-            for i in order:
-                c = collections.defaultdict(float)
-                for o, w in P[i].items():
-                    if o in face: c[face[o]] += w
-                b = min(sorted(base[i]), key=lambda k: base[i][k] + c[k])
-                if face.get(i) is None or base[i][b] + c[b] < base[i][face[i]] + c[face[i]] - 1e-9: face[i] = b; moved = True
-        return face
-    def total(face): return sum(base[i][face[i]] for i in who) + sum(w for i in who for o, w in P[i].items() if o < i and face[o] == face[i])
+            for i in map(row.get, order):
+                t = B[i] + c[i]; k = int(np.argmin(t))
+                if f[i] < 0 or t[k] < t[f[i]] - 1e-9:
+                    c += np.outer(W[i], S[k] - (S[f[i]] if f[i] >= 0 else 0)); f[i] = k; moved = True
+        return {i: bodies[f[k]] for i, k in row.items()}
+    def total(face):
+        f = np.array([col[face[i]] for i in who]); return B[np.arange(len(who)), f].sum() + (W * S[np.ix_(f, f)]).sum() / 2
     rng = random.Random(20261226); order = sorted(who, key=lambda i: (-say[i], i))
     best = {i: held[i] for i in who if held.get(i) in base[i]}
     for i in order:
         if i in best and any(best.get(o) == best[i] and w >= SAME for o, w in P[i].items()): del best[i]
     new = [i for i in order if i not in best]
     if '--check' in sys.argv:
-        alike = len(beside) - len({best.get(i, i) for i in beside})
-        sys.exit(f'{len(new)} people have no face of their own in their place, {alike} companions have another\'s: run cast_faces.py' if new or alike else 0)
+        twice = len(beside) - len({one(best.get(i, i)) for i in beside})
+        sys.exit(f'{len(new)} people have no face of their own in their place, {twice} companions have another\'s: run cast_faces.py' if new or twice else 0)
     again = '--again' in sys.argv or not held
     best = settle({} if again else best, order if again else new); low = total(best)
-    for _ in range(400 if again else 0):                                         # shaken loose a tenth at a time, kept when better
+    for _ in range(1200 if again else 0):                                         # shaken loose a tenth at a time, kept when better
         f = {i: b for i, b in best.items() if rng.random() > 0.1}; o = order[:]; rng.shuffle(o); f = settle(f, o); t = total(f)
         if t < low - 1e-9: best, low = f, t
 
     L = {p['id']: p for p in lib}; by = collections.Counter(best.values()); n = collections.Counter()
     for x, a in enumerate(who):
         for b in who[:x]:
-            if best[a] == best[b]:
+            if one(best[a]) == one(best[b]):
                 g = 0 if set(at[a]) & set(at[b]) else min((abs(p - q) for p in lv[a] for q in lv[b]), default=99)
                 n['one map' if set(at[a]) & set(at[b]) else 'a level apart' if g <= 1 else 'two or three' if g <= 3 else 'further'] += 1
                 if a in first and b in first: n['both of those who say most'] += 1
                 if lv[a] and lv[b] and max(min(lv[a]), min(lv[b])) <= OPENING: n['both in the opening'] += 1
-    others = [sum(best[o] == best[i] for o in P[i]) for i in beside]
-    near = sum(any(best[o] == best[i] and P[i][o] >= MID * MOST for o in P[i]) for i in first)
+    others = [sum(one(best[o]) == one(best[i]) for o in P[i]) for i in beside]
+    near = sum(any(one(best[o]) == one(best[i]) and P[i][o] >= MID * MOST for o in P[i]) for i in first)
     anc = [(kin(ALIAS.get(a, a), L[best[i]]['people'])) for i in who if (a := (npcs[i].get('look') or {}).get('ancestry'))]
     age = [float((npcs[i].get('look') or {}).get('age') or 35) - L[best[i]]['age'] for i in who]
-    print(f'{len(who)} people, {len(by)} faces, the most used {max(by.values())} times; pairs alike: {dict(n)}; of the {PRINCIPALS} who say most, {near} have somebody alike within three levels; the {len(beside)} companions have {sum(others)} doubles, the most {max(others, default=0)}')
+    print(f'{len(who)} people, {len(by)} bodies, {len({one(b) for b in by})} faces, the most used {max(collections.Counter(map(one, best.values())).values())} times; pairs alike: {dict(n)}; of the {PRINCIPALS} who say most, {near} have somebody alike within three levels; the {len(beside)} companions have {sum(others)} doubles, the most {max(others, default=0)}')
     print(f'of their own people {sum(k == 1 for k in anc) / len(anc):.0%}, kin {sum(k == .6 for k in anc) / len(anc):.0%}; clothes of their trade {sum(npcs[i].get("role") is None or npcs[i]["role"] in L[best[i]]["roles"] for i in who) / len(who):.0%}; '
           f'years off {sum(map(abs, age)) / len(age):.1f}, a face eight years too old or more {sum(a <= -8 for a in age)}')
     text = ('// Generated by tools/unity/people/cast_faces.py from the content. Do not edit.\nusing System.Collections.Generic;\n\nnamespace SecondFace.Core.Npc\n{\n'
             '    /// <summary>The library\'s person who stands for each named person, worked out for the whole cast at once so that two who look alike are\n    /// far from one another in the story (<see cref="RbPeople.Named"/>).</summary>\n'
             '    public static class RbCastData\n    {\n        public static readonly Dictionary<string, string> Face = new()\n        {\n'
-            + ''.join(f'            ["{i}"] = "{best[i]}",\n' for i in who) + '        };\n    }\n}\n')
+            + ''.join(f'            ["{i}"] = "{best[i]}",\n' for i in who) + '        };\n\n'
+            '        /// <summary>The bodies that are one man or one woman in other clothes, by whose face they have (a body that is not here has its own).</summary>\n'
+            '        public static readonly Dictionary<string, string> One = new()\n        {\n'
+            + ''.join(f'            ["{b}"] = "{f}",\n' for b, f in sorted(ONE.items())) + '        };\n\n'
+            '        /// <summary>Whose face a body has.</summary>\n'
+            '        public static string FaceOf(string body) => body != null && One.TryGetValue(body, out var face) ? face : body;\n    }\n}\n')
     open(OUT + '.tmp', 'w', encoding='utf-8').write(text); os.replace(OUT + '.tmp', OUT)
 
 if __name__ == '__main__': main()
