@@ -13,6 +13,11 @@ MonoBehaviour:
   m_Name: BiomeLayers
   m_EditorClassIdentifier: SecondFace.Game::SecondFace.Game.World.BiomeLayerSet
   TerrainMaterial: {fileID: 2100000, guid: 92995d91e058cd81a90ac3a6820316ad, type: 2}
+  Passes:
+  - {fileID: 2100000, guid: 40d56bde40b383eb4b3c4d8040074fd1, type: 2}
+  - {fileID: 2100000, guid: 33e8a594605677cd020f49c70568614b, type: 2}
+  - {fileID: 2100000, guid: f01a42b6060f52df885df05e1f01420c, type: 2}
+  - {fileID: 2100000, guid: 4e1d1269eee655e58ec134ec6a9cd08e, type: 2}
   Layers:
   - Key: asphalt
     Layer: {fileID: 8574412962073106934, guid: d5e8a96ffccd31570b0f6f22878b1254, type: 2}

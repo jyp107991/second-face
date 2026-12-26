@@ -170,7 +170,7 @@ describe('Six East: the cave-in', () => {
     expect(status(g, 'q_hs_shift')).toBe('active');
   });
 
-  it('by day the Clean hold the cage; at night past the sleeper and the winch yourself', () => {
+  it('by day the greys hold the cage; at night past the sleeper and the winch yourself', () => {
     const { g, q } = inSkirts(12);
     expect(options('d_hs_cage', g, q).some((t) => t.startsWith('(Slip past'))).toBe(false);
     hour(g, 23);
@@ -347,7 +347,7 @@ describe('No Lamps Down: every way the strike ends', () => {
     expect(g.flags.hs_shift).toBe('won');
   });
 
-  it('the strike sold to Dysart: the Clean take Maren, and Kes will never walk with you', () => {
+  it('the strike sold to Dysart: the greys take Maren, and Kes will never walk with you', () => {
     const { g, q } = inSkirts();
     talk('d_hs_maren', g, q, ['What does the Shift want?']);
     talk('d_hs_dysart', g, q, ['That\'s all.']);
@@ -621,7 +621,7 @@ describe('Kes: four stages and her quest', () => {
     expect(stage(g, 'q_comp_kes')).toBe('fits');
   });
 
-  it('turned dark from the Window\'s exchange at night', () => {
+  it('turned dark from the pay office\'s exchange at night', () => {
     const { g, q } = toStage3();
     g.flags.at_camp = false;
     hour(g, 23);
@@ -723,7 +723,7 @@ describe('Kes: the romance, the exchanges, the floor', () => {
     expect(g.world.party).not.toContain(KES);
     g.flags.at_camp = false;
     skills(g, { speech: 90 });
-    talk('d_hs_kes', g, q, ['(Sit down across from her.']);
+    talk('d_hs_kes', g, q, ['(Stand across from her.']);
     expect(g.world.party).toContain(KES);
     expect(approval(g)).toBe(5);
     camp(g);

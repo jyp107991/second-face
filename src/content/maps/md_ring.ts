@@ -1083,7 +1083,13 @@ export const md_ring: MapDef = {
       x: 15,
       y: 51,
       facing: 0,
-      schedule: [],
+      schedule: [
+        {
+          from: 21,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "dr_sami",
         eq: "pits"
@@ -1270,11 +1276,11 @@ export const md_ring: MapDef = {
         to: 24
       },
       barks: [
-        "Bello. Bello. Always Bello.",
-        "Two on the Mule to finish. Nobody bets the Mule to win.",
-        "Dorota's flag. Nobody jumps Dorota's flag twice.",
-        "The Crown came down last season to watch. They clapped like it was a play.",
-        "Somebody always goes into the tyres at the cloverleaf."
+        "Bello! Bello!",
+        "Two on the Mule, to finish.",
+        "Nobody jumps the flag twice.",
+        "He's in the tyres again!",
+        "What happened? I shut my eyes."
       ]
     },
     {
@@ -1302,10 +1308,10 @@ export const md_ring: MapDef = {
         "leven_cot"
       ],
       barks: [
-        "Ninety-one on the count. Ninety-two since Tuesday.",
-        "Rain tank's at a hand. Ha-eun says a hand lasts.",
-        "They don't burn a tower with a count. That's what the count's for.",
-        "Nobody inside the Wall has ever counted us."
+        "Who's on the rain tank?",
+        "Come in from the edge.",
+        "Count again. We're one short.",
+        "Is that them? No. It's only wind."
       ]
     },
     {
@@ -1332,8 +1338,9 @@ export const md_ring: MapDef = {
       },
       barks: [
         "Steel's weighed at the gate.",
-        "Tower Six came down sweet. Forty ton.",
-        "Ruben pays. That's all I know about Ruben."
+        "Heads! Heads up!",
+        "Forty ton. Sweet as you like.",
+        "Whose turn on the winch?"
       ]
     },
     {
@@ -1356,8 +1363,10 @@ export const md_ring: MapDef = {
         "road_pair_b"
       ],
       barks: [
-        "The Wall doesn't look at you out here. That's the good of it.",
-        "The line's at the gate. The Ring's for when you stop queueing."
+        "The wall can't see you out here.",
+        "How far is it? No, don't.",
+        "I'm not queueing again.",
+        "Share that? Go on."
       ]
     },
     {
@@ -1382,8 +1391,10 @@ export const md_ring: MapDef = {
         to: 23
       },
       barks: [
-        "Emil says the Mule has one more season in her. Emil says that every season.",
-        "Alcohol, two jugs. The Heron drinks three."
+        "One more season in her.",
+        "Who's drunk the alcohol?",
+        "Listen to that. That's not right.",
+        "Pass the wire. The other wire."
       ]
     }
   ],

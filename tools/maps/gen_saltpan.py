@@ -89,7 +89,7 @@ saltpan = {
     # salt cutters on the east crust by day, well off the wreck (P4.13 step 5; the salt-pan cooperatives, WORLD.md)
     'extras': [
         {'count': 3, 'roles': ['labourer', 'settler'], 'life': 'hard', 'area': {'x': 41, 'y': 8, 'w': 5, 'h': 22}, 'hours': {'from': 6, 'to': 16},
-         'barks': ['Salt\'s the one thing out here that keeps.', 'Cut while it\'s cool.', 'Mind your eyes. The glare takes them.']},
+         'barks': ["Cut while it's cool.", 'Mind your eyes.', "Salt keeps. We don't.", "Is that a cut? Don't touch it.", 'One more row before the sun.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xe8e2d2', 'fogDensity': 0.014, 'dust': 0.3, 'grade': 0.55, 'mood': 'bright', 'sound': 'wind'},
     'hunting': 0.1,

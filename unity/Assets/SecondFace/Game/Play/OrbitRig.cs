@@ -101,7 +101,7 @@ namespace SecondFace.Game.Play
             if (Leader != null) { _lastLeader = Leader.position; Snap(); }
         }
 
-        /// <summary>One finger dragged this many pixels this frame (held: no fling until released).</summary>
+        /// <summary>One finger dragged this many pixels, of a screen 720 high, this frame (held: no fling until released).</summary>
         public void Orbit(float dx, float dy, float dt)
         {
             _held = true;

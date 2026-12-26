@@ -2,6 +2,7 @@ import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, IN, KES, NINE, ODILE, TOLLS, WREN, bye, leave } from './rc_line';
 import { STOCK_BOUGHT, STOCK_SOLD } from './rc_halts';
+import { LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Yard Nine, the depot (B5a): Dorcas dead on her pit and the Concern's offer (The Dead Engine), the fitter, the driver of
@@ -9,7 +10,7 @@ import { STOCK_BOUGHT, STOCK_SOLD } from './rc_halts';
  * and the rod rider on the curve. Story notes: story/STORY_PLAN_SECRET.md, Build notes — B5.
  */
 
-const GRID_CHROME: Cond = { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }] };
+const GRID_CHROME: Cond = LINK;
 const RUNS: Cond = { flag: 'rc_engine' };
 const ENGINE = (v: string, text: string, extra: Effect[]): Effect[] => [
   { set: 'rc_engine', value: v }, ...extra, { decision: { id: 'rc_engine', text } },
@@ -30,6 +31,15 @@ export const ENGINE_ASHLANDS: Effect[] = ENGINE('ashlands', 'Dorcas runs on an a
   { take: 'k_an_board' }, { set: 'an_board', value: 'ida' }, { quest: 'q_an_board', start: true }, { rep: { faction: 'concern', respect: -5 } }, { xp: 200 }, A(NINE, 3), A(KES, 8),
 ]);
 
+/** The same, over a signed contract: the Concern's board comes out of her, and its paths go with it. */
+const ENGINE_SWAPPED: Effect[] = [
+  { set: 'rc_engine', value: 'ashlands' }, { set: 'rc_concern_paths', value: false }, { set: 'rc_concern_marked' }, { take: 'k_an_board' }, { set: 'an_board', value: 'ida' }, { quest: 'q_an_board', start: true },
+  { rep: { faction: 'concern', respect: -20 } }, { xp: 200 }, A(NINE, 3), A(KES, 10), A(WREN, 3),
+  { decision: { id: 'rc_engine_swapped', text: 'I took the Concern\'s board out of Dorcas and fitted an army one out of the Ashlands in its place. The contract went back up the Line in the same box.' } },
+  { news: { tag: 'rc_dorcas_swapped', text: 'Yard Nine has sent the Concern its board back in the box it came in; the Line\'s paths are the Line\'s again', valence: 4, size: 5, at: 'yard_nine' } },
+];
+const LEASHED: Cond = { all: [{ flag: 'rc_engine', eq: 'contract' }, { item: 'k_an_board' }] };
+
 // ---------------------------------------------------------------- Dorcas, Sixty, the slate
 
 export const d_rc_dorcas: DialogueDef = {
@@ -45,7 +55,7 @@ export const d_rc_dorcas: DialogueDef = {
         { id: 'dorcas.mech', text: '(Take the plate off and look at the board.)', if: { not: { lead: 'l_rc_asleep' } }, check: { skill: 'mechanics', dc: 40 }, effects: [{ lead: 'l_rc_asleep' }], next: 'board', fail: 'blank' },
         { id: 'dorcas.sci', text: '(Read the board\'s lamps.)', if: { not: { lead: 'l_rc_asleep' } }, check: { skill: 'science', dc: 45 }, effects: [{ lead: 'l_rc_asleep' }], next: 'board', fail: 'blank' },
         { id: 'dorcas.kes', text: '(Kes: wake her without the channel.)', if: { all: [IN(KES), { knows: 'rc_leashed_known' }] }, effects: ENGINE_DARK, next: 'woke_dark' },
-        { id: 'dorcas.jack', text: '(Go into the board through your own link and wake it without its channel.)', if: { all: [GRID_CHROME, { knows: 'rc_leashed_known' }, { not: IN(KES) }] }, check: { skill: 'science', dc: 55 }, effects: ENGINE_DARK, next: 'woke_dark', fail: 'jack_no' },
+        { id: 'dorcas.jack', text: '(Go into the board through your own link and wake it without its channel. Drift +5)', if: { all: [GRID_CHROME, { knows: 'rc_leashed_known' }, { not: IN(KES) }] }, check: { skill: 'science', dc: 55 }, effects: [LINK_USED, ...ENGINE_DARK], failEffects: [LINK_USED], next: 'woke_dark', fail: 'jack_no' },
         { id: 'dorcas.army', text: '(Fit the army board out of Kelso\'s shunter.)', if: { item: 'k_an_board' }, check: { skill: 'mechanics', dc: 30, mods: [{ if: { flag: 'rc_ida_helps' }, dc: -30, why: 'Ida fits it with you' }] }, effects: ENGINE_ASHLANDS, next: 'woke_army', fail: 'spare_no' },
         { id: 'dorcas.spare', text: '(Fit Halina Wrona\'s spare board.)', if: { item: 'k_rc_spare' }, check: { skill: 'mechanics', dc: 30, mods: [{ if: { flag: 'rc_ida_helps' }, dc: -30, why: 'Ida fits it with you' }] }, effects: ENGINE_SPARE, next: 'woke_spare', fail: 'spare_no' },
         leave,
@@ -73,8 +83,20 @@ export const d_rc_dorcas: DialogueDef = {
         { text: 'Dorcas on the shed road, warm, ticking, her plate off the floor and the controller housing open to the air because Ida likes to look at it.' },
       ],
       again: 'Dorcas, warm.',
-      options: [leave],
+      options: [
+        { id: 'dorcas.swap', text: '(Take the Concern\'s board out of her, and fit the army\'s.)', if: LEASHED, next: 'swap' },
+        leave,
+      ],
     },
+    swap: {
+      text: 'You have the first of the four bolts out when Ida\'s boots stop beside the pit. She looks at the army board on its rag, the crown and the gear, for some time. "I signed," she says. "Twenty years. They\'ll want their board, and they\'ll want to know who." She holds out a hand for the spanner. "They\'ll have it back in the box it came in. Say so, and I\'ll do it. It should be me."',
+      again: 'Ida, holding out her hand for the spanner.',
+      options: [
+        { id: 'dorcas.swap.yes', text: 'Send it back. (The Concern will not forget it.)', effects: ENGINE_SWAPPED, next: 'swapped' },
+        { id: 'dorcas.swap.no', text: '(Put the bolt back.)', next: 'runs' },
+      ],
+    },
+    swapped: { text: 'She is an hour about it, with strips of ration tin for shims, and swears the whole time in a language you do not know. The green lamp goes out. Then an amber one comes on, and stays on, and Dorcas coughs, and catches, and runs. Ida puts the Concern\'s board in its box, and the contract on top of it, and writes on the lid in chalk, in a fitter\'s capitals: NO.', again: 'The box on the bench: NO.', interject: [{ companion: KES, text: 'Kes puts her ear to the plate for a long time. "Nobody," she says at last, and laughs out loud. "Nobody in there at all. She\'s just an engine."' }], options: [leave] },
   },
 };
 
@@ -105,8 +127,8 @@ export const d_rc_ida: DialogueDef = {
   start: [{ if: { flag: 'rc_ida_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman with cropped grey hair and an old burn up one forearm, at a bench in the fitting shop with an injector in pieces in front of her. "Szalai. I keep the engines." She does not put the injector down. "Engine. Singular, this season. Dorcas is on her pit. She\'s not dead. She\'s sulking."',
-      again: 'Ida, with the injector.',
+      text: 'A woman with cropped grey hair and an old burn up one forearm, and brass filings all down her apron. "Szalai. I keep the engines." She does not ask what you want. "Engine. Singular, this season. Dorcas is on her pit. She\'s not dead. She\'s sulking."',
+      again: 'Ida, brass filings down her apron.',
       effects: [{ set: 'rc_ida_met' }, { quest: 'q_rc_engine', start: true }],
       options: [
         { id: 'ida.dorcas', text: 'What\'s wrong with Dorcas?', next: 'dorcas' },
@@ -119,11 +141,11 @@ export const d_rc_ida: DialogueDef = {
         { if: RUNS, text: '"Two engines." Ida says it like a woman saying her children\'s names. "Two. What do you want?"' },
         { text: '"Mm?" Ida does not look up from the bench.' },
       ],
-      again: 'Ida, at the bench.',
+      again: 'Ida, brass filings down her apron.',
       options: [
         { id: 'ida.dorcas2', text: 'What\'s wrong with Dorcas?', if: { not: { seen: 'ida.dorcas' } }, next: 'dorcas' },
-        { id: 'ida.letter', text: 'When did she die?', if: { all: [{ seen: 'ida.dorcas' }, { not: { lead: 'l_rc_timing' } }] }, next: 'letter' },
-        { id: 'ida.other', text: 'Is there a board anywhere with nobody else in it?', if: { all: [{ seen: 'ida.dorcas' }, { not: RUNS }, { not: { seen: 'ida.other' } }] }, next: 'other' },
+        { id: 'ida.letter', text: 'When did she die?', if: { all: [{ any: [{ seen: 'ida.dorcas' }, { seen: 'ida.dorcas2' }] }, { not: { lead: 'l_rc_timing' } }] }, next: 'letter' },
+        { id: 'ida.other', text: 'Is there a board anywhere with nobody else in it?', if: { all: [{ any: [{ seen: 'ida.dorcas' }, { seen: 'ida.dorcas2' }] }, { not: RUNS }, { not: { seen: 'ida.other' } }, { not: { seen: 'ida.sign.other' } }] }, next: 'other' },
         { id: 'ida.sign', text: 'Sign Whitlock\'s paper. The Line needs two engines.', if: { all: [{ item: 'k_rc_offer' }, { not: RUNS }] }, next: 'sign' },
         { id: 'ida.pass', text: 'Dorcas runs.', if: { all: [RUNS, { not: { item: 'k_rc_pass' } }] }, effects: [{ give: 'k_rc_pass' }], next: 'pass' },
         { id: 'ida.trade2', text: '(Buy parts.)', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -151,6 +173,7 @@ export const d_rc_ida: DialogueDef = {
       text: 'She looks at the offer for a long time. "Twenty years of the Concern\'s freight on every path, and the guild\'s seven o\'clock whenever it\'s convenient. And a board in her I didn\'t make and can\'t open." She looks out at the shed. "Two engines. The Line does need two engines."',
       again: '"The Line does need two engines."',
       options: [
+        { id: 'ida.sign.other', text: 'Is there a board anywhere with nobody else in it?', if: { all: [{ not: { seen: 'ida.other' } }, { not: { seen: 'ida.sign.other' } }] }, next: 'other' },
         { id: 'ida.sign.yes', text: 'Sign it. Two engines.', effects: [...ENGINE_CONTRACT, { give: 'k_rc_pass' }], next: 'signed' },
         { text: 'No. Not yet.', next: 'again' },
       ],
@@ -165,8 +188,8 @@ export const d_rc_willem: DialogueDef = {
   start: [{ if: { flag: 'rc_willem_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A big man in a driver\'s cap with the guild\'s green band, eating bread on the shed step. "Visser. I drive Sixty. I drive the through." He chews. "We used to stop at the halts. For water. For gossip. You knew who\'d died and who\'d married all down the Line. Now we stop for nothing." He brushes crumbs off his knees. "I run through. That\'s the job."',
-      again: 'Willem, eating bread on the step.',
+      text: 'A big man in a driver\'s cap with the guild\'s green band, and crumbs all down his front. "Visser. I drive Sixty. I drive the through." He swallows. "We used to stop at the halts. For water. For gossip. You knew who\'d died and who\'d married all down the Line. Now we stop for nothing." He brushes off the crumbs. "I run through. That\'s the job."',
+      again: 'Willem, crumbs down his front.',
       effects: [{ set: 'rc_willem_met' }],
       options: [
         { id: 'willem.dorcas', text: 'What happened to Dorcas?', next: 'dorcas' },
@@ -176,7 +199,7 @@ export const d_rc_willem: DialogueDef = {
     },
     again: {
       text: '"Bread?" Willem holds out the loaf.',
-      again: 'Willem, with the loaf.',
+      again: 'Willem, crumbs down his front.',
       options: [
         { id: 'willem.dorcas2', text: 'What happened to Dorcas?', if: { not: { seen: 'willem.dorcas' } }, next: 'dorcas' },
         { id: 'willem.kettle2', text: 'You drive the through past Kettle.', if: { not: { seen: 'willem.kettle' } }, next: 'kettle' },
@@ -214,7 +237,7 @@ export const d_rc_whitlock: DialogueDef = {
   start: [{ if: { flag: 'rc_whitlock_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in the yard office in grey that has never been near a yard, sitting at the clerk\'s desk as if it were his, with a box on it the size of a bread tin. He stands up to greet you, which nobody at Yard Nine does. "Anders Whitlock. The Concern." His smile is excellent. "I am here about the engine. And other property."',
+      text: 'A man in the yard office in grey that has never been near a yard, at the clerk\'s desk as if it were his, with a box on it the size of a bread tin. He comes round it to greet you, which nobody at Yard Nine does. "Anders Whitlock. The Concern." His smile is excellent. "I am here about the engine. And other property."',
       again: 'Whitlock, smiling.',
       effects: [{ set: 'rc_whitlock_met' }],
       passives: [{ attr: 'senses', dc: 7, text: 'His face is forty. His hands, folded on the box, are a great deal older than his face: thin skin, raised veins, the knuckles of a man who has been holding things for a long time.', effects: [{ learn: 'rc_whitlock_hands' }] }],
@@ -228,7 +251,7 @@ export const d_rc_whitlock: DialogueDef = {
       text: '"Nobody has to decide anything today," Whitlock says pleasantly, as you come in.',
       again: 'Whitlock, pleasantly.',
       options: [
-        { id: 'whitlock.engine2', text: 'The engine.', if: { not: { seen: 'whitlock.engine' } }, next: 'engine' },
+        { id: 'whitlock.engine2', once: true, text: 'The engine.', if: { not: { seen: 'whitlock.engine' } }, next: 'engine' },
         { id: 'whitlock.property2', text: 'What other property?', if: { not: { seen: 'whitlock.property' } }, next: 'property' },
         { id: 'whitlock.leash', text: 'Dorcas\'s board wasn\'t old. You switched it off.', if: { all: [{ knows: 'rc_leashed_known' }, { not: { seen: 'whitlock.leash' } }] }, next: 'leash' },
         { id: 'whitlock.buy', text: 'The paper on those twelve. What does it cost?', if: { all: [{ knows: 'rc_tower_inside' }, { not: { flag: 'rc_stock' } }] }, next: 'buy' },
@@ -249,7 +272,7 @@ export const d_rc_whitlock: DialogueDef = {
       options: [{ text: 'Something else.', next: 'again' }],
     },
     leash: {
-      text: 'For the first time he looks at you as if you were interesting. "Everything the Concern makes," he says, "remains in a small way the Concern\'s. That is not a secret. It is in the terms." He sits down again. "The yard refused our terms and the board was told it was no longer in service. It was not a punishment. It was a clause."',
+      text: 'For the first time he looks at you as if you were interesting. "Everything the Concern makes," he says, "remains in a small way the Concern\'s. That is not a secret. It is in the terms." He goes back behind the desk. "The yard refused our terms and the board was told it was no longer in service. It was not a punishment. It was a clause."',
       again: '"It was a clause."',
       effects: [{ learn: 'rc_leashed_known' }, { lead: 'l_rc_asleep' }],
       interject: [{ companion: KES, text: '"A clause," Kes says. Her hand has gone to the back of her neck without her noticing. "That\'s what they call it in the Skirts, too. Right before your arm stops working."', effects: [A(KES, 2)] }],
@@ -281,7 +304,7 @@ export const d_rc_whitlock: DialogueDef = {
         { text: 'No. I don\'t.', next: 'again' },
       ],
     },
-    sold: { text: 'He counts a hundred and eighty onto the desk and writes your description on a docket where a name would go. "The Concern thanks you." He does not get up to see you out.', again: 'A hundred and eighty, on the desk.', interject: [{ companion: WREN, text: 'Wren walks out of the yard office and keeps walking, and when you catch her up at the curve she will not look at you. "Fifteen a head," she says. "The block pays better."' }], options: [bye] },
+    sold: { text: 'He counts a hundred and eighty onto the desk and writes your description on a docket where a name would go. "The Concern thanks you." He does not see you out.', again: 'A hundred and eighty, on the desk.', interject: [{ companion: WREN, text: 'Wren walks out of the yard office and keeps walking, and when you catch her up at the curve she will not look at you. "Fifteen a head," she says. "The block pays better."' }], options: [bye] },
   },
 };
 
@@ -290,8 +313,8 @@ export const d_rc_ferris: DialogueDef = {
   start: [{ if: { flag: 'rc_ferris_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man by a fire among the dead cars with a blanket round his shoulders and a face like a boot. "Doyle. I ride the rods." He offers you the fire with a hand. "Never pay for a ride a curve will give you."',
-      again: 'Ferris, at his fire.',
+      text: 'A man with rust all down his front and a face like a boot. "Doyle. I ride the rods." He looks you over the way he would a car going by. "Never pay for a ride a curve will give you."',
+      again: 'Ferris, rust down his front.',
       effects: [{ set: 'rc_ferris_met' }],
       options: [
         { id: 'ferris.rods', text: 'Ride the rods how?', next: 'rods' },
@@ -300,7 +323,7 @@ export const d_rc_ferris: DialogueDef = {
       ],
     },
     again: {
-      text: '"Sit," says Ferris, and moves over on his log.',
+      text: '"Sit," says Ferris, and moves over.',
       again: 'Ferris, moving over.',
       options: [
         { id: 'ferris.rods2', text: 'Ride the rods how?', if: { not: { seen: 'ferris.rods' } }, next: 'rods' },

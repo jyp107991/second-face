@@ -362,6 +362,12 @@ export const drywells: MapDef = {
       kind: "planter",
       x: 13,
       y: 21
+    },
+    {
+      kind: "sign",
+      x: 26,
+      y: 20,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -483,6 +489,10 @@ export const drywells: MapDef = {
     pump_2: {
       dialogue: "d_dw_pumps",
       name: "The pumps"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_drywells",
+      name: "The wellhead papers"
     }
   },
   containers: {
@@ -753,7 +763,7 @@ export const drywells: MapDef = {
       y: 15,
       w: 11,
       h: 6,
-      text: "The pump hall. Two pumps the size of houses, hammering on and off on a clock nobody in this building set, and a line going north under the floor to Shale.",
+      text: "The pump hall. Two pumps the size of houses, hammering on and off on a clock nobody in this building set, and a line going out under the floor to Shale.",
       effects: [
         {
           learn: "seen_dw_hall"

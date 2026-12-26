@@ -14,7 +14,7 @@ export const WHEEL_NPCS: NpcDef[] = [
   {
     id: 'npc_wh_02', name: 'Dario Oduya', look: { seed: 7602, frame: 'broad', age: 27, ancestry: 'west_african', over: { hair: { style: 'paint_fade', color: 0x1a1410 }, facialHair: 'short_beard' } }, role: 'nomad',
     level: 4, ...WH, courage: 55, dialogue: 'd_wh_dario', attrs: { brawn: 6, reflex: 6, presence: 5 }, skills: { firearms: 40, mechanics: 35, survival: 35 }, tolls: 30,
-    equip: ['w_carbine556'], inventory: [['a_9mm', 20]],
+    equip: ['w_carbine556'], inventory: [['a_556', 20]],
     schedule: [{ from: 6, to: 12, spot: 'dario_lean', activity: 'idle' }, { from: 12, to: 22, spot: 'dario_fire', activity: 'idle' }, { from: 22, to: 6, spot: 'dario_sleep', activity: 'sleep' }],
     barks: ['Shale has a well that never dries. I\'ve seen it.', 'Mother says the road. The road says nothing back.', 'Another four days, another pan.'],
   },

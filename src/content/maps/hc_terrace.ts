@@ -155,7 +155,8 @@ export const hc_terrace: MapDef = {
     {
       kind: "crate",
       x: 53,
-      y: 47
+      y: 47,
+      id: "hc_tr_crate"
     },
     {
       kind: "crate",
@@ -344,7 +345,8 @@ export const hc_terrace: MapDef = {
     {
       kind: "debris",
       x: 4,
-      y: 53
+      y: 53,
+      id: "hc_tr_drop"
     },
     {
       kind: "lamp_post",
@@ -437,7 +439,8 @@ export const hc_terrace: MapDef = {
       kind: "shelf",
       x: 68,
       y: 41,
-      rot: 2
+      rot: 2,
+      id: "hc_tr_shelf"
     },
     {
       kind: "chair",
@@ -1467,7 +1470,7 @@ export const hc_terrace: MapDef = {
     },
     hc_roadpost: {
       dialogue: "d_hc_roadpost",
-      name: "The Clean's post"
+      name: "The greys' post"
     },
     hc_tunnel: {
       dialogue: "d_hc_tunnel",
@@ -1520,6 +1523,45 @@ export const hc_terrace: MapDef = {
         ]
       ],
       lock: 50
+    },
+    hc_tr_crate: {
+      name: "Landing Crate",
+      items: [
+        [
+          "u_powercell",
+          2
+        ],
+        [
+          "c_fruit",
+          5
+        ]
+      ],
+      lock: 45
+    },
+    hc_tr_shelf: {
+      name: "Guest Shelf",
+      items: [
+        [
+          "c_stillwater",
+          3
+        ],
+        [
+          "c_kick",
+          1
+        ]
+      ],
+      tolls: 320,
+      lock: 55
+    },
+    hc_tr_drop: {
+      name: "Something Dropped",
+      items: [
+        [
+          "c_radflush",
+          1
+        ]
+      ],
+      tolls: 60
     }
   },
   spots: {
@@ -1741,12 +1783,7 @@ export const hc_terrace: MapDef = {
       def: "npc_hc_13",
       x: 42,
       y: 47,
-      facing: 3,
-      if: {
-        not: {
-          flag: "hc_mazur_gone"
-        }
-      }
+      facing: 3
     },
     {
       def: "npc_hc_14",
@@ -1765,7 +1802,13 @@ export const hc_terrace: MapDef = {
       x: 32,
       y: 17,
       facing: 3,
-      schedule: [],
+      schedule: [
+        {
+          from: 21,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hc_funicular",
         eq: "stayed"
@@ -1777,7 +1820,13 @@ export const hc_terrace: MapDef = {
       x: 34,
       y: 17,
       facing: 3,
-      schedule: [],
+      schedule: [
+        {
+          from: 20,
+          to: 8,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hc_chair",
         eq: "retired"
@@ -1789,7 +1838,13 @@ export const hc_terrace: MapDef = {
       x: 38,
       y: 20,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hc_lawal",
         eq: "free"
@@ -1816,7 +1871,19 @@ export const hc_terrace: MapDef = {
       dialogue: "d_hc_latch",
       schedule: [],
       if: {
-        knows: "latch_heard"
+        all: [
+          {
+            knows: "latch_heard"
+          },
+          {
+            not: {
+              hour: {
+                from: 17,
+                to: 21
+              }
+            }
+          }
+        ]
       }
     },
     {
@@ -1882,7 +1949,7 @@ export const hc_terrace: MapDef = {
       y: 36,
       w: 6,
       h: 9,
-      text: "The road comes up the last bend and through a cut in the rim, and there is the Clean's post: a lamp, a board, two of them in grey with nothing on their boots. Past them, a yard of sheds and barrows and compost, and the white screen of Halcyon running along the rim, and through it, green.",
+      text: "The road comes up the last bend and through a cut in the rim, and there is the greys' post: a lamp, a board, two of them in grey with nothing on their boots. Past them, a yard of sheds and barrows and compost, and the white screen of Halcyon running along the rim, and through it, green.",
       effects: [
         {
           learn: "hc_road_seen"
@@ -1931,7 +1998,7 @@ export const hc_terrace: MapDef = {
       y: 34,
       w: 30,
       h: 9,
-      text: "The concourse inside the arch: white floor, benches nobody sits on, two of the Clean, and on an easel a card in a frame: THE BOARD'S BALL \u2014 THE SEASON'S RENEWAL \u2014 ON THE BOARD'S FLOOR, WHEN THE DESIGNATE IS PLEASED TO ATTEND.",
+      text: "The concourse inside the arch: white floor, benches nobody sits on, two of the greys, and on an easel a card in a frame: THE BOARD'S BALL \u2014 THE SEASON'S RENEWAL \u2014 ON THE BOARD'S FLOOR, WHEN THE DESIGNATE IS PLEASED TO ATTEND.",
       effects: [
         {
           set: "hc_inside"
@@ -2006,11 +2073,11 @@ export const hc_terrace: MapDef = {
         to: 22
       },
       barks: [
-        "The rain is at four. Walk under it; it is good for the skin.",
-        "My grandmother planted that row. She still walks it.",
-        "One does not go down the hill. Why would one?",
-        "The Board renews before the ball. Everyone knows.",
-        "Look at the light. They say it is the same light as before."
+        "The rain is at four.",
+        "One doesn't go down the hill.",
+        "My grandmother planted that row.",
+        "What lovely light. They do it beautifully.",
+        "You look rested. Who did you see?"
       ]
     },
     {
@@ -2041,10 +2108,10 @@ export const hc_terrace: MapDef = {
         to: 18
       },
       barks: [
-        "Thirty years I've grown fruit I've never eaten.",
-        "Don't look up. Look at the beds.",
-        "They search us at the tunnel. Our boots, our mouths.",
-        "The keeper's all right. The keeper's from Nursery."
+        "Don't look up.",
+        "Thirty years. I've not had one.",
+        "Hands where they can see them.",
+        "Mind the hoses."
       ]
     },
     {
@@ -2076,10 +2143,10 @@ export const hc_terrace: MapDef = {
         to: 23
       },
       barks: [
-        "The orange is from the tree. There is only the one tree.",
+        "There's only the one tree.",
         "Nobody has to decide anything today.",
-        "Did you see the designate? One should not look.",
-        "Tenure review in the spring. One renews or one is reviewed."
+        "Tenure review's in the spring.",
+        "Is that this season's? How funny."
       ]
     },
     {
@@ -2111,9 +2178,10 @@ export const hc_terrace: MapDef = {
         to: 21
       },
       barks: [
+        "Face to the lens, please.",
         "Nine is for staff.",
-        "The works are down; the gardens are here; the Board is up. That is the whole of Halcyon.",
-        "Face to the lens, please."
+        "I'm not late. I'm not late.",
+        "Has the Board gone in?"
       ]
     },
     {
@@ -2143,9 +2211,10 @@ export const hc_terrace: MapDef = {
         to: 7
       },
       barks: [
-        "Face to the lens. Then boots. Then mouths.",
-        "Day pass, one scrip. They take it off the Window.",
-        "If you're not on the list, you're not on the list."
+        "Boots, please. Then mouths.",
+        "If you're not on the list...",
+        "One scrip. They take it off you.",
+        "It's still dark. It's always still dark."
       ]
     },
     {
@@ -2170,8 +2239,10 @@ export const hc_terrace: MapDef = {
         to: 22
       },
       barks: [
-        "MEDICAL \u2014 COLD. Mind your feet.",
-        "Freight at two. Freight doesn't strike."
+        "Mind your feet. It's cold.",
+        "Freight at two.",
+        "This side up.",
+        "Don't tip it. Whatever you do."
       ]
     }
   ],

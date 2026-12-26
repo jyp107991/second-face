@@ -49,7 +49,7 @@ export const RIDE_OPEN: Cond = ALL(A3_OPEN, NOT(F('ks_ada')), NOT({ dead: ADA })
 export const BUYOUT_DUE: Effect[] = [{ set: 'a3_buyout' }, { quest: 'q_a3_ride', start: true }];
 /** The guild's hands drawn on, and the street not yet told how it ended. */
 export const FIGHTING: Cond = ALL(F('a3_sh_fight'), NOT(F('a3_sh_after')));
-export const HANDS_DOWN: Cond = ALL({ dead: ESKO }, { dead: TAMAR });
+export const HANDS_DOWN: Cond = ALL({ out: ESKO }, { out: TAMAR });
 const JONAH_ALIVE: Cond = ALL(NOT(F('jonah_dead')), NOT({ dead: JONAH }));
 /** The one case in which Ada dies: shooting in her street, and nobody to keep her standing (the conditions, never chance). */
 export const ADA_FALLS: Cond = ALL(NOT(F('militia_drilled')), ANY(F('jonah_dead'), { dead: JONAH }));
@@ -169,7 +169,7 @@ export const d_a3_notice: DialogueDef = {
       options: [leave],
     },
     notice: {
-      text: 'Over the rota and the rate card, square at eye height on four new nails, a guild notice in a clerk\'s hand: SHALE — CONTRACT OF PROTECTION — ON THE SHERIFF\'S RESIGNATION. On the resignation of the sheriff of Shale the Tollmen, post nine-west, assume the protection of the town, its roads, its water and its office, and the town\'s paper with the guild is settled in full. The sheriff retires on the guild\'s pension, paid at this post. Possession on the sheriff\'s mark. Posted as per. O. Pike, Factor. Under it, the line for the mark, blank.',
+      text: 'Over the rota and the rate card, square at eye height on four new nails, a guild notice in a clerk\'s hand: SHALE — CONTRACT OF PROTECTION — ON THE SHERIFF\'S RESIGNATION. On the resignation of the sheriff of Shale the Tollmen, post nine-south, assume the protection of the town, its roads, its water and its office, and the town\'s paper with the guild is settled in full. The sheriff retires on the guild\'s pension, paid at this post. Possession on the sheriff\'s mark. Posted as per. O. Pike, Factor. Under it, the line for the mark, blank.',
       again: 'SHALE — CONTRACT OF PROTECTION — ON THE SHERIFF\'S RESIGNATION. The line for the mark is still blank.',
       effects: [...BUYOUT_DUE, { learn: 'a3_buyout_notice' }],
       passives: [{ attr: 'senses', dc: 6, text: 'The nails are new and the paper is not: it has been carried folded in a coat for months, waiting for a door.' }],
@@ -215,8 +215,8 @@ export const d_a3_notice: DialogueDef = {
 // ---------------------------------------------------------------- Ada
 
 const ADA_DESK = mix([
-  [{ if: NOT(JONAH_ALIVE), t: ' The deputy\'s chair against the wall has a coat over it that nobody has moved since spring.' }, { t: '' }],
-], (dep) => `Ada Vey is at her desk with the guild's paper on the blotter in front of her and a pen beside it, uncapped, as if she put it down a moment ago and has been putting it down all morning.${dep} She looks up. "{name}." It is the first time she has called you by your name. "You'll have read my door."`);
+  [{ if: NOT(JONAH_ALIVE), t: ' The deputy\'s chair in the office has a coat over it that nobody has moved since spring.' }, { t: '' }],
+], (dep) => `Ada Vey has ink on her thumb, and on her desk the guild's paper, unsigned, with a pen beside it, uncapped, as if she put it down a moment ago and has been putting it down all day.${dep} She looks up. "{name}." It is the first time she has called you by your name. "You'll have read my door."`);
 
 const WHY_TEXT = mix([
   [{ if: DRILLED, t: 'Nine rifles that shoot, and Issa the only one who\'s ever shot at a man.' }, { t: 'Four rifles that shoot, and five that point the right way.' }],
@@ -287,7 +287,11 @@ export const d_a3_ada: DialogueDef = {
       options: [{ text: '(Go on.)', next: 'desk' }],
     },
     paper: {
-      text: '"Protection." She taps the paper without looking at it. "The town\'s paper with the guild, settled: the Dry Well\'s loan, the water they\'ve sold us on credit, Pike\'s rate since the spring. The office and the cell to the guild, and their hands on my street. A pension for me, paid at his counter every month, for doing nothing, which I\'m told I\'ll get used to." A breath. "There\'s a line at the bottom about how they valued it. I can read everything Pike\'s ever written, and I can\'t read that."',
+      text: [
+        { if: F('ada_count_owned'), text: '"Protection." She taps the paper without looking at it. "The town\'s paper with the guild, settled: the Dry Well\'s loan, the water they\'ve sold us on credit, Pike\'s rate since the spring. The office and the cell to the guild, and their hands on my street. A pension for me, paid at his counter every month, for doing nothing, which I\'m told I\'ll get used to." A breath. "There\'s a line at the bottom about how they valued it. I can read everything Pike\'s ever written, and I can\'t read that." She turns the page to the light. "The count over it I can read. That one\'s yours."' },
+        { if: F('nb_shale_sold'), text: '"Protection." She taps the paper without looking at it. "The town\'s paper with the guild, settled: the Dry Well\'s loan, the water they\'ve sold us on credit, Pike\'s rate since the spring. The office and the cell to the guild, and their hands on my street. A pension for me, paid at his counter every month, for doing nothing, which I\'m told I\'ll get used to." A breath. "There\'s a line at the bottom about how they valued it. I can read everything Pike\'s ever written, and I can\'t read that." She turns the page to the light. "The count over it I can read. The tank, to the bucket. How many rifles, and how many of them can shoot. How many children. Somebody sat in my town and drank with us, and sold them that, and it\'s right."' },
+        { text: '"Protection." She taps the paper without looking at it. "The town\'s paper with the guild, settled: the Dry Well\'s loan, the water they\'ve sold us on credit, Pike\'s rate since the spring. The office and the cell to the guild, and their hands on my street. A pension for me, paid at his counter every month, for doing nothing, which I\'m told I\'ll get used to." A breath. "There\'s a line at the bottom about how they valued it. I can read everything Pike\'s ever written, and I can\'t read that."' },
+      ],
       again: '"The line at the bottom," Ada says. "Ask him what it means. He\'ll tell you, at the rate."',
       effects: [{ learn: 'a3_buyout_read' }],
       options: [{ text: '(Go on.)', next: 'desk' }],
@@ -306,7 +310,7 @@ export const d_a3_ada: DialogueDef = {
       options: [{ text: '(Go on.)', next: 'desk' }],
     },
     page: {
-      text: '"I did say that." She takes it out of her shirt, where it has been since you gave it to her, folded small and soft as cloth. "Post nine-west. One traveller, westbound, confirmed." She stands and puts her hat on and goes out without the guild\'s paper. Through the window you watch her cross the street to Pike\'s counter at a walk, the whole street watching her do it. She is in there a long time. When she comes back she has the notice off her own door in one hand and the page in the other. "He\'s withdrawn it," she says. "As per. He\'d like his page back." She puts the notice in the stove, and the page back in her shirt. "He isn\'t getting it."',
+      text: '"I did say that." She takes it out of her shirt, where it has been since you gave it to her, folded small and soft as cloth. "Post nine-south. One traveller, southbound, confirmed." She stands and puts her hat on and goes out without the guild\'s paper. Through the window you watch her cross the street to Pike\'s counter at a walk, the whole street watching her do it. She is in there a long time. When she comes back she has the notice off her own door in one hand and the page in the other. "He\'s withdrawn it," she says. "As per. He\'d like his page back." She puts the notice in the stove, and the page back in her shirt. "He isn\'t getting it."',
       again: 'The page back in her shirt, and the notice in the stove.',
       effects: STAYS('exposed', 'Ada Vey laid Post Nine\'s ledger page on Pike\'s counter, and the guild withdrew its contract on Shale.', [{ memory: { npc: PIKE, tag: 'a3_page', valence: -30, strength: 100 } }, { rep: { faction: 'tollmen', respect: -10 } }]),
       interject: [{ companion: WREN, text: '"That\'s how you use a page," Wren says. "You walk it across the street in daylight."', effects: [A(WREN, 5)] }, { companion: ILYA, text: 'Ilya watches her come back across the street. "Right," he says, and this time it sounds like something else.', effects: [A(ILYA, 5)] }],
@@ -369,7 +373,7 @@ export const d_a3_ada: DialogueDef = {
       options: [{ id: 'a3sa.kept.more', text: '(Something else.)', next: 'again' }, bye],
     },
     resigned: {
-      text: '"Pensioner," Ada says from her step, before you can ask. "Paid at his counter, every month, for doing nothing. I\'m told I\'ll get used to it." She doesn\'t look at the office behind her, or at the man at her desk. "Don\'t stand there feeling sorry, {name}. You told me to sign and I signed. Noted."',
+      text: '"Pensioner," Ada says, before you can ask. "Paid at his counter, every month, for doing nothing. I\'m told I\'ll get used to it." She doesn\'t look over at the office, or at the man at her desk in it. "Don\'t stand there feeling sorry, {name}. You told me to sign and I signed. Noted."',
       again: '"Noted," Ada says, from her step.',
       options: [bye],
     },
@@ -581,7 +585,7 @@ export const d_a3_mags: DialogueDef = {
         { if: F('a3_mags', 'told'), text: '"I told her," Mags says. "She said noted. Thirty years, and she said noted." She pours you one anyway. "That\'s on the house."' },
         { if: F('a3_mags', 'exposed'), text: '"You told her." Mags puts the glass down. "Course you did. Somebody had to, and it was never going to be me." She pours. "Drink?"' },
         { if: F('a3_mags', 'kept'), text: '"Our secret, love," Mags says, and pours before you ask.' },
-        { text: '"Well, look at you." Mags doesn\'t look at you. She is polishing the same glass she was polishing when you came in, and it was clean then. "Drink? It\'s on the house. Everything\'s on the house today, love. I\'ve decided."' },
+        { text: '"Well, look at you." Mags doesn\'t look at you. She is frowning at a glass she polished before you came in, and it was clean then. "Drink? It\'s on the house. Everything\'s on the house today, love. I\'ve decided."' },
       ],
       again: '"Anything else, love?"',
       effects: [...BUYOUT_DUE, { set: 'sh_mags_met' }],
@@ -667,7 +671,7 @@ export const d_a3_mags: DialogueDef = {
       options: [{ id: 'a3sm.after.menu', text: 'Let\'s see what you\'ve got.', next: 'menu' }, bye],
     },
     down: {
-      text: '"Not now, love!" Mags is behind the bar with Nell pulled down beside her and the bottle she keeps for emergencies in her other hand, by the neck.',
+      text: '"Not now, love!" Mags has put herself between the street and Nell, and the bottle she keeps for emergencies is out from under the bar.',
       again: '"Not now!"',
       options: [{ text: '(Leave.)', exit: true }],
     },
@@ -703,7 +707,7 @@ export const d_a3_hands: DialogueDef = {
   ],
   nodes: {
     door: {
-      text: '"Afternoon." The older of the two guild hands at the sheriff\'s door touches his hat. He wears a guild coat faded to the colour of the road and holds a shotgun the way a man holds a broom. "Esko Harth, post nine-west, and that\'s Tamar Quaid. We\'re witnesses. When the sheriff makes her mark, we see the office kept." The woman with him says nothing. She is counting the militia on the street, and from her face she has counted them before. "Nobody\'s going anywhere," Harth says. "That\'s the job."',
+      text: '"Afternoon." The older of the two guild hands at the sheriff\'s door touches his hat. He wears a guild coat faded to the colour of the road and looks at his shotgun, against the wall, the way a man looks at a broom. "Esko Harth, post nine-south, and that\'s Tamar Quaid. We\'re witnesses. When the sheriff makes her mark, we see the office kept." The woman with him says nothing. She is counting the militia on the street, and from her face she has counted them before. "Nobody\'s going anywhere," Harth says. "That\'s the job."',
       again: '"Still witnesses," Harth says. "Still nobody going anywhere."',
       effects: BUYOUT_DUE,
       options: [
@@ -767,7 +771,7 @@ export const d_a3_hands: DialogueDef = {
     hostile: { text: 'The guild\'s hands are past talking.', again: 'Past talking.', options: [{ text: '(Nothing.)', exit: true }] },
     office: {
       text: [
-        { if: F('a3_shale', 'company'), text: '"The office is kept," Harth says from the sheriff\'s chair, his hat on her desk. "As per. You want something filed, it goes through the post." He does not seem to enjoy saying it, or not to.' },
+        { if: F('a3_shale', 'company'), text: '"The office is kept," Harth says from behind the sheriff\'s desk, his hat on it. "As per. You want something filed, it goes through the post." He does not seem to enjoy saying it, or not to.' },
         { text: 'Nobody is keeping the door.' },
       ],
       again: '"Through the post," Harth says.',
@@ -801,7 +805,7 @@ const AFTER_NODES: Record<string, NodeDef> = {
     text: 'Pike comes out of the post when the street is quiet and takes his notice down off her door himself, four nails and all. "No witnesses, no possession," he says, to nobody. "As per." He goes back in. The guild sends no more hands to Shale.',
     again: 'Four nails in the sheriff\'s door.',
     effects: [{ set: 'a3_sh_after' }, ...STAYS('put_off', 'I put the guild\'s hands off Shale\'s street with the militia, and Ada Vey kept the star.', [{ memory: { npc: PIKE, tag: 'a3_put_off', valence: -30, strength: 100 } }])],
-    interject: [{ companion: NINE, text: '"Two dead for a contract that would have executed on a signature," Nine says. "The record will enter it as a breach of the peace. I will enter it as a cost."', effects: [A(NINE, -3)] }],
+    interject: [{ companion: NINE, if: NOT(ALL({ dead: ESKO }, { dead: TAMAR })), text: '"Two people put down in a street for a contract that would have executed on a signature," Nine says. "The record will enter it as a breach of the peace. I will enter it as a cost."', effects: [A(NINE, -3)] }, { companion: NINE, if: ALL({ dead: ESKO }, { dead: TAMAR }), text: '"Two dead for a contract that would have executed on a signature," Nine says. "The record will enter it as a breach of the peace. I will enter it as a cost."', effects: [A(NINE, -3)] }],
     options: [{ text: '(Go on.)', exit: true }],
   },
   fell_free: {
@@ -851,7 +855,7 @@ export const d_a3_street: DialogueDef = {
 
 const ISSA_RIDE = mix([
   [{ if: DRILLED, t: 'Nine rifles that shoot, and they\'d all be in that street if she said the word.' }, { t: 'Four that shoot. Five that hold a rifle the right way round.' }],
-], (rifles) => `"You've seen the door." Issa Lind doesn't stop cleaning the rifle. "She hasn't signed. She hasn't said she won't. ${rifles} She won't say it." She sights down the barrel at nothing. "Nine years and she's never once said the word."`);
+], (rifles) => `"You've seen the door." Issa Lind doesn't stop scraping the gun oil out from under her nails. "She hasn't signed. She hasn't said she won't. ${rifles} She won't say it." She squints down her own thumb at nothing, the way you sight a rifle. "Nine years and she's never once said the word."`);
 
 export const d_a3_militia: DialogueDef = {
   id: 'd_a3_militia', owner: ISSA,
@@ -908,7 +912,7 @@ export const d_a3_jonah: DialogueDef = {
   nodes: {
     ...d_sh_jonah.nodes,
     ride: {
-      text: '"{name}." He has stopped saying sir or ma\'am to you; he says your name now, as if he has been practising. He is on the office step with his books shut on his knee, which you have never seen. "She hasn\'t signed it. She keeps picking up the pen." He looks at the door behind him. "I told her I\'m not going anywhere. I don\'t think she heard me. I don\'t think she wants to."',
+      text: '"{name}." He has stopped saying sir or ma\'am to you; he says your name now, as if he has been practising. He has not got a book with him, which you have never seen. "She hasn\'t signed it. She keeps picking up the pen." He looks across at the office. "I told her I\'m not going anywhere. I don\'t think she heard me. I don\'t think she wants to."',
       again: '"Still on the step," Jonah says.',
       effects: BUYOUT_DUE,
       options: [
@@ -925,7 +929,7 @@ export const d_a3_jonah: DialogueDef = {
       text: [
         { if: F('ks_ada', 'resigns'), text: '"I gave the guild my badge," Jonah says. "They gave me a receipt for it." He shows you. "I kept the books."' },
         { if: F('a3_shale', 'dogs'), text: '"The Dogs have the office," Jonah says. "I have the step. I\'m not giving them the step."' },
-        { text: '"Still deputy," Jonah says. "Still reading." He holds up a book: it is a book about law, very old, with most of the pages. "Somebody has to know what it says."' },
+        { text: '"Still deputy," Jonah says. "Still reading." He tells you the name of it: it is a book about law, very old, with most of the pages. "Somebody has to know what it says."' },
       ],
       again: '"Still here," Jonah says.',
       options: [bye],
@@ -985,8 +989,8 @@ export const d_a3_dogs: DialogueDef = {
   nodes: {
     door: {
       text: [
-        { if: VASHA, text: '"Office is Kade\'s." The Dog on the sheriff\'s bench doesn\'t get up. "Water\'s the tithe. Twice a year, every year, and nobody has to be shot about it. Kade says that\'s protection." He grins. "Guild pays us to say it, too."' },
-        { text: '"Office is the pack\'s." The Dog on the sheriff\'s bench doesn\'t get up. "Water\'s the tithe. Twice a year, every year, and nobody has to be shot about it. That\'s protection." He grins. "Guild pays us to say it, too."' },
+        { if: VASHA, text: '"Office is Kade\'s." The Dog in the sheriff\'s doorway doesn\'t move out of it. "Water\'s the tithe. Twice a year, every year, and nobody has to be shot about it. Kade says that\'s protection." He grins. "Guild pays us to say it, too."' },
+        { text: '"Office is the pack\'s." The Dog in the sheriff\'s doorway doesn\'t move out of it. "Water\'s the tithe. Twice a year, every year, and nobody has to be shot about it. That\'s protection." He grins. "Guild pays us to say it, too."' },
       ],
       again: '"Twice a year," the Dog says. "Every year."',
       options: [bye],

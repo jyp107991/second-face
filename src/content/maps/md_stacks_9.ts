@@ -523,7 +523,7 @@ export const md_stacks_9: MapDef = {
     {
       x: 21,
       y: 17,
-      w: 2,
+      w: 1,
       h: 3,
       to: {
         location: "md_stacks",
@@ -532,9 +532,9 @@ export const md_stacks_9: MapDef = {
       label: "Down: nine floors to the lobby"
     },
     {
-      x: 24,
+      x: 26,
       y: 17,
-      w: 2,
+      w: 1,
       h: 3,
       to: {
         location: "md_stacks_roof",
@@ -605,8 +605,8 @@ export const md_stacks_9: MapDef = {
       y: 10
     },
     corr_lean: {
-      x: 9,
-      y: 10
+      x: 10,
+      y: 9
     },
     corr_e: {
       x: 40,
@@ -716,10 +716,11 @@ export const md_stacks_9: MapDef = {
         "corr_w"
       ],
       barks: [
-        "Nine's dry. Twelve's pumping. Same every night.",
-        "Gudrun says the committee's meeting. Gudrun's been saying.",
-        "Ulla hears the lifts. Ulla hears everything that's stopped.",
-        "9-14's been empty since the Ostrows went to the Ring."
+        "Don't sit down. You'll live here.",
+        "Who's cooking that?",
+        "Your turn for the laundry.",
+        "The shaft's warm. It's always warm.",
+        "That's him, back without his hat."
       ]
     }
   ],

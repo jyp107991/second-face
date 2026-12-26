@@ -39,7 +39,7 @@ export const rc_halt_w: MapDef = {
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
-    "RddddddddddddddddddddddddddddddddddddddddddddddR",
+    "RdddddddddddddddddddddddddddddddggggggggggggggdR",
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
     "RddddddddddddddddddddddddddddddddddddddddddddddR",
     "RRRRRRRRRRRRRRRRRRRRRRRRddRRRRRRRRRRRRRRRRRRRRRR"
@@ -162,7 +162,8 @@ export const rc_halt_w: MapDef = {
     {
       kind: "locker",
       x: 26,
-      y: 6
+      y: 6,
+      id: "rc_hw_locker"
     },
     {
       kind: "cot",
@@ -238,7 +239,14 @@ export const rc_halt_w: MapDef = {
     {
       kind: "crate",
       x: 43,
-      y: 26
+      y: 26,
+      id: "rc_hw_crate"
+    },
+    {
+      kind: "debris",
+      x: 37,
+      y: 31,
+      id: "rc_hw_ballast"
     },
     {
       kind: "sign",
@@ -261,6 +269,12 @@ export const rc_halt_w: MapDef = {
       kind: "rock",
       x: 6,
       y: 32
+    },
+    {
+      kind: "sign",
+      x: 18,
+      y: 12,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -395,6 +409,14 @@ export const rc_halt_w: MapDef = {
     rc_hw_south: {
       dialogue: "d_rc_south",
       name: "The track south"
+    },
+    rc_hw_ballast: {
+      dialogue: "d_sq_ballast",
+      name: "Number Two Road"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_west_halt",
+      name: "The ticket window"
     }
   },
   spots: {
@@ -486,26 +508,60 @@ export const rc_halt_w: MapDef = {
       if: {
         all: [
           {
-            not: {
-              dead: "npc_rc_02"
-            }
+            all: [
+              {
+                not: {
+                  dead: "npc_rc_02"
+                }
+              },
+              {
+                not: {
+                  flag: "rc_chela",
+                  eq: "off"
+                }
+              },
+              {
+                not: {
+                  flag: "rc_chela",
+                  eq: "stocks"
+                }
+              }
+            ]
           },
           {
             not: {
-              flag: "rc_chela",
-              eq: "off"
-            }
-          },
-          {
-            not: {
-              flag: "rc_chela",
-              eq: "stocks"
-            }
-          },
-          {
-            not: {
-              flag: "rc_chela",
-              eq: "dead"
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                },
+                {
+                  flag: "ln_came_halts"
+                },
+                {
+                  not: {
+                    flag: "rc_kettle_fight"
+                  }
+                },
+                {
+                  not: {
+                    all: [
+                      {
+                        flag: "rc_kettle_run"
+                      },
+                      {
+                        not: {
+                          flag: "rc_bandits"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
             }
           }
         ]
@@ -542,16 +598,43 @@ export const rc_halt_w: MapDef = {
       x: 35,
       y: 15,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 5,
+          activity: "away"
+        }
+      ],
       if: {
-        any: [
+        all: [
           {
-            flag: "rc_stock",
-            eq: "bought"
+            any: [
+              {
+                flag: "rc_stock",
+                eq: "bought"
+              },
+              {
+                flag: "rc_stock",
+                eq: "forged"
+              }
+            ]
           },
           {
-            flag: "rc_stock",
-            eq: "forged"
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                },
+                {
+                  flag: "ln_came_twelve"
+                }
+              ]
+            }
           }
         ]
       }
@@ -561,7 +644,13 @@ export const rc_halt_w: MapDef = {
       x: 22,
       y: 15,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         any: [
           {
@@ -736,9 +825,10 @@ export const rc_halt_w: MapDef = {
         "south_pair_b"
       ],
       barks: [
-        "The through doesn't stop. Didn't blow, even.",
-        "Length money. Ask the guild where it went.",
-        "Bread's dear this week. Everything's dear."
+        "The through doesn't stop.",
+        "Bread's dear this week.",
+        "Put the flag up. Go on.",
+        "It might stop. You never know."
       ]
     },
     {
@@ -759,8 +849,10 @@ export const rc_halt_w: MapDef = {
         "platform_lean"
       ],
       barks: [
-        "Flag's up if you want the seven o'clock.",
-        "Openfield's a day south. They feed you if you dig."
+        "Is that smoke? Or is it dust?",
+        "Openfield's a day. They feed you.",
+        "My ticket says today.",
+        "I walked it, once."
       ]
     }
   ],
@@ -772,5 +864,43 @@ export const rc_halt_w: MapDef = {
     grade: 0.25,
     mood: "haze",
     sound: "wind"
+  },
+  containers: {
+    rc_hw_locker: {
+      name: "Signal Locker",
+      items: [
+        [
+          "a_38",
+          18
+        ],
+        [
+          "j_wiring",
+          2
+        ],
+        [
+          "c_tin",
+          1
+        ]
+      ],
+      tolls: 35,
+      lock: 40
+    },
+    rc_hw_crate: {
+      name: "Track Crate",
+      items: [
+        [
+          "j_scrap",
+          8
+        ],
+        [
+          "j_fuel",
+          1
+        ],
+        [
+          "t_repair",
+          1
+        ]
+      ]
+    }
   }
 };

@@ -16,7 +16,63 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 5. Render QA scripts (Playwright, node) are in the session scratchpad and may be gone — recreate from
    `tools/qa/` (committed copies, see §4) when needed.
 
-## 1. Where things stand (one paragraph)
+## 1a. NOW (2026-12-23): two lanes to v1 — read this first
+**Lane 1, the people (the motion gate).** `main` holds the official verdict: red, 720 failing cells of 55,845 (3,351 on 11-28, 1,172
+before batch 2), all of them in the fight; the everyday states are at 0. What is left, by state: the rifle's ready 171 (its line to the
+supporting hand, and the shoulders), the club's second blow for men 212, the bare fists 108, the rifle's hit 53, the rifle's throw 36, the
+rest under 30 each. **Next: the measure batch** (the owner's answers of 12-21 to how four things are read; it goes with the throw's mend
+and lands by LAND8, whose verdict comes from GitHub: running since 12-23 00:27Z on `wip/land8`), **then this branch into `main`, then
+batch 3**: 23 parts that can be switched on one by one, joined and compiled together on 12-23. Won so far: the rifle's hits and throw
+(720 to about 682), the men's club, the limbs of the dead, a lost pose, portraits, people's marks. On trial: the rifle's ready (some 280
+cells, the largest), the men's fists (108), the getting up, the women's club guard. Trials run on GitHub from `wip/pick-*` branches,
+which never merge: a trial is a test that measures one change on the whole cast.
+**After batch 3** the fight's states the gate does not yet judge join it with a baseline of their own (cover, other weapons in the crouch,
+what follows a throw, bare-hand kicks, lying down): the count will rise by over a thousand that day and then only fall.
+
+**Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
+(`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
+`main` when its Unity tests pass on GitHub. In it:
+- **The whole story can be finished** (P10, P11): a bot plays sixteen characters from the opening to the credits by the game's own
+  rules (`StoryWalk`, `PacingTests`), the endings are shown (slides, a photograph, credits), about 20 world events that could never happen now do
+  (their places were named as maps: Core `Here`). By the pacing table (sixteen simulated players, reading speed and minutes a fight
+  assumed, not measured on a person) one playthrough with two or three companions and their own stories is about 65 hours (62 to 68) with half the
+  ruins, thirty jobs and half the meetings on the road; the story and what it leads to alone, 47 (45 to 51).
+  Three things that held content back were mended on 12-22: nothing told the game that the party was at its fire (no companion's own story
+  could begin), nothing let the player put leads together (all 60 conclusions), and three scenes of the night belonged to people the game puts to bed
+  (`tests/reach.test.ts` holds all three).
+- **Every place is built** (P10): 39 places of the story, 16 rooms and halls inside them, 52 ruins (`PlaceBuilder`, `PlaceWorks`,
+  `PlaceCells`, `CityKit`, `RegionKit`). The generated prefabs are not committed: the app's build and `PlacesPlayTests` make what changed.
+  Their first pictures (2026-12-22) are not good enough: bare ground, flat concrete, nights near black, 86 of 272 views over 150 draw
+  calls, 14 markers nobody can walk to. `wip/dress` dresses, lights and thins them, place by place (worked groups in place of strewn
+  things). On 12-23 59 of its 67 tests passed; two of the rest are its own (shadows at the feet, the light a sneaker hides in) and are being
+  mended before it is merged. The story's places (`wip/camps`) come in the same way: deep water closed, fords built, the fallen searched.
+- **Systems that did nothing until now** (P12): levels can be spent (the character page), all perks, masteries, traits and faction
+  ranks act, wounds and chems wear off, companions keep pace. A part of the perks needs files the gate covers and waits for a batch.
+- **The day goes on while the player walks** (72 real minutes a day, held in talks, pages and fights) and the weather is the regions' own;
+  until 2026-12-22 the clock stood and the sky was held clear.
+- **P12**: generated work, ruins with something in them, encounters on the road, sound and music everywhere, tips, credits.
+- **P13**: economy and every story fight balanced by simulation (`npm run econ`, `FightsTests`), saves that survive a cut-off write
+  (`Saves`), a record of what went wrong that the player can send (`RunRecord`, `Troubles`), clearer fight colours, an icon, one signing
+  key, a store bundle on demand, the old bodies left out of the app (`RetiredBodies`).
+
+**The story plays through in Unity** (`StoryPlayTests`, two plans in ten stretches, each played once by 12-23): five without a difference, the
+others with one to three, mostly the game's clock standing ten minutes behind (mended). All ten are to pass on one commit.
+
+**Quality** is kept in `docs/qa/v1.md`: each thing found, how bad, and where its mend stands. Both code reviews of 12-23 are worked in.
+
+**Left for v1**: the gate green; `wip/v1-int` proven in Unity and merged; the dressed places looked at; the profiler pass on a phone; the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS`); a full play-through by `docs/QA.md`; the tag.
+
+**The built app is played on an emulated phone** (`wip/phone`: `phone/play.sh`, `phone/taps.txt`; Android 35 and 36 on a server; it says
+whether the app works, not how fast it is). It takes an app built with `emulator` = true (a PC's processor). On 12-23, by OpenGL: title to character
+creation, 1,334 MB (1,994 the day before); by Vulkan (Android 16, the emulator's lavapipe): title, creation, the world, left and come back
+to, 1,171 MB. The emulator's own SwiftShader does not do for Vulkan: it cannot read our compressed pictures, and the app stands at its splash.
+
+**GitHub runs Unity** (`.github/workflows/android.yml`, by dispatch): `what` = tests, build or all; `filter` = Unity test names;
+`development` for the profiler; `package` = apk or store. The core's 848 tests run in `core.yml`.
+Every job signs in to the one Unity account, and a dozen at once are refused: start few at a time (jobs take turns and try again by themselves).
+
+## 1. Where the web game stood (one paragraph)
 Engine is substantial (render, iso camera, turn-based combat + AI, stats/perks/chrome with a surgery screen, inventory,
 dialogue, quests, world logic, local reputation/news/leads/events, scheduled events that wait for the player, settlement
 types, world-map travel with a moving camp, human figures with layered garments, equipment and chrome shown on the body,

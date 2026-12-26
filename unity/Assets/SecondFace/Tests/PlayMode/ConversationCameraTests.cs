@@ -24,8 +24,8 @@ namespace SecondFace.Tests
     /// </summary>
     public class ConversationCameraTests
     {
-        private const string PersonA = "Assets/SecondFace/Prefabs/people/player_m.prefab";   // the bases (P4.13: the cast models retired)
-        private const string PersonB = "Assets/SecondFace/Prefabs/people/player_f.prefab";
+        private const string PersonA = "Assets/SecondFace/People/Rocketbox/Male_Adult_04/Male_Adult_04.prefab";   // two of the cast
+        private const string PersonB = "Assets/SecondFace/People/Rocketbox/Business_Female_01/Business_Female_01.prefab";
         private readonly List<Object> _made = new();
         private T Made<T>(T o) where T : Object { _made.Add(o); return o; }
 
@@ -99,9 +99,25 @@ namespace SecondFace.Tests
                     Assert.That(vp.y, Is.InRange(0.15f, 0.9f), $"{shot}: {who.name} in frame");
                 }
                 var mid = cam.WorldToViewportPoint(shots.Subject);
-                Assert.That(mid.x, Is.EqualTo(shots.Frame * 0.5f).Within(0.08f), $"{shot}: centred in the free part");
+                Assert.That(mid.x, Is.EqualTo(shots.Frame * 0.5f).Within(0.02f), $"{shot}: centred in the free part");
                 Composite(cam, uiRt, name);
             }
+            // apart (across a road, before one has walked up): both still in the picture, along the view and across it
+            foreach (var to in new[] { new Vector3(0f, 0f, 7f), new Vector3(-7f, 0f, 0f), new Vector3(5f, 0f, 5f), new Vector3(-5f, 0f, 5f) })
+            {
+                other.position = to;
+                shots.Cut(ConversationCamera.Shot.TwoShot);
+                for (var i = 0; i < 90; i++) yield return null;
+                foreach (var who in new[] { player, other })
+                {
+                    var vp = cam.WorldToViewportPoint(ConversationCamera.Head(who));
+                    Assert.That(vp.x, Is.InRange(0.02f, shots.Frame), $"{to}: {who.name} left of the page");
+                    Assert.That(vp.y, Is.InRange(0.05f, 0.97f), $"{to}: {who.name} in frame");
+                }
+            }
+            other.position = new Vector3(0, 0, 1.4f);
+            shots.Cut(ConversationCamera.Shot.TwoShot);
+            for (var i = 0; i < 90; i++) yield return null;
             var open = cam.transform.position;
             // a wall where the view stood: it turns round or rises, and still looks down on them
             var wall = Made(GameObject.CreatePrimitive(PrimitiveType.Cube));

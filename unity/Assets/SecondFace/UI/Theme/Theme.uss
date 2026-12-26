@@ -10,10 +10,10 @@
     --paper-edge: #C9B994;
     --ink: #24201B;
     --ink-soft: #4B433A;
-    --pencil: #7C7266;
+    --pencil: #51483A;
     --rust: #A1402A;
     --ochre: #C48A2C;
-    --sage: #5D7354;
+    --sage: #50654A;
     --slate: #2E4A63;
     --plate: rgba(22, 19, 16, 0.78);
     --plate-text: #F2EADB;
@@ -155,6 +155,7 @@
 
 /* ---- the start card (TitleCard) ---- */
 .sf-title-card { background-color: rgba(14, 12, 9, 0.45); }
+.sf-title-card--start { background-color: rgb(14, 12, 9); }
 .sf-title-card__body { justify-content: center; align-items: center; }
 .sf-title-card__name {
     -unity-font-definition: url("../Fonts/Literata-SemiBold.asset");
@@ -206,12 +207,43 @@
 
 /* ---- the HUD (Hud.cs): plates over the world inside the safe area ---- */
 .sf-hud__area { flex-grow: 1; }
-.sf-hud__objective {
+.sf-hud__column {
     position: absolute;
     left: 20px;
     top: 20px;
-    max-width: 46%;
-    padding: 10px 18px 12px 18px;
+    max-width: 44%;
+    align-items: flex-start;
+}
+.sf-hud__objective { max-width: 100%; padding: 10px 18px 12px 18px; }
+/* what a place says as the player comes into it (PlaceCard.cs) */
+.sf-hud__place {
+    max-width: 100%;
+    min-height: 48px;
+    margin-top: 10px;
+    padding: 12px 18px;
+    border-left-width: 4px;
+    border-left-color: rgba(242, 234, 219, 0.4);
+}
+.sf-hud__place-text {
+    -unity-font-definition: url("../Fonts/Literata-Regular.asset");
+    font-size: var(--fs-24);
+    color: var(--plate-text);
+    white-space: normal;
+}
+.sf-hud__place-more { font-size: var(--fs-20); color: var(--plate-dim); margin-top: 6px; -unity-text-align: middle-right; }
+/* what somebody says in passing, over their head (BarkLabel.cs) */
+.sf-hud__bark {
+    position: absolute;
+    max-width: 320px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background-color: var(--plate);
+    -unity-font-definition: url("../Fonts/Literata-Italic.asset");
+    font-size: var(--fs-22);
+    color: var(--plate-text);
+    white-space: normal;
+    -unity-text-align: middle-center;
+    translate: -50% -100%;
 }
 .sf-hud__when {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
@@ -231,7 +263,7 @@
     position: absolute;
     right: 20px;
     top: 20px;
-    width: 360px;
+    width: 340px;
     height: 52px;
     background-color: var(--plate);
     border-radius: 6px;
@@ -274,12 +306,31 @@
     font-size: var(--fs-40);
     color: var(--plate-dim);
 }
+/* something to choose on their page (points, a perk): a mark on the portrait's corner */
+.sf-hud__mark {
+    position: absolute;
+    right: 0;
+    top: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
+    background-color: var(--ochre);
+    color: #16130F;
+    -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
+    font-size: var(--fs-26);
+    -unity-text-align: middle-center;
+    padding: 0;
+}
 .sf-hud__name {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-20);
     margin-top: 4px;
     color: var(--plate-text);
     -unity-text-align: upper-center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 .sf-hud__bar {
     align-self: stretch;
@@ -294,10 +345,10 @@
 
 .sf-hud__actions { position: absolute; right: 20px; bottom: 20px; flex-direction: row; }
 .sf-hud__action {
-    width: 100px;
+    min-width: 100px;
     height: 100px;
     margin: 0 0 0 12px;
-    padding: 0;
+    padding: 0 8px;
     border-width: 0;
     border-radius: 8px;
     background-color: var(--plate);
@@ -329,12 +380,12 @@
 .sf-radial--open .sf-radial__ring { scale: 1 1; opacity: 1; }
 .sf-radial__verb {
     position: absolute;
-    width: 104px;
-    height: 104px;
+    width: 116px;
+    height: 116px;
     margin: 0;
     padding: 0;
     border-width: 0;
-    border-radius: 52px;
+    border-radius: 58px;
     background-color: rgba(30, 26, 22, 0.95);
     color: var(--plate-text);
     align-items: center;
@@ -348,7 +399,11 @@
 .sf-radial__verb-label {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-20);
-    margin-top: 2px;
+    margin: 0;
+    padding: 0;
+    max-width: 112px;
+    white-space: normal;
+    -unity-text-align: middle-center;
     color: var(--plate-text);
 }
 .sf-radial__hub {
@@ -405,7 +460,22 @@
     white-space: normal;
     color: var(--ink);
 }
+.sf-dialogue__body { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .sf-dialogue__scroll { flex-grow: 1; flex-shrink: 1; }
+/* the page goes on below its foot (DialoguePanel.Below) */
+.sf-dialogue__below { position: absolute; left: 0; right: 0; bottom: 0; height: 64px; align-items: center; justify-content: flex-end; }
+.sf-dialogue__more {
+    width: 128px;
+    height: 60px;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border-width: 0;
+    background-color: rgba(0, 0, 0, 0);
+    color: var(--ochre);
+}
+.sf-dialogue__more:enabled:hover { background-color: rgba(0, 0, 0, 0.05); }
 .sf-dialogue__scroll .unity-scroll-view__content-container { padding: 4px 24px 24px 24px; }
 .sf-dialogue__log { margin-bottom: 4px; }
 .sf-dialogue__logged-line {
@@ -502,7 +572,8 @@
     min-height: 72px;
 }
 .sf-notebook__tab {
-    min-height: 64px;
+    min-height: 72px;
+    min-width: 72px;
     margin: 0 8px 0 0;
     padding: 0 14px;
     border-width: 0;
@@ -558,8 +629,19 @@
     -unity-text-align: middle-left;
 }
 .sf-notebook__row--closed .sf-notebook__row-title { color: var(--pencil); }
+/* ---- the character's pages (P12): the notebook's, with numbers and steps ---- */
+.sf-you__standing { margin: 0 12px 10px 12px; }
+.sf-you__bar { height: 10px; margin-top: 8px; border-radius: 5px; background-color: var(--paper-edge); overflow: hidden; }
+.sf-you__fill { height: 100%; background-color: var(--ochre); }
+.sf-you__lit { color: var(--rust); -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); }
+.sf-you__line { flex-direction: row; align-items: center; align-self: stretch; }
+.sf-you__value { flex-shrink: 0; margin-left: 12px; -unity-text-align: middle-right; -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); }
+.sf-you__steps { flex-direction: row; margin: 16px 0 4px 0; }
+.sf-you__step { min-width: 88px; min-height: 80px; margin: 0 12px 0 0; }
+.sf-you__person { max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sf-notebook__row-sub {
     font-size: var(--fs-20);
+    white-space: normal;
     margin-top: 2px;
     color: var(--pencil);
     -unity-text-align: middle-left;
@@ -569,6 +651,7 @@
     font-size: var(--fs-24);
     color: var(--pencil);
     margin: 12px 4px;
+    white-space: normal;
 }
 .sf-notebook__title {
     -unity-font-definition: url("../Fonts/Literata-SemiBold.asset");
@@ -576,7 +659,7 @@
     color: var(--ink);
     white-space: normal;
 }
-.sf-notebook__sub { font-size: var(--fs-20); color: var(--pencil); margin-top: 4px; }
+.sf-notebook__sub { font-size: var(--fs-20); color: var(--pencil); margin-top: 4px; white-space: normal; }
 .sf-notebook__track { align-self: flex-start; margin: 14px 0 6px 0; }
 .sf-notebook__item { flex-direction: row; align-items: flex-start; margin-top: 12px; }
 .sf-notebook__box {
@@ -617,25 +700,26 @@
     margin: 0 16px 16px 16px;
     overflow: hidden;
     border-radius: 6px;
-    background-color: #CFC4AC;
+    background-color: #E6DABD;
 }
+.sf-map__edge { position: absolute; border-width: 3px; border-color: rgba(74, 58, 42, 0.75); background-color: #F1E8D2; }
 .sf-map__sheet { -unity-background-scale-mode: stretch-to-fill; }
 .sf-map__place {
-    width: 40px;
-    height: 40px;
-    translate: -20px -20px;
+    width: 64px;
+    height: 64px;
+    translate: -32px -32px;
     margin: 0;
     padding: 0;
     border-width: 0;
-    border-radius: 20px;
+    border-radius: 32px;
     background-color: rgba(0, 0, 0, 0);
 }
 .sf-map__place:enabled:hover { background-color: rgba(0, 0, 0, 0); }
 .sf-map__place:enabled:active { background-color: rgba(0, 0, 0, 0.08); }
 .sf-map__dot {
     position: absolute;
-    left: 11px;
-    top: 11px;
+    left: 23px;
+    top: 23px;
     width: 18px;
     height: 18px;
     border-radius: 9px;
@@ -643,12 +727,23 @@
     border-color: var(--paper);
     background-color: var(--ink);
 }
+.sf-map__ring {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 18px;
+    border-width: 4px;
+    border-color: var(--rust);
+}
+.sf-map__place--aim .sf-map__dot { background-color: var(--ochre); }
 .sf-map__place--here .sf-map__dot { background-color: var(--rust); }
-.sf-map__place--on .sf-map__dot { border-color: var(--ochre); width: 22px; height: 22px; left: 9px; top: 9px; border-radius: 11px; }
+.sf-map__place--on .sf-map__dot { border-color: var(--ochre); width: 22px; height: 22px; left: 21px; top: 21px; border-radius: 11px; }
 .sf-map__name {
     position: absolute;
-    left: 36px;
-    top: 4px;
+    left: 48px;
+    top: 16px;
     -unity-font-definition: url("../Fonts/Literata-SemiBold.asset");
     font-size: var(--fs-22);
     color: var(--ink);
@@ -656,6 +751,8 @@
     text-shadow: 0 0 4px rgba(238, 230, 211, 0.95);
 }
 .sf-map__you { width: 40px; height: 40px; translate: -20px -20px; }
+.sf-map__mark { padding: 0; }
+.sf-map__hint { font-size: var(--fs-20); color: var(--plate-dim); margin-left: 24px; white-space: normal; flex-shrink: 1; }
 .sf-map__card {
     position: absolute;
     left: 16px;
@@ -693,7 +790,9 @@
 .sf-cell:enabled:active { background-color: var(--paper-deep); }
 .sf-cell--on { border-width: 3px; border-color: var(--ochre); padding: 8px; }
 .sf-cell--empty { background-color: rgba(244, 238, 223, 0.35); border-color: rgba(201, 185, 148, 0.7); }
-.sf-cell--dim { opacity: 0.45; }
+/* (what they do not deal in: the thing is faint, how many there are stays readable) */
+.sf-cell--dim { background-color: rgba(244, 238, 223, 0.35); }
+.sf-cell--dim .sf-glyph, .sf-cell--dim .sf-cell__cond { opacity: 0.45; }
 .sf-cell .sf-glyph { flex-grow: 1; }
 .sf-cell__qty {
     position: absolute;
@@ -727,15 +826,17 @@
     border-bottom-width: 1px;
     border-color: rgba(201, 185, 148, 0.6);
 }
-.sf-stat__label { width: 40%; font-size: var(--fs-21); color: var(--pencil); }
+.sf-stat__label { flex-grow: 1; flex-shrink: 1; white-space: normal; font-size: var(--fs-21); color: var(--pencil); }
 .sf-stat__value {
-    flex-grow: 1;
-    flex-shrink: 1;
+    /* the number is never cut: the words before it give way */
+    flex-grow: 0;
+    flex-shrink: 0;
+    margin-left: 10px;
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-22);
     color: var(--ink);
 }
-.sf-stat__delta { min-width: 92px; font-size: var(--fs-20); -unity-text-align: middle-right; }
+.sf-stat__delta { flex-shrink: 0; margin-left: 8px; font-size: var(--fs-20); -unity-text-align: middle-right; }
 .sf-stat__delta--better { color: var(--sage); }
 .sf-stat__delta--worse { color: var(--rust); }
 
@@ -924,7 +1025,7 @@
 .sf-barter__line--sell .sf-barter__line-dir { color: #9DB38F; }
 .sf-barter__less {
     min-width: 72px;
-    min-height: 64px;
+    min-height: 72px;
     width: 72px;
     padding: 0;
     font-size: var(--fs-30);
@@ -958,7 +1059,7 @@
     color: var(--paper);
 }
 .sf-barter__pill--unmet { background-color: rgba(0, 0, 0, 0); border-width: 2px; border-color: #E07A5F; color: #E07A5F; }
-.sf-barter__pill--spent { opacity: 0.5; }
+.sf-barter__pill--spent { background-color: rgba(0, 0, 0, 0); border-width: 2px; border-color: var(--plate-dim); color: var(--plate-dim); }
 .sf-barter__terms { font-size: var(--fs-18); color: var(--plate-dim); white-space: normal; margin-top: 4px; }
 .sf-barter__buttons { flex-direction: row; flex-shrink: 0; margin: 8px -5px 0 -5px; }
 .sf-barter__buttons .sf-button { flex-grow: 1; flex-basis: 0; margin: 0 5px; padding: 0 10px; }
@@ -1006,7 +1107,7 @@
     border-color: var(--paper-edge);
 }
 .sf-creation__tab {
-    min-height: 64px;
+    min-height: 72px;
     margin: 0 4px 0 0;
     padding: 0 12px;
     border-width: 0;
@@ -1062,8 +1163,8 @@
     color: var(--ink);
     white-space: normal;
 }
-.sf-creation__choice-sub { font-size: var(--fs-18); color: var(--pencil); white-space: normal; margin-top: 2px; }
-.sf-creation__chip { min-height: 56px; min-width: 0; padding: 4px 12px; margin: 0 8px 8px 0; }
+.sf-creation__choice-sub { font-size: var(--fs-20); color: var(--pencil); white-space: normal; margin-top: 2px; -unity-text-align: upper-left; }
+.sf-creation__chip { min-height: 72px; min-width: 72px; padding: 4px 12px; margin: 0 8px 8px 0; }
 .sf-creation__chip.sf-creation__choice--on { padding: 3px 11px; }
 .sf-creation__action { margin: 0 10px 10px 0; }
 .sf-creation__begin { min-width: 260px; background-color: var(--ochre); color: var(--ink); }
@@ -1082,6 +1183,7 @@
 }
 .sf-creation__slider { margin: 6px 0 4px 0; }
 .sf-creation__slider-label { font-size: var(--fs-21); color: var(--ink-soft); margin: 4px 0 0 0; }
+.sf-creation__index { margin: 0 14px 10px 4px; }
 .sf-creation__slider-bar { margin: 0; min-height: 56px; }
 .sf-creation__slider-bar .unity-base-slider__tracker {
     height: 6px;
@@ -1101,15 +1203,15 @@
 }
 .sf-creation__swatches { margin-bottom: 4px; }
 .sf-creation__swatch {
-    width: 64px;
-    height: 64px;
-    min-width: 64px;
-    min-height: 64px;
+    width: 72px;
+    height: 72px;
+    min-width: 72px;
+    min-height: 72px;
     margin: 0 10px 8px 0;
     padding: 0;
     border-width: 2px;
     border-color: rgba(36, 32, 27, 0.25);
-    border-radius: 32px;
+    border-radius: 36px;
 }
 .sf-creation__swatch--on { border-width: 4px; border-color: var(--ochre); }
 .sf-creation__attr { flex-direction: row; align-items: center; flex-wrap: nowrap; min-height: 80px; border-bottom-width: 1px; border-color: rgba(201, 185, 148, 0.6); }
@@ -1127,6 +1229,15 @@
 
 /* ---- the title (TitleScreen.cs): a dark band down the left, the world behind ---- */
 .sf-start { flex-direction: row; }
+.sf-start__cover {
+    position: absolute;
+    left: 0; right: 0; top: 0; bottom: 0;
+    background-color: rgb(14, 12, 9);
+    transition-property: opacity;
+    transition-duration: 1.4s;
+    transition-timing-function: ease-in-out;
+}
+.sf-start__cover--clear { opacity: 0; }
 .sf-start__band {
     width: 44%;
     flex-grow: 0;
@@ -1163,7 +1274,7 @@
 .sf-start__choice:enabled:hover { background-color: rgba(242, 234, 219, 0.08); border-color: var(--ochre); }
 .sf-start__choice:enabled:active { background-color: rgba(242, 234, 219, 0.16); }
 .sf-start__choice:enabled:focus { border-color: var(--ochre); }
-.sf-start__choice:disabled { opacity: 0.4; }
+.sf-start__choice:disabled { opacity: 0.4; background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
 .sf-start__choice-text {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-32);
@@ -1171,6 +1282,10 @@
     color: var(--plate-text);
 }
 .sf-start__choice-sub { font-size: var(--fs-21); color: var(--plate-dim); margin-top: 2px; white-space: normal; }
+.sf-start__stopped { flex-direction: row; align-items: center; flex-wrap: wrap; margin-top: 26px; padding-left: 14px; border-left-width: 3px; border-color: var(--ochre); }
+.sf-start__stopped .sf-button--quiet { color: var(--plate-text); border-color: var(--plate-dim); }
+.sf-start__stopped .sf-button--quiet:enabled:hover { background-color: rgba(255, 255, 255, 0.06); }
+.sf-start__stopped-text { font-size: var(--fs-21); color: var(--plate-text); margin-right: 18px; white-space: normal; }
 .sf-start__status {
     position: absolute;
     left: 56px;
@@ -1211,7 +1326,7 @@
 .sf-pause__choice:enabled:hover { background-color: rgba(242, 234, 219, 0.14); }
 .sf-pause__choice:enabled:active { background-color: rgba(242, 234, 219, 0.22); }
 .sf-pause__choice:enabled:focus { border-width: 3px; border-color: var(--ochre); }
-.sf-pause__choice:disabled { opacity: 0.4; }
+.sf-pause__choice:disabled { opacity: 0.4; background-color: rgba(0, 0, 0, 0); border-color: rgba(0, 0, 0, 0); }
 
 /* ---- a question (ConfirmScreen) ---- */
 .sf-confirm__row { flex-direction: row; justify-content: flex-end; margin-top: 22px; }
@@ -1298,13 +1413,38 @@
 .sf-hud__note {
     position: absolute;
     top: 20px;
-    left: 38%;
-    right: 38%;
+    left: 46%;
+    right: 30%;
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-22);
     color: var(--plate-text);
+    white-space: normal;
     -unity-text-align: middle-center;
 }
+
+.sf-hud--fight .sf-hud__note { top: 156px; left: 30%; right: 30%; }
+
+/* ---- a one-time tip (TipCard.cs, P12): a plate at the top, off the page while people talk ---- */
+.sf-tip {
+    position: absolute;
+    top: 124px;   /* under the compass and a note of two lines */
+    left: 56%;   /* beside the eye, at 20:9 and at 16:9 */
+    right: 96px;   /* and the menu's button */
+    min-height: 80px;
+    padding: 14px 22px;
+    justify-content: center;
+    border-left-width: 4px;
+    border-left-color: var(--ochre);
+}
+.sf-tip--talk { top: 84px; left: 2%; right: 62%; }
+.sf-tip--fight { top: 236px; left: 20px; right: 62%; }
+.sf-tip__text { font-size: var(--fs-24); color: var(--plate-text); white-space: normal; -unity-text-align: middle-left; }
+
+/* ---- the credits (CreditsScreen.cs, P12) ---- */
+.sf-credits__who { -unity-font-definition: url("../Fonts/Literata-SemiBold.asset"); font-size: var(--fs-24); color: var(--ink); white-space: normal; margin-top: 12px; }
+.sf-credits__what { -unity-font-definition: url("../Fonts/Literata-Regular.asset"); font-size: var(--fs-22); color: var(--ink-soft); white-space: normal; }
+.sf-credits__terms { font-size: var(--fs-20); color: var(--pencil); white-space: normal; }
+.sf-credits__thanks { -unity-font-definition: url("../Fonts/Literata-Italic.asset"); font-size: var(--fs-24); color: var(--ink); white-space: normal; margin: 28px 0 20px 0; }
 
 /* ---- the sneak (Hud.Watched, P6.3): the button lit while sneaking; an eye that fills as the people about notice ---- */
 .sf-hud__action.sf-hud__action--on { background-color: rgba(196, 138, 44, 0.42); }
@@ -1312,7 +1452,7 @@
 .sf-hud__action.sf-hud__action--on:enabled:focus { background-color: rgba(196, 138, 44, 0.42); }
 .sf-hud__eye {
     position: absolute;
-    top: 76px;
+    top: 124px;
     left: 46%;
     right: 46%;
     min-width: 96px;
@@ -1370,8 +1510,8 @@
 .sf-photo__scroll .unity-scroll-view__content-container > * { flex-shrink: 0; }
 .sf-photo__chips { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; }
 .sf-photo__chip {
-    min-height: 52px;
-    min-width: 0;
+    min-height: 66px;
+    min-width: 66px;
     margin: 0 6px 6px 0;
     padding: 0 12px;
     border-width: 2px;
@@ -1541,11 +1681,12 @@
 /* ---- the fight's HUD (CombatHud; COMBAT.md B2-B11): the turn order as portraits under the top row, health and marks over
    heads, numbers that float up, the shot card on the right, a card over a previewed point, the AP as pips with the
    log over the turn's actions (two rows of four, where the walkabout's cluster stands), a banner, the end in words ---- */
+/* (the objective gives way in a fight, Hud.Fighting: the order has the top of the screen up to the compass) */
 .sf-combat__order {
     position: absolute;
-    top: 84px;
-    left: 22%;
-    right: 22%;
+    top: 20px;
+    left: 20px;
+    right: 400px;
     flex-direction: row;
     justify-content: center;
     align-items: flex-start;
@@ -1565,6 +1706,9 @@
 .sf-combat__chip--current { scale: 1.12 1.12; border-width: 3px; background-color: rgba(40, 33, 24, 0.94); }
 .sf-combat__chip--down { opacity: 0.35; }
 .sf-combat__chip--next-round { margin-left: 18px; }
+.sf-combat__order--many .sf-combat__chip { width: 56px; margin: 0 3px; }
+.sf-combat__order--many .sf-combat__face { width: 44px; height: 44px; }
+.sf-combat__order--many .sf-combat__chip--next-round { margin-left: 12px; }
 .sf-combat__face {
     width: 58px;
     height: 58px;
@@ -1719,26 +1863,84 @@
 
 /* the turn's actions: two rows of four, 100 units each (B10) */
 .sf-combat__actions { position: absolute; right: 20px; bottom: 20px; flex-direction: column; align-items: flex-end; }
-.sf-combat__actions:disabled { opacity: 0.5; }
+.sf-combat__actions:disabled { opacity: 0.6; }
 .sf-combat__action-row { flex-direction: row; justify-content: flex-end; margin-top: 10px; }
-.sf-combat__action:disabled { opacity: 0.4; }
-.sf-combat__action-note {
-    position: absolute;
-    bottom: 4px;
-    left: 0;
-    right: 0;
-    font-size: var(--fs-16);
-    color: var(--plate-dim);
-    -unity-text-align: middle-center;
-}
-.sf-combat__action .sf-hud__action-label { margin-bottom: 14px; }
+/* (a button that is off keeps its own dark plate: the theme's own is a light grey, on which the pale words were not to be read) */
+.sf-combat__action:disabled { opacity: 0.55; background-color: var(--plate); color: var(--plate-text); }
+/* (under the label and as wide as it needs, the button with it: laid over the button until 2026-12-22, it ran over the label and the next one) */
+.sf-combat__action-note { margin: 0; padding: 0; font-size: var(--fs-16); color: var(--plate-dim); -unity-text-align: middle-center; }
+.sf-combat__action .sf-hud__action-label { margin: 0; padding: 0; }
 .sf-combat__action--armed { background-color: rgba(161, 64, 42, 0.92); border-width: 3px; border-color: #FFB13B; }
 .sf-combat__action--armed:enabled:hover { background-color: rgba(181, 80, 47, 0.95); }
+
+/* the implants (C8): their button beside the actions, only for whoever has one to use; the panel of them over it; the Drift on the plate */
+.sf-combat__bionics { position: absolute; right: 480px; bottom: 20px; margin: 0; border-bottom-width: 3px; border-color: #59D9FF; }
+.sf-combat__bionics .sf-icon { color: #59D9FF; }
+.sf-combat__bionics-panel {
+    position: absolute;
+    right: 480px;
+    bottom: 132px;
+    width: 540px;
+    max-height: 350px;
+    padding: 8px 10px 0 10px;
+    border-left-width: 4px;
+    border-color: #59D9FF;
+}
+.sf-combat__bionic {
+    flex-direction: row;
+    align-items: center;
+    min-height: 84px;
+    margin: 0 0 8px 0;
+    padding: 6px 12px 8px 12px;
+    border-width: 0;
+    border-radius: 6px;
+    background-color: rgba(48, 42, 36, 0.92);
+    color: var(--plate-text);
+}
+.sf-combat__bionic:enabled:hover { background-color: rgba(62, 54, 46, 0.96); }
+.sf-combat__bionic:enabled:active { background-color: rgba(8, 7, 6, 0.95); }
+.sf-combat__bionic:enabled:focus { border-width: 3px; border-color: var(--ochre); }
+.sf-combat__bionic:disabled { opacity: 0.62; background-color: rgba(48, 42, 36, 0.92); color: var(--plate-text); }
+.sf-combat__bionic .sf-icon { color: #59D9FF; flex-shrink: 0; }
+.sf-combat__bionic-text { flex-grow: 1; flex-shrink: 1; margin-left: 12px; }
+.sf-combat__bionic-head { flex-direction: row; align-items: center; flex-wrap: wrap; }
+.sf-combat__bionic-name { -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); font-size: var(--fs-22); color: var(--plate-text); margin-right: 12px; }
+.sf-combat__bionic-cost { -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); font-size: var(--fs-18); color: #E0A645; margin-right: 12px; }
+.sf-combat__bionic-risk { font-size: var(--fs-18); color: var(--plate-dim); }
+.sf-combat__bionic-risk--on { -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); color: #FF8A70; }
+.sf-combat__bionic-risk--why { color: #F2C14E; }
+.sf-combat__bionic-does { font-size: var(--fs-18); margin-top: 2px; color: var(--plate-dim); white-space: normal; -unity-text-align: upper-left; }
+.sf-combat__drift { font-size: var(--fs-18); color: var(--plate-dim); }
+.sf-combat__drift--near { color: #F2C14E; }
+.sf-combat__drift--on { -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset"); color: #FF8A70; }
+.sf-combat__mark--heat { color: #FF8434; }
+
+/* threats out of view (B12): a mark at the edge toward each, its point turned to them */
+.sf-combat__edge {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    margin: 0;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+    border-width: 2px;
+    border-radius: 32px;
+    border-color: #F2C14E;
+    background-color: rgba(20, 17, 14, 0.9);
+    color: var(--plate-text);
+}
+.sf-combat__edge:enabled:active { background-color: rgba(48, 42, 36, 0.96); }
+.sf-combat__edge--watching { border-color: #E06A50; }
+.sf-combat__edge-arrow { position: absolute; left: -10px; top: -10px; color: #F2C14E; }
+.sf-combat__edge--watching .sf-combat__edge-arrow { color: #E06A50; }
+.sf-combat__edge-icon { color: var(--plate-text); }
+.sf-combat__edge-name { font-size: var(--fs-16); margin-top: -2px; color: var(--plate-text); -unity-text-align: middle-center; }
 
 /* a banner as a turn begins; the fight's end in words (B11) */
 .sf-combat__banner {
     position: absolute;
-    top: 200px;
+    top: 156px;
     left: 30%;
     right: 30%;
     align-items: center;
@@ -1766,10 +1968,40 @@
     -unity-text-align: middle-center;
 }
 .sf-combat__summary-body { font-size: var(--fs-24); margin-top: 8px; color: var(--plate-text); white-space: normal; -unity-text-align: upper-center; }
+/* the button by a won fight's result: what the fallen had */
+.sf-fallen {
+    position: absolute;
+    bottom: 150px;
+    left: 37%;
+    right: 37%;
+    height: 92px;
+    flex-direction: row;
+    margin: 0;
+    padding: 0 20px;
+    border-width: 0;
+    border-bottom-width: 3px;
+    border-color: #E0A645;
+    border-radius: 8px;
+    background-color: var(--plate);
+    color: var(--plate-text);
+    align-items: center;
+    justify-content: center;
+}
+.sf-fallen:enabled:hover { background-color: rgba(40, 35, 30, 0.86); }
+.sf-fallen:enabled:active { background-color: rgba(8, 7, 6, 0.9); }
+.sf-fallen:enabled:focus { border-width: 3px; border-color: var(--ochre); }
+.sf-fallen__label {
+    -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
+    font-size: var(--fs-26);
+    margin-left: 14px;
+    color: var(--plate-text);
+}
 .sf-radial__verb-note {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-16);
-    margin-top: 0;
+    margin: 0;
+    padding: 0;
+    -unity-text-align: middle-center;
     color: #E0A645;
 }
 
@@ -1861,6 +2093,7 @@
     margin-top: 2px;
 }
 .sf-surgery__gives { font-size: var(--fs-20); color: var(--slate); white-space: normal; margin-top: 4px; }
+.sf-surgery__does { margin-top: 2px; color: var(--ink-soft); }
 .sf-surgery__terms {
     -unity-font-definition: url("../Fonts/Barlow-SemiBold.asset");
     font-size: var(--fs-20);
@@ -1990,3 +2223,46 @@
     white-space: normal;
 }
 .sf-dust__rules { font-size: var(--fs-18); color: var(--pencil); white-space: normal; margin-top: 6px; flex-shrink: 0; }
+
+/* ---- the closing pages' pictures (StillScreen.cs): the last picture held over the world, and the dark between two ---- */
+.sf-still { background-color: rgba(0, 0, 0, 0); }
+.sf-still__last { -unity-background-scale-mode: scale-and-crop; }
+.sf-still__dark { background-color: #000000; }
+
+/* ---- a photograph just taken (PrintCard.cs): the flash, and the print laid crooked left of the conversation's page ---- */
+.sf-print { flex-direction: row; align-items: center; }
+.sf-print__paper {
+    width: 34%;
+    margin-left: 10%;
+    padding: 14px 14px 46px 14px;
+    background-color: #F1ECE0;
+    border-bottom-width: 2px;
+    border-bottom-color: #CFC7B4;
+    border-right-width: 1px;
+    border-right-color: #DCD5C4;
+    rotate: -3deg;
+}
+.sf-print__picture { width: 100%; }
+.sf-print__flash {
+    position: absolute;
+    left: 0; top: 0; right: 0; bottom: 0;
+    background-color: #FFFDF6;
+}
+
+/* ---- the fight in colours every eye tells apart (P13; the values are Core FightColours.Clear, FightColoursTests compares them) ---- */
+.sf-clear .sf-hud__fill { background-color: #6FB4E8; }
+.sf-clear .sf-hud__fill--low { background-color: #F2E6A0; }
+.sf-clear .sf-hud__fill--critical { background-color: #C2185B; }
+.sf-clear .sf-combat__float--hostile .sf-hud__fill { background-color: #D6452A; }
+.sf-clear .sf-combat__float--hostile .sf-hud__fill--critical { background-color: #6E1710; }
+.sf-clear .sf-combat__mark--cover { color: #8EC9F0; }
+.sf-clear .sf-combat__mark--flank { color: #FFD94A; }
+.sf-clear .sf-combat__mark--eye { color: #E0337F; }
+.sf-clear .sf-combat__mark--watch { color: #E0337F; }
+.sf-clear .sf-combat__mark--intent { color: #E0337F; }
+.sf-clear .sf-combat__shield { color: #8EC9F0; }
+.sf-clear .sf-combat__num--hit { color: #FFFFFF; }
+.sf-clear .sf-combat__num--crit { color: #FFC21A; }
+.sf-clear .sf-combat__num--heal { color: #58B4FF; }
+.sf-clear .sf-combat__reason--plus .sf-combat__reason-value { color: #7CC4FF; }
+.sf-clear .sf-combat__reason--minus .sf-combat__reason-value { color: #FF9A3D; }

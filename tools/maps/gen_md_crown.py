@@ -9,6 +9,7 @@ south-east; the parapet on the east edge with the whole city under it.
     python3 tools/maps/gen_md_crown.py
 """
 import json, os, re
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W, H = 64, 52
@@ -146,7 +147,7 @@ md_crown = {
         {'def': 'npc_cr_03', 'id': 'npc_cr_03_side', 'x': 29, 'y': 15, 'facing': 1, 'if': {'flag': 'cr_hall_open'}},
         {'def': 'npc_cr_01', 'x': 26, 'y': 7, 'facing': 2, 'if': {'not': {'flag': 'cr_celestine_dead'}}},
         {'def': 'npc_cr_10', 'x': 40, 'y': 11, 'facing': 3},
-        {'def': 'npc_cr_11', 'x': 43, 'y': 5, 'facing': 3, 'if': {'all': [{'not': {'flag': 'cr_concern', 'eq': 'exposed'}},
+        {'def': 'npc_cr_11', 'x': 43, 'y': 5, 'facing': 3, 'if': {'all': [{'not': {'flag': 'cr_concern', 'eq': 'exposed'}}, {'not': {'flag': 'cr_chair'}},
          # B6l: at the Spire's close as the Concern's officer from the Ledger's card (unless Director Soto came instead)
          {'not': {'all': [{'flag': 'a3_summoned'}, {'not': {'all': [{'flag': 'hc_soto_met'}, {'not': {'dead': 'npc_hc_02'}}]}}]}}]}},
         {'def': 'npc_cr_06', 'x': 38, 'y': 25, 'facing': 3},
@@ -164,7 +165,7 @@ md_crown = {
     'triggers': [
         {'id': 'arrive', 'x': 24, 'y': 42, 'w': 17, 'h': 8, 'text': 'The Crown\'s lift lobby. The car that costs nothing opens on tile that has been washed, a lens on a post with a green light under it, and two wardens whose grey is clean. Through the gate, light: real light, through glass, on leaves. Nobody here is in a hurry, which is the first thing money buys.', 'effects': [{'learn': 'seen_crown'}, {'set': 'md_crown_open'}, {'quest': 'q_cr_masque', 'start': True}]},
         {'id': 'terraces', 'x': 26, 'y': 33, 'w': 13, 'h': 8, 'if': {'flag': 'cr_entry'}, 'text': 'The terraces. Domes of old glass over a promenade of planters that are green all the way through, a pool that reflects a sky it does not have to share, and a hall at the end with its doors open on music. The air has no taste at all. People in clothes that have never been mended look at you the way the lens did, and decide, and go on.', 'effects': [{'learn': 'seen_terraces'}]},
-        {'id': 'forced', 'x': 30, 'y': 38, 'w': 5, 'h': 3, 'if': {'all': [{'not': {'flag': 'cr_entry'}}, {'dead': 'npc_cr_w1'}, {'dead': 'npc_cr_w2'}, {'dead': 'npc_cr_08'}]}, 'text': 'Through the gate over three wardens. Somewhere a bell has started that is not for dinner, and the people on the promenade are going indoors the way birds go off a field.', 'effects': [{'set': 'cr_entry', 'value': 'force'}, {'set': 'cr_alarm'}, {'learn': 'cr_forced'}, {'rep': {'faction': 'wardens', 'respect': -20, 'fear': 10}}, {'rep': {'faction': 'tenured', 'respect': -20, 'fear': 10}}, {'decision': {'id': 'cr_forced', 'text': 'You went into the Crown over its wardens.'}}, {'news': {'tag': 'cr_forced', 'text': 'somebody went up to the Crown over the lift wardens during the Masque', 'valence': -8, 'size': 8, 'at': 'meridian'}}]},
+        {'id': 'forced', 'x': 30, 'y': 38, 'w': 5, 'h': 3, 'if': {'all': [{'not': {'flag': 'cr_entry'}}, {'out': 'npc_cr_w1'}, {'out': 'npc_cr_w2'}, {'out': 'npc_cr_08'}]}, 'text': 'Through the gate past three wardens who could not hold it. Somewhere a bell has started that is not for dinner, and the people on the promenade are going indoors the way birds go off a field.', 'effects': [{'set': 'cr_entry', 'value': 'force'}, {'set': 'cr_alarm'}, {'learn': 'cr_forced'}, {'rep': {'faction': 'wardens', 'respect': -20, 'fear': 10}}, {'rep': {'faction': 'tenured', 'respect': -20, 'fear': 10}}, {'decision': {'id': 'cr_forced', 'text': 'I went into the Crown over its wardens.'}}, {'news': {'tag': 'cr_forced', 'text': 'somebody went up to the Crown over the lift wardens during the Masque', 'valence': -8, 'size': 8, 'at': 'meridian'}}]},
         {'id': 'hall', 'x': 19, 'y': 3, 'w': 27, 'h': 11, 'text': 'The Masque. A hall under the biggest dome, lit like noon at night, strings somewhere, and a hundred people in the Crown\'s season showing their faces to one another and to the lens over the door, which is the point of a Masque up here: everyone is seen. At the far end a lectern with the Committee\'s crest, and nobody at it yet.', 'effects': [{'learn': 'seen_masque'}]},
         {'id': 'studio', 'x': 46, 'y': 18, 'w': 15, 'h': 9, 'text': 'A studio: a chair in good light, a machine that hums, and the walls hung with portraits of people who look like the people on the promenade but better, older, finished. Under each a date that has not happened yet.', 'effects': [{'learn': 'seen_studio'}, {'quest': 'q_cr_studio', 'start': True}]},
         {'id': 'salon', 'x': 4, 'y': 18, 'w': 15, 'h': 11, 'text': 'House Ashby-Crane\'s salon: older money than the hall, quieter, a crest over the door with a crane on it, and a girl at the window who is not looking at the view.', 'effects': [{'learn': 'seen_salon'}]},
@@ -172,10 +173,10 @@ md_crown = {
         {'id': 'view', 'x': 58, 'y': 28, 'w': 4, 'h': 4, 'once': False, 'text': 'The parapet. Under it, all of Meridian in haze: the Precinct a grid, Old Market a stain, the canal a thread, the Stacks a wall, the broken bridge a finger pointing at the Docks. You cannot see the Sink at all. That is the point of up here.', 'effects': [{'learn': 'crown_view'}]},
     ],
     'extras': [
-        {'count': 6, 'roles': ['gilded', 'corp'], 'life': 'pampered', 'area': {'x': 24, 'y': 16, 'w': 17, 'h': 24}, 'spots': ['prom_pair_a', 'prom_pair_b', 'prom_lean', 'prom_sit', 'parapet_sit', 'parapet_lean'], 'barks': ['Vane\'s season. Everyone says so, so it must be.', 'The near end. Have you heard? The near end of a bridge.', 'The Concern sent a man. The Concern never sends a man.', 'I don\'t go down. Fenwick goes down. Look what it did to him.']},
-        {'count': 6, 'roles': ['gilded'], 'life': 'pampered', 'area': {'x': 20, 'y': 4, 'w': 25, 'h': 9}, 'spots': ['hall_pair_a', 'hall_pair_b', 'hall_lean', 'hall_sit'], 'barks': ['The Chair, tonight. They say the file already knows.', 'Honora won\'t duel. Honora buys.', 'Smile. The lens likes a smile.']},
-        {'count': 3, 'roles': ['labourer', 'settler'], 'life': 'hard', 'area': {'x': 45, 'y': 33, 'w': 15, 'h': 8}, 'spots': ['kitchen_work'], 'barks': ['Forty covers. Forty! For people who don\'t eat.', 'Down by the lift at four, or walk.', 'Don\'t look at them. They don\'t look at you.']},
-        {'count': 2, 'roles': ['labourer'], 'life': 'settled', 'area': {'x': 4, 'y': 32, 'w': 17, 'h': 9}, 'spots': ['garden_work', 'garden_sit'], 'barks': ['Green all the way through. It\'s the water. They have the water.', 'Mind the beds.']},
+        {'count': 6, 'roles': ['gilded', 'corp'], 'life': 'pampered', 'area': {'x': 24, 'y': 16, 'w': 17, 'h': 24}, 'spots': ['prom_pair_a', 'prom_pair_b', 'prom_lean', 'prom_sit', 'parapet_sit', 'parapet_lean'], 'barks': ['Is that a new face? How brave.', "One doesn't go down.", "Vane's season. Everybody says so.", 'You can hardly smell it today.', "Don't lean, darling. It's a long way."]},
+        {'count': 6, 'roles': ['gilded'], 'life': 'pampered', 'area': {'x': 20, 'y': 4, 'w': 25, 'h': 9}, 'spots': ['hall_pair_a', 'hall_pair_b', 'hall_lean', 'hall_sit'], 'barks': ['Smile. The lens likes a smile.', 'Who let that in?', 'I voted for lunch.', "Honora doesn't duel. Honora buys.", 'Is it starting? Has it started?']},
+        {'count': 3, 'roles': ['labourer', 'settler'], 'life': 'hard', 'area': {'x': 45, 'y': 33, 'w': 15, 'h': 8}, 'spots': ['kitchen_work'], 'barks': ["Forty covers! For people who don't eat.", 'Behind you! Hot!', 'They sent it back. It was perfect.', "Don't look up. They hate it."]},
+        {'count': 2, 'roles': ['labourer'], 'life': 'settled', 'area': {'x': 4, 'y': 32, 'w': 17, 'h': 9}, 'spots': ['garden_work', 'garden_sit'], 'barks': ['Mind the beds.', 'Green all the way through.', "More water than I've had all week.", "He's picked one. He's thrown it down."]},
     ],
     # under glass: the terraces light themselves, whatever the hour or the weather outside the domes
     'ambience': {'indoor': True, 'fogColor': 'hex:0xd8d0c4', 'fogDensity': 0.006, 'dust': 0.05, 'ambient': {'color': 'hex:0xfff2dc', 'intensity': 1.1}, 'grade': 0.15, 'mood': 'bright', 'sound': 'murmur'},
@@ -183,5 +184,5 @@ md_crown = {
 
 HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated by tools/maps/gen_md_crown.py — edit the generator, then re-run it.\n"
 with open(os.path.join(ROOT, 'src', 'content', 'maps', 'md_crown.ts'), 'w') as f:
-    f.write(f"{HEADER}export const md_crown: MapDef = {ts(md_crown)};\n")
+    f.write(f"{HEADER}export const md_crown: MapDef = {ts(placed(md_crown))};\n")
 print('md_crown', W, 'x', H)

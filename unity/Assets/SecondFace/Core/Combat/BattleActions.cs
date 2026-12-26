@@ -56,6 +56,8 @@ namespace SecondFace.Core.Combat
         public ThrowResult Throw;
         /// <summary>(A1) A stance's or a reload's clip, ordered at its resolution.</summary>
         public AppliedPlay Play;
+        /// <summary>An implant used.</summary>
+        public BionicResult Bionic;
     }
 
     public sealed partial class Battle
@@ -83,13 +85,16 @@ namespace SecondFace.Core.Combat
         /// of Brawn over 5.</summary>
         public static double ThrowRange(Combatant c, WeaponDef w) => w.Range * 1.5 + Math.Max(0, Sheet.Attr(c.Sheet, "brawn") - 5) * 0.5;
 
-        /// <summary>The radius a throw covers (metres): the weapon's area in tiles at 1.5 m (Demolitions: one tile more);
+        /// <summary>The rank of Demolitions (a stranger's flag without a perk of theirs counts as one).</summary>
+        private static int Demolitions(Combatant c) => !Sheet.HasFlag(c.Sheet, "demolitions") ? 0 : Math.Max(1, c.Sheet.PerkRank("demolitions"));
+
+        /// <summary>The radius a throw covers (metres): the weapon's area in tiles at 1.5 m (Demolitions: one tile more a rank);
         /// smoke at least 2.5 m, a flash 5 m.</summary>
         public static double ThrowRadius(Combatant c, WeaponDef w)
         {
             var k = ThrowKind(w);
             var r = Math.Max(1.5, (w.Area ?? 1) * 1.5);
-            if (k == "blast" && Sheet.HasFlag(c.Sheet, "demolitions")) r += 1.5;
+            if (k == "blast") r += 1.5 * Demolitions(c);
             if (k == "smoke") r = Math.Max(2.5, r);
             if (k == "flash") r = Math.Max(5, r);
             if (k == "chem") r = Math.Max(2, r);
@@ -167,11 +172,8 @@ namespace SecondFace.Core.Combat
             if (!plan.Ok) { if (u.C.IsPlayer) Say(plan.Reason ?? "Cannot throw"); return null; }
             var w = Throwable(u.C, itemId);
             u.C.Ap -= plan.Ap;
-            u.Hidden = false;
-            // used up: from the hand first, else from the pack
-            var slot = u.C.Inv.Equipped.FirstOrDefault(kv => kv.Value != null && kv.Value.Def == itemId).Key;
-            if (slot != null) { var it = u.C.Inv.Equipped[slot]; it.Qty -= 1; if (it.Qty <= 0) u.C.Inv.Equipped.Remove(slot); }
-            else Inv.RemoveItem(u.C.Inv, itemId, 1);
+            Reveal(u);
+            Spend(u.C, itemId);
             var ang = Rng.Range(0, Math.PI * 2);
             var off = Rng.Next() * plan.Scatter;
             var r = new ThrowResult { Facing = Face(u, x, z), Item = itemId, Kind = plan.Kind, AimX = x, AimZ = z, X = x + Math.Cos(ang) * off, Z = z + Math.Sin(ang) * off, Radius = plan.Radius, Scatter = plan.Scatter };
@@ -180,6 +182,14 @@ namespace SecondFace.Core.Combat
             Detonate(r, w, u);
             ClearTurnCaches();
             return r;
+        }
+
+        /// <summary>One of an item used up: from the hand first, else from the pack.</summary>
+        private static void Spend(Combatant c, string itemId)
+        {
+            var slot = c.Inv.Equipped.FirstOrDefault(kv => kv.Value != null && kv.Value.Def == itemId).Key;
+            if (slot != null) { var it = c.Inv.Equipped[slot]; it.Qty -= 1; if (it.Qty <= 0) c.Inv.Equipped.Remove(slot); }
+            else Inv.RemoveItem(c.Inv, itemId, 1);
         }
 
         private void Detonate(ThrowResult r, WeaponDef w, BattleUnit by)
@@ -191,7 +201,7 @@ namespace SecondFace.Core.Combat
                 case "blast":
                 {
                     var dmg = new[] { w.Dmg[0], w.Dmg[1] };
-                    var mul = by != null && Sheet.HasFlag(by.C.Sheet, "demolitions") ? 1.25 : 1;
+                    var mul = by != null ? 1 + 0.25 * Demolitions(by.C) : 1;
                     var air = by != null && Sheet.HasFlag(by.C.Sheet, "airburst");
                     foreach (var o in Units.Where(o => o.Alive && !(o.Fled && !o.Surrendered)).ToList())
                     {
@@ -210,8 +220,9 @@ namespace SecondFace.Core.Combat
                         var c = Surfaces.Peek(o.PX, o.PZ);
                         if (c != null && c.Ground == "water") continue;
                         var dd = Sheet.Derived(o.C.Sheet);
-                        var d = Math.Max(1, Num.RoundInt((Rng.Int(w.Dmg[0], w.Dmg[1]) * 0.5 * (by != null && by.Hostile ? EnemyDmgMul : 1) - dd.Dt / 2.0) * (1 - Math.Min(90, dd.Dr) / 100.0)));
+                        var d = Math.Max(1, Num.RoundInt((Rng.Int(w.Dmg[0], w.Dmg[1]) * 0.5 * (by != null && by.Hostile ? EnemyDmgMul : 1) * (Careful(by, o) ? 0.5 : 1) - dd.Dt / 2.0) * (1 - Math.Min(90, dd.Dr) / 100.0)));
                         o.C.Sheet.Hp = Math.Max(0, o.C.Sheet.Hp - d);
+                        CombatRules.Spared(o.C);
                         Status.Add(o.C, Status.Burning, 3, 0, from);
                         r.Hits.Add((o, d)); r.Statuses.Add((o, Status.Burning));
                         Say($"{o.C.Name} is caught in the flames ({d}).");
@@ -253,19 +264,27 @@ namespace SecondFace.Core.Combat
             History.Add(bh);
         }
 
+        /// <summary>Whether a blast of this one's does this other half its harm: a sapper's, to their own side and themselves.</summary>
+        private static bool Careful(BattleUnit by, BattleUnit o) => by != null && by.Hostile == o.Hostile && Knows(by, "m_expl_sapper");
+
         /// <summary>One unit caught in a blast at (x, z): full damage in the inner half, half beyond; prone halves it, so does
         /// full cover facing the blast (not an airburst); armour as it applies; the close may be knocked flat. Returns the
         /// damage done.</summary>
-        internal int BlastHit(BattleUnit o, double x, double z, double R, int[] dmg, BattleUnit by, string kind, double mul = 1, bool airburst = false)
+        public int BlastHit(BattleUnit o, double x, double z, double R, int[] dmg, BattleUnit by, string kind, double mul = 1, bool airburst = false)
         {
             var d = Tactics.Dist(o.PX, o.PZ, x, z);
             if (d > R || !o.Alive) return 0;
             double raw = Rng.Int(dmg[0], dmg[1]) * (d <= R / 2 ? 1 : 0.5) * mul * (by != null && by.Hostile ? EnemyDmgMul : 1);
             if (o.C.Stance == Stances.Prone) raw *= 0.5;
-            if (!airburst && Geometry != null && d > 0.8 && Tactics.FromPieces(CoverCached(o.PX, o.PZ), x - o.PX, z - o.PZ, 0).Level == "full") raw *= 0.5;
+            // (a sapper has told their own side where to stand; a shaped charge goes through what stands in its way, and half the plate)
+            if (Careful(by, o)) raw *= 0.5;
+            var shaped = kind == "blast" && Knows(by, "m_expl_breach");
+            if (!airburst && !shaped && Geometry != null && d > 0.8 && Tactics.FromPieces(CoverCached(o.PX, o.PZ), x - o.PX, z - o.PZ, 0).Level == "full") raw *= 0.5;
             var dd = Sheet.Derived(o.C.Sheet);
-            var dmgDone = Math.Max(1, Num.RoundInt((raw - dd.Dt / 2.0) * (1 - Math.Min(90, dd.Dr) / 100.0)));
+            var plate = shaped ? 0.5 : 1;
+            var dmgDone = Math.Max(1, Num.RoundInt((raw - dd.Dt * plate / 2.0) * (1 - Math.Min(90, dd.Dr) * plate / 100.0)));
             o.C.Sheet.Hp = Math.Max(0, o.C.Sheet.Hp - dmgDone);
+            CombatRules.Spared(o.C);
             Say($"{o.C.Name} is caught in the blast ({dmgDone}).");
             if (o.Alive && d <= R / 2 && o.C.Stance != Stances.Prone && Rng.Chance(0.5)) { o.C.Stance = Stances.Prone; Say($"{o.C.Name} is thrown down."); }
             Hurt(o, by, dmgDone);
@@ -327,6 +346,7 @@ namespace SecondFace.Core.Combat
         {
             var d = Math.Max(1, Rng.Int(4, 8) - Sheet.Derived(o.C.Sheet).Dt / 2);
             o.C.Sheet.Hp = Math.Max(0, o.C.Sheet.Hp - d);
+            CombatRules.Spared(o.C);
             Say($"Current runs through {o.C.Name} ({d}).");
             if (o.Alive && Rng.Chance(0.3)) { o.C.Stunned = true; Say($"{o.C.Name} is stunned."); }
             Hurt(o, by, d);
@@ -340,7 +360,7 @@ namespace SecondFace.Core.Combat
             var s = att.C.Sheet;
             var d = Tactics.Dist(att.PX, att.PZ, p.X, p.Z);
             if (CombatRules.IsMelee(w)) return d <= CombatRules.MeleeReach(w) ? 95 : 0;
-            double c = Sheet.Skill(s, w.Skill) + Sheet.ModSum(s, "hit_ranged") + 20 - Math.Max(0, d - Sheet.Derived(s).SightRange) * 4 - Math.Max(0, d - w.Range) * 8 - Status.AimPenalty(att.C, false);
+            double c = Sheet.Skill(s, w.Skill) + Sheet.ModSum(s, "hit_ranged") + 20 - Math.Max(0, d - Sheet.Derived(s).SightRange) * 4 - Math.Max(0, d - CombatRules.FarRange(s, w)) * 8 - Status.AimPenalty(att.C, false);
             return Num.RoundInt(Math.Max(5, Math.Min(95, c)));
         }
 
@@ -357,9 +377,9 @@ namespace SecondFace.Core.Combat
             var chance = PropChance(att, p);
             if (chance <= 0) return null;
             att.C.Ap -= ap;
-            att.Hidden = false;
+            Reveal(att);
             if (w.Magazine != null && item != null) item.Loaded = Math.Max(0, (item.Loaded ?? 0) - 1);
-            if (item != null && w.Durability > 1) Inv.Wear(item, 1);
+            if (item != null && w.Durability > 1) Inv.Wear(att.C.Sheet, item, 1);
             var res = new AttackResult { RoundsFired = 1 };
             if (Rng.Next() * 100 < chance)
             {
@@ -480,9 +500,9 @@ namespace SecondFace.Core.Combat
             var (w, item) = CombatRules.WeaponOf(att.C);
             var (rounds, ap) = SuppressCost(att.C);
             att.C.Ap -= ap;
-            att.Hidden = false;
+            Reveal(att);
             rounds = Math.Min(rounds, item?.Loaded ?? rounds);
-            if (item != null) { item.Loaded = Math.Max(0, (item.Loaded ?? 0) - rounds); if (w.Durability > 1) Inv.Wear(item, rounds); }
+            if (item != null) { item.Loaded = Math.Max(0, (item.Loaded ?? 0) - rounds); if (w.Durability > 1) Inv.Wear(att.C.Sheet, item, rounds); }
             Status.Add(def.C, Status.Suppressed, 1, Sheet.HasFlag(att.C.Sheet, "suppress") ? 2 : 1, att.C.Id);
             CombatRules.MoraleEvent(def.C, "suppressed");
             att.Watch = new Watch { Mode = Watch.Suppress, Target = def };
@@ -500,6 +520,10 @@ namespace SecondFace.Core.Combat
 
         /// <summary>The field has somewhere to run to for this unit.</summary>
         public bool HasExits(BattleUnit u) => (Geometry?.Exits(u)?.Count ?? 0) > 0;
+
+        /// <summary>Alive and beaten, now that it is over: gave up, was let go in a parley, or got away while their side lost it (a fight
+        /// somebody ran from ends as "fled", not as a victory).</summary>
+        public bool Beaten(BattleUnit u) => u.Alive && (u.Surrendered || u.Hostile && (Parleyed || Outcome is "victory" or "fled"));
 
         /// <summary>The unit throws down its weapon (out of the fight; the other side may take it prisoner).</summary>
         public void Surrender(BattleUnit u)
@@ -530,7 +554,7 @@ namespace SecondFace.Core.Combat
             foreach (var f in EnemiesOf(u).Where(f => !f.C.IsPlayer && Distance(u, f) <= 15).ToList())
             {
                 var before = f.C.Morale;
-                CombatRules.MoraleEvent(f.C, "demand");
+                CombatRules.MoraleEvent(f.C, "demand", Sheet.HasFlag(u.C.Sheet, "terrifying"));
                 var hurt = f.C.Sheet.Hp < Sheet.Derived(f.C.Sheet).MaxHp * 0.5 || Status.Has(f.C, Status.Suppressed);
                 if (hurt) f.C.Morale = Math.Max(0, f.C.Morale - (before - f.C.Morale) * 0.5);
             }
@@ -561,6 +585,11 @@ namespace SecondFace.Core.Combat
                 case "shout": r.Done = Shout(u); break;
                 case "surrender": Surrender(u); Say($"{u.C.Name} throws down their weapon."); r.Done = true; break;
                 case "flee": Flee(u); r.Done = true; break;
+                case "overclock": case "scan": case "read": case "link": case "break":
+                    r.Bionic = UseBionic(u, a.Kind, a.Target); r.Done = r.Bionic.Done;
+                    if (r.Bionic.Hit != null) r.Hits.Add(r.Bionic.Hit);
+                    break;
+                case "dash": r.Bionic = Dash(u, a.X, a.Z); r.Done = r.Bionic.Done; break;   // (with a body to move the Unity side runs it: BeginDash)
                 case "wait": break;
             }
             return r;
@@ -603,10 +632,12 @@ namespace SecondFace.Core.Combat
             for (var i = 1; i < path.Count; i++) len += Tactics.Dist(path[i - 1].X, path[i - 1].Z, path[i].X, path[i].Z);
             var slow = Surfaces.Count > 0 ? Surfaces.SlowMetres(path) : 0;
             var max = Reach(u) * (len > 0 ? len / (len + slow) : 1);
-            var metres = Math.Min(len, max);
+            var metres = Math.Min(Math.Min(len, max), ToMine(u, path));
             if (metres < 0.2) { u.C.Ap = Math.Max(0, u.C.Ap - 1); return new MoveOutcome { X = u.PX, Z = u.PZ }; }
             var end = metres >= len - 1e-6 ? (x, z) : Along(path, metres);
-            return Moved(u, end.Item1, end.Item2, metres);
+            var o = Moved(u, end.Item1, end.Item2, metres);
+            if (u.Alive) Trip(u);
+            return o;
         }
     }
 }

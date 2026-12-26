@@ -8,8 +8,9 @@ namespace SecondFace.Game.Play
     /// The conversation view (CLAUDE.md §2 "Overhead, always", owner 2026-11-05: an overhead game like DOS2 and BG3's
     /// exploration). While two people talk the camera stays overhead: it eases (a 0.6 s blend) from the game view to a
     /// closer one over the two of them, at the game rig's own pitch range (<see cref="Pitch"/>), framing the pair in the
-    /// part of the screen the conversation page leaves free (<see cref="Frame"/>: the left 54 %). It keeps the game view's
-    /// turn when that shows the other's face; otherwise it turns the least it must to stand on the player's side of them.
+    /// part of the screen the conversation page leaves free (<see cref="Frame"/>: the left 54 %). It stands aside for that rather than
+    /// turn its look, so the ground keeps its lie on the screen. It keeps the game view's turn when that shows the other's face;
+    /// otherwise it turns the least it must to stand on the player's side of them. A thing read is framed with the player the same way.
     /// A wall or roof in the way turns it a little further round, then raises it. It never drops to eye level and never
     /// cuts between shots: every line keeps the one view. The world keeps running behind; <see cref="End"/> blends back.
     /// </summary>
@@ -31,6 +32,8 @@ namespace SecondFace.Game.Play
         /// <summary>The view's pitch (inside the game rig's <see cref="OrbitRig.MinPitch"/>-<see cref="OrbitRig.MaxPitch"/>),
         /// its distance from the pair and its lens (the game camera's).</summary>
         public const float Pitch = 48f, Distance = 9f, FieldOfView = 28f;
+        /// <summary>The farthest the view stands off to hold two who talk from apart.</summary>
+        public const float Farthest = 26f;
         /// <summary>How far round from the line between them the camera may stand and still show the other's face.</summary>
         public const float FaceArc = 70f;
 
@@ -79,7 +82,7 @@ namespace SecondFace.Game.Play
             return cc;
         }
 
-        /// <summary>The head of a person (the humanoid head bone, else 1.6 m up).</summary>
+        /// <summary>The head of a person (the humanoid head bone, else 1.6 m up); of a thing, the middle of what is tapped.</summary>
         public static Vector3 Head(Transform person)
         {
             if (person == null) return Vector3.zero;
@@ -89,6 +92,7 @@ namespace SecondFace.Game.Play
                 var h = a.GetBoneTransform(HumanBodyBones.Head);
                 if (h != null) return h.position + Vector3.up * 0.06f;
             }
+            if (a == null && person.TryGetComponent<CapsuleCollider>(out var thing)) return thing.bounds.center;
             return person.position + Vector3.up * 1.6f;
         }
 
@@ -104,8 +108,11 @@ namespace SecondFace.Game.Play
             // the nearest that does
             var axis = oh - ph; axis.y = 0f;
             var along = axis.sqrMagnitude > 1e-4f ? Mathf.Atan2(axis.x, axis.z) * Mathf.Rad2Deg : _startYaw;
-            var off = Mathf.DeltaAngle(along, _startYaw);
-            var yaw = Mathf.Abs(off) <= FaceArc ? _startYaw : along + Mathf.Sign(off) * FaceArc;
+            // (it stands aside of them, so it sees them from a little round from the way it looks)
+            var lean = Heading(Aside(_camera, Frame, Line), Pitch);
+            var off = Mathf.DeltaAngle(along, _startYaw + lean);
+            var faces = Other != null && Other != Player && Other.GetComponentInChildren<Animator>() != null;
+            var yaw = !faces || Mathf.Abs(off) <= FaceArc ? _startYaw : along + Mathf.Sign(off) * FaceArc - lean;
             var tries = new[] { (yaw, Pitch), (yaw + 30f, Pitch), (yaw - 30f, Pitch), (yaw + 55f, Pitch), (yaw - 55f, Pitch), (yaw, OrbitRig.MaxPitch), (yaw, 70f) };
             var pick = tries[0];
             foreach (var t in tries)
@@ -119,22 +126,26 @@ namespace SecondFace.Game.Play
             var lens = Virtual.Lens;
             lens.FieldOfView = FieldOfView;
             Virtual.Lens = lens;
-            _goalPos = pos; _goalRot = Aim(pos, Subject);
+            _goalPos = pos; _goalRot = Quaternion.Euler(ViewPitch, Yaw, 0f);
             if (!_easing) Virtual.transform.SetPositionAndRotation(_goalPos, _goalRot);
             _ph = ph; _oh = oh;
         }
 
         /// <summary>The distance that keeps both heads, with room round them, inside the free part of the screen (play-ch1 T45:
-        /// at night the stranger stood half under the page): never nearer than <see cref="Distance"/>, never past 18 m.</summary>
+        /// at night the stranger stood half under the page): never nearer than <see cref="Distance"/>, never past <see cref="Farthest"/>.
+        /// Apart along the view they stand one above the other on the screen, the near one larger (a talk on the road opened with
+        /// ten metres between them, 2026-12-22: neither was in the picture).</summary>
         private float Fit(Vector3 ph, Vector3 oh, float yaw)
         {
             var right = Quaternion.Euler(0f, yaw, 0f) * Vector3.right;
             var across = Mathf.Abs(Vector3.Dot(oh - ph, right)) * 0.5f + 0.7f;   // half the pair across the view, and a shoulder's room
             var aspect = _camera != null && _camera.aspect > 0f ? _camera.aspect : 16f / 9f;
             var halfW = Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad) * aspect * Frame;   // the free part's half width, per metre away
-            var up = Mathf.Abs(oh.y - ph.y) * 0.5f + 0.9f;
+            var forward = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            var deep = Mathf.Abs(Vector3.Dot(oh - ph, forward)) * 0.5f;   // half the pair along the view
+            var up = Mathf.Abs(oh.y - ph.y) * 0.5f + deep * Mathf.Sin(Pitch * Mathf.Deg2Rad) + 0.9f;
             var halfH = Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad) * 0.8f;
-            return Mathf.Clamp(Mathf.Max(across / Mathf.Max(0.05f, halfW), up / halfH), Distance, 18f);
+            return Mathf.Clamp(Mathf.Max(across / Mathf.Max(0.05f, halfW), up / halfH) + deep * Mathf.Cos(Pitch * Mathf.Deg2Rad), Distance, Farthest);
         }
 
         /// <summary>The pair moved (one still arriving, one turning to the other; play-ch1 T47: the view stayed on bare ground
@@ -149,7 +160,7 @@ namespace SecondFace.Game.Play
                 Subject = Vector3.Lerp(ph, oh, 0.5f) + Vector3.down * 0.35f;
                 ViewDistance = Fit(ph, oh, Yaw);
                 var pos = Place(Yaw, ViewPitch);
-                _goalPos = pos; _goalRot = Aim(pos, Subject);
+                _goalPos = pos; _goalRot = Quaternion.Euler(ViewPitch, Yaw, 0f);
                 _ph = ph; _oh = oh;
             }
             if (!_easing) return;
@@ -159,31 +170,47 @@ namespace SecondFace.Game.Play
             if ((t.position - _goalPos).sqrMagnitude < 1e-4f) { t.SetPositionAndRotation(_goalPos, _goalRot); _easing = false; }
         }
 
-        private Vector3 Place(float yaw, float pitch) => Subject - Quaternion.Euler(pitch, yaw, 0f) * Vector3.forward * ViewDistance;
+        private Vector3 Place(float yaw, float pitch) => Subject - Quaternion.Euler(pitch, yaw, 0f) * Aside(_camera, Frame, Line) * ViewDistance;
 
-        /// <summary>A rotation that puts the subject at the middle of the free part of the screen, at <see cref="Line"/>.</summary>
-        private Quaternion Aim(Vector3 from, Vector3 subject)
+        /// <summary>The way from a camera to what stands at the middle of the part of the screen left free (<paramref name="frame"/>: that
+        /// part's share of the width, from the left) and at <paramref name="line"/> of its height, in the camera's own terms, one metre
+        /// deep.</summary>
+        private static Vector3 Aside(Camera camera, float frame, float line)
         {
-            var aspect = _camera != null && _camera.aspect > 0f ? _camera.aspect : 16f / 9f;
-            var halfH = Mathf.Atan(Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad) * aspect);
-            var ndc = Frame - 1f;   // the free part's centre, -1..1 across the screen
-            var offset = Mathf.Atan(ndc * Mathf.Tan(halfH)) * Mathf.Rad2Deg;
-            var down = Mathf.Atan((Line * 2f - 1f) * Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad)) * Mathf.Rad2Deg;
-            var look = Quaternion.LookRotation((subject - from).normalized, Vector3.up);
-            return Quaternion.AngleAxis(-offset, Vector3.up) * look * Quaternion.Euler(down, 0f, 0f);
+            var aspect = camera != null && camera.aspect > 0f ? camera.aspect : 16f / 9f;
+            var tall = Mathf.Tan(FieldOfView * 0.5f * Mathf.Deg2Rad);
+            return new Vector3((frame - 1f) * tall * aspect, (line * 2f - 1f) * tall, 1f);
+        }
+
+        /// <summary>How far round (degrees) a way in the camera's own terms lies from where the camera looks, seen from above.</summary>
+        private static float Heading(Vector3 way, float pitch)
+        {
+            var p = pitch * Mathf.Deg2Rad;
+            return Mathf.Atan2(way.x, way.z * Mathf.Cos(p) + way.y * Mathf.Sin(p)) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>The level look from a spot that puts the subject at the middle of the part of the screen left free, at
+        /// <paramref name="line"/> of its height (worked out whole: turned round the upright by the angle across the screen, as it was,
+        /// a view from 48° above stood them at 0.35 of the width for 0.27; the first hour's pictures, 2026-12-22).</summary>
+        public static Quaternion Aim(Camera camera, Vector3 from, Vector3 subject, float frame, float line)
+        {
+            var way = Aside(camera, frame, line).normalized;
+            var to = (subject - from).normalized;
+            var pitch = (Mathf.Atan2(way.y, way.z) - Mathf.Asin(Mathf.Clamp(to.y / Mathf.Sqrt(way.y * way.y + way.z * way.z), -1f, 1f))) * Mathf.Rad2Deg;
+            return Quaternion.Euler(pitch, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg - Heading(way, pitch), 0f);
         }
 
         /// <summary>No solid thing but the two people stands between a camera spot and the subject.</summary>
         private bool Clear(Vector3 from, Vector3 to)
         {
-            var hits = Physics.RaycastAll(from, (to - from).normalized, Vector3.Distance(from, to) - 0.25f, ~0, QueryTriggerInteraction.Ignore);
+            var hits = Physics.RaycastAll(from, (to - from).normalized, Vector3.Distance(from, to) - 0.25f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore);
             foreach (var h in hits)
             {
                 var t = h.collider.transform;
                 if ((Player != null && t.IsChildOf(Player)) || (Other != null && t.IsChildOf(Other))) continue;
                 return false;
             }
-            foreach (var c in Physics.OverlapSphere(from, 0.15f, ~0, QueryTriggerInteraction.Ignore))
+            foreach (var c in Physics.OverlapSphere(from, 0.15f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore))
             {
                 var t = c.transform;
                 if ((Player != null && t.IsChildOf(Player)) || (Other != null && t.IsChildOf(Other))) continue;
@@ -198,7 +225,11 @@ namespace SecondFace.Game.Play
         public void End()
         {
             if (Virtual != null) { Virtual.Priority = -1; Virtual.Prioritize(); }
+            if (EndedAt < 0f) EndedAt = Time.time;
             Destroy(gameObject, Blend + 0.1f);
         }
+
+        /// <summary>When it was told to go (the game's seconds; under 0: it has not been).</summary>
+        public float EndedAt { get; private set; } = -1f;
     }
 }

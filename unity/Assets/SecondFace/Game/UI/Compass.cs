@@ -15,7 +15,7 @@ namespace SecondFace.Game.UI
         private static readonly Color Tick = new(0.95f, 0.92f, 0.86f, 0.6f), Notch = new(0.77f, 0.54f, 0.17f), PinColour = new(0.86f, 0.42f, 0.27f);
         private readonly Label[] _letters = new Label[4];
         private float _heading;
-        private float? _pin;
+        private float? _pin, _mark;
 
         public Compass()
         {
@@ -52,6 +52,13 @@ namespace SecondFace.Game.UI
         {
             get => _pin;
             set { _pin = value; MarkDirtyRepaint(); }
+        }
+
+        /// <summary>The bearing of the player's own mark (null: none): a ring, so that it is told from the objective's diamond by its shape.</summary>
+        public float? Mark
+        {
+            get => _mark;
+            set { _mark = value; MarkDirtyRepaint(); }
         }
 
         /// <summary>The x of a bearing on the strip (the centre is the heading).</summary>
@@ -96,6 +103,7 @@ namespace SecondFace.Game.UI
             p.MoveTo(new Vector2(c - 7f, 0)); p.LineTo(new Vector2(c + 7f, 0)); p.LineTo(new Vector2(c, 8f));
             p.ClosePath();
             p.Fill();
+            if (_mark is { } mark) DrawMark(p, r, mark);
             if (_pin is not { } pin) return;
             var dp = Mathf.DeltaAngle(_heading, pin);
             p.fillColor = PinColour;
@@ -114,6 +122,25 @@ namespace SecondFace.Game.UI
             }
             p.ClosePath();
             p.Fill();
+        }
+
+        private static readonly Color MarkColour = new(0.55f, 0.78f, 0.80f);
+
+        /// <summary>The player's mark: a ring on the strip; behind them, an open arrow at the edge it is nearer.</summary>
+        private void DrawMark(Painter2D p, Rect r, float mark)
+        {
+            var d = Mathf.DeltaAngle(_heading, mark);
+            var y = r.height - 11f;
+            p.strokeColor = MarkColour;
+            p.lineWidth = 3f;
+            p.BeginPath();
+            if (Mathf.Abs(d) <= Span * 0.5f - 6f) p.Arc(new Vector2(X(mark), y), 7f, 0f, 360f);
+            else
+            {
+                float x = d > 0 ? r.width - 8f : 8f, s = d > 0 ? -1f : 1f;
+                p.MoveTo(new Vector2(x + s * 9f, y - 7f)); p.LineTo(new Vector2(x, y)); p.LineTo(new Vector2(x + s * 9f, y + 7f));
+            }
+            p.Stroke();
         }
     }
 }

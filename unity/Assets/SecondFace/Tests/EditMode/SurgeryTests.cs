@@ -98,6 +98,19 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void ThePieceTakenOutComesBackEvenWhenTheNewOneIsItsLike()
+        {
+            var npc = Registry.Npcs[Surgeon];
+            var g = Patient(5000);
+            Chrome.Install(g.Pc.Sheet, "ch_eye_heat", 1, 100, 5, 0.99);
+            var o = Surgery.Offers(g, Surgeon, npc).FirstOrDefault(x => x.Def.Id == "ch_eye_heat");
+            if (o == null) Assert.Pass("not offered over its like");
+            var r = Surgery.Perform(g, Surgeon, npc, o, 3, 0.99);
+            Assert.That(r.Boxed?.Id, Is.EqualTo("ch_eye_heat"));
+            Assert.That(Inv.CountItem(g.Pc.Inventory, "ci_ch_eye_heat"), Is.EqualTo(1));
+        }
+
+        [Test]
         public void ARejectedPieceCostsTheFeeAndABoughtOneIsRefunded()
         {
             var npc = Registry.Npcs[Surgeon];
@@ -166,12 +179,33 @@ namespace SecondFace.Tests
         }
 
         [Test]
-        public void WhatAPieceGivesIsReadFromItsModsAndAbilities()
+        public void WhatAPieceGivesIsReadFromItsModsAndWhatItsAbilitiesDoFromTheRules()
         {
             var gives = Surgery.Gives(Registry.Chrome["ch_eye_scope"]);
             Assert.That(gives, Does.Contain(("hit ranged", "+8")));
             Assert.That(gives, Does.Contain(("sightRange", "+4")));
-            Assert.That(gives, Does.Contain(("weakpoint optics", (string)null)));
+            Assert.That(gives.All(g => g.Amount != null), Is.True, "(an ability is not named by its id alone)");
+            string Words(string key, params object[] args) => key + (args.Length > 0 ? "(" + string.Join(",", args) + ")" : "");
+            foreach (var c in Registry.Chrome.Values.Where(c => c.Abilities != null))
+            {
+                var says = SecondFace.Core.Combat.BionicView.OfPiece(c, Words);
+                Assert.That(says.Count, Is.EqualTo(c.Abilities.Count), c.Id + ": a line for each");
+                Assert.That(says.All(x => !string.IsNullOrEmpty(x.Name) && !string.IsNullOrEmpty(x.Does)), Is.True, c.Id);
+            }
+        }
+
+        [Test]
+        public void TheTableSaysWhereDriftWouldSettleBeforeThePieceIsIn()
+        {
+            var s = Sheet.Empty("x"); Chrome.Install(s, "ch_eye_heat", 1, 100, 5, 0.99);
+            var now = Chrome.DriftBaseline(s, 5);
+            foreach (var id in new[] { "ch_neural_reflex", "ch_eye_scope" })
+            {
+                var said = Chrome.DriftBaselineWith(s, Registry.Chrome[id], 5);
+                Assert.That(Chrome.DriftBaseline(s, 5), Is.EqualTo(now), "asking fits nothing");
+                var c = Sheet.Empty("y"); Chrome.Install(c, "ch_eye_heat", 1, 100, 5, 0.99); Chrome.Install(c, id, 1, 100, 5, 0.99);
+                Assert.That(said, Is.EqualTo(Chrome.DriftBaseline(c, 5)), "a piece in the same slot takes the other's place");
+            }
         }
 
         [Test]

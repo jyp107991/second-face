@@ -17,7 +17,7 @@ export const d_or_anselm: DialogueDef = {
   start: [{ if: { flag: 'or_anselm_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man on his knees at the foot of a tree with leaves on it, packing wet cloth round the roots with the care of someone dressing a wound. He does not get up. "Brother Anselm. You\'ll be from Shale, or through it. Mind the rows; the living ones are the ones with the cloth."',
+      text: 'A man with mud on both knees and wet cloth over one shoulder, looking at a tree with leaves on it the way you look at a wound you have just dressed. He does not look away from it. "Brother Anselm. You\'ll be from Shale, or through it. Mind the rows; the living ones are the ones with the cloth."',
       effects: [{ set: 'or_anselm_met' }, { learn: 'anselm_met' }],
       passives: [{ skill: 'survival', dc: 25, text: 'Twelve living trees out of a hundred-odd dead: root-stock that survived the Burn under the ash, coaxed up over years. Nobody else in the Sallow is growing anything on a tree.', effects: [{ learn: 'orchard_rare' }] }],
       options: [
@@ -33,7 +33,7 @@ export const d_or_anselm: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: { flag: 'or_thieves_caught' }, text: 'He is at the rows again, and the cloth is dry, and he looks up when you come as if he has been waiting to.' }, { text: '"Mind the rows."' }],
+      text: [{ if: { flag: 'or_thieves_caught' }, text: 'He has been at the rows again, and the cloth is dry, and he looks up when you come as if he has been waiting to.' }, { text: '"Mind the rows."' }],
       again: 'He tucks the cloth tighter round a root before he looks up. "Go on."',
       options: [
         { id: 'anselm.trees.again', text: 'How do you keep a tree alive out here?', if: { not: { seen: 'anselm.trees' } }, next: 'trees' },
@@ -46,7 +46,7 @@ export const d_or_anselm: DialogueDef = {
     },
     trees: { text: '"You don\'t. The tree keeps itself alive; you keep the ground from killing it." He pats the cloth. "Shade the roots, water them at dusk so the sun doesn\'t take it, and bury what dies at the foot of what lives. The Burn didn\'t kill the roots. It killed everything above them and then it killed the people who\'d have waited." A breath. "The Choir waits. That\'s most of what we are."', interject: [{ companion: TAMSIN, text: '"We waited ninety years under a door," Tamsin says, under her breath. "Nobody called it a faith."' }], effects: [{ learn: 'anselm_waits' }], options: [{ text: 'Noted.', next: 'again' }] },
     thieves: { text: '"Twice a week, since the fruit set. They come over the north wall and take the green ones, which nobody takes, because they\'re sour enough to take the skin off your tongue." He stands, finally, slowly. "Hanne heard them. Two, small. Dun says the prints are a Dog\'s, and Dun would know." He looks at the rows. "I don\'t want them hurt. I want them to stop. Those are two different things and I only know how to ask for one."', effects: [{ learn: 'or_thefts' }, { quest: 'q_orchard', start: true }, { lead: 'l_orchard_thieves' }], options: [{ text: 'I\'ll look at the wall.', next: 'again' }] },
-    stakeout: { text: '"A Dog\'s plate." He turns it over in his hand as if it might be a seed. "Then it\'s what Dun said. Small, and from the overpass, and hungry enough for green fruit." He gives it back. "Wait for them, if you will. By the beds, after the lamps are out. I\'ll tell the novices to sleep through it." A pause. "Don\'t hurt them."', effects: [{ set: 'or_stakeout' }, { decision: { id: 'or_stakeout', text: 'You agreed to wait for the orchard thieves by the seedbeds at night.' } }], options: [{ text: 'After the lamps.', next: 'again' }] },
+    stakeout: { text: '"A Dog\'s plate." He turns it over in his hand as if it might be a seed. "Then it\'s what Dun said. Small, and from the overpass, and hungry enough for green fruit." He gives it back. "Wait for them, if you will. By the beds, after the lamps are out. I\'ll tell the novices to sleep through it." A pause. "Don\'t hurt them."', effects: [{ set: 'or_stakeout' }, { decision: { id: 'or_stakeout', text: 'I agreed to wait for the orchard thieves by the seedbeds at night.' } }], options: [{ text: 'After the lamps.', next: 'again' }] },
     after: {
       text: [
         { if: { flag: 'or_thieves_choir' }, text: '"They\'re in Hanne\'s tent. The small one cried for an hour and then ate four." He shakes his head. "Two Dogs, under the open sky. The overpass will want them back, or it won\'t, and either way they eat. Thank you. I don\'t know yet what I\'ve thanked you for."' },
@@ -60,7 +60,7 @@ export const d_or_anselm: DialogueDef = {
     fruit: { text: '"Two." He counts them into your hand from his pocket, small and hard. "Sour. Eat them anyway; you\'ll not have had one. Tell Shale the Choir grew them, and tell them it took nine years."', effects: [{ give: 'c_fruit', count: 2 }, { set: 'or_fruit_given' }, { trust: { npc: 'npc_or_01', by: 5 } }], options: [{ text: 'Thanks.', next: 'again' }] },
     seed_given: {
       text: 'He opens it there in the rows, which Calla would not have, and holds a single seed up to the light between finger and thumb like a jeweller. "Bean." His voice goes. "Ninety years in the dark and it\'s a bean." He closes the case. "Tomorrow. The south beds. Pike will hear; let him hear it from the plants."',
-      effects: [{ take: 'k_seed_case' }, { rep: { faction: 'choir', respect: 12 } }, { enlist: 'choir', rank: 'lay' }, { trust: { npc: 'npc_or_01', by: 12 } }, { trust: { npc: 'npc_sh_05', by: 6 } }, { learn: 'seed_given_choir' }, { rep: { faction: 'tollmen', respect: -4 } }, { news: { tag: 'seed_choir', text: 'The Cistern\'s seed went into the Choir\'s beds.', valence: 1, at: 'shale' } }, { decision: { id: 'seed_given', text: 'You gave the Cistern\'s seed to the Choir.' } }],
+      effects: [{ take: 'k_seed_case' }, { rep: { faction: 'choir', respect: 12 } }, { enlist: 'choir', rank: 'lay' }, { trust: { npc: 'npc_or_01', by: 12 } }, { trust: { npc: 'npc_sh_05', by: 6 } }, { learn: 'seed_given_choir' }, { rep: { faction: 'tollmen', respect: -4 } }, { news: { tag: 'seed_choir', text: 'The Cistern\'s seed went into the Choir\'s beds.', valence: 1, at: 'shale' } }, { decision: { id: 'seed_given', text: 'I gave the Cistern\'s seed to the Choir.' } }],
       options: [{ text: 'From the plants.', exit: true }],
     },
   },
@@ -71,7 +71,7 @@ export const d_or_petra: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A girl with her braid full of dust, thinning seedlings in a bed with a knife no longer than her thumb. "You\'re not Choir. You walk like a wall." She says it as a fact, not a complaint.',
+      text: 'A girl with her braid full of dust, standing over a bed of seedlings that she thins with a knife no longer than her thumb. "You\'re not Choir. You walk like a wall." She says it as a fact, not a complaint.',
       again: '"Still a wall." She doesn\'t stop thinning the seedlings.',
       options: [
         { id: 'petra.heard', text: 'Brother Anselm says you heard the thieves.', if: { knows: 'or_thefts' }, next: 'heard', once: true },
@@ -89,7 +89,7 @@ export const d_or_dun: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A big young man hauling at the well rope, with the look of someone who was built for something else and is working at this one. "Dun. I draw the water. The well\'s forty feet and the bucket\'s thirty-nine, so I draw it twice."',
+      text: 'A big young man wringing well water out of his sleeves, with the look of someone who was built for something else and is working at this one. "Dun. I draw the water. The well\'s forty feet and the bucket\'s thirty-nine, so I draw it twice."',
       again: 'Dun lets the bucket down the first time. "Twice," he reminds you, and keeps hauling.',
       options: [
         { id: 'dun.prints', text: 'Anselm says you know a Dog\'s footprint.', if: { knows: 'or_thefts' }, next: 'prints', once: true },
@@ -182,14 +182,14 @@ export const d_or_thieves: DialogueDef = {
       effects: [{ set: 'or_thieves_caught' }, { learn: 'or_thieves_hungry' }],
       options: [
         { id: 'thieves.choir', text: 'Stay. The Choir feeds you first and asks after. Ask for Dun; he was one of you.', effects: [{ set: 'or_thieves_choir' }, { set: 'or_outcome', value: 'choir' }, { decision: { id: 'or_thieves_choir', text: 'The two Rust Dog children who robbed the orchard stayed with the Choir.' } }, { rep: { faction: 'choir', respect: 10 } }, { memory: { npc: 'npc_rd_05', tag: 'kept_kids', valence: -10, strength: 60 } }, { news: { tag: 'dog_kids_choir', text: 'two Rust Dog children are sleeping in the Choir\'s tents at the orchard', valence: 5, size: 5, at: 'shale' } }, { news: { tag: 'dog_kids_choir', text: 'two of the overpass\'s children went to the Choir and did not come back', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 80 }], next: 'choir' },
-        { id: 'thieves.return', text: 'I\'ll walk you back to the overpass. Tonight. Whoever is short there can answer to me.', effects: [{ set: 'or_thieves_returned' }, { set: 'or_outcome', value: 'returned' }, { decision: { id: 'or_thieves_returned', text: 'You walked the orchard thieves back to the overpass.' } }, { rep: { faction: 'rust_dogs', respect: 8 } }, { memory: { npc: 'npc_rd_05', tag: 'brought_kids', valence: 15, strength: 70 } }, { time: 240 }, { xp: 60 }], next: 'returned' },
-        { id: 'thieves.cell', text: 'The sheriff\'s cell, and she can send to the overpass for you.', effects: [{ set: 'or_thieves_cell' }, { set: 'or_outcome', value: 'cell' }, { decision: { id: 'or_thieves_cell', text: 'You handed the orchard thieves to Sheriff Vey.' } }, { rep: { faction: 'shale_militia', respect: 5 } }, { rep: { faction: 'rust_dogs', respect: -8 } }, { memory: { npc: 'npc_rd_05', tag: 'jailed_kids', valence: -25, strength: 80 } }, { time: 120 }, { xp: 40 }], next: 'cell' },
-        { id: 'thieves.go', text: 'Take the sack. Take the green ones, always, and nothing else, and go over the wall where the stones are loose.', effects: [{ set: 'or_thieves_let_go' }, { set: 'or_outcome', value: 'let_go' }, { decision: { id: 'or_thieves_let_go', text: 'You let the orchard thieves go with the green fruit.' } }, { rep: { faction: 'rust_dogs', respect: 4 } }, { xp: 50 }], next: 'go' },
+        { id: 'thieves.return', text: 'I\'ll walk you back to the overpass. Tonight. Whoever is short there can answer to me.', effects: [{ set: 'or_thieves_returned' }, { set: 'or_outcome', value: 'returned' }, { decision: { id: 'or_thieves_returned', text: 'I walked the orchard thieves back to the overpass.' } }, { rep: { faction: 'rust_dogs', respect: 8 } }, { memory: { npc: 'npc_rd_05', tag: 'brought_kids', valence: 15, strength: 70 } }, { time: 240 }, { xp: 60 }], next: 'returned' },
+        { id: 'thieves.cell', text: 'The sheriff\'s cell, and she can send to the overpass for you.', effects: [{ set: 'or_thieves_cell' }, { set: 'or_outcome', value: 'cell' }, { decision: { id: 'or_thieves_cell', text: 'I handed the orchard thieves to Sheriff Vey.' } }, { rep: { faction: 'shale_militia', respect: 5 } }, { rep: { faction: 'rust_dogs', respect: -8 } }, { memory: { npc: 'npc_rd_05', tag: 'jailed_kids', valence: -25, strength: 80 } }, { time: 120 }, { xp: 40 }], next: 'cell' },
+        { id: 'thieves.go', text: 'Take the sack. Take the green ones, always, and nothing else, and go over the wall where the stones are loose.', effects: [{ set: 'or_thieves_let_go' }, { set: 'or_outcome', value: 'let_go' }, { decision: { id: 'or_thieves_let_go', text: 'I let the orchard thieves go with the green fruit.' } }, { rep: { faction: 'rust_dogs', respect: 4 } }, { xp: 50 }], next: 'go' },
       ],
     },
     choir: { text: 'The boy looks at the tents as if they were a trap with the teeth showing. The girl looks at the trees. "They\'ve got fruit on them," she says, and that decides it.', options: [{ text: '(Wake Hanne.)', exit: true }] },
     returned: { text: 'Four hours in the dark, the girl asleep on your back for the last one, and a lamp at the overpass gate that knows you. Whoever is short there will be shorter. But they are home, and the Dogs will remember who walked them.', options: [{ text: '(Go.)', exit: true }] },
-    cell: { text: 'Ada does not ask you what they did. She looks at their feet and sends Jonah for blankets, and the boy says one word, which is a Dog\'s word for a cage.', interject: [{ companion: WREN, text: '"A cage," Wren says, after, and nothing else all the way back.', effects: [{ approval: { companion: WREN, by: -5 } }] }], options: [{ text: '(Go.)', exit: true }] },
+    cell: { text: 'Ada does not ask you what they did. She looks at their feet and sends for blankets, and the boy says one word, which is a Dog\'s word for a cage.', interject: [{ companion: WREN, text: '"A cage," Wren says, after, and nothing else all the way back.', effects: [{ approval: { companion: WREN, by: -5 } }] }], options: [{ text: '(Go.)', exit: true }] },
     go: { text: 'They are over the wall before you have finished the sentence. The sack goes over first. In the morning Anselm will find two green fruit left on the shrine, which is a kind of receipt.', options: [{ text: '(Go.)', exit: true }] },
     ran: { text: 'They are gone over the north wall with the sack, and the stones come down behind them. You will not catch them tonight, and tomorrow they will know the beds are watched.', effects: [{ set: 'or_thieves_fled' }], options: [{ text: '(Go.)', exit: true }] },
   },

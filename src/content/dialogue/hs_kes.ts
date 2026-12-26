@@ -7,10 +7,10 @@ import { KES_GUILD_NODES, KES_GUILD_START } from './a3_fire';
 import { KES_HC_NODES, KES_HC_START } from './hc_halcyon';
 
 /**
- * Kes Oyelaran (npc_hs_01), the seventh companion (U8; story/U8_kes_SECRET.md): a grid-hand at the Window with a Concern
+ * Kes Oyelaran (npc_hs_01), the seventh companion (U8; story/U8_kes_SECRET.md): a grid-hand at the pay office with a Concern
  * port at her nape, the Shift's organiser, and the one person in the Skirts who has found the door in the Concern's chrome.
  * Her tree: the hail and the first meeting, joining, the road, camp (four stages, light talk, two exchanges with other
- * companions), the romance, leaving and coming back. Her own quest's routes are at Lev Ostrander's table and the Window's
+ * companions), the romance, leaving and coming back. Her own quest's routes are at Lev Ostrander's table and the pay office's
  * exchange (hs_parts.ts); her red line can be crossed at Agnes Bell's counter and in front of Rafe (hs_skirts.ts).
  */
 
@@ -35,7 +35,7 @@ const SOLD_DOOR: Cond = { flag: 'hs_leash_sold' };
 const HANDED: Cond = { flag: 'hs_leash_rafe' };
 const FLOOR: Cond = { approval: { companion: KES, lte: -20 } };
 
-const JOIN: Effect[] = [{ join: KES }, { set: 'kes_joined' }, K(10), { decision: { id: 'kes_joined', text: 'Kes Oyelaran, a grid-hand at the Window, walks with you.' } }];
+const JOIN: Effect[] = [{ join: KES }, { set: 'kes_joined' }, K(10), { decision: { id: 'kes_joined', text: 'Kes Oyelaran, a grid-hand at the pay office, walks with me.' } }];
 const GONE = (why: string, text: string): Effect[] => [{ leave: KES }, { set: 'kes_left', value: why }, { set: 'kes_rom', value: 'ended' }, { decision: { id: 'kes_left', text } }];
 const COMMIT = (text: string): Effect[] => [{ set: 'kes_rom', value: 'committed' }, { set: 'romance_partner', value: KES }, K(5), { decision: { id: 'kes_committed', text } }];
 const rest = { text: 'Rest.', exit: true };
@@ -63,8 +63,8 @@ export const d_hs_kes: DialogueDef = {
   nodes: {
     // ---------------------------------------------------------------- meeting her
     intro: {
-      text: 'A young woman sitting cross-legged on the highest thing within reach, with a cable running from the back of her neck into a box on her knee, goggles pushed up into short coils of hair, a miner\'s jacket cut down to fit. She doesn\'t look up from the box. "You read my board." Then she does look up, and grins. "Obviously you did. You\'re lit up like the gardens. Every lens on the slope turns when you walk past it." She unplugs the cable with a click. "Kes. I keep the Window\'s eyes working. Mostly."',
-      again: 'Kes, the cable coiled on her knee.',
+      text: 'A young woman with a cable running from the back of her neck into a box on her hip, goggles pushed up into short coils of hair, a miner\'s jacket cut down to fit. She doesn\'t look up from the box. "You read my board." Then she does look up, and grins. "Obviously you did. You\'re lit up like the gardens. Every lens on the slope turns when you walk past it." She unplugs the cable with a click. "Kes. I keep the pay office\'s eyes working. Mostly."',
+      again: 'Kes, the cable coiled at her hip.',
       effects: [{ set: 'kes_met' }, { learn: 'kes_met' }],
       options: [
         { id: 'kes.hail', text: 'You wrote on the Line board.', next: 'hail' },
@@ -72,19 +72,19 @@ export const d_hs_kes: DialogueDef = {
         { id: 'kes.list', text: 'The city has a list with Maren on it.', if: { knows: 'name12_decoded' }, next: 'list' },
       ],
     },
-    hail: { text: '"Every board on the slope is mine. The Line board\'s the only one with a view." She brags it, then shrugs. "The Window doesn\'t read its own boards. Nobody does. I could write the Board\'s birthdays up there and nobody\'d notice but the goats."', again: '"Nobody reads the boards but the goats."', options: [{ text: 'Go on.', next: 'why' }] },
+    hail: { text: '"Every board on the slope is mine. The Line board\'s the only one with a view." She brags it, then shrugs. "The pay office doesn\'t read its own boards. Nobody does. I could write the Board\'s birthdays up there and nobody\'d notice but the goats."', again: '"Nobody reads the boards but the goats."', options: [{ text: 'Go on.', next: 'why' }] },
     why: {
-      text: '"Because the Letter has your name on a list I keep the lens for, and the list says THE BOARD\'S GUEST, and the Board doesn\'t have guests." She swings her legs. "The Board has the Skirts. Contracts, scrip, the Weighhouse, the car. When it wants a thing it hasn\'t got, it sends for it. So: what are you, that it hasn\'t got?" She waits, and when you don\'t answer she nods as if you had. "Fine. Here\'s a trade. The Shift\'s eleven under Six East. Help with that, and I\'ll get you places the car doesn\'t go. I can open things. You can walk past things. Obviously we should be the same person."',
+      text: '"Because Bell at the Contract Office has your name on a list I keep the lens for, and the list says THE BOARD\'S GUEST, and the Board doesn\'t have guests." She swings her legs. "The Board has the Skirts. Contracts, scrip, the Weighhouse, the car. When it wants a thing it hasn\'t got, it sends for it. So: what are you, that it hasn\'t got?" She waits, and when you don\'t answer she nods as if you had. "Fine. Here\'s a trade. The Shift\'s eleven under Six East. Help with that, and I\'ll get you places the car doesn\'t go. I can open things. You can walk past things. Obviously we should be the same person."',
       again: '"I open things. You walk past things."',
       effects: [{ learn: 'kes_trade' }],
       options: [
         { id: 'kes.deal', text: 'Deal.', effects: [{ set: 'kes_deal' }], next: 'deal' },
-        { id: 'kes.now', text: 'Come with me now. You\'re safer next to the one the Clean can\'t touch.', check: { skill: 'speech', dc: 50 }, effects: JOIN, next: 'joined', fail: 'not_yet', once: true },
+        { id: 'kes.now', text: 'Come with me now. You\'re safer next to the one the greys can\'t touch.', check: { skill: 'speech', dc: 50 }, effects: JOIN, next: 'joined', fail: 'not_yet', once: true },
         { text: 'I\'ll think about it.', next: 'again' },
       ],
     },
     list: {
-      text: 'You tell her: OKAFOR, MAREN — THE SKIRTS — STRIKE BROKEN; HANGED (THE CONCERN). She goes very still. Then: "The city\'s never been in here. Its lenses stop at the Line. It can\'t see the Window\'s grid and it can\'t see me." A grin with no fun in it. "Obviously it got it wrong. It\'s guessing from outside the fence."',
+      text: 'You tell her: OKAFOR, MAREN — THE SKIRTS — STRIKE BROKEN; HANGED (THE CONCERN). She goes very still. Then: "The city\'s never been in here. Its lenses stop at the Line. It can\'t see the pay office\'s grid and it can\'t see me." A grin with no fun in it. "Obviously it got it wrong. It\'s guessing from outside the fence."',
       again: '"It\'s guessing from outside the fence."',
       effects: [{ learn: 'kes_knows_line' }, { learn: 'kes_blind_spot' }],
       interject: [{ companion: NINE, text: '"It does not guess," Nine says. "It models. From faces." Its lens rests on her, longer than is polite. "I cannot find you in the model. I have been trying since we came up the Line." Kes looks delighted. "Obviously," she says.' }],
@@ -95,9 +95,9 @@ export const d_hs_kes: DialogueDef = {
     again: {
       text: [
         { if: HELPED, text: 'Kes, swinging her legs. "I watched you," she says. "Down the cage, or at the counter, or wherever. I watch everything." She grins. "So?"' },
-        { text: 'Kes, with the cable in her neck and the box on her knee. "Still lit up," she says, without looking.' },
+        { text: 'Kes, with the cable in her neck and the box in her jacket. "Still lit up," she says, without looking.' },
       ],
-      again: 'Kes, with the box on her knee.',
+      again: 'Kes, with the box in her jacket.',
       options: [
         { id: 'kes.walk', text: 'Walk with me.', if: { all: [HELPED, { approval: { companion: KES, gte: -10 } }] }, effects: JOIN, next: 'joined' },
         { id: 'kes.why2', text: 'Why do you care what the Concern wants with me?', if: { not: { seen: 'kes.why' } }, next: 'why' },
@@ -106,15 +106,15 @@ export const d_hs_kes: DialogueDef = {
       ],
     },
     joined: {
-      text: '"Right." She coils the cable and puts the box in her jacket, and hops down. "I\'ve two years left on the Window\'s paper and nobody up there will notice I\'m not at my desk until a board breaks." She looks at you sideways. "Don\'t make me regret it. I regret things loudly."',
+      text: '"Right." She coils the cable and puts the box in her jacket, and hops down. "I\'ve two years left on the pay office\'s paper and nobody up there will notice I\'m not at my desk until a board breaks." She looks at you sideways. "Don\'t make me regret it. I regret things loudly."',
       again: 'Kes, at your shoulder.',
       interject: [{ companion: TAMSIN, text: '"You talk to the boards?" Tamsin says. "I talk to a fridge. It\'s called MOTHER." Kes looks at her for one second and then they are both laughing, and it is somehow already decided that they are friends.', effects: [A(TAMSIN, 3), K(3), { learn: 'kes_tamsin_friends' }] }],
       options: [{ text: 'Keep up.', exit: true }],
     },
     refused: {
       text: [
-        { if: SOLD_STRIKE, text: 'Kes doesn\'t get up. "Somebody told the Tonnage where the committee sat." She doesn\'t look at you. "I watch everything. Go away."' },
-        { if: SOLD_NAME, text: 'Kes doesn\'t get up. "You sold the Scales a name." Flat. "I keep her board. I saw it go up. Go away."' },
+        { if: SOLD_STRIKE, text: 'Kes doesn\'t turn round. "Somebody told the Tonnage where the committee sat." She doesn\'t look at you. "I watch everything. Go away."' },
+        { if: SOLD_NAME, text: 'Kes doesn\'t turn round. "You sold the Scales a name." Flat. "I keep her board. I saw it go up. Go away."' },
         { text: '"No." She doesn\'t look up from the box.' },
       ],
       again: 'Kes, not looking up.',
@@ -125,7 +125,7 @@ export const d_hs_kes: DialogueDef = {
     party: {
       text: [
         { if: { at: 'hs_skirts' }, text: 'Kes walks a half-step ahead of you, touching things: a lamp post, a stall\'s board, the Line\'s rail. Every lens on Cascade looks at you and then, as she passes, looks away. "Obviously nobody saw that," she says.' },
-        { if: { at: 'hs_six' }, text: 'Kes holds the lamp up to the roof and listens to it the way she listens to a board that is about to go. "Don\'t touch anything that ticks," she says. "Obviously."' },
+        { if: { at: 'hs_six' }, text: 'Kes tips her head back at the roof and listens to it the way she listens to a board that is about to go. "Don\'t touch anything that ticks," she says. "Obviously."' },
         { if: { at: 'md_precinct' }, text: '"The Ledger\'s town." Kes looks up at the Wall\'s lenses with real interest. "They can\'t see me. I\'m waving. Look." She is.' },
         { text: '"No lenses." Kes looks round at the open country as if it were a room nobody has wired yet. "I don\'t know where to put my hands."' },
       ],
@@ -136,7 +136,7 @@ export const d_hs_kes: DialogueDef = {
       ],
     },
     waiting: {
-      text: '"Back." Kes is on her feet before you reach her, box in her jacket. "Where?"',
+      text: '"Back." Kes has seen you before you reach her, box in her jacket. "Where?"',
       again: 'Kes, box in her jacket.',
       options: [{ id: 'kes.w.go', text: 'We\'re going.', effects: [{ join: KES }], exit: true, repeat: true }, { text: 'Wait a while longer.', exit: true }],
     },
@@ -144,9 +144,9 @@ export const d_hs_kes: DialogueDef = {
     // ---------------------------------------------------------------- at a fire
     camp: {
       text: [
-        { if: { approval: { companion: KES, lte: 4 } }, text: 'Kes sits with her back to the fire and the box on her knee, the cable in her neck, and doesn\'t talk to you. With Kes that is very loud.' },
-        { if: { flag: 'kes_link', eq: 'cut' }, text: 'Kes sits close to the fire with her hand on the dressing at the back of her neck, as if checking it is still quiet. "Nothing in there," she says. "Weird. Good weird."' },
-        { text: 'Kes sits cross-legged by the fire, winding a length of cable round her fingers and off again. "Fire\'s a terrible light source," she says. "Obviously I love it."' },
+        { if: { approval: { companion: KES, lte: 4 } }, text: 'Kes stands with her back to the fire and the box in her jacket, the cable in her neck, and doesn\'t talk to you. With Kes that is very loud.' },
+        { if: { flag: 'kes_link', eq: 'cut' }, text: 'Kes stands close to the fire and keeps touching the dressing at the back of her neck, as if checking it is still quiet. "Nothing in there," she says. "Weird. Good weird."' },
+        { text: 'Kes stands by the fire with a length of cable wound round one wrist. "Fire\'s a terrible light source," she says. "Obviously I love it."' },
       ],
       again: 'Kes, winding the cable.',
       options: [
@@ -168,7 +168,7 @@ export const d_hs_kes: DialogueDef = {
         { id: 'kes.c.ash', text: '(Ash is looking at the cable in Kes\'s neck.)', if: { all: [{ inParty: ASH }, { flag: 'kes_s3' }, { not: { flag: 'kes_link' } }, { not: { knows: 'kes_ash_word' } }] }, next: 'x_ash' },
         // lighter talk
         { id: 'kes.c.gardens', text: 'You keep looking up the hill.', if: { not: { seen: 'kes.c.gardens' } }, next: 't_gardens' },
-        { id: 'kes.c.mother', text: 'Who signed your paper to the Window?', if: { all: [{ flag: 'kes_s1' }, { not: { seen: 'kes.c.mother' } }] }, next: 't_mother' },
+        { id: 'kes.c.mother', text: 'Who signed your paper to the pay office?', if: { all: [{ flag: 'kes_s1' }, { not: { seen: 'kes.c.mother' } }] }, next: 't_mother' },
         { id: 'kes.c.chrome', text: '(She is looking at the back of your neck.)', if: { all: [LEASHED, { not: { seen: 'kes.c.chrome' } }] }, next: 't_chrome' },
         { id: 'kes.c.tamsin', text: '(Tamsin is telling Kes about MOTHER again.)', if: { all: [{ inParty: TAMSIN }, { not: { seen: 'kes.c.tamsin' } }] }, next: 't_fridge' },
         { id: 'kes.c.wren', text: 'What do you make of Wren?', if: { all: [{ inParty: WREN }, { not: { seen: 'kes.c.wren' } }] }, next: 't_wren' },
@@ -193,7 +193,7 @@ export const d_hs_kes: DialogueDef = {
     s1_theirs: { text: '"Huh." She considers you. "Most people from outside come up the Line with an answer. You came up with a question." She looks pleased and annoyed about it. "Fine."', again: '"You came up with a question."', options: [rest] },
     s1_hanged: { text: '"Everybody\'s forecast\'s hanged. That\'s the Skirts." She doesn\'t look up. "That\'s why you organise. So it takes them longer, and costs them more, and they have to do it in front of everyone."', again: '"So it takes them longer."', options: [rest] },
     s1_list: {
-      text: 'She listens all the way through with the cable gone still in her fingers. "It can\'t see in here," she says at last. "The Window\'s grid is Halcyon\'s; the Ledger\'s lenses stop at the Line. And it can\'t see me." She almost laughs. "Obviously it got it wrong. It\'s guessing from outside the fence." Then, quieter: "Unless it isn\'t."',
+      text: 'She listens all the way through with the cable gone still in her fingers. "It can\'t see in here," she says at last. "The pay office\'s grid is Halcyon\'s; the Ledger\'s lenses stop at the Line. And it can\'t see me." She almost laughs. "Obviously it got it wrong. It\'s guessing from outside the fence." Then, quieter: "Unless it isn\'t."',
       again: '"Unless it isn\'t."',
       effects: [{ learn: 'kes_knows_line' }, { learn: 'kes_blind_spot' }],
       options: [rest],
@@ -214,11 +214,11 @@ export const d_hs_kes: DialogueDef = {
     s2_keep: { text: '"Good." Something in her shoulders comes down an inch. "Nobody ever says that. They say, think what you could do with it." She looks up the hill. "Rafe would switch off every Concern piece on the slope at once, including Baek\'s arm and half the Shift\'s spines. Somebody up the hill would switch them off one at a time, on purpose." Very level: "If you ever give it to anyone, I\'m gone. That\'s not a threat. It\'s a timetable."', again: '"It\'s a timetable."', effects: [{ set: 'kes_redline_said' }], options: [rest] },
     s2_show: { text: 'She touches the back of her neck and does something you can\'t see, and the night gets a degree quieter, the way a room does when a machine you hadn\'t noticed stops. "There," she says. "Nobody\'s looking. For an hour." She lies back by the fire with her hands under her head. "This is the best hour of the day. Obviously."', again: '"The best hour of the day."', options: [rest] },
     s2_weapon: { text: '"It\'s a door." Sharp. "People keep calling doors weapons. It\'s a door they put in me without asking, and I found the handle." She picks the cable up again. "If you ever give it to anyone, I\'m gone. Remember I said."', again: '"Remember I said."', effects: [{ set: 'kes_redline_said' }], options: [rest] },
-    s2_me: { text: '"Yours is lit up like the gardens." She gets behind you and puts two fingers on the back of your neck, light, and does something. "There. An hour a night. Mine and yours." She sits back down. "Don\'t tell anyone. Obviously."', again: '"An hour a night. Mine and yours."', options: [rest] },
+    s2_me: { text: '"Yours is lit up like the gardens." She gets behind you and puts two fingers on the back of your neck, light, and does something. "There. An hour a night. Mine and yours." She steps back. "Don\'t tell anyone. Obviously."', again: '"An hour a night. Mine and yours."', options: [rest] },
 
     // stage 3 — slack (opens her quest)
     s3: {
-      text: '"One day." She says it to the fire. "That\'s all. One whole day without the hill in the back of my neck, not an hour I have to steal." She turns the cable over. "It\'s in the top of my spine. Cut it wrong and it takes you with it; that\'s what the Scald was, mostly. The Pale cut theirs out with knives and half of them died." She makes herself look at you. "Lev on Nursery might. Somebody who\'s cut their own and lived might know how. Or I go into the Window at night with someone holding the other end, and turn the door on myself for good." A breath. "I\'m scared of it. Obviously. Help me anyway?"',
+      text: '"One day." She says it to the fire. "That\'s all. One whole day without the hill in the back of my neck, not an hour I have to steal." She turns the cable over. "It\'s in the top of my spine. Cut it wrong and it takes you with it; that\'s what the Scald was, mostly. The Pale cut theirs out with knives and half of them died." She makes herself look at you. "Lev on Nursery might. Somebody who\'s cut their own and lived might know how. Or I go into the pay office at night with someone holding the other end, and turn the door on myself for good." A breath. "I\'m scared of it. Obviously. Help me anyway?"',
       again: '"Help me anyway?"',
       effects: [{ set: 'kes_s3' }, { learn: 'kes_wants_slack' }, ...OPEN_SLACK],
       options: [
@@ -231,12 +231,12 @@ export const d_hs_kes: DialogueDef = {
     s3_risk: { text: '"I don\'t know." Honest, which costs her. "Ask me on the day. Ask me twice."', again: '"Ask me twice."', options: [rest] },
     s3_use: { text: '"Useful." She tests the word. "Yes. To everybody but me." She turns round to face the dark.', again: 'Her back, and the dark.', options: [rest] },
     link: {
-      text: '"Lev\'s table. The Window at night. Or I keep it." She has obviously been over it a hundred times. "Tell me what you think. I\'ll still choose."',
+      text: '"Lev\'s table. The pay office at night. Or I keep it." She has obviously been over it a hundred times. "Tell me what you think. I\'ll still choose."',
       again: '"I\'ll still choose."',
       options: [
         { id: 'kes.link.keep', text: 'It\'s yours. If you want to keep it, keep it.', effects: [{ set: 'kes_link', value: 'kept' }, K(3), { decision: { id: 'kes_link', text: 'Kes decided to keep the Concern\'s port in her neck, and her sight on the grid with it.' } }], next: 'kept' },
-        { id: 'kes.link.shift', text: 'The Shift needs your sight. Keep it for them.', effects: [{ set: 'kes_link', value: 'kept' }, K(-10), { decision: { id: 'kes_link', text: 'Kes kept the Concern\'s port in her neck, because you said the Shift needed her sight.' } }], next: 'kept_use' },
-        { text: 'I\'m still looking. Lev, or the Window.', next: 'camp' },
+        { id: 'kes.link.shift', text: 'The Shift needs your sight. Keep it for them.', effects: [{ set: 'kes_link', value: 'kept' }, K(-10), { decision: { id: 'kes_link', text: 'Kes kept the Concern\'s port in her neck, because I said the Shift needed her sight.' } }], next: 'kept_use' },
+        { text: 'I\'m still looking. Lev, or the pay office.', next: 'camp' },
       ],
     },
     kept: { text: '"I\'ll keep it." She sounds surprised to hear herself. "I know what it is now. That\'s different from not knowing." She touches the back of her neck. "An hour a night\'s mine. The rest I\'ll fight for."', again: '"An hour a night\'s mine."', options: [rest] },
@@ -245,8 +245,8 @@ export const d_hs_kes: DialogueDef = {
     // stage 4 — the lineage
     s4: {
       text: [
-        { if: { flag: 'kes_link', eq: 'cut' }, text: '"Before Lev cut it I recorded the door. Everything that came through it, a year of it." She has a notebook, which you have never seen her use. "It talks old. Their channel. It\'s not the Window\'s grid; it\'s older. The same tongue the dead machines in the Ashlands answer to, if you know how to say it." She turns a page. "And it\'s signed. Every order down it is signed, and the signatures carry dates. Ninety years dead. More. Somebody up there signs their orders in a hand from before the Burn."' },
-        { text: '"I\'ve been listening to the door." She doesn\'t look up from the cable. "It talks old. Their channel. It\'s not the Window\'s grid; it\'s older. The same tongue the dead machines in the Ashlands answer to, if you know how to say it." She winds the cable tighter. "And it\'s signed. Every order down it is signed, and the signatures carry dates. Ninety years dead. More. Somebody up there signs their orders in a hand from before the Burn."' },
+        { if: { flag: 'kes_link', eq: 'cut' }, text: '"Before Lev cut it I recorded the door. Everything that came through it, a year of it." She has a notebook, which you have never seen her use. "It talks old. Their channel. It\'s not the pay office\'s grid; it\'s older. The same tongue the dead machines in the Ashlands answer to, if you know how to say it." She turns a page. "And it\'s signed. Every order down it is signed, and the signatures carry dates. Ninety years dead. More. Somebody up there signs their orders in a hand from before the Burn."' },
+        { text: '"I\'ve been listening to the door." She doesn\'t look up from the cable. "It talks old. Their channel. It\'s not the pay office\'s grid; it\'s older. The same tongue the dead machines in the Ashlands answer to, if you know how to say it." She winds the cable tighter. "And it\'s signed. Every order down it is signed, and the signatures carry dates. Ninety years dead. More. Somebody up there signs their orders in a hand from before the Burn."' },
       ],
       again: '"Somebody up there signs in a hand from before the Burn."',
       effects: [{ set: 'kes_s4' }, { learn: 'kes_old_hand' }],
@@ -262,7 +262,7 @@ export const d_hs_kes: DialogueDef = {
       ],
     },
     s4_after: {
-      text: '"After." She tries the word. "Nobody up here plans an after; the Window plans it for you." She draws in the dirt with the end of the cable: a pithead, a road, a hill with a dome on it. "The Shift. The road. Or up there, in the gardens, with the orange tree, just to see if it still smells like nothing." She looks up. "Say what you think. I\'ll still choose."',
+      text: '"After." She tries the word. "Nobody up here plans an after; the pay office plans it for you." She draws in the dirt with the end of the cable: a pithead, a road, a hill with a dome on it. "The Shift. The road. Or up there, in the gardens, with the orange tree, just to see if it still smells like nothing." She looks up. "Say what you think. I\'ll still choose."',
       again: 'A pithead, a road and a hill, drawn in the dirt.',
       options: [
         { id: 'kes.s4.shift', text: 'The Shift. They\'ll need you.', effects: [{ set: 'kes_after', value: 'shift' }, K(3)], next: 's4_end' },
@@ -300,7 +300,7 @@ export const d_hs_kes: DialogueDef = {
       ],
       again: 'Kes, with her collar down, waiting for an answer.',
       options: [
-        { id: 'kes.r2.yes', text: 'I want to.', effects: [{ set: 'kes_rom', value: 'dark' }, K(10), { decision: { id: 'kes_dark_hour', text: 'You spent Kes\'s dark hour with her.' } }], next: 'r2_fade' },
+        { id: 'kes.r2.yes', text: 'I want to.', effects: [{ set: 'kes_rom', value: 'dark' }, K(10), { decision: { id: 'kes_dark_hour', text: 'I spent Kes\'s dark hour with her.' } }], next: 'r2_fade' },
         { id: 'kes.r2.later', text: 'Not tonight. I\'ll sit the hour with you, though.', effects: [{ set: 'kes_rom', value: 'later_dark' }], next: 'r2_sit' },
         { id: 'kes.r2.no', text: 'I don\'t want this, Kes.', effects: [{ set: 'kes_rom', value: 'no' }], next: 'r2_no' },
       ],
@@ -309,7 +309,7 @@ export const d_hs_kes: DialogueDef = {
       text: '"Dark hour." She doesn\'t say anything else. She doesn\'t have to.',
       again: 'The dark hour.',
       options: [
-        { id: 'kes.r2b.yes', text: '(Go to her.)', effects: [{ set: 'kes_rom', value: 'dark' }, K(10), { decision: { id: 'kes_dark_hour', text: 'You spent Kes\'s dark hour with her.' } }], next: 'r2_fade' },
+        { id: 'kes.r2b.yes', text: '(Go to her.)', effects: [{ set: 'kes_rom', value: 'dark' }, K(10), { decision: { id: 'kes_dark_hour', text: 'I spent Kes\'s dark hour with her.' } }], next: 'r2_fade' },
         { id: 'kes.r2b.no', text: 'It\'s a no. I\'m sorry.', effects: [{ set: 'kes_rom', value: 'no' }], next: 'r2_no' },
       ],
     },
@@ -320,8 +320,8 @@ export const d_hs_kes: DialogueDef = {
       text: '"I don\'t do slow." She is very serious for once, which looks wrong on her. "So: are we a thing? A real one, out loud, where I tell Rosa and she pours me a free one and pretends she isn\'t pleased." She waits. "You can say no. I\'ll still be insufferable."',
       again: '"Are we a thing?"',
       options: [
-        { id: 'kes.r3.yes', text: 'We\'re a thing. Tell Rosa.', effects: COMMIT('You told Kes you were a thing, out loud.'), next: 'r3_yes' },
-        { id: 'kes.r3.road', text: 'We\'re a thing. Wherever this road goes.', effects: COMMIT('You told Kes you were a thing, wherever the road goes.'), next: 'r3_yes' },
+        { id: 'kes.r3.yes', text: 'We\'re a thing. Tell Rosa.', effects: COMMIT('I told Kes we were a thing, out loud.'), next: 'r3_yes' },
+        { id: 'kes.r3.road', text: 'We\'re a thing. Wherever this road goes.', effects: COMMIT('I told Kes we were a thing, wherever the road goes.'), next: 'r3_yes' },
         { id: 'kes.r3.no', text: 'I don\'t think I can be that.', effects: [{ set: 'kes_rom', value: 'no' }], next: 'r3_no' },
       ],
     },
@@ -345,7 +345,7 @@ export const d_hs_kes: DialogueDef = {
         { id: 'kes.x.nine.leave', text: '(Leave it between them.)', next: 'x_nine_leave' },
       ],
     },
-    x_nine_report: { text: '"Noted," Nine says, and something behind its lens moves. Kes stands up. "That\'s once," she says, very quietly, to you. "Hand that door to anyone else and I\'m gone." She goes to sit on the far side of the fire.', again: 'Kes, on the far side of the fire.', options: [rest] },
+    x_nine_report: { text: '"Noted," Nine says, and something behind its lens moves. Kes steps back from the fire. "That\'s once," she says, very quietly, to you. "Hand that door to anyone else and I\'m gone." She goes to sit on the far side of the fire.', again: 'Kes, on the far side of the fire.', options: [rest] },
     x_nine_blind: { text: 'Nine considers this for long enough that the fire needs feeding. "I will log it," it says, "as the Plan\'s largest error: a place it cannot see, and a person in it who walks out." Its lens dims, which is the nearest it comes to a smile. "Not her name." Kes grins at it. "Obviously," she says, and passes it the soup.', again: 'Nine and Kes, sharing the soup.', options: [rest] },
     x_nine_leave: { text: 'They leave it. Nine watches the lantern all night. Kes, for once, lets it.', again: 'Nine, watching the lantern.', options: [rest] },
     x_odile: {
@@ -380,11 +380,11 @@ export const d_hs_kes: DialogueDef = {
     },
     t_gardens2: { text: 'She goes on for an hour: the paths, the glass, the man who swept the leaves before they fell. At the end she looks at you, startled. "Nobody ever lets me finish," she says. "Obviously I\'m going to do that again now."', again: 'Kes, startled that she was allowed to finish.', options: [rest] },
     t_gardens3: { text: '"Obviously." She doesn\'t sound sure. She looks up the hill anyway.', again: 'Kes, looking up the hill.', options: [rest] },
-    t_mother: { text: '"My mother." The word costs her something. "She signed me to the Window at sixteen against the family\'s paper. It cleared my brothers. She died of the cough two years after." She winds the cable tight. "She did the sum. I\'d have done the same sum." She stops winding. "Don\'t say anything. I mean it."', again: 'Kes, with the cable wound tight round her hand.', effects: [{ learn: 'kes_mother' }], options: [rest] },
+    t_mother: { text: '"My mother." The word costs her something. "She signed me to the pay office at sixteen against the family\'s paper. It cleared my brothers. She died of the cough two years after." She winds the cable tight. "She did the sum. I\'d have done the same sum." She stops winding. "Don\'t say anything. I mean it."', again: 'Kes, with the cable wound tight round her hand.', effects: [{ learn: 'kes_mother' }], options: [rest] },
     t_chrome: { text: '"You\'re wearing theirs." She says it like a weather report. "Now they can see you too. Wherever you are." She looks at the back of your neck a moment longer. "Obviously it was your choice. I just wanted you to know I know."', again: '"Now they can see you too."', effects: [K(-3)], options: [rest] },
     t_fridge: { text: '"So it\'s a fridge," Kes says. "That says no." "Three times," says Tamsin. "To the city." "I love it," Kes says. "I want to meet it. I want to meet the Fridge." Tamsin is laughing too hard to answer. It is the most either of them has laughed since they met, and neither of them is sure why it\'s funny.', again: 'Kes and Tamsin, laughing about the Fridge.', effects: [K(2), A(TAMSIN, 2)], options: [rest] },
 
-    t_wren: { text: '"Two people who got found by the wrong side." Kes says it quietly, because Wren is right there, and Wren hears it anyway and doesn\'t argue. "She got the Dogs. I got the Window." She looks at Wren\'s goggles. "She keeps hers on for the same reason I keep my cable in. So nobody reads the face."', again: 'Kes and Wren, not quite looking at each other.', options: [rest] },
+    t_wren: { text: '"Two people who got found by the wrong side." Kes says it quietly, because Wren is right there, and Wren hears it anyway and doesn\'t argue. "She got the Dogs. I got the pay office." She looks at Wren\'s goggles. "She keeps hers on for the same reason I keep my cable in. So nobody reads the face."', again: 'Kes and Wren, not quite looking at each other.', options: [rest] },
     t_ilya: { text: '"Old." Kes grins. "Good eyes, though. He can see a lens at four hundred paces and tell you which way it\'s facing." She considers him across the fire. "He counts things under his breath. I count things in my neck. We\'d get on, if he talked."', again: 'Kes, considering Ilya.', options: [rest] },
 
     // ---------------------------------------------------------------- leaving
@@ -394,36 +394,36 @@ export const d_hs_kes: DialogueDef = {
         { text: '"You sold the Scales a name." Kes is already standing, already packed. "I keep her board. I watched it go up with your thumb on it." Her voice doesn\'t shake. "Don\'t come after me."' },
       ],
       again: 'Where Kes was.',
-      effects: GONE('betrayed', 'Kes left you for what you sold in the Skirts.'),
+      effects: GONE('betrayed', 'Kes left me for what I sold in the Skirts.'),
       options: [{ text: '(Let her go.)', exit: true }],
     },
     c_sold: {
-      text: '"You sold the door." Kes doesn\'t sit. Her hand is on the back of her neck. "The Letter\'s put a watch on every port in the Skirts since yesterday. Baek\'s arm went dead in the Pond. Mine goes dark and comes back with someone else\'s hand on it." She is very calm. "I told you it was a timetable. I\'m gone."',
+      text: '"You sold the door." Kes stops short of you. Her hand is on the back of her neck. "Bell\'s put a watch on every port in the Skirts since yesterday. Baek\'s arm went dead in the Pond. Mine goes dark and comes back with someone else\'s hand on it." She is very calm. "I told you it was a timetable. I\'m gone."',
       again: 'Where Kes was.',
-      effects: GONE('sold', 'Kes left you for selling the door in the Concern\'s chrome to the Contract Office.'),
+      effects: GONE('sold', 'Kes left me for selling the door in the Concern\'s chrome to the Contract Office.'),
       options: [{ text: '(Let her go.)', exit: true }],
     },
     c_handed: {
-      text: '"You told Rafe." Kes doesn\'t sit. "About the door. He came to me with your words in his mouth and asked me to switch off every piece on the slope." She is very calm. "Baek\'s arm. Mercy\'s eyes. Half the Shift\'s spines. I told you it was a timetable. I\'m gone."',
+      text: '"You told Rafe." Kes stops short of you. "About the door. He came to me with your words in his mouth and asked me to switch off every piece on the slope." She is very calm. "Baek\'s arm. Mercy\'s eyes. Half the Shift\'s spines. I told you it was a timetable. I\'m gone."',
       again: 'Where Kes was.',
-      effects: GONE('rafe', 'Kes left you for handing the door in the Concern\'s chrome to Rafe Ansel.'),
+      effects: GONE('rafe', 'Kes left me for handing the door in the Concern\'s chrome to Rafe Ansel.'),
       options: [{ text: '(Let her go.)', exit: true }],
     },
     c_floor: {
       text: '"I\'m done." Kes has the box in her jacket and the cable coiled. "I watch everything. I\'ve watched enough." She doesn\'t list it; she doesn\'t need to. "Don\'t come after me. I\'ll see you on every board on the slope before you see me."',
       again: 'Where Kes was.',
-      effects: GONE('floor', 'Kes left your fire. She watches everything, and she had watched enough.'),
+      effects: GONE('floor', 'Kes left my fire. She watches everything, and she had watched enough.'),
       options: [{ text: '(Let her go.)', exit: true }],
     },
     left: {
       text: [
-        { if: { flag: 'kes_left', eq: 'floor' }, text: 'Kes, with the cable in her neck and the box on her knee. She doesn\'t look up. "I said I\'d see you first," she says. She did.' },
+        { if: { flag: 'kes_left', eq: 'floor' }, text: 'Kes, with the cable in her neck and the box in her jacket. She doesn\'t look up. "I said I\'d see you first," she says. She did.' },
         { if: { flag: 'kes_left', eq: 'sold' }, text: 'Kes, with a dressing on the back of her neck where the port was. Somebody cut it out of her in a hurry. She doesn\'t look up, and she doesn\'t speak.' },
-        { text: 'Kes, with the box on her knee. She doesn\'t look up.' },
+        { text: 'Kes, with the box in her jacket. She doesn\'t look up.' },
       ],
       again: 'Kes doesn\'t look up.',
       options: [
-        { id: 'kes.left.talk', text: '(Sit down across from her. Tell her what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'kes_left', eq: 'floor' }, { not: { seen: 'kes.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'kes_left', value: false }, K(30), { join: KES }, { set: 'kes_back' }, { decision: { id: 'kes_back', text: 'You told Kes the truth, undressed, and she came back. Once, she said.' } }], next: 'left_back', fail: 'left_no' },
+        { id: 'kes.left.talk', text: '(Stand across from her. Tell her what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'kes_left', eq: 'floor' }, { not: { seen: 'kes.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'kes_left', value: false }, K(30), { join: KES }, { set: 'kes_back' }, { decision: { id: 'kes_back', text: 'I told Kes the truth, undressed, and she came back. Once, she said.' } }], next: 'left_back', fail: 'left_no' },
         { text: '(Leave her be.)', exit: true },
       ],
     },

@@ -987,7 +987,7 @@ export const c9_mouth: MapDef = {
       ]
     },
     rib_box: {
-      name: "Relay Box",
+      name: "Battery Box",
       items: [
         [
           "j_electronics",
@@ -1315,14 +1315,30 @@ export const c9_mouth: MapDef = {
       if: {
         all: [
           {
-            any: [
+            all: [
               {
-                not: {
-                  flag: "kn_linnet_away"
-                }
+                any: [
+                  {
+                    not: {
+                      flag: "kn_linnet_away"
+                    }
+                  },
+                  {
+                    flag: "kn_linnet_home"
+                  }
+                ]
               },
               {
-                flag: "kn_linnet_home"
+                not: {
+                  all: [
+                    {
+                      flag: "c9_left"
+                    },
+                    {
+                      flag: "kn_linnet_to_shale"
+                    }
+                  ]
+                }
               }
             ]
           },
@@ -1873,6 +1889,11 @@ export const c9_mouth: MapDef = {
                 flag: "a3_ally_dogs"
               }
             ]
+          },
+          {
+            not: {
+              flag: "a3_linnet_down"
+            }
           }
         ]
       }
@@ -2295,14 +2316,14 @@ export const c9_mouth: MapDef = {
       facing: 2,
       schedule: [
         {
-          from: 6,
-          to: 22,
+          from: 14,
+          to: 6,
           spot: "ward_road",
           activity: "patrol"
         },
         {
-          from: 22,
-          to: 6,
+          from: 6,
+          to: 14,
           spot: "camp_tent_c",
           activity: "sleep"
         }
@@ -2336,14 +2357,14 @@ export const c9_mouth: MapDef = {
       facing: 0,
       schedule: [
         {
-          from: 6,
-          to: 22,
+          from: 14,
+          to: 6,
           spot: "ward_apron",
           activity: "work"
         },
         {
-          from: 22,
-          to: 6,
+          from: 6,
+          to: 14,
           spot: "camp_tent_a",
           activity: "sleep"
         }
@@ -2538,73 +2559,82 @@ export const c9_mouth: MapDef = {
       if: {
         all: [
           {
-            any: [
+            all: [
               {
-                all: [
+                not: {
+                  flag: "a3_pnr"
+                }
+              },
+              {
+                any: [
                   {
                     all: [
                       {
-                        flag: "a3_open"
-                      },
-                      {
-                        hour: {
-                          from: 21,
-                          to: 4
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    all: [
-                      {
-                        any: [
+                        all: [
                           {
-                            not: {
-                              flag: "a3_unwritten"
-                            }
+                            flag: "a3_open"
                           },
                           {
-                            all: [
-                              {
-                                flag: "a3_unwritten",
-                                eq: "burning"
-                              },
-                              {
-                                not: {
-                                  event: "a3_burning"
-                                }
-                              }
-                            ]
+                            hour: {
+                              from: 21,
+                              to: 4
+                            }
                           }
                         ]
                       },
                       {
-                        not: {
-                          any: [
-                            {
-                              flag: "a3_c9",
-                              eq: "opened"
-                            },
-                            {
-                              flag: "a3_c9",
-                              eq: "relocated"
+                        all: [
+                          {
+                            any: [
+                              {
+                                not: {
+                                  flag: "a3_unwritten"
+                                }
+                              },
+                              {
+                                all: [
+                                  {
+                                    flag: "a3_unwritten",
+                                    eq: "burning"
+                                  },
+                                  {
+                                    not: {
+                                      event: "a3_burning"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            not: {
+                              any: [
+                                {
+                                  flag: "a3_c9",
+                                  eq: "opened"
+                                },
+                                {
+                                  flag: "a3_c9",
+                                  eq: "relocated"
+                                }
+                              ]
                             }
-                          ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    all: [
+                      {
+                        flag: "a3_uw_fight"
+                      },
+                      {
+                        not: {
+                          flag: "a3_unwritten"
                         }
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                all: [
-                  {
-                    flag: "a3_uw_fight"
-                  },
-                  {
-                    not: {
-                      flag: "a3_unwritten"
-                    }
                   }
                 ]
               }
@@ -2627,73 +2657,82 @@ export const c9_mouth: MapDef = {
       if: {
         all: [
           {
-            any: [
+            all: [
               {
-                all: [
+                not: {
+                  flag: "a3_pnr"
+                }
+              },
+              {
+                any: [
                   {
                     all: [
                       {
-                        flag: "a3_open"
-                      },
-                      {
-                        hour: {
-                          from: 21,
-                          to: 4
-                        }
-                      }
-                    ]
-                  },
-                  {
-                    all: [
-                      {
-                        any: [
+                        all: [
                           {
-                            not: {
-                              flag: "a3_unwritten"
-                            }
+                            flag: "a3_open"
                           },
                           {
-                            all: [
-                              {
-                                flag: "a3_unwritten",
-                                eq: "burning"
-                              },
-                              {
-                                not: {
-                                  event: "a3_burning"
-                                }
-                              }
-                            ]
+                            hour: {
+                              from: 21,
+                              to: 4
+                            }
                           }
                         ]
                       },
                       {
-                        not: {
-                          any: [
-                            {
-                              flag: "a3_c9",
-                              eq: "opened"
-                            },
-                            {
-                              flag: "a3_c9",
-                              eq: "relocated"
+                        all: [
+                          {
+                            any: [
+                              {
+                                not: {
+                                  flag: "a3_unwritten"
+                                }
+                              },
+                              {
+                                all: [
+                                  {
+                                    flag: "a3_unwritten",
+                                    eq: "burning"
+                                  },
+                                  {
+                                    not: {
+                                      event: "a3_burning"
+                                    }
+                                  }
+                                ]
+                              }
+                            ]
+                          },
+                          {
+                            not: {
+                              any: [
+                                {
+                                  flag: "a3_c9",
+                                  eq: "opened"
+                                },
+                                {
+                                  flag: "a3_c9",
+                                  eq: "relocated"
+                                }
+                              ]
                             }
-                          ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    all: [
+                      {
+                        flag: "a3_uw_fight"
+                      },
+                      {
+                        not: {
+                          flag: "a3_unwritten"
                         }
                       }
                     ]
-                  }
-                ]
-              },
-              {
-                all: [
-                  {
-                    flag: "a3_uw_fight"
-                  },
-                  {
-                    not: {
-                      flag: "a3_unwritten"
-                    }
                   }
                 ]
               }
@@ -2718,73 +2757,82 @@ export const c9_mouth: MapDef = {
       facing: 1,
       schedule: [],
       if: {
-        any: [
+        all: [
           {
-            all: [
+            not: {
+              flag: "a3_pnr"
+            }
+          },
+          {
+            any: [
               {
                 all: [
                   {
-                    flag: "a3_open"
-                  },
-                  {
-                    hour: {
-                      from: 21,
-                      to: 4
-                    }
-                  }
-                ]
-              },
-              {
-                all: [
-                  {
-                    any: [
+                    all: [
                       {
-                        not: {
-                          flag: "a3_unwritten"
-                        }
+                        flag: "a3_open"
                       },
                       {
-                        all: [
-                          {
-                            flag: "a3_unwritten",
-                            eq: "burning"
-                          },
-                          {
-                            not: {
-                              event: "a3_burning"
-                            }
-                          }
-                        ]
+                        hour: {
+                          from: 21,
+                          to: 4
+                        }
                       }
                     ]
                   },
                   {
-                    not: {
-                      any: [
-                        {
-                          flag: "a3_c9",
-                          eq: "opened"
-                        },
-                        {
-                          flag: "a3_c9",
-                          eq: "relocated"
+                    all: [
+                      {
+                        any: [
+                          {
+                            not: {
+                              flag: "a3_unwritten"
+                            }
+                          },
+                          {
+                            all: [
+                              {
+                                flag: "a3_unwritten",
+                                eq: "burning"
+                              },
+                              {
+                                not: {
+                                  event: "a3_burning"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        not: {
+                          any: [
+                            {
+                              flag: "a3_c9",
+                              eq: "opened"
+                            },
+                            {
+                              flag: "a3_c9",
+                              eq: "relocated"
+                            }
+                          ]
                         }
-                      ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                all: [
+                  {
+                    flag: "a3_uw_fight"
+                  },
+                  {
+                    not: {
+                      flag: "a3_unwritten"
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            all: [
-              {
-                flag: "a3_uw_fight"
-              },
-              {
-                not: {
-                  flag: "a3_unwritten"
-                }
               }
             ]
           }
@@ -2798,73 +2846,82 @@ export const c9_mouth: MapDef = {
       facing: 1,
       schedule: [],
       if: {
-        any: [
+        all: [
           {
-            all: [
+            not: {
+              flag: "a3_pnr"
+            }
+          },
+          {
+            any: [
               {
                 all: [
                   {
-                    flag: "a3_open"
-                  },
-                  {
-                    hour: {
-                      from: 21,
-                      to: 4
-                    }
-                  }
-                ]
-              },
-              {
-                all: [
-                  {
-                    any: [
+                    all: [
                       {
-                        not: {
-                          flag: "a3_unwritten"
-                        }
+                        flag: "a3_open"
                       },
                       {
-                        all: [
-                          {
-                            flag: "a3_unwritten",
-                            eq: "burning"
-                          },
-                          {
-                            not: {
-                              event: "a3_burning"
-                            }
-                          }
-                        ]
+                        hour: {
+                          from: 21,
+                          to: 4
+                        }
                       }
                     ]
                   },
                   {
-                    not: {
-                      any: [
-                        {
-                          flag: "a3_c9",
-                          eq: "opened"
-                        },
-                        {
-                          flag: "a3_c9",
-                          eq: "relocated"
+                    all: [
+                      {
+                        any: [
+                          {
+                            not: {
+                              flag: "a3_unwritten"
+                            }
+                          },
+                          {
+                            all: [
+                              {
+                                flag: "a3_unwritten",
+                                eq: "burning"
+                              },
+                              {
+                                not: {
+                                  event: "a3_burning"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        not: {
+                          any: [
+                            {
+                              flag: "a3_c9",
+                              eq: "opened"
+                            },
+                            {
+                              flag: "a3_c9",
+                              eq: "relocated"
+                            }
+                          ]
                         }
-                      ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                all: [
+                  {
+                    flag: "a3_uw_fight"
+                  },
+                  {
+                    not: {
+                      flag: "a3_unwritten"
                     }
                   }
                 ]
-              }
-            ]
-          },
-          {
-            all: [
-              {
-                flag: "a3_uw_fight"
-              },
-              {
-                not: {
-                  flag: "a3_unwritten"
-                }
               }
             ]
           }
@@ -3289,7 +3346,13 @@ export const c9_mouth: MapDef = {
       y: 38,
       facing: 0,
       dialogue: "d_a3_ap_ines",
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 5,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "a3_c9",
         eq: "opened"
@@ -3302,7 +3365,13 @@ export const c9_mouth: MapDef = {
       y: 40,
       facing: 2,
       dialogue: "d_a3_ap_wes",
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "a3_c9",
         eq: "opened"
@@ -3315,7 +3384,13 @@ export const c9_mouth: MapDef = {
       y: 37,
       facing: 3,
       dialogue: "d_a3_ap_ola",
-      schedule: [],
+      schedule: [
+        {
+          from: 21,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "a3_c9",
         eq: "opened"
@@ -3328,7 +3403,13 @@ export const c9_mouth: MapDef = {
       y: 7,
       facing: 0,
       dialogue: "d_a3_ap_effie",
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "a3_c9",
         eq: "opened"
@@ -3516,6 +3597,34 @@ export const c9_mouth: MapDef = {
       ]
     },
     {
+      id: "road_leave_two",
+      x: 24,
+      y: 0,
+      w: 8,
+      h: 2,
+      if: {
+        all: [
+          {
+            flag: "kn_free_to_leave"
+          },
+          {
+            flag: "kn_linnet_to_shale"
+          },
+          {
+            not: {
+              flag: "c9_left"
+            }
+          }
+        ]
+      },
+      text: "The salt cart is at the stand, going north, with one place on the tailboard. Linnet has it, with her bag in her lap, before you have finished asking. \"Mags's,\" she says. \"I'll be there. I'll be *working*.\" You look back once, at the black frame of the post-house and the door in the rock. She doesn't.",
+      effects: [
+        {
+          set: "c9_left"
+        }
+      ]
+    },
+    {
       id: "road_leave",
       x: 24,
       y: 0,
@@ -3525,6 +3634,11 @@ export const c9_mouth: MapDef = {
         all: [
           {
             flag: "kn_free_to_leave"
+          },
+          {
+            not: {
+              flag: "kn_linnet_to_shale"
+            }
           },
           {
             not: {
@@ -4321,20 +4435,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       }
@@ -4345,20 +4459,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       }
@@ -4369,20 +4483,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4393,20 +4507,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       }
@@ -4417,20 +4531,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4441,20 +4555,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4598,20 +4712,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       }
@@ -4622,20 +4736,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       }
@@ -4646,20 +4760,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g3"
+                            out: "npc_a3_g3"
                           },
                           {
-                            dead: "npc_a3_g3_apron"
+                            out: "npc_a3_g3_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4670,20 +4784,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       }
@@ -4694,20 +4808,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g4"
+                            out: "npc_a3_g4"
                           },
                           {
-                            dead: "npc_a3_g4_apron"
+                            out: "npc_a3_g4_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4718,20 +4832,20 @@ export const c9_mouth: MapDef = {
                       {
                         any: [
                           {
-                            dead: "npc_a3_g5"
+                            out: "npc_a3_g5"
                           },
                           {
-                            dead: "npc_a3_g5_apron"
+                            out: "npc_a3_g5_apron"
                           }
                         ]
                       },
                       {
                         any: [
                           {
-                            dead: "npc_a3_g6"
+                            out: "npc_a3_g6"
                           },
                           {
-                            dead: "npc_a3_g6_apron"
+                            out: "npc_a3_g6_apron"
                           }
                         ]
                       }
@@ -4861,6 +4975,65 @@ export const c9_mouth: MapDef = {
           }
         }
       ]
+    },
+    {
+      id: "a3_hale_spared",
+      x: 1,
+      y: 1,
+      w: 54,
+      h: 44,
+      once: false,
+      if: {
+        all: [
+          {
+            all: [
+              {
+                flag: "a3_hale_fight"
+              },
+              {
+                not: {
+                  flag: "a3_hale"
+                }
+              }
+            ]
+          },
+          {
+            all: [
+              {
+                out: "npc_kn_out_lead_a3"
+              },
+              {
+                not: {
+                  dead: "npc_kn_out_lead_a3"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      text: "Brannick Hale's revolver is lying on the guild's ground east of the stand, and Brannick Hale is not. He is a long way up the toll road already, on foot, with one arm held in the other and no hat. The hat is on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks up the road after him, and goes back in.",
+      effects: [
+        {
+          set: "a3_hale",
+          value: "gone"
+        },
+        {
+          rep: {
+            faction: "tollmen",
+            respect: -5,
+            fear: 5
+          }
+        },
+        {
+          xp: 60
+        },
+        {
+          decision: {
+            id: "a3_hale",
+            text: "At Knock I beat Brannick Hale, the outrider who burned the post-house, on the guild's own ground, and he left it on foot."
+          }
+        }
+      ]
     }
   ],
   extras: [
@@ -4884,9 +5057,11 @@ export const c9_mouth: MapDef = {
         to: 18
       },
       barks: [
-        "Wool for water. Same as my mother did, and hers.",
-        "MOTHER says thank you. MOTHER always says thank you.",
-        "Get your goats off the apron, Afua!"
+        "Get your goats off the apron, Afua!",
+        "Where did I put that shuttle?",
+        "Wool for water. Same as my mother.",
+        "My back's telling me it'll be hot.",
+        "Who's had my good bucket?"
       ]
     },
     {
@@ -4909,9 +5084,10 @@ export const c9_mouth: MapDef = {
         to: 18
       },
       barks: [
-        "I put my ear to the door. It hums.",
-        "Linnet says she's going to the city.",
-        "Race you to the tank!"
+        "Race you to the tank!",
+        "Put your ear there. It hums.",
+        "You're it! You're it!",
+        "I'm not tired. I'm not."
       ]
     }
   ],

@@ -26,16 +26,18 @@ namespace SecondFace.EditorTools
         public const string Dir = "Assets/SecondFace/Prefabs/details";
         public const string SetPath = "Assets/SecondFace/World/DetailSet.asset";
         public const string Group = "details";
-        public const int TriangleCap = 400;
+        /// <summary>The most triangles a stone the size of a hand may have: never seen from nearer than eight metres, a hundred of them to a
+        /// patch of ground. (At 400 the scree by a mountain place was half a million triangles in one view.)</summary>
+        public const int TriangleCap = 110;
 
         /// <summary>Scan prototypes: key → (scan variant FBX stem, scale range, align to ground, triangle cap).</summary>
         private static readonly Dictionary<string, (string Model, float Min, float Max, float Align, int Cap)> Sources = new()
         {
             ["stones"] = ("rock_07", 1.0f, 2.2f, 0.9f, TriangleCap),   // brown; the Namaqualand granite read salmon-pink on the pale ground
             ["pebbles"] = ("namaqualand_stones_01_v2", 1.4f, 3.0f, 1f, TriangleCap),
-            ["rocks_flat"] = ("namaqualand_boulders_01_v1", 1.0f, 1.8f, 0.9f, TriangleCap),
-            ["branches"] = ("dry_branches_medium_01_v2", 0.9f, 1.4f, 1f, TriangleCap),
-            ["fern"] = ("fern_02_v3", 1.0f, 1.4f, 0.3f, TriangleCap),
+            ["rocks_flat"] = ("namaqualand_boulders_01_v1", 1.0f, 1.8f, 0.9f, 140),
+            ["branches"] = ("dry_branches_medium_01_v2", 0.9f, 1.4f, 1f, 180),
+            ["fern"] = ("fern_02_v3", 1.0f, 1.4f, 0.3f, 220),
         };
 
         /// <summary>Bush prototypes: key → (card in Textures/Detail, cards, height over width, domes, width range in

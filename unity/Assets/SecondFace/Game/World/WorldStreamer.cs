@@ -82,13 +82,30 @@ namespace SecondFace.Game.World
             _holed.Add(t);
         }
 
+        /// <summary>From so far over the ground (m) what grows on it is not drawn: up in a tower it is hidden by the floor one stands on, or
+        /// smaller than a pixel, and cost 800,000 triangles a frame there (the hall over Halcyon). The lowest roof that is a place of its
+        /// own is 30 m up (Core <see cref="PlaceCells"/>), and nothing on the ground is higher than its bridges.</summary>
+        public const float HighUp = 24f;
+        private bool _high;
+
+        /// <summary>Whether the growth on the ground is left out because the player is far above it.</summary>
+        private void Heights()
+        {
+            var at = World.FocusWorld; var c = WorldGrid.ChunkAt(at.x, at.z);
+            if (!_built.TryGetValue(c, out var under)) return;
+            var high = World.Focus.y - under.transform.position.y - under.SampleHeight(World.Focus) > HighUp;
+            if (high == _high) return;
+            _high = high;
+            foreach (var t in _built.Values) t.drawTreesAndFoliage = t.drawHeightmap && !high;
+        }
+
         /// <summary>The road strips switched off for the view under the ground (unused strips stay off coming back up).</summary>
         private readonly HashSet<MeshRenderer> _viewHidden = new();
 
         private void Draw(Terrain t, bool on)
         {
             t.drawHeightmap = on;
-            t.drawTreesAndFoliage = on;
+            t.drawTreesAndFoliage = on && !_high;
             foreach (var r in t.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (!on && r.enabled) { r.enabled = false; _viewHidden.Add(r); }
@@ -99,6 +116,9 @@ namespace SecondFace.Game.World
 
         private void Awake() { _root = WorldOrigin.Contain(new GameObject("Terrain")).transform; PlaceNav.WorldGeometry(_root); }   // (the NavMesh's ground)
 
+        /// <summary>How much of the pool <see cref="Prewarm"/> has made (0 to 1).</summary>
+        public float Warm { get; private set; }
+
         /// <summary>Creates the pool of terrains ahead (one a frame, while the title shows): creating a terrain is the
         /// expensive part of a chunk write (~90 ms in the editor against ~10 ms to re-fill a pooled one).</summary>
         public IEnumerator Prewarm(int count = -1)
@@ -107,11 +127,13 @@ namespace SecondFace.Game.World
             if (Details != null) yield return Details.Load();
             while (_pool.Count + _built.Count < count)
             {
+                Warm = (_pool.Count + _built.Count) / (float)count;
                 var t = ChunkTerrain.Create(_root, Layers, Details);
                 ChunkTerrain.Hide(t);
                 _pool.Push(t);
                 yield return null;
             }
+            Warm = 1f;
         }
 
         private void Update()
@@ -150,12 +172,13 @@ namespace SecondFace.Game.World
                 var bw = Stopwatch.StartNew();
                 var t = _pool.Count > 0 ? _pool.Pop() : ChunkTerrain.Create(_root, Layers, Details);
                 ChunkTerrain.Apply(t, _prepared[b], Layers);
-                if (WorldView.Underground) Draw(t, false);
+                if (WorldView.Underground) Draw(t, false); else if (_high) t.drawTreesAndFoliage = false;
                 Holes(b, t);
                 BuildMs.Add(bw.Elapsed.TotalMilliseconds);
                 _built[b] = t;
                 Stitch(b);
             }
+            Heights();
             Props();
             if (Places != null && PlaceSpawner == null)
             {

@@ -11,6 +11,8 @@ namespace SecondFace.Core.Combat
     {
         public string Id;
         public bool Hostile, Fled, Surrendered, Leader, Prisoner, Escaped, Fleeing, Hidden, Stunned, MinorUsed, Surprised;
+        /// <summary>(Additive, 2026-12-22) Nobody has seen them where they are.</summary>
+        public bool Unseen;
         public double PX, PZ, Morale, Evasion;
         /// <summary>The body's facing (additive, 2026-12-03; null in an older save: taken from the body as at a fight's start).</summary>
         public double? Facing;
@@ -27,6 +29,9 @@ namespace SecondFace.Core.Combat
     {
         public string Mode; public double DirX, DirZ, HalfAngle = 180; public int Shots = 1; public string Target; public int Group; public bool Fired;
     }
+
+    /// <summary>A mine laid and not yet gone off, by its layer's id.</summary>
+    public sealed class MineSave { public string Item, By; public double X, Z; public bool Rigged; }
 
     public sealed class PropSave { public string Id, Kind; public double X, Z; public int Hp; public bool Destroyed; }
 
@@ -48,6 +53,7 @@ namespace SecondFace.Core.Combat
         public List<BattleUnitSave> Units = new();
         public List<SurfaceSave> Surfaces = new();
         public List<PropSave> Props = new();
+        public List<MineSave> Mines = new();
 
         /// <summary>Upgrades a saved fight to the current version (none yet: version 1 is the first).</summary>
         public static JObject Migrate(JObject raw)
@@ -76,12 +82,13 @@ namespace SecondFace.Core.Combat
                 Difficulty = _difficulty?.Id, Current = Current?.C.Id, Outcome = Outcome,
                 Order = Order.Select(u => u.C.Id).ToList(), Surfaces = Surfaces.Save(),
                 Props = Props.Select(p => new PropSave { Id = p.Id, Kind = p.Kind, X = p.X, Z = p.Z, Hp = p.Hp, Destroyed = p.Destroyed }).ToList(),
+                Mines = Mines.Select(m => new MineSave { Item = m.Item, By = m.By.C.Id, X = m.X, Z = m.Z, Rigged = m.Rigged }).ToList(),
             };
             foreach (var u in Units)
                 s.Units.Add(new BattleUnitSave
                 {
                     Id = u.C.Id, Hostile = u.Hostile, Fled = u.Fled, Surrendered = u.Surrendered, Leader = u.Leader, Prisoner = u.Prisoner, Escaped = u.Escaped,
-                    Fleeing = u.Fleeing, Hidden = u.Hidden, Surprised = u.Surprised, Stunned = u.C.Stunned, MinorUsed = u.C.MinorUsed, PX = u.PX, PZ = u.PZ, Facing = double.IsNaN(u.Facing) ? null : u.Facing, Blows = u.Blows, Misses = u.Misses, Morale = u.C.Morale,
+                    Fleeing = u.Fleeing, Hidden = u.Hidden, Unseen = u.C.Unseen, Surprised = u.Surprised, Stunned = u.C.Stunned, MinorUsed = u.C.MinorUsed, PX = u.PX, PZ = u.PZ, Facing = double.IsNaN(u.Facing) ? null : u.Facing, Blows = u.Blows, Misses = u.Misses, Morale = u.C.Morale,
                     Evasion = u.C.Evasion, Ap = u.C.Ap, IdleWatches = u.IdleWatches, Stance = u.C.Stance, Archetype = u.Archetype, Intent = u.Intent?.C.Id,
                     Statuses = u.C.Statuses.Select(x => new StatusEffect { Id = x.Id, Turns = x.Turns, Power = x.Power, From = x.From, Fresh = x.Fresh }).ToList(),
                     Used = u.C.Used.OrderBy(x => x, StringComparer.Ordinal).ToList(),
@@ -102,7 +109,7 @@ namespace SecondFace.Core.Combat
             {
                 if (!byId.TryGetValue(us.Id, out var u)) throw new InvalidDataException($"Saved fight names {us.Id}, who is not in the game");
                 u.Hostile = us.Hostile; u.Fled = us.Fled; u.Surrendered = us.Surrendered; u.Leader = us.Leader; u.Prisoner = us.Prisoner; u.Escaped = us.Escaped;
-                u.Fleeing = us.Fleeing; u.Hidden = us.Hidden; u.Surprised = us.Surprised; u.C.Stunned = us.Stunned; u.C.MinorUsed = us.MinorUsed; u.Place(us.PX, us.PZ); u.Facing = us.Facing ?? double.NaN; u.Blows = us.Blows; u.Misses = us.Misses;
+                u.Fleeing = us.Fleeing; u.Hidden = us.Hidden; u.C.Unseen = us.Unseen; u.Surprised = us.Surprised; u.C.Stunned = us.Stunned; u.C.MinorUsed = us.MinorUsed; u.Place(us.PX, us.PZ); u.Facing = us.Facing ?? double.NaN; u.Blows = us.Blows; u.Misses = us.Misses;
                 u.C.Morale = us.Morale; u.C.Evasion = us.Evasion; u.C.Ap = us.Ap; u.IdleWatches = us.IdleWatches; u.C.Stance = us.Stance ?? Stances.Stand; u.Archetype = us.Archetype;
                 u.C.Statuses = us.Statuses?.Select(x => new StatusEffect { Id = x.Id, Turns = x.Turns, Power = x.Power, From = x.From, Fresh = x.Fresh }).ToList() ?? new List<StatusEffect>();
                 u.C.Used = new HashSet<string>(us.Used ?? new List<string>());
@@ -122,6 +129,10 @@ namespace SecondFace.Core.Combat
             Surfaces.Load(s.Surfaces);
             Props.Clear();
             foreach (var p in s.Props) Props.Add(new BattleProp { Id = p.Id, Kind = p.Kind, X = p.X, Z = p.Z, Hp = p.Hp, Destroyed = p.Destroyed });
+            Mines.Clear();
+            foreach (var m in s.Mines ?? new List<MineSave>()) if (byId.TryGetValue(m.By, out var by)) Mines.Add(new Mine { Item = m.Item, X = m.X, Z = m.Z, By = by, Rigged = m.Rigged });
+            foreach (var u in Units)
+                if (Status.Get(u.C, Status.Grabbed)?.From is { } holder && byId.TryGetValue(holder, out var h)) { u.C.HeldBy = h.C; h.C.Holds = u.C; }
             _dead.Clear();
             foreach (var u in Units) if (!u.Alive) _dead.Add(u);
             ClearCaches();

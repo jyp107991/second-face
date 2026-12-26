@@ -21,6 +21,7 @@ namespace SecondFace.Game
         public static void Apply()
         {
             var i = Array.IndexOf(QualitySettings.names, For(SystemInfo.graphicsDeviceType));
+            if (i < 0) Debug.LogError($"RenderTier: the build carries no level \"{For(SystemInfo.graphicsDeviceType)}\" for {SystemInfo.graphicsDeviceType}: it has {string.Join(", ", QualitySettings.names)}");
             if (i >= 0 && QualitySettings.GetQualityLevel() != i) QualitySettings.SetQualityLevel(i, true);
         }
     }

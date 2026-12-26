@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Linq;
 using SecondFace.Core.Content;
 using SecondFace.Core.Scene;
+using SecondFace.Core.State;
+using SecondFace.Core.World;
 
 namespace SecondFace.Core.Npc
 {
@@ -51,16 +53,20 @@ namespace SecondFace.Core.Npc
             ["latin_american"] = (new[] { "Mateo", "Luis", "Javi", "Tomas", "Rafa", "Nico", "Emilio", "Cruz" }, new[] { "Lucia", "Ana", "Sol", "Marisol", "Paz", "Ines", "Vera", "Rocio" }),
         };
 
+        /// <summary>Given names by people, men's and women's (the crowd's, and the people of paid work).</summary>
+        public static IReadOnlyDictionary<string, (string[] M, string[] F)> NamePools => Names;
+
+        // (true wherever they are said, by a neighbour as by a stranger: what belongs to one place is in its map's own barks)
         private static readonly Dictionary<string, string[]> RoleBarks = new()
         {
-            ["settler"] = new[] { "Mind yourself.", "Dust's up again.", "Water's dear this month.", "You're not from here." },
+            ["settler"] = new[] { "Mind yourself.", "Long day.", "Boots off if you're coming in.", "It'll hold. It held last year." },
             ["labourer"] = new[] { "Back's gone. Don't get old.", "Two more loads and I'm done.", "Mind the rope." },
-            ["trader"] = new[] { "Looking or buying?", "Prices are posted. Don't ask twice.", "Guild scrip's good here. Mostly." },
+            ["trader"] = new[] { "Looking or buying?", "I said the price. Don't ask twice.", "Handle it and it's yours." },
             ["drifter"] = new[] { "Don't.", "Spare a water?", "I was somewhere once." },
             ["pilgrim"] = new[] { "The sky is open.", "Bless you, friend.", "We bury under the sky." },
-            ["raider"] = new[] { "What are you looking at.", "Keep walking.", "Kessler counts us." },
-            ["guard"] = new[] { "Move along.", "Nothing to see.", "Papers, if you're asked." },
-            ["nomad"] = new[] { "Horses first.", "The Wheel turns.", "Trade or go." },
+            ["raider"] = new[] { "What are you looking at.", "Keep walking.", "Hands where I can see them." },
+            ["guard"] = new[] { "Move along.", "Nothing to see.", "Keep it civil." },
+            ["nomad"] = new[] { "Horses first.", "Weather's turning.", "Trade or go." },
             ["street"] = new[] { "Got a light?", "Not here. Not tonight.", "Everyone's got a price." },
             ["medic"] = new[] { "Wash it. Then come back.", "Don't pick at it." },
         };
@@ -94,14 +100,30 @@ namespace SecondFace.Core.Npc
             return null;
         }
 
-        /// <summary>Every extra a map asks for.</summary>
+        /// <summary>The game being played, for those who are in a place only while something holds and for its dead (<see cref="Routine.Now"/>;
+        /// null: everybody the map asks for, and nobody dead).</summary>
+        public static Func<GameState> Playing;
+
+        /// <summary>Whether the <paramref name="k"/>th of a definition's people is there, as the world stands.</summary>
+        public static bool There(ExtrasDef def, int k, GameState g)
+        {
+            var own = def.Own?.FirstOrDefault(o => o.K == k);
+            return Logic.Test(own != null ? own.If : def.If, g);
+        }
+
+        /// <summary>Every extra a map asks for, less those whom the world as it stands has sent away.</summary>
         public static List<Extra> Of(MapDef map)
         {
+            var g = Playing?.Invoke();
             var l = new List<Extra>();
             if (map?.Extras == null) return l;
             var taken = new HashSet<string>();   // a place's names, so three women of one town are not all Lia (P4.15b)
             var faces = Cast.Faces(map);           // and its faces: none drawn from a real face its named people were (#112)
-            for (var i = 0; i < map.Extras.Count; i++) l.AddRange(Make(map, i, map.Extras[i], taken, faces));
+            for (var i = 0; i < map.Extras.Count; i++)
+            {
+                var def = map.Extras[i];
+                l.AddRange(Make(map, i, def, taken, faces).Where((_, k) => g == null || There(def, k, g)));   // (all are made, so that those who stay are who they were)
+            }
             return l;
         }
 
@@ -148,7 +170,7 @@ namespace SecondFace.Core.Npc
                     schedule.Add(new ScheduleEntry { From = def.Hours.To, To = def.Hours.From, Activity = "away" });
                 }
                 else schedule.Add(new ScheduleEntry { From = 0, To = 24, Spot = spot, At = at, Activity = activity });
-                var talk = def.Talk ?? $"d_x_{role}";
+                var talk = def.Talk ?? Talk(map.Id, role, taken, index * 31 + k);
                 if (Registry.Dialogues.Count > 0 && !Registry.Dialogues.ContainsKey(talk)) talk = "d_x_settler";
                 var npc = new NpcDef
                 {
@@ -163,6 +185,21 @@ namespace SecondFace.Core.Npc
                 });
             }
             return out_;
+        }
+
+        /// <summary>An ordinary person's words: the place's own for what they do (<c>d_x_&lt;map&gt;_&lt;role&gt;_&lt;n&gt;</c>), then the place's own
+        /// for anyone (<c>_any_</c>), each to one person while they last, so that no two neighbours say the same; a role's words for
+        /// everywhere (<c>d_x_&lt;role&gt;</c>) where the place has none of its own.</summary>
+        public static string Talk(string map, string role, HashSet<string> taken, int turn)
+        {
+            var all = new List<string>();
+            foreach (var stem in new[] { $"d_x_{map}_{role}_", $"d_x_{map}_any_" })
+                for (var n = 0; Registry.Dialogues.ContainsKey(stem + n); n++)
+                {
+                    if (taken != null && taken.Add(stem + n)) return stem + n;
+                    all.Add(stem + n);
+                }
+            return all.Count > 0 ? all[turn % all.Count] : $"d_x_{role}";
         }
 
         /// <summary>What a spot's name says a body does there, as a routine's activity.</summary>

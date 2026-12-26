@@ -1,5 +1,7 @@
 using NUnit.Framework;
 using SecondFace.Core;
+using SecondFace.Core.Content;
+using SecondFace.Core.Dialogue;
 using SecondFace.Core.Inventory;
 using SecondFace.Core.State;
 using SecondFace.Core.Stats;
@@ -11,6 +13,26 @@ namespace SecondFace.Tests
     public class CampTests
     {
         [SetUp] public void Load() => ContentFixture.Db();
+
+        /// <summary>What the party says by the fire is said there: nothing set the flag it goes by once, and the companions' own stories,
+        /// which begin there, could not be begun (2026-12-22).</summary>
+        [TestCase("npc_c9_03", "tam_joined"), TestCase("npc_sh_17", "ilya_joined"), TestCase("npc_nb_03", "odile_joined"), TestCase("npc_of_03", "ash_joined"),
+         TestCase("npc_md_nine", "nine_joined"), TestCase("npc_rd_03", "wren_joined"), TestCase("npc_hs_01", "kes_joined")]
+        public void ThePartyTalksByTheFireAsItDoesNowhereElse(string id, string joined)
+        {
+            var g = Hurt();
+            g.World.Party.Add(id);
+            g.SetFlag(joined, true);
+            var tree = Registry.Dialogues[Registry.Npcs[id].Dialogue];
+            var away = new DialogueRunner(tree, g, null).Node;
+            Camp.Fireside(g, true);
+            Assert.That(g.FlagTruthy("at_camp"), Is.True, "the name the content reads");
+            var there = new DialogueRunner(tree, g, null).Node;
+            Assert.That(there, Is.Not.EqualTo(away), "another talk by the fire");
+            Camp.Fireside(g, false);
+            Assert.That(g.Flags.ContainsKey(Camp.Flag), Is.False);
+            Assert.That(new DialogueRunner(tree, g, null).Node, Is.EqualTo(away));
+        }
 
         private static GameState Hurt()
         {

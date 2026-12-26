@@ -27,10 +27,25 @@ Choir of the Open Sky, the Ledger; Chapter One ends when the player gets the str
    orders "from the city" and has kept it from everyone — twice stopping young people from leaving.
 5. **The stranger** was **Hollis Dray** of the Unwritten (the Choir's inner circle; they keep no likeness and sign nothing, which defeats the
    Ledger's face-tracking). He stole a bundle of keystone portraits and the cast list from the Archive
-   Spire to warn the people on it. Tollmen outriders shot him at Tollhouse 9 (the Tollmen protect the trade
-   in forecasts); he walked west three weeks on the wound; the Rust Dogs' scouts (Wren) found him at the
-   overpass; Kessler traded water and passage for the map; he kept "the face" and his notebook and reached
+   Spire to warn the people on it. Tollmen outriders out of Tollhouse 9 shot him on the salt pan (the
+   Tollmen protect the trade in forecasts); he carried the wound three weeks (his days are settled below);
+   the Rust Dogs' scout (Wren) found him on the track; Kessler traded water for the map; he kept "the face" and his notebook and reached
    Cistern 9 with a day of life left. (Not to be confused with Hollis Crane, the Shale drifter.)
+
+   **His days, settled (every line is held to these; N = the night he knocks at Knock; the player reaches Shale about
+   N+2).** The city lies far WEST on the map, so he came down the road from the west and the north; no line says that he
+   "walked west" or that the city is "east" of the Sallow.
+   - N-21: comes down from the station on Signal Hill by night; its voice starts reading again that night.
+   - N-20: Cass Mohr and Nikko Bracco, riders of Tollhouse 9, shoot him on the salt pan below Shale and report him
+     confirmed (four days' wage, eighty Tolls, on Pike's paper). He gets up and walks off it.
+   - N-19: Shale, one night. Pardo (the ring), Mags, Nell, Hollis Crane, Ada, Pike. When the player asks, this is "three
+     weeks ago", and everyone in Shale says so.
+   - N-18: Wren finds him on the west track and brings him in to the overpass across Biter. He trades the map to Kessler
+     for water. By morning he is gone, and Kessler, Wren and the camp believe that he walked on.
+   - N-18 to N-4: he lies two weeks among Perpetua's dogs until he can stand. She tells nobody (her line `days`).
+   - N-4 to N: four nights' walk to Knock. The Tollhouse has heard by now that he is not dead: Hale's riders ask for him at
+     Knock's stand on N-4 (Orme's ledger, "four days ago"). He knocks on N.
+
 6. **The map** is the cast list: twelve names and places in Unwritten cipher, with a route to the Spire.
    Decoding it (progressively) turns each name into a **scheduled world event** with a date. The first
    decodable name is in Shale: *Jonah Reese, dead within the month*. Chapter One ends with the map in hand
@@ -81,7 +96,7 @@ or endanger other memberships. Public mechanics in DESIGN §2d. Rank ids are sta
 Routes: F fight · T talk · S stealth · X science/tech · B barter · K knowledge/leads · V survival · M medicine · C chrome.
 | # | id | Beat | Routes |
 |---|---|---|---|
-| 1 | q_ch1_door | The stranger dies; leave Cistern 9 | T (Ines), B (Bram's boards), X (manual cycle), S (shaft), T (shame) |
+| 1 | q_ch1_knock, q_ch1_outriders | The day at Knock and the rupture (they took the place of q_ch1_door, now out of the game; see the new origin below) | see the new origin |
 | 2 | q_ch1_shale | Shale: trace the stranger; the map went to Kessler | T (Mags/Ada/Hollis), V (tracks at the salt pan), B (buy the rumour), K (notebook line) |
 | 3 | q_ch1_tribute | Tribute Day: the Rust Dogs come for Shale's tithe | F (militia), T (negotiate), S/X (sabotage the truck), B (pay) |
 | 4 | q_ch1_map | Get the map from Kessler | B, T (wager / speech), S (steal with Wren), F (Vasha's coup), T (Wren's exodus deal) |
@@ -1059,7 +1074,7 @@ if they wake) → the windpump with Corin (mechanics; or the snares: survival) �
 post on the road selling water (the toll road, toll cards with faces, a factor, the price of things; the first choice:
 pay her debt, talk the factor down, or let her take the beating she has earned) → evening at Maud's fire (camp: cook,
 mend, write; Maud tells the story of the door) → night watch at the hatch.
-**The night:** the masked stranger (Hollis Dray, shot at Tollhouse 9, three weeks on the road) comes up the road past
+**The night:** the masked stranger (Hollis Dray, shot on the salt pan by riders out of Tollhouse 9, three weeks before) comes up the road past
 the shacks to the Cistern's door and hammers on it, then sees the PC at the hatch lamp, says "you" (Night Watch hears
 *Larkspur*), and dies. Pell talks the PC through the wound from behind the Grille. The pack: the photograph (the PC
 older on the steps of a ruined city), a notebook, Unwritten marks; the map is not there (Kessler has it).
@@ -1074,7 +1089,7 @@ the home to come back to; her letters carry Act 1). Knock's anger turns on the C
 something. Maud: "Find out who he was before they come back for you. Then come home." Linnet asks to come (take her
 as far as Shale, where she finds work at Mags's and can be drawn into the Rust Dogs' orbit; or leave her, and she
 runs to Meridian on her own in Act 2). Tamsin at the Grille: "Write to me. Tell me what the sky looks like."
-**What it changes downstream:** q_ch1_door → **q_ch1_knock** (the day) + **q_ch1_outriders** (the rupture); Shale's
+**What it changes downstream:** q_ch1_door → **q_ch1_knock** (the day) + **q_ch1_outriders** (the rupture); q_ch1_door itself is out of the game since 2026-12-22 (nothing started it, nothing read it), while the old opening's talks in `ch1_cistern.ts` stay, because the Act 3 talks of the Cistern are built on their nodes; Shale's
 trace (q_ch1_shale) follows Dray back along his road; Chapter One still ends with the map and the first name. The
 letters-home line (§5 Cistern 9) becomes **Knock and the Grille**: what the PC writes shapes Maud, Linnet, Ines and
 whether Tamsin comes out. Act 3: the relocation force comes up through Knock to the door; the people the PC grew up
@@ -1103,3 +1118,40 @@ days; reads city shorthand; *Copyist*: the toll cards' likenesses go to the city
 - TODO (P8): Shale's trace dialogue should read the opening's flags (Linnet in Shale at Mags's; Orme's debt; Dace in Shale
   or at the Tollhouse on the debt route); the letters-home line from Knock (Maud, Linnet, Tamsin; Tamsin's escape after
   the first letter); the old shelter-interior content is retired from the critical path but still in the content.
+
+### Names in the Skirts (after the critic's review, F-33)
+Three institutions carry what people would call them, everywhere in the content: the Concern's security are **the greys**
+(were "the Clean"), the counter that pays and cuts is **the pay office** (was "the Window"), and the Contract Office's
+clerk is called by her name, Agnes **Bell** (was "the Letter"). Older notes in `story/` keep the old words.
+
+### As built after the critic's review, part 7 (2026-12-22): the spared, the unreachable, the second ways
+
+**Kettle, when the watch gives up** (`rc_bandits` = ambush, and Chela and Abe are out but not dead). They go home to West
+Halt and stay there. The bounty is then a choice of its own, at Kask's desk or in the tower:
+- *left* (`rc_bounty_left`): told to Chela, the 200 and the pass are given up. West Halt's trust (`rc_hw_trust`), the tower's
+  key and so the stock car's quest, rides on the handcar; she tells what broke her rule.
+- *told* (`rc_spared_told`): Kask pays, and his riders come for both at the next dawn at Four Ways (events `rc_riders_abe`,
+  `rc_riders_chela`). Ash, Tamsin and Wren -10. Chela knows who told (memory `told_kask`).
+- *hidden* (`rc_spared_hidden`): Speech 40 that nobody walked away; paid, and Chela has heard that she is dead. Failing it once
+  leaves `rc_claim_doubted` and the same three ways.
+**The Pale's cold store** (`sk_heart_back`, `sk_heart_pale_paid`, `sk_fight_pale`): whoever robbed it can answer for it at the
+walk: 120 Tolls, or the heart given back and then bought for 80, or Speech 45, or the fight, which nothing used to start.
+**Old Market** `mk_kiosk_outcome` = reported is set by naming Lark to the watch (`mk_lark_named`).
+**Second ways** (endings nobody reached, because the way there closed on a first try or was not told of):
+- Dorcas (`rc_engine`): with the Concern's board in her, the army board can still go in; the contract goes back up the Line
+  (`rc_engine_swapped`; Concern -20, its paths off the Line again).
+- The digger at the pit: a failed pull leaves one bolt out (`tm_digger_bolt`, -10 the next time).
+- Kelso's blast door: a failed crank gives a quarter (`an_crank_moved`, -10); two black powder blow it (`an_kelso_alert`).
+- The Grand Factor's door: turned away once, 40 Tolls under it is an appointment. The courier's packet can be carried after
+  the toll is paid.
+- Ilya's letter: Nine reads it at the records desk with Ilya there (`nine.strand`); what he makes of it waits for the fire.
+- The changer's cut (`hs_scrip` = cut) asks for Ama's story first; his rate book counts as knowing his par.
+- Pike's seed list is seen by anybody on a second visit.
+- Wren comes away with the player whatever way the map was got: asked straight out (`wren.come`), or because the price was a
+  place at the player's side and the deal stands though the map came first (`wren.off.stands`). The exodus can be had with
+  the map already in hand (`exodus_late`: no second map).
+**Who is up at night.** The game puts sleepers out of sight, so a scene kept for the night needs somebody awake in it. Wren
+keeps the night watch at the lookout (sleeps 6 to 11). Kessler sits up in his hall the nights the coup is agreed
+(`npc_rd_01_late`). Fen is by the east fire the nights he has said he will be (`npc_nb_02_night`).
+**Leads.** Every conclusion here is made by the player in the notebook (pick the leads, put them together). A lead that is
+ready for one is listed first; nothing says what it will turn out to be.

@@ -6,7 +6,7 @@ export const q_a1_tollhouse: QuestDef = {
   id: 'q_a1_tollhouse', title: 'Wall on the Highway', act: 'a1', critical: true, start: 'road', xp: 300,
   routes: [
     { id: 'pay', kind: 'barter', label: 'Pay the toll (20 Tolls)' },
-    { id: 'contract', kind: 'talk', label: 'Carry a sealed guild packet east (free passage, and a catch)' },
+    { id: 'contract', kind: 'talk', label: 'Carry a sealed guild packet up the road (free passage, and a catch)' },
     { id: 'forged', kind: 'talk', label: 'Show a forged pass (Teo or Perpetua can make one)', requires: { skill: 'speech', gte: 35 } },
     { id: 'fence', kind: 'stealth', label: 'Climb the chain-link at the wall\'s north end, at night', requires: { skill: 'stealth', gte: 45 } },
     { id: 'terminal', kind: 'tech', label: 'Stamp yourself through on the gate terminal', requires: { any: [{ skill: 'science', gte: 40 }, { skill: 'security', gte: 45 }] } },
@@ -14,7 +14,7 @@ export const q_a1_tollhouse: QuestDef = {
   ],
   stages: {
     road: {
-      journal: 'The stranger\'s road runs east, and east of Shale the only road is the old highway, and the highway belongs to the Tollmen. Tollhouse 9 sits across it like a hand held up. Two days\' walk.',
+      journal: 'The stranger\'s road goes on past the overpass, and past the overpass the only road is the old highway, and the highway belongs to the Tollmen. Tollhouse 9 sits across it like a hand held up. Two days\' walk.',
       objectives: [
         { id: 'reach', text: 'Reach Tollhouse 9', done: { flag: 'visited_tollhouse' } },
         { id: 'pass', text: 'Get past the gate', done: { flag: 'th_passed' } },
@@ -24,9 +24,9 @@ export const q_a1_tollhouse: QuestDef = {
       next: [{ if: { flag: 'th_passed' }, stage: 'through' }],
     },
     through: {
-      journal: 'Through the wall, one way or another. The guild thanks you for your custom, or will send someone to count what you cost it. The highway runs east toward a hill with a mast on it — the next pin on the map.',
+      journal: 'Through the wall, one way or another. The guild thanks me for my custom, or will send someone to count what I cost it. The highway runs on toward a hill with a mast on it — the next pin on the map.',
       end: 'done',
-      onEnter: [{ learn: 'loc_signalhill' }, { quest: 'q_a1_signal', start: true }, { news: { tag: 'passed_tollhouse', text: 'someone from the salt cut went east through Tollhouse 9', valence: 0, size: 3, at: 'tollhouse' } }],
+      onEnter: [{ learn: 'loc_signalhill' }, { quest: 'q_a1_signal', start: true }, { news: { tag: 'passed_tollhouse', text: 'someone from the salt cut went up the highway through Tollhouse 9', valence: 0, size: 3, at: 'tollhouse' } }],
     },
   },
 };
@@ -48,12 +48,12 @@ export const q_a1_ledger: QuestDef = {
       next: [{ if: { item: 'k_ledger_page' }, stage: 'evidence' }, { if: { any: [{ lead: 'l_pike_paid' }, { knows: 'outriders_confessed' }] }, stage: 'known' }],
     },
     known: {
-      journal: 'The guild paid two outriders to put the stranger down on the highway, on a Factor\'s word from Shale. You know it; you cannot yet prove it to anyone who matters.',
+      journal: 'The guild paid two outriders to put the stranger down on the highway, on a Factor\'s word from Shale. I know it; I cannot yet prove it to anyone who matters.',
       objectives: [{ id: 'page', text: 'Take the ledger page as proof', done: { item: 'k_ledger_page' } }],
       next: [{ if: { item: 'k_ledger_page' }, stage: 'evidence' }],
     },
     evidence: {
-      journal: 'A page in your pack says Factor Pike paid for a killing. Shale\'s sheriff would want it. Pike would pay to have it back. Either way, it is worth more than paper.',
+      journal: 'A page in my pack says Factor Pike paid for a killing. Shale\'s sheriff would want it. Pike would pay to have it back. Either way, it is worth more than paper.',
       objectives: [
         { id: 'ada', text: 'Show the page to Sheriff Vey', done: { flag: 'ledger_shown_ada' }, optional: true },
         { id: 'pike', text: 'Sell it back to Pike', done: { flag: 'ledger_sold' }, optional: true },
@@ -61,7 +61,7 @@ export const q_a1_ledger: QuestDef = {
       next: [{ if: { flag: 'ledger_shown_ada' }, stage: 'shown' }, { if: { flag: 'ledger_sold' }, stage: 'sold' }],
     },
     shown: { journal: 'Ada Vey read the page twice and folded it into her shirt. Pike is still at his post. Shale is a small town and the guild is not; but the sheriff knows now what the guild is for.', end: 'done' },
-    sold: { journal: 'Pike bought his own page back, courteously, at the posted rate, and burned it in front of you. He will remember the courtesy. So will the guild.', end: 'done' },
+    sold: { journal: 'Pike bought his own page back, courteously, at the posted rate, and burned it in front of me. He will remember the courtesy. So will the guild.', end: 'done' },
   },
 };
 
@@ -71,16 +71,17 @@ export const q_a1_signal: QuestDef = {
     { id: 'pay', kind: 'barter', label: 'Pay the Hollow their track toll (or a circuit board)' },
     { id: 'talk', kind: 'talk', label: 'Tell the Hollow the voice is your problem', requires: { skill: 'speech', gte: 40 } },
     { id: 'gully', kind: 'stealth', label: 'Climb the gully past the camp', requires: { skill: 'stealth', gte: 40 } },
+    { id: 'haul', kind: 'survival', label: 'Carry the Hollow\'s copper down to the road with them, two days of it' },
     { id: 'fight', kind: 'fight', label: 'Clear the track' },
     { id: 'relay', kind: 'tech', label: 'Read the relay\'s traffic log', requires: { skill: 'science', gte: 35 } },
-    { id: 'grid', kind: 'chrome', label: 'Listen through a grid link', requires: { chrome: 'ch_neural_link' } },
+    { id: 'grid', kind: 'chrome', label: 'Listen through a grid link', requires: { ability: 'chrome_grid_link' } },
   ],
   stages: {
     track: {
-      journal: 'The next pin on the map is a hill with a mast, a day east of Tollhouse 9 and north of the highway. The guild does not go up there. Something up there still answers the city.',
+      journal: 'The next pin on the map is a hill with a mast, a day past Tollhouse 9 and up off the highway. The guild does not go up there. Something up there still answers the city.',
       objectives: [
         { id: 'reach', text: 'Find the track to Signal Hill', done: { flag: 'visited_signalhill' } },
-        { id: 'camp', text: 'Get past the camp on the track', done: { flag: 'sg_camp_passed' } },
+        { id: 'camp', text: 'Get past the camp on the track', at: { map: 'signalhill' }, done: { flag: 'sg_camp_passed' } },
         { id: 'top', text: 'Reach the station', done: { flag: 'sg_station' } },
       ],
       next: [{ if: { flag: 'sg_station' }, stage: 'station' }],
@@ -95,7 +96,7 @@ export const q_a1_signal: QuestDef = {
       next: [{ if: { knows: 'relay_answers_city' }, stage: 'done' }],
     },
     done: {
-      journal: 'The relay at Signal Hill talks to something east and relays a nightly list west — to a pump station in the Sallow marked DW-4. Dry Wells. The map\'s road runs back toward home before it runs on.',
+      journal: 'The relay at Signal Hill talks to something far up the line, and relays a nightly list back down into the Sallow, to a pump station marked DW-4. Dry Wells. The map\'s road runs back toward home before it runs on.',
       end: 'done',
       onEnter: [{ learn: 'loc_drywells' }, { lead: 'l_relay_west_line' }, { quest: 'q_a1_drywells', start: true }],
     },
@@ -134,7 +135,7 @@ export const q_a1_jonah: QuestDef = {
   ],
   stages: {
     month: {
-      journal: 'Jonah Reese, Shale, within the month. The list did not say how. Shale is full of ways for an earnest young man to die — a fall, a fight, a fever — and if one road is blocked, whatever wrote his name will look for another. Prevention means changing the conditions. There is no clock to race: the month, whatever the list means by it, will not be over before the business east of here is settled.',
+      journal: 'Jonah Reese, Shale, within the month. The list did not say how. Shale is full of ways for an earnest young man to die — a fall, a fight, a fever — and if one road is blocked, whatever wrote his name will look for another. Prevention means changing the conditions. There is no clock to race: the month, whatever the list means by it, will not be over before the business on the road from here to Dry Wells is settled.',
       objectives: [
         { id: 'ways', text: 'Find out how a deputy spends his days and nights', done: { all: [{ knows: 'jonah_climbs' }, { knows: 'jonah_patrols' }, { knows: 'jonah_drinks' }] } },
         { id: 'fall', text: 'Change the conditions of the fall', done: { flag: 'jonah_fall_blocked' }, optional: true },
@@ -143,24 +144,30 @@ export const q_a1_jonah: QuestDef = {
         { id: 'day', text: 'The month ends', done: { flag: 'jonah_month_over' } },
       ],
       next: [
+        { if: { dead: 'npc_sh_02' }, stage: 'wells' },
         { if: { all: [{ flag: 'jonah_month_over' }, { not: { flag: 'jonah_fall_blocked' } }] }, stage: 'fell' },
         { if: { all: [{ flag: 'jonah_month_over' }, { not: { flag: 'jonah_fight_blocked' } }] }, stage: 'fought' },
         { if: { all: [{ flag: 'jonah_month_over' }, { not: { flag: 'jonah_fever_blocked' } }] }, stage: 'fevered' },
         { if: { flag: 'jonah_month_over' }, stage: 'lived' },
       ],
     },
+    wells: {
+      journal: 'Jonah Reese is dead. He was behind the trough on Tribute Day, when Shale fought the Dogs, and Shale fought them because I asked it to. Within the month, the list said, and it did not say how. They buried him behind the sheriff\'s office. The list was right.',
+      end: 'done',
+      onEnter: [{ set: 'jonah_dead' }, { set: 'jonah_death', value: 'wells' }, { set: 'shale_broke' }, { decision: { id: 'jonah_died', text: 'Jonah Reese died before the month was out, as the list said: at the wells, in the fight I asked Shale for.' } }, { news: { tag: 'jonah_dead', text: 'Deputy Reese was killed at the wells when Shale fought the Dogs', valence: -20, size: 9, at: 'shale' } }, { memory: { npc: 'npc_sh_01', tag: 'jonah_died', valence: -20, strength: 100 } }, { memory: { npc: 'npc_sh_09', tag: 'son_died', valence: -40, strength: 100 } }, { event: 'title', data: { text: 'THE MONTH\nTHE LIST WAS RIGHT' } }],
+    },
     fell: {
-      journal: 'The month was out before you were back. Jonah Reese went up the windpump tower for the vane, the way he did every week, and a rung let go. Shale buried him behind the sheriff\'s office. The militia is four rifles again. The list was right.',
+      journal: 'The month was out before I was back. Jonah Reese went up the windpump tower for the vane, the way he did every week, and a rung let go. Shale buried him behind the sheriff\'s office. The militia is four rifles again. The list was right.',
       end: 'done',
       onEnter: [{ set: 'jonah_dead' }, { set: 'jonah_death', value: 'fall' }, { set: 'shale_broke' }, { decision: { id: 'jonah_died', text: 'Jonah Reese died before the month was out, as the list said: a fall from the windpump tower.' } }, { news: { tag: 'jonah_dead', text: 'Deputy Reese fell from the windpump tower', valence: -30, size: 9, at: 'shale' } }, { memory: { npc: 'npc_sh_01', tag: 'jonah_died', valence: -20, strength: 100 } }, { memory: { npc: 'npc_sh_09', tag: 'son_died', valence: -40, strength: 100 } }, { event: 'title', data: { text: 'THE MONTH\nTHE LIST WAS RIGHT' } }],
     },
     fought: {
-      journal: 'The month was out before you were back. Jonah Reese walked the east street alone at midnight, the way he did, and four Dogs came in off the salt for nothing in particular. Shale buried him behind the sheriff\'s office. The militia is four rifles again. The list was right.',
+      journal: 'The month was out before I was back. Jonah Reese walked the east street alone at midnight, the way he did, and four Dogs came in off the salt for nothing in particular. Shale buried him behind the sheriff\'s office. The militia is four rifles again. The list was right.',
       end: 'done',
       onEnter: [{ set: 'jonah_dead' }, { set: 'jonah_death', value: 'fight' }, { set: 'shale_broke' }, { decision: { id: 'jonah_died', text: 'Jonah Reese died before the month was out, as the list said: alone on the east street, against the Dogs.' } }, { news: { tag: 'jonah_dead', text: 'Deputy Reese was killed on the east street by Rust Dogs in the night', valence: -30, size: 9, at: 'shale' } }, { memory: { npc: 'npc_sh_01', tag: 'jonah_died', valence: -20, strength: 100 } }, { memory: { npc: 'npc_sh_09', tag: 'son_died', valence: -40, strength: 100 } }, { rep: { faction: 'rust_dogs', fear: 10 } }, { event: 'title', data: { text: 'THE MONTH\nTHE LIST WAS RIGHT' } }],
     },
     fevered: {
-      journal: 'The month was out before you were back. Jonah Reese drank last from the east cistern, the way the ration said, and the fever took four days to do what the tower and the Dogs had not. Shale buried him behind the sheriff\'s office. The militia is four rifles again. The list was right.',
+      journal: 'The month was out before I was back. Jonah Reese drank last from the east cistern, the way the ration said, and the fever took four days to do what the tower and the Dogs had not. Shale buried him behind the sheriff\'s office. The militia is four rifles again. The list was right.',
       end: 'done',
       onEnter: [{ set: 'jonah_dead' }, { set: 'jonah_death', value: 'fever' }, { set: 'shale_broke' }, { decision: { id: 'jonah_died', text: 'Jonah Reese died before the month was out, as the list said: a fever from the east cistern.' } }, { news: { tag: 'jonah_dead', text: 'Deputy Reese died of a fever from the east cistern', valence: -30, size: 9, at: 'shale' } }, { memory: { npc: 'npc_sh_01', tag: 'jonah_died', valence: -20, strength: 100 } }, { memory: { npc: 'npc_sh_09', tag: 'son_died', valence: -40, strength: 100 } }, { event: 'title', data: { text: 'THE MONTH\nTHE LIST WAS RIGHT' } }],
     },
@@ -176,14 +183,14 @@ export const q_sh_drills: QuestDef = {
   id: 'q_sh_drills', title: 'Militia Drills', act: 'a1', start: 'drill', xp: 150,
   routes: [
     { id: 'drill', kind: 'talk', label: 'Dawn and dusk in the yard until nine rifles shoot' },
-    { id: 'ilya', kind: 'talk', label: 'The drunk behind the yard: shame him sober, or take him east' },
+    { id: 'ilya', kind: 'talk', label: 'The drunk behind the yard: shame him sober, or take him on the road' },
   ],
   stages: {
     drill: {
       journal: 'Nine rifles, four that shoot. Drills at dawn and dusk with rounds Shale cannot spare, and from the first night nobody walks the street alone. Corporal Lind says a man who used to be the best shot in the Sallow drinks behind the yard.',
       objectives: [
         { id: 'days', text: 'Drill them until nine rifles shoot', done: { flag: 'militia_drilled' } },
-        { id: 'ilya', text: 'The man behind the yard', done: { any: [{ flag: 'ilya_shamed' }, { flag: 'ilya_recruited' }, { flag: 'ilya_showed' }] }, optional: true },
+        { id: 'ilya', text: 'The man behind the yard', at: { map: 'shale' }, done: { any: [{ flag: 'ilya_shamed' }, { flag: 'ilya_recruited' }, { flag: 'ilya_showed' }] }, optional: true },
       ],
       next: [{ if: { flag: 'militia_drilled' }, stage: 'done' }],
     },
@@ -211,24 +218,24 @@ export const q_a1_drywells: QuestDef = {
   ],
   stages: {
     track: {
-      journal: 'The line from Signal Hill runs west to a pump station marked DW-4: Dry Wells, a day east of Shale on a track nobody uses. Whatever sets Shale\'s water sits there. Somebody is living there too; the Tollmen call them ghosts.',
+      journal: 'The line from Signal Hill runs down to a pump station marked DW-4: Dry Wells, a day east of Shale on a track nobody uses. Whatever sets Shale\'s water sits there. Somebody is living there too; the Tollmen call them ghosts.',
       objectives: [
         { id: 'reach', text: 'Find Dry Wells', done: { flag: 'visited_drywells' } },
-        { id: 'perch', text: 'Get past the rifle on the approach', done: { flag: 'dw_admitted' } },
+        { id: 'perch', text: 'Get past the rifle on the approach', at: { map: 'drywells' }, done: { flag: 'dw_admitted' } },
       ],
       next: [{ if: { flag: 'dw_admitted' }, stage: 'station' }],
     },
     station: {
       journal: 'The shacks are the family\'s; the station is Oriel Marr\'s; the room at the east end of the pump hall is locked and hums, and her father\'s key is on a cord round her neck. A lock can be picked and a door can be forced, and the family will remember which.',
       objectives: [
-        { id: 'door', text: 'Open the room at the end of the station', done: { flag: 'dw_control_open' } },
+        { id: 'door', text: 'Open the room at the end of the station', at: { map: 'drywells' }, done: { flag: 'dw_control_open' } },
         { id: 'who', text: 'Learn who the family are', done: { knows: 'dw_origin_known' }, optional: true },
         { id: 'diary', text: 'Read the pump man\'s diary', done: { knows: 'dw_diary_read' }, optional: true },
       ],
       next: [{ if: { flag: 'dw_control_open' }, stage: 'console' }],
     },
     console: {
-      journal: 'DW-4 holds Shale at 0.62 of something, on a schedule changed from upstream. The console will take a new number from someone who can make it listen, or from the pump man\'s word; the governor under the gauges can be broken; Factor Pike would pay to hold what the console holds; or the schedule can be left as it is, which is also a choice. Whatever is decided here, the Sallow\'s business is done with and the road runs east.',
+      journal: 'DW-4 holds Shale at 0.62 of something, on a schedule changed from upstream. The console will take a new number from someone who can make it listen, or from the pump man\'s word; the governor under the gauges can be broken; Factor Pike would pay to hold what the console holds; or the schedule can be left as it is, which is also a choice. Whatever is decided here, the Sallow\'s business is done with and the road goes on past the Tollhouse, over the glass.',
       objectives: [
         { id: 'read', text: 'Read the schedule', done: { knows: 'dw_schedule_read' } },
         { id: 'decide', text: 'Decide what Shale drinks', done: { flag: 'dw_outcome' } },
@@ -242,24 +249,24 @@ export const q_a1_drywells: QuestDef = {
       ],
     },
     restored: {
-      journal: 'SHALE — 1.00. The pumps run outside the clock now, and the last line in the station\'s log is yours. Shale will drink; something upstream will read the line. The road runs east.',
+      journal: 'SHALE — 1.00. The pumps run outside the clock now, and the last line in the station\'s log is mine. Shale will drink; something upstream will read the line. The road goes on.',
       end: 'done',
-      onEnter: [...DW_END('restored', 'You set Shale\'s allocation at Dry Wells to the full measure.'), { news: { tag: 'water_restored', text: 'the pumps in the yard run twice as long as they did, and nobody changed anything in Shale', valence: 20, size: 9, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 15 } }, { rep: { faction: 'tollmen', respect: -5 } }, { set: 'dw_wardens_due' }],
+      onEnter: [...DW_END('restored', 'I set Shale\'s allocation at Dry Wells to the full measure.'), { news: { tag: 'water_restored', text: 'the pumps in the yard run twice as long as they did, and nobody changed anything in Shale', valence: 20, size: 9, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 15 } }, { rep: { faction: 'tollmen', respect: -5 } }, { set: 'dw_wardens_due' }],
     },
     freed: {
-      journal: 'The governor is in pieces and the pumps run flat out, for Shale, until the aquifer or the bearings give up. The console has stopped pretending to know. The road runs east.',
+      journal: 'The governor is in pieces and the pumps run flat out, for Shale, until the aquifer or the bearings give up. The console has stopped pretending to know. The road goes on.',
       end: 'done',
-      onEnter: [...DW_END('freed', 'You broke the governor at Dry Wells: Shale has all the water, for as long as it lasts.'), { news: { tag: 'water_freed', text: 'the pumps have not stopped since the night the salt-cut stranger came back from the east, and the north tank is overflowing into the street', valence: 15, size: 9, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 10 } }, { set: 'dw_wardens_due' }],
+      onEnter: [...DW_END('freed', 'I broke the governor at Dry Wells: Shale has all the water, for as long as it lasts.'), { news: { tag: 'water_freed', text: 'the pumps have not stopped since the night the salt-cut stranger came back from the east, and the north tank is overflowing into the street', valence: 15, size: 9, at: 'shale' } }, { rep: { faction: 'shale_militia', respect: 10 } }, { set: 'dw_wardens_due' }],
     },
     sold: {
-      journal: 'Factor Pike has the console, a guild engineer has the chair, and Shale\'s water is sold by the measure, reliably. You have a hundred and fifty Tolls and a seat on a guild caravan east.',
+      journal: 'Factor Pike has the console, a guild engineer has the chair, and Shale\'s water is sold by the measure, reliably. I have a hundred and fifty Tolls and a seat on a guild caravan up the highway.',
       end: 'done',
-      onEnter: [...DW_END('sold', 'You sold the Dry Wells console to the Tollmen for a hundred and fifty Tolls.'), { news: { tag: 'water_sold', text: 'the Tollmen have put an engineer on the Dry Wells station and water in the yard is sold by the measure', valence: -20, size: 9, at: 'shale' } }, { rep: { faction: 'tollmen', respect: 20 } }, { rep: { faction: 'shale_militia', respect: -15 } }, { set: 'shale_company_town' }],
+      onEnter: [...DW_END('sold', 'I sold the Dry Wells console to the Tollmen for a hundred and fifty Tolls.'), { news: { tag: 'water_sold', text: 'the Tollmen have put an engineer on the Dry Wells station and water in the yard is sold by the measure', valence: -20, size: 9, at: 'shale' } }, { rep: { faction: 'tollmen', respect: 20 } }, { rep: { faction: 'shale_militia', respect: -15 } }, { set: 'shale_company_town' }],
     },
     kept: {
-      journal: 'SHALE — 0.62. You stood in front of the thing that sets Shale\'s water and left it as it was. Shale thins on schedule, and whatever changed the number can change it back, and nothing upstream has noticed you. The road runs east.',
+      journal: 'SHALE — 0.62. I stood in front of the thing that sets Shale\'s water and left it as it was. Shale thins on schedule, and whatever changed the number can change it back, and nothing upstream has noticed me. The road goes on.',
       end: 'done',
-      onEnter: [...DW_END('kept', 'You left the Dry Wells schedule as you found it.'), { set: 'shale_withers' }],
+      onEnter: [...DW_END('kept', 'I left the Dry Wells schedule as I found it.'), { set: 'shale_withers' }],
     },
   },
 };
@@ -269,7 +276,7 @@ export const q_dw_ghosts: QuestDef = {
   id: 'q_dw_ghosts', title: 'Pump-Station Ghosts', act: 'a1', start: 'squat', xp: 150,
   routes: [
     { id: 'shale', kind: 'talk', label: 'Talk Sheriff Vey into taking them under her law' },
-    { id: 'road', kind: 'barter', label: 'Pay their way east' },
+    { id: 'road', kind: 'barter', label: 'Pay their way on' },
     { id: 'leave', kind: 'knowledge', label: 'Leave them on their trickle and say nothing' },
   ],
   stages: {
@@ -287,9 +294,9 @@ export const q_dw_ghosts: QuestDef = {
       ],
     },
     shale: { journal: 'The Marrs walked to Shale under Sheriff Vey\'s law and got the old tannery. Juno has a second street; Cato has no valve; Oriel has a chair that was built for sitting. Shale is five people bigger and does not know yet what that costs.', end: 'done' },
-    moved: { journal: 'The Marrs took forty Tolls and the road east: the windpump graveyard, then the glass. Oriel\'s father walked it the other way. The shacks at Dry Wells are empty, and the valve is shut.', end: 'done' },
+    moved: { journal: 'The Marrs took forty Tolls and the road out: the windpump graveyard, then the highway, then the glass. Oriel\'s father walked it the other way. The shacks at Dry Wells are empty, and the valve is shut.', end: 'done' },
     left: { journal: 'The Marrs stay at Dry Wells on their trickle, and Shale was told nothing. When Shale comes, it comes; it was always going to.', end: 'done' },
-    shot: { journal: 'You drew on the family at Dry Wells. What is left of them stays, because there is nowhere else, and Oriel Marr gave you the key with nothing in her voice at all.', end: 'failed' },
+    shot: { journal: 'I drew on the family at Dry Wells. What is left of them stays, because there is nowhere else, and Oriel Marr gave me the key with nothing in her voice at all.', end: 'failed' },
   },
 };
 
@@ -308,13 +315,13 @@ export const q_sw_wreck: QuestDef = {
       objectives: [
         { id: 'cab', text: 'Get into the cab', done: { item: 'k_hound_controller' } },
         { id: 'what', text: 'Find out what the convoy was carrying', done: { any: [{ item: 'k_convoy_manifest' }, { knows: 'sp_hound_make' }] }, optional: true },
-        { id: 'decide', text: 'Decide what the machine is for', done: { flag: 'hound_outcome' } },
+        { id: 'decide', text: 'Decide what the machine is for', at: { map: 'saltpan' }, done: { flag: 'hound_outcome' } },
       ],
       next: [{ if: { flag: 'hound_for_shale' }, stage: 'shale' }, { if: { flag: 'hound_sold' }, stage: 'sold' }, { if: { flag: 'hound_kept' }, stage: 'kept' }],
     },
-    shale: { journal: 'The machine stood up for you and walked to Shale at your heel, and sits in the sheriff\'s yard now, and nothing comes into the town at night that it does not look at first. Somewhere east, whoever made it will want to know where it went.', end: 'done', onEnter: [{ set: 'shale_has_hound' }, { lead: 'l_hound_in_shale' }] },
+    shale: { journal: 'The machine stood up for me and walked to Shale at my heel, and sits in the sheriff\'s yard now, and nothing comes into the town at night that it does not look at first. Somewhere east, whoever made it will want to know where it went.', end: 'done', onEnter: [{ set: 'shale_has_hound' }, { lead: 'l_hound_in_shale' }] },
     sold: { journal: 'Factor Pike has the controller and the guild will have the machine. A hundred and fifty Tolls, and the knowledge that the Tollmen now own something that can stand up.', end: 'done' },
-    kept: { journal: 'The machine sleeps in its ring on the pan, and the slab that wakes it is in your pack, warm. Nobody east knows that yet.', end: 'done' },
+    kept: { journal: 'The machine sleeps in its ring on the pan, and the slab that wakes it is in my pack, warm. Nobody east knows that yet.', end: 'done' },
   },
 };
 
@@ -337,8 +344,8 @@ export const q_orchard: QuestDef = {
       next: [{ if: { flag: 'or_thieves_choir' }, stage: 'choir' }, { if: { flag: 'or_thieves_returned' }, stage: 'returned' }, { if: { flag: 'or_thieves_cell' }, stage: 'cell' }, { if: { flag: 'or_thieves_let_go' }, stage: 'let_go' }],
     },
     choir: { journal: 'Kip and Mote sleep in the Choir\'s tents now and eat first. The overpass has two fewer mouths and will decide later whether that was a theft.', end: 'done' },
-    returned: { journal: 'You walked the two of them back to the overpass in the dark. Whoever is short there is shorter; the Dogs remember who brought their children home; the wall will be robbed again when they are hungry.', end: 'done' },
-    cell: { journal: 'Two children in Sheriff Vey\'s cell, with blankets, while she sends to the overpass and the overpass decides whether they are its. Anselm asked you not to hurt them, and meant something larger.', end: 'done' },
+    returned: { journal: 'I walked the two of them back to the overpass in the dark. Whoever is short there is shorter; the Dogs remember who brought their children home; the wall will be robbed again when they are hungry.', end: 'done' },
+    cell: { journal: 'Two children in Sheriff Vey\'s cell, with blankets, while she sends to the overpass and the overpass decides whether they are its. Anselm asked me not to hurt them, and meant something larger.', end: 'done' },
     let_go: { journal: 'They went over the wall with the sack. Anselm leaves the green ones on the wall now and calls it a tithe. The sky is open; so is the wall.', end: 'done' },
   },
 };
@@ -370,19 +377,19 @@ export const q_a1_seed: QuestDef = {
   ],
   stages: {
     fetch: {
-      journal: 'Factor Pike buys viable seed at absurd prices, in advance, for a client east of the Teeth he will not name. Cistern 9 has kept a seed bank behind its door for ninety years; Ines at the Grille might pass a case out through the hatch. The guild would pay a great deal. The Choir would plant it.',
-      objectives: [{ id: 'case', text: 'Get a case of viable seed from the Cistern', done: { item: 'k_seed_case' } }],
+      journal: 'Factor Pike buys viable seed at absurd prices, in advance, for a client up in the Teeth he will not name. Cistern 9 has kept a seed bank behind its door for ninety years; Ines at the Grille might pass a case out through the hatch. The guild would pay a great deal. The Choir would plant it.',
+      objectives: [{ id: 'case', text: 'Get a case of viable seed from the Cistern', at: { map: 'c9_mouth' }, done: { item: 'k_seed_case' } }],
       next: [{ if: { item: 'k_seed_case' }, stage: 'deliver' }],
     },
     deliver: {
-      journal: 'The case is cold in your pack. Pike at the Tollmen post pays in Tolls and standing; Sister Calla or Brother Anselm would put it in the ground.',
+      journal: 'The case is cold in my pack. Pike at the Tollmen post pays in Tolls and standing; Sister Calla or Brother Anselm would put it in the ground.',
       objectives: [
         { id: 'sell', text: 'Sell it to Factor Pike', done: { knows: 'seed_sold_pike' }, optional: true },
-        { id: 'give', text: 'Give it to the Choir', done: { knows: 'seed_given_choir' }, optional: true },
+        { id: 'give', text: 'Give it to the Choir', at: { map: 'shale' }, done: { knows: 'seed_given_choir' }, optional: true },
       ],
       next: [{ if: { knows: 'seed_sold_pike' }, stage: 'sold' }, { if: { knows: 'seed_given_choir' }, stage: 'given' }],
     },
-    sold: { journal: 'The guild has the Cistern\'s seed, and a client east of the Teeth will have it after them. The Tolls were real. So was the look on Calla\'s face when she heard.', end: 'done' },
+    sold: { journal: 'The guild has the Cistern\'s seed, and a client up in the Teeth will have it after them. The Tolls were real. So was the look on Calla\'s face when she heard.', end: 'done' },
     given: { journal: 'The Cistern\'s seed is in the Choir\'s beds under the open sky. Pike heard, and wrote something in a ledger. Anselm says the first beans in a fortnight.', end: 'done' },
   },
 };
@@ -406,7 +413,7 @@ export const q_a1_tents: QuestDef = {
       objectives: [{ id: 'calla', text: 'Tell Sister Calla', done: { knows: 'tents_thanked' } }],
       next: [{ if: { knows: 'tents_thanked' }, stage: 'done_stage' }],
     },
-    done_stage: { journal: 'The Choir calls you a lay healer now, which Calla says is a way of saying they trust your hands. What you did about the girl is between you and the sky.', end: 'done' },
+    done_stage: { journal: 'The Choir calls me a lay healer now, which Calla says is a way of saying they trust my hands. What I did about the girl is between me and the sky.', end: 'done' },
   },
 };
 
@@ -420,8 +427,8 @@ export const q_a1_books: QuestDef = {
   ],
   stages: {
     audit: {
-      journal: 'Mags has handed you two ledgers and a night\'s room for reading them. She says it is to catch a thieving barman. Read them.',
-      objectives: [{ id: 'read', text: 'Read the Dry Well\'s books', done: { any: [{ knows: 'mags_cooked' }, { knows: 'mags_books_clean' }] } }],
+      journal: 'Mags has handed me two ledgers and a night\'s room for reading them. She says it is to catch a thieving barman.',
+      objectives: [{ id: 'read', text: 'Read the Dry Well\'s books', at: { map: 'shale' }, done: { any: [{ knows: 'mags_cooked' }, { knows: 'mags_books_clean' }] } }],
       next: [{ if: { knows: 'mags_cooked' }, stage: 'decide' }, { if: { knows: 'mags_books_clean' }, stage: 'clean' }],
     },
     decide: {
@@ -433,10 +440,10 @@ export const q_a1_books: QuestDef = {
       ],
       next: [{ if: { knows: 'mags_exposed' }, stage: 'exposed' }, { if: { knows: 'mags_squeezed' }, stage: 'squeezed' }, { if: { knows: 'mags_helped' }, stage: 'helped' }],
     },
-    clean: { journal: 'Two ledgers, water in and water out. If there is a thief, it is not in the numbers. Mags paid you twenty and looked relieved about the wrong thing.', end: 'done' },
-    exposed: { journal: 'Shale knows the Dry Well is guild property. Mags will not pour for you again. Ada says the town needed to know and does not look as if she enjoyed it.', end: 'done' },
-    squeezed: { journal: 'A hundred and fifty Tolls, and Mags\'s silence bought with hers. She remembers it every time she sees you.', end: 'done' },
-    helped: { journal: 'The books balance now, in a way that will survive a guild clerk\'s lamp. The room upstairs is yours for nothing, for as long as there is a Dry Well.', end: 'done' },
+    clean: { journal: 'Two ledgers, water in and water out. If there is a thief, it is not in the numbers. Mags paid me twenty and looked relieved about the wrong thing.', end: 'done' },
+    exposed: { journal: 'Shale knows the Dry Well is guild property. Mags will not pour for me again. Ada says the town needed to know and does not look as if she enjoyed it.', end: 'done' },
+    squeezed: { journal: 'A hundred and fifty Tolls, and Mags\'s silence bought with hers. She remembers it every time she sees me.', end: 'done' },
+    helped: { journal: 'The books balance now, in a way that will survive a guild clerk\'s lamp. The room upstairs is mine for nothing, for as long as there is a Dry Well.', end: 'done' },
   },
 };
 
@@ -449,7 +456,7 @@ export const q_a1_bram: QuestDef = {
   ],
   stages: {
     carry: {
-      journal: 'Bram gave you a letter sealed with machine grease, for a woman called Edda Lockett in Shale. He asked you not to read it. He did not say how he knows her.',
+      journal: 'Bram gave me a letter sealed with machine grease, for a woman called Edda Lockett in Shale. He asked me not to read it. He did not say how he knows her.',
       objectives: [{ id: 'find', text: 'Find Edda Lockett in Shale', done: { knows: 'edda_found' } }],
       next: [{ if: { knows: 'edda_found' }, stage: 'answer' }],
     },
@@ -458,7 +465,7 @@ export const q_a1_bram: QuestDef = {
       objectives: [{ id: 'back', text: 'Take an answer back to Bram', done: { any: [{ knows: 'bram_answered_truth' }, { knows: 'bram_answered_kind' }, { knows: 'bram_answered_told' }] } }],
       next: [{ if: { knows: 'bram_answered_kind' }, stage: 'kind' }, { if: { any: [{ knows: 'bram_answered_truth' }, { knows: 'bram_answered_told' }] }, stage: 'truth' }],
     },
-    truth: { journal: 'Bram knows. He thanked you, which was worse than if he had not.', end: 'done' },
-    kind: { journal: 'Bram has a letter from Edda Lockett that Edda Lockett did not write. He reads it at the machine when he thinks nobody is looking. He is happier than he was. You will have to live with the rest.', end: 'done' },
+    truth: { journal: 'Bram knows. He thanked me, which was worse than if he had not.', end: 'done' },
+    kind: { journal: 'Bram has a letter from Edda Lockett that Edda Lockett did not write. He reads it at the machine when he thinks nobody is looking. He is happier than he was. I will have to live with the rest.', end: 'done' },
   },
 };

@@ -120,6 +120,14 @@ namespace SecondFace.Core.Npc
         [JsonProperty("fee")] public double? Fee;
     }
 
+    /// <summary>How a companion grows with the player: where their skill points go (shares), and their perks in the order they
+    /// are taken.</summary>
+    public sealed class GrowthDef
+    {
+        [JsonProperty("skills")] public Dictionary<string, int> Skills = new();
+        [JsonProperty("perks")] public List<string> Perks = new();
+    }
+
     /// <summary>NPC definition (content): the physical and combat core, plus dialogue, trade, routine and faction.</summary>
     public sealed class NpcDef
     {
@@ -137,6 +145,12 @@ namespace SecondFace.Core.Npc
         [JsonProperty("tagged")] public List<string> Tagged;
         [JsonProperty("traits")] public List<string> Traits;
         [JsonProperty("perks")] public Dictionary<string, int> Perks;
+        /// <summary>The implants in them, by their ids (whole, and paid for in Drift as the player's are), and the Drift they live with
+        /// where it is more than the pieces' own: one who overdoes it is dangerous, and close to an episode.</summary>
+        [JsonProperty("chrome")] public List<string> Chrome;
+        [JsonProperty("drift")] public int? Drift;
+        /// <summary>Someone who can travel with the player: how they keep pace with them (<c>Growth</c>).</summary>
+        [JsonProperty("grows")] public GrowthDef Grows;
         /// <summary>Pairs of [item id, count].</summary>
         [JsonProperty("inventory")] public List<JArray> InventoryRaw;
         /// <summary>Item ids to equip (weapon → primary, then secondary; armour to its slot).</summary>
@@ -152,8 +166,13 @@ namespace SecondFace.Core.Npc
         [JsonProperty("beaten")] public JArray Beaten;
         /// <summary>Fights on your side in encounters on their map while this holds (a town's militia on the day).</summary>
         [JsonProperty("ally")] public JObject Ally;
+        /// <summary>Has a name and yet turns out like rank and file for a player who gives the orders in their faction
+        /// (<see cref="World.Ranks.StandsWith"/>): somebody the story can do without.</summary>
+        [JsonProperty("musters")] public bool? Musters;
         /// <summary>0..100.</summary>
         [JsonProperty("courage")] public int? Courage;
+        /// <summary>Fights to the end: never gives up, never runs, hears no parley (somebody whose end the story tells as a death).</summary>
+        [JsonProperty("noQuarter")] public bool? NoQuarter;
         /// <summary>Creature attack when unarmed.</summary>
         [JsonProperty("natural")] public WeaponDef Natural;
         /// <summary>Leader of their team (morale hit when they fall).</summary>

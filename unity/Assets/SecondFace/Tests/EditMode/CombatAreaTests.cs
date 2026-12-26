@@ -55,7 +55,7 @@ namespace SecondFace.Tests
             {
                 var g = new GridField(40, 30);
                 if (wall) g.Set(14, 15, GridField.Wall);
-                var t = Arena.Unit("t", 15.5, 5.5, false, skill: 200, pack: ("w_frag", 1));
+                var t = Arena.Unit("t", 15.5, 5.5, false, skill: 70, pack: ("w_frag", 1));   // (at 100 a charge is shaped, and cover is no help)
                 var f = Arena.Unit("f", 13.5, 15.5, true);
                 f.C.Sheet.Hp = 500; f.C.Stance = stance;
                 var b = Start(g, 7, t, f);

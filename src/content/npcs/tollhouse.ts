@@ -26,7 +26,7 @@ export const TOLLHOUSE_NPCS: NpcDef[] = [
   {
     id: 'npc_th_03', name: 'Quartermaster Dunya Rask', look: { seed: 4103, frame: 'broad', age: 46, ancestry: 'south_asian', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x2a1c12 } } }, role: 'trader',
     level: 4, ...TH, courage: 50, dialogue: 'd_th_quartermaster', attrs: { presence: 6, wits: 6 }, skills: { barter: 55 }, tolls: 160,
-    merchant: { buys: ['junk', 'weapon', 'armor', 'ammo', 'tool'], cash: 160, restockDays: 4, markup: 1.6, stock: [['a_9mm', 24], ['a_308', 10], ['a_12ga', 12], ['c_water', 6], ['c_tin', 3], ['t_repair', 1], ['j_fuel', 2], ['r_helmet', 1], ['w_pistol9', 1]] },
+    merchant: { faction: 'tollmen', buys: ['junk', 'weapon', 'armor', 'ammo', 'tool'], cash: 160, restockDays: 4, markup: 1.6, stock: [['a_9mm', 24], ['a_308', 10], ['a_12ga', 12], ['c_water', 6], ['c_tin', 3], ['t_repair', 1], ['j_fuel', 2], ['r_helmet', 1], ['w_pistol9', 1]] },
     schedule: [{ from: 8, to: 20, spot: 'counter_w', activity: 'trade' }, bunk('bunk_3', 20, 8)],
     barks: ['Guild prices. Guild water. Guild everything.', 'If it\'s on the shelf it\'s for sale. If it\'s in the cage it\'s been sold.', 'No credit. The guild is credit.'],
   },
@@ -57,7 +57,7 @@ export const TOLLHOUSE_NPCS: NpcDef[] = [
     barks: ['Caravan leaves when the guild says and arrives when the road says.', 'Three days to Ninebridge if nothing happens. Something happens.', 'You can walk it. People do. Some of them twice.'],
   },
   { id: 'npc_th_g1', name: 'Guild Guard', look: { seed: 4111, frame: 'broad', age: 30 }, ...guard, level: 3, equip: ['w_pistol9', 'r_helmet'], inventory: [['a_9mm', 12]], schedule: [{ from: 6, to: 22, spot: 'tower_base', activity: 'patrol' }, bunk('bunk_4')], barks: ['Keep off the wall.', 'Lamp\'s on a timer. So am I.'] },
-  { id: 'npc_th_g2', name: 'Guild Guard', look: { seed: 4112, frame: 'narrow', age: 24 }, ...guard, level: 3, equip: ['w_pump', 'r_helmet'], inventory: [['a_12ga', 8]], schedule: [{ from: 6, to: 22, spot: 'gate_e', activity: 'work' }, bunk('bunk_5')], barks: ['Stamp?', 'East is that way. So is the toll.'] },
+  { id: 'npc_th_g2', name: 'Guild Guard', look: { seed: 4112, frame: 'narrow', age: 24 }, ...guard, level: 3, equip: ['w_pump', 'r_helmet'], inventory: [['a_12ga', 8]], schedule: [{ from: 6, to: 22, spot: 'gate_e', activity: 'work' }, bunk('bunk_5')], barks: ['Stamp?', 'On is that way. So is the toll.'] },
   { id: 'npc_th_g3', name: 'Guild Guard', look: { seed: 4113, frame: 'narrow', age: 35 }, ...guard, level: 3, equip: ['w_pistol9', 'r_jumpsuit'], inventory: [['a_9mm', 12]], schedule: [{ from: 22, to: 6, spot: 'gate_post', activity: 'work' }, { from: 6, to: 22, spot: 'bunk_6', activity: 'sleep' }], barks: ['Night rate\'s the same as the day rate.', 'Nothing moves on the wall at night but the lamp.'] },
-  { id: 'npc_th_g4', name: 'Guild Guard', look: { seed: 4114, frame: 'broad', age: 28 }, ...guard, level: 3, equip: ['w_pump', 'r_jumpsuit'], inventory: [['a_12ga', 8]], schedule: [{ from: 22, to: 6, spot: 'tower_base', activity: 'patrol' }, { from: 6, to: 22, spot: 'east_road', activity: 'patrol' }], barks: ['Stamp.', 'The guild thanks you for your custom.'] },
+  { id: 'npc_th_g4', name: 'Guild Guard', look: { seed: 4114, frame: 'broad', age: 28 }, ...guard, level: 3, equip: ['w_pump', 'r_jumpsuit'], inventory: [['a_12ga', 8]], schedule: [{ from: 18, to: 10, spot: 'east_road', activity: 'patrol' }, { from: 10, to: 18, spot: 'bunk_4', activity: 'sleep' }], barks: ['Stamp.', 'The guild thanks you for your custom.'] },
 ];

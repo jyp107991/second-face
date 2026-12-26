@@ -108,6 +108,27 @@ namespace SecondFace.Tests
             Assert.That((await sm.Latest()).Slot, Is.EqualTo("slot1"));
         }
 
+        /// <summary>A game kept in the auto slot alone would be gone with a new game's first save; it is copied as it is, its time with it.</summary>
+        [Test]
+        public async Task TheLastGamesOnlySaveIsKnownAndCopied()
+        {
+            var sm = new SaveManager(new MemoryBackend());
+            var hand = new[] { "slot1", "slot2" };
+            async Task<bool> Only() => SaveManager.OnlyCopy(await sm.List(), "auto", hand);
+            Assert.That(await Only(), Is.False, "nothing saved");
+            Assert.That(await sm.Copy("auto", "slot1"), Is.False);
+            var f = await sm.Write("auto", new SaveMeta { Label = "A" }, States.NewGame("dev_yard", 0, 0));
+            Assert.That(await Only(), Is.True);
+            Assert.That(await sm.Copy("auto", "slot2"), Is.True);
+            var copy = await sm.Read("slot2");
+            Assert.That(copy.Meta.Slot, Is.EqualTo("slot2")); Assert.That(copy.Meta.Label, Is.EqualTo("A")); Assert.That(copy.Meta.Timestamp, Is.EqualTo(f.Meta.Timestamp));
+            Assert.That((await sm.Read("auto")).Meta.Slot, Is.EqualTo("auto"));
+            Assert.That(await Only(), Is.False, "it is in a slot by hand as well");
+            await sm.Write("auto", new SaveMeta { Label = "A", Finished = true }, States.NewGame("dev_yard", 0, 0));
+            await sm.Remove("slot2");
+            Assert.That(await Only(), Is.False, "a game that is over");
+        }
+
         [Test]
         public async Task SavesKeepTheWorldSpotAndSettingsSitBesideTheSlots()
         {
@@ -121,7 +142,7 @@ namespace SecondFace.Tests
             Assert.That(back.State.Spot.X, Is.EqualTo(12.5f));
             Assert.That(back.State.Spot.CamDistance, Is.EqualTo(18f));
             // the settings are kept in the same place under their own key, and are not a slot
-            var set = new Settings { TextScale = 1.3f, HighContrast = true, Difficulty = "story", TurnSpeed = 1.5f, InvertTurn = true };
+            var set = new Settings { TextScale = 1.3f, HighContrast = true, Difficulty = "story", TurnSpeed = 1.5f, InvertTurn = true, Volume = 0.5f, MusicVolume = 0f };
             await set.Store(backend);
             Assert.That((await sm.List()).Keys, Is.EqualTo(new[] { "quick" }));
             var read = await Settings.Load(backend);
@@ -129,6 +150,7 @@ namespace SecondFace.Tests
             Assert.That(read.HighContrast && read.InvertTurn, Is.True);
             Assert.That(read.Mods, Is.EqualTo((-15, 0.6)));
             Assert.That(read.TurnSpeed, Is.EqualTo(1.5f));
+            Assert.That((read.Volume, read.MusicVolume, read.AmbienceVolume, read.EffectsVolume), Is.EqualTo((0.5f, 0f, 1f, 1f)));
         }
 
         [Test]
@@ -138,11 +160,12 @@ namespace SecondFace.Tests
             Assert.That(Settings.Parse(null).ToJson(), Is.EqualTo(d.ToJson()));
             Assert.That(Settings.Parse("not json").ToJson(), Is.EqualTo(d.ToJson()));
             Assert.That(Settings.Parse("[1,2]").ToJson(), Is.EqualTo(d.ToJson()));
-            var s = Settings.Parse("{\"textScale\": 1.2, \"turnSpeed\": 9, \"difficulty\": \"nightmare\", \"combatSpeed\": 1.4, \"future\": true}");
+            var s = Settings.Parse("{\"textScale\": 1.2, \"turnSpeed\": 9, \"difficulty\": \"nightmare\", \"combatSpeed\": 1.4, \"volume\": 7, \"musicVolume\": -1, \"effectsVolume\": 0.55, \"future\": true}");
             Assert.That(s.TextScale, Is.EqualTo(1.15f), "the nearest offered size");
             Assert.That(s.TurnSpeed, Is.EqualTo(2f), "clamped");
             Assert.That(s.Difficulty, Is.EqualTo("normal"));
             Assert.That(s.CombatSpeed, Is.EqualTo(1.5f));
+            Assert.That((s.Volume, s.MusicVolume, s.AmbienceVolume, s.EffectsVolume), Is.EqualTo((1f, 0f, 1f, 0.5f)));
             Assert.That(Settings.DifficultyMods("hard"), Is.EqualTo((8, 1.25)));
         }
 

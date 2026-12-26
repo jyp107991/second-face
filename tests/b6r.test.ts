@@ -668,6 +668,26 @@ describe('B6r: the Magistrate\'s Amendment', () => {
     expect(s.text()).toContain('AMENDMENTS — FIRST SEASON');
   });
 
+  it('left open with everything written and struck out again, it is gone on with at the plinth, from Three, and at the desk; the page of the notebook stays open till the last beat', () => {
+    for (const [tree, pick] of [['d_ar_plinth', '(Take the stone off it'], ['d_a3_steps', 'Then let\'s go on with it.'], ['d_a3_ledger', '(Go on.)']] as const) {
+      const a = amend();
+      const s = toPage(a);
+      for (const c of ['A forecast is not an act.', 'The record yields to the living.']) s.pick(`(Write: ${c}`, `(Strike it out: ${c}`);
+      s.pick('(Not yet. Leave it open');
+      a.q.update();
+      expect(a.g.world.quests.q_a3_spire, tree).toMatchObject({ stage: 'begun', status: 'active' });
+      const t = run(a, tree, [pick]);
+      expect(t.node, tree).toBe('e_write');
+      finish(t, ['(Write: A forecast is not an act.)', '(Close the register.)', '(Close it.)']);
+      a.q.update();
+      expect(a.g.flags.a3_climax_done, tree).toBe(true);
+      expect(a.g.world.quests.q_a3_spire, tree).toMatchObject({ stage: 'ended', status: 'done' });
+      // over: nothing at the plinth or with Three offers it again
+      expect(new DialogueRunner(DIALOGUES.d_ar_plinth, a.g, a.q).node).toBe('look');
+      expect(new DialogueRunner(DIALOGUES.d_a3_steps, a.g, a.q).view()!.options.map((o) => o.text)).toEqual(['(Leave it.)']);
+    }
+  });
+
   it('the picker offers exactly the clauses whose rulings are held, at most three, struck out and rewritten freely until closed; the precinct\'s page reads them', () => {
     const a = amend();
     const s = toPage(a);

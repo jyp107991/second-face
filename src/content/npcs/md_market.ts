@@ -13,7 +13,7 @@ export const MARKET_NPCS: NpcDef[] = [
     id: 'npc_mk_01', name: 'Half-Price', look: { seed: 9201, frame: 'narrow', age: 50, ancestry: 'east_asian', over: { hair: { style: 'none', color: 0x202020 }, facialHair: 'none', weathering: 0.3 } }, role: 'street',
     outfit: { layers: [{ name: 'donitz_monk_robe', dye: 0x2a2a30, grime: 0.3, wear: 0.5 }, { name: 'sf_gaiter_down', dye: 0x2a2a30, grime: 0.3 }, { name: 'toigo_gloves_short', dye: 0x1a1a1a }], grime: 0.3, wear: 0.5 },
     level: 5, ...MK, courage: 50, dialogue: 'd_mk_broker', attrs: { wits: 9, presence: 7, senses: 7 }, skills: { barter: 70, speech: 55, stealth: 40 }, tolls: 300,
-    equip: ['w_hand44'], inventory: [['a_38', 6]],
+    equip: ['w_hand44'], inventory: [['a_44', 6]],
     schedule: [{ from: 0, to: 24, spot: 'hatch', activity: 'work' }],
     barks: ['Half pays half. That\'s the name, and the deal.', 'The board\'s the board. I\'m only the hatch.', 'Don\'t look under the hood; there\'s nothing there you\'d like.'],
   },
@@ -34,8 +34,8 @@ export const MARKET_NPCS: NpcDef[] = [
   {
     id: 'npc_mk_04', name: 'Harlan Galt', look: { seed: 9204, frame: 'broad', age: 49, ancestry: 'north_european', over: { hair: { style: 'cut_crew', color: 0x5a5048 }, facialHair: 'moustache', weathering: 0.5 } }, role: 'trader',
     level: 5, ...MK, courage: 60, dialogue: 'd_mk_galt', attrs: { brawn: 6, wits: 6, presence: 6 }, skills: { firearms: 50, barter: 45, mechanics: 40 }, tolls: 280,
-    merchant: { buys: ['weapon', 'ammo', 'armor'], cash: 280, restockDays: 4, markup: 1.5, stock: [['w_revolver38', 1], ['w_pistol9', 1], ['w_smg9', 1], ['w_bolt308', 1], ['w_pump', 1], ['a_9mm', 40], ['a_38', 30], ['a_12ga', 20], ['a_556', 24], ['a_308', 12], ['r_duster', 1], ['r_helmet', 1]] },
-    equip: ['w_hand44', 'r_duster'], inventory: [['a_38', 12]],
+    merchant: { buys: ['weapon', 'ammo', 'armor'], cash: 600, restockDays: 4, markup: 1.5, stock: [['w_revolver38', 1], ['w_pistol9', 1], ['w_smg9', 1], ['w_bolt308', 1], ['w_pump', 1], ['w_filament', 1], ['a_9mm', 40], ['a_38', 30], ['a_12ga', 20], ['a_556', 24], ['a_308', 12], ['a_44', 12], ['a_9mm_hp', 12], ['r_duster', 1], ['r_helmet', 1]] },
+    equip: ['w_hand44', 'r_duster'], inventory: [['a_44', 12]],
     schedule: [{ from: 8, to: 20, spot: 'gun_stall', activity: 'trade' }, sleep('gun_back', 20, 8)],
     barks: ['Unlicensed. Everything in Old Market is; that\'s what the wardens count.', 'Guild ammunition, Mender pistols, one rifle I won\'t say where from.', 'Point it at the floor in here.'],
   },
@@ -67,7 +67,7 @@ export const MARKET_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_mk_09', name: 'Caddo Vell', look: { seed: 9209, frame: 'broad', age: 34, ancestry: 'latin_american', over: { hair: { style: 'cut_messy', color: 0x2a1c12 }, facialHair: 'stubble_heavy', weathering: 0.7 } }, role: 'labourer',
-    level: 4, ...MK, hostileIf: { flag: 'mk_riot_fight' }, courage: 65, dialogue: 'd_mk_vell', attrs: { brawn: 7, presence: 7, grit: 6 }, skills: { melee: 40, speech: 35 }, tolls: 14,
+    level: 4, ...MK, courage: 65, dialogue: 'd_mk_vell', attrs: { brawn: 7, presence: 7, grit: 6 }, skills: { melee: 40, speech: 35 }, tolls: 14,
     equip: ['w_pipe'],
     schedule: [{ from: 6, to: 23, spot: 'square', activity: 'idle' }, sleep('square')],
     barks: ['Point six. They say point eight and the dial says point six.', 'The Precinct drinks what we don\'t. Say it with me.', 'Forty people in this queue and two wardens. Count.'],

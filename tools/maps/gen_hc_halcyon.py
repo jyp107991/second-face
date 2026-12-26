@@ -5,7 +5,7 @@ hc_board.ts and hc_works.ts.
 hc_terrace (open, at the Teeth's `halcyon` location): along the south, the funicular's top station (the car's platform, its
 track coming up out of the rock, the freight dock, the brakeman's cabin) and the gate: a screen of white steel across the
 whole rim with one lens arch in it and a reception desk on the station side. West, outside the screen, the service yard
-where the road up from Footgate comes in past the Clean's post: sheds, carts, compost, and the mouth of the gardeners'
+where the road up from Footgate comes in past the greys' post: sheds, carts, compost, and the mouth of the gardeners'
 tunnel, which runs under the screen into the gardens. Inside: the concourse, the registry and the gate's fitting room; the
 gardens under glass (orchard rows, the paths, the rain pipes, a single orange tree in a pot with a bench, the keeper's
 lodge, the seed vault, the gardeners' sheds where the tunnel comes up); east, the citizens' terraces (the refectory, two
@@ -24,6 +24,7 @@ the game's own `goto`, so each map is checked for reachability from every spawn 
 """
 import json, os, re, sys
 from collections import deque
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -127,7 +128,7 @@ ON_WARD_DYSART = {'all': [{'flag': 'hs_dysart_gone'}, {'any': [{'not': CLINIC_OU
 # the Saints' Listener in the listening room (an adult, twenty: she went up the hill at nineteen)
 WIRED_LISTENER = {'not': {'flag': 'hc_listener'}}
 UP_LISLE = {'flag': 'hs_lisle_gone'}
-CHAIR_SITS = {'not': {'any': [{'flag': 'hc_chair', 'eq': 'retired'}, {'flag': 'hc_chair', 'eq': 'dead'}]}}
+CHAIR_SITS = {'not': {'flag': 'hc_chair', 'eq': 'retired'}}
 # the ball begins when the designate goes to the Chair in the hall; after it he keeps to his room
 AT_BALL = {'all': [CHAIR_SITS, {'not': {'flag': 'hc_ball'}}]}
 IN_ROOM = {'all': [CHAIR_SITS, {'flag': 'hc_ball'}]}
@@ -188,7 +189,7 @@ props = [
     # the gate: the arch, the reception desk on the station side
     P('machine', 37, 43, 0, 'hc_gate'), P('counter', 39, 44, 0), P('counter', 40, 44, 0), P('counter', 41, 44, 0), P('planter', 33, 44), P('planter', 43, 44),
     P('sign', 26, 44, 0, 'hc_screen'),
-    # the yard: the Clean's post on the road, sheds, carts, compost, the tunnel mouth
+    # the yard: the greys' post on the road, sheds, carts, compost, the tunnel mouth
     P('sign', 3, 37, 1, 'hc_roadpost'), P('fence_post', 5, 36), P('fence_post', 5, 44), P('lamp_post', 6, 38), P('lamp_post', 6, 43),
     P('vault_door', 14, 30, 0, 'hc_tunnel'), P('sign', 17, 31, 0, 'hc_gardeners'), P('crate', 11, 33), P('crate', 16, 33), P('barrel', 11, 36), P('table', 15, 35),
     P('wagon', 9, 45, 1), P('barrel', 3, 47), P('planter', 5, 50), P('planter', 7, 52), P('debris', 4, 53), P('lamp_post', 19, 39),
@@ -244,16 +245,16 @@ npcs = [
     {'def': 'npc_hc_08', 'x': 40, 'y': 46, 'facing': 2},
     {'def': 'npc_hc_09', 'x': 66, 'y': 38, 'facing': 3},
     {'def': 'npc_hc_10', 'x': 30, 'y': 38, 'facing': 2},
-    {'def': 'npc_hc_13', 'x': 42, 'y': 47, 'facing': 3, 'if': {'not': {'flag': 'hc_mazur_gone'}}},
+    {'def': 'npc_hc_13', 'x': 42, 'y': 47, 'facing': 3},
     {'def': 'npc_hc_14', 'x': 34, 'y': 36, 'facing': 2, 'if': {'not': {'flag': 'hc_funicular'}}},
-    {'def': 'npc_hc_14', 'id': 'npc_hc_14_stayed', 'x': 32, 'y': 17, 'facing': 3, 'schedule': [], 'if': {'flag': 'hc_funicular', 'eq': 'stayed'}},
+    {'def': 'npc_hc_14', 'id': 'npc_hc_14_stayed', 'x': 32, 'y': 17, 'facing': 3, 'schedule': [{'from': 21, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'hc_funicular', 'eq': 'stayed'}},
     # the Chair retired to the bench by the orange tree; the keeper out of his chair, in the gardens for the first time in forty-one years
-    {'def': 'npc_hc_01', 'id': 'npc_hc_01_bench', 'x': 34, 'y': 17, 'facing': 3, 'schedule': [], 'if': {'flag': 'hc_chair', 'eq': 'retired'}},
-    {'def': 'npc_hc_12', 'id': 'npc_hc_12_free', 'x': 38, 'y': 20, 'facing': 2, 'schedule': [], 'if': {'flag': 'hc_lawal', 'eq': 'free'}},
+    {'def': 'npc_hc_01', 'id': 'npc_hc_01_bench', 'x': 34, 'y': 17, 'facing': 3, 'schedule': [{'from': 20, 'to': 8, 'activity': 'away'}], 'if': {'flag': 'hc_chair', 'eq': 'retired'}},
+    {'def': 'npc_hc_12', 'id': 'npc_hc_12_free', 'x': 38, 'y': 20, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'hc_lawal', 'eq': 'free'}},
     {'def': 'npc_hc_15', 'x': 65, 'y': 7, 'facing': 2},
     {'def': 'npc_hc_19', 'x': 63, 'y': 9, 'facing': 3},
-    {'def': 'npc_st_09', 'id': 'npc_st_09_hc', 'x': 59, 'y': 7, 'facing': 1, 'dialogue': 'd_hc_latch', 'schedule': [], 'if': {'knows': 'latch_heard'}},
-    # the Clean on the hill: two inside the arch, two at the road's post, one in the gardens, one at the lifts
+    {'def': 'npc_st_09', 'id': 'npc_st_09_hc', 'x': 59, 'y': 7, 'facing': 1, 'dialogue': 'd_hc_latch', 'schedule': [], 'if': {'all': [{'knows': 'latch_heard'}, {'not': {'hour': {'from': 17, 'to': 21}}}]}},
+    # the greys on the hill: two inside the arch, two at the road's post, one in the gardens, one at the lifts
     {'def': 'npc_hc_g1', 'x': 35, 'y': 42, 'facing': 2},
     {'def': 'npc_hc_g2', 'x': 39, 'y': 42, 'facing': 2},
     {'def': 'npc_hc_g3', 'x': 7, 'y': 39, 'facing': 3},
@@ -295,7 +296,7 @@ hc_terrace = {
         'hc_freightdock': {'dialogue': 'd_hc_freightdock', 'name': 'The freight dock'},
         'hc_gate': {'dialogue': 'd_hc_gate', 'name': 'The arch'},
         'hc_screen': {'dialogue': 'd_hc_screen', 'name': 'The screen'},
-        'hc_roadpost': {'dialogue': 'd_hc_roadpost', 'name': 'The Clean\'s post'},
+        'hc_roadpost': {'dialogue': 'd_hc_roadpost', 'name': 'The greys\' post'},
         'hc_tunnel': {'dialogue': 'd_hc_tunnel', 'name': 'The gardeners\' tunnel'},
         'hc_gardeners': {'dialogue': 'd_hc_gardeners', 'name': 'The gardeners\' line'},
         'hc_tunnel_in': {'dialogue': 'd_hc_tunnel_in', 'name': 'The tunnel hatch'},
@@ -314,25 +315,25 @@ hc_terrace = {
     'npcs': npcs,
     'triggers': [
         {'id': 'station', 'x': 24, 'y': 44, 'w': 27, 'h': 10, 'text': 'The top station: the car stops against a buffer of white steel with a sigh, and the doors open on air that smells of nothing at all. Ahead, across the whole of the rim, a screen of steel and glass, and one arch in it with a lens at its crown. Through the glass, green: trees in rows, real ones, and light that has never had dust in it.', 'effects': [{'learn': 'hc_station_seen'}, {'learn': 'seen_halcyon'}]},
-        {'id': 'road', 'x': 1, 'y': 36, 'w': 6, 'h': 9, 'text': 'The road comes up the last bend and through a cut in the rim, and there is the Clean\'s post: a lamp, a board, two of them in grey with nothing on their boots. Past them, a yard of sheds and barrows and compost, and the white screen of Halcyon running along the rim, and through it, green.', 'effects': [{'learn': 'hc_road_seen'}, {'learn': 'seen_halcyon'}]},
+        {'id': 'road', 'x': 1, 'y': 36, 'w': 6, 'h': 9, 'text': 'The road comes up the last bend and through a cut in the rim, and there is the greys\' post: a lamp, a board, two of them in grey with nothing on their boots. Past them, a yard of sheds and barrows and compost, and the white screen of Halcyon running along the rim, and through it, green.', 'effects': [{'learn': 'hc_road_seen'}, {'learn': 'seen_halcyon'}]},
         {'id': 'yard', 'x': 8, 'y': 30, 'w': 14, 'h': 8, 'text': 'The service yard. Barrows, sacks of compost, a hose. A low iron door under the screen with a lens beside it, and a bench along the wall where, at dawn, the gardeners from the Skirts wait to be let in.', 'effects': [{'learn': 'hc_yard_seen'}]},
         {'id': 'inside', 'x': 1, 'y': 1, 'w': 70, 'h': 28, 'text': 'Inside. The air is warm and wet and smells of leaves. Fruit trees in tubs in rows down the paths, a man sweeping leaves that have not fallen yet, rain pipes along the glass overhead. People in clean clothes walk past without looking at you, and nobody among them who is old looks old.', 'effects': [{'set': 'hc_inside'}, {'learn': 'hc_inside_seen'}, {'quest': 'q_hc_longlived', 'start': True}]},
-        {'id': 'concourse', 'x': 23, 'y': 34, 'w': 30, 'h': 9, 'text': 'The concourse inside the arch: white floor, benches nobody sits on, two of the Clean, and on an easel a card in a frame: THE BOARD\'S BALL — THE SEASON\'S RENEWAL — ON THE BOARD\'S FLOOR, WHEN THE DESIGNATE IS PLEASED TO ATTEND.', 'effects': [{'set': 'hc_inside'}, {'learn': 'hc_inside_seen'}, {'learn': 'hc_ball_card'}, {'quest': 'q_hc_longlived', 'start': True}]},
+        {'id': 'concourse', 'x': 23, 'y': 34, 'w': 30, 'h': 9, 'text': 'The concourse inside the arch: white floor, benches nobody sits on, two of the greys, and on an easel a card in a frame: THE BOARD\'S BALL — THE SEASON\'S RENEWAL — ON THE BOARD\'S FLOOR, WHEN THE DESIGNATE IS PLEASED TO ATTEND.', 'effects': [{'set': 'hc_inside'}, {'learn': 'hc_inside_seen'}, {'learn': 'hc_ball_card'}, {'quest': 'q_hc_longlived', 'start': True}]},
         {'id': 'clinicword', 'x': 23, 'y': 34, 'w': 30, 'h': 9, 'if': {'all': [{'flag': 'hs_nils', 'eq': 'up'}, {'not': {'flag': 'hc_nils'}}]}, 'text': 'A gardener with Skirts hands goes past you with a barrow and says, without stopping or looking at you, "Joran\'s boy is on nine. The Chair\'s list. Before the ball." Then she is gone up the path.', 'effects': [{'learn': 'hc_nils_listed'}]},
     ],
     'extras': [
         {'count': 6, 'roles': ['gilded', 'corp', 'gilded'], 'life': 'pampered', 'faction': 'concern', 'ages': [24, 60], 'area': {'x': 23, 'y': 2, 'w': 29, 'h': 30}, 'spots': ['garden_sit', 'garden_pair_a', 'garden_pair_b', 'garden_lean'], 'hours': {'from': 8, 'to': 22},
-         'barks': ['The rain is at four. Walk under it; it is good for the skin.', 'My grandmother planted that row. She still walks it.', 'One does not go down the hill. Why would one?', 'The Board renews before the ball. Everyone knows.', 'Look at the light. They say it is the same light as before.']},
+         'barks': ['The rain is at four.', "One doesn't go down the hill.", 'My grandmother planted that row.', 'What lovely light. They do it beautifully.', 'You look rested. Who did you see?']},
         {'count': 4, 'roles': ['labourer', 'labourer', 'settler'], 'life': 'hard', 'ages': [16, 60], 'area': {'x': 12, 'y': 2, 'w': 40, 'h': 30}, 'spots': ['garden_work', 'garden_work_b', 'garden_work_c'], 'hours': {'from': 6, 'to': 18},
-         'barks': ['Thirty years I\'ve grown fruit I\'ve never eaten.', 'Don\'t look up. Look at the beds.', 'They search us at the tunnel. Our boots, our mouths.', 'The keeper\'s all right. The keeper\'s from Nursery.']},
+         'barks': ["Don't look up.", "Thirty years. I've not had one.", 'Hands where they can see them.', 'Mind the hoses.']},
         {'count': 4, 'roles': ['corp', 'gilded', 'tech'], 'life': 'soft', 'faction': 'concern', 'ages': [22, 55], 'area': {'x': 54, 'y': 2, 'w': 15, 'h': 9}, 'spots': ['refectory_sit', 'refectory_pair_a', 'refectory_pair_b'], 'hours': {'from': 7, 'to': 23},
-         'barks': ['The orange is from the tree. There is only the one tree.', 'Nobody has to decide anything today.', 'Did you see the designate? One should not look.', 'Tenure review in the spring. One renews or one is reviewed.']},
+         'barks': ["There's only the one tree.", 'Nobody has to decide anything today.', "Tenure review's in the spring.", "Is that this season's? How funny."]},
         {'count': 3, 'roles': ['corp', 'tech', 'medic'], 'life': 'soft', 'faction': 'concern', 'ages': [25, 50], 'area': {'x': 54, 'y': 24, 'w': 15, 'h': 7}, 'spots': ['lobby_sit', 'lobby_pair_a', 'lobby_pair_b'], 'hours': {'from': 7, 'to': 21},
-         'barks': ['Nine is for staff.', 'The works are down; the gardens are here; the Board is up. That is the whole of Halcyon.', 'Face to the lens, please.']},
+         'barks': ['Face to the lens, please.', 'Nine is for staff.', "I'm not late. I'm not late.", 'Has the Board gone in?']},
         {'count': 3, 'roles': ['labourer', 'settler'], 'life': 'hard', 'ages': [16, 58], 'area': {'x': 8, 'y': 30, 'w': 14, 'h': 4}, 'spots': ['tunnel_queue', 'tunnel_queue_b', 'yard_sit'], 'hours': {'from': 4, 'to': 7},
-         'barks': ['Face to the lens. Then boots. Then mouths.', 'Day pass, one scrip. They take it off the Window.', 'If you\'re not on the list, you\'re not on the list.']},
+         'barks': ['Boots, please. Then mouths.', "If you're not on the list...", 'One scrip. They take it off you.', "It's still dark. It's always still dark."]},
         {'count': 2, 'roles': ['labourer', 'tech'], 'life': 'hard', 'area': {'x': 52, 'y': 46, 'w': 17, 'h': 7}, 'spots': ['dock_work', 'dock_work_b'], 'hours': {'from': 6, 'to': 22},
-         'barks': ['MEDICAL — COLD. Mind your feet.', 'Freight at two. Freight doesn\'t strike.']},
+         'barks': ["Mind your feet. It's cold.", 'Freight at two.', 'This side up.', "Don't tip it. Whatever you do."]},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0xdfeee6', 'fogDensity': 0.004, 'dust': 0.0, 'ambient': {'color': 'hex:0xf2fff6', 'intensity': 1.15}, 'grade': 0.1, 'mood': 'bright', 'sound': 'murmur'},
 }
@@ -406,7 +407,7 @@ hc_clinic = {
     ],
     'extras': [
         {'count': 3, 'roles': ['medic', 'medic', 'corp'], 'life': 'soft', 'faction': 'concern', 'ages': [26, 55], 'area': {'x': 10, 'y': 3, 'w': 19, 'h': 12}, 'spots': ['ward_staff', 'ward_staff_b', 'corridor_pair_a', 'corridor_pair_b'],
-         'barks': ['Bed four is a Board renewal. Quiet, please.', 'Holdfast at six. Holdfast at six.', 'The match is good. The match is always good.', 'Don\'t read the charts, read the numbers.']},
+         'barks': ['Quiet, please.', 'Read the numbers. Not the faces.', "Bed four's a renewal.", 'Has somebody signed for that?'], 'if': {'not': {'any': [{'flag': 'hc_clinic', 'eq': 'freed'}, {'flag': 'hc_clinic', 'eq': 'closed'}]}}, 'own': [{'k': 0}, {'k': 1}]},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0xe8eef4', 'fogDensity': 0.006, 'dust': 0.0, 'ambient': {'color': 'hex:0xeef6ff', 'intensity': 0.9}, 'grade': 0.15, 'mood': 'grim', 'sound': 'hum'},
 }
@@ -447,7 +448,9 @@ npcs3 = [
     {'def': 'npc_hc_01', 'id': 'npc_hc_01_room', 'x': 45, 'y': 4, 'facing': 3, 'schedule': [], 'if': IN_ROOM},
     {'def': 'npc_hc_17', 'x': 30, 'y': 15, 'facing': 1},
     {'def': 'npc_hc_18', 'x': 44, 'y': 15, 'facing': 3},
-    {'def': 'npc_cr_11', 'id': 'npc_cr_11_hc', 'x': 46, 'y': 22, 'facing': 3, 'dialogue': 'd_hc_quill', 'schedule': [], 'if': {'flag': 'cr_concern'}},
+    {'def': 'npc_cr_11', 'id': 'npc_cr_11_hc', 'x': 46, 'y': 22, 'facing': 3, 'dialogue': 'd_hc_quill', 'schedule': [],
+     # up the hill once the Chair is given (gen_md_crown.py), and down again if the Concern sends him to the Spire's close
+     'if': {'all': [{'flag': 'cr_concern'}, {'flag': 'cr_chair'}, {'not': {'all': [{'flag': 'a3_summoned'}, {'not': {'all': [{'flag': 'hc_soto_met'}, {'not': {'dead': 'npc_hc_02'}}]}}]}}]}},
     {'def': 'npc_hc_g7', 'x': 26, 'y': 17, 'facing': 1},
     {'def': 'npc_hc_g8', 'x': 6, 'y': 18, 'facing': 1},
 ]
@@ -478,7 +481,7 @@ hc_board = {
     ],
     'extras': [
         {'count': 6, 'roles': ['gilded', 'gilded', 'corp'], 'life': 'pampered', 'faction': 'concern', 'ages': [36, 50], 'area': {'x': 26, 'y': 12, 'w': 24, 'h': 20}, 'spots': ['hall_sit', 'hall_sit_b', 'hall_pair_a', 'hall_pair_b', 'hall_pair_c', 'hall_pair_d', 'hall_lean'],
-         'barks': ['Renewed last week. One feels thirty.', 'The designate. Do not stare; it is rude, and the designate is armed.', 'We were young at the old lodge. We are young here.', 'Soto wants to buy the future. The Chair would rather it were handed to him.', 'Nobody has to decide anything tonight.']},
+         'barks': ['One feels thirty.', 'Is that the same waiter?', 'We were young here. We still are.', "Don't stare. It's armed.", 'More light on the left, please.']},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0xf2ece2', 'fogDensity': 0.004, 'dust': 0.0, 'ambient': {'color': 'hex:0xfff4e4', 'intensity': 1.05}, 'grade': 0.12, 'mood': 'bright', 'sound': 'murmur'},
 }
@@ -536,7 +539,7 @@ hc_works = {
     ],
     'extras': [
         {'count': 4, 'roles': ['tech', 'tech', 'corp'], 'life': 'settled', 'faction': 'concern', 'ages': [22, 55], 'area': {'x': 10, 'y': 13, 'w': 36, 'h': 6}, 'spots': ['line_work', 'line_work_b', 'line_sit', 'line_pair_a', 'line_pair_b'],
-         'barks': ['Yield on line three is down a point. Again.', 'Ninety years and she still holds a tolerance.', 'Don\'t go near the core door. Nobody goes near the core door.', 'The keeper\'s been in that chair since my mother was on the line.']},
+         'barks': ['Down a point. Again.', 'She still holds a tolerance.', 'Nobody goes near that door.', 'Was that a click?']},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0x1c2028', 'fogDensity': 0.02, 'dust': 0.05, 'ambient': {'color': 'hex:0x8090a8', 'intensity': 0.5}, 'grade': 0.3, 'mood': 'grim', 'sound': 'hum'},
 }
@@ -545,5 +548,5 @@ OUT.append(hc_works)
 
 for m in OUT:
     with open(os.path.join(ROOT, 'src', 'content', 'maps', f"{m['id']}.ts"), 'w') as f:
-        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(m)};\n")
+        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(placed(m))};\n")
     print(m['id'], len(m['layout'][0]), 'x', len(m['layout']))

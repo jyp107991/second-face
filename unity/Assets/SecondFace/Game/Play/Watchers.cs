@@ -6,7 +6,6 @@ using SecondFace.Core.World;
 using SecondFace.Game.People;
 using SecondFace.Game.World;
 using UnityEngine;
-using UnityEngine.AI;
 
 namespace SecondFace.Game.Play
 {
@@ -16,9 +15,9 @@ namespace SecondFace.Game.Play
     /// unless they are indoors or under the ground; the sky's ambient; the lamps of the places within their range), with
     /// how much of them shows (a sneak, their Stealth, a run) and how far they are heard; then everyone standing within
     /// <see cref="Within"/> m grows more or less aware of them: seen if in their eye and nothing stands between (the
-    /// NavMesh between them is unbroken: walls cut it), heard if near enough. Someone past suspicious turns their head to
-    /// the walker; someone who has seen them is told (<see cref="Noticed"/>). Outdoor shade from walls and props waits for
-    /// the places' colliders (with combat's cover, P6.4).
+    /// fight's own line, <see cref="PlaceCovers.Open"/>: a wall or a stack of crates hides, a crate one looks over does not, but
+    /// for somebody bent down behind it), heard if near enough. Someone past suspicious turns their head to the walker; someone
+    /// who has seen them is told (<see cref="Noticed"/>).
     /// </summary>
     public sealed class Watchers : MonoBehaviour
     {
@@ -32,6 +31,8 @@ namespace SecondFace.Game.Play
         public GameState Game;
         /// <summary>Whether the walker is under a roof or the ground (no sun or moon on them).</summary>
         public Func<bool> Indoors;
+        /// <summary>The hour by the world's clock, which leads the game's while walking.</summary>
+        public Func<double> Hour;
 
         /// <summary>The light on the walker now, 0..1.</summary>
         public double Light { get; private set; }
@@ -64,9 +65,9 @@ namespace SecondFace.Game.Play
             var at = Walker.transform.position;
             Light = LightOn(at + Vector3.up * 1.2f);
             var speed = Walker.Agent != null ? Walker.Agent.velocity.magnitude : 0f;
-            var stealth = Game != null ? Sheet.Skill(Game.Pc.Sheet, "stealth") : 0;
+            var stealth = Game != null ? Stealth.SkillAt(Game.Pc.Sheet, (Hour != null ? Hour() : Game.Minutes / 60) % 24) : 0;
             Exposure = Stealth.Exposure(Light, Walker.Sneaking, stealth, speed);
-            Noise = Stealth.Noise(speed, Walker.Sneaking, stealth);
+            Noise = Stealth.Noise(speed, Walker.Sneaking, stealth) * (Game != null ? Stealth.Tread(Game.Pc.Sheet) : 1);
             Highest = 0; Watcher = null;
             if (People == null) return;
             foreach (var r in People.Residents)
@@ -85,7 +86,7 @@ namespace SecondFace.Game.Play
                     continue;
                 }
                 var angle = d > 0.01f ? Vector3.Angle(p.transform.forward, off) : 0f;
-                var los = Math.Abs(at.y - from.y) < 2.5f && !NavMesh.Raycast(from, at, out _, NavMesh.AllAreas);
+                var los = Math.Abs(at.y - from.y) < 2.5f && PlaceCovers.Open(from + Vector3.up * 1.5f, at + Vector3.up * (Walker.Sneaking ? 0.8f : 1.1f));
                 var senses = r.Def?.Attrs != null && r.Def.Attrs.TryGetValue("senses", out var s) ? s : 4;
                 var was = p.Awareness;
                 p.Awareness = Stealth.Step(was, dt, d, angle, los, Exposure, senses, Noise);
@@ -121,8 +122,8 @@ namespace SecondFace.Game.Play
             var key = 0.0; var ambient = 0.0;
             if (Sky != null)
             {
-                key = Sky.Look.LightIntensity;
-                ambient = Sky.Look.AmbientSky.Luma;
+                key = Sky.Look.EyeLight;
+                ambient = Sky.Look.EyeSky;
             }
             if (Time.unscaledTime >= _lampsAt)
             {

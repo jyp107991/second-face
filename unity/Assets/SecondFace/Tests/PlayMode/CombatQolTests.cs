@@ -293,7 +293,7 @@ namespace SecondFace.Tests
             var running = true;
             IEnumerator Play() { while (c.Active && running) { if (c.PlayersTurn) yield return c.PlayerTurnByAi(); yield return null; } }
             var co = walk.StartCoroutine(Play());
-            var t0 = Time.realtimeSinceStartup; var f = 0;
+            var t0 = Time.realtimeSinceStartup; var g0 = Time.time; var f = 0;   // (the blend runs on the game's time: a slow machine's frames pass less of it)
             Transform folWas = null; var folSince = 0f;
             try
             {
@@ -310,7 +310,13 @@ namespace SecondFace.Tests
                     var fol = c.CameraDirector != null ? c.CameraDirector.Following : null;
                     if (fol != folWas) { folWas = fol; folSince = Time.time; }
                     if (fol != null && Time.time - folSince >= SettleSeconds(walk.Rig) && walk.Rig.Focus is { } fc && new Vector2(fc.x - fol.position.x, fc.z - fol.position.z).magnitude < 0.5f && !OnScreen(cam, fol)) n[3]++;
-                    if (Time.realtimeSinceStartup - t0 > ConversationCamera.Blend + 0.5f && Object.FindAnyObjectByType<ConversationCamera>() != null) n[4]++;
+                    // (told to go before the fight's first frame, and gone once its own blend is out: counted from when it was told, a slow machine's frames being long)
+                    var shot = Object.FindAnyObjectByType<ConversationCamera>();
+                    if (shot != null && (shot.EndedAt < 0f || Time.time - shot.EndedAt > ConversationCamera.Blend + 0.1f + 2f * Time.maximumDeltaTime))
+                    {
+                        n[4]++;
+                        if (n[4] <= 2) first.Add($"f{f}: {Time.time - g0:0.00} s into the fight a conversation's camera, {(shot.EndedAt < 0f ? "never told to go" : $"told to go {Time.time - shot.EndedAt:0.00} s ago")}, a frame {Time.deltaTime:0.000} s");
+                    }
                     if (first.Count < 3 && (open || live != rig)) first.Add($"f{f}: conversation {(open ? "open" : "closed")}, live {live ?? "-"}");
                 }
             }
@@ -367,7 +373,7 @@ namespace SecondFace.Tests
             Assert.That(n[1], Is.Zero, "no conversation open during the fight");
             Assert.That(n[2], Is.Zero, $"the live camera the rig's from the fight's first frame ({string.Join("; ", first)})");
             Assert.That(n[3], Is.Zero, "the followed on the screen whenever the rig's focus is on them, once the rig has settled on them");
-            Assert.That(n[4], Is.Zero, "no conversation's camera past its blend out");
+            Assert.That(n[4], Is.Zero, $"no conversation's camera past its blend out ({string.Join("; ", first)})");
             // after it: the tree the world asked for opens first (it waits for nobody's walk)
             var treeOpened = false;
             t0 = Time.realtimeSinceStartup;
@@ -654,6 +660,89 @@ namespace SecondFace.Tests
         }
 
         // ---- B8, B9 ---------------------------------------------------------------------------------------------
+
+        /// <summary>The marks lie on the ground people walk on, under a table, a chair, a shelf and a wall, on a deck; a thrown thing comes
+        /// down on the table; and people and plants are drawn over the marks, which are drawn over the roads (2026-12-23: the reach climbed
+        /// a table, and the feet standing in it were tinted).</summary>
+        [Test]
+        public void TheMarksLieOnTheGroundUnderFurnitureAndFeet()
+        {
+            var at = new Vector3(5000f, 300f, 5000f);
+            var root = new GameObject("marks test");
+            Vector3 Box(string name, float x, float bottom, Vector3 size)
+            {
+                var b = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                b.name = name; b.transform.SetParent(root.transform); b.transform.localScale = size;
+                b.transform.position = at + new Vector3(x, bottom + size.y * 0.5f, 0f);
+                return b.transform.position;
+            }
+            try
+            {
+                Box("ground", 0f, -0.2f, new Vector3(60f, 0.2f, 20f));
+                var things = new[]
+                {
+                    (Name: "table", X: 0f, Bottom: 0f, Size: new Vector3(1.6f, 0.75f, 0.8f), Marks: 0f, Top: 0.75f),
+                    (Name: "chair", X: 4f, Bottom: 0f, Size: new Vector3(0.5f, 0.9f, 0.5f), Marks: 0f, Top: 0.9f),
+                    (Name: "shelf", X: 8f, Bottom: 0f, Size: new Vector3(1f, 2f, 0.4f), Marks: 0f, Top: 2f),
+                    (Name: "wall", X: 14f, Bottom: 0f, Size: new Vector3(5f, 1f, 0.3f), Marks: 0f, Top: 1f),
+                    (Name: "deck", X: 20f, Bottom: 0.9f, Size: new Vector3(2f, 0.1f, 2f), Marks: 1f, Top: 1f),
+                };
+                foreach (var t in things) Box(t.Name, t.X, t.Bottom, t.Size);
+                Physics.SyncTransforms();
+                var o = root.AddComponent<CombatOverlay>();
+                foreach (var t in things)
+                {
+                    Assert.That(o.GroundY(at.x + t.X, at.z, at.y), Is.EqualTo(at.y + t.Marks + CombatOverlay.Lift).Within(0.01f), t.Name + ": the marks");
+                    Assert.That(o.TopY(at.x + t.X, at.z, at.y), Is.EqualTo(at.y + t.Top + CombatOverlay.Lift).Within(0.01f), t.Name + ": a thing thrown on it");
+                }
+                Assert.That(o.GroundY(at.x - 10f, at.z, at.y), Is.EqualTo(at.y + CombatOverlay.Lift).Within(0.01f), "the open ground");
+            }
+            finally { Object.DestroyImmediate(root); }
+
+            foreach (var name in new[] { "SecondFace/Person", "SecondFace/Skin", "SecondFace/Cloth", "SecondFace/Foliage" })
+            {
+                var s = Shader.Find(name);
+                Assert.That(s, Is.Not.Null, name);
+                Assert.That(s.renderQueue, Is.GreaterThan(CombatOverlay.Queue), name + " is drawn over the marks");
+            }
+            var road = Shader.Find("SecondFace/Road");
+            Assert.That(road, Is.Not.Null);
+            var land = Shader.Find("SecondFace/Terrain/Lit");
+            Assert.That(land, Is.Not.Null);
+            Assert.That(road.renderQueue, Is.LessThan(CombatOverlay.Queue).And.GreaterThan(land.renderQueue), "the marks are drawn over the road, and it over the land");
+        }
+
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AFightLeftInMidWalkLeavesTheNextOnePlayable()
+        {
+            Bootstrap boot = null;
+            yield return Boot(x => boot = x);
+            var walk = boot.Walkabout;
+            yield return Fight(walk, _ => { });
+            yield return MyTurn(walk);
+            var c = walk.Combat; var me = c.Acting;
+            Assert.That(boot.Save("slot3"), Is.Not.Null, "the game before the fight");
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 15f && !c.ReachReady) yield return null;
+            var p = c.ReachMap.Points.Where(x => x.Act).OrderByDescending(x => Tactics.Dist(x.X, x.Z, me.PX, me.PZ)).First();
+            var at = Ground(me, c, p.X, p.Z);
+            Assert.That(walk.Input.GroundTap(at), Is.True); yield return null;
+            Assert.That(c.PreviewCard, Is.Not.Null, "a walk previewed");
+            walk.Input.GroundTap(at);
+            yield return null; yield return null;
+            Assert.That(c.PlayersTurn, Is.False, "the walk under way (else this proves nothing)");
+            Assert.That(boot.Load("slot3"), Is.True, "loaded in the middle of it");
+            yield return null;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 300f && (!boot.Walkabout.Ready || !boot.Walkabout.Placed)) yield return null;
+            walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !walk.Combat.Active) yield return null;
+            if (!walk.Combat.Active) yield return Fight(walk, _ => { });
+            yield return MyTurn(walk, 180f);
+            Assert.That(walk.Combat.PlayersTurn, Is.True, "the next fight's turn can be played");
+        }
 
         [UnityTest, Timeout(1200000)]
         public IEnumerator EndTurnAsksAgainAndSkipCutsTheOtherSidesShow()

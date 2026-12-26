@@ -52,6 +52,8 @@ namespace SecondFace.Tests
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }
 
         /// <summary>A new game at Shale, from the title through creation, until the walker stands on the NavMesh.</summary>
+        internal static IEnumerator BootAtShale(System.Action<Bootstrap> done) => Boot(done);
+
         private static IEnumerator Boot(System.Action<Bootstrap> done)
         {
             if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
@@ -127,6 +129,217 @@ namespace SecondFace.Tests
             return walk.People.StandingPeople
                 .Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && !walk.Game.World.Party.Contains(p.Def.Id) && p.Agent != null && p.Agent.enabled)
                 .OrderBy(p => Flat(p.transform.position, at)).FirstOrDefault();
+        }
+
+        /// <summary>What the world says to a player who walks through it: a place's words stand under the objective until they are read,
+        /// people say their piece as the player comes near and when spoken to with nothing more to give, and the compass points at the
+        /// one the objective names.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator TheTownSpeaksAndTheCompassPoints()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return Quiet(walk);
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && boot.Hud == null) yield return null;
+            var card = boot.Hud.Place;
+            while (card.Showing != null) card.Next();   // (what was said as the walk began)
+            var arrive = Registry.Maps["shale"].Triggers.First(t => !string.IsNullOrEmpty(t.Text));
+            walk.Fire(new SecondFace.Core.Scene.TriggerDef { Id = "t_say", Text = arrive.Text });
+            Assert.That(arrive.Text, Does.StartWith(card.Showing), "the place's words are on its card");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !card.On) yield return null;
+            Assert.That(card.On, Is.True, "and in sight");
+            yield return new WaitForSecondsRealtime(3f);
+            Assert.That(card.Showing, Is.Not.Null, "still there after three seconds (it was gone after 2.4)");
+            while (card.Showing != null) card.Next();
+
+            // somebody near says their piece
+            Assert.That(walk.Chatter, Is.Not.Null);
+            var them = walk.People.StandingPeople.Where(p => p.Def?.Barks != null && p.Def.Barks.Count > 0 && !p.Inside && !p.Held && !walk.Chatter.Quieted(p) && p.Agent != null && p.Agent.enabled)   // (whoever spoke while the town came in is quiet for two minutes)
+                .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).FirstOrDefault();
+            Assert.That(them, Is.Not.Null, "someone with something to say stands near");
+            string line = null; Transform over = null;
+            void Heard(Transform head, string said) { over = head; line = said; }
+            walk.Spoke += Heard;
+            var beside = them.transform.position + them.transform.forward * 1.5f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(beside, out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) walk.Walker.Agent.Warp(hit.position);
+            // (their quiet is kept in the game's own seconds, of which a slow machine makes few: 40 s of a clock on the wall were not 14 of them)
+            t0 = Time.realtimeSinceStartup; var g0 = Time.time;
+            while (Time.time - g0 < 40f && Time.realtimeSinceStartup - t0 < 400f && line == null) { yield return Quiet(walk); yield return null; }
+            Assert.That(line, Is.Not.Null, $"a word as the player comes near ({them.Def.Id}, {Flat(them.transform.position, walk.Walker.transform.position):0.0} m off after {Time.time - g0:0} s; quiet {walk.Chatter.Quieted(them)}, held {them.Held}, busy {walk.Busy}, paused {walk.Paused}, page {boot.UI.Top?.GetType().Name ?? "none"})");
+            Assert.That(over, Is.Not.Null);
+            var speaker = over.GetComponentInParent<Townsperson>();
+            Assert.That(speaker.Def.Barks, Does.Contain(line), "one of their own");
+            yield return null; yield return null;
+            Assert.That(boot.Hud.Bark.Showing, Is.EqualTo(line), "over their head");
+            line = null;
+            Assert.That(walk.Chatter.Answer(speaker), Is.True, "spoken to, they answer at once");
+            Assert.That(line, Is.Not.Null.And.Not.Empty);
+            walk.Spoke -= Heard;
+
+            // the compass points at whoever the objective names, and at a known place from another
+            var way = Wayfinder.Bearing(walk, new SecondFace.Core.Quest.ObjectivePlace { Map = "shale", Npc = them.Def.Id });
+            var d = them.transform.position - walk.Walker.transform.position;
+            if (d.x * d.x + d.z * d.z > 9f)
+            {
+                Assert.That(way, Is.Not.Null, "a bearing to them");
+                Assert.That(Mathf.Abs(Mathf.DeltaAngle(way.Value, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg)), Is.LessThan(5f));
+            }
+            walk.Game.World.KnownLocations.Remove("tollhouse"); walk.Game.World.Knowledge.Remove("loc_tollhouse");
+            Assert.That(Wayfinder.Place(walk, new SecondFace.Core.Quest.ObjectivePlace { Map = "tollhouse" }), Is.Null, "a place not known of is not pointed at");
+            walk.Game.World.KnownLocations.Add("tollhouse");
+            Assert.That(Wayfinder.Place(walk, new SecondFace.Core.Quest.ObjectivePlace { Map = "tollhouse" }), Is.EqualTo("tollhouse"));
+            var to = boot.Stage.World.Layout.Places["tollhouse"].Centre;
+            var at = SecondFace.Game.World.WorldOrigin.ToWorld(walk.Walker.transform.position);
+            way = Wayfinder.Bearing(walk, new SecondFace.Core.Quest.ObjectivePlace { Map = "tollhouse" });
+            Assert.That(Mathf.Abs(Mathf.DeltaAngle(way.Value, Mathf.Atan2(to[0] - at.x, to[1] - at.z) * Mathf.Rad2Deg)), Is.LessThan(1f), "the way to it");
+        }
+
+        /// <summary>A quest that a map's trigger or a way between maps begins is in the notebook once it has fired, and one it ends is
+        /// ended (every one of the content's, each on its own).</summary>
+        [Test]
+        public void WhatATriggerSaysOfAQuestIsDone()
+        {
+            UiTests.Content();
+            var go = new GameObject("the walk");
+            go.SetActive(false);
+            var walk = go.AddComponent<Walkabout>();
+            var wrong = new List<string>(); var n = 0;
+            foreach (var map in Registry.Maps.Values)
+            {
+                var all = (map.Triggers ?? new()).Select(t => (t.Id, t.Effects)).Concat((map.Exits ?? new()).Select((e, k) => (Id: $"exit {k}", e.Effects)));
+                foreach (var (id, effects) in all)
+                    foreach (var e in effects?.OfType<JObject>().Where(e => e["quest"] != null) ?? Enumerable.Empty<JObject>())
+                    {
+                        n++;
+                        var q = (string)e["quest"]; var ends = e["done"] != null || e["fail"] != null;
+                        walk.Game.World.Quests.Clear();
+                        if (ends) walk.Quests.QuestStart(q);
+                        walk.Fire(new SecondFace.Core.Scene.TriggerDef { Id = id, Effects = new JArray { e.DeepClone() } });
+                        walk.Game.World.Quests.TryGetValue(q, out var now);
+                        if (now == null || (ends && now.Status == "active")) wrong.Add($"{map.Id} {id} {q}: {now?.Status ?? "not begun"}");
+                    }
+            }
+            Object.DestroyImmediate(go);
+            Assert.That(n, Is.GreaterThan(30), "the maps' quests");
+            Assert.That(wrong, Is.Empty);
+        }
+
+        /// <summary>What a quest waits for is had on a page (bought, taken, fitted): the quest moves on as the page closes, not at the next
+        /// word with somebody.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator AQuestMovesOnAsThePageCloses()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return Quiet(walk);
+            Registry.Quests["test_page"] = new SecondFace.Core.Quest.QuestDef
+            {
+                Id = "test_page", Title = "A splint", Act = "a1", Start = "seek",
+                Stages = new Dictionary<string, SecondFace.Core.Quest.StageDef>
+                {
+                    ["seek"] = new() { Journal = "Find one.", Next = new() { new() { If = JObject.Parse("{\"item\":\"c_splint\",\"count\":9}"), Stage = "had" } } },
+                    ["had"] = new() { Journal = "Found.", End = "done" },
+                },
+            };
+            _restore.Add(() => Registry.Quests.Remove("test_page"));
+            walk.Quests.QuestStart("test_page");
+            var pack = boot.OpenPack();
+            yield return null;
+            Assert.That(pack != null && pack.IsOpen, Is.True, "the pack is open");
+            SecondFace.Core.Inventory.Inv.AddItem(walk.Game.Pc.Inventory, new SecondFace.Core.Inventory.ItemInst { Def = "c_splint", Qty = 9 });
+            yield return null;
+            Assert.That(walk.Game.World.Quests["test_page"].Status, Is.EqualTo("active"), "with the page still open");
+            pack.Close();
+            yield return null;
+            Assert.That(walk.Game.World.Quests["test_page"].Status, Is.EqualTo("done"), "as the page closes");
+        }
+
+        /// <summary>The place opens somebody's talk itself while the player is still on the way to them for a word (the outriders in
+        /// Knock's square, 2026-12-22: their second page, "We're done talking", lay over the first): one page, and none again after it.
+        /// And a page laid out again keeps the line being said in view.</summary>
+        /// <summary>One errand at a time: of two people asked in turn the second is spoken to and no other page comes over theirs; and a tap on
+        /// the ground calls a word off.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator TheLastErrandIsTheOneThatIsDone()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            yield return Quiet(walk);
+            string TreeOf(Townsperson p) => p.Placement?.Dialogue ?? p.Def.Dialogue;
+            var two = walk.People.StandingPeople
+                .Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && Registry.Dialogues.ContainsKey(TreeOf(p) ?? "") && Flat(p.transform.position, walk.Walker.transform.position) > 5f)
+                .GroupBy(TreeOf).Select(g => g.OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).First())
+                .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).Take(2).ToList();
+            Assert.That(two.Count, Is.EqualTo(2), "two people to walk up to");
+            var a = two[1].GetComponent<Interactable>(); var b = two[0].GetComponent<Interactable>();
+            walk.StartCoroutine(walk.Respond(a, "talk"));
+            yield return new WaitForSeconds(0.6f);
+            walk.StartCoroutine(walk.Respond(b, "talk"));
+            var t0 = Time.time; var c0 = Time.realtimeSinceStartup;
+            while (Time.time - t0 < 30f && Time.realtimeSinceStartup - c0 < 240f && (walk.Conversation == null || !walk.Conversation.IsOpen)) yield return null;
+            Assert.That(walk.Conversation != null && walk.Conversation.IsOpen, Is.True, "one of them talks");
+            var page = walk.Conversation;
+            Assert.That(page.Tree, Is.EqualTo(TreeOf(two[0])), "the one asked last");
+            t0 = Time.time;
+            while (Time.time - t0 < 6f && Time.realtimeSinceStartup - c0 < 400f) { Assert.That(walk.Conversation, Is.SameAs(page), "no page over theirs"); yield return null; }
+            page.Close();
+            t0 = Time.time;
+            while (Time.time - t0 < 10f && walk.Busy) yield return null;
+            Assert.That(walk.Busy, Is.False, "nothing left in hand");
+            // called off
+            var off = walk.Walker.transform.position - two[1].transform.position; off.y = 0f;
+            walk.StartCoroutine(walk.Respond(a, "talk"));
+            yield return new WaitForSeconds(0.6f);
+            walk.Walker.GoTo(walk.Walker.transform.position + off.normalized * 3f);
+            t0 = Time.time;
+            while (Time.time - t0 < 1.5f) yield return null;
+            Assert.That(walk.Busy, Is.False, "the word is called off");
+            while (Time.time - t0 < 8f) { Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "nobody talks"); yield return null; }
+        }
+
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator ATalkThePlaceOpensIsNotOpenedAgainOnArriving()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return Quiet(walk);
+            var who = walk.People.StandingPeople
+                .Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && Registry.Dialogues.ContainsKey(p.Placement?.Dialogue ?? p.Def.Dialogue ?? "") && p.Agent != null && p.Agent.enabled)
+                .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).First();
+            var it = who.GetComponent<Interactable>();
+            var over = false;
+            IEnumerator Go() { yield return walk.Respond(it, "talk"); over = true; }
+            walk.StartCoroutine(Go());
+            yield return null; yield return null;
+            Assert.That(over, Is.False, "on the way to them");
+            Assert.That(walk.OpenConversation(it), Is.True, "the place opens their talk");
+            var page = walk.Conversation;
+            var t0 = Time.time; var c0 = Time.realtimeSinceStartup;
+            while (Time.time - t0 < 14f && Time.realtimeSinceStartup - c0 < 240f)
+            {
+                Assert.That(walk.Conversation, Is.SameAs(page), "no second page over the first");
+                yield return null;
+            }
+            Assert.That(page.IsOpen, Is.True);
+            // the page made narrower and lower while it is said: the line stays on it from its first word
+            page.Finish();
+            VisualElement sheet = page.Scroll;
+            while (sheet.name != "dialogue-page") sheet = sheet.parent;
+            sheet.style.width = Length.Percent(34f);
+            for (var i = 0; i < 6; i++) yield return null;
+            Assert.That(page.LineInView, Is.True, "the line in view, laid out again");
+            page.Close();
+            c0 = Time.realtimeSinceStartup;
+            while (!over && Time.realtimeSinceStartup - c0 < 120f) yield return null;
+            Assert.That(over, Is.True, "the word asked for is over with it");
+            Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "nothing opened again");
         }
 
         /// <summary>Someone standing near who keeps the table the content names (the content's own when they stand, else the
@@ -330,6 +543,24 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < Walkabout.TitleSeconds + 4f && card.IsOpen) yield return null;
             Assert.That(card.IsOpen, Is.False, "the card went by itself");
 
+            // someone spoken to while a card stands: it goes at once, not half behind the page, and comes again after the talk
+            Say(walk, Tree("t_ev_title2", "Another card.", "[{\"event\":\"title\",\"data\":{\"text\":\"PART U\\nTHE OTHER\"}}]"));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && (walk.Title == null || !walk.Title.IsOpen)) yield return null;
+            Assert.That(walk.Title != null && walk.Title.IsOpen, Is.True, "the second card is up");
+            card = walk.Title;
+            var over = walk.OpenTree(Tree("t_ev_over", "A word, now.", "[]"), "Test");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(card.IsOpen, Is.False, "the card gave way to the talk");
+            Assert.That(over.IsOpen, Is.True, "the talk stays");
+            over.Choose("t_ev_over.go");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && (walk.Title == null || walk.Title == card)) yield return null;
+            Assert.That(walk.Title != null && walk.Title.IsOpen, Is.True, "the card came again after it");
+            card = walk.Title;
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < Walkabout.TitleSeconds + 4f && card.IsOpen) yield return null;
+
             // dialogue: the next tree opens once the first has closed
             Tree("t_ev_next", "The second word.", "[]");
             var first = Say(walk, Tree("t_ev_dialogue", "The first word.", "[{\"event\":\"dialogue\",\"data\":{\"tree\":\"t_ev_next\",\"name\":\"The gate\"}}]"));
@@ -429,12 +660,26 @@ namespace SecondFace.Tests
             Assert.That(save.Hostile, Is.Not.True, "a bout does not make an enemy");
             var defeated = false;
             walk.Defeated += () => defeated = true;
+            // (their portrait was asked as the talk opened, a frame before the bout: once it is drawn they must still move out of sight)
+            int frames = 0, frozen = 0;
+            var watch = walk.StartCoroutine(Frozen());
+            IEnumerator Frozen()
+            {
+                while (walk.Combat.Active)
+                {
+                    frames++;
+                    if (them != null && them.Animator != null && them.Animator.cullingMode == AnimatorCullingMode.CullCompletely) frozen++;
+                    yield return null;
+                }
+            }
             while (Time.realtimeSinceStartup - t0 < 600f && walk.Combat.Active)
             {
                 if (walk.Combat.PlayersTurn) yield return walk.Combat.PlayerTurnByAi();
                 yield return null;
             }
             Assert.That(walk.Combat.Active, Is.False, "the bout ended");
+            walk.StopCoroutine(watch);
+            Assert.That(frozen, Is.EqualTo(0), $"their Animator stood still out of sight in {frozen} of the bout's {frames} frames");
             while (Time.realtimeSinceStartup - t0 < 620f && walk.Combat.HudUp) yield return null;
             Assert.That(new[] { "won", "lost", "called" }, Does.Contain(walk.Combat.LastBout), "the bout came to an end of its own");
             Assert.That(defeated, Is.False, "a bout lost is not the game lost");

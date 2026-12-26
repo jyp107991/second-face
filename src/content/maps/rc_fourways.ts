@@ -619,6 +619,12 @@ export const rc_fourways: MapDef = {
       kind: "debris",
       x: 68,
       y: 44
+    },
+    {
+      kind: "sign",
+      x: 32,
+      y: 18,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -871,6 +877,10 @@ export const rc_fourways: MapDef = {
     rc_fw_road: {
       dialogue: "d_rc_road_sign",
       name: "The road south"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_fourways",
+      name: "The timetable"
     }
   },
   containers: {
@@ -1246,11 +1256,11 @@ export const rc_fourways: MapDef = {
         to: 21
       },
       barks: [
-        "Water by the cup. Clean cup, clean water.",
-        "Seven o'clock for Yard Nine and the west. Seven o'clock.",
+        "Clean cup, clean water.",
+        "Bolts by the pound!",
         "Clock says ten past. Clock's right.",
-        "Bolts by the pound. Rust is extra.",
-        "The through went by again at two. Didn't even blow for us."
+        "The through didn't even blow.",
+        "Mind your heads, on the platform!"
       ]
     },
     {
@@ -1276,9 +1286,10 @@ export const rc_fourways: MapDef = {
         "island_lean"
       ],
       barks: [
-        "Twenty-five a leg. Robbery, and they call the others robbers.",
-        "Don't step on the track. The watch counts it.",
-        "I've waited three days for a wagon to Tollhouse. The Line's faster when it runs."
+        "Don't step on the track.",
+        "Twenty-five a leg!",
+        "Is this the platform for the west?",
+        "Three days, for a wagon."
       ]
     },
     {
@@ -1306,9 +1317,10 @@ export const rc_fourways: MapDef = {
         to: 1
       },
       barks: [
-        "Batista's pour. Watch the clock.",
-        "Gorse? Good guard. Bad luck. Kettle's bad luck.",
-        "Through-running. Means through your pocket."
+        "Watch the clock.",
+        "One more before the whistle.",
+        "That's bad luck, that kettle.",
+        "Who's on nights?"
       ]
     },
     {
@@ -1334,9 +1346,10 @@ export const rc_fourways: MapDef = {
         to: 22
       },
       barks: [
-        "Pump, don't pray.",
+        "Pump! Don't pray.",
         "Two Tolls on the left car.",
-        "Mind the points at the far end. They bite."
+        "Mind the points!",
+        "He's wobbling! He's wobbling!"
       ]
     },
     {
@@ -1363,9 +1376,10 @@ export const rc_fourways: MapDef = {
         "street_pair_b"
       ],
       barks: [
-        "Bell's for the watch. Clock's for everybody.",
-        "My grandmother kept the down line. Before the guild had the tickets.",
-        "Out of timetable on the track and the watch shoots. Everyone knows that."
+        "Bell's for the watch.",
+        "The clock's for everybody.",
+        "Wave. They like it if you wave.",
+        "I can feel it in the rail."
       ]
     }
   ],

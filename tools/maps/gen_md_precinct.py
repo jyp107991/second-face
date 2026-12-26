@@ -8,6 +8,7 @@ licensed shop and clinic, tenements, and the Loop's Precinct platform at the eas
     python3 tools/maps/gen_md_precinct.py
 """
 import json, os, re
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W, H = 72, 60
@@ -24,6 +25,11 @@ g = [['c'] * W for _ in range(H)]
 
 # Act 3 (B6b): Unit 9's recall is open (src/content/world/a3_conds.ts RECALL_OPEN: the notice come, unanswered, Nine on
 # the player's side: joined, not left, not gone)
+# the captain and the column's own sergeant out of the building: at Openfield for the Long Night, at Knock with the column until the
+# Cistern's door is settled, at Carrick's buffer with the Cistern's people (gen_openfield.py, gen_knock.py, gen_md_docks.py)
+LONG_NIGHT = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}]}
+COLUMN_OUT = {'any': [{'all': [{'flag': 'a3_open'}, {'not': {'flag': 'a3_c9'}}]},
+                      {'all': [{'flag': 'a3_c9', 'eq': 'relocated'}, {'any': [{'flag': 'a3_c9_how', 'eq': v} for v in ('order', 'forced', 'consent')]}, {'not': {'flag': 'a3_c9_after'}}]}]}
 RECALL_OPEN = {'all': [{'flag': 'a3_recall_due'}, {'not': {'flag': 'a3_recall'}}, {'all': [{'flag': 'nine_joined'}, {'not': {'flag': 'nine_left'}}, {'not': {'any': [{'flag': 'nine_gone'}, {'flag': 'nine_disposed'}, {'flag': 'a3_nine_struck'}]}}]}]}
 
 
@@ -159,8 +165,8 @@ md_precinct = {
     'exits': [
         {'x': 0, 'y': 28, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The road out'},
         {'x': 40, 'y': 53, 'w': 2, 'h': 1, 'to': {'location': 'md_sink', 'spawn': 'from_precinct'}, 'label': 'The stair down to the Sink'},
-        {'x': 71, 'y': 27, 'w': 1, 'h': 6, 'to': {'location': 'md_market', 'spawn': 'from_precinct'}, 'label': 'The avenue east, to Old Market', 'if': {'flag': 'md_market_open'}},
-        {'x': 56, 'y': 0, 'w': 2, 'h': 1, 'to': {'location': 'md_spire', 'spawn': 'from_precinct'}, 'label': 'The lane north, to the Spire close', 'if': {'flag': 'md_inside'}},
+        {'x': 71, 'y': 27, 'w': 1, 'h': 6, 'to': {'location': 'md_market', 'spawn': 'from_precinct'}, 'label': 'The avenue east, to Old Market', 'kind': 'gate', 'if': {'flag': 'md_market_open'}},
+        {'x': 56, 'y': 0, 'w': 2, 'h': 1, 'to': {'location': 'md_spire', 'spawn': 'from_precinct'}, 'label': 'The lane north, to the Spire close', 'kind': 'gate', 'if': {'flag': 'md_inside'}},
         {'x': 3, 'y': 0, 'w': 5, 'h': 1, 'to': {'location': 'md_ring', 'spawn': 'from_precinct'}, 'label': 'The gate road north along the Wall, to the Ring'},
         {'x': 3, 'y': H - 1, 'w': 5, 'h': 1, 'to': {'location': 'md_docks', 'spawn': 'from_precinct'}, 'label': 'The river road south along the Wall, to the Docks', 'effects': [{'time': 60}]},
     ],
@@ -204,10 +210,10 @@ md_precinct = {
     },
     'npcs': [
         # B6l: off his desk once the Ledger's card has come (he keeps the Spire's close), and never at it once killed on Knock's apron
-        {'def': 'npc_md_01', 'x': 20, 'y': 14, 'facing': 0, 'if': {'not': {'any': [{'flag': 'a3_summoned'}, {'dead': 'npc_md_01_apron'}]}}},
+        {'def': 'npc_md_01', 'x': 20, 'y': 14, 'facing': 0, 'if': {'not': {'any': [{'flag': 'a3_summoned'}, {'dead': 'npc_md_01_apron'}, LONG_NIGHT, COLUMN_OUT]}}},
         {'def': 'npc_md_nine', 'x': 33, 'y': 17, 'facing': 0, 'if': {'any': [{'not': {'flag': 'nine_joined'}}, {'all': [{'flag': 'nine_left'}, {'not': {'inParty': 'npc_md_nine'}}]}]}},
         # B6l: at the Spire's close in Lowe's place once the card has come and he is dead; never here once killed on Knock's apron
-        {'def': 'npc_md_12', 'x': 16, 'y': 29, 'facing': 3, 'if': {'not': {'any': [{'dead': 'npc_md_12_apron'}, {'all': [{'flag': 'a3_summoned'}, {'any': [{'dead': 'npc_md_01'}, {'dead': 'npc_md_01_apron'}]}]}]}}},
+        {'def': 'npc_md_12', 'x': 16, 'y': 29, 'facing': 3, 'if': {'not': {'any': [{'dead': 'npc_md_12_apron'}, {'all': [{'any': [{'flag': 'a3_summoned'}, COLUMN_OUT]}, {'any': [{'dead': 'npc_md_01'}, {'dead': 'npc_md_01_apron'}]}]}]}}},
         {'def': 'npc_md_13', 'x': 17, 'y': 23, 'facing': 0},
         {'def': 'npc_md_14', 'x': 30, 'y': 40, 'facing': 0},
         {'def': 'npc_md_15', 'x': 16, 'y': 40, 'facing': 0},
@@ -221,13 +227,15 @@ md_precinct = {
         {'def': 'npc_dr_05', 'id': 'npc_dr_05_line', 'x': 6, 'y': 38, 'facing': 1, 'schedule': [], 'if': {'flag': 'dr_leven_burned'}},
         # Act 3 (B6b): the courier who carries the Ledger's paper, once the order has come; the two recall wardens while
         # Unit 9's recall is open (and through a fight over it)
-        {'def': 'npc_a3_01', 'x': 57, 'y': 12, 'facing': 2, 'if': {'flag': 'a3_open'}},
+        {'def': 'npc_a3_01', 'x': 57, 'y': 12, 'facing': 2, 'if': {'all': [{'flag': 'a3_open'}, {'not': {'all': [{'flag': 'a3_end', 'eq': 'concern'}, {'flag': 'a3_sold_up'}, {'not': {'flag': 'a3_crates'}}]}}]}},
         {'def': 'npc_a3_g1', 'x': 14, 'y': 28, 'facing': 3, 'if': {'any': [RECALL_OPEN, {'flag': 'a3_recall_fight'}]}},
         {'def': 'npc_a3_g2', 'x': 14, 'y': 31, 'facing': 3, 'if': {'any': [RECALL_OPEN, {'flag': 'a3_recall_fight'}]}},
     ],
     'triggers': [
         {'id': 'arrive', 'x': 1, 'y': 25, 'w': 8, 'h': 10, 'text': 'Meridian. Towers first, miles off, grey against grey; then the Wall, poured concrete five storeys high, running out of sight both ways; then, when the road reaches it, a gate the size of a door, a booth, a lamp, and a line of people who have been waiting since before you came over the last rise.', 'effects': [{'learn': 'seen_meridian'}, {'learn': 'loc_meridian'}]},
-        {'id': 'gate', 'x': 10, 'y': 28, 'w': 2, 'h': 4, 'once': False, 'if': {'not': {'flag': 'md_inside'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_md_gate', 'name': 'The gate'}}]},
+        # (asked until it is settled, not until one is in: who said "not yet" and walked on past was never asked again, and the
+        # gate's ways to papers were shut, 2026-12-23)
+        {'id': 'gate', 'x': 10, 'y': 28, 'w': 2, 'h': 4, 'once': False, 'if': {'not': {'any': [{'flag': 'md_status'}, {'flag': 'md_hearing_pending'}, {'flag': 'md_detained'}]}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_md_gate', 'name': 'The gate'}}]},
         {'id': 'drain_out', 'x': 7, 'y': 52, 'w': 3, 'h': 2, 'once': False, 'if': {'not': {'flag': 'md_inside'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_md_drain', 'name': 'The storm drain'}}]},
         {'id': 'inside', 'x': 12, 'y': 25, 'w': 9, 'h': 10, 'text': 'The Precinct. Swept asphalt, lamps that all work, a tram rail, buildings with numbers on them, and people walking as if they had somewhere to be by a time. Nobody looks at you. A camera on the lamp-post does.', 'effects': [{'learn': 'seen_precinct'}, {'set': 'md_inside'}, {'set': 'md_market_open'}]},
         {'id': 'square', 'x': 36, 'y': 36, 'w': 4, 'h': 13, 'text': 'A square between the tenements with a standpipe, a bell on a post, and a notice board under glass. Everything that happens here has been posted first.', 'effects': [{'learn': 'seen_square'}]},
@@ -237,14 +245,14 @@ md_precinct = {
         {'id': 'a3_recall', 'x': 12, 'y': 27, 'w': 1, 'h': 6, 'once': False, 'if': {'all': [{'inParty': 'npc_md_nine'}, RECALL_OPEN, {'not': {'flag': 'a3_recall_stay'}}]}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_recall', 'name': 'Recall wardens'}}]},
     ],
     'extras': [
-        {'count': 5, 'roles': ['settler', 'corp', 'trader', 'tech'], 'faction': 'wardens', 'area': {'x': 22, 'y': 27, 'w': 36, 'h': 6}, 'spots': ['avenue_pair_a', 'avenue_pair_b', 'avenue_e', 'avenue_w', 'square_lean', 'square_sit', 'platform_sit'], 'hours': {'from': 6, 'to': 21}, 'barks': ['Curfew\'s at nine. The bell\'s never late.', 'Mind the camera; it minds you.', 'Water\'s rationed since the Sallow business. Point eight.', 'The schedule holds.']},
-        {'count': 2, 'roles': ['guard'], 'faction': 'wardens', 'team': 'wardens', 'area': {'x': 24, 'y': 27, 'w': 32, 'h': 6}, 'spots': ['patrol_a', 'patrol_b'], 'hours': {'from': 0, 'to': 24}, 'barks': ['Papers.', 'Keep to the avenue after dark.']},
-        {'count': 4, 'roles': ['drifter', 'settler', 'street'], 'life': 'starved', 'area': {'x': 2, 'y': 36, 'w': 7, 'h': 13}, 'spots': ['crowd_pair_a', 'crowd_pair_b', 'crowd_sit', 'crowd_fire'], 'barks': ['Third day in the line. They say the hearing\'s Tuesday.', 'The Ring\'s burning again. They don\'t care.', 'My face isn\'t on their machine. That\'s the whole problem.']},
+        {'count': 5, 'roles': ['settler', 'corp', 'trader', 'tech'], 'faction': 'wardens', 'area': {'x': 22, 'y': 27, 'w': 36, 'h': 6}, 'spots': ['avenue_pair_a', 'avenue_pair_b', 'avenue_e', 'avenue_w', 'square_lean', 'square_sit', 'platform_sit'], 'hours': {'from': 6, 'to': 21}, 'barks': ["The bell's never late.", 'Mind the camera. It minds you.', 'The schedule holds.', 'Have you got your card? Have you?', "Don't run. It looks bad."]},
+        {'count': 2, 'roles': ['guard'], 'faction': 'wardens', 'team': 'wardens', 'area': {'x': 24, 'y': 27, 'w': 32, 'h': 6}, 'spots': ['patrol_a', 'patrol_b'], 'hours': {'from': 0, 'to': 24}, 'barks': ['Papers.', 'Keep to the avenue after dark.', 'Nothing to see. Carry on.', 'My feet. My poor feet.']},
+        {'count': 4, 'roles': ['drifter', 'settler', 'street'], 'life': 'starved', 'area': {'x': 2, 'y': 36, 'w': 7, 'h': 13}, 'spots': ['crowd_pair_a', 'crowd_pair_b', 'crowd_sit', 'crowd_fire'], 'barks': ["They're saying that it's Tuesday.", "It's moving. No. No, it isn't.", 'You were behind me.', "My face isn't on their machine.", 'Keep the little one off the ground.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x9ea4aa', 'fogDensity': 0.014, 'dust': 0.1, 'grade': 0.3, 'mood': 'haze', 'sound': 'murmur'},
 }
 
 HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated by tools/maps/gen_md_precinct.py — edit the generator, then re-run it.\n"
 with open(os.path.join(ROOT, 'src', 'content', 'maps', 'md_precinct.ts'), 'w') as f:
-    f.write(f"{HEADER}export const md_precinct: MapDef = {ts(md_precinct)};\n")
+    f.write(f"{HEADER}export const md_precinct: MapDef = {ts(placed(md_precinct))};\n")
 print('md_precinct', W, 'x', H)

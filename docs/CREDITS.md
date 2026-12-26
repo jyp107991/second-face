@@ -82,6 +82,13 @@ Used modified (refit to the game's bodies, re-dyed, weathered, resampled texture
   License 1.1, from the google/fonts repository. Literata is used as static instances cut from its variable font
   with fontTools (12 pt Regular and Italic, 36 pt SemiBold).
 
+### What lies about in the places (2026-12-22; Core `DressKit`, `PlaceDress`)
+
+No download. The things themselves (stalls, crates, tyres, planters, lamps and the rest) are built in code by `DressKit`.
+Their surfaces are the library's above (`Assets/External`) and eight sheets made by `tools/unity/dress_textures.py` from a
+fixed seed (20261222), in `Assets/SecondFace/Textures/Dress/`: `ground`, `marks`, `plain`, `print`, `carton`, `net`, `grass`,
+`leaf`. All are the project's own work.
+
 ## People on the best free pipeline (P4.15, `docs/PEOPLE_RESEARCH.md`)
 
 - **Reom** — base body, morphs and skin textures: mesh by **ComplexAce**, morphs and textures by **Hope**; distributed

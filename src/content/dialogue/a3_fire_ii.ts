@@ -54,9 +54,9 @@ const TO = (c: Three, text = '(Stay a while.)'): OptionDef => ({ text, next: c }
 /** Ash: the night stood against Openfield (the guild's side or the city's), and he was not at it. */
 const ASH_LN_TEXT = {
   close: 'Ash is standing when you come to the fire, the shotgun across his back and the spade tied to his pack. "Openfield," he says. "A carter on the Line told it me the day after. You stood with them, against it." He doesn\'t raise his voice; he never has. "I came this far to say it to your face. I said I\'d see the city, and I\'ve seen it." He puts his hat on. "Go well, friend. Not with me." He goes off across the close toward the lane, past the warden, who doesn\'t stop him, and does not look back.',
-  camp: 'Ash cleans the shotgun at the fire and doesn\'t look at you. When he speaks it is once. "Openfield. The night. A carter told it at the halt: you stood with them, against it." He closes the breech. "I said I\'d see the city. I\'ve seen it." He puts his hat on. "Go well, friend. Not with me." He walks west into the dark toward the burial ground, and does not look back.',
-  waiting: 'Ash is already standing when you reach him, the spade tied to his pack, the way he stood at the burial ground the day he came east. "I heard about Openfield," he says. "Everybody on the road has. You stood with them, against it." He doesn\'t raise his voice. "I waited, so I could say it to your face. Go well, friend. Not with me." He walks west toward the burial ground, and does not look back.',
-  left: 'Ash is digging, and doesn\'t stop. "I was here that night," he says to the spade. "At the burial ground, with the rows burning at my back. I saw where you stood." Another spade of glass-crust comes out. "Don\'t ask me east again, friend. I\'d have to say no to your face, and I\'d rather say it once." He goes on digging, and doesn\'t look up again.',
+  camp: 'Ash watches the fire and doesn\'t look at you. When he speaks it is once. "Openfield. The night. A carter told it at the halt: you stood with them, against it." He puts a stick on. "I said I\'d see the city. I\'ve seen it." He puts his hat on. "Go well, friend. Not with me." He walks west into the dark toward the burial ground, and does not look back.',
+  waiting: 'Ash is already standing when you reach him, the spade tied to his pack, the way he stood at the burial ground the day he came with you. "I heard about Openfield," he says. "Everybody on the road has. You stood with them, against it." He doesn\'t raise his voice. "I waited, so I could say it to your face. Go well, friend. Not with me." He walks west toward the burial ground, and does not look back.',
+  left: 'Ash has grave dirt to the elbows, and doesn\'t look up. "I was here that night," he says to the ground. "At the burial ground, with the rows burning at my back. I saw where you stood." He knocks the glass-crust off one boot. "Don\'t ask me along again, friend. I\'d have to say no to your face, and I\'d rather say it once." He goes on with the other boot, and doesn\'t look up again.',
 };
 const ASH_LN_EFFECTS: Effect[] = [{ leave: ASH }, { set: 'ash_gone' }, { set: 'ash_redline', value: 'longnight' }, A(ASH, -50), { decision: { id: 'ash_left_longnight', text: 'Brother Ash left me when he heard I had stood against Openfield at its Long Night.' } }];
 const ASH_LN_BASE: Cond = ALL(ASH_LN_CROSSED, F('ash_joined'), NOT(F('ash_gone')));
@@ -75,7 +75,7 @@ export const ASH_LN_NODES: Record<string, NodeDef> = {
   },
   a3_ln_left: {
     text: ASH_LN_TEXT.left,
-    again: 'He goes on digging, and doesn\'t look up.',
+    again: 'He goes on with his boots, and doesn\'t look up.',
     effects: ASH_LN_EFFECTS,
     options: [{ text: '(Leave him to it.)', exit: true }],
   },
@@ -84,7 +84,7 @@ export const ASH_LN_NODES: Record<string, NodeDef> = {
 /** Odile: her price (Imelda Sarr walks out of it alive) broken, wherever and however Imelda died. */
 const ODILE_PRICE_TEXT = {
   close: 'Odile is at the fire with her coat buttoned to the throat, which she has never once done in front of you. "I heard about Imelda," she says. "I told you my price, my dear. You heard it." She puts her glasses away in their case, and the case away in her coat. "I came to the steps so I could say it to your face. That is a cost. It\'s yours." She walks off across the close toward the lane, and does not hurry, and does not look back.',
-  camp: 'Odile sits at the fire with her coat buttoned to the throat, which she never does, and when she speaks she does not take her glasses off. "Imelda," she says. "I told you my price, my dear. You heard it." She doesn\'t make a speech of it; she never has. "That is a cost." In the morning her place at the fire is cold, and she has gone east, toward the bridge where she was born.',
+  camp: 'Odile is by the fire with her coat buttoned to the throat, which she never does, and when she speaks she does not take her glasses off. "Imelda," she says. "I told you my price, my dear. You heard it." She doesn\'t make a speech of it; she never has. "That is a cost." In the morning her place at the fire is cold, and she has gone east, toward the bridge where she was born.',
   waiting: 'Odile is waiting for you with her coat buttoned to the throat. "I heard about Imelda," she says, before you can say anything at all. "I told you my price, my dear. You heard it. That is a cost." She walks east toward the bridge where she was born, and does not hurry, and does not look back.',
   left: 'Odile has a glass of the Span\'s terrible bitters in front of her, and is not drinking it. "Imelda," she says, without looking up. "I told you my price, my dear." She turns the glass with the chrome hand. "Don\'t close my tab with Lazlo. I have closed yours." She does not say anything else, and after a while you understand she will not.',
 };
@@ -194,7 +194,7 @@ const sheetLine: V = [
   { if: F('odile_sheet', 'nine'), text: 'one sheet on Shale in a ledger the city doesn\'t read, which nobody can charge to anybody' },
   { text: 'one sheet on Shale that she never got back' },
 ];
-const tab = (line: string) => `She takes out a small book bound in the guild's old red cloth, worn white at the corners. "Everyone," she agrees. "It's a habit, my dear, like the bitters." She reads it to you by the fire, entry by entry, in the floor's voice: a dead man's map carried east; the planks at the Span crossed without looking down; ${line}; and a great many smaller things, some of them debits, which she reads in the same voice as the rest. At the bottom she has ruled two lines, the way the floor closes a book. "There. I make us square." She uncaps her pen over the space between the lines. "Shall I write paid?"`;
+const tab = (line: string) => `She takes out a small book bound in the guild's old red cloth, worn white at the corners. "Everyone," she agrees. "It's a habit, my dear, like the bitters." She reads it to you by the fire, entry by entry, in the floor's voice: a dead man's map carried on; the planks at the Span crossed without looking down; ${line}; and a great many smaller things, some of them debits, which she reads in the same voice as the rest. At the bottom she has ruled two lines, the way the floor closes a book. "There. I make us square." She uncaps her pen over the space between the lines. "Shall I write paid?"`;
 const odileAfter: V = [
   { if: F('odile_sheet', 'torn'), text: '"After," she says, "if the town will have me, I think I shall go and live in Shale, in sight of the pumps, and be ashamed in person. It\'s cheaper than doing it by letter."' },
   { text: '"After," she says, "I shall go wherever the floor is worth something, or wherever it isn\'t. There is a soup line on the eighth span that has never once had anybody to count the bowls."' },
@@ -232,7 +232,7 @@ function odileNodes(kit: FireKit): Record<string, NodeDef> {
     odile_price: {
       speaker: ODILE,
       text: [
-        { if: SARR_DEAD, text: '"Imelda is dead." She says it the way she says a price she cannot change. "I taught her that a market is kinder than a plan, on a crate on the bridge, with the river still under it. She died of a plan in the end, which is the one death a factor never prices." She closes the glasses into their case. "That is a cost. Nothing up those steps tomorrow can price it, so leave it with me, my dear. I know how it\'s carried."' },
+        { if: SARR_DEAD, text: '"Imelda is dead." She says it the way she says a price she cannot change. "I taught her that a market is kinder than a plan, on a crate on the bridge, with both our coats over it. She died of a plan in the end, which is the one death a factor never prices." She closes the glasses into their case. "That is a cost. Nothing up those steps tomorrow can price it, so leave it with me, my dear. I know how it\'s carried."' },
         { if: ALL(F('odile_price', 'sarr'), F('ash_orders', 'refused_late'), WITH_YOU('ash')), text: priced('"Alive." She says it the way a trader says filled, and she does not look across the fire at Ash. "You kept it on the lane at Openfield, and it was the Brother\'s knife you kept it from. I watched you say his name."', true) },
         { if: ALL(F('odile_price', 'sarr'), SARR_SPARED), text: priced('"Alive." She says it the way a trader says filled. "You kept it on the lane at Openfield, with the knife already out. I watched you."', true) },
         { if: F('odile_price', 'sarr'), text: priced('"Alive." She says it the way a trader says filled. "Nobody came for her with a knife, as it turned out, and you kept it anyway. I count that."', true) },
@@ -316,10 +316,10 @@ const STEP_BELOW = '"If you put it on tomorrow, he\'ll come up the steps for you
 /** His last question, as his own fire asked it (U8 S4), with the same answers and what each sets. */
 const ASK = (p: string): OptionDef[] => [
   { id: `${p}.no`, text: 'No. Burn it.', if: BAND40, effects: [...BURNED, { set: 'a3_ash_word' }], next: 'ash_burn' },
-  { id: `${p}.no.low`, text: 'No. Burn it.', if: UNDER40, effects: [{ set: 'ash_orders', value: 'warned' }, { set: 'a3_ash_word' }, { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter, and promised to come to you first if it ever came to it.' } }], next: 'ash_doubt' },
-  { id: `${p}.unsure`, text: 'I don\'t know yet. I won\'t lie to you about it.', effects: [{ set: 'ash_orders', value: 'warned' }, S(5), { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter, and promised to come to you first if it ever came to it.' } }], next: 'ash_warned' },
-  { id: `${p}.inside`, text: 'If it\'s the only way to change it from inside, yes.', effects: [{ set: 'ash_orders', value: 'undecided' }, { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter: he will be there if you take the sash, as your friend or as theirs.' } }], next: 'ash_inside' },
-  { id: `${p}.other`, text: 'There are names on Petra\'s board who wear theirs gladly. Let it fall on them.', effects: [{ set: 'ash_orders', value: 'other' }, S(-10), { decision: { id: 'ash_orders', text: 'You told Brother Ash to let his orders fall on other names. He did not say no.' } }], next: 'ash_other' },
+  { id: `${p}.no.low`, text: 'No. Burn it.', if: UNDER40, effects: [{ set: 'ash_orders', value: 'warned' }, { set: 'a3_ash_word' }, { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter, and promised to come to me first if it ever came to it.' } }], next: 'ash_doubt' },
+  { id: `${p}.unsure`, text: 'I don\'t know yet. I won\'t lie to you about it.', effects: [{ set: 'ash_orders', value: 'warned' }, S(5), { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter, and promised to come to me first if it ever came to it.' } }], next: 'ash_warned' },
+  { id: `${p}.inside`, text: 'If it\'s the only way to change it from inside, yes.', effects: [{ set: 'ash_orders', value: 'undecided' }, { decision: { id: 'ash_orders', text: 'Brother Ash kept the letter: he will be there if I take the sash, as my friend or as theirs.' } }], next: 'ash_inside' },
+  { id: `${p}.other`, text: 'There are names on Petra\'s board who wear theirs gladly. Let it fall on them.', effects: [{ set: 'ash_orders', value: 'other' }, S(-10), { decision: { id: 'ash_orders', text: 'I told Brother Ash to let his orders fall on other names. He did not say no.' } }], next: 'ash_other' },
 ];
 
 function ashNodes(kit: FireKit): Record<string, NodeDef> {
@@ -482,7 +482,7 @@ const nineMeans: Record<Src, string> = {
   charge: '"The powder in your pack, which I have noted."',
   bram: '"The trunk the Cistern man described: couriers and one power cable. It is in the drawings. Nobody reads the drawings."',
 };
-const NINE_SITS = 'It sits, which it still does badly, with the other ledger on its knee.';
+const NINE_SITS = 'It stands at it as it would at a counter, with the other ledger buckled at its side.';
 const LOG_KEPT: Cond = ALL(F('nine_log_kept'), NOT(F('nine_log_given')));
 
 function nineNodes(kit: FireKit): Record<string, NodeDef> {

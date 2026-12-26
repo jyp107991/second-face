@@ -9,6 +9,7 @@ porters' camp. East bank: the auction block with its cage.
     python3 tools/maps/gen_ninebridge.py
 """
 import json, os, re
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W, H = 72, 44
@@ -155,8 +156,8 @@ ninebridge = {
         {'id': 'deck', 'x': 32, 'y': 22, 'facing': 1},
     ],
     'exits': [
-        {'x': 0, 'y': 18, 'w': 1, 'h': 8, 'to': {'worldMap': True}, 'label': 'The highway west'},
-        {'x': 71, 'y': 18, 'w': 1, 'h': 8, 'to': {'worldMap': True}, 'label': 'The road east'},
+        {'x': 0, 'y': 18, 'w': 1, 'h': 8, 'to': {'worldMap': True}, 'label': 'The highway, down to the Sallow'},
+        {'x': 71, 'y': 18, 'w': 1, 'h': 8, 'to': {'worldMap': True}, 'label': 'The road on, to the farms and the city'},
     ],
     'talk': {
         'nb_rates': {'dialogue': 'd_nb_rates', 'name': 'The bridge rates'},
@@ -189,7 +190,7 @@ ninebridge = {
         'span_bar': {'x': 25, 'y': 17}, 'span_table': {'x': 27, 'y': 17}, 'span_stool_a': {'x': 26, 'y': 18}, 'span_stool_b': {'x': 28, 'y': 18}, 'span_stove': {'x': 28, 'y': 16},
         'berth_a_bed': {'x': 25, 'y': 27}, 'berth_b_bed': {'x': 30, 'y': 27},
         'stall_cloth': {'x': 34, 'y': 16}, 'stall_guns': {'x': 40, 'y': 16}, 'stall_food': {'x': 35, 'y': 27}, 'stall_blanket_sit': {'x': 41, 'y': 27}, 'stall_tent': {'x': 43, 'y': 26},
-        'deck_w': {'x': 31, 'y': 22}, 'deck_mid': {'x': 42, 'y': 23}, 'deck_lean': {'x': 44, 'y': 18}, 'deck_pair_a': {'x': 32, 'y': 26}, 'deck_pair_b': {'x': 33, 'y': 26},
+        'deck_w': {'x': 31, 'y': 22}, 'deck_mid': {'x': 42, 'y': 23}, 'deck_lean': {'x': 44, 'y': 18}, 'deck_pair_a': {'x': 34, 'y': 26}, 'deck_pair_b': {'x': 33, 'y': 26},
         'hall_door_s': {'x': 36, 'y': 26}, 'hall_door_n': {'x': 38, 'y': 16}, 'hall_floor': {'x': 36, 'y': 21}, 'hall_board': {'x': 35, 'y': 18}, 'hall_desk': {'x': 37, 'y': 20},
         'office_chair': {'x': 39, 'y': 18}, 'office_stand': {'x': 40, 'y': 21},
         'planks_w': {'x': 45, 'y': 23}, 'planks_e': {'x': 50, 'y': 23},
@@ -197,8 +198,11 @@ ninebridge = {
         'east_fire': {'x': 54, 'y': 27}, 'east_wreck': {'x': 63, 'y': 27},
     },
     'npcs': [
-        {'def': 'npc_nb_01', 'x': 39, 'y': 18, 'facing': 0},
+        # at Openfield while the Long Night is on, and not at her desk once it has killed her
+        {'def': 'npc_nb_01', 'x': 39, 'y': 18, 'facing': 0, 'if': {'all': [{'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}]}}, {'not': {'flag': 'ln_sarr', 'eq': 'dead'}}]}},
         {'def': 'npc_nb_02', 'x': 55, 'y': 12, 'facing': 2},
+        # a night he said he would be up: awake by the fire on the east bank, until the thing is settled one way or another
+        {'def': 'npc_nb_02', 'id': 'npc_nb_02_night', 'x': 54, 'y': 27, 'facing': 2, 'schedule': [], 'if': {'all': [{'hour': {'from': 23, 'to': 6}}, {'flag': 'nb_fen_help'}, {'not': {'flag': 'nb_sable_fen'}}, {'not': {'flag': 'nb_sable_bought'}}, {'not': {'flag': 'nb_sable_settled'}}]}},
         {'def': 'npc_nb_03', 'x': 27, 'y': 17, 'facing': 2, 'if': {'any': [{'not': {'flag': 'odile_joined'}}, {'all': [{'any': [{'flag': 'odile_left'}, {'flag': 'odile_gone'}]}, {'not': {'inParty': 'npc_nb_03'}}]}]}},
         {'def': 'npc_nb_04', 'x': 20, 'y': 21, 'facing': 3},
         {'def': 'npc_nb_05', 'x': 10, 'y': 36, 'facing': 1},
@@ -212,7 +216,7 @@ ninebridge = {
     ],
     'triggers': [
         {'id': 'arrive_w', 'x': 1, 'y': 17, 'w': 6, 'h': 10, 'text': 'Ninebridge. The old highway walks out over a gorge on nine concrete legs and a town has grown on its back: tents and stalls and welded boxes the whole length of the deck, lamps on poles, a hum of people buying. The ninth span is missing. Below, a river that has not run in ninety years.', 'effects': [{'learn': 'seen_ninebridge'}, {'learn': 'loc_ninebridge'}]},
-        {'id': 'arrive_e', 'x': 64, 'y': 17, 'w': 6, 'h': 10, 'text': 'Ninebridge, from the east: the road runs down to a gorge and a bridge with a town on it, and the first thing on this bank is a metal platform with a cage.', 'effects': [{'learn': 'seen_ninebridge'}, {'learn': 'loc_ninebridge'}]},
+        {'id': 'arrive_e', 'x': 64, 'y': 17, 'w': 6, 'h': 10, 'text': 'Ninebridge, from the city side: the road runs down to a gorge and a bridge with a town on it, and the first thing on this bank is a metal platform with a cage.', 'effects': [{'learn': 'seen_ninebridge'}, {'learn': 'loc_ninebridge'}]},
         {'id': 'toll', 'x': 21, 'y': 18, 'w': 2, 'h': 8, 'once': False, 'if': {'not': {'flag': 'nb_toll_paid'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_nb_toll', 'name': 'The bridge toll'}}]},
         {'id': 'floor_s', 'x': 37, 'y': 25, 'w': 1, 'h': 1, 'once': False, 'if': {'not': {'flag': 'nb_floor_ok'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_nb_floor_door', 'name': 'The floor door'}}]},
         {'id': 'floor_n', 'x': 37, 'y': 17, 'w': 1, 'h': 1, 'once': False, 'if': {'not': {'flag': 'nb_floor_ok'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_nb_floor_door', 'name': 'The floor door'}}]},
@@ -222,15 +226,15 @@ ninebridge = {
         {'id': 'camp', 'x': 4, 'y': 30, 'w': 17, 'h': 11, 'text': 'The porters\' camp under the west ramp: tents, a fire, and forty people who carry the bridge\'s goods on their backs when the guild says carry — sitting down, today, with their straps off.', 'effects': [{'learn': 'seen_porters_camp'}]},
     ],
     'extras': [
-        {'count': 4, 'roles': ['trader', 'drifter', 'street', 'settler', 'nomad'], 'area': {'x': 31, 'y': 15, 'w': 14, 'h': 14}, 'spots': ['deck_lean', 'deck_pair_a', 'deck_pair_b', 'stall_blanket_sit'], 'hours': {'from': 6, 'to': 23}, 'barks': ['Paper\'s up again.', 'Twelve for the crossing, and they call it a bridge.', 'Don\'t buy futures from a man who smiles.', 'The ninth span? Fell the year the river stopped.']},
-        {'count': 3, 'roles': ['labourer', 'drifter'], 'life': 'hard', 'area': {'x': 5, 'y': 31, 'w': 14, 'h': 9}, 'spots': ['porters_pair_a', 'porters_pair_b', 'porters_lean', 'camp_stand'], 'barks': ['Straps off. Straps stay off.', 'They forecast we lose. Let them carry it, then.', 'Three days, they said. We can sit three days.']},
-        {'count': 2, 'roles': ['trader', 'settler', 'street'], 'area': {'x': 53, 'y': 14, 'w': 8, 'h': 3}, 'spots': ['crowd_a', 'crowd_b'], 'hours': {'from': 9, 'to': 18}, 'barks': ['Lot four\'s young. That\'ll go high.', 'I came for a cook. They\'ve only got debtors.', 'Fen hates it. He\'s good at it, though.']},
-        {'count': 1, 'roles': ['guard'], 'faction': 'tollmen', 'team': 'tollmen', 'area': {'x': 47, 'y': 18, 'w': 6, 'h': 8}, 'hours': {'from': 0, 'to': 24}, 'barks': ['Mind the planks.', 'Guild deck. Guild rules.']},
+        {'count': 4, 'roles': ['trader', 'drifter', 'street', 'settler', 'nomad'], 'area': {'x': 31, 'y': 15, 'w': 14, 'h': 14}, 'spots': ['deck_lean', 'deck_pair_a', 'deck_pair_b', 'stall_blanket_sit'], 'hours': {'from': 6, 'to': 23}, 'barks': ["Paper's up again.", 'Twelve, to cross a bridge!', 'Never buy from a man who smiles.', 'Hold your hat, on this side.', "Who's reading that? Read it out."]},
+        {'count': 3, 'roles': ['labourer', 'drifter'], 'life': 'hard', 'area': {'x': 5, 'y': 31, 'w': 14, 'h': 9}, 'spots': ['porters_pair_a', 'porters_pair_b', 'porters_lean', 'camp_stand'], 'barks': ['My shoulders have gone home without me.', 'Mind the ramp.', 'Ninety pounds, he says. Ninety!', 'Has anybody got any dry socks?']},
+        {'count': 2, 'roles': ['trader', 'settler', 'street'], 'area': {'x': 53, 'y': 14, 'w': 8, 'h': 3}, 'spots': ['crowd_a', 'crowd_b'], 'hours': {'from': 9, 'to': 18}, 'barks': ["What's he at now?", "That'll go high.", "Don't look at them. Read the paper.", "I can't see. Is it over?"]},
+        {'count': 1, 'roles': ['guard'], 'faction': 'tollmen', 'team': 'tollmen', 'area': {'x': 47, 'y': 18, 'w': 6, 'h': 8}, 'hours': {'from': 0, 'to': 24}, 'barks': ['Single file!', 'Mind the planks.', 'Guild deck. Guild rules.', 'Keep moving, please. Keep moving.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc8b4a0', 'fogDensity': 0.013, 'dust': 0.4, 'grade': 0.55, 'mood': 'bustling', 'sound': 'wind'},
 }
 
 HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated by tools/maps/gen_ninebridge.py — edit the generator, then re-run it.\n"
 with open(os.path.join(ROOT, 'src', 'content', 'maps', 'ninebridge.ts'), 'w') as f:
-    f.write(f"{HEADER}export const ninebridge: MapDef = {ts(ninebridge)};\n")
+    f.write(f"{HEADER}export const ninebridge: MapDef = {ts(placed(ninebridge))};\n")
 print('ninebridge', W, 'x', H)

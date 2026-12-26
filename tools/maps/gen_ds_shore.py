@@ -20,6 +20,7 @@ ds_wade — the roadside map for the shore's road and water encounters: a dike r
 """
 import json, os, re, sys
 from collections import deque
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -109,7 +110,7 @@ HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated
 
 def write(m):
     with open(os.path.join(ROOT, 'src', 'content', 'maps', f"{m['id']}.ts"), 'w') as f:
-        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(m)};\n")
+        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(placed(m))};\n")
     print(m['id'], len(m['layout'][0]), 'x', len(m['layout']))
 
 
@@ -194,7 +195,7 @@ props = [
     # the Ebb Steps
     {'kind': 'sign', 'x': 39, 'y': 54, 'rot': 2, 'id': 'ds_ebb'}, {'kind': 'debris', 'x': 36, 'y': 53}, {'kind': 'lamp_post', 'x': 42, 'y': 52},
     # the Jesty: the lantern hook on the parapet, the wreck's broken hold
-    {'kind': 'sign', 'x': 8, 'y': 47, 'rot': 1, 'id': 'ds_jesty'}, {'kind': 'debris', 'x': 10, 'y': 50}, {'kind': 'debris', 'x': 14, 'y': 53}, {'kind': 'crate', 'x': 18, 'y': 48},
+    {'kind': 'sign', 'x': 8, 'y': 47, 'rot': 1, 'id': 'ds_jesty'}, {'kind': 'debris', 'x': 10, 'y': 50}, {'kind': 'debris', 'x': 14, 'y': 53}, {'kind': 'crate', 'x': 18, 'y': 48}, {'kind': 'lamp_post', 'x': 12, 'y': 47, 'id': 'ds_bell'},
     {'kind': 'sign', 'x': 24, 'y': 50, 'rot': 3, 'id': 'ds_wreck'}, {'kind': 'crate', 'x': 26, 'y': 49}, {'kind': 'barrel_rust', 'x': 26, 'y': 53}, {'kind': 'debris', 'x': 23, 'y': 53},
     # the sea wall
     {'kind': 'sign', 'x': 78, 'y': 33, 'rot': 1, 'id': 'ds_seawall'}, {'kind': 'debris', 'x': 75, 'y': 34},
@@ -225,18 +226,19 @@ npcs = [
     {'def': YEW, 'x': 59, 'y': 47, 'facing': 2, 'if': NOT(ANY(F('ds_coker_dead'), F('ds_coker_off')))},
     {'def': THORNE, 'x': 34, 'y': 22, 'facing': 3, 'if': ALL(NOT(F('ds_post', 'gone')), NOT(F('ds_thorne', 'fled')))},
     {'def': MATEO, 'x': 61, 'y': 11, 'facing': 2, 'schedule': [], 'if': ALL(F('ds_mateo_here'), NOT(F('ds_court')))},
-    {'def': MATEO, 'id': 'npc_ds_05_curlew', 'x': 27, 'y': 34, 'facing': 1, 'schedule': [], 'if': ANY(F('ds_court', 'living'), F('ds_court', 'sold'))},
+    {'def': MATEO, 'id': 'npc_ds_05_curlew', 'x': 27, 'y': 34, 'facing': 1, 'schedule': [{'from': 22, 'to': 5, 'activity': 'away'}], 'if': ANY(F('ds_court', 'living'), F('ds_court', 'sold'))},
     {'def': 'npc_ds_06', 'x': 15, 'y': 34, 'facing': 2},
     {'def': 'npc_ds_07', 'x': 16, 'y': 35, 'facing': 2, 'if': NOT(F('ds_rui', 'put_off'))},
     {'def': 'npc_ds_08', 'x': 66, 'y': 11, 'facing': 2},
     {'def': 'npc_ds_09', 'x': 47, 'y': 7, 'facing': 2},
+    {'def': 'npc_sq_06', 'x': 63, 'y': 12, 'facing': 2},   # the tide boat's ropes (P13)
     {'def': 'npc_ds_14', 'x': 63, 'y': 47, 'facing': 2, 'if': NOT(ANY(F('ds_coker_dead'), F('ds_coker_off')))},
-    {'def': 'npc_ds_14', 'id': 'npc_ds_14_alone', 'x': 64, 'y': 49, 'facing': 2, 'schedule': [], 'if': F('ds_coker_dead')},
+    {'def': 'npc_ds_14', 'id': 'npc_ds_14_alone', 'x': 64, 'y': 49, 'facing': 2, 'schedule': [{'from': 19, 'to': 6, 'spot': 'amara_bed', 'activity': 'sleep'}], 'if': F('ds_coker_dead')},
     {'def': 'npc_ds_15', 'x': 57, 'y': 48, 'facing': 1},
     # the guild's diver comes in with the barge by day and drinks under the post's awning
     {'def': 'npc_ds_g2', 'id': 'npc_ds_g2_post', 'x': 35, 'y': 27, 'facing': 2, 'schedule': [], 'if': ALL(DAY, NOT(F('ds_barge')), NOT(F('ds_marek_gone')))},
     # the boy off the press, if he was freed on the dike
-    {'def': 'npc_ds_w_boy', 'id': 'npc_ds_w_boy_lofts', 'x': 22, 'y': 33, 'facing': 2, 'schedule': [], 'if': F('ds_press_boy', 'freed')},
+    {'def': 'npc_ds_w_boy', 'id': 'npc_ds_w_boy_lofts', 'x': 22, 'y': 33, 'facing': 2, 'schedule': [{'from': 21, 'to': 7, 'activity': 'away'}], 'if': F('ds_press_boy', 'freed')},
 ]
 
 spawns = [
@@ -252,6 +254,7 @@ TALK = {
     'ds_curlew': ('d_ds_curlew', 'The Curlew'), 'ds_loft': ('d_ds_loft', 'A cabin to let'), 'ds_loft_bed': ('d_ds_loft', 'The cabin'),
     'ds_dive_stage': ('d_ds_dive', 'The dive ladder'), 'ds_sow': ('d_ds_dive', 'The Sow'), 'ds_ebb': ('d_ds_ebb', 'The Ebb Steps'),
     'ds_jesty': ('d_ds_jesty', 'The parapet'), 'ds_wreck': ('d_ds_wreck', 'The salt barge'), 'ds_seawall': ('d_ds_seawall', 'The sea wall'),
+    'ds_bell': ('d_sq_bell', 'The Jesty\'s ridge'),
 }
 
 ds_stilts = {
@@ -297,18 +300,12 @@ ds_stilts = {
         {'id': 'stage', 'x': 54, 'y': 45, 'w': 13, 'h': 6, 'text': 'Coker\'s dive stage: a grate platform with a hand-cranked air pump on it, a coil of hose as thick as a wrist, ladders going down into the green, and a woman counting under her breath with her eyes on a line in the water.', 'effects': [{'learn': 'ds_stage_seen'}]},
     ],
     'extras': [
-        {'count': 6, 'roles': ['fisher', 'fisher', 'settler', 'trader'], 'life': 'hard', 'area': {'x': 38, 'y': 9, 'w': 3, 'h': 44}, 'spots': ['gut_a', 'gut_b', 'gut_lean', 'row_pair_a', 'row_pair_b', 'row_work'], 'hours': {'from': 5, 'to': 21}, 'talk': 'd_ds_x_fisher',
-         'barks': ['Mind the boards by the Greta. Rotten since the spring.', 'Mackerel tastes of the rig. Eat it anyway.', 'Slack at four. The city\'s table says.', 'Somebody fell off the Gut last week. Somebody always does.']},
-        {'count': 4, 'roles': ['fisher', 'settler'], 'life': 'hard', 'ages': [16, 70], 'area': {'x': 4, 'y': 29, 'w': 24, 'h': 2}, 'spots': ['netstore', 'row_work'], 'hours': {'from': 6, 'to': 20}, 'talk': 'd_ds_x_fisher',
-         'barks': ['Twine\'s dearer than the fish now.', 'Lua hasn\'t mended a net since. Who would.', 'Hold the end. No, the end.']},
-        {'count': 4, 'roles': ['fisher', 'labourer'], 'life': 'hard', 'area': {'x': 21, 'y': 47, 'w': 8, 'h': 9}, 'spots': ['wreck_work', 'wreck_work_b', 'jesty_work'], 'hours': {'from': 7, 'to': 18}, 'talk': 'd_ds_x_fisher',
-         'barks': ['What the water wrecks, the water gives. That\'s the Book.', 'Salt. Sacks of it. Dry, some of it.', 'Two of the barge crew drowned. Guild men. Still men.']},
-        {'count': 4, 'roles': ['settler', 'fisher', 'drifter'], 'life': 'hard', 'ages': [6, 75], 'area': {'x': 35, 'y': 50, 'w': 9, 'h': 6}, 'spots': ['ebb_sit', 'ebb_pair_a', 'ebb_pair_b'], 'hours': {'from': 8, 'to': 20}, 'talk': 'd_ds_x_fisher',
-         'barks': ['Out on the ebb. Same as my mother.', 'You can see the lamp posts from here at low water.', 'Don\'t swim under the Gut. Not now.']},
-        {'count': 4, 'roles': ['fisher', 'settler', 'trader'], 'life': 'hard', 'area': {'x': 11, 'y': 19, 'w': 19, 'h': 7}, 'spots': ['court_sit', 'court_sit_b', 'court_pair_a', 'court_pair_b'], 'hours': {'from': 17, 'to': 24}, 'talk': 'd_ds_x_fisher',
-         'barks': ['Oona\'s got the Book open. Somebody\'s in trouble.', 'Page nine. Always page nine with her.', 'The guild pays the anchorage. The widows eat. Don\'t say it louder.']},
-        {'count': 3, 'roles': ['fisher', 'trader'], 'life': 'hard', 'area': {'x': 58, 'y': 9, 'w': 13, 'h': 4}, 'spots': ['landing_b', 'landing_lean', 'landing_pair_a', 'landing_pair_b'], 'hours': {'from': 5, 'to': 20}, 'talk': 'd_ds_x_fisher',
-         'barks': ['Tide boat\'s at six, if Mele\'s sober. She\'s always sober.', 'Salt up from the city again. Dearer.', 'Rigs folk in on the launch. Smell them before you see them.']},
+        {'count': 6, 'roles': ['fisher', 'fisher', 'settler', 'trader'], 'life': 'hard', 'area': {'x': 38, 'y': 9, 'w': 3, 'h': 44}, 'spots': ['gut_a', 'gut_b', 'gut_lean', 'row_pair_a', 'row_pair_b', 'row_work'], 'hours': {'from': 5, 'to': 21}, 'barks': ['Mind the boards.', 'Slack water at four.', 'Mackerel! It only tastes a bit.', 'Tie that off.', "Who's taken my knife?"]},
+        {'count': 4, 'roles': ['fisher', 'settler'], 'life': 'hard', 'ages': [16, 70], 'area': {'x': 4, 'y': 29, 'w': 24, 'h': 2}, 'spots': ['netstore', 'row_work'], 'hours': {'from': 6, 'to': 20}, 'barks': ["Twine's dearer than the fish.", 'Hold the end. No. The end.', "That's a good knot. Who did that?", "There's more hole than net."]},
+        {'count': 4, 'roles': ['fisher', 'labourer'], 'life': 'hard', 'area': {'x': 21, 'y': 47, 'w': 8, 'h': 9}, 'spots': ['wreck_work', 'wreck_work_b', 'jesty_work'], 'hours': {'from': 7, 'to': 18}, 'barks': ['The water wrecks. The water gives.', "It's dry! This one's dry!", 'Heave it up. Mind your back.', 'Leave that one. Leave it.']},
+        {'count': 4, 'roles': ['settler', 'fisher', 'drifter'], 'life': 'hard', 'ages': [6, 75], 'area': {'x': 35, 'y': 50, 'w': 9, 'h': 6}, 'spots': ['ebb_sit', 'ebb_pair_a', 'ebb_pair_b'], 'hours': {'from': 8, 'to': 20}, 'barks': ["Don't swim under there.", 'Out on the ebb.', 'You can see the lamp posts.', 'I felt that. Did you feel that?']},
+        {'count': 4, 'roles': ['fisher', 'settler', 'trader'], 'life': 'hard', 'area': {'x': 11, 'y': 19, 'w': 19, 'h': 7}, 'spots': ['court_sit', 'court_sit_b', 'court_pair_a', 'court_pair_b'], 'hours': {'from': 17, 'to': 24}, 'barks': ["She's got the Book open.", "Shift up. I've been standing all day.", "He's not back yet.", 'Fish again. What did you expect?']},
+        {'count': 3, 'roles': ['fisher', 'trader'], 'life': 'hard', 'area': {'x': 58, 'y': 9, 'w': 13, 'h': 4}, 'spots': ['landing_b', 'landing_lean', 'landing_pair_a', 'landing_pair_b'], 'hours': {'from': 5, 'to': 20}, 'barks': ["Tide boat's at six.", "Smell that? That's the rigs.", 'Mind the rope!', "Salt's up again."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x9aa8b2', 'fogDensity': 0.015, 'dust': 0.04, 'grade': 0.25, 'mood': 'haze', 'sound': 'birds'},
 }
@@ -366,9 +363,10 @@ npcs = [
     {'def': 'npc_ds_10', 'x': 44, 'y': 12, 'facing': 2, 'if': ALL(NOT(F('ds_hamid', 'left')), NOT(F('ds_hamid', 'dead')))},
     {'def': 'npc_ds_11', 'x': 31, 'y': 13, 'facing': 2, 'if': NOT(F('ds_hamid', 'left'))},
     {'def': 'npc_ds_12', 'x': 7, 'y': 17, 'facing': 2, 'if': NOT(F('ds_ewan_dead'))},
+    {'def': 'npc_sq_07', 'x': 8, 'y': 16, 'facing': 3, 'if': NOT(F('ds_hamid', 'left'))},   # the lamp girl (P13)
     {'def': 'npc_ds_13', 'x': 29, 'y': 43, 'facing': 0, 'if': NOT(F('ds_hamid', 'left'))},
     # Mateo off the court, if the Book was kept as written: Hum takes anyone who can carry
-    {'def': 'npc_ds_05', 'id': 'npc_ds_05_rig', 'x': 34, 'y': 25, 'facing': 2, 'schedule': [], 'if': F('ds_court', 'written')},
+    {'def': 'npc_ds_05', 'id': 'npc_ds_05_rig', 'x': 34, 'y': 25, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': F('ds_court', 'written')},
 ]
 
 spawns = [
@@ -410,10 +408,8 @@ ds_rigs = {
         {'id': 'catwalk', 'x': 10, 'y': 20, 'w': 14, 'h': 2, 'text': 'A catwalk over open water to Lean, the dead platform, which lists to the south as if it were listening to something under the sea. A lamp burns in a glass room on its derrick: the shore\'s light, fed by a hose of Hum\'s gas.', 'effects': [{'learn': 'ds_lean_seen'}]},
     ],
     'extras': [
-        {'count': 4, 'roles': ['labourer', 'tech', 'labourer'], 'life': 'hard', 'area': {'x': 26, 'y': 18, 'w': 12, 'h': 9}, 'spots': ['still_work', 'still_work_b'], 'hours': {'from': 6, 'to': 20}, 'talk': 'd_ds_x_crew',
-         'barks': ['Don\'t let her stop.', 'Lamp oil, rig diesel, and tar for the Stilts\' hulls. That\'s Hum\'s whole catalogue.', 'Pressure\'s down again. Hamid says she\'s tired.']},
-        {'count': 3, 'roles': ['labourer', 'settler', 'tech'], 'life': 'hard', 'area': {'x': 36, 'y': 27, 'w': 9, 'h': 6}, 'spots': ['mess_sit', 'mess_pair_a', 'mess_pair_b', 'deck_lean'], 'hours': {'from': 17, 'to': 23}, 'talk': 'd_ds_x_crew',
-         'barks': ['Fish again. Fish from the Stilts. They hate us and they sell us fish.', 'One tanker a month. One. And the guild wants two.', 'My grandfather climbed up a leg with a knife in his teeth. Now look at us. Accountants.']},
+        {'count': 4, 'roles': ['labourer', 'tech', 'labourer'], 'life': 'hard', 'area': {'x': 26, 'y': 18, 'w': 12, 'h': 9}, 'spots': ['still_work', 'still_work_b'], 'hours': {'from': 6, 'to': 20}, 'barks': ["Don't let her stop.", "Pressure's down.", "Mind that. It's hot. It's all hot.", "Hear that? That's a good noise."], 'if': NOT(F('ds_hamid', 'left'))},
+        {'count': 3, 'roles': ['labourer', 'settler', 'tech'], 'life': 'hard', 'area': {'x': 36, 'y': 27, 'w': 9, 'h': 6}, 'spots': ['mess_sit', 'mess_pair_a', 'mess_pair_b', 'deck_lean'], 'hours': {'from': 17, 'to': 23}, 'barks': ['Fish. From the Stilts. Again.', "Lovely view. It's the same view.", 'One tanker a month. One.', "It's only the wind. Eat up."], 'if': NOT(F('ds_hamid', 'left'))},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x8e9aa4', 'fogDensity': 0.013, 'dust': 0.04, 'grade': 0.3, 'mood': 'haze', 'sound': 'hum'},
 }

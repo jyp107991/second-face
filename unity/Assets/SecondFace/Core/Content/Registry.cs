@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Dialogue;
@@ -28,7 +29,8 @@ namespace SecondFace.Core.Content
         public static Dictionary<string, ConclusionDef> Conclusions = new();
         public static Dictionary<string, WorldEventDef> WorldEvents = new();
         public static Dictionary<string, LetterDef> Letters = new();
-        public static Dictionary<string, DialogueDef> Dialogues = new();
+        /// <summary>The conversations: each is read when it is first asked for.</summary>
+        public static Conversations Dialogues = new();
         public static Dictionary<string, QuestDef> Quests = new();
         public static WorldMap WorldMap = new();
         public static Dictionary<string, RegionDef> Regions = new();
@@ -39,7 +41,10 @@ namespace SecondFace.Core.Content
         /// <summary>Garment ids in catalogue order (the outfit generator's draw order).</summary>
         public static List<string> GarmentIds = new();
         public static Dictionary<string, RoleDef> OutfitRoles = new();
+        public static Sound.SoundsDef Sounds = new();
         public static Dictionary<string, FactionLook> FactionLooks = new();
+        public static JobsDef Jobs = new();
+        public static RuinsDef Ruins = new();
 
         public static readonly JsonSerializer Strict = new() { MissingMemberHandling = MissingMemberHandling.Error };
         public static readonly JsonSerializer Lenient = new();
@@ -47,19 +52,39 @@ namespace SecondFace.Core.Content
         /// <summary>A registry as a dictionary by id: exported either as an object keyed by id or as a list of entries with ids.</summary>
         public static Dictionary<string, T> Table<T>(ContentDb db, string name, bool strict = false)
         {
-            var tok = db.Table(name);
             var ser = strict ? Strict : Lenient;
-            if (tok is JArray arr)
-            {
-                var d = new Dictionary<string, T>();
-                foreach (var e in arr) d[(string)e["id"]] = e.ToObject<T>(ser);
-                return d;
-            }
-            return tok.ToObject<Dictionary<string, T>>(ser);
+            var tok = Tree(db, name);
+            if (tok is not JArray arr) return tok.ToObject<Dictionary<string, T>>(ser);
+            var d = new Dictionary<string, T>();
+            foreach (var e in arr) d[(string)e["id"]] = e.ToObject<T>(ser);
+            return d;
         }
 
-        /// <summary>Install every registry the rules need from the loaded content.</summary>
+        /// <summary>A registry's tree, for as long as it takes to type it (kept, the trees of the content were some 200 MB of a phone's
+        /// memory); what looks like a date stays the text it is.</summary>
+        private static JToken Tree(ContentDb db, string name)
+        {
+            using var r = new JsonTextReader(db.Open(name)) { DateParseHandling = DateParseHandling.None };
+            return JToken.Load(r);
+        }
+
+        /// <summary>Install every registry the rules need from the loaded content. None of them asks another while it is read, so they are
+        /// read side by side, the longest first (one after another they were five seconds of an emulated phone's start).</summary>
         public static void Load(ContentDb db)
+        {
+            Task.WaitAll(
+                Task.Run(() => Maps = Table<MapDef>(db, "maps")),
+                Task.Run(() => Npcs = Table<NpcDef>(db, "npcs")),
+                Task.Run(() => Quests = Table<QuestDef>(db, "quests")),
+                Task.Run(() => Dialogues = new Conversations(db.File("dialogues"))),
+                Task.Run(() => Ruins = Tree(db, "ruins").ToObject<RuinsDef>(Strict)),
+                Task.Run(() => Jobs = Tree(db, "jobs").ToObject<JobsDef>(Strict)),
+                Task.Run(() => Rest(db)));
+            foreach (var m in Ruins.Maps) Maps[m.Key] = m.Value;   // (a ruin is a place like any other)
+        }
+
+        /// <summary>The small ones, one after another.</summary>
+        private static void Rest(ContentDb db)
         {
             Traits = Table<TraitDef>(db, "traits");
             Perks = Table<PerkDef>(db, "perks");
@@ -72,19 +97,15 @@ namespace SecondFace.Core.Content
             Conclusions = Table<ConclusionDef>(db, "conclusions");
             WorldEvents = Table<WorldEventDef>(db, "world_events");
             Letters = Table<LetterDef>(db, "letters");
-            Dialogues = Table<DialogueDef>(db, "dialogues");
-            Quests = Table<QuestDef>(db, "quests");
-            WorldMap = db.Table("world_map").ToObject<WorldMap>(Lenient);
+            WorldMap = Tree(db, "world_map").ToObject<WorldMap>(Lenient);
             Regions = Table<RegionDef>(db, "regions");
             RoadEncounters = Table<RoadEncounterDef>(db, "road_encounters");
-            Maps = Table<MapDef>(db, "maps");
-            Npcs = Table<NpcDef>(db, "npcs");
             Garments = Table<GarmentDef>(db, "garments");
-            GarmentIds = new List<string>();
-            foreach (var prop in ((JObject)db.Table("garments")).Properties()) GarmentIds.Add(prop.Name);
-            var outfits = (JObject)db.Table("outfits");
+            GarmentIds = new List<string>(Garments.Keys);   // (as they were read: the file's order)
+            var outfits = Tree(db, "outfits");
             OutfitRoles = outfits["roles"].ToObject<Dictionary<string, RoleDef>>(Lenient);
             FactionLooks = outfits["factions"].ToObject<Dictionary<string, FactionLook>>(Lenient);
+            Sounds = Tree(db, "sounds").ToObject<Sound.SoundsDef>(Strict);
         }
     }
 }

@@ -33,6 +33,12 @@ namespace SecondFace.Game.World
         private readonly Dictionary<int, float> _regions = new();
         private readonly Dictionary<(string, int), WeatherKind> _days = new();
         private double _envAt = -999;
+        private static readonly int NightId = Shader.PropertyToID("_SF_Night"), LampWhiteId = Shader.PropertyToID("_SF_LampWhite");
+        private static float White(float one) => Mathf.Clamp(Sky.MoonLit / Mathf.Max(0.01f, one), 0.05f, 2.5f);
+
+        /// <summary>How far into the night the sun's height is: 0 with the sun 4.6° up and over, 1 with it 7° under the
+        /// horizon (civil dusk), linear between.</summary>
+        public static float Night(float sunY) => Mathf.Clamp01((0.08f - sunY) / 0.2f);
 
         // no Awake: the sun is made at the first look only if none was handed over by then (the stage hands over the
         // scene's own in the frame it adds the sky; one made in Awake was left burning beside it, sideways, round the clock)
@@ -74,7 +80,7 @@ namespace SecondFace.Game.World
             Ensure();
             var hour = Clock != null ? Clock.Hour : 13.0;
             var day = Clock != null ? Clock.Day : 1;
-            Look = Compute(hour, day);
+            Look = WorldView.Underground ? Sky.Below(WorldView.Lit) : Compute(hour, day);
             var l = Look;
             var towards = new Vector3(l.LightX, l.LightY, l.LightZ);
             Sun.transform.rotation = Quaternion.LookRotation(-towards, Vector3.up);
@@ -86,6 +92,13 @@ namespace SecondFace.Game.World
             RenderSettings.ambientGroundColor = Col(l.AmbientGround);
             RenderSettings.fogColor = Col(l.Fog);
             RenderSettings.fogDensity = l.FogDensity;
+            // the city's lights come up as the sun goes down (SecondFace/City: windows, neon, screens)
+            Shader.SetGlobalFloat(NightId, Night(l.SunY));
+            // (a lamp's light is multiplied into what the moon and the sky have lit: their own colour and strength are taken out of it first, so
+            // a lamp is as bright in a dark cellar as under the moon, and next to nothing in a clinic whose rooms are lit already)
+            float er = l.AmbientSky.R + l.LightColour.R * l.LightIntensity * l.LightY, eg = l.AmbientSky.G + l.LightColour.G * l.LightIntensity * l.LightY, eb = l.AmbientSky.B + l.LightColour.B * l.LightIntensity * l.LightY;
+            var e = 0.2126f * er + 0.7152f * eg + 0.0722f * eb;
+            var less = Mathf.Min(1f, Mathf.Sqrt(Sky.MoonLit / Mathf.Max(0.01f, e))); Shader.SetGlobalVector(LampWhiteId, new Vector4(White(er) * less, White(eg) * less, White(eb) * less, 1f));
             if (_sky != null)
             {
                 _sky.SetColor("_Zenith", Col(l.Zenith));

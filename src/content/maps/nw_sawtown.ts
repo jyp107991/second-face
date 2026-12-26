@@ -246,7 +246,8 @@ export const nw_sawtown: MapDef = {
     {
       kind: "crate",
       x: 55,
-      y: 20
+      y: 20,
+      id: "nw_st_crate"
     },
     {
       kind: "shelf",
@@ -343,6 +344,12 @@ export const nw_sawtown: MapDef = {
       rot: 1
     },
     {
+      kind: "fence_post",
+      x: 42,
+      y: 24,
+      id: "nw_st_row"
+    },
+    {
       kind: "cot",
       x: 41,
       y: 4,
@@ -385,7 +392,8 @@ export const nw_sawtown: MapDef = {
       kind: "shelf",
       x: 54,
       y: 8,
-      rot: 1
+      rot: 1,
+      id: "nw_st_shelf"
     },
     {
       kind: "dead_tree",
@@ -453,7 +461,8 @@ export const nw_sawtown: MapDef = {
     {
       kind: "tent",
       x: 4,
-      y: 27
+      y: 27,
+      id: "nw_st_tent"
     },
     {
       kind: "tent",
@@ -513,6 +522,12 @@ export const nw_sawtown: MapDef = {
       kind: "lamp_post",
       x: 44,
       y: 16
+    },
+    {
+      kind: "table",
+      x: 42,
+      y: 30,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -685,6 +700,14 @@ export const nw_sawtown: MapDef = {
     nw_st_railhead: {
       dialogue: "d_nw_railhead",
       name: "The railhead"
+    },
+    nw_st_row: {
+      dialogue: "d_sq_row",
+      name: "The Row"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_sawtown",
+      name: "The stump"
     }
   },
   containers: {
@@ -694,6 +717,40 @@ export const nw_sawtown: MapDef = {
       yoursIf: {
         flag: "nw_room_rented"
       }
+    },
+    nw_st_crate: {
+      name: "Saw Crate",
+      items: [
+        [
+          "t_repair",
+          2
+        ],
+        [
+          "j_scrap",
+          6
+        ]
+      ],
+      lock: 35
+    },
+    nw_st_shelf: {
+      name: "Pay Shelf",
+      items: [],
+      tolls: 120,
+      lock: 50
+    },
+    nw_st_tent: {
+      name: "Empty Tent",
+      items: [
+        [
+          "j_pelt",
+          2
+        ],
+        [
+          "c_meat",
+          2
+        ]
+      ],
+      tolls: 14
     }
   },
   spots: {
@@ -828,6 +885,22 @@ export const nw_sawtown: MapDef = {
     rail_work: {
       x: 55,
       y: 39
+    },
+    marthe: {
+      x: 22,
+      y: 20
+    },
+    marthe_sleep: {
+      x: 22,
+      y: 18
+    },
+    halvard: {
+      x: 52,
+      y: 26
+    },
+    halvard_sleep: {
+      x: 56,
+      y: 22
     }
   },
   npcs: [
@@ -921,6 +994,18 @@ export const nw_sawtown: MapDef = {
       x: 31,
       y: 20,
       facing: 2
+    },
+    {
+      def: "npc_sq_01",
+      x: 22,
+      y: 20,
+      facing: 2
+    },
+    {
+      def: "npc_sq_02",
+      x: 52,
+      y: 26,
+      facing: 2
     }
   ],
   triggers: [
@@ -949,7 +1034,7 @@ export const nw_sawtown: MapDef = {
       y: 36,
       w: 21,
       h: 6,
-      text: "The north track ends here at a loading stage of old concrete, the rails running off south-east into the trees toward Yard Nine. Somebody keeps the last hundred yards of it oiled and bright, though the weeds own the rest.",
+      text: "The north track ends here at a loading stage of old concrete, the rails running off south into the trees toward Yard Nine. Somebody keeps the last hundred yards of it oiled and bright, though the weeds own the rest.",
       effects: [
         {
           learn: "seen_sawtown"
@@ -1012,11 +1097,11 @@ export const nw_sawtown: MapDef = {
         to: 19
       },
       barks: [
-        "Crow's foot, north pen. Hook, south.",
-        "The boom pays what the mark says.",
-        "Mind the walkway. The Water's colder than it looks.",
-        "Rain. Of course rain.",
-        "Six marks short on the tally again. Somebody's cutting."
+        "Mind the walkway!",
+        "Rain. Of course it's rain.",
+        "Crow's foot, north pen!",
+        "Who cut this? A dog?",
+        "Keep your thumbs in."
       ]
     },
     {
@@ -1044,10 +1129,10 @@ export const nw_sawtown: MapDef = {
         "cook_sit_b"
       ],
       barks: [
-        "Dorit's stew. Don't ask what it was.",
-        "Ridge and Bottoms. Two years now. You'd think it was a hundred.",
-        "Mikkel Brandvold. Nice boy. Shame.",
-        "The barge goes down at six. If the river's up."
+        "Don't ask what's in the stew.",
+        "Is that wet? It's all wet.",
+        "Boots! Take your boots off!",
+        "Barge goes at six. If she goes."
       ]
     },
     {
@@ -1078,7 +1163,8 @@ export const nw_sawtown: MapDef = {
       barks: [
         "Timber!",
         "Watch your back-cut.",
-        "The Bottoms can keep the flats. Mud and money."
+        "Stand clear. No. Clearer.",
+        "She's leaning. She's leaning."
       ]
     }
   ],

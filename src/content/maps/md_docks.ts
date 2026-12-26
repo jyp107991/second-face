@@ -1842,25 +1842,13 @@ export const md_docks: MapDef = {
       def: "npc_dk_03",
       x: 56,
       y: 37,
-      facing: 3,
-      if: {
-        not: {
-          flag: "dk_platt",
-          eq: "off"
-        }
-      }
+      facing: 3
     },
     {
       def: "npc_dk_04",
       x: 44,
       y: 47,
-      facing: 2,
-      if: {
-        not: {
-          flag: "dk_oksana",
-          eq: "gone"
-        }
-      }
+      facing: 2
     },
     {
       def: "npc_dk_05",
@@ -1869,8 +1857,16 @@ export const md_docks: MapDef = {
       facing: 2,
       if: {
         not: {
-          flag: "dk_roux",
-          eq: "recalled"
+          all: [
+            {
+              flag: "ln_called"
+            },
+            {
+              not: {
+                flag: "ln_done"
+              }
+            }
+          ]
         }
       }
     },
@@ -2084,7 +2080,6 @@ export const md_docks: MapDef = {
       x: 70,
       y: 21,
       facing: 3,
-      schedule: [],
       dialogue: "d_dk_thorne",
       if: {
         flag: "ds_thorne",
@@ -2245,9 +2240,18 @@ export const md_docks: MapDef = {
             ]
           },
           {
-            not: {
-              dead: "npc_md_01"
-            }
+            all: [
+              {
+                not: {
+                  flag: "a3_pnr"
+                }
+              },
+              {
+                not: {
+                  dead: "npc_md_01"
+                }
+              }
+            ]
           }
         ]
       }
@@ -2297,6 +2301,11 @@ export const md_docks: MapDef = {
           },
           {
             all: [
+              {
+                not: {
+                  flag: "a3_pnr"
+                }
+              },
               {
                 dead: "npc_md_01"
               },
@@ -2574,7 +2583,14 @@ export const md_docks: MapDef = {
       x: 66,
       y: 35,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          spot: "bunk",
+          activity: "sleep"
+        }
+      ],
       dialogue: "d_a3_ck_ines",
       if: {
         all: [
@@ -2625,7 +2641,14 @@ export const md_docks: MapDef = {
       x: 48,
       y: 47,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 5,
+          spot: "bunk",
+          activity: "sleep"
+        }
+      ],
       dialogue: "d_a3_ck_effie",
       if: {
         all: [
@@ -2676,7 +2699,14 @@ export const md_docks: MapDef = {
       x: 68,
       y: 35,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          spot: "bunk",
+          activity: "sleep"
+        }
+      ],
       dialogue: "d_a3_tam_after",
       if: {
         all: [
@@ -2740,7 +2770,13 @@ export const md_docks: MapDef = {
       x: 9,
       y: 7,
       facing: 1,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       dialogue: "d_a3_ck_ines",
       if: {
         all: [
@@ -2789,7 +2825,13 @@ export const md_docks: MapDef = {
       x: 13,
       y: 4,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       dialogue: "d_a3_ck_effie",
       if: {
         all: [
@@ -2838,7 +2880,13 @@ export const md_docks: MapDef = {
       x: 11,
       y: 9,
       facing: 0,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       dialogue: "d_a3_tam_after",
       if: {
         all: [
@@ -3152,13 +3200,12 @@ export const md_docks: MapDef = {
         from: 4,
         to: 22
       },
-      talk: "d_dk_x_docker",
       barks: [
-        "Gang Nine stood down. No tally, no funeral. That's the guild.",
-        "Six lifts heavy and Six lifts at night. Ask why.",
-        "Platt calls you or he doesn't. Don't look at him.",
-        "The Bond lights never go off. What do they need to see?",
-        "Dmytro never dropped a box. Never."
+        "Mind the hook!",
+        "Did he look at me? Did he?",
+        "Those lights never go off.",
+        "Six to a gang. Six!",
+        "Don't look at him. Look strong."
       ]
     },
     {
@@ -3186,11 +3233,11 @@ export const md_docks: MapDef = {
         from: 6,
         to: 20
       },
-      talk: "d_dk_x_docker",
       barks: [
-        "Seven o'clock's in at five. Never before.",
-        "Through comes in at the throat and the Bond takes it. Nobody gets a look.",
-        "Water for the engine, coal for nobody. Sixty drinks."
+        "Water for the engine!",
+        "Nobody gets a look.",
+        "Sixty drinks. She drinks.",
+        "Stand back from the car."
       ]
     },
     {
@@ -3215,11 +3262,11 @@ export const md_docks: MapDef = {
         from: 4,
         to: 14
       },
-      talk: "d_dk_x_docker",
       barks: [
-        "Mullet off the wall. Small, but they're here.",
-        "Grigor's steps, Grigor's fish. Ask him nice.",
-        "The tide boat's in on the flood. Salt from the delta."
+        "Mullet! Small, but they're mullet.",
+        "It was this big.",
+        "Tide boat's in on the flood.",
+        "Mind the gulls. They plan it."
       ]
     },
     {
@@ -3253,12 +3300,34 @@ export const md_docks: MapDef = {
         from: 6,
         to: 22
       },
-      talk: "d_dk_x_hulls",
       barks: [
-        "Blue stakes. Somebody's building something over us.",
-        "My grandmother was born on the Star. So was I.",
-        "Cradle's five a head. Ask Kobby. Ask at night.",
-        "The river stopped and we didn't."
+        "The river stopped. We didn't.",
+        "Who's stirring that?",
+        "That's only rust. It's only rust.",
+        "Come away from the stakes.",
+        "Keep the fire in."
+      ],
+      if: {
+        not: {
+          any: [
+            {
+              flag: "dk_hulls",
+              eq: "cleared"
+            },
+            {
+              flag: "dk_hulls",
+              eq: "sold"
+            }
+          ]
+        }
+      },
+      own: [
+        {
+          k: 1
+        },
+        {
+          k: 2
+        }
       ]
     },
     {
@@ -3290,11 +3359,11 @@ export const md_docks: MapDef = {
         from: 5,
         to: 23
       },
-      talk: "d_dk_x_docker",
       barks: [
-        "Espe's soup is mostly hot. That's the best thing about it.",
-        "Four to a box. Five if you're friendly.",
-        "Oksana's girl coughs all night. You get used to it. You don't."
+        "Four to a box.",
+        "It's hot. That's all I'll say.",
+        "Shut the door. What door?",
+        "He's on at four. Let him sleep."
       ]
     },
     {
@@ -3318,11 +3387,11 @@ export const md_docks: MapDef = {
         from: 6,
         to: 20
       },
-      talk: "d_dk_x_bond",
       barks: [
         "Please stay outside the line.",
-        "Everything in the yard is under bond.",
-        "The seal is the manifest. The manifest is the seal."
+        "Everything here is under bond.",
+        "The seal is the manifest.",
+        "That one wasn't there yesterday."
       ]
     }
   ],

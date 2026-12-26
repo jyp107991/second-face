@@ -24,6 +24,9 @@ namespace SecondFace.Game.Play
         /// <summary>A bundle was tapped and a verb chosen (take).</summary>
         public event Action<Interactable, string> Chosen;
 
+        /// <summary>Whether what somebody left behind lies with their body still (<see cref="LyingDead"/>): no bundle then.</summary>
+        public Func<FallenState, bool> WithABody;
+
         private readonly Dictionary<string, GameObject> _shown = new();
         private static Mesh _mesh;
         private Material _cloth;
@@ -39,6 +42,8 @@ namespace SecondFace.Game.Play
         {
             Ground.Tidy(g);
             var piles = Ground.Piles(g);
+            // (what the fallen had whose bodies are gone, and what was laid down: Core Fallen)
+            piles.AddRange(Fallen.Left(g).Where(f => WithABody?.Invoke(f) != true).Select(f => new Pile { Key = f.Key, X = f.X, Y = f.Y, Z = f.Z, Inv = g.Containers[f.Key] }));
             var keys = new HashSet<string>(piles.Select(p => p.Key));
             foreach (var k in _shown.Keys.Where(k => !keys.Contains(k)).ToList())
             {
@@ -46,7 +51,7 @@ namespace SecondFace.Game.Play
                 _shown.Remove(k);
             }
             foreach (var p in piles)
-                if (!_shown.ContainsKey(p.Key)) _shown[p.Key] = Make(p);
+                if (!_shown.ContainsKey(p.Key)) _shown[p.Key] = Make(p, FallenSearch.Title(Fallen.Of(g, p.Key)) ?? Strings.Get("ground.title"));
         }
 
         /// <summary>Takes every bundle away (a game left, another loaded).</summary>
@@ -56,7 +61,7 @@ namespace SecondFace.Game.Play
             _shown.Clear();
         }
 
-        private GameObject Make(Pile p)
+        private GameObject Make(Pile p, string title)
         {
             var go = new GameObject("pile_" + p.Key);
             go.transform.SetParent(transform, false);
@@ -69,7 +74,7 @@ namespace SecondFace.Game.Play
             go.AddComponent<MeshFilter>().sharedMesh = Sack();
             var r = go.AddComponent<MeshRenderer>();
             r.sharedMaterial = Cloth();
-            var it = Interactable.Add(go, p.Key, Strings.Get("ground.title"), Radius, Height, "take");
+            var it = Interactable.Add(go, p.Key, title, Radius, Height, "take");
             it.Chosen += (thing, verb) => Chosen?.Invoke(thing, verb);
             return go;
         }

@@ -192,7 +192,8 @@ export const ds_rigs: MapDef = {
     {
       kind: "barrel_rust",
       x: 26,
-      y: 25
+      y: 25,
+      id: "ds_rg_barrel"
     },
     {
       kind: "cot",
@@ -278,7 +279,8 @@ export const ds_rigs: MapDef = {
     {
       kind: "crate",
       x: 56,
-      y: 30
+      y: 30,
+      id: "ds_rg_crate"
     },
     {
       kind: "crate",
@@ -326,6 +328,12 @@ export const ds_rigs: MapDef = {
       kind: "pipe_h",
       x: 35,
       y: 44
+    },
+    {
+      kind: "sign",
+      x: 47,
+      y: 11,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -457,6 +465,10 @@ export const ds_rigs: MapDef = {
     ds_stump_dive: {
       dialogue: "d_ds_stump",
       name: "The hatch on Stump"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_rigs",
+      name: "The muster panel"
     }
   },
   containers: {
@@ -473,6 +485,29 @@ export const ds_rigs: MapDef = {
         ]
       ],
       lock: 40
+    },
+    ds_rg_barrel: {
+      name: "Oil Barrel",
+      items: [
+        [
+          "j_fuel",
+          5
+        ]
+      ]
+    },
+    ds_rg_crate: {
+      name: "Diver's Crate",
+      items: [
+        [
+          "t_rebreather",
+          1
+        ],
+        [
+          "j_controller",
+          1
+        ]
+      ],
+      lock: 60
     }
   },
   spots: {
@@ -596,6 +631,18 @@ export const ds_rigs: MapDef = {
       }
     },
     {
+      def: "npc_sq_07",
+      x: 8,
+      y: 16,
+      facing: 3,
+      if: {
+        not: {
+          flag: "ds_hamid",
+          eq: "left"
+        }
+      }
+    },
+    {
       def: "npc_ds_13",
       x: 29,
       y: 43,
@@ -613,7 +660,13 @@ export const ds_rigs: MapDef = {
       x: 34,
       y: 25,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "ds_court",
         eq: "written"
@@ -687,12 +740,18 @@ export const ds_rigs: MapDef = {
         from: 6,
         to: 20
       },
-      talk: "d_ds_x_crew",
       barks: [
         "Don't let her stop.",
-        "Lamp oil, rig diesel, and tar for the Stilts' hulls. That's Hum's whole catalogue.",
-        "Pressure's down again. Hamid says she's tired."
-      ]
+        "Pressure's down.",
+        "Mind that. It's hot. It's all hot.",
+        "Hear that? That's a good noise."
+      ],
+      if: {
+        not: {
+          flag: "ds_hamid",
+          eq: "left"
+        }
+      }
     },
     {
       count: 3,
@@ -718,12 +777,18 @@ export const ds_rigs: MapDef = {
         from: 17,
         to: 23
       },
-      talk: "d_ds_x_crew",
       barks: [
-        "Fish again. Fish from the Stilts. They hate us and they sell us fish.",
-        "One tanker a month. One. And the guild wants two.",
-        "My grandfather climbed up a leg with a knife in his teeth. Now look at us. Accountants."
-      ]
+        "Fish. From the Stilts. Again.",
+        "Lovely view. It's the same view.",
+        "One tanker a month. One.",
+        "It's only the wind. Eat up."
+      ],
+      if: {
+        not: {
+          flag: "ds_hamid",
+          eq: "left"
+        }
+      }
     }
   ],
   ambience: {

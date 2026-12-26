@@ -1,13 +1,11 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 
 /**
- * Shallow talk for background people, by role: a line about the place and the day, a direction or two, and a way
- * out. Nobody here has a quest; everybody here has an opinion. Standing changes the tone.
+ * Shallow talk for background people, by role, for a place that has no words of its own (smalltalk/). It may be said
+ * anywhere in the world, so nothing here names a place, a person or a price.
  */
 
 const bye = { text: 'Take care.', exit: true };
-const warm = (settlement: string) => ({ standing: { settlement, gte: 15 } });
-const cold = (settlement: string) => ({ standing: { settlement, lte: -15 } });
 
 /** `again`: what they say when the talk comes back to them after a question (U7: a hub is not said twice). */
 function tree(id: string, lines: { if?: unknown; text: string }[], asks: { text: string; reply: string }[], again: string): DialogueDef {
@@ -23,55 +21,51 @@ function tree(id: string, lines: { if?: unknown; text: string }[], asks: { text:
 }
 
 export const d_x_settler = tree('d_x_settler', [
-  { if: warm('shale'), text: '"Oh, it\'s you." A nod, almost a smile. "Dust\'s up. Mind the wells, they\'re slippy when they run."' },
-  { if: cold('shale'), text: '"Hm." They look past you. "Don\'t know anything. Ask the sheriff."' },
-  { text: '"You\'re not from here." Not a question. "We get a few. Most go on east. Water\'s two a measure if you\'re asking."' },
+  { text: '"Morning. Evening. Whichever it is." They have a bucket in each hand and no intention of putting either down. "Were you after somebody?"' },
 ], [
-  { text: 'Where\'s the sheriff?', reply: '"Office is the one with the flag that was a sheet once. Knock; she doesn\'t like surprises."' },
-  { text: 'Anywhere to sleep?', reply: '"Mags has a room behind the saloon, if you\'ve got ten and don\'t mind the noise. The Choir\'ll put you on a cot for nothing and pray at you for less."' },
-  { text: 'How\'s the water?', reply: '"Comes when it comes. Twice a year somebody turns a dial somewhere and it comes less." A shrug. "Nobody here knows where the dial is."' },
+  { text: 'Who should I talk to here?', reply: '"Whoever\'s got the keys. If you can\'t find them, then whoever\'s got the kettle. It\'s the second one that knows things."' },
+  { text: 'How is it, living here?', reply: '"We\'ve a roof, and it\'s ours when the wind\'s in the right place. You\'ll find people who\'ll tell you worse. You\'ll find them here, if you wait."' },
 ], '"Something else?" They\'re already half turned back to their day.');
 
 export const d_x_labourer = tree('d_x_labourer', [
-  { if: warm('shale'), text: '"Give us a hand with this?" They laugh. "No. Go on. You\'ve done enough for one town."' },
   { text: '"Two more loads." They don\'t stop. "Talk fast."' },
 ], [
-  { text: 'What are you hauling?', reply: '"Scrap, salt, water, whatever\'s heavy. The guild pays by the load and weighs it light."' },
-  { text: 'Hard work.', reply: '"Work\'s work. Beats the overpass. Beats the road." They heft it. "Doesn\'t beat much else."' },
+  { text: 'What are you hauling?', reply: '"Whatever\'s heavy. If it was light they\'d carry it themselves."' },
+  { text: 'Hard work.', reply: '"Work\'s work. It beats the road." They heft it. "It doesn\'t beat much else."' },
 ], 'They shift the load to the other shoulder. "Still two loads. Still talking?"');
 
 export const d_x_trader = tree('d_x_trader', [
   { text: '"Looking or buying?" The stall is three planks and a cloth, and everything on it has been owned before.' },
 ], [
-  { text: 'What have you got?', reply: '"Odds. Wire, a lamp that works, a boot that doesn\'t. Pike has the real stock; I have what Pike won\'t touch."' },
-  { text: 'Who buys here?', reply: '"Anyone with Tolls. Drifters, Dogs on a quiet day, the Choir when they\'ve sold fruit. Guild scrip at a discount, and don\'t tell Pike I said so."' },
+  { text: 'What have you got?', reply: '"Odds. Wire, a lamp that works, a boot that doesn\'t. There\'s always somebody bigger up the street with the real stock; I have what they won\'t touch."' },
+  { text: 'Who buys here?', reply: '"Anyone with Tolls. Drifters, mostly, and people who\'ve just stopped being one. Guild scrip at a discount, and you didn\'t hear that from me."' },
 ], '"Still looking?" The cloth gets a twitch, so the lamp shows.');
 
 export const d_x_drifter = tree('d_x_drifter', [
   { text: '"Don\'t." They say it before you have asked anything. Then, softer: "Spare a water?"' },
 ], [
   { text: 'Where are you from?', reply: '"Somewhere with a name. It\'s gone; I\'m not. That\'s the whole story, friend."' },
-  { text: 'Where are you going?', reply: '"East, like everyone. Or west, if east doesn\'t want me." They look at the road. "The road doesn\'t care."' },
+  { text: 'Where are you going?', reply: '"Up the road, like everyone. Or down it, if up doesn\'t want me." They look at the road. "The road doesn\'t care."' },
 ], '"Still here." They are looking at your water, not at you.');
 
 export const d_x_pilgrim = tree('d_x_pilgrim', [
   { text: '"The sky is open, friend." A grey scarf, clean hands, a look that is kinder than the place. "Are you hurt? We don\'t charge for asking."' },
 ], [
   { text: 'What do you believe?', reply: '"That the sky keeps no books. That what\'s buried under it is free. That\'s most of it; the rest is farming."' },
-  { text: 'Where is the mission?', reply: '"The tents by the west wall, with the sign on the pole. Sister Calla is there; she\'ll see to you before she sees to herself."' },
+  { text: 'Do you have a house here?', reply: '"Wherever there\'s a cot and somebody on it. Look for the open circle on a board. If there isn\'t one, look for the queue."' },
 ], '"Ask what you like, friend. The sky has time."');
 
 export const d_x_raider = tree('d_x_raider', [
-  { if: { rep: { faction: 'rust_dogs', respect: 20 } }, text: '"Kessler\'s friend." A nod with no warmth in it, which from a Dog is warmth. "Don\'t steal anything. That\'s our job."' },
+  { if: { rep: { faction: 'rust_dogs', respect: 20 } }, text: '"The boss\'s friend." A nod with no warmth in it, which from a Dog is warmth. "Don\'t steal anything. That\'s our job."' },
   { text: '"What are you looking at." Scrap plates, a knife, a face that has been hit more than once. "Keep walking."' },
 ], [
-  { text: 'What is it like, under the overpass?', reply: '"Dry. Loud. Nobody dies alone, which is more than Shale can say." They spit. "Kessler counts us. That\'s the deal."' },
+  { text: 'What is it like, under the overpass?', reply: '"Dry. Loud. Nobody dies alone, which is more than most towns can say." They spit. "Somebody counts us, every night. That\'s the deal."' },
 ], '"Still looking." It isn\'t a question.');
 
 export const d_x_guard = tree('d_x_guard', [
   { text: '"Move along." The carbine stays where it is, which is the courtesy. "Nothing to see. If there was, you\'d have paid for it."' },
 ], [
-  { text: 'Quiet post?', reply: '"Quiet is the job. Loud is a report I have to write." A glance at the road. "Dogs came by last month. I wrote it."' },
+  { text: 'Quiet post?', reply: '"Quiet is the job. Loud is a report I have to write." A glance along the wall. "I\'ve run out of ways to spell nothing."' },
 ], '"Anything else, or are you moving along?" The carbine stays where it is.');
 
 export const d_x_nomad = tree('d_x_nomad', [
@@ -92,4 +86,22 @@ export const d_x_medic = tree('d_x_medic', [
   { text: 'Busy?', reply: '"Always. Dust in the lungs, salt in the cuts, the water doing what the water does. Sit if you\'re bleeding; otherwise I\'m working."' },
 ], '"Still not bleeding?" They don\'t look up. "Then I\'m still working."');
 
-export const EXTRA_DIALOGUES = [d_x_settler, d_x_labourer, d_x_trader, d_x_drifter, d_x_pilgrim, d_x_raider, d_x_guard, d_x_nomad, d_x_street, d_x_medic];
+export const d_x_corp = tree('d_x_corp', [
+  { text: '"Do we have an appointment?" The eyes go to your boots, and then to the floor that your boots are on.' },
+], [
+  { text: 'What do you do here?', reply: '"I approve things. Well. I recommend them for approval." There is a small, clean silence. "It\'s a great deal more than it sounds."' },
+], '"I have a moment. I have, in fact, exactly a moment."');
+
+export const d_x_gilded = tree('d_x_gilded', [
+  { text: '"Oh! You\'re not staff." It is said with real interest, the way you\'d speak to a bird that had come in at the window.' },
+], [
+  { text: 'What do you do all day?', reply: '"One\'s expected at things." A hand turns over, and there is a stone on it that would buy a street. "You\'d be amazed at how little of it one can sit down for."' },
+], '"Go on, do. Nobody\'s asked me a question since breakfast."');
+
+export const d_x_tech = tree('d_x_tech', [
+  { text: '"Don\'t touch that rail, it\'s live. That one isn\'t. That one, nobody knows." They say all of it without turning round.' },
+], [
+  { text: 'What\'s wrong with it?', reply: '"It\'s ninety years old and it\'s been mended by eleven people, and I\'m the only one who wrote down what they did." They tap a pocket. "I don\'t lend it out."' },
+], '"Hold the lamp, if you\'re stopping. Higher. What?"');
+
+export const EXTRA_DIALOGUES = [d_x_settler, d_x_labourer, d_x_trader, d_x_drifter, d_x_pilgrim, d_x_raider, d_x_guard, d_x_nomad, d_x_street, d_x_medic, d_x_corp, d_x_gilded, d_x_tech];

@@ -3,6 +3,9 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { QUESTS } from '../quests';
 import { ODILE_PRICE_NODES, ODILE_PRICE_START } from './a3_fire_ii';
 import { SARR_TERMS_NODES, SARR_TERMS_START } from './a3_close';
+import { payFirst } from './first';
+import { yielded } from './yielded';
+import { LINK, LINK_USED, VOICE, VOICE_USED } from '../chrome/use';
 
 /**
  * Ninebridge: the guild's Exchange on the broken bridge. The toll at the sandbags, the porters sitting down
@@ -27,6 +30,66 @@ const GIG_CASE_DONE: Effect[] = [{ take: 'k_gig_case' }, { set: 'gig_case_delive
 const GIG_LOT7: Cond = { all: [{ quest: 'q_gig_lot7' }, { not: { item: 'k_gig_lot7' } }, { not: { flag: 'nb_lot7_sold' } }] };
 const LOT7_SOLD: Effect[] = [{ give: 'k_gig_lot7' }, { set: 'nb_lot7_sold' }, { approval: { companion: 'npc_rd_03', by: -15 } }, { approval: { companion: 'npc_nb_03', by: -10 } }];
 const TRUTH = (how: string) => [{ learn: 'nb_paid_truth' }, { lead: 'l_exchange_paid' }, { set: `nb_truth_${how}` }, { xp: 120 }];
+
+// What the floor takes from people with no coin: a town. It asks for no skill and no money, it is always there, and Shale pays for it
+// (d_sh_ada `again`, d_a3_ada `paper`). Reached from the hall door and from the clerk's desk.
+const SELL_ASK: Cond = { all: [{ quest: 'q_a2_ninebridge' }, { not: { knows: 'nb_paid_truth' } }] };
+const SELL_NODES: Record<string, NodeDef> = {
+  desk: {
+    speaker: 'narrator',
+    text: [
+      { if: { flag: 'nb_rook_reported' }, text: 'The new clerk finds a clean sheet and squares it. "Place," he says, as if he had been told to say it. That is all the question there is. The floor buys sums, and it buys towns: what a place has in its tank tonight, what it owes, how many guns it has and who is holding them. You have stood in Shale\'s street and drunk its water. You know all of that, and nobody there ever thought to ask you to keep it.' },
+      { text: 'The floor clerk moves her two ledgers a hand\'s width further from you and takes a clean sheet. "Place," she says. That is all the question there is. The floor buys sums, and it buys towns: what a place has in its tank tonight, what it owes, how many guns it has and who is holding them. You have stood in Shale\'s street and drunk its water. You know all of that, and nobody there ever thought to ask you to keep it.' },
+    ],
+    again: 'The clean sheet, and the pen over it. "Place?"',
+    options: [
+      { id: 'sell.shale', text: 'Shale.', next: 'sell_count' },
+      { id: 'sell.why', text: 'What does the floor do with it?', next: 'sell_why', once: true },
+      { text: '(Get up.)', exit: true },
+    ],
+  },
+  sell_why: {
+    speaker: 'narrator',
+    text: '"Sells it on. To whoever\'s about to deal with them." The pen has not moved. "So when the town sends to buy, the price has already heard how thirsty it is. Nobody\'s hurt. That\'s what I\'m to say, if I\'m asked." A look at the door, where the guard is. "You asked."',
+    options: [{ text: '(Go on.)', next: 'desk' }],
+  },
+  sell_count: {
+    speaker: 'narrator',
+    text: 'It takes less than an hour, and you are good at it, which you did not know. The mark on the side of the tank, and how far under the mark the water stands. How many rifles, and how many of them can shoot. What the town owes at its own water-seller\'s counter, and that it is behind. The pen writes small and does not stop, except once, to ask how many children. At the bottom it rules a line. "The floor would say forty, for a town that size," the clerk says. "You didn\'t come in here for forty."',
+    again: 'Shale, on one side of one sheet, with a line ruled under it.',
+    options: [
+      { id: 'sell.line', text: 'The protection account. Two riders, four days, Tollhouse 9.', effects: [
+        { give: 'k_exchange_line' }, ...TRUTH('sold_count'), { set: 'nb_floor_ok' }, { set: 'nb_floor_entered' }, { set: 'nb_shale_sold' }, { time: 60 },
+        { decision: { id: 'nb_shale_sold', text: 'I sold the Exchange a count of everything Shale has, and took the line about the outriders for it.' } },
+        { news: { tag: 'shale_counted', text: 'the guild\'s cart came into Shale knowing to the bucket what was in the tank; somebody had told it', valence: -10, size: 6, at: 'shale' } },
+      ], next: 'sell_line' },
+      ...payFirst({ id: 'sell.back', text: '(Take the sheet out from under the pen, and tear it across.)', effects: [{ time: 60 }], next: 'sell_torn' }, [{ trust: { npc: 'npc_nb_06', by: 10 } }], 'nb_sheet_torn'),
+    ],
+  },
+  sell_line: {
+    speaker: 'narrator',
+    text: [
+      { if: { flag: 'nb_rook_reported' }, text: 'The new clerk carries your sheet to the door at the east end, and knocks, and is gone no time at all. He comes back with a lot card in a hand like a knife. PROTECTION — TOLLHOUSE 9 — TWO RIDERS, FOUR DAYS — "SOUTHBOUND TRAVELLER, CONFIRMED" — PAID FROM THE SARR ACCOUNT, BY ORDER OF THE FLOOR. "She says square," he says. On the board behind him the green letters shuffle up one place to make room. SHALE, WHAT IT HAS. SEALED. 60.' },
+      { text: 'The clerk folds your sheet once and puts it under the blotter, where the lots for the board go. Then she turns over the lower ledger, openly, in front of the guard, because it is a trade now, and copies one line of it onto a lot card. PROTECTION — TOLLHOUSE 9 — TWO RIDERS, FOUR DAYS — "SOUTHBOUND TRAVELLER, CONFIRMED" — PAID FROM THE SARR ACCOUNT, BY ORDER OF THE FLOOR. "Square," she says. On the board behind her the green letters shuffle up one place to make room. SHALE, WHAT IT HAS. SEALED. 60.' },
+    ],
+    interject: [
+      { companion: ILYA, text: '"You told them how many can shoot," Ilya says on the deck. He has stopped walking. "I know those boys. I could give you their names, and she\'d have paid more." He starts walking again. "Right."', effects: [{ approval: { companion: ILYA, by: -15 } }, { set: 'ilya_heard_count' }] },
+      { companion: TAMSIN, text: '"They let us in, in Shale," Tamsin says outside. "They didn\'t have to. I keep thinking that. They didn\'t *have* to."', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },
+      { companion: WREN, text: '"I used to do that for Kessler," Wren says. "Lie on a ridge and count a town. I told myself he\'d find out anyway." She doesn\'t say whether it worked.', effects: [{ approval: { companion: WREN, by: -10 } }] },
+      { companion: ODILE, text: '"Tank, guns, debts, children," Odile says on the deck. "In that order. I drew up the form, my dear. I put the children last because people stop, there, if they are going to."', effects: [{ approval: { companion: ODILE, by: -5 } }] },
+      { companion: ASH, text: '"Sixty," Ash says, reading it off the board over your shoulder. He goes and waits outside.', effects: [{ approval: { companion: ASH, by: -10 } }] },
+    ],
+    options: [{ text: '(Pocket it.)', exit: true }],
+  },
+  sell_torn: {
+    speaker: 'narrator',
+    text: [
+      { if: { flag: 'nb_rook_reported' }, text: 'The new clerk looks at the pieces, and then at the guard, in case one of them is supposed to do something about it. Nobody does. The guard walks you back to the door the way he walked you in.' },
+      { text: 'She lets you. She even lifts the pen out of the way. "Floor\'s no record of that," she says to the blotter, and for a moment there is somebody there, behind the face she keeps for not being looked at. Then the guard shifts his feet, and there isn\'t.' },
+    ],
+    options: [{ text: '(Get up.)', exit: true }],
+  },
+};
 
 // ---------------------------------------------------------------- the west bank: toll and strike
 
@@ -67,7 +130,7 @@ export const d_nb_toll: DialogueDef = {
       text: 'The shotgun does not move. A guard you had not seen steps out of the booth behind you. "Then you\'re a loss to the bridge, and we write losses in the river." He waits. "Twelve."',
       again: 'The guard behind you has not gone back into the booth. "Twelve," the warden says, as if for the first time.',
       options: [
-        { id: 'toll.draw', text: '(Draw.)', effects: [{ set: 'nb_fight' }, { set: 'nb_toll_paid' }, { decision: { id: 'nb_fought_toll', text: 'You drew on the guild at the Ninebridge toll.' } }, { rep: { faction: 'tollmen', fear: 10, respect: -25 } }, { event: 'combat' }], exit: true },
+        { id: 'toll.draw', text: '(Draw.)', effects: [{ set: 'nb_fight' }, { set: 'nb_toll_paid' }, { decision: { id: 'nb_fought_toll', text: 'I drew on the guild at the Ninebridge toll.' } }, { rep: { faction: 'tollmen', fear: 10, respect: -25 } }, { event: 'combat' }], exit: true },
         { text: 'Twelve. Fine.', next: 'intro' },
       ],
     },
@@ -77,10 +140,21 @@ export const d_nb_toll: DialogueDef = {
 
 export const d_nb_toll_warden: DialogueDef = {
   id: 'd_nb_toll_warden', owner: 'npc_nb_04',
-  start: [{ if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_break_claim' }, node: 'paid_out' }, { if: { all: [{ flag: 'nb_strike_outcome', eq: 'broken' }, { not: { flag: 'nb_break_claim' } }] }, node: 'claim' }, { if: { flag: 'nb_strike_over' }, node: 'after' }, { if: { flag: 'nb_warden_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'nb_fight' }, 'npc_nb_04'), node: 'yielded' }, { if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_break_claim' }, node: 'paid_out' }, { if: { all: [{ flag: 'nb_strike_outcome', eq: 'broken' }, { not: { flag: 'nb_break_claim' } }] }, node: 'claim' }, { if: { flag: 'nb_strike_over' }, node: 'after' }, { if: { flag: 'nb_warden_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"Twelve a head," says Bors Varga. "That's what all that was for. Twelve." He seems to be doing the sum again, and it doesn't come out any better.`,
+      again: `"Twelve," says Bors Varga.`,
+      options: [
+        { id: 'esk.y.stop', text: 'Is anybody going to stop me now?', next: 'y_stop', once: true },
+        { id: 'esk.y.third', text: 'The porters. Who says they\'re back on the third day?', if: { all: [{ knows: 'nb_strike_heard' }, { not: { knows: 'nb_sheet_strike' } }] }, next: 'y_third' },
+        bye,
+      ],
+    },
+    y_stop: { text: `"What with?" he says. "Go over. Keep to the south side at the ninth, and one at a time. The planks don't know who won."`, options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_third: { text: `"The guild. It's on a sheet; I've seen the paper. Third day, straps on, nothing gained." He rubs his jaw. "I used to find that sort of thing a comfort. You weren't on it."`, effects: [{ learn: 'nb_sheet_strike' }, { lead: 'l_strike_forecast' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
-      text: '"Bors Varga. Toll-warden, Ninebridge west." He does not offer a hand; he has a count going. "If it\'s about the rate, the rate\'s on the sign. If it\'s about the porters, I\'ve a job going."',
+      text: '"Bors Varga. Toll-warden, Ninebridge." He does not offer a hand; he has a count going. "If it\'s about the rate, the rate\'s on the sign. If it\'s about the porters, I\'ve a job going."',
       effects: [{ set: 'nb_warden_met' }],
       options: [
         { id: 'esk.job', text: 'What job?', next: 'job' },
@@ -89,7 +163,7 @@ export const d_nb_toll_warden: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Warden." The count goes on behind his eyes.', again: 'He waits, still counting whatever he was counting.', options: [{ id: 'esk.job.again', text: 'The job.', if: { not: { flag: 'nb_strike_over' } }, next: 'job' }, { id: 'esk.third.again', text: 'Who says the third day?', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'esk.third' } }] }, next: 'third' }, { id: 'esk.bridge.again', text: 'The bridge.', if: { not: { seen: 'esk.bridge' } }, next: 'bridge' }, bye] },
+    again: { text: '"You again." The count goes on behind his eyes.', again: 'He waits, still counting whatever he was counting.', options: [{ id: 'esk.job.again', text: 'The job.', if: { not: { flag: 'nb_strike_over' } }, next: 'job' }, { id: 'esk.third.again', text: 'Who says the third day?', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'esk.third' } }] }, next: 'third' }, { id: 'esk.bridge.again', text: 'The bridge.', if: { not: { seen: 'esk.bridge' } }, next: 'bridge' }, bye] },
     job: {
       text: '"Forty backs under the ramp. Talk them up the ramp with their straps on, on the guild\'s terms, and the guild pays eighty. I\'d do it myself but they know my face, and I\'m the face." He shrugs. "They\'re back on the third day regardless. You\'d be saving them two days of hungry. Call it charity."',
       effects: [{ set: 'nb_break_offer' }, { quest: 'q_nb_strike', start: true }, { learn: 'nb_strike_heard' }],
@@ -100,7 +174,7 @@ export const d_nb_toll_warden: DialogueDef = {
       effects: [{ learn: 'nb_sheet_strike' }, { lead: 'l_strike_forecast' }],
       options: [{ text: 'Paper.', exit: true }],
     },
-    bridge: { text: '"Nine spans when it was built. Eight when the river stopped — the ninth went into the bed the same year, with the market on it, and the guild bought the other eight from whoever was standing on them. Planks across the gap. Twelve to cross. That\'s the history."', effects: [{ learn: 'nb_history' }], options: [bye] },
+    bridge: { text: '"Nine spans when it was built. Then the river stopped, and people came up here to live. The ninth went into the bed one night two years before I was born, with the market on it, and the guild bought the other eight from whoever was standing on them. Planks across the gap. Twelve to cross. That\'s the history."', effects: [{ learn: 'nb_history' }], options: [bye] },
     claim: { text: 'He has heard. "Straps on, terms unchanged, and the Grand Factor asked me who did it." He counts eighty from a belt pouch into your hand without looking at it. "Don\'t drink it here. They\'re watching."', effects: [{ give: 'tolls', count: 80 }, { set: 'nb_break_claim' }, { rep: { faction: 'tollmen', respect: 12 } }], options: [bye] },
     paid_out: { text: '"Paid. We\'re square." He looks at the ramp, where the goods are moving.', again: '"Still square." He doesn\'t look away from the ramp.', options: [bye] },
     after: {
@@ -141,7 +215,7 @@ export const d_nb_voss: DialogueDef = {
   start: [{ if: { flag: 'nb_strike_outcome', eq: 'broken' }, node: 'broken' }, { if: { flag: 'nb_strike_over' }, node: 'won' }, { if: { flag: 'nb_voss_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man with a porter\'s shoulders and a porter\'s ruined knees sits by the fire with his strap coiled beside him like a sleeping dog. "If you\'re the guild\'s, say so and I\'ll save us both the breath. If you\'re not, sit. We\'ve water. We\'ve nothing else."',
+      text: 'A broad man with a porter\'s shoulders and a porter\'s ruined knees stands by the fire with his strap coiled at his feet like a sleeping dog. "If you\'re the guild\'s, say so and I\'ll save us both the breath. If you\'re not, sit. We\'ve water. We\'ve nothing else."',
       effects: [{ set: 'nb_voss_met' }, { quest: 'q_nb_strike', start: true }, { learn: 'nb_strike_heard' }],
       options: [
         { id: 'voss.what', text: 'What do you want?', next: 'what', once: true },
@@ -153,7 +227,7 @@ export const d_nb_voss: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Still sitting."', again: 'He turns the coiled strap over in his hands and waits for you to say it.', options: [{ id: 'voss.what.again', text: 'What do you want?', if: { not: { seen: 'voss.what' } }, next: 'what' }, { id: 'voss.third.again', text: 'The warden says the third day.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'voss.third' } }] }, next: 'third' }, { id: 'voss.sheet.again', text: '(Give him the guild\'s sheet.)', if: { item: 'k_strike_sheet' }, next: 'sheet' }, { id: 'voss.carry.again', text: '(Pick up a strap.)', next: 'carry' }, { id: 'voss.pay.again', text: '(Pay the tenth yourself. 60 Tolls)', if: { item: 'tolls', count: 60 }, next: 'pay' }, { id: 'voss.break.again', text: 'You\'ll lose. Go up the ramp.', if: { not: { seen: 'voss.break' } }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_sheet_strike' }, dc: -10, why: 'you have seen the paper' }] }, next: 'break_ok', fail: 'break_no' }, bye] },
+    again: { text: '"Still sitting."', again: 'He turns the coiled strap over with his boot and waits for you to say it.', options: [{ id: 'voss.what.again', text: 'What do you want?', if: { not: { seen: 'voss.what' } }, next: 'what' }, { id: 'voss.third.again', text: 'The warden says the third day.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'voss.third' } }] }, next: 'third' }, { id: 'voss.sheet.again', text: '(Give him the guild\'s sheet.)', if: { item: 'k_strike_sheet' }, next: 'sheet' }, { id: 'voss.carry.again', text: '(Pick up a strap.)', next: 'carry' }, { id: 'voss.pay.again', text: '(Pay the tenth yourself. 60 Tolls)', if: { item: 'tolls', count: 60 }, next: 'pay' }, { id: 'voss.break.again', text: 'You\'ll lose. Go up the ramp.', if: { not: { seen: 'voss.break' } }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_sheet_strike' }, dc: -10, why: 'you have seen the paper' }] }, next: 'break_ok', fail: 'break_no' }, bye] },
     what: { text: '"A tenth of the crossing. Twelve Tolls a head comes over this bridge and not one of them goes to the backs that carry the goods up the ramp. One in ten. The guild says the bridge can\'t afford it." He looks up at eight spans of concrete. "The bridge was free when it was built."', effects: [{ learn: 'nb_strike_demand' }], options: [{ text: 'And the guild?', next: 'third' }] },
     third: { text: '"They said that before we sat down. Third day. Like weather." He turns the strap over. "I don\'t know how they know. I know that if a man tells you how a fight ends before it starts, he\'s either lying or he\'s fixed it. And the guild doesn\'t lie; it\'s too dear."', effects: [{ learn: 'nb_voss_suspects' }], options: [bye] },
     sheet: {
@@ -164,10 +238,10 @@ export const d_nb_voss: DialogueDef = {
         { companion: ODILE, text: '"Read aloud, a sealed sheet is worth nothing," Odile murmurs. "You\'ve just bankrupted a lot, my dear, in front of forty witnesses." She sounds as if she would like to buy you a drink.', effects: [{ approval: { companion: ODILE, by: 10 } }] },
         { companion: ASH, text: '"Off their page," Ash says, and the porters\' fire is in his face. "There\'s a weight to that, friend. A good one."', effects: [{ approval: { companion: ASH, by: 5 } }] },
       ],
-      effects: [{ take: 'k_strike_sheet' }, { set: 'nb_strike_sheet_given' }, { set: 'nb_strike_outcome', value: 'won' }, { set: 'nb_strike_over' }, { learn: 'nb_forecast_broken' }, { decision: { id: 'nb_strike_sheet', text: 'You gave the Ninebridge porters the guild\'s forecast of their defeat. They sat past the third day and won.' } }, { xp: 150 }, { time: 60 }],
-      options: [{ text: '(Watch them sit.)', next: 'won_now' }],
+      effects: [{ take: 'k_strike_sheet' }, { set: 'nb_strike_sheet_given' }, { set: 'nb_strike_outcome', value: 'won' }, { set: 'nb_strike_over' }, { learn: 'nb_forecast_broken' }, { decision: { id: 'nb_strike_sheet', text: 'I gave the Ninebridge porters the guild\'s forecast of their defeat. They sat past the third day and won.' } }, { xp: 150 }, { time: 60 }],
+      options: [{ text: '(Watch them sit.)', effects: [{ time: 1440 }], next: 'won_now' }],
     },
-    won_now: { text: 'On the fourth morning the goods are still at the foot of the ramp and the Grand Factor sends the warden down to the fire with a rate painted on a board. A tenth. Voss does not gloat; he puts his strap on. "First time," he says, "the bridge paid for its legs."', options: [bye] },
+    won_now: { text: 'The third day comes, and nobody stands up. By evening the goods are still at the foot of the ramp, and the Grand Factor sends the warden down to the fire with a rate painted on a board. A tenth. Voss does not gloat; he puts his strap on. "First time," he says, "the bridge paid for its legs."', options: [bye] },
     carry: {
       text: '"We\'re not carrying. That\'s the point." He looks at your shoulders. "But the goods at the foot of the ramp are the guild\'s, and if a stranger carried them up — for free, mind, and slow — the guild would have to decide whether that was a strike broken or a strike with help. Make the warden decide something. I\'d like to see his face."',
       options: [
@@ -175,11 +249,11 @@ export const d_nb_voss: DialogueDef = {
         { text: 'Not today.', exit: true },
       ],
     },
-    carry_ok: { text: 'You carry from the foot of the ramp to the sandbags from first light to dusk, slow, alone, in front of forty people who do not help and do not stop watching, and by the afternoon the warden has sent for the Grand Factor twice. At dusk a board comes down the ramp with a rate on it. A tenth. "He decided," Voss says, and puts his strap on.', effects: [{ time: 600 }, { set: 'nb_strike_carried' }, { set: 'nb_strike_outcome', value: 'won' }, { set: 'nb_strike_over' }, { decision: { id: 'nb_strike_carried', text: 'You carried the guild\'s goods up the Ninebridge ramp alone until the guild gave the porters their tenth.' } }, { xp: 120 }], options: [bye] },
+    carry_ok: { text: 'You carry from the foot of the ramp to the sandbags from first light to dusk, slow, alone, in front of forty people who do not help and do not stop watching, and by the afternoon the warden has sent for the Grand Factor twice. At dusk a board comes down the ramp with a rate on it. A tenth. "He decided," Voss says, and puts his strap on.', effects: [{ time: 600 }, { set: 'nb_strike_carried' }, { set: 'nb_strike_outcome', value: 'won' }, { set: 'nb_strike_over' }, { decision: { id: 'nb_strike_carried', text: 'I carried the guild\'s goods up the Ninebridge ramp alone until the guild gave the porters their tenth.' } }, { xp: 120 }], options: [bye] },
     carry_no: { text: 'Your shoulders go at noon. Voss sits you down by the fire kindly and does not say anything, which is worse. "Tomorrow, maybe. Or not. Nobody\'s counting but the guild."', effects: [{ time: 300 }], options: [bye] },
     pay: {
       text: 'He looks at the coin for a long time. "That\'s a day\'s tenth. One day." He does not take it yet. "If the guild sees a stranger pay what the bridge won\'t, either they match it or they\'re shamed in front of their own deck. The Grand Factor doesn\'t like to be seen. Try it."',
-      options: [{ id: 'voss.pay.do', text: '(Put it in his hand.)', effects: [{ take: 'tolls', count: 60 }, { set: 'nb_strike_paid' }, { set: 'nb_strike_outcome', value: 'paid' }, { set: 'nb_strike_over' }, { time: 240 }, { decision: { id: 'nb_strike_paid', text: 'You paid the Ninebridge porters a day\'s tenth out of your own pocket and shamed the guild into matching it.' } }, { xp: 90 }], next: 'pay_done' }, { text: 'Keep it. For now.', exit: true }] },
+      options: [{ id: 'voss.pay.do', text: '(Put it in his hand.)', effects: [{ take: 'tolls', count: 60 }, { set: 'nb_strike_paid' }, { set: 'nb_strike_outcome', value: 'paid' }, { set: 'nb_strike_over' }, { time: 240 }, { decision: { id: 'nb_strike_paid', text: 'I paid the Ninebridge porters a day\'s tenth out of my own pocket and shamed the guild into matching it.' } }, { xp: 90 }], next: 'pay_done' }, { text: 'Keep it. For now.', exit: true }] },
     pay_done: { text: 'By evening a board comes down the ramp with a rate painted on it, and a guild clerk with a face like a closed drawer to say the guild had always meant to. A tenth. Voss hands you back twelve of your sixty. "The first day\'s. Ours now."', interject: [{ companion: ODILE, text: '"You paid a debt that wasn\'t yours," Odile says. "That\'s either saintly or very bad business. I\'ve never been able to tell the two apart."', effects: [{ approval: { companion: ODILE, by: 5 } }] }], effects: [{ give: 'tolls', count: 12 }], options: [bye] },
     break_ok: {
       text: 'You talk the way the guild talks, in numbers, and you do not raise your voice, and you describe the paper. Something goes out of the fire. Voss looks at the ramp for a long time. "Third day," he says. "Straps on." Forty people stand up slower than they sat down, and none of them look at you, which is its own kind of looking.',
@@ -189,12 +263,12 @@ export const d_nb_voss: DialogueDef = {
         { companion: ODILE, text: '"You talked like the floor," Odile says afterwards, not looking at you. "In numbers, without raising your voice. I taught a girl to do that once. I didn\'t like it then, either."', effects: [{ approval: { companion: ODILE, by: -10 } }] },
         { companion: ASH, text: '"Friend," Ash says, watching the last of them go up the ramp, and nothing after it.', effects: [{ approval: { companion: ASH, by: -10 } }] },
       ],
-      effects: [{ set: 'nb_strike_outcome', value: 'broken' }, { set: 'nb_strike_over' }, { set: 'nb_strike_broke' }, { decision: { id: 'nb_strike_broken', text: 'You talked the Ninebridge porters back up the ramp on the guild\'s terms.' } }, { rep: { faction: 'tollmen', respect: 8 } }, { memory: { npc: 'npc_nb_05', tag: 'broke_strike', valence: -40, strength: 90 } }, { time: 60 }],
+      effects: [{ set: 'nb_strike_outcome', value: 'broken' }, { set: 'nb_strike_over' }, { set: 'nb_strike_broke' }, { decision: { id: 'nb_strike_broken', text: 'I talked the Ninebridge porters back up the ramp on the guild\'s terms.' } }, { rep: { faction: 'tollmen', respect: 8 } }, { memory: { npc: 'npc_nb_05', tag: 'broke_strike', valence: -40, strength: 90 } }, { time: 60 }],
       options: [{ text: '(Go and collect from the warden.)', exit: true }],
     },
     break_no: { text: '"Keep your knees." He says it back to you, slowly. "That\'s what they said to my father when the ninth span fell with him on it. Sit down or go up the ramp, stranger, but don\'t tell a porter about his knees."', effects: [{ memory: { npc: 'npc_nb_05', tag: 'tried_to_break', valence: -15, strength: 50 } }], options: [bye] },
-    broken: { text: 'He is carrying. He does not stop, and he does not look at you, and the forty behind him have learned your face the way porters learn a step that gives.', again: 'He goes up the ramp under a load and down it empty, and neither time does he see you.', options: [{ text: '(Nothing.)', exit: true }] },
-    won: { text: 'He is carrying, with his strap on, and when he passes you he lifts two fingers off the strap. A tenth. "Off the page," he says, and goes up the ramp.', again: 'Two fingers off the strap as he passes, and he is gone up the ramp again.', options: [{ text: '(Nothing.)', exit: true }] },
+    broken: { text: 'He has the strap\'s mark across his brow. He does not speak, and he does not look at you, and the forty behind him have learned your face the way porters learn a step that gives.', again: 'He looks at the fire, and then at the ramp, and neither time does he see you.', options: [{ text: '(Nothing.)', exit: true }] },
+    won: { text: 'He has his strap on, and when he sees you he lifts two fingers off it. A tenth. "Off the page," he says, and looks up the ramp.', again: 'Two fingers off the strap as he passes, and he is gone up the ramp again.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
@@ -236,7 +310,7 @@ export const d_nb_lazlo: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Bitters, water, Dust." He is already pouring something.', again: 'Lazlo wipes the same yard of bar and waits.', options: [{ id: 'lazlo.trade.again', text: 'Let me see what you\'ve got.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'lazlo.dust.again', text: 'A game of Dust. (5 Tolls)', if: { item: 'tolls', count: 5 }, effects: [{ event: 'dust', data: { stake: 5 } }], exit: true, repeat: true }, { id: 'lazlo.berth.again', text: 'The berth. Thirty?', if: { not: { flag: 'nb_berth' } }, next: 'berth' }, { id: 'lazlo.her.again', text: 'Who\'s at the corner table?', if: { not: { seen: 'lazlo.her' } }, next: 'her' }, { id: 'lazlo.news.again', text: 'What\'s the talk?', if: { not: { seen: 'lazlo.news' } }, next: 'news' }, bye] },
+    again: { text: '"Bitters, water, Dust." He is already pouring something.', again: 'Lazlo looks along the same yard of bar and waits.', options: [{ id: 'lazlo.trade.again', text: 'Let me see what you\'ve got.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'lazlo.dust.again', text: 'A game of Dust. (5 Tolls)', if: { item: 'tolls', count: 5 }, effects: [{ event: 'dust', data: { stake: 5 } }], exit: true, repeat: true }, { id: 'lazlo.berth.again', text: 'The berth. Thirty?', if: { not: { flag: 'nb_berth' } }, next: 'berth' }, { id: 'lazlo.her.again', text: 'Who\'s at the corner table?', if: { not: { seen: 'lazlo.her' } }, next: 'her' }, { id: 'lazlo.news.again', text: 'What\'s the talk?', if: { not: { seen: 'lazlo.news' } }, next: 'news' }, bye] },
     berth: {
       text: '"Berth A. A bed, a locker, a door that locks from your side. Thirty, once, and it\'s yours for as long as I\'m alive and you don\'t bring the guild to my door." He puts a brass tag on the bar. "Berth B is hers. Has been for years. Don\'t ask."',
       options: [{ id: 'lazlo.berth.pay', text: '(Pay. 30 Tolls)', if: { item: 'tolls', count: 30 }, effects: [{ take: 'tolls', count: 30 }, { give: 'k_berth_token' }, { set: 'nb_berth' }, { learn: 'nb_berth_rented' }, { xp: 20 }], next: 'berth_done' }, { text: 'Not yet.', exit: true }] },
@@ -245,7 +319,7 @@ export const d_nb_lazlo: DialogueDef = {
     news: {
       text: [
         { if: { flag: 'nb_strike_over' }, text: '"The porters, mostly. And a stranger from the salt cut asking after things on the floor." He looks at you. "That\'ll be you."' },
-        { text: '"The porters sat down. Guild says third day. Lot four on the block\'s young, which draws a crowd. And the Grand Factor\'s had a packet coming from the west for a week and keeps asking the warden if it\'s come."' },
+        { text: '"The porters sat down. Guild says third day. Lot four on the block\'s young, which draws a crowd. And the Grand Factor\'s had a packet coming up from the Sallow for a week and keeps asking the warden if it\'s come."' },
       ],
       effects: [{ learn: 'nb_news_heard' }],
       options: [bye],
@@ -278,6 +352,8 @@ export const d_nb_berth_b: DialogueDef = {
 const OD_IN: Cond = { inParty: ODILE };
 const OD_FLOOR: Cond = { approval: { companion: ODILE, lte: -30 } };
 const OD_BAND = (gte: number): Cond => ({ approval: { companion: ODILE, gte } });
+/** Her opinion of the player falls short of what the next talk asks. */
+const OD_SHORT = (lte: number): Cond => ({ approval: { companion: ODILE, lte } });
 /** Her sheet is still in the paper room and she is with you to fetch it. */
 const ROOM_ASK: Cond = { all: [OD_IN, { flag: 'odile_quest' }, { not: { flag: 'odile_room_done' } }] };
 /** The Grand Factor sleeps in her chair (her schedule: 21 to 8); the night route waits for her to be well under. */
@@ -358,7 +434,7 @@ const PAPER_ROOM: Record<string, NodeDef> = {
     effects: [
       { set: 'nb_archive_burned' }, { set: 'odile_archive', value: 'burned' }, { set: 'odile_gone' }, { leave: ODILE }, { approval: { companion: ODILE, by: -50 } },
       { rep: { faction: 'tollmen', respect: -15, fear: 10 } }, { memory: { npc: 'npc_nb_01', tag: 'burned_my_room', valence: -60, strength: 100 } },
-      { decision: { id: 'nb_archive_burned', text: 'You burned the paper room behind the Grand Factor\'s office at Ninebridge, every sheet in it. Odile walked back to the Span without you.' } },
+      { decision: { id: 'nb_archive_burned', text: 'I burned the paper room behind the Grand Factor\'s office at Ninebridge, every sheet in it. Odile walked back to the Span without me.' } },
       { news: { tag: 'nb_paper_burned', text: 'the paper room behind the Grand Factor\'s office burned with every sheet in it, and the floor sold nothing for a week', valence: 5, size: 8, at: 'ninebridge' } },
     ],
     options: [{ text: '(Let her go.)', exit: true }],
@@ -381,7 +457,7 @@ export const d_nb_odile: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A woman of fifty-some in a good coat gone shabby sits at the corner table with reading glasses on a chain and a glass of bitters she is not drinking. She looks at your boots, your pack, the way you stand, and has priced you before you sit. "You came in over the planks and you didn\'t look down. Either brave or from somewhere flat. Sit, my dear. I don\'t bite; I negotiate."',
+      text: 'A woman of fifty-some in a good coat gone shabby has the corner table, with reading glasses on a chain and a glass of bitters she is not drinking. She looks at your boots, your pack, the way you stand, and has priced you before you sit. "You came in over the planks and you didn\'t look down. Either brave or from somewhere flat. Sit, my dear. I don\'t bite; I negotiate."',
       effects: [{ set: 'odile_met' }, { learn: 'odile_seen' }],
       passives: [
         { attr: 'senses', dc: 7, text: 'Her left hand is chrome: an old, beautiful piece, every joint visible, that she uses to turn the glass the way other people use a breath.', effects: [{ learn: 'odile_hand' }] },
@@ -403,8 +479,8 @@ export const d_nb_odile: DialogueDef = {
       options: [
         { id: 'odile.who.again', text: 'Who are you?', if: { not: { seen: 'odile.who' } }, next: 'who' },
         { id: 'odile.exchange.again', text: 'What does the Exchange sell?', if: { not: { seen: 'odile.exchange' } }, next: 'exchange' },
-        { id: 'odile.map.again', text: '(Show her the map.)', if: { all: [{ item: 'k_map' }, { not: { seen: 'odile.map' } }] }, next: 'map' },
-        { id: 'odile.packet.again', text: '(Show her the packet, sealed.)', if: { all: [{ item: 'k_packet' }, { not: { seen: 'odile.packet' } }] }, next: 'packet' },
+        { id: 'odile.map.again', once: true, text: '(Show her the map.)', if: { all: [{ item: 'k_map' }, { not: { seen: 'odile.map' } }] }, next: 'map' },
+        { id: 'odile.packet.again', once: true, text: '(Show her the packet, sealed.)', if: { all: [{ item: 'k_packet' }, { not: { seen: 'odile.packet' } }] }, next: 'packet' },
         { id: 'odile.paid.again', text: 'Who paid for the riders at Tollhouse 9?', if: { all: [{ quest: 'q_a2_ninebridge' }, { not: { seen: 'odile.paid' } }] }, next: 'paid' },
         { id: 'odile.join.again', text: 'Come with me.', if: { flag: 'odile_offer' }, next: 'join' },
         bye,
@@ -417,7 +493,7 @@ export const d_nb_odile: DialogueDef = {
       options: [{ text: 'What trade?', next: 'trade' }, { text: 'Go on.', exit: true }],
     },
     trade: { text: '"I shorted a town." She says it plainly. "Bet that it would fail, by a date, and sold the bet. The town is called Shale, and the counterparty is — well. The counterparty is the reason I drink here and not there." She finishes the bitters at last. "You\'ve a Sallow look. Is it still there? Shale?"', interject: [{ companion: ILYA, text: '"Shale," Ilya says. He looks at her the way he looks down a range. "You bet against it." "I did," she says. "Right," says Ilya, and goes on looking.' }], effects: [{ learn: 'odile_short' }, { set: 'odile_offer' }], options: [{ text: 'It\'s still there.', next: 'shale_yes' }, { text: 'For now.', next: 'shale_yes' }] },
-    shale_yes: { text: '"Good." Something in her unclenches by one notch. "Then the trade is still open, and I am still wrong, and that is the best news I have had in a year. Take me with you, my dear, when you go east. I\'ll pay my way. I know what the paper means, and I know the hand on most of it, and I have one chrome hand that has never lost at Dust."', options: [{ id: 'odile.join.now', text: 'Come with me.', next: 'join' }, { text: 'I\'ll think about it.', exit: true }] },
+    shale_yes: { text: '"Good." Something in her unclenches by one notch. "Then the trade is still open, and I am still wrong, and that is the best news I have had in a year. Take me with you, my dear, when you go on. I\'ll pay my way. I know what the paper means, and I know the hand on most of it, and I have one chrome hand that has never lost at Dust."', options: [{ id: 'odile.join.now', text: 'Come with me.', next: 'join' }, { text: 'I\'ll think about it.', exit: true }] },
     exchange: {
       text: '"Futures." She taps the table with the chrome finger. "Sealed sheets: a place, a date, a thing that happens. Bought from somebody who knows; sold to somebody who wants to be on the right side of it when it does. The seal is the product — open it and it\'s only news." She watches you work that out. "Yes. Somebody knows. No, I won\'t say who, at this table, for free."',
       effects: [{ learn: 'nb_futures' }, { lead: 'l_futures' }],
@@ -429,7 +505,7 @@ export const d_nb_odile: DialogueDef = {
       effects: [{ learn: 'odile_knows_hand' }, { lead: 'l_odile_hand' }, { set: 'odile_offer' }, { xp: 60 }],
       options: [{ id: 'odile.map.price', text: 'Your price?', next: 'price' }, { id: 'odile.join.map', text: 'Come with me.', next: 'join' }],
     },
-    price: { text: '"A seat at your fire, east. And when we reach the place that holds my trade, one hour of your time and no questions until it\'s done." She holds out the chrome hand. "That is the whole contract. I\'ve written longer ones for less."', options: [{ id: 'odile.join.price', text: '(Take her hand.) Come with me.', next: 'join' }, { text: 'I\'ll think about it.', exit: true }] },
+    price: { text: '"A seat at your fire, all the way. And when we reach the place that holds my trade, one hour of your time and no questions until it\'s done." She holds out the chrome hand. "That is the whole contract. I\'ve written longer ones for less."', options: [{ id: 'odile.join.price', text: '(Take her hand.) Come with me.', next: 'join' }, { text: 'I\'ll think about it.', exit: true }] },
     packet: {
       text: 'She weighs the packet in the chrome hand without touching the seal, turns it to the lamp, and sniffs the wax. "Water." She hands it back. "That\'s a schedule. A number and a date for a town\'s water — the seal\'s the floor\'s, the paper\'s the Precinct\'s, and the number is written in a hand that has never been thirsty. Somebody here buys a town\'s water by the measure, in advance." She looks at your Sallow boots. "Yours, I expect. Deliver it or don\'t. Opening it costs more than you have."',
       effects: [{ learn: 'packet_water' }, { lead: 'l_packet_water' }, { xp: 40 }],
@@ -437,7 +513,7 @@ export const d_nb_odile: DialogueDef = {
     },
     paid: {
       text: [
-        { if: { flag: 'odile_joined' }, text: '"The floor. The protection account, out of the Sarr ledger, by the floor\'s order — two riders, four days, *westbound traveller, confirmed*. I\'d swear to it, and I\'ve read the line." She looks at you steadily. "You wanted it from someone who was there. I wasn\'t. I was here, hearing it done."' },
+        { if: { flag: 'odile_joined' }, text: '"The floor. The protection account, out of the Sarr ledger, by the floor\'s order — two riders, four days, *southbound traveller, confirmed*. I\'d swear to it, and I\'ve read the line." She looks at you steadily. "You wanted it from someone who was there. I wasn\'t. I was here, hearing it done."' },
         { if: { flag: 'odile_offer' }, text: '"You\'ll want it from the ledgers, in the hand that wrote it, and you\'ll want to be sure. I can tell you where it is written: the floor\'s protection account, the Sarr ledger, after the closing line for the week the Tollhouse paid two riders four days\' wage." She shrugs. "Or ask the Grand Factor. She\'ll sell it to you. She sells everything."' },
         { text: '"That costs, my dear, and I don\'t know you yet." She turns the glass. "Ask me again when you do."' },
       ],
@@ -445,8 +521,8 @@ export const d_nb_odile: DialogueDef = {
       options: [{ id: 'odile.paid.sworn', text: 'I\'ll take your word.', if: { flag: 'odile_joined' }, effects: [...TRUTH('odile'), { approval: { companion: 'npc_nb_03', by: 5 } }], exit: true }, bye],
     },
     join: {
-      text: 'She stands, which she does well for someone who has been sitting for a year, puts the glasses in the coat, and leaves the glass. "Lazlo. The tab stays open; let her keep paying it." At the door she takes your arm with the hand that is not hers. "Two blocks a night, my dear. Any more and the eyes go."',
-      effects: [{ join: 'npc_nb_03' }, { set: 'odile_joined' }, { give: 'k_odile_note' }, { approval: { companion: 'npc_nb_03', by: 10 } }, { decision: { id: 'odile_joined', text: 'Odile Marchetti, who was the Exchange once, left the Span with you to unwind a trade.' } }, { news: { tag: 'odile_left', text: 'the old trader with the tab left the Span with a stranger from the salt cut', valence: 0, size: 5, at: 'ninebridge' } }, { xp: 100 }],
+      text: 'She comes out from behind it, which she does well for someone who has been there for a year, puts the glasses in the coat, and leaves the glass. "Lazlo. The tab stays open; let her keep paying it." At the door she takes your arm with the hand that is not hers. "Two blocks a night, my dear. Any more and the eyes go."',
+      effects: [{ join: 'npc_nb_03' }, { set: 'odile_joined' }, { give: 'k_odile_note' }, { approval: { companion: 'npc_nb_03', by: 10 } }, { decision: { id: 'odile_joined', text: 'Odile Marchetti, who was the Exchange once, left the Span with me to unwind a trade.' } }, { news: { tag: 'odile_left', text: 'the old trader with the tab left the Span with a stranger from the salt cut', valence: 0, size: 5, at: 'ninebridge' } }, { xp: 100 }],
       options: [{ text: '(Go.)', exit: true }],
     },
     waiting: { text: '"Well? Are we going, or shall I order?"', again: '"I\'ve ordered." She hasn\'t. "Well?"', options: [{ text: 'We\'re going.', effects: [{ join: 'npc_nb_03' }], exit: true }, { text: 'Wait here a while.', exit: true }] },
@@ -459,7 +535,7 @@ export const d_nb_odile: DialogueDef = {
         { text: 'Keep up.', exit: true },
       ],
     },
-    party_trade: { text: '"Not here. At a fire, with the map out, and nobody\'s ledger within a day\'s walk." She looks east. "I\'ll read you two names a night. You\'ll wish I read slower."', options: [{ text: 'Keep up.', exit: true }] },
+    party_trade: { text: '"Not here. At a fire, with the map out, and nobody\'s ledger within a day\'s walk." She looks up the road. "I\'ll read you two names a night. You\'ll wish I read slower."', options: [{ text: 'Keep up.', exit: true }] },
     camp: {
       text: [
         { if: { flag: 'odile_price' }, text: 'She has the glasses off and the fire at her back, and for once she is not reading anything. "Sit, my dear. Nothing tonight costs."' },
@@ -467,12 +543,16 @@ export const d_nb_odile: DialogueDef = {
         { if: { knows: 'odile_read_two' }, text: 'She has the glasses on and the fire at her back, so the light falls on the cloth and not in her eyes. "The next two, then. Or let me rest them."' },
         { text: 'She has the glasses on and your map weighted flat with a tin. "Two a night. Sit; this is slow, and I want you to see how it\'s done so that when I\'m gone you can do it badly yourself."' },
       ],
-      again: 'She turns the chrome hand over on her knee, the way she turns a glass at the Span, and waits for the next thing.',
+      again: 'She turns the chrome hand over in the firelight, the way she turns a glass at the Span, and waits for the next thing.',
       options: [
         { id: 'odile.camp.read', text: '(Read two blocks with her.)', if: { all: [{ item: 'k_map' }, { not: { knows: 'odile_read_two' } }] }, next: 'read_two' },
         { id: 'odile.camp.more', text: '(Read on.)', if: { all: [{ knows: 'odile_read_two' }, { not: { seen: 'odile.camp.more' } }] }, next: 'read_more' },
         { id: 'odile.camp.trade', text: 'The trade. Tell me now.', if: { not: { knows: 'odile_trade_told' } }, next: 'camp_trade' },
         { id: 'odile.camp.hand', text: 'The back of the sheet. You haven\'t said a word about it.', if: { all: [{ flag: 'odile_sheet_held' }, { not: { flag: 'odile_s2_done' } }, OD_BAND(15)] }, next: 'hand' },
+        // (what is wanting is her opinion of the player: she says so, and it can be mended)
+        { id: 'odile.camp.hand.cold', text: 'The back of the sheet. You haven\'t said a word about it.', if: { all: [{ flag: 'odile_sheet_held' }, { not: { flag: 'odile_s2_done' } }, OD_SHORT(14)] }, next: 'account_short' },
+        { id: 'odile.camp.city.cold', text: 'You\'ve read the city\'s paper now. What is the sheet for?', if: { all: [{ flag: 'odile_s2_done' }, { flag: 'a2_precinct_done' }, { not: { flag: 'odile_sheet' } }, OD_SHORT(19)] }, next: 'account_short' },
+        { id: 'odile.camp.price.cold', text: 'You said once you had a price.', if: { all: [{ flag: 'odile_sheet' }, MD_LINE, { not: { flag: 'odile_price' } }, OD_SHORT(24)] }, next: 'price_short' },
         { id: 'odile.camp.city', text: 'You\'ve read the city\'s paper now. What is the sheet for?', if: { all: [{ flag: 'odile_s2_done' }, { flag: 'a2_precinct_done' }, { not: { flag: 'odile_sheet' } }, OD_BAND(20)] }, next: 'city' },
         { id: 'odile.camp.price', text: 'You said once you had a price.', if: { all: [{ flag: 'odile_sheet' }, MD_LINE, { not: { flag: 'odile_price' } }, OD_BAND(25)] }, next: 'her_price' },
         { id: 'odile.camp.shale.sold', text: 'Shale. You asked at the Span whether it was still there.', if: { all: [{ flag: 'dw_sold' }, { not: { flag: 'odile_shale_done' } }] }, next: 'shale_sold' },
@@ -492,9 +572,19 @@ export const d_nb_odile: DialogueDef = {
       effects: [{ learn: 'name2_decoded' }, { learn: 'name3_decoded' }, { lead: 'l_broadcast_kessler' }, { lead: 'l_name_vey' }, { learn: 'odile_read_two' }, { xp: 80 }, { time: 60 }, { decision: { id: 'odile_read_names', text: 'Odile read the second and third names on the stranger\'s map by firelight.' } }],
       options: [{ text: '(Fold it.)', exit: true }],
     },
-    read_more: { text: '"The next blocks are east of here — names from the farms and the city, and I\'d rather read them with the places under our feet; the notation leans on the place." She closes the glasses. "Get us east, my dear. I\'ll read as we go."', again: '"East," she says again, and keeps the glasses folded.', options: [{ text: 'East, then.', exit: true }] },
+    read_more: { text: '"The next blocks are further on: names from the farms and the city, and I\'d rather read them with the places under our feet; the notation leans on the place." She closes the glasses. "Get us along, my dear. I\'ll read as we go."', again: '"Along," she says again, and keeps the glasses folded.', options: [{ text: 'On, then.', exit: true }] },
 
     // Stage 1 (she has joined): the trade, told once, and her line opened.
+    account_short: {
+      text: 'The paper goes back inside her coat. "I keep an account of you, my dear. I keep one of everybody; it\'s the only hobby I have." She turns a page of something else. "You\'re a little short on it. I would like to see how you deal with one or two more people, before I show you what I\'m afraid of. Ask me again."',
+      again: '"Still a little short," says Odile, not unkindly.',
+      options: [{ text: 'Rest your eyes.', exit: true }],
+    },
+    price_short: {
+      text: '"I have." She takes her glasses off to look at you. "One quotes to customers one expects to see again. You and I have not agreed about much lately, have we? Let that improve, and ask me."',
+      again: '"Let it improve," says Odile, from behind the glasses.',
+      options: [{ text: 'Rest your eyes.', exit: true }],
+    },
     camp_trade: {
       text: '"I shorted Shale." She takes the glasses off to say it, which is how you know it costs. "Wrote a sheet that says the town fails by a date — its water, its debts, its roofs — and sold it to the floor, who bought it for a client and never told me who. A sheet like that is a deed to a ruin, my dear. Whoever holds it gets the town at a dead town\'s price, the day the date comes round."',
       again: 'She has the glasses folded in the chrome hand. "Shale," she says again, as if you might have misheard the price.',
@@ -569,7 +659,7 @@ export const d_nb_odile: DialogueDef = {
 
     // Stage 3 (inside Meridian's Wall): what the sheet is for, now she has seen whose paper it is.
     city: {
-      text: '"I read the gate today. Every form, every notice, the lens\'s little card: all of it in that hand." She has the sheet on her knee. "I came east to tear this up. Now that I\'ve seen whose desk it would be torn in front of, I can\'t tell whether tearing it is unwinding a trade or burning a witness."',
+      text: '"I read the gate today. Every form, every notice, the lens\'s little card: all of it in that hand." She has the sheet on her knee. "I came all this way to tear this up. Now that I\'ve seen whose desk it would be torn in front of, I can\'t tell whether tearing it is unwinding a trade or burning a witness."',
       again: 'The sheet on her knee. She is waiting for you to say which.',
       effects: [{ set: 'odile_s3_seen' }],
       options: [
@@ -595,7 +685,7 @@ export const d_nb_odile: DialogueDef = {
     city_give: {
       text: 'She holds it out a long time before she lets go of it. "The only honest thing I ever wrote, and the name on it is mine." The chrome hand opens. "Don\'t lose it, and don\'t sell it, and if you must do one of those, my dear, lose it."',
       again: 'Her hand, empty now, on her knee.',
-      effects: [{ set: 'odile_sheet', value: 'player' }, { approval: { companion: ODILE, by: 5 } }, { decision: { id: 'odile_sheet', text: 'Odile gave you her sheet on Shale to carry.' } }],
+      effects: [{ set: 'odile_sheet', value: 'player' }, { approval: { companion: ODILE, by: 5 } }, { decision: { id: 'odile_sheet', text: 'Odile gave me her sheet on Shale to carry.' } }],
       options: [{ text: 'Rest your eyes.', exit: true }],
     },
     city_not_yet: {
@@ -623,13 +713,13 @@ export const d_nb_odile: DialogueDef = {
       text: '"Imelda walks out of it alive." She does not dress it up. "She paid the riders who shot your stranger. She held my ink the night I wrote the first sheet. Both are true, and I would like her alive to be ashamed of the first." A beat. "That\'s all. Nothing for me."',
       again: '"Alive," she says again. "That\'s all."',
       options: [
-        { id: 'odile.price.yes', text: 'If I can help it, she lives.', effects: [{ set: 'odile_price', value: 'sarr' }, { approval: { companion: ODILE, by: 10 } }, { decision: { id: 'odile_price', text: 'You told Odile that, if you could help it, Imelda Sarr would live.' } }], next: 'price_yes' },
+        { id: 'odile.price.yes', text: 'If I can help it, she lives.', effects: [{ set: 'odile_price', value: 'sarr' }, { approval: { companion: ODILE, by: 10 } }, { decision: { id: 'odile_price', text: 'I told Odile that, if I could help it, Imelda Sarr would live.' } }], next: 'price_yes' },
         { id: 'odile.price.never', text: 'I won\'t price a life in advance. Not hers, not anyone\'s.', effects: [{ set: 'odile_price', value: 'none' }, { approval: { companion: ODILE, by: 5 } }], next: 'price_never' },
         { id: 'odile.price.no', text: 'She bought a man\'s death. I\'ll promise her nothing.', effects: [{ set: 'odile_price', value: 'refused' }, { approval: { companion: ODILE, by: -5 } }], next: 'price_no' },
       ],
     },
     price_yes: {
-      text: 'She nods once, a trader closing. Then, because nothing tonight costs, she tells you about Ninebridge with nine spans — the market on the ninth, the lamps on the water, the night she was born on the deck between two bales of salt — and this time you let her finish, and it takes an hour, and she does not apologise for it. "There," she says at the end. "Now somebody else has it."',
+      text: 'She nods once, a trader closing. Then, because nothing tonight costs, she tells you about Ninebridge with nine spans — the market on the ninth, the lamps along the rail, the night she was born on the deck between two bales of salt — and this time you let her finish, and it takes an hour, and she does not apologise for it. "There," she says at the end. "Now somebody else has it."',
       again: 'The fire, and the nine spans she put in it for you.',
       options: [{ text: 'Rest your eyes.', exit: true }],
     },
@@ -656,7 +746,7 @@ export const d_nb_odile: DialogueDef = {
       options: [{ id: 'odile.shale.kept.on', text: '(Go on.)', next: 'camp' }],
     },
     sarr: {
-      text: '"Imelda held the ink the night I wrote the first sheet, on a crate on this bridge, with the river still under it. Clever, and frightened of nothing, and she wanted to know why the market was kinder than a plan." Odile turns the hand over. "I told her: because you can bargain with it. She learned it better than I did. Now she is the market, and nobody bargains with her at all."',
+      text: '"Imelda held the ink the night I wrote the first sheet, on a crate on this bridge, with both our coats over it to keep the wind off. Clever, and frightened of nothing, and she wanted to know why the market was kinder than a plan." Odile turns the hand over. "I told her: because you can bargain with it. She learned it better than I did. Now she is the market, and nobody bargains with her at all."',
       again: '"Nobody bargains with her," she says again.',
       effects: [{ set: 'odile_sarr_done' }],
       options: [{ id: 'odile.sarr.on', text: '(Go on.)', next: 'camp' }],
@@ -668,7 +758,7 @@ export const d_nb_odile: DialogueDef = {
       options: [{ id: 'odile.chrome.on', text: '(Go on.)', next: 'camp' }],
     },
     bridge: {
-      text: '"Oh — before the Exchange. When the bridge still had all nine spans and the ninth had the market on it, salt and fish and rope, and lamps on the water at night so the barges could see where to tie, and the family who sold eels in vinegar — terrible, wonderful — and the bell they rang for the tide, though there\'d been no tide in sixty years, because somebody\'s grandmother always had — " She stops. "I\'m doing it."',
+      text: '"Oh — before the Exchange. When the bridge still had all nine spans and the ninth had the market on it, salt and fish and rope, and lamps along the rail at night so the carters could see where the edge was, and the family who sold eels in vinegar — terrible, wonderful — and the bell they rang for the tide, though there\'d been no tide in forty years, because somebody\'s grandmother always had — " She stops. "I\'m doing it."',
       again: 'She has stopped herself, and is waiting to see if you\'ll let her start again.',
       effects: [{ set: 'odile_bridge_done' }],
       options: [
@@ -695,13 +785,13 @@ export const d_nb_odile: DialogueDef = {
     floor: {
       text: '"My dear." She has her coat buttoned, which she never does. "I keep a tab on everyone. It\'s a habit. Yours has run past what I can carry." She doesn\'t make a speech of it. "I\'m going back to the Span. If you ever want me, you know where the bitters are terrible."',
       again: 'Her coat buttoned. She is already going.',
-      effects: [{ leave: ODILE }, { set: 'odile_left' }, { decision: { id: 'odile_left', text: 'Odile went back to the Span: your tab with her had run past what she would carry.' } }],
+      effects: [{ leave: ODILE }, { set: 'odile_left' }, { decision: { id: 'odile_left', text: 'Odile went back to the Span: my tab with her had run past what she would carry.' } }],
       options: [{ text: '(Let her go.)', exit: true }],
     },
     floor_final: {
       text: '"Twice." She buttons the coat. "I don\'t extend credit twice, my dear. Nobody on this bridge would, and they\'re right." She goes, and that is the last of it.',
       again: 'She is gone down the road with her coat buttoned.',
-      effects: [{ leave: ODILE }, { set: 'odile_gone' }, { decision: { id: 'odile_gone', text: 'Odile left you a second time, and did not offer a third.' } }],
+      effects: [{ leave: ODILE }, { set: 'odile_gone' }, { decision: { id: 'odile_gone', text: 'Odile left me a second time, and did not offer a third.' } }],
       options: [{ text: '(Let her go.)', exit: true }],
     },
     left: {
@@ -735,11 +825,18 @@ export const d_nb_floor_door: DialogueDef = {
         { id: 'floor.pay', text: '(Pay. 15 Tolls)', if: { item: 'tolls', count: 15 }, effects: [{ take: 'tolls', count: 15 }, { set: 'nb_floor_ok' }], next: 'in' },
         { id: 'floor.odile', text: 'Odile Marchetti sent me.', if: { all: [{ knows: 'odile_history' }, { not: { flag: 'nb_floor_entered' } }] }, check: { skill: 'speech', dc: 30 }, next: 'odile_ok', fail: 'odile_no' },
         { id: 'floor.odile.again', text: 'Odile Marchetti sent me.', if: { all: [{ knows: 'odile_history' }, { flag: 'nb_floor_entered' }] }, check: { skill: 'speech', dc: 30 }, next: 'odile_back', fail: 'odile_no' },
-        { id: 'floor.talk', text: 'I\'m expected.', if: { not: { flag: 'nb_floor_entered' } }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_news_heard' }, dc: -10, why: 'you know the Grand Factor is waiting on a packet from the west' }] }, next: 'talk_ok', fail: 'talk_no' },
-        { id: 'floor.talk.again', text: 'I\'m expected.', if: { flag: 'nb_floor_entered' }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_news_heard' }, dc: -10, why: 'you know the Grand Factor is waiting on a packet from the west' }] }, next: 'talk_back', fail: 'talk_no' },
+        { id: 'floor.talk', text: 'I\'m expected.', if: { not: { flag: 'nb_floor_entered' } }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_news_heard' }, dc: -10, why: 'you know the Grand Factor is waiting on a packet from the Sallow' }] }, next: 'talk_ok', fail: 'talk_no' },
+        { id: 'floor.talk.again', text: 'I\'m expected.', if: { flag: 'nb_floor_entered' }, check: { skill: 'speech', dc: 40, mods: [{ if: { knows: 'nb_news_heard' }, dc: -10, why: 'you know the Grand Factor is waiting on a packet from the Sallow' }] }, next: 'talk_back', fail: 'talk_no' },
+        { id: 'floor.seller', text: 'I haven\'t got fifteen. What do you do with people who\'ve come to sell?', if: SELL_ASK, next: 'seller' },
         { text: 'Another time.', exit: true },
       ],
     },
+    seller: {
+      text: '"Sellers go in free." He looks at your hands for the goods, and at your pack, and then, when you don\'t reach for either, at your face. "Oh. That sort." He hooks the door open with his boot. "They pay by the town. I\'ll walk you to the desk, and I\'ll walk you back, and you don\'t wander in between."',
+      again: '"That sort," the guard says, and hooks the door open with his boot.',
+      options: [{ id: 'floor.seller.in', text: '(Go with him.)', next: 'desk' }, { text: '(Stay outside.)', exit: true }],
+    },
+    ...SELL_NODES,
     night: {
       text: 'The night guard at the hall door is asleep on his feet, the way guards learn to be, carbine hooked in an elbow. The door behind him is on a latch.',
       again: 'The night guard, still asleep on his feet. The latch, still a latch.',
@@ -792,18 +889,22 @@ export const d_nb_office_door: DialogueDef = {
         { id: 'office.ticket', text: '(Knock.) Ticket-holder, with business.', if: { member: 'tollmen' }, effects: [{ set: 'nb_office_ok' }], next: 'open' },
         { id: 'office.rook', text: '(Knock.) The clerk sent me up.', if: { flag: 'nb_rook_vouch' }, effects: [{ set: 'nb_office_ok' }], next: 'open' },
         { id: 'office.talk', text: '(Knock.) I\'ve something to sell that she\'ll want to buy.', check: { skill: 'speech', dc: 45, mods: [{ if: { knows: 'odile_history' }, dc: -10, why: 'you can drop a name she has not heard in years' }] }, next: 'talk_ok', fail: 'talk_no' },
+        { id: 'office.pay', text: '(Knock, and put forty Tolls under the door.) An appointment, then. (40 Tolls)', if: { all: [{ seen: 'office.talk' }, { item: 'tolls', count: 40 }] }, showLocked: true, effects: [{ take: 'tolls', count: 40 }, { set: 'nb_office_ok' }], next: 'pay_ok' },
+        { id: 'office.voice', text: '(Knock, and say it in the floor clerk\'s voice. Drift +3) A seller, Factor. I\'d hear this one.', if: { all: [VOICE, { flag: 'nb_rook_met' }] }, effects: [VOICE_USED, { set: 'nb_office_ok' }, { xp: 30 }], next: 'voice_ok' },
         { text: '(Leave it.)', exit: true },
       ],
     },
     open: { text: '"Come." The pen does not stop.', options: [{ text: '(In.)', exit: true }] },
     talk_ok: { text: 'A pause in the pen. "Everything is for sale. Come in and name it."', effects: [{ set: 'nb_office_ok' }, { xp: 30 }], options: [{ text: '(In.)', exit: true }] },
-    talk_no: { text: '"Not at that price." The pen goes on.', options: [{ text: '(Leave it.)', exit: true }] },
+    voice_ok: { text: '"Would you, Amity." The pen does not stop. "Then send them in, and go back down; the board does not watch itself." Below, on the floor, the clerk is watching the board.', options: [{ text: '(In.)', exit: true }] },
+    pay_ok: { text: 'The pen stops. The forty go away from the gap under the door, one at a time, as if somebody were counting them with a fingernail. "That is a price," says the voice. "Come."', options: [{ text: '(In.)', exit: true }] },
+    talk_no: { text: '"Not at that price." The pen goes on. Down on the floor the clerk has looked up at the knocker. She looks at you, and at the door, and rubs her thumb over two inky fingers: on this span even a knock is a lot, and has a price.', options: [{ text: '(Leave it.)', exit: true }] },
   },
 };
 
 export const d_nb_clerk: DialogueDef = {
   id: 'd_nb_clerk', owner: 'npc_nb_06',
-  start: [{ if: { flag: 'nb_fight' }, node: 'fight' }, { if: NIGHT, node: 'asleep' }, { if: { flag: 'nb_rook_reported' }, node: 'reported' }, { if: { flag: 'nb_rook_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_rook_reported' }, node: 'reported' }, { if: { flag: 'nb_rook_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
       text: 'The floor clerk has ink on three fingers and a face arranged for not being looked at. "Lots are on the board. Sealed sheets are by the lot number; the floor takes a tenth on resale. If you\'re selling a contract, I need the paper and a thumb. If you\'re buying, I need the sum first." She does not ask what you want. People on the floor say.',
@@ -821,11 +922,12 @@ export const d_nb_clerk: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Lots are on the board."', again: 'She writes a line and waits for you to say what you want, the way the floor does.', options: [{ id: 'rook.what.again', text: 'What is it you sell?', if: { not: { seen: 'rook.what' } }, next: 'what' }, { id: 'rook.protection.again', text: 'The protection account.', if: { all: [{ quest: 'q_a2_ninebridge' }, { not: { seen: 'rook.protection' } }] }, next: 'protection' }, { id: 'rook.leak.again', text: 'You\'re copying paper.', if: { all: [{ knows: 'nb_rook_leak' }, { not: { seen: 'rook.leak' } }] }, next: 'leak' }, { id: 'rook.line', text: 'The line. You said you\'d get it.', if: { all: [{ flag: 'nb_rook_deal' }, { not: { item: 'k_exchange_line' } }, { not: { knows: 'nb_paid_truth' } }] }, next: 'line' }, { id: 'rook.sell.again', text: 'I\'ve a debt contract to sell.', if: { item: 'k_sable_contract' }, next: 'sell_contract' }, { id: 'rook.case.again', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case' }, bye] },
+    again: { text: '"Lots are on the board."', again: 'She writes a line and waits for you to say what you want, the way the floor does.', options: [{ id: 'rook.what.again', text: 'What is it you sell?', if: { not: { seen: 'rook.what' } }, next: 'what' }, { id: 'rook.protection.again', text: 'The protection account.', if: { all: [{ quest: 'q_a2_ninebridge' }, { not: { seen: 'rook.protection' } }] }, next: 'protection' }, { id: 'rook.leak.again', text: 'You\'re copying paper.', if: { all: [{ knows: 'nb_rook_leak' }, { not: { seen: 'rook.leak' } }, { not: { any: [{ flag: 'nb_rook_deal' }, { flag: 'nb_rook_kept' }, { flag: 'nb_rook_told' }] } }] }, next: 'leak' }, { id: 'rook.trade.again', text: 'I\'ve no coin for the Grand Factor. What else does the floor take?', if: { all: [SELL_ASK, { knows: 'nb_ledgers_desk' }] }, next: 'desk' }, { id: 'rook.line', text: 'The line. You said you\'d get it.', if: { all: [{ flag: 'nb_rook_deal' }, { not: { item: 'k_exchange_line' } }, { not: { knows: 'nb_paid_truth' } }] }, next: 'line' }, { id: 'rook.sell.again', text: 'I\'ve a debt contract to sell.', if: { item: 'k_sable_contract' }, next: 'sell_contract' }, { id: 'rook.case.again', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case' }, bye] },
     case: { text: 'She does not open it. She does not ask. A receipt comes across the desk already written, as if the case had been expected since morning: RECEIVED — EXCHANGE FLOOR — ONE CASE, SEALED. "Tell the hatch it still ticks," she says, not looking up. "They like to know."', effects: [{ learn: 'nb_case_received' }], options: [bye] },
     case_new: { text: 'The new clerk weighs it, listens to it, and puts it under the desk without a receipt. "Half-Price\'s," he says, to the board. "Tell the hatch the floor has it."', options: [bye] },
     what: { text: '"Futures. A sealed sheet says what happens at a place on a date. You buy it, you\'re on the right side of the date. You don\'t open it; opened, it\'s news, and news is free." She says it like the rates. "Where they come from is not a floor question."', effects: [{ learn: 'nb_futures' }, { lead: 'l_futures' }], options: [bye] },
-    protection: { text: 'Her pen stops for exactly as long as it takes to decide. "Accounts aren\'t lots. Accounts are the Grand Factor\'s." She turns the ledgers a quarter-inch further face down. "The floor closes at nine. I lock them in this desk." It is not clear whether that is a warning or a map.', effects: [{ learn: 'nb_ledgers_desk' }], options: [bye] },
+    protection: { text: 'Her pen stops for exactly as long as it takes to decide. "Accounts aren\'t lots. Accounts are the Grand Factor\'s." She turns the ledgers a quarter-inch further face down. "The floor closes at nine. I lock them in this desk." It is not clear whether that is a warning or a map.', effects: [{ learn: 'nb_ledgers_desk' }], options: [{ id: 'rook.trade', text: 'I\'ve no coin for the Grand Factor. What else does the floor take?', if: SELL_ASK, next: 'desk' }, bye] },
+    ...SELL_NODES,
     leak: {
       text: 'The colour goes out of her. "For — " She looks at the hall door, where the guard is, and back. "For people who\'ll be on the wrong side of a date and can\'t afford to know it. The porters. A farmer in Openfield, once." Her hands are flat on the ledgers. "Tell her and I\'m on the block by nine."',
       interject: [
@@ -844,7 +946,7 @@ export const d_nb_clerk: DialogueDef = {
     report_warn: { text: 'She does not beg. She squares the ledgers. "Then do it before nine. I\'d rather be sold in daylight."', options: [bye] },
     kept: { text: 'She breathes out. "Thank you is a floor word. I\'ll say it anyway." A beat. "If you need the office — say the clerk sent you."', effects: [{ set: 'nb_rook_vouch' }], options: [bye] },
     line: {
-      text: 'She slides a torn corner of guild paper across the desk under a lot card. In her small clerk\'s hand: PROTECTION — TOLLHOUSE 9 — TWO RIDERS, FOUR DAYS — "WESTBOUND TRAVELLER, CONFIRMED" — PAID FROM THE SARR ACCOUNT, BY ORDER OF THE FLOOR. "That\'s the line. That\'s all of it. Don\'t read it here."',
+      text: 'She slides a torn corner of guild paper across the desk under a lot card. In her small clerk\'s hand: PROTECTION — TOLLHOUSE 9 — TWO RIDERS, FOUR DAYS — "SOUTHBOUND TRAVELLER, CONFIRMED" — PAID FROM THE SARR ACCOUNT, BY ORDER OF THE FLOOR. "That\'s the line. That\'s all of it. Don\'t read it here."',
       effects: [{ give: 'k_exchange_line' }, ...TRUTH('rook')],
       options: [{ text: '(Pocket it.)', exit: true }],
     },
@@ -867,13 +969,12 @@ export const d_nb_clerk: DialogueDef = {
       effects: [
         { take: 'k_sable_contract' }, { give: 'tolls', count: 130 }, { set: 'nb_sable_outcome', value: 'resold' }, { set: 'nb_sable_settled' }, { set: 'nb_sable_resold' },
         { set: 'odile_sold_sable' }, { set: 'odile_gone' }, { leave: ODILE }, { approval: { companion: ODILE, by: -40 } }, { approval: { companion: WREN, by: -40 } }, { rep: { faction: 'tollmen', respect: 4 } },
-        { decision: { id: 'odile_sold_sable', text: 'You let Odile sell lot four\'s contract on for a hundred and thirty. She went back to the Span without you.' } },
+        { decision: { id: 'odile_sold_sable', text: 'I let Odile sell lot four\'s contract on for a hundred and thirty. She went back to the Span without me.' } },
       ],
       options: [{ text: '(Let her go.)', exit: true }],
     },
-    asleep: { text: 'The clerk is asleep on her folded arms over the two ledgers, ink on her cheek. The floor is dark but for the board\'s green.', again: 'Still asleep over the ledgers. The board hums green to itself.', options: [{ text: '(Leave her.)', exit: true }] },
-    reported: { text: 'The desk is empty. The ledgers are in the Grand Factor\'s office now, and a new clerk with no ink on him is learning the board. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { text: '(Nothing.)', exit: true }] },
-    fight: { text: 'Nothing.', again: 'The desk is empty. The ledgers have gone wherever the guild keeps things in a fight.', options: [{ text: '(Nothing.)', exit: true }] },
+    reported: { text: 'The desk is empty. The ledgers are in the Grand Factor\'s office now, and a new clerk with no ink on him is learning the board. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { id: 'rook.trade.new', text: 'What does the floor take, from people with no coin?', if: SELL_ASK, next: 'desk' }, { text: '(Nothing.)', exit: true }] },
+    fight: { text: 'The clerk keeps her hands on the desk, where you can see them. The two ledgers are under them.', again: 'Her hands haven\'t moved.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
@@ -887,13 +988,14 @@ export const d_nb_board: DialogueDef = {
       effects: [{ learn: 'nb_board_seen' }],
       options: [
         { id: 'board.pull', text: '(Lift the lid. Find the accounts behind the lots.)', if: { not: { knows: 'nb_paid_truth' } }, check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'nb_ledgers_desk' }, dc: -5, why: 'you know the accounts are kept apart from the lots' }, { if: NIGHT, dc: -10, why: 'nobody is watching the screen but you' }] }, next: 'pull_ok', fail: 'pull_no' },
+        { id: 'board.link', text: '(Leave the lid shut. Lean on the brass frame like anyone, and go in by the link. Drift +5)', if: { all: [LINK, { not: { knows: 'nb_paid_truth' } }] }, effects: [LINK_USED], next: 'pull_ok' },
         { id: 'board.shale', text: '(Read the Shale line.)', next: 'shale', once: true },
         { text: '(Leave it.)', exit: true },
       ],
     },
     shale: { text: 'SHALE WATER 0.62 — a sealed sheet for sale at two hundred, dated the month you were at Dry Wells. Somebody has bought one already; the lot count has gone from three to two.', effects: [{ learn: 'nb_shale_lot' }, { lead: 'l_packet_water' }], options: [{ text: '(Leave it.)', exit: true }] },
     pull_ok: {
-      text: 'Behind the lots, three keys deep, the floor keeps its books in the same green. PROTECTION. The week the Tollhouse paid two riders four days: TOLLHOUSE 9 — WESTBOUND TRAVELLER, CONFIRMED — PAID, SARR ACCT, BY ORDER OF THE FLOOR. You copy it onto the back of a lot card in the dark and close the lid.',
+      text: 'Behind the lots, three keys deep, the floor keeps its books in the same green. PROTECTION. The week the Tollhouse paid two riders four days: TOLLHOUSE 9 — SOUTHBOUND TRAVELLER, CONFIRMED — PAID, SARR ACCT, BY ORDER OF THE FLOOR. You copy it onto the back of a lot card in the dark and close the lid.',
       effects: [{ give: 'k_exchange_line' }, { set: 'nb_board_pulled' }, ...TRUTH('board')],
       options: [{ text: '(Close the lid.)', exit: true }],
     },
@@ -904,8 +1006,17 @@ export const d_nb_board: DialogueDef = {
 
 export const d_nb_ledgers: DialogueDef = {
   id: 'd_nb_ledgers', owner: 'narrator',
-  start: [{ if: { knows: 'nb_paid_truth' }, node: 'done' }, { if: NIGHT, node: 'night' }, { node: 'day' }],
+  // (fought on the bridge: nobody minds the desk any more, or the story would hang on a skill for whoever drew first)
+  start: [{ if: { knows: 'nb_paid_truth' }, node: 'done' }, { if: { flag: 'nb_fight' }, node: 'unminded' }, { if: NIGHT, node: 'night' }, { node: 'day' }],
   nodes: {
+    unminded: {
+      text: 'Two ledgers, face down, and for once no hands on them. Everybody in this hall heard what happened on the deck, and nobody in it is going to put a palm down on a page in front of you.',
+      again: 'The two ledgers, face down, and nobody minding them.',
+      options: [
+        { id: 'ledgers.unminded', text: '(Turn over the lower one.)', next: 'read' },
+        { text: '(Leave them.)', exit: true },
+      ],
+    },
     day: {
       text: 'Two ledgers under the clerk\'s hands, face down. She does not move them and she does not look up.',
       again: 'The ledgers, face down, and her hands on them.',
@@ -923,7 +1034,7 @@ export const d_nb_ledgers: DialogueDef = {
       ],
     },
     read: {
-      text: 'PROTECTION, in the clerk\'s small hand, week after week: outriders\' wages, posts, "confirmed". The week after the stranger reached your door: TOLLHOUSE 9 — TWO RIDERS, FOUR DAYS — "WESTBOUND TRAVELLER, CONFIRMED" — PAID FROM THE SARR ACCOUNT, BY ORDER OF THE FLOOR. You copy the line onto a lot card and put the ledger back the way it lay.',
+      text: 'PROTECTION, in the clerk\'s small hand, week after week: outriders\' wages, posts, "confirmed". The week after the stranger reached your door: TOLLHOUSE 9 — TWO RIDERS, FOUR DAYS — "SOUTHBOUND TRAVELLER, CONFIRMED" — PAID FROM THE SARR ACCOUNT, BY ORDER OF THE FLOOR. You copy the line onto a lot card and put the ledger back the way it lay.',
       effects: [{ give: 'k_exchange_line' }, { set: 'nb_ledgers_read' }, ...TRUTH('ledgers')],
       options: [{ text: '(Put it back.)', exit: true }],
     },
@@ -937,14 +1048,14 @@ export const d_nb_sarr: DialogueDef = {
   id: 'd_nb_sarr', owner: 'npc_nb_01',
   start: [{ if: { flag: 'nb_fight' }, node: 'fight' }, SARR_TERMS_START, { if: { not: { flag: 'nb_office_ok' } }, node: 'closed' }, { if: { flag: 'nb_sarr_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
-    static: { text: 'The pen stops. "For nothing." She says it the way other people say a death. "A sealed sheet is worth what it is worth because it is sealed. A girl who says the sheet aloud in a gang street is a hole in the floor." She writes a figure and turns it to you: two hundred. "The name of the street, and the tower. Riders will fetch her at dawn, with a sheet of her own, and she will be sealed where sealed things are kept, and fed, and listened to by people who pay."', options: [{ id: 'static.sell', text: 'The Saints\' tower in Bridgeward. Under the mast. (200 Tolls)', effects: [{ give: 'tolls', count: 200 }, { set: 'bw_static', value: 'sold' }, { rep: { faction: 'tollmen', respect: 8 } }, { rep: { faction: 'saints', respect: -30 } }, { xp: 80 }, { decision: { id: 'bw_static_sold', text: 'You sold the Exchange the Saints\' girl who hears the city\'s wire.' } }], next: 'static_sold' }, { text: 'I haven\'t decided.', exit: true }] },
+    static: { text: 'The pen stops. "For nothing." She says it the way other people say a death. "A sealed sheet is worth what it is worth because it is sealed. A girl who says the sheet aloud in a gang street is a hole in the floor." She writes a figure and turns it to you: two hundred. "The name of the street, and the tower. Riders will fetch her at dawn, with a sheet of her own, and she will be sealed where sealed things are kept, and fed, and listened to by people who pay."', options: [{ id: 'static.sell', text: 'The Saints\' tower in Bridgeward. Under the mast. (200 Tolls)', effects: [{ give: 'tolls', count: 200 }, { set: 'bw_static', value: 'sold' }, { rep: { faction: 'tollmen', respect: 8 } }, { rep: { faction: 'saints', respect: -30 } }, { xp: 80 }, { decision: { id: 'bw_static_sold', text: 'I sold the Exchange the Saints\' girl who hears the city\'s wire.' } }], next: 'static_sold' }, { text: 'I haven\'t decided.', exit: true }] },
     static_sold: { text: '"Sealed." The figure goes into the ledger under a line that says nothing about a girl. "The floor thanks you. The floor always thanks you; it is the floor\'s only expense."', interject: [
       { companion: WREN, text: '"Sealed where sealed things are kept," Wren says, outside, on the deck. "Fed. Listened to." She looks at you the way she reads a wall. "You sold her."', effects: [{ approval: { companion: WREN, by: -15 } }] },
       { companion: ODILE, text: '"Sealed where sealed things are kept," Odile repeats on the deck, very pleasantly, the way she says a bad price back to a buyer. "I wrote that phrase, my dear. It was meant for paper."', effects: [{ approval: { companion: ODILE, by: -15 } }] },
       { companion: ASH, text: '"A girl who says things for nothing," Ash says, outside. "And you got two hundred for her." He does not say friend.', effects: [{ approval: { companion: ASH, by: -10 } }] }, { companion: 'npc_md_nine', text: '"Sealed," Nine says, outside. "Fed. Listened to." The lens clicks. "The record has a word for a person kept so that others may hear her: an asset. I did not know it could be done to people."', effects: [{ approval: { companion: 'npc_md_nine', by: -10 } }] }], options: [bye] },
     closed: { text: 'The Grand Factor does not look up. "By appointment."', again: 'The pen. "By appointment," she says again, to the page.', options: [{ text: '(Go.)', exit: true }] },
     intro: {
-      text: 'A woman of nearly sixty with silver hair swept back and a pen she has not put down since you came in. Clocks on every shelf, none of them agreeing. "Imelda Sarr. Grand Factor." She looks at you once, the way the board looks at a lot. "Everything is for sale. Say what you want and I\'ll say what it costs, and we\'ll save each other the part where you pretend it\'s free."',
+      text: 'A woman of nearly sixty with silver hair swept back and ink on two fingers, who has not looked up from the desk since you came in. Clocks on every shelf, none of them agreeing. "Imelda Sarr. Grand Factor." She looks at you once, the way the board looks at a lot. "Everything is for sale. Say what you want and I\'ll say what it costs, and we\'ll save each other the part where you pretend it\'s free."',
       effects: [{ set: 'nb_sarr_met' }, { learn: 'sarr_seen' }],
       passives: [{ attr: 'wits', dc: 7, text: 'The clocks: each is set to a different day, not a different hour. She keeps time by dates.', effects: [{ learn: 'sarr_clocks' }] }],
       options: [
@@ -964,7 +1075,7 @@ export const d_nb_sarr: DialogueDef = {
       ],
     },
     again: {
-      text: '"Grand Factor." The pen. "What costs?"',
+      text: '"Back, and still not buying." The pen. "What costs?"',
       again: 'The pen moves. The clocks disagree. She waits for a figure.',
       options: [
         { id: 'sarr.packet.again', text: '(Put the packet on the desk.) Sealed.', if: { all: [{ item: 'k_packet' }, { not: { flag: 'packet_opened' } }] }, next: 'packet_ok' },
@@ -985,7 +1096,7 @@ export const d_nb_sarr: DialogueDef = {
     },
     packet_ok: {
       text: 'She checks the seal against the pad of her thumb, not a card, and for the first time the pen stops. "Unopened. Nine days." She counts forty onto the desk without looking at the coins. "Bearer\'s fee. And a ticket, if you haven\'t one — the guild likes a courier who doesn\'t read." She puts the packet in a drawer that locks. "That was water, if you wondered. You didn\'t wonder. Good."',
-      effects: [{ take: 'k_packet' }, { give: 'tolls', count: 40 }, { set: 'nb_packet_delivered' }, { enlist: 'tollmen', rank: 'ticket' }, { rep: { faction: 'tollmen', respect: 12 } }, { learn: 'packet_water' }, { lead: 'l_packet_water' }, { decision: { id: 'nb_packet_delivered', text: 'You carried the guild\'s packet from Tollhouse 9 to the Exchange unopened and were paid for it.' } }, { xp: 100 }],
+      effects: [{ take: 'k_packet' }, { give: 'tolls', count: 40 }, { set: 'nb_packet_delivered' }, { enlist: 'tollmen', rank: 'ticket' }, { rep: { faction: 'tollmen', respect: 12 } }, { learn: 'packet_water' }, { lead: 'l_packet_water' }, { decision: { id: 'nb_packet_delivered', text: 'I carried the guild\'s packet from Tollhouse 9 to the Exchange unopened and were paid for it.' } }, { xp: 100 }],
       options: [{ text: 'Water.', next: 'water' }, bye],
     },
     packet_opened: {
@@ -1002,9 +1113,9 @@ export const d_nb_sarr: DialogueDef = {
     service_done: { text: '"Straps on. The number\'s gone." She crosses it out. "You\'d make a factor, if you had the patience. You don\'t."', effects: [{ set: 'nb_packet_debt', value: false }, { set: 'nb_packet_served' }, { xp: 50 }], options: [bye] },
     what: { text: '"Certainty." She does not smile. "Sealed sheets: a place, a date, what happens. Most people want to be on the right side of a date. Some want to be the date. Both pay." The pen moves. "Where the certainty comes from is a floor matter and the floor is me."', effects: [{ learn: 'nb_futures' }, { lead: 'l_futures' }], options: [bye] },
     paid: {
-      text: '"The protection account." She does not pretend not to know. "Two riders, four days, a traveller walking west with something that was ours. It\'s a line in a book, and lines in books are for sale." She writes a number without looking: two hundred. "Or make me want to tell you, which is cheaper and takes longer."',
+      text: '"The protection account." She does not pretend not to know. "Two riders, four days, a traveller walking south with something that was ours. It\'s a line in a book, and lines in books are for sale." She writes a number without looking: two hundred. "Or make me want to tell you, which is cheaper and takes longer."',
       options: [
-        { id: 'sarr.paid.buy', text: '(Pay. 200 Tolls)', if: { item: 'tolls', count: 200 }, effects: [{ take: 'tolls', count: 200 }, { give: 'k_exchange_line' }, ...TRUTH('bought'), { decision: { id: 'nb_bought_line', text: 'You bought the Exchange\'s protection line from the Grand Factor for two hundred Tolls.' } }], next: 'paid_told' },
+        { id: 'sarr.paid.buy', text: '(Pay. 200 Tolls)', if: { item: 'tolls', count: 200 }, effects: [{ take: 'tolls', count: 200 }, { give: 'k_exchange_line' }, ...TRUTH('bought'), { decision: { id: 'nb_bought_line', text: 'I bought the Exchange\'s protection line from the Grand Factor for two hundred Tolls.' } }], next: 'paid_told' },
         { id: 'sarr.paid.talk', text: 'You\'ll tell me for nothing, because then I\'ll remember who told me.', check: { skill: 'speech', dc: 50, mods: [{ if: { knows: 'odile_history' }, dc: -10, why: 'Odile taught her, and you can say so' }, { if: { member: 'tollmen', rank: 'hand' }, dc: -15, why: 'a factor\'s hand is owed the floor\'s books' }, { if: { flag: 'nb_packet_delivered' }, dc: -5, why: 'you carried her paper unopened' }] }, effects: [], next: 'paid_free', fail: 'paid_no' },
         { id: 'sarr.paid.hand', text: 'I\'m a factor\'s hand. The books are mine to read.', if: { member: 'tollmen', rank: 'hand' }, effects: [{ give: 'k_exchange_line' }, ...TRUTH('hand')], next: 'paid_told' },
         { text: 'Not at that price.', exit: true },
@@ -1017,8 +1128,8 @@ export const d_nb_sarr: DialogueDef = {
     rook: {
       text: 'The pen stops. "Does she." Not a question. "Amity Sethi. Six years. Never late." She looks at the door to the floor. "Lot nine tomorrow, then. The floor can\'t have a leak; the whole product is the seal." A beat. "You\'ll have told me for a reason. Name it."',
       options: [
-        { id: 'sarr.rook.hand', text: 'A hand\'s ticket. I\'d like to be more than a bearer.', if: { member: 'tollmen' }, effects: [{ set: 'nb_rook_reported' }, { promote: { faction: 'tollmen', rank: 'hand' } }, { decision: { id: 'nb_rook_sold', text: 'You gave the Exchange\'s clerk to the Grand Factor for a factor\'s hand\'s ticket. She went on the block.' } }, { rep: { faction: 'tollmen', respect: 15 } }, { approval: { companion: 'npc_nb_03', by: -25 } }, { approval: { companion: 'npc_rd_03', by: -15 } }, { xp: 60 }], next: 'rook_sold' },
-        { id: 'sarr.rook.coin', text: 'Coin.', effects: [{ set: 'nb_rook_reported' }, { give: 'tolls', count: 100 }, { decision: { id: 'nb_rook_sold', text: 'You sold the Exchange\'s clerk to the Grand Factor for a hundred Tolls. She went on the block.' } }, { rep: { faction: 'tollmen', respect: 6 } }, { approval: { companion: 'npc_nb_03', by: -25 } }, { approval: { companion: 'npc_rd_03', by: -15 } }], next: 'rook_sold' },
+        { id: 'sarr.rook.hand', text: 'A hand\'s ticket. I\'d like to be more than a bearer.', if: { member: 'tollmen' }, effects: [{ set: 'nb_rook_reported' }, { promote: { faction: 'tollmen', rank: 'hand' } }, { decision: { id: 'nb_rook_sold', text: 'I gave the Exchange\'s clerk to the Grand Factor for a factor\'s hand\'s ticket. She went on the block.' } }, { rep: { faction: 'tollmen', respect: 15 } }, { approval: { companion: 'npc_nb_03', by: -25 } }, { approval: { companion: 'npc_rd_03', by: -15 } }, { xp: 60 }], next: 'rook_sold' },
+        { id: 'sarr.rook.coin', text: 'Coin.', effects: [{ set: 'nb_rook_reported' }, { give: 'tolls', count: 100 }, { decision: { id: 'nb_rook_sold', text: 'I sold the Exchange\'s clerk to the Grand Factor for a hundred Tolls. She went on the block.' } }, { rep: { faction: 'tollmen', respect: 6 } }, { approval: { companion: 'npc_nb_03', by: -25 } }, { approval: { companion: 'npc_rd_03', by: -15 } }], next: 'rook_sold' },
         { id: 'sarr.rook.back', text: 'Nothing. Forget I said it.', effects: [{ set: 'nb_rook_told_back' }], next: 'rook_back' },
       ],
     },
@@ -1028,7 +1139,7 @@ export const d_nb_sarr: DialogueDef = {
       { companion: ASH, text: '"Six years," Ash says on the deck, as if he were reading it off a stone. He does not look at you.', effects: [{ approval: { companion: ASH, by: -10 } }] },
     ], options: [bye] },
     rook_back: { text: '"The floor doesn\'t forget. It defers." She writes something small. "She\'ll be watched. You\'ve bought her a month, perhaps. That\'s not nothing; months are what we sell."', effects: [{ set: 'nb_rook_watched' }], options: [bye] },
-    hand: { text: '"You put the straps back on forty backs with words. That\'s a factor\'s work." She takes a brass ticket with a notch in it from a drawer. "Factor\'s hand. The floor\'s books open to you; the floor\'s enemies too. Don\'t drink at the Span with it in your pocket; Lazlo\'s fond of the porters."', effects: [{ promote: { faction: 'tollmen', rank: 'hand' } }, { decision: { id: 'nb_hand', text: 'The Grand Factor made you a factor\'s hand for breaking the porters\' strike.' } }, { xp: 80 }], options: [bye] },
+    hand: { text: '"You put the straps back on forty backs with words. That\'s a factor\'s work." She takes a brass ticket with a notch in it from a drawer. "Factor\'s hand. The floor\'s books open to you; the floor\'s enemies too. Don\'t drink at the Span with it in your pocket; Lazlo\'s fond of the porters."', effects: [{ promote: { faction: 'tollmen', rank: 'hand' } }, { decision: { id: 'nb_hand', text: 'The Grand Factor made me a factor\'s hand for breaking the porters\' strike.' } }, { xp: 80 }], options: [bye] },
     odile: { text: 'The pen stops for the second time. "Does she." Something old crosses her face and is filed. "Her tab is paid. Tell her it will go on being paid. Tell her — " She stops. "Tell her nothing. She hears everything anyway." Then, drier: "Whatever she told you about me is true, and whatever she told you about herself is a trade."', interject: [{ companion: ODILE, text: '"Hello, Imelda," Odile says from the doorway, mild as milk. The Grand Factor does not look up, and the pen does not move again until Odile has stepped back out of the light.' }], effects: [{ learn: 'sarr_odile' }, { memory: { npc: 'npc_nb_01', tag: 'odile_named', valence: 5, strength: 70 } }], options: [bye] },
     sheet: {
       text: '"Her sheet." The pen stops. Odile stands in the doorway with her hands in her coat. "SHALE, FAILS, two springs off. Bought by the floor for a client, held in the room behind me, and the only paper in Ninebridge with her name on it twice." The Grand Factor looks at Odile at last. "You taught me never to sell a thing back to the one who wrote it, Odile. They know what it\'s worth." Then, to you: "Two hundred."',
@@ -1061,8 +1172,21 @@ export const d_nb_sarr: DialogueDef = {
 
 export const d_nb_captain: DialogueDef = {
   id: 'd_nb_captain', owner: 'npc_nb_07',
-  start: [{ if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_captain_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'nb_fight' }, 'npc_nb_07'), node: 'yielded' }, { if: { flag: 'nb_fight' }, node: 'fight' }, { if: { flag: 'nb_captain_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { any: [{ dead: 'npc_nb_g1' }, { dead: 'npc_nb_g2' }, { dead: 'npc_nb_g3' }, { dead: 'npc_nb_g4' }] }, text: `"I write to their people myself," says Captain Dent. "The guild sends a bill for the coat." He looks at the ramps, one and then the other, though there is nothing he could do about either. "What is it?"` },
+        { text: `"The deck's yours," says Captain Dent. "I've never said that to anybody." He looks at the ramps, one and then the other, though there is nothing he could do about either. "What is it?"` },
+      ],
+      again: `"What is it?" says Dent.`,
+      options: [
+        { id: 'dent.y.strike', text: 'The porters.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { knows: 'dent_sympathy' } }] }, next: 'y_strike' },
+        { id: 'dent.y.span', text: 'Why hasn\'t the guild mended the span?', if: { not: { knows: 'nb_span_reason' } }, next: 'span' },
+        bye,
+      ],
+    },
+    y_strike: { text: `"Voss is a decent man with ruined knees, and the guild will starve him anyway, because it has paper that says it can." He doesn't lower his voice. "I can say so now. I don't suppose I've a post to lose."`, effects: [{ learn: 'dent_sympathy' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
       text: 'The captain of the deck guard stands mid-span where he can see both ramps and the planks, and does not stop seeing them to talk to you. "Dent. Weapons stay down on the deck. Trouble goes in the river. The ninth span fell on its own; everything since, somebody pushed."',
       effects: [{ set: 'nb_captain_met' }],
@@ -1073,7 +1197,7 @@ export const d_nb_captain: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Captain." His eyes are on the ramps.', again: 'He watches a porter cross the deck, and waits.', options: [{ id: 'dent.strike.again', text: 'The porters.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'dent.strike' } }] }, next: 'strike' }, { id: 'dent.block.again', text: 'The block.', if: { not: { seen: 'dent.block' } }, next: 'block' }, { id: 'dent.span.again', text: 'The span.', if: { not: { seen: 'dent.span' } }, next: 'span' }, bye] },
+    again: { text: '"Still upright." His eyes are on the ramps.', again: 'He watches a porter cross the deck, and waits.', options: [{ id: 'dent.strike.again', text: 'The porters.', if: { all: [{ knows: 'nb_strike_heard' }, { not: { seen: 'dent.strike' } }] }, next: 'strike' }, { id: 'dent.block.again', text: 'The block.', if: { not: { seen: 'dent.block' } }, next: 'block' }, { id: 'dent.span.again', text: 'The span.', if: { not: { seen: 'dent.span' } }, next: 'span' }, bye] },
     strike: { text: '"Voss is a decent man with ruined knees and the guild will starve him anyway, because it has paper that says it can." He does not lower his voice. "I keep the deck. I don\'t keep the ramp. That\'s Bors\'s, and I thank the river for it."', effects: [{ learn: 'dent_sympathy' }], options: [bye] },
     block: { text: '"Fen sells debt. Somebody has to; the guild is credit and credit has to go somewhere when it goes bad." He watches a porter not carrying. "He hates it, which is why he\'s good at it. The ones who like it get careless."', options: [bye] },
     span: { text: '"Two Tolls of planks against twelve a head to cross one at a time, slow, in sight of the guard." He almost smiles. "The guild doesn\'t mend things that pay better broken."', effects: [{ learn: 'nb_span_reason' }], options: [bye] },
@@ -1093,7 +1217,7 @@ export const d_nb_lots: DialogueDef = {
         { text: 'TODAY\'S LOTS, in chalk. 1 — PORTER, 40, SUM 31. 2 — COOK, 55, SUM 19. 3 — CLERK, 23, SUM 70. 4 — CALLOWAY, S., 19, SUM 58 AND INTEREST. 5 — MECHANIC, 48, SUM 44. Under the fourth, smaller: OPENS 60.' },
       ],
       effects: [{ learn: 'sable_name' }, { quest: 'q_nb_auction', start: true }],
-      passives: [{ if: { knows: 'wren_met' }, attr: 'wits', dc: 6, text: 'Calloway. Wren\'s name. The Sallow is not so large that it is a common one.', effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }] }],
+      passives: [{ if: { flag: 'rd_wren_met' }, attr: 'wits', dc: 6, text: 'Calloway. Wren\'s name. The Sallow is not so large that it is a common one.', effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }] }],
       options: [{ text: '(Leave it.)', exit: true }],
     },
   },
@@ -1117,7 +1241,7 @@ export const d_nb_fen: DialogueDef = {
         bye,
       ],
     },
-    again: { text: [{ if: { any: [{ flag: 'nb_sable_bought' }, { flag: 'nb_sable_fen' }] }, text: '"Lot four\'s off the board." The voice, cheerful. The hands, on the counter. "Lot five, a mechanic."' }, { text: '"Lot four. Sixty opens it."' }], again: 'He says a sum to the crowd and waits for you between lots.', options: [{ id: 'fen.four.again', text: 'Lot four.', if: { not: { seen: 'fen.four' } }, next: 'four' }, { id: 'fen.bid.again', text: '(Bid.) Sixty.', if: { all: [{ item: 'tolls', count: 60 }, { not: { item: 'k_sable_contract' } }, { not: { flag: 'nb_sable_bought' } }, { not: { flag: 'nb_sable_fen' } }] }, next: 'bid' }, { id: 'fen.hate.again', text: 'You hate this.', if: { all: [{ knows: 'fen_hates_it' }, { not: { seen: 'fen.hate' } }] }, check: { skill: 'speech', dc: 40 }, next: 'hate_ok', fail: 'hate_no' }, { id: 'fen.let.again', text: '(Let it go.)', if: { all: [{ not: { flag: 'nb_sable_bought' } }, { not: { flag: 'nb_sable_fen' } }] }, next: 'let_go' }, { id: 'fen.lot7.again', text: 'Lot seven. The mechanic.', if: GIG_LOT7, next: 'lot7' }, bye] },
+    again: { text: [{ if: { any: [{ flag: 'nb_sable_bought' }, { flag: 'nb_sable_fen' }] }, text: '"Lot four\'s off the board." The voice, cheerful. The hands, on the counter. "Lot five, a mechanic."' }, { text: '"Lot four. Sixty opens it."' }], again: 'He says a sum to the crowd and waits for you between lots.', options: [{ id: 'fen.four.again', text: 'Lot four.', if: { not: { seen: 'fen.four' } }, next: 'four' }, { id: 'fen.bid.again', text: '(Bid.) Sixty.', if: { all: [{ item: 'tolls', count: 60 }, { not: { item: 'k_sable_contract' } }, { not: { flag: 'nb_sable_bought' } }, { not: { flag: 'nb_sable_fen' } }] }, next: 'bid' }, { id: 'fen.hate.again', text: 'You hate this.', if: { all: [{ knows: 'fen_hates_it' }, { not: { seen: 'fen.hate' } }, { not: { flag: 'nb_fen_help' } }] }, check: { skill: 'speech', dc: 40 }, next: 'hate_ok', fail: 'hate_no' }, { id: 'fen.let.again', text: '(Let it go.)', if: { all: [{ not: { flag: 'nb_sable_bought' } }, { not: { flag: 'nb_sable_fen' } }] }, next: 'let_go' }, { id: 'fen.lot7.again', text: 'Lot seven. The mechanic.', if: GIG_LOT7, next: 'lot7' }, bye] },
     lot7: {
       text: '"Lot seven. Bexley, forty-one, a mechanic, forty-eight and interest. Signed for parts he fitted to a truck that then left without him." The voice, and under it: "Nobody comes for mechanics. He\'s been on the board since spring." He looks at you properly for the first time. "Seventy opens it. There is nobody to bid against you. There never is."',
       effects: [{ learn: 'lot7_story' }],
@@ -1157,7 +1281,7 @@ export const d_nb_fen: DialogueDef = {
       { companion: WREN, text: 'Wren watches the coat go with the paper in his pocket. She does not say anything. She does not look at you, then or for a long time after.', effects: [{ approval: { companion: WREN, by: -20 } }] },
       { companion: ODILE, text: 'Odile watches the coat take the paper, and you can see her price it, and see her hate that she did.', effects: [{ approval: { companion: ODILE, by: -5 } }] },
       { companion: ASH, text: 'Ash looks at the cage a long time after it is empty.', effects: [{ approval: { companion: ASH, by: -5 } }] }, { companion: ILYA, text: 'Ilya counts the cup coming down on the counter. "Right," he says, and nothing else.', effects: [{ approval: { companion: ILYA, by: -5 } }] }], effects: [{ set: 'nb_sable_outcome', value: 'sold_on' }, { set: 'nb_sable_settled' }], options: [{ text: '(Walk away.)', exit: true }] },
-    off: { text: 'Off the block he is somebody else: smaller, by the fire, with a cup. "Lots at nine. I don\'t sell at night; it\'s the one rule I made myself."', again: 'He lifts the cup an inch by way of a greeting. "Nine," he says. "Not before."', options: [bye] },
+    off: { text: 'Off the block he is somebody else: smaller, and nearer the fire. "Lots at nine. I don\'t sell at night; it\'s the one rule I made myself."', again: 'He lifts two fingers by way of a greeting. "Nine," he says. "Not before."', options: [bye] },
     settled: { text: [{ if: { all: [{ flag: 'nb_sable_outcome', eq: 'freed' }, { not: { flag: 'nb_lot7_sold' } }] }, text: '"Lot four, stolen, lost, mislaid — I\'ve said all three to the guild and they wrote down the one they liked." He almost smiles. "Lot seven\'s a mechanic. Nobody comes for mechanics."' }, { if: { flag: 'nb_lot7_sold' }, text: '"Lot eight. A carrier, thirty." The voice is back, and the board is one card shorter.' }, { text: '"Lot seven. A mechanic, forty-eight." The voice is back.' }], options: [{ id: 'fen.lot7.settled', text: 'Lot seven. The mechanic.', if: GIG_LOT7, next: 'lot7' }, bye] },
   },
 };
@@ -1167,9 +1291,9 @@ export const d_nb_sable: DialogueDef = {
   start: [{ if: { item: 'k_sable_contract' }, node: 'held' }, { if: { flag: 'nb_sable_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A young woman on a cot in a cage, knees up, who looks at you the way the lots look at the crowd: as a sum. "Sixty. I heard him. If you\'ve sixty, don\'t stand there being sorry about it."',
+      text: 'A young woman in a cage, as far off the cot as it lets her get, who looks at you the way the lots look at the crowd: as a sum. "Sixty. I heard him. If you\'ve sixty, don\'t stand there being sorry about it."',
       effects: [{ set: 'nb_sable_met' }],
-      passives: [{ if: { knows: 'wren_met' }, attr: 'senses', dc: 7, text: 'A burn scar on the inside of her left forearm, old, the shape of a hand that grabbed. Wren has one like it, on her left hand.', effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }] }],
+      passives: [{ if: { flag: 'rd_wren_met' }, attr: 'senses', dc: 7, text: 'A burn scar on the inside of her left forearm, old, the shape of a hand that grabbed. Wren has one like it, on her left hand.', effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }] }],
       options: [
         { id: 'sable.name', text: 'Your name?', next: 'name', once: true },
         { id: 'sable.wren', text: 'Wren.', if: { inParty: 'npc_rd_03' }, next: 'wren', once: true },
@@ -1177,10 +1301,10 @@ export const d_nb_sable: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Still sixty."', again: 'She has her chin on her knees again. "Sixty," she says, to the bars.', options: [{ id: 'sable.name.again', text: 'Your name?', if: { not: { seen: 'sable.name' } }, next: 'name' }, { id: 'sable.wren.again', text: 'Wren.', if: { all: [{ inParty: 'npc_rd_03' }, { not: { seen: 'sable.wren' } }] }, next: 'wren' }, { id: 'sable.sister.again', text: 'You\'ve a sister.', if: { all: [{ knows: 'sable_is_wren_sister' }, { not: { inParty: 'npc_rd_03' } }, { not: { seen: 'sable.sister' } }] }, next: 'sister' }, bye] },
+    again: { text: '"Still sixty."', again: 'She has her arms folded again. "Sixty," she says, to the bars.', options: [{ id: 'sable.name.again', text: 'Your name?', if: { not: { seen: 'sable.name' } }, next: 'name' }, { id: 'sable.wren.again', once: true, text: 'Wren.', if: { all: [{ inParty: 'npc_rd_03' }, { not: { seen: 'sable.wren' } }] }, next: 'wren' }, { id: 'sable.sister.again', text: 'You\'ve a sister.', if: { all: [{ knows: 'sable_is_wren_sister' }, { not: { inParty: 'npc_rd_03' } }, { not: { seen: 'sable.sister' } }] }, next: 'sister' }, bye] },
     name: { text: '"Sable. Calloway, if the paper wants it. My brother signed for a bike and rode it away and the paper doesn\'t care who signed." She looks at the chalk board. "I had a sister. Everyone had a sister once."', effects: [{ learn: 'sable_name' }, { learn: 'sable_story' }], options: [bye] },
     wren: {
-      text: 'Wren has not said a word since the block came in sight. Now she steps up to the cage and says, "Sable," and the girl on the cot looks up and says nothing at all for a long time, and then, "You left," and Wren says, "I know," and that is all either of them can manage.',
+      text: 'Wren has not said a word since the block came in sight. Now she steps up to the cage and says, "Sable," and the girl in the cage looks up and says nothing at all for a long time, and then, "You left," and Wren says, "I know," and that is all either of them can manage.',
       effects: [{ lead: 'l_sable' }, { learn: 'sable_is_wren_sister' }, { set: 'wren_found_sable' }, { approval: { companion: 'npc_rd_03', by: 15 } }, { memory: { npc: 'npc_rd_03', tag: 'found_sable', valence: 20, strength: 90 } }],
       options: [{ text: '(Give them a minute.)', exit: true }],
     },
@@ -1191,18 +1315,26 @@ export const d_nb_sable: DialogueDef = {
         { text: 'You hold her paper. She has seen the thumb-print on it and has stopped looking at you as a sum and started looking at you as weather.' },
       ],
       options: [
-        { id: 'sable.free', text: '(Give her the contract.) It\'s yours. Tear it.', effects: [{ take: 'k_sable_contract' }, { set: 'nb_sable_outcome', value: 'freed' }, { set: 'nb_sable_settled' }, { set: 'nb_sable_freed' }, { decision: { id: 'nb_sable_freed', text: 'You put Sable Calloway\'s debt contract in her own hands at the Ninebridge block.' } }, { approval: { companion: 'npc_rd_03', by: 30 } }, { approval: { companion: 'npc_nb_03', by: 10 } }, { memory: { npc: 'npc_nb_08', tag: 'freed_me', valence: 40, strength: 100 } }, { xp: 100 }], next: 'freed' },
+        { id: 'sable.free', text: '(Give her the contract.) It\'s yours. Tear it.', effects: [{ take: 'k_sable_contract' }, { set: 'nb_sable_outcome', value: 'freed' }, { set: 'nb_sable_settled' }, { set: 'nb_sable_freed' }, { decision: { id: 'nb_sable_freed', text: 'I put Sable Calloway\'s debt contract in her own hands at the Ninebridge block.' } }, { approval: { companion: 'npc_rd_03', by: 30 } }, { approval: { companion: 'npc_nb_03', by: 10 } }, { memory: { npc: 'npc_nb_08', tag: 'freed_me', valence: 40, strength: 100 } }, { xp: 100 }], next: 'freed' },
         { id: 'sable.keep', text: '(Keep it.) You work for me until it clears.', effects: [{ set: 'nb_sable_outcome', value: 'kept' }, { set: 'nb_sable_settled' }, { set: 'nb_sable_kept' }, { approval: { companion: 'npc_rd_03', by: -35 } }, { approval: { companion: 'npc_nb_03', by: -10 } }, { memory: { npc: 'npc_nb_08', tag: 'kept_me', valence: -40, strength: 100 } }], next: 'kept' },
         { text: '(Not yet.)', exit: true },
       ],
     },
-    freed: { text: 'She tears it in half and in half again, slowly, as if it might be a trick, and then she is standing outside the cage with four pieces of paper in her fist and nowhere to put them. "I\'m going west," she says. "To Shale. There was a sister." She does not thank you; she has decided not to. Then, at the ramp, she does, without turning round.', interject: [
+    freed: { text: [
+      { if: { inParty: WREN }, text: 'She tears it in half and in half again, slowly, as if it might be a trick, and then she is standing outside the cage with four pieces of paper in her fist. She looks at Wren. "I was going to come and find you," she says. "I had a speech."\n\n"Say it in Shale," says Wren. "I\'ll come and hear it."\n\nThe girl thinks about that, and nods once, like someone signing. "Bring a bottle," she says. "It\'s a long one." And she goes up the ramp by herself, because she can.' },
+      { if: { knows: 'sable_knows_wren' }, text: 'She tears it in half and in half again, slowly, as if it might be a trick, and then she is standing outside the cage with four pieces of paper in her fist and nowhere to put them. "I\'ll be in Shale," she says. "You can tell her that, your scout. She can come and find me, this time." She does not thank you; she has decided not to. Then, at the ramp, she does, without turning round.' },
+      { text: 'She tears it in half and in half again, slowly, as if it might be a trick, and then she is standing outside the cage with four pieces of paper in her fist and nowhere to put them. "I\'m going down the road," she says. "To Shale. There was a sister." She does not thank you; she has decided not to. Then, at the ramp, she does, without turning round.' },
+    ], interject: [
       { companion: WREN, text: 'Wren watches her all the way to the ramp. "Four pieces," she says at last, to nobody. "She always tore things in four."' },
       { companion: ODILE, text: '"Paper is only paper," Odile says softly, "until somebody tears it." She looks pleased, and tries not to.' },
       { companion: ASH, text: '"Good," Ash says, the way he says it to a row that came up.', effects: [{ approval: { companion: ASH, by: 5 } }] },
     ], options: [{ text: '(Let her go.)', exit: true }] },
-    kept: { text: 'She stands up off the cot and folds the blanket and does not look at you. "Where do you sleep? I\'ll keep it." Her voice is level. Wren, if she is here, has walked away down the deck and will not be found until morning.', interject: [
-      { companion: TAMSIN, text: '"You bought a person," Tamsin says. It isn\'t a question, and she doesn\'t wait for an answer; she walks off after Wren.', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },
+    kept: { text: [
+      { if: { inParty: WREN }, text: 'She takes the blanket off the cot and folds it and does not look at you, or at her sister. "Where do you sleep? I\'ll keep it." Her voice is level. Wren has already gone. You can see her back, a long way down the deck, not hurrying, and nobody finds her until morning.' },
+      { text: 'She takes the blanket off the cot and folds it and does not look at you. "Where do you sleep? I\'ll keep it." Her voice is level.' },
+    ], interject: [
+      { companion: TAMSIN, if: { inParty: WREN }, text: '"You bought a person," Tamsin says. It isn\'t a question, and she doesn\'t wait for an answer; she walks off after Wren.', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },
+      { companion: TAMSIN, if: { not: { inParty: WREN } }, text: '"You bought a person," Tamsin says. It isn\'t a question. She takes the other end of the blanket out of the girl\'s hands and folds it with her, and goes on not looking at you.', effects: [{ approval: { companion: TAMSIN, by: -10 } }] },
       { companion: ILYA, text: '"Right," Ilya says, and that is all he says for the rest of the day.', effects: [{ approval: { companion: ILYA, by: -5 } }] },
       { companion: ASH, text: '"You bought a person, friend," Ash says. "Hold the paper, then. Feel what it weighs."', effects: [{ approval: { companion: ASH, by: -10 } }] },
     ], options: [{ text: '(Go.)', exit: true }] },
@@ -1254,7 +1386,7 @@ export const d_packet_read: DialogueDef = {
       text: 'Oilcloth, wax, the guild\'s half-moon. Lighter than it should be. The clerk at Tollhouse 9 said: opened, the bearer owes a sum nobody has.',
       again: 'The packet, sealed. Still lighter than it should be.',
       options: [
-        { id: 'packet.open', text: '(Break the seal.)', effects: [{ set: 'packet_opened' }, { learn: 'packet_water' }, { lead: 'l_packet_water' }, { decision: { id: 'packet_opened', text: 'You broke the seal on the guild\'s packet and read it.' } }, { xp: 20 }], next: 'opened' },
+        { id: 'packet.open', text: '(Break the seal.)', effects: [{ set: 'packet_opened' }, { learn: 'packet_water' }, { lead: 'l_packet_water' }, { decision: { id: 'packet_opened', text: 'I broke the seal on the guild\'s packet and read it.' } }, { xp: 20 }], next: 'opened' },
         { text: '(Leave it sealed.)', exit: true },
       ],
     },

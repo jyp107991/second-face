@@ -19,6 +19,8 @@ namespace SecondFace.Game.Play
         public Walkabout Walkabout;
         public PlaceSpawner Spawner;
         public const float Tick = 0.2f;
+        /// <summary>A trigger was stepped on and has fired: its map and its id (tests follow the story by it).</summary>
+        public event System.Action<string, string> Fired;
         private float _next;
         private readonly HashSet<string> _inside = new();
         private readonly List<PlaceMarker> _markers = new();
@@ -53,7 +55,9 @@ namespace SecondFace.Game.Play
                     if (def.If != null && !Logic.Test(def.If, g)) continue;
                     _inside.Add(key);
                     if (once) g.Flags[flag] = true;
+                    Fired?.Invoke(m.Map, m.Id);
                     Walkabout.Fire(def);
+                    if (Walkabout.Busy) return;   // (it brought something: another one here waits for its end, as for any conversation's)
                 }
             }
         }

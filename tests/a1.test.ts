@@ -138,7 +138,7 @@ describe('Tollhouse Ledger', () => {
     expect(g.world.leads.l_pike_paid).toBeTruthy();
     expect(g.world.quests.q_a1_ledger?.stage).toBe('evidence');
     g.locationId = 'shale'; g.flags.sh_ada_met = true;
-    talk('d_sh_ada', g, q, ['Pike paid the outriders', 'Noted.']);
+    talk('d_sh_ada', g, q, ['Pike paid the outriders', 'It\'s yours.']);
     expect(g.flags.ledger_shown_ada).toBe(true);
     expect(g.world.quests.q_a1_ledger.status).toBe('done');
     expect(countItem(g.pc.inventory, 'k_ledger_page')).toBe(0);
@@ -219,6 +219,24 @@ describe('The Hill with the Mast', () => {
     expect(r.view()!.options.some((o) => o.text.includes('30 Tolls'))).toBe(true);
   });
 
+  it('with nothing to give and nobody to vouch: two days of the Hollow\'s copper, and at the relay a night on the floor', () => {
+    for (const start of [[], ['I\'m not here for copper', 'I haven\'t got fifteen.']]) {
+      const { g, q } = atSignalHill();
+      for (const k of Object.keys(g.pc.sheet.baseAttrs) as (keyof typeof g.pc.sheet.baseAttrs)[]) g.pc.sheet.baseAttrs[k] = 1;
+      g.pc.inventory.tolls = 0;
+      const from = g.minutes;
+      talk('d_sg_camp', g, q, [...(start.length ? start : ['I\'ve got nothing you\'d want.']), '(Take the fourth corner.)', '(Go up.)']);
+      expect(g.flags.sg_hauled).toBe(true);
+      expect(g.minutes - from).toBeGreaterThanOrEqual(2 * 1440);
+      g.flags.sg_station = true; q.update();
+      talk('d_sg_relay', g, q, ['(Type at the cursor.)', '(Type nothing.', '(Step back.)']);
+      expect(g.world.quests.q_a1_signal.status).toBe('active');
+      talk('d_sg_relay', g, q, ['(Sit down on the floor', '(Get up, slowly.)']);
+      expect(g.flags.relay_named).toBe('none');
+      expect(g.world.quests.q_a1_signal.status).toBe('done');
+    }
+  });
+
   it('the relay answers east, feeds a line west, and takes a name', () => {
     const { g, q } = atSignalHill();
     g.flags.sg_camp_passed = true; g.flags.sg_station = true; q.update();
@@ -237,7 +255,7 @@ describe('The Hill with the Mast', () => {
     const r = new DialogueRunner(DIALOGUES.d_sg_relay, g, q);
     expect(r.view()!.options.some((o) => o.text.includes('Listen through the link'))).toBe(false);
     g.pc.sheet.chrome = { neural: { id: 'ch_neural_link', condition: 1, installedDay: 1 } };
-    talk('d_sg_relay', g, q, ['(Listen through the link.)', '(Pull out.)']);
+    talk('d_sg_relay', g, q, ['(Listen through the link. Drift +5)', '(Pull out.)']);
     expect(g.world.knowledge.relay_grid_heard).toBe(true);
     expect(g.flags.relay_grid_filed).toBe(true);
   });
@@ -245,12 +263,12 @@ describe('The Hill with the Mast', () => {
   it('the voice names the second pin; cut it or put it on the mast', () => {
     let s = atSignalHill();
     s.g.pc.sheet.skillBought.mechanics = 90;
-    talk('d_sg_speaker', s.g, s.q, ['(Cut the speaker wire.)', '(Done.)']);
+    talk('d_a3_station', s.g, s.q, ['(Cut the speaker wire.)', '(Done.)']);
     expect(s.g.world.knowledge.name2_heard).toBe(true);
     expect(s.g.world.quests.q_a1_broadcast.stage).toBe('silenced');
     s = atSignalHill();
     s.g.pc.sheet.skillBought.science = 90;
-    talk('d_sg_speaker', s.g, s.q, ['(Patch the speaker line', '(Done.)']);
+    talk('d_a3_station', s.g, s.q, ['(Patch the speaker line', '(Done.)']);
     expect(s.g.flags.broadcast_amplified).toBe(true);
     expect(s.g.world.quests.q_a1_broadcast.status).toBe('done');
     expect(s.g.world.news.some((n) => n.tag === 'broadcast_kessler')).toBe(true);
@@ -311,7 +329,7 @@ describe('The Month: Jonah Reese and the three ways', () => {
     q.questStart('q_a1_jonah');
     g.flags.jonah_named = true;
     g.pc.sheet.skillBought.speech = 90;
-    talk('d_sh_jonah', g, q, ['What does a deputy do with his week?', 'Noted.', 'Who walks the street at night?', 'Noted.', 'Where do you drink?', 'Noted.', 'Someone wrote your name on a list.', 'Then don\'t help them.', 'Good.', 'Something else.']);
+    talk('d_sh_jonah', g, q, ['What does a deputy do with his week?', 'Somebody has to.', 'Who walks the street at night?', 'East street.', 'Where do you drink?', 'I\'d drink first', 'Someone wrote your name on a list.', 'Then don\'t help them.', 'Good.', 'Something else.']);
     expect(g.world.knowledge.jonah_climbs && g.world.knowledge.jonah_patrols && g.world.knowledge.jonah_drinks).toBe(true);
     expect(g.flags.jonah_fall_blocked).toBe(true);
     expect(g.world.quests.q_a1_jonah.done).toContain('ways');
@@ -355,7 +373,7 @@ describe('The Month: Jonah Reese and the three ways', () => {
     let s = inShale();
     s.g.flags.drills_started = true; s.g.world.knowledge.overpass_dogs = true;
     s.g.pc.sheet.skillBought.speech = 90;
-    talk('d_sh_ilya', s.g, s.q, ['Who are you?', 'Before what?', 'Right.', 'Come east with me.', 'Because the militia has nine rifles', 'Keep up.']);
+    talk('d_sh_ilya', s.g, s.q, ['Who are you?', 'Before what?', 'Right.', 'Come up the road with me.', 'Because the militia has nine rifles', 'Keep up.']);
     expect(s.g.world.party).toContain('npc_sh_17');
     expect(s.g.flags.ilya_recruited).toBe(true);
     const r = new DialogueRunner(DIALOGUES.d_sh_ilya, s.g, s.q);
@@ -370,7 +388,7 @@ describe('The Month: Jonah Reese and the three ways', () => {
     s = inShale();
     s.g.flags.drills_started = true; s.g.world.knowledge.overpass_dogs = true;
     s.g.pc.sheet.skillBought.firearms = 90;
-    talk('d_sh_ilya', s.g, s.q, ['Come east with me.', '(Pick up the bottle.', 'Keep up.']);
+    talk('d_sh_ilya', s.g, s.q, ['Come up the road with me.', '(Pick up the bottle.', 'Keep up.']);
     expect(s.g.world.party).toContain('npc_sh_17');
   });
 
@@ -382,7 +400,7 @@ describe('The Month: Jonah Reese and the three ways', () => {
     expect(s.g.flags.ada_broke).toBe(true);
     s = inShale();
     s.g.flags.sh_ada_met = true; s.g.flags.jonah_lived = true;
-    talk('d_sh_ada', s.g, s.q, ['The month\'s out. He\'s alive.', 'Noted.']);
+    talk('d_sh_ada', s.g, s.q, ['The month\'s out. He\'s alive.', 'I\'d have held the door.']);
     expect(s.g.world.knowledge.ada_threw_pike_out).toBe(true);
   });
 });
@@ -465,6 +483,16 @@ describe('The Water Clock: Dry Wells', () => {
     expect(s.g.flags.dw_door_forced).toBe(true);
   });
 
+  it('the door opens for whoever saw the family off without asking for the key, and can neither pick nor force it', () => {
+    for (const gone of ['dw_ghosts_moved', 'dw_ghosts_shale']) {
+      const s = atDryWells();
+      s.g.flags.dw_admitted = true; s.g.flags.dw_ghosts_decided = true; s.g.flags[gone] = true; s.q.update();
+      talk('d_dw_door', s.g, s.q, ['(Take the key and open it.)', '(Go in.)']);
+      expect(countItem(s.g.pc.inventory, 'k_station_key')).toBe(1);
+      expect(s.g.world.quests.q_a1_drywells.stage).toBe('console');
+    }
+  });
+
   it('the console: science restores the water, the pump man\'s word restores it without a check, or it is left', () => {
     let s = atDryWells();
     s.g.flags.dw_admitted = true; s.g.flags.dw_control_open = true; s.q.update();
@@ -537,7 +565,7 @@ describe('The Water Clock: Dry Wells', () => {
     let s = inShale();
     s.g.flags.sh_ada_met = true; s.g.world.knowledge.dw_oriel_would_go = true; s.g.flags.dw_restored = true; s.g.pc.sheet.skillBought.speech = 50;
     s.q.questStart('q_dw_ghosts');
-    talk('d_sh_ada', s.g, s.q, ['Five people live at Dry Wells', 'Three generations out of a cistern', 'Noted.']);
+    talk('d_sh_ada', s.g, s.q, ['Five people live at Dry Wells', 'Three generations out of a cistern', 'I\'ll tell them.']);
     expect(s.g.flags.ada_ghosts_ok).toBe(true);
     s.g.locationId = 'drywells'; s.g.flags.dw_oriel_met = true;
     talk('d_dw_oriel', s.g, s.q, ['Sheriff Vey says yes.', '(Help her up.)']);
@@ -557,7 +585,7 @@ describe('The Water Clock: Dry Wells', () => {
     // Luz walks you east only if the water runs.
     s = atDryWells();
     s.g.flags.dw_outcome = 'restored'; s.g.flags.dw_restored = true; s.g.flags.dw_sable_met = true;
-    talk('d_dw_sable', s.g, s.q, ['East. What\'s past the windpumps?', 'To the glass, then.', 'That\'s all.']);
+    talk('d_dw_sable', s.g, s.q, ['The road on. What\'s past the windpumps?', 'To the glass, then.', 'That\'s all.']);
     expect(s.g.flags.escort_east).toBe('sable');
   });
 });

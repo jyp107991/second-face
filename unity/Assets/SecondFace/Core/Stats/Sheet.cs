@@ -95,6 +95,13 @@ namespace SecondFace.Core.Stats
             return outList;
         }
 
+        /// <summary>The same without what the traits that have a flag bring (for what a trait gives to one thing only).</summary>
+        public static List<Modifier> WithoutTrait(CharacterSheet s, List<Modifier> mods, string flag)
+        {
+            var theirs = s.Traits.Where(t => Registry.Traits.TryGetValue(t, out var d) && d.Mods != null && d.Flags != null && d.Flags.Contains(flag)).SelectMany(t => Registry.Traits[t].Mods).ToList();
+            return mods.Where(m => !theirs.Any(x => ReferenceEquals(x, m))).ToList();
+        }
+
         public static double ModValue(List<Modifier> mods, string target, double baseValue)
         {
             double add = 0, mul = 1;

@@ -2,6 +2,7 @@ import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { QUESTS } from '../quests';
 import { WREN_GUILD_NODES, WREN_GUILD_START } from './a3_fire';
+import { ARM, ARM_USED } from '../chrome/use';
 
 /**
  * The Rust Dogs' overpass — Chapter One. The camp is a place, not a dungeon: you can walk in with your hands
@@ -35,11 +36,11 @@ const W_PAST_ROPE: Cond = { any: [{ flag: 'wren_bridge', eq: 'stood_down' }, { f
 const W_ROM_ON: Cond = { any: ['yes', 'later_roof', 'roof', 'committed'].map((v) => ({ flag: 'wren_rom', eq: v })) };
 const W_ROM_FREE: Cond = { any: [{ not: { flag: 'romance_partner' } }, { flag: 'romance_partner', eq: WREN }] };
 const W_SOLD_SOMEONE: Cond = { any: [{ flag: 'cr_tillie', eq: 'sold' }, { flag: 'nb_lot7_sold' }, { flag: 'bw_static', eq: 'sold' }, { flag: 'bw_static', eq: 'concern' }, { flag: 'nb_rook_reported' }, { flag: 'hs_parts', eq: 'profit' }] };
-const W_PROMISE: Effect[] = [{ set: 'wren_promise_sable' }, W(5), { decision: { id: 'wren_promise', text: 'You promised Wren you would buy the girl\'s paper back at Ninebridge.' } }];
+const W_PROMISE: Effect[] = [{ set: 'wren_promise_sable' }, W(5), { decision: { id: 'wren_promise', text: 'I promised Wren I would buy the girl\'s paper back at Ninebridge.' } }];
 const W_HONEST: Effect[] = [{ set: 'wren_s1_honest' }, W(3)];
-const W_RAID: Effect[] = [{ set: 'wren_bridge', value: 'raid' }, W(5), { decision: { id: 'wren_bridge_raid', text: 'You told Wren you would take the bridge with her, on a night the two of you choose.' } }];
-const W_ALONE: Effect[] = [{ set: 'wren_bridge', value: 'alone' }, W(-10), { decision: { id: 'wren_bridge_alone', text: 'Wren is going to take the bridge without you.' } }];
-const W_ROOF: Effect[] = [{ set: 'wren_rom', value: 'roof' }, W(10), { decision: { id: 'wren_roof', text: 'You stayed up on the roof with Wren.' } }];
+const W_RAID: Effect[] = [{ set: 'wren_bridge', value: 'raid' }, W(5), { decision: { id: 'wren_bridge_raid', text: 'I told Wren I would take the bridge with her, on a night the two of us choose.' } }];
+const W_ALONE: Effect[] = [{ set: 'wren_bridge', value: 'alone' }, W(-10), { decision: { id: 'wren_bridge_alone', text: 'Wren is going to take the bridge without me.' } }];
+const W_ROOF: Effect[] = [{ set: 'wren_rom', value: 'roof' }, W(10), { decision: { id: 'wren_roof', text: 'I stayed up on the roof with Wren.' } }];
 const W_COMMIT = (text: string): Effect[] => [{ set: 'wren_rom', value: 'committed' }, { set: 'romance_partner', value: WREN }, W(5), { decision: { id: 'wren_committed', text } }];
 const W_GONE = (why: string, text: string): Effect[] => [{ leave: WREN }, { set: 'wren_left', value: why }, { decision: { id: 'wren_left', text } }];
 const rest = { text: 'Rest.', exit: true };
@@ -56,13 +57,13 @@ export const d_rd_gate: DialogueDef = {
         { id: 'gate.teo', text: 'I\'ve come about Teo Marsh.', if: { knows: 'teo_prisoner' }, effects: [{ set: 'rd_admitted' }, { learn: 'teo_seen' }], next: 'in_teo' },
         { id: 'gate.ada', text: 'Sheriff Vey sent me.', if: { knows: 'ada_saw_stranger' }, effects: [{ set: 'rd_admitted' }, { set: 'rd_said_ada' }, { memory: { npc: 'npc_rd_01', tag: 'came_from_vey', valence: -5 } }], next: 'in_ada' },
         { id: 'gate.presence', text: '(Look at him until he moves.)', if: { attr: 'presence', gte: 7 }, effects: [{ set: 'rd_admitted' }, { memory: { npc: 'npc_rd_06', tag: 'stared_down', valence: -10 } }], next: 'in_stare' },
-        { id: 'gate.fight', text: 'Try and stop me.', effects: [{ set: 'rustdogs_hostile' }, { event: 'combat' }], exit: true },
+        { id: 'overpass.gate.fight', text: '(Draw.) Try and stop me.', effects: [{ set: 'rustdogs_hostile' }, { event: 'combat' }], exit: true },
       ],
     },
     in: { text: 'Everyone is. Walk slow. The hall\'s the coach under the deck. Don\'t touch the dogs, don\'t touch the tank, don\'t touch Vasha.', options: [{ text: '(Walk slow.)', exit: true }] },
     in_teo: { text: 'Mags\'s man. He\'s in the cage; he\'s fine; he does Perpetua\'s counting. Kessler decides about him, or Perpetua does if you pay her first. Walk slow.', options: [{ text: '(Walk slow.)', exit: true }] },
-    in_ada: { text: '…She did? Then you\'re brave or you\'re stupid, and Kessler likes both. Walk slow, and don\'t say her name inside like it\'s a password.', options: [{ text: '(Walk slow.)', exit: true }] },
-    in_stare: { text: 'He holds it for three seconds, which is two more than most. "…Fine. Fine! Walk slow. Wren\'s still got you."', options: [{ text: '(Walk slow.)', exit: true }] },
+    in_ada: { text: '…She did? Then you\'re brave or you\'re stupid, and Kessler likes both. Walk slow, and leave her name out here with me.', options: [{ text: '(Walk slow.)', exit: true }] },
+    in_stare: { text: 'He holds it for three seconds. Most get one. "…Fine. Fine! Walk slow. Wren\'s still got you."', options: [{ text: '(Walk slow.)', exit: true }] },
   },
 };
 
@@ -87,7 +88,9 @@ export const d_rd_brindle: DialogueDef = {
 export const d_rd_kessler: DialogueDef = {
   id: 'd_rd_kessler', owner: 'npc_rd_01',
   start: [
-    { if: { flag: 'vasha_coup_agreed', eq: true }, node: 'intro_or_coup' },
+    // (not while Vasha is away at Shale's wells: she has to be here to walk in behind the player)
+    { if: { all: [{ flag: 'vasha_coup_agreed', eq: true }, { not: { all: [{ flag: 'tribute_day' }, { not: { flag: 'tribute_resolved' } }] } }] }, node: 'intro_or_coup' },
+    { if: { all: [{ flag: 'rd_kessler_met' }, { flag: 'tribute_resolved' }, { not: { knows: 'kessler_tribute_told' } }] }, node: 'tribute_after' },
     { if: HAVE_MAP, node: 'after' },
     { if: { flag: 'rd_kessler_met' }, node: 'again' },
     { node: 'intro' },
@@ -106,7 +109,7 @@ export const d_rd_kessler: DialogueDef = {
       ],
     },
     cut: {
-      text: '"The bunker." He doesn\'t blink. "The old man said that too, at the end, when Wren brought him in across a dog. \'Tell the bunker.\' Tell them what, I asked. He didn\'t have the water left to answer, so I gave him some, and he gave me a paper, and he walked west to die on your step." A pause. "Fair?"',
+      text: '"The bunker." He doesn\'t blink. "The old man said that too, at the end, when Wren brought him in across a dog. \'Tell the bunker.\' Tell them what, I asked. He didn\'t have the water left to answer, so I gave him some, and he gave me a paper, and in the morning he was gone. To die on your step, it turns out." A pause. "Fair?"',
       effects: [{ learn: 'kessler_met_stranger' }, { lead: 'l_kessler_stranger' }],
       options: [{ text: 'Fair. Tell me about the paper.', next: 'map', if: { not: HAVE_MAP } }, { text: 'What else?', next: 'menu' }],
     },
@@ -114,12 +117,19 @@ export const d_rd_kessler: DialogueDef = {
       text: 'Ask. I\'ll answer what\'s free. The rest has a price, like water.',
       again: 'What else? Free or priced, ask.',
       options: [
+        { id: 'kessler.cut.again', text: 'A man died at a door in the salt cut. He came through here first.', if: { all: [{ not: { seen: 'kessler.cut' } }, { not: { knows: 'kessler_met_stranger' } }] }, next: 'cut' },
         { id: 'kessler.map', text: 'The map he carried. I want it.', if: { all: [{ not: HAVE_MAP }, { any: [{ knows: 'kessler_has_map' }, { knows: 'kessler_map_seen' }, { knows: 'map_sold' }, { knows: 'kessler_met_stranger' }] }] }, next: 'map' },
         { id: 'kessler.teo', text: 'You\'re holding Teo Marsh.', if: { all: [{ knows: 'teo_prisoner' }, { not: { flag: 'teo_freed' } }] }, next: 'teo' },
-        { id: 'kessler.tribute', text: 'Tribute Day. What do you take from Shale?', if: { any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, next: 'tribute', once: true },
+        { id: 'kessler.tribute', text: 'Tribute Day. What do you take from Shale?', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'tribute_resolved' } }] }, next: 'tribute', once: true },
+        { id: 'kessler.valve', text: 'The outlet on your tank is a bad weld. A minute with a wrench, and it\'s all in the sand.', if: { knows: 'tank_valve' }, next: 'valve', once: true },
         { id: 'kessler.who', text: 'Who are the Rust Dogs?', next: 'who', once: true },
         { text: 'I\'ll come back.', exit: true },
       ],
+    },
+    valve: {
+      text: '"Is it." He sits quite still and does the sum: the tank, the camp, the days. "You had the minute," he says. "You could have had it any time since you walked in, and you\'re telling me over a table." He sends a boy running for the man who welds. Then he puts two full skins in front of you, one at a time. "Fair. I don\'t say thank you. I write it down."',
+      effects: [{ give: 'c_water', count: 2 }, { trust: { npc: 'npc_rd_01', by: 10 } }, { memory: { npc: 'npc_rd_01', tag: 'told_the_valve', valence: 15 } }, { xp: 25 }],
+      options: [{ text: 'What else?', next: 'menu' }],
     },
     map: {
       text: 'Water for a paper. He said the paper was worth more than my camp, and I believed him, because a dying man doesn\'t lie about prices. I can\'t read it. Nobody here can. Vasha wants to sell it to the Tollmen. The Tollmen have already asked, which is why I haven\'t.',
@@ -129,35 +139,36 @@ export const d_rd_kessler: DialogueDef = {
         { id: 'kessler.price', text: 'Name a price.', next: 'price' },
         { id: 'kessler.wager', text: 'Play you for it. Dust. My stake against the paper.', if: { any: [{ item: 'tolls', count: 20 }, { item: 'w_bolt308' }] }, next: 'wager' },
         { id: 'kessler.fear', text: 'The Tollmen know you have it. Pike reported him — "as per".', if: { knows: 'pike_reported' }, check: { skill: 'speech', dc: 45 }, next: 'fear', fail: 'fear_no', once: true },
-        { id: 'kessler.terms', text: 'Give it to me, and I\'ll carry your terms to Shale before Tribute Day.', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'rd_terms_carried' } }] }, check: { skill: 'speech', dc: 50, mods: [{ if: { knows: 'kessler_tribute_view' }, dc: -10, why: 'you know what he wants from Shale' }] }, next: 'terms', fail: 'terms_no', once: true },
+        { id: 'kessler.terms', text: 'Give it to me, and I\'ll carry your terms to Shale before Tribute Day.', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'rd_terms_carried' } }, { not: { flag: 'tribute_day' } }, { not: { flag: 'tribute_resolved' } }] }, check: { skill: 'speech', dc: 50, mods: [{ if: { knows: 'kessler_tribute_view' }, dc: -10, why: 'you know what he wants from Shale' }] }, next: 'terms', fail: 'terms_no', once: true },
+        { id: 'kessler.terms.now', text: 'Vasha is sitting on Shale\'s pump step. Give me the paper, and I\'ll carry your terms down there over her head.', if: { all: [{ flag: 'tribute_day' }, { not: { flag: 'rd_terms_carried' } }, { not: { flag: 'tribute_resolved' } }, { not: { seen: 'kessler.terms' } }] }, check: { skill: 'speech', dc: 50, mods: [{ if: { knows: 'kessler_tribute_view' }, dc: -10, why: 'you know what he wants from Shale' }] }, next: 'terms', fail: 'terms_no', once: true },
         { text: 'Let me think.', next: 'menu' },
       ],
     },
     price: {
       text: 'Eighty Tolls. Or the rifle on your back, if it\'s the bolt gun — Jack says the bolt gun shoots straight, and nothing here does.',
       options: [
-        { id: 'kessler.pay', text: '(Pay. 80 Tolls)', if: { item: 'tolls', count: 80 }, effects: [{ take: 'tolls', count: 80 }, ...MAP_EFFECTS('bought', 'You bought the stranger\'s map from Kessler for eighty Tolls.')], next: 'handover' },
-        { id: 'kessler.rifle', text: '(Hand over the bolt rifle.)', if: { item: 'w_bolt308' }, effects: [{ take: 'w_bolt308' }, ...MAP_EFFECTS('rifle', 'You traded Corin\'s bolt rifle to Kessler for the stranger\'s map.')], next: 'handover' },
+        { id: 'kessler.pay', text: '(Pay. 80 Tolls)', if: { item: 'tolls', count: 80 }, effects: [{ take: 'tolls', count: 80 }, ...MAP_EFFECTS('bought', 'I bought the stranger\'s map from Kessler for eighty Tolls.')], next: 'handover' },
+        { id: 'kessler.rifle', text: '(Hand over the bolt rifle.)', if: { item: 'w_bolt308' }, effects: [{ take: 'w_bolt308' }, ...MAP_EFFECTS('rifle', 'I traded Corin\'s bolt rifle to Kessler for the stranger\'s map.')], next: 'handover' },
         { text: 'Too much.', next: 'map' },
       ],
     },
     wager: {
       text: '"Fair." He clears the table with his forearm. "Twenty Tolls or the rifle, against the paper. First to thirty. I don\'t cheat; I don\'t need to."',
       options: [
-        { id: 'kessler.wager.tolls', text: '(Stake 20 Tolls.)', if: { item: 'tolls', count: 20 }, effects: [{ event: 'dust', data: { stake: 20, prize: { label: 'the stranger\'s map against twenty Tolls', win: MAP_EFFECTS('won', 'You won the stranger\'s map from Kessler at Dust.'), lose: [{ take: 'tolls', count: 20 }, { set: 'lost_to_kessler' }] } } }], exit: true },
-        { id: 'kessler.wager.rifle', text: '(Stake the bolt rifle.)', if: { item: 'w_bolt308' }, effects: [{ event: 'dust', data: { stake: 0, prize: { label: 'the stranger\'s map against the bolt rifle', win: MAP_EFFECTS('won', 'You won the stranger\'s map from Kessler at Dust.'), lose: [{ take: 'w_bolt308' }, { set: 'lost_to_kessler' }] } } }], exit: true },
+        { id: 'kessler.wager.tolls', text: '(Stake 20 Tolls.)', if: { item: 'tolls', count: 20 }, effects: [{ event: 'dust', data: { stake: 20, prize: { label: 'the stranger\'s map against twenty Tolls', win: MAP_EFFECTS('won', 'I won the stranger\'s map from Kessler at Dust.'), lose: [{ take: 'tolls', count: 20 }, { set: 'lost_to_kessler' }] } } }], exit: true },
+        { id: 'kessler.wager.rifle', text: '(Stake the bolt rifle.)', if: { item: 'w_bolt308' }, effects: [{ event: 'dust', data: { stake: 0, prize: { label: 'the stranger\'s map against the bolt rifle', win: MAP_EFFECTS('won', 'I won the stranger\'s map from Kessler at Dust.'), lose: [{ take: 'w_bolt308' }, { set: 'lost_to_kessler' }] } } }], exit: true },
         { text: 'On second thought.', next: 'map' },
       ],
     },
     fear: {
       text: 'He is quiet for a while. "…Then it\'s a stone in my boot, not a paper." He takes it from under the lamp and pushes it across. "Take it out of my camp. When they come asking, you were never here, and I never had it. Fair?"',
-      effects: [...MAP_EFFECTS('fear', 'Kessler gave you the map to be rid of it, once he knew the Tollmen were asking.'), { rep: { faction: 'rust_dogs', respect: 5 } }],
+      effects: [...MAP_EFFECTS('fear', 'Kessler gave me the map to be rid of it, once he knew the Tollmen were asking.'), { rep: { faction: 'rust_dogs', respect: 5 } }],
       options: [{ text: 'Fair.', next: 'handover' }],
     },
     fear_no: { text: '"Let them come. They\'ve come before." He puts a hand flat on the lamp. "Price is eighty."', options: [{ text: 'Name a price.', next: 'price' }, { text: 'Let me think.', next: 'menu' }] },
     terms: {
-      text: '"You\'d do that." He thinks about it the way he does everything, slowly and once. "Half what we took last time. Water, not drink. Vey hears it from you, not from Vasha\'s truck. If she pays, nobody dies, and you keep the paper." He slides it across. "If she doesn\'t, I\'ll know who talked."',
-      effects: [...MAP_EFFECTS('terms', 'Kessler gave you the map in exchange for carrying his tribute terms to Shale: half of last time, in water.'), { set: 'rd_terms_carried' }, { learn: 'tribute_terms' }, { rep: { faction: 'rust_dogs', respect: 5 } }],
+      text: '"You\'d do that." He thinks about it slowly, and once. "Half what we took last time. Water, not drink. Vey hears it from you, not from Vasha\'s truck. If she pays, nobody dies, and you keep the paper." He slides it across. "If she doesn\'t, I\'ll know who talked."',
+      effects: [...MAP_EFFECTS('terms', 'Kessler gave me the map in exchange for carrying his tribute terms to Shale: half of last time, in water.'), { set: 'rd_terms_carried' }, { learn: 'tribute_terms' }, { rep: { faction: 'rust_dogs', respect: 5 } }],
       options: [{ text: 'She\'ll hear it.', next: 'handover' }],
     },
     terms_no: { text: '"She wouldn\'t take terms from me. She won\'t take them from a stranger with my paper in their pocket." He almost smiles. "Price is eighty."', options: [{ text: 'Name a price.', next: 'price' }, { text: 'Let me think.', next: 'menu' }] },
@@ -169,8 +180,8 @@ export const d_rd_kessler: DialogueDef = {
       text: 'The trader. His partner\'s brother owed forty; he says it\'s not his debt. Debts are family here; it\'s how we\'ve lasted. Sixty with the keeping. Pay it, or make me a better offer, or talk to Perpetua — he counts for her, and she\'s fond.',
       effects: [{ learn: 'teo_seen' }, { learn: 'teo_price' }],
       options: [
-        { id: 'kessler.teo.pay', text: '(Pay his debt. 60 Tolls)', if: { item: 'tolls', count: 60 }, effects: [{ take: 'tolls', count: 60 }, { set: 'teo_freed' }, { set: 'teo_freed_paid' }, { decision: { id: 'teo_freed_paid', text: 'You paid Teo Marsh\'s debt to the Rust Dogs.' } }, { news: { tag: 'freed_teo', text: 'someone bought Teo Marsh out of the Dogs\' cage', valence: 15, size: 5, at: 'rustdogs' } }], next: 'teo_free' },
-        { id: 'kessler.teo.terms', text: 'A better offer: free him, and I carry your terms to Shale for Tribute Day.', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'rd_terms_carried' } }] }, check: { skill: 'speech', dc: 45 }, effects: [{ set: 'teo_freed' }, { set: 'rd_terms_carried' }, { learn: 'tribute_terms' }, { decision: { id: 'teo_freed_terms', text: 'Kessler freed Teo Marsh in exchange for your carrying his tribute terms to Shale.' } }, { news: { tag: 'freed_teo', text: 'the Dogs let Teo Marsh go', valence: 10, size: 4, at: 'rustdogs' } }], next: 'teo_free', fail: 'teo_no' },
+        { id: 'kessler.teo.pay', text: '(Pay his debt. 60 Tolls)', if: { item: 'tolls', count: 60 }, effects: [{ take: 'tolls', count: 60 }, { set: 'teo_freed' }, { set: 'teo_freed_paid' }, { decision: { id: 'teo_freed_paid', text: 'I paid Teo Marsh\'s debt to the Rust Dogs.' } }, { news: { tag: 'freed_teo', text: 'someone bought Teo Marsh out of the Dogs\' cage', valence: 15, size: 5, at: 'rustdogs' } }], next: 'teo_free' },
+        { id: 'kessler.teo.terms', text: 'A better offer: free him, and I carry your terms to Shale for Tribute Day.', if: { all: [{ any: [{ knows: 'tribute_due' }, { knows: 'shale_tribute' }] }, { not: { flag: 'rd_terms_carried' } }, { not: { flag: 'tribute_resolved' } }] }, check: { skill: 'speech', dc: 45 }, effects: [{ set: 'teo_freed' }, { set: 'rd_terms_carried' }, { learn: 'tribute_terms' }, { decision: { id: 'teo_freed_terms', text: 'Kessler freed Teo Marsh in exchange for my carrying his tribute terms to Shale.' } }, { news: { tag: 'freed_teo', text: 'the Dogs let Teo Marsh go', valence: 10, size: 4, at: 'rustdogs' } }], next: 'teo_free', fail: 'teo_no' },
         { text: 'Let me talk to him first.', next: 'menu' },
       ],
     },
@@ -179,22 +190,35 @@ export const d_rd_kessler: DialogueDef = {
     tribute: {
       text: 'Twice a year. Water, mostly; what Mags brews; a cow, when they had cows. They pay it and nobody dies. Vasha wants more and Vey wants to give nothing and I\'m the man in the middle who keeps a list of who I haven\'t robbed.',
       effects: [{ learn: 'kessler_tribute_view' }],
-      options: [{ id: 'kessler.tribute.fight', text: 'What if Shale fought this time?', next: 'tribute_fight', once: true }, { text: 'Noted.', next: 'menu' }],
+      options: [{ id: 'kessler.tribute.fight', text: 'What if Shale fought this time?', next: 'tribute_fight', once: true }, { text: 'And nobody dies. I see.', next: 'menu' }],
     },
-    tribute_fight: { text: '"Then I\'d lose Dogs, and they\'d lose a town, and Vasha would be chief by morning. And you\'d have done that." He looks at you. "Fair?"', effects: [{ learn: 'vasha_would_be_chief' }], options: [{ text: 'Noted.', next: 'menu' }] },
-    who: { text: '"Forty people the road dropped, under a road the sky dropped. We take the tithe; we don\'t take lives. That\'s mine. It\'s the only thing that is, and it\'s why Vasha counts."', effects: [{ learn: 'kessler_no_lives' }], options: [{ text: 'Noted.', next: 'menu' }] },
+    tribute_fight: { text: '"Then I\'d lose Dogs, and they\'d lose a town, and Vasha would be chief by morning. And you\'d have done that." He turns one hand over on the table. "Fair?"', effects: [{ learn: 'vasha_would_be_chief' }], options: [{ text: 'Fair.', next: 'menu' }] },
+    who: { text: '"Forty people the road dropped, under a road the sky dropped. We take the tithe; we don\'t take lives. That\'s mine. It\'s the only thing that is, and it\'s why Vasha counts."', effects: [{ learn: 'kessler_no_lives' }], options: [{ text: 'That\'s worth something.', next: 'menu' }] },
     again: { text: 'Back. Ask.', again: 'Sit, then. Or stand. You know the rule about prices.', options: [{ text: 'A few things.', next: 'menu' }] },
     after: { text: 'You\'ve got your paper. Don\'t read it here, and don\'t tell Vasha what it says if you ever find out.', again: '"Still in my camp?" He doesn\'t look up from the list. "Ask, then."', options: [{ text: 'A few things.', next: 'menu' }, { text: 'I\'ll be going.', exit: true }] },
     intro_or_coup: {
       text: [{ if: NIGHT, text: 'One lamp. The shotgun across his knees, where it always is. "Late," Kessler says. "Vasha sent you. She sends everyone, in the end."' }, { text: 'He looks at you, and then past you, to where Vasha stands by the fire. "Not yet, I think," he says, to nobody.' }],
       options: [
-        { id: 'kessler.coup.draw', text: '(Draw on him.)', if: NIGHT, effects: [{ set: 'rd_coup' }, { decision: { id: 'rd_coup', text: 'You went for Kessler in his hall, with Vasha behind you.' } }, { event: 'fight' }], exit: true },
-        { id: 'kessler.coup.warn', text: 'She did. I\'m telling you instead.', if: NIGHT, effects: [{ set: 'vasha_coup_agreed', value: false }, { set: 'warned_kessler' }, { trust: { npc: 'npc_rd_01', by: 20 }, }, { memory: { npc: 'npc_rd_02', tag: 'betrayed_coup', valence: -40, strength: 100 } }, { decision: { id: 'warned_kessler', text: 'You warned Kessler of Vasha\'s coup instead of carrying it out.' } }], next: 'warned' },
+        { id: 'kessler.coup.draw', text: '(Draw on him.)', if: NIGHT, effects: [{ set: 'rd_coup' }, { decision: { id: 'rd_coup', text: 'I went for Kessler in his hall, with Vasha behind me.' } }, { event: 'fight' }], exit: true },
+        { id: 'kessler.coup.warn', text: 'She did. I\'m telling you instead.', if: NIGHT, effects: [{ set: 'vasha_coup_agreed', value: false }, { set: 'warned_kessler' }, { trust: { npc: 'npc_rd_01', by: 20 }, }, { memory: { npc: 'npc_rd_02', tag: 'betrayed_coup', valence: -40, strength: 100 } }, { decision: { id: 'warned_kessler', text: 'I warned Kessler of Vasha\'s coup instead of carrying it out.' } }], next: 'warned' },
         { text: 'A few things.', next: 'menu' },
         { text: 'Not tonight.', exit: true },
       ],
     },
-    warned: { text: 'He doesn\'t reach for the gun. "Fair," he says, after a long time. "Then you\'ll want the paper, and I\'ll want her out of my camp, and we\'ll both get one of those." He gives you the map.', interject: [{ companion: ILYA, text: '"Right," Ilya says, when the coach door has shut behind you, and for once it sounds like he means only the one thing. "Let her wait for it."', effects: [I(5)] }], effects: [...MAP_EFFECTS('warned', 'Kessler gave you the map after you warned him of the coup.'), { rep: { faction: 'rust_dogs', respect: 10 } }], options: [{ text: '(Put it away.)', exit: true }] },
+    tribute_after: {
+      text: [
+        { if: { flag: 'tribute_outcome', eq: 'fought' }, text: '"You shot my collectors." He hasn\'t asked you to sit. "I\'d have done the same, at your price. But it\'s Dogs I had to dig for, so here\'s mine. You don\'t come in by the front again, and you don\'t tell anybody here that you\'re sorry. Fair?"' },
+        { if: { flag: 'tribute_zero' }, text: '"She came home with a cart of beer." He doesn\'t smile. "I\'ve had worse half-years and better guests. Fair."' },
+        { if: { flag: 'tribute_outcome', eq: 'sabotaged' }, text: '"Ten measures, on four backs. And my truck dead where it stood." His hand is flat on the table. "Vasha wants the name of every stranger who\'s been through this camp. It\'s a short list. I told her I\'d look at it." He looks at it. He looks at you. "I\'ve looked at it."' },
+        { if: { flag: 'tribute_outcome', eq: 'negotiated' }, text: '"Half. In water." It is written down already, and he turns the list round on the table so that you can see the line. "Vasha says you stood there and said it to her face. She tells it like a complaint. You kept your end, so I\'ll say it once: I won\'t forget who carried that."' },
+        { if: { flag: 'tribute_paid_by_you' }, text: '"Tolls." He has them in a tin in front of him. "Forty people here, and I sent out for water, and what came home was a tin of money. You can\'t drink it. We were a week short, and Shale wasn\'t." He puts the lid on. "I don\'t say you were wrong. I thought you\'d want the other half of the sum. Fair?"' },
+        { if: { flag: 'tribute_outcome', eq: 'uncollected' }, text: '"I didn\'t send anybody." He moves the lamp an inch. "Shale was hers. It was always hers, she had the face for it. Now I\'d have to send Lute, and Lute would thank them." A pause. "So they keep their water this half-year, and forty people here are drinking what comes off the deck when it rains. Fair?"' },
+        { text: '"Forty measures. Nobody died." He makes a small mark on the list beside it. "That\'s all I ever wanted out of a Tribute Day, and she comes home from it every time as if I\'d fed her sand."' },
+      ],
+      effects: [{ learn: 'kessler_tribute_told' }],
+      options: [{ text: 'A few things.', next: 'menu' }, { text: 'I\'ll be going.', exit: true }],
+    },
+    warned: { text: 'He doesn\'t reach for the gun. "Fair," he says, when he has finished with it. "Then you\'ll want the paper, and I\'ll want her out of my camp, and we\'ll both get one of those." He gives you the map.', interject: [{ companion: ILYA, text: '"Right," Ilya says, when the coach door has shut behind you, and for once it sounds like he means only the one thing. "Let her wait for it."', effects: [I(5)] }], effects: [...MAP_EFFECTS('warned', 'Kessler gave me the map after I warned him of the coup.'), { rep: { faction: 'rust_dogs', respect: 10 } }], options: [{ text: '(Put it away.)', exit: true }] },
   },
 };
 
@@ -206,13 +230,29 @@ export const d_rd_vasha: DialogueDef = {
     /** The booth's hand in Bridgeward once the season has closed (B3.12); at night she can be walked up to alone. */
     { if: { all: [{ at: 'md_bridgeward' }, { flag: 'bw_raid', eq: 'lost' }] }, node: 'bw_after' },
     { if: { at: 'md_bridgeward' }, node: 'bw_hand' },
-    { if: { all: [{ dead: 'npc_rd_01' }, { flag: 'rd_coup' }] }, node: 'after_coup' },
+    { if: { all: [{ dead: 'npc_rd_01' }, { flag: 'rd_coup' }, { not: { flag: 'rd_leader', eq: 'vasha' } }] }, node: 'after_coup' },
+    { if: { all: [{ flag: 'rd_leader', eq: 'vasha' }, { flag: 'tribute_opened' }, { flag: 'tribute_resolved' }, { not: { knows: 'vasha_tribute_told' } }] }, node: 'tribute_after' },
+    { if: { flag: 'rd_leader', eq: 'vasha' }, node: 'leads' },
     { if: { flag: 'warned_kessler' }, node: 'betrayed' },
     { if: { flag: 'vasha_coup_agreed', eq: true }, node: 'waiting' },
+    { if: { all: [{ flag: 'tribute_opened' }, { flag: 'tribute_resolved' }, { not: { knows: 'vasha_tribute_told' } }] }, node: 'tribute_after' },
     { if: { flag: 'rd_vasha_met' }, node: 'again' },
     { node: 'intro' },
   ],
   nodes: {
+    tribute_after: {
+      text: [
+        { if: { flag: 'tribute_outcome', eq: 'fought' }, text: '"Four." She has put herself where she can see the track to Shale. There are four cups set out on a crate, and one of them has something in it. "I picked them myself. Gant could read, did you know that? He was the only one." She drinks it. "Say your name for me again. I\'m going to need it."' },
+        { if: { flag: 'tribute_zero' }, text: '"{name}." She says it slowly, with her eyes shut, and it is perfect. "There. I say it sometimes, at night, so I won\'t lose it."' },
+        { if: { flag: 'tribute_retaliation_due' }, text: '"Somebody laid a hand on my truck." She walks round you once, slowly, looking at yours. "It was neat work. I\'ve been over every pair of hands in this camp, and there isn\'t a neat one here." She stops in front of you. "Those are clean."' },
+        { if: { flag: 'tribute_outcome', eq: 'negotiated' }, text: '"Twenty measures. He gave away the other twenty to be liked, and you carried the message." She is smiling. "I\'m not angry with you, salt cut. I\'ve put you on a list. He isn\'t the only one who can keep one."' },
+        { if: { flag: 'tribute_paid_by_you' }, text: '"I gave your Tolls to Gant to carry, and he bought a hat." She tilts her head. "You think you bought something as well. When you\'ve worked out what it was, come and tell me. I\'d like to know what I sold."' },
+        { text: '"She pays. She looks at that boy with the badge, and she pays." Vasha is in a good mood, and it is not good to stand near. "One of these days I won\'t ask her for water. I\'ll ask her for the boy, and we\'ll see what a town is worth."' },
+      ],
+      again: 'Something else? You\'ve got the look.',
+      effects: [{ set: 'rd_vasha_met' }, { learn: 'vasha_tribute_told' }, { learn: 'vasha_name' }],
+      options: [{ text: 'What do you want?', next: 'menu' }, { text: '(Leave.)', exit: true }],
+    },
     intro: {
       text: '{name}. I\'ve heard it twice already today; it\'s a good name for a grave. Vasha. I run the part of this camp that bleeds; Kessler keeps the list.',
       interject: [{ companion: ILYA, text: 'Ilya has stopped dead at the edge of the firelight, the rifle slung, and does not unsling it. "Kade," he says. She looks at him for a long, pleased moment. "Strand. You got old." He says nothing at all. Outside, later, without being asked: "Not in her camp. Not with her people round her. Right."' }],
@@ -242,7 +282,7 @@ export const d_rd_vasha: DialogueDef = {
     coup: {
       text: '"I want the hall. Tonight, after the fires. You go in; I come in behind you. What happens, happens. The paper\'s yours. The camp\'s mine. And Shale learns what tribute means when someone counts."',
       options: [
-        { id: 'vasha.coup.yes', text: 'Done.', effects: [{ set: 'vasha_coup_agreed' }, { decision: { id: 'vasha_coup_agreed', text: 'You agreed to help Vasha take the camp from Kessler.' } }], next: 'coup_yes' },
+        { id: 'vasha.coup.yes', text: 'Done.', effects: [{ set: 'vasha_coup_agreed' }, { decision: { id: 'vasha_coup_agreed', text: 'I agreed to help Vasha take the camp from Kessler.' } }], next: 'coup_yes' },
         { id: 'vasha.coup.no', text: 'No.', effects: [{ memory: { npc: 'npc_rd_02', tag: 'refused_coup', valence: -15 } }], next: 'coup_no' },
       ],
     },
@@ -252,16 +292,21 @@ export const d_rd_vasha: DialogueDef = {
     after_coup: {
       text: 'She steps over him without looking down and takes the paper from under the lamp. She holds it a moment, then holds it out. "A deal\'s a deal. I don\'t need to read it; I know what it says about me." Outside, the camp is very quiet.',
       interject: [{ companion: ILYA, text: 'Ilya watches her step over Kessler. "Right," he says, and for once it means only one thing, and the thing is not good.', effects: [I(-15)] }],
-      effects: [...MAP_EFFECTS('coup', 'Kessler died in his hall. Vasha leads the Rust Dogs and gave you the map.'), { set: 'rd_leader', value: 'vasha' }, { rep: { faction: 'rust_dogs', fear: 25 } }, { news: { tag: 'kessler_dead', text: 'Kessler of the Rust Dogs was killed in his own hall; Vasha Kade leads now', valence: -25, size: 8, at: 'rustdogs' } }],
+      effects: [...MAP_EFFECTS('coup', 'Kessler died in his hall. Vasha leads the Rust Dogs and gave me the map.'), { set: 'rd_leader', value: 'vasha' }, { rep: { faction: 'rust_dogs', fear: 25 } }, { news: { tag: 'kessler_dead', text: 'Kessler of the Rust Dogs was killed in his own hall; Vasha Kade leads now', valence: -25, size: 8, at: 'rustdogs' } }],
       options: [{ text: '(Take it.)', exit: true }],
     },
-    betrayed: { text: 'She looks at you the way she looks at the pens. "You told him." Nothing else. The thumb is on the safety.', again: 'She doesn\'t speak. The thumb hasn\'t moved.', options: [{ text: '(Leave.)', exit: true }] },
-    shale: { text: '"A well with people around it. I\'m going to take the well. The people can stay if they\'re useful."', effects: [{ learn: 'vasha_wants_shale' }], options: [{ text: 'Noted.', next: 'menu' }] },
-    kessler: { text: '"He keeps a list of who he hasn\'t robbed. I keep count of who\'s hungry. Guess which list is longer."', options: [{ text: 'Noted.', next: 'menu' }] },
+    leads: {
+      text: 'Vasha looks you over like something she has already paid for. "They ask me everything now," she says. "Where to sleep. Who owes who. He must have liked being asked." She doesn\'t sound as if she minds it either.',
+      again: '"Ask," says Vasha. "Everybody else does."',
+      options: [{ text: '(Leave.)', exit: true }],
+    },
+    betrayed: { text: 'You might be one of the pens. "You told him." Nothing else. You hear the safety go.', again: 'She doesn\'t speak. The thumb hasn\'t moved.', options: [{ text: '(Leave.)', exit: true }] },
+    shale: { text: '"A well with people around it. I\'m going to take the well. The people can stay if they\'re useful."', effects: [{ learn: 'vasha_wants_shale' }], options: [{ text: 'They might have a view on that.', next: 'menu' }] },
+    kessler: { text: '"He keeps a list of who he hasn\'t robbed. I keep count of who\'s hungry. Guess which list is longer."', options: [{ text: 'I can guess.', next: 'menu' }] },
     raid: {
-      text: '"The guild pays Kessler to leave the highway alone. The guild has never paid me." She looks east, where the wall is. "Four Dogs and me, at the verge, when you walk up to the gate. You start it. We finish it. The warehouse is ours, the road is yours, and the guild learns the Sallow has teeth." A beat. "Kessler won\'t know until it\'s done."',
+      text: '"The guild pays Kessler to leave the highway alone. The guild has never paid me." She looks up the highway, where the wall is. "Four Dogs and me, at the verge, when you walk up to the gate. You start it. We finish it. The warehouse is ours, the road is yours, and the guild learns the Sallow has teeth." A beat. "Kessler won\'t know until it\'s done."',
       options: [
-        { id: 'vasha.raid.yes', text: 'Done.', effects: [{ set: 'rd_raid_agreed' }, { decision: { id: 'rd_raid_agreed', text: 'You agreed to hit Tollhouse 9 with Vasha and four Dogs.' } }, { memory: { npc: 'npc_rd_02', tag: 'raid_agreed', valence: 15, strength: 80 } }, { lead: 'l_raid_plan' }], next: 'raid_yes' },
+        { id: 'vasha.raid.yes', text: 'Done.', effects: [{ set: 'rd_raid_agreed' }, { decision: { id: 'rd_raid_agreed', text: 'I agreed to hit Tollhouse 9 with Vasha and four Dogs.' } }, { memory: { npc: 'npc_rd_02', tag: 'raid_agreed', valence: 15, strength: 80 } }, { lead: 'l_raid_plan' }], next: 'raid_yes' },
         { id: 'vasha.raid.no', text: 'No. Too many of them.', effects: [{ memory: { npc: 'npc_rd_02', tag: 'refused_raid', valence: -5 } }], next: 'raid_no' },
       ],
     },
@@ -271,9 +316,10 @@ export const d_rd_vasha: DialogueDef = {
     // ---- Bridgeward, once the season has closed (B3.12): the booth's hand, waiting for the night the Dogs come back
     bw_hand: {
       text: [
-        { if: { inParty: ILYA }, text: 'Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet, the submachine gun on its strap and her thumb on the safety. She sees Ilya before she sees you, and is delighted. "Strand. And {name}. You\'ve both come all this way."' },
+        { if: { inParty: ILYA }, text: 'Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet and the submachine gun on its strap. She sees Ilya before she sees you, and is delighted. "Strand. And {name}. You\'ve both come all this way."' },
+        { if: { flag: 'tribute_zero' }, text: '"{name}." Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet. She has not had to think about it. "I asked you for that in front of a whole town, with nothing on my cart but beer. I told you I wanted it right. Is it right?"' },
         { if: { flag: 'rd_vasha_met' }, text: '"{name}." Vasha Kade, on the pavement by the toll booth, with a coil of new rope at her feet. "I said people who keep coming back end up staying. Here we both are."' },
-        { text: 'A woman on the pavement by the toll booth with a coil of new rope at her feet, a submachine gun on a strap and her thumb on its safety. "{name}," she says, as if she has been waiting all week to say it. "Vasha. Kade. I hold the rope here now."' },
+        { text: 'A woman on the pavement by the toll booth with a coil of new rope at her feet and a submachine gun on a strap. "{name}," she says, as if she has been waiting all week to say it. "Vasha. Kade. I hold the rope here now."' },
       ],
       again: 'Vasha, by the booth, the rope coiled at her feet. "Say it again," she says. "Your name."',
       effects: [{ set: 'rd_vasha_met' }, { learn: 'vasha_name' }, { learn: 'vasha_bw_seen' }],
@@ -282,19 +328,19 @@ export const d_rd_vasha: DialogueDef = {
         { id: 'vasha.bw.who', text: 'Who hired you?', next: 'bw_who', once: true },
         { id: 'vasha.bw.wren', text: 'Wren.', if: { flag: 'wren_joined' }, next: 'bw_wren', once: true },
         { id: 'vasha.bw.read', text: 'You\'ve read your own forecast, and you like it.', next: 'bw_read', once: true },
-        { id: 'vasha.bw.night', text: '(Wait until the Rustmouths have gone in, and walk up to the booth.)', if: { hour: { from: 0, to: 4 } }, effects: [{ set: 'vasha_cornered' }], next: 'cornered' },
+        { id: 'vasha.bw.night', text: '(Wait until the Rustmouths have gone in, and walk up to the booth.)', if: { all: [{ hour: { from: 0, to: 4 } }, { not: { flag: 'vasha_fate' } }] }, effects: [{ set: 'vasha_cornered' }], next: 'cornered' },
         bye,
       ],
     },
-    bw_who: { text: '"The woman in the clean coat. Tuesdays, ten to four." She means the house\'s agent at the booth. "House Vane holds the paper on this bridge, and the near end wants a hand on it when the Dogs come back for it. They will. It\'s written." She smiles. "I read it. I paid a guild factor in the Sallow a month\'s take to read it to me, and then I paid him again to read it twice."', effects: [{ learn: 'vasha_hired' }], options: [{ text: 'Noted.', next: 'bw_hand' }] },
-    bw_wren: { text: '"The scout." Something that is almost fondness. "BRIDGEWARD — A ROPE — THE SCOUT. Mine says EXECUTIONER. I like mine better than she\'ll like hers." She nudges the coil with her boot. "If it\'s written, somebody holds the pen. I\'d rather it was me than some Rustmouth who\'d make a mess of the knot."', effects: [{ learn: 'vasha_wren_line' }], interject: [{ companion: WREN, text: '"Hold it, then," Wren says, from behind you, flat. "See how long you can."' }], options: [{ text: 'Noted.', next: 'bw_hand' }] },
-    bw_read: { text: '"Everybody\'s somebody\'s forecast and doesn\'t know it. I know mine. That\'s the only difference between me and you." She tilts her head, interested. "Have you read yours, {name}? You have. I can see it on you. You didn\'t like it."', effects: [{ learn: 'vasha_read_hers' }], options: [{ text: 'Noted.', next: 'bw_hand' }] },
+    bw_who: { text: '"The woman in the clean coat. Tuesdays, ten to four." She means the house\'s agent at the booth. "House Vane holds the paper on this bridge, and the near end wants a hand on it when the Dogs come back for it. They will. It\'s written." She smiles. "I read it. I paid a guild factor in the Sallow a month\'s take to read it to me, and then I paid him again to read it twice."', effects: [{ learn: 'vasha_hired' }], options: [{ text: 'A month\'s take. For that.', next: 'bw_hand' }] },
+    bw_wren: { text: '"The scout." Something that is almost fondness. "BRIDGEWARD — A ROPE — THE SCOUT. Mine says EXECUTIONER. I like mine better than she\'ll like hers." She nudges the coil with her boot. "If it\'s written, somebody holds the pen. I\'d rather it was me than some Rustmouth who\'d make a mess of the knot."', effects: [{ learn: 'vasha_wren_line' }], interject: [{ companion: WREN, text: '"Hold it, then," Wren says, from behind you, flat. "See how long you can."' }], options: [{ text: '(Say nothing.)', next: 'bw_hand' }] },
+    bw_read: { text: '"Everybody\'s somebody\'s forecast and doesn\'t know it. I know mine. That\'s the only difference between me and you." She tilts her head, interested. "Have you read yours, {name}? You have. I can see it on you. You didn\'t like it."', effects: [{ learn: 'vasha_read_hers' }], options: [{ text: 'No. I didn\'t.', next: 'bw_hand' }] },
     bw_after: {
-      text: 'Vasha, on the booth\'s step, with the rope gone from her feet. She doesn\'t look up at the beam. "It was written," she says. "I only held it." She looks at you, pleased and, under the pleasure, listening. "Somebody has to."',
-      again: 'Vasha on the booth\'s step. She doesn\'t look up at the beam.',
+      text: 'Vasha, by the booth, with the rope gone from her feet. She doesn\'t look up at the beam. "It was written," she says. "I only held it." She is pleased and, under the pleasure, listening. "Somebody has to."',
+      again: 'Vasha by the booth. She doesn\'t look up at the beam.',
       interject: [{ companion: ILYA, text: 'Ilya says nothing at all. He looks at the beam, and then at her, and then at the street, and counts the Rustmouths in it under his breath, and gets to four, and stops.' }],
       options: [
-        { id: 'vasha.after.night', text: '(Wait until the Rustmouths have gone in, and walk up to the booth.)', if: { hour: { from: 0, to: 4 } }, effects: [{ set: 'vasha_cornered' }], next: 'cornered' },
+        { id: 'vasha.after.night', text: '(Wait until the Rustmouths have gone in, and walk up to the booth.)', if: { all: [{ hour: { from: 0, to: 4 } }, { not: { flag: 'vasha_fate' } }] }, effects: [{ set: 'vasha_cornered' }], next: 'cornered' },
         bye,
       ],
     },
@@ -302,10 +348,10 @@ export const d_rd_vasha: DialogueDef = {
     // ---- Ilya's hunt ends at the booth (U8; asleep until the Bridgeward raid sets `vasha_cornered`)
     cornered: {
       text: [
-        { if: { inParty: ILYA }, text: 'Her back is to the toll booth and her thumb is on the safety, and she is smiling. "Strand." She says it warmly. "You took your time. Eleven years. I\'d have come sooner."' },
-        { text: 'Her back is to the toll booth and her thumb is on the safety, and she is smiling. "{name}. I wondered which of you it would be."' },
+        { if: { inParty: ILYA }, text: 'Her back is to the toll booth, and you hear a safety go, and she is smiling. "Strand." She says it warmly. "You took your time. Eleven years. I\'d have come sooner."' },
+        { text: 'Her back is to the toll booth, and you hear a safety go, and she is smiling. "{name}. I wondered which of you it would be."' },
       ],
-      again: 'Vasha, the booth, the thumb on the safety. She is waiting to see what you are.',
+      again: 'Vasha, the booth, the smile. She is waiting to see what you are.',
       options: [
         { id: 'vasha.c.ilya', text: '(Let Ilya speak.)', if: { inParty: ILYA }, next: 'c_ilya' },
         { id: 'vasha.c.shoot', text: '(Shoot her.)', next: 'c_shot' },
@@ -340,11 +386,11 @@ export const d_rd_vasha: DialogueDef = {
     c_fires_anyway: {
       text: 'He lifts your hand off the rifle with his ruined one, gently, the way you move a branch out of a path. "Not your round to hold," he says. "Right." One round.',
       again: 'The booth. Ilya, not counting.',
-      effects: [{ set: 'vasha_fate', value: 'ilya' }, { set: 'vasha_dead' }, I(-5), { decision: { id: 'vasha_fate', text: 'Ilya Strand shot Vasha Kade at the Bridgeward booth, over your hand.' } }],
+      effects: [{ set: 'vasha_fate', value: 'ilya' }, { set: 'vasha_dead' }, I(-5), { decision: { id: 'vasha_fate', text: 'Ilya Strand shot Vasha Kade at the Bridgeward booth, over my hand.' } }],
       options: [{ text: '(Go.)', exit: true }],
     },
     c_carry: {
-      text: 'Ilya looks at your hand on the rifle for a long time. Then at her. "Every day," he tells her. "Every day you\'re alive you\'ll know what you were for." He lowers the rifle. "That\'s longer than a round. Right." Vasha doesn\'t move from the booth until you have both gone.',
+      text: 'Ilya looks at your hand on the rifle. Then at her. "Every day," he tells her. "Every day you\'re alive you\'ll know what you were for." He lowers the rifle. "That\'s longer than a round. Right." Vasha doesn\'t move from the booth until you have both gone.',
       again: 'Vasha, at the booth, not moving.',
       effects: [{ set: 'vasha_fate', value: 'spared_why' }, { decision: { id: 'vasha_fate', text: 'Vasha Kade read the city\'s letter at the booth, and Ilya let her live with it.' } }],
       options: [{ text: '(Go.)', exit: true }],
@@ -352,7 +398,7 @@ export const d_rd_vasha: DialogueDef = {
     c_stopped: {
       text: 'Ilya looks at your hand on the rifle, and at her, and at you, and something in his face shuts. "Without the why," he says. "For nothing." He takes your hand off the rifle and walks away along the deck after her, and doesn\'t look back, and Vasha laughs.',
       again: 'Nobody at the booth now. Ilya went the way she went.',
-      effects: [{ set: 'vasha_fate', value: 'spared' }, { leave: ILYA }, { set: 'ilya_left', value: 'spared' }, I(-30), { decision: { id: 'vasha_fate', text: 'You stopped Ilya\'s rifle and let Vasha Kade walk, without the why. Ilya went after her alone.' } }],
+      effects: [{ set: 'vasha_fate', value: 'spared' }, { leave: ILYA }, { set: 'ilya_left', value: 'spared' }, I(-30), { decision: { id: 'vasha_fate', text: 'I stopped Ilya\'s rifle and let Vasha Kade walk, without the why. Ilya went after her alone.' } }],
       options: [{ text: '(Go.)', exit: true }],
     },
     c_shot: {
@@ -362,14 +408,14 @@ export const d_rd_vasha: DialogueDef = {
       ],
       again: 'The booth, and what is against it.',
       interject: [{ companion: ILYA, text: '"You took it." Not angry, or not only. "I\'d have done it worse. Right."', effects: [I(-10)] }],
-      effects: [{ set: 'vasha_fate', value: 'player' }, { set: 'vasha_dead' }, { decision: { id: 'vasha_fate', text: 'You shot Vasha Kade at the Bridgeward booth.' } }],
+      effects: [{ set: 'vasha_fate', value: 'player' }, { set: 'vasha_dead' }, { decision: { id: 'vasha_fate', text: 'I shot Vasha Kade at the Bridgeward booth.' } }],
       options: [{ text: '(Go.)', exit: true }],
     },
     c_go: {
       text: '"Huh." She pushes off the booth. "Nobody\'s ever let me go. I\'ll have to work out what that\'s for." She walks off along the deck, slowly, so you can watch her do it.',
       again: 'The deck, empty the way she went.',
       interject: [{ companion: ILYA, text: 'Ilya watches her go. Then he walks after her, and you understand that you are not invited.' }],
-      effects: [{ set: 'vasha_fate', value: 'spared' }, { leave: ILYA }, { set: 'ilya_left', value: 'spared' }, { decision: { id: 'vasha_fate', text: 'You let Vasha Kade walk away from the Bridgeward booth.' } }],
+      effects: [{ set: 'vasha_fate', value: 'spared' }, { leave: ILYA }, { set: 'ilya_left', value: 'spared' }, { decision: { id: 'vasha_fate', text: 'I let Vasha Kade walk away from the Bridgeward booth.' } }],
       options: [{ text: '(Go.)', exit: true }],
     },
   },
@@ -393,6 +439,7 @@ export const d_rd_wren: DialogueDef = {
     { if: { all: [{ flag: 'wren_joined' }, { any: [W_SOLD, W_BLOCK] }] }, node: 'gone_away' },
     { if: { flag: 'wren_joined' }, node: 'waiting' },
     { if: { all: [{ flag: 'wren_deal' }, NIGHT, { not: HAVE_MAP }] }, node: 'steal_now' },
+    { if: { all: [{ flag: 'wren_deal' }, HAVE_MAP] }, node: 'deal_off' },
     { if: { flag: 'wren_deal' }, node: 'deal_wait' },
     { if: { flag: 'rd_wren_met' }, node: 'again' },
     { node: 'intro' },
@@ -404,15 +451,18 @@ export const d_rd_wren: DialogueDef = {
       options: [{ text: 'What did he say?', next: 'said' }, { text: 'You brought him in?', next: 'brought' }],
     },
     said: { text: '"That he\'d been shot by people who were paid to shoot him, and that he\'d rather give the paper to a thief than to a bank. He meant Kessler. He meant it as a compliment."', effects: [{ learn: 'wren_found_stranger' }, { lead: 'l_wren_found' }], options: [{ text: 'You brought him in?', next: 'brought' }, { text: 'More.', next: 'menu' }] },
-    brought: { text: '"Across a dog. He weighed nothing." She looks west. "I wanted to let him go east, where he was pointed. Kessler wanted the paper. Kessler got the paper, the old man got water, and he walked west to die on your step. Everybody got what they wanted. That\'s the camp."', effects: [{ learn: 'wren_wanted_release' }, { trust: { npc: 'npc_rd_03', by: 5 } }], options: [{ text: 'More.', next: 'menu' }] },
+    brought: { text: '"Across a dog. He weighed nothing." She looks down the track. "I wanted to let him go on, where he was pointed. Kessler wanted the paper. Kessler got the paper, the old man got water, and in the morning he was gone. Everybody got what they wanted. That\'s the camp."', effects: [{ learn: 'wren_wanted_release' }, { trust: { npc: 'npc_rd_03', by: 5 } }], options: [{ text: 'More.', next: 'menu' }] },
     again: { text: 'Skyline. — What?', again: 'West track\'s quiet. What?', options: [{ text: 'A few things.', next: 'menu' }] },
     menu: {
       text: 'Ask. Quietly.',
       again: 'What else. Keep it low.',
       options: [
         { id: 'wren.map', text: 'The paper. I want it. Help me.', if: { all: [{ not: HAVE_MAP }, { any: [{ knows: 'kessler_has_map' }, { knows: 'kessler_met_stranger' }] }, { not: { flag: 'wren_deal' } }] }, next: 'steal' },
-        { id: 'wren.exodus', text: 'Come to Shale. You and whoever follows you. Sheriff Vey will take you in, under her law.', if: { all: [{ flag: 'shale_exodus_ok' }, { not: { flag: 'wren_exodus' } }] }, next: 'exodus' },
+        { id: 'wren.exodus', text: 'Come to Shale. You and whoever follows you. Sheriff Vey will take you in, under her law.', if: { all: [{ flag: 'shale_exodus_ok' }, { not: { flag: 'wren_exodus' } }, { not: HAVE_MAP }] }, next: 'exodus' },
+        { id: 'wren.exodus.late', text: 'Come to Shale. You and whoever follows you. Sheriff Vey will take you in, under her law.', if: { all: [{ flag: 'shale_exodus_ok' }, { not: { flag: 'wren_exodus' } }, HAVE_MAP] }, next: 'exodus_late' },
         { id: 'wren.girl', text: 'Brindle says you\'re leaving.', if: { knows: 'wren_leaving' }, next: 'leaving', once: true },
+        // (the paper came some other way: she still wants out, and she need not have stolen anything for it)
+        { id: 'wren.come', text: 'You want to be gone from here. Walk with me.', if: { all: [HAVE_MAP, { any: [{ knows: 'wren_wants_out' }, { knows: 'wren_leaving' }, { knows: 'wren_wanted_release' }] }] }, next: 'come' },
         { id: 'wren.page', text: 'Did he have anything else on him? Besides the map.', if: { knows: 'wren_found_stranger' }, check: { skill: 'speech', dc: 40, mods: [{ if: { trust: { npc: 'npc_rd_03', gte: 5 } }, dc: -10, why: 'she has decided you are all right' }] }, next: 'page', fail: 'page_no', once: true },
         bye,
       ],
@@ -420,7 +470,7 @@ export const d_rd_wren: DialogueDef = {
     steal: {
       text: '"…You want me to lift it out of Kessler\'s coach." A long look at the west track. "I\'ll do it. Tonight. The price is you: when you leave, I leave with you, and you don\'t ask about the girl until I tell you."',
       options: [
-        { id: 'wren.steal.yes', text: 'Deal.', effects: [{ set: 'wren_deal' }, { decision: { id: 'wren_steal_deal', text: 'Wren agreed to steal the map for you, for a place at your side when you leave.' } }], next: 'steal_yes' },
+        { id: 'wren.steal.yes', text: 'Deal.', effects: [{ set: 'wren_deal' }, { decision: { id: 'wren_steal_deal', text: 'Wren agreed to steal the map for me, for a place at my side when I leave.' } }], next: 'steal_yes' },
         { id: 'wren.steal.girl', text: 'What girl?', effects: [{ trust: { npc: 'npc_rd_03', by: -5 } }], next: 'girl' },
         { text: 'No.', next: 'menu' },
       ],
@@ -428,22 +478,50 @@ export const d_rd_wren: DialogueDef = {
     steal_yes: { text: '"After the fires. Find me here. Don\'t be near the hall."', options: [{ text: '(Nod.)', exit: true }] },
     girl: { text: '"That\'s asking." She goes back to watching the road, and the conversation is over for now.', options: [{ text: '(Leave it.)', next: 'menu' }] },
     deal_wait: { text: 'After the fires. Not before.', again: 'Still not after the fires. Go and be seen somewhere else.', options: [{ text: '(Wait.)', exit: true }] },
+    deal_off: {
+      text: '"You got it yourself." Wren has worked out the shape of the paper under your coat before you\'ve stopped walking. "I had the night picked. So I\'ve nothing to sell you."',
+      again: 'She has gone back to the track. "Still nothing to sell," she says.',
+      options: [
+        { id: 'wren.off.stands', text: 'The price was me. It stands. When I leave, you leave.', effects: [{ trust: { npc: 'npc_rd_03', by: 10 } }], next: 'come_yes' },
+        { id: 'wren.off.ask', text: 'I had some questions first.', next: 'menu', repeat: true },
+        { text: '(Leave it.)', exit: true },
+      ],
+    },
+    come: {
+      text: '"You\'ve got the paper. You don\'t need a thief." She says it to the track. "If I go, I go tonight, and nobody here hears it from you. And you don\'t ask about the girl until I tell you. That\'s the price."',
+      again: 'She waits, with her eyes on the track. "I told you the price," she says.',
+      options: [
+        { id: 'wren.come.yes', text: 'Deal.', next: 'come_yes' },
+        { id: 'wren.come.girl', text: 'What girl?', effects: [{ trust: { npc: 'npc_rd_03', by: -5 } }], next: 'girl', once: true },
+        { text: 'Not yet.', next: 'menu' },
+      ],
+    },
+    come_yes: {
+      text: 'She looks along the track once, both ways, the way other people lock a door. Her pack is behind the pier, and from the dust on it, it has been there for weeks. "Somebody counts heads at breakfast," she says. "Let\'s be a long way off by breakfast."',
+      effects: [{ join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 5 } }, { xp: 40 }, { decision: { id: 'wren_came', text: 'Wren Calloway walked away from the overpass with me. The price was not to ask about the girl.' } }],
+      options: [{ text: 'Let\'s go.', exit: true }],
+    },
     steal_now: {
       text: '"Wait here. Watch the road for me — it\'s the one thing nobody else does." She is gone an hour, and comes back with the paper and no expression at all. "Kessler sleeps like a man with a list. Let\'s go, before he reads it."',
-      effects: [...MAP_EFFECTS('stolen', 'Wren stole the stranger\'s map from Kessler\'s hall. She leaves with you.'), { time: 60 }, { join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 10 } }, { news: { tag: 'map_stolen', text: 'something was taken from Kessler\'s coach in the night', valence: -10, size: 4, at: 'rustdogs' } }, { memory: { npc: 'npc_rd_01', tag: 'map_vanished', valence: -20, strength: 80 } }],
+      effects: [...MAP_EFFECTS('stolen', 'Wren stole the stranger\'s map from Kessler\'s hall. She leaves with me.'), { time: 60 }, { join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 10 } }, { news: { tag: 'map_stolen', text: 'something was taken from Kessler\'s coach in the night', valence: -10, size: 4, at: 'rustdogs' } }, { memory: { npc: 'npc_rd_01', tag: 'map_vanished', valence: -20, strength: 80 } }],
       options: [{ text: 'Let\'s go.', exit: true }],
     },
     exodus: {
       text: '"…She said that." Wren is very still. "If it\'s true, I bring Brindle, and Sprat, and whoever else is tired of sleeping under a road, and the paper, and Kessler keeps his list and his camp. Tonight. If it isn\'t true, I\'ll know, and so will Vey."',
-      effects: [...MAP_EFFECTS('exodus', 'Wren took the map and her people to Shale on your word that the sheriff would have them.'), { set: 'wren_exodus' }, { join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 15 } }, { news: { tag: 'dogs_exodus', text: 'some of the Rust Dogs walked into Shale and asked for the sheriff', valence: 10, size: 7, at: 'shale' } }],
+      effects: [...MAP_EFFECTS('exodus', 'Wren took the map and her people to Shale on my word that the sheriff would have them.'), { set: 'wren_exodus' }, { join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 15 } }, { news: { tag: 'dogs_exodus', text: 'some of the Rust Dogs walked into Shale and asked for the sheriff', valence: 10, size: 7, at: 'shale' } }],
       options: [{ text: 'It\'s true.', exit: true }],
     },
-    leaving: { text: '"Brindle talks." Not angry. "Everyone\'s leaving; most people just do it by dying. I\'d rather walk." She doesn\'t say where.', effects: [{ learn: 'wren_wants_out' }], options: [{ text: 'Noted.', next: 'menu' }] },
+    exodus_late: {
+      text: '"…She said that." Wren is very still. "If it\'s true, I bring Brindle, and Sprat, and whoever else is tired of sleeping under a road, and whoever\'s left can keep the list and the camp. Tonight. If it isn\'t true, I\'ll know, and so will Vey."',
+      effects: [{ set: 'wren_exodus' }, { xp: 60 }, { decision: { id: 'dogs_exodus', text: 'Wren took her people to Shale on my word that the sheriff would have them.' } }, { join: 'npc_rd_03' }, { set: 'wren_joined' }, { approval: { companion: 'npc_rd_03', by: 15 } }, { news: { tag: 'dogs_exodus', text: 'some of the Rust Dogs walked into Shale and asked for the sheriff', valence: 10, size: 7, at: 'shale' } }],
+      options: [{ text: 'It\'s true.', exit: true }],
+    },
+    leaving: { text: '"Brindle talks." Not angry. "Everyone\'s leaving; most people just do it by dying. I\'d rather walk." She doesn\'t say where.', effects: [{ learn: 'wren_wants_out' }], options: [{ text: '(Don\'t ask.)', next: 'menu' }] },
     page: { text: 'She takes a folded page from inside her hood: a leaf torn from a notebook, the same tight marks. "He was tearing it up to burn it when I found him. This one he dropped. I can\'t read it. Can you?"', effects: [{ give: 'k_notebook_page' }, { learn: 'wren_page' }, { lead: 'l_wren_page' }], options: [{ text: 'Not yet.', next: 'menu' }] },
-    page_no: { text: '"A waterskin and a bad hip." She isn\'t going to say more today.', options: [{ text: 'Noted.', next: 'menu' }] },
+    page_no: { text: '"A waterskin and a bad hip." She isn\'t going to say more today.', options: [{ text: '(Let it lie.)', next: 'menu' }] },
     party: {
       text: [{ if: { at: 'md_bridgeward' }, text: 'She has stopped on the pavement across from the boarded garage and is not looking at it. "Dogs had that." It is all she says for a while. "I was six. Perpetua carried me down the stair the night the Rustmouths took the bridge, and Kessler carried the cache key, and Kibet stayed because of his knees." She looks at it now. "He\'s still in there. I can smell the stove."' }, { text: '"Two riders, no dust." She means: nothing to report. "Where next?"' }],
-      again: 'She is watching the road behind you, the way she does.',
+      again: 'She is watching the road behind you.',
       options: [
         { id: 'wren.haunt', text: 'Show me the garage.', if: { all: [{ at: 'md_bridgeward' }, { not: { knows: 'bw_wren_haunt' } }] }, next: 'haunt' },
         { id: 'wren.p.tower', text: 'The girl at the tower. What she said.', if: { all: [{ knows: 'bw_wren_foretold' }, { not: { flag: 'wren_s3' } }, { not: { seen: 'wren.p.tower' } }] }, next: 'p_tower' },
@@ -462,9 +540,9 @@ export const d_rd_wren: DialogueDef = {
     // ---------------------------------------------------------------- at a fire (U8)
     camp: {
       text: [
-        { if: { approval: { companion: WREN, lte: 4 } }, text: 'Wren sits on the far side of the fire with her back half turned to you, watching the dark. With Wren that is a whole sentence.' },
-        { if: W_PAST_ROPE, text: 'She sits this side of the fire, close enough to share it. "Wind\'s dropping. Nobody on the track." For once she sounds as if she isn\'t waiting for anyone.' },
-        { text: 'She sits where she can see past the fire, never into it. "Fire blinds you for an hour after. Sit this side."' },
+        { if: { approval: { companion: WREN, lte: 4 } }, text: 'Wren keeps to the far side of the fire with her back half turned to you, watching the dark. With Wren that is a whole sentence.' },
+        { if: W_PAST_ROPE, text: 'She has come round to this side of the fire, close enough to share it. "Wind\'s dropping. Nobody on the track." For once she sounds as if she isn\'t waiting for anyone.' },
+        { text: 'She keeps where she can see past the fire, never into it. "Fire blinds you for an hour after. Sit this side."' },
       ],
       again: 'Wren has moved round the fire so she can see the dark, and waits.',
       options: [
@@ -504,7 +582,7 @@ export const d_rd_wren: DialogueDef = {
       options: [{ id: 'wren.s1.on', text: 'Go on.', next: 's1_block' }],
     },
     s1_block: {
-      text: '"There\'s a block at Ninebridge where the guild sells paper on people. Debt. Whoever holds the paper holds the person, till it clears." She flicks the burr into the fire. "Our brother signed for a bike and rode it east. The paper didn\'t care who signed. It went to her."',
+      text: '"There\'s a block at Ninebridge where the guild sells paper on people. Debt. Whoever holds the paper holds the person, till it clears." She flicks the burr into the fire. "Our brother signed for a bike and rode off on it. The paper didn\'t care who signed. It went to her."',
       again: 'She is watching the fire take the burr.',
       effects: [{ learn: 'wren_told_girl' }],
       options: [
@@ -515,7 +593,7 @@ export const d_rd_wren: DialogueDef = {
       ],
     },
     s1_why: {
-      text: '"Nineteen Tolls." She shows you a twist of cloth with coins in it. "The block opens at sixty. And a Dog who walks onto the guild\'s bridge is a Dog the guild sells next." She puts the cloth away. "You\'re going east anyway. The old man\'s road goes over that bridge."',
+      text: '"Nineteen Tolls." She shows you a twist of cloth with coins in it. "The block opens at sixty. And a Dog who walks onto the guild\'s bridge is a Dog the guild sells next." She puts the cloth away. "You\'re going that way anyway. The old man\'s road goes over that bridge."',
       again: 'The twist of cloth is back inside her jacket.',
       options: [
         { id: 'wren.s1.promise2', text: 'Then we buy her paper back. I promise you.', effects: W_PROMISE, next: 's1_promise' },
@@ -523,9 +601,9 @@ export const d_rd_wren: DialogueDef = {
         { id: 'wren.s1.cold2', text: 'That\'s your debt, not mine.', effects: [W(-5)], next: 's1_cold' },
       ],
     },
-    s1_promise: { text: '"Don\'t — " She stops herself. "Don\'t say it unless it\'s true. I keep mine to the letter. I hold people to theirs the same way, and I don\'t let go." She looks at you over the fire for a long time. "…Fine. It\'s said."', again: '"It\'s said," Wren repeats, to the fire, as if filing it.', options: [rest] },
-    s1_honest: { text: '"Good." Something in her shoulders lets go a notch. "Everybody promises. Kessler promised. Nobody\'s ever told me what they could pay for before." She gets up to walk the edge of the light. "Stand at the block, then. That\'s plenty."', again: 'She is walking the edge of the firelight, the way she does.', options: [rest] },
-    s1_cold: { text: '"No," she agrees, which is worse than an argument. "It isn\'t." She goes back to watching the dark past the fire, and you get nothing else from her tonight.', again: 'Her back, and the dark.', options: [rest] },
+    s1_promise: { text: '"Don\'t — " She stops herself. "Don\'t say it unless it\'s true. I keep mine to the letter. I hold people to theirs the same way, and I don\'t let go." The fire has settled a little by the time she goes on. "…Fine. It\'s said."', again: '"It\'s said," Wren repeats, to the fire, as if filing it.', options: [rest] },
+    s1_honest: { text: '"Good." Something in her shoulders lets go a notch. "Everybody promises. Kessler promised. Nobody\'s ever told me what they could pay for before." She gets up to walk the edge of the light. "Stand at the block, then. That\'s plenty."', again: 'She is walking the edge of the firelight.', options: [rest] },
+    s1_cold: { text: '"No," she agrees, and you would rather she had argued. "It isn\'t." She goes back to watching the dark past the fire, and you get nothing else from her tonight.', again: 'Her back, and the dark.', options: [rest] },
 
     // stage 2 — the block (Ninebridge, the girl freed)
     s2: {
@@ -537,7 +615,7 @@ export const d_rd_wren: DialogueDef = {
     s2p: {
       text: '"You said it." She has a scrap of paper and is tearing it in four, without looking. "Then you did it. To the letter." She feeds the pieces to the fire one at a time. "I don\'t know what to do with that yet. I\'ll work it out."',
       again: 'The last of the four pieces curls up in the fire.',
-      effects: [{ set: 'wren_s2' }, W(10), { decision: { id: 'wren_promise_kept', text: 'You kept your promise to Wren at the Ninebridge block, to the letter.' } }],
+      effects: [{ set: 'wren_s2' }, W(10), { decision: { id: 'wren_promise_kept', text: 'I kept my promise to Wren at the Ninebridge block, to the letter.' } }],
       options: [{ id: 'wren.s2p.how', text: 'How did you lose her?', next: 's2_burn' }],
     },
     s2_burn: {
@@ -546,14 +624,14 @@ export const d_rd_wren: DialogueDef = {
       effects: [{ learn: 'wren_burn_story' }],
       options: [
         { id: 'wren.s2.feed', text: 'You went scouting to feed her.', next: 's2_true' },
-        { id: 'wren.s2.west', text: 'She said she was going west. To Shale.', next: 's2_west' },
+        { id: 'wren.s2.west', text: 'She said she was going down to Shale.', next: 's2_west' },
       ],
     },
     s2_true: {
       text: '"That\'s the story." She says it without heat. "The true one is I wanted out of the Flats more than I wanted to keep her, and Kessler was out." She looks at the fire. "I don\'t say it twice."',
       again: 'She has said it once.',
       effects: [{ learn: 'wren_left_for_out' }, { trust: { npc: WREN, by: 5 } }],
-      options: [{ id: 'wren.s2.west2', text: 'She said she was going west. To Shale.', next: 's2_west' }],
+      options: [{ id: 'wren.s2.west2', text: 'She said she was going down to Shale.', next: 's2_west' }],
     },
     s2_west: {
       text: '"Where there might be — " She doesn\'t finish it. "Shale. Brindle\'s there. Vey\'s there. Doors that lock from the inside." She thinks. "She told me to come and buy her myself. You did it instead."',
@@ -564,7 +642,7 @@ export const d_rd_wren: DialogueDef = {
         { id: 'wren.s2.owe', text: 'Then you owe me.', effects: [W(-5)], next: 's2_owe' },
       ],
     },
-    s2_go: { text: '"No." Kind, and certain. "She doesn\'t want me yet. She wants a door that locks from her side, and a year of nobody owning anything of hers." She looks east. "And the old man\'s road isn\'t walked. I\'ll go to Shale when it is."', again: 'She is looking east.', options: [rest] },
+    s2_go: { text: '"No." Kind, and certain. "She doesn\'t want me yet. She wants a door that locks from her side, and a year of nobody owning anything of hers." She looks up the road. "And the old man\'s road isn\'t walked. I\'ll go to Shale when it is."', again: 'She is looking up the road.', options: [rest] },
     s2_stay: { text: '"Then I stay." Just that. She settles a little nearer the fire than she usually sits.', again: 'She is nearer the fire than usual.', options: [rest] },
     s2_owe: { text: '"I know what I owe." Flat. "You didn\'t need to say it out loud. Now it\'s a number." She turns away from the fire.', again: 'Her back, and the dark.', options: [rest] },
 
@@ -572,23 +650,23 @@ export const d_rd_wren: DialogueDef = {
     s3: {
       text: [
         { if: { flag: 'wren_heard_rope' }, text: '"I heard her." She doesn\'t look up. "Calloway. Wren. Bridgeward. The rope. Before the Long Night." She says it in the girl\'s flat voice, exactly, the way she says a route back to herself to keep it.' },
-        { text: 'You tell her what the girl at the tower said, all of it, in the order it was said. She listens the way she listens to a road: once, all the way through, and then it\'s hers. "The rope," she says. "Before the Long Night."' },
+        { text: 'You tell her what the girl at the tower said, all of it, in the order it was said. She listens as she would to a road: once, all the way through, and then it\'s hers. "The rope," she says. "Before the Long Night."' },
       ],
-      again: 'She says the line again under her breath, the way she says a road to keep it.',
+      again: 'She says the line again under her breath, to keep it.',
       effects: [...OPEN_ROPE, { learn: 'wren_knows_rope' }, { set: 'wren_s3' }],
       options: [{ id: 'wren.s3.on', text: 'What do you want to do?', next: 's3_bridge' }],
     },
     s3_bridge: {
-      text: '"Take it." No pause at all. "The bridge. Kessler said the Dogs would go back for it when they were a crew again; it\'s on that garage wall in a six-year-old\'s burning." She looks at you. "The city wants a Dog hanging off that booth by the Long Night. I want the Dogs on that bridge on a night I pick. Same bridge. Different rope." A beat. "I\'m asking you to stand there."',
+      text: '"Take it." No pause at all. "The bridge. Kessler said the Dogs would go back for it when they were a crew again; it\'s on that garage wall in a six-year-old\'s burning. The city wants a Dog hanging off that booth by the Long Night. I want the Dogs on that bridge on a night I pick. Same bridge. Different rope." A beat. "I\'m asking you to stand there."',
       again: '"I\'m asking," she says again, and waits.',
       options: [
         { id: 'wren.s3.take', text: 'Then we take it. On a night we pick, not the one it wrote.', effects: W_RAID, next: 's3_take' },
-        { id: 'wren.s3.down', text: 'Don\'t. That\'s the rope\'s road, and you know it.', check: { skill: 'speech', dc: 50, mods: [{ if: { flag: 'bw_three_crews' }, dc: -15, why: 'the chain is split three ways already: there is nothing left to take' }, { if: wApp(60), dc: -10, why: 'she trusts you further than she trusts the city' }] }, effects: [{ set: 'wren_bridge', value: 'stood_down' }, { decision: { id: 'wren_bridge_down', text: 'You talked Wren off the bridge the city wrote for her.' } }], next: 's3_down', fail: 's3_down_no' },
+        { id: 'wren.s3.down', text: 'Don\'t. That\'s the rope\'s road, and you know it.', check: { skill: 'speech', dc: 50, mods: [{ if: { flag: 'bw_three_crews' }, dc: -15, why: 'the chain is split three ways already: there is nothing left to take' }, { if: wApp(60), dc: -10, why: 'she trusts you further than she trusts the city' }] }, effects: [{ set: 'wren_bridge', value: 'stood_down' }, { decision: { id: 'wren_bridge_down', text: 'I talked Wren off the bridge the city wrote for her.' } }], next: 's3_down', fail: 's3_down_no' },
         { id: 'wren.s3.yours', text: 'It\'s your name. Your call.', next: 's3_yours' },
       ],
     },
     s3_take: { text: '"Good." She lets out a breath she has been holding since the tower. "Not yet. When the chain\'s worth taking and the Rustmouths are looking the other way. I\'ll know the night. So will you."', again: 'She is already counting nights.', options: [rest] },
-    s3_down: { text: 'She is quiet for a long time. "If I don\'t go," she says, "it isn\'t my bridge. It\'s just a bridge." She tests that the way she tests a plank before she puts her weight on it. It holds. "Fine. The Dogs stay a crew in the Sallow. Somebody else can be the example." She doesn\'t thank you. She does sit closer.', again: 'She is sitting closer than she was.', options: [rest] },
+    s3_down: { text: 'She is quiet. "If I don\'t go," she says, "it isn\'t my bridge. It\'s just a bridge." She tries her weight on that. It holds. "Fine. The Dogs stay a crew in the Sallow. Somebody else can be the example." She doesn\'t thank you. She does sit closer.', again: 'She is sitting closer than she was.', options: [rest] },
     s3_down_no: {
       text: '"No." Not angry. "You\'re asking me to let it be the city\'s bridge. I\'ve been letting things be other people\'s since I was six." She waits. "With you or without you."',
       again: '"With you or without you," she says again.',
@@ -598,7 +676,7 @@ export const d_rd_wren: DialogueDef = {
       ],
     },
     s3_yours: {
-      text: '"It is." She seems surprised to be handed it. "Then it\'s the bridge." She looks at you. "Will you be there?"',
+      text: '"It is." She seems surprised to be handed it. "Then it\'s the bridge." And after it, quicker: "Will you be there?"',
       again: '"Will you be there?" she asks again.',
       options: [
         { id: 'wren.s3.with2', text: 'I\'ll be there.', effects: W_RAID, next: 's3_take' },
@@ -623,7 +701,7 @@ export const d_rd_wren: DialogueDef = {
         { if: { flag: 'wren_rom', eq: 'roof' }, text: '"I slept." She says it like a sighting, and then, because it\'s you: "No rope. Nothing in it at all. First time since I was twelve."' },
         { text: '"I slept." She says it like a sighting. "All night. I don\'t, usually. There\'s a thing I see when I sleep, and it wasn\'t there."' },
       ],
-      again: 'She keeps checking for it, the way you check a pocket.',
+      again: 'She keeps checking for it, like a pocket.',
       effects: [{ set: 'wren_s4' }, { learn: 'wren_slept' }],
       options: [{ id: 'wren.s4.after', text: 'What will you do, after all this?', next: 's4_after' }],
     },
@@ -640,7 +718,7 @@ export const d_rd_wren: DialogueDef = {
     s4_shale: { text: '"Shale." She rubs out the bridge with her boot. "I\'ll knock. She can open it or not. That\'s hers."', again: 'Only the road and the town are left in the dirt.', options: [rest] },
     s4_bridge: { text: '"Somebody has to keep the count." She rubs out the town, then, after a moment, draws it back in, smaller. "I\'ll send for her. She can say no."', again: 'The bridge, and a small town beside it, in the dirt.', options: [rest] },
     s4_road: { text: '"The road." She looks at you a while. "When it\'s walked, I\'ll go and knock on a door in Shale. Till then — " She doesn\'t finish. She doesn\'t need to.', again: 'She has drawn the road a little longer.', options: [rest] },
-    s4_yours: { text: 'She looks at the drawing for a long time. "Shale," she says. "When the road\'s walked. I\'ll knock on her door, and she can open it or not." She rubs out the bridge with her boot. "Nobody\'s ever let me say before."', again: 'Only the road and the town are left in the dirt.', options: [rest] },
+    s4_yours: { text: 'She holds the drawing nearer the fire. "Shale," she says. "When the road\'s walked. I\'ll knock on her door, and she can open it or not." She rubs out the bridge with her boot. "Nobody\'s ever let me say before."', again: 'Only the road and the town are left in the dirt.', options: [rest] },
 
     // the romance: opt-in at a fire, she asks at every step, any answer is allowed; it can end
     r1: {
@@ -691,7 +769,7 @@ export const d_rd_wren: DialogueDef = {
         { id: 'wren.r2.no', text: 'I don\'t want this, Wren.', effects: [{ set: 'wren_rom', value: 'no' }], next: 'r2_down' },
       ],
     },
-    r2_fade: { text: 'She kisses you the way she does everything, quickly and without wasting any of it, and then not quickly at all. Below, the fire burns down and nobody minds it. Later the city\'s lamps go out one district at a time, on schedule, and neither of you counts them.', again: 'The roof, and the lamps going out.', options: [{ text: '(Morning.)', exit: true }] },
+    r2_fade: { text: 'She kisses you quickly, and doesn\'t waste any of it, and then not quickly at all. Below, the fire burns down and nobody minds it. Later the city\'s lamps go out one district at a time, on schedule, and neither of you counts them.', again: 'The roof, and the lamps going out.', options: [{ text: '(Morning.)', exit: true }] },
     r2_sit: { text: '"Fair." She leaves her hand where it is. You sit up there till the cold comes, and climb down, and she says nothing about it, which from Wren is a great deal.', again: 'She says nothing about the roof.', options: [rest] },
     r2b: {
       text: 'You find her the way you found her the first time: by looking up. She doesn\'t pretend to be surprised. "Came up to see if it was still a not-tonight," she says. "It\'s allowed to be."',
@@ -706,8 +784,8 @@ export const d_rd_wren: DialogueDef = {
       text: '"A route or a stop." She has been chewing on it for days; you can tell. "That\'s what I keep asking. What we are." She doesn\'t look away. "You don\'t have to answer tonight."',
       again: '"A route or a stop," she says again, and waits.',
       options: [
-        { id: 'wren.r3.stop', text: 'A stop. Wherever you are.', effects: W_COMMIT('You told Wren you would stop wherever she is.'), next: 'r3_stop' },
-        { id: 'wren.r3.route', text: 'A route. I don\'t know where it ends. I want to walk it with you.', effects: W_COMMIT('You told Wren you would walk her road with her, wherever it ends.'), next: 'r3_route' },
+        { id: 'wren.r3.stop', text: 'A stop. Wherever you are.', effects: W_COMMIT('I told Wren I would stop wherever she is.'), next: 'r3_stop' },
+        { id: 'wren.r3.route', text: 'A route. I don\'t know where it ends. I want to walk it with you.', effects: W_COMMIT('I told Wren I would walk her road with her, wherever it ends.'), next: 'r3_route' },
         { id: 'wren.r3.no', text: 'I don\'t think I can be either.', effects: [{ set: 'wren_rom', value: 'no' }], next: 'r3_no' },
       ],
     },
@@ -758,7 +836,7 @@ export const d_rd_wren: DialogueDef = {
         { id: 'wren.x.odile.quiet', text: '(Say nothing.)', next: 'x_odile_quiet' },
       ],
     },
-    x_odile_pay: { text: '"That is a cost," Odile says after a long moment, which is the nearest thing to an apology anyone has had from her. "I\'ll pay it in paper. One sheet unwritten for every one I wrote. It will take the rest of my life, and the arithmetic still won\'t come out." Wren looks at her for a long time. Then she sits down, on the far side of the fire, which is nearer than she has ever sat.', again: 'Wren is sitting, on the far side of the fire.', options: [rest] },
+    x_odile_pay: { text: '"That is a cost," Odile says, which is the nearest thing to an apology anyone has had from her. "I\'ll pay it in paper. One sheet unwritten for every one I wrote. It will take the rest of my life, and the arithmetic still won\'t come out." Wren thinks about it. Then she sits down, on the far side of the fire, and she has never sat as near as that.', again: 'Wren is sitting, on the far side of the fire.', options: [rest] },
     x_odile_try: { text: '"Trying." Wren says it like a measure she has been short-changed on. "The block opens at nine every morning. Tell her to try faster." She goes to walk the edge of the light. Odile puts the glasses back on, and does not read.', again: 'Odile is holding a page she isn\'t reading.', options: [rest] },
     x_odile_quiet: { text: 'Odile waits to be answered, and isn\'t, and puts the glasses back on. Wren stays standing all night.', again: 'Wren is still standing.', options: [rest] },
 
@@ -780,12 +858,12 @@ export const d_rd_wren: DialogueDef = {
       options: [rest],
     },
     t_coup: {
-      text: '"You walked in front of her into his coach." Flat. "I waited to see if you\'d bring it up. You didn\'t, so I am." She looks at you. "He kept a list of who he hadn\'t robbed. I was on it. So were you."',
+      text: '"You walked in front of her into his coach." Flat. "I waited to see if you\'d bring it up. You didn\'t, so I am. He kept a list of who he hadn\'t robbed. I was on it. So were you."',
       again: 'She is not going to say more about Kessler.',
       effects: [W(-10), { memory: { npc: WREN, tag: 'you_killed_kessler', valence: -30, strength: 90 } }],
       options: [rest],
     },
-    t_page: { text: '"He was burning them, a page at a time, when I found him. Said nobody should read what was on them who didn\'t have to." She turns her burned hand over. "I wanted one thing of his he didn\'t get to decide about. Stupid." A beat. "I argued to let him go east. Kessler wanted the paper. You know who won."', again: 'She is looking west, where the old man walked.', options: [rest] },
+    t_page: { text: '"He was burning them, a page at a time, when I found him. Said nobody should read what was on them who didn\'t have to." She turns her burned hand over. "I wanted one thing of his he didn\'t get to decide about. Stupid." A beat. "I argued to let him go on. Kessler wanted the paper. You know who won."', again: 'She is looking at the road, where the old man walked.', options: [rest] },
     t_shale: {
       text: [
         { if: { flag: 'wren_exodus' }, text: '"Brindle sleeps indoors now. Sprat thinks a door that shuts is a miracle." She considers. "Vey kept her word. I didn\'t expect that. I\'ve started expecting it, which is worse."' },
@@ -809,8 +887,8 @@ export const d_rd_wren: DialogueDef = {
       again: '"Tear it, or I go," she says again.',
       effects: [{ set: 'wren_kept_asked' }],
       options: [
-        { id: 'wren.kept.tear', text: '(Take it out. Tear it in four.)', effects: [{ take: 'k_sable_contract' }, { set: 'nb_sable_torn' }, W(40), { decision: { id: 'nb_sable_torn', text: 'You tore Sable Calloway\'s contract in four, in front of Wren.' } }, { memory: { npc: 'npc_nb_08', tag: 'freed_me', valence: 30, strength: 90 } }], next: 'c_kept_torn' },
-        { id: 'wren.kept.keep', text: 'I paid for it. It\'s mine.', effects: [...W_GONE('kept', 'Wren left your fire over Sable Calloway\'s paper.'), W(-10)], next: 'c_kept_go' },
+        { id: 'wren.kept.tear', text: '(Take it out. Tear it in four.)', effects: [{ take: 'k_sable_contract' }, { set: 'nb_sable_torn' }, W(40), { decision: { id: 'nb_sable_torn', text: 'I tore Sable Calloway\'s contract in four, in front of Wren.' } }, { memory: { npc: 'npc_nb_08', tag: 'freed_me', valence: 30, strength: 90 } }], next: 'c_kept_torn' },
+        { id: 'wren.kept.keep', text: 'I paid for it. It\'s mine.', effects: [...W_GONE('kept', 'Wren left my fire over Sable Calloway\'s paper.'), W(-10)], next: 'c_kept_go' },
       ],
     },
     c_kept_torn: { text: '"Four." She picks the pieces up out of the dirt and puts them in her own pocket. "I\'ll give them to her." She sits down at last. She doesn\'t say anything else tonight, and it isn\'t a punishment.', again: 'Wren, sitting, with four pieces of paper in her pocket.', options: [rest] },
@@ -818,7 +896,7 @@ export const d_rd_wren: DialogueDef = {
     c_sold: {
       text: '"Ninety." She is already packed. "Sixty in, ninety out. That\'s what she was to you." She shoulders the pack. "I keep my count. You know where you are on it."',
       again: 'The place where her pack was.',
-      effects: [...W_GONE('sold', 'Wren left you for selling Sable Calloway\'s paper on.'), { memory: { npc: WREN, tag: 'sold_the_girl', valence: -100, strength: 100 } }],
+      effects: [...W_GONE('sold', 'Wren left me for selling Sable Calloway\'s paper on.'), { memory: { npc: WREN, tag: 'sold_the_girl', valence: -100, strength: 100 } }],
       options: [{ text: '(Let her go.)', exit: true }],
     },
     c_block: {
@@ -833,20 +911,20 @@ export const d_rd_wren: DialogueDef = {
     c_floor: {
       text: '"I\'m done walking your road." Her pack is on. She doesn\'t list anything; she doesn\'t need to, and she knows you know it. "Don\'t come after me. I\'ll see you first."',
       again: 'The place where her pack was.',
-      effects: [...W_GONE('floor', 'Wren left your fire. She keeps a count, and you were on the wrong side of it.')],
+      effects: [...W_GONE('floor', 'Wren left my fire. She keeps a count, and I was on the wrong side of it.')],
       options: [{ text: '(Let her go.)', exit: true }],
     },
     left: {
       text: [
-        { if: { flag: 'wren_left', eq: 'kept' }, text: '"Is it torn?" She doesn\'t look up from the knot she is tying.' },
+        { if: { flag: 'wren_left', eq: 'kept' }, text: '"Is it torn?" She says it to her boots.' },
         { if: { flag: 'wren_left', eq: 'floor' }, text: '"I said I\'d see you first." She did.' },
         { if: { flag: 'wren_left', eq: 'block' }, text: 'Wren, packed, studying a guild waybill she has lifted from somewhere. She doesn\'t look up. "Still looking for the door."' },
-        { text: 'Wren, packed, with her back to you. She doesn\'t turn round.' },
+        { text: 'Wren, packed, looking at the road and not at you.' },
       ],
       again: 'Wren doesn\'t look up.',
       options: [
-        { id: 'wren.left.tear', text: '(Take out the girl\'s paper and tear it in four in front of her.)', if: { all: [{ flag: 'wren_left', eq: 'kept' }, { item: 'k_sable_contract' }] }, effects: [{ take: 'k_sable_contract' }, { set: 'nb_sable_torn' }, { set: 'wren_left', value: false }, W(45), { join: WREN }, { decision: { id: 'wren_back', text: 'You tore the girl\'s paper in front of Wren, and she came back.' } }, { memory: { npc: 'npc_nb_08', tag: 'freed_me', valence: 30, strength: 90 } }], next: 'left_back' },
-        { id: 'wren.left.talk', text: '(Sit down across from her. Tell her what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'wren_left', eq: 'floor' }, { not: { seen: 'wren.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'wren_left', value: false }, W(30), { join: WREN }, { decision: { id: 'wren_back', text: 'You told Wren the truth, undressed, and she came back. Once, she said.' } }], next: 'left_back2', fail: 'left_no' },
+        { id: 'wren.left.tear', text: '(Take out the girl\'s paper and tear it in four in front of her.)', if: { all: [{ flag: 'wren_left', eq: 'kept' }, { item: 'k_sable_contract' }] }, effects: [{ take: 'k_sable_contract' }, { set: 'nb_sable_torn' }, { set: 'wren_left', value: false }, W(45), { join: WREN }, { decision: { id: 'wren_back', text: 'I tore the girl\'s paper in front of Wren, and she came back.' } }, { memory: { npc: 'npc_nb_08', tag: 'freed_me', valence: 30, strength: 90 } }], next: 'left_back' },
+        { id: 'wren.left.talk', text: '(Stand across from her. Tell her what you did, and why, and don\'t dress it up.)', if: { all: [{ flag: 'wren_left', eq: 'floor' }, { not: { seen: 'wren.left.talk' } }] }, check: { skill: 'speech', dc: 55 }, effects: [{ set: 'wren_left', value: false }, W(30), { join: WREN }, { decision: { id: 'wren_back', text: 'I told Wren the truth, undressed, and she came back. Once, she said.' } }], next: 'left_back2', fail: 'left_no' },
         { text: '(Leave her be.)', exit: true },
       ],
     },
@@ -896,14 +974,14 @@ export const d_rd_teo: DialogueDef = {
       again: 'You came back. Forty, not sixty. I\'ve counted it again since, twice.',
       effects: [{ learn: 'teo_seen' }],
       options: [
-        { id: 'teo.mags', text: 'Mags sent me. She\'s running the bar alone.', if: { knows: 'promised_mags_teo' }, effects: [{ trust: { npc: 'npc_sh_07', by: 10 } }], next: 'mags' },
+        { id: 'teo.mags', once: true, text: 'Mags sent me. She\'s running the bar alone.', if: { flag: 'promised_mags_teo' }, effects: [{ trust: { npc: 'npc_sh_07', by: 10 } }], next: 'mags' },
         { id: 'teo.how', text: 'How did you end up in here?', next: 'how', once: true },
         { id: 'teo.out', text: 'I\'ll get you out.', next: 'out' },
         bye,
       ],
     },
     mags: { text: 'He puts his face in his hands for a moment. "She\'ll kill me. She\'ll kill me and then she\'ll feed me. Tell her the count was right. The brother\'s debt was forty and it was never mine."', options: [{ text: 'How did you end up in here?', next: 'how' }, { text: 'I\'ll get you out.', next: 'out' }] },
-    how: { text: '"Mags\'s brother ran salt east and owed the Dogs for passage. He died owing. The Dogs say debts are family. I say I\'m not family, I\'m a partner, and nobody out here can tell the difference." He laughs, badly. "I taught Perpetua to keep books. She likes me. It doesn\'t help."', effects: [{ learn: 'teo_debt_story' }], options: [{ text: 'I\'ll get you out.', next: 'out' }, bye] },
+    how: { text: '"Mags\'s brother ran salt up the highway and owed the Dogs for passage. He died owing. The Dogs say debts are family. I say I\'m not family, I\'m a partner, and nobody out here can tell the difference." He laughs, badly. "I taught Perpetua to keep books. She likes me. It doesn\'t help."', effects: [{ learn: 'teo_debt_story' }], options: [{ text: 'I\'ll get you out.', next: 'out' }, bye] },
     out: { text: '"Kessler wants sixty. Perpetua would take forty, if you ask her like she\'s a person. And the lock on this gate is Jack\'s work, and Jack\'s work is bad — but there are eyes on it all day."', effects: [{ learn: 'cage_lock' }, { learn: 'teo_price' }], options: [bye] },
     free: { text: '"They let me out. They actually —" He stops, breathes. "I\'m going home. Walk with me as far as the road? I don\'t trust my legs."', again: '"Still here. So am I. My legs keep forgetting which way Shale is."', effects: [{ set: 'teo_walking_home' }], options: [{ text: 'Go. I\'ll see you in Shale.', exit: true }] },
   },
@@ -916,12 +994,14 @@ export const d_rd_cage: DialogueDef = {
     locked: {
       text: [{ if: NIGHT, text: 'The cage gate: a chain and a padlock that Sallow Jack made from two other padlocks. The fires are down; the nearest Dog is asleep against the pier.' }, { text: 'The cage gate: a chain and a padlock that Sallow Jack made from two other padlocks. Lute is watching you from the pens, and Brindle from the gate.' }],
       options: [
-        { id: 'cage.pick', text: '(Pick the lock.)', if: NIGHT, check: { skill: 'security', dc: 40 }, effects: [{ set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_picked', text: 'You picked the cage open in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'picked', fail: 'pick_fail' },
-        { id: 'cage.day', text: '(Try the lock anyway.)', if: { not: NIGHT }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'cage_in_daylight', text: 'You went at the cage lock in daylight, in front of the Dogs.' } }, { event: 'combat' }], exit: true },
+        { id: 'cage.pick', text: '(Pick the lock, at night, when the fires are down.)', if: NIGHT, showLocked: true, check: { skill: 'security', dc: 40 }, effects: [{ set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_picked', text: 'I picked the cage open in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'picked', fail: 'pick_fail' },
+        { id: 'cage.arm', text: '(Take the chain in the arm\'s fist, close to the lock, and turn it like a cloth. Drift +4)', if: { all: [ARM, NIGHT] }, effects: [ARM_USED, { set: 'teo_freed' }, { set: 'teo_freed_picked' }, { decision: { id: 'teo_freed_broken', text: 'I broke the cage\'s chain with my hand in the night and let Teo Marsh walk.' } }, { news: { tag: 'cage_opened', text: 'the trader walked out of the Dogs\' cage in the night', valence: -5, size: 5, at: 'rustdogs' } }, { xp: 40 }], next: 'wrung' },
+        { id: 'cage.day', text: '(Go at the lock now, in front of them. Every Dog on the highway will be your enemy from then on.)', if: { not: NIGHT }, effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'cage_in_daylight', text: 'I went at the cage lock in front of the Dogs.' } }, { event: 'combat' }], exit: true },
         { text: '(Leave it.)', exit: true },
       ],
     },
     picked: { text: 'The second padlock gives the way Jack\'s work gives. Teo is already standing.', options: [{ text: '(Go.)', exit: true }] },
+    wrung: { text: 'The links go soft one after another, without much noise, and you hand yourself the padlocks so they will not ring on the road. Teo is already standing. He looks at the hand, and not at you, and goes past it sideways.', options: [{ text: '(Go.)', exit: true }] },
     pick_fail: { text: 'Jack\'s work is bad, but it is bad in two places at once. You get the chain off and not the lock, and put it back before anyone turns over.', effects: [{ time: 20 }], options: [{ text: '(Leave it.)', exit: true }] },
     open: { text: 'The cage stands open. The cot still holds the shape of a man who counted to stay sane.', again: 'The cage, open. Nobody has bothered to shut it.', options: [{ text: '(Go.)', exit: true }] },
   },
@@ -929,17 +1009,30 @@ export const d_rd_cage: DialogueDef = {
 
 export const d_rd_table: DialogueDef = {
   id: 'd_rd_table', owner: 'narrator',
-  start: [{ if: HAVE_MAP, node: 'bare' }, { node: 'look' }],
+  start: [
+    { if: HAVE_MAP, node: 'bare' },
+    { if: { all: [{ dead: 'npc_rd_01' }, { any: [{ not: { flag: 'rd_coup' } }, { dead: 'npc_rd_02' }] }] }, node: 'nobodys' },
+    { node: 'look' },
+  ],
   nodes: {
+    // Kessler is dead and nobody has the hall: the paper lies where he kept it.
+    nobodys: {
+      text: 'Kessler\'s table. The lamp is out. The folded paper is still under its shotgun shell, exactly where he put it, and nobody is left who would mind.',
+      options: [
+        { id: 'table.take', text: '(Take the paper.)', effects: MAP_EFFECTS('taken', 'I took the stranger\'s map off Kessler\'s table, over Kessler.'), next: 'lifted_dead' },
+        { text: '(Leave it.)', exit: true },
+      ],
+    },
+    lifted_dead: { text: 'You tip the shell off and it rolls to the edge, and drops, and the sound is the only one in the coach.', options: [{ text: '(Go.)', exit: true }] },
     look: {
       text: [{ if: NIGHT, text: 'Kessler\'s table, one lamp turned low. The folded paper under a shotgun shell. Kessler on the cot an arm\'s length away, breathing like a man with a list.' }, { text: 'Kessler\'s table. The folded paper under a shotgun shell, and Kessler at the table.' }],
       options: [
-        { id: 'table.lift', text: '(Lift the shell, take the paper.)', if: NIGHT, check: { skill: 'stealth', dc: 45 }, effects: [...MAP_EFFECTS('lifted', 'You lifted the stranger\'s map from under Kessler\'s lamp while he slept.'), { news: { tag: 'map_stolen', text: 'something was taken from Kessler\'s coach in the night', valence: -10, size: 4, at: 'rustdogs' } }, { memory: { npc: 'npc_rd_01', tag: 'map_vanished', valence: -20, strength: 80 } }], next: 'lifted', fail: 'caught' },
+        { id: 'table.lift', text: '(Lift the shell, take the paper.)', if: NIGHT, check: { skill: 'stealth', dc: 45 }, effects: [...MAP_EFFECTS('lifted', 'I lifted the stranger\'s map from under Kessler\'s lamp while he slept.'), { news: { tag: 'map_stolen', text: 'something was taken from Kessler\'s coach in the night', valence: -10, size: 4, at: 'rustdogs' } }, { memory: { npc: 'npc_rd_01', tag: 'map_vanished', valence: -20, strength: 80 } }], next: 'lifted', fail: 'caught' },
         { text: '(Leave it.)', exit: true },
       ],
     },
     lifted: { text: 'The shell rolls a quarter turn and stops. Kessler does not. You are out of the coach before you breathe.', options: [{ text: '(Go.)', exit: true }] },
-    caught: { text: 'The shell rolls off the table. "Fair," Kessler says from the cot, without moving, and the shotgun is in his hands.', effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'caught_at_table', text: 'Kessler caught you at his table in the night.' } }, { event: 'combat' }], options: [{ text: '(—)', exit: true }] },
+    caught: { text: 'The shell rolls off the table. "Fair," Kessler says from the cot, without moving, and the shotgun is in his hands.', effects: [{ set: 'rustdogs_hostile' }, { decision: { id: 'caught_at_table', text: 'Kessler caught me at his table in the night.' } }, { event: 'combat' }], options: [{ text: '(—)', exit: true }] },
     bare: { text: 'Kessler\'s table. The shotgun shell, and nothing under it.', again: 'The table, the shell, the empty place under the lamp.', options: [{ text: '(Step back.)', exit: true }] },
   },
 };
@@ -949,10 +1042,10 @@ export const d_rd_perpetua: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Dog-mother. Forty years in this camp; the dogs are mine, the races are mine, the memory\'s mine. The dogs say you\'re not afraid, which means you don\'t know enough yet.',
+      text: 'Dog-mother. Twenty years in this camp; the dogs are mine, the races are mine, the memory\'s mine. The dogs say you\'re not afraid, which means you don\'t know enough yet.',
       again: 'The dogs remember you. So do I. What?',
       options: [
-        { id: 'perp.stranger', text: 'The old man from the salt cut.', if: { any: [{ knows: 'kessler_met_stranger' }, { knows: 'wren_found_stranger' }, { knows: 'kessler_has_map' }] }, next: 'stranger', once: true },
+        { id: 'perp.stranger', text: 'The old man from the salt cut.', if: { all: [{ any: [{ knows: 'kessler_met_stranger' }, { knows: 'wren_found_stranger' }, { knows: 'kessler_has_map' }] }, { not: { knows: 'perpetua_hid_him' } }] }, next: 'stranger' },
         { id: 'perp.teo', text: 'Teo Marsh.', if: { all: [{ knows: 'teo_prisoner' }, { not: { flag: 'teo_freed' } }] }, next: 'teo' },
         { id: 'perp.races', text: 'The races?', next: 'races', once: true },
         { id: 'perp.pass', text: 'The Tollmen\'s wall. Can you write a pass the gate would take?', if: { all: [{ quest: 'q_a1_tollhouse' }, { not: { item: 'k_pass_forged' } }, { not: { flag: 'th_passed' } }] }, next: 'pass' },
@@ -968,11 +1061,12 @@ export const d_rd_perpetua: DialogueDef = {
       ],
     },
     pass_done: { text: 'She writes it on the back of a guild waybill she has had for six years, folds it twice, and gives it to you warm. "Hold it like it\'s yours. The sergeant looks at hands, not paper."', effects: [{ lead: 'l_pass_hands' }], options: [{ text: '(Take it.)', exit: true }] },
-    stranger: { text: '"Wren brought him in across Biter. He paid Kessler in paper and me in a story, and the story was worth more." She waits to be asked.', options: [{ text: 'What story?', next: 'story' }, bye] },
+    stranger: { text: '"Wren brought him in across Biter. He paid Kessler in paper and me in a story, and the story was worth more." She waits to be asked.', again: '"The old man," she says. "Yes. Go on."', options: [{ text: 'What story?', next: 'story' }, { id: 'perp.days', text: 'That was three weeks ago. It\'s a few nights\' walk to Knock.', next: 'days', once: true }, bye] },
+    days: { text: '"You can count, then. Kessler can\'t." She says it to the nearest dog. "He walked as far as my fence. Two weeks he lay in with them before he could stand, and they kept him warm, and nobody told Kessler. I\'m telling you because it can\'t cost him now." She scratches the dog where it likes it. "When he could stand he asked me how far it was to Knock. I said four nights, for a man like that. He said that he only needed to do it the once."', effects: [{ learn: 'perpetua_hid_him' }, { lead: 'l_dog_fence' }, { trust: { npc: 'npc_rd_05', by: 3 } }], options: [{ text: 'And the story?', next: 'story' }, bye] },
     story: { text: '"That the city counts us. All of us, out here, under a road. That it has a list, and the paper is the list, and the names on it have dates." She shrugs. "I\'m sixty. My date\'s whatever it is. But I\'d like to know Kessler\'s."', effects: [{ learn: 'perpetua_story' }, { lead: 'l_city_counts' }], options: [bye] },
-    teo: { text: '"Forty with me; sixty with Kessler, who adds the keeping. He taught me to keep books, that one, and then he kept them too well." She looks at the cage. "Pay me forty and I\'ll say I lost the count. I\'ve lost worse."', options: [{ id: 'perp.pay', text: '(Pay. 40 Tolls)', if: { item: 'tolls', count: 40 }, effects: [{ take: 'tolls', count: 40 }, { set: 'teo_freed' }, { set: 'teo_freed_paid' }, { decision: { id: 'teo_freed_perpetua', text: 'You paid Perpetua forty Tolls to lose the count on Teo Marsh\'s debt.' } }, { trust: { npc: 'npc_rd_05', by: 10 } }, { news: { tag: 'freed_teo', text: 'the Dog-mother let Teo Marsh go', valence: 10, size: 4, at: 'rustdogs' } }], next: 'paid' }, { text: 'Later.', exit: true }] },
+    teo: { text: '"Forty with me; sixty with Kessler, who adds the keeping. He taught me to keep books, that one, and then he kept them too well." She looks at the cage. "Pay me forty and I\'ll say I lost the count. I\'ve lost worse."', options: [{ id: 'perp.pay', text: '(Pay. 40 Tolls)', if: { item: 'tolls', count: 40 }, effects: [{ take: 'tolls', count: 40 }, { set: 'teo_freed' }, { set: 'teo_freed_paid' }, { decision: { id: 'teo_freed_perpetua', text: 'I paid Perpetua forty Tolls to lose the count on Teo Marsh\'s debt.' } }, { trust: { npc: 'npc_rd_05', by: 10 } }, { news: { tag: 'freed_teo', text: 'the Dog-mother let Teo Marsh go', valence: 10, size: 4, at: 'rustdogs' } }], next: 'paid' }, { text: 'Later.', exit: true }] },
     paid: { text: '"Lute. The trader\'s count is done." She doesn\'t look up from the dogs.', options: [bye] },
-    races: { text: '"Race day\'s when I say. The Dogs settle things on it — who leads the next run, who eats first. Come back when I say, and bring something to lose."', effects: [{ learn: 'dog_races' }], options: [bye] },
+    races: { text: '"The races are for Dogs. They settle things on it: who leads the next run, who eats first." She looks you up and down as she would a pup with a bad leg. "You\'d want to eat first. I\'ve nothing against you. You\'d just be in the way of somebody who\'s hungry."', effects: [{ learn: 'dog_races' }], options: [bye] },
   },
 };
 
@@ -991,7 +1085,7 @@ export const d_rd_jack: DialogueDef = {
       ],
     },
     tollmen: { text: '"Pike. Don\'t tell Kessler." He grins. "Kessler knows. Everyone sells to the Tollmen in the end; the trick is to be the last one."', effects: [{ learn: 'jack_sells_pike' }], options: [bye] },
-    bolt: { text: '"That one." He looks at it the way other men look at water. "Kessler would give you the paper for it, I think. I\'d give you forty Tolls and my undying regret."', effects: [{ learn: 'bolt_is_valued' }], options: [bye] },
+    bolt: { text: '"That one." Other men look at water like that. "Kessler would give you the paper for it, I think. I\'d give you forty Tolls and my undying regret."', effects: [{ learn: 'bolt_is_valued' }], options: [bye] },
   },
 };
 

@@ -240,6 +240,10 @@ describe('B6a: Act 3\'s quests as skeletons', () => {
     apply(g, q, { a3_sash: 'refused' });
     expect(stage(g, 'q_a3_spire')).toBe('vault');
     apply(g, q, { a3_end: 'plan' });
+    // (chosen, and not yet played to its last beat: the page stays open and says where it goes on)
+    expect(stage(g, 'q_a3_spire')).toBe('begun');
+    expect(status(g, 'q_a3_spire')).toBe('active');
+    apply(g, q, { a3_climax_done: true });
     expect(stage(g, 'q_a3_spire')).toBe('ended');
     expect(status(g, 'q_a3_spire')).toBe('done');
     expect(waitFor(g, q, 'md_spire', 7)).toEqual([]);
@@ -252,15 +256,15 @@ describe('B6a: Act 3\'s quests as skeletons', () => {
     const lines = () => q.journal().find((j) => j.id === 'q_a3_hold')!.objectives.map((o) => o.text);
     // B6m filled the page with what is held toward the gates' keys (`key_*`), named as the thing held, never as a way to finish
     expect(lines()).toEqual([
-      'Nine walks with you, and reads the record as it is written', 'You can read the city\'s record yourself, every line of it', 'Openfield would walk out under any sky behind you',
-      'Sister Calla is free', 'MOTHER\'s replies and Tamsin\'s count, side by side', 'The Ledger wrote CONTESTED on your file', 'Two rulings or more in the city\'s courts are yours',
+      'Nine walks with me, and reads the record as it is written', 'I can read the city\'s record myself, every line of it', 'Openfield would walk out under any sky behind me',
+      'Sister Calla is free', 'MOTHER\'s replies and Tamsin\'s count, side by side', 'The Ledger wrote CONTESTED on my file', 'Two rulings or more in the city\'s courts are mine',
       'The Court\'s register is in the Court\'s keeping',
-      'The copy of the Cistern\'s replies', 'The designate\'s warrant', 'Knock thinks well of you', 'Shale thinks well of you', 'Openfield thinks well of you', 'Climb the steps when you are ready',
+      'The copy of the Cistern\'s replies', 'The designate\'s warrant', 'Knock thinks well of me', 'Shale thinks well of me', 'Openfield thinks well of me', 'Climb the steps when I am ready',
     ]);
     apply(g, q, { a3_ally_shale: true, a3_ally_stand: true });
     give(g, 'k_a3_charge');
     q.update();
-    expect(lines()).toEqual(expect.arrayContaining(['Shale\'s militia will come', 'Carrick\'s dockers stand with you', 'A charge, made up and wired']));
+    expect(lines()).toEqual(expect.arrayContaining(['Shale\'s militia will come', 'Carrick\'s dockers stand with me', 'A charge, made up and wired']));
     for (const o of QUESTS.q_a3_hold.stages.holding.objectives!) expect(o.id, o.id).toMatch(/^(ally|item|place|key)_|^up$/);
   });
 });

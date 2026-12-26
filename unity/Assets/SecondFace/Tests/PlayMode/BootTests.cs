@@ -44,6 +44,21 @@ namespace SecondFace.Tests
         [UnityTearDown]
         public IEnumerator TearDown() => Clear();
 
+        /// <summary>The next journey is not broken off: the dice are set where the road's own trouble does not come up (for a test
+        /// of where a journey ends; what stops one is RoadPlayTests').</summary>
+        public static void QuietRoad(SecondFace.Core.State.GameState g)
+        {
+            for (uint s = 1; ; s++)
+            {
+                var dice = new SecondFace.Core.Rng(s);
+                var quiet = true;
+                for (var i = 0; i < 8 && quiet; i++) quiet = dice.Next() > 0.6;
+                if (!quiet) continue;
+                g.RngState = s;
+                return;
+            }
+        }
+
         /// <summary>Everything the app made, gone: the bootstrap and the overlay outlive scenes (DontDestroyOnLoad), and a
         /// walkabout left running sets its walker down in a later test's world on a camera that test destroys (CI run 54).</summary>
         public static IEnumerator Clear()
@@ -137,7 +152,65 @@ namespace SecondFace.Tests
             Assert.That(boot.Walkabout, Is.Not.Null, "the content loaded and the walkabout began");
             Assert.That(boot.Walkabout.Ready, Is.True, $"the walker stands on the NavMesh ({boot.Walkabout.Line()}) after {Time.realtimeSinceStartup - t0:0} s");
             Debug.Log($"BootTests: walker on the NavMesh after {Time.realtimeSinceStartup - t0:0.0} s; {boot.Walkabout.Line()}");
+            // (these tests take pictures and count people: fair weather, whatever the region's day brings; TheDayGoesOnWhileTheyWalk gives it back)
+            boot.Stage.Sky.Force = SecondFace.Core.World.WeatherKind.Clear;
             done(boot);
+        }
+
+        /// <summary>The first thing anybody sees: the title is dark until a place of the world is in, then stands over that place
+        /// from the game's own height; what it brought in is what a new game begins in; and the view lets go of the camera.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator TheTitleStandsOverAPlaceOnceItIsIn()
+        {
+            if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
+            Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
+            SecondFace.Game.Play.Walkabout.StartAt = SecondFace.Game.Play.Walkabout.StartPlace;
+            SceneManager.LoadScene("Boot");
+            yield return null;
+            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 120f && boot.Title == null) yield return null;
+            Assert.That(boot.Title, Is.Not.Null, "the title opened once the content was in");
+            Assert.That(SecondFace.Core.Content.Registry.Dialogues.Count, Is.GreaterThan(1000), "the conversations are there to be read");
+            Assert.That(SecondFace.Core.Content.Registry.Dialogues.Opened, Is.LessThan(50), "and none is read before it is wanted");
+            var view = boot.GetComponent<TitleView>();
+            Assert.That(view, Is.Not.Null, "something stands behind the title");
+            Assert.That(view.In, Is.False);
+            Assert.That(boot.Title.Root.Q("title-cover"), Is.Not.Null, "dark while the world comes in");
+            var said = new System.Collections.Generic.HashSet<string>();
+            while (Time.realtimeSinceStartup - t0 < 360f && !view.In)
+            {
+                var line = boot.Title.Root.Q<Label>("title-status").text;
+                if (!string.IsNullOrEmpty(line)) said.Add(line);
+                Assert.That(boot.Title.Root.Q("title-cover"), Is.Not.Null, "dark until the place is in");
+                yield return null;
+            }
+            Assert.That(view.In, Is.True, $"the place came in ({boot.Stage.Line()}) after {Time.realtimeSinceStartup - t0:0} s");
+            Debug.Log($"BootTests: the title's place in after {Time.realtimeSinceStartup - t0:0.0} s; it said {string.Join(" | ", said.OrderBy(x => x).Take(12))}");
+            Assert.That(said.All(x => !x.Contains("chunk") && !x.Contains(view.Place)), Is.True, "what is read while waiting is for a player");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 20f && boot.Title.Root.Q("title-cover") != null) yield return null;
+            Assert.That(boot.Title.Root.Q("title-cover"), Is.Null, "the dark goes");
+            var cam = boot.Stage.Camera;
+            Assert.That(cam.transform.eulerAngles.x, Is.EqualTo(TitleView.Pitch).Within(0.5f), "seen from above, as the game is");
+            Assert.That(boot.Stage.Streamer.PlaceSpawner.IsShown(view.Place), Is.True, "the place stands there");
+            // the ground is under the middle of what the band leaves free, not the sky or nothing
+            Assert.That(Physics.Raycast(cam.ViewportPointToRay(new Vector3(0.72f, 0.5f, 0f)), out var hit, 200f), Is.True, "the view looks at ground");
+            PlacesPlayTests.Shot(cam, "title_place", 1600, 720);
+            // a new game from here: the world is already round the player, and the view has let go
+            Press(boot.Title.NewButton);
+            var creation = boot.UI.Top as CreationScreen;
+            Assert.That(creation, Is.Not.Null, "a new game begins with character creation");
+            for (var i = 0; i < 3; i++) yield return null;
+            Press(creation.Content.Q<UnityEngine.UIElements.Button>("origin-" + Creation.Origins()[0].Id));
+            creation.Content.Q<UnityEngine.UIElements.TextField>("name").value = "Ash Corran";
+            t0 = Time.realtimeSinceStartup;
+            Assert.That(creation.Finish(), Is.True, "the person is made and the game begins");
+            while (Time.realtimeSinceStartup - t0 < 240f && !boot.Walkabout.Ready) yield return null;
+            Assert.That(boot.Walkabout.Ready, Is.True, $"the walker stands ({boot.Walkabout.Line()})");
+            Debug.Log($"BootTests: from the made character to walking {Time.realtimeSinceStartup - t0:0.0} s, the place being in already");
+            Assert.That(boot.GetComponent<TitleView>() == null, Is.True, "the view is gone");
+            Assert.That(Vector3.Distance(cam.transform.position, boot.Walkabout.Walker.transform.position), Is.LessThan(40f), "the camera is the game's");
         }
 
         [UnityTest, Timeout(900000)]
@@ -499,6 +572,53 @@ namespace SecondFace.Tests
             Assert.That(boot.Hud.NoteText, Is.EqualTo(Strings.Get("hud.saved")));
         }
 
+        /// <summary>A tree a word asks for comes in the frame after it. A trigger underfoot that the same word made true waits till it has been
+        /// read, and does not open it a second time over the first (its first page would count as read, and never be seen).</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator ATriggerWaitsForTheTreeThatIsComing()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            const System.Reflection.BindingFlags own = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var map = SecondFace.Core.Content.Registry.Maps["shale"]; var tree = map.Talk["pump_a"].Dialogue;
+            var asks = Newtonsoft.Json.Linq.JObject.Parse($"{{\"tree\":\"{tree}\",\"name\":\"Test\"}}");
+            var marker = Object.FindObjectsByType<PlaceMarker>(FindObjectsSortMode.None).First(m => m.Kind == "trigger" && m.Map == "shale" && map.Triggers.Exists(t => t.Id == m.Id));
+            var def = map.Triggers.Find(t => t.Id == marker.Id); var (was, once, text, effects) = (def.If, def.Once, def.Text, def.Effects);
+            var fired = 0;
+            void Heard(string m, string id) { if (m == "shale" && id == marker.Id) fired++; }
+            walk.Triggers.Fired += Heard;
+            try
+            {
+                def.If = Newtonsoft.Json.Linq.JObject.Parse("{\"flag\":\"test_ground\"}"); def.Once = false; def.Text = null;
+                def.Effects = Newtonsoft.Json.Linq.JArray.Parse($"[{{\"event\":\"dialogue\",\"data\":{asks}}}]");
+                walk.Walker.Agent.Warp(marker.transform.position);
+                yield return null; yield return null;
+                boot.UI.CloseAll();
+                yield return null;
+                Assert.That(walk.Busy, Is.False, "nothing is under way");
+                // the word: it makes the trigger true, and asks for the tree; the trigger's next look falls in the very next frame
+                walk.Game.Flags["test_ground"] = true;
+                typeof(Walkabout).GetMethod("OnEvent", own).Invoke(walk, new object[] { "dialogue", asks });
+                typeof(Triggers).GetField("_next", own).SetValue(walk.Triggers, 0f);
+                Assert.That(walk.Busy, Is.True, "what is coming is under way");
+                yield return null;
+                var first = walk.Conversation;
+                Assert.That(first is { IsOpen: true } && first.Tree == tree, Is.True, "the tree opens in the frame after it");
+                for (var t = Time.unscaledTime; Time.unscaledTime - t < 1f;) yield return null;
+                Assert.That(fired, Is.Zero, "the trigger waits");
+                Assert.That(walk.Conversation == first && first.IsOpen, Is.True, "the page that opened is the page that is read");
+                first.Close();
+                for (var t = Time.unscaledTime; Time.unscaledTime - t < 2f && fired == 0;) yield return null;
+                Assert.That(fired, Is.EqualTo(1), "it was over: the trigger's turn");
+            }
+            finally
+            {
+                walk.Triggers.Fired -= Heard; def.If = was; def.Once = once; def.Text = text; def.Effects = effects;
+                boot.UI.CloseAll();
+            }
+        }
+
         /// <summary>P6.1: the town's things: a crate is walked to and opened, its water taken and gone the next time; a
         /// locker's lock holds against a new character (said on the HUD, two minutes gone); a talking prop's
         /// conversation opens.</summary>
@@ -533,7 +653,7 @@ namespace SecondFace.Tests
             var m0 = walk.Game.Minutes;
             Assert.That(walk.OpenContainer(locker, "shale", map), Is.Null, "the lock holds");
             Assert.That(said, Does.StartWith("Locked"));
-            Assert.That(walk.Game.Minutes, Is.EqualTo(m0 + 2), "two minutes at it");
+            Assert.That(walk.Game.Minutes, Is.EqualTo(m0 + 2).Within(1.0), "two minutes at it (and what the walk's own clock had not yet handed on)");
             yield return null;
             Assert.That(boot.Hud.NoteText, Is.EqualTo(said), "said on the HUD");
             // a talking prop
@@ -543,6 +663,14 @@ namespace SecondFace.Tests
             for (var i = 0; i < 2; i++) yield return null;
             Assert.That(walk.Conversation.IsOpen, Is.True);
             boot.UI.CloseAll();
+            // what is taken moves on the quest that waits for it, as the screen closes and not at the next word with somebody
+            walk.Quests.QuestStart("q_a2_cistern4");
+            Assert.That(walk.Game.World.Quests["q_a2_cistern4"].Stage, Is.EqualTo("sump"));
+            var found = walk.OpenContainer(crate, "shale", map);
+            SecondFace.Core.Inventory.Inv.AddItem(walk.Game.Containers["shale/water_crate"], SecondFace.Core.Inventory.Inv.MakeItem("k_c4_order"));
+            found.TakeAll();
+            found.Close();
+            Assert.That(walk.Game.World.Quests["q_a2_cistern4"].Stage, Is.EqualTo("proof"), "the quest knows of it");
         }
 
         /// <summary>P6.1: the town's fires are somewhere to camp: the walker goes to one, the camp's page opens and a rest
@@ -764,6 +892,47 @@ namespace SecondFace.Tests
             var night = town.People.Count(p => p.Id.StartsWith("x_") && p.gameObject.activeInHierarchy && !p.Inside);
             Debug.Log($"BootTests: {night} extras about at 23:30");
             Assert.That(night, Is.LessThan(standing.Count), "fewer about at night");
+        }
+
+        /// <summary>The day goes on while the player is out in it (it stood still from the first walkabout on: nothing ever started
+        /// the clock), stands while they are in the middle of something, and the weather is the region's own.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator TheDayGoesOnWhileTheyWalk()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout; var clock = boot.Stage.Clock; var sky = boot.Stage.Sky;
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && (!walk.Placed || walk.Busy || UIService.Instance.Top != null)) yield return null;
+            Assert.That(clock.Paused, Is.False, "the clock was started with the game");
+            IEnumerator Run(float seconds, System.Action<double, double> done)
+            {
+                double at = clock.Minutes, ran = 0; var from = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - from < seconds) { yield return null; ran += Time.deltaTime; }
+                done(clock.Minutes - at, ran);
+            }
+            double passed = 0, played = 0;
+            yield return Run(6f, (p, r) => { passed = p; played = r; });
+            Debug.Log($"BootTests: {passed:0.00} minutes of the day in {played:0.00} s of walking about");
+            Assert.That(played, Is.GreaterThan(1.0), "time ran (else this proves nothing)");
+            Assert.That(passed, Is.EqualTo(played * clock.MinutesPerSecond).Within(0.35), "the day went on at its pace");
+            walk.Pass();
+            Assert.That(walk.Game.Minutes, Is.EqualTo(clock.Minutes).Within(0.01), "and the game knows");
+            // a page open: the day waits
+            boot.OpenPause();
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(UIService.Instance.Top, Is.Not.Null, "a page is open");
+            var held = clock.Minutes;
+            var t1 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t1 < 1.5f) yield return null;
+            Assert.That(clock.Minutes, Is.EqualTo(held).Within(1e-6), "the day waits for a page");
+            // the weather: nobody holds it, so within a month of days the region has more than one kind of it
+            sky.Force = null;
+            var kinds = new System.Collections.Generic.HashSet<string>();
+            var day0 = clock.Minutes;
+            for (var d = 0; d < 30; d++) { clock.Minutes = day0 + d * 1440.0; sky.Apply(); kinds.Add($"{sky.Look.Clouds:0.0} {sky.Look.Dust:0.0} {sky.Look.Rain:0.0}"); }
+            clock.Minutes = day0;
+            Assert.That(kinds.Count, Is.GreaterThan(1), "the region's weather changes over a month: " + string.Join("; ", kinds));
         }
 
         [UnityTest, Timeout(900000)]

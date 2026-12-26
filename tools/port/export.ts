@@ -4,9 +4,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { CHROME, CONCLUSIONS, DIALOGUES, FACTIONS, ITEMS, LEADS, LETTERS, MAPS, NPCS, ORIGINS, PERKS, QUESTS, REGIONS, ROAD_ENCOUNTERS, SETTLEMENTS, TRAITS, WORLD_EVENTS, WORLD_MAP } from '../../src/content';
 import { ACT_LEVEL, REFERENCE_BUILDS } from '../../src/content/rules/builds';
+import { PLACE_LEVEL, STORY_LEVEL } from '../../src/content/npcs/threat';
 import { garmentsInWorld } from '../../src/engine/data/garments';
 import { ROLES, FACTION_LOOK } from '../../src/engine/data/outfits';
 import { SITES } from '../../src/content/world/sites';
+import { JOBS } from '../../src/content/jobs';
+import { SOUNDS } from '../../src/content/world/sound';
+import { RUINS } from '../../src/content/ruins';
+import { withPlaces } from './whither';
 
 const OUT = path.resolve(process.argv[2] ?? 'unity/Assets/StreamingAssets/content');
 fs.mkdirSync(OUT, { recursive: true });
@@ -37,7 +42,7 @@ function dump(name: string, value: unknown): void {
 dump('maps', MAPS);
 dump('npcs', NPCS);
 dump('dialogues', DIALOGUES);
-dump('quests', QUESTS);
+dump('quests', withPlaces({ quests: QUESTS, dialogues: DIALOGUES, npcs: NPCS, maps: MAPS }));
 dump('items', ITEMS);
 dump('perks', PERKS);
 dump('traits', TRAITS);
@@ -56,3 +61,7 @@ dump('sites', SITES);
 dump('garments', garmentsInWorld());   // retired pieces stay with the frozen web game
 dump('outfits', { roles: ROLES, factions: FACTION_LOOK });
 dump('builds', { actLevel: ACT_LEVEL, reference: REFERENCE_BUILDS });
+dump('place_levels', { places: PLACE_LEVEL, story: Object.fromEntries(STORY_LEVEL) });
+dump('jobs', JOBS);
+dump('ruins', RUINS);
+dump('sounds', SOUNDS);

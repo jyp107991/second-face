@@ -13,6 +13,10 @@ namespace SecondFace.Game.UI
     {
         public string Name;
         public Inventory Container;
+        /// <summary>More that are searched on the same page (the fallen of a fight): their things and Tolls stand with the first's.</summary>
+        public IReadOnlyList<Inventory> Also;
+        /// <summary>A line under the name (null: none).</summary>
+        public string Note;
         public PlayerCharacter Pc;
         /// <summary>When it closes (the ground's piles tidy up).</summary>
         public Action Done;
@@ -22,6 +26,8 @@ namespace SecondFace.Game.UI
         public string Seen;
         /// <summary>It closed with something taken from someone else's: the worth of what was taken, in Tolls.</summary>
         public Action<int> Stolen;
+        /// <summary>The same theft reckoned in another copy of the game (a save made while the page is open).</summary>
+        public Action<GameState, int> StolenIn;
     }
 
     /// <summary>
@@ -45,6 +51,8 @@ namespace SecondFace.Game.UI
         public List<Button> Yours { get; } = new();
 
         private Inventory Pack => _m.Pc.Inventory;
+        private IEnumerable<Inventory> All => _m.Also == null ? new[] { _m.Container } : _m.Also.Prepend(_m.Container);
+        private int Tolls => All.Sum(i => i.Tolls);
 
         protected internal override VisualElement Build()
         {
@@ -64,6 +72,12 @@ namespace SecondFace.Game.UI
             var title = new Label(_m.Name) { name = "container" };
             title.AddToClassList("sf-loot__title");
             middle.Add(title);
+            if (_m.Note != null)
+            {
+                var note = new Label(_m.Note) { name = "note" };
+                note.AddToClassList("sf-loot__seen");
+                middle.Add(note);
+            }
             if (_m.Owner != null)
             {
                 // someone else's: said so, and who is looking
@@ -123,11 +137,22 @@ namespace SecondFace.Game.UI
             _m.Done?.Invoke();
         }
 
+        /// <summary>In a save's own copy of the game: as if the page had closed now.</summary>
+        public void Closed(GameState saved)
+        {
+            if (_m.Owner != null && Taken > 0) _m.StolenIn?.Invoke(saved, Taken);
+        }
+
         /// <summary>Takes a stack from the container.</summary>
         public void Take(int index)
         {
-            var worth = index >= 0 && index < _m.Container.Items.Count ? Inv.ItemValue(_m.Container.Items[index]) : 0;
-            if (Containers.Move(_m.Container, index, Pack)) { Taken += worth; Refresh(); }
+            foreach (var from in All)
+            {
+                if (index >= from.Items.Count) { index -= from.Items.Count; continue; }
+                var worth = index >= 0 ? Inv.ItemValue(from.Items[index]) : 0;
+                if (Containers.Move(from, index, Pack)) { Taken += worth; Refresh(); }
+                return;
+            }
         }
 
         /// <summary>Puts a stack from the pack into the container (what is worn stays worn: only carried things show).</summary>
@@ -139,37 +164,37 @@ namespace SecondFace.Game.UI
 
         public void TakeAll()
         {
-            var worth = _m.Container.Items.Sum(Inv.ItemValue) + _m.Container.Tolls;
-            Containers.MoveAll(_m.Container, Pack);
+            var worth = All.Sum(i => i.Items.Sum(Inv.ItemValue)) + Tolls;
+            foreach (var from in All) Containers.MoveAll(from, Pack);
             Taken += worth;
             Refresh();
         }
 
         private void Refresh()
         {
-            _theirHead.text = _m.Container.Tolls > 0 ? $"{_m.Name} · {ItemCells.Tolls(_m.Container.Tolls)}" : _m.Name;
+            _theirHead.text = Tolls > 0 ? $"{_m.Name} · {ItemCells.Tolls(Tolls)}" : _m.Name;
             _yourHead.text = Strings.Get("loot.yours", ItemCells.Tolls(Pack.Tolls));
-            Fill(_theirGrid, Theirs, _m.Container, Take, "their-", Strings.Get("loot.empty"));
-            Fill(_yourGrid, Yours, Pack, Put, "your-", null);
+            Fill(_theirGrid, Theirs, All.SelectMany(i => i.Items).ToList(), Take, "their-", Strings.Get("loot.empty"));
+            Fill(_yourGrid, Yours, Pack.Items, Put, "your-", null);
             var w = Inv.TotalWeight(Pack);
             var carry = Core.Stats.Sheet.Derived(_m.Pc.Sheet).Carry;
             _weight.text = Strings.Get("loot.weight", w.ToString("0.#"), carry);
             _weight.EnableInClassList("sf-loot__weight--over", w > carry);
-            Root.Q<Button>("take-all").SetEnabled(_m.Container.Items.Count > 0 || _m.Container.Tolls > 0);
+            Root.Q<Button>("take-all").SetEnabled(Tolls > 0 || All.Any(i => i.Items.Count > 0));
         }
 
-        private static void Fill(VisualElement grid, List<Button> cells, Inventory inv, Action<int> tap, string prefix, string empty)
+        private static void Fill(VisualElement grid, List<Button> cells, IReadOnlyList<ItemInst> items, Action<int> tap, string prefix, string empty)
         {
             grid.Clear();
             cells.Clear();
-            for (var i = 0; i < inv.Items.Count; i++)
+            for (var i = 0; i < items.Count; i++)
             {
                 var index = i;
-                var cell = ItemCells.Make(inv.Items[i], () => tap(index), prefix + i);
+                var cell = ItemCells.Make(items[i], () => tap(index), prefix + i);
                 cells.Add(cell);
                 grid.Add(cell);
             }
-            if (inv.Items.Count == 0 && empty != null)
+            if (items.Count == 0 && empty != null)
             {
                 var l = new Label(empty);
                 l.AddToClassList("sf-loot__empty");

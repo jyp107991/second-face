@@ -267,6 +267,13 @@ Shader "SecondFace/Person"
                 half3 nrm = IS_FRONT_VFACE(face, i.normalWS, -i.normalWS);
                 half3 bitangent = i.tangentWS.w * cross(nrm, i.tangentWS.xyz);
                 half3 normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, half3x3(i.tangentWS.xyz, bitangent, nrm)));
+                if (_HairSheen > 0.001h)
+                {
+                    // a card's smoothed normals turn from the eye while the card is still seen, and a surface seen edge on mirrors the sky:
+                    // a flat grey band lay along the roots of a dark fringe (2026-12-23). A lock is round: it has a side to the eye
+                    half3 eye = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                    normalWS = normalize(normalWS + eye * max(0.0h, 0.35h - dot(normalWS, eye)));
+                }
 
                 InputData input = (InputData)0;
                 input.positionWS = i.positionWS;
@@ -291,7 +298,8 @@ Shader "SecondFace/Person"
                 // sheen (P4.14 step 6): a weave's nap catches the light at grazing angles, the rougher the more
                 Light mainL = GetMainLight(input.shadowCoord);
                 half nv = saturate(dot(normalWS, input.viewDirectionWS));
-                half sheen = pow(1.0h - nv, 4.0h) * (1.0h - smoothness) * saturate(dot(normalWS, mainL.direction) + 0.4h);
+                // (cloth's: hair has its own band below, and the nap's paler colour greyed its edges)
+                half sheen = _HairSheen > 0.001h ? 0.0h : pow(1.0h - nv, 4.0h) * (1.0h - smoothness) * saturate(dot(normalWS, mainL.direction) + 0.4h);
                 colour.rgb += (albedo.rgb * 0.5h + 0.5h) * sheen * mainL.color * mainL.shadowAttenuation * 0.3h;
                 if (_HairSheen > 0.001h)
                 {

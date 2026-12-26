@@ -11,10 +11,13 @@ namespace SecondFace.Game.World
     public static class WorldView
     {
         public static bool Underground { get; private set; }
+        /// <summary>How well lit it is under there, 0..1 (Core <see cref="SecondFace.Core.World.Sky.Below"/>).</summary>
+        public static float Lit { get; private set; }
         public static event Action<bool> Changed;
 
-        public static void SetUnderground(bool below)
+        public static void SetUnderground(bool below, float lit = 0f)
         {
+            Lit = lit;
             if (below == Underground) return;
             Underground = below;
             Changed?.Invoke(below);

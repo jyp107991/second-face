@@ -142,7 +142,8 @@ export const md_spire: MapDef = {
     {
       kind: "crate",
       x: 39,
-      y: 23
+      y: 23,
+      id: "ar_sp_crate"
     },
     {
       kind: "crate",
@@ -253,7 +254,8 @@ export const md_spire: MapDef = {
     {
       kind: "crate",
       x: 8,
-      y: 40
+      y: 40,
+      id: "ar_sp_crate2"
     },
     {
       kind: "crate",
@@ -263,7 +265,8 @@ export const md_spire: MapDef = {
     {
       kind: "barrel",
       x: 55,
-      y: 42
+      y: 42,
+      id: "ar_sp_barrel"
     },
     {
       kind: "debris",
@@ -494,7 +497,8 @@ export const md_spire: MapDef = {
       kind: "shelf",
       x: 48,
       y: 8,
-      rot: 1
+      rot: 1,
+      id: "ar_sp_shelf"
     },
     {
       kind: "shelf",
@@ -547,7 +551,8 @@ export const md_spire: MapDef = {
       kind: "shelf",
       x: 60,
       y: 22,
-      rot: 3
+      rot: 3,
+      id: "ar_sp_shelf2"
     },
     {
       kind: "shelf",
@@ -794,6 +799,8 @@ export const md_spire: MapDef = {
         spawn: "stair_top"
       },
       label: "The stair: ninety-one landings up",
+      kind: "stair",
+      shut: "The porter's desk stands across the foot of the stair. Nobody goes up without a slip, or a name the lens knows.",
       if: {
         flag: "ar_up"
       }
@@ -894,6 +901,63 @@ export const md_spire: MapDef = {
       ],
       tolls: 30,
       lock: 30
+    },
+    ar_sp_crate: {
+      name: "Bindery Crate",
+      items: [
+        [
+          "j_cloth",
+          6
+        ],
+        [
+          "c_stillwater",
+          2
+        ]
+      ],
+      lock: 40
+    },
+    ar_sp_shelf: {
+      name: "Surety Shelf",
+      items: [],
+      tolls: 380
+    },
+    ar_sp_shelf2: {
+      name: "Warden's Shelf",
+      items: [
+        [
+          "a_556",
+          24
+        ],
+        [
+          "c_knitkit",
+          2
+        ]
+      ],
+      lock: 55
+    },
+    ar_sp_crate2: {
+      name: "Undercroft Crate",
+      items: [
+        [
+          "r_riot",
+          1
+        ],
+        [
+          "a_12ga_slug",
+          10
+        ]
+      ],
+      lock: 65
+    },
+    ar_sp_barrel: {
+      name: "Barrel by the Steps",
+      items: [
+        [
+          "j_glass",
+          4
+        ]
+      ],
+      tolls: 18
     }
   },
   spots: {
@@ -1663,6 +1727,37 @@ export const md_spire: MapDef = {
           },
           {
             not: {
+              all: [
+                {
+                  flag: "a3_c9",
+                  eq: "relocated"
+                },
+                {
+                  any: [
+                    {
+                      flag: "a3_c9_how",
+                      eq: "order"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "forced"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "consent"
+                    }
+                  ]
+                },
+                {
+                  not: {
+                    flag: "a3_c9_after"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
               any: [
                 {
                   dead: "npc_md_01"
@@ -1696,6 +1791,37 @@ export const md_spire: MapDef = {
                 }
               }
             ]
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_c9",
+                  eq: "relocated"
+                },
+                {
+                  any: [
+                    {
+                      flag: "a3_c9_how",
+                      eq: "order"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "forced"
+                    },
+                    {
+                      flag: "a3_c9_how",
+                      eq: "consent"
+                    }
+                  ]
+                },
+                {
+                  not: {
+                    flag: "a3_c9_after"
+                  }
+                }
+              ]
+            }
           },
           {
             any: [
@@ -1825,6 +1951,11 @@ export const md_spire: MapDef = {
                 eq: "with_you"
               }
             ]
+          },
+          {
+            not: {
+              flag: "a3_end"
+            }
           },
           {
             not: {
@@ -2501,6 +2632,11 @@ export const md_spire: MapDef = {
           },
           {
             not: {
+              flag: "a3_end"
+            }
+          },
+          {
+            not: {
               any: [
                 {
                   flag: "a3_uw_how",
@@ -2982,13 +3118,13 @@ export const md_spire: MapDef = {
               {
                 all: [
                   {
-                    dead: "npc_a3_g23"
+                    out: "npc_a3_g23"
                   },
                   {
-                    dead: "npc_a3_g24"
+                    out: "npc_a3_g24"
                   },
                   {
-                    dead: "npc_a3_g25"
+                    out: "npc_a3_g25"
                   }
                 ]
               },
@@ -3039,10 +3175,10 @@ export const md_spire: MapDef = {
         to: 21
       },
       barks: [
-        "The steps reopen R49. It says so on the board.",
-        "Don't stand on the scaffold. They count the planks.",
-        "My sister had a case. Eleven times called. Then they stopped calling.",
-        "Ninety-one floors. Nobody's been to the top that came down to say."
+        "Don't stand near the scaffold.",
+        "The steps are shut. It says so.",
+        "Keep to the left of the steps.",
+        "I've got a slip. I've got two."
       ]
     },
     {
@@ -3070,9 +3206,10 @@ export const md_spire: MapDef = {
         to: 18
       },
       barks: [
-        "Case four hundred and something. They said today.",
-        "It reads everything. Bring everything.",
-        "Nobody speaks for you unless you bring them."
+        "Did they say a number?",
+        "Bring everything. It reads everything.",
+        "I said I'd be home by dinner.",
+        "What do I do with my hands?"
       ]
     },
     {
@@ -3097,8 +3234,10 @@ export const md_spire: MapDef = {
         to: 19
       },
       barks: [
-        "Slip first. Then the index. Then wait.",
-        "Ninety-one landings. I've been to the fortieth."
+        "Slip first. Then the index.",
+        "Ninety-one landings.",
+        "Did you put that back?",
+        "Shh. It's filing."
       ]
     },
     {
@@ -3122,8 +3261,10 @@ export const md_spire: MapDef = {
         to: 19
       },
       barks: [
-        "R30 works. On schedule.",
-        "Every stone numbered. Every stone back where it was."
+        "Every stone has a number.",
+        "Left a bit. Left. Other left.",
+        "On schedule. So they tell me.",
+        "Mind out below!"
       ]
     },
     {
@@ -3148,8 +3289,10 @@ export const md_spire: MapDef = {
         to: 24
       },
       barks: [
-        "Papers.",
-        "The steps are closed. The works say so."
+        "The steps are closed.",
+        "Mind the works.",
+        "Nobody up there but dust.",
+        "Stand back from the rope."
       ]
     }
   ],

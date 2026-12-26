@@ -29,6 +29,7 @@ namespace SecondFace.Game.Play
             for (var i = 0; i < _arc.Count; i++) _arc[i] += d;
             for (var i = 0; i < _shieldPts.Count; i++) _shieldPts[i] = (_shieldPts[i].At + d, _shieldPts[i].Level);
             if (_throwAt is { } t) _throwAt = t + d;
+            _dashAt += d;
             _cursor += d;
             if (_preview != null) _preview.End += d;
             if (_undo != null) _undo.At += d;
@@ -130,15 +131,18 @@ namespace SecondFace.Game.Play
             _cycle = -1;
             ClearPreview();
             ExitThrow();
+            ExitVerb();
             _cursorOn = false;
             _hud?.Banner(u == _player ? Strings.Get("combat.your_turn", u.C.Ap) : Strings.Get("combat.their_turn", u.C.Name));
             Refresh();
             Say(u == _player ? Strings.Get("combat.your_turn", u.C.Ap) : $"{Strings.Get("combat.their_turn", u.C.Name)} {Strings.Get("combat.ap", u.C.Ap, CombatRules.MaxAp(u.C))}");
+            TellEpisode(u);
             ShowWatches();
             QueueIntents();
             while (!_playerDone && _battle.Active) yield return null;
             ClearPreview();
             ExitThrow();
+            ExitVerb();
             _overlay?.HideReach();
             _overlay?.HideCursor();
             _reach = null; _reachDrawn = false;
@@ -156,7 +160,7 @@ namespace SecondFace.Game.Play
             if (_endArmed && Time.unscaledTime - _endArmedAt > EndArmSeconds) { _endArmed = false; Refresh(); }
             if (!PlayersTurn) return;
             if (_pending.Count > 0) return;   // (a carve changed: the reach and the intents wait for it to be verified)
-            if (_throwItem == null)
+            if (_throwItem == null && _verb != "dash")
             {
                 if (_reach == null || _reach.StaleFor(_acting)) { _reach = _battle.BeginReach(_acting, ReachStep); _reachDrawn = false; }
                 if (!_reach.Done)
@@ -189,10 +193,11 @@ namespace SecondFace.Game.Play
         {
             _intents.Clear(); _intentQueue.Clear();
             if (_battle == null || _acting == null) return;
+            var heat = _battle.SeenThrough();
             foreach (var foe in _battle.EnemiesOf(_acting))
             {
                 if (foe.Surrendered) continue;
-                var seen = _battle.EnemiesOf(foe).Any(p => _battle.Sees(p, foe));
+                var seen = heat.Contains(foe) || _battle.EnemiesOf(foe).Any(p => _battle.Sees(p, foe));
                 if (Intents.Shown(_battle.Difficulty, foe, seen)) _intentQueue.Enqueue(foe);
             }
         }
@@ -223,7 +228,10 @@ namespace SecondFace.Game.Play
             if (!Active || _acting == null || _battle.Current != _acting || _busy) return true;
             if (!NavMesh.SamplePosition(point, out var hit, 2f, NavMesh.AllAreas)) return true;
             var p = hit.position;
+            _hud?.OpenBionics(false);
             if (_throwItem != null) { AimThrow(p); return true; }
+            if (_verb == "dash") { AimDash(p); return true; }
+            if (_verb != null) { PutAway(); return true; }
             DisarmEnd();
             if (_preview != null && Flat(_preview.End, p) < CommitWithin)
             {
@@ -280,6 +288,7 @@ namespace SecondFace.Game.Play
         public void CancelPreview()
         {
             if (_throwItem != null) { ExitThrow(); Refresh(); return; }
+            if (_verb != null) { PutAway(); return; }
             if (_preview != null) { ClearPreview(); Refresh(); }
         }
 
@@ -298,6 +307,7 @@ namespace SecondFace.Game.Play
         {
             if (!PlayersTurn || item == null) return;
             ClearPreview();
+            ExitVerb();
             _throwItem = item;
             _throwPlan = null; _throwAt = null;
             _overlay?.HideReach(); _reachDrawn = false;
@@ -365,7 +375,9 @@ namespace SecondFace.Game.Play
         {
             var me = _acting;
             if (!PlayersTurn || target == null) return true;
+            _hud?.OpenBionics(false);
             if (_throwItem != null && BodyOf(target) is { } tb && tb != null) { AimThrow(tb.position); return true; }
+            if (_verb != null) return AimBionic(target);
             var verbs = CombatActions.OnTarget(_battle, me, target, Strings.Get);
             if (verbs.Count == 0) return true;
             ClearPreview();
@@ -414,9 +426,19 @@ namespace SecondFace.Game.Play
             var minutes = (int)Walkabout.Game.Minutes;
             switch (id)
             {
-                case "attack": case "aim_head": case "aim_legs": case "burst":
-                    StartCoroutine(Run(AttackUnit(me, target, id == "aim_head" ? "head" : id == "aim_legs" ? "legL" : null, id == "burst")));
+                case "attack": case "aim_head": case "aim_legs": case "aim_body": case "burst":
+                    StartCoroutine(Run(AttackUnit(me, target, id == "aim_head" ? "head" : id == "aim_legs" ? "legL" : id == "aim_body" ? "torso" : null, id == "burst")));
                     break;
+                case "read": case "link": case "break": ChosenBionic(me, target, id); break;
+                case "aim_weapon": StartCoroutine(Run(AttackUnit(me, target, "weapon", false))); break;
+                case "fan": StartCoroutine(Run(AttackUnit(me, target, CombatRules.Fan, false))); break;
+                case "deadeye": StartCoroutine(Run(AttackUnit(me, target, CombatRules.DeadEye, false))); break;
+                case "overcharge": StartCoroutine(Run(AttackUnit(me, target, CombatRules.Overcharge, false))); break;
+                case "disarm": StartCoroutine(Run(DisarmUnit(me, target))); break;
+                case "plant": StartCoroutine(Run(Simple(me, () => _battle.Plant(me, target)))); break;
+                case "charge": StartCoroutine(Run(ChargeUnit(me, target))); break;
+                case "shove": case "grab": StartCoroutine(Run(HandsOn(me, target, id == "shove"))); break;
+                case "parley": StartCoroutine(Run(Simple(me, () => _battle.Parley(me)))); break;
                 case "suppress": StartCoroutine(Run(SuppressUnit(me, target))); break;
                 case "demand": StartCoroutine(Run(Simple(me, () => _battle.Shout(me)))); break;
                 case "take_prisoner": StartCoroutine(Run(Simple(me, () => _battle.TakePrisoner(me, target)))); break;
@@ -435,8 +457,16 @@ namespace SecondFace.Game.Play
             var ui = UIService.Instance;
             var at = _hud?.ActionButton(id) is { } b ? b.worldBound.center : new Vector2(900f, 560f);
             if (id != "end_turn") DisarmEnd();
+            if (id != "bionics") { _hud?.OpenBionics(false); ExitVerb(); }
             switch (id)
             {
+                case "bionics":
+                    if (_verb != null) { PutAway(); break; }
+                    if (_throwItem != null) ExitThrow();
+                    ClearPreview();
+                    _hud?.OpenBionics(!_hud.BionicsOpen);
+                    Refresh();
+                    break;
                 case "end_turn":
                     if (me.C.Ap > 0 && !_endArmed)
                     {
@@ -458,17 +488,25 @@ namespace SecondFace.Game.Play
                 case "stance":
                     if (ui == null) break;
                     ui.Open(new RadialMenu(at, Strings.Get("combat.stance"), CombatActions.StanceChoices(_battle, me, Strings.Get).Select(a => new RadialVerb(a.Id, a.Open, a.Note)).ToList(),
-                        v => { if (Mine()) StartCoroutine(Run(StanceUnit(me, v == "crouch" ? Stances.Crouch : v == "prone" ? Stances.Prone : Stances.Stand))); }));
+                        v => { if (Mine()) StartCoroutine(Run(v == "hide" ? Simple(me, () => _battle.Hide(me)) : StanceUnit(me, v == "crouch" ? Stances.Crouch : v == "prone" ? Stances.Prone : Stances.Stand))); }));
                     break;
                 case "throw":
                 {
                     if (_throwItem != null) { ExitThrow(); Say(Strings.Get("combat.throw.cancel")); Refresh(); break; }
                     var items = Battle.Throwables(me.C);
                     if (items.Count == 0) break;
-                    if (items.Count == 1 || ui == null) { EnterThrow(items[0]); break; }
+                    // (who lays mines may put each of them at their feet instead)
+                    var lay = _battle.CanLay(me);
+                    var lays = Core.Stats.Sheet.HasFlag(me.C.Sheet, "combat_mines") ? items : new List<string>();
+                    if ((items.Count == 1 && lays.Count == 0) || ui == null) { EnterThrow(items[0]); break; }
                     ui.Open(new RadialMenu(at, Strings.Get("combat.throw"),
-                        items.Select((item, i) => new RadialVerb("throw_" + i, me.C.Ap >= (Battle.Throwable(me.C, item)?.Ap ?? 99), Strings.Get("combat.card.ap", Battle.Throwable(me.C, item)?.Ap ?? 0), ItemName(item), "throw")).ToList(),
-                        v => { if (Mine() && int.TryParse(v.Substring(6), out var k) && k < items.Count) EnterThrow(items[k]); }));
+                        items.Select((item, i) => new RadialVerb("throw_" + i, me.C.Ap >= (Battle.Throwable(me.C, item)?.Ap ?? 99), Strings.Get("combat.card.ap", Battle.Throwable(me.C, item)?.Ap ?? 0), ItemName(item), "throw"))
+                            .Concat(lays.Select((item, i) => new RadialVerb("mine_" + i, lay.Ok, Strings.Get("combat.card.ap", lay.Ap), Strings.Get("combat.mine.lay", ItemName(item)), "mine"))).ToList(),
+                        v =>
+                        {
+                            if (!Mine() || !int.TryParse(v.Substring(v.IndexOf('_') + 1), out var k) || k >= items.Count) return;
+                            if (v.StartsWith("mine_")) StartCoroutine(Run(Simple(me, () => _battle.LayMine(me, items[k])))); else EnterThrow(items[k]);
+                        }));
                     break;
                 }
                 case "overwatch":
@@ -526,6 +564,8 @@ namespace SecondFace.Game.Play
         {
             _busy = true;
             ClearPreview();
+            ExitVerb();
+            _hud?.OpenBionics(false);
             if (!keepUndo) _undo = null;
             _overlay?.HideReach(); _reachDrawn = false;
             _overlay?.HideCursor();
@@ -547,6 +587,7 @@ namespace SecondFace.Game.Play
             _busy = true;
             ClearPreview();
             ExitThrow();
+            ExitVerb();
             yield return AiTurn(_acting);
             _busy = false;
             _playerDone = true;
@@ -592,6 +633,8 @@ namespace SecondFace.Game.Play
             if (f.Cancel)
             {
                 if (_throwItem != null) { ExitThrow(); Say(Strings.Get("combat.throw.cancel")); Refresh(); }
+                else if (_verb != null) PutAway();
+                else if (_hud != null && _hud.BionicsOpen) _hud.OpenBionics(false);
                 else if (_preview != null) { ClearPreview(); Say(Strings.Get("combat.move.cancelled")); Refresh(); }
             }
             if (f.Undo) UndoWalk();

@@ -5,6 +5,7 @@ import {
   MOTHER_DARK, NINE, NINE_CONSCIENCE, NINE_KEEPER_CITY, NINE_KEEPER_PLAYER, NINE_KEEPER_SELF, ODILE, ORME, ORME_HERE, RESERVE_STAYED, REYES,
   STRUCK_CLAIMED, TAM_CAN_STAND, TAMSIN, TEAGUE_LEADS, WREN,
 } from '../world/a3_conds';
+import { payFirst } from './first';
 
 /**
  * The door (B6j, Act 3 beat 20e). The column comes down the lane to Knock's apron and holds at the yellow line, and the city's
@@ -212,16 +213,16 @@ const SETTLE = (route: Route, extra: Effect[] = [], tag: string = route): Option
 // ---------------------------------------------------------------- text by axis
 
 const LINE_DOOR: Part[] = [
-  { if: TAM_DOOR, t: 'Tamsin sits in the door with her back against the steel and her knees drawn up, and does not look at you.' },
+  { if: TAM_DOOR, t: 'Tamsin stands in the door, up off the concrete for this, and does not look at you.' },
   { if: DOOR_OPEN, t: 'Behind you the great door stands open on its manual cycle, swung out over the white arc it scraped in the concrete, and the warm breath of the Cistern comes out of the dark. Faces at the edge of the light.' },
-  { t: 'Behind you the door, the colour of the rock, shut, and the hatch beside it, shut, and Maud on her stool between them with her hands in her lap.' },
+  { t: 'Behind you the door, the colour of the rock, shut, and the hatch beside it, shut, and Maud between them, up off her stool.' },
 ];
 const LINE_LEAD: Part[] = LEAD_P(
-  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Captain Lowe a pace in front of them with his cap under his arm and the order folded in his breast pocket.',
-  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Sergeant Reyes a pace in front of them in a captain\'s coat that still does not fit her, Lowe\'s cap under her arm.',
+  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Captain Lowe a pace in front of them with no cap on and the order folded in his breast pocket.',
+  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Sergeant Reyes a pace in front of them in a captain\'s coat that still does not fit her, Lowe\'s cap folded into the belt.',
   'At the top of the apron, at the yellow line, the column waits in its grey: three wardens with their rifles slung, and Warden Kress a pace in front of them, who has never in thirty years been the one in front.',
 );
-const LINE_LINNET: Part[] = [{ if: LINNET_COLUMN, t: 'Cadet Ferrow stands at the end of the line with her clipboard and does not look at Maud, and Maud does not look at her.' }, { t: '' }];
+const LINE_LINNET: Part[] = [{ if: LINNET_COLUMN, t: 'Cadet Ferrow stands at the end of the line, very straight, and does not look at Maud, and Maud does not look at her.' }, { t: '' }];
 
 const ARRIVE_SLOPE: Part[] = [
   { if: ALL(ALLY('shale'), ALLY('dogs')), t: 'Above the lane on the west bank, two of Shale\'s militia sit on their heels with rifles across their knees, where the wardens can count them; on the east slope the Dogs sit their bikes and look ugly, which they told you is what they are best at. Neither lot looks at the other.' },
@@ -321,7 +322,7 @@ const NODES: Record<string, NodeDef> = {
       { id: 'door.sign', text: '(Take the guild\'s paper out of your pack.)', if: ALL(PAPER, F('a3_guild_in'), NOT(RING_CITY)), next: 'sold_warn' },
       { id: 'door.order', text: 'Carry on, Captain.', if: NOT(RING_CITY), next: 'order_warn' },
       { id: 'door.consent', text: 'They\'ve voted to come with you. On their own feet.', if: RING_CITY, next: 'consent' },
-      { id: 'door.fight', text: '(Break the column.)', if: NOT(RING_CITY), next: 'fight_warn' },
+      { id: 'door.fight', text: '(Break the column.)', if: { all: [NOT(RING_CITY), NOT(F('a3_door_fight'))] }, next: 'fight_warn' },
       { id: 'door.later', text: '(Not yet.)', exit: true, repeat: true },
     ],
   },
@@ -692,7 +693,7 @@ const NODES: Record<string, NodeDef> = {
         id: 'door.force.sold', text: '(Give the word.) Force it.', if: WORD('sold'),
         effects: [...SOLD_FX, ...FORCED_FX], next: 'forced',
       },
-      { id: 'door.force.no', text: 'No. Not over her.', effects: [{ set: 'a3_door_word', value: false }, A(NINE, 3)], next: 'relent' },
+      ...payFirst({ id: 'door.force.no', text: 'No. Not over her.', effects: [{ set: 'a3_door_word', value: false }], next: 'relent' }, [A(NINE, 3)], 'a3_force_refused'),
     ],
   },
   relent: {
@@ -978,7 +979,7 @@ const NODES: Record<string, NodeDef> = {
     ],
     options: [
       {
-        id: 'door.fight.go', text: '(Draw.)',
+        id: 'door.fight.go', text: '(Draw.)', if: NOT(F('a3_door_fight')),
         effects: [{ set: 'a3_door_fight' }, { rep: { faction: 'wardens', respect: -25, fear: 10 } }, MEM(LOWE, 'a3_drawn_on', -50, 100),
           A(NINE, -15), A(ASH, -10), A(ILYA, -3), A(ODILE, -5), A(TAMSIN, 5), A(WREN, 3), A(KES, 2),
           { decision: { id: 'a3_door_fight', text: 'At the Cistern\'s door I drew on the city\'s column, in front of Knock.' } }],
@@ -1134,8 +1135,8 @@ export const d_a3_tam_door: DialogueDef = {
   nodes: {
     sit: {
       text: [
-        { if: F('tam_pledge', 'door'), text: 'Tamsin, in the door, her back against the steel and her knees drawn up. "I said I\'d stand in it," she says, without looking at you. "Sitting counts. My legs are tired."' },
-        { text: 'Tamsin, in the door, her back against the steel and her knees drawn up. She does not look at you.' },
+        { if: F('tam_pledge', 'door'), text: 'Tamsin, in the door. She has been sitting in it, and got up when she heard your boots. "I said I\'d stand in it," she says, without looking at you. "Sitting counts. My legs are tired."' },
+        { text: 'Tamsin, in the door. She has been sitting in it, and got up when she heard your boots. She does not look at you.' },
       ],
       again: 'Tamsin does not look up.',
       options: [
@@ -1191,7 +1192,7 @@ export const REYES_GO: OptionDef = { id: 'reyes.a3.go', text: 'I\'m ready to att
 // ---------------------------------------------------------------- Knock's hatch and door after the door is settled (knock.ts)
 
 const A3X_CLAIM: Cond = F('a3_claim', 'held');
-export const A3X_NODES: Record<string, NodeDef> = {
+export const A3X_DOOR_NODES: Record<string, NodeDef> = {
   a3x_door: {
     speaker: 'narrator',
     text: [
@@ -1207,6 +1208,8 @@ export const A3X_NODES: Record<string, NodeDef> = {
       { text: '(Leave it.)', exit: true },
     ],
   },
+};
+export const A3X_HATCH_NODES: Record<string, NodeDef> = {
   a3x_hatch: {
     speaker: 'narrator',
     text: [

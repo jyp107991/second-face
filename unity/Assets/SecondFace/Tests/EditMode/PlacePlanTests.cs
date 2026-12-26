@@ -47,6 +47,33 @@ namespace SecondFace.Tests
                     Assert.That(o.At - o.Width / 2 >= -0.01f && o.At + o.Width / 2 <= w.Length + 0.01f, $"{w.Kind} wall {w.Length} m: opening at {o.At}");
         }
 
+        /// <summary>A fence's gate is a gap in what the builder lays: panels on a fixed step once stood across every gate a
+        /// tile wide, and thirteen people and spots behind them were not reached (the places' first pictures).</summary>
+        [Test]
+        public void NoFencesPanelStandsInItsGate()
+        {
+            Map("shale");
+            int gates = 0, fences = 0;
+            foreach (var p in _maps.Properties())
+            {
+                var plan = PlacePlan.Build(p.Value.ToObject<MapDef>());
+                foreach (var f in plan.Fences.Where(f => f.Length > 0.01f))
+                {
+                    fences++;
+                    var laid = f.Stretches();
+                    foreach (var g in f.Gates)
+                    {
+                        gates++;
+                        Assert.That(g.Width, Is.GreaterThanOrEqualTo(1.2f), $"{p.Name}: a gate a person goes through");
+                        foreach (var (from, to) in laid) Assert.That(Math.Min(to, g.At + g.Width / 2) - Math.Max(from, g.At - g.Width / 2), Is.LessThan(0.01f), $"{p.Name}: a panel from {from} to {to} m in the gate at {g.At}");
+                    }
+                    Assert.That(laid.Sum(s => s.To - s.From), Is.GreaterThan(f.Length - f.Gates.Sum(g => g.Width) - 0.26f * (f.Gates.Count + 1)), $"{p.Name}: the fence stands but for its gates");
+                }
+            }
+            TestContext.Out.WriteLine($"{fences} fences, {gates} gates");
+            Assert.That(gates, Is.GreaterThan(20));
+        }
+
         [Test]
         public void ShalesFencesKeepTheirGatesAndTheLockUpItsCell()
         {
@@ -56,6 +83,29 @@ namespace SecondFace.Tests
             var lockUp = plan.Rooms.Single(r => r.Wall == "brick");
             Assert.That(plan.Fences.Count(f => f.Room == lockUp.Index), Is.GreaterThanOrEqualTo(2), "the cell's bars inside the lock-up");
             Assert.That(plan.Fences.Where(f => f.Room == lockUp.Index).Sum(f => f.Gates.Count), Is.EqualTo(1), "the cell's door");
+        }
+
+        [Test]
+        public void NoFenceRunsAcrossItsOwnGate()
+        {
+            // the pen in Knock was fenced shut across its one-tile gateway, with somebody to talk to inside
+            var gates = 0;
+            Map("shale");
+            foreach (var map in _maps.Properties().Select(p => Map(p.Name)))
+                foreach (var f in PlacePlan.Build(map).Fences)
+                {
+                    var panels = f.Panels().ToList();
+                    foreach (var g in f.Gates)
+                    {
+                        gates++;
+                        Assert.That(g.Width, Is.GreaterThanOrEqualTo(1.2f), $"{map.Id}: a gate a body goes through");
+                        foreach (var p in panels)
+                            Assert.That(Math.Abs(p.At - g.At), Is.GreaterThanOrEqualTo((p.Length + g.Width) / 2 - 0.001f), $"{map.Id}: wire across the gate at {g.At} m of a fence from ({f.Ax}, {f.Az}) to ({f.Bx}, {f.Bz})");
+                    }
+                    var open = f.Gates.Sum(g => Math.Min(f.Length, g.At + g.Width / 2) - Math.Max(0, g.At - g.Width / 2));
+                    Assert.That(panels.Sum(p => p.Length) + open, Is.EqualTo(f.Length).Within(0.25 * (1 + f.Gates.Count)), $"{map.Id}: and no other gap in it");
+                }
+            Assert.That(gates, Is.GreaterThan(3));
         }
 
         [Test]

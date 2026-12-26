@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Newtonsoft.Json.Linq;
+using Newtonsoft.Json;
+using SecondFace.Core.Content;
 using SecondFace.Core.Scene;
 using SecondFace.Core.World;
 using SecondFace.Game.World;
@@ -23,46 +24,48 @@ namespace SecondFace.EditorTools
     /// floor) and a roof (a child of its own, so an interior can open by hiding it): walls with their doorways and
     /// windows cut, trims by material (adobe parapets, lintels and vigas; brick and concrete copings and sills; timber
     /// corner posts and frames; scrap walls of mismatched sheets), flat roofs inside the parapet, patchwork tin gables
-    /// and lean-tos with overhangs. Fences come from the frontier kit, a cell's bars are made; doors, shutters and
-    /// every prop are kit prefabs (nested); the ground's streets and rubble are road-shader patches with ragged edges;
-    /// lights and markers come from the map. Meshes are stored one asset each under Prefabs/places/&lt;id&gt;/ (rebuilt in
-    /// place: the same map gives the same files).
+    /// and lean-tos with overhangs. Fences come from the frontier kit, low walls and a cell's bars are made; doors, shutters
+    /// and every prop are kit prefabs (nested); the ground's streets and rubble are road-shader patches with ragged edges,
+    /// its paving whole tiles; lights and markers come from the map. Meshes are stored together in
+    /// Prefabs/places/&lt;id&gt;/meshes.asset (<see cref="PlaceMeshes"/>; rebuilt in place: the same map gives the same meshes).
+    ///
+    /// Which places, from which maps, by which kit is Core <see cref="PlaceWorks"/>: the megacity's districts are the city
+    /// kit's (PlaceBuilder.City.cs, Core <see cref="CityKit"/>), a region's country is laid round and under the frontier's
+    /// buildings (PlaceBuilder.Regions.cs, Core <see cref="RegionKit"/>), and the maps under, over or beside a place
+    /// (Core <see cref="PlaceCells"/>) are children of its prefab at their offsets, so an interior opens at once.
+    ///
+    /// Only what changed is built: a place's maps, its place in the world and this code are hashed, the hash kept beside the
+    /// prefabs (<see cref="ManifestPath"/>, with what the place measured).
     /// </summary>
-    public static class PlaceBuilder
+    public static partial class PlaceBuilder
     {
         public const string Dir = "Assets/SecondFace/Prefabs/places";
         public const string SetPath = "Assets/SecondFace/World/PlaceSet.asset";
-        /// <summary>The places built so far; the rest stand as bare pads until their kits are made.</summary>
-        public static readonly string[] Ids =
+        public const string ManifestPath = Dir + "/built.json";
+
+        private const string Frontier = PlaceKinds.Frontier, Furnish = PlaceKinds.Furnish;
+
+        /// <summary>What a place was built from, and what it came to.</summary>
+        public sealed class Made
         {
-            // the Sallow (Act 1)
-            "shale", "cistern9", "rustdogs", "tollhouse", "signalhill", "drywells", "orchard", "wheel", "lm_sallow_01", "lm_sallow_02",
-            // the Glass Flats (Act 2's way in)
-            "ninebridge", "openfield", "sump",
-        };
+            public string Hash;
+            /// <summary>A place of the story, or a ruin beside the roads.</summary>
+            public string Set;
+            public double Seconds;
+            /// <summary>The prefab and its own meshes on disk.</summary>
+            public long Bytes;
+            /// <summary>Its own meshes and the props' (their nearest level); renderers; a submesh of each renderer is a draw at most.</summary>
+            public int Triangles, OwnTriangles, Renderers, Submeshes, Lights, Cells;
+            /// <summary>What the sun sees of it (PlaceBuilder.Sun): bytes in memory, triangles, meshes.</summary>
+            public long SunBytes; public int SunTriangles, SunMeshes;
+        }
 
-        /// <summary>A place's interior map under the ground (step 21b), reached from its surface map's main exit to it.</summary>
-        private static readonly Dictionary<string, string> Below = new() { ["cistern9"] = "cistern9", ["sump"] = "cistern4" };
-
-        private const string Frontier = "Assets/SecondFace/Kits/Frontier/", Furnish = "Assets/SecondFace/Kits/Furnish/", Shelter = "Assets/SecondFace/Kits/Shelter/";
-
-        /// <summary>A map's prop kind → (model, scale). Kinds not listed are logged and skipped.</summary>
-        private static readonly Dictionary<string, (string Model, float Scale)> Props = new()
+        /// <summary>The places built last time (id → what it was built from).</summary>
+        public static SortedDictionary<string, Made> Manifest()
         {
-            ["counter"] = (Furnish + "counter.fbx", 1f), ["table"] = (Furnish + "table.fbx", 1f), ["chair"] = (Furnish + "chair.fbx", 1f),
-            ["bed"] = (Furnish + "bed.fbx", 1f), ["cot"] = (Furnish + "cot.fbx", 1f), ["shelf"] = (Furnish + "shelf.fbx", 1f),
-            ["stove"] = (Furnish + "stove.fbx", 1f), ["machine"] = (Furnish + "machine.fbx", 1f), ["sandbags"] = (Furnish + "sandbags.fbx", 1f),
-            ["fire_barrel"] = (Furnish + "fire_barrel.fbx", 1f), ["pump"] = (Furnish + "hand_pump.fbx", 1f), ["tent"] = (Furnish + "tent.fbx", 1f),
-            ["planter"] = (Furnish + "planter.fbx", 1f), ["debris"] = (Furnish + "debris.fbx", 1f), ["tire_pile"] = (Furnish + "tire_pile.fbx", 1f),
-            ["car_wreck"] = (Furnish + "car_wreck.fbx", 1f), ["campfire"] = (Furnish + "campfire.fbx", 1f), ["wagon"] = (Furnish + "wagon.fbx", 1f),
-            ["blanket"] = (Furnish + "blanket.fbx", 1f), ["vault_door"] = (Furnish + "vault_door.fbx", 1f),
-            ["barrel"] = (Frontier + "barrel_rust.fbx", 1f), ["barrel_rust"] = (Frontier + "barrel_rust.fbx", 1f), ["crate"] = (Frontier + "crate_stack.fbx", 1f),
-            ["lamp_post"] = (Frontier + "lamp_post.fbx", 1f), ["sign"] = (Frontier + "sign_post.fbx", 1f), ["tank"] = (Frontier + "water_tank.fbx", 1f),
-            ["windpump"] = (Frontier + "windpump.fbx", 1f), ["fence_post"] = (Frontier + "fence_post.fbx", 1f),
-            ["locker"] = (Shelter + "locker.fbx", 1f), ["terminal"] = (Shelter + "terminal.fbx", 1f), ["pipe_h"] = (Shelter + "pipe_straight.fbx", 1f),
-            ["dead_tree"] = (ModelLibrary.Dir + "/dead_tree_trunk.fbx", 1f), ["rock"] = (ModelLibrary.Dir + "/boulder_01.fbx", 1f),
-            ["rock_small"] = (ModelLibrary.Dir + "/namaqualand_rocks_01_v1.fbx", 1f), ["cactus"] = (ModelLibrary.Dir + "/quiver_tree_02.fbx", 0.6f),
-        };
+            var made = File.Exists(ManifestPath) ? JsonConvert.DeserializeObject<SortedDictionary<string, Made>>(File.ReadAllText(ManifestPath)) : null;
+            return new SortedDictionary<string, Made>(made ?? new SortedDictionary<string, Made>(), StringComparer.Ordinal);
+        }
 
         /// <summary>Wall thickness by material, metres.</summary>
         private static float Thickness(string kind) => kind switch
@@ -81,26 +84,85 @@ namespace SecondFace.EditorTools
             "wood" => "wood_floor", "concrete" => "concrete", "metal" => "metal_plate", "tile" => "tiles", "grate" => "grate", _ => "scrub_soil",
         };
 
+        // --- what is built ---------------------------------------------------------------------------------------------
+
+        /// <summary>Builds the places that changed: the story's and the ruins.</summary>
         [MenuItem("Second Face/Build places")]
         public static PlaceSet Build()
         {
-            var mapsPath = "Assets/StreamingAssets/content/maps.json";
-            if (!File.Exists(mapsPath)) { Debug.LogWarning("PlaceBuilder: no content export (npm run export)"); return null; }
-            var maps = JObject.Parse(File.ReadAllText(mapsPath));
-            var layout = WorldLayout.Read(File.ReadAllText("Assets/StreamingAssets/world/places.json"), File.ReadAllText("Assets/StreamingAssets/world/roads.json"));
+            // (batch mode has no arguments of its own to a method: SF_PLACES=all, or place ids and the words story, ruins)
+            var asked = (Environment.GetEnvironmentVariable("SF_PLACES") ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            return Build(asked, out _);
+        }
+
+        [MenuItem("Second Face/Build places (all again)")]
+        public static PlaceSet BuildAll() => Build(new[] { "all" }, out _);
+
+        /// <summary>The batch entry (tools/unity/editor.sh run SecondFace.EditorTools.PlaceBuilder.BuildBatch): as
+        /// <see cref="Build()"/>, failing the run when a place could not be made.</summary>
+        public static void BuildBatch()
+        {
+            var asked = (Environment.GetEnvironmentVariable("SF_PLACES") ?? "").Split(new[] { ',', ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            var set = Build(asked, out var failed);
+            if (set == null) throw new InvalidOperationException("PlaceBuilder: nothing to build from");
+            if (failed.Count > 0) throw new InvalidOperationException($"PlaceBuilder: not built: {string.Join(", ", failed)}");
+        }
+
+        /// <summary>Builds what changed, and what is <paramref name="asked"/> for whether it changed or not.</summary>
+        private static PlaceSet Build(IReadOnlyCollection<string> asked, out List<string> failed)
+        {
+            failed = new List<string>();
+            const string content = "Assets/StreamingAssets/content", world = "Assets/StreamingAssets/world";
+            if (!File.Exists($"{content}/maps.json")) { Debug.LogWarning("PlaceBuilder: no content export (npm run export)"); return null; }
+            var db = new ContentDb();
+            foreach (var name in ContentDb.Registries)
+                if (File.Exists($"{content}/{name}.json")) db.Load(name, File.ReadAllText($"{content}/{name}.json"));
+            Registry.Load(db);
+            var layout = WorldLayout.Read(File.ReadAllText($"{world}/places.json"), File.ReadAllText($"{world}/roads.json"));
             var settings = AddressableAssetSettingsDefaultObject.GetSettings(true);
+            Directory.CreateDirectory(Dir);
+            var ruins = new HashSet<string>(PlaceWorks.Ruins(layout));
+            var ids = PlaceWorks.Ids.Concat(ruins.OrderBy(r => r, StringComparer.Ordinal)).ToList();
+            var made = Manifest();
+            foreach (var gone in made.Keys.Where(k => !ids.Contains(k)).ToList()) made.Remove(gone);
+            var rules = Rules();
+            var worldHash = Hash(File.ReadAllText($"{world}/places.json"), File.ReadAllText($"{world}/roads.json"));
             var entries = new List<PlaceSet.Entry>();
-            foreach (var id in Ids)
+            var built = 0; var total = System.Diagnostics.Stopwatch.StartNew();
+            foreach (var id in ids)
             {
-                if (!layout.Places.TryGetValue(id, out var info) || info.Map == null || maps[info.Map] == null) { Debug.LogWarning($"PlaceBuilder: {id} has no map"); continue; }
-                var belowId = Below.TryGetValue(id, out var bm) ? bm : null;
-                var prefab = Make(id, maps[info.Map].ToObject<MapDef>(), belowId != null ? maps[belowId]?.ToObject<MapDef>() : null);
-                var group = Group(settings, $"places-{info.Region}");
-                var entry = settings.CreateOrMoveEntry(AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(prefab)), group, false, false);
+                if (!layout.Places.TryGetValue(id, out var info) || info.Map == null || !Registry.Maps.TryGetValue(info.Map, out var map)) { Debug.LogWarning($"PlaceBuilder: {id} has no map"); continue; }
+                var set0 = ruins.Contains(id) ? "ruins" : "story";
+                var path = $"{Dir}/{id}.prefab";
+                var maps = new[] { map }.Concat(PlaceCells.Of(id).Select(c => Registry.Maps.TryGetValue(c.Map, out var m) ? m : null)).Where(m => m != null).ToList();
+                // (a district's skyline and a way's other end stand on the world round it)
+                var wide = PlaceWorks.City(info.Map) || maps.Any(m => PlaceExits.Of(m).Count > 0);
+                var hash = Hash(maps.Select(m => JsonConvert.SerializeObject(m)).Append(rules).Append(JsonConvert.SerializeObject(info)).Append(wide ? worldHash : "").ToArray());
+                var force = asked.Contains("all") || asked.Contains(set0) || asked.Contains(id);
+                if (force || !File.Exists(path) || !made.TryGetValue(id, out var was) || was.Hash != hash)
+                {
+                    var clock = System.Diagnostics.Stopwatch.StartNew();
+                    try
+                    {
+                        var stats = Make(id, info, map, layout, set0 == "ruins");
+                        stats.Hash = hash; stats.Set = set0; stats.Seconds = Math.Round(clock.Elapsed.TotalSeconds, 2);
+                        made[id] = stats;
+                        built++;
+                        Debug.Log($"PlaceBuilder: {id}: built in {stats.Seconds:0.00} s, {stats.Triangles} triangles, {stats.Renderers} renderers, {stats.Submeshes} submeshes");
+                    }
+                    catch (Exception e) { Debug.LogError($"PlaceBuilder: {id} failed: {e}"); failed.Add(id); made.Remove(id); }
+                    _climate = null;
+                    if (built % 8 == 7) EditorUtility.UnloadUnusedAssetsImmediate();
+                }
+                var guid = AssetDatabase.AssetPathToGUID(path);
+                if (string.IsNullOrEmpty(guid) || !File.Exists(path)) continue;
+                var group = Group(settings, set0 == "ruins" ? "places-ruins" : $"places-{info.Region}");
+                var entry = settings.CreateOrMoveEntry(guid, group, false, false);
                 entry.address = $"places/{id}";
                 EditorUtility.SetDirty(group);
                 entries.Add(new PlaceSet.Entry { Id = id, Address = entry.address });
             }
+            MaterialEntries(settings);
             var set = AssetDatabase.LoadAssetAtPath<PlaceSet>(SetPath);
             var fresh = set == null;
             if (fresh) set = ScriptableObject.CreateInstance<PlaceSet>();
@@ -108,14 +170,46 @@ namespace SecondFace.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(SetPath));
             if (fresh) AssetDatabase.CreateAsset(set, SetPath); else EditorUtility.SetDirty(set);
             AssetDatabase.SaveAssets();
+            SharedContent.Build(settings);
+            foreach (var (id, m) in made) m.Bytes = Bytes(id);
+            if (built > 0 || !File.Exists(ManifestPath))
+            {
+                File.WriteAllText(ManifestPath, JsonConvert.SerializeObject(made, Formatting.Indented) + "\n");
+                AssetDatabase.ImportAsset(ManifestPath);
+            }
+            string Sum(string set1) { var l = made.Values.Where(m => m.Set == set1).ToList(); return $"{l.Count} places, {l.Sum(m => m.Bytes) / 1048576.0:0.0} MB ({l.Sum(m => m.SunMeshes)} meshes, {l.Sum(m => m.SunTriangles) / 1000} k triangles, {l.Sum(m => m.SunBytes) / 1048576.0:0.0} MB of them the sun's), {l.Sum(m => m.Seconds):0} s"; }
+            Debug.Log($"PlaceBuilder: {built} built of {entries.Count} in {total.Elapsed.TotalSeconds:0} s ({failed.Count} failed); the story's: {Sum("story")}; the ruins: {Sum("ruins")}");
             return set;
         }
 
-        private static AddressableAssetGroup Group(AddressableAssetSettings settings, string name)
+        /// <summary>A place's prefab and its own meshes on disk, bytes.</summary>
+        private static long Bytes(string id)
+        {
+            long n = File.Exists($"{Dir}/{id}.prefab") ? new FileInfo($"{Dir}/{id}.prefab").Length : 0;
+            if (Directory.Exists($"{Dir}/{id}")) n += Directory.GetFiles($"{Dir}/{id}", "*.asset").Sum(f => new FileInfo(f).Length);
+            return n;
+        }
+
+        /// <summary>The code a place is built by, hashed: a change to a rule builds every place again.</summary>
+        private static string Rules()
+        {
+            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceErrands", "PlaceCover", "PlaceRound", "GroundEdge", "PlaceSight", "PlaceDress.Pitches", "SunMesh", "DressKit", "DressKit.Hearts", "DressKit.Pitches", "DressKit.Wrecks", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
+            var files = Directory.GetFiles("Assets/SecondFace/Editor/Build", "PlaceBuilder*.cs").Concat(core.Select(c => $"Assets/SecondFace/Core/World/{c}.cs"));
+            return Hash(files.Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).Select(f => File.Exists(f) ? File.ReadAllText(f).Replace("\r", "") : f).ToArray());
+        }
+
+        private static string Hash(params string[] texts)
+        {
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            var bytes = sha.ComputeHash(System.Text.Encoding.UTF8.GetBytes(string.Join("\u0001", texts)));
+            return BitConverter.ToString(bytes, 0, 8).Replace("-", "").ToLowerInvariant();
+        }
+
+        private static AddressableAssetGroup Group(AddressableAssetSettings settings, string name, BundledAssetGroupSchema.BundlePackingMode mode = BundledAssetGroupSchema.BundlePackingMode.PackSeparately)
         {
             var group = settings.FindGroup(name) ?? settings.CreateGroup(name, false, false, false, null, typeof(BundledAssetGroupSchema), typeof(ContentUpdateGroupSchema));
             var bundled = group.GetSchema<BundledAssetGroupSchema>();
-            bundled.BundleMode = BundledAssetGroupSchema.BundlePackingMode.PackSeparately;
+            bundled.BundleMode = mode;
             bundled.Compression = BundledAssetGroupSchema.BundleCompressionMode.LZ4;
             bundled.BuildPath.SetVariableByName(settings, AddressableAssetSettings.kLocalBuildPath);
             bundled.LoadPath.SetVariableByName(settings, AddressableAssetSettings.kLocalLoadPath);
@@ -124,87 +218,121 @@ namespace SecondFace.EditorTools
 
         // --- the prefab ------------------------------------------------------------------------------------------------
 
-        /// <summary>A place under the ground beside its surface map (a shelter under its mouth): the surface map's main
-        /// exit to the interior map (the widest) is carved through to the surface map's south edge, a ramp tunnel runs on
-        /// down <see cref="Below"/>'s depth to the interior's main exit back, and the interior is built there.</summary>
-        private const float BelowDepth = 10f, TunnelLength = 24f;
-
-        private static ExitDef MainExit(MapDef map, string to) =>
-            (map.Exits ?? new List<ExitDef>()).Where(e => e.To?.Location == to).OrderByDescending(e => (e.W ?? 1) * (e.H ?? 1)).FirstOrDefault();
-
-        private static GameObject Make(string id, MapDef surfaceMap, MapDef belowMap)
+        /// <summary>A place: its surface map at its middle, and each map it holds (<see cref="PlaceCells"/>) as a child at its
+        /// offset, named by the map.</summary>
+        private static Made Make(string id, PlaceInfo info, MapDef surface, WorldLayout layout, bool ruin)
         {
             var meshDir = $"{Dir}/{id}";
             Directory.CreateDirectory(meshDir);
+            Open(meshDir);
             var stored = new HashSet<string>();
             var unknown = new Dictionary<string, int>();
+            _sun = default; _name = id;
             var root = new GameObject(id);
-            var rng = new Hasher(Stable(id));
-            ExitDef up = null, down = null;
-            if (belowMap != null)
+            var summary = new List<string>();
+            var cells = 0;
+            Raise(root.transform, surface, null, id, info, layout, ruin, meshDir, stored, unknown, summary);
+            foreach (var cell in PlaceCells.Of(id))
             {
-                down = MainExit(surfaceMap, belowMap.Id);
-                up = MainExit(belowMap, surfaceMap.Id);
-                if (down == null || up == null) { Debug.LogWarning($"PlaceBuilder: {id}: no exits between {surfaceMap.Id} and {belowMap.Id}"); belowMap = null; }
-                else
-                {
-                    // the passage from the surface door to the map's south edge, cut through whatever stands there
-                    var rows = surfaceMap.Layout.ToList();
-                    var floorChar = surfaceMap.Legend.First(kv => kv.Value.Wall == null && kv.Value.Floor == "concrete").Key[0];
-                    for (var j = down.Y + (down.H ?? 1); j < rows.Count; j++)
-                    {
-                        var row = rows[j].ToCharArray();
-                        for (var i = down.X; i < down.X + (down.W ?? 1) && i < row.Length; i++) row[i] = floorChar;
-                        rows[j] = new string(row);
-                    }
-                    surfaceMap.Layout = rows;
-                }
-            }
-            var plan = PlacePlan.Build(surfaceMap);
-            var navMin = new Vector3(-plan.Width / 2 - 12f, -6f, -plan.Depth / 2 - 12f);
-            var navMax = new Vector3(plan.Width / 2 + 12f, 34f, plan.Depth / 2 + 12f);
-            Layer(root.transform, plan, meshDir, "", stored, unknown, rng, false);
-            var summary = $"{plan.Rooms.Count} buildings, {plan.Walls.Count} walls ({plan.Walls.Sum(w => w.Openings.Count)} openings), {plan.Fences.Count} fences, {plan.Items.Count} props, {plan.Lamps.Count} lights";
-            if (belowMap != null)
-            {
-                var below = PlacePlan.Build(belowMap);
-                // the surface door's middle and the south edge, the interior door's middle and its north edge
-                var (doorX, _) = plan.Centre(down.X + ((down.W ?? 1) - 1) / 2.0, down.Y);
-                var zEdge = -plan.Depth / 2;
-                var (innerX, innerZ) = below.Centre(up.X + ((up.W ?? 1) - 1) / 2.0, 0);
-                var innerEdge = innerZ + PlacePlan.Tile / 2;
-                var zEnd = zEdge - TunnelLength;
-                var offset = new Vector3(doorX - innerX, -BelowDepth, zEnd - innerEdge);
-                var holder = Child(root.transform, "below");
+                if (!Registry.Maps.TryGetValue(cell.Map, out var map)) { Debug.LogWarning($"PlaceBuilder: {id}: no map {cell.Map}"); continue; }
+                var holder = Child(root.transform, cell.Map);
+                var offset = new Vector3(cell.X, cell.Y, cell.Z);
                 holder.localPosition = offset;
-                Layer(holder, below, meshDir, "below_", stored, unknown, rng.For(7000), true);
-                var tunnelWidth = (down.W ?? 1) * PlacePlan.Tile - 0.6f;
-                Tunnel(root.transform, new Vector3(doorX, 0, zEdge), zEnd, -BelowDepth + 0.15f, tunnelWidth, meshDir, stored);
-                navMin = Vector3.Min(navMin, offset + new Vector3(-below.Width / 2 - 4f, -2f, -below.Depth / 2 - 4f));
-                navMax = Vector3.Max(navMax, offset + new Vector3(below.Width / 2 + 4f, 6f, below.Depth / 2 + 4f));
-                summary += $"; below: {below.Rooms.Count} rooms, {below.Walls.Count} walls, {below.Items.Count} props, {below.Lamps.Count} lights, {BelowDepth} m down a {TunnelLength} m tunnel";
+                Raise(holder, map, cell, id, info, layout, false, meshDir, stored, unknown, summary);
+                var (w, d) = PlaceCells.Size(map);
+                if (!cell.Below)
+                {
+                    // a storey or a district standing clear over the place is drawn while the player is in it
+                    var apart = holder.gameObject.AddComponent<PlaceBuilding>();
+                    apart.Map = cell.Map;
+                    apart.Footprint = new Vector4(-w / 2 - 1f, -d / 2 - 1f, w / 2 + 1f, d / 2 + 1f);
+                    apart.Floor = -PlaceCells.Under; apart.Height = PlaceCells.Headroom;
+                    apart.Cavern = true;
+                }
+                // (a NavMesh of its own: they stand far apart)
+                var own = holder.gameObject.AddComponent<PlaceNav>();
+                own.Centre = new Vector3(0, 3f, 0); own.Size = new Vector3(w + 8f, 14f, d + 8f);
+                cells++;
             }
             // the place opens the building the player walks into; its NavMesh is built where it is put
             root.AddComponent<PlaceInteriors>();
+            // what is drawn by the city's shader, and the dressing's (a stall's roof), dissolves round the player where it stands between them and the camera
+            root.AddComponent<PlaceReveal>();
             var nav = root.AddComponent<PlaceNav>();
-            nav.Centre = (navMin + navMax) / 2; nav.Size = navMax - navMin;
+            var (sw, sd) = PlaceCells.Size(surface);
+            nav.Centre = new Vector3(0, 14f, 0); nav.Size = new Vector3(sw + 24f, 40f, sd + 24f);
 
-            // meshes of an earlier build that this one no longer makes
-            foreach (var old in Directory.GetFiles(meshDir, "*.asset").Select(p => p.Replace('\\', '/')).Where(p => !stored.Contains(p)))
+            // meshes of an earlier build that this one no longer makes (and the files they had one by one)
+            foreach (var m in _kept.Where(k => !stored.Contains(k.Key)).Select(k => k.Value).Where(m => m != null)) UnityEngine.Object.DestroyImmediate(m, true);
+            foreach (var old in Directory.GetFiles(meshDir, "*.asset").Select(p => p.Replace('\\', '/')).Where(p => !p.EndsWith("/" + MeshFile, StringComparison.Ordinal)))
                 AssetDatabase.DeleteAsset(old);
-            var path = $"{Dir}/{id}.prefab";
-            var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            EditorUtility.SetDirty(_file);
+            AssetDatabase.SaveAssets();   // (before the prefab, which refers to them)
+            var stats = Measure(root);
+            stats.Cells = cells; stats.SunBytes = _sun.Bytes; stats.SunTriangles = _sun.Triangles; stats.SunMeshes = _sun.Meshes;
+            PrefabUtility.SaveAsPrefabAsset(root, $"{Dir}/{id}.prefab", out var saved);
             UnityEngine.Object.DestroyImmediate(root);
-            Debug.Log($"PlaceBuilder: {id}: {summary}" + (unknown.Count > 0 ? $"; no model for {string.Join(", ", unknown.Select(kv => $"{kv.Key} ×{kv.Value}"))}" : ""));
-            return prefab;
+            if (!saved) throw new IOException($"{id}.prefab was not saved");
+            Debug.Log($"PlaceBuilder: {id}: {string.Join("; ", summary)}" + (unknown.Count > 0 ? $"; no model for {string.Join(", ", unknown.Select(kv => $"{kv.Key} ×{kv.Value}"))}" : ""));
+            return stats;
+        }
+
+        private static Made Measure(GameObject root)
+        {
+            var m = new Made { Lights = root.GetComponentsInChildren<Light>(true).Length };
+            // (a kit's lower levels of detail are never drawn with its first)
+            var lower = new HashSet<Renderer>(root.GetComponentsInChildren<LODGroup>(true).SelectMany(g => g.GetLODs().Skip(1)).SelectMany(l => l.renderers).Where(r => r != null));
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (lower.Contains(r) || r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || !r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null) continue;
+                m.Renderers++;
+                m.Submeshes += f.sharedMesh.subMeshCount;
+                var t = 0;
+                for (var s = 0; s < f.sharedMesh.subMeshCount; s++) t += (int)(f.sharedMesh.GetIndexCount(s) / 3);
+                m.Triangles += t;
+                if (AssetDatabase.GetAssetPath(f.sharedMesh).StartsWith(Dir)) m.OwnTriangles += t;
+            }
+            return m;
+        }
+
+        /// <summary>One map of a place under <paramref name="parent"/>, by the kit it is built with.</summary>
+        private static void Raise(Transform parent, MapDef map, PlaceCells.Cell cell, string id, PlaceInfo info, WorldLayout layout, bool ruin, string meshDir, HashSet<string> stored, Dictionary<string, int> unknown, List<string> summary)
+        {
+            var plan = PlaceWorks.Plan(map);
+            var prefix = cell != null ? cell.Map + "_" : "";
+            var what = $"{(cell != null ? cell.Map + ": " : "")}{plan.Rooms.Count} buildings, {plan.Walls.Count} walls ({plan.Walls.Sum(w => w.Openings.Count)} openings), {plan.Fences.Count} fences, {plan.Items.Count} props, {plan.Lamps.Count} lights";
+            var dress = Dressing(parent, map, plan, info.Region, ruin, layout);
+            what += $", {dress.Things.Count} things about ({dress.Triangles / 1000} k triangles)";
+            if (PlaceWorks.City(map.Id))
+            {
+                _climate = null;
+                var city = PlaceWorks.District(map, plan, id, layout);
+                CityLayer(parent, plan, city, dress, cell, meshDir, prefix, stored, unknown);
+                Give(parent);
+                Gates(parent, map, plan, layout, meshDir, prefix, stored);
+                Sun(parent, meshDir, prefix, stored);
+                summary.Add($"{what}, the {city.Style.Id} kit: {city.Pieces.Count} pieces, {city.Towers.Count} towers, {city.Pools.Count} pools, a view about {CityKit.EstimateDraws(city)} draws");
+                return;
+            }
+            var look = PlaceWorks.Look(map.Id, info.Region);
+            _climate = look != null ? RegionKit.ClimateOf(look.Climate) : null;
+            var region = look != null ? RegionKit.Build(plan, map, look, PlaceWorks.Seed(map), cell) : null;
+            Layer(parent, map, plan, region, dress, cell, ruin, meshDir, prefix, stored, unknown, new Hasher(Stable(prefix + id)));
+            Give(parent);
+            Gates(parent, map, plan, layout, meshDir, prefix, stored);
+            Sun(parent, meshDir, prefix, stored);
+            summary.Add(region == null ? what : $"{what}, {look.Id}: {region.Pieces.Count} pieces, {region.Extras.Count} things about, {region.Tracks.Count} tracks, {region.Holes.Count} holes");
+            _climate = null;
         }
 
         /// <summary>One map's layer of a place under <paramref name="parent"/> (positions local to it): buildings (shell and
-        /// roof per room), fittings, fences, ground, props, dressing, lights, markers. Under the ground
-        /// (<paramref name="below"/>) its rooms open together as one building (the shelter is seen whole), its border walls
-        /// have no windows, and nothing is dressed.</summary>
-        private static void Layer(Transform parent, PlacePlan plan, string meshDir, string prefix, HashSet<string> stored, Dictionary<string, int> unknown, Hasher rng, bool below)
+        /// roof per room), fittings, fences, ground, props, dressing, lights, markers, and the country of its
+        /// <paramref name="region"/> round and under them. A <paramref name="cell"/> under the ground opens as one building
+        /// (the shelter is seen whole), its border walls have no windows, and nothing is dressed. A <paramref name="ruin"/>'s
+        /// walls stand broken and its roofs have fallen in.</summary>
+        private static void Layer(Transform parent, MapDef map, PlacePlan plan, RegionKit.Region region, PlaceDress dress, PlaceCells.Cell cell, bool ruin, string meshDir, string prefix, HashSet<string> stored, Dictionary<string, int> unknown, Hasher rng)
         {
+            var below = cell is { Below: true };
             var buildings = Child(parent, "buildings");
             // one shell and one roof per room; walls that close no room in "walls"
             var shells = plan.Rooms.Select(_ => new Geo()).ToArray();
@@ -218,37 +346,47 @@ namespace SecondFace.EditorTools
                 if (below) wall.Openings.RemoveAll(o => o.Kind == PlacePlan.OpeningKind.Window);
                 var geo = wall.Room >= 0 ? shells[wall.Room] : loose;
                 var room = wall.Room >= 0 ? plan.Rooms[wall.Room] : null;
-                Wall(geo, wall, room, rng.For(w), fittings);
+                Wall(geo, wall, room, rng.For(w), fittings, ruin);
             }
             foreach (var room in plan.Rooms)
             {
-                Floor(shells[room.Index], room);
-                Roof(roofs[room.Index], room, plan, rng.For(1000 + room.Index), below ? null : roofThings);
+                Floor(shells[room.Index], plan, room, region);
+                // (a room inside a roofed one has that one's roof over it)
+                if (plan.Rooms.Any(o => o != room && o.Roof != "none" && o.Height >= room.Height - 0.05f && o.Width * o.Depth > room.Width * room.Depth
+                    && o.X0 <= room.X0 + 0.1f && o.Z0 <= room.Z0 + 0.1f && o.X1 >= room.X1 - 0.1f && o.Z1 >= room.Z1 - 0.1f)) continue;
+                Roof(roofs[room.Index], room, plan, rng.For(1000 + room.Index), below || ruin ? null : roofThings, ruin);
             }
-            // solid masses: rock as a heap of boulders, a thick wall as one block with a coping
+            // solid masses: rock as cliffs, a thick wall as one block with a coping (a region makes its own)
             var rocks = new List<PlacePlan.Mass>();
-            foreach (var mass in plan.Masses)
+            for (var k = 0; k < plan.Masses.Count; k++)
             {
-                if (mass.Kind == "rock") { rocks.Add(mass); continue; }
+                if (region != null && region.Masses.Contains(k)) continue;
+                var mass = plan.Masses[k];
+                if (mass.Kind == "rock" && !below) { rocks.Add(mass); continue; }
+                if (!below) { Block(loose, plan, mass, rng.For(8000 + k), ruin); continue; }
                 var size = new Vector3(mass.X1 - mass.X0, mass.Height, mass.Z1 - mass.Z0);
                 var centre = new Vector3((mass.X0 + mass.X1) / 2, mass.Height / 2, (mass.Z0 + mass.Z1) / 2);
                 loose.Box(centre, size, WallMaterial(mass.Kind));
                 loose.Box(centre + Vector3.up * (mass.Height / 2 + 0.04f), size + new Vector3(0.06f, -mass.Height + 0.08f, 0.06f), "concrete");
             }
-            // under the ground every tile stands on something: a slab under the whole map (rooms' floors lie on it)
-            if (below) loose.Box(new Vector3(0, -0.05f, 0), new Vector3(plan.Width, 0.1f, plan.Depth), "concrete");
+            // under the ground every tile stands on something: a slab under all of the map but its water (rooms' floors lie on it)
+            if (below)
+                foreach (var r in Rectangles(plan, k => !plan.Void[k] && (region == null || !(region.Wet[k] || region.Deck[k]))))
+                    loose.Box(new Vector3((r.X0 + r.X1) / 2, -0.05f, (r.Z0 + r.Z1) / 2), new Vector3(r.X1 - r.X0, 0.1f, r.Z1 - r.Z0), "concrete");
             var built = new PlaceBuilding[plan.Rooms.Count];
             PlaceBuilding whole = null;
             if (below)
             {
                 // the shelter opens whole: one building over all its rooms, its ceilings and fittings gathered
                 whole = parent.gameObject.AddComponent<PlaceBuilding>();
+                whole.Map = plan.Id;
                 whole.Footprint = new Vector4(-plan.Width / 2, -plan.Depth / 2, plan.Width / 2, plan.Depth / 2);
                 whole.Floor = 0.15f;
                 whole.Height = plan.Rooms.Count > 0 ? plan.Rooms.Max(r => r.Height) + 0.5f : PlacePlan.Storey;
                 whole.Roof = Child(parent, "ceilings");
                 whole.Fittings = Child(parent, "fittings_inside");
                 whole.Underground = true;
+                whole.Lit = _climate?.Id switch { "clean" => 1f, "city" => 0.5f, _ => 0f };
             }
             for (var r = 0; r < plan.Rooms.Count; r++)
             {
@@ -258,14 +396,14 @@ namespace SecondFace.EditorTools
                 Renderer(whole != null ? whole.Roof : b, whole != null ? $"ceiling_{r}" : "roof", roofs[r], $"{meshDir}/{prefix}building_{r}_roof.asset", stored, true);
                 if (whole != null) { built[r] = whole; continue; }
                 var pb = b.gameObject.AddComponent<PlaceBuilding>();
+                pb.Map = plan.Id;
                 pb.Footprint = new Vector4(room.X0, room.Z0, room.X1, room.Z1);
                 pb.Floor = FloorTop(room);
-                pb.Height = room.Height + (room.Roof == "tin" ? 3f : 0.5f);
+                pb.Height = room.Height + (room.Roof is "tin" or "pitched" ? RoofRise + 0.4f : 0.5f);
                 pb.Roof = b.Find("roof") ?? Child(b, "roof");
                 pb.Fittings = Child(b, "fittings");
                 built[r] = pb;
             }
-            if (!loose.Empty) Renderer(Child(parent, "walls"), "walls", loose, $"{meshDir}/{prefix}walls.asset", stored, true);
 
             // doors and shutters with their building, roof clutter on its roof (they hide when it opens), the rest loose
             var fitted = Child(parent, "fittings");
@@ -276,51 +414,80 @@ namespace SecondFace.EditorTools
                 ApplyFitting(fit, into);
             }
 
-            // fences: the frontier kit's wire fence every 2 m, posts at gates; inside a room, a cell's bars
+            // fences: the frontier kit's wire fence every 2 m, posts at gates; low walls; inside a room, a cell's bars
             var fences = Child(parent, "fences");
             var bars = new Geo();
-            foreach (var fence in plan.Fences)
+            for (var k = 0; k < plan.Fences.Count; k++)
             {
-                if (fence.Room >= 0) { Bars(bars, fence, plan.Rooms[fence.Room]); continue; }
-                Fence(fence, fences);
+                if (region != null && region.Fences.Contains(k)) continue;
+                var fence = plan.Fences[k];
+                if (fence.Room >= 0) Bars(bars, fence, plan.Rooms[fence.Room]);
+                else if (fence.Kind is "concrete" or "brick" or "metal") Parapet(loose, fence);
+                else Fence(fence, fences);
             }
             if (!bars.Empty) Renderer(fences, "bars", bars, $"{meshDir}/{prefix}bars.asset", stored, true);
+            if (!loose.Empty) Renderer(Child(parent, "walls"), "walls", loose, $"{meshDir}/{prefix}walls.asset", stored, true);
 
-            // the ground outside: streets of beaten earth, rubble, broken concrete
+            // the ground outside: streets of beaten earth and rubble, blurred into the country round them; paving in whole tiles
             var ground = Child(parent, "ground");
-            foreach (var (surface, material) in new[] { ("dirt", "trail"), ("rubble", "rubble"), ("concrete", "concrete") })
+            foreach (var floor in plan.Ground.Where(g => g != null && g != "water").Distinct().OrderBy(g => g, StringComparer.Ordinal))
             {
-                var mesh = Ground(plan, surface, rng);
-                if (mesh == null) continue;
-                var mat = Surface(material, surface == "concrete" ? 0.5f : 0f);
-                if (mat == null) continue;
-                var go = Child(ground, $"ground_{surface}").gameObject;
-                go.AddComponent<MeshFilter>().sharedMesh = Store($"{meshDir}/{prefix}ground_{surface}.asset", mesh, stored);
-                var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = mat;
-                mr.shadowCastingMode = ShadowCastingMode.Off;
+                GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_{floor}.asset", stored, rng, cell is { Below: false });
+                // (the maps draw a railway as grating: it lies on ballast)
+                if (floor == "grate" && region != null && region.Tracks.Count > 0) GroundPatch(ground, plan, region, dress, cell != null, floor, $"{meshDir}/{prefix}ground_ballast.asset", stored, rng, cell is { Below: false }, true);
             }
+            Indoors(ground, plan, dress, (region?.Look.Damp ?? 0f) * 0.6f, meshDir, prefix, stored, region);
 
             // props
             var props = Child(parent, "props");
-            foreach (var item in plan.Items)
+            for (var k = 0; k < plan.Items.Count; k++)
             {
-                if (!Props.TryGetValue(item.Kind, out var src)) { unknown[item.Kind] = unknown.TryGetValue(item.Kind, out var c) ? c + 1 : 1; continue; }
-                var go = Instance(src.Model, props);
-                if (go == null) { unknown[item.Kind] = unknown.TryGetValue(item.Kind, out var c) ? c + 1 : 1; continue; }
+                var item = plan.Items[k];
                 var y = item.Room >= 0 ? FloorTop(plan.Rooms[item.Room]) : 0f;
-                go.transform.SetLocalPositionAndRotation(new Vector3(item.X, y, item.Z), Quaternion.Euler(0, item.Yaw, 0));
-                go.transform.localScale = Vector3.one * src.Scale * item.Scale;
-                if (item.Id != null) go.name = item.Id;
+                if (item.Room >= 0 && region != null && plan.TileAt(item.X, item.Z) is var tile && tile >= 0 && plan.Water[tile] > 0) y = region.Look.Level - region.Look.Wade;
+                var (at, yaw) = region != null && region.Items.TryGetValue(k, out var moved) ? (new Vector3(moved.X, moved.Y, moved.Z), moved.Yaw) : (new Vector3(item.X, y, item.Z), item.Yaw);
+                Prop(props, plan, item, at, yaw, unknown);
             }
 
-            // what people leave against their walls, awnings over street doors, the saloon's porch
-            if (!below) Dress(plan, Child(parent, "dressing"), rng.For(5000));
+            if (region != null) Country(parent, plan, region, cell, meshDir, prefix, stored);
+            // awnings over street doors, a timber hall's porch
+            var fronts = PlaceWorks.Fronts(map, plan, region, ruin);
+            if (fronts.Count > 0)
+            {
+                var at = Child(parent, "fronts"); var shapes = new Dictionary<string, Mesh>();
+                foreach (var f in fronts)
+                {
+                    // (made by the dressing in the place's colours, Core DressKit; here its boxes: what is walked on and round, what casts)
+                    if (!shapes.TryGetValue(f.Kind, out var shape)) shapes[f.Kind] = shape = Store($"{meshDir}/{prefix}{f.Kind}.asset", Boxes(f.Kind), stored);
+                    var half = Thickness(plan.Walls.Where(w => w.Exterior && w.Room >= 0).OrderBy(w => Away(w, f.X, f.Z)).First().Kind) / 2;
+                    var go = Child(at, f.Kind).gameObject;
+                    go.transform.SetLocalPositionAndRotation(new Vector3(f.X + f.OutX * half, 0f, f.Z + f.OutZ * half), Quaternion.LookRotation(new Vector3(-f.OutX, 0f, -f.OutZ), Vector3.up));
+                    go.AddComponent<MeshFilter>().sharedMesh = shape; go.AddComponent<MeshRenderer>(); go.AddComponent<MeshCollider>().sharedMesh = shape;
+                }
+            }
             // and the yards between, off the ways people walk: the small scenes a lived-in place is made of (play-ch1 T43)
-            if (!below) Yards(plan, Child(parent, "yards"), Stable(prefix + plan.Id));
-            if (rocks.Count > 0) Rocks(rocks, Child(parent, "rock"), rng.For(6000));
+            var yards = PlaceWorks.Yards(map, plan, null, region, ruin);
+            if (yards.Count > 0) Scenes(plan, yards, Child(parent, "yards"));
+            if (rocks.Count > 0) Rocks(rocks, plan, Child(parent, "rock"), $"{meshDir}/{prefix}rock.asset", stored, rng.For(6000));
 
-            // lights: realtime points, no shadows (BUILD_PLAN §6.A.6: ≤ 4 visible, the rest emissive)
+            Lights(parent, plan);
+            Markers(parent, plan);
+        }
+
+        /// <summary>A map's prop as its kit's model (Core <see cref="PlaceKinds"/>).</summary>
+        private static void Prop(Transform props, PlacePlan plan, PlacePlan.Item item, Vector3 at, float yaw, Dictionary<string, int> unknown)
+        {
+            var model = PlaceKinds.For(plan.Id, item.Kind, item.Id);
+            var go = model != null ? Instance(model.Path, props) : null;
+            if (go == null) { unknown[item.Kind] = unknown.TryGetValue(item.Kind, out var c) ? c + 1 : 1; return; }
+            go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            go.transform.localScale = Vector3.one * model.Scale * item.Scale;
+            if (item.Id != null) go.name = item.Id;
+        }
+
+        /// <summary>The map's lights: realtime points, no shadows (BUILD_PLAN §6.A.6: ≤ 4 visible, the rest emissive).</summary>
+        private static void Lights(Transform parent, PlacePlan plan)
+        {
             var lights = Child(parent, "lights");
             foreach (var l in plan.Lamps)
             {
@@ -334,8 +501,10 @@ namespace SecondFace.EditorTools
                 light.shadows = LightShadows.None;
                 light.lightmapBakeType = LightmapBakeType.Realtime;
             }
+        }
 
-            // markers
+        private static void Markers(Transform parent, PlacePlan plan, CityKit.City city = null)
+        {
             var markers = Child(parent, "markers");
             foreach (var m in plan.Markers)
             {
@@ -343,45 +512,8 @@ namespace SecondFace.EditorTools
                 go.transform.SetLocalPositionAndRotation(new Vector3(m.X, 0, m.Z), Quaternion.Euler(0, m.Yaw, 0));
                 var pm = go.AddComponent<PlaceMarker>();
                 pm.Kind = m.Kind; pm.Id = m.Id; pm.Ref = m.Ref; pm.Size = new Vector2(m.W, m.D); pm.Map = plan.Id;
+                if (m.Kind == "spawn") pm.Shut = PlaceSight.Shut(plan, city, m.X, m.Z);
             }
-        }
-
-        /// <summary>The ramp tunnel from a surface door at <paramref name="from"/> (its floor level, on the surface map's
-        /// edge) down to <paramref name="zEnd"/> at <paramref name="floorEnd"/>: a sloped concrete floor, walls and a ceiling,
-        /// a portal frame where it leaves the surface. It opens like a building (its ceiling hides) and counts as under
-        /// the ground.</summary>
-        private static void Tunnel(Transform root, Vector3 from, float zEnd, float floorEnd, float width, string meshDir, HashSet<string> stored)
-        {
-            var go = Child(root, "tunnel");
-            var shell = new Geo(); var ceiling = new Geo();
-            var length = from.z - zEnd;
-            var drop = from.y - floorEnd;
-            var slope = Mathf.Sqrt(length * length + drop * drop);
-            var tilt = Quaternion.AngleAxis(-Mathf.Atan2(drop, length) * Mathf.Rad2Deg, Vector3.right);   // the −z end down
-            var mid = new Vector3(from.x, (from.y + floorEnd) / 2, (from.z + zEnd) / 2);
-            const float wallT = 0.3f, height = 3.2f;
-            shell.Box(mid + Vector3.down * 0.15f, new Vector3(width + 2 * wallT, 0.3f, slope + 0.6f), "concrete", tilt);
-            foreach (var side in new[] { -1f, 1f })
-                shell.Box(mid + new Vector3(side * (width / 2 + wallT / 2), height / 2, 0), new Vector3(wallT, height + 0.3f, slope + 0.6f), "concrete_wall", tilt);
-            ceiling.Box(mid + Vector3.up * (height + 0.15f), new Vector3(width + 2 * wallT, 0.3f, slope + 0.6f), "concrete", tilt);
-            // a landing at the foot, into the doorway
-            shell.Box(new Vector3(from.x, floorEnd - 0.15f, zEnd - 1.0f), new Vector3(width + 2 * wallT, 0.3f, 2.4f), "concrete");
-            // the portal where the tunnel leaves the surface: a frame proud of the ground
-            shell.Box(from + new Vector3(0, height + 0.35f, -0.3f), new Vector3(width + 1.4f, 0.7f, 0.6f), "concrete_wall");
-            foreach (var side in new[] { -1f, 1f })
-                shell.Box(from + new Vector3(side * (width / 2 + 0.45f), (height + 0.7f) / 2, -0.3f), new Vector3(0.9f, height + 0.7f, 0.6f), "concrete_wall");
-            Renderer(go, "shell", shell, $"{meshDir}/tunnel_shell.asset", stored, true);
-            Renderer(go, "roof", ceiling, $"{meshDir}/tunnel_roof.asset", stored, true);
-            var pb = go.gameObject.AddComponent<PlaceBuilding>();
-            pb.Footprint = new Vector4(from.x - width / 2 - wallT, zEnd, from.x + width / 2 + wallT, from.z);
-            pb.Floor = floorEnd;
-            pb.Height = from.y + height;
-            pb.Roof = go.Find("roof");
-            pb.Fittings = Child(go, "fittings");
-            pb.Underground = true;
-            // the ground is cut away over the tunnel while its roof is still above it (the first third or so)
-            var open = Mathf.Min(length, (height + 0.5f) / Mathf.Max(0.01f, drop / length));
-            go.gameObject.AddComponent<PlaceHole>().Area = new Rect(from.x - width / 2 - wallT, from.z - open, width + 2 * wallT, open);
         }
 
         /// <summary>A kit fitting under its parent: a door ajar turns about its hinge (its left edge); doors stay out of
@@ -413,7 +545,7 @@ namespace SecondFace.EditorTools
 
         // --- walls -----------------------------------------------------------------------------------------------------
 
-        private static void Wall(Geo geo, PlacePlan.Wall w, PlacePlan.Room room, Hasher rng, List<(string, Vector3, Quaternion, int, float)> fittings)
+        private static void Wall(Geo geo, PlacePlan.Wall w, PlacePlan.Room room, Hasher rng, List<(string, Vector3, Quaternion, int, float)> fittings, bool ruin = false)
         {
             var a = new Vector3(w.Ax, 0, w.Az);
             var dir = new Vector3(w.Bx - w.Ax, 0, w.Bz - w.Az);
@@ -434,6 +566,21 @@ namespace SecondFace.EditorTools
             var rock = w.Kind == "rock";
             void Body(float s0, float s1, float y0, float y1)
             {
+                if (ruin && !rock)
+                {
+                    // a ruin's wall: broken down in steps, high at some of its corners, nothing over most of its openings
+                    var step = w.Kind is "scrap" or "metal" or "wood" ? 1f : 0.7f;
+                    for (var s = s0; s < s1 - 0.01f; s += step)
+                    {
+                        var e = Mathf.Min(s1, s + step);
+                        var m = (s + e) / 2;
+                        var corner = Mathf.Clamp01(1f - Mathf.Min(m, len - m) / 2.2f) * 0.35f;
+                        var stands = Mathf.Clamp(0.3f + rng.Noise(m / 2.6f + 9.1f, 3.7f) * 0.75f + corner + rng.Range((int)(m * 10) + 71, -0.08f, 0.08f), 0.34f, 1f);
+                        var top = Mathf.Min(y1, h * stands);
+                        if (top > y0 + 0.05f) Solid(s, e, y0, top, scrap ? rng.Range((int)(m * 10) + 73, 0f, 1f) < 0.5f ? "rust" : "scrap" : mat, scrap ? 0.06f : t);
+                    }
+                    return;
+                }
                 if (rock)
                 {
                     // rock is a mass, not a wall: a tile thick, ragged on top and in plan, open to the sky over a gap
@@ -474,6 +621,7 @@ namespace SecondFace.EditorTools
                 cur = r;
             }
             Body(cur, len + t / 2, 0, h);
+            if (ruin) return;
             if (scrap)
             {
                 // the timber frame behind the sheets: a post every two metres, never in a doorway (a post stood in the middle of
@@ -549,122 +697,52 @@ namespace SecondFace.EditorTools
             }
         }
 
-        /// <summary>Boulder scans for rock: rock on a map is a cliff or an outcrop, not a wall; each mass is filled with
-        /// boulders 2.4 m apart (jittered), turned and tilted at random, scaled to fill their cell and reach the mass's
-        /// height, sunk a little into the ground.</summary>
-        private static readonly string[] Boulders = { "boulder_01", "rock_09", "coast_land_rocks_02", "namaqualand_boulder_03", "boulder_01" };
+        /// <summary>Rock on a map is a cliff or an outcrop, not a wall: the regions' cliffs (Core <see cref="RegionKit.Cliffs"/>) to
+        /// about the height the map gives it, and a boulder scan at its foot here and there, where one is seen beside it. (Scans
+        /// over the whole of it were millions of triangles, and most of them on top of a hill nobody stands on.)</summary>
+        private static readonly string[] Boulders = { "namaqualand_boulder_03", "namaqualand_boulder_02" };
+        private const float BoulderEvery = 9f;
 
-        private static void Rocks(List<PlacePlan.Mass> masses, Transform parent, Hasher rng)
+        private static void Rocks(List<PlacePlan.Mass> masses, PlacePlan plan, Transform parent, string path, HashSet<string> stored, Hasher rng)
         {
-            var sizes = new Dictionary<string, Vector3>();
-            Vector3 SizeOf(string stem)
+            var rock = new bool[plan.Columns * plan.Rows];
+            for (var k = 0; k < rock.Length; k++)
             {
-                if (sizes.TryGetValue(stem, out var v)) return v;
-                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(ContentPrefabs.PathFor($"{ModelLibrary.Dir}/{stem}.fbx")) ?? ContentPrefabs.Bound($"{ModelLibrary.Dir}/{stem}.fbx");
-                var mf = prefab != null ? prefab.GetComponentInChildren<MeshFilter>() : null;
-                v = mf != null && mf.sharedMesh != null ? Vector3.Scale(mf.sharedMesh.bounds.size, mf.transform.lossyScale) : Vector3.one;
-                return sizes[stem] = v;
+                var (x, z) = plan.Centre(k % plan.Columns, k / plan.Columns);
+                rock[k] = masses.Any(m => x > m.X0 && x < m.X1 && z > m.Z0 && z < m.Z1);
             }
-            var n = 0;
-            foreach (var m in masses)
-                for (var x = m.X0 + 1.2f; x < m.X1; x += 2.4f)
-                    for (var z = m.Z0 + 1.2f; z < m.Z1; z += 2.4f)
-                    {
-                        n++;
-                        var stem = Boulders[rng.Int(n * 7 + 1, Boulders.Length)];
-                        var size = SizeOf(stem);
-                        var foot = Mathf.Max(0.3f, Mathf.Max(size.x, size.z));
-                        var scale = rng.Range(n * 7 + 2, 2.6f, 3.6f) / foot;
-                        // tall enough to make the mass's height, never a pillar
-                        scale = Mathf.Max(scale, Mathf.Min(m.Height * rng.Range(n * 7 + 3, 0.8f, 1.2f) / Mathf.Max(0.3f, size.y), scale * 1.8f));
-                        var go = Instance($"{ModelLibrary.Dir}/{stem}.fbx", parent);
-                        if (go == null) continue;
-                        var at = new Vector3(x + rng.Range(n * 7 + 4, -0.6f, 0.6f), -0.3f, z + rng.Range(n * 7 + 5, -0.6f, 0.6f));
-                        go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(rng.Range(n * 7 + 6, -8f, 8f), rng.Range(n * 7 + 7, 0f, 360f), rng.Range(n * 7 + 8, -8f, 8f)));
-                        go.transform.localScale = Vector3.one * scale;
-                    }
+            var mesh = FieldMesh(RegionKit.Cliffs(plan, rock, Stable(plan.Id), "rock", Mathf.Clamp(masses.Max(m => m.Height) / 4.4f, 0.5f, 1.4f)), true);
+            if (mesh == null) return;
+            parent.gameObject.AddComponent<MeshFilter>().sharedMesh = Store(path, mesh, stored);
+            parent.gameObject.AddComponent<MeshRenderer>().sharedMaterial = MaterialLibrary.Get("rock");
+            // where rock meets open ground: a boulder leaning on it, sunk in its foot
+            var put = new List<Vector2>(); var n = 0;
+            for (var k = 0; k < rock.Length; k++)
+            {
+                if (!rock[k]) continue;
+                int i = k % plan.Columns, j = k / plan.Columns; var (x, z) = plan.Centre(i, j);
+                foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                {
+                    if (i + di < 0 || j + dj < 0 || i + di >= plan.Columns || j + dj >= plan.Rows || rock[(j + dj) * plan.Columns + i + di]) continue;
+                    n++;
+                    var at = new Vector2(x + di * 0.35f + rng.Range(n * 5 + 1, -0.5f, 0.5f) * Mathf.Abs(dj), z - dj * 0.35f + rng.Range(n * 5 + 1, -0.5f, 0.5f) * Mathf.Abs(di));
+                    if (put.Any(p => (p - at).sqrMagnitude < BoulderEvery * BoulderEvery)) continue;
+                    var go = Instance($"{ModelLibrary.Dir}/{Boulders[rng.Int(n * 5 + 2, Boulders.Length)]}.fbx", parent);
+                    if (go == null) continue;
+                    put.Add(at);
+                    go.transform.SetLocalPositionAndRotation(new Vector3(at.x, -0.2f, at.y), Quaternion.Euler(rng.Range(n * 5 + 3, -8f, 8f), rng.Range(n * 5 + 4, 0f, 360f), 0f));
+                    // (its scans are some 2.5 m across; within the rock's own tiles, so nobody's way is narrower)
+                    go.transform.localScale = Vector3.one * rng.Range(n * 5, 0.38f, 0.55f);
+                    foreach (var r in go.GetComponentsInChildren<MeshRenderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+                }
+            }
         }
 
-        /// <summary>
-        /// Dressing (what the map does not place but a lived-in town has): along each building's outer walls, every 1.6 m
-        /// or so a chance of a barrel, crates, a planter, scrap or tyres against the wall, a chair by a door; an awning over
-        /// a door that opens onto a street; the timber hall's street front a porch. Kept clear of doorways, of the map's
-        /// own props and of its markers (where people stand and walk).
-        /// </summary>
-        private static void Dress(PlacePlan plan, Transform parent, Hasher rng)
+        /// <summary>How far a point is from a wall's line, squared.</summary>
+        private static float Away(PlacePlan.Wall w, float x, float z)
         {
-            var taken = plan.Items.Select(i => new Vector2(i.X, i.Z)).Concat(plan.Markers.Where(m => m.W == 0).Select(m => new Vector2(m.X, m.Z))).ToList();
-            bool Clear(Vector2 p, float r) => taken.All(q => (q - p).sqrMagnitude > r * r);
-            string GroundAt(float x, float z)
-            {
-                int i = Mathf.FloorToInt((x + plan.Width / 2) / PlacePlan.Tile), j = Mathf.FloorToInt((plan.Depth / 2 - z) / PlacePlan.Tile);
-                return i < 0 || j < 0 || i >= plan.Columns || j >= plan.Rows ? null : plan.Ground[j * plan.Columns + i];
-            }
-            void Put(string model, Vector3 at, float yaw)
-            {
-                var go = Instance(model, parent);
-                if (go == null) return;
-                go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
-                taken.Add(new Vector2(at.x, at.z));
-            }
-            for (var wi = 0; wi < plan.Walls.Count; wi++)
-            {
-                var w = plan.Walls[wi];
-                if (!w.Exterior || w.Room < 0) continue;
-                var a = new Vector3(w.Ax, 0, w.Az);
-                var dir = new Vector3(w.Bx - w.Ax, 0, w.Bz - w.Az);
-                var len = dir.magnitude;
-                if (len < 1f) continue;
-                dir /= len;
-                var outN = new Vector3(w.OutX, 0, w.OutZ);
-                var t = Thickness(w.Kind);
-                var face = Quaternion.LookRotation(-outN, Vector3.up).eulerAngles.y;
-                var r = rng.For(wi);
-                // awnings and porches over doors that open onto a street
-                var porched = false;
-                foreach (var o in w.Openings.Where(o => o.Kind == PlacePlan.OpeningKind.Door))
-                {
-                    var door = a + dir * o.At;
-                    var street = GroundAt(door.x + outN.x * 3f, door.z + outN.z * 3f);
-                    if (street != "dirt") continue;
-                    if (w.Kind == "wood")
-                    {
-                        // the hall's front: a boardwalk porch along the whole wall
-                        for (var s = 2f; s <= len - 2f + 0.01f; s += 4f) Put(Frontier + "porch.fbx", a + dir * s + outN * (t / 2), face);
-                        porched = true;
-                        break;
-                    }
-                    if (r.Range((int)(o.At * 10) + 1, 0f, 1f) < 0.6f && (w.Kind == "adobe" || w.Kind == "brick" || w.Kind == "scrap"))
-                        Put(Frontier + "awning.fbx", door + outN * (t / 2), face);
-                }
-                if (porched) continue;
-                // clutter against the wall
-                var models = w.Kind == "scrap" || w.Kind == "metal"
-                    ? new[] { "barrel_rust", "crate_stack", "tire_pile", "debris", "barrel_rust" }
-                    : new[] { "barrel_rust", "crate_stack", "planter", "barrel_rust", "debris", "crate_stack" };
-                for (var s = 0.9f; s <= len - 0.9f; s += 1.6f)
-                {
-                    if (w.Openings.Any(o => o.Kind != PlacePlan.OpeningKind.Window && Mathf.Abs(o.At - s) < o.Width / 2 + 1.0f)) continue;
-                    if (r.Range((int)(s * 10) + 21, 0f, 1f) > 0.28f) continue;
-                    var m = models[r.Int((int)(s * 10) + 23, models.Length)];
-                    var path = m == "tire_pile" || m == "debris" || m == "planter" ? Furnish + m + ".fbx" : Frontier + m + ".fbx";
-                    var off = t / 2 + (m == "crate_stack" ? 0.55f : m == "debris" ? 0.9f : 0.42f) + r.Range((int)(s * 10) + 25, 0f, 0.15f);
-                    var at = a + dir * (s + r.Range((int)(s * 10) + 27, -0.3f, 0.3f)) + outN * off;
-                    if (!Clear(new Vector2(at.x, at.z), 1.1f)) continue;
-                    var ground = GroundAt(at.x, at.z);
-                    if (ground == null) continue;
-                    Put(path, at, face + r.Range((int)(s * 10) + 29, -40f, 40f));
-                }
-                // a chair by a door
-                foreach (var o in w.Openings.Where(o => o.Kind == PlacePlan.OpeningKind.Door))
-                {
-                    if (r.Range((int)(o.At * 10) + 31, 0f, 1f) > 0.35f) continue;
-                    var side = r.Range((int)(o.At * 10) + 33, 0f, 1f) < 0.5f ? -1f : 1f;
-                    var at = a + dir * (o.At + side * 1.2f) + outN * (t / 2 + 0.45f);
-                    if (o.At + side * 1.2f < 0.6f || o.At + side * 1.2f > len - 0.6f || !Clear(new Vector2(at.x, at.z), 0.9f)) continue;
-                    Put(Furnish + "chair.fbx", at, face + r.Range((int)(o.At * 10) + 35, -25f, 25f));
-                }
-            }
+            float dx = w.Bx - w.Ax, dz = w.Bz - w.Az, l = dx * dx + dz * dz, t = l < 1e-4f ? 0f : Mathf.Clamp01(((x - w.Ax) * dx + (z - w.Az) * dz) / l);
+            return (x - w.Ax - dx * t) * (x - w.Ax - dx * t) + (z - w.Az - dz * t) * (z - w.Az - dz * t);
         }
 
         /// <summary>The baked props (Models/Nature, tools/unity/models_bake.py), by key: their variants' paths.</summary>
@@ -676,11 +754,10 @@ namespace SecondFace.EditorTools
             return _baked.TryGetValue(key, out var v) && v.Count > 0 ? v[((pick % v.Count) + v.Count) % v.Count] : null;
         }
 
-        /// <summary>The yards' scenes (Core <see cref="PlaceYards"/>), each made of baked props round its anchor, turned to face
+        /// <summary>The yards' scenes (Core <see cref="PlaceWorks.Yards"/>), each made of baked props round its anchor, turned to face
         /// the nearest way; a prop that is not baked is left out.</summary>
-        private static void Yards(PlacePlan plan, Transform parent, int seed)
+        private static void Scenes(PlacePlan plan, List<PlaceYards.Vignette> scenes, Transform parent)
         {
-            var scenes = PlaceYards.For(plan, seed);
             var made = 0;
             foreach (var v in scenes)
             {
@@ -778,16 +855,26 @@ namespace SecondFace.EditorTools
         private static Vector3 Size(Vector3 dir, float along, float up, float across) =>
             Mathf.Abs(dir.x) > 0.5f ? new Vector3(along, up, across) : new Vector3(across, up, along);
 
-        private static void Floor(Geo geo, PlacePlan.Room room)
+        private static void Floor(Geo geo, PlacePlan plan, PlacePlan.Room room, RegionKit.Region region)
         {
+            // (earth and rubble inside are the country's own, as outside)
+            string Key(string floor) => floor is "dirt" or "rubble" or "sand" && region != null && region.Look.Ground.TryGetValue(floor, out var earth) && earth != null ? earth : FloorMaterial(floor);
             var top = FloorTop(room);
-            geo.Box(new Vector3((room.X0 + room.X1) / 2, (top - 0.1f) / 2, (room.Z0 + room.Z1) / 2),
-                new Vector3(room.Width, top + 0.1f, room.Depth), FloorMaterial(room.Floor));
+            var floors = plan.Floored(room);
+            // (water in a room lies on the country's bed, lower: the floor stops at it, its edge down to the bed)
+            var foot = region != null && floors.Any(f => f.Floor == "water") ? region.Look.Level - region.Look.Wade - 0.15f : -0.1f;
+            geo.Wear = room.Roof == "none" ? 0.5f : 0.12f;   // (no snow or ash lies on a floor under a roof)
+            foreach (var (floor, x0, z0, x1, z1) in floors)
+                if (floor != "water" || region == null) geo.Box(new Vector3((x0 + x1) / 2, (top + foot) / 2, (z0 + z1) / 2), new Vector3(x1 - x0, top - foot, z1 - z0), Key(floor), null, PlacePlan.Sheeted(floor));
+            geo.Wear = 0.5f;
         }
 
         // --- roofs -----------------------------------------------------------------------------------------------------
 
-        private static void Roof(Geo geo, PlacePlan.Room room, PlacePlan plan, Hasher rng, List<(string, Vector3, Quaternion, int, float)> fittings)
+        /// <summary>The most a roof rises over its walls (a hall forty metres across would else have a hill on it).</summary>
+        private const float RoofRise = 3.2f;
+
+        private static void Roof(Geo geo, PlacePlan.Room room, PlacePlan plan, Hasher rng, List<(string, Vector3, Quaternion, int, float)> fittings, bool ruin = false)
         {
             var t = Thickness(room.Wall);
             float x0 = room.X0, x1 = room.X1, z0 = room.Z0, z1 = room.Z1, h = room.Height;
@@ -795,23 +882,43 @@ namespace SecondFace.EditorTools
             if (room.Roof == "none") return;
             if (room.Roof == "flat")
             {
-                // inside the parapet: a slab, its top 0.35 m under the wall's, laid as patched panels (mud and repairs on
-                // adobe; concrete, painted slabs and tin patches elsewhere) so a roof does not read as one flat sheet
-                var top = h - 0.35f;
-                float ix0 = x0 + t * 0.45f, ix1 = x1 - t * 0.45f, iz0 = z0 + t * 0.45f, iz1 = z1 - t * 0.45f;
-                var patches = room.Wall == "adobe" ? new[] { "adobe", "adobe", "adobe", "scrub_soil", "adobe", "tin" } : new[] { "concrete", "concrete", "painted", "concrete", "tin", "concrete_wall" };
-                int nx = Mathf.Max(1, Mathf.RoundToInt((ix1 - ix0) / 3.2f)), nz = Mathf.Max(1, Mathf.RoundToInt((iz1 - iz0) / 3.2f));
-                for (var a = 0; a < nx; a++)
-                    for (var b = 0; b < nz; b++)
+                // inside the parapet: a slab, its top 0.35 m under the wall's, of mud on adobe, else of tarred felt or bare concrete with
+                // tarred seams; mended with what there was: sheets of tin, boards, mud, laid over each other by no rule. (It was laid in
+                // panels three metres across, one of them of flaked green plaster: a chessboard with a camouflage net on it.)
+                var top = h - (room.Rectangular ? 0.35f : 0.39f);   // (a hall's under those of the rooms cut out of it)
+                float ix0 = x0 + t * 0.45f, ix1 = x1 - t * 0.45f, iz0 = z0 + t * 0.45f, iz1 = z1 - t * 0.45f; var area = room.Width * room.Depth;
+                var mud = room.Wall == "adobe"; var felt = mud ? "adobe" : rng.Range(90, 0f, 1f) < 0.62f ? "asphalt" : "concrete";
+                var mends = mud ? new[] { "scrub_soil", "scrub_soil", "tin", "planks" } : felt == "concrete" ? new[] { "asphalt", "asphalt", "tin" } : new[] { "tin", "planks", "tin" };
+                if (ruin)
+                {
+                    // a ruin's roof has come down but for a corner or two
+                    int nx = Mathf.Max(1, Mathf.RoundToInt((ix1 - ix0) / 3.2f)), nz = Mathf.Max(1, Mathf.RoundToInt((iz1 - iz0) / 3.2f));
+                    for (var a = 0; a < nx; a++)
+                        for (var b = 0; b < nz; b++)
+                        {
+                            if (rng.Noise(a * 0.45f + 5f, b * 0.45f) < 0.62f) continue;
+                            float px0 = Mathf.Lerp(ix0, ix1, (float)a / nx), px1 = Mathf.Lerp(ix0, ix1, (float)(a + 1) / nx), pz0 = Mathf.Lerp(iz0, iz1, (float)b / nz), pz1 = Mathf.Lerp(iz0, iz1, (float)(b + 1) / nz);
+                            geo.Box(new Vector3((px0 + px1) / 2, top - 0.08f + rng.Range(200 + a * 17 + b, 0f, 0.025f), (pz0 + pz1) / 2), new Vector3(px1 - px0, 0.16f, pz1 - pz0), felt);
+                        }
+                }
+                else
+                {
+                    geo.Box(new Vector3((ix0 + ix1) / 2, top - 0.08f, (iz0 + iz1) / 2), new Vector3(ix1 - ix0, 0.16f, iz1 - iz0), felt);
+                    if (felt == "concrete")
+                        for (float s = 1.7f, n = 0; s < (room.Width >= room.Depth ? ix1 - ix0 : iz1 - iz0) - 0.4f; s += rng.Range(460 + (int)n++, 1.5f, 2.6f))
+                            geo.Box(room.Width >= room.Depth ? new Vector3(ix0 + s, top + 0.002f, (iz0 + iz1) / 2) : new Vector3((ix0 + ix1) / 2, top + 0.002f, iz0 + s),
+                                room.Width >= room.Depth ? new Vector3(0.11f, 0.014f, iz1 - iz0) : new Vector3(ix1 - ix0, 0.014f, 0.11f), "asphalt");
+                    var laid = Mathf.Clamp(Mathf.RoundToInt(area / 9f), 3, 16);
+                    for (var n = 0; n < laid; n++)
                     {
-                        float px0 = Mathf.Lerp(ix0, ix1, (float)a / nx), px1 = Mathf.Lerp(ix0, ix1, (float)(a + 1) / nx);
-                        float pz0 = Mathf.Lerp(iz0, iz1, (float)b / nz), pz1 = Mathf.Lerp(iz0, iz1, (float)(b + 1) / nz);
-                        var k = rng.Int(100 + a * 17 + b, patches.Length);
-                        var lift = rng.Range(200 + a * 17 + b, 0f, 0.025f);
-                        geo.Box(new Vector3((px0 + px1) / 2, top - 0.08f + lift, (pz0 + pz1) / 2), new Vector3(px1 - px0, 0.16f, pz1 - pz0), patches[k]);
+                        var key = mends[rng.Int(400 + n, mends.Length)]; var thin = key is "tin" or "planks";
+                        float w = rng.Range(480 + n, 1f, thin ? 2.4f : 2.9f), d = rng.Range(500 + n, 0.7f, thin ? 1.1f : 2f), reach = Mathf.Max(w, d) / 2 + 0.12f;
+                        if (ix1 - ix0 < reach * 2 || iz1 - iz0 < reach * 2) continue;
+                        geo.Box(new Vector3(rng.Range(520 + n, ix0 + reach, ix1 - reach), top + 0.006f + n * 0.0035f, rng.Range(540 + n, iz0 + reach, iz1 - reach)), new Vector3(w, 0.022f, d), key,
+                            Quaternion.Euler(0, rng.Int(560 + n, 2) * 90f + rng.Range(580 + n, -7f, 7f), 0));
                     }
+                }
                 // what is kept on a flat roof: barrels, crates, a tank on a big roof, a generator, scrap
-                var area = room.Width * room.Depth;
                 var things = Mathf.Clamp(Mathf.RoundToInt(area / 35f), 1, 6);
                 var kinds = new[] { "barrel_rust.fbx", "crate_stack.fbx", "barrel_rust.fbx" };
                 for (var n = 0; n < things; n++)
@@ -832,13 +939,15 @@ namespace SecondFace.EditorTools
             var alongX = room.Width >= room.Depth;
             var span = alongX ? room.Depth : room.Width;          // across the ridge
             var length = (alongX ? room.Width : room.Depth) + 2 * over;
-            var sheets = new[] { "tin", "tin", "tin", "rust", "scrap", "tin" };
+            // sheets; shakes on the steep roofs of the timber country and the shore
+            var shakes = room.Roof == "pitched" && _climate?.Id is "wet" or "shore" or "teeth";
+            var sheets = shakes ? new[] { "planks", "planks", "tin", "planks", "rust", "planks" } : new[] { "tin", "tin", "tin", "rust", "scrap", "tin" };
             Vector3 Along(float s) => alongX ? new Vector3(cx + s, 0, cz) : new Vector3(cx, 0, cz + s);
             Vector3 Across(float s) => alongX ? new Vector3(0, 0, s) : new Vector3(s, 0, 0);
             var axis = alongX ? Vector3.right : Vector3.forward;
-            if (room.Wall == "wood")
+            if (room.Wall == "wood" || room.Roof == "pitched")
             {
-                const float pitch = 18f;
+                var pitch = Mathf.Min(room.Roof == "pitched" ? 26f : 18f, Mathf.Atan(RoofRise / (span / 2)) * Mathf.Rad2Deg);
                 var rise = (span / 2) * Mathf.Tan(pitch * Mathf.Deg2Rad);
                 var slope = (span / 2 + over) / Mathf.Cos(pitch * Mathf.Deg2Rad);
                 foreach (var side in new[] { -1f, 1f })
@@ -849,6 +958,7 @@ namespace SecondFace.EditorTools
                     for (var s = -length / 2; s < length / 2 - 0.01f;)
                     {
                         var w = Mathf.Min(rng.Range((int)((s + 50) * 13) + (side > 0 ? 5 : 0), 0.7f, 1.3f), length / 2 - s);
+                        if (ruin && rng.Noise((s + 50) / 2.4f, side * 7f + 11f) < 0.55f) { s += w; continue; }
                         var k = rng.Int((int)((s + 50) * 10) + (side > 0 ? 1 : 0), sheets.Length);
                         var sag = rng.Range((int)((s + 50) * 11) + (side > 0 ? 3 : 0), -0.15f, 0.05f);   // a sheet slipped down the slope
                         var slip = Across(side * sag) + Vector3.up * (-sag * Mathf.Tan(pitch * Mathf.Deg2Rad) + rng.Range((int)(s * 7) + 9, 0f, 0.02f));
@@ -856,18 +966,19 @@ namespace SecondFace.EditorTools
                         s += w;
                     }
                 }
-                // the ridge cap and the gable ends (boards)
+                if (ruin) return;
+                // the ridge cap and the gable ends (boards, or the wall's own carried up)
                 geo.Box(Along(0) + Vector3.up * (h + rise + 0.02f), alongX ? new Vector3(length, 0.06f, 0.3f) : new Vector3(0.3f, 0.06f, length), "rust");
                 foreach (var end in new[] { -1f, 1f })
                 {
                     var e = Along(end * ((alongX ? room.Width : room.Depth) / 2));
-                    geo.Gable(e, Across(span / 2), h, rise, "planks");
+                    geo.Gable(e, Across(span / 2), h, rise, room.Wall is "brick" or "concrete" or "adobe" ? WallMaterial(room.Wall) : "planks");
                 }
                 return;
             }
             {
                 // lean-to: high over one long wall, falling to the other
-                const float pitch = 9f;
+                var pitch = Mathf.Min(9f, Mathf.Atan(RoofRise * 0.75f / span) * Mathf.Rad2Deg);
                 var rise = span * Mathf.Tan(pitch * Mathf.Deg2Rad);
                 var slope = (span + 2 * over) / Mathf.Cos(pitch * Mathf.Deg2Rad);
                 var tilt = Quaternion.AngleAxis(pitch * (alongX ? 1 : -1), axis);
@@ -876,9 +987,11 @@ namespace SecondFace.EditorTools
                 {
                     var w = Mathf.Min(rng.Range((int)((s + 50) * 13) + 7, 0.7f, 1.3f), length / 2 - s);
                     var k = rng.Int((int)((s + 50) * 10) + 3, sheets.Length);
+                    if (ruin && rng.Noise((s + 50) / 2.4f, 17f) < 0.55f) { s += w; continue; }
                     geo.Box(Along(s + w / 2) + mid + Vector3.up * rng.Range((int)(s * 7) + 9, 0f, 0.02f), alongX ? new Vector3(w, 0.03f, slope) : new Vector3(slope, 0.03f, w), sheets[k], tilt);
                     s += w;
                 }
+                if (ruin) return;
                 // the gaps under the high side, closed with sheet
                 foreach (var end in new[] { -1f, 1f })
                 {
@@ -898,11 +1011,13 @@ namespace SecondFace.EditorTools
             if (len < 0.01f) { var post = Instance(Frontier + "fence_post.fbx", parent); if (post != null) post.transform.localPosition = a; return; }
             dir /= len;
             var rot = Quaternion.LookRotation(Vector3.Cross(dir, Vector3.up), Vector3.up);
-            for (var s = 1f; s < len; s += 2f)
+            // (the kit's panel is 2 m; a gate of one tile falls on two of them, so each is cut to what the gate leaves)
+            foreach (var (at, wide) in f.Panels())
             {
-                if (f.Gates.Any(g => Mathf.Abs(g.At - s) < g.Width / 2)) continue;
                 var go = Instance(Frontier + "fence_wire.fbx", parent);
-                if (go != null) go.transform.SetLocalPositionAndRotation(a + dir * s, rot);
+                if (go == null) continue;
+                go.transform.SetLocalPositionAndRotation(a + dir * at, rot);
+                if (Mathf.Abs(wide - 2f) > 0.01f) go.transform.localScale = Vector3.Scale(go.transform.localScale, new Vector3(wide / 2f, 1f, 1f));
             }
             foreach (var g in f.Gates)
                 foreach (var side in new[] { -1f, 1f })
@@ -910,6 +1025,77 @@ namespace SecondFace.EditorTools
                     var go = Instance(Frontier + "fence_post.fbx", parent);
                     if (go != null) go.transform.SetLocalPositionAndRotation(a + dir * (g.At + side * g.Width / 2), rot);
                 }
+        }
+
+        /// <summary>A thick wall. It stands on a foot and is ribbed every few metres as a poured wall is, a row of coping stones lies along
+        /// either edge of its top, some shifted and some gone, and between them the earth ninety years of wind have left there, with what has broken
+        /// off and a pipe run along it. (One smooth lid lay on it, two metres wide and as long as the wall.) Where another wall as high stands
+        /// against it, it goes on without a joint.</summary>
+        private static void Block(Geo geo, PlacePlan plan, PlacePlan.Mass m, Hasher rng, bool ruin)
+        {
+            var body = WallMaterial(m.Kind); var h = m.Height; float w = m.X1 - m.X0, d = m.Z1 - m.Z0; var alongX = w >= d; float length = alongX ? w : d, deep = alongX ? d : w;
+            var middle = new Vector3((m.X0 + m.X1) / 2, 0f, (m.Z0 + m.Z1) / 2);
+            Vector3 At(float along, float across, float y) => middle + (alongX ? new Vector3(along, y, across) : new Vector3(across, y, along));
+            Vector3 Of(float along, float across, float high) => alongX ? new Vector3(along, high, across) : new Vector3(across, high, along);
+            bool Joined(Vector3 p) => plan.Masses.Any(o => o != m && p.x > o.X0 && p.x < o.X1 && p.z > o.Z0 && p.z < o.Z1 && (o.Kind != "rock" && o.Height > h - 0.1f));
+            geo.Box(At(0, 0, h / 2), Of(length, deep, h), body);
+            var stone = m.Kind switch { "wood" => "planks", "scrap" or "metal" or "fence" => "rust", "adobe" => "adobe", _ => "concrete" };
+            var wide = Mathf.Min(0.42f, deep * 0.4f);
+            for (var side = -1; side <= 1; side += 2)
+            {
+                var n = side * 40 + 60;
+                for (var s = -length / 2; s < length / 2 - 0.2f; n++)
+                {
+                    var run = Mathf.Min(rng.Range(n, 1.1f, 2.1f), length / 2 - s); if (length / 2 - s - run < 0.5f) run = length / 2 - s;
+                    var at = s + run / 2; s += run;
+                    if (Joined(At(at, side * (deep / 2 + 0.4f), 0)) || rng.Range(n + 100, 0f, 1f) < (ruin ? 0.35f : 0.09f)) continue;
+                    var tall = rng.Range(n + 200, 0.1f, 0.15f);
+                    geo.Box(At(at, side * (deep / 2 + 0.06f - wide / 2 + rng.Range(n + 300, -0.03f, 0.02f)), h + tall / 2), Of(run - 0.025f, wide, tall), stone, Quaternion.Euler(0, rng.Range(n + 400, -1.1f, 1.1f), 0));
+                }
+                // its foot, and the ribs
+                if (Joined(At(0, side * (deep / 2 + 0.4f), 0))) continue;
+                geo.Box(At(0, side * (deep / 2 + 0.03f), 0.17f), Of(length, 0.07f, 0.34f), stone);
+                if (m.Kind is not ("concrete" or "brick" or "adobe") || length < 5f) continue;
+                var ribs = Mathf.RoundToInt(length / 3.6f);
+                for (var k = 1; k < ribs; k++) geo.Box(At((float)k / ribs * length - length / 2, side * (deep / 2 + 0.03f), h * 0.48f), Of(0.46f, 0.09f, h * 0.96f), body);
+            }
+            if (deep < 1.1f) return;
+            geo.Box(At(0, 0, h + 0.02f), Of(length - 0.05f, deep - wide * 2f + 0.16f, 0.07f), deep > 5f && stone == "concrete" ? "asphalt" : "scrub_soil");   // (so wide it carried a road)
+            var bits = Mathf.Min(40, Mathf.CeilToInt(length * deep / 2.6f));
+            for (var k = 0; k < bits; k++)
+            {
+                var size = rng.Range(700 + k, 0.12f, 0.42f);
+                geo.Box(At(rng.Range(1000 + k, -0.48f, 0.48f) * length, rng.Range(1100 + k, -0.5f, 0.5f) * (deep - wide * 2f), h + 0.05f + size * 0.12f), new Vector3(size, size * 0.4f, size * 0.7f), k % 4 == 3 ? "planks" : stone,
+                    Quaternion.Euler(rng.Range(1200 + k, -12f, 12f), rng.Range(1300 + k, 0f, 180f), rng.Range(1400 + k, -12f, 12f)));
+            }
+            if (m.Kind is "concrete" or "brick" && length > 6f)
+            {
+                var off = rng.Range(950, -0.18f, 0.18f) * deep;
+                geo.Box(At(length * 0.04f, off, h + 0.2f), Of(length * 0.92f, 0.1f, 0.1f), "rust");
+                for (var s = -length * 0.4f; s < length * 0.48f; s += 2.4f) geo.Box(At(s, off, h + 0.1f), Of(0.16f, 0.24f, 0.14f), stone);
+            }
+        }
+
+        /// <summary>A low wall of concrete, brick or plate with its coping, open at its gates.</summary>
+        private static void Parapet(Geo geo, PlacePlan.Fence f)
+        {
+            var a = new Vector3(f.Ax, 0, f.Az);
+            var dir = new Vector3(f.Bx - f.Ax, 0, f.Bz - f.Az);
+            var len = dir.magnitude;
+            dir = len > 1e-4f ? dir / len : Vector3.right;
+            var steel = f.Kind == "metal";
+            var from = -0.15f;
+            foreach (var g in f.Gates.OrderBy(g => g.At).Append(new PlacePlan.Opening { At = len + 0.65f, Width = 1f }))
+            {
+                var to = Mathf.Min(len + 0.15f, g.At - g.Width / 2);
+                if (to - from > 0.05f)
+                {
+                    var mid = a + dir * ((from + to) / 2);
+                    geo.Box(mid + Vector3.up * f.Height / 2, Size(dir, to - from, f.Height, steel ? 0.12f : 0.3f), steel ? "rust" : WallMaterial(f.Kind));
+                    geo.Box(mid + Vector3.up * (f.Height + 0.04f), Size(dir, to - from, 0.08f, steel ? 0.24f : 0.38f), steel ? "steel_painted" : "concrete");
+                }
+                from = g.At + g.Width / 2;
+            }
         }
 
         /// <summary>A cell's bars: rust rods 12 cm apart from the floor to under the roof, three rails; open at its gate
@@ -927,42 +1113,55 @@ namespace SecondFace.EditorTools
                 if (f.Gates.Any(g => Mathf.Abs(g.At - s) < 0.5f)) continue;
                 geo.Box(a + dir * s + Vector3.up * (floor + top) / 2, new Vector3(0.025f, top - floor, 0.025f), "rust");
             }
+            // (the rail at hand height stops at the gate; one along the floor there is stepped over)
             foreach (var y in new[] { floor + 0.1f, top - 0.05f, 1.2f })
-                geo.Box(a + dir * (len / 2) + Vector3.up * y, Size(dir, len, 0.05f, 0.04f), "rust");
+            {
+                var from = 0f;
+                foreach (var g in (y > 1f && y < 2f ? f.Gates.OrderBy(g => g.At) : Enumerable.Empty<PlacePlan.Opening>()).Append(new PlacePlan.Opening { At = len + 0.5f, Width = 1f }))
+                {
+                    var to = Mathf.Min(len, g.At - 0.5f);
+                    if (to - from > 0.05f) geo.Box(a + dir * ((from + to) / 2) + Vector3.up * y, Size(dir, to - from, 0.05f, 0.04f), "rust");
+                    from = g.At + 0.5f;
+                }
+            }
         }
 
         // --- ground ----------------------------------------------------------------------------------------------------
 
-        /// <summary>A surface's patch over the place: a 1 m grid whose vertex alpha is the share of the surface's tiles
-        /// round the vertex, broken by noise (ragged edges); only the cells it reaches. Null when the map has none.</summary>
-        private static Mesh Ground(PlacePlan plan, string surface, Hasher rng)
+        /// <summary>A loose surface's patch over the place: a 1 m grid whose vertex alpha is how much of it lies there
+        /// (<see cref="GroundEdge.LooseAt"/>); only the cells it reaches, and down a bank to the water's line where the bed is
+        /// known. Null when the map has none.</summary>
+        private static Mesh Ground(PlacePlan plan, string surface, GroundEdge edge, Func<float, float, Color> fields, float share = 1f, RegionKit.Region region = null)
         {
             int cols = plan.Columns, rows = plan.Rows;
-            if (!plan.Ground.Any(g => g == surface)) return null;
+            bool On(int k) => plan.Ground[k] == surface && !edge.Shut(k);
+            if (!Enumerable.Range(0, cols * rows).Any(On)) return null;
             float W = plan.Width, D = plan.Depth;
             int nx = Mathf.RoundToInt(W) + 1, nz = Mathf.RoundToInt(D) + 1;
-            float Mask(float x, float z)
+            var bed = region?.Fields.FirstOrDefault(f => f.Key == region.Look.Bed && f.Nx == nx && f.Nz == nz);
+            const float shallow = -0.8f;   // (a deep bank is a quay's or a rock's: nothing runs down it)
+            // the tiles a vertex touches
+            bool Touches(int i, int j, Func<int, bool> kind)
             {
-                // tiles round (x, z), weighted by distance (a 3 m blur)
-                float sum = 0, wsum = 0;
-                for (var dz = -2; dz <= 2; dz++)
-                    for (var dx = -2; dx <= 2; dx++)
+                for (var dj = -1; dj <= 0; dj++)
+                    for (var di = -1; di <= 0; di++)
                     {
-                        float px = x + dx * 0.75f, pz = z + dz * 0.75f;
-                        int i = Mathf.FloorToInt((px + W / 2) / PlacePlan.Tile), j = Mathf.FloorToInt((D / 2 - pz) / PlacePlan.Tile);
-                        var w = 1f / (1 + dx * dx + dz * dz);
-                        wsum += w;
-                        if (i >= 0 && j >= 0 && i < cols && j < rows && plan.Ground[j * cols + i] == surface) sum += w;
+                        int ti = (i + di) >> 1, tj = rows - 1 - ((j + dj) >> 1);
+                        if (i + di >= 0 && j + dj >= 0 && ti < cols && tj >= 0 && kind(tj * cols + ti)) return true;
                     }
-                return sum / wsum;
+                return false;
             }
-            var alpha = new float[nx * nz];
+            var alpha = new float[nx * nz]; var high = new float[nx * nz];
             for (var j = 0; j < nz; j++)
                 for (var i = 0; i < nx; i++)
                 {
-                    float x = i - W / 2, z = j - D / 2;
-                    var n = rng.Noise(x / 3.5f, z / 3.5f) * 0.35f + rng.Noise(x / 1.1f, z / 1.1f) * 0.15f - 0.25f;
-                    alpha[j * nx + i] = Mathf.SmoothStep(0, 1, Mathf.Clamp01((Mask(x, z) + n - 0.25f) / 0.45f));
+                    var k = j * nx + i; high[k] = 0.04f;
+                    if (bed != null && Touches(i, j, t => region.Wet[t]) && !Touches(i, j, t => !region.Wet[t]))
+                    {
+                        // (out in the shallows: on the bed, and only as far as earth runs down)
+                        high[k] = bed.H[k] + 0.05f; alpha[k] = bed.H[k] > shallow ? edge.ShoreAt(i - W / 2, j - D / 2) : 0f;
+                    }
+                    else alpha[k] = edge.LooseAt(surface, i - W / 2, j - D / 2, share);
                 }
             var v = new List<Vector3>(); var uv = new List<Vector2>(); var col = new List<Color>(); var tris = new List<int>();
             var index = new Dictionary<int, int>();
@@ -972,13 +1171,23 @@ namespace SecondFace.EditorTools
                 if (index.TryGetValue(k, out var at)) return at;
                 at = v.Count; index[k] = at;
                 float x = i - W / 2, z = j - D / 2;
-                v.Add(new Vector3(x, 0.04f, z)); uv.Add(new Vector2(x, z)); col.Add(new Color(1, 1, 1, alpha[k]));
+                v.Add(new Vector3(x, high[k], z)); uv.Add(new Vector2(x, z)); var c = fields(x, z); c.a = alpha[k]; col.Add(c);
                 return at;
             }
             for (var j = 0; j + 1 < nz; j++)
                 for (var i = 0; i + 1 < nx; i++)
                 {
                     if (alpha[j * nx + i] + alpha[j * nx + i + 1] + alpha[(j + 1) * nx + i] + alpha[(j + 1) * nx + i + 1] < 0.01f) continue;
+                    // (never in a room, over boards or a drop: what is cut there would show the patch hanging; over water only down
+                    // its own bank)
+                    var tile = Mathf.Max(0, rows - 1 - j / 2) * cols + Mathf.Min(cols - 1, i / 2);
+                    if (edge.Shut(tile))
+                    {
+                        if (bed == null || !region.Wet[tile]) continue;
+                        bool Bank(int p, int q) => Touches(p, q, On);
+                        if (!Bank(i, j) && !Bank(i + 1, j) && !Bank(i, j + 1) && !Bank(i + 1, j + 1)) continue;
+                        if (Mathf.Min(Mathf.Min(high[j * nx + i], high[j * nx + i + 1]), Mathf.Min(high[(j + 1) * nx + i], high[(j + 1) * nx + i + 1])) < shallow) continue;
+                    }
                     int a = V(i, j), b = V(i + 1, j), c = V(i, j + 1), d = V(i + 1, j + 1);
                     // clockwise seen from above (Unity's front face)
                     tris.Add(a); tris.Add(c); tris.Add(b); tris.Add(b); tris.Add(c); tris.Add(d);
@@ -992,24 +1201,39 @@ namespace SecondFace.EditorTools
             return mesh;
         }
 
-        /// <summary>A ground surface's material on SecondFace/Road (the road strips' shader: ragged by the texture's
-        /// height at the vertex alpha's edge), from the library key; the trail's is the roads'.</summary>
-        private static Material Surface(string key, float decay)
+        /// <summary>One floor of the open ground: a region's in its look's surface, the Sallow's as it was drawn. Natural ground
+        /// is blurred into the country round it (in a cell there is none: whole tiles), paving is whole tiles.</summary>
+        private static void GroundPatch(Transform ground, PlacePlan plan, RegionKit.Region region, PlaceDress dress, bool cell, string floor, string path, HashSet<string> stored, Hasher rng, bool sky, bool ballast = false)
         {
-            var road = Shader.Find(TerrainLayerLibrary.RoadShaderName);
-            var lib = TextureLibrary.Load();
-            if (road == null || !lib.TryGetValue(key, out var e)) { Debug.LogWarning($"PlaceBuilder: no ground surface {key}"); return null; }
-            var path = $"{TerrainLayerLibrary.Dir}/Road_{key}.mat";
-            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            if (m == null) { m = new Material(road) { name = $"Road_{key}" }; AssetDatabase.CreateAsset(m, path); }
-            if (m.shader != road) m.shader = road;
-            m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "d")));
-            m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "n")));
-            m.SetTexture("_MaskMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "mask")));
-            m.SetFloat("_Tile", e.Metres);
-            m.SetFloat("_Decay", decay);
-            EditorUtility.SetDirty(m);
-            return m;
+            var natural = GroundEdge.Loose(floor, region == null);
+            string key;
+            if (region != null) { if (!region.Look.Ground.TryGetValue(floor, out key) || key == null) return; }
+            else if (floor == "sand" && !cell) return;   // (the desert's own)
+            else if (!CityGroundKeys.TryGetValue(floor, out key)) return;
+            bool Rails(int k)
+            {
+                if (floor != "grate" || region == null) return false;
+                var (x, z) = plan.Centre(k % plan.Columns, k / plan.Columns);
+                return region.Tracks.Any(t => CityKit.SegDist(x, z, t.Ax, t.Az, t.Bx, t.Bz) < 2.2f);
+            }
+            if (ballast) key = "gravel";
+            bool Not(int k) => plan.RoomAt[k] >= 0 || plan.Void[k] || (region != null && (region.Wet[k] || region.Deck[k])) || Rails(k) != ballast;
+            Mesh mesh;
+            var fields = Fields(plan, dress, region == null ? 0f : region.Look.Damp, rng);
+            var edge = new GroundEdge(plan, region?.Wet, region?.Deck, f => GroundEdge.Loose(f, region == null)) { Whole = cell, Frayed = !cell };
+            if (cell || !natural) mesh = TilePatch(plan, floor, Joined(fields, edge, floor, cell), Not);
+            else mesh = Ground(plan, floor, edge, fields, region != null && floor == region.Base ? region.Look.Worn : 1f, region);
+            if (mesh == null) return;
+            // (in a cell it is the only ground there is: whole, and in the depth, or what lies under it is drawn over it, as a tower's
+            // top was over every roof's floor)
+            var mat = cell ? Surface(key, 0f, 0f, sky) : Surface(key, floor switch { "concrete" => region == null ? 0.5f : 0.3f, "rubble" when region != null => 0.2f, "asphalt" => 0.25f, _ => 0f });
+            if (mat == null) return;
+            var go = Child(ground, ballast ? "ground_ballast" : $"ground_{floor}").gameObject;
+            go.AddComponent<MeshFilter>().sharedMesh = Store(path, mesh, stored);
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = mat;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            if (cell && natural) Spilt(ground, plan, floor, key, edge, fields, _ => 0.04f, path.Replace(".asset", "_over.asset"), stored);
         }
 
         // --- helpers ---------------------------------------------------------------------------------------------------
@@ -1046,6 +1270,7 @@ namespace SecondFace.EditorTools
         /// for the buildings PlaceBuilder makes; the library's own URP Lit material when the shader or the key is missing.</summary>
         private static Material Weathered(string key)
         {
+            if (_climate != null) return Regional(key, false);
             var lib = TextureLibrary.Load();
             var shader = Shader.Find("SecondFace/Weathered");
             if (shader == null || !lib.TryGetValue(key, out var e)) return MaterialLibrary.Get(key);
@@ -1073,14 +1298,82 @@ namespace SecondFace.EditorTools
             return m;
         }
 
+        /// <summary>The file of the meshes of the place being built, and what is in it by name.</summary>
+        private static PlaceMeshes _file;
+        private static Dictionary<string, Mesh> _kept;
+
+        private static void Open(string meshDir)
+        {
+            var path = $"{meshDir}/{MeshFile}";
+            _file = AssetDatabase.LoadAssetAtPath<PlaceMeshes>(path);
+            if (_file == null)
+            {
+                _file = ScriptableObject.CreateInstance<PlaceMeshes>();
+                AssetDatabase.CreateAsset(_file, path);
+            }
+            _kept = new Dictionary<string, Mesh>();
+            foreach (var m in AssetDatabase.LoadAllAssetsAtPath(path).OfType<Mesh>()) _kept[m.name] = m;
+        }
+
+        public const string MeshFile = "meshes.asset";
+
+        /// <summary>A mesh kept in the place's file under its path's name; the one there before is filled anew (what refers to it
+        /// keeps its reference).</summary>
         private static Mesh Store(string path, Mesh mesh, HashSet<string> stored)
         {
-            stored.Add(path);
-            mesh.name = Path.GetFileNameWithoutExtension(path);
-            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (existing == null) { AssetDatabase.CreateAsset(mesh, path); return mesh; }
-            EditorUtility.CopySerialized(mesh, existing); UnityEngine.Object.DestroyImmediate(mesh); EditorUtility.SetDirty(existing);
-            return existing;
+            var name = Path.GetFileNameWithoutExtension(path);
+            if (!stored.Add(name)) throw new InvalidOperationException($"two meshes are named {name}");
+            Pack(mesh);
+            mesh.name = name;
+            if (_kept.TryGetValue(name, out var existing) && existing != null)
+            {
+                EditorUtility.CopySerialized(mesh, existing);
+                UnityEngine.Object.DestroyImmediate(mesh);
+                EditorUtility.SetDirty(existing);
+                return existing;
+            }
+            AssetDatabase.AddObjectToAsset(mesh, _file);
+            return _kept[name] = mesh;
+        }
+
+        /// <summary>A mesh's vertices in as little as they need: normals, tangents and colours in a byte a part, the second UVs
+        /// in halves (positions and UVs in metres keep their floats): 36 bytes a vertex of the city's instead of 72.</summary>
+        private static void Pack(Mesh mesh)
+        {
+            var n = mesh.vertexCount;
+            if (n == 0) return;
+            var v = mesh.vertices; var normals = mesh.normals; var tangents = mesh.tangents; var colours = mesh.colors;
+            var uv = new List<Vector2>(); mesh.GetUVs(0, uv);
+            var uv1 = new List<Vector2>(); mesh.GetUVs(1, uv1);
+            bool hasN = normals.Length == n, hasT = tangents.Length == n, hasC = colours.Length == n, hasUv = uv.Count == n, hasUv1 = uv1.Count == n;
+            var layout = new List<VertexAttributeDescriptor> { new(VertexAttribute.Position, VertexAttributeFormat.Float32, 3) };
+            if (hasN) layout.Add(new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4));
+            if (hasT) layout.Add(new VertexAttributeDescriptor(VertexAttribute.Tangent, VertexAttributeFormat.SNorm8, 4));
+            if (hasC) layout.Add(new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4));
+            if (hasUv) layout.Add(new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2));
+            if (hasUv1) layout.Add(new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float16, 2));
+            using var data = new MemoryStream(n * 36);
+            using var to = new BinaryWriter(data);
+            static sbyte S(float x) => (sbyte)Mathf.RoundToInt(Mathf.Clamp(x, -1f, 1f) * 127f);
+            static byte U(float x) => (byte)Mathf.RoundToInt(Mathf.Clamp01(x) * 255f);
+            for (var k = 0; k < n; k++)
+            {
+                to.Write(v[k].x); to.Write(v[k].y); to.Write(v[k].z);
+                if (hasN) { to.Write(S(normals[k].x)); to.Write(S(normals[k].y)); to.Write(S(normals[k].z)); to.Write((sbyte)0); }
+                if (hasT) { to.Write(S(tangents[k].x)); to.Write(S(tangents[k].y)); to.Write(S(tangents[k].z)); to.Write(S(tangents[k].w)); }
+                if (hasC) { to.Write(U(colours[k].r)); to.Write(U(colours[k].g)); to.Write(U(colours[k].b)); to.Write(U(colours[k].a)); }
+                if (hasUv) { to.Write(uv[k].x); to.Write(uv[k].y); }
+                if (hasUv1) { to.Write(Mathf.FloatToHalf(uv1[k].x)); to.Write(Mathf.FloatToHalf(uv1[k].y)); }
+            }
+            var subs = Enumerable.Range(0, mesh.subMeshCount).Select(s => mesh.GetIndices(s)).ToArray();
+            var bytes = data.ToArray();
+            mesh.Clear(false);
+            mesh.indexFormat = n > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16;
+            mesh.SetVertexBufferParams(n, layout.ToArray());
+            mesh.SetVertexBufferData(bytes, 0, 0, bytes.Length);
+            mesh.subMeshCount = subs.Length;
+            for (var s = 0; s < subs.Length; s++) mesh.SetIndices(subs[s], MeshTopology.Triangles, s, true);
+            mesh.RecalculateBounds();
         }
 
         /// <summary>FNV-1a of a string (string.GetHashCode may differ between runs).</summary>
@@ -1130,6 +1423,10 @@ namespace SecondFace.EditorTools
             private readonly List<Vector3> _v = new(), _n = new();
             private readonly List<Vector2> _uv = new();
             private readonly Dictionary<string, List<int>> _subs = new();
+            /// <summary>In a region's climate its surfaces are on the city's shader, which takes a wear per vertex.</summary>
+            private readonly bool _worn = _climate != null;
+            private readonly List<Color> _c = new();
+            public float Wear = 0.5f;
             public bool Empty => _v.Count == 0;
 
             private List<int> Sub(string key) => _subs.TryGetValue(key, out var l) ? l : _subs[key] = new List<int>();
@@ -1141,21 +1438,21 @@ namespace SecondFace.EditorTools
                 var ax = Mathf.Abs(normal.x) >= Mathf.Abs(normal.y) && Mathf.Abs(normal.x) >= Mathf.Abs(normal.z) ? 0 : Mathf.Abs(normal.y) >= Mathf.Abs(normal.z) ? 1 : 2;
                 foreach (var p in corners)
                 {
-                    _v.Add(p); _n.Add(normal);
+                    _v.Add(p); _n.Add(normal); if (_worn) _c.Add(new Color(1, 1, 1, Wear));
                     _uv.Add(ax == 0 ? new Vector2(p.z * Mathf.Sign(normal.x), p.y) : ax == 1 ? new Vector2(p.x, p.z) : new Vector2(-p.x * Mathf.Sign(normal.z), p.y));
                 }
                 // corners go round clockwise seen from outside: Unity's front face
                 for (var k = 1; k + 1 < corners.Length; k++) { tris.Add(i0); tris.Add(i0 + k); tris.Add(i0 + k + 1); }
             }
 
-            public void Box(Vector3 centre, Vector3 size, string key, Quaternion? rotation = null)
+            public void Box(Vector3 centre, Vector3 size, string key, Quaternion? rotation = null, bool open = false)
             {
                 var r = rotation ?? Quaternion.identity;
                 var h = size / 2;
                 Vector3 P(float x, float y, float z) => centre + r * new Vector3(x * h.x, y * h.y, z * h.z);
                 Face(new[] { P(1, -1, -1), P(1, 1, -1), P(1, 1, 1), P(1, -1, 1) }, r * Vector3.right, key);
                 Face(new[] { P(-1, -1, 1), P(-1, 1, 1), P(-1, 1, -1), P(-1, -1, -1) }, r * Vector3.left, key);
-                Face(new[] { P(-1, 1, -1), P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1) }, r * Vector3.up, key);
+                if (!open) Face(new[] { P(-1, 1, -1), P(-1, 1, 1), P(1, 1, 1), P(1, 1, -1) }, r * Vector3.up, key);
                 Face(new[] { P(-1, -1, 1), P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1) }, r * Vector3.down, key);
                 Face(new[] { P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1), P(-1, -1, 1) }, r * Vector3.forward, key);
                 Face(new[] { P(-1, -1, -1), P(-1, 1, -1), P(1, 1, -1), P(1, -1, -1) }, r * Vector3.back, key);
@@ -1166,7 +1463,7 @@ namespace SecondFace.EditorTools
             public void Gable(Vector3 at, Vector3 half, float wallTop, float rise, string key)
             {
                 var a = at - half + Vector3.up * wallTop; var b = at + half + Vector3.up * wallTop; var c = at + Vector3.up * (wallTop + rise);
-                Face(new[] { a, b, c }, Vector3.Cross(b - a, c - a).normalized, key);
+                Triangle(a, b, c, key);
             }
 
             /// <summary>A lean-to's side: the wedge between the wall top and the sloping roof (high on the −<paramref name="half"/>
@@ -1174,7 +1471,14 @@ namespace SecondFace.EditorTools
             public void Wedge(Vector3 at, Vector3 half, float wallTop, float rise, string key)
             {
                 var a = at - half + Vector3.up * wallTop; var b = at + half + Vector3.up * wallTop; var c = at - half + Vector3.up * (wallTop + rise);
+                Triangle(a, b, c, key);
+            }
+
+            /// <summary>(The city's shader draws a face from its front only: there, both sides.)</summary>
+            private void Triangle(Vector3 a, Vector3 b, Vector3 c, string key)
+            {
                 Face(new[] { a, b, c }, Vector3.Cross(b - a, c - a).normalized, key);
+                if (_worn) Face(new[] { a, c, b }, Vector3.Cross(c - a, b - a).normalized, key);
             }
 
             public Mesh ToMesh(string name, out string[] keys)
@@ -1182,6 +1486,7 @@ namespace SecondFace.EditorTools
                 keys = _subs.Keys.OrderBy(k => k, StringComparer.Ordinal).ToArray();
                 var mesh = new Mesh { name = name, indexFormat = _v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
                 mesh.SetVertices(_v); mesh.SetNormals(_n); mesh.SetUVs(0, _uv);
+                if (_worn) { mesh.SetColors(_c); mesh.SetUVs(1, Enumerable.Repeat(new Vector2(-1, 0), _v.Count).ToList()); }
                 mesh.subMeshCount = keys.Length;
                 for (var s = 0; s < keys.Length; s++) mesh.SetTriangles(_subs[keys[s]], s);
                 mesh.RecalculateTangents();

@@ -128,21 +128,21 @@ const HELD_FX: Effect[] = [
 // ---- text by axis
 
 const CAR: Part[] = [
-  { if: CONSENT, t: 'The relocation car stands backed up to the buffer stop at the end of the freight shed, the way the guild\'s lorries back up to be unloaded: the long grey Precinct lorry with its canvas roof on hoops and RESERVE 9 — PRECINCT SUPPLY — CAPACITY 60 stencilled on the tailboard. The tailboard is down. Nobody has chained it. The people who came in it sit along the platform\'s edge with their bundles on their knees, and on every bundle a name, written in its owner\'s hand.' },
+  { if: CONSENT, t: 'The relocation car stands backed up to the buffer stop at the end of the freight shed, the way the guild\'s lorries back up to be unloaded: the long grey Precinct lorry with its canvas roof on hoops and RESERVE 9 — PRECINCT SUPPLY — CAPACITY 60 stencilled on the tailboard. The tailboard is down. Nobody has chained it. The people who came in it wait along the platform\'s edge with their bundles at their feet, and on every bundle a name, written in its owner\'s hand.' },
   { t: 'The relocation car stands backed up to the buffer stop at the end of the freight shed, the way the guild\'s lorries back up to be unloaded: the long grey Precinct lorry with its canvas roof on hoops and RESERVE 9 — PRECINCT SUPPLY — CAPACITY 60 stencilled on the tailboard. The tailboard is up and chained. Through the slats in its sides, faces, in issued grey, close together, looking up at a roof of iron frames with the glass long gone out of them.' },
 ];
 const CAR_FORCED: Part[] = [{ if: FORCED, t: ' Nobody in the car speaks above a whisper. All of them saw the door.' }, { t: '' }];
 const CAR_LEAD: Part[] = LEAD_P(
-  ' Captain Lowe sits on an upturned crate at the tailboard with his cap on his knee. He has shaved. He stands when he sees you, and uncovers. "Designate."',
+  ' Captain Lowe is at the tailboard. He has shaved. He straightens when he sees you, and uncovers. "Designate."',
   ' Sergeant Reyes stands at the tailboard in Lowe\'s cap with her arms folded, and does not unfold them. "Designate."',
-  ' Warden Kress sits on the tailboard\'s step with the order in both hands and looks up at you as if you might be able to tell him what it says. "Designate."',
+  ' Warden Kress is at the tailboard with the order\'s corner showing at his collar, and looks at you as if you might be able to tell him what it says. "Designate."',
 );
 const CAR_TAM: Part[] = [
-  { if: TAM_AT_BUFFER, t: ' On the concrete beside the car, cross-legged against its back wheel, a woman with copper hair hacked short is talking through the slats in a low voice. She sees your boots, and does not look up.' },
+  { if: TAM_AT_BUFFER, t: ' Close in against the car\'s back wheel a woman with copper hair hacked short is talking through the slats in a low voice. She sees your boots, and does not look up.' },
   { t: '' },
 ];
 const CAR_LIN: Part[] = [
-  { if: LINNET_COLUMN, t: ' Cadet Ferrow sits at the far end of the tailboard with her clipboard on her knees. Every hour, Kress says later, she reads the sheet aloud to the car, every name, so that somebody in the grey has said them that day.' },
+  { if: LINNET_COLUMN, t: ' Cadet Ferrow is at the far end of the tailboard with a clipboard tucked under her belt. Every hour, Kress says later, she reads the sheet aloud to the car, every name, so that somebody in the grey has said them that day.' },
   { t: '' },
 ];
 
@@ -174,7 +174,7 @@ const PLATFORM_NODES: Record<string, NodeDef> = {
   car: {
     speaker: 'narrator',
     text: LEAD(
-      'Lowe at the tailboard, his cap under his arm. "Supply receives on your word, designate," he says. "Not before."',
+      'Lowe at the tailboard, bareheaded. "Supply receives on your word, designate," he says. "Not before."',
       'Reyes at the tailboard, arms folded. "It\'s your word they want," she says. "I\'ll wait for it."',
       'Kress at the tailboard with the order. "They want your name on the receipt," he says. "I\'ll wait. The captain would have waited."',
     ),
@@ -465,19 +465,19 @@ export const d_a3_tam_after: DialogueDef = {
   ],
   nodes: {
     sealed: {
-      text: 'Tamsin sits on the apron with her back against the rock beside the shut door, in the place where she sat in it, her knees drawn up. She looks up when your shadow reaches her, and does not get up. "It held," she says. "You found another way. After you\'d said the first one. Twice." She picks at the concrete with her thumbnail. "I know which one you said first."',
-      again: 'Tamsin, against the rock beside the door.',
+      text: 'Tamsin is on the apron beside the shut door, in the place where she sat in it. She looks up when your shadow reaches her, and does not come to meet you. "It held," she says. "You found another way. After you\'d said the first one. Twice." She picks at the skin by her thumbnail. "I know which one you said first."',
+      again: 'Tamsin, beside the shut door.',
       effects: [{ learn: 'a3k_tam_sealed' }],
       options: [T_HUB],
     },
     opened: {
-      text: 'Tamsin, on the apron by the open door, with a girl of six on her hip, pointing at things for her: the windpump, the tank, a goat, the sky, the sky again. She sees you over the girl\'s head and her face closes, not hard, only shut, the way a door shuts that might open again some other year. "They opened it," she says. "Themselves. You didn\'t. Remember that, when you tell it."',
-      again: 'Tamsin by the open door, the girl on her hip.',
+      text: 'Tamsin, on the apron by the open door, pointing at things for a girl of six: the windpump, the tank, a goat, the sky, the sky again. She sees you over the girl\'s head and her face closes, not hard, only shut, the way a door shuts that might open again some other year. "They opened it," she says. "Themselves. You didn\'t. Remember that, when you tell it."',
+      again: 'Tamsin by the open door, being asked what a goat is for.',
       effects: [{ learn: 'a3k_tam_opened' }],
       options: [T_HUB],
     },
     sold: {
-      text: 'Tamsin sits in the open door of an empty hall, where the guild\'s green walked them out, with her back against the steel and nothing behind her but a swept floor and the hum. "Forty a head," she says, without looking round. "Kes told me once what\'s at the top of that road. Spare parts, she said. She was being funny." A breath. "She wasn\'t."',
+      text: 'Tamsin stands in the open door of an empty hall, where the guild\'s green walked them out, with nothing behind her but a swept floor and the hum. "Forty a head," she says, without looking round. "Kes told me once what\'s at the top of that road. Spare parts, she said. She was being funny." A breath. "She wasn\'t."',
       again: 'Tamsin in the empty door.',
       effects: [{ learn: 'a3k_tam_sold' }],
       options: [T_HUB],
@@ -489,27 +489,27 @@ export const d_a3_tam_after: DialogueDef = {
       options: [T_HUB],
     },
     buffer: {
-      text: 'Tamsin, on the platform against the car\'s back wheel, her shoulder to the slats. "All the way from Knock," she says, before you can say anything. "I walked behind it. Nobody stopped me. I\'m not on the sheet, so I\'m not anything they\'re allowed to stop." Through the slats beside her head somebody\'s fingers come out and hold her sleeve, and she lets them. "Get them off this car," she says. "If you can\'t, go away."',
-      again: 'Tamsin against the car\'s wheel.',
+      text: 'Tamsin, on the platform by the car\'s back wheel, as close to the slats as she can get. "All the way from Knock," she says, before you can say anything. "I walked behind it. Nobody stopped me. I\'m not on the sheet, so I\'m not anything they\'re allowed to stop." Through the slats beside her head somebody\'s fingers come out and hold her sleeve, and she lets them. "Get them off this car," she says. "If you can\'t, go away."',
+      again: 'Tamsin by the car\'s wheel.',
       effects: [{ learn: 'a3k_tam_buffer' }],
       options: [T_HUB],
     },
     carrick: {
       text: [
-        { if: BY('cradle'), text: 'Tamsin on the Benguela Star\'s deck among them, a child asleep against her shoulder who is not hers, on a ship that has not moved in ninety years. "You got them off," she says. "I\'ll give you that. I\'ll give you that every day I live." She shifts the child. "It doesn\'t make me come back. You said the word first. I heard it."' },
-        { text: 'Tamsin on the quay in front of the Boxes among them, a child asleep against her shoulder who is not hers. "You got them off," she says. "I\'ll give you that. I\'ll give you that every day I live." She shifts the child. "It doesn\'t make me come back. You said the word first. I heard it."' },
+        { if: BY('cradle'), text: 'Tamsin on the Benguela Star\'s deck among them, one eye on a child who is not hers, on a ship that has not moved in ninety years. "You got them off," she says. "I\'ll give you that. I\'ll give you that every day I live." She shifts the child. "It doesn\'t make me come back. You said the word first. I heard it."' },
+        { text: 'Tamsin on the quay in front of the Boxes among them, one eye on a child who is not hers. "You got them off," she says. "I\'ll give you that. I\'ll give you that every day I live." She shifts the child. "It doesn\'t make me come back. You said the word first. I heard it."' },
       ],
-      again: 'Tamsin with them, the child against her shoulder.',
+      again: 'Tamsin with them, one eye on the child.',
       effects: [{ learn: 'a3k_tam_carrick' }, MEM(TAMSIN, 'a3_got_them_off', 30)],
       options: [T_HUB],
     },
     hub: {
       text: [
-        { if: T_BUFFER, text: 'Tamsin against the car\'s wheel, her shoulder to the slats.' },
-        { if: T_CARRICK, text: 'Tamsin with them, the child against her shoulder.' },
-        { if: ANY(T_HELD, T_SOLD), text: 'Tamsin in the empty door, her back to the steel.' },
+        { if: T_BUFFER, text: 'Tamsin by the car\'s wheel, close to the slats.' },
+        { if: T_CARRICK, text: 'Tamsin with them, one eye on the child.' },
+        { if: ANY(T_HELD, T_SOLD), text: 'Tamsin in the empty door, looking out of it.' },
         { if: T_OPENED, text: 'Tamsin by the open door, showing a child the sky.' },
-        { text: 'Tamsin on the apron with her back to the rock beside the door.' },
+        { text: 'Tamsin on the apron beside the shut door.' },
       ],
       again: 'Tamsin does not say anything else. She is waiting for you to go.',
       options: [
@@ -570,8 +570,8 @@ function carrickResident(id: string, owner: string, hi: Text, again: string, top
 }
 export const d_a3_ck_ines = carrickResident('d_a3_ck_ines', INES,
   [
-    { if: BY('cradle'), text: 'Ines Halloran at the Star\'s chart table with the crew book open in front of her, reading the names in it, ninety years of Sundays, slowly. "They signed every week," she says. "To say they were still aboard. We were counted every quarter to say we were still supply." She turns a page. "I prefer their reason."' },
-    { text: 'Ines Halloran on an upturned crate in front of the Boxes with a tin cup of Espe Cardenas\'s soup, watching the cranes. "Nobody here has asked me for a number," she says. "I have been waiting all morning for somebody to. Nobody has." She drinks. "I find I keep standing up when a docker walks past, in case he wants the table."' },
+    { if: BY('cradle'), text: 'Ines Halloran at the Star\'s chart table, reading the names in the crew book, ninety years of Sundays, slowly. "They signed every week," she says. "To say they were still aboard. We were counted every quarter to say we were still supply." She turns a page. "I prefer their reason."' },
+    { text: 'Ines Halloran in front of the Boxes, Espe Cardenas\'s soup on her breath, watching the cranes. "Nobody here has asked me for a number," she says. "I have been waiting all morning for somebody to. Nobody has." She shakes her head. "I find I keep getting out of the way when a docker walks past, in case he wants the table."' },
   ],
   '"Nobody has asked me for a number," Ines says.',
   {
@@ -584,8 +584,8 @@ export const d_a3_ck_ines = carrickResident('d_a3_ck_ines', INES,
   });
 export const d_a3_ck_effie = carrickResident('d_a3_ck_effie', EFFIE,
   [
-    { if: BY('cradle'), text: 'Effie Calder halfway up the Star\'s ladder, as high as she can get without being on the rail. "It\'s a ship," she says, before hello. "Kobby says it floated once. On water. On top of it." She looks down at the dry bed. "I\'m going to see the water it floated on. The Basin. Today. Don\'t tell Teague. Teague isn\'t here. I can tell her myself."' },
-    { text: 'Effie Calder on the quay\'s edge with her boots off and her feet over the Basin, a yard above the water. "It\'s salt," she says, before hello. "I put my finger in it and licked it. Nobody told me it would be salt." She swings her feet. "Connie says I can try the call-on at dawn if I can lift a sack. I can lift a sack. I\'ve been lifting sacks for nineteen years. Nobody ever paid me for it."' },
+    { if: BY('cradle'), text: 'Effie Calder by the Star\'s ladder, which she has been up as high as she can get without being on the rail. "It\'s a ship," she says, before hello. "Kobby says it floated once. On water. On top of it." She looks down at the dry bed. "I\'m going to see the water it floated on. The Basin. Today. Don\'t tell Teague. Teague isn\'t here. I can tell her myself."' },
+    { text: 'Effie Calder on the quay with her trousers wet to the knee. "It\'s salt," she says, before hello. "I put my finger in it and licked it. Nobody told me it would be salt." She licks her lips to check. "Connie says I can try the call-on at dawn if I can lift a sack. I can lift a sack. I\'ve been lifting sacks for nineteen years. Nobody ever paid me for it."' },
   ],
   '"Salt," Effie says, and swings her feet.',
   {
@@ -615,19 +615,19 @@ export const MAUD_AFTER_NODES: Record<string, NodeDef> = {
   a3k_maud: {
     speaker: MAUD,
     text: [
-      { if: TAM_DEAD, text: 'Maud on her stool by the hatch with her stick across her knees, though she has not needed the stick since you came home. She does not get up. "I saw it," she says. "I was on the stool. I saw her go and sit in the door, and I saw the young one\'s rifle come up, and I saw—" She stops. Her hands are perfectly still in her lap. "Corin dug it on the rise by the windpump, where she could have seen the door from, if she\'d been anybody who ever got to see it from outside. I said the words. I didn\'t know any. I said the ones MOTHER says." She looks at you at last. "Continuity. That\'s what I said over her. I didn\'t know what else."' },
-      { if: SOLD, text: 'Maud on her stool by the hatch, and she does not look at you when you come down the lane. "Forty a head," she says to the hatch. "Orme told me the figure. She thought I\'d want to know what they fetched." Her mouth works. "I sold one letter for a box of tablets, forty years ago, and I\'ve never once forgiven myself for it. You sold sixty people." She still doesn\'t look at you. "Sit down if you want. I won\'t stop you. I don\'t know what I\'d say."' },
-      { if: CONSENT, text: 'Maud on her stool by the hatch, with something in her face you have not seen there before and cannot name. "They chose it," she says. "I heard them say their names at the line. Sixty years I talked to them through the holes, and in the end they walked past me on their own feet and smiled at me, some of them, and went." She folds her hands. "I\'d have liked them to stay. Nobody asked me. That\'s right, I suppose. It was theirs."' },
-      { if: RELOCATED, text: 'Maud on her stool by the hatch. She looks at you for a long time before she says anything, and when she does it is very quiet. "I saw their faces," she says. "All my life I wanted to, and I saw every one of them, going up the lane past me to the car." She folds her hands. "Effie Calder\'s got her mother\'s laugh. I\'d have known it anywhere. She wasn\'t laughing." She doesn\'t ask you why. She is waiting to see if you will tell her.' },
-      { if: OPENED, text: 'Maud, not on her stool: on the apron in the middle of them, with Ines Halloran\'s hand in both of hers and neither of them saying anything at all. When she sees you she lets go, slowly, and comes and holds on to your coat. "Faces," she says. "Sixty of them. Sayer was red once, did you know? He\'s grey now. He told me himself." She holds you off and counts you, arms, legs, face, as she did when you came home. "She\'s shorter than her voice," she says, of Ines, and laughs, the laugh like a gate. "So am I, she says."' },
-      ...mix([[{ if: HOW('lowe'), t: 'Maud on her stool by the hatch. "They went home," she says. "The captain took his cap off to me again on the way up the lane, and I nearly said thank you." She shakes her head at herself.' }], MAUD_SEALED_MOTHER], (a, b) => `${a}${b}`),
-      { if: HOW('welded'), text: 'Maud on her stool by the hatch, her head tilted toward the door. "Bram knocked," she says. "This morning, from inside, three times, right where the new seam is. I went and knocked back." She looks at the grey bead along the door\'s edge, neat as stitching. "My mother watched them weld it the first time. I never thought I\'d see them weld it twice."' },
-      { if: ALL(HOW('struck'), CLAIMED), text: 'Maud on her stool by the hatch, looking at the guild\'s green chalk on the door. CLAIMED — SALVAGE. "Orme\'s girl came down and wrote that," she says. "She said sorry while she wrote it. She meant it, I think." Her hands are tight in her lap. "So they\'re safe as long as they never come out. That\'s not safe, love. That\'s the Cistern with the city\'s name scrubbed off it and the guild\'s written on instead."' },
-      { if: ALL(HOW('struck'), F('prec_unrecorded', 'yields')), text: 'Maud on her stool by the hatch. "Struck off," she says, trying the words. "Pell\'s charts. The city\'s book hasn\'t got them any more." She frowns. "Sim says that means they\'re written down as people now, and the Court will hear them if anybody ever asks it to. I said they were always people. Sim said yes, Maud, but now it\'s written."' },
-      { if: ALL(HOW('struck'), F('prec_unrecorded', 'property')), text: 'Maud on her stool by the hatch. "Struck off," she says. "Sim says the city\'s own court said once that people off the record are property, for whoever writes them down first." She looks up the lane at Orme\'s stand. "So nobody writes. And they stay in. And we watch the stand." Her hands are tight. "That\'s not safe, love. That\'s waiting."' },
-      { if: HOW('struck'), text: 'Maud on her stool by the hatch. "Struck off," she says. "Sim says that means they\'re nobody\'s. Nobody can take them, and nobody has to feed them." She looks at the tray. "MOTHER feeds them. MOTHER always fed them. I don\'t see what\'s changed but the paper."' },
-      { if: HOW('fought'), text: 'Maud on her stool by the hatch, and her hands are clean, and red to the wrist from scrubbing. "I fetched the bucket," she says. "Somebody had to." She doesn\'t say anything else for a while. Then: "The door held. I know it held. I\'ll be glad of it in a month. Ask me in a month."' },
-      ...mix([[{ t: 'Maud on her stool by the hatch. "It\'s done," she says, and looks at the door, shut, the colour of the rock, as it has been all her life.' }], MAUD_SEALED_MOTHER], (a, b) => `${a}${b}`),
+      { if: TAM_DEAD, text: 'Maud, up off her stool, and without the stick, which she has not needed since you came home. She does not come to you. "I saw it," she says. "I was on the stool. I saw her go and sit in the door, and I saw the young one\'s rifle come up, and I saw—" She stops. Her hands are perfectly still. "Corin dug it on the rise by the windpump, where she could have seen the door from, if she\'d been anybody who ever got to see it from outside. I said the words. I didn\'t know any. I said the ones MOTHER says." She looks at you at last. "Continuity. That\'s what I said over her. I didn\'t know what else."' },
+      { if: SOLD, text: 'Maud, up off her stool, and she does not look at you when you come. "Forty a head," she says to the hatch. "Orme told me the figure. She thought I\'d want to know what they fetched." Her mouth works. "I sold one letter for a box of tablets, forty years ago, and I\'ve never once forgiven myself for it. You sold sixty people." She still doesn\'t look at you. "Sit down if you want. I won\'t stop you. I don\'t know what I\'d say."' },
+      { if: CONSENT, text: 'Maud, up off her stool, with something in her face you have not seen there before and cannot name. "They chose it," she says. "I heard them say their names at the line. Sixty years I talked to them through the holes, and in the end they walked past me on their own feet and smiled at me, some of them, and went." She folds her hands. "I\'d have liked them to stay. Nobody asked me. That\'s right, I suppose. It was theirs."' },
+      { if: RELOCATED, text: 'Maud, up off her stool. She looks at you for a long time before she says anything, and when she does it is very quiet. "I saw their faces," she says. "All my life I wanted to, and I saw every one of them, going up the lane past me to the car." She folds her hands. "Effie Calder\'s got her mother\'s laugh. I\'d have known it anywhere. She wasn\'t laughing." She doesn\'t ask you why. She is waiting to see if you will tell her.' },
+      { if: OPENED, text: 'Maud, nowhere near her stool, looking from one of them to the next and not saying anything at all. When she sees you she comes, slowly, and holds on to your coat. "Faces," she says. "Sixty of them. Sayer was red once, did you know? He\'s grey now. He told me himself." She holds you off and counts you, arms, legs, face, as she did when you came home. "She\'s shorter than her voice," she says, of Ines, and laughs, the laugh like a gate. "So am I, she says."' },
+      ...mix([[{ if: HOW('lowe'), t: 'Maud, up off her stool. "They went home," she says. "The captain took his cap off to me again on the way up the lane, and I nearly said thank you." She shakes her head at herself.' }], MAUD_SEALED_MOTHER], (a, b) => `${a}${b}`),
+      { if: HOW('welded'), text: 'Maud, up off her stool, her head tilted toward the door. "Bram knocked," she says. "This morning, from inside, three times, right where the new seam is. I went and knocked back." She looks at the grey bead along the door\'s edge, neat as stitching. "My mother watched them weld it the first time. I never thought I\'d see them weld it twice."' },
+      { if: ALL(HOW('struck'), CLAIMED), text: 'Maud, up off her stool, looking over at the guild\'s green chalk on the door. CLAIMED — SALVAGE. "Orme\'s girl came down and wrote that," she says. "She said sorry while she wrote it. She meant it, I think." Her hands are tight on each other. "So they\'re safe as long as they never come out. That\'s not safe, love. That\'s the Cistern with the city\'s name scrubbed off it and the guild\'s written on instead."' },
+      { if: ALL(HOW('struck'), F('prec_unrecorded', 'yields')), text: 'Maud, up off her stool. "Struck off," she says, trying the words. "Pell\'s charts. The city\'s book hasn\'t got them any more." She frowns. "Sim says that means they\'re written down as people now, and the Court will hear them if anybody ever asks it to. I said they were always people. Sim said yes, Maud, but now it\'s written."' },
+      { if: ALL(HOW('struck'), F('prec_unrecorded', 'property')), text: 'Maud, up off her stool. "Struck off," she says. "Sim says the city\'s own court said once that people off the record are property, for whoever writes them down first." She looks up the lane at Orme\'s stand. "So nobody writes. And they stay in. And we watch the stand." Her hands are tight. "That\'s not safe, love. That\'s waiting."' },
+      { if: HOW('struck'), text: 'Maud, up off her stool. "Struck off," she says. "Sim says that means they\'re nobody\'s. Nobody can take them, and nobody has to feed them." She looks at the tray. "MOTHER feeds them. MOTHER always fed them. I don\'t see what\'s changed but the paper."' },
+      { if: HOW('fought'), text: 'Maud, up off her stool, and her hands are clean, and red to the wrist from scrubbing. "I fetched the bucket," she says. "Somebody had to." She doesn\'t say anything else for a while. Then: "The door held. I know it held. I\'ll be glad of it in a month. Ask me in a month."' },
+      ...mix([[{ t: 'Maud, up off her stool. "It\'s done," she says, and looks at the door, shut, the colour of the rock, as it has been all her life.' }], MAUD_SEALED_MOTHER], (a, b) => `${a}${b}`),
     ],
     again: '"Well," Maud says. "It\'s done."',
     effects: [{ learn: 'a3k_maud' }],
@@ -675,7 +675,7 @@ export const MAUD_AFTER_NODES: Record<string, NodeDef> = {
 // ================================================================ Corin, Linnet and Knock's others after the door
 
 /** Corin's hub text once the door is settled and he has not come down (put first in B6f's hub). */
-export const CORIN_AFTER_TEXT = { if: ALL(DOOR_SETTLED, NOT(F('a3_corin', 'down'))), text: 'Corin on the rise by the windpump, out of habit, the rifle across his knees with its bolt out and in his pocket.' };
+export const CORIN_AFTER_TEXT = { if: ALL(DOOR_SETTLED, NOT(F('a3_corin', 'down'))), text: 'Corin on the rise by the windpump, out of habit, the rifle against his bucket with its bolt out and in his pocket.' };
 export const CORIN_AFTER_OPTIONS: OptionDef[] = [{ id: 'corin.a3k.done', text: 'It\'s done, Corin.', if: DOOR_SETTLED, once: true, next: 'a3k_corin' }];
 export const CORIN_AFTER_NODES: Record<string, NodeDef> = {
   a3k_corin: {
@@ -683,7 +683,7 @@ export const CORIN_AFTER_NODES: Record<string, NodeDef> = {
     text: [
       { if: TAM_DEAD, text: '"I dug it," Corin says. "On the rise, here, where you can see the door." He doesn\'t look at the grave. He looks at his hands. "I held the horses, the last time. Twenty years. I thought I\'d done my last of standing by while it happened." He works the bolt out of the rifle and drops it in the dust. "I was on this bucket with a rifle across my knees, and there wasn\'t a thing for a rifle to do. You\'d given the word."' },
       { if: HOW('fought'), text: '"It\'s done." He doesn\'t look at the apron. "I\'ve been on the wrong end of a door like that one, and the right end of a rifle, and I\'d hoped never to be both in one morning." He works the bolt out and puts it in his pocket. "I\'ll come down. Not today. Tomorrow."' },
-      { if: RELOCATED, text: '"It\'s done." He watches the empty lane. "Polite to the last. Said good morning on the way out." He works the bolt out of the rifle and puts it in his pocket. "I sat up here a fortnight with this on my knees for a door I couldn\'t have held with a regiment. You knew that. They knew that." He stands at last, and his knees crack. "I\'ll fix the pump."' },
+      { if: RELOCATED, text: '"It\'s done." He watches the empty lane. "Polite to the last. Said good morning on the way out." He works the bolt out of the rifle and puts it in his pocket. "I sat up here a fortnight with this on my knees for a door I couldn\'t have held with a regiment. You knew that. They knew that." He straightens at last, and his knees crack. "I\'ll fix the pump."' },
       { text: '"It\'s done." He looks at the door, then at the flat where the tents were. "Thirty years I\'ve watched that road for the next thing coming up it. I don\'t know what I\'ll watch now." He works the bolt out of the rifle and drops it in his pocket. "The pump, probably. The pump\'s always the next thing."' },
     ],
     again: 'Corin, the bolt in his pocket.',
@@ -713,10 +713,10 @@ export const KNOCK_R_AFTER: Record<'r1' | 'r2' | 'r3' | 'r4', { start: { if: Con
     nodes: {
       a3k: {
         text: [
-          { if: OPENED, text: 'Afua Danso at the goat pen, and on its rail, in issued grey, Ola Fairley from inside, having her sleeve eaten by a goat and letting it. "She asked if they were real," Afua says. "I said watch your sleeve. She didn\'t." Behind her, in the house, her boy is coughing less. "Pell came up the lane himself with a blue box. Walked. In the daylight. Looked at the boy for an hour and said hm twice."' },
+          { if: OPENED, text: 'Afua Danso at the goat pen, and at its rail, in issued grey, Ola Fairley from inside, who has let a goat have most of one sleeve. "She asked if they were real," Afua says. "I said watch your sleeve. She didn\'t." Behind her, in the house, her boy is coughing less. "Pell came up the lane himself with a blue box. Walked. In the daylight. Looked at the boy for an hour and said hm twice."' },
           { if: RELOCATED, text: 'Afua Danso at the goat pen. "MOTHER put the blue tablets out in the tray. All of them. For Knock, she said." She doesn\'t look pleased. She looks at the empty door. "My boy\'s breathing on what they left behind. You\'ll forgive me if I don\'t say thank you to anybody."' },
-          { if: MOTHER_DARK, text: 'Afua Danso at the goat pen with a full bucket. "No tray. Bram hands the water out of the slot at seven, and Pell sent a box for the boy by hand, with a note: one at night, off the straw." She snorts. "Like I didn\'t know."' },
-          { text: 'Afua Danso at the goat pen with a full bucket. "Hatch ran out at seven. Water, and a blue box from Pell for the boy, with a note: one at night, off the straw. Like I didn\'t know." She is pleased, under it, and would rather you didn\'t notice.' },
+          { if: MOTHER_DARK, text: 'Afua Danso at the goat pen, her sleeves wet and the barrel full. "No tray. Bram hands the water out of the slot at seven, and Pell sent a box for the boy by hand, with a note: one at night, off the straw." She snorts. "Like I didn\'t know."' },
+          { text: 'Afua Danso at the goat pen, her sleeves wet and the barrel full. "Hatch ran out at seven. Water, and a blue box from Pell for the boy, with a note: one at night, off the straw. Like I didn\'t know." She is pleased, under it, and would rather you didn\'t notice.' },
         ],
         again: '"Goats," Afua says, as if that settled it.',
         effects: [{ learn: 'a3k_r1' }],
@@ -729,8 +729,8 @@ export const KNOCK_R_AFTER: Record<'r1' | 'r2' | 'r3' | 'r4', { start: { if: Con
     nodes: {
       a3k: {
         text: [
-          { if: OPENED, text: 'Sim Nassar at the wash lines with something to wash at last, and Wes Benn from inside holding the other end of a sheet as if he had been given something sacred. "Three lockdowns in my life, and Maud\'s four," Sim says. "I don\'t think I\'ll be counting another. Can\'t lock down a door that\'s open." He pegs the sheet. "He\'s never seen a sheet dry in the wind. Look at him."' },
-          { if: RELOCATED, text: 'Sim Nassar at the wash lines, pegging out nothing. "Three lockdowns in my life, and Maud\'s four," he says. "And that was the last. Can\'t lock down a door with nobody behind it." He looks at the peg in his hand. "I kept count of every one. Somebody had to. I don\'t know what I\'m counting now."' },
+          { if: OPENED, text: 'Sim Nassar at the wash lines with something to wash at last, and Wes Benn from inside, who has been let peg out a sheet and is still talking about it. "Three lockdowns in my life, and Maud\'s four," Sim says. "I don\'t think I\'ll be counting another. Can\'t lock down a door that\'s open." He pegs the sheet. "He\'s never seen a sheet dry in the wind. Look at him."' },
+          { if: RELOCATED, text: 'Sim Nassar at the wash lines, which are empty. "Three lockdowns in my life, and Maud\'s four," he says. "And that was the last. Can\'t lock down a door with nobody behind it." He looks at the lines. "I kept count of every one. Somebody had to. I don\'t know what I\'m counting now."' },
           { if: MOTHER_DARK, text: 'Sim Nassar at the wash lines with something to wash at last. "Three lockdowns in my life, and Maud\'s four, and I kept count of every one," he says. "That one was the worst and the shortest." He pegs out a shirt. "No MOTHER to say thank you this morning. Bram said it through the slot instead, and he got it wrong, and the whole apron said it back to him anyway."' },
           { text: 'Sim Nassar at the wash lines with something to wash at last. "Three lockdowns in my life, and Maud\'s four, and I kept count of every one," he says. "That one was the worst and the shortest." He pegs out a shirt. "MOTHER said thank you out loud through the panel this morning, the whole apron heard. First time since she printed you that slip."' },
         ],
@@ -745,9 +745,9 @@ export const KNOCK_R_AFTER: Record<'r1' | 'r2' | 'r3' | 'r4', { start: { if: Con
     nodes: {
       a3k: {
         text: [
-          { if: OPENED, text: 'Binta Diop at the tank with Wes Benn from inside, the two of them looking at the chalked strokes on its side. "He wants to know what each one was for," she says. "I\'m telling him. It\'s taking ages." She does not seem to mind.' },
-          { if: RELOCATED, text: 'Binta Diop at the tank with her chalk, adding nothing. "I don\'t know how to count this one," she says. "There\'s no end to it to count to." She puts the chalk in her pocket. "Somebody should sweep the hall in there. I\'ve been doing it. Don\'t tell anyone."' },
-          { text: 'Binta Diop at the tank with a rag, not chalk, rubbing the strokes off one at a time. "Maud said it was morbid," she says. "I counted them first. I\'m not telling anybody the number." She rubs out another. "That\'s how long we were brave for. That\'s mine."' },
+          { if: OPENED, text: 'Binta Diop in the square with Wes Benn from inside, the two of them looking across at the chalked strokes on the tank. "He wants to know what each one was for," she says. "I\'m telling him. It\'s taking ages." She does not seem to mind.' },
+          { if: RELOCATED, text: 'Binta Diop in the square, chalk on her fingers, and no new stroke on the tank. "I don\'t know how to count this one," she says. "There\'s no end to it to count to." She wipes her fingers. "Somebody should sweep the hall in there. I\'ve been doing it. Don\'t tell anyone."' },
+          { text: 'Binta Diop in the square, chalk to the wrists: she has rubbed the strokes off the tank, one at a time. "Maud said it was morbid," she says. "I counted them first. I\'m not telling anybody the number." She rubs out another. "That\'s how long we were brave for. That\'s mine."' },
         ],
         again: 'Binta and the tank.',
         effects: [{ learn: 'a3k_r3' }],
@@ -760,8 +760,8 @@ export const KNOCK_R_AFTER: Record<'r1' | 'r2' | 'r3' | 'r4', { start: { if: Con
     nodes: {
       a3k: {
         text: [
-          { if: RELOCATED, text: 'Amos Crofts on his bench at the east end of the slope, the blanket on his knees. "Told you," he says. "A face for you in the city, and a car for the sixty to match. The car went home full." He pulls the blanket up. "The captain wrote my name in a book. I keep thinking he\'ll want it back."' },
-          { text: 'Amos Crofts on his bench at the east end of the slope, the blanket on his knees. "Car went home empty," he says. "Didn\'t think I\'d see that. Sixty years I\'ve watched that road for the city coming up it, and the one time it came, it went home empty." He pulls the blanket up. "I\'ll want to tell that to somebody who wasn\'t here."' },
+          { if: RELOCATED, text: 'Amos Crofts by his bench at the east end of the slope, buttoned to the neck. "Told you," he says. "A face for you in the city, and a car for the sixty to match. The car went home full." He pulls the blanket up. "The captain wrote my name in a book. I keep thinking he\'ll want it back."' },
+          { text: 'Amos Crofts by his bench at the east end of the slope, buttoned to the neck. "Car went home empty," he says. "Didn\'t think I\'d see that. Sixty years I\'ve watched that road for the city coming up it, and the one time it came, it went home empty." He pulls the blanket up. "I\'ll want to tell that to somebody who wasn\'t here."' },
         ],
         again: '"Told you," Amos says, and pulls the blanket up.',
         effects: [{ learn: 'a3k_r4' }],
@@ -772,7 +772,7 @@ export const KNOCK_R_AFTER: Record<'r1' | 'r2' | 'r3' | 'r4', { start: { if: Con
       },
       a3k_hill: {
         text: '"Me." He says it before you have finished. "Sixty years on this bench, waiting for something to come up that road. I can wait on a hill as well as a bench. Better: there\'s a view." He holds his hand out for the handle, and when you give it to him he weighs it like a tool he knows. "When you want it thrown, send word, and I\'ll throw it. I\'m old, not deaf."',
-        again: 'Amos, with the switch\'s handle across his knees.',
+        again: 'Amos, and the switch\'s handle on the bench.',
         effects: [{ set: 'a3_mast_handle', value: 'amos' }, MEM('npc_kn_r4', 'a3k_hill', 20), { decision: { id: 'a3_mast_handle', text: 'I gave Signal Hill\'s switch handle to Amos Crofts of Knock, who went up the hill to keep it.' } }],
         options: [leave],
       },
@@ -847,15 +847,15 @@ export const d_a3_ap_ines = apronResident('d_a3_ap_ines', INES,
     replyAgain: '"She practised on Bram," Ines says.',
   });
 export const d_a3_ap_ola = apronResident('d_a3_ap_ola', OLA,
-  'Ola Fairley on the rail of Afua Danso\'s goat pen in her issued grey, with a goat eating her sleeve. She is letting it. "You didn\'t say they\'d eat my sleeve," she says. "You told me everything. You didn\'t say sleeves." She laughs, and doesn\'t hide it behind her hand any more.',
-  '"Sleeves," Ola says, and scratches the goat.',
+  'Ola Fairley at the rail of Afua Danso\'s goat pen in her issued grey, one sleeve chewed ragged to the elbow and still wet. "You didn\'t say they\'d eat my sleeve," she says. "You told me everything. You didn\'t say sleeves." She laughs, and doesn\'t hide it behind her hand any more.',
+  '"Sleeves," Ola says, and shows you the other one.',
   {
     id: 'ap.ola.back', text: 'Out and back, you said. Will you go back in?',
     reply: '"Every night. To sleep. I\'m not mad." She scratches the goat between its horns. "Out in the day, back at night. Out and back. I asked the ring if it was allowed, and Ines said nobody\'s in charge of allowing now." She seems to find this frightening and wonderful in about equal parts.',
     replyAgain: '"Out and back," Ola says.',
   });
 export const d_a3_ap_wes = apronResident('d_a3_ap_wes', WES,
-  'Wes Benn sitting on the edge of the apron facing south, a lamp beside him that he has finally put down. "Twice a year, you said," he says. "If the year is good." He hasn\'t taken his eyes off the edge of the sky. "I\'m not going to miss it."',
+  'Wes Benn at the edge of the apron facing south, with empty hands: he has finally put the lamp down. "Twice a year, you said," he says. "If the year is good." He hasn\'t taken his eyes off the edge of the sky. "I\'m not going to miss it."',
   'Wes, facing south, waiting for rain.',
   {
     id: 'ap.wes.wait', text: 'It might be months, Wes.',
@@ -876,11 +876,11 @@ export const d_a3_ap_effie = apronResident('d_a3_ap_effie', EFFIE,
 /** Ola, Wes, Sayer and Effie inside once the door is sealed: their greeting (B6h's `resident()` puts it first). */
 export const RESIDENT_AFTER: Record<string, Text> = {
   [OLA]: [
-    { if: MOTHER_DARK, text: 'Ola Fairley at the beds, green to the elbow, working the hand pump between rows. "No tray at seven now," she says. "Bram passes the water out through the slot by hand, and the wool comes in the same way." Then, quieter: "Is it true Knock still has goats? I keep thinking I\'ll see one. I won\'t. It\'s shut."' },
+    { if: MOTHER_DARK, text: 'Ola Fairley at the beds, green to the elbow and out of breath from the hand pump. "No tray at seven now," she says. "Bram passes the water out through the slot by hand, and the wool comes in the same way." Then, quieter: "Is it true Knock still has goats? I keep thinking I\'ll see one. I won\'t. It\'s shut."' },
     { if: CLAIMED, text: 'Ola Fairley at the beds, green to the elbow. "The guild\'s chalk is on the door, Teague says. CLAIMED. So we\'re somebody\'s the moment we step on the concrete." She pats the beds. "The beds don\'t mind. I\'m trying not to."' },
     { text: 'Ola Fairley at the beds, green to the elbow. "Hatch ran at seven," she says. "Water in, wool out, same as ever." Then, quieter: "Is it true Knock still has goats? I keep thinking I\'ll see one, now. I won\'t. It\'s shut."' },
   ],
-  [WES]: 'Wes Benn, his lamp in his hand. "The door held," he says. "I\'ve been thinking about rain anyway. Is that allowed?"',
+  [WES]: 'Wes Benn, his lamp hung on his belt. "The door held," he says. "I\'ve been thinking about rain anyway. Is that allowed?"',
   [SAYER]: 'Sayer Quist at the stove. "Soup\'s at six," he says. "Door or no door." His hand goes to his ribs, and comes away. "I\'d have gone, you know. With the column. For the clinics." He stirs. "Nobody asked me either way. That\'s the Cistern."',
   [EFFIE]: [
     { if: HOW('welded'), text: '"Forty-one," Effie Calder says. "And one new seam. Bram let me hold the rod." She looks down the corridor toward the door. "I was going to go one step past the line. I still am. Just not yet."' },
@@ -895,8 +895,8 @@ const IN_AFTER = (key: string, hub: string, text: Text): { start: { if: Cond; no
 });
 export const INSIDE_AFTER = {
   ines: IN_AFTER('ines', 'i_hub', [
-    { if: TEAGUE_LEADS, text: 'Ines on a stool by the wall of the council room, not at the table. "Teague has the table," she says. "I have a stool, and, it turns out, a great deal of time." She has a sheet of the Cistern\'s printer paper on her knee, blank. "I am writing to Maud. My mother did, every week, for nineteen years. I find I would like to know what she said."' },
-    { text: 'Ines at the council table, the pen in her hand, and for once something under it: a sheet of the Cistern\'s printer paper, blank. "I am writing to Maud," she says. "My mother did, every week, for nineteen years. I find I would like to know what she said." She looks at you. "The door held. I do not yet know whether I am glad."' },
+    { if: TEAGUE_LEADS, text: 'Ines by the wall of the council room, up off a stool, not at the table. "Teague has the table," she says. "I have a stool, and, it turns out, a great deal of time." There is a sheet of the Cistern\'s printer paper on the stool behind her, blank. "I am writing to Maud. My mother did, every week, for nineteen years. I find I would like to know what she said."' },
+    { text: 'Ines at the council table, ink on her fingers, and for once something in front of her: a sheet of the Cistern\'s printer paper, blank. "I am writing to Maud," she says. "My mother did, every week, for nineteen years. I find I would like to know what she said." She looks at you. "The door held. I do not yet know whether I am glad."' },
   ]),
   pell: IN_AFTER('pell', 'p_hub', [
     { if: F('a3_mother', 'burned'), text: 'Pell at his table, squaring forms nobody will collect. "Hand pump and the forty-year stores," he says. "The tins are older than Teague. I have opened one of each to be sure they will not kill anyone. One of them may." He looks you over the way a doctor looks. "You look tired. Out there, do they do this for each other?"' },
@@ -905,14 +905,14 @@ export const INSIDE_AFTER = {
   ]),
   bram: IN_AFTER('bram', 'b_hub', [
     { if: HOW('welded'), text: 'Bram at the bench, the welder\'s goggles still round his neck. "Laid it properly," he says. "Laid it properly. Teague held the lamp. Her hands didn\'t shake." He looks at his own. "Mine did."' },
-    { if: F('a3_mother', 'burned'), text: 'Bram on the floor of the machine room in front of the black panel, with the hand pump\'s handle in his fist, working it. "Somebody has to," he says. "Somebody has to." He does not stop to look up.' },
-    { if: F('a3_mother', 'asleep'), text: 'Bram at MOTHER\'s cabinet with the manual open at page forty-one, his finger on the line in red. "Not yet," he says, to the page or to you. "Not yet."' },
+    { if: F('a3_mother', 'burned'), text: 'Bram in the machine room in front of the black panel, the hand pump\'s grease to his elbows and the sweat running off his chin. "Somebody has to," he says. "Somebody has to." He is already turning back to it.' },
+    { if: F('a3_mother', 'asleep'), text: 'Bram at MOTHER\'s cabinet, and the manual open on top of it at page forty-one, at the line in red. "Not yet," he says, to the page or to you. "Not yet."' },
     { text: 'Bram at the bench among MOTHER\'s spare parts. "She\'s awake," he says, of MOTHER. "She\'s awake. She said good morning to me today before I said it to her. She\'s never done that."' },
   ]),
   teague: IN_AFTER('teague', 't_hub', [
-    { if: HOW('welded'), text: 'Teague at her table with the cup in both hands. "Properly," she says. "Bram laid it properly. Nothing gets in now." She drinks. "Nothing gets out, either. I know. I am seventy-two. I know what I asked for."' },
-    { if: CLAIMED, text: 'Teague at her table with the cup in both hands. "Salvage." She says it with a grim sort of satisfaction. "Then we stay in. We were always going to stay in. Now nobody can argue."' },
-    { text: 'Teague at her table with the cup in both hands. "It held," she says. "The way it held before. I will not pretend I am sorry." She drinks. "Ines thinks I should be. Ines thinks a great many things since she saw the sky through a hole in a door."' },
+    { if: HOW('welded'), text: 'Teague at her table with a cup going cold in front of her. "Properly," she says. "Bram laid it properly. Nothing gets in now." She drinks. "Nothing gets out, either. I know. I am seventy-two. I know what I asked for."' },
+    { if: CLAIMED, text: 'Teague at her table with a cup going cold in front of her. "Salvage." She says it with a grim sort of satisfaction. "Then we stay in. We were always going to stay in. Now nobody can argue."' },
+    { text: 'Teague at her table with a cup going cold in front of her. "It held," she says. "The way it held before. I will not pretend I am sorry." She drinks. "Ines thinks I should be. Ines thinks a great many things since she saw the sky through a hole in a door."' },
   ]),
 };
 

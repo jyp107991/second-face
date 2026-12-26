@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIALOGUES, MAPS, QUESTS, WORLD_EVENTS } from '../src/content';
 import { A3_MAST_DIALOGUES, MAST_OPEN } from '../src/content/dialogue/a3_mast';
+import { DialogueRunner, type DialogueDef } from '../src/engine/dialogue/dialogue';
 import { d_sg_mast, d_sg_speaker } from '../src/content/dialogue/signalhill';
 import { COMPANIONS, COMPANION_KEYS, D_VOICE, KES } from '../src/content/world/a3_conds';
 import { effectiveSkill } from '../src/engine/stats/checks';
@@ -29,7 +30,7 @@ const exact = (g: G, k: SkillId, v: number) => { g.pc.sheet.skillBought[k] += v 
 const here = (g: G, map = SG) => MAPS[map].npcs!.filter((n) => cond(n.if, g)).map((n) => n.id ?? n.def);
 const later = (g: G, q: QuestEngine, minutes: number) => { g.minutes += minutes; runTimers(g, q); q.update(); };
 const link = (g: G, id = 'ch_neural_link') => { g.pc.sheet.chrome = { neural: { id, condition: 1, installedDay: 1 } }; };
-const MAST_ROUTES = ['(Work the feed cabinet', '(Open the band through your neural port.)', 'Kes. Can you talk to it?', '(Set the feed by the figures in Verity', '(Haul the crown up the lattice', '(Climb with the crown on your back'];
+const MAST_ROUTES = ['(Work the feed cabinet', '(Open the band through your neural port. Drift +5)', 'Kes. Can you talk to it?', '(Set the feed by the figures in Verity', '(Haul the crown up the lattice', '(Climb with the crown on your back'];
 const routesOffered = (g: G, q: QuestEngine) => options('d_a3_mast', g, q).filter((o) => MAST_ROUTES.some((r) => o.startsWith(r)));
 const own = (id: string) => {
   const inherited = id === 'd_a3_mast' ? d_sg_mast.nodes : id === 'd_a3_station' ? d_sg_speaker.nodes : {};
@@ -44,8 +45,8 @@ describe('B6d: Signal Hill before and in Act 3', () => {
     expect(here(g)).toEqual(['npc_sg_01', 'npc_sg_02', 'npc_sg_03']);
     expect(MAPS[SG].talk).toMatchObject({ mast_base: { dialogue: 'd_a3_mast' }, speaker: { dialogue: 'd_a3_station' }, mast_crown: { dialogue: 'd_a3_aerial' }, relay_term: { dialogue: 'd_sg_relay' } });
     // (a view enters its node, so each tree is looked at on a fresh hill)
-    const pair = (act3: string, act1: string) => { const a = at(SG), b = at(SG); return [view(act3, a.g, a.q).text, view(act1, b.g, b.q).text]; };
-    for (const [act3, act1] of [['d_a3_mast', 'd_sg_mast'], ['d_a3_station', 'd_sg_speaker']]) { const [x, y] = pair(act3, act1); expect(x).toBe(y); }
+    const pair = (act3: string, act1: DialogueDef) => { const a = at(SG), b = at(SG); return [view(act3, a.g, a.q).text, new DialogueRunner(act1, b.g, b.q).view()!.text]; };
+    for (const [act3, act1] of [['d_a3_mast', d_sg_mast], ['d_a3_station', d_sg_speaker]] as const) { const [x, y] = pair(act3, act1); expect(x).toBe(y); }
     for (const [act3, act1] of [['d_a3_mast', d_sg_mast], ['d_a3_station', d_sg_speaker]] as const) {
       for (const [nid, n] of Object.entries(act1.nodes)) expect(DIALOGUES[act3].nodes[nid], `${act3}/${nid}`).toBe(n);
     }
@@ -163,7 +164,7 @@ describe('B6d: the six routes, each with its requirement', () => {
       const { g, q } = hill('choir', { companions: 'nobody' });
       expect(routesOffered(g, q).some((o) => o.startsWith('(Open the band'))).toBe(false);
       link(g, chrome);
-      const r = talk('d_a3_mast', g, q, ['(Open the band through your neural port.)']);
+      const r = talk('d_a3_mast', g, q, ['(Open the band through your neural port. Drift +5)']);
       expect(r.view()!.text).toContain('REQUEST FROM THE DESIGNATE');
       expect(r.view()!.text).toContain('GRANTED');
       expect(g.flags.a3_mast_how).toBe('c');

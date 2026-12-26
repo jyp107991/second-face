@@ -106,6 +106,10 @@ namespace SecondFace.Core.World
 
         /// <summary>A river's bed: a bowl this deep under its level at the centre, its edge this far under the water.</summary>
         public const float RiverDepth = 2.5f, RiverEdge = 0.3f;
+        /// <summary>A road or a track that meets a river goes through it by a ford: its bed built up to this far under the water, over the way's
+        /// own width and <see cref="FordBank"/> m to either side of it, and as far as the river's water reaches past its banks (there are no bridges out in the country: the roads lay under up to
+        /// 2.8 m of water, 2026-12-23).</summary>
+        public const float Ford = 0.3f, FordBank = 6f;
         /// <summary>The control map's water lowers the ground by the sea; by a river (whose bed is cut to its level) it
         /// fades in from this far beyond the half-width to this much farther.</summary>
         public const float RiverCalm = 40f, RiverCalmRamp = 60f;
@@ -175,7 +179,7 @@ namespace SecondFace.Core.World
             var h = Natural(x, z);
             // the nearest river segment (one shape across a bend, not one per segment)
             float riverD = float.MaxValue, riverS = 0;
-            RiverProfile river = null;
+            RiverProfile river = null; var way = 0f;
             foreach (var s in segs)
             {
                 float vx = s.Bx - s.Ax, vz = s.Bz - s.Az, l2 = vx * vx + vz * vz;
@@ -188,6 +192,7 @@ namespace SecondFace.Core.World
                 }
                 else
                 {
+                    way = Math.Max(way, 1f - Smooth((d - s.Half - 1f) / FordBank));
                     var w = 1f - Smooth((d - s.Half) / RoadShoulder);
                     if (w > 0)
                     {
@@ -205,6 +210,7 @@ namespace SecondFace.Core.World
                 var half = river.HalfAt(riverS);
                 var level = river.LevelAt(riverS);
                 if (riverD < half + WaterRamp) h = Channel(h, riverD, half, level, level > _layout.SeaLevel + 0.5f);
+                if (way > 0 && riverD < half + WorldWater.Corridor) h = Math.Max(h, h + (level - Ford - h) * way);
                 calm = Smooth((riverD - half - RiverCalm) / RiverCalmRamp);
             }
             var water = _control.Sample(x, z).Water;

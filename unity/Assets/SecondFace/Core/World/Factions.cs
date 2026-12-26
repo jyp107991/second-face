@@ -29,30 +29,51 @@ namespace SecondFace.Core.World
             if (!defs.TryGetValue(faction, out var def)) throw new ArgumentException($"Unknown faction {faction}");
             rank ??= def.Ranks[0].Id;
             if (RankIndex(def, rank) < 0) throw new ArgumentException($"Faction {faction}: unknown rank {rank}");
-            var expelled = new List<string>();
-            if (cover == null)
-            {
-                foreach (var kv in g.World.MembershipOf)
-                {
-                    var other = kv.Key; var m = kv.Value;
-                    if (other == faction || m.Status != "member") continue;
-                    defs.TryGetValue(other, out var od);
-                    bool clash = (def.Conflicts?.Contains(other) ?? false) || (od?.Conflicts?.Contains(faction) ?? false) || (def.Group != null && od?.Group == def.Group);
-                    if (clash) { m.Status = "expelled"; expelled.Add(other); }
-                }
-            }
+            var expelled = cover == null ? Clash(g, defs, def, rank) : new List<string>();
             g.World.MembershipOf.TryGetValue(faction, out var old);
+            // (one who is of them already is not sent back to the bottom by being asked in again)
+            if (old?.Status == "member" && old.Cover == null && cover == null && RankIndex(def, old.Rank) > RankIndex(def, rank)) return expelled;
             int since = old?.Status == "member" ? old.Since : Clock.DayOf(g.Minutes);
             g.World.MembershipOf[faction] = new Membership { Rank = rank, Since = since, Status = "member", Cover = cover };
             return expelled;
         }
 
-        /// <summary>Move to another rank (up or down).</summary>
+        /// <summary>
+        /// Throws the player out of every faction that will not share a member with this one at this rank; which they were. A rank that
+        /// is only a paper (<see cref="RankDef.Paper"/>: a citizen's card, a guild ticket) is held beside anybody's colours, so nobody
+        /// is thrown out for being let through a gate; the day it becomes an oath, the others mind.
+        /// </summary>
+        private static List<string> Clash(GameState g, IReadOnlyDictionary<string, FactionDef> defs, FactionDef def, string rank)
+        {
+            var expelled = new List<string>();
+            if (IsPaper(def, rank)) return expelled;
+            foreach (var kv in g.World.MembershipOf)
+            {
+                var other = kv.Key; var m = kv.Value;
+                if (other == def.Id || m.Status != "member") continue;
+                defs.TryGetValue(other, out var od);
+                bool clash = (def.Conflicts?.Contains(other) ?? false) || (od?.Conflicts?.Contains(def.Id) ?? false) || (def.Group != null && od?.Group == def.Group);
+                if (clash && !IsPaper(od, m.Rank)) { m.Status = "expelled"; expelled.Add(other); }
+            }
+            return expelled;
+        }
+
+        /// <summary>Whether a rank is a paper and no oath.</summary>
+        public static bool IsPaper(FactionDef def, string rank) => def?.Ranks.Find(r => r.Id == rank)?.Paper == true;
+
+        /// <summary>Move to another rank (up or down). Someone who never joined, or left, is taken in at it; someone thrown out stays out.
+        /// A rank that is an oath, after one that was a paper, costs what joining at it would.</summary>
         public static void SetRank(GameState g, IReadOnlyDictionary<string, FactionDef> defs, string faction, string rank)
         {
             if (!defs.TryGetValue(faction, out var def) || RankIndex(def, rank) < 0) throw new ArgumentException($"Faction {faction}: unknown rank {rank}");
-            var m = Of(g, faction) ?? throw new InvalidOperationException($"Not a member of {faction}");
-            m.Rank = rank;
+            var m = Of(g, faction);
+            if (m != null)
+            {
+                if (m.Cover == null && IsPaper(def, m.Rank)) Clash(g, defs, def, rank);
+                m.Rank = rank; return;
+            }
+            if (g.World.MembershipOf.TryGetValue(faction, out var was) && was.Status == "expelled") return;
+            Enlist(g, defs, faction, rank);
         }
 
         public static bool Expel(GameState g, string faction, string status = "expelled")
@@ -84,11 +105,13 @@ namespace SecondFace.Core.World
             return (mods, flags);
         }
 
-        /// <summary>Best price multiplier with a faction's merchants (1 when not a member). Covers count: you look like one of them.</summary>
+        /// <summary>Best price multiplier with a faction's merchants (1 when not a member; a rival's member pays over the odds). Covers
+        /// count: you look like one of them.</summary>
         public static double FactionPriceMul(GameState g, IReadOnlyDictionary<string, FactionDef> defs, string faction)
         {
             var m = Of(g, faction);
-            if (m == null || !defs.TryGetValue(faction, out var def)) return 1;
+            if (m == null) return Ranks.Rival(g, faction) ? Ranks.RivalMul : 1;
+            if (!defs.TryGetValue(faction, out var def)) return 1;
             var held = def.Ranks.Take(RankIndex(def, m.Rank) + 1);
             double best = 1;
             foreach (var r in held) best = Math.Min(best, r.PriceMul ?? 1);

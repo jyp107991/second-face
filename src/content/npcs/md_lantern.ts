@@ -45,9 +45,9 @@ export const LANTERN_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_lr_06', name: 'Pip Aldous', look: { seed: 9406, frame: 'broad', age: 22, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0xd8b040 }, weathering: 0.1 } },
-    level: 6, ...gilt, dialogue: 'd_lr_pip', attrs: { presence: 8, reflex: 7, wits: 6 }, skills: { firearms: 50, speech: 45, barter: 50 }, tolls: 500, leader: true,
+    level: 6, chrome: ['ch_eye_scope'], ...gilt, dialogue: 'd_lr_pip', attrs: { presence: 8, reflex: 7, wits: 6 }, skills: { firearms: 50, speech: 45, barter: 50 }, tolls: 500, leader: true,
     equip: ['w_pistol9'], inventory: [['a_9mm', 16]],
-    merchant: { buys: ['misc', 'junk', 'weapon'], cash: 500, restockDays: 6, markup: 1.7, stock: [['ci_ch_eye_scope', 1], ['ci_ch_neural_link', 1], ['w_pistol9', 1], ['a_9mm', 24]] },
+    merchant: { faction: 'gilt', buys: ['misc', 'junk', 'weapon'], cash: 500, restockDays: 6, markup: 1.7, stock: [['ci_ch_eye_scope', 1], ['ci_ch_neural_link', 1], ['w_pistol9', 1], ['a_9mm', 24]] },
     schedule: [{ from: 16, to: 5, spot: 'bar_stool', activity: 'drink' }, sleep('bar_cot', 5, 16)],
     barks: ['Gilt. Say it like it\'s worth something.', 'Crown coin\'s counted. Row coin isn\'t. Guess which I carry.', 'East end\'s ours. Chain says works; chain means ours.'],
   },

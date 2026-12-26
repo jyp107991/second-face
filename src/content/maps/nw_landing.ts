@@ -349,6 +349,12 @@ export const nw_landing: MapDef = {
       y: 33
     },
     {
+      kind: "blanket",
+      x: 27,
+      y: 34,
+      id: "nw_ll_body"
+    },
+    {
       kind: "cot",
       x: 51,
       y: 5,
@@ -403,6 +409,12 @@ export const nw_landing: MapDef = {
       y: 28,
       rot: 0,
       id: "nw_ll_road"
+    },
+    {
+      kind: "sign",
+      x: 32,
+      y: 12,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -557,6 +569,14 @@ export const nw_landing: MapDef = {
     nw_ll_road: {
       dialogue: "d_nw_ll_road",
       name: "The road south"
+    },
+    nw_ll_body: {
+      dialogue: "d_sq_body",
+      name: "The quay by the chain"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_low_landing",
+      name: "The berth list"
     }
   },
   containers: {
@@ -689,8 +709,58 @@ export const nw_landing: MapDef = {
       facing: 3,
       if: {
         not: {
-          flag: "nw_dam"
+          any: [
+            {
+              flag: "nw_dam"
+            },
+            {
+              flag: "nw_audit"
+            }
+          ]
         }
+      }
+    },
+    {
+      def: "npc_sq_03",
+      x: 28,
+      y: 34,
+      facing: 3,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "nw_inquest",
+              eq: "drink"
+            },
+            {
+              not: {
+                knows: "sq_keren_told"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      def: "npc_sq_04",
+      x: 66,
+      y: 41,
+      facing: 3,
+      if: {
+        all: [
+          {
+            quest: "q_nw_inquest",
+            status: "active"
+          },
+          {
+            knows: "sq_hall_known"
+          },
+          {
+            not: {
+              flag: "sq_dube_away"
+            }
+          }
+        ]
       }
     }
   ],
@@ -764,10 +834,10 @@ export const nw_landing: MapDef = {
         to: 21
       },
       barks: [
-        "Barge down at six. If the dam lets her.",
         "River's low. River's always low.",
-        "The guild's winch. The guild's men on it. The guild's river, they'll say next.",
-        "Half a load and a whole fare. That's the Wet."
+        "Barge at six, if the dam's kind.",
+        "Half a load, and a whole fare.",
+        "Mind the mud. It's got my boot."
       ]
     },
     {
@@ -796,9 +866,10 @@ export const nw_landing: MapDef = {
         to: 20
       },
       barks: [
-        "Heave.",
-        "Two more months on my paper. Two.",
-        "Don't talk to me. He's watching."
+        "Heave!",
+        "Don't talk to me. He's watching.",
+        "Two more months. Two.",
+        "Again. On three."
       ]
     },
     {
@@ -824,9 +895,10 @@ export const nw_landing: MapDef = {
         "house_pair_b"
       ],
       barks: [
-        "Above the line or not at all.",
-        "The dam'll go one spring. My gran said so. Her gran said so.",
-        "Fish? In that? Eels, maybe."
+        "Mind the line on the wall.",
+        "Eels. If you must.",
+        "Is it higher? It's not higher.",
+        "One of these springs, my gran said."
       ]
     }
   ],

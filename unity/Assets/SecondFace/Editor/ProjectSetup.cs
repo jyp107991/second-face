@@ -82,6 +82,8 @@ namespace SecondFace.EditorTools
             var renderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rendererPath);
             if (renderer == null) { renderer = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(renderer, rendererPath); }
             if (renderer.renderingMode != mode) { renderer.renderingMode = mode; EditorUtility.SetDirty(renderer); }
+            // (the lamps' light reads the depth among what is see-through: copied after that, as a new renderer has it, there is none yet and no lamp lit anything)
+            if (renderer.copyDepthMode != CopyDepthMode.AfterOpaques) { renderer.copyDepthMode = CopyDepthMode.AfterOpaques; EditorUtility.SetDirty(renderer); }
             // (the GLES3 renderer has no post-process data, so that tier renders without the look: given the data, the editor's
             // software GL driver crashed drawing many people with the look on, R4. Open: GLES3 phones are ungraded; decide on a
             // device, docs/PEOPLE_REALISM.md §14)
@@ -118,6 +120,9 @@ namespace SecondFace.EditorTools
                 var l = levels.GetArrayElementAtIndex(i);
                 l.FindPropertyRelative("name").stringValue = name;
                 l.FindPropertyRelative("customRenderPipeline").objectReferenceValue = rp;
+                // (both ship in the phone's build. Unity's template left the second out of Android's: a phone without Vulkan was given
+                // Forward+, which OpenGL ES does not have, and its world was drawn with nothing, to 2026-12-22)
+                l.FindPropertyRelative("excludedTargetPlatforms").arraySize = 0;
             }
             Set(0, SecondFace.Game.RenderTier.Vulkan, vulkan);
             Set(1, SecondFace.Game.RenderTier.Gles, gles);
@@ -146,13 +151,55 @@ namespace SecondFace.EditorTools
             PlayerSettings.Android.startInFullscreen = true;
             PlayerSettings.Android.renderOutsideSafeArea = true;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
-            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            // (every phone is ARM64. "-Emulator" on the command line: for the emulated phone of the Phone workflow, which runs on a PC)
+            PlayerSettings.Android.targetArchitectures = Emulated ? AndroidArchitecture.X86_64 : AndroidArchitecture.ARM64;
             PlayerSettings.Android.forceSDCardPermission = false;
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            // (without Vulkan, OpenGL ES 3.1 at the least: on 3.0 neither the interface's text nor the world's shaders can be drawn)
+            PlayerSettings.openGLRequireES31 = true;
+            if (Emulated) AllowSoftwareVulkan();
+            // (a development build says in its log, and shows in pink, whatever the build left out of a shader that the game asks for; the
+            // released app draws the nearest thing it has, or nothing, and says nothing)
+            PlayerSettings.strictShaderVariantMatching = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-Development") >= 0;
             if (string.IsNullOrEmpty(PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android)) || PlayerSettings.GetApplicationIdentifier(NamedBuildTarget.Android).StartsWith("com.DefaultCompany"))
                 PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.secondface.game");
+            EnsureIcons();
+        }
+
+        private static bool Emulated => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-Emulator") >= 0;
+
+        /// <summary>The emulated phone's Vulkan is drawn by its processor, which Unity passes over for OpenGL; phones use Vulkan, so
+        /// the build made for the emulator says to take it (never in a build for phones).</summary>
+        private static void AllowSoftwareVulkan()
+        {
+            const string path = "Assets/EmulatorVulkan.asset";
+            var list = AssetDatabase.LoadAssetAtPath<VulkanDeviceFilterLists>(path);
+            if (list == null) { list = new VulkanDeviceFilterLists("EmulatorVulkan"); AssetDatabase.CreateAsset(list, path); }
+            list.vulkanDeviceAllowFilters = new[] { new VulkanDeviceFilterData { deviceName = ".*SwiftShader.*" } };
+            EditorUtility.SetDirty(list);
+            AssetDatabase.SaveAssets();
+            PlayerSettings.Android.androidVulkanDeviceFilterListAsset = list;
+        }
+
+        /// <summary>The app's icon (tools/unity/icon draws it): one picture everywhere, and Android's own two layers, which each
+        /// phone's launcher cuts to its own shape.</summary>
+        private static void EnsureIcons()
+        {
+            const string dir = "Assets/SecondFace/UI/AppIcon";
+            var whole = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/icon.png");
+            var back = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/icon_back.png");
+            var front = AssetDatabase.LoadAssetAtPath<Texture2D>(dir + "/icon_front.png");
+            if (whole == null || back == null || front == null) { Debug.LogWarning($"Second Face: no icon in {dir}"); return; }
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { whole }, IconKind.Any);
+            foreach (var kind in PlayerSettings.GetSupportedIconKinds(NamedBuildTarget.Android))
+            {
+                var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+                foreach (var i in icons)
+                    if (i.minLayerCount >= 2) i.SetTextures(back, front); else i.SetTextures(whole);
+                PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
+            }
         }
 
         private static void EnsureBootScene()
@@ -203,6 +250,8 @@ namespace SecondFace.EditorTools
         public void OnPreprocessBuild(UnityEditor.Build.Reporting.BuildReport report)
         {
             ProjectSetup.EnsurePlayerSettings();
+            // (the store's bundle: what is over its limit for the app itself goes beside it, installed with it)
+            PlayerSettings.Android.splitApplicationBinary = EditorUserBuildSettings.buildAppBundle;
             if (!EditorBuildSettings.scenes.Any(sc => sc.enabled && sc.path.EndsWith("Boot.unity")))
                 throw new BuildFailedException("The Boot scene is not in the build settings (ProjectSettings/EditorBuildSettings.asset)");
             var world = AssetDatabase.AssetPathToGUID(WorldAssetsBuild.AssetPath);

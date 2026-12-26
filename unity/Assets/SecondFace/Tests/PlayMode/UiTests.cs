@@ -77,6 +77,7 @@ namespace SecondFace.Tests
             if (_ui != null) Object.Destroy(_ui.gameObject);
             if (_rt != null) { _rt.Release(); Object.Destroy(_rt); }
             yield return null;
+            PageChecks.Hold();
         }
 
         public static UIAssets Assets()
@@ -114,6 +115,7 @@ namespace SecondFace.Tests
             File.WriteAllBytes(path, tex.EncodeToPNG());
             Object.Destroy(tex);
             Debug.Log($"screenshot: {path} ({drawn * 100f / px.Length:0}% drawn)");
+            PageChecks.Look(name);
             return drawn / (float)px.Length;
         }
 
@@ -231,12 +233,12 @@ namespace SecondFace.Tests
             hud.Show(new HudState
             {
                 Place = "Shale", Day = 2, Clock = "14:20", Quest = "Water rights",
-                Objective = "Ask at the water tower who weighs the ration", Bearing = 40f,
+                Objective = "Ask at the water tower who weighs the ration", Bearing = 40f, Mark = 350f,
                 Party =
                 {
                     new HudMember { Name = "Ash", Hp = 34, MaxHp = 40, Leader = true, Portrait = face },
-                    new HudMember { Name = "Pell", Hp = 12, MaxHp = 30 },
-                    new HudMember { Name = "Oro", Hp = 4, MaxHp = 28 },
+                    new HudMember { Name = "Marguerite Featherstone", Hp = 12, MaxHp = 30 },
+                    new HudMember { Name = "Brother Bartholomew", Hp = 4, MaxHp = 28 },
                 },
             });
             hud.Heading(20f);
@@ -251,6 +253,9 @@ namespace SecondFace.Tests
             Assert.That(hud.MapButton.worldBound.yMax, Is.LessThanOrEqualTo(h - inset.w), "the actions clear the gesture bar");
             Assert.That(hud.MapButton.worldBound.height, Is.GreaterThanOrEqualTo(80f), "an action is a thumb's target");
             Assert.That(hud.Party.worldBound.xMax, Is.LessThan(hud.NotebookButton.worldBound.xMin), "the party and the actions do not overlap");
+            var called = hud.Party.Query<Label>(className: "sf-hud__name").ToList();
+            Assert.That(called.Select(l => l.text), Is.EqualTo(new[] { "Ash", "Marguerite", "Bartholomew" }), "what they are called, not a whole name");
+            foreach (var l in called) Assert.That(l.worldBound.xMin >= l.parent.worldBound.xMin && l.worldBound.xMax <= l.parent.worldBound.xMax, Is.True, $"{l.text} stays under its own portrait");
             Assert.That(hud.Filled(0), Is.EqualTo(34f / 40f).Within(0.02f));
             Assert.That(hud.Band(0), Is.EqualTo(""));
             Assert.That(hud.Band(1), Is.EqualTo("low"));
@@ -275,17 +280,172 @@ namespace SecondFace.Tests
 
             hud.Heading(200f);
             hud.Actions(null, () => { }, null);
-            hud.Watched(false, 0);
+            hud.Watched(false, 1);   // seen by the whole town, walking through it
             hud.Show(new HudState { Day = 1, Clock = "08:00", Party = { new HudMember { Name = "Ash", Hp = 40, MaxHp = 40, Leader = true } } });
             for (var i = 0; i < 3; i++) yield return null;
             Assert.That(hud.Compass.Shows(2), Is.True, "turned round, south is ahead");
             Assert.That(hud.Compass.Shows(0), Is.False);
             Assert.That(hud.Root.Q<Label>(className: "sf-hud__line").text, Is.EqualTo(Strings.Get("hud.quiet")), "nothing tracked: the quiet line");
             Assert.That(hud.NotebookButton.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "an action with no screen yet is hidden");
-            Assert.That(hud.Eye.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "no eye walking with nobody wary");
+            Assert.That(hud.Eye.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "no eye while walking, whoever looks");
             Assert.That(hud.Party.Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex), Is.EqualTo(1));
             Save(_rt, "ui_hud_quiet");
+
+            // a quest with nothing to tick off now is its title, never a blank line or "nothing pressing"
+            hud.Show(new HudState { Day = 1, Clock = "08:00", Quest = "Old debts", Where = "Shale", Party = { new HudMember { Name = "Ash", Hp = 40, MaxHp = 40, Leader = true } } });
+            yield return null;
+            Assert.That(hud.Root.Q<Label>(className: "sf-hud__quest").text, Is.EqualTo("Old debts · Shale"), "the quest, and the place it is met in");
+            Assert.That(hud.Root.Q<Label>(className: "sf-hud__line").resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "no line without words");
             Object.Destroy(face);
+        }
+
+        /// <summary>What somebody says in passing stands over them, inside the screen and clear of the cards about it, and not at all when
+        /// that is too far from them.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator WhatIsSaidInPassingStandsClear()
+        {
+            _ui = Offscreen(1600, 720, out _rt);
+            _ui.SafeAreaOverride = new Rect(0.05f, 0.04f, 0.95f, 0.96f);
+            _ui.Root.Insert(0, World());
+            var hud = new Hud(_ui);
+            hud.Actions(() => { }, () => { }, () => { }, () => { }, () => { });
+            hud.Show(new HudState { Place = "Shale", Day = 2, Clock = "14:20", Quest = "Water rights", Objective = "Ask at the water tower who weighs the ration", Party = { new HudMember { Name = "Ash", Hp = 34, MaxHp = 40, Leader = true } } });
+            var head = new GameObject("head").transform;
+            var cam = new GameObject("eye").AddComponent<Camera>();
+            cam.enabled = false;
+            hud.Bark.Say(head, "Wool for water. Same as my mother did, and hers.");
+            for (var i = 0; i < 4; i++) { hud.Bark.Tick(0.02f, cam, true); yield return null; }
+            var area = hud.Bark.Root.parent;
+            float w = hud.Bark.Root.layout.width, h = hud.Bark.Root.layout.height, aw = area.layout.width, ah = area.layout.height;
+            Assert.That(w, Is.GreaterThan(100f)); Assert.That(h, Is.GreaterThan(20f));
+            var middle = new Vector2(aw * 0.5f, ah * 0.6f);
+            Assert.That(hud.Bark.Clear(middle, out var foot), Is.True);
+            Assert.That((foot - middle).magnitude, Is.LessThan(0.5f), "over the head where nothing is in the way");
+            var shown = 0;
+            for (var x = 0f; x <= aw; x += 20f)
+                for (var y = 0f; y <= ah; y += 20f)
+                {
+                    if (!hud.Bark.Clear(new Vector2(x, y), out foot)) continue;
+                    shown++;
+                    var at = new Rect(foot.x - w / 2f, foot.y - h, w, h);
+                    Assert.That(at.xMin >= 0f && at.yMin >= 0f && at.xMax <= aw && at.yMax <= ah, Is.True, $"{x},{y}: the whole of it on the screen ({at})");
+                    foreach (var e in new VisualElement[] { hud.Objective, hud.Compass, hud.Party, hud.NotebookButton, hud.SneakButton })
+                        Assert.That(area.WorldToLocal(e.worldBound).Overlaps(at), Is.False, $"{x},{y}: clear of {e.name} ({at})");
+                    Assert.That((foot - new Vector2(x, y)).magnitude, Is.LessThanOrEqualTo(BarkLabel.Astray + 0.1f));
+                }
+            Assert.That(shown, Is.GreaterThan(600), "over nearly everyone in the picture");
+            Object.Destroy(head.gameObject); Object.Destroy(cam.gameObject);
+        }
+
+        /// <summary>What a place says stands until it is read (at 20:9 and at 16:9): under the objective, clear of the compass and the
+        /// party, a part at a time, on at a tap, waiting while something else is on the screen; and what somebody says stands over them.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator WhatAPlaceSaysStandsUntilItIsRead()
+        {
+            var passage = string.Join(" ", Enumerable.Repeat("Mud-brick and scrap around two pumps, a flag that was a sheet once, and a lot of empty houses.", 5));
+            foreach (var width in new[] { 1600, 1280 })
+            {
+                _ui = Offscreen(width, 720, out _rt);
+                _ui.SafeAreaOverride = new Rect(0.05f, 0.04f, 0.95f, 0.96f);
+                _ui.Root.Insert(0, World());
+                var hud = new Hud(_ui);
+                hud.Actions(() => { }, () => { }, () => { }, () => { }, () => { });
+                hud.Menu(() => { });   // (the button stands only where it has something to do)
+                hud.Watched(true, 0.5);
+                hud.Show(new HudState { Place = "Shale", Day = 2, Clock = "14:20", Quest = "Water rights", Where = "Dry Wells", Objective = "Ask at the water tower who weighs the ration, and who holds its key at night", Bearing = 40f,
+                    Party = { new HudMember { Name = "Ash", Hp = 34, MaxHp = 40, Leader = true }, new HudMember { Name = "Pell", Hp = 12, MaxHp = 30 }, new HudMember { Name = "Oro", Hp = 4, MaxHp = 28 } } });
+                var card = hud.Place;
+                Assert.That(card.Showing, Is.Null);
+                card.Tell(passage);
+                for (var i = 0; i < 6; i++) { card.Tick(0.02f, true); yield return null; }
+                Assert.That(card.On, Is.True);
+                Assert.That(card.Root.worldBound.yMin, Is.GreaterThanOrEqualTo(hud.Objective.worldBound.yMax), "under the objective");
+                Assert.That(card.Root.worldBound.yMax, Is.LessThan(hud.Party.worldBound.yMin), $"{width}: clear of the party");
+                Assert.That(card.Root.worldBound.yMax, Is.LessThanOrEqualTo(_ui.Root.worldBound.height * Hud.ReadsTo + 1f), $"{width}: over the middle, where people stand");
+                Assert.That(card.Root.worldBound.xMax, Is.LessThan(hud.Compass.worldBound.xMin), "and of the compass");
+                Assert.That(card.Root.worldBound.xMax, Is.LessThan(hud.Eye.worldBound.xMin + 1f), "and of the eye");
+                Assert.That(card.Root.worldBound.height, Is.GreaterThanOrEqualTo(48f), "a finger's target");
+                // a tip and a note stand clear of what is read at the left, and of each other
+                var tip = new TipCard(_ui);
+                var longest = SecondFace.Core.World.Tips.All.Select(t => t.Id).OrderByDescending(t => Strings.Get("tip." + t).Length).First();
+                tip.Show(longest, false);
+                hud.Note(Strings.Get("travel.laden"), 60000);
+                for (var i = 0; i < 4; i++) yield return null;
+                var note = hud.Root.Q<Label>(className: "sf-hud__note").worldBound;
+                Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(card.Root.worldBound.xMax), $"{width}: the tip beside the card");
+                Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(hud.Eye.worldBound.xMax), $"{width}: and beside the eye");
+                Assert.That(tip.Root.worldBound.yMin, Is.GreaterThan(hud.Compass.worldBound.yMax), $"{width}: under the compass");
+                Assert.That(tip.Root.worldBound.xMax, Is.LessThan(hud.MenuButton.worldBound.xMin), $"{width}: and beside the menu's button");
+                Assert.That(tip.Root.worldBound.yMin, Is.GreaterThanOrEqualTo(note.yMax), $"{width}: and under the note");
+                Assert.That(note.xMin, Is.GreaterThan(hud.Objective.worldBound.xMax), $"{width}: the note beside the objective");
+                Assert.That(note.xMax, Is.LessThan(hud.Compass.worldBound.xMin), $"{width}: and beside the compass");
+                Assert.That(note.yMax, Is.LessThan(hud.Eye.worldBound.yMin + 1f), $"{width}: over the eye");
+                Save(_rt, $"ui_hud_place_{width}");
+                tip.Hide();
+                // a word said behind a page is there when the page closes, and goes when it has been read
+                var page = _ui.Open(new Page());
+                yield return null;
+                hud.Note("Behind the page.", 300);
+                yield return new WaitForSecondsRealtime(1f);
+                Assert.That(hud.NoteText, Is.EqualTo("Behind the page."), $"{width}: nobody has seen it yet");
+                page.Close();
+                yield return new WaitForSecondsRealtime(1.2f);
+                Assert.That(hud.NoteText, Is.Null, $"{width}: read");
+                var first = card.Showing;
+                // nothing counts while a page is up; read, it goes on by itself
+                for (var i = 0; i < 100; i++) card.Tick(1f, false);
+                Assert.That(card.Showing, Is.EqualTo(first), "it waits while something else is on the screen");
+                Assert.That(card.On, Is.False);
+                card.Tick((float)SecondFace.Core.World.Reading.Seconds(first) + 0.1f, true);
+                Assert.That(card.Showing, Is.Not.Null.And.Not.EqualTo(first), "the next part");
+                // (each part laid out before the next is asked for: what is over is cut then, and nothing of it is lost)
+                var parts = 1; var read = first;
+                while (card.Showing != null && parts++ < 12)
+                {
+                    for (var i = 0; i < 4; i++) { card.Tick(0.02f, true); yield return null; }
+                    Assert.That(card.Root.worldBound.yMax, Is.LessThanOrEqualTo(_ui.Root.worldBound.height * Hud.ReadsTo + 1f), $"{width}: part {parts} over the middle");
+                    read += " " + card.Showing; card.Next();
+                }
+                Assert.That(card.Showing, Is.Null, "tapped through to its end");
+                Assert.That(read, Is.EqualTo(passage), $"{width}: every word of it, once");
+                Object.Destroy(_ui.gameObject);
+                _rt.Release(); Object.Destroy(_rt);
+                _ui = null; _rt = null;
+                yield return null;
+            }
+        }
+
+        /// <summary>A page that goes on below its foot says so: the arrow shows, a tap turns it on, and at the end it is gone.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator APageThatGoesOnBelowSaysSo()
+        {
+            var words = string.Join(" ", Enumerable.Repeat("The scale at the tower weighs light and everybody in the queue has known it since the spring.", 9));
+            var def = JObject.Parse(@"{ ""id"": ""t_long"", ""start"": [ { ""node"": ""a"" } ], ""nodes"": { ""a"": { ""speaker"": ""npc_test"", ""text"": """ + words + @""", ""options"": [
+                { ""id"": ""one"", ""text"": ""Who weighs it?"", ""next"": ""b"" }, { ""id"": ""two"", ""text"": ""Who holds the key?"", ""next"": ""b"" }, { ""id"": ""three"", ""text"": ""And nobody has said so?"", ""next"": ""b"" }, { ""id"": ""four"", ""text"": ""I will look at it."", ""next"": ""b"" } ] },
+                ""b"": { ""speaker"": ""npc_test"", ""text"": ""Ask."", ""options"": [ { ""id"": ""end"", ""text"": ""Goodbye."", ""exit"": true } ] } } }").ToObject<DialogueDef>();
+            _ui = Offscreen(1600, 720, out _rt);
+            _ui.Root.Insert(0, World());
+            var panel = _ui.Open(new DialoguePanel(new DialogueRunner(def, States.NewGame("shale", 0, 0)), _ => "Teller Vos") { CharsPerSecond = 0f });
+            panel.Finish();
+            for (var i = 0; i < 4; i++) yield return null;
+            Assert.That(panel.More, Is.True, "the answers are below the foot of the page");
+            var last = panel.Options.Q<Button>("option-four");
+            Assert.That(last.worldBound.yMax, Is.GreaterThan(panel.Scroll.worldBound.yMax), "the last answer is out of sight");
+            Assert.That(panel.MoreButton.worldBound.height, Is.GreaterThanOrEqualTo(48f), "a finger's target");
+            Assert.That(panel.MoreButton.worldBound.yMax, Is.LessThanOrEqualTo(panel.Scroll.worldBound.yMax + 0.5f), "on the page");
+            Save(_rt, "ui_dialogue_more");
+            for (var i = 0; i < 6 && panel.More; i++)
+            {
+                using (var e = NavigationSubmitEvent.GetPooled()) { e.target = panel.MoreButton; panel.MoreButton.SendEvent(e); }
+                yield return null; yield return null;
+            }
+            Assert.That(panel.More, Is.False, "at the end of the page the arrow is gone");
+            Assert.That(last.worldBound.yMax, Is.LessThanOrEqualTo(panel.Scroll.worldBound.yMax + 0.5f), "and the last answer is in sight");
+            Save(_rt, "ui_dialogue_more_end");
+            panel.Choose("one");
+            panel.Finish();
+            for (var i = 0; i < 4; i++) yield return null;
+            Assert.That(panel.Line.text, Is.EqualTo("Ask."));
         }
 
         [UnityTest, Timeout(1800000)]
@@ -480,8 +640,38 @@ namespace SecondFace.Tests
             Assert.That(nb.Entries.Count, Is.EqualTo(3));
             Assert.That(nb.Entries[0].Status, Is.EqualTo("conclusion"), "what the leads add up to comes first");
             Save(_rt, "ui_notebook_leads");
+            // two more that go together: picked out on their pages and put together there
+            leads["l_mud"] = new LeadDef { Id = "l_mud", Label = "Mud on the stair", Text = "There is grey mud on the tower stair, and it has not rained." };
+            leads["l_boots"] = new LeadDef { Id = "l_boots", Label = "Grey boots", Text = "Teller Vos's boots are grey to the ankle." };
+            conclusions["c_stair"] = new ConclusionDef { Id = "c_stair", Text = "Teller Vos was up the tower at night.", From = { "l_mud", "l_boots" } };
+            g.World.Leads.Add("l_mud"); g.World.Leads.Add("l_boots");
+            int settled = 0, tried = 0; nb.Settled = () => settled++; nb.Tried = () => tried++;
+            nb.Show("leads");
+            Assert.That(nb.Entries.Take(2).Select(e => e.Status), Is.EqualTo(new[] { "ripe", "ripe" }), "those that go with something first");
+            Assert.That(nb.PickButton, Is.Not.Null); Assert.That(nb.JoinButton, Is.Null, "one lead alone is put together with nothing");
+            nb.Pick("l_mud"); nb.Pick("l_scale");
+            Assert.That(nb.JoinButton, Is.Not.Null);
+            nb.Join();
+            Assert.That(nb.Answer, Is.EqualTo("notebook.nofit")); Assert.That(nb.Picked.Count, Is.EqualTo(2), "still picked out");
+            nb.Pick("l_scale"); nb.Pick("l_boots");
+            for (var i = 0; i < 3; i++) yield return null;
+            Save(_rt, "ui_notebook_together");
+            nb.Join();
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(g.World.Conclusions, Does.Contain("c_stair")); Assert.That(settled, Is.EqualTo(1)); Assert.That(tried, Is.EqualTo(2), "each try takes its time");
+            Assert.That(nb.Selected, Is.EqualTo("c_stair"), "its page opens"); Assert.That(nb.Picked, Is.Empty);
             nb.Show("people");
             Assert.That(nb.Entries.Select(e => e.Title), Is.EqualTo(new[] { "Ash Corran", "Teller Vos" }));
+            // who the player is one of comes before who they have met: the rank held, what it gives, how the next is come by
+            Content();
+            SecondFace.Core.World.Factions.Enlist(g, Registry.Factions, "shale_militia", "deputy");
+            nb.Show("people");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(nb.Entries.Count, Is.EqualTo(3)); Assert.That(nb.Entries[0].Id, Is.EqualTo("faction_shale_militia"));
+            nb.Select("faction_shale_militia");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(nb.Detail.Query(className: "sf-notebook__item").ToList().Count, Is.EqualTo(3), "the two ranks held and the next");
+            Save(_rt, "ui_notebook_people");
             nb.Show("letters");
             Assert.That(nb.Entries.Count, Is.EqualTo(1));
             nb.Show("decisions");
@@ -505,13 +695,14 @@ namespace SecondFace.Tests
             var shale = layout.Places["shale"];
             var known = new HashSet<string> { "shale", "cistern9" };
             var stranger = layout.Places.Keys.First(id => !known.Contains(id));
-            string travelled = null;
+            string travelled = null, held = null;
+            Vector2? marked = null;
             var player = new Vector2(shale.Centre[0] + 40f, shale.Centre[1] - 20f);
             var model = new MapModel
             {
                 Sheet = assets.WorldMap, Layout = layout, Known = known, Here = "shale", Player = player, Heading = 60f,
                 Plan = to => to == "cistern9" ? new Trip { Hours = 6, Legs = { new TripLeg { From = "shale", To = "cistern9", Mode = "foot", Hours = 6 } } } : null,
-                Travel = id => travelled = id,
+                Travel = id => travelled = id, Marked = at => marked = at, Held = () => held,
             };
             _ui = Offscreen(1600, 720, out _rt);
             _ui.SafeAreaOverride = new Rect(0.05f, 0.04f, 0.95f, 0.96f);
@@ -527,12 +718,34 @@ namespace SecondFace.Tests
             Assert.That(view.xMin, Is.GreaterThanOrEqualTo(_ui.Insets.x), "the map clears the cutout");
             Assert.That(Save(_rt, "ui_map"), Is.GreaterThan(0.95f));
 
+            // the player's own mark: put down where a finger is held, taken up by a tap, there again when the map opens
+            Assert.That(map.Mark.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "no mark yet");
+            var spot = map.OnSheet(new Vector2(view.width * 0.4f, view.height * 0.4f));
+            Assert.That(Vector2.Distance(map.InView(spot.x, spot.y), view.position + new Vector2(view.width * 0.4f, view.height * 0.4f)), Is.LessThan(1f), "the point under the finger");
+            map.SetMark(spot);
+            yield return null;
+            Assert.That(marked, Is.EqualTo((Vector2?)spot));
+            Assert.That(map.Mark.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
+            Assert.That(Vector2.Distance(map.Mark.worldBound.center, map.InView(spot.x, spot.y)), Is.LessThan(2f), "it stands there");
+            Assert.That(map.Mark.worldBound.width, Is.GreaterThanOrEqualTo(48f), "a finger's target");
+            Save(_rt, "ui_map_mark");
+            map.SetMark(null);
+            yield return null;
+            Assert.That(marked, Is.Null); Assert.That(map.Mark.resolvedStyle.display, Is.EqualTo(DisplayStyle.None));
+
             map.Choose("cistern9");
             yield return null;
             Assert.That(map.Card.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex));
             Assert.That(map.CardTrip.text, Is.EqualTo("About 6 hours on foot"));
             Assert.That(map.TravelButton.resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), "a way there: travel is offered");
             Save(_rt, "ui_map_card");
+            held = Strings.Get("travel.not_yet");
+            map.Choose("cistern9");
+            yield return null; yield return null;
+            Assert.That(map.CardTrip.text, Does.Contain(held), "why not is said where the button was");
+            Assert.That(map.TravelButton.resolvedStyle.display, Is.EqualTo(DisplayStyle.None), "and nothing is offered that does nothing");
+            Save(_rt, "ui_map_held");
+            held = null;
             map.Choose("shale");
             yield return null;
             Assert.That(map.CardTrip.text, Is.EqualTo("You are here."));
@@ -546,6 +759,93 @@ namespace SecondFace.Tests
             Assert.That(_ui.Back(), Is.True);
             Assert.That(map.IsOpen, Is.False);
             Assert.That(travelled, Is.Null);
+
+            // every place known: no name over another, over a dot or over the player's arrow, near or far; here and the aim always named
+            model.Known = new HashSet<string>(layout.Places.Keys); model.Aim = "cistern9";
+            var all = _ui.Open(new MapScreen(model));
+            for (var i = 0; i < 6; i++) yield return null;
+            foreach (var zoom in new[] { 1f, 2.2f, 4f })
+            {
+                all.ZoomAbout(view.size * 0.5f, zoom);
+                for (var i = 0; i < 3; i++) yield return null;
+                var named = layout.Places.Keys.Where(id => all.NameOf(id).resolvedStyle.visibility == Visibility.Visible).ToList();
+                Assert.That(named, Does.Contain("shale").And.Contain("cistern9"));
+                var over = new List<string>();
+                foreach (var a in named)
+                {
+                    var ra = all.NameOf(a).worldBound;
+                    foreach (var b in layout.Places.Keys)
+                    {
+                        if (b != a && all.Marker(b).worldBound.center is var c && ra.Contains(c)) over.Add($"{a} over {b}'s dot");
+                        if (string.CompareOrdinal(a, b) < 0 && named.Contains(b) && !(a is "shale" or "cistern9") && !(b is "shale" or "cistern9") && ra.Overlaps(all.NameOf(b).worldBound)) over.Add($"{a} over {b}");
+                    }
+                }
+                Debug.Log($"UiTests: the map at {zoom}: {named.Count} of {layout.Places.Count} places named");
+                if (zoom == 1f)
+                {
+                    var seen = all.Sheet.parent.worldBound; var sheet = all.Sheet.worldBound;
+                    Assert.That(seen.Contains(sheet.min) && seen.Contains(sheet.max), Is.True, $"the world seen whole: {sheet} in {seen}");
+                    Assert.That(Vector2.Distance(seen.center, sheet.center), Is.LessThan(2f), "and in the middle");
+                }
+                Assert.That(over, Is.Empty, $"names at zoom {zoom}");
+                Save(_rt, $"ui_map_all_{zoom:0}");
+            }
+            all.Close();
+        }
+
+        /// <summary>A name typed on a phone and the keyboard put away with Back: Unity finds the keyboard cancelled, puts the old text back and
+        /// lets go of the keyboard, in that order; the name is given back after it, once, and never again. (Given back at the first look
+        /// that found the keyboard cancelled, it was wiped a moment later, as the emulated phone showed.)</summary>
+        [Test]
+        public void ANamePutAwayWithBackIsKept()
+        {
+            var t = new TypedWord();
+            Assert.IsNull(t.Tick(false, false, null), "nothing typed, nothing to give back");
+            Assert.IsNull(t.Tick(true, true, "Sa"));
+            Assert.IsNull(t.Tick(true, true, "Sam"));
+            Assert.IsNull(t.Tick(true, false, "Sam"), "cancelled, and Unity has not looked yet: it would wipe what is given back now");
+            Assert.AreEqual("Sam", t.Tick(false, false, null), "Unity has let go: the name is given back");
+            Assert.IsNull(t.Tick(false, false, null), "given back once: what the player does next stands");
+            Assert.IsNull(t.Tick(true, true, ""));
+            Assert.AreEqual("", t.Tick(false, false, null), "a name rubbed out stays out");
+        }
+
+        /// <summary>A finger that has moved the map can still open a place on it: a marker is a button and keeps its presses to itself.</summary>
+        [UnityTest]
+        public IEnumerator APlaceOpensAfterTheMapWasDragged()
+        {
+            string World(string f) => File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "world", f));
+            var layout = WorldLayout.Read(World("places.json"), World("roads.json"));
+            var shale = layout.Places["shale"];
+            Vector2? marked = null;
+            _ui = Offscreen(1600, 720, out _rt);
+            var map = _ui.Open(new MapScreen(new MapModel
+            {
+                Sheet = Assets().WorldMap, Layout = layout, Known = new HashSet<string> { "shale", "cistern9" }, Here = "shale", Player = new Vector2(shale.Centre[0], shale.Centre[1]),
+                Marked = at => marked = at,
+            }));
+            for (var i = 0; i < 6; i++) yield return null;
+            var view = map.Sheet.parent;
+            void Down(VisualElement on, Vector2 at) { using var e = PointerDownEvent.GetPooled(new Event { type = EventType.MouseDown, mousePosition = at, button = 0 }); e.target = on; on.SendEvent(e); }
+            void Moved(VisualElement on, Vector2 at) { using var e = PointerMoveEvent.GetPooled(new Event { type = EventType.MouseDrag, mousePosition = at, button = 0 }); e.target = on; on.SendEvent(e); }
+            void Up(VisualElement on, Vector2 at) { using var e = PointerUpEvent.GetPooled(new Event { type = EventType.MouseUp, mousePosition = at, button = 0 }); e.target = on; on.SendEvent(e); }
+            foreach (var from in new[] { view, (VisualElement)map.Marker("cistern9") })
+            {
+                var was = map.Marker("cistern9").worldBound.center;
+                var a = from == view ? view.worldBound.center + new Vector2(150f, 90f) : was;
+                Down(from, a); yield return null;
+                for (var i = 1; i <= 4; i++) { Moved(from, a + new Vector2(12f * i, 6f * i)); yield return null; }
+                Up(from, a + new Vector2(48f, 24f)); yield return null; yield return null;
+                Assert.That(Vector2.Distance(map.Marker("cistern9").worldBound.center, was), Is.GreaterThan(15f), $"the map moved with the finger, put down on {(from == view ? "bare paper" : "a place")}");
+                Assert.That(map.Chosen, Is.Null, "and nothing was opened by it");
+                var m = map.Marker("cistern9");
+                Down(m, m.worldBound.center); yield return null; Up(m, m.worldBound.center); yield return null; yield return null;
+                Assert.That(map.Chosen, Is.EqualTo("cistern9"), "a place opens to a tap");
+                _ui.Back(); yield return null;   // (its card)
+                Assert.That(map.IsOpen, Is.True);
+                Assert.That(map.Chosen, Is.Null);
+            }
+            Assert.That(marked, Is.Null, "no mark was put down on the way");
         }
 
         /// <summary>The exported content in the registry (the pack and barter read items and merchants from it).</summary>
@@ -911,6 +1211,18 @@ namespace SecondFace.Tests
             for (var i = 0; i < 3; i++) yield return null;
             Save(_rt, "ui_create_skills");
 
+            // the name still to be given is given on the last page: the page says it at once, and the button does not move from under the finger
+            screen.Creation.Sheet.Name = "";
+            screen.Show("begin");
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(screen.Creation.Ready, Is.False);
+            var stood = screen.Content.Q<Button>("begin").worldBound.position;
+            Assert.That(screen.Content.Q<Label>("who").text, Is.EqualTo(Strings.Get("create.unnamed")));
+            screen.Content.Q<TextField>("name").value = "Ash Corran";
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(screen.Content.Q<Label>("who").text, Does.StartWith("Ash Corran"));
+            Assert.That(screen.Content.Q<Button>("begin").enabledSelf, Is.True);
+            Assert.That(Vector2.Distance(screen.Content.Q<Button>("begin").worldBound.position, stood), Is.LessThan(1f), "the button stays");
             screen.Show("begin");
             Assert.That(screen.Creation.Ready, Is.True, string.Join(", ", screen.Creation.Missing()));
             Press(screen.Content.Q<Button>("begin"));
@@ -949,7 +1261,7 @@ namespace SecondFace.Tests
             _ui = Offscreen(1600, 720, out _rt);
             _ui.SafeAreaOverride = new Rect(0.05f, 0.04f, 0.95f, 0.96f);
             _ui.Root.Insert(0, World());
-            session.SettingsChanged += s => _ui.Present(System.Array.IndexOf(SecondFace.Core.Save.Settings.TextScales, s.TextScale), s.HighContrast);
+            session.SettingsChanged += s => _ui.Present(System.Array.IndexOf(SecondFace.Core.Save.Settings.TextScales, s.TextScale), s.HighContrast, s.ClearColours);
             // the title
             var chose = "";
             var latest = session.Latest();
@@ -970,31 +1282,53 @@ namespace SecondFace.Tests
             Assert.That(Save(_rt, "ui_title"), Is.GreaterThan(0.95f));
             Assert.That(_ui.Back(), Is.True);
             Assert.That(title.IsOpen, Is.True, "the back gesture leaves the title");
+            Assert.That(title.ShareButton, Is.Null, "nothing to report");
+            title.Close();
+            // after a run that stopped by itself, the title says so and offers its report
+            title = _ui.Open(new TitleScreen(new TitleModel { Latest = latest, AnySave = true, Stopped = true, Share = () => chose = "share" }));
+            for (var i = 0; i < 3; i++) yield return null;
+            Press(title.ShareButton);
+            Assert.That(chose, Is.EqualTo("share"));
+            Assert.That(title.SettingsButton.worldBound.yMax, Is.LessThanOrEqualTo(title.Root.Q("title-stopped").worldBound.yMin + 0.5f), "under the choices");
+            Assert.That(title.Root.Q("title-stopped").worldBound.yMax, Is.LessThanOrEqualTo(_ui.Root.worldBound.yMax), "on the screen");
+            Assert.That(Save(_rt, "ui_title_stopped"), Is.GreaterThan(0.95f));
 
             // the settings: a larger size re-sets the words; contrast; the camera; kept beside the saves
-            var settings = _ui.Open(new SettingsScreen(() => session.Settings, edit => session.Change(edit)));
+            var settings = _ui.Open(new SettingsScreen(() => session.Settings, edit => session.Change(edit), () => chose = "report"));
             for (var i = 0; i < 3; i++) yield return null;
+            Press(settings.Root.Q<Button>("settings-report"));
+            Assert.That(chose, Is.EqualTo("report"));
             var heading = settings.Root.Q<Label>(className: "sf-menu__title");
             var size = heading.resolvedStyle.fontSize;
             Press(settings.Root.Q<Button>("text-1.3"));
             Press(settings.Root.Q<Button>("contrast-on"));
+            Press(settings.Root.Q<Button>("colours-on"));
             Press(settings.Root.Q<Button>("turn-1.5"));
             Press(settings.Root.Q<Button>("invert-on"));
             Press(settings.Root.Q<Button>("difficulty-story"));
+            Press(settings.Root.Q<Button>("graphics-low"));
+            Press(settings.Root.Q<Button>("frames-30"));
             for (var i = 0; i < 3; i++) yield return null;
             heading = settings.Root.Q<Label>(className: "sf-menu__title");
             Assert.That(heading.resolvedStyle.fontSize, Is.EqualTo(size * 1.3f).Within(1f), "the words are larger");
             Assert.That(_ui.Root.ClassListContains("sf-contrast"), Is.True);
+            Assert.That(_ui.Root.ClassListContains("sf-clear"), Is.True);
+            Assert.That(session.Settings.ClearColours, Is.True);
             Assert.That(settings.Root.Q<Button>("text-1.3").ClassListContains("sf-creation__choice--on"), Is.True, "the page shows what is chosen");
             var kept = SecondFace.Core.Save.Settings.Parse(System.IO.File.ReadAllText(Path.Combine(dir, "settings.json")));
             Assert.That((kept.TextScale, kept.HighContrast, kept.TurnSpeed, kept.InvertTurn, kept.Difficulty), Is.EqualTo((1.3f, true, 1.5f, true, "story")), "kept");
+            Assert.That((kept.Graphics, kept.Frames), Is.EqualTo(("low", 30)), "and how much the phone is asked for");
             Assert.That(new SecondFace.Game.Play.Session(new SecondFace.Core.Save.DirectoryBackend(dir)).Settings.TextScale, Is.EqualTo(1.3f), "and read again");
             Assert.That(Save(_rt, "ui_settings_large"), Is.GreaterThan(0.95f));
             Press(settings.Root.Q<Button>("text-1"));
             Press(settings.Root.Q<Button>("contrast-off"));
+            Press(settings.Root.Q<Button>("colours-off"));
             for (var i = 0; i < 3; i++) yield return null;
             Assert.That(settings.Root.Q<Label>(className: "sf-menu__title").resolvedStyle.fontSize, Is.EqualTo(size).Within(0.5f), "and back");
             Assert.That(Save(_rt, "ui_settings"), Is.GreaterThan(0.95f));
+            settings.Root.Q<ScrollView>().ScrollTo(settings.Root.Q<Button>("frames-60"));
+            for (var i = 0; i < 3; i++) yield return null;
+            Assert.That(Save(_rt, "ui_settings_look"), Is.GreaterThan(0.95f));
             settings.Close();
 
             // the saves: loading lists the filled slots, the autosave first

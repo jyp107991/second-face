@@ -2,6 +2,8 @@ import type { CheckDef, DialogueDef, OptionDef } from '../../engine/dialogue/dia
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A3_OPEN, ALLY, ALLY_NEEDS, ASH, ILYA, IN, KES, MAST_BOARDS, NINE, ODILE, TAMSIN, WREN } from '../world/a3_conds';
 import { d_sg_mast, d_sg_speaker } from './signalhill';
+import { yielded } from './yielded';
+import { LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Every Dead Radio (B6d, Act 3 beat 19b): Signal Hill's mast raised to reach every radio in the Reach, or left as the city
@@ -63,7 +65,7 @@ export const DARIO_ALIVE: Cond = ALL(NOT({ dead: DARIO }), NOT({ dead: `${DARIO}
 /** Verity's letter with the band has come (world event `a3_verity_band`). */
 export const VERITY_BAND: Cond = { knows: 'a3_verity_band' };
 /** A neural port the city's grid answers (the plan's Gridjack; the Concern's lattice port talks to it as well). */
-export const GRID_CHROME: Cond = ANY({ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' });
+export const GRID_CHROME: Cond = LINK;
 /** Kes can still ride a grid: travelling, and her link not cut. */
 export const KES_RIDES: Cond = ALL(IN(KES), NOT(F('kes_link', 'cut')));
 
@@ -144,9 +146,9 @@ export const d_a3_station: DialogueDef = {
     ...d_sg_speaker.nodes,
     a3: {
       text: [
-        { if: F('broadcast_silenced'), text: `The speaker hangs cut on its bracket where you left it. The rack has not stopped: its lamp pulses, and when you put your ear to the cut stub of the wire you can hear the voice, small as a fly in a jar, reading its list down the line west. It has come round to its first line. ${DESIGNATE_LINE} The thirty is new. It is the city's new year for the steps, the one written over a forty-nine on the order in your pack.` },
+        { if: F('broadcast_silenced'), text: `The speaker hangs cut on its bracket where you left it. The rack has not stopped: its lamp pulses, and when you put your ear to the cut stub of the wire you can hear the voice, small as a fly in a jar, reading its list down the line. It has come round to its first line. ${DESIGNATE_LINE} The thirty is new. It is the city's new year for the steps, the one written over a forty-nine on the order in your pack.` },
         { if: F('broadcast_amplified'), text: `The speaker is quiet; the mast is not. Through the wall it carries the list over the Sallow the way you set it, every dead radio from here to Shale with a speaker in it saying the same words. It has come round to its first line. ${DESIGNATE_LINE} The thirty is new, the same year as the city's order. Tonight the whole Sallow is hearing your line.` },
-        { text: `A horn speaker on a bracket, wire to the relay rack, and a voice in it: calm, male, not quite a man, reading a list. A place, a name, a time, a word, and lines you know have already come and gone read in the same voice as the rest. It has come round to its first line. ${DESIGNATE_LINE} The thirty is new, the same year as the city's order. It reads it to this room, and down a line west to a pump station, and to nobody else.` },
+        { text: `A horn speaker on a bracket, wire to the relay rack, and a voice in it: calm, male, not quite a man, reading a list. A place, a name, a time, a word, and lines you know have already come and gone read in the same voice as the rest. It has come round to its first line. ${DESIGNATE_LINE} The thirty is new, the same year as the city's order. It reads it to this room, and down a line to a pump station, and to nobody else.` },
       ],
       again: 'The voice reaches the end of its list and begins again, and comes round again to your line.',
       effects: [MAST_QUEST, { learn: 'a3_list_heard' }],
@@ -167,7 +169,7 @@ export const d_a3_station: DialogueDef = {
       ],
     },
     band: {
-      text: 'Three circuits leave the rack, each tagged in city shorthand. One feeds the speaker. One runs west along the old line to a pump station marked DW-4: the city telling its pumps the time. The third is marked BROADCAST — ALL BANDS, and long ago somebody put a city tie through its terminals and a tag on the tie: ISOLATED BY ORDER. It runs up the wall and out to the mast\'s head, where the lattice stops in a stub. The band is narrow because the city wanted it narrow. The station was built to speak to everyone.',
+      text: 'Three circuits leave the rack, each tagged in city shorthand. One feeds the speaker. One runs back along the old line to a pump station marked DW-4: the city telling its pumps the time. The third is marked BROADCAST — ALL BANDS, and long ago somebody put a city tie through its terminals and a tag on the tie: ISOLATED BY ORDER. It runs up the wall and out to the mast\'s head, where the lattice stops in a stub. The band is narrow because the city wanted it narrow. The station was built to speak to everyone.',
       again: 'BROADCAST — ALL BANDS, the city\'s tie through its terminals, and the tag: ISOLATED BY ORDER.',
       effects: [{ learn: 'relay_log_read' }, { learn: 'a3_broadcast_seen' }, { xp: 40 }],
       interject: [
@@ -268,16 +270,16 @@ export const d_a3_mast: DialogueDef = {
     { if: ALL(A3_OPEN, MAST_RAISED), node: 'a3_kept' },
     { if: ALL(A3_OPEN, MAST_NARROW), node: 'a3_narrow' },
     { if: ALL(A3_OPEN, MAST_OPEN), node: 'a3_keeper' },
-    { if: A3_OPEN, node: 'a3' },
+    { if: ALL(A3_OPEN, MAST_UNTOUCHED), node: 'a3' },
     ...d_sg_mast.start,
   ],
   nodes: {
     ...d_sg_mast.nodes,
     a3: {
       text: [
-        { if: CROWN_FOUND, text: 'Forty metres of lattice and the slow red lamp at its head, guyed with what the Hollow have left of the cable. The meter on the feed cabinet\'s door is live: something east is still paying for this. At the head the lattice stops in a stub, a box under the lamp with the city\'s narrow aerial bolted to it and, beside it, four empty plates where something bigger used to sit. The crown you dug out of the gully was made for those plates.' },
-        { if: { knows: 'a3_broadcast_seen' }, text: 'Forty metres of lattice and the slow red lamp at its head, guyed with what the Hollow have left of the cable. The meter on the feed cabinet\'s door is live: something east is still paying for this. At the head the lattice stops in a stub, a box under the lamp with the city\'s narrow aerial bolted to it and, beside it, four empty plates where something bigger used to sit. The circuit marked BROADCAST runs up inside the lattice to those plates, and stops.' },
-        { text: 'Forty metres of lattice and the slow red lamp at its head, guyed with what the Hollow have left of the cable. The meter on the feed cabinet\'s door is live: something east is still paying for this. At the head the lattice stops in a stub, a box under the lamp with the city\'s narrow aerial bolted to it and, beside it, four empty plates where something bigger used to sit.' },
+        { if: CROWN_FOUND, text: 'Forty metres of lattice and the slow red lamp at its head, guyed with what the Hollow have left of the cable. The meter on the feed cabinet\'s door is live: something a long way west is still paying for this. At the head the lattice stops in a stub, a box under the lamp with the city\'s narrow aerial bolted to it and, beside it, four empty plates where something bigger used to sit. The crown you dug out of the gully was made for those plates.' },
+        { if: { knows: 'a3_broadcast_seen' }, text: 'Forty metres of lattice and the slow red lamp at its head, guyed with what the Hollow have left of the cable. The meter on the feed cabinet\'s door is live: something a long way west is still paying for this. At the head the lattice stops in a stub, a box under the lamp with the city\'s narrow aerial bolted to it and, beside it, four empty plates where something bigger used to sit. The circuit marked BROADCAST runs up inside the lattice to those plates, and stops.' },
+        { text: 'Forty metres of lattice and the slow red lamp at its head, guyed with what the Hollow have left of the cable. The meter on the feed cabinet\'s door is live: something a long way west is still paying for this. At the head the lattice stops in a stub, a box under the lamp with the city\'s narrow aerial bolted to it and, beside it, four empty plates where something bigger used to sit.' },
       ],
       again: 'The lattice, the slow lamp, the live meter, and the stub at the head with its four empty plates.',
       effects: [MAST_QUEST, { learn: 'mast_powered' }, { learn: 'seen_mast' }],
@@ -290,7 +292,7 @@ export const d_a3_mast: DialogueDef = {
       ],
       options: [
         { id: 'a3m.x', text: '(Work the feed cabinet: lift the city\'s narrow band off the link and lay a wide one under it.)', check: X_CHECK, next: 'x_done', fail: 'x_no' },
-        { id: 'a3m.link', text: '(Open the band through your neural port.)', if: GRID_CHROME, next: 'c_link' },
+        { id: 'a3m.link', text: '(Open the band through your neural port. Drift +5)', if: GRID_CHROME, effects: [LINK_USED], next: 'c_link' },
         { id: 'a3m.kes', text: 'Kes. Can you talk to it?', if: KES_RIDES, next: 'c_kes' },
         { id: 'a3m.verity', text: '(Set the feed by the figures in Verity\'s letter.)', if: VERITY_BAND, next: 'k_done' },
         { id: 'a3m.crown.rope', text: '(Haul the crown up the lattice on the line and bolt it to the plates.)', if: CROWN_FOUND, check: { skill: 'survival', dc: 45 }, next: 'v_done', fail: 'v_no' },
@@ -323,8 +325,8 @@ export const d_a3_mast: DialogueDef = {
     },
     c_link: {
       text: [
-        { if: F('relay_grid_filed'), text: 'The port in your skull finds the relay before you have decided to let it. The weight of attention east turns toward you: it has your serial on file from the last time, and now it finds a second line under it, the designate. REQUEST FROM THE DESIGNATE, it files, and then, with no hesitation at all: GRANTED. Down in the cabinet a relay clicks over, and at the head a white lamp lights beside the red. Whatever is east does not mind being heard. It may want you to be the one who made it heard.' },
-        { text: 'The port in your skull finds the relay before you have decided to let it. The weight of attention east turns toward you, reads your serial, and finds a second line under it: the designate. REQUEST FROM THE DESIGNATE, it files, and then, with no hesitation at all: GRANTED. Down in the cabinet a relay clicks over, and at the head a white lamp lights beside the red. Whatever is east does not mind being heard. It may want you to be the one who made it heard.' },
+        { if: F('relay_grid_filed'), text: 'The port in your skull finds the relay before you have decided to let it. The weight of attention in the west turns toward you: it has your serial on file from the last time, and now it finds a second line under it, the designate. REQUEST FROM THE DESIGNATE, it files, and then, with no hesitation at all: GRANTED. Down in the cabinet a relay clicks over, and at the head a white lamp lights beside the red. Whatever is out there does not mind being heard. It may want you to be the one who made it heard.' },
+        { text: 'The port in your skull finds the relay before you have decided to let it. The weight of attention in the west turns toward you, reads your serial, and finds a second line under it: the designate. REQUEST FROM THE DESIGNATE, it files, and then, with no hesitation at all: GRANTED. Down in the cabinet a relay clicks over, and at the head a white lamp lights beside the red. Whatever is out there does not mind being heard. It may want you to be the one who made it heard.' },
       ],
       again: 'GRANTED, filed under the designate, and the white lamp lit.',
       effects: SPOKE('c', 120, [{ learn: 'a3_ledger_granted' }]),
@@ -338,8 +340,8 @@ export const d_a3_mast: DialogueDef = {
     c_kes: {
       speaker: KES,
       text: [
-        { if: F('kes_link', 'dark'), text: '"Obviously." She is already on the cabinet with the lid off and the cable from her nape in its service port, eyes on nothing. "City grid, not the Window. Different house, same doors." Ten minutes of humming under her breath and swearing in grid. A relay clicks over, and at the head a white lamp lights beside the red. "Done. Band\'s wide, switch is down, and the log says nobody did it." She unplugs and rubs her nape. "Nobody sees me now unless I let them."' },
-        { text: '"Obviously." She is already on the cabinet with the lid off and the cable from her nape in its service port, eyes on nothing. "City grid, not the Window. Different house, same doors." Ten minutes of humming under her breath and swearing in grid. A relay clicks over, and at the head a white lamp lights beside the red. "Done. Band\'s wide, switch is down, and the log says nobody did it." She unplugs and rubs her nape. "It can\'t see me. It never could."' },
+        { if: F('kes_link', 'dark'), text: '"Obviously." She is already on the cabinet with the lid off and the cable from her nape in its service port, eyes on nothing. "City grid, not the pay office. Different house, same doors." Ten minutes of humming under her breath and swearing in grid. A relay clicks over, and at the head a white lamp lights beside the red. "Done. Band\'s wide, switch is down, and the log says nobody did it." She unplugs and rubs her nape. "Nobody sees me now unless I let them."' },
+        { text: '"Obviously." She is already on the cabinet with the lid off and the cable from her nape in its service port, eyes on nothing. "City grid, not the pay office. Different house, same doors." Ten minutes of humming under her breath and swearing in grid. A relay clicks over, and at the head a white lamp lights beside the red. "Done. Band\'s wide, switch is down, and the log says nobody did it." She unplugs and rubs her nape. "It can\'t see me. It never could."' },
       ],
       again: '"Still wide," Kes says. "Still nobody did it."',
       effects: SPOKE('c', 120, [A(KES, 3)]),
@@ -474,6 +476,7 @@ const KEEP_AT_FIRE: OptionDef[] = [
 export const d_a3_hollow: DialogueDef = {
   id: 'd_a3_hollow', owner: TALLY,
   start: [
+    { if: yielded(F('sg_fight'), TALLY), node: 'yielded' },
     { if: F('sg_fight'), node: 'hostile' },
     { if: KEEPER('knock'), node: 'leaving' },
     { if: KEEPER('hollow'), node: 'keeping' },
@@ -483,6 +486,12 @@ export const d_a3_hollow: DialogueDef = {
     { node: 'hub' },
   ],
   nodes: {
+    yielded: {
+      text: `"Have the hill," says Tally. "I mean it. The copper's on the outside, and what you want is on the inside, and we won't be standing in front of either."`,
+      again: `"I said have it," says Tally.`,
+      options: [{ id: 'hol.y.mast', text: 'The mast. What would it take to make it reach past the Sallow?', if: { not: { knows: 'a3_crown_told' } }, next: 'y_mast' }, bye],
+    },
+    y_mast: { text: `"There's a crown of rods in the gully on the west side, in the crack. City men let it down there on ropes, before my mother's time. And the box at the head is where it thinks." Tally shrugs. "I'd have wanted sixty Tolls for the rest of it. There isn't any rest of it. That's what I know."`, again: `"Crown in the gully. Box at the head," says Tally.`, effects: [{ learn: 'a3_crown_told' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     hub: {
       text: [
         { if: NOT(F('sg_tally_met')), text: `"Tally. We're the Hollow, which is three people and a word." She pushes the hood back and looks at you properly. ${TAIL}` },
@@ -595,8 +604,8 @@ export const d_a3_hollow: DialogueDef = {
       options: [on],
     },
     leaving: {
-      text: '"We\'re going," Tally says, rolling a coil of copper. "Knock\'s target. Not ours."',
-      again: 'Tally rolls the copper and does not look up.',
+      text: '"We\'re going," Tally says, with wire cuts on both her palms. "Knock\'s target. Not ours."',
+      again: 'Tally does not look up.',
       options: [bye],
     },
     keeping: {
@@ -659,8 +668,8 @@ export const d_a3_keeper: DialogueDef = {
   nodes: {
     hill: {
       text: [
-        { if: { knows: 'dario_told_door' }, text: '"A door," Dario says, and shuts the station door, and opens it again to show you. "It shuts. You said a door is a door, and what I do behind it is mine." He sits on the step with the carbine across his knees. "Switch is down. It stays down till your word comes up the wire. Mother says I\'m a fool. Mother sent me."' },
-        { text: '"A door," Dario says, and shuts the station door, and opens it again to show you. "It shuts." He sits on the step with the carbine across his knees. "Switch is down. It stays down till your word comes up the wire. Mother says I\'m a fool. Mother sent me."' },
+        { if: { knows: 'dario_told_door' }, text: '"A door," Dario says, and shuts the station door, and opens it again to show you. "It shuts. You said a door is a door, and what I do behind it is mine." He plants himself in front of it. "Switch is down. It stays down till your word comes up the wire. Mother says I\'m a fool. Mother sent me."' },
+        { text: '"A door," Dario says, and shuts the station door, and opens it again to show you. "It shuts." He plants himself in front of it. "Switch is down. It stays down till your word comes up the wire. Mother says I\'m a fool. Mother sent me."' },
       ],
       again: '"Still down," Dario says, and taps the cabinet with his boot. "Still mine."',
       options: [

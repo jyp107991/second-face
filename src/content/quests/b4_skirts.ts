@@ -22,7 +22,7 @@ export const q_a2_halcyon: QuestDef = {
     { id: 'shift', kind: 'talk', label: 'Settle the Skirts\' strike so the car up the hill runs again' },
     { id: 'guest', kind: 'talk', label: 'Go up as the Board\'s guest, on the invitation in your pocket' },
     { id: 'contract', kind: 'barter', label: 'A contract from the Contract Office at Footgate' },
-    { id: 'road', kind: 'stealth', label: 'The road up past the Clean\'s gate, when the car is down', requires: { skill: 'stealth', gte: 45 } },
+    { id: 'road', kind: 'stealth', label: 'The road up past the greys\' gate, when the car is down', requires: { skill: 'stealth', gte: 45 } },
     { id: 'chrome', kind: 'chrome', label: 'Concern chrome: the gate\'s lens reads the wearer as a citizen', requires: LEASHED },
     { id: 'tunnel', kind: 'stealth', label: 'Up the road to the service yard and in through the gardeners\' tunnel at dawn', requires: { skill: 'stealth', gte: 45 } },
     { id: 'daypass', kind: 'barter', label: 'Buy a gardener\'s day pass off the dawn line in the yard and go in with them' },
@@ -30,12 +30,12 @@ export const q_a2_halcyon: QuestDef = {
   ],
   stages: {
     invite: {
-      journal: 'A letter came for me in the post, on heavy white card with a mark like a closed eye: the Board of the Concern would be pleased to receive the designate at Halcyon. The Line runs east to the Skirts, the town under its mountain; the Contract Office at Footgate has my name. Nobody has to decide anything today, it says.',
+      journal: 'A letter came for me in the post, on heavy white card with a mark like a closed eye: the Board of the Concern would be pleased to receive the designate at Halcyon. The Line runs east to the Skirts, the town under its mountain, and a track goes over the rock to the same place for anybody without the fare; the Contract Office at Footgate has my name. Nobody has to decide anything today, it says.',
       onEnter: [
-        { give: 'k_hc_invitation' }, { learn: 'hc_invited' }, { lead: 'l_hc_invitation' },
+        { give: 'k_hc_invitation' }, { learn: 'hc_invited' }, { learn: 'loc_skirts' }, { lead: 'l_hc_invitation' },
         { post: { from: 'npc_hs_04', text: 'THE BOARD OF THE CONCERN WOULD BE PLEASED TO RECEIVE THE DESIGNATE AT HALCYON. The Line runs to the Skirts. The Contract Office at Footgate has your name. Nobody has to decide anything today. — A. Bell, Contract Office, Footgate.' } },
       ],
-      objectives: [{ id: 'skirts', text: 'Take the Line east to the Skirts', done: ARRIVED }],
+      objectives: [{ id: 'skirts', text: 'Take the Line east to the Skirts', at: { map: 'hs_skirts' }, done: ARRIVED }],
       next: [{ if: ARRIVED, stage: 'skirts' }],
     },
     skirts: {
@@ -56,7 +56,7 @@ export const q_a2_halcyon: QuestDef = {
       next: [{ if: INSIDE, stage: 'inside' }],
     },
     road: {
-      journal: 'The cable house at Footgate is a black room with no roof, and the car hangs on its track. Whatever the Board wanted with me, the only way up now is the road, through the Clean\'s gate.',
+      journal: 'The cable house at Footgate is a black room with no roof, and the car hangs on its track. Whatever the Board wanted with me, the only way up now is the road, through the greys\' gate.',
       objectives: [{ id: 'up', text: 'Find a way up the hill to Halcyon', done: INSIDE }],
       next: [{ if: INSIDE, stage: 'inside' }],
     },
@@ -71,24 +71,24 @@ export const q_hs_cavein: QuestDef = {
     { id: 'gallery', kind: 'survival', label: 'Down the cage at night with Maren\'s leave, to the pillars and the fall' },
     { id: 'sneak', kind: 'stealth', label: 'Past the sleeping guard and the winch yourself', requires: { skill: 'stealth', gte: 45 } },
     { id: 'boy', kind: 'talk', label: 'The trapper boy who ran when the roof talked', requires: { skill: 'speech', gte: 45 } },
-    { id: 'order', kind: 'tech', label: 'Dysart\'s retreat order, from his lockbox or the Window\'s own files', requires: { skill: 'security', gte: 45 } },
+    { id: 'order', kind: 'tech', label: 'Dysart\'s retreat order, from his lockbox or the pay office\'s own files', requires: { skill: 'security', gte: 45 } },
     { id: 'sold', kind: 'barter', label: 'Sell the proof back to the pit manager' },
   ],
   stages: {
     board: {
-      journal: 'Number Six\'s lamp board: eleven tags hung back on dead men\'s pegs, chalked STILL DOWN, and the Window\'s notice beside them: SIX EAST — CLOSED — GEOLOGICAL — RECOVERY NOT ECONOMIC. The debts of the dead pass to their kin. The Shift says the roof talked before it went, and you don\'t get a roof talking in good ground.',
+      journal: 'Number Six\'s lamp board: eleven tags hung back on dead men\'s pegs, chalked STILL DOWN, and the pay office\'s notice beside them: SIX EAST — CLOSED — GEOLOGICAL — RECOVERY NOT ECONOMIC. The debts of the dead pass to their kin. The Shift says the roof talked before it went, and you don\'t get a roof talking in good ground.',
       objectives: [
-        { id: 'down', text: 'See the east gallery for yourself', done: { any: [{ knows: 'hs_six_fall_seen' }, { knows: 'hs_robbed' }] } },
-        { id: 'pillars', text: 'Find out why the roof came down', done: { knows: 'hs_robbed' } },
+        { id: 'down', text: 'See the east gallery for myself', at: { map: 'hs_six' }, done: { any: [{ knows: 'hs_six_fall_seen' }, { knows: 'hs_robbed' }] } },
+        { id: 'pillars', text: 'Find out why the roof came down', at: { map: 'hs_six' }, done: { knows: 'hs_robbed' } },
         { id: 'boy', text: 'Hear the trapper boy out', done: { flag: 'hs_pim_word' }, optional: true },
         { id: 'order', text: 'Who signed for it', done: { item: 'k_hs_order' }, optional: true, hidden: true },
       ],
       next: [{ if: { knows: 'hs_robbed' }, stage: 'robbed' }, { if: { all: [{ flag: 'hs_shift' }, { flag: 'hs_dead_up' }] }, stage: 'buried' }, { if: { flag: 'hs_shift' }, stage: 'left' }],
     },
     robbed: {
-      journal: 'Six East did not fall. Pillars fourteen to twenty-two were cut back to a waist, a bit a week, for the quarter\'s tonnage, on the pit manager\'s order, after the steward who refused to work them had his paper doubled. The eleven went in because the Window cut their families\' rations. Then the Concern billed the families.',
+      journal: 'Six East did not fall. Pillars fourteen to twenty-two were cut back to a waist, a bit a week, for the quarter\'s tonnage, on the pit manager\'s order, after the steward who refused to work them had his paper doubled. The eleven went in because the pay office cut their families\' rations. Then the Concern billed the families.',
       objectives: [
-        { id: 'proof', text: 'Decide what to do with what you know', done: { flag: 'hs_cavein' } },
+        { id: 'proof', text: 'Decide what to do with what I know', done: { flag: 'hs_cavein' } },
         { id: 'up', text: 'Bring the eleven up', done: { flag: 'hs_dead_up' }, optional: true },
       ],
       next: [
@@ -130,8 +130,8 @@ export const q_hs_shift: QuestDef = {
     strike: {
       journal: 'Maren Okafor holds the Shift\'s pen. Three demands on the strike board at the Lodge: the eleven of Six East brought up and buried; their debts void, not passed to their children; a steward with a stop, the right to walk off bad ground. "We go up together, or we don\'t go up." The Concern has not answered yet.',
       objectives: [
-        { id: 'six', text: 'Find out what happened at Six East', done: { knows: 'hs_robbed' }, optional: true },
-        { id: 'answer', text: 'Wait for the Concern\'s answer', done: { flag: 'hs_scabs_here' } },
+        { id: 'six', text: 'Find out what happened at Six East', at: { map: 'hs_six' }, done: { knows: 'hs_robbed' }, optional: true },
+        { id: 'answer', text: 'Wait for the Concern\'s answer', at: { map: 'hs_skirts' }, done: { flag: 'hs_scabs_here' } },
         { id: 'claim', text: 'Take the Shift\'s claim to the Contract Office', done: { flag: 'hs_claim' }, optional: true, hidden: true },
       ],
       next: [
@@ -154,11 +154,11 @@ export const q_hs_shift: QuestDef = {
       end: 'done',
     },
     broken: {
-      journal: 'The strike broke. The men off the Line dig Number Six; the Window starved the picket; and the Clean took Maren Okafor and hanged her from the post at Footgate as the leader of an action in breach of contract. The city wrote it that way. The slope keeps her rag on the post.',
+      journal: 'The strike broke. The men off the Line dig Number Six; the pay office starved the picket; and the greys took Maren Okafor and hanged her from the post at Footgate as the leader of an action in breach of contract. The city wrote it that way. The slope keeps her rag on the post.',
       end: 'failed',
     },
     revolt: {
-      journal: 'The Shift chose the car. Rafe\'s powder took the cable house off its mountings and the car will not run again; the Clean fired down Cascade until morning. Rafe is dead, and others with him. Maren lives, and leads an armed Shift she never wanted. The hill is shut.',
+      journal: 'The Shift chose the car. Rafe\'s powder took the cable house off its mountings and the car will not run again; the greys fired down Cascade until morning. Rafe is dead, and others with him. Maren lives, and leads an armed Shift she never wanted. The hill is shut.',
       end: 'done',
     },
   },
@@ -177,7 +177,7 @@ export const q_hs_parts: QuestDef = {
   ],
   stages: {
     notice: {
-      journal: 'On the wall on Cascade, Saba Mekonnen\'s notice: her husband Dawit went to the Weighhouse to clear his paper, and the Window wrote DISCHARGED IN SERVICE. He has not written. His boots came back cleaned, with a tag in the tongue: 9-1182 — EFFECTS — RETURN TO KIN.',
+      journal: 'On the wall on Cascade, Saba Mekonnen\'s notice: her husband Dawit went to the Weighhouse to clear his paper, and the pay office wrote DISCHARGED IN SERVICE. He has not written. His boots came back cleaned, with a tag in the tongue: 9-1182 — EFFECTS — RETURN TO KIN.',
       objectives: [
         { id: 'service', text: 'Find out what Clinic service is', done: { knows: 'hs_yield_read' } },
         { id: 'boots', text: 'Look at Dawit\'s boots', done: { knows: 'hs_boots_tag' }, optional: true },
@@ -222,7 +222,7 @@ export const q_hs_scrip: QuestDef = {
       journal: 'Ama Owusu at the changer\'s booth on Two-Twelve, with two children asleep on the bags and a tea tin of a hundred scrip saved over two years. Three fares down the Line to Meridian are seventy-five Tolls. Cosmin Vulpe changes scrip at six to one, which is sixteen.',
       objectives: [
         { id: 'rate', text: 'Find out who sets the rate', done: { knows: 'hs_seal' }, optional: true },
-        { id: 'par', text: 'Find out what the rate should be', done: { knows: 'hs_par' }, optional: true },
+        { id: 'par', text: 'Find out what the rate should be: it is in the changer\'s ledger', done: { any: [{ knows: 'hs_par' }, { item: 'k_hs_ratebook' }] }, optional: true },
         { id: 'fare', text: 'Get Ama\'s family down the Line, or don\'t', done: { flag: 'hs_scrip' } },
       ],
       next: [

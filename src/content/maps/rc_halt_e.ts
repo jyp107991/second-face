@@ -111,7 +111,8 @@ export const rc_halt_e: MapDef = {
     {
       kind: "crate",
       x: 23,
-      y: 14
+      y: 14,
+      id: "rc_he_crate"
     },
     {
       kind: "table",
@@ -158,7 +159,8 @@ export const rc_halt_e: MapDef = {
       kind: "shelf",
       x: 27,
       y: 6,
-      rot: 1
+      rot: 1,
+      id: "rc_he_shelf"
     },
     {
       kind: "crate",
@@ -220,6 +222,12 @@ export const rc_halt_e: MapDef = {
       y: 30,
       rot: 3,
       id: "rc_he_bucket"
+    },
+    {
+      kind: "table",
+      x: 21,
+      y: 12,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -317,6 +325,10 @@ export const rc_halt_e: MapDef = {
     rc_he_bucket: {
       dialogue: "d_tm_bucket_foot",
       name: "The bucket line"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_east_halt",
+      name: "The bench"
     }
   },
   spots: {
@@ -397,6 +409,17 @@ export const rc_halt_e: MapDef = {
       x: 25,
       y: 15,
       facing: 2
+    },
+    {
+      def: "npc_sq_05",
+      id: "sq_perrine_he",
+      x: 24,
+      y: 22,
+      facing: 2,
+      if: {
+        flag: "rc_shares",
+        eq: "run"
+      }
     }
   ],
   triggers: [
@@ -444,9 +467,10 @@ export const rc_halt_e: MapDef = {
         "platform_sit"
       ],
       barks: [
-        "Forty-five of us when the stops were stops.",
-        "The through goes by at two. You can set your teeth by it.",
-        "Nobody buys water from a halt nobody stops at."
+        "There used to be a queue.",
+        "Set your teeth by it.",
+        "Sweep up. Somebody might come.",
+        "Water! Clean water! Oh, well."
       ]
     }
   ],
@@ -458,5 +482,35 @@ export const rc_halt_e: MapDef = {
     grade: 0.3,
     mood: "grim",
     sound: "wind"
+  },
+  containers: {
+    rc_he_crate: {
+      name: "Tin Crate",
+      items: [
+        [
+          "j_tin",
+          4
+        ],
+        [
+          "c_jerky",
+          2
+        ]
+      ],
+      lock: 30
+    },
+    rc_he_shelf: {
+      name: "Ticket Shelf",
+      items: [
+        [
+          "c_bitters",
+          2
+        ],
+        [
+          "j_electronics",
+          1
+        ]
+      ],
+      tolls: 22
+    }
   }
 };

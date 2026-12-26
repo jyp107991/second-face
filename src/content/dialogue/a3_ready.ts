@@ -2,7 +2,7 @@ import type { DialogueDef, NodeDef, OptionDef, PassiveDef } from '../../engine/d
 import type { Cond, Effect } from '../../engine/world/logic';
 import { HOLD_LINES, type HoldGroup } from '../quests/a3';
 import {
-  A3_OPEN, ALLY, ALLY_NEEDS, ASH, AT_CLOSE, CHARGE_OPEN, CHARGE_POWDER, ILYA, IN, KES, LOWE, LOWE_CLOSE, NINE, NINE_CONSCIENCE, ODILE, PNR_OPEN, RAFE,
+  A3_OPEN, ALLY, ALLY_NEEDS, ASH, AT_CLOSE, CHARGE_OPEN, CHARGE_POWDER, ILYA, IN, KES, LOWE, LOWE_CLOSE, NINE, NINE_CONSCIENCE, ODILE, PLATFORM_OPEN, PNR_OPEN, RAFE,
   RAFE_WIRES, READY_OPEN, REYES, REYES_CLOSE, SHIFT_CASES, TAMSIN, WITH_YOU, WREN, type Ally,
 } from '../world/a3_conds';
 import { WARN_LEFT } from '../world/a3_letters';
@@ -81,7 +81,7 @@ const ACT_OPTIONS = (x: string): OptionDef[] => [
     effects: [...DONE('lowe', 'I asked Captain Reyes to keep the wardens at their posts the night I went up the steps, whatever the schedule did.'), TRUST(REYES, 3)],
   },
   {
-    id: `a3r.kress${x}`, text: '(Send to the lane post for whoever leads the column now.)', if: ALL(READY_OPEN('lowe'), NOT(LOWE_CLOSE), NOT(REYES_CLOSE)), next: 'r_kress',
+    id: `a3r.kress${x}`, text: '(Send to the lane post for whoever leads the column now.)', if: ALL(READY_OPEN('lowe'), NOT(LOWE_CLOSE), NOT(REYES_CLOSE), NOT(PLATFORM_OPEN)), next: 'r_kress',
     effects: DONE('lowe', 'I asked the column, through its senior warden, to keep the wardens at their posts the night I went up the steps, whatever the schedule did.'),
   },
   {
@@ -141,7 +141,7 @@ const ACT_NODES: Record<string, NodeDef> = {
   },
   r_wheel: {
     speaker: LUCAN,
-    text: 'Lucan Begay comes to the trestle the way a rider comes to a fire, stopping a stride short. "Ahead." He nods slowly. "We\'ve never once been asked to get somewhere before the news. We\'re usually after it, with a cart, picking up what it dropped." He lays it out with one finger in the dust on the plank: the stopping places on the roads in and out of the city, thirty-one of them, a rider at each by a lamp from sundown; the Line\'s halts; Four Ways; the toll road east to Tollhouse 9 and the Sallow. "Whatever comes down off this hill, the riders hear it from a Wheel mouth first, and they carry it out the same way, slow, and to faces. Nobody in the Reach hears what you did out of a box in a wall. They hear it from somebody who can be asked what it means and has to look at them while they answer."',
+    text: 'Lucan Begay comes to the trestle the way a rider comes to a fire, stopping a stride short. "Ahead." He nods slowly. "We\'ve never once been asked to get somewhere before the news. We\'re usually after it, with a cart, picking up what it dropped." He lays it out with one finger in the dust on the plank: the stopping places on the roads in and out of the city, thirty-one of them, somebody at each by a lamp from sundown; the Line\'s halts; Four Ways; the toll road east to Tollhouse 9 and the Sallow. "Whatever comes down off this hill, the riders hear it from a Wheel mouth first, and they carry it out the same way, slow, and to faces. Nobody in the Reach hears what you did out of a box in a wall. They hear it from somebody who can be asked what it means and has to look at them while they answer."',
     again: '"Thirty-one lamps," Lucan says. "One to a road."',
     interject: [{ companion: ILYA, text: '"A face you can ask," Ilya says. "That\'s all anybody in the Sallow ever wanted from the city. They got a list."' }],
     options: [BACK],
@@ -249,9 +249,9 @@ function chargeNodes(back: OptionDef): Record<string, NodeDef> {
   return {
     ch_bench: {
       text: [
-        { if: ALL(RAFE_WIRES, F('ks_maren', 'hanged')), text: 'Rafe Ansel is sitting on two greasy cases at the end of the trestle with a coil of fuse over his shoulder like a bandolier, the Shift\'s band on his arm, and a pump-casing out of the works\' dead machine between his boots. He came up the Line with the cases the morning the Ledger\'s card came. "She\'d have sent them herself," he says, meaning Maren, and says nothing else about her. "Two cases. Two\'s what\'s left." He looks at the casing. "Tell me what it\'s for and I\'ll tell you if two will do it."' },
-        { if: RAFE_WIRES, text: 'Rafe Ansel is sitting on two greasy cases at the end of the trestle with a coil of fuse over his shoulder like a bandolier, the Shift\'s band on his arm, and a pump-casing out of the works\' dead machine between his boots. He came up the Line with the cases the morning the Ledger\'s card came, because Maren said you would need them "when you need them, and not before", and he does not trust anybody else to carry powder on a train. "Six cases was what the magazine had. Two is what the Shift can spare." He looks at the casing. "Tell me what it\'s for and I\'ll tell you if two will do it."' },
-        { if: ORRIN_WIRES, text: 'A cage man from Number Six called Orrin is sitting on two greasy cases at the end of the trestle, a coil of fuse over his shoulder and the Shift\'s band on his arm. He ran the winch at Six for twenty years and fires the Shift\'s shots now that Rafe is gone; he came up the Line the morning the Ledger\'s card came, because the Shift said you would need what was in the cases and somebody had to sit on them. "Two cases," he says. "That\'s all there is now. What\'s it for?"' },
+        { if: ALL(RAFE_WIRES, F('ks_maren', 'hanged')), text: 'Rafe Ansel is at the end of the trestle by two greasy cases with a coil of fuse on the lid, the Shift\'s band on his arm, and a pump-casing out of the works\' dead machine between his boots. He came up the Line with the cases the morning the Ledger\'s card came. "She\'d have sent them herself," he says, meaning Maren, and says nothing else about her. "Two cases. Two\'s what\'s left." He looks at the casing. "Tell me what it\'s for and I\'ll tell you if two will do it."' },
+        { if: RAFE_WIRES, text: 'Rafe Ansel is at the end of the trestle by two greasy cases with a coil of fuse on the lid, the Shift\'s band on his arm, and a pump-casing out of the works\' dead machine between his boots. He came up the Line with the cases the morning the Ledger\'s card came, because Maren said you would need them "when you need them, and not before", and he does not trust anybody else to carry powder on a train. "Six cases was what the magazine had. Two is what the Shift can spare." He looks at the casing. "Tell me what it\'s for and I\'ll tell you if two will do it."' },
+        { if: ORRIN_WIRES, text: 'A cage man from Number Six called Orrin is at the end of the trestle by two greasy cases, a coil of fuse on the lid and the Shift\'s band on his arm. He ran the winch at Six for twenty years and fires the Shift\'s shots now that Rafe is gone; he came up the Line the morning the Ledger\'s card came, because the Shift said you would need what was in the cases and somebody had to sit on them. "Two cases," he says. "That\'s all there is now. What\'s it for?"' },
         { if: CASES, text: 'Six greasy cases out of Number Six\'s magazine, the Concern\'s mark on every lid, and a coil of fuse: you lay them on the plank one by one. The works\' dead machine at the foot of the steps has a pump-casing in it that nobody will miss, and Faulk\'s box has a blasting detonator in it older than the Burn, which Faulk would tell you he keeps for stumps.' },
         { if: POWDER, text: 'Twists of black powder bought off the road, four of them, enough for a hand-loader\'s winter or one bad idea; the pump-casing out of the works\' dead machine; the detonator Faulk keeps in his box for stumps, older than the Burn. It is all here. Whether your hands are is another matter.' },
         { text: 'Faulk\'s box has a detonator in it older than the Burn, and the works\' dead machine has a pump-casing in it. Neither is any use without something to put in it, and you have nothing that burns that hard.' },
@@ -287,13 +287,13 @@ function chargeNodes(back: OptionDef): Record<string, NodeDef> {
         { if: F('hs_rafe', 'stood_down'), text: 'Rafe does it on the plank with the casing between his knees, the way a man does it who has done it in the dark at the face with a hundred tons over his head. "You talked me out of the car," he says, not looking up. "I dream about it most nights. Not the car. The people who\'d have been in it." He crimps the cap. He tapes the leads back. "So: whatever it\'s for, don\'t do it with people under it. I\'m telling you what you told me. It was good advice. I\'ve resented it ever since." He holds it out, and does not let go of it for a moment, and then does.' },
         { text: 'Rafe does it on the plank with the casing between his knees, the way a man does it who has done it in the dark at the face with a hundred tons over his head, tamping each handful with the heel of his palm. He crimps the cap with his teeth. He tapes the leads back so they cannot touch until somebody means them to. "Whatever it\'s for," he says, "don\'t do it with people under it. I nearly did, once. I still dream about the ones who\'d have been there." He holds it out, and does not let go of it for a moment, and then does.' },
       ],
-      again: 'Rafe sits on the empty cases, his hands in his lap.',
+      again: 'Rafe, by the empty cases, wiping his hands.',
       interject: CH_INTERJECT,
       options: [back],
     },
     ch_orrin: {
-      text: 'Orrin makes it up on the plank without a word, a handful at a time, tamping with the heel of his palm the way you would bed a pillar, and crimps the cap with a tool he has carried on a string round his neck since before you were born. He tapes the leads back. "Shot-firer\'s rule," he says, handing it over. "You count everybody out before, and you count everybody back after, and if the numbers don\'t match you don\'t go home." He sits back down on the empty cases. "I hope your numbers match."',
-      again: 'Orrin sits on the empty cases, counting something on his fingers.',
+      text: 'Orrin makes it up on the plank without a word, a handful at a time, tamping with the heel of his palm the way you would bed a pillar, and crimps the cap with a tool he has carried on a string round his neck since before you were born. He tapes the leads back. "Shot-firer\'s rule," he says, handing it over. "You count everybody out before, and you count everybody back after, and if the numbers don\'t match you don\'t go home." He goes back to the empty cases. "I hope your numbers match."',
+      again: 'Orrin, by the empty cases, counting something under his breath.',
       interject: CH_INTERJECT,
       options: [back],
     },
@@ -314,21 +314,25 @@ function chargeNodes(back: OptionDef): Record<string, NodeDef> {
       again: 'The leads, untouched, on the plank.',
       options: [bench],
     },
-    ch_have: {
-      text: [
-        { if: RAFE_WIRES, text: 'Rafe has his feet up on the empty cases. "It\'s in your pack," he says, without opening his eyes. "Leads taped back. Don\'t sit on it."' },
-        { text: 'The charge is in your pack, heavier than it looks, the leads taped back.' },
-      ],
-      again: 'The charge, in your pack.',
-      options: [back],
-    },
-    ch_late: {
-      text: 'Empty powder cases at the end of the trestle, and a coil of fuse nobody wanted.',
-      again: 'Empty cases.',
-      options: [{ text: '(Leave it.)', exit: true }],
-    },
   };
 }
+
+/** What the trestle's own bench says besides: the thing made, or the chance gone. */
+const benchAfter = (back: OptionDef): Record<string, NodeDef> => ({
+  ch_have: {
+    text: [
+      { if: RAFE_WIRES, text: 'Rafe is by the empty cases with his eyes shut. "It\'s in your pack," he says, without opening them. "Leads taped back. Don\'t sit on it."' },
+      { text: 'The charge is in your pack, heavier than it looks, the leads taped back.' },
+    ],
+    again: 'The charge, in your pack.',
+    options: [back],
+  },
+  ch_late: {
+    text: 'Empty powder cases at the end of the trestle, and a coil of fuse nobody wanted.',
+    again: 'Empty cases.',
+    options: [{ text: '(Leave it.)', exit: true }],
+  },
+});
 
 const LEAVE_CASES: OptionDef = { text: '(Leave it.)', exit: true };
 
@@ -339,7 +343,7 @@ export const d_a3_charge: DialogueDef = {
     { if: ANY({ item: 'k_a3_charge' }, F('a3_charge_how')), node: 'ch_have' },
     { node: 'ch_bench' },
   ],
-  nodes: chargeNodes(LEAVE_CASES),
+  nodes: { ...chargeNodes(LEAVE_CASES), ...benchAfter(LEAVE_CASES) },
 };
 
 // ---------------------------------------------------------------- the works' trestle (the readiness hub)
@@ -467,11 +471,11 @@ export const PNR_NODES: Record<string, NodeDef> = {
     again: 'The steps.',
     options: [{ text: '(Go on.)', exit: true }],
   },
-  pnr_none: {
-    text: 'The steps go up to the great doors. Nobody has asked you to climb them.',
-    again: 'The steps.',
-    options: [{ text: '(Leave them.)', exit: true }],
-  },
+};
+const PNR_NONE: NodeDef = {
+  text: 'The steps go up to the great doors. Nobody has asked you to climb them.',
+  again: 'The steps.',
+  options: [{ text: '(Leave them.)', exit: true }],
 };
 /** The start entries the lamp (`d_ar_steps`) and the great doors (`d_ar_doors`) put before their own (md_spire.ts). */
 export const PNR_START: { if: Cond; node: string }[] = [{ if: F('a3_pnr'), node: 'pnr_after' }, { if: PNR_OPEN, node: 'pnr_foot' }];
@@ -479,7 +483,7 @@ export const PNR_START: { if: Cond; node: string }[] = [{ if: F('a3_pnr'), node:
 export const d_a3_pnr: DialogueDef = {
   id: 'd_a3_pnr', owner: 'narrator',
   start: [...PNR_START, { node: 'pnr_none' }],
-  nodes: PNR_NODES,
+  nodes: { ...PNR_NODES, pnr_none: PNR_NONE },
 };
 
 export const A3_READY_DIALOGUES: DialogueDef[] = [d_a3_ready, d_a3_charge, d_a3_pnr];

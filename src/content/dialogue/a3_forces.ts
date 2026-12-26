@@ -4,6 +4,7 @@ import {
   A3_OPEN, ASH, ASH_REFUSED, ASH_WITH_UNWRITTEN, GUILD_IN_PLAY, HALE, HALE_HERE, HOUNDS_IN_PLAY, ILYA, IN, KES, LOWE_DEAD, MASON_DEAD, MASON_EXILED,
   MASON_SCARRED, NINE, ODILE, OPENFIELD, ORME, PETRA, PETRA_DEAD, PETRA_DOWN, PETRA_KNIFE, PETRA_TAKEN, SARR_DEAD, TAMSIN, WREN,
 } from '../world/a3_conds';
+import { payFirst } from './first';
 
 /**
  * Knock at night (B6g, Act 3 beat 20a–20b): the forces camped round the home hamlet besides the column. Written whole over
@@ -59,7 +60,7 @@ export const UW_WAITING: Cond = ALL(
 );
 /** Drawn on: placed at any hour (and hostile) until the after-trigger settles it. `a3_uw_fight` holds who led (petra | juniper). */
 export const UW_FIGHTING: Cond = ALL(F('a3_uw_fight'), NOT(F('a3_unwritten')));
-export const UW_PLACED: Cond = ANY(ALL(UW_NIGHT, UW_WAITING), UW_FIGHTING);
+export const UW_PLACED: Cond = ALL(NOT(F('a3_pnr')), ANY(ALL(UW_NIGHT, UW_WAITING), UW_FIGHTING));
 /** The three who were drawn on are down: whoever led, and the other two. */
 export const UW_DOWN: Cond = ALL(ANY(ALL(F('a3_uw_fight', 'petra'), { dead: PETRA }), ALL(F('a3_uw_fight', 'juniper'), { dead: U1 })), { dead: U2 }, { dead: U3 });
 /** Hale drawn on, until the after-trigger settles it; and down. */
@@ -76,7 +77,7 @@ const FATHER_HOME: Cond = ALL(NOT(MASON_DEAD), NOT(MASON_EXILED), NOT(HOME_GONE)
 const UW_OUT = (v: 'with_you' | 'gone' | 'stopped' | 'burning', how: string, text: string, more: Effect[]): Effect[] => [
   { set: 'a3_unwritten', value: v }, { set: 'a3_uw_how', value: how }, ...more, { decision: { id: 'a3_unwritten', text } },
 ];
-const WITH_YOU = (lead: string): Effect[] => UW_OUT('with_you', 'core', 'At Knock I turned the Unwritten from the Cistern\'s count to the city\'s own book under the Spire. They are coming east to the steps.', [
+const WITH_YOU = (lead: string): Effect[] => UW_OUT('with_you', 'core', 'At Knock I turned the Unwritten from the Cistern\'s count to the city\'s own book under the Spire. They are coming to the steps.', [
   TRUST(lead, 10), { rep: { faction: 'choir', respect: 10 } }, { xp: 150 }, A(ASH, 5), A(KES, 3), A(TAMSIN, 3), A(ODILE, 2), A(NINE, -3),
 ]);
 const GONE = (lead: string): Effect[] => UW_OUT('gone', 'home', 'At Knock I talked the Unwritten out of burning the Cistern\'s count, and they went home without lighting anything.', [
@@ -88,10 +89,11 @@ const LAMP = (lead: string): Effect[] => UW_OUT('stopped', 'lamp', 'At Knock I t
 const BURN: Effect[] = UW_OUT('burning', 'let', 'At Knock I told the Unwritten I would not stand in their way, and they went down the grate to burn the Cistern\'s count.', [
   A(TAMSIN, -20), A(ODILE, -10), A(NINE, -10), A(WREN, -5), A(KES, -5), A(ILYA, -5), A(ASH, -5),
 ]);
-const DRAW = (who: 'petra' | 'juniper'): Effect[] => [
-  { set: 'a3_uw_fight', value: who }, { rep: { faction: 'choir', respect: -15, fear: 5 } }, A(ASH, -10), A(TAMSIN, 3), A(NINE, -2),
+const DRAW = (who: 'petra' | 'juniper'): Effect[] => [{ set: 'a3_uw_fight', value: who }, { event: 'combat' }];
+/** (What drawing on them is taken for, the first time.) */
+const DREW: Effect[] = [
+  { rep: { faction: 'choir', respect: -15, fear: 5 } }, A(ASH, -10), A(TAMSIN, 3), A(NINE, -2),
   { decision: { id: 'a3_uw_fight', text: 'At Knock I drew on the Unwritten at the apron in the dark rather than let them burn the Cistern\'s count.' } },
-  { event: 'combat' },
 ];
 /** Set by the map's after-trigger once the three are down. */
 export const UW_FOUGHT: Effect[] = [
@@ -134,13 +136,13 @@ function uwNodes(L: Lead): Record<string, NodeDef> {
     { if: RHODA_DOWN, dc: -15, why: 'the oil is an arm\'s length from anyone' },
   ];
 
-  const INTRO_REST = ' Behind her in the shadow of the rock, two more of the Unwritten: a big quiet man with a machete across his knees, and a young woman with one hand flat on a pack. Beside them, at knee height in the stone, the square iron grate you have walked past every day of your life.';
+  const INTRO_REST = ' Behind her in the shadow of the rock, two more of the Unwritten: a big quiet man with a machete through his belt, and a young woman who does not let a pack get more than a hand away from her. Beside them, at knee height in the stone, the square iron grate you have walked past every day of your life.';
   const intro: Part[] = P
     ? [
-      { if: PETRA_TAKEN, text: `Petra Mason at the dark west end of the apron, where the rock comes down to the concrete and the column's lamps do not reach, sitting on her heels with her back to the stone. The grey scarf is down round her throat and her face is bare to your lamp. She stopped hiding it after the guild's riders held their lamps to it in Openfield's lane in front of the whole Choir; the city has had it since.${INTRO_REST} "Designate," Petra says. "You've seen this face before. So has the city, now. Sit down. We came to tell you something, and the rule is we tell it to your face."` },
-      { text: `Petra Mason at the dark west end of the apron, where the rock comes down to the concrete and the column's lamps do not reach, sitting on her heels with her back to the stone. The grey scarf she wore at Openfield is down round her throat, and her face is bare to your lamp: thinner than you remember it, burned dark across the cheekbones by the road. "There's no lens on this slope," she says, before you ask. "The column didn't bring one. It didn't need to. It has yours."${INTRO_REST} "Sit down, designate. We came to tell you something, and the rule is we tell it to your face."` },
+      { if: PETRA_TAKEN, text: `Petra Mason at the dark west end of the apron, where the rock comes down to the concrete and the column's lamps do not reach, standing with her back to the stone. The grey scarf is down round her throat and her face is bare to your lamp. She stopped hiding it after the guild's riders held their lamps to it in Openfield's lane in front of the whole Choir; the city has had it since.${INTRO_REST} "Designate," Petra says. "You've seen this face before. So has the city, now. Sit down. We came to tell you something, and the rule is we tell it to your face."` },
+      { text: `Petra Mason at the dark west end of the apron, where the rock comes down to the concrete and the column's lamps do not reach, standing with her back to the stone. The grey scarf she wore at Openfield is down round her throat, and her face is bare to your lamp: thinner than you remember it, burned dark across the cheekbones by the road. "There's no lens on this slope," she says, before you ask. "The column didn't bring one. It didn't need to. It has yours."${INTRO_REST} "Sit down, designate. We came to tell you something, and the rule is we tell it to your face."` },
     ]
-    : [{ text: `A woman of thirty-five or so at the dark west end of the apron, where the rock comes down to the concrete and the column's lamps do not reach, sitting on her heels with her back to the stone: hair the colour of dry grass, hacked short with a knife, and a face that has been outdoors every day of its life, bare to your lamp, the grey scarf down round her throat.${INTRO_REST} "Juniper Lowry," she says, which is more than the Unwritten give anybody. "Petra's dead, so somebody here has to have a name tonight. It may as well be me. Sit down, designate. We came to tell you something, and the rule is we tell it to your face."` }];
+    : [{ text: `A woman of thirty-five or so at the dark west end of the apron, where the rock comes down to the concrete and the column's lamps do not reach, standing with her back to the stone: hair the colour of dry grass, hacked short with a knife, and a face that has been outdoors every day of its life, bare to your lamp, the grey scarf down round her throat.${INTRO_REST} "Juniper Lowry," she says, which is more than the Unwritten give anybody. "Petra's dead, so somebody here has to have a name tonight. It may as well be me. Sit down, designate. We came to tell you something, and the rule is we tell it to your face."` }];
 
   const turnHow: Part[] = [
     { if: IN(TAMSIN), text: 'Tamsin answers before you can. "That\'s the intake," she says. "That\'s what we breathe. Ninety years of it, through that hole. MOTHER turns the fans." Her voice does not shake. Her hands do.' },
@@ -292,7 +294,7 @@ function uwNodes(L: Lead): Record<string, NodeDef> {
     },
     [n('core')]: {
       speaker: who,
-      text: `"Then show me." ${name} stands up off her heels for the first time. You tell her: that MOTHER only copies the count to the city, every quarter; that the book the copies go into is under the Spire's foot, and every name in the basin is in it, hers too now; that sixty people in a jar are not the Plan, only one line of it. "Burn this room," you say, "and the city writes a new one by spring. Burn that one, and nobody in the basin is written down again." / She looks at the door for a long time. Then she puts the scarf in her pocket. "We'll come east," she says. "Not for you. For the book." Behind her the big man stands up too, and Rhoda shoulders the pack, and none of them looks at the grate again.`,
+      text: `"Then show me." ${name} comes away from the stone for the first time. You tell her: that MOTHER only copies the count to the city, every quarter; that the book the copies go into is under the Spire's foot, and every name in the basin is in it, hers too now; that sixty people in a jar are not the Plan, only one line of it. "Burn this room," you say, "and the city writes a new one by spring. Burn that one, and nobody in the basin is written down again." / She looks at the door for a long time. Then she puts the scarf in her pocket. "We'll come with you," she says. "Not for you. For the book." Behind her the big man comes away from it too, and Rhoda shoulders the pack, and none of them looks at the grate again.`,
       interject: [
         { companion: ASH, if: ASH_REFUSED, text: `Ash puts his hand on ${name}'s shoulder as she passes, once, and she lets it stay there a moment.` },
         { companion: NINE, text: 'Nine is very still. "The book you mean," it says, "is the one I was made to keep." It does not say anything else.' },
@@ -305,10 +307,10 @@ function uwNodes(L: Lead): Record<string, NodeDef> {
       speaker: who,
       text: P
         ? [
-          { if: PETRA_TAKEN, text: '"No." Not angry. "You shouted for the riders once. You don\'t get to point me at the city now." She sits back against the rock. "We came for this door."' },
-          { text: '"No." Not angry. "You\'d send us up the Spire\'s steps to be shot on them, and come up after us in the sash." She sits back against the rock. "We came for this door."' },
+          { if: PETRA_TAKEN, text: '"No." Not angry. "You shouted for the riders once. You don\'t get to point me at the city now." She goes back to the rock. "We came for this door."' },
+          { text: '"No." Not angry. "You\'d send us up the Spire\'s steps to be shot on them, and come up after us in the sash." She goes back to the rock. "We came for this door."' },
         ]
-        : '"No." Not angry. "You\'d send us up the Spire\'s steps to be shot on them, and come up after us in the sash." She sits back against the rock. "We came for this door."',
+        : '"No." Not angry. "You\'d send us up the Spire\'s steps to be shot on them, and come up after us in the sash." She goes back to the rock. "We came for this door."',
       again: `"We came for this door," ${name} says.`,
       options: [back],
     },
@@ -343,8 +345,8 @@ function uwNodes(L: Lead): Record<string, NodeDef> {
     },
     [n('lamp_fail')]: {
       speaker: U3,
-      text: 'You get as far as the pack. A hand closes on your wrist in the dark, without hurry: Rhoda, awake after all, looking at you over it. She does not shout. "No," she says. That is all. When you come back to the rock with your lamp, the oil is under the big man\'s knees, and all three of them watch you whenever you are on the slope.',
-      again: 'The oil under the big man\'s knees. Three faces, watching you.',
+      text: 'You get as far as the pack. A hand closes on your wrist in the dark, without hurry: Rhoda, awake after all, looking at you over it. She does not shout. "No," she says. That is all. When you come back to the rock with your lamp, the oil is at the big man\'s feet, and all three of them watch you whenever you are on the slope.',
+      again: 'The oil at the big man\'s feet. Three faces, watching you.',
       options: [back],
     },
     [n('let')]: {
@@ -358,7 +360,7 @@ function uwNodes(L: Lead): Record<string, NodeDef> {
     },
     [n('let_done')]: {
       speaker: who,
-      text: `"Two o'clock," ${name} says. "Be on the slope." She sits back against the rock. Rhoda unbuckles the pack. Nobody says anything else; there is nothing else to say.`,
+      text: `"Two o'clock," ${name} says. "Be on the slope." She goes back to the rock. Rhoda unbuckles the pack. Nobody says anything else; there is nothing else to say.`,
       interject: [
         { companion: TAMSIN, text: '"No," Tamsin says. "No. That\'s my house." She is on her feet. Nobody looks at her. She stands there a long moment with her fists shut, and then she walks away up the lane in the dark without you.' },
         { companion: NINE, text: '"I will not record this," Nine says. "I would like it to be the only thing I have ever chosen not to record."' },
@@ -372,7 +374,7 @@ function uwNodes(L: Lead): Record<string, NodeDef> {
       again: `${name} waits, watching your hand.`,
       interject: [{ companion: ASH, text: '"Don\'t," Ash says. "Friend. Don\'t be first." He has not moved toward his shotgun. He will not.' }],
       options: [
-        { id: id('draw.yes'), text: '(Draw.)', effects: DRAW(P ? 'petra' : 'juniper'), exit: true },
+        ...payFirst({ id: id('draw.yes'), text: '(Draw.)', effects: DRAW(P ? 'petra' : 'juniper'), exit: true }, DREW, 'a3_uw_fight'),
         { id: id('draw.no'), text: '(Not like this.)', next: n('hub') },
       ],
     },
@@ -409,8 +411,8 @@ export const d_a3_thaddeus: DialogueDef = {
   start: [{ if: NOT(KNOWS('a3_thad_met')), node: 'first' }, { node: 'hub' }],
   nodes: {
     first: {
-      text: withLead((lead) => `The big man with the machete across his knees. He looks up at you, at your face, for exactly as long as it takes to know it, and back down at the blade, which he is not sharpening; he has only got it out. "Ask ${lead}," he says. "She talks."`),
-      again: 'The big man, the blade across his knees.',
+      text: withLead((lead) => `The big man with the machete through his belt. He looks at you, at your face, for exactly as long as it takes to know it, and then at the grate again. "Ask ${lead}," he says. "She talks."`),
+      again: 'The big man, looking at the grate.',
       effects: [{ learn: 'a3_thad_met' }],
       options: [{ text: '(Go on.)', next: 'hub' }],
     },
@@ -443,13 +445,13 @@ export const d_a3_rhoda: DialogueDef = {
   start: [{ if: NOT(KNOWS('a3_rhoda_met')), node: 'first' }, { node: 'hub' }],
   nodes: {
     first: {
-      text: 'The young woman with her hand on the pack. She has a printer\'s fingers, black in every crease, though there is no ink on them now and has not been for a while. "Lamp oil weighs more than you\'d think," she says, as if you had asked.',
-      again: 'The young woman, her hand on the pack.',
+      text: 'The young woman with the pack. She has a printer\'s fingers, black in every crease, though there is no ink on them now and has not been for a while. "Lamp oil weighs more than you\'d think," she says, as if you had asked.',
+      again: 'The young woman, close to the pack.',
       effects: [{ learn: 'a3_rhoda_met' }],
       options: [{ text: '(Go on.)', next: 'hub' }],
     },
     hub: {
-      text: [{ if: RHODA_DOWN, text: 'Rhoda sits with her arms round her knees, the pack an arm\'s length away from her on the concrete.' }, { text: 'Rhoda, her hand on the pack.' }],
+      text: [{ if: RHODA_DOWN, text: 'Rhoda has her arms wrapped round herself, the pack an arm\'s length away from her on the concrete.' }, { text: 'Rhoda, close to the pack.' }],
       again: 'She looks at you the way a printer looks at a plate.',
       options: [
         { id: 'rhoda.before', text: 'What did you do, before?', once: true, next: 'before' },
@@ -553,7 +555,7 @@ export const d_a3_orme: DialogueDef = {
       text: [
         { if: HELD, text: 'Factor Ismay Orme behind her counter at the stand, her ledger open again where the folder used to lie. "Designate." Her eyes go to your pack, where the folder is, and away. "Water\'s one Toll here, as it always was. When there is any."' },
         { if: ALL(GUILD_IN_PLAY, F('a3_guild', 'refused'), NOT(TORN)), text: 'Factor Ismay Orme behind her counter at the stand, the leather folder closed at her elbow under the ledger, where you can see it and she does not have to. "Designate. Water\'s one Toll here, as it always was. When there is any."' },
-        { if: GUILD_IN_PLAY, text: 'Factor Ismay Orme behind her counter at the stand, her ledger shut at her elbow and a leather folder on the counter in its place, closed, her hand flat on it. "Designate." She does not ask for your card. "Water\'s one Toll here, as it always was. When there is any."' },
+        { if: GUILD_IN_PLAY, text: 'Factor Ismay Orme behind her counter at the stand, her ledger shut at her elbow and a leather folder on the counter in its place, closed. "Designate." She does not ask for your card. "Water\'s one Toll here, as it always was. When there is any."' },
         { if: F('a3_route_home', 'first'), text: 'Factor Ismay Orme behind her counter at the stand, as if the guild\'s coach had been a long afternoon. "Home," she says. "Cards out, faces up." She does not ask for yours. "Water\'s one Toll here, as it always was. When there is any."' },
         { text: 'Factor Ismay Orme behind her counter at the stand, her ledger open and nothing to write in it. "Designate." She does not ask for your card. "Water\'s one Toll here, as it always was. When there is any."' },
       ],
@@ -705,8 +707,8 @@ export const d_a3_hale: DialogueDef = {
   ],
   nodes: {
     horses: {
-      text: around(OUT_LINE, (line) => `Brannick Hale on the flat east of the stand with the guild's horses, grey all through now, a faded green sash across his duster, and still polite about it. He looks at you, at your face, a moment too long, as he did once in the square. ${line} Then he looks past you: down the lane at the hatch, where a small woman sits on a stool, and up the slope at the rise, where a rifle has been pointed at him since he rode in. "Not you I came to see."`),
-      again: 'Hale with the horses, watching the lane.',
+      text: around(OUT_LINE, (line) => `Brannick Hale on the flat east of the stand with the guild's party, grey all through now, a faded green sash across his duster, and still polite about it. He looks at you, at your face, a moment too long, as he did once in the square. ${line} Then he looks past you: down the lane at the hatch, where a small woman keeps a stool, and up the slope at the rise, where a rifle has been pointed at him since he rode in. "Not you I came to see."`),
+      again: 'Hale with the guild\'s party, watching the lane.',
       effects: [{ learn: 'a3_hale_met' }],
       interject: [
         { companion: WREN, text: 'Wren looks at the green sash, and at the revolver under it, and at his hands. "Outrider," she says, the way the Dogs say it. Hale touches his hat to her. "Dog," he says, quite politely.' },
@@ -716,8 +718,8 @@ export const d_a3_hale: DialogueDef = {
     },
     hub: {
       text: [
-        { if: F('a3_hale', 'answered'), text: 'Hale on the post-house\'s new frame with a hammer, his duster off and the green gone from his shoulders.' },
-        { text: 'Hale with the guild\'s horses, his hat in his hands.' },
+        { if: F('a3_hale', 'answered'), text: 'Hale by the post-house\'s new frame, his duster off and the green gone from his shoulders.' },
+        { text: 'Hale with the guild\'s party, bareheaded.' },
       ],
       again: 'Hale waits. He has been waiting since he rode in.',
       options: [
@@ -775,8 +777,8 @@ export const d_a3_hale: DialogueDef = {
       options: [HALE_BACK],
     },
     boards: {
-      text: 'Brannick Hale on the post-house\'s new frame with a hammer, his duster off and the green gone from his shoulders. Dace is up a ladder at the other end telling him he holds a hammer like a man who has only ever held a rifle, and Hale is letting him. He sees you and nods, and goes on with the nail.',
-      again: 'Hale and the hammer.',
+      text: 'Brannick Hale by the post-house\'s new frame, sawdust on his forearms, his duster off and the green gone from his shoulders. Dace has been telling him he holds a hammer like a man who has only ever held a rifle, and Hale has been letting him. He sees you and nods, and sucks a thumb he has just hit.',
+      again: 'Hale, and a thumb going black.',
       effects: [{ learn: 'a3_hale_boards' }, { learn: 'a3_hale_met' }],
       options: [HALE_BACK],
     },
@@ -836,7 +838,7 @@ export const d_a3_handlers: DialogueDef = {
   start: [{ if: NOT(KNOWS('a3_handlers_met')), node: 'first' }, { node: 'hub' }],
   nodes: {
     first: {
-      text: 'The guild\'s two hound handlers, squatting on the flat east of the stand with their leads wrapped twice round their gauntlets: Ansgar Wilmot, bearded and grey-eyed, and Ebun Nkemelu, younger, her cornrows tied back under a cap. On the end of each lead, something low and grey that does not move and does not sleep. "Don\'t look her in the lens," Ansgar says. "She doesn\'t like it. I don\'t like it."',
+      text: 'The guild\'s two hound handlers, on the flat east of the stand with their leads wrapped twice round their gauntlets: Ansgar Wilmot, bearded and grey-eyed, and Ebun Nkemelu, younger, her cornrows tied back under a cap. On the end of each lead, a good way back in the shade, something low and grey that does not move and does not sleep. "Don\'t look her in the lens," Ansgar says. "She doesn\'t like it. I don\'t like it."',
       again: 'The handlers, and the grey things on the leads.',
       effects: [{ learn: 'a3_handlers_met' }],
       interject: [{ companion: KES, text: 'Kes has stopped walking. Her hand is at the back of her neck, over the port. "Those answer the same box I do," she says, very low. "Don\'t let them near me."' }],

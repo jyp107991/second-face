@@ -19,7 +19,7 @@ namespace SecondFace.Tests
     /// </summary>
     public class PeopleMotionTests : IPrebuildSetup
     {
-        private const string Person = "Assets/SecondFace/Prefabs/people/player_m.prefab";   // a base (P4.13: the cast models retired)
+        private const string Person = "Assets/SecondFace/People/Rocketbox/Male_Adult_04/Male_Adult_04.prefab";   // one of the cast (the MakeHuman bases are worn by nobody and left out of the app: RetiredBodies)
         private readonly List<Object> _made = new();
 
         public void Setup()
@@ -148,9 +148,9 @@ namespace SecondFace.Tests
         public IEnumerator CapturedMotionHoldsHumanPosesWhenBuilt()
         {
 #if UNITY_EDITOR
-            var names = new[] { "player_m", "player_f" };
+            var names = new[] { "Male_Adult_04", "Business_Female_01" };   // two of the cast (they stood on the MakeHuman bases, which nobody wears any more)
             var prefabs = new List<GameObject>();
-            foreach (var n in names) { var p = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/SecondFace/Prefabs/people/{n}.prefab"); if (p != null) prefabs.Add(p); }
+            foreach (var n in names) { var p = AssetDatabase.LoadAssetAtPath<GameObject>($"Assets/SecondFace/People/Rocketbox/{n}/{n}.prefab"); if (p != null) prefabs.Add(p); }
             var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/SecondFace/People/Locomotion.controller");
             float SpeedOf(string clip)
             {

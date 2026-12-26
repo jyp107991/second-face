@@ -199,7 +199,7 @@ md_sink = {
         {'def': 'npc_sk_02', 'x': 39, 'y': 46, 'facing': 3, 'if': {'not': {'flag': 'sk_flooded'}}},
         {'def': 'npc_sk_02', 'id': 'npc_sk_02_table', 'x': 34, 'y': 47, 'facing': 1, 'if': {'flag': 'sk_flooded'}},
         # the Court's old copyist, come down to see her own name on the wall when her book went to the catalogue (B3.11)
-        {'def': 'npc_ar_04', 'id': 'npc_ar_04_tally', 'x': 19, 'y': 3, 'facing': 0, 'schedule': [], 'if': {'flag': 'ca_squatter', 'eq': 'catalogued'}},
+        {'def': 'npc_ar_04', 'id': 'npc_ar_04_tally', 'x': 19, 'y': 3, 'facing': 0, 'schedule': [{'from': 21, 'to': 7, 'activity': 'away'}], 'if': {'flag': 'ca_squatter', 'eq': 'catalogued'}},
         {'def': 'npc_sk_03', 'x': 9, 'y': 24, 'facing': 1},
         {'def': 'npc_sk_04', 'x': 21, 'y': 3, 'facing': 2},
         {'def': 'npc_sk_05', 'x': 55, 'y': 47, 'facing': 3},
@@ -217,12 +217,14 @@ md_sink = {
         {'id': 'mark', 'x': 34, 'y': 10, 'w': 6, 'h': 4, 'if': {'not': {'quest': 'q_sk_highwater'}}, 'text': 'The first pier of the stilt-walk has lines chalked up its side, one above the other, each with a year. The top line is above your head. Somebody has chalked next spring\'s already, a hand higher, with a question mark.', 'effects': [{'learn': 'sk_mark_seen'}, {'quest': 'q_sk_highwater', 'start': True}]},
         {'id': 'pumps', 'x': 13, 'y': 20, 'w': 3, 'h': 12, 'text': 'The pump house: the one building in the Sink with the Precinct\'s white lamps on it, and two wardens at its door who are not here to keep the Sink dry. Through the wall, the slow thud of the pumps.', 'effects': [{'learn': 'sk_pumps_seen'}]},
         {'id': 'clinic', 'x': 30, 'y': 42, 'w': 14, 'h': 3, 'text': 'The clinic: a brick shell with a sodium lamp over the door and a queue that has learned to sit. The only light in the Sink that is the colour of a kitchen.', 'effects': [{'learn': 'seen_clinic'}]},
+        # out along the walk with what was in their cold store, unpaid: Lehto is on it first
+        {'id': 'pale_store', 'x': 54, 'y': 10, 'w': 4, 'h': 16, 'once': False, 'if': {'all': [{'flag': 'unlocked:md_sink/sk_cold'}, {'item': 'k_sk_heart'}, {'not': {'member': 'pale'}}, {'not': {'any': [{'flag': 'sk_heart_bought'}, {'flag': 'sk_heart_pale_paid'}, {'flag': 'sk_fight_pumps'}, {'flag': 'sk_fight_pale'}, {'out': 'npc_sk_06'}]}}]}, 'effects': [{'event': 'talk', 'data': {'npc': 'npc_sk_06'}}]},
         {'id': 'pale', 'x': 54, 'y': 10, 'w': 4, 'h': 16, 'once': False, 'if': {'all': [{'not': {'flag': 'sk_pale_leave'}}, {'not': {'flag': 'sk_pale_warned'}}]}, 'text': 'Three people with no chrome and skin the colour of the water stand up from a fire as you come along the walk. Nobody says anything. It is the kind of nobody that means turn round.', 'effects': [{'set': 'sk_pale_warned'}, {'learn': 'pale_seen'}]},
     ],
     'extras': [
-        {'count': 5, 'roles': ['street', 'drifter', 'labourer', 'settler'], 'life': 'hard', 'area': {'x': 1, 'y': 1, 'w': 70, 'h': 9}, 'spots': ['shelf_lean', 'shelf_fire', 'shelf_pair_a', 'shelf_pair_b', 'shelf_sit'], 'barks': ['Line\'s a hand higher this year.', 'Pumps run for the Precinct. We run for the stairs.', 'Ocho\'s free. Ocho\'s always free. Don\'t ask what it costs him.', 'Don\'t go east on the walk. The Pale don\'t like faces.']},
-        {'count': 4, 'roles': ['street', 'drifter', 'settler'], 'life': 'hard', 'area': {'x': 16, 'y': 42, 'w': 54, 'h': 12}, 'spots': ['landing_fire', 'landing_pair_a', 'landing_pair_b', 'chem_sit', 'landing_lean', 'clinic_door'], 'barks': ['Sit. The queue sits.', 'Teng buys. Teng buys anything that was ever warm.', 'Spring\'s coming up the stair this year, you watch.']},
-        {'count': 2, 'roles': ['street', 'labourer'], 'life': 'hard', 'area': {'x': 2, 'y': 10, 'w': 13, 'h': 42}, 'spots': ['walk_w', 'walk_s', 'walk_mid', 'walk_e'], 'barks': ['Mind the third board.', 'Water\'s warm. That\'s the worst of it.']},
+        {'count': 5, 'roles': ['street', 'drifter', 'labourer', 'settler'], 'life': 'hard', 'area': {'x': 1, 'y': 1, 'w': 70, 'h': 9}, 'spots': ['shelf_lean', 'shelf_fire', 'shelf_pair_a', 'shelf_pair_b', 'shelf_sit'], 'barks': ['Mind the third board.', "Listen. That's the pump.", 'Nothing dries. Nothing ever dries.', 'East? No. Not east.']},
+        {'count': 4, 'roles': ['street', 'drifter', 'settler'], 'life': 'hard', 'area': {'x': 16, 'y': 42, 'w': 54, 'h': 12}, 'spots': ['landing_fire', 'landing_pair_a', 'landing_pair_b', 'chem_sit', 'landing_lean', 'clinic_door'], 'barks': ['Sit. The queue sits.', 'Is it me? Am I next?', 'Put your hand up. Keep it up.', 'You get used to the smell.']},
+        {'count': 2, 'roles': ['street', 'labourer'], 'life': 'hard', 'area': {'x': 2, 'y': 10, 'w': 13, 'h': 42}, 'spots': ['walk_w', 'walk_s', 'walk_mid', 'walk_e'], 'barks': ["It's warm. That's the worst of it.", 'Hold the rail. What rail?', "Somebody's lost a shoe.", 'One, two. One, two.']},
     ],
     'ambience': {'indoor': True, 'fogColor': 'hex:0x1a2028', 'fogDensity': 0.014, 'dust': 0.12, 'ambient': {'color': 'hex:0x7e8ea4', 'intensity': 1.0}, 'grade': 0.25, 'mood': 'grim'},
 }

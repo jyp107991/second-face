@@ -3,6 +3,7 @@ import { CHROME, CONCLUSIONS, DIALOGUES, FACTIONS, FAMILIES, ITEMS, LEADS, LETTE
 import {
   A3_FORCES_DIALOGUES, GRILLE_BURNED_NODES, HALE_DOWN, HALE_FIGHTING, HALE_KILLED, UW_DOWN, UW_FIGHTING, UW_FOUGHT, UW_PLACED,
 } from '../src/content/dialogue/a3_forces';
+import { d_kn_grille } from '../src/content/dialogue/knock';
 import { A3_EVENTS } from '../src/content/world/a3_events';
 import { B_MEANS, D_PEOPLE, GUILD_IN_PLAY, HALE_HERE, PETRA_DEAD } from '../src/content/world/a3_conds';
 import { validateContent } from '../src/engine/data/validate';
@@ -153,7 +154,7 @@ describe('B6g: the Unwritten answered', () => {
     go(r, a, ['Burn the real count']);
     expect(a.g.flags.a3_unwritten).toBe('with_you');
     expect(a.g.flags.a3_uw_how).toBe('core');
-    expect(r.view()!.text).toContain('We\'ll come east');
+    expect(r.view()!.text).toContain('We\'ll come with you');
     expect(status(a.g, 'q_a3_unwritten')).toBe('done');
     expect(stage(a.g, 'q_a3_unwritten')).toBe('with_you');
     expect(cond(B_MEANS, a.g)).toBe(true);
@@ -316,7 +317,7 @@ describe('B6g: the Unwritten answered', () => {
     const b = game('prepared', { companions: { tamsin: 'inside' } });
     b.g.flags.a3_mother = 'burned';
     expect(view('d_a3_grille', b.g, b.q).text).toContain('Don\'t say blue');
-    for (const id of Object.keys(GRILLE_BURNED_NODES)) expect(DIALOGUES.d_kn_grille.nodes[id], id).toBeUndefined();
+    for (const id of Object.keys(GRILLE_BURNED_NODES)) expect(d_kn_grille.nodes[id], id).toBeUndefined();
   });
 });
 
@@ -422,7 +423,7 @@ describe('B6g: Hale, only while he lives; Maud decides', () => {
       expect(now.includes('npc_kn_out_lead_a3'), tag).toBe(false);
       if (out === 'answered') {
         expect(a.g.world.memories.npc_kn_maud.some((m) => m.tag === 'a3_judged_hale')).toBe(true);
-        expect(view('d_a3_hale', a.g, a.q).text).toContain('new frame with a hammer');
+        expect(view('d_a3_hale', a.g, a.q).text).toContain('new frame, sawdust on his forearms');
         expect(opts('d_a3_hale', a)).not.toContain('(Draw on him.)');
       }
     });

@@ -12,7 +12,7 @@ export const NINEBRIDGE_NPCS: NpcDef[] = [
   {
     id: 'npc_nb_01', name: 'Grand Factor Imelda Sarr', look: { seed: 6101, frame: 'narrow', age: 58, ancestry: 'east_african', over: { hair: { style: 'cut_slickback', color: 0x9a9088 } } }, role: 'gilded',
     level: 6, ...NB, courage: 40, dialogue: 'd_nb_sarr', attrs: { wits: 9, presence: 8, senses: 6, brawn: 3 }, skills: { barter: 85, speech: 60, science: 40 }, tolls: 420,
-    equip: ['w_hand44'], inventory: [['a_38', 6], ['c_water', 2]],
+    equip: ['w_hand44'], inventory: [['a_44', 6], ['c_water', 2]],
     schedule: [{ from: 8, to: 21, spot: 'office_chair', activity: 'work' }, sleep('office_chair', 21, 8)],
     barks: ['Not at that price.', 'Everything is for sale. The question is only when.', 'The market is kinder than a plan. A plan cannot be bargained with.'],
   },
@@ -77,7 +77,7 @@ export const NINEBRIDGE_NPCS: NpcDef[] = [
   {
     id: 'npc_nb_10', name: 'Gunnar Haddow', look: { seed: 6110, frame: 'narrow', age: 61, ancestry: 'north_european', over: { hair: { style: 'none', color: 0x8a8070 }, facialHair: 'goatee', weathering: 0.7 } }, role: 'trader',
     level: 2, ...NB, team: 'neutral', courage: 30, dialogue: 'd_nb_pim', attrs: { presence: 5, wits: 5 }, skills: { barter: 40 }, tolls: 60,
-    merchant: { buys: ['consumable', 'junk', 'misc'], cash: 60, restockDays: 2, markup: 1.4, stock: [['c_water', 6], ['c_jerky', 5], ['c_tin', 3], ['c_algae', 4], ['c_fruit', 2], ['c_bandage', 2], ['c_bitters', 2]] },
+    merchant: { faction: 'tollmen', buys: ['consumable', 'junk', 'misc'], cash: 60, restockDays: 2, markup: 1.4, stock: [['c_water', 6], ['c_jerky', 5], ['c_tin', 3], ['c_algae', 4], ['c_fruit', 2], ['c_bandage', 2], ['c_bitters', 2]] },
     schedule: [{ from: 7, to: 21, spot: 'stall_food', activity: 'trade' }, sleep('stall_blanket_sit', 21, 7)],
     barks: ['Water\'s guild water. Tastes of the bridge.', 'Fruit from Openfield, when the Choir sends it. They haven\'t.', 'Eat something. You look like a forecast.'],
   },
@@ -92,6 +92,6 @@ export const NINEBRIDGE_NPCS: NpcDef[] = [
   // Guild guards: the west post, the hall's two doors, the east bank.
   { id: 'npc_nb_g1', name: 'Guild Guard', look: { seed: 6121, frame: 'broad', age: 31, ancestry: 'south_asian' }, ...guard, level: 4, equip: ['w_pump', 'r_riot'], inventory: [['a_12ga', 8]], schedule: [{ from: 0, to: 24, spot: 'post_w', activity: 'work' }], barks: ['Toll\'s paid at the sandbags.', 'Keep walking.'] },
   { id: 'npc_nb_g2', name: 'Guild Guard', look: { seed: 6122, frame: 'broad', age: 27, ancestry: 'east_asian' }, ...guard, level: 4, equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 12]], schedule: [{ from: 0, to: 24, spot: 'hall_door_s', activity: 'work' }], barks: ['Floor\'s for ticket-holders.', 'No paper leaves the hall.'] },
-  { id: 'npc_nb_g3', name: 'Guild Guard', look: { seed: 6123, frame: 'narrow', age: 35, ancestry: 'latin_american', over: { facialHair: 'stubble' } }, ...guard, level: 4, equip: ['w_pistol9', 'r_riot'], inventory: [['a_9mm', 14]], schedule: [{ from: 0, to: 24, spot: 'post_e', activity: 'work' }], barks: ['East road\'s open. Mind the glass.', 'Block opens at nine.'] },
+  { id: 'npc_nb_g3', name: 'Guild Guard', look: { seed: 6123, frame: 'narrow', age: 35, ancestry: 'latin_american', over: { facialHair: 'stubble' } }, ...guard, level: 4, equip: ['w_pistol9', 'r_riot'], inventory: [['a_9mm', 14]], schedule: [{ from: 0, to: 24, spot: 'post_e', activity: 'work' }], barks: ['Road\'s open. Mind the glass.', 'Block opens at nine.'] },
   { id: 'npc_nb_g4', name: 'Guild Guard', look: { seed: 6124, frame: 'broad', age: 40, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x7a6a50 } } }, ...guard, level: 4, equip: ['w_sawnoff', 'r_riot'], inventory: [['a_12ga', 8]], schedule: [{ from: 0, to: 24, spot: 'hall_door_n', activity: 'work' }], barks: ['Back door\'s a door too.', 'Ticket, or walk round.'] },
 ];

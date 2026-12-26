@@ -1064,6 +1064,12 @@ export const hs_skirts: MapDef = {
       kind: "barrel",
       x: 27,
       y: 55
+    },
+    {
+      kind: "sign",
+      x: 2,
+      y: 10,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -1400,7 +1406,7 @@ export const hs_skirts: MapDef = {
     },
     hs_grid: {
       dialogue: "d_hs_grid",
-      name: "The Window's exchange"
+      name: "The pay office's exchange"
     },
     hs_prices: {
       dialogue: "d_hs_prices",
@@ -1441,6 +1447,10 @@ export const hs_skirts: MapDef = {
     hs_pond_slate: {
       dialogue: "d_hs_pond_slate",
       name: "The Pond's slate"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_skirts",
+      name: "Papers on the lamp hooks"
     }
   },
   containers: {
@@ -1850,9 +1860,30 @@ export const hs_skirts: MapDef = {
       y: 22,
       facing: 2,
       if: {
-        not: {
-          inParty: "npc_hs_01"
-        }
+        all: [
+          {
+            not: {
+              inParty: "npc_hs_01"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_summoned"
+                },
+                {
+                  flag: "kes_joined"
+                },
+                {
+                  not: {
+                    flag: "kes_left"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -1861,10 +1892,31 @@ export const hs_skirts: MapDef = {
       y: 7,
       facing: 2,
       if: {
-        not: {
-          flag: "ks_maren",
-          eq: "hanged"
-        }
+        all: [
+          {
+            not: {
+              flag: "ks_maren",
+              eq: "hanged"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                },
+                {
+                  flag: "ln_came_shift"
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -1892,6 +1944,23 @@ export const hs_skirts: MapDef = {
                 },
                 {
                   flag: "a3_ally_shift"
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                },
+                {
+                  flag: "ln_came_shift_armed"
                 }
               ]
             }
@@ -1957,7 +2026,13 @@ export const hs_skirts: MapDef = {
       x: 22,
       y: 34,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hs_nils",
         eq: "freed"
@@ -1975,7 +2050,13 @@ export const hs_skirts: MapDef = {
       x: 7,
       y: 31,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         all: [
           {
@@ -2055,7 +2136,13 @@ export const hs_skirts: MapDef = {
       x: 30,
       y: 12,
       facing: 1,
-      schedule: [],
+      schedule: [
+        {
+          from: 22,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hs_scabs",
         eq: "turned"
@@ -2067,7 +2154,13 @@ export const hs_skirts: MapDef = {
       x: 18,
       y: 9,
       facing: 2,
-      schedule: [],
+      schedule: [
+        {
+          from: 20,
+          to: 6,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "hs_scabs",
         eq: "through"
@@ -2193,7 +2286,7 @@ export const hs_skirts: MapDef = {
       y: 9,
       w: 23,
       h: 10,
-      text: "Number Six: a headframe of riveted girders over a cage house, a winding engine gone cold, and a lamp room with every lamp on its rack. People sit along the spoil heaps in their work clothes, not working. Two of the Concern's security stand at the cage in clean grey with nothing on their boots. Nobody in the Skirts calls them anything but the Clean.",
+      text: "Number Six: a headframe of riveted girders over a cage house, a winding engine gone cold, and a lamp room with every lamp on its rack. People sit along the spoil heaps in their work clothes, not working. Two of the Concern's security stand at the cage in clean grey with nothing on their boots. Nobody in the Skirts calls them anything but the greys.",
       effects: [
         {
           learn: "hs_six_seen"
@@ -2223,7 +2316,7 @@ export const hs_skirts: MapDef = {
       y: 17,
       w: 20,
       h: 3,
-      text: "Footgate. A fence, a gate, the Clean, and behind them the valley station where the funicular goes up into the rock on a track as steep as a ladder. The car sits at the bottom with its doors shut. A board on the station says, in clean print, SERVICE SUSPENDED \u2014 INDUSTRIAL ACTION. Somebody has chalked under it: NO LAMPS DOWN, NO CAR UP.",
+      text: "Footgate. A fence, a gate, the greys, and behind them the valley station where the funicular goes up into the rock on a track as steep as a ladder. The car sits at the bottom with its doors shut. A board on the station says, in clean print, SERVICE SUSPENDED \u2014 INDUSTRIAL ACTION. Somebody has chalked under it: NO LAMPS DOWN, NO CAR UP.",
       effects: [
         {
           learn: "hs_footgate_seen"
@@ -2315,9 +2408,41 @@ export const hs_skirts: MapDef = {
       barks: [
         "No lamps down.",
         "Eleven. Say the number.",
-        "The Window cut the ration again. Let it.",
-        "Maren says hold. We hold.",
-        "The Clean don't get their boots dirty. Look at them."
+        "Whose tin is this?",
+        "Mind the greys.",
+        "Hold the line, there."
+      ],
+      if: {
+        not: {
+          flag: "hs_shift"
+        }
+      },
+      own: [
+        {
+          k: 0,
+          if: {
+            not: {
+              flag: "hs_shift",
+              eq: "revolt"
+            }
+          }
+        },
+        {
+          k: 4,
+          if: {
+            any: [
+              {
+                not: {
+                  flag: "hs_shift"
+                }
+              },
+              {
+                flag: "hs_shift",
+                eq: "revolt"
+              }
+            ]
+          }
+        }
       ]
     },
     {
@@ -2350,11 +2475,11 @@ export const hs_skirts: MapDef = {
         to: 22
       },
       barks: [
-        "Scrip only. Tolls at the changer.",
-        "Turnip, two scrip. Two. It's a good turnip.",
-        "Provision's up again. Everybody's up again.",
-        "You can see the gardens from the top of Cascade, at night. Green. Like a lamp left on.",
-        "Nobody comes back from the Weighhouse. Nobody comes back from the hill. Same thing."
+        "Scrip only.",
+        "It's a good turnip!",
+        "Up again. Everything's up again.",
+        "Look at it. Green. All night long.",
+        "Mind the cart!"
       ]
     },
     {
@@ -2383,10 +2508,10 @@ export const hs_skirts: MapDef = {
         "nursery_work"
       ],
       barks: [
-        "Mind the cough. It's catching, or it isn't. Nobody knows.",
+        "Mind the cough.",
         "Cabbage again.",
-        "My father dug Six for thirty years. Six dug him back.",
-        "There's an orange tree up there. Kes says. Kes has seen it."
+        "Shut that door, you're letting it in.",
+        "He's on nights. Keep it down."
       ]
     },
     {
@@ -2415,9 +2540,10 @@ export const hs_skirts: MapDef = {
         to: 24
       },
       barks: [
-        "Baek. Baek. Always Baek.",
-        "No chrome in the Pond. The Pond's rule.",
-        "Two scrip on the stranger. For the colour."
+        "Baek! Baek!",
+        "No chrome in the Pond.",
+        "He's still up!",
+        "Two scrip on the stranger."
       ]
     },
     {
@@ -2441,9 +2567,10 @@ export const hs_skirts: MapDef = {
         "platform_sit"
       ],
       barks: [
-        "The Line's late. The Line's always late.",
-        "Six to one at the booth. Six to one.",
-        "Whatever comes up the Line is for the Window."
+        "The Line's late.",
+        "Listen. Is that it?",
+        "Stand clear of the edge.",
+        "Six to one. I should've bet."
       ]
     },
     {
@@ -2468,8 +2595,9 @@ export const hs_skirts: MapDef = {
         to: 20
       },
       barks: [
-        "Over the line. That's all. Over the line.",
-        "They say you go up to the gardens. Service.",
+        "Over the line. That's all.",
+        "They called a name. Was it mine?",
+        "Hold my place.",
         "My paper's heavier than I am."
       ]
     },
@@ -2498,8 +2626,9 @@ export const hs_skirts: MapDef = {
       },
       barks: [
         "Rosa's pour. Rosa's rules.",
-        "Dust's for people with something to lose. Deal me in.",
-        "Six East. Say it again and I'll drink to it again."
+        "Deal me in.",
+        "Wash your hands first. Look at them.",
+        "To them that's still down."
       ]
     }
   ],

@@ -132,11 +132,19 @@ namespace SecondFace.Game.UI
             Figure = null;
         }
 
+        /// <summary>The figure after the people may have changed (each origin brings one): someone of it, where the one shown is not. (Choosing
+        /// an origin left the person before it under the new people's name.)</summary>
+        private void Follow()
+        {
+            if (_m.Rocketbox != null && (Creation.Look.Rb == null || !Offered(Creation.Look.Rb))) MakeFigure();
+            else Restyle();
+        }
+
         private void MakeFigure()
         {
             Figure?.Dispose();
             // (and on the first figure: a person of another people than the one shown chosen is replaced by the first of it)
-            if (_m.Rocketbox != null && (Creation.Look.Rb == null || _m.Rocketbox.Get(Creation.Look.Rb) == null || !OfPeople(Creation.Look.Rb))) { Creation.Look.Rb = null; PickPerson(0); }
+            if (_m.Rocketbox != null && (Creation.Look.Rb == null || _m.Rocketbox.Get(Creation.Look.Rb) == null || !Offered(Creation.Look.Rb))) { Creation.Look.Rb = null; PickPerson(0); }
             var prefab = PlayerBody.Base(Creation.Look, _m.BodyF, _m.BodyM, _m.Rocketbox);
             Figure = Figure.Create(prefab, _m.Idle, 720, 800);   // about the stage's own shape: nothing cropped
             if (Figure == null) return;
@@ -164,10 +172,22 @@ namespace SecondFace.Game.UI
             _figureImage.MarkDirtyRepaint();
         }
 
+        /// <summary>Back goes a page back, and from the first asks before the person being made is let go.</summary>
+        protected internal override bool Back()
+        {
+            var at = Array.IndexOf(Pages, Page);
+            if (at > 0) { Show(Pages[at - 1]); return false; }
+            if (!_begun && string.IsNullOrWhiteSpace(Creation.Sheet.Name)) return true;
+            UI.Open(new ConfirmScreen(Strings.Get("create.leave"), Strings.Get("create.leave_yes"), Strings.Get("create.leave_no"), Close));
+            return false;
+        }
+        private bool _begun;
+
         /// <summary>Turns to a page.</summary>
         public void Show(string page)
         {
             Page = page;
+            if (page != Pages[0]) _begun = true;
             foreach (var kv in _tabs) kv.Value.EnableInClassList("sf-creation__tab--on", kv.Key == page);
             if (Figure != null)
             {
@@ -269,15 +289,11 @@ namespace SecondFace.Game.UI
             foreach (var o in Creation.Origins())
             {
                 var id = o.Id;
-                grid.Add(Choice(o.Name, Creation.Origin == id, () => { Creation.Choose(id); Restyle(); Refresh(); }, "origin-" + id, o.Blurb));
+                grid.Add(Choice(o.Name, Creation.Origin == id, () => { Creation.Choose(id); Follow(); Refresh(); }, "origin-" + id, o.Blurb));
             }
-            grid.Add(Choice(Strings.Get("create.own"), Creation.Origin == null, () => { Creation.Custom(); Refresh(); }, "origin-own", Strings.Get("create.own_note")));
+            grid.Add(Choice(Strings.Get("create.own"), Creation.Origin == null, () => { Creation.Custom(); Follow(); Refresh(); }, "origin-own", Strings.Get("create.own_note")));
 
-            Heading("create.name");
-            var field = new TextField { name = "name", value = Creation.Sheet.Name ?? "", maxLength = 28 };
-            field.AddToClassList("sf-creation__field");
-            field.RegisterValueChangedCallback(e => { Creation.Sheet.Name = e.newValue; _caption.text = e.newValue; });
-            _page.Add(field);
+            Named();
 
             Heading("create.pronouns");
             var row = Row();
@@ -288,21 +304,36 @@ namespace SecondFace.Game.UI
             }
         }
 
+        /// <summary>The name, to be typed. A phone's keyboard put away with Back gives up what was typed (it counts as a change of
+        /// mind), and most people put it away so: what stood on it is kept.</summary>
+        private TextField Named(System.Action changed = null)
+        {
+            Heading("create.name");
+            var field = new TextField { name = "name", value = Creation.Sheet.Name ?? "", maxLength = 28 };
+            field.AddToClassList("sf-creation__field");
+            field.RegisterValueChangedCallback(e => { Creation.Sheet.Name = e.newValue; _caption.text = e.newValue; changed?.Invoke(); });
+            var typed = new TypedWord();
+            field.schedule.Execute(() =>
+            {
+                var board = field.touchScreenKeyboard;
+                var kept = typed.Tick(board != null, board != null && board.status == TouchScreenKeyboard.Status.Visible, board?.text);
+                if (kept != null && field.value != kept) field.value = kept;
+            }).Every(50);
+            _page.Add(field);
+            return field;
+        }
+
         // --- the face ----------------------------------------------------------------------------------------------
 
         private bool Rb => _m.Rocketbox != null && Creation.Look.Rb != null;
 
-        /// <summary>The Rocketbox people this player may be (their sex, their people first).</summary>
+        /// <summary>The Rocketbox people this player may be (their sex; their people, and those nearest it where it has too few).</summary>
         private List<RbPerson> Choices() =>
-            RbPeople.PlayerChoices(Creation.Look.Body == "m", Creation.Look.Heritage).Where(p => _m.Rocketbox != null && _m.Rocketbox.Get(p.Id) != null).ToList();
+            PlayerPeople.Of(Creation.Look.Body == "m", Creation.Look.Heritage).Where(p => _m.Rocketbox != null && _m.Rocketbox.Get(p.Id) != null).ToList();
 
-        /// <summary>Whether a person is of the people chosen, or none of it is among the choices (then any will do).</summary>
-        private bool OfPeople(string rb)
-        {
-            var c = Choices();
-            var own = c.Where(p => p.People == Creation.Look.Heritage).ToList();
-            return own.Count == 0 || own.Any(p => p.Id == rb);
-        }
+        /// <summary>Whether a person is one of those offered for the people chosen. (Only the people's own counted: the step to a neighbour's
+        /// face went back to the first.)</summary>
+        private bool Offered(string rb) => Choices().Any(p => p.Id == rb);
 
         /// <summary>Steps to the next (or previous) person; 0 keeps the current one if it is still a choice, else the first.
         /// A new person starts from their own photographed face.</summary>
@@ -346,7 +377,7 @@ namespace SecondFace.Game.UI
                 var at = c.FindIndex(p => p.Id == Creation.Look.Rb);
                 Act(who, "create.person_prev", () => { PickPerson(-1); MakeFigure(); Refresh(); }, name: "person-prev");
                 var index = new Label($"{at + 1} / {c.Count}") { name = "person-index" };
-                index.AddToClassList("sf-creation__slider-label");
+                index.AddToClassList("sf-creation__slider-label"); index.AddToClassList("sf-creation__index");
                 who.Add(index);
                 Act(who, "create.person_next", () => { PickPerson(1); MakeFigure(); Refresh(); }, name: "person-next");
             }
@@ -644,17 +675,24 @@ namespace SecondFace.Game.UI
             var c = Creation;
             Heading("create.summary");
             var origin = c.Origin != null ? Creation.Origins().FirstOrDefault(o => o.Id == c.Origin)?.Name : Strings.Get("create.own");
-            Note(string.IsNullOrWhiteSpace(c.Sheet.Name) ? Strings.Get("create.unnamed") : $"{c.Sheet.Name.Trim()} · {origin} · {Strings.Get("create.pronoun." + c.Pronouns)}");
+            string Who() => string.IsNullOrWhiteSpace(c.Sheet.Name) ? Strings.Get("create.unnamed") : $"{c.Sheet.Name.Trim()} · {origin} · {Strings.Get("create.pronoun." + c.Pronouns)}";
+            var who = Note(Who()); who.name = "who";
             Note(string.Join("  ", Rules.Attributes.Select(a => $"{Strings.Get("attr." + a)} {c.Sheet.BaseAttrs[a]}")));
             if (c.Sheet.Tagged.Count > 0) Note(string.Join(", ", c.Sheet.Tagged.Select(k => Strings.Get("skill." + k))));
             if (c.Sheet.Traits.Count > 0) Note(string.Join(", ", c.Sheet.Traits.Select(t => Registry.Traits.TryGetValue(t, out var d) ? d.Name : t)));
+            Button begin = null;
+            Label unnamed = null;
             foreach (var m in c.Missing())
             {
                 var l = Note(Strings.Get("create.missing." + m));
                 l.AddToClassList("sf-creation__missing");
+                if (m == "name") unnamed = l;
             }
+            // (a name still to be given is given here, not looked for on the first page)
+            // (what is missing leaves its line empty when it is given: the button stays where the finger expects it)
+            if (unnamed != null) Named(() => { begin?.SetEnabled(c.Ready); who.text = Who(); unnamed.style.visibility = c.Missing().Contains("name") ? Visibility.Visible : Visibility.Hidden; });
             var row = Row();
-            var begin = Act(row, "create.begin", () => Finish(), name: "begin");
+            begin = Act(row, "create.begin", () => Finish(), name: "begin");
             begin.AddToClassList("sf-creation__begin");
             begin.SetEnabled(c.Ready);
         }

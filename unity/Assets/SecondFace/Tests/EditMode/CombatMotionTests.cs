@@ -296,6 +296,38 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>Every weapon wears its paint: each picture its sidecar names is imported flat (a Texture2D; all ninety once came in as
+        /// cubes, so the builder found none and every weapon in the game was plain white), and the material of each paint names it.</summary>
+        [Test]
+        public void EveryWeaponsMaterialNamesItsPictures()
+        {
+            var weapons = Path.Combine(Path.GetDirectoryName(Dir()), "Weapons");
+            var wrong = new List<string>();
+            var seen = 0;
+            foreach (var m in CombatMotion.Models)
+            {
+                var j = JObject.Parse(File.ReadAllText(Path.Combine(weapons, m, m + ".json")));
+                foreach (var v in new[] { "v1", "v2" })
+                    foreach (var slot in (JObject)j["variants"][v]["materials"])
+                    {
+                        var name = $"{m}_{new string(slot.Key.Select(c => char.IsLetterOrDigit(c) ? c : '_').ToArray())}_{v}.mat";
+                        var mat = File.ReadAllText(Path.Combine(weapons, m, name));
+                        foreach (var (map, property) in new[] { ("BaseColor", "_BaseMap"), ("Normal", "_BumpMap"), ("Mask", "_MetallicGlossMap") })
+                        {
+                            var file = (string)slot.Value[map] ?? (string)j["variants"]["v1"]["materials"][slot.Key][map];
+                            if (file == null) continue;
+                            seen++;
+                            var meta = File.ReadAllText(Path.Combine(weapons, m, file + ".meta"));
+                            if (!meta.Contains("textureShape: 1")) wrong.Add($"{file} is not imported as a flat picture");
+                            var guid = System.Text.RegularExpressions.Regex.Match(meta, "guid: ([0-9a-f]{32})").Groups[1].Value;
+                            if (!System.Text.RegularExpressions.Regex.IsMatch(mat, $@"- {property}:\s+m_Texture: \{{fileID: 2800000, guid: {guid}")) wrong.Add($"{name} does not name {file} as its {property}");
+                        }
+                    }
+            }
+            Assert.That(seen, Is.GreaterThanOrEqualTo(90), "the pictures the sidecars name");
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+        }
+
         /// <summary>The ready holds (HandsIk.Hold: a long gun's low ready standing and crouched, a two-handed club's) on bodies of
         /// real proportions (shoulder joints 0.31-0.40 m apart, shoulder-to-palm reach 0.55-0.68 m, the support shoulder level
         /// with the main one or 4 cm higher or lower; the frame is the shoulders' own, so neither stands ahead of the other in

@@ -807,6 +807,7 @@ export const cistern9: MapDef = {
         spawn: "door"
       },
       label: "The great door",
+      kind: "door",
       if: {
         flag: "c9_door_open"
       },
@@ -824,6 +825,8 @@ export const cistern9: MapDef = {
         spawn: "shaft"
       },
       label: "The pump run",
+      kind: "hatch",
+      shut: "The hatch is dogged down, and the wheel has not turned in years.",
       if: {
         flag: "c9_shaft_open"
       },
@@ -846,10 +849,33 @@ export const cistern9: MapDef = {
         spawn: "door"
       },
       label: "The apron",
+      kind: "door",
       if: {
         all: [
           {
-            flag: "a3_door_cycled"
+            any: [
+              {
+                all: [
+                  {
+                    flag: "a3_door_cycled"
+                  },
+                  {
+                    not: {
+                      flag: "a3_c9",
+                      eq: "sealed"
+                    }
+                  }
+                ]
+              },
+              {
+                flag: "a3_c9",
+                eq: "opened"
+              },
+              {
+                flag: "a3_c9",
+                eq: "relocated"
+              }
+            ]
           },
           {
             not: {
@@ -867,6 +893,8 @@ export const cistern9: MapDef = {
         spawn: "shaft"
       },
       label: "The pump run",
+      kind: "hatch",
+      shut: "The hatch is dogged down, and the wheel has not turned in years.",
       if: {
         all: [
           {
@@ -1195,9 +1223,25 @@ export const cistern9: MapDef = {
       y: 4,
       facing: 2,
       if: {
-        not: {
-          flag: "a3_open"
-        }
+        all: [
+          {
+            not: {
+              any: [
+                {
+                  knows: "tamsin_replied"
+                },
+                {
+                  flag: "tam_out"
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              flag: "a3_open"
+            }
+          }
+        ]
       }
     },
     {
@@ -1553,7 +1597,14 @@ export const cistern9: MapDef = {
       ],
       if: {
         not: {
-          flag: "a3_door_cycled"
+          any: [
+            {
+              flag: "a3_door_cycled"
+            },
+            {
+              flag: "a3_c9"
+            }
+          ]
         }
       }
     },

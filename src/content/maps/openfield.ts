@@ -1194,6 +1194,12 @@ export const openfield: MapDef = {
       kind: "rock_small",
       x: 3,
       y: 6
+    },
+    {
+      kind: "sign",
+      x: 28,
+      y: 17,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -1324,7 +1330,7 @@ export const openfield: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The track west"
+      label: "The track to Ninebridge"
     },
     {
       x: 63,
@@ -1334,7 +1340,7 @@ export const openfield: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The track east"
+      label: "The track on, to the city"
     }
   ],
   talk: {
@@ -1385,6 +1391,10 @@ export const openfield: MapDef = {
     of_hall_table: {
       dialogue: "d_ln_table",
       name: "The long table"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_openfield",
+      name: "The kitchen board"
     }
   },
   containers: {
@@ -1787,6 +1797,73 @@ export const openfield: MapDef = {
               flag: "a3_unwritten",
               eq: "with_you"
             }
+          },
+          {
+            not: {
+              any: [
+                {
+                  all: [
+                    {
+                      flag: "a3_open"
+                    },
+                    {
+                      hour: {
+                        from: 21,
+                        to: 4
+                      }
+                    },
+                    {
+                      any: [
+                        {
+                          not: {
+                            flag: "a3_unwritten"
+                          }
+                        },
+                        {
+                          all: [
+                            {
+                              flag: "a3_unwritten",
+                              eq: "burning"
+                            },
+                            {
+                              not: {
+                                event: "a3_burning"
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      not: {
+                        any: [
+                          {
+                            flag: "a3_c9",
+                            eq: "opened"
+                          },
+                          {
+                            flag: "a3_c9",
+                            eq: "relocated"
+                          }
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  all: [
+                    {
+                      flag: "a3_uw_fight"
+                    },
+                    {
+                      not: {
+                        flag: "a3_unwritten"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
           }
         ]
       }
@@ -1831,18 +1908,27 @@ export const openfield: MapDef = {
       y: 9,
       facing: 2,
       if: {
-        not: {
-          any: [
-            {
-              flag: "ln_people",
-              eq: "removed"
-            },
-            {
-              flag: "ln_people",
-              eq: "relocated"
+        all: [
+          {
+            not: {
+              any: [
+                {
+                  flag: "ln_people",
+                  eq: "removed"
+                },
+                {
+                  flag: "ln_people",
+                  eq: "relocated"
+                }
+              ]
             }
-          ]
-        }
+          },
+          {
+            not: {
+              flag: "of_tobias_gone"
+            }
+          }
+        ]
       }
     },
     {
@@ -2306,6 +2392,32 @@ export const openfield: MapDef = {
             not: {
               flag: "rc_kettle_fight"
             }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "rc_kettle_run"
+                },
+                {
+                  not: {
+                    flag: "rc_bandits"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              flag: "rc_chela",
+              eq: "off"
+            }
+          },
+          {
+            not: {
+              flag: "rc_chela",
+              eq: "stocks"
+            }
           }
         ]
       }
@@ -2473,6 +2585,70 @@ export const openfield: MapDef = {
       if: {
         all: [
           {
+            all: [
+              {
+                flag: "ln_called"
+              },
+              {
+                not: {
+                  flag: "ln_done"
+                }
+              }
+            ]
+          },
+          {
+            flag: "ln_calla",
+            eq: "freed"
+          },
+          {
+            not: {
+              any: [
+                {
+                  flag: "ln_openfield",
+                  eq: "evicted"
+                },
+                {
+                  flag: "ln_openfield",
+                  eq: "guild"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sh_05",
+      id: "npc_sh_05_of",
+      x: 33,
+      y: 16,
+      facing: 2,
+      schedule: [
+        {
+          from: 22,
+          to: 5,
+          spot: "hall_door",
+          activity: "sleep"
+        }
+      ],
+      dialogue: "d_ln_calla",
+      if: {
+        all: [
+          {
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                }
+              ]
+            }
+          },
+          {
             flag: "ln_calla",
             eq: "freed"
           },
@@ -2548,7 +2724,7 @@ export const openfield: MapDef = {
       y: 24,
       w: 6,
       h: 8,
-      text: "Openfield, from the east: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.",
+      text: "Openfield, from the city side: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.",
       effects: [
         {
           learn: "seen_openfield"
@@ -2804,13 +2980,13 @@ export const openfield: MapDef = {
                   {
                     all: [
                       {
-                        dead: "npc_ln_r1"
+                        out: "npc_ln_r1"
                       },
                       {
-                        dead: "npc_ln_r2"
+                        out: "npc_ln_r2"
                       },
                       {
-                        dead: "npc_ln_r3"
+                        out: "npc_ln_r3"
                       }
                     ]
                   }
@@ -2824,13 +3000,13 @@ export const openfield: MapDef = {
                   {
                     all: [
                       {
-                        dead: "npc_ln_w1"
+                        out: "npc_ln_w1"
                       },
                       {
-                        dead: "npc_ln_w2"
+                        out: "npc_ln_w2"
                       },
                       {
-                        dead: "npc_ln_w3"
+                        out: "npc_ln_w3"
                       }
                     ]
                   }
@@ -3015,10 +3191,11 @@ export const openfield: MapDef = {
         to: 19
       },
       barks: [
-        "Every third row. We pull it and it comes back.",
-        "The sky keeps no books.",
-        "Don't drink from the north trough; the Elder says.",
-        "Sing or don't. The soil doesn't mind."
+        "Mind your feet. There's glass.",
+        "More for the bucket.",
+        "Sing or don't. The beans don't mind.",
+        "Who's got the good hoe?",
+        "It'll be cooler in an hour."
       ]
     },
     {
@@ -3049,9 +3226,10 @@ export const openfield: MapDef = {
         to: 20
       },
       barks: [
-        "Are you from the bridge? Did you see the planks?",
-        "Petra says don't talk to strangers. You're a stranger.",
-        "I can sing the whole sky-song. All of it."
+        "I can see the planks from here!",
+        "You're standing on a bean.",
+        "I counted nine lizards.",
+        "It's my go with the bucket!"
       ]
     },
     {
@@ -3072,8 +3250,10 @@ export const openfield: MapDef = {
         "camp_fire"
       ],
       barks: [
-        "They feed us first. First! Nobody ever fed us first.",
-        "Came from the Sump. Don't go to the Sump."
+        "They fed us first. First!",
+        "Is that bread?",
+        "I could sleep standing up.",
+        "Take your boots off. Nobody'll take them."
       ]
     }
   ],

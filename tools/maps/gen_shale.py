@@ -7,6 +7,7 @@ the overpass) and east (to Dry Wells and the Tollhouse).
     python3 tools/maps/gen_shale.py
 """
 import json, os, re
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W, H = 64, 52
@@ -82,13 +83,15 @@ def alive(npc):
     return {'not': {'dead': npc}}
 def ada(v):
     return {'flag': 'ks_ada', 'eq': v}
+def forty(v):
+    return {'flag': 'a3_forty', 'eq': v}
 def shale_is(v):
     return {'flag': 'a3_shale', 'eq': v}
 # the buyout open: Act 3, Ada and Pike alive, nothing settled (the guild's two hands keep the sheriff's door)
-RIDE = {'all': [A3, {'not': {'flag': 'ks_ada'}}, alive('npc_sh_01'), alive('npc_sh_04')]}
+RIDE = {'all': [A3, {'not': {'flag': 'ks_ada'}}, {'not': {'flag': 'a3_shale'}}, alive('npc_sh_01'), alive('npc_sh_04')]}
 # the hands drawn on, and the street not yet told how it ended (Ada is out in the street, not at her desk)
 FIGHTING = {'all': [{'flag': 'a3_sh_fight'}, {'not': {'flag': 'a3_sh_after'}}]}
-HANDS_DOWN = {'all': [{'dead': 'npc_a3_g7'}, {'dead': 'npc_a3_g8'}]}
+HANDS_DOWN = {'all': [{'out': 'npc_a3_g7'}, {'out': 'npc_a3_g8'}]}
 A3_ARRIVE = 'Shale again. The pumps, the saloon, the flag that was a sheet once; and two guild hands at the sheriff\'s door, standing the way people stand who are paid by the day, and a new paper nailed over the old ones.'
 A3_DUE = [{'set': 'a3_buyout'}, {'quest': 'q_a3_ride', 'start': True}]
 
@@ -227,23 +230,31 @@ shale = {
         {'def': 'npc_sh_03', 'x': 12, 'y': 14, 'facing': 2, 'if': NOT_A3}, {'def': 'npc_sh_10', 'x': 14, 'y': 14, 'facing': 2}, {'def': 'npc_sh_06', 'x': 6, 'y': 23, 'facing': 1},
         {'def': 'npc_sh_04', 'x': 46, 'y': 33, 'facing': 0, 'if': NOT_A3}, {'def': 'npc_sh_05', 'x': 13, 'y': 35, 'facing': 2, 'if': CALLA_HOME}, {'def': 'npc_sh_08', 'x': 57, 'y': 17, 'facing': 2},
         {'def': 'npc_sh_09', 'x': 26, 'y': 9, 'facing': 2}, {'def': 'npc_sh_12', 'x': 30, 'y': 20, 'facing': 1}, {'def': 'npc_sh_13', 'x': 57, 'y': 34, 'facing': 0},
+        # off the Clover car (side quest q_a3_forty): here, or gone on from here
+        {'def': 'npc_sq_19', 'x': 56, 'y': 32, 'facing': 0, 'if': {'any': [forty('shale'), forty('stops')]}}, {'def': 'npc_sq_20', 'x': 7, 'y': 23, 'facing': 1, 'if': forty('shale')}, {'def': 'npc_sq_20', 'id': 'hollo_post', 'x': 59, 'y': 31, 'facing': 0, 'if': forty('stops')},
+        # a wedding at Exit Fourteen (side quest q_a3_table)
+        {'def': 'npc_sq_27', 'x': 22, 'y': 22, 'facing': 2, 'if': A3},
         # the Choir tent's cots (q_a1_tents): they stay on them until seen to; the girl is gone if reported
         {'def': 'npc_sh_20', 'x': 11, 'y': 36, 'facing': 2}, {'def': 'npc_sh_21', 'x': 14, 'y': 36, 'facing': 2, 'if': {'not': {'knows': 'pip_reported'}}}, {'def': 'npc_sh_22', 'x': 12, 'y': 38, 'facing': 2},
         {'def': 'npc_sh_14', 'x': 12, 'y': 25, 'facing': 1}, {'def': 'npc_sh_07', 'x': 16, 'y': 18, 'facing': 0, 'if': {'flag': 'teo_freed'}},
-        {'def': 'npc_sh_17', 'x': 43, 'y': 6, 'facing': 2, 'if': {'all': [{'flag': 'drills_started'}, {'not': {'flag': 'ilya_gone'}}, {'not': {'flag': 'ilya_recruited'}}]}},
+        {'def': 'npc_sh_17', 'x': 43, 'y': 6, 'facing': 2, 'if': {'all': [{'flag': 'drills_started'}, {'not': {'flag': 'ilya_recruited'}}]}},
+        # Linnet, if the player brought her: Mags has given her an apron
+        {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_shale', 'x': 14, 'y': 16, 'facing': 2, 'schedule': [{'from': 0, 'to': 8, 'spot': 'home_b', 'activity': 'sleep'}], 'dialogue': 'd_kn_linnet_shale', 'if': {'all': [NOT_A3, {'flag': 'c9_left'}, {'flag': 'kn_linnet_to_shale'}]}},
         # Tamsin, out of the Cistern (U8): at Mags's while she is out and not on the road with the player. (B6j) Not once she has
         # gone to stand in the Cistern's door at Knock (tam_left = door), or died in it.
         {'def': 'npc_c9_03', 'x': 17, 'y': 16, 'facing': 2, 'schedule': [], 'if': {'all': [{'any': [{'knows': 'tamsin_replied'}, {'flag': 'tam_out'}]}, {'not': {'inParty': 'npc_c9_03'}}, {'not': {'flag': 'tam_home'}},
-                                                                                       {'not': {'flag': 'tam_left', 'eq': 'door'}}, {'not': {'flag': 'a3_tamsin_dead'}}]}},
+                                                                                       {'not': {'flag': 'tam_left', 'eq': 'door'}}, {'not': {'flag': 'a3_tamsin_dead'}},
+                                                                                       # with the others at the Spire's close
+                                                                                       {'not': {'all': [{'flag': 'a3_summoned'}, {'flag': 'tam_joined'}, {'not': {'flag': 'tam_left'}}, {'not': {'flag': 'tam_broken'}}]}}]}},
         {'def': 'npc_rd_02', 'id': 'tribute_vasha', 'x': 32, 'y': 22, 'facing': 2, 'dialogue': 'd_tribute', 'schedule': [], 'if': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}},
         {'def': 'npc_rd_t1', 'id': 'tribute_t1', 'x': 30, 'y': 23, 'facing': 2, 'if': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}},
         {'def': 'npc_rd_t2', 'id': 'tribute_t2', 'x': 34, 'y': 23, 'facing': 2, 'if': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}},
         {'def': 'npc_rd_t3', 'id': 'tribute_t3', 'x': 33, 'y': 24, 'facing': 2, 'if': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}},
-        {'def': 'npc_rd_t4', 'id': 'tribute_t4', 'x': 31, 'y': 24, 'facing': 2, 'if': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}}, {'def': 'npc_sh_15', 'x': 34, 'y': 21, 'facing': 3}, {'def': 'npc_sh_16', 'x': 50, 'y': 25, 'facing': 3},
+        {'def': 'npc_rd_t4', 'id': 'tribute_t4', 'x': 31, 'y': 24, 'facing': 2, 'if': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}}, {'def': 'npc_sh_15', 'x': 34, 'y': 21, 'facing': 3, 'if': {'not': {'flag': 'a3_table', 'eq': 'away'}}}, {'def': 'npc_sh_16', 'x': 50, 'y': 25, 'facing': 3},
         # Act 3 (B6e): Ada at her desk while she is sheriff (out in the street while the guild's hands are fought); on her step,
         # a pensioner, if she signed and the guild holds the town; gone west if the Dogs took it or it is emptying
         {'def': 'npc_sh_01', 'id': 'npc_sh_01_a3', 'x': 45, 'y': 16, 'facing': 2, 'dialogue': 'd_a3_ada', 'if': {'all': [A3, alive('npc_sh_01'), {'not': ada('dead')}, {'not': ada('resigns')}, {'not': FIGHTING}]}},
-        {'def': 'npc_sh_01', 'id': 'npc_sh_01_step', 'x': 42, 'y': 22, 'facing': 2, 'dialogue': 'd_a3_ada', 'schedule': [{'from': 7, 'to': 19, 'spot': 'office_step', 'activity': 'idle'}, {'from': 19, 'to': 23, 'spot': 'saloon_table', 'activity': 'drink'}, {'from': 23, 'to': 7, 'spot': 'home_e', 'activity': 'sleep'}], 'if': {'all': [ada('resigns'), shale_is('company'), alive('npc_sh_01')]}},
+        {'def': 'npc_sh_01', 'id': 'npc_sh_01_step', 'x': 42, 'y': 22, 'facing': 2, 'dialogue': 'd_a3_ada', 'schedule': [{'from': 7, 'to': 19, 'spot': 'office_step', 'activity': 'idle'}, {'from': 19, 'to': 23, 'spot': 'saloon_table', 'activity': 'drink'}, {'from': 23, 'to': 7, 'spot': 'home_e', 'activity': 'sleep'}], 'if': {'all': [A3, ada('resigns'), shale_is('company'), alive('npc_sh_01')]}},
         {'def': 'npc_sh_02', 'id': 'npc_sh_02_a3', 'x': 43, 'y': 18, 'facing': 1, 'dialogue': 'd_a3_jonah', 'if': {'all': [A3, {'not': {'flag': 'jonah_dead'}}, alive('npc_sh_02'), {'not': shale_is('abandoned')}]}},
         {'def': 'npc_sh_11', 'id': 'npc_sh_11_a3', 'x': 40, 'y': 7, 'facing': 2, 'dialogue': 'd_a3_militia', 'if': {'all': [A3, alive('npc_sh_11'), {'not': shale_is('abandoned')}]}},
         {'def': 'npc_sh_03', 'id': 'npc_sh_03_a3', 'x': 12, 'y': 14, 'facing': 2, 'dialogue': 'd_a3_mags', 'if': {'all': [A3, alive('npc_sh_03')]}},
@@ -268,17 +279,17 @@ shale = {
         {'id': 'a3_street_after', 'x': 24, 'y': 17, 'w': 32, 'h': 12, 'once': False, 'if': {'all': [{'flag': 'a3_sh_fight'}, {'not': {'flag': 'a3_sh_after'}}, {'not': {'flag': 'ks_ada'}}, HANDS_DOWN]}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_street', 'name': 'Shale'}}]},
     ],
     'extras': [
-        {'count': 7, 'roles': ['settler', 'settler', 'labourer', 'trader', 'drifter'], 'life': 'hard', 'area': {'x': 26, 'y': 14, 'w': 16, 'h': 12}, 'hours': {'from': 7, 'to': 19}},
-        {'count': 2, 'roles': ['settler'], 'ages': [11, 15], 'area': {'x': 28, 'y': 16, 'w': 12, 'h': 8}, 'hours': {'from': 8, 'to': 18}, 'barks': ['Race you to the pumps!', 'Mam says the Dogs eat kids.', 'Did you see the kite?']},
-        {'count': 2, 'roles': ['pilgrim'], 'area': {'x': 10, 'y': 33, 'w': 8, 'h': 7}, 'hours': {'from': 6, 'to': 21}},
-        {'count': 3, 'roles': ['settler', 'labourer', 'drifter'], 'life': 'hard', 'area': {'x': 12, 'y': 13, 'w': 8, 'h': 8}, 'hours': {'from': 17, 'to': 2}, 'barks': ['Mags waters it. Everyone knows.', 'One more and then home.']},
+        {'count': 7, 'roles': ['settler', 'settler', 'labourer', 'trader', 'drifter'], 'life': 'hard', 'area': {'x': 26, 'y': 14, 'w': 16, 'h': 12}, 'hours': {'from': 7, 'to': 19}, 'barks': ['Mind the trough!', "That wind's getting up.", "Who's left this gate?", "Leather, and it's drying already.", 'Morning. If you can call it that.']},
+        {'count': 2, 'roles': ['settler'], 'ages': [11, 15], 'area': {'x': 28, 'y': 16, 'w': 12, 'h': 8}, 'hours': {'from': 8, 'to': 18}, 'barks': ['Race you to the pumps!', 'Did you see the kite?', "That's my stick!", 'Mam said five more minutes.']},
+        {'count': 2, 'roles': ['pilgrim'], 'area': {'x': 10, 'y': 33, 'w': 8, 'h': 7}, 'hours': {'from': 6, 'to': 21}, 'barks': ["Look up. It's all still there.", 'The sky keeps no books.', "There's soup, if anybody wants it.", 'Mind how you go, friend.']},
+        {'count': 3, 'roles': ['settler', 'labourer', 'drifter'], 'life': 'hard', 'area': {'x': 12, 'y': 13, 'w': 8, 'h': 8}, 'hours': {'from': 17, 'to': 2}, 'barks': ['One more, and then home.', 'He never said that. Did he?', 'Whose round is it?', "It's not the drink, it's the walk."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc8ae86', 'fogDensity': 0.016, 'dust': 0.8, 'grade': 0.7, 'mood': 'bustling', 'sound': 'wind'},
 }
 
 HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated by tools/maps/gen_shale.py — edit the generator, then re-run it.\n"
 # the committed map writes the room's ownership on one line (hand-set when the locker became the room's); keep it so
-out = ts(shale).replace('yoursIf: {\n        flag: "shale_room"\n      }', 'yoursIf: { flag: "shale_room" }')
+out = ts(placed(shale)).replace('yoursIf: {\n        flag: "shale_room"\n      }', 'yoursIf: { flag: "shale_room" }')
 with open(os.path.join(ROOT, 'src', 'content', 'maps', 'shale.ts'), 'w') as f:
     f.write(f"{HEADER}export const shale: MapDef = {out};\n")
 print('shale', W, 'x', H)

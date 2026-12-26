@@ -1,6 +1,7 @@
 import type { DialogueDef, NodeDef, OptionDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { WORLD_MAP } from '../world/map';
+import { payFirst } from './first';
 
 /**
  * The Rail Corridor (B5a): the Line as transport and the corridor's roads. Every stop's ticket point is one service tree
@@ -28,6 +29,9 @@ export const IN = (who: string): Cond => ({ inParty: who });
 export const KETTLE_OPEN: Cond = { not: { flag: 'rc_bandits' } };
 export const BANDITS = (v: string): Cond => ({ flag: 'rc_bandits', eq: v });
 /** The guild pays the halts again (pilot working or the deal at Four Ways). */
+/** The fight at Kettle is over and they are alive after it: they gave up, or were let go, or got away. */
+export const SPARED = (id: string): Cond => ({ all: [{ flag: 'rc_kettle_fight' }, { out: id }, { not: { dead: id } }] });
+export const CHELA_SPARED: Cond = SPARED('npc_rc_02'), ABE_SPARED: Cond = SPARED('npc_rc_03');
 export const HALTS_PAID: Cond = { flag: 'rc_halts', eq: 'paid' };
 /** West Halt trusts the player: the twelve helped, or the halts paid again, or the keeper's word. */
 export const HW_TRUST: Cond = { any: [{ flag: 'rc_hw_trust' }, HALTS_PAID] };
@@ -124,7 +128,7 @@ export const d_rc_board_fw = lineBoard('d_rc_board_fw', 'junction', 'npc_rc_06',
     { if: { not: { knows: 'rc_line_board' } }, text: 'A window in the ticket hall with a brass grille, and behind it a young woman with a card punch, a book of blank toll cards and a pencil. "The Line." She looks at your face the way a clerk looks at a form, and draws it on a card in four quick lines: the guild puts a likeness on every card. "Seven o\'clock both ways. Twenty-five a leg. The guild sets it, not me."' },
     ...FARE_LINE,
   ],
-  'Yetunde Ajayi, behind the grille, with the punch.',
+  'Yetunde Ajayi, behind the grille.',
   [
     { id: 'fw.gossip', text: 'Who robs the trains at Kettle?', if: { not: { seen: 'fw.gossip' } }, next: 'gossip' },
     { id: 'fw.card', text: 'Why a face on a ticket?', if: { not: { seen: 'fw.card' } }, next: 'card' },
@@ -158,8 +162,8 @@ export const d_rc_board_yd = lineBoard('d_rc_board_yd', 'depot', 'narrator',
       text: 'The driver looks you over from the cab step. "A pair of hands that can read a gauge, or a pair of eyes and a rifle for the cuttings. Either rides free. Neither rides if it\'s useless."',
       again: '"Gauges or a rifle."',
       options: [
-        { id: 'yd.foot.gauges', text: '(Read the gauges for him.)', check: { skill: 'mechanics', dc: 35 }, effects: [{ set: 'rc_free_ride' }, { xp: 20 }], next: 'foot_ok', fail: 'foot_no' },
-        { id: 'yd.foot.rifle', text: '(Ride as his eyes at the cuttings.)', check: { skill: 'firearms', dc: 35 }, effects: [{ set: 'rc_free_ride' }, { xp: 20 }], next: 'foot_ok', fail: 'foot_no' },
+        ...payFirst({ id: 'yd.foot.gauges', text: '(Read the gauges for him.)', check: { skill: 'mechanics', dc: 35 }, effects: [{ set: 'rc_free_ride' }], next: 'foot_ok', fail: 'foot_no' }, [{ xp: 20 }], 'rc_footplate_done'),
+        ...payFirst({ id: 'yd.foot.rifle', text: '(Ride as his eyes at the cuttings.)', check: { skill: 'firearms', dc: 35 }, effects: [{ set: 'rc_free_ride' }], next: 'foot_ok', fail: 'foot_no' }, [{ xp: 20 }], 'rc_footplate_done'),
         { text: 'Never mind.', next: 'board' },
       ],
     },
@@ -246,13 +250,16 @@ export const d_rc_handcar: DialogueDef = {
 // ---------------------------------------------------------------- the corridor's roads
 
 const on: OptionDef = { text: '(Go on.)', exit: true };
-/** Opening fire on West Halt's watch (at Kettle, or on the road): the band broken, as the guild wants. */
+/**
+ * Opening fire on West Halt's watch (at Kettle, or on the road): the band broken, as the guild wants. Who of them lives is told by
+ * the fight itself (`dead` and `out` of their ids): whoever gave up is home at West Halt afterwards (d_rc_chela, d_rc_abe).
+ */
 export const AMBUSH = (where: string): Effect[] => [
   { set: 'rc_kettle_fight' }, { set: 'rc_bandits', value: 'ambush' }, { set: 'rc_line', value: 'guild' }, { set: 'rc_halts', value: 'starving' },
-  { set: 'rc_chela', value: 'dead' }, { set: 'rc_abe', value: 'dead' }, { set: 'rc_watch_gone' },
+  { set: 'rc_watch_gone' },
   { rep: { faction: 'tollmen', respect: 10 } }, A(ASH, -10), A(TAMSIN, -5), A(ILYA, 3),
-  { decision: { id: 'rc_bandits', text: `You opened fire on West Halt's watch ${where}. Chela Ortega and Abe Mutasa did not go home. The guild owes you its bounty.` } },
-  { news: { tag: 'rc_ambush', text: 'the band that stopped trains at Kettle was shot to pieces on the Line; it was West Halt\'s own watch', valence: -2, size: 7, at: 'west_halt' } },
+  { decision: { id: 'rc_bandits', text: `I opened fire on West Halt's watch ${where}, and the band is broken. The guild owes me its bounty.` } },
+  { news: { tag: 'rc_ambush', text: 'somebody broke the band that stopped trains at Kettle; the guild says it will pay whoever comes to say so', valence: -2, size: 7, at: 'west_halt' } },
   { event: 'combat' },
 ];
 

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Npc;
 using SecondFace.Core.State;
@@ -180,8 +181,13 @@ namespace SecondFace.Core.World
         {
             if (npc == null) return 0;
             if (g.Npcs.TryGetValue(npc.Id, out var save) && save.Inventory != null) return save.Inventory.Tolls;
-            return npc.Tolls ?? 0;
+            // (given as their purse, or counted among what they carry: NpcStats.Build puts both in the one)
+            return (npc.Tolls ?? 0) + npc.InventoryItems.Where(i => i.id == "tolls").Sum(i => i.n);
         }
+
+        /// <summary>Whether anything says what is in their purse: the save, or the content (nothing in it counts).</summary>
+        public static bool HasPurse(GameState g, NpcDef npc) =>
+            npc != null && (npc.Tolls != null || npc.InventoryItems.Any(i => i.id == "tolls") || g.Npcs.TryGetValue(npc.Id, out var save) && save.Inventory != null);
 
         /// <summary>Their purse, made theirs in the save (from what the content gives them) when it changes first.</summary>
         private static Inventory.Inventory PurseOf(GameState g, NpcDef npc)
@@ -209,6 +215,15 @@ namespace SecondFace.Core.World
             g.Pc.Inventory.Tolls -= terms.Stake;
             PurseOf(g, npc).Tolls -= terms.Stake;
             return true;
+        }
+
+        /// <summary>The stakes go back to both: a game that will never be decided (saved while it was played, and a game taken up again
+        /// has no table open).</summary>
+        public static void GiveBack(GameState g, NpcDef npc, DustTerms terms)
+        {
+            if (terms.Prize != null || terms.Stake <= 0) return;
+            g.Pc.Inventory.Tolls += terms.Stake;
+            if (npc != null) PurseOf(g, npc).Tolls += terms.Stake;
         }
 
         /// <summary>The game is decided: the pot to the winner (or the prize's effects), and the count of games and wins.

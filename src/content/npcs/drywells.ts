@@ -38,7 +38,7 @@ export const DRYWELLS_NPCS: NpcDef[] = [
   {
     id: 'npc_dw_06', name: 'Guild Engineer Takumi', look: { seed: 6106, frame: 'broad', age: 41, ancestry: 'east_asian', over: { hair: { style: 'cut_sidepart', color: 0x1a1410 } } }, role: 'tech',
     level: 4, team: 'tollmen', faction: 'tollmen', settlement: 'drywells', courage: 30, dialogue: 'd_dw_clerk', attrs: { wits: 8 }, skills: { science: 50, mechanics: 40 }, tolls: 20,
-    equip: ['w_pistol9'], schedule: [],
+    equip: ['w_pistol9'], inventory: [['a_9mm', 8]], schedule: [],
     barks: ['By the measure.', 'Allocation is posted. Reliability is not negotiable.', 'The guild thanks you for your custom.'],
   },
 ];

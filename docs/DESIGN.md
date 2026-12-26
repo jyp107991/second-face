@@ -218,15 +218,29 @@ change dialogue and give a small bonus with a cost; the player can see what is b
   (e.g. Security 50: salvage parts from disarmed traps; Security 100: re-arm traps against enemies).
   These reward specialization without spending perk picks.
 - Perk requirements combine level + attribute or skill, so builds open different perk menus.
+- **What a level gives is chosen on the character's page** (a tap on one's portrait): points go in and come back out, a
+  perk is taken or put back, until the page is closed; closing keeps it. The portrait carries a mark while there is
+  something to choose. Perks within reach are listed first; the others say what they still ask for.
 
 ### 3.5 Derived stats
 HP = 15 + 2×Brawn + 3×Grit + (Grit/2 per level); AP = 5 + Reflex/2; Carry = 25 + 15×Brawn (kg);
 Initiative = 2×Senses + Reflex; Crit% = Fortune; Heal rate; Resistances (rad, poison, fire, physical DR/DT).
 
 ### 3.6 Progression curve (60 h single playthrough)
-XP to level n = 750 × n × (n−1) / 2 (soft curve). Targets: level 5 by end of Chapter One (~4–5 h),
-level 12 mid-Act 1 end, level 20 end Act 2, level 26–30 at the finale. Kill XP is low; quest/discovery/
-check XP is high (non-combat builds level at the same pace). Passing a check gives XP once per check.
+XP to level n = 130 × n × (n−1) / 2 (soft curve; `Rules.XpStep`). Targets: level 5 by end of Chapter One (~4–5 h),
+level 12 at Act 1's end, level 20 at Act 2's end, level 26–30 at the finale. The step is what the content pays, measured by playing
+the whole story sixteen times (`npm run pacing`: two stories of each reference build, one of the two quick to draw), not a wish:
+at the first step (750) the same stories ended at level 9–11. Without the roads' own work (jobs, ruins, meetings) they end at
+level 21–26. Kill XP is low; quest/discovery/check XP is high (non-combat builds level at the same pace). Passing a check gives
+XP once per check: 5, and one more for every 5 points of its difficulty.
+
+**How dangerous a place is** belongs to the place and never follows the player (`src/content/npcs/threat.ts`): each place has a
+level, those who can turn on the player are raised to it from what was written for them (their order within the place is kept),
+with the skill, the arms and the perks people need to last there, and rounds for every gun they carry. Coming back stronger to a
+place that once beat you is easy, and going somewhere too early is a real risk. Skill past 30 adds to damage on both sides (one
+per cent a point, seven tenths more at 100), so that fights between seasoned people stay about as long as early ones. `npm run
+fights` plays every story fight with a party of the level at which the player gets there, and asserts the band: nothing a party
+cannot win, no stalemates, and the late world's larger fights costing 12–45% of the party's health.
 
 ### 3.7 Checks
 - **Dialogue / scene checks:** deterministic: `value ≥ DC` passes. Shown as `[Speech 50]`, green when met,
@@ -280,6 +294,14 @@ goods is always possible (value-matched).
   | End Act 1 | 800–1,500 | First real gun or armour upgrade |
   | Mid Act 2 | 2,000–4,000 | Choices between upgrades |
   | Act 3 | 5,000–9,000 | Comfortable, never "infinite" |
+- **What the fallen give**: the weapon they fought with, worn by the fight (15 to 45% condition, by the region's tier), what was
+  still loaded in it, up to half a magazine, at most one of what they threw, their Tolls (small change where the content gives
+  none) and what else they carried; never their clothes. Whoever gives up lays the same weapon down (Core `Fallen`).
+- **What the boards pay** (Tolls lodged, `BANDS` in `src/content/jobs/boards.ts`): the Sallow 25–55, the Glass Flats 40–95, the Rail
+  Corridor 70–170, the Drowned Shore 75–180, Meridian 120–280, the Northern Wet 70–170, the Teeth 95–230; written in fives, from
+  100 in tens. Until 2026-12-23 the simulation counted loot the game did not give (all the fallen wore and carried, at 45 to 85%):
+  without it three of the four points above were missed, and the boards were raised to meet them. The margin at Mid Act 2 is
+  thin: a player who takes a third fewer papers, or never sells a weapon, falls under it (`docs/qa/economy.txt`, last lines).
 - **No level-scaled loot.** Loot tables are tied to *location tier*, so exploring dangerous places early is
   a gamble with a real reward.
 - **Merchant cash is finite** and restocks every few days; each merchant buys only some categories.
@@ -350,6 +372,9 @@ NPC { id, name, role, faction, personality, appearance, schedule: ScheduleEntry[
 - Inter-companion relationships with conflict scenes; at low approval or broken red lines a companion
   can leave, steal, betray, or (high approval) intervene or sacrifice.
 - Up to 2 companions active (3 with high Presence perk).
+- They keep the player's level by themselves (never below their own), so whoever joined early is not left behind: the same
+  points and perks a level gives the player, put where their own hands go (`src/content/npcs/growth.ts`). Whoever waits
+  somewhere catches up on coming back.
 ### 7.5 Romance (opt-in)
 - Specific companions and a few NPCs are romanceable; orientation per character, written as people.
 - Progression through stages gated by approval + conversations + camp scenes; player must opt in

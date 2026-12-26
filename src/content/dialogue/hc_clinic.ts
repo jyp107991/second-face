@@ -23,7 +23,7 @@ const OUT_COMMON: Effect[] = [
 ];
 const FREED = (how: string): Effect[] => [
   { set: 'hc_clinic', value: 'freed' }, { set: 'hc_clinic_how', value: how },
-  { decision: { id: 'hc_clinic', text: how === 'force' ? 'You emptied Halcyon\'s service ward by force, out through the concourse past the Clean.' : `You woke the sleepers on Halcyon's floor nine and took them down the hill by ${how === 'freight' ? 'the freight at two' : 'the gardeners\' tunnel at dawn'}.` } },
+  { decision: { id: 'hc_clinic', text: how === 'force' ? 'I emptied Halcyon\'s service ward by force, out through the concourse past the greys.' : `I woke the sleepers on Halcyon's floor nine and took them down the hill by ${how === 'freight' ? 'the freight at two' : 'the gardeners\' tunnel at dawn'}.` } },
   ...OUT_COMMON,
 ];
 const CLOSED: Effect[] = [
@@ -32,7 +32,7 @@ const CLOSED: Effect[] = [
 const LEFT: Effect[] = [
   { set: 'hc_clinic', value: 'left' }, { set: 'hc_chart_open' }, { rep: { faction: 'concern', respect: 10 } },
   K(-15), T(-10), W(-10), S(-10), N(-5), O(-3),
-  { decision: { id: 'hc_clinic', text: 'You left Halcyon\'s service ward as it was, and took Dr Qadir\'s offer: your chart open on nine for life.' } },
+  { decision: { id: 'hc_clinic', text: 'I left Halcyon\'s service ward as it was, and took Dr Qadir\'s offer: my chart open on nine for life.' } },
 ];
 /** The same words twice: once carrying Joran Haber's boy down with the rest, once without him. */
 function out(id: string, text: string, effects: Effect[], next: string, when?: Cond): OptionDef[] {
@@ -200,22 +200,22 @@ export const d_hc_wardboard: DialogueDef = {
       options: [
         ...out('ward.freight', '(The freight at two. Mazur will be looking at his brake.)', FREED('freight'), 'gone_freight', { all: [MAZUR_OK, CAR_UP] }),
         ...out('ward.tunnel', '(Down the service stair to the sheds, and out with Kojo\'s line at dawn.)', FREED('tunnel'), 'gone_tunnel', { flag: 'hc_yaw_tunnel' }),
-        ...out('ward.force', '(Out through the concourse, now, all of you, and let the Clean try.)', [...FREED('force'), { set: 'hc_alarm' }], 'gone_force'),
+        ...out('ward.force', '(Out through the concourse, now, all of you, and let the greys try.)', [...FREED('force'), { set: 'hc_alarm' }], 'gone_force'),
         { text: '(Not yet. Keep them here a little longer.)', exit: true },
       ],
     },
     gone_freight: {
-      text: 'At two Abena takes them down the service stair in threes to the freight dock, in coats off the Clean\'s own hooks, and Mazur stands at his brake looking at his brake while the car fills with people instead of bags. It goes down without lamps. At Footgate the slope is waiting in the dark, because somebody told somebody, and the slope carries them up Cascade on its back.',
+      text: 'At two Abena takes them down the service stair in threes to the freight dock, in coats off the greys\' own hooks, and Mazur stands at his brake looking at his brake while the car fills with people instead of bags. It goes down without lamps. At Footgate the slope is waiting in the dark, because somebody told somebody, and the slope carries them up Cascade on its back.',
       again: 'The freight gone down, full.',
       options: [{ text: '(Leave the empty ward.)', exit: true }],
     },
     gone_tunnel: {
-      text: 'At five, down the service stair into the sheds in the gardeners\' own clothes, into the line going out instead of in, past two of the Clean who have looked at faces going in every morning for years and have never once counted the faces coming out. Kojo stands at the hatch with his apron off. At the bottom of the road the gardeners\' line takes them by the arms and walks them down to the Skirts in the first light, slowly, at the pace of the slowest.',
+      text: 'At five, down the service stair into the sheds in the gardeners\' own clothes, into the line going out instead of in, past two of the greys who have looked at faces going in every morning for years and have never once counted the faces coming out. Kojo stands at the hatch with his apron off. At the bottom of the road the gardeners\' line takes them by the arms and walks them down to the Skirts in the first light, slowly, at the pace of the slowest.',
       again: 'The tunnel, at dawn, going the wrong way.',
       options: [{ text: '(Leave the empty ward.)', exit: true }],
     },
     gone_force: {
-      text: 'Down the lift in loads, across the concourse in white sheets, barefoot on the white floor. The Clean at the arch see twenty people coming at them in hospital white and don\'t know whether to shoot, and in that moment the people are through. Then somebody gives the order, and the Clean remember what they are for.',
+      text: 'Down the lift in loads, across the concourse in white sheets, barefoot on the white floor. The greys at the arch see twenty people coming at them in hospital white and don\'t know whether to shoot, and in that moment the people are through. Then somebody gives the order, and the greys remember what they are for.',
       again: 'The concourse, and the shooting.',
       options: [{ text: '(Go.)', exit: true }],
     },
@@ -237,8 +237,8 @@ export const d_hc_qadir: DialogueDef = {
   start: [{ if: { flag: 'hc_clinic' }, node: 'after' }, { if: { flag: 'hc_qadir_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An office of real wood with a window on the gardens and a desk with nothing on it but a pen. The woman behind it is seventy and looks it, the only person on the hill who does: white hair pulled back, lines round the eyes, a doctor\'s plain hands. "Dr Qadir. You\'re the designate." She doesn\'t get up. "Nobody on this floor is dying. Please lower your voice, even when it\'s already low."',
-      again: 'Dr Qadir, at her empty desk.',
+      text: 'An office of real wood with a window on the gardens and a desk with nothing on it but a pen. The woman behind it is seventy and looks it, the only person on the hill who does: white hair pulled back, lines round the eyes, a doctor\'s plain hands. "Dr Qadir. You\'re the designate." She doesn\'t come round it. "Nobody on this floor is dying. Please lower your voice, even when it\'s already low."',
+      again: 'Dr Qadir, by her empty desk.',
       effects: [{ set: 'hc_qadir_met' }, { quest: 'q_hc_clinic', start: true }],
       passives: [{ if: { flag: 'hs_lisle_favour' }, label: 'Lisle', text: '"Teodora Lisle says you were reasonable about her Weighhouse," Dr Qadir adds. "She has never been up. She writes to me every season. She has no idea what she writes to."' }],
       options: [
@@ -248,7 +248,7 @@ export const d_hc_qadir: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: { knows: 'hc_qadir_case' }, text: 'Dr Qadir looks up from nothing. "Yes?" She has been waiting for you to come back since you left.' }, { text: '"Yes?" Dr Qadir, at her empty desk.' }],
+      text: [{ if: { knows: 'hc_qadir_case' }, text: 'Dr Qadir looks up from nothing. "Yes?" She has been waiting for you to come back since you left.' }, { text: '"Yes?" Dr Qadir, by her empty desk.' }],
       again: 'Dr Qadir, waiting.',
       options: [
         { id: 'qadir.floor2', text: 'What is this floor?', if: { not: { seen: 'qadir.floor' } }, next: 'floor' },
@@ -270,8 +270,8 @@ export const d_hc_qadir: DialogueDef = {
     },
     case: {
       text: [
-        { if: EXPOSED, text: '"Sit." She does not lower her own voice; she has never needed to. "Service is what the contract says: the debtor discharges the paper in full, in kind. The Weighhouse sends me people whose paper has crossed the line, people who would be dead of the cough by forty on your slope, or under a fall, or on the Clean\'s cart in the morning. I keep them warm, fed through a line, asleep. They feel nothing; I see to that myself. And I draw on them slowly, as the Board needs. A kidney this season, an eye the next, marrow, skin, a lobe of liver, until there is nothing left worth keeping alive, and then I let them go and the Window sends the boots home." She folds her plain hands. "A body is a bank, designate. We draw on it slowly. One healthy debtor keeps a member of the Board for four years, five. Your Skirts stopped weighing this season. So I drew harder on what I had. That is not cruelty either. That is arithmetic with a shortage in it."' },
-        { text: '"Sit." She does not lower her own voice; she has never needed to. "Service is what the contract says: the debtor discharges the paper in full, in kind. The Weighhouse sends me people whose paper has crossed the line, people who would be dead of the cough by forty on your slope, or under a fall, or on the Clean\'s cart in the morning. I keep them warm, fed through a line, asleep. They feel nothing; I see to that myself. And I draw on them slowly, as the Board needs. A kidney this season, an eye the next, marrow, skin, a lobe of liver, until there is nothing left worth keeping alive, and then I let them go and the Window sends the boots home." She folds her plain hands. "A body is a bank, designate. We draw on it slowly. One healthy debtor keeps a member of the Board for four years, five."' },
+        { if: EXPOSED, text: '"Sit." She does not lower her own voice; she has never needed to. "Service is what the contract says: the debtor discharges the paper in full, in kind. The Weighhouse sends me people whose paper has crossed the line, people who would be dead of the cough by forty on your slope, or under a fall, or on the greys\' cart in the morning. I keep them warm, fed through a line, asleep. They feel nothing; I see to that myself. And I draw on them slowly, as the Board needs. A kidney this season, an eye the next, marrow, skin, a lobe of liver, until there is nothing left worth keeping alive, and then I let them go and the pay office sends the boots home." She folds her plain hands. "A body is a bank, designate. We draw on it slowly. One healthy debtor keeps a member of the Board for four years, five. Your Skirts stopped weighing this season. So I drew harder on what I had. That is not cruelty either. That is arithmetic with a shortage in it."' },
+        { text: '"Sit." She does not lower her own voice; she has never needed to. "Service is what the contract says: the debtor discharges the paper in full, in kind. The Weighhouse sends me people whose paper has crossed the line, people who would be dead of the cough by forty on your slope, or under a fall, or on the greys\' cart in the morning. I keep them warm, fed through a line, asleep. They feel nothing; I see to that myself. And I draw on them slowly, as the Board needs. A kidney this season, an eye the next, marrow, skin, a lobe of liver, until there is nothing left worth keeping alive, and then I let them go and the pay office sends the boots home." She folds her plain hands. "A body is a bank, designate. We draw on it slowly. One healthy debtor keeps a member of the Board for four years, five."' },
       ],
       again: '"A body is a bank. We draw on it slowly."',
       effects: [{ learn: 'hc_qadir_case' }],
@@ -294,7 +294,7 @@ export const d_hc_qadir: DialogueDef = {
     dawit: {
       text: [
         { if: EXPOSED, text: '"9-1182." She doesn\'t look anything up. "Concluded, three weeks ago. A good man: a strong heart, clean kidneys, no cough yet. When your Skirts shut the Weighhouse I was short at once, and I had renewals booked. So I drew on him to the end, all at once, instead of over five years." She meets your eyes. "You did that as much as I did. I want you to know I know that. It doesn\'t help either of us."' },
-        { text: '"9-1182. Bed seven. Two seasons." She doesn\'t look anything up. "A kidney and an eye so far. A strong heart; I haven\'t touched it. His wife writes to the Window every week asking for him back. The Window writes back that he is in service." She meets your eyes. "He is. Go and see him, if you like. He hums. The nurses like it."' },
+        { text: '"9-1182. Bed seven. Two seasons." She doesn\'t look anything up. "A kidney and an eye so far. A strong heart; I haven\'t touched it. His wife writes to the pay office every week asking for him back. The pay office writes back that he is in service." She meets your eyes. "He is. Go and see him, if you like. He hums. The nurses like it."' },
       ],
       again: '"9-1182."',
       effects: [{ learn: 'hc_qadir_dawit' }],
@@ -331,7 +331,7 @@ export const d_hc_qadir: DialogueDef = {
       ],
     },
     closed: {
-      text: 'She listens to all of it without moving. When you have finished she is quiet for a long time. Then she takes the pen and a sheet of the floor\'s paper and writes, in the same neat hand as the board: SERVICE WARD CLOSED. SLEEPERS TO BE WOKEN AND DISCHARGED TO THE SLOPE. Q. "I have known for some years that the answer was wrong," she says. "I kept doing the sum because I had not been made to stop. The cold store keeps what it has. From now on we take from the dead and the willing, and the Board learns what a short season is." She stands; her knees hurt; she does not let it show. "Abena. Wake them. Slowly. I\'ll answer for it." And to you: "They will review me. I am seventy. Let them."',
+      text: 'She listens to all of it without moving. When you have finished she is quiet for a long time. Then she takes the pen and a sheet of the floor\'s paper and writes, in the same neat hand as the board: SERVICE WARD CLOSED. SLEEPERS TO BE WOKEN AND DISCHARGED TO THE SLOPE. Q. "I have known for some years that the answer was wrong," she says. "I kept doing the sum because I had not been made to stop. The cold store keeps what it has. From now on we take from the dead and the willing, and the Board learns what a short season is." She comes round the desk; her knees hurt; she does not let it show. "Abena. Wake them. Slowly. I\'ll answer for it." And to you: "They will review me. I am seventy. Let them."',
       again: 'SERVICE WARD CLOSED. Q.',
       options: [{ text: '(Leave her to it.)', exit: true }],
     },
@@ -355,9 +355,9 @@ export const d_hc_qadir: DialogueDef = {
     },
     after: {
       text: [
-        { if: { flag: 'hc_clinic', eq: 'closed' }, text: 'Dr Qadir at her desk with the closed ward\'s board propped against the wall behind her, where she can see it without turning round. "Short season," she says. "The Board has been to see me four times. I am to be reviewed in the spring." She seems almost glad.' },
-        { if: { flag: 'hc_clinic', eq: 'freed' }, text: 'Dr Qadir does not get up. "You took them down the hill," she says. "Some of them reached the bottom." She looks at you for a long time. "I have twelve renewals booked and nothing to renew them with. That is your doing. I want you to have the whole of it."' },
-        { text: '"Designate." Dr Qadir, at her empty desk, with your chart in her drawer.' },
+        { if: { flag: 'hc_clinic', eq: 'closed' }, text: 'Dr Qadir in her office with the closed ward\'s board propped against the wall behind her, where she can see it without turning round. "Short season," she says. "The Board has been to see me four times. I am to be reviewed in the spring." She seems almost glad.' },
+        { if: { flag: 'hc_clinic', eq: 'freed' }, text: 'Dr Qadir does not come round the desk. "You took them down the hill," she says. "Some of them reached the bottom." She looks at you for a long time. "I have twelve renewals booked and nothing to renew them with. That is your doing. I want you to have the whole of it."' },
+        { text: '"Designate." Dr Qadir, with your chart in her drawer.' },
       ],
       again: 'Dr Qadir.',
       options: [{ id: 'qadir.fit3', text: 'Fit something.', effects: [{ event: 'surgery' }], exit: true, repeat: true }, bye],
@@ -371,8 +371,8 @@ export const d_hc_abena: DialogueDef = {
   id: 'd_hc_abena', owner: 'npc_hc_16', start: [{ if: { flag: 'hc_abena_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman in an orderly\'s whites with a tray of little glass vials, walking the corridor as if she were counting her own steps. Cornrows tight to the head, Skirts hands. "Holdfast at six," she says, to nobody, and then sees you. "You\'re not staff."',
-      again: 'Abena, with her tray of vials.',
+      text: 'A woman in an orderly\'s whites with little glass vials clinking in her pockets, walking the corridor as if she were counting her own steps. Cornrows tight to the head, Skirts hands. "Holdfast at six," she says, to nobody, and then sees you. "You\'re not staff."',
+      again: 'Abena, her pockets clinking.',
       effects: [{ set: 'hc_abena_met' }],
       options: [{ id: 'abena.door', text: 'What\'s behind the service door?', next: 'door' }, bye],
     },
@@ -383,7 +383,7 @@ export const d_hc_abena: DialogueDef = {
         { id: 'abena.door2', text: 'What\'s behind the service door?', if: { not: { seen: 'abena.door' } }, next: 'door' },
         { id: 'abena.lev', text: 'Lev Ostrander had your job.', if: { all: [{ flag: 'hs_lev_met' }, { not: { flag: 'hc_abena_door' } }, { not: { seen: 'abena.lev' } }] }, effects: [{ set: 'hc_abena_door' }], next: 'lev' },
         { id: 'abena.kes', text: '(Kes says her name, and where she was born.)', if: { all: [KES_IN, { not: { flag: 'hc_abena_door' } }, { not: { seen: 'abena.kes' } }] }, effects: [{ set: 'hc_abena_door' }, K(2)], next: 'kes' },
-        { id: 'abena.ask', text: 'You know what\'s behind it. Show me.', if: { all: [{ seen: 'abena.door' }, { not: { flag: 'hc_abena_door' } }, { not: { seen: 'abena.ask' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { flag: 'hs_shift', eq: 'won' }, dc: -10, why: 'the Shift won, and she knows who stood with it' }] }, effects: [{ set: 'hc_abena_door' }], next: 'shown', fail: 'ask_no' },
+        { id: 'abena.ask', text: 'You know what\'s behind it. Show me.', if: { all: [{ any: [{ seen: 'abena.door' }, { seen: 'abena.door2' }] }, { not: { flag: 'hc_abena_door' } }, { not: { seen: 'abena.ask' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { flag: 'hs_shift', eq: 'won' }, dc: -10, why: 'the Shift won, and she knows who stood with it' }] }, effects: [{ set: 'hc_abena_door' }], next: 'shown', fail: 'ask_no' },
         { id: 'abena.mother', text: 'Why do you stay?', if: { all: [{ flag: 'hc_abena_door' }, { not: { seen: 'abena.mother' } }] }, next: 'mother' },
         bye,
       ],
@@ -403,7 +403,7 @@ export const d_hc_abena: DialogueDef = {
     shown: { text: 'She looks at you a long time. "Fine." She takes a key card off her belt. "Look, then. Somebody from outside ought to." She doesn\'t come in with you.', again: 'Abena\'s key card.', options: [back()] },
     ask_no: { text: '"Staff," Abena says, and picks the tray up, and walks away down the corridor counting her steps aloud so she doesn\'t have to hear you.', again: 'Abena, counting aloud.', options: [back()] },
     mother: {
-      text: '"My mother\'s paper is ninety scrip a season on the Window. Nine pays me a hundred." She says it like the sum it is. "If I walk down the hill like Lev did, my mother goes on the Weighhouse bench. If I stay, I give them holdfast at six and at six, and some of them are from Two-Twelve, and one of them was my teacher." She picks up the tray. "You want to take them down, I\'ll show you the service stair. I\'ve been waiting for somebody to want to for six years."',
+      text: '"My mother\'s paper is ninety scrip a season at the pay office. Nine pays me a hundred." She says it like the sum it is. "If I walk down the hill like Lev did, my mother goes on the Weighhouse bench. If I stay, I give them holdfast at six and at six, and some of them are from Two-Twelve, and one of them was my teacher." She picks up the tray. "You want to take them down, I\'ll show you the service stair. I\'ve been waiting for somebody to want to for six years."',
       again: '"I\'ll show you the service stair."',
       options: [back()],
     },
@@ -416,7 +416,7 @@ export const d_hc_dawit: DialogueDef = {
   id: 'd_hc_dawit', owner: 'npc_hc_20', start: [{ if: DAWIT_HOME, node: 'home' }, { if: { knows: 'hc_dawit_found' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Bed seven. A man of about forty under a white sheet, a line in his arm, a dressing taped over his left eye and another low on his left side. He isn\'t quite asleep. He is humming, very low, four notes over and over, the way you hum to a child. The tag on his wrist: 9-1182. When you stand over him the humming stops. "Saba," he says, to the ceiling. "Is Saba all right?"',
+      text: 'Bed seven. A man of about forty in a white smock, a line in his arm, a dressing taped over his left eye and another low on his left side. He isn\'t quite awake. He is humming, very low, four notes over and over, the way you hum to a child. The tag on his wrist: 9-1182. When you come up to him the humming stops. "Saba," he says, to the ceiling. "Is Saba all right?"',
       again: 'Dawit Mekonnen, humming four notes.',
       effects: [{ learn: 'hc_dawit_found' }, { lead: 'l_hc_dawit' }],
       options: [
@@ -441,7 +441,7 @@ export const d_hc_dawit: DialogueDef = {
       options: [{ text: '(Let him sleep.)', exit: true }],
     },
     home: {
-      text: 'Dawit Mekonnen on an upturned crate outside his own shack on Nursery, a patch over the left eye, sitting carefully because of his side. His boots are on. He is humming the four notes, and from inside, somebody is singing them back. "They said service," he says, when he sees you. "I\'m doing a different kind now. I\'m sitting." He laughs, and holds his side, and keeps laughing.',
+      text: 'Dawit Mekonnen outside his own shack on Nursery, a patch over the left eye, standing carefully because of his side. His boots are on. He is humming the four notes, and from inside, somebody is singing them back. "They said service," he says, when he sees you. "I\'m doing a different kind now. I\'m standing about." He laughs, and holds his side, and keeps laughing.',
       again: 'Dawit, home, humming.',
       options: [{ text: '(Leave them be.)', exit: true }],
     },
@@ -457,8 +457,8 @@ export const d_hc_nils: DialogueDef = {
   id: 'd_hc_nils', owner: 'npc_hs_09', start: [{ if: { seen: 'nils.hc.wake' }, node: 'awake' }, { node: 'asleep' }],
   nodes: {
     asleep: {
-      text: 'Bed nineteen. A young man of twenty-two, whole, asleep, not a dressing on him; the only one on the ward with nothing taken yet. The tag on his wrist is a different colour: HABER, N. — WHOLE — RESERVED: CHAIR. His breathing is even. He has a miner\'s shoulders and a boy\'s face.',
-      again: 'Nils Haber, whole, asleep. RESERVED: CHAIR.',
+      text: 'Bed nineteen. A young man of twenty-two, whole, asleep on his feet, not a dressing on him; the only one on the ward with nothing taken yet. The tag on his wrist is a different colour: HABER, N. — WHOLE — RESERVED: CHAIR. His breathing is even. He has a miner\'s shoulders and a boy\'s face.',
+      again: 'Nils Haber, whole, asleep on his feet. RESERVED: CHAIR.',
       effects: [{ learn: 'hc_nils_found' }],
       options: [
         { id: 'nils.hc.wake', text: '(Wake him.)', next: 'awake' },
@@ -470,14 +470,14 @@ export const d_hc_nils: DialogueDef = {
       again: 'Nils, awake, gripping your sleeve.',
       options: [
         { id: 'nils.hc.father', text: '(Tell him the truth about his father.)', if: { not: { seen: 'nils.hc.father' } }, next: 'father' },
-        { id: 'nils.hc.out', text: '(Walk him out now, in a coat off a hook, while the corridor is empty.)', if: NILS_ON_WARD, check: { skill: 'stealth', dc: 45, mods: [{ if: KES_IN, dc: -10, why: 'Kes blinds the corridor\'s lenses' }, { if: { flag: 'hc_abena_door' }, dc: -10, why: 'Abena shows you the service stair' }] }, effects: [...NILS_DOWN, K(10), W(5), { decision: { id: 'hc_nils', text: 'You walked Nils Haber off Halcyon\'s floor nine before the ball, and down the hill.' } }, GOTO('hs_skirts', 'from_halcyon', 90)], next: 'out', fail: 'caught', once: true },
+        { id: 'nils.hc.out', text: '(Walk him out now, in a coat off a hook, while the corridor is empty.)', if: NILS_ON_WARD, check: { skill: 'stealth', dc: 45, mods: [{ if: KES_IN, dc: -10, why: 'Kes blinds the corridor\'s lenses' }, { if: { flag: 'hc_abena_door' }, dc: -10, why: 'Abena shows you the service stair' }] }, effects: [...NILS_DOWN, K(10), W(5), { decision: { id: 'hc_nils', text: 'I walked Nils Haber off Halcyon\'s floor nine before the ball, and down the hill.' } }, GOTO('hs_skirts', 'from_halcyon', 90)], next: 'out', fail: 'caught', once: true },
         { text: '(Not yet. Lie still.)', exit: true },
       ],
     },
     father: {
       text: [
-        { if: { flag: 'hs_dead_up' }, text: 'You tell him: the Shift went down at night and dug, and brought the eleven up, and buried them on the slope above Nursery, and his father is in the fourth grave with his tag on the cross. Nils lies back and looks at the ceiling and cries without making any sound at all, the way the Skirts cries.' },
-        { text: 'You tell him: nobody has brought his father up. The Concern\'s crew never went down. Six East is shut, GEOLOGICAL, and the eleven are where they fell. Nils lies back and looks at the ceiling. "They said," he says. "They said."' },
+        { if: { flag: 'hs_dead_up' }, text: 'You tell him: the Shift went down at night and dug, and brought the eleven up, and buried them on the slope above Nursery, and his father is in the fourth grave with his tag on the cross. Nils looks up at the ceiling and cries without making any sound at all, the way the Skirts cries.' },
+        { text: 'You tell him: nobody has brought his father up. The Concern\'s crew never went down. Six East is shut, GEOLOGICAL, and the eleven are where they fell. Nils looks up at the ceiling. "They said," he says. "They said."' },
       ],
       again: 'Nils, looking at the ceiling.',
       options: [{ text: '(Back.)', next: 'awake' }],
@@ -488,7 +488,7 @@ export const d_hc_nils: DialogueDef = {
       options: [{ text: '(Walk on.)', exit: true }],
     },
     caught: {
-      text: 'At the corner by the cold store a soft bell rings and two of the Clean are there, unhurried, the way they always are. They take Nils by the elbows, gently, and walk him back to bed nineteen, and Abena comes with the tray. Nobody says a word to you. They do not need to; the bed is RESERVED.',
+      text: 'At the corner by the cold store a soft bell rings and two of the greys are there, unhurried, the way they always are. They take Nils by the elbows, gently, and walk him back to bed nineteen, and Abena comes with the tray. Nobody says a word to you. They do not need to; the bed is RESERVED.',
       again: 'Nils, back in bed nineteen.',
       options: [{ text: '(Leave.)', exit: true }],
     },
@@ -499,12 +499,12 @@ export const d_hc_dysart: DialogueDef = {
   id: 'd_hc_dysart', owner: 'npc_hs_05', start: [{ if: { flag: 'hc_dysart' }, node: 'decided' }, { if: { seen: 'dysart.hc.why' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A cot near the listening room, and on it, awake, in a ward smock with a tag on his wrist, Corwin Dysart, who ran Number Six. He sees you and laughs, once. "Reviewed," he says. "The strike was lost. The quarter\'s tonnage was lost. A contract citizen whose tenure review comes after a lost quarter is reviewed." He holds up the wrist. "First draw is tomorrow. They give you a night to make your peace. It\'s in the contract. Everything\'s in the contract."',
+      text: 'A cot near the listening room, and beside it, awake, in a ward smock with a tag on his wrist, Corwin Dysart, who ran Number Six. He sees you and laughs, once. "Reviewed," he says. "The strike was lost. The quarter\'s tonnage was lost. A contract citizen whose tenure review comes after a lost quarter is reviewed." He holds up the wrist. "First draw is tomorrow. They give you a night to make your peace. It\'s in the contract. Everything\'s in the contract."',
       again: 'Dysart, awake, his wrist tagged.',
       options: [{ id: 'dysart.hc.why', text: 'Why did you rob the pillars?', next: 'why' }, { text: '(Leave him.)', exit: true }],
     },
     again: {
-      text: 'Dysart, on his cot, looking at the tag on his wrist.',
+      text: 'Dysart, by his cot, looking at the tag on his wrist.',
       again: 'Dysart, and his tag.',
       options: [
         { id: 'dysart.hc.down', text: 'If the ward goes down the hill, you go with it.', if: { not: CLINIC_OUT }, effects: [{ set: 'hc_dysart', value: 'down' }, K(3), W(-3)], next: 'down' },
@@ -519,7 +519,7 @@ export const d_hc_dysart: DialogueDef = {
       options: [back()],
     },
     down: { text: 'He closes his eyes. "Maren\'s slope," he says. "They\'ll kill me on Cascade." Then: "Better than tomorrow." He doesn\'t say thank you. You didn\'t expect him to.', again: '"Better than tomorrow."', options: [{ text: '(Leave him.)', exit: true }] },
-    stay: { text: 'He nods slowly, as if you had read him the result of a sum he had already done. "Eleven," he says. "Yes. All right." He lies back and looks at the tag.', again: '"Eleven. Yes."', options: [{ text: '(Leave him.)', exit: true }] },
+    stay: { text: 'He nods slowly, as if you had read him the result of a sum he had already done. "Eleven," he says. "Yes. All right." He goes back to looking at the tag.', again: '"Eleven. Yes."', options: [{ text: '(Leave him.)', exit: true }] },
     decided: { text: 'Dysart doesn\'t look at you. He has already been told what happens to him.', again: 'Dysart, not looking.', options: [{ text: '(Leave him.)', exit: true }] },
   },
 };
@@ -528,8 +528,8 @@ export const d_hc_lisle: DialogueDef = {
   id: 'd_hc_lisle', owner: 'npc_hs_07', start: [{ if: { flag: 'hc_lisle_turned' }, node: 'turned' }, { if: { seen: 'lisle.hc.seen' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'Dr Teodora Lisle, in the corridor on nine, in ward whites instead of the Weighhouse\'s, holding a clipboard she isn\'t reading. When the slope shut her Weighhouse she came up the hill, the one door out that still opened for her. She looks at you as if you had come to tell her something she already knows. "Eight days," she says. "I have been up eight days. I had never been up."',
-      again: 'Dr Lisle, with a clipboard she isn\'t reading.',
+      text: 'Dr Teodora Lisle, in the corridor on nine, in ward whites instead of the Weighhouse\'s, a pen behind her ear that she isn\'t using. When the slope shut her Weighhouse she came up the hill, the one door out that still opened for her. She looks at you as if you had come to tell her something she already knows. "Eight days," she says. "I have been up eight days. I had never been up."',
+      again: 'Dr Lisle, not using the pen behind her ear.',
       options: [{ id: 'lisle.hc.seen', text: 'Now you\'ve seen it.', next: 'seen' }, bye],
     },
     again: {
@@ -546,7 +546,7 @@ export const d_hc_lisle: DialogueDef = {
       options: [back()],
     },
     help: { text: '"Yes." No hesitation at all, as if she had been waiting eight days for somebody to say it. "I know every one of them by weight. I know what they can stand." She puts the clipboard down on a trolley and leaves it there.', again: 'The clipboard, left on a trolley.', options: [{ text: '(Leave her.)', exit: true }] },
-    turned: { text: 'Dr Lisle, in her sleeves, without the clipboard. "Whenever you\'re ready," she says.', again: '"Whenever you\'re ready."', options: [bye] },
+    turned: { text: 'Dr Lisle, in her sleeves. "Whenever you\'re ready," she says.', again: '"Whenever you\'re ready."', options: [bye] },
   },
 };
 
@@ -554,14 +554,14 @@ export const d_hc_lisle: DialogueDef = {
 
 const FREE_SELA: Effect[] = [
   { set: 'hc_listener', value: 'free' }, K(5), T(3), N(3),
-  { decision: { id: 'hc_listener', text: 'You took Sela Brandt, the Saints\' Listener, off the Concern\'s wire on floor nine, and she went down the hill.' } },
+  { decision: { id: 'hc_listener', text: 'I took Sela Brandt, the Saints\' Listener, off the Concern\'s wire on floor nine, and she went down the hill.' } },
 ];
 
 export const d_hc_listener: DialogueDef = {
   id: 'd_hc_listener', owner: 'npc_hc_21', start: [{ if: { knows: 'hc_listener_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A small room off the ward. A woman of twenty in a chair with a cable from the port at her nape into a box on the wall, her head shaved close for it. Her right hand is writing on a roll of paper that feeds out of a slot, without her looking at it, very fast, in a tidy hand. Her lips move. "Reserve nine, point six. Thursday. A hand higher. Ward forty, short." She looks up at you without stopping the hand. "Sorry. It doesn\'t stop. Are you the new nurse? It\'s always the same light in here, I lose track."',
+      text: 'A small room off the ward. A woman of twenty with a cable from the port at her nape into a box on the wall, her head shaved close for it. Her right hand is writing on a roll of paper that feeds out of a slot, without her looking at it, very fast, in a tidy hand. Her lips move. "Reserve nine, point six. Thursday. A hand higher. Ward forty, short." She looks up at you without stopping the hand. "Sorry. It doesn\'t stop. Are you the new nurse? It\'s always the same light in here, I lose track."',
       again: 'Sela, writing without looking.',
       effects: [{ learn: 'hc_listener_met' }],
       options: [
@@ -574,10 +574,10 @@ export const d_hc_listener: DialogueDef = {
       again: 'Sela, writing.',
       options: [
         { id: 'sela.who2', text: 'Who are you?', if: { all: [{ not: { seen: 'sela.who' } }, { not: { flag: 'hc_listener' } }] }, next: 'who' },
-        { id: 'sela.reads', text: 'Who reads what you write?', if: { all: [{ seen: 'sela.who' }, { not: { seen: 'sela.reads' } }, { not: { flag: 'hc_listener' } }] }, next: 'reads' },
+        { id: 'sela.reads', text: 'Who reads what you write?', if: { all: [{ any: [{ seen: 'sela.who' }, { seen: 'sela.who2' }] }, { not: { seen: 'sela.reads' } }, { not: { flag: 'hc_listener' } }] }, next: 'reads' },
         { id: 'sela.immy', text: 'The girl from your tower.', if: { all: [{ knows: 'hc_immy_told' }, { not: { seen: 'sela.immy' } }, { not: { flag: 'hc_listener' } }] }, next: 'immy' },
-        { id: 'sela.unplug', text: '(Take her off the wire.)', if: { all: [{ seen: 'sela.who' }, { not: { flag: 'hc_listener' } }, { not: KES_IN }] }, check: { skill: 'science', dc: 45, mods: [{ if: { flag: 'hc_abena_door' }, dc: -5, why: 'Abena knows how the box is fed' }] }, effects: FREE_SELA, next: 'free', fail: 'unplug_no', once: true },
-        { id: 'sela.kes', text: '(Kes, take her off the wire.)', if: { all: [{ seen: 'sela.who' }, { not: { flag: 'hc_listener' } }, KES_IN] }, effects: [...FREE_SELA, K(3)], next: 'free_kes' },
+        { id: 'sela.unplug', text: '(Take her off the wire.)', if: { all: [{ any: [{ seen: 'sela.who' }, { seen: 'sela.who2' }] }, { not: { flag: 'hc_listener' } }, { not: KES_IN }] }, check: { skill: 'science', dc: 45, mods: [{ if: { flag: 'hc_abena_door' }, dc: -5, why: 'Abena knows how the box is fed' }] }, effects: FREE_SELA, next: 'free', fail: 'unplug_no', once: true },
+        { id: 'sela.kes', text: '(Kes, take her off the wire.)', if: { all: [{ any: [{ seen: 'sela.who' }, { seen: 'sela.who2' }] }, { not: { flag: 'hc_listener' } }, KES_IN] }, effects: [...FREE_SELA, K(3)], next: 'free_kes' },
         { text: '(Leave her to it.)', exit: true },
       ],
     },
@@ -604,17 +604,17 @@ export const d_hc_listener: DialogueDef = {
       options: [back()],
     },
     free: {
-      text: 'The box on the wall is simpler than it looks: the Concern never expected anyone to want to take its listeners off. You ease the feed down slowly, and her hand slows, and stops, and the roll of paper stops coming out of the slot. Sela sits looking at her own hand. Then she starts to cry, for the first time in a year, because it is quiet. Abena finds her a coat. She goes down the service stair and out with the morning\'s line, and doesn\'t look back at the chair.',
+      text: 'The box on the wall is simpler than it looks: the Concern never expected anyone to want to take its listeners off. You ease the feed down slowly, and her hand slows, and stops, and the roll of paper stops coming out of the slot. Sela looks at her own hand. Then she starts to cry, for the first time in a year, because it is quiet. Abena finds her a coat. She goes down the service stair and out with the morning\'s line, and doesn\'t look back at the chair.',
       again: 'The empty chair.',
       options: [{ text: '(Leave.)', exit: true }],
     },
     free_kes: {
-      text: 'Kes kneels behind the chair and puts two fingers on the port at Sela\'s nape, the way you would take a pulse, and closes her eyes. "Shh," she says, to the box, not to Sela. The hand slows. Stops. The paper stops. "There," Kes says. "Quiet. Obviously it\'s weird. You get used to it." Sela turns round in the chair and holds on to Kes like somebody pulled out of a river.',
+      text: 'Kes comes round behind her and puts two fingers on the port at Sela\'s nape, the way you would take a pulse, and closes her eyes. "Shh," she says, to the box, not to Sela. The hand slows. Stops. The paper stops. "There," Kes says. "Quiet. Obviously it\'s weird. You get used to it." Sela turns round and holds on to Kes like somebody pulled out of a river.',
       again: 'The empty chair, and the stopped paper.',
       options: [{ text: '(Leave.)', exit: true }],
     },
     unplug_no: {
-      text: 'You ease the feed down and her whole body arches in the chair and the hand writes so fast it tears the paper. You put it back. She sits panting. "Not like that," she says, when she can. "It holds on. Somebody who knows the grid. Please." The hand starts writing again.',
+      text: 'You ease the feed down and her whole body arches and the hand writes so fast it tears the paper. You put it back. She stands there panting. "Not like that," she says, when she can. "It holds on. Somebody who knows the grid. Please." The hand starts writing again.',
       again: 'Sela, writing again, shaking.',
       options: [back()],
     },

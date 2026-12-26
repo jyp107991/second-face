@@ -1,6 +1,8 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond } from '../../engine/world/logic';
 import { DOCKS_ANSWER, DOCKS_ASK } from './md_docks';
+import { yielded } from './yielded';
+import { FACES } from '../chrome/use';
 
 /**
  * Lantern Row: the canal, the Coinage, the hall, the Velvet, the Lantern, the pit. Bets, bouts, reveries, Dust.
@@ -129,7 +131,7 @@ export const d_lr_mab: DialogueDef = {
     dive_done: { text: '"The second. Not the first; the first\'s an insult. Not the third; the third\'s a crime." She writes nothing down.', options: [bye] },
     purse: {
       text: [{ if: { flag: 'lr_dive_deal' }, text: 'The slate is still up. COMER — STANDING. She looks at you for a long moment over it. "You had a deal." The cash-box opens anyway. "Ninety. The deal was sixty and I don\'t pay men who don\'t fall. Take the ninety and don\'t come to me for a deal again."' }, { text: 'The slate is still up. COMER — STANDING. The crowd is the loudest it has been all year and most of it is losing money. "Standing." She opens the cash-box. "Ninety. And this." A brass token, pit-stamped. "The Skirts\' pits honour it, and the Crown\'s, if you ever stand in one of those."' }],
-      effects: [{ give: 'tolls', count: 90 }, { give: 'k_lr_token' }, { set: 'lr_bout_paid' }, { set: 'lr_champion' }, { xp: 120 }, { rep: { faction: 'gilt', respect: 4 } }, { decision: { id: 'lr_champion', text: 'You stood in Lantern Row\'s pit against Anvil and were standing at the end.' } }, { news: { tag: 'lr_comer', text: 'a comer stood against Anvil in Lantern Row\'s pit and was standing at the end', valence: 6, size: 6, at: 'meridian' } }],
+      effects: [{ give: 'tolls', count: 90 }, { give: 'k_lr_token' }, { set: 'lr_bout_paid' }, { set: 'lr_champion' }, { xp: 120 }, { rep: { faction: 'gilt', respect: 4 } }, { decision: { id: 'lr_champion', text: 'I stood in Lantern Row\'s pit against Anvil and were standing at the end.' } }, { news: { tag: 'lr_comer', text: 'a comer stood against Anvil in Lantern Row\'s pit and was standing at the end', valence: 6, size: 6, at: 'meridian' } }],
       options: [{ text: '(Take it.)', exit: true }],
     },
     floored: {
@@ -137,7 +139,7 @@ export const d_lr_mab: DialogueDef = {
       interject: [{ companion: WREN, if: { flag: 'lr_dive_deal' }, text: '"The second," Wren says. "Not the first, not the third." She isn\'t smiling. "You\'d have made a Dog."' }],
       effects: [{ set: 'lr_bout_seen_lost' }],
       options: [
-        { id: 'floored.dive', text: '(Take the sixty.)', if: { flag: 'lr_dive_deal' }, effects: [{ give: 'tolls', count: 60 }, { set: 'lr_dive_done' }, { set: 'lr_dive_deal', value: false }, { decision: { id: 'lr_dive', text: 'You took a dive in Lantern Row\'s pit for the house\'s sixty.' } }, { rep: { faction: 'gilt', respect: -3 } }], exit: true },
+        { id: 'floored.dive', text: '(Take the sixty.)', if: { flag: 'lr_dive_deal' }, effects: [{ give: 'tolls', count: 60 }, { set: 'lr_dive_done' }, { set: 'lr_dive_deal', value: false }, { decision: { id: 'lr_dive', text: 'I took a dive in Lantern Row\'s pit for the house\'s sixty.' } }, { rep: { faction: 'gilt', respect: -3 } }], exit: true },
         { id: 'floored.again', text: 'Tomorrow, then.', if: { not: { flag: 'lr_dive_deal' } }, effects: [{ set: 'lr_bout_lost', value: false }], exit: true },
       ],
     },
@@ -164,7 +166,7 @@ export const d_lr_anvil: DialogueDef = {
 
 export const d_lr_sunny: DialogueDef = {
   id: 'd_lr_sunny', owner: 'npc_lr_03', start: [{ node: 'intro' }],
-  nodes: { intro: { text: 'A small fighter wrapping her hands with the care of someone who has broken them before. "Kariuki. I\'m the small one. Bet on the small one; the big one\'s got somewhere to be." She looks at Doubt across the ring, and at Mab\'s shack, and back at her hands.', again: 'Kariuki, wrapping her hands again. "The small one," she says.', effects: [{ learn: 'sunny_seen' }], options: [{ id: 'sunny.doubt', text: 'Somewhere to be?', next: 'doubt', once: true }, bye] }, doubt: { text: '"Mab\'s shack, after. With a slip in his hand and a limp he hasn\'t got." She ties off the wrap. "Everyone on the Row knows. Everyone bets anyway. That\'s the Row."', effects: [{ learn: 'lr_doubt_fixed' }], options: [bye] } },
+  nodes: { intro: { text: 'A small fighter whose hands have been wrapped with the care of someone who has broken them before. "Kariuki. I\'m the small one. Bet on the small one; the big one\'s got somewhere to be." She looks at Doubt across the ring, and at Mab\'s shack, and back at her hands.', again: 'Kariuki, wrapping her hands again. "The small one," she says.', effects: [{ learn: 'sunny_seen' }], options: [{ id: 'sunny.doubt', text: 'Somewhere to be?', next: 'doubt', once: true }, bye] }, doubt: { text: '"Mab\'s shack, after. With a slip in his hand and a limp he hasn\'t got." She ties off the wrap. "Everyone on the Row knows. Everyone bets anyway. That\'s the Row."', effects: [{ learn: 'lr_doubt_fixed' }], options: [bye] } },
 };
 
 export const d_lr_doubt: DialogueDef = {
@@ -216,7 +218,7 @@ export const d_lr_ysolde: DialogueDef = {
       ],
     },
     who: { text: '"I didn\'t watch it. I never watch the shelf." She means it. "Buy it and tell me, or don\'t."', options: [{ id: 'who.pay', text: '(Pay. 200 Tolls)', if: { item: 'tolls', count: 200 }, effects: [{ take: 'tolls', count: 200 }, { give: 'k_lr_reel' }, { set: 'lr_reel_taken' }, { set: 'lr_reel_how', value: 'bought' }], next: 'reel' }, { id: 'who.trade', text: 'What would you take instead?', next: 'trade' }, { text: 'I\'ll think about it.', exit: true }] },
-    trade: { text: '"A memory of yours." She looks at you properly for the first time. "The Cistern. Nobody up here has one of a cistern; nobody up here has been in one. An hour on the cot and the reel\'s yours." A pause. "It\'s not a copy. It\'s yours; you\'ll still have it. People say it feels thinner after. People say a lot."', options: [{ id: 'trade.yes', text: '(Give her the Cistern.)', effects: [{ time: 60 }, { give: 'k_lr_reel' }, { set: 'lr_reel_taken' }, { set: 'lr_reel_how', value: 'traded' }, { set: 'lr_cistern_sold' }, { decision: { id: 'lr_cistern_sold', text: 'You sold a reverie of the Cistern to the Lantern, for the stranger\'s day.' } }, { learn: 'reverie_recorded' }], next: 'reel' }, { text: 'Not that.', exit: true }] },
+    trade: { text: '"A memory of yours." She looks at you properly for the first time. "The Cistern. Nobody up here has one of a cistern; nobody up here has been in one. An hour on the cot and the reel\'s yours." A pause. "It\'s not a copy. It\'s yours; you\'ll still have it. People say it feels thinner after. People say a lot."', options: [{ id: 'trade.yes', text: '(Give her the Cistern.)', effects: [{ time: 60 }, { give: 'k_lr_reel' }, { set: 'lr_reel_taken' }, { set: 'lr_reel_how', value: 'traded' }, { set: 'lr_cistern_sold' }, { decision: { id: 'lr_cistern_sold', text: 'I sold a reverie of the Cistern to the Lantern, for the stranger\'s day.' } }, { learn: 'reverie_recorded' }], next: 'reel' }, { text: 'Not that.', exit: true }] },
     reel: { text: '"Jack in here or don\'t jack in at all; the reel\'s keyed to my cots." She hangs a headset on the nearest hook. "I won\'t watch. I never watch the shelf."', interject: [{ companion: TAMSIN, if: { flag: 'lr_cistern_sold' }, text: 'Tamsin has gone to stand by the door with her back to the cots. "That was ours," she says, to the street. "You sold ours." She doesn\'t come back in.', effects: [{ approval: { companion: TAMSIN, by: -10 } }] }], options: [{ id: 'reel.play', text: '(Jack in.)', effects: [{ event: 'reverie', data: { tree: 'd_lr_reverie', name: 'A Stranger\'s Day' } }], exit: true, repeat: true }, { text: 'Later.', exit: true }] },
   },
 };
@@ -242,7 +244,7 @@ export const d_lr_reverie: DialogueDef = {
     stair: {
       text: 'A stair. Concrete, lit every landing by a tube that is the city\'s, not the Row\'s: white, steady, counted. The hands are not yours; they are older and the knuckles are scarred, and one of them is pressed flat against the coat over the ribs where something flat and square is carried. Breath, going down. Nobody on the stair. The reel is a season old and the man whose eyes these are is still alive in it, for the length of the reel.',
       again: 'The stair again: the city\'s white tubes, the scarred hands that are not yours, the breath going down. The reel begins where it always begins.',
-      effects: [{ set: 'lr_reel_played' }, { learn: 'rev_stair' }],
+      effects: [{ quest: 'q_lr_reverie', start: true }, { set: 'lr_reel_played' }, { learn: 'rev_stair' }],
       options: [
         { id: 'rev.count', text: '(Listen. He is counting.)', check: { attr: 'wits', dc: 7 }, next: 'count', fail: 'count_no', once: true },
         { id: 'rev.bundle', text: '(Look down, at what the hand is pressing flat.)', check: { attr: 'senses', dc: 7 }, next: 'bundle', fail: 'bundle_no', once: true },
@@ -258,15 +260,16 @@ export const d_lr_reverie: DialogueDef = {
       effects: [{ learn: 'rev_row' }],
       options: [
         { id: 'rev.gate', text: '(The gate. Look at who is looking.)', if: { not: { knows: 'rev_gate' } }, check: { attr: 'senses', dc: 7 }, next: 'gate', fail: 'gate_no' },
+        { id: 'rev.gate.eye', text: '(The gate. These are his eyes, but it is your eye that draws a line round a face on the road.)', if: { all: [FACES, { not: { knows: 'rev_gate' } }] }, next: 'gate' },
         { id: 'rev.gate.again', text: '(The gate. The rider.)', if: { knows: 'rev_gate' }, next: 'gate_again' },
       ],
     },
-    gate: { text: 'Dawn at the Wall, the gate the size of a door, the lens. He does not look at the lens; he looks past it, west, at the road, and at a rider on the road who is not going anywhere: a long coat, a guild rifle across the saddle, a brand on the saddle\'s leather you have seen on a gatepost at Tollhouse 9. The rider is waiting. The man whose eyes these are sees that the rider is waiting, and goes west anyway, and the reel ends on the first step.', effects: [{ lead: 'l_rev_gate' }, { learn: 'rev_gate' }, { xp: 40 }], options: [{ text: '(Wake.)', if: { not: { flag: 'lr_reel_seen' } }, next: 'wake' }, { text: '(Wake.)', if: { flag: 'lr_reel_seen' }, next: 'woke' }] },
-    gate_again: { text: 'Dawn at the Wall. The rider on the road west, the guild rifle, the Tollhouse brand on the saddle, waiting. He sees it, and goes anyway. The reel ends on the first step, as it always will.', options: [{ text: '(Wake.)', next: 'woke' }] },
-    gate_no: { text: 'Dawn, the Wall, the road west. Somebody on it. The reel ends on the first step.', options: [{ text: '(Wake.)', if: { not: { flag: 'lr_reel_seen' } }, next: 'wake' }, { text: '(Wake.)', if: { flag: 'lr_reel_seen' }, next: 'woke' }] },
+    gate: { text: 'Dawn at the Wall, the gate the size of a door, the lens. He does not look at the lens; he looks past it, at the road, and at a rider on the road who is not going anywhere: a long coat, a guild rifle across the saddle, a brand on the saddle\'s leather you have seen on a gatepost at Tollhouse 9. The rider is waiting. The man whose eyes these are sees that the rider is waiting, and goes on anyway, and the reel ends on the first step.', effects: [{ lead: 'l_rev_gate' }, { learn: 'rev_gate' }, { xp: 40 }], options: [{ text: '(Wake.)', if: { not: { flag: 'lr_reel_seen' } }, next: 'wake' }, { text: '(Wake.)', if: { flag: 'lr_reel_seen' }, next: 'woke' }] },
+    gate_again: { text: 'Dawn at the Wall. The rider on the road out, the guild rifle, the Tollhouse brand on the saddle, waiting. He sees it, and goes anyway. The reel ends on the first step, as it always will.', options: [{ text: '(Wake.)', next: 'woke' }] },
+    gate_no: { text: 'Dawn, the Wall, the road out. Somebody on it. The reel ends on the first step.', options: [{ text: '(Wake.)', if: { not: { flag: 'lr_reel_seen' } }, next: 'wake' }, { text: '(Wake.)', if: { flag: 'lr_reel_seen' }, next: 'woke' }] },
     // (the day is lived once for what it gives: a later playing wakes without it)
     woke: { text: 'The cot. The violet tube. Your own hands again, steadier than the first time.', options: [{ text: '(Sit up.)', exit: true }] },
-    wake: { text: 'The cot. The violet tube. Ysolde at her desk with her back to you, not watching, as promised. Your own hands, which shake, a little, which his did not.', effects: [{ set: 'lr_reel_seen' }, { xp: 60 }, { decision: { id: 'lr_reel_seen', text: 'You lived the stranger\'s last day in the city, through his eyes, on a cot in the Lantern.' } }], options: [{ text: '(Sit up.)', exit: true }] },
+    wake: { text: 'The cot. The violet tube. Ysolde at her desk with her back to you, not watching, as promised. Your own hands, which shake, a little, which his did not.', effects: [{ set: 'lr_reel_seen' }, { xp: 60 }, { decision: { id: 'lr_reel_seen', text: 'I lived the stranger\'s last day in the city, through his eyes, on a cot in the Lantern.' } }], options: [{ text: '(Sit up.)', exit: true }] },
   },
 };
 
@@ -274,10 +277,21 @@ export const d_lr_reverie: DialogueDef = {
 
 export const d_lr_pip: DialogueDef = {
   id: 'd_lr_pip', owner: 'npc_lr_06',
-  start: [{ if: { flag: 'lr_fight_gilt' }, node: 'fight' }, { if: { member: 'pale' }, node: 'pale' }, { if: { flag: 'pip_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'lr_fight_gilt' }, 'npc_lr_06'), node: 'yielded' }, { if: { flag: 'lr_fight_gilt' }, node: 'fight' }, { if: { member: 'pale' }, node: 'pale' }, { if: { flag: 'pip_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"Mother will hear about this," says Pip Aldous. "She hears about everything, up there. She'll be so pleased." He has gone a bad colour under the gold. "Are you going to hit me again?"`,
+      again: `"You said that you wouldn't," says Pip, who may have dreamed it.`,
+      options: [
+        { id: 'pip.y.no', text: 'No.', next: 'y_no', once: true },
+        { id: 'pip.y.gilt', text: 'What are the Gilt?', if: { not: { knows: 'gilt_what' } }, next: 'y_gilt' },
+        { text: '(Leave him.)', exit: true },
+      ],
+    },
+    y_no: { text: `"Good," says Pip. "I didn't like it. You don't think of it as a thing that's going to happen to *you*."`, options: [{ text: 'Something else.', next: 'yielded' }, { text: '(Leave him.)', exit: true }] },
+    y_gilt: { text: `"Crown kids who came down the Loop and didn't go back up," he says. "We fence what the Crown loses, and we fit what the Concern won't licence. It's a lot of fun, mostly." He touches his mouth and looks at his finger. "Mother thinks I'm at a salon."`, effects: [{ learn: 'gilt_what' }], options: [{ text: 'Something else.', next: 'yielded' }, { text: '(Leave him.)', exit: true }] },
     intro: {
-      text: 'A boy of twenty-two on a bar stool with gold in his hair and gold at his wrist, which is a watch, and gold behind his left eye, which is not. "Pip Aldous. Gilt." He says it like a family name, which it has replaced. "You\'re not Row and you\'re not Crown. That makes you trade. Chrome, coin or trouble?"',
+      text: 'A boy of twenty-two at the bar with gold in his hair and gold at his wrist, which is a watch, and gold behind his left eye, which is not. "Pip Aldous. Gilt." He says it like a family name, which it has replaced. "You\'re not Row and you\'re not Crown. That makes you trade. Chrome, coin or trouble?"',
       effects: [{ set: 'pip_met' }, { learn: 'pip_seen' }, { learn: 'gilt_seen' }],
       options: [
         { id: 'pip.gilt', text: 'What are the Gilt?', next: 'gilt', once: true },
@@ -292,8 +306,8 @@ export const d_lr_pip: DialogueDef = {
     gilt: { text: '"Crown kids who came down the Loop and didn\'t go back up." He turns the watch. "We fence what the Crown loses and fit what the Concern won\'t licence, and we wear it where the wardens can see, which they can\'t, because there aren\'t any. Mother thinks I\'m at a salon."', effects: [{ learn: 'gilt_what' }], options: [bye] },
     chain: { text: '"Bridgeward\'s a Rustmouth street. Was. Is." He shrugs the eye. "The chain says works and means ours, and the Rustmouths have a chain at their end that says the same. Between the chains it\'s dark. Nobody walks it. When somebody does, it\'ll be a war or a wedding."', effects: [{ learn: 'turf_heard' }, { learn: 'bridgeward_heard' }], options: [bye] },
     run: { text: '"The kind the wardens want back." He finishes the glass. "Bring me a thing with a warden\'s tag on it and I\'ll give you a name to say at the chain. Runner. It\'s a start. Everything on this row\'s a start."', effects: [{ set: 'gilt_invite' }, { learn: 'gilt_invite' }], options: [bye] },
-    ledger: { text: 'He turns it over and finds the warden\'s stamp and laughs, once, gold. "That\'s the thing. That\'s exactly the thing." He puts it under the bar. "Runner. Say it at the chain; Jax will know what it means, because I\'ll tell him." He pours you something that costs more than the bar. "Welcome to the Gilt. Don\'t die before I\'ve got the use of you."', effects: [{ take: 'k_bw_toll_ledger' }, { enlist: 'gilt', rank: 'runner' }, { set: 'gilt_runner' }, { xp: 80 }, { rep: { faction: 'gilt', respect: 12 } }, { decision: { id: 'bw_gilt_runner', text: 'You brought Pip Aldous the Rustmouths\' warden-stamped ledger and became a Gilt runner.' } }], options: [bye] },
-    pale: { text: 'He looks at your hands and then does not look at you at all. "Pale." The stool turns. "We don\'t trade with the hand. Drink, if you like. Then go."', again: 'The back of his stool, and the gold in his hair.', options: [bye] },
+    ledger: { text: 'He turns it over and finds the warden\'s stamp and laughs, once, gold. "That\'s the thing. That\'s exactly the thing." He puts it under the bar. "Runner. Say it at the chain; Jax will know what it means, because I\'ll tell him." He pours you something that costs more than the bar. "Welcome to the Gilt. Don\'t die before I\'ve got the use of you."', effects: [{ take: 'k_bw_toll_ledger' }, { enlist: 'gilt', rank: 'runner' }, { set: 'gilt_runner' }, { xp: 80 }, { rep: { faction: 'gilt', respect: 12 } }, { decision: { id: 'bw_gilt_runner', text: 'I brought Pip Aldous the Rustmouths\' warden-stamped ledger and became a Gilt runner.' } }], options: [bye] },
+    pale: { text: 'He looks at your hands and then does not look at you at all. "Pale." The stool turns. "We don\'t trade with the hand. Drink, if you like. Then go."', again: 'His back, and the gold in his hair.', options: [bye] },
     fight: { text: 'Nothing.', again: 'The Gilt are off their stools with their gold out. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
@@ -344,7 +358,7 @@ export const d_lr_fenwick: DialogueDef = {
   id: 'd_lr_fenwick', owner: 'npc_lr_09', start: [{ node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A boy in a coat that cost more than the bar, leaning on it. "Lorne. House Lorne." He is drunk in the careful way of someone who has only recently learned how. "I lost it. The chit. At the hall, on a hand I was *sure* of. Mother will see. Mother sees everything from up there; it\'s what up there is for."',
+      text: 'A boy in a coat that cost more than the bar behind him. "Lorne. House Lorne." He is drunk in the careful way of someone who has only recently learned how. "I lost it. The chit. At the hall, on a hand I was *sure* of. Mother will see. Mother sees everything from up there; it\'s what up there is for."',
       again: 'The Lorne boy, a little drunker, a little more careful about it. "Still lost," he says. "The chit. And the rest."',
       effects: [{ learn: 'fenwick_seen' }, { learn: 'fenwick_chit' }],
       options: [
@@ -365,7 +379,7 @@ export const d_lr_shay: DialogueDef = {
   start: [{ if: { flag: 'shay_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A boatman with a pole and a lantern on a hull made of doors. "Shay. Two across, either way. Bridge is free and further, and the bridge has Kit on it."',
+      text: 'A boatman with wet sleeves by a hull made of doors, a lantern on its bow. "Shay. Two across, either way. Bridge is free and further, and the bridge has Kit on it."',
       effects: [{ set: 'shay_met' }],
       options: [
         { id: 'shay.south', text: 'The south quay. (2 Tolls)', if: { item: 'tolls', count: 2 }, effects: [{ take: 'tolls', count: 2 }, { event: 'goto', data: { location: 'md_lantern', spawn: 'quay_s', minutes: 5 } }], exit: true, repeat: true },
@@ -374,7 +388,7 @@ export const d_lr_shay: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Two across."', again: 'Shay holds the boat to the quay with the pole and waits.', options: [{ id: 'shay.south.again', text: 'The south quay. (2 Tolls)', if: { item: 'tolls', count: 2 }, effects: [{ take: 'tolls', count: 2 }, { event: 'goto', data: { location: 'md_lantern', spawn: 'quay_s', minutes: 5 } }], exit: true, repeat: true }, { id: 'shay.north.again', text: 'The north quay. (2 Tolls)', if: { item: 'tolls', count: 2 }, effects: [{ take: 'tolls', count: 2 }, { event: 'goto', data: { location: 'md_lantern', spawn: 'quay_n', minutes: 5 } }], exit: true, repeat: true }, { id: 'shay.canal.again', text: 'Where does the canal come from?', if: { not: { seen: 'shay.canal' } }, next: 'canal' }, bye] },
+    again: { text: '"Two across."', again: 'Shay looks at the water, and at the boat, and waits.', options: [{ id: 'shay.south.again', text: 'The south quay. (2 Tolls)', if: { item: 'tolls', count: 2 }, effects: [{ take: 'tolls', count: 2 }, { event: 'goto', data: { location: 'md_lantern', spawn: 'quay_s', minutes: 5 } }], exit: true, repeat: true }, { id: 'shay.north.again', text: 'The north quay. (2 Tolls)', if: { item: 'tolls', count: 2 }, effects: [{ take: 'tolls', count: 2 }, { event: 'goto', data: { location: 'md_lantern', spawn: 'quay_n', minutes: 5 } }], exit: true, repeat: true }, { id: 'shay.canal.again', text: 'Where does the canal come from?', if: { not: { seen: 'shay.canal' } }, next: 'canal' }, bye] },
     canal: { text: '"The Sink. Pumps push it up through the old storm line and it comes out here warm, because the Precinct\'s pipes run alongside." He poles. "Spring, it comes up a foot. The Sink goes under and we get a foot. Everything on this row is somebody else\'s water."', effects: [{ learn: 'canal_from_sink' }], options: [bye] },
   },
 };
@@ -384,7 +398,7 @@ export const d_lr_perrin: DialogueDef = {
   start: [{ if: { flag: 'perrin_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old man with a pole with a hook on it and a bag of tubes, walking the towpath lighting what will light. "Perrin. Lit the first tube on this row. Pink. Still pink; look." He points with the hook. "Everything that\'s lit is mine. Everything that\'s dark is the Gilt\'s, or dead."',
+      text: 'An old man with a bag of tubes on his back, walking the towpath lighting what will light. "Perrin. Lit the first tube on this row. Pink. Still pink; look." He points with his chin. "Everything that\'s lit is mine. Everything that\'s dark is the Gilt\'s, or dead."',
       effects: [{ set: 'perrin_met' }],
       options: [
         { id: 'perrin.row', text: 'How did the Row start?', next: 'row', once: true },
@@ -392,7 +406,7 @@ export const d_lr_perrin: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Pink. Still pink."', again: 'He reaches up with the hook to a tube that will not light, and tries it anyway.', options: [{ id: 'perrin.row.again', text: 'How did the Row start?', if: { not: { seen: 'perrin.row' } }, next: 'row' }, { id: 'perrin.stranger.again', text: 'A stranger, a season ago.', if: { all: [{ flag: 'ch1_done' }, { not: { seen: 'perrin.stranger' } }] }, next: 'stranger' }, bye] },
+    again: { text: '"Pink. Still pink."', again: 'He looks up at a tube that will not light, and shakes his head at it, and waits.', options: [{ id: 'perrin.row.again', text: 'How did the Row start?', if: { not: { seen: 'perrin.row' } }, next: 'row' }, { id: 'perrin.stranger.again', text: 'A stranger, a season ago.', if: { all: [{ flag: 'ch1_done' }, { not: { seen: 'perrin.stranger' } }] }, next: 'stranger' }, bye] },
     row: { text: '"Canal was a street. Water came up the year the Sink\'s pumps went to the Precinct, and the wardens drew the line at the water and said *no service below*, and the first night nobody came to count us, somebody put a tube up." He taps his chest. "Pink. Then a bar, then the pit, then the Velvet, then everything. Lawless is just a word for *the water came and they didn\'t*."', effects: [{ learn: 'lr_history' }], options: [bye] },
     stranger: { text: '"A Choir man, hood up, sat in the Lantern a season back and paid Ysolde to record his day, start to end, which nobody does; people record the good hour, not the day." He lights a tube; it comes on cyan. "Wardens took the reel off her a week later. Rustmouths took it off the wardens. It\'s back on her shelf. She won\'t watch it. I would, if I had the Tolls, and I don\'t, and I\'m not sure I would."', interject: [{ companion: ASH, text: '"A Choir man," Ash says. He has gone still, the way a man does when he hears his own name in a crowd. "Hood up. Yes." He does not say anything else, and he does not look at Perrin again.' }], effects: [{ learn: 'lr_stranger_hint' }, { learn: 'stranger_recorded_here' }], options: [bye] },
   },
@@ -403,7 +417,7 @@ export const d_lr_kit: DialogueDef = {
   start: [{ if: { flag: 'kit_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A girl of seventeen leaning on a lamp post as if she were holding it up, who falls into step beside you before you have decided to walk. "Lost? You look lost. Two Tolls and you\'re not." She is very close, briefly, and then not.',
+      text: 'A girl of seventeen by a fire barrel, as if it were hers, who falls into step beside you before you have decided to walk. "Lost? You look lost. Two Tolls and you\'re not." She is very close, briefly, and then not.',
       interject: [{ companion: WREN, text: '"She\'s got five of yours," Wren says, not bothering to lower her voice. "Left pocket. She\'s good." Kit, three steps off, gives Wren a look of pure professional injury.', effects: [{ learn: 'kit_caught' }] }],
       effects: [{ set: 'kit_met' }, { take: 'tolls', count: 5 }],
       passives: [{ attr: 'senses', dc: 7, text: 'A hand in your coat, out again, five Tolls lighter. She is already three steps off and not looking back.', effects: [{ learn: 'kit_caught' }] }],
@@ -413,7 +427,7 @@ export const d_lr_kit: DialogueDef = {
         bye,
       ],
     },
-    again: { text: '"Not lost, then."', again: 'Kit leans on the lamp post again, well out of reach.', options: [{ id: 'kit.back.again', text: 'The five you took. Hand it back.', if: { all: [{ knows: 'kit_caught' }, { not: { flag: 'kit_returned' } }] }, next: 'back' }, { id: 'kit.guide.again', text: 'Two Tolls. Where\'s what?', if: { all: [{ item: 'tolls', count: 2 }, { not: { seen: 'kit.guide' } }] }, effects: [{ take: 'tolls', count: 2 }], next: 'guide' }, bye] },
+    again: { text: '"Not lost, then."', again: 'Kit goes back to her fire barrel, well out of reach.', options: [{ id: 'kit.back.again', text: 'The five you took. Hand it back.', if: { all: [{ knows: 'kit_caught' }, { not: { flag: 'kit_returned' } }] }, next: 'back' }, { id: 'kit.guide.again', text: 'Two Tolls. Where\'s what?', if: { all: [{ item: 'tolls', count: 2 }, { not: { seen: 'kit.guide' } }] }, effects: [{ take: 'tolls', count: 2 }], next: 'guide' }, bye] },
     back: { text: 'She stops, considers running, considers you, and hands it back with a bow that is nearly real. "Mostly nobody notices. You\'re not mostly." She grins. "Keep your hand on it on the bridge."', effects: [{ give: 'tolls', count: 5 }, { set: 'kit_returned' }, { trust: { npc: 'npc_lr_12', by: 10 } }, { xp: 20 }], options: [bye] },
     guide: { text: '"Pit\'s south, Mab\'s the woman with the slate. Hall\'s the green tube; the dealer\'s the house. The Velvet\'s the pink one, and the queue\'s the queue. The Lantern\'s the violet one at the end, and don\'t buy the shelf." She counts on her fingers. "Gilt are the gold ones. Don\'t take their coin; it\'s counted."', effects: [{ learn: 'lr_guide' }], options: [bye] },
   },

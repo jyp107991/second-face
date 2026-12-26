@@ -23,7 +23,7 @@ namespace SecondFace.Game.UI
     /// The saves (P5.3j, BUILD_PLAN §6.I): one page on the desk, a card per slot with its picture of the scene, the
     /// person, the place and the day, the time played and when it was saved. Saving takes the quick slot or one of the
     /// three by hand (an empty one at once, a used one after asking); loading lists every slot with a save, the
-    /// autosave first.
+    /// autosave first (the one the story makes itself is only ever loaded).
     /// </summary>
     public sealed class SavesScreen : UIScreen
     {
@@ -71,7 +71,7 @@ namespace SecondFace.Game.UI
             _grid.Clear();
             Cards.Clear();
             var filled = _m.Session != null ? _m.Session.List() : new Dictionary<string, SaveMeta>();
-            var slots = _m.Saving ? new List<string> { Session.Quick } : new List<string> { Session.Auto, Session.Quick };
+            var slots = _m.Saving ? new List<string> { Session.Quick } : new List<string> { Session.Auto, Session.Quick, SaveManager.Story };
             slots.AddRange(Session.Manual);
             var shown = 0;
             foreach (var slot in slots)
@@ -125,6 +125,7 @@ namespace SecondFace.Game.UI
         {
             Session.Auto => Strings.Get("saves.auto"),
             Session.Quick => Strings.Get("saves.quick"),
+            SaveManager.Story => Strings.Get("saves.story"),
             _ => Strings.Get("saves.slot", Array.IndexOf(Session.Manual, slot) + 1),
         };
 
@@ -149,8 +150,8 @@ namespace SecondFace.Game.UI
         /// <summary>Saves to a slot and shows it saved.</summary>
         public void SaveTo(string slot)
         {
-            if (_m.Save?.Invoke(slot) == null) return;
-            Fill();
+            if (_m.Save?.Invoke(slot) == null) UI.Open(new ConfirmScreen(Strings.Get("saves.failed"), Strings.Get("saves.failed_ok"), null, null));
+            else Fill();
         }
 
         private void Forget()

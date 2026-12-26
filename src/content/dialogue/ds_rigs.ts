@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, BAG, DEC, ILYA, KES, LOW_WATER, NEWS, NIGHT, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, diveOptions, leave } from './ds_stilts';
+import { payFirst } from './first';
 
 /**
  * The Drowned Shore (B5b), offshore and on the road: the Rigs (Hum's keeper and crew, the board, the moonpool hatch, Lean's
@@ -24,8 +25,8 @@ export const d_ds_hamid: DialogueDef = {
   start: [{ if: TAKING, node: 'taking' }, { if: F('ds_hamid_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A grey man in the control room with his hand flat on a steel desk, feeling it the way a doctor feels a wrist. The whole room trembles faintly; he trembles with it and does not notice. "Hamid Farouk. I keep Hum." He looks you over for oil on your boots and finds it. "Nobody comes out to Hum to visit. You want lamp oil, tar, or work? Leila sells; I don\'t."',
-      again: 'Hamid keeps his hand on the desk.',
+      text: 'A grey man with his hand flat on the rig\'s steel, feeling it the way a doctor feels a wrist. The whole room trembles faintly; he trembles with it and does not notice. "Hamid Farouk. I keep Hum." He looks you over for oil on your boots and finds it. "Nobody comes out to Hum to visit. You want lamp oil, tar, or work? Leila sells; I don\'t."',
+      again: 'Hamid keeps his hand on the steel.',
       effects: [{ set: 'ds_hamid_met' }, { learn: 'ds_hamid' }],
       interject: [
         { companion: KES, text: 'Kes has gone straight past him to the board, which is a wall of dials and switches older than anyone\'s grandmother. "Oh, you beauty," she says to it. "Pre-war production controller. Not networked. Dumb as a brick and twice as stubborn." Hamid looks at her with the first warmth you have seen in him. "She is," he says.', effects: [A(KES, 3)] },
@@ -39,11 +40,11 @@ export const d_ds_hamid: DialogueDef = {
     },
     again: {
       text: [
-        { if: F('ds_claim', 'guild'), text: 'Hamid at the board. The pressure needle stands where it stood in his father\'s day. "She\'s not tired," he says. "She never was."' },
-        { if: NIGHT, text: 'Hamid in the mess with a mug of something, listening to the hull. "She sounds better at night," he says. "Everything does."' },
-        { text: 'Hamid at the board, hand flat on the desk. "Yes?"' },
+        { if: F('ds_claim', 'guild'), text: 'Hamid, one hand flat on Hum\'s steel. The pressure needle stands where it stood in his father\'s day. "She\'s not tired," he says. "She never was."' },
+        { if: NIGHT, text: 'Hamid in the mess, listening to the hull. "She sounds better at night," he says. "Everything does."' },
+        { text: 'Hamid, one hand flat on Hum\'s steel. "Yes?"' },
       ],
-      again: 'Hamid keeps his hand on the desk.',
+      again: 'Hamid keeps his hand on the steel.',
       options: [
         { id: 'ham.kai2', text: 'A boy drowned at Gull Stilts in your oil.', if: NOT({ seen: 'ham.kai' }), next: 'kai' },
         { id: 'ham.hum2', text: 'Tell me about Hum.', if: NOT({ seen: 'ham.hum' }), next: 'hum' },
@@ -94,7 +95,7 @@ export const d_ds_hamid: DialogueDef = {
       text: '"No." He says it to the board. "My father kept her forty years. I\'ve kept her twenty-two. The Stilts can come and take her off me." Behind him somebody racks a shotgun. The boats are close enough now to hear the oars.',
       again: 'The boats are close enough to hear the oars.',
       options: [
-        { id: 'ham.fight', text: '(Then the Stilts will take her. Stand with them.)', effects: [{ set: 'ds_rig_fight' }, A(KES, -10), A(TAMSIN, -10), A(ASH, -10), DEC('ds_rig_fight', 'You went onto Hum with the Stilts\' boats when Hamid Farouk would not give her up.'), { event: 'combat' }], exit: true },
+        { id: 'ham.fight', text: '(Then the Stilts will take her. Stand with them.)', effects: [{ set: 'ds_rig_fight' }, A(KES, -10), A(TAMSIN, -10), A(ASH, -10), DEC('ds_rig_fight', 'I went onto Hum with the Stilts\' boats when Hamid Farouk would not give her up.'), { event: 'combat' }], exit: true },
         { id: 'ham.walk', text: '(Leave. This isn\'t yours.)', exit: true },
       ],
     },
@@ -104,11 +105,21 @@ export const d_ds_hamid: DialogueDef = {
 
 export const d_ds_leila: DialogueDef = {
   id: 'd_ds_leila', owner: 'npc_ds_11',
-  start: [{ if: F('ds_leila_met'), node: 'again' }, { node: 'intro' }],
+  start: [{ if: ALL(F('ds_hamid', 'dead'), NOT({ knows: 'ds_leila_after' })), node: 'yielded' }, { if: F('ds_leila_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"He said that she would never start again if she stopped," says Leila Farouk. The turbine is still running. "So I haven't stopped her. I went from him to the board, and I haven't stopped her." She has a voice that is used to shouting, and she isn't using it. "What do you want?"`,
+      again: `"What do you want?" says Leila Farouk, to the board.`,
+      effects: [{ set: 'ds_leila_met' }, { learn: 'ds_leila_after' }],
+      options: [
+        { id: 'lei.y.sorry', text: 'I\'m sorry.', next: 'y_sorry' },
+        { text: 'It can wait.', exit: true },
+      ],
+    },
+    y_sorry: { text: `"You came with the boats," she says. "I saw you out of the window. You can be sorry on the Stilts." She puts the defenders back over her ears.`, again: `Leila Farouk has the defenders over her ears.`, options: [{ text: '(Leave her.)', exit: true }] },
     intro: {
-      text: 'A young woman in the turbine hall with ear defenders round her neck and a wrench in her back pocket, reading a gauge with her nose almost on the glass. She shouts over the noise without turning: "Leila Farouk. Engineer. If you want to buy, I sell; if you want to talk, outside." Outside, on the deck, she pulls the defenders off and her ears ring in the quiet. "Pressure\'s down eleven since the thaw," she says, as if you had asked. "Hum isn\'t tired. My father says she\'s tired. Something\'s drinking."',
-      again: 'Leila wipes the gauge glass with her thumb.',
+      text: 'A young woman with ear defenders round her neck and a wrench in her back pocket, who has shouted over a turbine for so long that she does it everywhere: "Leila Farouk. Engineer. If you want to buy, I sell; if you want to talk, outside." Outside, on the deck, she pulls the defenders off and her ears ring in the quiet. "Pressure\'s down eleven since the thaw," she says, as if you had asked. "Hum isn\'t tired. My father says she\'s tired. Something\'s drinking."',
+      again: 'Leila wipes a black thumb down her trousers.',
       effects: [{ set: 'ds_leila_met' }, { learn: 'ds_pressure' }, { lead: 'l_ds_pressure' }],
       options: [
         { id: 'lei.trade', text: 'What do you sell?', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -118,7 +129,7 @@ export const d_ds_leila: DialogueDef = {
       ],
     },
     again: {
-      text: 'Leila on the deck with the defenders round her neck. "What?"',
+      text: [{ if: F('ds_hamid', 'dead'), text: `Leila, with her eyes on the board. "What?"` }, { text: 'Leila, with the defenders round her neck. "What?"' }],
       again: 'Leila waits.',
       options: [
         { id: 'lei.trade2', text: 'What do you sell?', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -128,7 +139,7 @@ export const d_ds_leila: DialogueDef = {
         bye,
       ],
     },
-    drinking: { text: '"The export line reads open. Father says the board lies." She shrugs. "The board doesn\'t lie, it\'s too stupid to lie. If the line\'s open, Hum\'s oil is going down it under the Stilts to that tank at Blackcap, and the line was laid ninety years ago and every joint on it\'s rotten." She looks east. "So some of it\'s getting to Blackcap. And some of it isn\'t."', again: '"Some of it\'s getting to Blackcap. Some of it isn\'t."', effects: [{ learn: 'ds_line_open' }, { learn: 'ds_old_line' }], options: [{ text: 'Something else.', next: 'again' }] },
+    drinking: { text: '"The export line reads open. Father had it that the board lies." She shrugs. "The board doesn\'t lie, it\'s too stupid to lie. If the line\'s open, Hum\'s oil is going down it under the Stilts to that tank at Blackcap, and the line was laid ninety years ago and every joint on it\'s rotten." She looks south. "So some of it\'s getting to Blackcap. And some of it isn\'t."', again: '"Some of it\'s getting to Blackcap. Some of it isn\'t."', effects: [{ learn: 'ds_line_open' }, { learn: 'ds_old_line' }], options: [{ text: 'Something else.', next: 'again' }] },
     you: { text: '"A city." She says it without any shame. "Streets you can walk on that don\'t move. A room that isn\'t a container. I hear the Precinct has a library you can sit in all day." She looks at the turbine house. "I\'d stay if Hum had a future that wasn\'t one tanker a month for the guild until she stops. She hasn\'t."', again: '"A city. Or a future for Hum. One or the other."', effects: [{ learn: 'ds_leila_city' }], options: [{ text: 'Something else.', next: 'again' }] },
     sleeve: { text: 'She grins for the first time. "I\'ve had it made since the thaw. Nobody asked." She goes into a container and comes out with a split steel sleeve, its bolts in a bag, gaskets cut from a tyre and a tin of Hum\'s own pitch. "At the valve, round the riser where the old joint\'s weakest. Takes the strain off the line so it runs clean all the way. Then Blackcap\'s a real tank, for whoever holds it." She hands it over. "It\'s a two-hand job under water. Somebody with good hands."', again: '"At the valve. Good hands."', effects: [{ give: 'k_ds_sleeve' }, { set: 'ds_sleeve_given' }], interject: [{ companion: KES, text: '"Obviously that works," Kes says, turning the sleeve over. "Obviously nobody\'s done it. That\'s the whole history of the world, that sentence."' }], options: [{ text: 'Something else.', next: 'again' }] },
   },
@@ -156,11 +167,20 @@ export const d_ds_ewan: DialogueDef = {
 
 export const d_ds_sunhee: DialogueDef = {
   id: 'd_ds_sunhee', owner: 'npc_ds_13',
-  start: [{ if: F('ds_sunhee_met'), node: 'again' }, { node: 'intro' }],
+  start: [{ if: ALL(F('ds_hamid', 'dead'), NOT({ knows: 'ds_sunhee_after' })), node: 'yielded' }, { if: F('ds_sunhee_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: `"He never once sent me down in a swell," says the small woman in the survival suit. "Eleven years. Sun-hee, he'd say, it'll keep." She rubs at the marks round her eyes. "What is it?"`,
+      again: `"It'll keep," says Sun-hee. "He was right about that. It mostly did."`,
+      effects: [{ set: 'ds_sunhee_met' }, { learn: 'ds_sunhee_after' }],
+      options: [
+        { id: 'sun.y.night', text: 'Have you seen anyone at Hum\'s legs who shouldn\'t be?', if: NOT({ seen: 'sun.night' }), next: 'night' },
+        { text: 'It\'ll keep.', exit: true },
+      ],
+    },
     intro: {
-      text: 'A small woman in a cut-down survival suit on Stump\'s grate, wringing out a hood. "Sun-hee. I dive for Hum." She looks at your chest, judging your lungs, and does not say what she thinks. "Stump goes down sixty feet and then it goes down some more. If Hamid says you can, I\'ll take you. Ten Tolls and you do exactly what I say."',
-      again: 'Sun-hee wrings out her hood.',
+      text: 'A small woman in a cut-down survival suit with the marks of the goggles still round her eyes. "Sun-hee. I dive for Hum." She looks at your chest, judging your lungs, and does not say what she thinks. "Stump goes down sixty feet and then it goes down some more. If Hamid says you can, I\'ll take you. Ten Tolls and you do exactly what I say."',
+      again: 'Sun-hee rubs at the marks round her eyes.',
       effects: [{ set: 'ds_sunhee_met' }],
       options: [
         { id: 'sun.night', text: 'Have you seen anyone at Hum\'s legs who shouldn\'t be?', next: 'night' },
@@ -168,7 +188,7 @@ export const d_ds_sunhee: DialogueDef = {
       ],
     },
     again: {
-      text: 'Sun-hee on Stump\'s grate. "Diving?"',
+      text: 'Sun-hee, goggle marks round her eyes. "Diving?"',
       again: 'Sun-hee waits.',
       options: [
         { id: 'sun.night2', text: 'Have you seen anyone at Hum\'s legs who shouldn\'t be?', if: NOT({ seen: 'sun.night' }), next: 'night' },
@@ -185,7 +205,7 @@ export const d_ds_sunhee: DialogueDef = {
       ],
     },
     court_yes: { text: '"On the Greta." She considers the Stilts on the horizon. "They\'ll hate it. Good." She goes back to the hood.', again: '"On the Greta. Good."', options: [{ text: 'Something else.', next: 'again' }] },
-    court_no: { text: '"And have Hamid lose the tanker?" She shakes her head. "Not on your word. Show me something."', again: '"Show me something."', options: [{ text: 'Something else.', next: 'again' }] },
+    court_no: { text: [{ if: F('ds_hamid', 'dead'), text: `"And who would it help?" says Sun-hee. "Not on your word."` }, { text: '"And have Hamid lose the tanker?" She shakes her head. "Not on your word. Show me something."' }], again: '"Show me something."', options: [{ text: 'Something else.', next: 'again' }] },
   },
 };
 
@@ -322,8 +342,8 @@ export const d_ds_valve: DialogueDef = {
       ],
       options: [
         { id: 'valve.seal', text: '(Cut the seal off and keep it.)', if: NOT({ item: 'k_ds_seal' }), once: true, effects: [{ give: 'k_ds_seal' }], next: 'sealed' },
-        { id: 'valve.shut', text: '(Turn the wheel shut.)', check: { skill: 'mechanics', dc: 35, mods: [{ if: { attr: 'brawn', gte: 7 }, dc: -10, why: 'your back' }] }, effects: [{ set: 'ds_valve', value: 'shut' }, { xp: 150 }, A(ASH, 3), A(TAMSIN, 3), DEC('ds_valve', 'You shut Hum\'s export valve under the sea. Nothing goes down the old line to Blackcap now.'), NEWS('ds_valve_shut', 'somebody went down Hum\'s leg and shut the old export line to Blackcap', 3, 4, 'rigs')], next: 'shut', fail: 'stuck' },
-        { id: 'valve.sleeve', text: '(Fit Leila\'s sleeve round the riser, and leave the line open to run clean.)', if: { item: 'k_ds_sleeve' }, check: { skill: 'mechanics', dc: 50, mods: [{ if: { inParty: KES }, dc: -10, why: 'Kes holds the bolts' }, { if: BAG, dc: -5, why: 'your own air' }] }, effects: [{ take: 'k_ds_sleeve' }, { set: 'ds_valve', value: 'sleeved' }, { xp: 200 }, A(KES, 3), A(ODILE, 3), DEC('ds_valve', 'You fitted Leila Farouk\'s sleeve on Hum\'s export riser: the old line runs clean to Blackcap now, and the tank fills without a leak.'), NEWS('ds_valve_sleeved', 'Hum\'s old line to Blackcap was sleeved under the sea and runs clean', 3, 4, 'rigs')], next: 'sleeved', fail: 'sleeve_fail' },
+        { id: 'valve.shut', text: '(Turn the wheel shut.)', check: { skill: 'mechanics', dc: 35, mods: [{ if: { attr: 'brawn', gte: 7 }, dc: -10, why: 'your back' }] }, effects: [{ set: 'ds_valve', value: 'shut' }, { xp: 150 }, A(ASH, 3), A(TAMSIN, 3), DEC('ds_valve', 'I shut Hum\'s export valve under the sea. Nothing goes down the old line to Blackcap now.'), NEWS('ds_valve_shut', 'somebody went down Hum\'s leg and shut the old export line to Blackcap', 3, 4, 'rigs')], next: 'shut', fail: 'stuck' },
+        { id: 'valve.sleeve', text: '(Fit Leila\'s sleeve round the riser, and leave the line open to run clean.)', if: { item: 'k_ds_sleeve' }, check: { skill: 'mechanics', dc: 50, mods: [{ if: { inParty: KES }, dc: -10, why: 'Kes holds the bolts' }, { if: BAG, dc: -5, why: 'your own air' }] }, effects: [{ take: 'k_ds_sleeve' }, { set: 'ds_valve', value: 'sleeved' }, { xp: 200 }, A(KES, 3), A(ODILE, 3), DEC('ds_valve', 'I fitted Leila Farouk\'s sleeve on Hum\'s export riser: the old line runs clean to Blackcap now, and the tank fills without a leak.'), NEWS('ds_valve_sleeved', 'Hum\'s old line to Blackcap was sleeved under the sea and runs clean', 3, 4, 'rigs')], next: 'sleeved', fail: 'sleeve_fail' },
         leave,
       ],
     },
@@ -372,7 +392,7 @@ const BARGE_OPEN: Cond = NOT(F('ds_barge'));
 export const d_ds_barge: DialogueDef = {
   id: 'd_ds_barge', owner: 'narrator',
   start: [
-    { if: ALL(F('ds_barge_fight'), { dead: 'npc_ds_g1' }, BARGE_OPEN), node: 'after' },
+    { if: ALL(F('ds_barge_fight'), { out: 'npc_ds_g1' }, BARGE_OPEN), node: 'after' },
     { if: F('ds_barge', 'burned'), node: 'burned' },
     { if: F('ds_barge'), node: 'gone' },
     { if: NIGHT, node: 'night' },
@@ -385,15 +405,15 @@ export const d_ds_barge: DialogueDef = {
       again: 'The barge loads in the dark.',
       interject: [{ companion: ILYA, text: 'Ilya, very low: "Three. Shotgun on the roof, revolver by the hose, the third\'s got a knife and no stomach for it." He counts again. "Right."' }],
       options: [
-        { id: 'barge.fight', text: '(Come at the barge.)', effects: [{ set: 'ds_barge_fight' }, { rep: { faction: 'tollmen', respect: -15, fear: 10 } }, DEC('ds_barge_fight', 'You came at the guild\'s night barge at Blackcap.'), { event: 'combat' }], exit: true },
+        ...payFirst({ id: 'barge.fight', text: '(Come at the barge.)', effects: [{ set: 'ds_barge_fight' }, DEC('ds_barge_fight', 'I came at the guild\'s night barge at Blackcap.'), { event: 'combat' }], exit: true }, [{ rep: { faction: 'tollmen', respect: -15, fear: 10 } }], 'ds_barge_fight'),
         leave,
       ],
     },
     after: {
-      text: 'The barge at Blackcap\'s jetty with nobody alive on her deck, the hose still running, the tank\'s oil going into her belly in the dark. She is low enough now that a match would do.',
+      text: 'The barge at Blackcap\'s jetty with nobody left on her deck to hold her, the hose still running, the tank\'s oil going into her belly in the dark. She is low enough now that a match would do.',
       again: 'The barge, low and loaded.',
       options: [
-        { id: 'barge.burn', text: '(Fire the barge.)', effects: [{ set: 'ds_barge', value: 'burned' }, { rep: { faction: 'tollmen', respect: -20, fear: 15 } }, { xp: 150 }, A(KES, 3), A(TAMSIN, -3), A(ODILE, -5), DEC('ds_barge', 'You burned the guild\'s night barge at Blackcap with her load in her.'), NEWS('ds_barge_burned', 'the guild\'s night barge at Blackcap burned to the waterline with a load of crude in her', -3, 7)], next: 'burning' },
+        { id: 'barge.burn', text: '(Fire the barge.)', effects: [{ set: 'ds_barge', value: 'burned' }, { rep: { faction: 'tollmen', respect: -20, fear: 15 } }, { xp: 150 }, A(KES, 3), A(TAMSIN, -3), A(ODILE, -5), DEC('ds_barge', 'I burned the guild\'s night barge at Blackcap with her load in her.'), NEWS('ds_barge_burned', 'the guild\'s night barge at Blackcap burned to the waterline with a load of crude in her', -3, 7)], next: 'burning' },
         leave,
       ],
     },
@@ -408,11 +428,11 @@ export const d_ds_silas: DialogueDef = {
   start: [{ node: 'off' }],
   nodes: {
     off: {
-      text: 'The big man on the deck-house roof, with a shotgun across his knees and his face shaved to the skull. "Silas Venn. Bargemaster. Guild\'s business." He does not get up. "No lamps on the water. You didn\'t see a barge. Off my jetty."',
+      text: 'The big man by the deck-house, with a shotgun slung and his face shaved to the skull. "Silas Venn. Bargemaster. Guild\'s business." He does not come any nearer. "No lamps on the water. You didn\'t see a barge. Off my jetty."',
       again: '"Off my jetty."',
       options: [
         { id: 'silas.load', text: 'Whose oil is that?', next: 'load' },
-        { id: 'silas.bribe', text: 'Twenty Tolls to look at your manifest.', if: TOLLS(20), check: { skill: 'barter', dc: 50 }, effects: [{ take: 'tolls', count: 20 }, { give: 'k_ds_manifest' }], next: 'bribed', fail: 'no' },
+        { id: 'silas.bribe', text: 'Twenty Tolls to look at your manifest.', if: { all: [TOLLS(20), { not: { item: 'k_ds_manifest' } }] }, check: { skill: 'barter', dc: 50 }, effects: [{ take: 'tolls', count: 20 }, { give: 'k_ds_manifest' }], next: 'bribed', fail: 'no' },
         leave,
       ],
     },
@@ -427,14 +447,14 @@ export const d_ds_marek: DialogueDef = {
   start: [{ if: F('ds_marek_word'), node: 'said' }, { if: F('ds_marek_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A diver in a guild jersey with salt in his stubble and a bottle he is not drinking from. "Zielinski. Marek." He does not look at you; he looks at the water. "I dive for whoever pays. That\'s diving." Then, before you ask: "Don\'t talk to me about the boy."',
+      text: 'A diver in a guild jersey with salt in his stubble and the neck of a bottle sticking out of his pocket. "Zielinski. Marek." He does not look at you; he looks at the water. "I dive for whoever pays. That\'s diving." Then, before you ask: "Don\'t talk to me about the boy."',
       again: 'Marek looks at the water.',
       effects: [{ set: 'ds_marek_met' }],
       options: [{ id: 'mar.boy', text: 'The boy.', next: 'boy' }, bye],
     },
     again: {
-      text: 'Marek with his bottle, looking at the water.',
-      again: 'Marek turns the bottle in his hands.',
+      text: 'Marek, smelling of the bottle, looking at the water.',
+      again: 'Marek pushes the bottle down into his pocket.',
       options: [
         { id: 'mar.boy2', text: 'The boy.', if: NOT({ seen: 'mar.boy' }), next: 'boy' },
         {
@@ -471,23 +491,6 @@ export const d_ds_skiff: DialogueDef = {
   nodes: { s: { text: 'A skiff tied at the jetty with a pair of oars in her and a painted board nailed to her thwart: BORROW HER, BRING HER BACK — M. TUI.', again: 'Mele\'s skiff.', options: [{ id: 'skiff.row', text: '(Row back to Gull Stilts.)', effects: [{ event: 'goto', data: { location: 'ds_stilts', spawn: 'jetty', minutes: 45 } }], exit: true, repeat: true }, leave] } },
 };
 
-export const d_ds_x_crew: DialogueDef = {
-  id: 'd_ds_x_crew', owner: 'narrator', start: [{ node: 'hello' }],
-  nodes: {
-    hello: {
-      text: [{ if: { standing: { settlement: 'rigs', gte: 15 } }, text: '"You again." A crewman with tar to the elbows nods at you as if you were nearly crew. "Don\'t let her stop."' }, { if: F('ds_claim', 'rig'), text: 'A crewman looks at you and then at the Stilts on the horizon, and spits in the sea.' }, { text: '"Off the boat?" A crewman with tar to the elbows. "Mind the steam line. Mind the gas line. Mind everything; it all bites."' }],
-      again: '"Something else?"',
-      options: [
-        { id: 'crew.0', text: 'What do you do out here?', once: true, next: 'a0' },
-        { id: 'crew.1', text: 'What do you think of the Stilts?', once: true, next: 'a1' },
-        { text: 'Take care.', exit: true },
-      ],
-    },
-    a0: { text: '"Cook her oil. Lamp oil off the top of the still, rig diesel off the middle, tar off the bottom for the Stilts\' hulls." A shrug. "Keep the turbine fed. Don\'t let her stop. That\'s the job."', again: '"Don\'t let her stop. That\'s the job."', options: [{ text: 'Thanks.', next: 'hello' }] },
-    a1: { text: '"They buy our tar and spit when the launch comes in. We buy their fish and complain it tastes of us." A grin with gaps in it. "My mother was a Stilts girl. Don\'t tell anyone."', again: '"Don\'t tell anyone."', options: [{ text: 'Thanks.', next: 'hello' }] },
-  },
-};
-
 // ---------------------------------------------------------------- the dike road
 export const d_re_ds_eelers: DialogueDef = {
   id: 'd_re_ds_eelers', owner: 'npc_ds_w_eeler',
@@ -518,22 +521,22 @@ export const d_re_ds_press: DialogueDef = {
       interject: [{ companion: WREN, text: 'Wren has stopped walking. Her burned hand has gone to the knife at her back and she has taken it away again, deliberately. "Look at me," she says to you, quietly, "and tell me we\'re walking past."' }],
       options: [
         { id: 'press.boy', text: '(To the boy.) Whose debt?', next: 'boy' },
-        { id: 'press.buy', text: 'What\'s the paper for? I\'ll buy it. (40 Tolls)', if: TOLLS(40), effects: [{ take: 'tolls', count: 40 }, { set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'bought' }, A(WREN, 10), A(TAMSIN, 5), A(ASH, 5), { xp: 75 }, DEC('ds_press_boy', 'You bought a Sink boy\'s paper off the guild\'s press on the dike road and sent him to Gull Stilts.')], next: 'bought' },
-        { id: 'press.talk', text: 'That paper\'s in his mother\'s name. It doesn\'t bind him. Show me his mark on it.', check: { skill: 'speech', dc: 50, mods: [{ if: { inParty: ODILE }, dc: -10, why: 'Odile reads the paper over your shoulder' }, { if: { inParty: WREN }, dc: -5, why: 'Wren knows the block\'s paper' }] }, effects: [{ set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'talked' }, A(WREN, 10), A(TAMSIN, 5), A(ODILE, 3), { xp: 100 }, DEC('ds_press_boy', 'You talked the guild\'s press off a Sink boy on the dike road: the paper was his mother\'s.')], next: 'talked', fail: 'no' },
-        { id: 'press.fight', text: '(Cut the rope.)', effects: [{ set: 'ds_press_fight' }, { set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'fought' }, { rep: { faction: 'tollmen', respect: -10, fear: 5 } }, A(WREN, 10), DEC('ds_press_boy', 'You cut a Sink boy loose from the guild\'s press on the dike road.'), { event: 'combat' }], exit: true },
+        { id: 'press.buy', text: 'What\'s the paper for? I\'ll buy it. (40 Tolls)', if: TOLLS(40), effects: [{ take: 'tolls', count: 40 }, { set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'bought' }, A(WREN, 10), A(TAMSIN, 5), A(ASH, 5), { xp: 75 }, DEC('ds_press_boy', 'I bought a Sink boy\'s paper off the guild\'s press on the dike road and sent him to Gull Stilts.')], next: 'bought' },
+        { id: 'press.talk', text: 'That paper\'s in his mother\'s name. It doesn\'t bind him. Show me his mark on it.', check: { skill: 'speech', dc: 50, mods: [{ if: { inParty: ODILE }, dc: -10, why: 'Odile reads the paper over your shoulder' }, { if: { inParty: WREN }, dc: -5, why: 'Wren knows the block\'s paper' }] }, effects: [{ set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'talked' }, A(WREN, 10), A(TAMSIN, 5), A(ODILE, 3), { xp: 100 }, DEC('ds_press_boy', 'I talked the guild\'s press off a Sink boy on the dike road: the paper was his mother\'s.')], next: 'talked', fail: 'no' },
+        { id: 'press.fight', text: '(Cut the rope.)', effects: [{ set: 'ds_press_fight' }, { set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'fought' }, { rep: { faction: 'tollmen', respect: -10, fear: 5 } }, A(WREN, 10), DEC('ds_press_boy', 'I cut a Sink boy loose from the guild\'s press on the dike road.'), { event: 'combat' }], exit: true },
         { id: 'press.walk', text: '(Stand aside.)', effects: [{ set: 'ds_press_boy', value: 'pressed' }, A(WREN, -5), A(TAMSIN, -5)], next: 'walked' },
       ],
     },
     boy: { text: 'The boy looks at you as if you might be another one of them. "My mam\'s," he says. "Not mine. She owes the post at the Sink for medicine. They came for her and she was sick, so." He shrugs, and the rope pulls. "Ishmael," he says, though you did not ask, as if somebody ought to know.', again: '"My mam\'s. Not mine."', effects: [{ learn: 'ds_ishmael' }], options: [{ text: '(Back to the men.)', next: 'stop' }] },
     bought: { text: 'The older man counts it twice and hands you the paper and cuts the rope himself, with a care that is almost courtesy. "The guild\'s obliged." To the boy: "You\'re lucky." The boy does not look lucky; he looks at you. "Gull Stilts," you tell him. "Down the dike. Ask for Paz at the Netlofts." He goes, running, then walking, then running.', options: [{ text: '(Walk on.)', exit: true }] },
     talked: { text: 'The younger one looks at the paper again, properly this time, and then at the older one, and the older one swears softly and folds it away. "Mother\'s name," he says. "Should\'ve been the mother." He cuts the rope. The boy stands there rubbing his wrists until you tell him: Gull Stilts, down the dike, ask for Paz at the Netlofts. He goes.', options: [{ text: '(Walk on.)', exit: true }] },
-    no: { text: '"His mark\'s his mother\'s mark. That\'s debt." The older man puts the paper away. "Stand aside."', again: '"Stand aside."', options: [{ id: 'press.buy2', text: 'Then I\'ll buy it. (40 Tolls)', if: TOLLS(40), effects: [{ take: 'tolls', count: 40 }, { set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'bought' }, A(WREN, 10), A(TAMSIN, 5), { xp: 75 }, DEC('ds_press_boy', 'You bought a Sink boy\'s paper off the guild\'s press on the dike road and sent him to Gull Stilts.')], next: 'bought' }, { id: 'press.fight2', text: '(Cut the rope.)', effects: [{ set: 'ds_press_fight' }, { set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'fought' }, { rep: { faction: 'tollmen', respect: -10, fear: 5 } }, A(WREN, 10), DEC('ds_press_boy', 'You cut a Sink boy loose from the guild\'s press on the dike road.'), { event: 'combat' }], exit: true }, { id: 'press.walk2', text: '(Stand aside.)', effects: [{ set: 'ds_press_boy', value: 'pressed' }, A(WREN, -5), A(TAMSIN, -5)], next: 'walked' }] },
+    no: { text: '"His mark\'s his mother\'s mark. That\'s debt." The older man puts the paper away. "Stand aside."', again: '"Stand aside."', options: [{ id: 'press.buy2', text: 'Then I\'ll buy it. (40 Tolls)', if: TOLLS(40), effects: [{ take: 'tolls', count: 40 }, { set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'bought' }, A(WREN, 10), A(TAMSIN, 5), { xp: 75 }, DEC('ds_press_boy', 'I bought a Sink boy\'s paper off the guild\'s press on the dike road and sent him to Gull Stilts.')], next: 'bought' }, { id: 'press.fight2', text: '(Cut the rope.)', effects: [{ set: 'ds_press_fight' }, { set: 'ds_press_boy', value: 'freed' }, { set: 'ds_press_how', value: 'fought' }, { rep: { faction: 'tollmen', respect: -10, fear: 5 } }, A(WREN, 10), DEC('ds_press_boy', 'I cut a Sink boy loose from the guild\'s press on the dike road.'), { event: 'combat' }], exit: true }, { id: 'press.walk2', text: '(Stand aside.)', effects: [{ set: 'ds_press_boy', value: 'pressed' }, A(WREN, -5), A(TAMSIN, -5)], next: 'walked' }] },
     walked: { text: 'You stand aside. They go past you along the dike toward the city, the boy between them, and at the bend the older one puts the sack over his head, gently, like a man putting a hood on a falcon.', options: [{ text: '(Walk on.)', exit: true }] },
   },
 };
 
 export const RIGS_DIALOGUES: DialogueDef[] = [
   d_ds_hamid, d_ds_leila, d_ds_ewan, d_ds_sunhee, d_ds_board, d_ds_leg_hatch, d_ds_launch, d_ds_lean_lamp, d_ds_stump,
-  d_ds_leg_ladder, d_ds_leg_gauge, d_ds_valve, d_ds_hose, d_ds_cap, d_ds_barge, d_ds_silas, d_ds_marek, d_ds_guildhand, d_ds_wall_end, d_ds_skiff, d_ds_x_crew,
+  d_ds_leg_ladder, d_ds_leg_gauge, d_ds_valve, d_ds_hose, d_ds_cap, d_ds_barge, d_ds_silas, d_ds_marek, d_ds_guildhand, d_ds_wall_end, d_ds_skiff,
   d_re_ds_eelers, d_re_ds_press,
 ];

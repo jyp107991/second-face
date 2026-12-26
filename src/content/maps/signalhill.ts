@@ -706,6 +706,9 @@ export const signalhill: MapDef = {
       if: {
         all: [
           {
+            flag: "a3_open"
+          },
+          {
             all: [
               {
                 flag: "a3_mast",
@@ -762,6 +765,9 @@ export const signalhill: MapDef = {
       ],
       if: {
         all: [
+          {
+            flag: "a3_open"
+          },
           {
             all: [
               {
@@ -930,7 +936,7 @@ export const signalhill: MapDef = {
       y: 3,
       w: 33,
       h: 12,
-      text: "The top of Signal Hill. The Sallow lies under you like a map of itself: the highway, the salt pans, a line of dead windpumps to the south-east, and far west a grey smear that is Shale.",
+      text: "The top of Signal Hill. The Sallow lies under you like a map of itself: the highway, the salt pans, a line of dead windpumps to the south-east, and down the road to the south a grey smear that is Shale.",
       effects: [
         {
           set: "sg_station"

@@ -2,9 +2,10 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { CHROME, CONCLUSIONS, DIALOGUES, FACTIONS, FAMILIES, ITEMS, LEADS, LETTERS, MAPS, NPCS, PERKS, QUESTS, REGIONS, SETTLEMENTS, TRAITS, WORLD_MAP } from '../src/content';
 import { A3_CISTERN_DIALOGUES, A3_WAY_NODES, MAUD_INSIDE_NODES } from '../src/content/dialogue/a3_cistern';
+import { d_c9_archive, d_c9_body, d_c9_great_door, d_c9_mother, d_c9_shaft } from '../src/content/dialogue/ch1_cistern';
 import { BRAM_ANSWERED, MOTHER_DARK, TAM_INSIDE, TAMSIN } from '../src/content/world/a3_conds';
 import { validateContent } from '../src/engine/data/validate';
-import { DialogueRunner } from '../src/engine/dialogue/dialogue';
+import { DialogueRunner, type DialogueDef } from '../src/engine/dialogue/dialogue';
 import type { SkillId } from '../src/engine/stats/rules';
 import { skill } from '../src/engine/stats/sheet';
 import { countItem } from '../src/engine/inventory/inventory';
@@ -18,6 +19,9 @@ import { actThree, at, has, saveAndLoad, stage, status, talk, view, type A3, typ
  * her one question; the Archive by promise, by check, or kept shut; the residents; the map's Act 3 pass. Played headless with
  * the shared Act 3 fixture.
  */
+
+/** From the hatch's own first words to the apron. */
+const OTHER_WAYS = '(Look at the other ways in.)';
 
 interface Ev { name: string; data?: unknown }
 type Game = A3 & { events: Ev[] };
@@ -79,7 +83,7 @@ describe('B6h: Knock\'s hatch and door are the opening\'s until the lockdown, an
     expect(stage(a.g, 'q_a3_cistern')).toBe('knock');
     expect(new DialogueRunner(DIALOGUES.d_kn_hatch, a.g, a.q).node).toBe('a3w_hatch');
     expect(new DialogueRunner(DIALOGUES.d_kn_door, a.g, a.q).node).toBe('a3w_door');
-    expect(new DialogueRunner(DIALOGUES.d_a3_way, a.g, a.q).node).toBe('a3w_apron');
+    expect(talk('d_kn_hatch', a.g, a.q, [OTHER_WAYS]).node).toBe('a3w_apron');
     a.g.flags.a3_c9 = 'sealed';
     // (B6j gives the props their own after-door entries, as B6h asked; the opening's nodes stay behind them)
     expect(new DialogueRunner(DIALOGUES.d_kn_hatch, a.g, a.q).node).toBe('a3x_hatch');
@@ -160,7 +164,7 @@ describe('B6h: the hatch, MOTHER\'s tray lift', () => {
 
 describe('B6h: the grate and the pump run', () => {
   const down = (a: Game, pick: string, then: string) => {
-    talk('d_a3_way', a.g, a.q, ['(The grate.)', pick, then, '(Go in.)']);
+    talk('d_kn_hatch', a.g, a.q, [OTHER_WAYS, '(The grate.)', pick, then, '(Go in.)']);
   };
 
   it('a pump hand goes down free at the top of the hour; anybody with Mechanics 45 or Survival 40', () => {
@@ -181,14 +185,14 @@ describe('B6h: the grate and the pump run', () => {
     expect(s.g.flags.a3_in_how).toBe('shaft');
     // nobody but a pump hand is offered the hour's stop
     const n = game();
-    expect(opts(talk('d_a3_way', n.g, n.q, ['(The grate.)'])).some((t) => t.startsWith('(Wait for the top'))).toBe(false);
+    expect(opts(talk('d_kn_hatch', n.g, n.q, [OTHER_WAYS, '(The grate.)'])).some((t) => t.startsWith('(Wait for the top'))).toBe(false);
   });
 
   it('the refusals: the fan will not stop at 44, the beat throws you off at 39; nobody gets in', () => {
     const m = game();
     eff(m.g, 'mechanics', 44); eff(m.g, 'survival', 39);
-    expect(talk('d_a3_way', m.g, m.q, ['(The grate.)', '(Find the fan']).node).toBe('a3w_grate_mech_no');
-    expect(talk('d_a3_way', m.g, m.q, ['(The grate.)', '(Take the grate off']).node).toBe('a3w_grate_rope_no');
+    expect(talk('d_kn_hatch', m.g, m.q, [OTHER_WAYS, '(The grate.)', '(Find the fan']).node).toBe('a3w_grate_mech_no');
+    expect(talk('d_kn_hatch', m.g, m.q, [OTHER_WAYS, '(The grate.)', '(Take the grate off']).node).toBe('a3w_grate_rope_no');
     expect(m.g.flags.a3_inside).toBeUndefined();
     expect(gotos(m)).toEqual([]);
   });
@@ -196,11 +200,28 @@ describe('B6h: the grate and the pump run', () => {
   it('after the Unwritten\'s fire the grate stands open and the fan is dead: down for anybody, free', () => {
     const a = game('hostile', { flags: { a3_mother: 'burned', a3_archive: 'burned' } });
     eff(a.g, 'mechanics', 0); eff(a.g, 'survival', 0);
-    const r = talk('d_a3_way', a.g, a.q, ['(The grate.)']);
+    const r = talk('d_kn_hatch', a.g, a.q, [OTHER_WAYS, '(The grate.)']);
     expect(text(r)).toContain('Unwritten left it');
     expect(opts(r)).toContain('(Climb down into the dark.)');
-    talk('d_a3_way', a.g, a.q, ['(The grate.)', '(Climb down into the dark.)', '(Crawl the pump run.)', '(Go in.)']);
+    talk('d_kn_hatch', a.g, a.q, [OTHER_WAYS, '(The grate.)', '(Climb down into the dark.)', '(Crawl the pump run.)', '(Go in.)']);
     expect(a.g.flags.a3_in_how).toBe('shaft');
+  });
+});
+
+describe('B6h: the great door is open from both its sides or from neither', () => {
+  it('however it came to stand as it does, turned from outside or settled', () => {
+    const out = (g: G) => C9().exits!.some((e) => e.x === 5 && e.y === 1 && cond(e.if, g));
+    for (const [flags, open] of [
+      [{ a3_door_cycled: true }, true], [{}, false],
+      [{ a3_c9: 'opened', a3_c9_how: 'ines' }, true], [{ a3_c9: 'relocated' }, true], [{ a3_c9: 'opened', a3_door_cycled: true }, true],
+      [{ a3_c9: 'sealed', a3_c9_how: 'welded' }, false], [{ a3_c9: 'sealed', a3_door_cycled: true }, false],
+    ] as [Record<string, string | boolean>, boolean][]) {
+      const a = inside('truce', { flags }, 'shaft');
+      expect(out(a.g), `the way out, ${JSON.stringify(flags)}`).toBe(open);
+      expect(opts(talk('d_a3_inner_door', a.g, a.q)).includes('(Go out onto the apron.)'), `the door from inside, ${JSON.stringify(flags)}`).toBe(open);
+      const b = game('truce', { flags: { ...flags, a3_inside: true } });
+      expect(opts(talk('d_kn_door', b.g, b.q)).includes('(Walk in.)'), `the door from outside, ${JSON.stringify(flags)}`).toBe(open);
+    }
   });
 });
 
@@ -297,8 +318,8 @@ describe('B6h: Bram\'s ladder, once his letter has come back', () => {
     expect(cond(BRAM_ANSWERED, p.g)).toBe(true);
     talk('d_kn_hatch', p.g, p.q, ['(Put your mouth to the slot under the tray and ask for Bram.)']);
     // walked away from the slot: the grate still has his lamp coming
-    expect(opts(talk('d_a3_way', p.g, p.q, ['(The grate.)']))).toContain('(Wait for Bram\'s lamp.)');
-    talk('d_a3_way', p.g, p.q, ['(The grate.)', '(Wait for Bram\'s lamp.)', '(Climb down after him.)']);
+    expect(opts(talk('d_kn_hatch', p.g, p.q, [OTHER_WAYS, '(The grate.)']))).toContain('(Wait for Bram\'s lamp.)');
+    talk('d_kn_hatch', p.g, p.q, [OTHER_WAYS, '(The grate.)', '(Wait for Bram\'s lamp.)', '(Climb down after him.)']);
     expect(p.g.flags.a3_in_how).toBe('bram');
     const n = game();
     expect(opts(talk('d_kn_hatch', n.g, n.q)).some((o) => /slot/.test(o))).toBe(false);
@@ -318,7 +339,7 @@ describe('B6h: in and out again', () => {
     expect(a.g.flags.a3_shaft_open).toBe(true);
     expect(C9().exits!.some((e) => e.label === 'The pump run' && cond(e.if, a.g))).toBe(true);
     a.g.locationId = 'c9_mouth';
-    talk('d_a3_way', a.g, a.q, ['(The grate.)', '(Climb down the rungs.)']);
+    talk('d_kn_hatch', a.g, a.q, [OTHER_WAYS, '(The grate.)', '(Climb down the rungs.)']);
     talk('d_kn_hatch', a.g, a.q, ['(Climb down the lift shaft.)']);
     expect(a.g.flags.a3_in_how).toBe('tamsin');
     expect(gotos(a).map((x) => x.spawn)).toEqual(['from_hatch', 'from_shaft', 'from_hatch']);
@@ -490,14 +511,14 @@ describe('B6h: MOTHER at her panel', () => {
   });
 
   it('before Act 3 the panel is the opening\'s MOTHER, node for node', () => {
-    const run = (id: string, flags: Record<string, boolean> = {}) => { const { g, q } = at('cistern9'); Object.assign(g.flags, flags); return new DialogueRunner(DIALOGUES[id], g, q); };
+    const run = (d: DialogueDef, flags: Record<string, boolean> = {}) => { const { g, q } = at('cistern9'); Object.assign(g.flags, flags); return new DialogueRunner(d, g, q); };
     for (const flags of [{}, { c9_mother_talked: true }] as Record<string, boolean>[]) {
-      const a = run('d_a3_mother', flags), b = run('d_c9_mother', flags);
+      const a = run(DIALOGUES.d_a3_mother, flags), b = run(d_c9_mother, flags);
       expect(a.node).toBe(b.node);
       expect(a.view()!.text).toBe(b.view()!.text);
     }
-    for (const [act3, old] of [['d_a3_archive', 'd_c9_archive'], ['d_a3_pumprun', 'd_c9_shaft'], ['d_a3_inner_door', 'd_c9_great_door'], ['d_a3_cot', 'd_c9_body']]) {
-      for (const flags of [{}, { c9_door_open: true, c9_shaft_open: true, c9_examined: true }] as Record<string, boolean>[]) expect(run(act3, flags).node, act3).toBe(run(old, flags).node);
+    for (const [act3, old] of [['d_a3_archive', d_c9_archive], ['d_a3_pumprun', d_c9_shaft], ['d_a3_inner_door', d_c9_great_door], ['d_a3_cot', d_c9_body]] as const) {
+      for (const flags of [{}, { c9_door_open: true, c9_shaft_open: true, c9_examined: true }] as Record<string, boolean>[]) expect(run(DIALOGUES[act3], flags).node, act3).toBe(run(old, flags).node);
     }
   });
 });
@@ -674,7 +695,7 @@ describe('B6h: saves, the conversations, the registry', () => {
   });
 
   it('every node of the slice\'s own has a line for coming back to it (U7), or only leaves; topics are spent once', () => {
-    const carried = new Set([...Object.keys(DIALOGUES.d_c9_mother.nodes), ...Object.keys(DIALOGUES.d_c9_archive.nodes), ...Object.keys(DIALOGUES.d_c9_shaft.nodes), ...Object.keys(DIALOGUES.d_c9_great_door.nodes), ...Object.keys(DIALOGUES.d_c9_body.nodes)]);
+    const carried = new Set([...Object.keys(d_c9_mother.nodes), ...Object.keys(d_c9_archive.nodes), ...Object.keys(d_c9_shaft.nodes), ...Object.keys(d_c9_great_door.nodes), ...Object.keys(d_c9_body.nodes)]);
     let nodes = 0;
     const speakers = new Set<string>();
     for (const d of A3_CISTERN_DIALOGUES) for (const [nid, n] of Object.entries(d.nodes)) {

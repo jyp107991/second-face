@@ -1,0 +1,27 @@
+                        target     10%  median     90%     kit   in and out since the last point
+Leave Cistern             0-20       0       0       0      10   + 
+                                                                 - 
+End Chapter One        150-400     131     295     503     370   + the fallen 204, sales 158, jobs 99, rewards 46, found 11
+                                                                 - gear 125, ammunition 45, fees and favours 28, food and water 16
+End Act 1             800-1500     344     886    1415    1324   + jobs 434, rewards 431, the fallen 217, found 191, sales 131
+                                                                 - ammunition 316, gear 258, fees and favours 183, food and water 53, healing 24, repairs 4
+Mid Act 2            2000-4000    1096    2158    3642    3247   + jobs 2998, the fallen 1390, rewards 946, sales 762, found 674
+                                                                 - gear 2500, fees and favours 1367, ammunition 666, bionics 525, food and water 263, healing 44, repairs 8
+End Act 2           (none set)    1927    3025    4365    6981   + jobs 2411, rewards 2066, the fallen 844, found 791, sales 462
+                                                                 - bionics 3710, ammunition 650, fees and favours 508, food and water 436, gear 381, healing 37, repairs 14
+Act 3                5000-9000    3631    5804    8287    8338   + found 1646, jobs 1080, sales 413, rewards 388, the fallen 250
+                                                                 - ammunition 406, gear 345, food and water 135, fees and favours 131, healing 14, repairs 3
+gunslinger             0     337    1063    2597    3447    6512   bought 13.4 things (r_helmet, r_hood, w_bolt308, r_duster, w_arc_pistol, r_gasmask)
+bruiser                0     245     886    2267    2933    4656   bought 13.8 things (r_helmet, r_hood, r_duster, r_riot, r_gasmask, r_jumpsuit)
+silver_tongue          0     305    1118    3660    2849    7278   bought 15.2 things (r_helmet, r_hood, w_bolt308, r_duster, w_arc_pistol, ch_spine_hauler)
+shadow                 0     299    1145    2512    3996    7060   bought 13.3 things (r_helmet, r_hood, w_bolt308, r_duster, w_arc_pistol, r_gasmask)
+technician             0     305    1099    2590    3856    7046   bought 12.9 things (r_helmet, r_hood, w_bolt308, r_duster, r_gasmask, ch_spine_hauler)
+survivor_medic         0     308     498    1270    2734    4157   bought 11.8 things (r_helmet, r_hood, r_duster, r_jumpsuit, w_bolt308, r_gasmask)
+leader                 0     201     534    1520    2636    4365   bought 13.4 things (r_helmet, r_duster, r_hood, w_bolt308, r_jumpsuit, ch_spine_hauler)
+wildcard               0     260     576    1521    2676    4776   bought 13.2 things (r_helmet, r_hood, r_duster, w_bolt308, r_jumpsuit, ch_spine_hauler)
+
+The medians with one habit changed (nothing is tuned to these):
+as above                                           0     295     886    2158    3025    5804
+a third fewer papers taken                         0     295     775    1649    2679    5137
+never sells a weapon                               0     296     821    1672    2827    5239
+never takes from what somebody keeps               0     257     594    1439    2817    4964

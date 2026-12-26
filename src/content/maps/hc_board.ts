@@ -121,13 +121,15 @@ export const hc_board: MapDef = {
       kind: "shelf",
       x: 10,
       y: 3,
-      rot: 1
+      rot: 1,
+      id: "hc_bd_shelf"
     },
     {
       kind: "shelf",
       x: 19,
       y: 3,
-      rot: 3
+      rot: 3,
+      id: "hc_bd_safe"
     },
     {
       kind: "planter",
@@ -588,16 +590,8 @@ export const hc_board: MapDef = {
         all: [
           {
             not: {
-              any: [
-                {
-                  flag: "hc_chair",
-                  eq: "retired"
-                },
-                {
-                  flag: "hc_chair",
-                  eq: "dead"
-                }
-              ]
+              flag: "hc_chair",
+              eq: "retired"
             }
           },
           {
@@ -619,16 +613,8 @@ export const hc_board: MapDef = {
         all: [
           {
             not: {
-              any: [
-                {
-                  flag: "hc_chair",
-                  eq: "retired"
-                },
-                {
-                  flag: "hc_chair",
-                  eq: "dead"
-                }
-              ]
+              flag: "hc_chair",
+              eq: "retired"
             }
           },
           {
@@ -658,7 +644,37 @@ export const hc_board: MapDef = {
       dialogue: "d_hc_quill",
       schedule: [],
       if: {
-        flag: "cr_concern"
+        all: [
+          {
+            flag: "cr_concern"
+          },
+          {
+            flag: "cr_chair"
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_summoned"
+                },
+                {
+                  not: {
+                    all: [
+                      {
+                        flag: "hc_soto_met"
+                      },
+                      {
+                        not: {
+                          dead: "npc_hc_02"
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -732,11 +748,11 @@ export const hc_board: MapDef = {
         "hall_lean"
       ],
       barks: [
-        "Renewed last week. One feels thirty.",
-        "The designate. Do not stare; it is rude, and the designate is armed.",
-        "We were young at the old lodge. We are young here.",
-        "Soto wants to buy the future. The Chair would rather it were handed to him.",
-        "Nobody has to decide anything tonight."
+        "One feels thirty.",
+        "Is that the same waiter?",
+        "We were young here. We still are.",
+        "Don't stare. It's armed.",
+        "More light on the left, please."
       ]
     }
   ],
@@ -752,5 +768,36 @@ export const hc_board: MapDef = {
     grade: 0.12,
     mood: "bright",
     sound: "murmur"
+  },
+  containers: {
+    hc_bd_shelf: {
+      name: "Drinks Shelf",
+      items: [
+        [
+          "c_bitters",
+          4
+        ],
+        [
+          "c_stillwater",
+          4
+        ]
+      ],
+      tolls: 260
+    },
+    hc_bd_safe: {
+      name: "Safe Behind the Books",
+      items: [
+        [
+          "w_arc_pistol",
+          1
+        ],
+        [
+          "a_cell",
+          8
+        ]
+      ],
+      tolls: 850,
+      lock: 75
+    }
   }
 };

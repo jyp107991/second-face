@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SecondFace.Game.World;
 using UnityEngine;
 
 namespace SecondFace.Game.Play
@@ -51,16 +52,67 @@ namespace SecondFace.Game.Play
         {
             if (cam == null) return null;
             var ray = cam.ScreenPointToRay(new Vector3(screen.x, screen.y, 0));
-            var n = Physics.RaycastNonAlloc(ray, Hits, range, ~0, QueryTriggerInteraction.Collide);
+            var n = Physics.RaycastNonAlloc(ray, Hits, range, PlaceCovers.Seen, QueryTriggerInteraction.Collide);
             Array.Sort(Hits, 0, n, Nearer);
             for (var i = 0; i < n; i++)
             {
-                if (ignore != null && Hits[i].collider.transform.IsChildOf(ignore)) continue;
-                var it = Hits[i].collider.GetComponentInParent<Interactable>();
+                if (Unseen(Hits[i].collider) || (ignore != null && Hits[i].collider.transform.IsChildOf(ignore))) continue;
+                var it = Of(Hits[i].collider);
                 if (it != null && it.isActiveAndEnabled) return it;
                 if (!Hits[i].collider.isTrigger) return null;   // something solid stands in front
             }
             return null;
+        }
+
+        /// <summary>Half a finger, in the panel's units (720 high): anything to be tapped is at least a finger wide (48 dp) however far the
+        /// camera stands.</summary>
+        public const float Finger = 22f;
+
+        /// <summary>What a finger means at a screen point: what is under it (<see cref="Under"/>), else the nearest within half a finger.</summary>
+        public static Interactable Near(Camera cam, Vector2 screen, Transform ignore = null, float range = 300f)
+        {
+            var it = Under(cam, screen, ignore, range);
+            if (it != null || cam == null) return it;
+            var finger = Finger * cam.pixelHeight / 720f;
+            for (var ring = 1; ring <= 2; ring++)
+                for (var k = 0; k < 8; k++)
+                {
+                    var a = k * Mathf.PI / 4f;
+                    it = Under(cam, screen + new Vector2(Mathf.Cos(a), Mathf.Sin(a)) * (finger * ring / 2f), ignore, range);
+                    if (it != null) return it;
+                }
+            return null;
+        }
+
+        /// <summary>The thing this is the solid shape of (a locker's own sides stand before the mark at its foot).</summary>
+        public void Stands(Transform body)
+        {
+            if (body == null) return;
+            var b = body.GetComponent<InteractableBody>();
+            if (b == null) b = body.gameObject.AddComponent<InteractableBody>();
+            b.Of = this;
+        }
+
+        private static Interactable Of(Collider c)
+        {
+            var it = c.GetComponentInParent<Interactable>();
+            if (it != null) return it;
+            var body = c.GetComponentInParent<InteractableBody>();
+            return body != null ? body.Of : null;
+        }
+
+        /// <summary>The ground over somebody who is under it: it is not drawn then, and a finger goes through it as the eye does.</summary>
+        public static bool Unseen(Collider c) => SecondFace.Game.World.WorldView.Underground && c.GetComponent<Terrain>() != null;
+
+        /// <summary>The solid thing a finger comes to first at a point of the screen, seen things only.</summary>
+        public static bool Ground(Ray ray, out RaycastHit first, float range = 2000f)
+        {
+            first = default;
+            var n = Physics.RaycastNonAlloc(ray, Hits, range, SecondFace.Game.World.PlaceCovers.Seen, QueryTriggerInteraction.Ignore);
+            var found = false;
+            for (var i = 0; i < n; i++)
+                if (!Unseen(Hits[i].collider) && (!found || Hits[i].distance < first.distance)) { first = Hits[i]; found = true; }
+            return found;
         }
 
         private static readonly Comparison<RaycastHit> NearerComparison = (a, b) => a.distance.CompareTo(b.distance);

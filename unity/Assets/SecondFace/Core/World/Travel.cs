@@ -1,3 +1,4 @@
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -21,10 +22,15 @@ namespace SecondFace.Core.World
         public int Fare;
         /// <summary>Chance of an encounter on this leg.</summary>
         public double Risk;
+        /// <summary>The part of the road walked, 0 to 1 from <see cref="From"/>: a ruin is by a road, not at its end.</summary>
+        [JsonIgnore] public double Enter = 0, Leave = 1;
         public bool Ride => Network != null;
     }
 
-    public sealed class Trip { public List<TripLeg> Legs = new(); public double Hours; public int Fare; /// <summary>Made only on networks: fast travel.</summary>
+    public sealed class Trip { public List<TripLeg> Legs = new(); public double Hours; public int Fare;
+        /// <summary>The place its roads end at, where that is not the one it is made for (Core <see cref="Journey"/>).</summary>
+        [JsonIgnore] public string End;
+        /// <summary>Made only on networks: fast travel.</summary>
         public bool Fast; }
 
     public sealed class TravelOptions

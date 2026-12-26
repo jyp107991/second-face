@@ -90,6 +90,23 @@ namespace SecondFace.Tests
             Assert.That(GotoOrder.From(null), Is.Null);
         }
 
+        /// <summary>The city's gate asks whoever comes until it is settled: having walked on in past it settles nothing.</summary>
+        [Test]
+        public void TheCitysGateAsksUntilItIsSettled()
+        {
+            var gate = Registry.Maps["md_precinct"].Triggers.Find(t => t.Id == "gate");
+            var g = States.NewGame("shale", 0, 0);
+            Assert.That(Logic.Test(gate.If, g), Is.True, "a stranger");
+            g.Flags["md_inside"] = true;
+            Assert.That(Logic.Test(gate.If, g), Is.True, "in, and with no papers");
+            foreach (var settled in new[] { "md_status", "md_hearing_pending", "md_detained" })
+            {
+                g.Flags[settled] = true;
+                Assert.That(Logic.Test(gate.If, g), Is.False, settled);
+                g.Flags.Remove(settled);
+            }
+        }
+
         // ---- the pit ----------------------------------------------------------------------------------------------------
 
         private static (GameState g, CharacterSheet them) Bout()

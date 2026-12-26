@@ -60,8 +60,23 @@ namespace SecondFace.Tests
                 BootTests.Press(creation.Root.Q<UnityEngine.UIElements.Button>("tab-face"));
                 for (var i = 0; i < 6; i++) yield return null;
                 yield return ScreenshotTests.CaptureWithUi("knock_create_face", 1920, 1080);
-                var next = creation.Root.Q<UnityEngine.UIElements.Button>("person-next");
-                if (next != null) { BootTests.Press(next); for (var i = 0; i < 6; i++) yield return null; yield return ScreenshotTests.CaptureWithUi("knock_create_face_next", 1920, 1080); }
+                var chose = creation.Creation.Look.Heritage;
+                // whichever people is chosen, the one on the stage is offered for it, and the step goes on to the next of them and round
+                foreach (var people in new[] { chose, "north_european", "east_african", "east_asian", "south_asian" })
+                {
+                    BootTests.Press(creation.Root.Q<UnityEngine.UIElements.Button>("heritage-" + people));
+                    var offered = SecondFace.Core.Npc.PlayerPeople.Of(creation.Creation.Look.Body == "m", people).Select(p => p.Id).ToList();
+                    Assert.That(creation.Creation.Look.Rb, Is.EqualTo(offered[0]), people + ": the first of them");
+                    for (var k = 1; k <= offered.Count; k++)
+                    {
+                        BootTests.Press(creation.Root.Q<UnityEngine.UIElements.Button>("person-next"));
+                        Assert.That(creation.Creation.Look.Rb, Is.EqualTo(offered[k % offered.Count]), $"{people}: step {k}");
+                        if (people != "east_african" && offered[k % offered.Count] != "Female_Adult_12") continue;
+                        for (var i = 0; i < 6; i++) yield return null;
+                        yield return ScreenshotTests.CaptureWithUi("knock_create_" + (people == "east_african" ? "east_african" : "fringe"), 1920, 1080);
+                    }
+                    for (var i = 0; i < 3; i++) yield return null;
+                }
                 BootTests.Press(creation.Root.Q<UnityEngine.UIElements.Button>("tab-body"));
                 for (var i = 0; i < 6; i++) yield return null;
                 yield return ScreenshotTests.CaptureWithUi("knock_create_body", 1920, 1080);
@@ -75,6 +90,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(1200000)]
         public IEnumerator TheOpeningPlaysAtHome()
         {
+            using var heard = new StoryErrors();
             Bootstrap boot = null;
             yield return NewGame(b => boot = b, Capture: true);
             var walk = boot.Walkabout;
@@ -179,6 +195,8 @@ namespace SecondFace.Tests
             Assert.That(order, Is.Not.Null, "the turn order is up");
             var units = order.Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex);
             Assert.That(units, Is.GreaterThanOrEqualTo(3), "the turn order holds the player and the riders");
+            foreach (var p in walk.People.StandingPeople.Where(p => p.Held && p.Def != null))
+                Assert.That(p.gameObject.activeInHierarchy && !p.Inside, Is.True, $"{p.Def.Id} is in the fight, out of doors");
             var bars = ui.Root.Q("combat-bars").Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex);
             Assert.That(bars, Is.GreaterThanOrEqualTo(1), "health over the heads of those in view (the camera follows one rider)");
             Assert.That(ui.Root.Q<Button>("combat-end_turn"), Is.Not.Null, "the end-turn button");
@@ -204,6 +222,7 @@ namespace SecondFace.Tests
             yield return Wait(0.3f);
             Assert.That(UIService.Instance.Root.Q("combat-hud"), Is.Null, "the fight's HUD is gone after it");
             Assert.That(UIService.Instance.Root.Q("hud-actions").resolvedStyle.display, Is.EqualTo(DisplayStyle.Flex), "the walkabout's buttons are back");
+            heard.None();
         }
     }
 }

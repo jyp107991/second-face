@@ -24,6 +24,7 @@ The riverbank (a cell): the roadside map for the Wet's road and river encounters
 """
 import json, os, re, sys
 from collections import deque
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -185,6 +186,8 @@ props = [
     {'kind': 'cot', 'x': 35, 'y': 23, 'rot': 3},
     # the houses
     {'kind': 'cot', 'x': 21, 'y': 18, 'rot': 1}, {'kind': 'stove', 'x': 24, 'y': 18}, {'kind': 'cot', 'x': 40, 'y': 18, 'rot': 1}, {'kind': 'cot', 'x': 21, 'y': 11, 'rot': 1},
+    # the mill's Row: its handrail (P13)
+    {'kind': 'fence_post', 'x': 42, 'y': 24, 'id': 'nw_st_row'},
     # the Ridge: the bunkhouse, the foreman's house, stumps, the old cut
     {'kind': 'cot', 'x': 41, 'y': 4, 'rot': 1}, {'kind': 'cot', 'x': 43, 'y': 4, 'rot': 1}, {'kind': 'cot', 'x': 48, 'y': 4, 'rot': 3}, {'kind': 'stove', 'x': 50, 'y': 7}, {'kind': 'table', 'x': 45, 'y': 6},
     {'kind': 'table', 'x': 55, 'y': 5}, {'kind': 'cot', 'x': 58, 'y': 4, 'rot': 3}, {'kind': 'shelf', 'x': 54, 'y': 8, 'rot': 1},
@@ -209,6 +212,7 @@ spots = {
     'street_pair_a': {'x': 27, 'y': 26}, 'street_pair_b': {'x': 28, 'y': 26}, 'cook_sit': {'x': 33, 'y': 20}, 'cook_sit_b': {'x': 31, 'y': 23},
     'ridge_work': {'x': 36, 'y': 8}, 'ridge_pair_a': {'x': 47, 'y': 11}, 'ridge_pair_b': {'x': 48, 'y': 11}, 'skid_work': {'x': 9, 'y': 28}, 'skid_sit': {'x': 5, 'y': 26},
     'rail_work': {'x': 55, 'y': 39},
+    'marthe': {'x': 22, 'y': 20}, 'marthe_sleep': {'x': 22, 'y': 18}, 'halvard': {'x': 52, 'y': 26}, 'halvard_sleep': {'x': 56, 'y': 22},
 }
 NIGHT_PUNT = {'all': [{'hour': {'from': 22, 'to': 3}}, {'not': {'flag': 'nw_feud'}}, {'not': {'flag': 'nw_sigrun_gone'}}]}
 BOTTOMS_HERE = {'not': {'flag': 'nw_bottoms_gone'}}
@@ -221,6 +225,9 @@ npcs = [
     {'def': 'npc_nw_09', 'x': 6, 'y': 21, 'facing': 1, 'if': BOTTOMS_HERE},
     {'def': 'npc_nw_10', 'x': 33, 'y': 22, 'facing': 2, 'if': BOTTOMS_HERE},
     {'def': 'npc_nw_11', 'x': 31, 'y': 20, 'facing': 2},
+    # side quests (P13): the bonesetter in the house by the street, the head sawyer at the mill
+    {'def': 'npc_sq_01', 'x': 22, 'y': 20, 'facing': 2},
+    {'def': 'npc_sq_02', 'x': 52, 'y': 26, 'facing': 2},
 ]
 spawns = [
     {'id': 'start', 'x': 26, 'y': 30, 'facing': 2}, {'id': 'landing', 'x': 41, 'y': 34, 'facing': 0}, {'id': 'from_depot', 'x': 69, 'y': 39, 'facing': 3},
@@ -246,6 +253,7 @@ nw_sawtown = {
         'nw_st_stump': {'dialogue': 'd_nw_stump', 'name': 'An old stump'},
         'nw_st_skid': {'dialogue': 'd_nw_skid', 'name': 'The skid camp'},
         'nw_st_railhead': {'dialogue': 'd_nw_railhead', 'name': 'The railhead'},
+        'nw_st_row': {'dialogue': 'd_sq_row', 'name': 'The Row'},
     },
     'containers': {
         'nw_st_room_locker': {'name': 'Room Locker', 'items': [], 'yoursIf': {'flag': 'nw_room_rented'}},
@@ -253,16 +261,16 @@ nw_sawtown = {
     'spots': spots, 'npcs': npcs,
     'triggers': [
         {'id': 'arrive', 'x': 1, 'y': 24, 'w': 46, 'h': 9, 'text': 'Sawtown: a street of timber houses under a hill of stumps, a sawmill the size of a church on a race of fast brown water, and out on the lake a grid of log walkways round pens full of floating trees, every one with a mark cut in its butt. It smells of resin and wet ash and frying. It has been raining since before you arrived and will be raining after you leave.', 'effects': [{'learn': 'seen_sawtown'}, {'learn': 'loc_timber'}, {'set': 'nw_open'}]},
-        {'id': 'railhead', 'x': 50, 'y': 36, 'w': 21, 'h': 6, 'text': 'The north track ends here at a loading stage of old concrete, the rails running off south-east into the trees toward Yard Nine. Somebody keeps the last hundred yards of it oiled and bright, though the weeds own the rest.', 'effects': [{'learn': 'seen_sawtown'}, {'learn': 'loc_timber'}, {'set': 'nw_open'}, {'learn': 'nw_railhead_seen'}]},
+        {'id': 'railhead', 'x': 50, 'y': 36, 'w': 21, 'h': 6, 'text': 'The north track ends here at a loading stage of old concrete, the rails running off south into the trees toward Yard Nine. Somebody keeps the last hundred yards of it oiled and bright, though the weeds own the rest.', 'effects': [{'learn': 'seen_sawtown'}, {'learn': 'loc_timber'}, {'set': 'nw_open'}, {'learn': 'nw_railhead_seen'}]},
         {'id': 'boom', 'x': 8, 'y': 34, 'w': 29, 'h': 2, 'text': 'On the walkways, sorters with pike poles walk the logs into their pens by the marks on their butts: a crow\'s foot to the north pens, a hook to the south. A woman at the head of the boom calls every mark aloud and a boy writes it down.', 'effects': [{'learn': 'nw_boom_seen'}, {'quest': 'q_nw_feud', 'start': True}]},
     ],
     'extras': [
         {'count': 5, 'roles': ['labourer', 'settler'], 'life': 'hard', 'ages': [15, 62], 'area': {'x': 8, 'y': 34, 'w': 29, 'h': 12}, 'spots': ['boom_work', 'boom_work_b', 'mill_work', 'mill_work_b'], 'hours': {'from': 6, 'to': 19},
-         'barks': ['Crow\'s foot, north pen. Hook, south.', 'The boom pays what the mark says.', 'Mind the walkway. The Water\'s colder than it looks.', 'Rain. Of course rain.', 'Six marks short on the tally again. Somebody\'s cutting.']},
+         'barks': ['Mind the walkway!', "Rain. Of course it's rain.", "Crow's foot, north pen!", 'Who cut this? A dog?', 'Keep your thumbs in.']},
         {'count': 4, 'roles': ['settler', 'labourer', 'street'], 'life': 'hard', 'ages': [6, 72], 'area': {'x': 19, 'y': 15, 'w': 26, 'h': 12}, 'spots': ['street_pair_a', 'street_pair_b', 'cook_sit', 'cook_sit_b'],
-         'barks': ['Dorit\'s stew. Don\'t ask what it was.', 'Ridge and Bottoms. Two years now. You\'d think it was a hundred.', 'Mikkel Brandvold. Nice boy. Shame.', 'The barge goes down at six. If the river\'s up.']},
+         'barks': ["Don't ask what's in the stew.", "Is that wet? It's all wet.", 'Boots! Take your boots off!', 'Barge goes at six. If she goes.']},
         {'count': 3, 'roles': ['labourer'], 'life': 'hard', 'ages': [17, 55], 'area': {'x': 26, 'y': 2, 'w': 34, 'h': 10}, 'spots': ['ridge_work', 'ridge_pair_a', 'ridge_pair_b'], 'hours': {'from': 6, 'to': 18},
-         'barks': ['Timber!', 'Watch your back-cut.', 'The Bottoms can keep the flats. Mud and money.']},
+         'barks': ['Timber!', 'Watch your back-cut.', 'Stand clear. No. Clearer.', "She's leaning. She's leaning."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x9aa4a4', 'fogDensity': 0.012, 'dust': 0.02, 'grade': 0.25, 'mood': 'haze', 'sound': 'birds'},
     'hunting': 0.6,
@@ -430,6 +438,8 @@ props = [
     {'kind': 'table', 'x': 41, 'y': 19}, {'kind': 'chair', 'x': 41, 'y': 18, 'rot': 2}, {'kind': 'locker', 'x': 44, 'y': 18, 'id': 'nw_ll_pryce_box'}, {'kind': 'shelf', 'x': 44, 'y': 23, 'rot': 3},
     # the chandler
     {'kind': 'counter', 'x': 39, 'y': 30, 'rot': 1}, {'kind': 'counter', 'x': 39, 'y': 31, 'rot': 1}, {'kind': 'shelf', 'x': 43, 'y': 29, 'rot': 3}, {'kind': 'shelf', 'x': 43, 'y': 33, 'rot': 3}, {'kind': 'barrel', 'x': 41, 'y': 33},
+    # what lies on the quay by the hulk's chain (P13)
+    {'kind': 'blanket', 'x': 27, 'y': 34, 'id': 'nw_ll_body'},
     # houses, the hall's shell
     {'kind': 'cot', 'x': 51, 'y': 5, 'rot': 1}, {'kind': 'cot', 'x': 60, 'y': 5, 'rot': 1}, {'kind': 'cot', 'x': 51, 'y': 14, 'rot': 1}, {'kind': 'stove', 'x': 55, 'y': 17},
     {'kind': 'debris', 'x': 60, 'y': 30}, {'kind': 'debris', 'x': 64, 'y': 38}, {'kind': 'machine', 'x': 66, 'y': 28, 'rot': 0}, {'kind': 'dead_tree', 'x': 48, 'y': 22}, {'kind': 'dead_tree', 'x': 68, 'y': 22},
@@ -449,7 +459,10 @@ npcs = [
     {'def': 'npc_nw_13', 'x': 41, 'y': 20, 'facing': 3},
     {'def': 'npc_nw_14', 'x': 40, 'y': 31, 'facing': 3},
     {'def': 'npc_nw_15', 'x': 41, 'y': 9, 'facing': 2},
-    {'def': 'npc_nw_03', 'x': 30, 'y': 27, 'facing': 3, 'if': {'not': {'flag': 'nw_dam'}}},
+    {'def': 'npc_nw_03', 'x': 30, 'y': 27, 'facing': 3, 'if': {'not': {'any': [{'flag': 'nw_dam'}, {'flag': 'nw_audit'}]}}},
+    # side quests (P13): the captain's daughter by the chain, and whoever is behind the machines in the campus hall
+    {'def': 'npc_sq_03', 'x': 28, 'y': 34, 'facing': 3, 'if': {'not': {'all': [{'flag': 'nw_inquest', 'eq': 'drink'}, {'not': {'knows': 'sq_keren_told'}}]}}},
+    {'def': 'npc_sq_04', 'x': 66, 'y': 41, 'facing': 3, 'if': {'all': [{'quest': 'q_nw_inquest', 'status': 'active'}, {'knows': 'sq_hall_known'}, {'not': {'flag': 'sq_dube_away'}}]}},
 ]
 spawns = [
     {'id': 'start', 'x': 29, 'y': 14, 'facing': 3}, {'id': 'quay', 'x': 29, 'y': 14, 'facing': 3}, {'id': 'from_dam', 'x': 27, 'y': 1, 'facing': 2},
@@ -471,6 +484,7 @@ nw_landing = {
         'nw_ll_berth_sign': {'dialogue': 'd_nw_berth', 'name': 'A berth to let'},
         'nw_ll_winch': {'dialogue': 'd_nw_winch', 'name': 'The winch'},
         'nw_ll_road': {'dialogue': 'd_nw_ll_road', 'name': 'The road south'},
+        'nw_ll_body': {'dialogue': 'd_sq_body', 'name': 'The quay by the chain'},
     },
     'containers': {
         'nw_ll_pryce_box': {'name': 'Factor\'s Strongbox', 'items': [['c_bitters', 1]], 'tolls': 70, 'lock': 50},
@@ -483,11 +497,11 @@ nw_landing = {
     ],
     'extras': [
         {'count': 5, 'roles': ['labourer', 'trader', 'settler'], 'life': 'hard', 'ages': [14, 65], 'area': {'x': 25, 'y': 2, 'w': 10, 'h': 43}, 'spots': ['quay_work', 'quay_work_b', 'quay_pair_a', 'quay_pair_b'], 'hours': {'from': 5, 'to': 21},
-         'barks': ['Barge down at six. If the dam lets her.', 'River\'s low. River\'s always low.', 'The guild\'s winch. The guild\'s men on it. The guild\'s river, they\'ll say next.', 'Half a load and a whole fare. That\'s the Wet.']},
+         'barks': ["River's low. River's always low.", "Barge at six, if the dam's kind.", 'Half a load, and a whole fare.', "Mind the mud. It's got my boot."]},
         {'count': 3, 'roles': ['labourer'], 'life': 'starved', 'ages': [17, 50], 'faction': 'tollmen', 'area': {'x': 36, 'y': 6, 'w': 10, 'h': 9}, 'spots': ['winch_work', 'winch_work_b'], 'hours': {'from': 6, 'to': 20},
-         'barks': ['Heave.', 'Two more months on my paper. Two.', 'Don\'t talk to me. He\'s watching.']},
+         'barks': ['Heave!', "Don't talk to me. He's watching.", 'Two more months. Two.', 'Again. On three.']},
         {'count': 3, 'roles': ['settler', 'street'], 'life': 'hard', 'ages': [5, 75], 'area': {'x': 48, 'y': 3, 'w': 20, 'h': 18}, 'spots': ['house_sit', 'house_pair_a', 'house_pair_b'],
-         'barks': ['Above the line or not at all.', 'The dam\'ll go one spring. My gran said so. Her gran said so.', 'Fish? In that? Eels, maybe.']},
+         'barks': ['Mind the line on the wall.', 'Eels. If you must.', "Is it higher? It's not higher.", 'One of these springs, my gran said.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x9ca4a2', 'fogDensity': 0.012, 'dust': 0.02, 'grade': 0.3, 'mood': 'bustling', 'sound': 'birds'},
     'hunting': 0.5,
@@ -528,5 +542,5 @@ OUT['nw_bank'] = nw_bank
 HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated by tools/maps/gen_nw_wet.py — edit the generator, then re-run it.\n"
 for mid, m in OUT.items():
     with open(os.path.join(ROOT, 'src', 'content', 'maps', f"{mid}.ts"), 'w') as f:
-        f.write(f"{HEADER}export const {mid}: MapDef = {ts(m)};\n")
+        f.write(f"{HEADER}export const {mid}: MapDef = {ts(placed(m))};\n")
     print(mid, len(m['layout'][0]), 'x', len(m['layout']))

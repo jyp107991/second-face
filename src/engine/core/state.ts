@@ -8,6 +8,8 @@ export type Pronouns = 'he' | 'she' | 'they';
 
 export interface NpcSave {
   dead?: boolean;
+  /** Beaten and alive: gave up, was let go or got away. */
+  yielded?: boolean;
   hp?: number;
   x?: number;
   y?: number;

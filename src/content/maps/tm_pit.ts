@@ -379,7 +379,8 @@ export const tm_pit: MapDef = {
     {
       kind: "crate",
       x: 62,
-      y: 27
+      y: 27,
+      id: "tm_pt_crate"
     },
     {
       kind: "sign",
@@ -398,7 +399,8 @@ export const tm_pit: MapDef = {
     {
       kind: "crate",
       x: 55,
-      y: 51
+      y: 51,
+      id: "tm_pt_crate2"
     },
     {
       kind: "barrel",
@@ -529,6 +531,12 @@ export const tm_pit: MapDef = {
       kind: "rock_small",
       x: 14,
       y: 30
+    },
+    {
+      kind: "sign",
+      x: 33,
+      y: 36,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -742,6 +750,10 @@ export const tm_pit: MapDef = {
     tm_drift: {
       dialogue: "d_tm_drift",
       name: "The old drift"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_number_four",
+      name: "The tally hut"
     }
   },
   containers: {
@@ -766,6 +778,34 @@ export const tm_pit: MapDef = {
       yoursIf: {
         flag: "tm_bunk_rented"
       }
+    },
+    tm_pt_crate: {
+      name: "Winch Crate",
+      items: [
+        [
+          "t_repair",
+          1
+        ],
+        [
+          "j_fuel",
+          2
+        ]
+      ],
+      lock: 35
+    },
+    tm_pt_crate2: {
+      name: "Blasting Crate",
+      items: [
+        [
+          "w_frag",
+          2
+        ],
+        [
+          "j_powder",
+          4
+        ]
+      ],
+      lock: 55
     }
   },
   spots: {
@@ -911,7 +951,24 @@ export const tm_pit: MapDef = {
       def: "npc_tm_02",
       x: 35,
       y: 36,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "ln_called"
+            },
+            {
+              not: {
+                flag: "ln_done"
+              }
+            },
+            {
+              flag: "ln_came_four"
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_tm_03",
@@ -930,6 +987,24 @@ export const tm_pit: MapDef = {
       x: 64,
       y: 26,
       facing: 2
+    },
+    {
+      def: "npc_sq_13",
+      x: 34,
+      y: 28,
+      facing: 3,
+      if: {
+        not: {
+          flag: "tm_rope",
+          eq: "cut"
+        }
+      }
+    },
+    {
+      def: "npc_sq_14",
+      x: 35,
+      y: 30,
+      facing: 0
     },
     {
       def: "npc_tm_06",
@@ -990,7 +1065,6 @@ export const tm_pit: MapDef = {
       x: 5,
       y: 47,
       facing: 1,
-      schedule: [],
       if: {
         any: [
           {
@@ -1013,7 +1087,6 @@ export const tm_pit: MapDef = {
       x: 5,
       y: 48,
       facing: 1,
-      schedule: [],
       if: {
         flag: "tm_family_in"
       }
@@ -1274,10 +1347,10 @@ export const tm_pit: MapDef = {
       },
       barks: [
         "No paper past the cage.",
-        "Tin's tin. Nobody up the hill gets a say in it.",
-        "Snow on the col. Anybody coming over will be cold.",
+        "Tin's tin.",
         "Mind the spoil. It moves.",
-        "Six cuts a day out of the pillars. Old men's pillars. They left us plenty."
+        "Lamp's low. Coming up.",
+        "Listen. Was that the roof?"
       ]
     },
     {
@@ -1305,9 +1378,10 @@ export const tm_pit: MapDef = {
         "board_pair_b"
       ],
       barks: [
-        "Three this year. Three. Count them on the board.",
-        "She counts the tags every night. Every single one.",
-        "The cutter took my arm out. I can't lift much. I can lift my own kid."
+        "Is that the cage?",
+        "Count them. Count them again.",
+        "Snow on the col.",
+        "He'll be up in a minute."
       ]
     }
   ],

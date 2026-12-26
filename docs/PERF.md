@@ -1,71 +1,95 @@
-# Performance log
+# Performance: the Unity game
 
-Numbers from `node tools/qa/bench.cjs <quality>` against the dev server (headless Chromium, 1280×720).
-**Headless Chromium renders on swiftshader (CPU), so frame times here are meaningless in absolute terms and
-only loosely comparable between runs.** Draw calls, triangles, texture/geometry memory and JS load times are
-real. Real frame times must come from a phone (see "How to measure on a device").
+What the game costs a phone, what is measured where, and what is not measured yet. (The web game's log that stood here is in the
+file's history; none of its numbers hold for this game.)
 
-Budget (mid-range Android, 2021–2023 class: Adreno 6xx / Mali-G7x, 1080p at pixelRatio ≤ 1.5):
-≤ 150 draw calls, ≤ 1.0 M triangles, ≤ 150 MB textures, ≤ 60 MB geometry in a normal scene (≤ 15 people);
-the 40-person `bench_crowd` is a stress scene and may exceed the draw budget.
+## The budget
+| | Low | Mid | High |
+|---|---|---|---|
+| frames a second | 30 | 30 | 60 |
+| the world's resolution against the screen's | 0.70 | 0.85 | 1.00 |
+| the sun's shadows, m at the most (they reach as far as the camera's frame shows ground: `SunReach`; one map) | 36 | 45 | 70 |
+| small growth: how much, how far (m) | 0.45, 90 | 0.75, 130 | 1.00, 150 |
+| how soon things are drawn simpler (LOD bias) | 0.7 | 1.0 | 1.25 |
 
-## Scenes
-- `dev_yard` — test yard, player + 1 NPC, props.
-- `bench_crowd` — 44×34 market, 40 NPCs (every role/faction look), the stress scene.
-- `combat` — dev yard with 4 raiders in combat.
+The grades are Core `Quality`; a phone begins with the one its graphics chip and memory carry, the player may choose another
+(Settings), and `PaceKeeper` lowers the world's resolution in steps (0.9, 0.8, 0.7 of the grade's) when frames come late or the phone
+grows hot. The words are always drawn at the screen's own resolution. Vulkan is asked for first; OpenGL ES is for phones without it
+and always begins at Low.
 
-## A4.2 baseline (commit 60502cb, quality medium)
-| scene | draws | tris | textures | tex MB (est.) | geo MB | load scene ms |
-|---|---|---|---|---|---|---|
-| dev_yard | 69 | 304,866 | 40 | 67 | 8.4 | — |
-| bench_crowd | 450 | 7,445,914 | 169 | 364 | 184.8 | — |
-| combat | 121 | 1,191,710 | 145 | 104 | 29.9 | — |
+A view of a place, on any grade: at most 150 draws, 1.0 M triangles, 4 lights beside the sun's.
 
-Where it went (one iso NPC): body 20 k tris, **strand-modelled eyebrows 35 k tris drawn twice (70 k)**,
-beard strands 9 k, hair proxy up to 30 k, garments 11–40 k, eyes 2 k; a 1024² composited skin per NPC
-(5.5 MB), every garment vertex buffer at full density.
+## What is measured, and where
+| what | by | where the numbers come out |
+|---|---|---|
+| draws, triangles, lights, file size, how long the ways take, every place by day and by night | `PlacesPlayTests` | `test-results/places.csv`, `places_ruins.csv`; the table below by `tools/qa/perf_places.py` |
+| memory over hours of play, and what grows | `LongPlayTests` | `test-results/long_play.csv` |
+| how long a start takes, and its longest frame | `StartsTests` | `test-results/starts.csv` |
+| the app started and played on an emulated phone, its memory and its log | the branch `wip/phone` | the artifact `Phone-35` |
+| milliseconds a frame (processor, graphics), draws, memory, on the phone itself | the debug overlay of a development build (three fingers) | the screen |
 
-## A4.3 step 1 — decimated iso LOD, plane brows, 512² iso skins, frustum culling (quality medium)
-- `tools/mh/decimate.mjs` (`npm run decimate`): meshoptimizer quadric simplification with locked borders writes
-  `<key>_index_lo` views for the body (26.7 k → 8 k tris), garments (×0.3), hair (×0.35), eyes (×0.45),
-  beards (×0.5). Iso figures (`lod: 'low'`) draw the low index and compact away unused vertices; hair,
-  beards and cards still grow on the full surface. Portrait/creator figures (`lod: 'high'`) are unchanged.
-- Strand eyebrows (20–28 k vertices) are replaced by the textured plane at iso; brows and hair have no
-  blended edge pass at iso.
-- Iso skin textures 1024² → 512² (a figure is ≤ ~400 px tall at max zoom; the face ≤ ~60 px).
-- Skinned meshes now carry a fixed bounding sphere and are frustum culled (off-screen people cost nothing).
+**Milliseconds from the tests say nothing about a phone**: they come from a server without a graphics chip. Draws, triangles, sizes
+and memory are real. The frame rate, the heat and the battery are measured on a phone only, and have not been yet.
 
-| scene | draws | tris | textures | tex MB (est.) | geo MB | load scene ms |
-|---|---|---|---|---|---|---|
-| dev_yard | 67 | 187,448 | 42 | 64 | 6.0 | 141 |
-| bench_crowd | 310 | 1,257,567 | 170 | 205 | 59.5 | 1,810 |
-| combat | 109 | 341,096 | 147 | 85 | 12.3 | — |
+## The places
+From the run of 2026-12-22 on the dressing branch (17 of the places), before the lights and the yards were thinned.
 
-Crowd: −83 % triangles, −31 % draws, −44 % texture memory, −68 % geometry memory. One iso NPC is now
-~16 k tris in 5 draws (+2 shadow): body 5.4 k, beard 6 k, clothes 3.3 k, eyes 0.9 k, brows 0.2 k.
-Visual check: `tools/qa/crowd.cjs` before/after at view 9 and 20 — no visible difference at iso distance.
-"Load scene" is the wall time of rebuilding the scene with assets cached (≈45 ms per NPC of JS on this
-machine; expect 3–4× on a phone, so a 15-person town ≈ 2 s — acceptable, a worker would hide it).
+88 views of 17 places. Middle and dearest view: draws 126 and 302; setpass 27 and 101; triangles 208,337 and 619,730.
+Views over the budget: draws 27, lights 16.
 
-Remaining texture memory in the crowd: 40 × 512² skins (53 MB) + 40 per-figure garment atlases (512²/768²,
-~60 MB) + the player's 2048² skin and portrait (~44 MB) + shared garment/hair source textures (~40 MB).
+| place | draws, dearest view | triangles | lights | file, MB | ways ready, s |
+|---|---|---|---|---|---|
+| ninebridge | 302 (heart, night) | 268,549 | 9 | 2.1 | 1.1 |
+| site_md_bridgeward | 278 (arrival, night) | 529,962 | 4 | 3.6 | 3.5 |
+| site_md_market | 252 (heart, night) | 619,730 | 3 | 4.8 | 6.1 |
+| site_md_lantern | 249 (arrival, night) | 554,067 | 9 | 5.2 | 5.9 |
+| meridian | 211 (arrival, noon) | 425,633 | 9 | 12.7 | 5.8 |
+| cistern9 | 187 (heart, noon) | 201,129 | 5 | 3.4 | 1.0 |
+| openfield | 180 (heart, night) | 288,134 | 5 | 2.8 | 2.1 |
+| rustdogs | 157 (heart, night) | 146,419 | 4 | 1.3 | 0.7 |
+| sump | 152 (heart, night) | 165,136 | 5 | 2.7 | 0.8 |
+| shale | 135 (heart, night) | 344,832 | 1 | 3.3 | 0.8 |
+| tollhouse | 132 (heart, night) | 328,380 | 5 | 1.5 | 0.8 |
+| drywells | 114 (heart, night) | 258,644 | 3 | 1.4 | 0.4 |
+| wheel | 111 (heart, night) | 211,217 | 1 | 0.7 | 0.4 |
+| lm_sallow_01 | 98 (heart, night) | 132,107 | 0 | 0.7 | 0.6 |
+| signalhill | 89 (arrival, noon) | 170,515 | 2 | 2.0 | 0.4 |
+| lm_sallow_02 | 85 (heart, night) | 128,559 | 0 | 0.9 | 0.9 |
+| orchard | 69 (heart, night) | 211,228 | 2 | 1.0 | 0.8 |
 
-## Bundle
-`vite build`: one JS chunk of 1,115 kB minified (three.js ≈ 450 kB of it; ~300 kB gzipped) + fonts. Human assets: `human.json` 0.37 MB,
-`human.bin` 36 MB (fetched once; garments lazy per piece under `proxy/`), skins/eyes/hair textures as webp.
-`human.bin` is the biggest first-load cost on a phone (it compresses to ~12 MB with gzip/brotli on Pages).
+## Memory
+- In the editor, four rounds of the same play (`LongPlayTests`): 2,451, 2,457, 2,463, 2,464 MB. It settles; the editor itself is most of it.
+- On the emulated phone (Android 15, OpenGL ES), the title with the world behind it, all of the app's memory as Android counts it (PSS):
 
-## Backlog (measure each before/after here)
-1. Worker-thread skin compositing (hides ~45 ms/NPC of main-thread time at town load).
-2. Share one garment atlas between figures wearing the same garment set (−1.3–3 MB per NPC).
-3. `human.bin`: quantise `base_pos`/targets to int16 and split rarely used proxies (hair/beards) into lazy
-   files (first load −20 MB).
-4. KTX2/Basis for garment and hair source textures (GPU memory −75 % for those ~40 MB).
-5. Code splitting: creator + portrait stage + notebook into lazy chunks (first paint −150 kB).
-6. Static prop atlas merge (scene draws are ~30 today; revisit when towns have hundreds of props).
-7. Adaptive pixel ratio when frame time exceeds 20 ms (quality tiers already set pixelRatio/shadows/bloom).
+  | Build | Settled | Highest |
+  |---|---|---|
+  | 2026-12-22, before the bundles shared their shaders | 1,994 MB | 2,385 MB |
+  | 2026-12-23 (9305f8b1), after | 1,334 MB | 1,338 MB |
 
-## How to measure on a device
-Open the deployed build with `?dev`, tap DEV: the overlay prints `game.perf()` (fps, frame avg/p95 ms, draws,
-tris, texture/geometry MB, heap, load ms). Walk the Shale market and a fight; note p95 frame ms per quality
-tier. Target: p95 ≤ 33 ms (30 fps) on medium, ≤ 20 ms on low.
+  Unity's own count at the same moment is 1,432 MB (graphics 460 MB, scripts 223 MB); it counts otherwise than Android and is for
+  comparing builds only.
+- Seventy-five starts one after another grew the editor by some 5 MB a start. Open: what is held is not known; `StartsTests` now writes
+  what is left with the game gone after 4, 29, 54 and 74 starts (`test-results/starts_memory.txt`).
+- A development build on a phone writes to its log once a minute what the memory holds, by kind and by its heaviest things
+  (`DebugOverlay.Weigh`): the title's memory is to be read from it before anything more is made smaller.
+
+## Starts
+Seventy-five starts from the app's scene to a walk begun (`StartsTests`, 2026-12-22, a server without a graphics card): none stood still.
+The longest single frame was 5.8 s, in the first start; the others stayed under 1.5 s. A start left standing takes about 2 s, one played
+to the whole town 21 to 24 s (36 s for the first).
+
+## The app
+847 MB as an APK (2026-12-22, ARM64). Google Play takes the store's package with the game's data beside the app.
+The app for the emulated phone (a PC's processor, development) weighed 848 MB on 12-22, 1,386 MB a day later and 595 MB with the bundles sharing their
+shaders (`SharedContent.cs`, 9305f8b1): each of the 605 bundles had carried its own copy of what it is drawn with. Kinds of shader made for the
+build: 81,908, then 258,990 (a second pipeline and one more kind of fog doubled each copy twice), then 10,010. The world's data: 490, 1,030, 200 MB.
+Read from a build's log: the lines "Compiling shader" and the list of its largest files at the end.
+
+## Open
+1. Places over the draws' budget and the lights' (the table): the dressing brings them down.
+2. The grades' numbers are chosen, not measured: to be set on a phone, with the resolution's upscaling and the contact shadows (SSAO).
+3. The cost of the people's motion on a phone (LongGunStance, the feet, the clearance of the arms): measured on a server only.
+4. The first sight of a thing may catch for a moment on a phone's first run (the driver makes each material's program and state when it is
+   first drawn, and keeps it for later runs). `Game/Warm.cs` answers it: a development build on a phone writes down every state it draws
+   (`warm_<interface>_<grade>.graphicsstate` in the app's own folder, `adb pull`); put into `Game/Resources/Warm`, a release makes them
+   ready behind the title. The records are to be made from the emulated phone's play, and the gain measured there first.

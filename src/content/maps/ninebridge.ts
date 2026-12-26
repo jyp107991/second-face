@@ -723,6 +723,18 @@ export const ninebridge: MapDef = {
       x: 68,
       y: 26,
       rot: 0
+    },
+    {
+      kind: "sign",
+      x: 28,
+      y: 22,
+      id: "jobs_board"
+    },
+    {
+      kind: "sign",
+      x: 18,
+      y: 22,
+      id: "caravan_post"
     }
   ],
   lights: [
@@ -937,7 +949,7 @@ export const ninebridge: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The highway west"
+      label: "The highway, down to the Sallow"
     },
     {
       x: 71,
@@ -947,7 +959,7 @@ export const ninebridge: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The road east"
+      label: "The road on, to the farms and the city"
     }
   ],
   talk: {
@@ -994,6 +1006,14 @@ export const ninebridge: MapDef = {
     nb_dust_table: {
       dialogue: "d_nb_dust_table",
       name: "The Dust table"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_ninebridge",
+      name: "The span board"
+    },
+    caravan_post: {
+      dialogue: "d_caravan_ninebridge",
+      name: "The caravan post"
     }
   },
   containers: {
@@ -1228,7 +1248,7 @@ export const ninebridge: MapDef = {
       y: 18
     },
     deck_pair_a: {
-      x: 32,
+      x: 34,
       y: 26
     },
     deck_pair_b: {
@@ -1309,13 +1329,73 @@ export const ninebridge: MapDef = {
       def: "npc_nb_01",
       x: 39,
       y: 18,
-      facing: 0
+      facing: 0,
+      if: {
+        all: [
+          {
+            not: {
+              all: [
+                {
+                  flag: "ln_called"
+                },
+                {
+                  not: {
+                    flag: "ln_done"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              flag: "ln_sarr",
+              eq: "dead"
+            }
+          }
+        ]
+      }
     },
     {
       def: "npc_nb_02",
       x: 55,
       y: 12,
       facing: 2
+    },
+    {
+      def: "npc_nb_02",
+      id: "npc_nb_02_night",
+      x: 54,
+      y: 27,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            hour: {
+              from: 23,
+              to: 6
+            }
+          },
+          {
+            flag: "nb_fen_help"
+          },
+          {
+            not: {
+              flag: "nb_sable_fen"
+            }
+          },
+          {
+            not: {
+              flag: "nb_sable_bought"
+            }
+          },
+          {
+            not: {
+              flag: "nb_sable_settled"
+            }
+          }
+        ]
+      }
     },
     {
       def: "npc_nb_03",
@@ -1452,7 +1532,7 @@ export const ninebridge: MapDef = {
       y: 17,
       w: 6,
       h: 10,
-      text: "Ninebridge, from the east: the road runs down to a gorge and a bridge with a town on it, and the first thing on this bank is a metal platform with a cage.",
+      text: "Ninebridge, from the city side: the road runs down to a gorge and a bridge with a town on it, and the first thing on this bank is a metal platform with a cage.",
       effects: [
         {
           learn: "seen_ninebridge"
@@ -1618,9 +1698,10 @@ export const ninebridge: MapDef = {
       },
       barks: [
         "Paper's up again.",
-        "Twelve for the crossing, and they call it a bridge.",
-        "Don't buy futures from a man who smiles.",
-        "The ninth span? Fell the year the river stopped."
+        "Twelve, to cross a bridge!",
+        "Never buy from a man who smiles.",
+        "Hold your hat, on this side.",
+        "Who's reading that? Read it out."
       ]
     },
     {
@@ -1643,9 +1724,10 @@ export const ninebridge: MapDef = {
         "camp_stand"
       ],
       barks: [
-        "Straps off. Straps stay off.",
-        "They forecast we lose. Let them carry it, then.",
-        "Three days, they said. We can sit three days."
+        "My shoulders have gone home without me.",
+        "Mind the ramp.",
+        "Ninety pounds, he says. Ninety!",
+        "Has anybody got any dry socks?"
       ]
     },
     {
@@ -1670,9 +1752,10 @@ export const ninebridge: MapDef = {
         to: 18
       },
       barks: [
-        "Lot four's young. That'll go high.",
-        "I came for a cook. They've only got debtors.",
-        "Fen hates it. He's good at it, though."
+        "What's he at now?",
+        "That'll go high.",
+        "Don't look at them. Read the paper.",
+        "I can't see. Is it over?"
       ]
     },
     {
@@ -1693,8 +1776,10 @@ export const ninebridge: MapDef = {
         to: 24
       },
       barks: [
+        "Single file!",
         "Mind the planks.",
-        "Guild deck. Guild rules."
+        "Guild deck. Guild rules.",
+        "Keep moving, please. Keep moving."
       ]
     }
   ],

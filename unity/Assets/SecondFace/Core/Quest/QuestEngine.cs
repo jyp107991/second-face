@@ -4,11 +4,12 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Dialogue;
 using SecondFace.Core.State;
+using SecondFace.Core.Stats;
 using SecondFace.Core.World;
 
 namespace SecondFace.Core.Quest
 {
-    public sealed class JournalObjective { public string Text; public bool Done; public bool Optional; }
+    public sealed class JournalObjective { public string Text; public bool Done; public bool Optional; public ObjectivePlace At; }
     public sealed class JournalEntry { public string Id; public string Title; public string Status; public List<string> Log; public List<JournalObjective> Objectives; }
 
     /// <summary>
@@ -24,11 +25,12 @@ namespace SecondFace.Core.Quest
         /// <summary>Called when journal text changes (UI notification).</summary>
         public Action<string, string> OnJournal;
         public Action<string, string> OnEnd;
-        public int CheckXp { get; set; }
+        /// <summary>What a passed check teaches (§3.6: once per check, more for a harder one).</summary>
+        public int CheckXp(int difficulty) => Rules.CheckXp(difficulty);
 
-        public QuestEngine(IReadOnlyDictionary<string, QuestDef> defs, GameState g, ILogicHost outer = null, int checkXp = 0)
+        public QuestEngine(IReadOnlyDictionary<string, QuestDef> defs, GameState g, ILogicHost outer = null)
         {
-            Defs = defs; G = g; Outer = outer ?? LogicHost.None; CheckXp = checkXp;
+            Defs = defs; G = g; Outer = outer ?? LogicHost.None;
         }
 
         private QuestDef Def(string id) => Defs.TryGetValue(id, out var d) ? d : throw new ArgumentException($"Unknown quest {id}");
@@ -107,7 +109,7 @@ namespace SecondFace.Core.Quest
                 if (s.Objectives != null)
                     foreach (var o in s.Objectives)
                         if (o.Hidden != true || q.Done.Contains(o.Id))
-                            entry.Objectives.Add(new JournalObjective { Text = o.Text, Done = q.Done.Contains(o.Id), Optional = o.Optional == true });
+                            entry.Objectives.Add(new JournalObjective { Text = o.Text, Done = q.Done.Contains(o.Id), Optional = o.Optional == true, At = o.At });
                 outList.Add(entry);
             }
             return outList;

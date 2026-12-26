@@ -36,6 +36,8 @@ namespace SecondFace.Core.Inventory
         public double BuyMul, SellMul;
         /// <summary>Today's haggle with this merchant: + in the player's favour, − against.</summary>
         public double Haggle;
+        /// <summary>They take anything from this one, whose word on what a thing is worth is good (Appraiser).</summary>
+        public bool Anything;
     }
 
     /// <summary>A haggle before it is tried, as the screen shows it: the skill against the DC, the chance, what it wins
@@ -118,6 +120,7 @@ namespace SecondFace.Core.Inventory
                 Markup = def.Markup ?? 1.5,
                 BuyMul = Sheet.ModValue(mods, "price_buy", 1),
                 SellMul = Sheet.ModValue(mods, "price_sell", 1),
+                Anything = Appraises(g.Pc.Sheet) || Ranks.Fences(g, def.Faction),
                 Haggle = ms != null ? HaggleToday(ms, Clock.DayOf(g.Minutes)) : 0,
             };
         }
@@ -159,7 +162,10 @@ namespace SecondFace.Core.Inventory
 
         private static int UnitValue(ItemInst it) { var one = it.Clone(); one.Qty = 1; return Inv.ItemValue(one); }
 
-        public static bool MerchantBuys(MerchantDef def, string item) => def.BuysAll || def.Buys.Contains(Items.Def(item).Category);
+        /// <summary>Whether one sees what a thing is truly worth (Appraiser): in the pack, and at anybody's table.</summary>
+        public static bool Appraises(CharacterSheet s) => Sheet.HasFlag(s, "m_barter_appraise");
+
+        public static bool MerchantBuys(MerchantDef def, string item, PriceContext c = default) => c.Anything || def.BuysAll || def.Buys.Contains(Items.Def(item).Category);
 
         public static DealTotals Totals(Inventory player, MerchantState ms, Deal deal, PriceContext c, int day)
         {
@@ -187,7 +193,7 @@ namespace SecondFace.Core.Inventory
             {
                 if (s.Index < 0 || s.Index >= player.Items.Count) return new DealResult { Ok = false, Reason = "That item is gone." };
                 var it = player.Items[s.Index];
-                if (!MerchantBuys(def, it.Def)) return new DealResult { Ok = false, Reason = $"They don't deal in {Items.Def(it.Def).Category}." };
+                if (!MerchantBuys(def, it.Def, c)) return new DealResult { Ok = false, Reason = $"They don't deal in {Items.Def(it.Def).Category}." };
             }
             var t = Totals(player, ms, deal, c, day);
             if (t.Net > 0 && player.Tolls < t.Net) return new DealResult { Ok = false, Reason = $"You are {t.Net - player.Tolls} Tolls short." };

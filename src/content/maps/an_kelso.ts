@@ -565,8 +565,32 @@ export const an_kelso: MapDef = {
       facing: 1,
       schedule: [],
       if: {
-        flag: "an_sorlie",
-        eq: "out"
+        all: [
+          {
+            flag: "an_sorlie",
+            eq: "out"
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "an_guiding"
+                },
+                {
+                  not: {
+                    flag: "an_kelso"
+                  }
+                },
+                {
+                  hour: {
+                    from: 7,
+                    to: 19
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {

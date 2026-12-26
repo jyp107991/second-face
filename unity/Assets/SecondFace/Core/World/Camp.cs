@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json.Linq;
 using SecondFace.Core.Content;
@@ -9,7 +10,12 @@ using SecondFace.Core.Stats;
 namespace SecondFace.Core.World
 {
     /// <summary>A rest taken: how long, how much health came back, whether there was water and food.</summary>
-    public sealed class Rested { public int Hours; public int Healed; public bool Water; public bool Food; }
+    public sealed class Rested
+    {
+        public int Hours; public int Healed; public bool Water; public bool Food;
+        /// <summary>How many had a crippled limb set.</summary>
+        public int Set;
+    }
 
     /// <summary>
     /// Camp (P6.1, DESIGN §2f; port of ui/camp.ts): rest (time passes and heals; a drink each time and, for six hours or
@@ -23,6 +29,15 @@ namespace SecondFace.Core.World
         public static readonly string[] Fires = { "campfire", "fire_barrel" };
 
         public static bool IsFire(string kind) => Array.IndexOf(Fires, kind) >= 0;
+
+        /// <summary>The flag the party's talk by the camp's fire goes by: what they say there and nowhere else.</summary>
+        public const string Flag = "at_camp";
+
+        /// <summary>A talk by the fire begins or is over (it stands for as long as the talk goes on, and is never kept with a game).</summary>
+        public static void Fireside(GameState g, bool on)
+        {
+            if (on) g.Flags[Flag] = true; else g.Flags.Remove(Flag);
+        }
 
         /// <summary>How much game the open land has, by its biome (0..1). A place's map says its own (<c>hunting</c>);
         /// out on the land the wet north and the shore are rich, the scrub and the hills fair, the ash and the glass thin,
@@ -50,13 +65,10 @@ namespace SecondFace.Core.World
         {
             void Whole(CharacterSheet s)
             {
-                if (s == null) return;
                 s.Hp = Sheet.Derived(s).MaxHp;
                 s.Crippled.Clear();
             }
-            Whole(g.Pc.Sheet);
-            foreach (var id in g.World.Party)
-                if (g.Companions != null && g.Companions.TryGetValue(id, out var c)) Whole(c.Sheet);
+            foreach (var s in Traits.Together(g)) Whole(s);
         }
 
         /// <summary>Water carried (clean or not) and things to eat, for the camp's line.</summary>
@@ -88,25 +100,41 @@ namespace SecondFace.Core.World
         {
             var pc = g.Pc;
             var d = Sheet.Derived(pc.Sheet);
-            var water = Inv.RemoveItem(pc.Inventory, "c_water", 1) > 0 || Inv.RemoveItem(pc.Inventory, "c_dirtywater", 1) > 0;
-            var food = hours < 6;
-            if (hours >= 6)
+            // (a forager lives off the land, as does anyone the waste has made: nothing leaves the pack, and nobody goes without)
+            var lives = Sheet.HasFlag(pc.Sheet, "forage") || Sheet.HasFlag(pc.Sheet, "m_surv_wasteborn");
+            var water = lives || Inv.RemoveItem(pc.Inventory, "c_water", 1) > 0 || Inv.RemoveItem(pc.Inventory, "c_dirtywater", 1) > 0;
+            var food = true;
+            for (var meals = lives ? 0 : Traits.Meals(pc.Sheet, hours); meals > 0 && food; meals--)
             {
                 var at = pc.Inventory.Items.FindIndex(i => Items.Has(i.Def) && Items.Def(i.Def).Consumable?.Effects.Any(e => e.Kind == "food") == true);
-                if (at >= 0) { Inv.TakeAt(pc.Inventory, at, 1); food = true; }
+                if (at >= 0) Inv.TakeAt(pc.Inventory, at, 1); else food = false;
             }
             var k = (water ? 1 : 0.5) * (food ? 1 : 0.5);
             var heal = Num.RoundInt(d.HealRate * hours * k);
             pc.Sheet.Hp = Math.Min(d.MaxHp, pc.Sheet.Hp + heal);
-            foreach (var id in g.World.Party)
-            {
-                if (g.Companions == null || !g.Companions.TryGetValue(id, out var c) || c.Sheet == null) continue;
-                var cd = Sheet.Derived(c.Sheet);
-                c.Sheet.Hp = Math.Min(cd.MaxHp, c.Sheet.Hp + Num.RoundInt(cd.HealRate * hours * k));
-            }
+            foreach (var s in Traits.Together(g).Skip(1)) Heal(s, hours * k);
+            // (a night with someone who knows what they are doing: what was broken is set)
+            var set = hours >= NightHours && Medic(g) ? Crippled(g) : new List<CharacterSheet>();
+            foreach (var s in set) s.Crippled.Clear();
             g.Minutes += hours * 60;
-            return new Rested { Hours = hours, Healed = heal, Water = water, Food = food };
+            return new Rested { Hours = hours, Healed = heal, Water = water, Food = food, Set = set.Count };
         }
+
+        /// <summary>A rest long enough for a meal, and for a limb.</summary>
+        public const int NightHours = 6;
+
+        internal static void Heal(CharacterSheet s, double hours)
+        {
+            var d = Sheet.Derived(s);
+            if (s.Hp > 0) s.Hp = Math.Min(d.MaxHp, s.Hp + Num.RoundInt(d.HealRate * hours));
+        }
+
+        /// <summary>Somebody here can look after the others' wounds (Triage): the player or one of the company.</summary>
+        private static bool Medic(GameState g) => Traits.Together(g).Any(s => s.Hp > 0 && Sheet.HasFlag(s, "m_med_triage"));
+
+        /// <summary>After a fight, those who went down in it and were got up again are none the worse for it, with a medic there:
+        /// the wound that would have slowed them for a day is seen to. How many were.</summary>
+        public static int Triage(GameState g) => Medic(g) ? Traits.Together(g).Sum(s => s.Effects.RemoveAll(e => e.Id == "downed")) : 0;
 
         /// <summary>Whether anything carried can be cooked.</summary>
         public static bool CanCook(GameState g) => g.Pc.Inventory.Items.Any(i => Items.Has(i.Def) && !string.IsNullOrEmpty(Items.Def(i.Def).CookTo));
@@ -129,12 +157,69 @@ namespace SecondFace.Core.World
 
         public static int RepairKits(GameState g) => Inv.CountItem(g.Pc.Inventory, "t_repair");
 
-        /// <summary>Mends a worn thing in a slot with a repair kit (an hour); false without a kit or a worn thing.</summary>
+        /// <summary>What a repair kit puts back; what scrap does in hands that can make do (Jury-Rig), how much of it, and how far:
+        /// a thing held together with parts of other things is never quite itself again.</summary>
+        public const double KitMends = 0.35, ScrapMends = 0.2, ScrapUpTo = 0.7;
+        public const int ScrapToMend = 3;
+
+        /// <summary>What a worn thing can be mended with now: "t_repair", "j_scrap" (no kit, and hands that can make do), or null.</summary>
+        public static string MendsWith(GameState g, ItemInst it)
+        {
+            if (it?.Cond == null || it.Cond >= 1) return null;
+            if (RepairKits(g) > 0) return "t_repair";
+            return it.Cond < ScrapUpTo && Sheet.HasFlag(g.Pc.Sheet, "m_mech_jury") && Inv.CountItem(g.Pc.Inventory, "j_scrap") >= ScrapToMend ? "j_scrap" : null;
+        }
+
+        /// <summary>Mends a worn thing in a slot with a repair kit, or with scrap by one who can (an hour); a machinist's mending with
+        /// a kit makes it whole. False without the means or a worn thing.</summary>
         public static bool Mend(GameState g, string slot)
         {
             var it = g.Pc.Inventory.EquippedAt(slot);
-            if (it?.Cond == null || it.Cond >= 1 || Inv.RemoveItem(g.Pc.Inventory, "t_repair", 1) == 0) return false;
-            Inv.Repair(it, 0.35);
+            var with = MendsWith(g, it);
+            if (with == null) return false;
+            Inv.RemoveItem(g.Pc.Inventory, with, with == "j_scrap" ? ScrapToMend : 1);
+            if (with == "j_scrap") it.Cond = Math.Min(ScrapUpTo, it.Cond.Value + ScrapMends);
+            else Inv.Repair(it, Sheet.HasFlag(g.Pc.Sheet, "m_mech_machinist") ? 1 : KitMends);
+            g.Minutes += 60;
+            return true;
+        }
+
+        /// <summary>What reworking a weapon takes (<see cref="Rework"/>).</summary>
+        public static readonly (string Item, int Count)[] ReworkTakes = { ("t_repair", 1), ("j_scrap", 4) };
+
+        /// <summary>Whether a weapon in a slot can be reworked at all: a machinist's work, once on each, on anything that wears.</summary>
+        public static bool Reworks(GameState g, string slot)
+        {
+            var it = g.Pc.Inventory.EquippedAt(slot);
+            return it?.Cond != null && it.Worked == null && Items.Has(it.Def) && Items.Def(it.Def).Weapon is { } w && w.Durability > 1 && Sheet.HasFlag(g.Pc.Sheet, "m_mech_machinist");
+        }
+
+        public static bool CanRework(GameState g, string slot) => Reworks(g, slot) && ReworkTakes.All(n => Inv.CountItem(g.Pc.Inventory, n.Item) >= n.Count);
+
+        /// <summary>Works a weapon over so that it does more harm for good (<see cref="ItemInst.Worked"/>): two hours, a kit and some
+        /// scrap. It is worth no more to a trader, who does not take a stranger's word for it.</summary>
+        public static bool Rework(GameState g, string slot)
+        {
+            if (!CanRework(g, slot)) return false;
+            foreach (var (item, n) in ReworkTakes) Inv.RemoveItem(g.Pc.Inventory, item, n);
+            g.Pc.Inventory.EquippedAt(slot).Worked = Inv.Reworked;
+            g.Minutes += 120;
+            return true;
+        }
+
+        /// <summary>Those of the player and the party with a limb crippled.</summary>
+        public static List<CharacterSheet> Crippled(GameState g)
+        {
+            return Traits.Together(g).Where(s => s.Crippled.Values.Any(x => x)).ToList();
+        }
+
+        /// <summary>Sets everybody's crippled limbs with no kit but what is at hand (an hour): a field medic's work. False when it
+        /// is not known or nobody needs it.</summary>
+        public static bool SetLimbs(GameState g)
+        {
+            var hurt = Crippled(g);
+            if (hurt.Count == 0 || !Sheet.HasFlag(g.Pc.Sheet, "field_surgery")) return false;
+            foreach (var s in hurt) s.Crippled.Clear();
             g.Minutes += 60;
             return true;
         }

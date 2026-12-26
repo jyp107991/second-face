@@ -43,14 +43,14 @@ export const MERIDIAN_NPCS: NpcDef[] = [
   {
     id: 'npc_md_14', name: 'Dr Sigrid Hast', look: { seed: 9114, frame: 'narrow', age: 51, ancestry: 'north_european', over: { hair: { style: 'bob02', color: 0xa09080 } } }, role: 'medic',
     level: 4, ...MD, team: 'neutral', courage: 40, dialogue: 'd_md_hast', attrs: { wits: 8, senses: 7 }, skills: { medicine: 65, science: 40 }, tolls: 90,
-    merchant: { buys: ['consumable'], cash: 120, restockDays: 2, markup: 1.3, stock: [['c_bandage', 6], ['c_splint', 3], ['c_iodine', 3], ['c_radflush', 2], ['c_knitkit', 2], ['c_water', 6]] },
+    merchant: { faction: 'wardens', buys: ['consumable'], cash: 120, restockDays: 2, markup: 1.3, stock: [['c_bandage', 6], ['c_splint', 3], ['c_iodine', 3], ['c_radflush', 2], ['c_knitkit', 2], ['c_water', 6]] },
     schedule: [{ from: 7, to: 20, spot: 'clinic', activity: 'work' }, sleep('clinic_cot_sit', 20, 7)],
     barks: ['Licensed. It says so on the door, which is more than most doors can say.', 'Every patient is a line in the file. I write carefully.', 'Chrome? Not here. The Sink has people for that, and the Concern has the licences.'],
   },
   {
     id: 'npc_md_15', name: 'Kavita Kemp', look: { seed: 9115, frame: 'narrow', age: 44, ancestry: 'south_asian', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x1a1410 } } }, role: 'trader',
     level: 3, ...MD, team: 'neutral', courage: 40, dialogue: 'd_md_kemp', attrs: { presence: 6, wits: 6 }, skills: { barter: 50 }, tolls: 260,
-    merchant: { buys: ['consumable', 'junk', 'misc', 'tool', 'ammo'], cash: 260, restockDays: 3, markup: 1.5, stock: [['c_water', 10], ['c_tin', 6], ['c_jerky', 4], ['c_fruit', 3], ['a_9mm', 20], ['a_38', 16], ['t_repair', 2], ['t_lamp', 1], ['j_cloth', 4], ['r_jumpsuit', 1]] },
+    merchant: { faction: 'wardens', buys: ['consumable', 'junk', 'misc', 'tool', 'ammo'], cash: 260, restockDays: 3, markup: 1.5, stock: [['c_water', 10], ['c_tin', 6], ['c_jerky', 4], ['c_fruit', 3], ['a_9mm', 20], ['a_38', 16], ['t_repair', 2], ['t_lamp', 1], ['j_cloth', 4], ['r_jumpsuit', 1]] },
     schedule: [{ from: 7, to: 21, spot: 'shop', activity: 'trade' }, sleep('shop', 21, 7)],
     barks: ['Licensed prices. The licence costs; so do the prices.', 'No guns over the counter. The wardens sell those, to themselves.', 'Tickets for everything. I sell those too.'],
   },

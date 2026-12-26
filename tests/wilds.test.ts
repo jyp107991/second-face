@@ -40,7 +40,7 @@ describe('the road: what people on it say', () => {
     s = onRoad(); s.g.pc.sheet.skillBought.speech = 90; s.g.pc.sheet.skillBought.barter = 90;
     talk('d_re_patrol', s.g, s.q, ['There\'s no receipts column', '(Walk on.)']);
     expect(s.g.flags.patrol_caught_skimming).toBe(true);
-    s = onRoad(); s.g.flags.th_raid = true;
+    s = onRoad(); s.g.flags.th_raid_started = true;
     const r = new DialogueRunner(DIALOGUES.d_re_patrol, s.g, s.q);
     expect(r.view()!.text).toContain('with the Dogs');
     expect(s.g.flags.re_patrol_hostile).toBe(true);
@@ -74,7 +74,7 @@ describe('the road: what people on it say', () => {
 
   it('the Wheel rider says where the Wheel is; the walker can be stopped; the carter can be fixed', () => {
     let s = onRoad();
-    talk('d_re_wheel', s.g, s.q, ['The Wheel. Forty wagons.', 'Noted.', 'Where is the Wheel now?', 'Noted.', '(Leave him to his horses.)']);
+    talk('d_re_wheel', s.g, s.q, ['The Wheel. Seven wagons.', 'Noted.', 'Where is the Wheel now?', 'Noted.', '(Leave him to his horses.)']);
     expect(s.g.world.knowledge.wheel_sefa).toBe(true);
     expect(s.g.world.leads.l_wheel_where).toBeTruthy();
     s = onRoad(23); s.g.pc.sheet.baseAttrs.brawn = 8; addItem(s.g.pc.inventory, makeItem('c_water'));
@@ -92,7 +92,7 @@ describe('the windpump graveyard', () => {
   it('Marit tells of the pumps, the Wheel and the kite, which puts the wreck on the map', () => {
     const s = onRoad(); s.g.locationId = 'windpumps';
     s.g.world.knowledge.wheel_tracks = true; s.g.world.knowledge.drifter_kite = true;
-    talk('d_wp_marit', s.g, s.q, ['What killed the pumps?', 'Noted.', 'The ruts going east.', 'Noted.', 'A drifter said a kite', 'Noted.', 'That\'s all.']);
+    talk('d_wp_marit', s.g, s.q, ['What killed the pumps?', 'Noted.', 'The ruts going off the pan.', 'Noted.', 'A drifter said a kite', 'Noted.', 'That\'s all.']);
     expect(s.g.world.knowledge.wp_pumps_locked).toBe(true);
     expect(s.g.world.knowledge.wheel_sefa).toBe(true);
     expect(s.g.world.knowledge.loc_lm_sallow_01).toBe(true);

@@ -25,6 +25,10 @@ on:
         description: "A development build (the debug overlay's counters, the profiler)"
         type: boolean
         default: false
+      emulator:
+        description: "The app for the emulated phone (a PC's processor), not for a real one"
+        type: boolean
+        default: false
       package:
         description: "The app to install (apk) or the store's bundle (store)"
         type: choice
@@ -115,12 +119,13 @@ jobs:
         with:
           projectPath: unity
           targetPlatform: Android
+          buildMethod: SecondFace.EditorTools.AppBuild.Android
           androidExportType: ${{ inputs.package == 'store' && 'androidAppBundle' || 'androidPackage' }}
           buildName: SecondFace
           versioning: Semantic
           # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
-          # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
-          customParameters: ${{ inputs.development && '-Development' || '' }}
+          # counters (BUILD_PLAN §7.4) need one (Editor/Build/AppBuild reads both words)
+          customParameters: ${{ inputs.development && '-Development' || '' }} ${{ inputs.emulator && '-Emulator' || '' }}
           # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
           # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
           androidKeystoreName: signing.keystore
@@ -145,12 +150,13 @@ jobs:
         with:
           projectPath: unity
           targetPlatform: Android
+          buildMethod: SecondFace.EditorTools.AppBuild.Android
           androidExportType: ${{ inputs.package == 'store' && 'androidAppBundle' || 'androidPackage' }}
           buildName: SecondFace
           versioning: Semantic
           # the app as it is released, unless a development build is asked for: the debug overlay's draw-call and memory
-          # counters (BUILD_PLAN §7.4) need one; game-ci's default build script ORs in every BuildOptions name passed here
-          customParameters: ${{ inputs.development && '-Development' || '' }}
+          # counters (BUILD_PLAN §7.4) need one (Editor/Build/AppBuild reads both words)
+          customParameters: ${{ inputs.development && '-Development' || '' }} ${{ inputs.emulator && '-Emulator' || '' }}
           # the owner's key once it is among the repository's secrets; till then the debug key every Android project shares
           # (tools/unity/debug.keystore), always the same one, so that a newer build installs over an older and its saves stay
           androidKeystoreName: signing.keystore
@@ -159,6 +165,10 @@ jobs:
           androidKeyaliasName: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_NAME || 'androiddebugkey' }}
           androidKeyaliasPass: ${{ secrets.ANDROID_KEYSTORE_BASE64 && secrets.ANDROID_KEYALIAS_PASS || 'android' }}
           allowDirtyBuild: true
+
+      - name: What the Library weighs
+        if: always()
+        run: sudo du -sm unity/Library unity/Library/* 2>/dev/null | sort -rn | head -20
 
       - name: What is in it
         run: |
@@ -179,7 +189,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: SecondFace-Android-APK
+          name: ${{ inputs.emulator && 'SecondFace-Emulator-APK' || 'SecondFace-Android-APK' }}
           path: build/Android
           retention-days: 30
 
@@ -254,6 +264,13 @@ jobs:
               'play': full('BootTests KnockTests KnockPlaythroughTests ChapterOneTests ContentEventsTests PartyTests RoadPlayTests EpilogueTests'),
               'fight': full('CombatMotionPlayTests CombatQolTests FightMoveTests'),
               'places': full('PlacesPlayTests PlacePlayTests'),
+              'hour': full('FirstHourTests'),
+              # (the story played through: each stretch starts from a save of its own, so they go side by side; by test, not by class,
+              # so that a new test of the class runs in the rest)
+              'story1a': full('StoryPlayTests.AGameLoadedAmongEnemies StoryPlayTests.Stretch1 StoryPlayTests.Stretch2 StoryPlayTests.Stretch3'),
+              'story1b': full('StoryPlayTests.Stretch4 StoryPlayTests.Stretch5 StoryPlayTests.Stretch6'),
+              'story2a': full('StoryPlayTests.Second1 StoryPlayTests.Second2'),
+              'story2b': full('StoryPlayTests.Second3 StoryPlayTests.Second4'),
           }
           pick = os.environ['FILTER']
           if pick:
@@ -271,6 +288,7 @@ jobs:
     needs: slices
     strategy:
       fail-fast: false
+      max-parallel: 6   # (one Unity account: a dozen sign-ins together were refused)
       matrix:
         slice: ${{ fromJSON(needs.slices.outputs.list) }}
     runs-on: ubuntu-latest
@@ -615,9 +633,11 @@ jobs:
           checkName: Unity tests (${{ matrix.slice.name }}, launch 3)
 
       # saved whatever the tests did (a cache saved only on success was never saved once the runs began to time out, and
-      # every later run imported from the same old Library)
+      # every later run imported from the same old Library). A run of picked tests saves one only where there was none: each is
+      # over 10 GB, all that GitHub keeps for a repository, and one more pushed the app's own Library out (2026-12-23: a build
+      # that began with nothing was still compiling shaders after an hour and a half)
       - name: Save the Library
-        if: always() && steps.library.outputs.cache-hit != 'true'
+        if: always() && steps.library.outputs.cache-hit != 'true' && (inputs.filter == '' || steps.library.outputs.cache-matched-key == '')
         uses: actions/cache/save@v4
         with:
           path: unity/Library

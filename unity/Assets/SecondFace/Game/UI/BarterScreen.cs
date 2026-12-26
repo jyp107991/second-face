@@ -205,7 +205,7 @@ namespace SecondFace.Game.UI
         public void Sell(int index, int by = 1)
         {
             if (index < 0 || index >= Mine.Items.Count) return;
-            if (!Barter.MerchantBuys(_m.Def, Mine.Items[index].Def)) { _message.text = Strings.Get("barter.wont_deal"); return; }
+            if (!Barter.MerchantBuys(_m.Def, Mine.Items[index].Def, Prices)) { _message.text = Strings.Get("barter.wont_deal"); return; }
             Bump(_deal.Sell, index, Mine.Items[index].Qty, by);
             _message.text = "";
             Refresh();
@@ -281,7 +281,7 @@ namespace SecondFace.Game.UI
                 var index = i;
                 var it = Mine.Items[i];
                 var unit = it.Clone(); unit.Qty = 1;
-                var buys = Barter.MerchantBuys(_m.Def, it.Def);
+                var buys = Barter.MerchantBuys(_m.Def, it.Def, c);
                 var tag = buys ? ItemCells.Tolls(Barter.SellPrice(Inv.ItemValue(unit), c, Barter.Saturation(_ms, it.Def, day))) : Strings.Get("barter.wont");
                 _yourGrid.Add(Item(it, () => Sell(index), "your-" + i, tag, In(_deal.Sell, i), buys, _yours));
             }

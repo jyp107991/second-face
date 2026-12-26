@@ -852,6 +852,18 @@ export const shale: MapDef = {
       x: 3,
       y: 24,
       id: "west_sign"
+    },
+    {
+      kind: "sign",
+      x: 29,
+      y: 18,
+      id: "jobs_board"
+    },
+    {
+      kind: "sign",
+      x: 57,
+      y: 31,
+      id: "caravan_post"
     }
   ],
   lights: [
@@ -1014,6 +1026,14 @@ export const shale: MapDef = {
     pike_safe: {
       dialogue: "d_a3_safe",
       name: "Guild strongbox"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_shale",
+      name: "The board by the pump"
+    },
+    caravan_post: {
+      dialogue: "d_caravan_shale",
+      name: "The caravan post"
     }
   },
   containers: {
@@ -1507,6 +1527,54 @@ export const shale: MapDef = {
       facing: 0
     },
     {
+      def: "npc_sq_19",
+      x: 56,
+      y: 32,
+      facing: 0,
+      if: {
+        any: [
+          {
+            flag: "a3_forty",
+            eq: "shale"
+          },
+          {
+            flag: "a3_forty",
+            eq: "stops"
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_sq_20",
+      x: 7,
+      y: 23,
+      facing: 1,
+      if: {
+        flag: "a3_forty",
+        eq: "shale"
+      }
+    },
+    {
+      def: "npc_sq_20",
+      id: "hollo_post",
+      x: 59,
+      y: 31,
+      facing: 0,
+      if: {
+        flag: "a3_forty",
+        eq: "stops"
+      }
+    },
+    {
+      def: "npc_sq_27",
+      x: 22,
+      y: 22,
+      facing: 2,
+      if: {
+        flag: "a3_open"
+      }
+    },
+    {
       def: "npc_sh_20",
       x: 11,
       y: 36,
@@ -1556,13 +1624,39 @@ export const shale: MapDef = {
           },
           {
             not: {
-              flag: "ilya_gone"
+              flag: "ilya_recruited"
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_kn_linnet",
+      id: "npc_kn_linnet_shale",
+      x: 14,
+      y: 16,
+      facing: 2,
+      schedule: [
+        {
+          from: 0,
+          to: 8,
+          spot: "home_b",
+          activity: "sleep"
+        }
+      ],
+      dialogue: "d_kn_linnet_shale",
+      if: {
+        all: [
+          {
+            not: {
+              flag: "a3_open"
             }
           },
           {
-            not: {
-              flag: "ilya_recruited"
-            }
+            flag: "c9_left"
+          },
+          {
+            flag: "kn_linnet_to_shale"
           }
         ]
       }
@@ -1604,6 +1698,28 @@ export const shale: MapDef = {
           {
             not: {
               flag: "a3_tamsin_dead"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_summoned"
+                },
+                {
+                  flag: "tam_joined"
+                },
+                {
+                  not: {
+                    flag: "tam_left"
+                  }
+                },
+                {
+                  not: {
+                    flag: "tam_broken"
+                  }
+                }
+              ]
             }
           }
         ]
@@ -1710,7 +1826,13 @@ export const shale: MapDef = {
       def: "npc_sh_15",
       x: 34,
       y: 21,
-      facing: 3
+      facing: 3,
+      if: {
+        not: {
+          flag: "a3_table",
+          eq: "away"
+        }
+      }
     },
     {
       def: "npc_sh_16",
@@ -1793,6 +1915,9 @@ export const shale: MapDef = {
       ],
       if: {
         all: [
+          {
+            flag: "a3_open"
+          },
           {
             flag: "ks_ada",
             eq: "resigns"
@@ -1924,6 +2049,11 @@ export const shale: MapDef = {
           },
           {
             not: {
+              flag: "a3_shale"
+            }
+          },
+          {
+            not: {
               dead: "npc_sh_01"
             }
           },
@@ -1949,6 +2079,11 @@ export const shale: MapDef = {
           {
             not: {
               flag: "ks_ada"
+            }
+          },
+          {
+            not: {
+              flag: "a3_shale"
             }
           },
           {
@@ -2110,6 +2245,11 @@ export const shale: MapDef = {
               },
               {
                 not: {
+                  flag: "a3_shale"
+                }
+              },
+              {
+                not: {
                   dead: "npc_sh_01"
                 }
               },
@@ -2158,6 +2298,11 @@ export const shale: MapDef = {
               },
               {
                 not: {
+                  flag: "a3_shale"
+                }
+              },
+              {
+                not: {
                   dead: "npc_sh_01"
                 }
               },
@@ -2202,6 +2347,11 @@ export const shale: MapDef = {
               {
                 not: {
                   flag: "ks_ada"
+                }
+              },
+              {
+                not: {
+                  flag: "a3_shale"
                 }
               },
               {
@@ -2259,10 +2409,10 @@ export const shale: MapDef = {
           {
             all: [
               {
-                dead: "npc_a3_g7"
+                out: "npc_a3_g7"
               },
               {
-                dead: "npc_a3_g8"
+                out: "npc_a3_g8"
               }
             ]
           }
@@ -2299,7 +2449,14 @@ export const shale: MapDef = {
       hours: {
         from: 7,
         to: 19
-      }
+      },
+      barks: [
+        "Mind the trough!",
+        "That wind's getting up.",
+        "Who's left this gate?",
+        "Leather, and it's drying already.",
+        "Morning. If you can call it that."
+      ]
     },
     {
       count: 2,
@@ -2322,8 +2479,9 @@ export const shale: MapDef = {
       },
       barks: [
         "Race you to the pumps!",
-        "Mam says the Dogs eat kids.",
-        "Did you see the kite?"
+        "Did you see the kite?",
+        "That's my stick!",
+        "Mam said five more minutes."
       ]
     },
     {
@@ -2340,7 +2498,13 @@ export const shale: MapDef = {
       hours: {
         from: 6,
         to: 21
-      }
+      },
+      barks: [
+        "Look up. It's all still there.",
+        "The sky keeps no books.",
+        "There's soup, if anybody wants it.",
+        "Mind how you go, friend."
+      ]
     },
     {
       count: 3,
@@ -2361,8 +2525,10 @@ export const shale: MapDef = {
         to: 2
       },
       barks: [
-        "Mags waters it. Everyone knows.",
-        "One more and then home."
+        "One more, and then home.",
+        "He never said that. Did he?",
+        "Whose round is it?",
+        "It's not the drink, it's the walk."
       ]
     }
   ],

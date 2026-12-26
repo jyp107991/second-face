@@ -27,14 +27,14 @@ namespace SecondFace.Tests
             public readonly List<double> Ms = new();
             public readonly Arena.Stats All = new();
             public readonly List<string> Breaches = new();
-            public int ThroughAlly, OntoAllies, IntoHazard, EndedExposed, Wasted;
+            public int ThroughAlly, OntoAllies, IntoHazard, EndedExposed, Wasted, Refused;
             public void Take(Arena.Stats s)
             {
                 Fights++;
                 if (s.Outcome == "defeat") HostileWins++;
                 if (s.Outcome == "truce") { Unended++; UnendedBy[Arena.Context.Split(' ')[0] + "/" + Arena.Context.Split(' ')[1]] = UnendedBy.TryGetValue(Arena.Context.Split(' ')[0] + "/" + Arena.Context.Split(' ')[1], out var n) ? n + 1 : 1; }
                 Ms.AddRange(s.DecisionMs);
-                ThroughAlly += s.ThroughAlly; OntoAllies += s.OntoAllies; IntoHazard += s.IntoHazard; EndedExposed += s.EndedExposed; Wasted += s.Wasted;
+                ThroughAlly += s.ThroughAlly; OntoAllies += s.OntoAllies; IntoHazard += s.IntoHazard; EndedExposed += s.EndedExposed; Wasted += s.Wasted; Refused += s.Refused;
                 if (Breaches.Count < 30) Breaches.AddRange(s.Breaches.Take(30 - Breaches.Count));
                 foreach (var (arch, d) in s.By) foreach (var (k, v) in d) All.Add(arch, k, v);
             }
@@ -86,6 +86,7 @@ namespace SecondFace.Tests
             Assert.That(t.IntoHazard, Is.Zero, "walked into a hazard\n" + msg);
             Assert.That(t.EndedExposed, Is.Zero, "ended in the open with cover in reach\n" + msg);
             Assert.That(t.Wasted, Is.Zero, "wasted turns\n" + msg);
+            Assert.That(t.Refused, Is.Zero, "chose an act the rules refuse, and lost the turn to it\n" + msg);
         }
 
         [Test]
@@ -143,6 +144,10 @@ namespace SecondFace.Tests
             Assert.That(raidersRan, Is.GreaterThanOrEqualTo(n / 3));
         }
 
+        // (172.7 s of the editor's 180 on a GitHub runner, 47.5 here, 2026-12-23: it plays whole fights, no check rests on its time)
+#if UNITY_5_3_OR_NEWER
+        [Timeout(900000)]
+#endif
         [Test]
         public void HarderDifficultyWinsMoreAndPlaysSharper()
         {
@@ -178,6 +183,9 @@ namespace SecondFace.Tests
             Assert.That(p99, Is.LessThan(30), "p99 decision time");
         }
 
+#if UNITY_5_3_OR_NEWER
+        [Timeout(3600000)]
+#endif
         [Test, Category("Heavy")]
         public void ThousandsOfFightsKeepTheHardRules()
         {

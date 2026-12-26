@@ -135,7 +135,7 @@ runs smoothly on device. Fallbacks for GLES3 phones are listed where a feature n
 
 *Rendering (URP 17, Unity 6)*
 - Must: Forward+ with many real lights (lanterns, fires, neon, headlamps, light cookies); a realtime sun with soft
-  cascaded shadows (2 cascades flagship, 1 mid); Screen Space Shadows; SSAO; Light Layers so interiors stay dark
+  shadows in one cascade fitted to the frame (corrected 2026-12-22, `ShadowReach`; fixed things throw theirs through one mesh a cell, `SunMesh`); Screen Space Shadows; SSAO; Light Layers so interiors stay dark
   at noon; reflection probes per interior.
 - Must: Adaptive Probe Volumes with sky occlusion for baked bounce across the streamed world under a dynamic sky.
 - Must: GPU Resident Drawer + GPU occlusion culling for every prop, tree, rock and grass instance; LOD groups on

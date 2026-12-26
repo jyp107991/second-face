@@ -1,6 +1,7 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, WREN, bye, leave, NIGHT } from './nw_river';
+import { payFirst } from './first';
 
 /**
  * Ashby Dam (B5c): Low Water (`q_nw_dam`: the city's audit of the dam's delivery, the gauge, the gallery's crack, the
@@ -55,8 +56,8 @@ export const d_nw_hedda: DialogueDef = {
   start: [{ if: { flag: 'nw_hedda_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A tall old woman in an oilskin with a bunch of keys on a chain at her belt, at the gatehouse window, watching the Water. She does not turn round. "Wexford. I keep her." She says "her" the way bargemen say it of a barge. "My grandmother kept her, and my mother. You came over the crest. Did you hear her hum? That\'s the turbine she still turns for the gatehouse lamps. She hums when she\'s content."',
-      again: 'Hedda, at the window, watching the Water.',
+      text: 'A tall old woman in an oilskin with a bunch of keys on a chain at her belt, watching the Water. She does not turn round. "Wexford. I keep her." She says "her" the way bargemen say it of a barge. "My grandmother kept her, and my mother. You came over the crest. Did you hear her hum? That\'s the turbine she still turns for the gatehouse lamps. She hums when she\'s content."',
+      again: 'Hedda, watching the Water.',
       effects: [{ set: 'nw_hedda_met' }],
       options: [
         { id: 'hedda.dam', text: 'Tell me about the dam.', next: 'dam' },
@@ -66,17 +67,17 @@ export const d_nw_hedda: DialogueDef = {
     },
     again: {
       text: [
-        { if: D('truth'), text: '"The card came up yesterday with the barge." Hedda has it in her hand, opened. "LAKE — SIXTH MARK — HOLD. It\'s the first card in sixty years that\'s been true." She does not look happy, exactly. She looks like someone who has put down something heavy and does not know what to do with her arms.' },
-        { if: D('hidden'), text: '"Sixth mark," Hedda says, at the window. "Same as yesterday." She does not look at you. "Thank you. Don\'t say anything else."' },
+        { if: D('truth'), text: '"The card came up yesterday with the barge." Hedda has it through her belt with the keys, opened. "LAKE — SIXTH MARK — HOLD. It\'s the first card in sixty years that\'s been true." She does not look happy, exactly. She looks like someone who has put down something heavy and does not know what to do with her arms.' },
+        { if: D('hidden'), text: '"Sixth mark," Hedda says, to the Water. "Same as yesterday." She does not look at you. "Thank you. Don\'t say anything else."' },
         { if: D('sunk'), text: 'Hedda will not look at you. "They\'ll send more," she says, to the Water. "Next season. More than one. And they\'ll not knock."' },
-        { text: '"Mm?" Hedda does not turn from the window.' },
+        { text: '"Mm?" Hedda does not turn from the Water.' },
       ],
-      again: 'Hedda, at the window.',
+      again: 'Hedda, watching the Water.',
       options: [
         { id: 'hedda.dam2', text: 'Tell me about the dam.', if: { not: { seen: 'hedda.dam' } }, next: 'dam' },
         { id: 'hedda.gauge2', text: 'The gauge on the face says the sixth mark.', if: { not: { seen: 'hedda.gauge' } }, next: 'gauge' },
         { id: 'hedda.audit', text: 'There\'s an inspector from the city on the crest.', if: { all: [AUDIT, UNDECIDED, { not: { seen: 'hedda.audit' } }] }, next: 'audit' },
-        { id: 'hedda.block', text: 'There\'s a block in your gauge well.', if: { all: [LIE, UNDECIDED] }, next: 'block' },
+        ...payFirst({ id: 'hedda.block', text: 'There\'s a block in your gauge well.', if: { all: [LIE, UNDECIDED] }, next: 'block' }, [{ give: 'k_nw_keepers_log' }], 'nw_hedda_log'),
         bye,
       ],
     },
@@ -100,7 +101,7 @@ export const d_nw_hedda: DialogueDef = {
     block: {
       text: 'For a long time she only looks at the Water. Then she takes a book down off the shelf by the controller, a fat old ledger with a cracked spine, and opens it at its first page and holds it out to you. In a square hand, faded brown: NEVER ABOVE THE SIXTH MARK. SHE WILL NOT HOLD IT. — M.W. "My grandmother," Hedda says. "The year the city started sending cards. She went down the gallery and found the west wall weeping and a crack in it you could put a knife in. She cut an oak block for the well that night. Sixty years the card\'s said FULL and sixty years we\'ve kept her at the sixth, and she\'s stood." She closes the book. "You go down the gallery and look at the pins, if you don\'t believe me."',
       again: '"Sixty years, and she\'s stood."',
-      effects: [{ lead: 'l_nw_keepers_log' }, { give: 'k_nw_keepers_log' }, { learn: 'nw_hedda_told' }],
+      effects: [{ lead: 'l_nw_keepers_log' }, { learn: 'nw_hedda_told' }],
       interject: [{ companion: TAMSIN, text: 'Tamsin is looking at the old woman with an expression you have not seen on her before. "You lied to a machine for sixty years to keep people alive," she says. "I know someone like that. She\'s a fridge." She laughs, shakily. "You\'d like her."', effects: [A(TAMSIN, 3)] }],
       options: [
         { id: 'hedda.sink', text: 'Do you know what the shortfall costs the city?', if: { all: [SINK, { not: { flag: 'nw_hedda_sink' } }] }, effects: [{ set: 'nw_hedda_sink' }], next: 'sink' },
@@ -121,7 +122,7 @@ export const d_nw_hedda: DialogueDef = {
       options: [{ text: '(Wait.)', next: 'block' }],
     },
     agrees: {
-      text: 'She is quiet so long that you think she has not heard. Then she takes the keys off her belt and holds them in her lap. "If I tell it," she says, "it\'ll write it down, and the city will plan her as she is, and the card will say the sixth mark." She looks at the window. "And the Precinct will go short, and the Sink won\'t." She stands up. "All right. When you let it in. I\'ll be beside you."',
+      text: 'She is quiet so long that you think she has not heard. Then she takes the keys off her belt and holds them. "If I tell it," she says, "it\'ll write it down, and the city will plan her as she is, and the card will say the sixth mark." She looks at the window. "And the Precinct will go short, and the Sink won\'t." She hangs the keys back on her belt. "All right. When you let it in. I\'ll be beside you."',
       again: '"When you let it in, I\'ll be beside you."',
       options: [{ text: 'Something else.', next: 'again' }],
     },
@@ -134,8 +135,8 @@ export const d_nw_rhiannon: DialogueDef = {
   start: [{ if: { flag: 'nw_rhiannon_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A young woman with red hair under an oilskin hood, coming up the lock\'s stair two at a time with a key on a cord round her neck. "Rhiannon. Wexford. The lock\'s mine; the dam\'s Gran\'s." She grins. "The lock runs on the card, like everything. Six up, noon down. If you\'re for a barge, they tie up below."',
-      again: 'Rhiannon, on the lock stair.',
+      text: 'A young woman with red hair under an oilskin hood, out of breath, as if she had come up the lock\'s stair two at a time, with a key on a cord round her neck. "Rhiannon. Wexford. The lock\'s mine; the dam\'s Gran\'s." She grins. "The lock runs on the card, like everything. Six up, noon down. If you\'re for a barge, they tie up below."',
+      again: 'Rhiannon, the key on its cord.',
       effects: [{ set: 'nw_rhiannon_met' }],
       options: [
         { id: 'rhiannon.lock', text: 'How does the lock know when?', next: 'lock' },
@@ -149,7 +150,7 @@ export const d_nw_rhiannon: DialogueDef = {
         { if: D('truth'), text: '"Sixth mark, on the card, in the city\'s own print." Rhiannon is grinning like a child. "The city\'s sending men up to look at the pins. The city. Up here."' },
         { text: '"Barge?" Rhiannon asks, wiping rain out of her eyes.' },
       ],
-      again: 'Rhiannon, at the lock.',
+      again: 'Rhiannon, the key on its cord.',
       options: [
         { id: 'rhiannon.lock2', text: 'How does the lock know when?', if: { not: { seen: 'rhiannon.lock' } }, next: 'lock' },
         { id: 'rhiannon.gran2', text: 'Your grandmother.', if: { not: { seen: 'rhiannon.gran' } }, next: 'gran' },
@@ -231,7 +232,7 @@ export const d_nw_inspect: DialogueDef = {
       again: 'Seventeen, waiting.',
       options: [
         { id: 'inspect.what', text: 'What will you do if the gauge is wrong?', if: { not: { seen: 'inspect.what' } }, next: 'what' },
-        { id: 'inspect.begin', text: 'Begin.', next: 'reads' },
+        { id: 'inspect.begin', text: 'Begin. (It will read the gauge as it stands, and hold the keeper to what it finds.)', next: 'reads' },
         { id: 'inspect.truth', text: 'Before you read anything: there is something the record should hear.', if: LIE, next: 'truth' },
         { id: 'inspect.report', text: 'There\'s a block in the gauge well. I\'ll show you, for the record\'s bounty.', if: { all: [LIE, { not: { flag: 'nw_hidden_ready' } }] }, effects: DAM_EXPOSED_BOUNTY, next: 'taken' },
         { id: 'inspect.fight', text: '(Draw on it.)', effects: DAM_SUNK, exit: true },
@@ -292,7 +293,7 @@ export const d_nw_inspect: DialogueDef = {
     },
     done: {
       text: [
-        { if: D('truth'), text: 'Seventeen on the crest, writing in the rain, measuring the dam with a tape it carries in its own leg. "The record is occupied," it says pleasantly.' },
+        { if: D('truth'), text: 'Seventeen on the crest, in the rain, with the tape it measures the dam by wound back into its own leg. "The record is occupied," it says pleasantly.' },
         { text: 'The crest, the rain.' },
       ],
       again: 'The crest.',

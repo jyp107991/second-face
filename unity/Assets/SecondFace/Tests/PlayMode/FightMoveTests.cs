@@ -1329,7 +1329,7 @@ namespace SecondFace.Tests
         /// OnlyTheFightMoves... the first, AnAppliedClipsEnd... the second; each logged at its fight's start.</summary>
         private static readonly uint[] TributeSeeds = { 7u, 20261202u };
 
-        private static IEnumerator TributeFight(System.Action<Walkabout> done, bool weak = true, uint? seed = null, string who = null)
+        internal static IEnumerator TributeFight(System.Action<Walkabout> done, bool weak = true, uint? seed = null, string who = null)
         {
             Bootstrap boot = null;
             yield return BootTests.Boot(x => boot = x);
@@ -1767,7 +1767,7 @@ namespace SecondFace.Tests
             var lastShift = new Dictionary<BattleUnit, int>();
             var latency = new List<int>();
             var inMove = new HashSet<BattleUnit>();
-            var goalChecks = new List<(BattleUnit U, Vector3 Goal, int Frame, float Off)>(); var goalsRead = 0;
+            var goalChecks = new List<(BattleUnit U, Vector3 Goal, int Frame, float Off, Vector3 Place)>(); var goalsRead = 0; var goneOn = 0;
             // (A1, ruled 2026-12-03 20:45Z: inverted with the design) the battle takes an ordered play's end at its resolution and the body is put
             // there at the play's end: the place read is the one the fight has shown (the battle's leads it by the plays not yet played)
             float PlaceOff(BattleUnit u, Transform body) { var (sx, sz) = c.ShownPlace(u); return FlatTo(body.position, WorldOrigin.ToUnity(sx, body.position.y, sz)); }
@@ -1796,6 +1796,12 @@ namespace SecondFace.Tests
                 // (a next leg begun at its joint, raised from it: not the move's last end. A next move after a separate decision begun in the
                 // same frame is a stop and a start: the end is read as any other, ruled 2026-12-03)
                 if (c.BeginAtJoint) goalChecks.RemoveAll(x => x.U == u && x.Frame == Time.frameCount);
+                // (the next move was decided while the body still walked, and could not be walked on into (its end turn begun, or a shot held for it): the battle took
+                // its goal at the decision (F3), before the last move's end, and it begins in the frame of that end. The place read there is
+                // then this move's goal, and this move starts from the last one's: both to 1 cm, else the end is read as any other)
+                // (or in the frame after it: a body that stops after the waiting move has looked in its frame has its end said in that frame's
+                // LateUpdate, Combat.RaiseEnds, and the move goes on in the next: npc_rd_t2 at 1500.0 mm, its next move's one AP, 2026-12-22)
+                else goneOn += goalChecks.RemoveAll(x => x.U == u && Time.frameCount - x.Frame <= 1 && x.Off > 0.01f && FlatTo(x.Place, goal) <= 0.01f && FlatTo(from, x.Goal) <= 0.01f);
             }
             void MoveEnd(BattleUnit u, Transform body, Vector3 goal, int move)
             {
@@ -1803,7 +1809,8 @@ namespace SecondFace.Tests
                 inMove.Remove(u);
                 // (the place as the move ends: a next move decided in the same frame (the player's, after a waited walk) takes the place on to
                 // its own goal before the frame after, u37t)
-                goalChecks.Add((u, goal, Time.frameCount, FlatTo(WorldOrigin.ToUnity(u.PX, goal.y, u.PZ), goal)));
+                var place = WorldOrigin.ToUnity(u.PX, goal.y, u.PZ);
+                goalChecks.Add((u, goal, Time.frameCount, FlatTo(place, goal), place));
                 var f = body != null ? body.GetComponentInChildren<SecondFace.Game.Fighting.Fighter>() : null;
                 if (f != null && (f.Current == "cover_down" || f.Applying == "cover_down") && bad.Count < 30) bad.Add($"{u.C.Id}: its move's end read with cover_down begun");
             }
@@ -1836,8 +1843,9 @@ namespace SecondFace.Tests
                         var off = PlaceOff(r.Unit, r.Body);
                         if (off > 0.01f && bad.Count < 30) bad.Add($"{r.Unit.C.Id}: a frame after its {r.Why} shift, its place {off * 1000f:0.0} mm from its body");
                     }
-                    // (c) each move's last end: the unit's place is its goal (the frame after: a next leg begins at the joint, in the same frame)
-                    foreach (var x in goalChecks.Where(x => Time.frameCount > x.Frame).ToList())
+                    // (c) each move's last end: the unit's place is its goal (read once the frame after is over, by when a next leg has begun at the
+                    // joint and a move that waited has gone on; what is read is the place as the move ended, kept then)
+                    foreach (var x in goalChecks.Where(x => Time.frameCount > x.Frame + 1).ToList())
                     {
                         goalChecks.Remove(x); goalsRead++;
                         var off = x.Off;
@@ -1860,7 +1868,7 @@ namespace SecondFace.Tests
             }
             Debug.Log($"FightMoveTests STEP: {frames} frames, {decisions} decisions, fight on {c.Active}; applied ends {ends.Count} ({ends.Count(e => e.IntoWalk)} into a walk: "
                       + $"{string.Join(",", ends.Where(e => e.IntoWalk).GroupBy(e => e.State).Select(g => $"{g.Key}:{g.Count()}"))}); shifts {shifts.Count}, "
-                      + $"snaps {c.ShiftSnaps - snaps0}, on the ground {shifts.Count(r => r.Grounded)}; moves ended {moveEnds}, their goals read {goalsRead}; standing frames off over 1 cm {pushed} (most {standMax * 1000f:0.0} mm); "
+                      + $"snaps {c.ShiftSnaps - snaps0}, on the ground {shifts.Count(r => r.Grounded)}; moves ended {moveEnds}, their goals read {goalsRead}, the place gone on to a next move already decided {goneOn}; standing frames off over 1 cm {pushed} (most {standMax * 1000f:0.0} mm); "
                       + $"frames from an end to its shift {string.Join(",", latency.GroupBy(x => x).OrderBy(g => g.Key).Select(g => $"{g.Key}:{g.Count()}"))}");
             foreach (var g in shifts.GroupBy(r => r.Why).OrderBy(g => g.Key))
             {
@@ -1965,7 +1973,7 @@ namespace SecondFace.Tests
                             if (!inReach) { setupFail ??= $"{def.C.Id} still out of reach after 4 set-up moves"; break; }
                         }
                         attacks++;
-                        yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false });
+                        yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false, null });
                     }
                     if (att.Alive) Stand(c, att);
                 }
@@ -2104,7 +2112,7 @@ namespace SecondFace.Tests
                 b.Rng.State = found.Value;
                 b.PlayResolved += Ordered; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += AppliedEnded;
                 n0 = b.History.Count;
-                yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false });
+                yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false, null });
                 var t2 = Time.realtimeSinceStartup;
                 while (watch.Frame < 0 && Time.realtimeSinceStartup - t2 < 10f) yield return null;
                 for (var k = 0; k < 30; k++) yield return null;   // (ends read a little past the fall)
@@ -2831,7 +2839,7 @@ namespace SecondFace.Tests
                         if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
                         var prof = Mathf.Min(Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
                         var allow = prof * m.Dt[i] + StepScatter;
-                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
+                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm; {(st - allow) * 1e6f:0} thousandths of a mm over, at frame {i} of {end}, {Left(m, m.At[i]) * 1000f:0} mm left)"); break; }
                     }
                     // a rise only after the move's speed peak (ruled 2026-11-28): there it is the defect this was written for, speeding up
                     // again while it should brake. Before the peak a move is still getting up to speed, at the agent's acceleration, which the
@@ -2938,7 +2946,8 @@ namespace SecondFace.Tests
             Assert.That(seen, Is.GreaterThan(0), "some moves were watched");
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
             Assert.That(joints, Is.GreaterThan(0), "some moves walked on through a joint (else the joint checks prove nothing)");
-            Assert.That(goalDiffers, Is.GreaterThan(0), "some mark the goal's place would have shown wrong while the body walked (else the marks check proves nothing)");
+            // (how many marks the goal's place would have got wrong is only logged: it rests on who happens to walk past cover, 1,302, 58 and 0 of them
+            // in three runs of 2026-12-22 and 23; AMoversMarksAreReadFromItsBodyAsItPassesCover arranges such a walk and asks for one)
             Assert.That(yOff, Is.GreaterThan(0), "some walking frame with the body's height more than 2 cm off its place's, a slope or a step (else the height check proves nothing)");
         }
 
@@ -3234,6 +3243,190 @@ namespace SecondFace.Tests
             Assert.That(c.Active, Is.True, "the fight is on");
             Assert.That(c.Battle.Units.Any(u => u.C.Id == person.Def.Id && u.Hostile && u.InFight), Is.True, $"{person.Def.Id} in it");
             Assert.That(g.Npcs[person.Def.Id].Yielded, Is.Null, "their yield over");
+            c.Battle.Standoff();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
+        }
+
+        /// <summary>Who falls in a fight lies where they fell, the unnamed as the named (ruled 2026-12-22): still, in nobody's way, nobody to
+        /// talk to and none of the place's people (a dead man's agent went back to his post under the body and stood in the ways of the next
+        /// fight); there while the player is about, gone once the player has been far off, and nobody stands up in their stead. One of
+        /// Shale's unnamed people, turned on; and one whose death was never shown is not left standing.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator WhoFallsInAFightLiesWhereTheyFell()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game; var c = walk.Combat; var dead = walk.Dead;
+            var me = walk.Walker.transform.position;
+            var them = walk.People.StandingPeople.Where(p => p.Def != null && p.Id.StartsWith("x_") && !p.Inside && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh)
+                .OrderBy(p => (p.transform.position - me).sqrMagnitude).Take(2).ToList();
+            Assert.That(them.Count, Is.EqualTo(2), "two unnamed people about");
+            var who = them[0]; var id = who.Id; var map = Core.World.Here.Map(g);
+            PartyTests.Quiet(walk);
+            Assert.That(c.Begin(who), Is.True, "a fight with them");
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 300f && !(c.Active && c.PlayersTurn)) yield return null;
+            Assert.That(c.PlayersTurn, Is.True, "the player's turn");
+            var fell = Vector3.zero; var stamp = WorldOrigin.Stamp;
+            foreach (var u in c.Battle.Units.Where(u => u.Hostile))
+            {
+                var v = c.ViewFor(u);
+                if (u.C.Id == who.Def.Id) fell = v.Body.position;
+                u.C.Sheet.Hp = 0;
+                v.OnFall(walk.Walker.transform.position);
+            }
+            c.Battle.CheckEnd();
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;
+            Assert.That(c.Active, Is.False, "the fight ended");
+            c.Truce(1e6, 0);   // (nobody takes it up again: the bodies are what is tested here)
+            Assert.That(Core.Npc.Deaths.Is(g, id), Is.True, $"{id} is dead");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !dead.Still(id)) yield return null;
+            var body = dead.Of(id);
+            Assert.That(body, Is.Not.Null, "they lie there");
+            Assert.That(dead.Still(id), Is.True, "their fall is over");
+            var hips = body.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Hips);
+            fell += WorldOrigin.Since(stamp);
+            Assert.That(FlatTo(hips.position, fell), Is.LessThan(2.5f), "where they fell (m off)");
+            Assert.That(UnityEngine.AI.NavMesh.SamplePosition(fell, out var ground, 0.3f, UnityEngine.AI.NavMesh.AllAreas), Is.True, "the ground there is walked on: nothing is cut out of it");
+            Assert.That(hips.position.y - ground.position.y, Is.LessThan(0.6f), "on the ground (hips over it, m)");
+            Assert.That(body.GetComponentsInChildren<Collider>().Where(x => x.enabled), Is.Empty, "nothing solid, and nothing for a finger");
+            Assert.That(body.GetComponentsInChildren<Rigidbody>().Where(x => !x.isKinematic), Is.Empty, "no physics");
+            Assert.That(body.GetComponentsInChildren<MonoBehaviour>().Where(x => x.enabled), Is.Empty, "nothing of theirs runs");
+            Assert.That(body.GetComponentInChildren<UnityEngine.AI.NavMeshAgent>(), Is.Null, "no agent"); Assert.That(body.GetComponentInChildren<UnityEngine.AI.NavMeshObstacle>(), Is.Null, "nothing cut out of the ground");
+            Assert.That(body.GetComponentInChildren<Animator>().enabled, Is.False, "no motion");
+            Assert.That(walk.People.StandingPeople.Where(p => p.Id == id), Is.Empty, "none of the town's people");
+            // still, to the bone
+            var bones = body.GetComponentsInChildren<Transform>(); var was = bones.Select(b => b.localRotation).ToList(); var at = hips.position; stamp = WorldOrigin.Stamp;
+            // (the player beside them, and the picture)
+            var side = at + (walk.Walker.transform.position - at).normalized * 2.5f;
+            if (UnityEngine.AI.NavMesh.SamplePosition(side, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas)) walk.Walker.Agent.Warp(hit.position);
+            walk.Rig.View(walk.Rig.Yaw, 45f, 9f);
+            yield return Wait(2f);
+            yield return ScreenshotTests.Capture("fight_dead", 1600, 720);
+            Assert.That(body != null, Is.True, "there while the player is");
+            Assert.That(Enumerable.Range(0, bones.Length).Max(i => bones[i] == null ? 0f : Quaternion.Angle(was[i], bones[i].localRotation)), Is.LessThan(0.1f), "a body lies still (a bone's turn, °)");
+            Assert.That((hips.position - at - WorldOrigin.Since(stamp)).magnitude, Is.LessThan(0.005f), "and where it is (m)");
+            // one whose death was never shown
+            var other = them[1];
+            if (other != null && !other.Inside && other.gameObject.activeInHierarchy && !Core.Npc.Deaths.Is(g, other.Id))
+            {
+                var second = other.Id;
+                Core.Npc.Deaths.Fell(g, other.Def.Id, other.Id, other.Map?.Id); dead.Lay(other);
+                t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 40f && dead.Of(second) != null && !dead.Still(second)) yield return null;
+                var lies = dead.Of(second);
+                if (lies != null)
+                {
+                    var low = lies.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Hips).position;
+                    Assert.That(Physics.Raycast(low + Vector3.up * 0.1f, Vector3.down, out var under, 3f, ~0, QueryTriggerInteraction.Ignore) && under.distance < 0.7f, Is.True, "nobody dead is left standing");
+                }
+            }
+            // some way off, the player finds them where they were
+            yield return Off(walk, () => hips.position, 30f);
+            yield return Wait(2f);
+            Assert.That(Core.World.Here.Map(g), Is.EqualTo(map)); Assert.That(dead.Of(id), Is.Not.Null, "30 m off they still lie there");
+            var there = WorldOrigin.ToWorld(hips.position);
+            yield return Off(walk, () => WorldOrigin.ToUnity(there), (float)Core.Npc.Deaths.Far + 15f);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 5f && dead.Of(id) != null) yield return null;
+            Assert.That(dead.Of(id), Is.Null, "gone once the player is far off"); Assert.That(body == null, Is.True, "and out of the world");
+            if (UnityEngine.AI.NavMesh.SamplePosition(WorldOrigin.ToUnity(there), out hit, 3f, UnityEngine.AI.NavMesh.AllAreas)) walk.Walker.Agent.Warp(hit.position);
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 6f)
+            {
+                Assert.That(walk.People.StandingPeople.Where(p => p.Id == id && p.gameObject.activeInHierarchy), Is.Empty, $"{id} stands again");
+                yield return null;
+            }
+        }
+
+        /// <summary>The player set down further and further from a place, over ground that is walked on, until they are so far off it.</summary>
+        private static IEnumerator Off(Walkabout walk, System.Func<Vector3> from, float far)
+        {
+            for (var n = 0; n < 12 && FlatTo(walk.Walker.transform.position, from()) < far; n++)
+            {
+                var here = walk.Walker.transform.position; var best = here;
+                for (var k = 0; k < 16; k++)
+                    if (UnityEngine.AI.NavMesh.SamplePosition(here + Quaternion.Euler(0f, k * 22.5f, 0f) * Vector3.forward * 20f, out var h, 4f, UnityEngine.AI.NavMesh.AllAreas) && FlatTo(h.position, from()) > FlatTo(best, from())) best = h.position;
+                walk.Walker.Agent.Warp(best);
+                yield return Wait(1f);
+                for (var t = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t < 30f && !walk.Nav.Settled;) yield return null;
+            }
+            Assert.That(FlatTo(walk.Walker.transform.position, from()), Is.GreaterThanOrEqualTo(far), "so far off (m)");
+        }
+
+        /// <summary>Enemies near are crept past until one of them notices (ruled 2026-12-22: they fell on the player whatever they had made of
+        /// them, so nobody could be crept past but the sleeping). Shale's raiders turn on a player who crouches at night too far off to be
+        /// made out: no fight in six seconds, and the radial over one of them has the first blow in it and no talk. One of them notices:
+        /// the fight begins by itself, the others caught unaware.</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator EnemiesAreCreptPastTillOneNotices()
+        {
+            Bootstrap boot = null;
+            yield return BootTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            var g = walk.Game; var c = walk.Combat;
+            var ids = new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" };
+            foreach (var id in ids) g.Npcs[id] = new SecondFace.Core.State.NpcSave { Hp = 1 };
+            boot.Stage.Clock.SetHour(23.5);
+            boot.Stage.Sky.Apply();
+            g.SetFlag("tribute_day", true);
+            g.SetFlag("tribute_opened", true);   // (their talk is behind them: until it is, the square calls the player over to it again and again, and no fight begins)
+            walk.Settle();
+            List<Townsperson> Raiders() => walk.People.StandingPeople.Where(p => p != null && p.Def != null && ids.Contains(p.Def.Id) && !p.Inside).ToList();
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && (Raiders().Count < ids.Length || walk.People.Settling)) { PartyTests.Quiet(walk); yield return null; }
+            var them = Raiders();
+            Assert.That(them.Count, Is.GreaterThan(1), "the raiders came");
+            foreach (var p in them) { p.Held = true; if (p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh) p.Agent.ResetPath(); }
+            // (farther off than anybody makes out a crouched body under a lamp, and within a fight's reach)
+            float Off(Vector3 at) => them.Min(p => Vector3.Distance(p.transform.position, at));
+            // (words open are closed, and said to have been: the world's own events wait for them, a fight too)
+            bool Hushed()
+            {
+                if (walk.Conversation == null || !walk.Conversation.IsOpen) return false;
+                Debug.Log("FightMoveTests CREEP: words opened and are closed");
+                PartyTests.Quiet(walk);
+                return true;
+            }
+            string Standing() => $"busy {walk.Busy}, words {walk.Conversation != null && walk.Conversation.IsOpen}, placed {walk.Placed}, telling {walk.Telling}, settling {walk.People.Settling}, truce {c.TruceSecondsLeft():0} s, "
+                                 + $"sneaking {walk.Walker.Sneaking}, active {c.Active}; " + string.Join("; ", them.Select(p => p == null ? "gone" : $"{p.Def.Id}: aware {p.Awareness:0.00}, hostile {Combat.Hostile(g, p)}, inside {p.Inside}, there {p.gameObject.activeInHierarchy}, {Vector3.Distance(p.transform.position, walk.Walker.transform.position):0.0} m"));
+            var mid = them.Aggregate(Vector3.zero, (sum, p) => sum + p.transform.position) / them.Count; Vector3? spot = null;
+            for (var k = 0; k < 72 && spot == null; k++)
+                if (UnityEngine.AI.NavMesh.SamplePosition(mid + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * (18f + k / 24 * 3f), out var hit, 3f, UnityEngine.AI.NavMesh.AllAreas) && Off(hit.position) is > 16f and < 26f) spot = hit.position;
+            Assert.That(spot, Is.Not.Null, "somewhere to crouch");
+            walk.Walker.Agent.Warp(spot.Value);
+            walk.ToggleSneak();
+            Assert.That(walk.Walker.Sneaking, Is.True, "in a sneak");
+            // (whatever was said on their coming is over)
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 7f) { if (walk.Conversation != null && walk.Conversation.IsOpen) { PartyTests.Quiet(walk); t0 = Time.realtimeSinceStartup; } yield return null; }
+            walk.Watch.Calm();
+            g.SetFlag("tribute_fight", true);
+            walk.Settle();
+            Assert.That(them.Count(p => Combat.Hostile(g, p) && Vector3.Distance(p.transform.position, walk.Walker.transform.position) < c.Reach), Is.GreaterThan(1), "enemies within a fight's reach (else this proves nothing)");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 6f)
+            {
+                Assert.That(c.Active, Is.False, $"no fight while nobody has noticed (the most aware: {them.Max(p => p.Awareness):0.00})");
+                if (Hushed()) t0 = Time.realtimeSinceStartup;   // (a fight waits for the words to end: seconds under a page prove nothing)
+                yield return null;
+            }
+            Debug.Log($"FightMoveTests CREEP: six seconds near them: {Standing()}");
+            var ring = walk.Verbs(them[0].GetComponent<Interactable>()).Select(v => v.Id).ToList();
+            Assert.That(ring, Does.Contain("attack"), "the first blow is the player's"); Assert.That(ring, Does.Not.Contain("talk"));
+            // one of them notices
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !(c.Active && c.Battle != null)) { Hushed(); them[0].Awareness = SecondFace.Core.World.Stealth.Max; yield return null; }
+            Assert.That(c.Active && c.Battle != null, Is.True, $"one has noticed: a fight ({Standing()})");
+            var units = c.Battle.Units.Where(u => u.Hostile).ToList();
+            Assert.That(units.First(u => u.C.Id == them[0].Def.Id).Surprised, Is.False, "who has noticed is not caught unaware");
+            Assert.That(units.Count(u => u.Surprised), Is.GreaterThan(0), "the others are");
             c.Battle.Standoff();
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 60f && c.Active) yield return null;

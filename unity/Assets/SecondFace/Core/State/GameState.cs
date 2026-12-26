@@ -20,6 +20,9 @@ namespace SecondFace.Core.State
         /// (Combat.Turn). Never leaving them or time.</summary>
         public bool? Yielded;
         public Inventory.Inventory Inventory;
+        /// <summary>What they have left behind them already, so that nobody gives it twice (<see cref="World.Fallen"/>): null, "weapon" (laid
+        /// down when they gave up) or "all" (they fell).</summary>
+        public string Gave;
     }
 
     public sealed class PlayerCharacter
@@ -67,6 +70,9 @@ namespace SecondFace.Core.State
     public sealed class GameState
     {
         public string LocationId;
+        /// <summary>The map walked on when it is not the place's own: a room under it, a storey, a clinic up a lift
+        /// (<see cref="World.Here"/>).</summary>
+        public string MapId;
         public PlayerPos Player = new();
         /// <summary>The player's place in the open world (the Unity game; the grid fallback keeps <see cref="Player"/>).</summary>
         public WorldSpot Spot;
@@ -90,6 +96,8 @@ namespace SecondFace.Core.State
         /// hostiles to (Combat's quiet window, on the play clock <see cref="PlaytimeSec"/>), restored relative to the load. 0, or absent
         /// in a save from before it: none.</summary>
         public double TruceSecondsLeft;
+        /// <summary>The player's own mark on the map: the world's x and z, metres (null: none). It is theirs alone: no quest reads it.</summary>
+        public float[] Mark;
 
         // --- flags --------------------------------------------------------------------------------------------
         public object Flag(string key) => Flags.TryGetValue(key, out var v) ? v : null;

@@ -26,6 +26,7 @@ namespace SecondFace.EditorTools
             ("kits-frontier", "Assets/SecondFace/Kits/Frontier", "kit"),
             ("kits-trees", "Assets/SecondFace/Kits/Trees", "tree"),
             ("kits-furnish", "Assets/SecondFace/Kits/Furnish", "kit"),
+            ("kits-regions", "Assets/SecondFace/Kits/Regions", "kit"),
             ("nature", "Assets/SecondFace/Models/Nature", "nature"),
         };
 
@@ -100,6 +101,7 @@ namespace SecondFace.EditorTools
             ScatterCatalogBuilder.Build();   // the world's props name these addresses
             DetailMeshes.Build();            // the terrain's small scatter: its own group, "details"
             PlaceBuilder.Build();            // the built places: places-<region>, after the kits they nest
+            LocalizationBuild.Build();       // the words, from their source: a table left behind shows its errors on the screen
             return n;
         }
 

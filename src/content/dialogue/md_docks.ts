@@ -3,6 +3,8 @@ import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave, lineBoard } from './rc_line';
 import { bargeBoard } from './nw_river';
 import { FIRST_CLASS_OPTION } from './a3_road';
+import { payFirst } from './first';
+import { ARM, ARM_USED, FACES } from '../chrome/use';
 
 /**
  * Carrick, Meridian's docks across the dry river (B5b, the last piece). The Line's terminus (its ticket point is the Line's own
@@ -94,10 +96,10 @@ export const d_dk_line = lineBoard('d_dk_line', 'meridian', 'npc_dk_12',
     { if: { item: 'k_rc_pass' }, text: 'The window cut into the shed\'s brick at the Line\'s end. Femi Adebayo looks at your pass, and at you, and punches nothing. "All sections. Seven o\'clock, east."' },
     { if: { flag: 'rc_kettle_levy' }, text: 'The window in the shed\'s brick. "Thirty a leg." Femi taps a card pinned to the grille: KETTLE LEVY — BY ORDER OF THE GUILD. "Don\'t look at me. I\'ve never seen Kettle."' },
     { if: { flag: 'rc_line', eq: 'guild' }, text: 'The window in the shed\'s brick, and two of the guild\'s riders on the platform behind you with carbines, watching who buys. "Seven o\'clock, east," Femi says. "Twenty-five a leg. They\'re on every train now. Smile for the card."' },
-    { if: { not: { knows: 'rc_line_board' } }, text: 'A ticket window cut into the brick of the freight shed at the very end of the Line, with a grille and a young man behind it with a card punch and a pencil, who draws your face on a toll card in four quick lines before you have said where you are going. "The Line, east. Seven o\'clock. Twenty-five a leg; the guild sets it, not me."' },
+    { if: { not: { knows: 'rc_line_board' } }, text: 'A ticket window cut into the brick of the freight shed at the very end of the Line, with a grille and a young man behind it with a pencil behind his ear, who draws your face on a toll card in four quick lines before you have said where you are going. "The Line, east. Seven o\'clock. Twenty-five a leg; the guild sets it, not me."' },
     { text: 'The window in the shed\'s brick. "Seven o\'clock, east," Femi says. "Twenty-five a leg."' },
   ],
-  'Femi Adebayo, behind the grille, with the punch.',
+  'Femi Adebayo, behind the grille.',
   [
     { id: 'dk.line.through', text: 'What about the through?', if: NOT(SEEN('dk.line.through')), next: 'through' },
     // Act 3 (B6c): the guild's first class on the through, home (a3_road.ts)
@@ -276,6 +278,7 @@ export const d_dk_cab: DialogueDef = {
       options: [
         { id: 'dk.cab.lock', text: '(Pick the padlock.)', check: { skill: 'security', dc: 30 }, next: 'cab', fail: 'locked' },
         { id: 'dk.cab.relief2', text: '(Unhook the chain, as Connie\'s relief.)', if: F('dk_cab_leave'), next: 'cab' },
+        { id: 'dk.cab.arm', text: '(Take the padlock in the arm\'s hand and make a fist. Drift +4)', if: ARM, effects: [ARM_USED], next: 'cab' },
         leave,
       ],
     },
@@ -363,8 +366,8 @@ export const d_dk_stand: DialogueDef = {
       ],
       again: 'Eight hours on a gang, and tallies at the floor.',
       options: [
-        { id: 'dk.callon.paid', text: '(Take your tallies.)', if: NOT(STOOD), effects: [{ time: 480 }, { give: 'tolls', count: 7 }, { xp: 15 }], exit: true, repeat: true },
-        { id: 'dk.callon.paid_full', text: '(Take your tallies.)', if: STOOD, effects: [{ time: 480 }, { give: 'tolls', count: 12 }, { xp: 15 }], exit: true, repeat: true },
+        ...payFirst({ id: 'dk.callon.paid', text: '(Take your tallies.)', if: NOT(STOOD), effects: [{ time: 480 }, { give: 'tolls', count: 7 }], exit: true, repeat: true }, [{ xp: 15 }], 'dk_day_worked'),
+        ...payFirst({ id: 'dk.callon.paid_full', text: '(Take your tallies.)', if: STOOD, effects: [{ time: 480 }, { give: 'tolls', count: 12 }], exit: true, repeat: true }, [{ xp: 15 }], 'dk_day_worked'),
       ],
     },
     passed_over: {
@@ -388,7 +391,7 @@ const CONNIE_TOPICS = (n: string): OptionDef[] => [
 const BLACK: Effect[] = [
   { set: 'dk_crane', value: 'black' }, { set: 'dk_stand', value: 'black' }, { rep: { faction: 'tollmen', respect: -5 } }, { rep: { faction: 'concern', respect: -5 } },
   T(CONNIE, 15), A(WREN, 5), A(TAMSIN, 3), A(KES, 5), A(ASH, 3), { xp: 120 },
-  DEC('dk_crane', 'You brought the Stand at Carrick to black the Concern\'s Bond: no docker would touch a Concern box until the Concern paid for Dmytro Lysenko and its boxes went over the weighbridge.'),
+  DEC('dk_crane', 'I brought the Stand at Carrick to black the Concern\'s Bond: no docker would touch a Concern box until the Concern paid for Dmytro Lysenko and its boxes went over the weighbridge.'),
   NEWS('dk_black', 'the dockers at Carrick have blacked the Concern\'s Bond over a man killed under Crane Six; the through stands at the yard throat', 2, 6),
 ];
 
@@ -397,8 +400,8 @@ export const d_dk_connie: DialogueDef = {
   start: [{ if: F('dk_black', 'broken'), node: 'broken' }, { if: F('dk_connie_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: '"You walked round the tarp instead of over it. Most strangers don\'t." A woman on the Stand with a crane driver\'s gloves through her belt and grey in the roots of her cornrows, watching the tally board. "Constance. Connie, on the line. That\'s Dmytro Lysenko under there: hooker-on, night gang, Gang Nine, eleven years on Six and never a box down. The guild\'s board says he unlatched the spreader wrong. Gang Nine\'s stood down until the Harbour Master hears it, no tally, and his widow gets no funeral. Eight families." She looks at you. "You look like somebody who asks questions. Ask them. We can\'t; we\'d lose our place on the line."',
-      again: 'Connie on the line, watching Gang Nine\'s names with the chalk through them.',
+      text: '"You walked round the tarp instead of over it. Most strangers don\'t." A woman with a crane driver\'s gloves through her belt and grey in the roots of her cornrows, who has just looked at the tally board and looks as if she will again. "Constance. Connie, on the line. That\'s Dmytro Lysenko under there: hooker-on, night gang, Gang Nine, eleven years on Six and never a box down. The guild\'s board says he unlatched the spreader wrong. Gang Nine\'s stood down until the Harbour Master hears it, no tally, and his widow gets no funeral. Eight families." She looks at you. "You look like somebody who asks questions. Ask them. We can\'t; we\'d lose our place on the line."',
+      again: 'Connie, watching Gang Nine\'s names with the chalk through them.',
       effects: [{ set: 'dk_connie_met' }, { quest: 'q_dk_crane', start: true }],
       interject: [{ companion: WREN, text: 'Wren looks along the white line, at the gang-masters, at the Bond\'s lights. "Same as the halts," she says to you. "The ones who carry it don\'t get paid when it doesn\'t arrive."' }],
       options: [...CONNIE_TOPICS(''), bye],
@@ -410,9 +413,9 @@ export const d_dk_connie: DialogueDef = {
         { if: CRANE('gang'), text: '"The guild paid for his funeral. The quay thinks the guild killed him." She looks at you, longer than she needs to. "Is that what happened?" She does not wait for an answer.' },
         { if: ANY(CRANE('guild'), CRANE('bought')), text: 'Connie does not look round. "Gang Nine\'s still off the line," she says to the tally board. "Whatever you found."' },
         { if: CRANE('black'), text: '"Dawn," Connie says. "On the line. They\'ll send to the Ring for men; they always do. We\'ll be here."' },
-        { text: 'Connie on the line, watching Gang Nine\'s names with the chalk through them.' },
+        { text: 'Connie, watching Gang Nine\'s names with the chalk through them.' },
       ],
-      again: 'Connie on the line.',
+      again: 'Connie, gloves through her belt.',
       options: [
         ...CONNIE_TOPICS('2'),
         { id: 'dk.connie.truth', text: 'It was Dmytro. He turned the cutout himself, for the Bond.', if: ALL(CRANE_OPEN, TRUTH), once: true, next: 'truth' },
@@ -494,8 +497,8 @@ export const d_dk_connie: DialogueDef = {
     },
     broken: {
       speaker: 'narrator',
-      text: 'Constance Okoye at Crane Two\'s foot, eating bread out of a cloth, who does not look up when your shadow falls on her and does not say anything at all.',
-      again: 'Connie, eating, not looking up.',
+      text: 'Constance Okoye, crumbs on her jersey, who does not look up when your shadow falls on her and does not say anything at all.',
+      again: 'Connie, not looking up.',
       options: [{ text: '(Leave her be.)', exit: true }],
     },
   },
@@ -515,7 +518,7 @@ const STOOD_FX = (how: string): Effect[] => [
 const BROKEN_FX: Effect[] = [
   { set: 'dk_black', value: 'broken' }, { set: 'dk_stand', value: 'broken' }, T(CONNIE, -30),
   A(WREN, -10), A(TAMSIN, -10), A(KES, -5), A(ASH, -5),
-  DEC('dk_black', 'You stepped off the line at dawn and the stoppage at Carrick broke: the Ring\'s men worked Crane Six for a day\'s pay and Gang Nine is off the quay.'),
+  DEC('dk_black', 'I stepped off the line at dawn and the stoppage at Carrick broke: the Ring\'s men worked Crane Six for a day\'s pay and Gang Nine is off the quay.'),
   NEWS('dk_black_broken', 'the dockers\' stoppage at Carrick broke at dawn; hired men from the Ring worked the cranes', -3, 5),
 ];
 
@@ -578,8 +581,8 @@ export const d_dk_platt: DialogueDef = {
   start: [{ if: F('dk_platt_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A big man with a clipboard and a whistle on a cord, who calls the night gangs\' names off the board without looking at the board. "Platt. Night gang-master. If you\'re on the line, stand on it. If you\'re asking about Nine, the board says what happened."',
-      again: 'Platt, with the clipboard.',
+      text: 'A big man with a whistle on a cord, who calls the night gangs\' names off the board without looking at the board. "Platt. Night gang-master. If you\'re on the line, stand on it. If you\'re asking about Nine, the board says what happened."',
+      again: 'Platt, with the whistle in his teeth.',
       effects: [{ set: 'dk_platt_met' }],
       options: [
         { id: 'dk.platt.short', text: 'How many were on Six that night?', once: true, next: 'short' },
@@ -591,9 +594,9 @@ export const d_dk_platt: DialogueDef = {
     again: {
       text: [
         { if: ANY(CRANE('bond'), CRANE('gang'), STOOD), text: 'Platt, calling Nine\'s names off the board again, all eight of them, without looking at it.' },
-        { text: 'Platt, with the clipboard. "The board says what happened."' },
+        { text: 'Platt, with the whistle in his teeth. "The board says what happened."' },
       ],
-      again: 'Platt, with the clipboard.',
+      again: 'Platt, with the whistle in his teeth.',
       options: [
         { id: 'dk.platt.short2', text: 'How many were on Six that night?', if: NOT(SEEN('dk.platt.short')), once: true, next: 'short' },
         { id: 'dk.platt.key2', text: 'Who has Six\'s night key?', if: NOT(SEEN('dk.platt.key')), once: true, next: 'key' },
@@ -644,8 +647,8 @@ export const d_dk_oksana: DialogueDef = {
   start: [{ if: F('dk_oksana_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman on the fish steps with a short knife and a basket of mullet, gutting without looking at her hands. She does not stop when you speak to her. "If you\'re from the guild, say so. If you\'re from the Bond, go away."',
-      again: 'Oksana on the fish steps, gutting.',
+      text: 'A woman with a short knife in her belt and fish scales to the elbow, picking them off without looking at her hands. She does not stop when you speak to her. "If you\'re from the guild, say so. If you\'re from the Bond, go away."',
+      again: 'Oksana, fish scales to the elbow.',
       effects: [{ set: 'dk_oksana_met' }],
       interject: [{ companion: TAMSIN, text: 'Tamsin sits down on the step below her without asking, takes a mullet out of the basket and starts gutting it, badly. Oksana watches her ruin it, and something in her face lets go a little. "Not like that," she says. "Like this."', effects: [A(TAMSIN, 2), T(OKSANA, 5)] }],
       options: [
@@ -657,13 +660,13 @@ export const d_dk_oksana: DialogueDef = {
     },
     again: {
       text: [
-        { if: STOOD, text: '"The Concern paid." Oksana does not look up from the knife. "Through the guild, in an envelope, with nothing written on it. Nobody said sorry. I didn\'t want them to." She guts a fish. "He\'s under the Star. Zoya chose the place."' },
-        { if: CRANE('bond'), text: '"They said his name on the steps." She guts a fish. "The man who sold the cutout." Another. "Zoya breathes over a kettle now, with a towel on her head. The Bond doesn\'t pay the dead." She does not say it to you as an accusation. She says it to the fish.' },
-        { if: CRANE('gang'), text: '"The guild paid for the funeral. He\'s under the Star." She looks at you once, sideways. "They think the guild killed him." She goes back to the fish. "Let them."' },
-        { if: ANY(CRANE('guild'), CRANE('bought'), F('dk_black', 'broken')), text: '"We\'ve moved down to the Hulls," Oksana says. "Kobby had a cabin on the Star." She guts a fish. "The box is cheaper than the Boxes."' },
-        { text: 'Oksana on the fish steps, gutting.' },
+        { if: STOOD, text: '"The Concern paid." Oksana does not look up. "Through the guild, in an envelope, with nothing written on it. Nobody said sorry. I didn\'t want them to." She rubs a scale off her wrist. "He\'s under the Star. Zoya chose the place."' },
+        { if: CRANE('bond'), text: '"They said his name on the steps." She rubs a scale off her wrist. "The man who sold the cutout." Another. "Zoya breathes over a kettle now, with a towel on her head. The Bond doesn\'t pay the dead." She does not say it to you as an accusation. She says it to the fish.' },
+        { if: CRANE('gang'), text: '"The guild paid for the funeral. He\'s under the Star." She looks at you once, sideways. "They think the guild killed him." She goes back to the scales on her wrist. "Let them."' },
+        { if: ANY(CRANE('guild'), CRANE('bought'), F('dk_black', 'broken')), text: '"We\'ve moved down to the Hulls," Oksana says. "Kobby had a cabin on the Star." She rubs a scale off her wrist. "The box is cheaper than the Boxes."' },
+        { text: 'Oksana, fish scales to the elbow.' },
       ],
-      again: 'Oksana, gutting.',
+      again: 'Oksana picks off a scale.',
       options: [
         { id: 'dk.ok.sorry2', text: 'I\'m sorry about Dmytro.', if: NOT(SEEN('dk.ok.sorry')), once: true, next: 'sorry' },
         { id: 'dk.ok.zoya2', text: 'Who\'s Zoya?', if: NOT(SEEN('dk.ok.zoya')), once: true, next: 'zoya' },
@@ -679,7 +682,7 @@ export const d_dk_oksana: DialogueDef = {
       ],
     },
     sorry: {
-      text: '"Everybody\'s sorry. The guild\'s sorry, on a board." She guts a fish. "No tally. You know what a funeral is without a tally? It\'s the Basin. They put you in off the fish steps with a bar of iron through your belt, and Grigor gives you a day\'s fish in your hand, and that\'s you."',
+      text: '"Everybody\'s sorry. The guild\'s sorry, on a board." She rubs a scale off her wrist. "No tally. You know what a funeral is without a tally? It\'s the Basin. They put you in off the fish steps with a bar of iron through your belt, and Grigor gives you a day\'s fish in your hand, and that\'s you."',
       again: '"The Basin, with a bar of iron through your belt."',
       interject: [{ companion: ASH, text: 'Ash crouches beside her on the step. "Where do you want him?" he asks. "Not where they\'ll put him. Where you want him." The knife stops. "The Hulls," she says, after a while. "Under the Star. His mother\'s there."', effects: [A(ASH, 3), T(OKSANA, 5)] }],
       options: [{ text: 'Something else.', next: 'again' }],
@@ -691,7 +694,7 @@ export const d_dk_oksana: DialogueDef = {
       options: [{ text: 'Something else.', next: 'again' }],
     },
     night: {
-      text: '"Hooked on. He was the one on the deck who says when." She guts a fish. "He came home at four. Every night, four." The knife slows. "Some nights he came home with medicine." It stops. She looks at the fish in her hand as if she does not know what it is.',
+      text: '"Hooked on. He was the one on the deck who says when." She rubs a scale off her wrist. "He came home at four. Every night, four." The knife slows. "Some nights he came home with medicine." It stops. She looks at the fish in her hand as if she does not know what it is.',
       again: '"Some nights he came home with medicine."',
       effects: [{ learn: 'dk_medicine_heard' }],
       options: [{ text: 'Something else.', next: 'again' }],
@@ -833,7 +836,7 @@ export const d_dk_roux: DialogueDef = {
   start: [{ if: F('dk_roux_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in the Concern\'s grey at a clean desk in a clean office, who stands up when you come in, which nobody on the quay does for anybody. "Lucien Roux. I keep the Bond." He gestures at the chair; it is a good chair. "Everything inside the fence is under bond: sealed at Two-Twelve, unsealed by its consignee. I keep it whole between. It is a simple job done exactly, and I find that restful."',
+      text: 'A man in the Concern\'s grey in a clean office, who comes round a clean desk when you come in, which nobody on the quay does for anybody. "Lucien Roux. I keep the Bond." He gestures at the chair; it is a good chair. "Everything inside the fence is under bond: sealed at Two-Twelve, unsealed by its consignee. I keep it whole between. It is a simple job done exactly, and I find that restful."',
       again: 'Roux, at the clean desk.',
       effects: [{ set: 'dk_roux_met' }],
       interject: [{ companion: KES, text: 'Kes does not sit. "Contract citizen," she says to you, not to him. "See the cuffs? Printed. They make those in Halcyon." Roux smiles at her as if she had paid him a compliment. "And you were Skirts," he says. "I can always tell. It\'s the way you look at the lights."' }],
@@ -846,7 +849,7 @@ export const d_dk_roux: DialogueDef = {
     },
     again: {
       text: [
-        { if: ALL(CRANE('bond'), NOT(STOOD)), text: '"You cost the Concern a great deal of money," Roux says pleasantly, writing. "Two years of back-freight, and a weighbridge. I\'m to go back to Two-Twelve at the end of the season and explain it." He blots the line. "I shall say the quay had a good lawyer."' },
+        { if: ALL(CRANE('bond'), NOT(STOOD)), text: '"You cost the Concern a great deal of money," Roux says pleasantly. "Two years of back-freight, and a weighbridge. I\'m to go back to Two-Twelve at the end of the season and explain it." He straightens a cuff. "I shall say the quay had a good lawyer."' },
         { if: STOOD, text: '"The Stand." Roux says the word as if he were tasting it. "I didn\'t know they had it in them. Neither did they. It\'s an expensive thing to learn, for everybody."' },
         { if: CRANE('bought'), text: '"A pleasure, as ever." Roux does not look up. "Your papers are quite safe."' },
         { text: 'Roux, at the clean desk. "Shall we keep this pleasant? It costs nothing."' },
@@ -889,12 +892,12 @@ export const d_dk_roux: DialogueDef = {
         { id: 'dk.roux.take', text: '(Take the hundred and fifty.)', effects: [
           { take: 'k_dk_tin' }, { take: 'k_dk_slip' }, { give: 'tolls', count: 150 }, { set: 'dk_crane', value: 'bought' }, { set: 'dk_stand', value: 'quiet' },
           { rep: { faction: 'concern', respect: 5 } }, A(WREN, -10), A(TAMSIN, -10), A(ASH, -10), A(KES, -10), A(NINE, -3), { xp: 100 },
-          DEC('dk_crane', 'Lucien Roux paid you a hundred and fifty for what you had found about Crane Six, and it stayed in his drawer.'),
+          DEC('dk_crane', 'Lucien Roux paid me a hundred and fifty for what I had found about Crane Six, and it stayed in his drawer.'),
         ], next: 'took' },
         { id: 'dk.roux.widow', text: 'Pay the widow what you\'d pay me, and keep your papers.', check: { skill: 'speech', dc: 40, mods: [{ if: IN(ODILE), dc: -10, why: 'Odile names a figure first' }] }, effects: [
           { take: 'k_dk_tin' }, { take: 'k_dk_slip' }, { set: 'dk_crane', value: 'bought' }, { set: 'dk_widow_paid' }, { set: 'dk_stand', value: 'quiet' },
           T(OKSANA, 10), A(WREN, -5), A(TAMSIN, -3), A(ASH, -3), A(KES, -5), { xp: 100 },
-          DEC('dk_crane', 'You let Lucien Roux keep what you had found about Crane Six in his drawer, for the price of it paid to Dmytro\'s widow.'),
+          DEC('dk_crane', 'I let Lucien Roux keep what I had found about Crane Six in his drawer, for the price of it paid to Dmytro\'s widow.'),
         ], next: 'widow', fail: 'widow_no' },
         { id: 'dk.roux.no', text: 'No.', next: 'refused' },
       ],
@@ -926,7 +929,7 @@ export const d_dk_roux: DialogueDef = {
         { id: 'dk.roux.return.take', text: '(Take the sixty.)', effects: [
           { give: 'tolls', count: 60 }, { set: 'dk_girl', value: 'returned' }, { rep: { faction: 'concern', respect: 5 } },
           A(KES, -20), A(TAMSIN, -15), A(WREN, -20), A(ASH, -10), A(NINE, -3), { trust: { npc: 'npc_dk_11', by: -30 } }, { xp: 50 },
-          DEC('dk_girl', 'You told the Concern\'s bond officer where Mirela Stan was hiding, for sixty Tolls.'),
+          DEC('dk_girl', 'I told the Concern\'s bond officer where Mirela Stan was hiding, for sixty Tolls.'),
         ], next: 'returned' },
         { id: 'dk.roux.return.no', text: 'Keep your money.', next: 'again' },
       ],
@@ -963,7 +966,7 @@ export const d_dk_roux: DialogueDef = {
       again: '"Tell her to burn the other one."',
       options: [{ id: 'dk.roux.discharged', text: '(Take it to her.)', effects: [
         { set: 'dk_girl', value: 'bought' }, ...GIRL_FREE_GOOD, A(ODILE, 3), { trust: { npc: 'npc_dk_11', by: 20 } }, { xp: 150 },
-        DEC('dk_girl', 'You bought Mirela Stan\'s surety off the Concern\'s Bond; her mother\'s contract stood whole and the girl was nobody\'s.'),
+        DEC('dk_girl', 'I bought Mirela Stan\'s surety off the Concern\'s Bond; her mother\'s contract stood whole and the girl was nobody\'s.'),
         NEWS('dk_girl_bought', 'somebody bought a runaway surety\'s paper off the Concern at the Docks and the girl stayed on the quay', 2, 3),
       ], exit: true }],
     },
@@ -1034,14 +1037,14 @@ const COURT_SITS: Effect[] = [{ until: 18 }, { learn: 'dk_court_sat' }];
 const RULED_BOND: Effect[] = [
   { set: 'dk_crane', value: 'bond' }, { set: 'dk_weighbridge', value: 'on' }, { set: 'dk_concern_billed' }, { set: 'dk_stand', value: 'quiet' },
   { rep: { faction: 'tollmen', respect: 5 } }, { rep: { faction: 'concern', respect: -10 } }, T(CONNIE, 5), A(NINE, 5), A(ODILE, 3), A(KES, 3), { xp: 300 },
-  DEC('dk_crane', 'You laid the whole of Crane Six before the Harbour court: Dmytro Lysenko had overridden the cutout at the Bond\'s pay, and the guild\'s weighbridge had been blind to the through for two years. Every Concern box goes over the plate now.'),
+  DEC('dk_crane', 'I laid the whole of Crane Six before the Harbour court: Dmytro Lysenko had overridden the cutout at the Bond\'s pay, and the guild\'s weighbridge had been blind to the through for two years. Every Concern box goes over the plate now.'),
   NEWS('dk_crane_bond', 'the Harbour court at the Docks found the Concern\'s Bond paid a docker to switch off a crane\'s cutout; every through box is weighed now', 3, 7),
 ];
 /** The court rules on the short gang: the negligence struck, the master's fault. */
 const RULED_GANG: Effect[] = [
   { set: 'dk_crane', value: 'gang' }, { set: 'dk_buried', value: 'guild' }, { set: 'dk_complement' }, { set: 'dk_stand', value: 'quiet' },
   { rep: { faction: 'tollmen', respect: -5 } }, T(CONNIE, 20), T(OKSANA, 10), A(WREN, 3), A(TAMSIN, 3), { xp: 250 },
-  DEC('dk_crane', 'You argued Gang Nine\'s appeal at the Harbour court on the short gang, and kept Dmytro\'s tin out of it. The negligence was struck and the guild paid for his funeral.'),
+  DEC('dk_crane', 'I argued Gang Nine\'s appeal at the Harbour court on the short gang, and kept Dmytro\'s tin out of it. The negligence was struck and the guild paid for his funeral.'),
   NEWS('dk_crane_gang', 'the Harbour court at the Docks struck a dead docker\'s negligence: his gang had been worked short by the guild\'s own order', 3, 5),
 ];
 
@@ -1050,8 +1053,8 @@ export const d_dk_dahl: DialogueDef = {
   start: [{ if: F('dk_dahl_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman at a desk under the only glazed window on the quay, writing in a ledger with a steel pen. She finishes the line before she looks up. "Henrike Dahl. Harbour Master, by the Act, for the guild, which holds the concession." She caps the pen. "You\'ll want something. Everyone who climbs my steps wants something. Say it plainly and I\'ll tell you plainly whether the Act gives it to you."',
-      again: 'Factor Dahl, writing; she finishes the line before she looks up.',
+      text: 'A woman at a desk under the only glazed window on the quay, with a ledger open and a steel pen\'s callus on her finger. She finishes the line before she looks up. "Henrike Dahl. Harbour Master, by the Act, for the guild, which holds the concession." She caps the pen. "You\'ll want something. Everyone who climbs my steps wants something. Say it plainly and I\'ll tell you plainly whether the Act gives it to you."',
+      again: 'Factor Dahl finishes a line before she looks up.',
       effects: [{ set: 'dk_dahl_met' }],
       interject: [{ companion: NINE, text: '"The Harbour Act of the old Port Authority," Nine says. "Still in force. Here the Ledger enforces the concession and nothing else; it cannot see past the dry river." Dahl looks at the cracked lens with professional interest. "It can see the dues," she says. "It always sees the dues."', effects: [A(NINE, 2)] }],
       options: [
@@ -1064,10 +1067,10 @@ export const d_dk_dahl: DialogueDef = {
     again: {
       text: [
         { if: ALL(CRANE('black'), NOT(F('dk_black'))), text: '"The Stand has blacked the Bond, and the Bond has blacked me, and the through is standing at the throat costing the guild by the hour." Dahl does not look up. "I have sent to the Ring for hands. It\'s within the Act. So is a stoppage. The Act is not on anybody\'s side."' },
-        { if: STOOD, text: '"The Concern settled." Dahl turns a page. "Through me, without admitting anything, at a figure I would not have got in court. Every box over the plate." She looks at you. "I don\'t like a stoppage. I like a quay that knows what it can do even less. It\'s bad for the dues."' },
-        { text: 'Factor Dahl, writing; she finishes the line before she looks up.' },
+        { if: STOOD, text: '"The Concern settled." Dahl does not look up. "Through me, without admitting anything, at a figure I would not have got in court. Every box over the plate." She looks at you. "I don\'t like a stoppage. I like a quay that knows what it can do even less. It\'s bad for the dues."' },
+        { text: 'Factor Dahl finishes a line before she looks up.' },
       ],
-      again: 'Factor Dahl, writing.',
+      again: 'Factor Dahl, at her line.',
       options: [
         { id: 'dk.dahl.call', text: 'I want to bring something before the court.', if: ANY(ALL(CRANE_OPEN, { knows: 'dk_box_read' }), ALL(GIRL_OPEN, F('dk_mirela_met')), ALL(HULLS_OPEN, F('dk_kobby_met'))), next: 'call' },
         { id: 'dk.dahl.private', text: '(Give her Dmytro\'s tin, here, with the door shut.)', if: ALL(CRANE_OPEN, { item: 'k_dk_tin' }), next: 'private' },
@@ -1114,7 +1117,7 @@ export const d_dk_dahl: DialogueDef = {
         { id: 'dk.dahl.private.take', text: '(Take the fee.)', effects: [
           { take: 'k_dk_tin' }, { give: 'tolls', count: 100 }, { set: 'dk_crane', value: 'guild' }, { set: 'dk_concern_billed' }, { set: 'dk_stand', value: 'quiet' },
           { rep: { faction: 'tollmen', respect: 10 } }, A(WREN, -5), A(ASH, -10), A(TAMSIN, -5), A(ODILE, 3), { xp: 100 },
-          DEC('dk_crane', 'You gave the Harbour Master Dmytro Lysenko\'s tin in private. The guild billed the Concern quietly; the tally board still says docker\'s negligence.'),
+          DEC('dk_crane', 'I gave the Harbour Master Dmytro Lysenko\'s tin in private. The guild billed the Concern quietly; the tally board still says docker\'s negligence.'),
           NEWS('dk_crane_guild', 'the guild sent the Concern\'s Bond at the Docks a bill nobody will talk about', 0, 3),
         ], next: 'private_done' },
         { id: 'dk.dahl.private.steps', text: 'No. The steps.', next: 'call' },
@@ -1253,7 +1256,7 @@ export const d_dk_dahl: DialogueDef = {
       again: '"Passenger."',
       options: [{ id: 'dk.gfare.done', text: '(Leave the steps.)', effects: [
         { set: 'dk_girl', value: 'ruled' }, { set: 'dk_prec_passenger' }, { set: 'dk_fare_paid' }, ...GIRL_FREE_GOOD, A(NINE, 5), { rep: { faction: 'concern', respect: -5 } }, { trust: { npc: 'npc_dk_11', by: 20 } }, { xp: 200 },
-        DEC('dk_girl', 'At the Harbour court you had it found that a person cannot be goods under bond: in Carrick Mirela Stan is a passenger, and you paid her fare.'),
+        DEC('dk_girl', 'At the Harbour court I had it found that a person cannot be goods under bond: in Carrick Mirela Stan is a passenger, and I paid her fare.'),
         NEWS('dk_passenger', 'the Harbour court at the Docks ruled that a person landed on the quay is a passenger, never cargo, whatever the Concern\'s paper says', 4, 7),
       ], exit: true }],
     },
@@ -1263,7 +1266,7 @@ export const d_dk_dahl: DialogueDef = {
       again: 'Mirela, her back to the fence.',
       options: [{ id: 'dk.gwork.done', text: '(Leave the steps.)', effects: [
         { set: 'dk_girl', value: 'ruled' }, { set: 'dk_prec_passenger' }, ...GIRL_FREE_GOOD, A(NINE, 5), { rep: { faction: 'concern', respect: -5 } }, { xp: 200 },
-        DEC('dk_girl', 'At the Harbour court you had it found that a person cannot be goods under bond: in Carrick Mirela Stan is a passenger who owes her fare.'),
+        DEC('dk_girl', 'At the Harbour court I had it found that a person cannot be goods under bond: in Carrick Mirela Stan is a passenger who owes her fare.'),
         NEWS('dk_passenger', 'the Harbour court at the Docks ruled that a person landed on the quay is a passenger, never cargo, whatever the Concern\'s paper says', 4, 7),
       ], exit: true }],
     },
@@ -1298,7 +1301,7 @@ export const d_dk_dahl: DialogueDef = {
       again: '"These are vessels in port, and they are crewed."',
       options: [{ id: 'dk.hcrewed.done', text: '(Leave the steps.)', effects: [
         { set: 'dk_hulls', value: 'crewed' }, { rep: { faction: 'tenured', respect: -10 } }, T(KOBBY, 25), A(NINE, 5), A(ASH, 5), A(TAMSIN, 3), A(WREN, 3), { xp: 200 },
-        DEC('dk_hulls', 'At the Harbour court you had the Hulls found to be crewed vessels in port: House Vane\'s lease cannot move them.'),
+        DEC('dk_hulls', 'At the Harbour court I had the Hulls found to be crewed vessels in port: House Vane\'s lease cannot move them.'),
         NEWS('dk_hulls_crewed', 'the Harbour court at the Docks found the old ships on the dry river are crewed and cannot be moved for a Crown bridge', 4, 6),
       ], exit: true }],
     },
@@ -1318,8 +1321,8 @@ export const d_dk_espe: DialogueDef = {
   start: [{ if: F('dk_espe_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A container with its end cut open to the quay, a stove made from a drum, a counter made from a door, and a pot on it the size of a child. A woman behind it with her sleeves pushed up and a ladle in her fist. "Espe\'s. Soup, bread, rice when there\'s rice, a bunk next door. Pay first, then I like you." At the back of the box a girl is washing pots in a tin bath and does not look up.',
-      again: 'Espe, with the ladle.',
+      text: 'A container with its end cut open to the quay, a stove made from a drum, a counter made from a door, and a pot on it the size of a child. A woman behind it with her sleeves pushed up and steam in her hair. "Espe\'s. Soup, bread, rice when there\'s rice, a bunk next door. Pay first, then I like you." At the back of the box a girl wet to the elbow from the pots does not look up.',
+      again: 'Espe, sleeves up.',
       effects: [{ set: 'dk_espe_met' }, { learn: 'dk_saw_girl' }],
       options: [
         { id: 'dk.espe.trade', text: 'Soup.', effects: [{ event: 'barter' }], exit: true, repeat: true },
@@ -1330,16 +1333,16 @@ export const d_dk_espe: DialogueDef = {
     },
     again: {
       text: [
-        { if: GIRL('returned'), text: 'Espe ladles soup for somebody else and does not look at you, and when you put money on the counter she pushes it back with the ladle. "Not yours," she says. "Not any more."' },
-        { if: ANY(GIRL('bought'), GIRL('ruled')), text: '"Pay first, then I like you." Espe ladles. At the back of the box the girl is singing under her breath over the pots, something with a terrace in it.' },
+        { if: GIRL('returned'), text: 'Espe says something kind to somebody else and does not look at you, and when you put money on the counter she pushes it back with one finger. "Not yours," she says. "Not any more."' },
+        { if: ANY(GIRL('bought'), GIRL('ruled')), text: '"Pay first, then I like you." Espe wipes the counter. At the back of the box the girl is singing under her breath over the pots, something with a terrace in it.' },
         { if: ANY(GIRL('shore'), GIRL('choir')), text: '"Pay first, then I like you." Espe ladles, and then, not looking up: "I miss the pots being washed properly."' },
-        { text: 'Espe, with the ladle.' },
+        { text: 'Espe, sleeves up.' },
       ],
-      again: 'Espe, with the ladle.',
+      again: 'Espe, sleeves up.',
       options: [
         { id: 'dk.espe.trade2', text: 'Soup.', if: NOT(GIRL('returned')), effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'dk.espe.girl2', text: 'Who\'s the girl at the back?', if: ALL(GIRL_OPEN, NOT(F('dk_mirela_known')), NOT(SEEN('dk.espe.girl'))), once: true, next: 'girl' },
-        { id: 'dk.espe.truth', text: 'The Bond has lost a returnable. I think she washes your pots.', if: ALL(GIRL_OPEN, NOT(F('dk_mirela_known')), ANY({ lead: 'l_dk_returnable' }, SEEN('dk.espe.girl'))), check: { skill: 'speech', dc: 35, mods: [
+        { id: 'dk.espe.truth', text: 'The Bond has lost a returnable. I think she washes your pots.', if: ALL(GIRL_OPEN, NOT(F('dk_mirela_known')), ANY({ lead: 'l_dk_returnable' }, SEEN('dk.espe.girl'), SEEN('dk.espe.girl2'))), check: { skill: 'speech', dc: 35, mods: [
           { if: F('dk_connie_vouch'), dc: -15, why: 'Connie said you could be told' },
           { if: IN(TAMSIN), dc: -5, why: 'Tamsin is already at the back, drying pots' },
           { if: IN(KES), dc: -5, why: 'Kes talks to the girl about the Skirts\' terraces' },
@@ -1408,10 +1411,11 @@ export const d_dk_mirela: DialogueDef = {
   ],
   nodes: {
     pots: {
-      text: 'A girl washing pots in a tin bath at the back of the cookshop, who goes very still when you come near, the way a hare goes still in a field. "I\'m washing pots," she says.',
+      text: 'A girl at the back of the cookshop, wet to the elbow from the pots, who goes very still when you come near, the way a hare goes still in a field. "I\'m washing pots," she says.',
       again: '"I\'m washing pots."',
       options: [
         { id: 'dk.mir.through', text: 'You came off the through.', if: { lead: 'l_dk_returnable' }, check: { skill: 'speech', dc: 40, mods: [{ if: IN(KES), dc: -15, why: 'Kes says the name of a terrace, and the girl looks up' }, { if: F('dk_connie_vouch'), dc: -5, why: 'Connie has spoken for you on the quay' }] }, effects: [{ set: 'dk_mirela_known' }], next: 'intro', fail: 'still' },
+        { id: 'dk.mir.eye', text: '(The eye has a number for her, and a word: RETURNABLE.) I know what they have you down as. I\'m not going to read it out in here.', if: ALL(FACES, { lead: 'l_dk_returnable' }), effects: [{ set: 'dk_mirela_known' }], next: 'intro' },
         { text: '(Leave her be.)', exit: true },
       ],
     },
@@ -1433,8 +1437,8 @@ export const d_dk_mirela: DialogueDef = {
       ],
     },
     again: {
-      text: 'Mirela, at the pots, with her coat on.',
-      again: 'Mirela, at the pots.',
+      text: 'Mirela, wet to the elbow, with her coat on.',
+      again: 'Mirela, wet to the elbow.',
       options: [
         { id: 'dk.mir.why2', text: 'Why did you run?', if: NOT(SEEN('dk.mir.why')), once: true, next: 'why' },
         { id: 'dk.mir.coat2', text: 'Why won\'t you take the coat off?', if: NOT(SEEN('dk.mir.coat')), once: true, next: 'coat' },
@@ -1469,11 +1473,11 @@ export const d_dk_mirela: DialogueDef = {
       options: [
         { id: 'dk.mir.shore', text: 'The tide boat goes down the delta to Gull Stilts. The water keeps no paper. (6 Tolls for her passage)', if: ALL(GIRL_OPEN, TOLLS(6)), effects: [
           { take: 'tolls', count: 6 }, { set: 'dk_girl', value: 'shore' }, ...GIRL_FREE_GOOD, { trust: { npc: 'npc_dk_11', by: 10 } }, { xp: 150 },
-          DEC('dk_girl', 'You put Mirela Stan on the tide boat down the delta to Gull Stilts, with the Concern\'s paper still on her.'),
+          DEC('dk_girl', 'I put Mirela Stan on the tide boat down the delta to Gull Stilts, with the Concern\'s paper still on her.'),
         ], next: 'shore' },
         { id: 'dk.mir.choir', text: 'The seven o\'clock east to West Halt, and the track south to Openfield by night. The Choir takes anyone. (25 Tolls for her ticket)', if: ALL(GIRL_OPEN, TOLLS(25)), check: { skill: 'survival', dc: 30, mods: [{ if: { flag: 'rc_stock', eq: 'openfield' }, dc: -30, why: 'the twelve walked it from West Halt, and West Halt will see her down the track' }, { if: IN(ASH), dc: -10, why: 'Ash draws her the way and the names to ask for' }] }, effects: [
           { take: 'tolls', count: 25 }, { set: 'dk_girl', value: 'choir' }, ...GIRL_FREE_GOOD, A(ASH, 5), { trust: { npc: 'npc_dk_11', by: 10 } }, { xp: 150 },
-          DEC('dk_girl', 'You bought Mirela Stan a ticket east to West Halt and the way south by night to Openfield, where the Choir takes anyone.'),
+          DEC('dk_girl', 'I bought Mirela Stan a ticket east to West Halt and the way south by night to Openfield, where the Choir takes anyone.'),
         ], next: 'choir', fail: 'choir_no' },
         { id: 'dk.mir.wait', text: 'Stay hidden a while. I\'ll find a way to make the paper go away.', next: 'wait' },
         { text: 'Something else.', next: 'again' },
@@ -1504,9 +1508,9 @@ export const d_dk_mirela: DialogueDef = {
     after: {
       text: [
         { if: GIRL('ruled'), text: '"Passenger." Mirela tries the word again, as if it might have worn out since. "I owe a fare. I\'ve never owed anything that was mine before." She goes back to the pots, and she has taken the coat off, and hung it on a nail where she can see it.' },
-        { text: 'Mirela at the tin bath, washing pots for wages, singing under her breath something with a terrace in it. She has burned the paper in Espe\'s stove; she says it took a long time to catch.' },
+        { text: 'Mirela has been washing pots for wages, wet to the elbow, and she is singing under her breath something with a terrace in it. She has burned the paper in Espe\'s stove; she says it took a long time to catch.' },
       ],
-      again: 'Mirela, at the pots, without the coat.',
+      again: 'Mirela, wet to the elbow, without the coat.',
       options: [bye],
     },
   },
@@ -1518,7 +1522,7 @@ export const d_dk_mirela: DialogueDef = {
 const CLEARED: Effect[] = [
   { set: 'dk_hulls', value: 'cleared' }, { rep: { faction: 'tenured', respect: 10 } }, T(KOBBY, -40),
   A(ASH, -10), A(TAMSIN, -10), A(WREN, -10), A(KES, -5), A(NINE, -3), { xp: 100 },
-  DEC('dk_hulls', 'You got House Vane the masters\' marks on the Hulls: the old ships on the dry river were abandoned on paper, for the Crown\'s bridge.'),
+  DEC('dk_hulls', 'I got House Vane the masters\' marks on the Hulls: the old ships on the dry river were abandoned on paper, for the Crown\'s bridge.'),
 ];
 
 export const d_dk_imogen: DialogueDef = {
@@ -1526,8 +1530,8 @@ export const d_dk_imogen: DialogueDef = {
   start: [{ if: F('dk_imogen_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman in a coat that cost more than the Hulls, kneeling on the old bridge\'s stump with a theodolite, writing numbers in a book with a silver pencil. She looks up and smiles as if you were a pleasant surprise. "Imogen Thrale. House Vane\'s engineer." She waves the pencil at the blue stakes in the bed below, among the ships. "I\'m building the far end of a bridge. Or I will be."',
-      again: 'Imogen at the theodolite, writing.',
+      text: 'A woman in a coat that cost more than the Hulls, with the old bridge\'s dust on both knees and a silver pencil behind her ear. She looks up and smiles as if you were a pleasant surprise. "Imogen Thrale. House Vane\'s engineer." She waves a hand at the blue stakes in the bed below, among the ships. "I\'m building the far end of a bridge. Or I will be."',
+      again: 'Imogen, silver pencil behind her ear.',
       effects: [{ set: 'dk_imogen_met' }, { quest: 'q_dk_far', start: true }],
       interject: [{ companion: TAMSIN, text: 'Tamsin looks from the stakes to the washing on the ships\' rails and back. "There are people in those," she says. "Yes," says Imogen, kindly. "That\'s the difficult part."' }],
       options: [
@@ -1540,10 +1544,10 @@ export const d_dk_imogen: DialogueDef = {
     },
     again: {
       text: [
-        { if: { flag: 'bw_dogs_hold' }, text: 'Imogen at the theodolite, writing, though the near end across the river is held by a crew with a dog painted on their jackets who do not sign anything. "Bridges are patient," she says, without looking up.' },
-        { text: 'Imogen at the theodolite, writing.' },
+        { if: { flag: 'bw_dogs_hold' }, text: 'Imogen has her numbers to the last inch, though the near end across the river is held by a crew with a dog painted on their jackets who do not sign anything. "Bridges are patient," she says, without looking up.' },
+        { text: 'Imogen, silver pencil behind her ear.' },
       ],
-      again: 'Imogen, writing.',
+      again: 'Imogen, silver pencil behind her ear.',
       options: [
         { id: 'dk.im.why2', text: 'Why here?', if: NOT(SEEN('dk.im.why')), once: true, next: 'why' },
         { id: 'dk.im.road2', text: 'What is the bridge for?', if: NOT(SEEN('dk.im.road')), once: true, next: 'road' },
@@ -1618,7 +1622,7 @@ export const d_dk_imogen: DialogueDef = {
       options: [
         { id: 'dk.im.price.go', text: 'A hundred and twenty a hull, all nine together, paid to the masters on the steps, or nobody signs at all.', check: { skill: 'barter', dc: 50, mods: [{ if: { knows: 'dk_crewed' }, dc: -10, why: 'the Act gives the masters a veto, and you say so' }, { if: IN(ODILE), dc: -10, why: 'Odile names the figure first, and higher' }, { if: { item: 'k_dk_crewbook' }, dc: -5, why: 'the crew book on her table' }] }, effects: [
           { set: 'dk_hulls', value: 'sold' }, { set: 'dk_hulls_empty' }, { rep: { faction: 'tenured', respect: 5 } }, T(KOBBY, 10), A(ODILE, 5), A(ASH, -3), A(TAMSIN, -3), { xp: 150 },
-          DEC('dk_hulls', 'You made House Vane buy all nine of the Hulls together at three times its price; the masters walked up the river stairs with the money.'),
+          DEC('dk_hulls', 'I made House Vane buy all nine of the Hulls together at three times its price; the masters walked up the river stairs with the money.'),
           NEWS('dk_hulls_sold', 'the old ships on the dry river at the Docks were sold to a Crown house all together, at a price that made the Hulls\' masters rich for a season', 1, 5),
         ], next: 'sold', fail: 'price_no' },
         { text: 'Not yet.', next: 'again' },
@@ -1646,7 +1650,7 @@ export const d_dk_imogen: DialogueDef = {
         { id: 'dk.im.move.go', text: '(Work the old tram bridge\'s loads with her, footing by footing.)', check: { skill: 'science', dc: 45, mods: [{ if: { skill: 'mechanics', gte: 50 }, dc: -10, why: 'you can read the old load tables' }, { if: IN(NINE), dc: -10, why: 'Nine has the tram bridge\'s drawings in its memory, to the bolt' }] }, effects: [
           { set: 'dk_hulls', value: 'moved' }, { set: 'dk_abutment', value: 'bond' }, { rep: { faction: 'tenured', respect: 3 } }, { rep: { faction: 'concern', respect: -5 } }, T(KOBBY, 20),
           A(TAMSIN, 3), A(ASH, 5), A(KES, 5), A(ODILE, 3), A(NINE, 3), { xp: 200 },
-          DEC('dk_hulls', 'You worked House Vane\'s far end onto the old tram bridge\'s footing under the edge of the Concern\'s Bond; the Hulls stay, and the Crown and the Concern want the same ground.'),
+          DEC('dk_hulls', 'I worked House Vane\'s far end onto the old tram bridge\'s footing under the edge of the Concern\'s Bond; the Hulls stay, and the Crown and the Concern want the same ground.'),
           NEWS('dk_abutment_bond', 'House Vane moved its bridge\'s far end at the Docks onto the Concern\'s bonded yard; the Hulls stay', 2, 6),
         ], next: 'moved', fail: 'move_no' },
         { text: 'Not yet.', next: 'again' },
@@ -1671,8 +1675,8 @@ export const d_dk_kwabena: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: DARK, text: 'At the dead crane\'s foot, a winch with a drum of cable as thick as your wrist, and a big grey man on its brake with a lamp hooked to his belt, who looks at you the way a ship\'s master looks at weather. "Kwabena Ofori. Kobby, on the bed. The cradle\'s mine, and the Benguela Star, which is the oldest hull on the river and the only one with her name still on her. Five a head, if you\'re going over."' },
-        { text: 'A big grey man on the Benguela Star\'s gangway with his sleeves rolled, mending a block and tackle, who looks at you the way a ship\'s master looks at weather. "Kwabena Ofori. Kobby, on the bed. Master of the Star, which is the oldest hull on the river and the only one with her name still on her."' },
+        { if: DARK, text: 'At the dead crane\'s foot, a winch with a drum of cable as thick as your wrist, and by its brake a big grey man with a lamp hooked to his belt, who looks at you the way a ship\'s master looks at weather. "Kwabena Ofori. Kobby, on the bed. The cradle\'s mine, and the Benguela Star, which is the oldest hull on the river and the only one with her name still on her. Five a head, if you\'re going over."' },
+        { text: 'A big grey man by the Benguela Star with his sleeves rolled and block grease to the elbow, who looks at you the way a ship\'s master looks at weather. "Kwabena Ofori. Kobby, on the bed. Master of the Star, which is the oldest hull on the river and the only one with her name still on her."' },
       ],
       again: 'Kobby, looking at you like weather.',
       effects: [{ set: 'dk_kobby_met' }, { quest: 'q_dk_far', start: true }],
@@ -1686,9 +1690,9 @@ export const d_dk_kwabena: DialogueDef = {
     },
     again: {
       text: [
-        { if: HULLS('crewed'), text: '"Crew." Kobby says it with great satisfaction, to nobody. "Ninety years of Sundays, and the court read every one." He goes back to his block and tackle, humming.' },
+        { if: HULLS('crewed'), text: '"Crew." Kobby says it with great satisfaction, to nobody. "Ninety years of Sundays, and the court read every one." He goes back to humming.' },
         { if: HULLS('moved'), text: '"Vane\'s lady pulled her stakes up like weeds." Kobby laughs, deep. "Now she and the Bond can fight over the quay, and we\'ll sell them both rope."' },
-        { if: HULLS('sold'), text: '"A Crown man now, God help me." Kobby at the winch, on a wage from House Vane until the bridge comes. "Five a head, and I give it to the girl in the coat at the far end. Different coat. Same five."' },
+        { if: HULLS('sold'), text: '"A Crown man now, God help me." Kobby, on a wage from House Vane until the bridge comes. "Five a head, and I give it to the girl in the coat at the far end. Different coat. Same five."' },
         { text: 'Kobby, looking at you like weather.' },
       ],
       again: 'Kobby, at his work.',
@@ -1745,10 +1749,10 @@ export const d_dk_abena: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: DARK, text: 'A young woman crouched in the steel basket at the cable\'s end with a lamp between her knees, who looks up at you with her grandfather\'s exact face. "Abena. Over?"' },
-        { text: 'A young woman sitting on the Benguela Star\'s rail with a fat ledger open on her knees, writing names in a careful hand. "Abena. Sunday\'s tomorrow," she says. "I\'m getting ahead."' },
+        { if: DARK, text: 'A young woman by the steel basket at the cable\'s end with a lamp at her feet, who looks up at you with her grandfather\'s exact face. "Abena. Over?"' },
+        { text: 'A young woman by the Benguela Star with ink on the side of her hand and a fat ledger\'s strap over her shoulder. "Abena. Sunday\'s tomorrow," she says. "I\'m getting ahead."' },
       ],
-      again: 'Abena, with the book or the lamp.',
+      again: 'Abena, ink on one hand and winch grease on the other.',
       effects: [{ set: 'dk_abena_met' }],
       options: [
         { id: 'dk.ab.book', text: 'The crew books.', once: true, next: 'book' },
@@ -1758,11 +1762,11 @@ export const d_dk_abena: DialogueDef = {
       ],
     },
     again: {
-      text: 'Abena, with the book or the lamp.',
+      text: 'Abena, ink on one hand and winch grease on the other.',
       again: 'Abena.',
       options: [
         { id: 'dk.ab.book2', text: 'The crew books.', if: NOT(SEEN('dk.ab.book')), once: true, next: 'book' },
-        { id: 'dk.ab.borrow', text: 'Could I take the Star\'s book up the steps to the Harbour court?', if: ALL(HULLS_OPEN, SEEN('dk.ab.book'), NOT({ item: 'k_dk_crewbook' })), once: true, effects: [{ give: 'k_dk_crewbook' }], next: 'borrow' },
+        { id: 'dk.ab.borrow', text: 'Could I take the Star\'s book up the steps to the Harbour court?', if: ALL(HULLS_OPEN, ANY(SEEN('dk.ab.book'), SEEN('dk.ab.book2')), NOT({ item: 'k_dk_crewbook' })), once: true, effects: [{ give: 'k_dk_crewbook' }], next: 'borrow' },
         { id: 'dk.ab.signed2', text: 'Who signed Vane\'s papers?', if: NOT(SEEN('dk.ab.signed')), once: true, next: 'signed' },
         { id: 'dk.ab.city2', text: 'What is it like, over there?', if: NOT(SEEN('dk.ab.city')), once: true, next: 'city' },
         { id: 'dk.ab.over', text: '(Over to Bridgeward\'s drop. 5 Tolls)', if: ALL(DARK, CRADLE_RUNS, TOLLS(5)), effects: [{ take: 'tolls', count: 5 }, { learn: 'dk_cradle_known' }, { set: 'dk_cradle_ridden' }, { event: 'goto', data: { location: 'md_bridgeward', spawn: 'bridge', minutes: 20 } }], exit: true, repeat: true },
@@ -1862,7 +1866,7 @@ export const d_dk_grigor: DialogueDef = {
   start: [{ if: F('dk_grigor_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old man on the fish steps with a beard like a hedge and a hand line in each fist, who does not look up from the water. "Grigor. Mullet: small, grey, alive, which is three things more than the river. Lines at dawn, two Tolls, bring them back."',
+      text: 'An old man on the fish steps with a beard like a hedge and line cuts across every finger, who does not look up from the water. "Grigor. Mullet: small, grey, alive, which is three things more than the river. Lines at dawn, two Tolls, bring them back."',
       again: 'Grigor, a line in each fist.',
       effects: [{ set: 'dk_grigor_met' }],
       options: [
@@ -1873,11 +1877,11 @@ export const d_dk_grigor: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: DAWN, text: '"Dawn." Grigor holds a line out without looking round. "Two. Bring it back."' }, { text: 'Grigor, a line in each fist.' }],
+      text: [{ if: DAWN, text: '"Dawn." Grigor says, without looking round. "Two. Bring it back."' }, { text: 'Grigor, a line in each fist.' }],
       again: 'Grigor, watching the water.',
       options: [
         { id: 'dk.gr.trade2', text: 'What have you got?', effects: [{ event: 'barter' }], exit: true, repeat: true },
-        { id: 'dk.gr.fish', text: '(Rent a line and fish off the Basin wall. 2 Tolls)', if: ALL(DAWN, TOLLS(2)), check: { skill: 'survival', dc: 30, mods: [{ if: { attr: 'senses', gte: 7 }, dc: -5, why: 'you see them turn under the slick' }] }, effects: [{ take: 'tolls', count: 2 }, { time: 180 }, { give: 'c_dk_mullet', count: 2 }, { xp: 10 }], failEffects: [{ take: 'tolls', count: 2 }, { time: 180 }], next: 'caught', fail: 'nothing', repeat: true },
+        ...payFirst({ id: 'dk.gr.fish', text: '(Rent a line and fish off the Basin wall. 2 Tolls)', if: ALL(DAWN, TOLLS(2)), check: { skill: 'survival', dc: 30, mods: [{ if: { attr: 'senses', gte: 7 }, dc: -5, why: 'you see them turn under the slick' }] }, effects: [{ take: 'tolls', count: 2 }, { time: 180 }, { give: 'c_dk_mullet', count: 2 }], failEffects: [{ take: 'tolls', count: 2 }, { time: 180 }], next: 'caught', fail: 'nothing', repeat: true }, [{ xp: 10 }], 'dk_line_rented'),
         { id: 'dk.gr.river2', text: 'What happened to the river?', if: NOT(SEEN('dk.gr.river')), once: true, next: 'river' },
         { id: 'dk.gr.oil2', text: 'Who brings the oil to the fuel berth?', if: NOT(SEEN('dk.gr.oil')), once: true, next: 'oil' },
         bye,
@@ -1947,7 +1951,7 @@ export const d_dk_thorne: DialogueDef = {
   id: 'd_dk_thorne', owner: 'npc_ds_04', start: [{ node: 'desk' }],
   nodes: {
     desk: {
-      text: 'At a junior clerk\'s table in the Customs House\'s long room, copying berth dues into a ledger in an exact hand, a man in a good coat gone shiny at the elbows. Cyprian Thorne looks up, and for a moment has no expression at all. "Ah," he says. "You." He dips the pen. "I was a factor. Now I copy. The guild sends you back to a desk when the water won\'t have you." He goes back to the ledger. "Nobody has to be unreasonable."',
+      text: 'In the Customs House\'s long room, among the junior clerks, with berth dues to copy and ink on an exact hand, a man in a good coat gone shiny at the elbows. Cyprian Thorne looks up, and for a moment has no expression at all. "Ah," he says. "You." He looks at the ink on his hand. "I was a factor. Now I copy. The guild sends you back to a desk when the water won\'t have you." He goes back to his column of figures. "Nobody has to be unreasonable."',
       again: 'Thorne, copying dues, not looking up.',
       effects: [{ learn: 'dk_thorne_seen' }],
       options: [bye],
@@ -1955,46 +1959,11 @@ export const d_dk_thorne: DialogueDef = {
   },
 };
 
-// ---------------------------------------------------------------- the crowd
-
-function crowd(id: string, lines: { if?: Cond; text: string }[], asks: { text: string; reply: string }[], again: string): DialogueDef {
-  const nodes: DialogueDef['nodes'] = {
-    hello: { text: lines, again, options: [...asks.map((a, i) => ({ id: `${id}.${i}`, text: a.text, next: `a${i}`, once: true })), { text: 'Take care.', exit: true }] },
-  };
-  asks.forEach((a, i) => { nodes[`a${i}`] = { text: a.reply, again: a.reply, options: [{ text: 'Thanks.', next: 'hello' }] }; });
-  return { id, owner: 'narrator', start: [{ node: 'hello' }], nodes };
-}
-
-export const d_dk_x_docker = crowd('d_dk_x_docker', [
-  { if: STOOD, text: '"You were on the line that morning." A nod, and something more than a nod. "Stand by me at the call-on any time."' },
-  { if: { standing: { settlement: 'meridian', lte: -15 } }, text: 'They look at you, and at the Bond, and go back to what they were doing.' },
-  { if: CRANE_OPEN, text: '"Mind the tarp." Not unfriendly. "That\'s Dmytro. Nobody\'s moved him; nobody\'s allowed."' },
-  { text: '"Off the Line?" Not unfriendly. "Mind the hooks. Mind the gang-masters more."' },
-], [
-  { text: 'Where do I sleep?', reply: '"Espe\'s bunk, twenty, next to the soup. Or the Hulls, if Kobby likes you. Or the Stand, if you like the cold."' },
-  { text: 'Who runs the quay?', reply: '"Dahl, by the Act. The Bond, past its fence. The Crown, whenever it wants a box. Us, on the line, for about four minutes at dawn."' },
-  { text: 'How do I get into the city?', reply: '"River road from the north end, round by the Wall to the gate: an hour, and papers. The quay tram to Clover. Or at night, Kobby\'s rope." They grin. "You didn\'t hear the last one from me."' },
-], '"Something else?"');
-
-export const d_dk_x_hulls = crowd('d_dk_x_hulls', [
-  { if: HULLS('crewed'), text: '"Crew," they say, and grin, and tap a ship\'s rail as if it were a friend\'s shoulder.' },
-  { text: '"You\'re not from the bed." A look up and down. "Mind the stakes. They\'re only paint, but the paint\'s the Crown\'s."' },
-], [
-  { text: 'How long have you lived down here?', reply: '"Always. My grandmother was born on the Star. So was I. So was my boy, in a storm, with the rain coming through the bridge."' },
-  { text: 'What happens if they build the bridge?', reply: '"Then there\'s a bridge." A shrug. "And we\'re up the stairs in the Boxes, four to a box, and nobody runs the rope."' },
-], '"Something else?"');
-
-export const d_dk_x_bond = crowd('d_dk_x_bond', [
-  { text: '"Please stay outside the line." Pleasant, clean, in the Concern\'s grey, and not looking at your face for longer than it takes to remember it.' },
-], [
-  { text: 'What\'s in the boxes?', reply: '"Everything inside the line is under bond." A small smile. "That\'s what\'s in the boxes."' },
-], '"Is there anything else?"');
-
 export const DOCKS_DIALOGUES: DialogueDef[] = [
   d_md_river_sign, d_dk_road_sign, d_dk_line, d_dk_tide, d_dk_tram, d_dk_cradle,
   d_dk_engine, d_dk_floor_notice, d_dk_bond_sign, d_dk_hulls_notice, d_dk_crane2, d_dk_barge, d_dk_fish, d_dk_fuel, d_dk_act,
   d_dk_box, d_dk_cab, d_dk_stand, d_dk_breakers, d_dk_connie, d_dk_platt, d_dk_oksana, d_dk_tin, d_dk_weighbridge, d_dk_tomas, d_dk_roux, d_dk_bond_desk, d_dk_dahl,
   d_dk_espe, d_dk_cookshop, d_dk_bunk, d_dk_mirela,
   d_dk_imogen, d_dk_kwabena, d_dk_abena, d_dk_stakes, d_dk_plate, d_dk_crewbooks,
-  d_dk_grigor, d_dk_nadia, d_dk_thorne, d_dk_x_docker, d_dk_x_hulls, d_dk_x_bond,
+  d_dk_grigor, d_dk_nadia, d_dk_thorne,
 ];

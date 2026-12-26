@@ -1,0 +1,164 @@
+using System.Collections.Generic;
+using SecondFace.Core.Scene;
+
+namespace SecondFace.Core.World
+{
+    /// <summary>
+    /// What the maps' words are built as: a prop's kind → its model (and the room it takes, for the walk's check), the floors
+    /// and walls the builder knows. The maps were written with a small set of kinds, and use the nearest one for a thing that
+    /// has none (a boat is a <c>wagon</c>, a railway coach a <c>car_wreck</c>, a cable car a <c>machine</c>): those few are
+    /// told apart by their map or their id and get the model they stand for. Pure data, shared by the editor's builder and
+    /// the offline tests; the sizes are the models' own (measured from the files, x across, z along, metres, the front at -z).
+    /// </summary>
+    public static class PlaceKinds
+    {
+        public const string Frontier = "Assets/SecondFace/Kits/Frontier/", Furnish = "Assets/SecondFace/Kits/Furnish/", Shelter = "Assets/SecondFace/Kits/Shelter/",
+            Regions = "Assets/SecondFace/Kits/Regions/", Nature = "Assets/SecondFace/Models/Nature/";
+
+        public sealed class Model
+        {
+            public readonly string Path;
+            public readonly float X0, Z0, X1, Z1, Height, Scale;
+            /// <summary>It stands on the railway's track where the map has one under it, turned along it.</summary>
+            public readonly bool Rail;
+            /// <summary>It lies on the water (its waterline at its own zero).</summary>
+            public readonly bool Afloat;
+            public Model(string path, float x0, float z0, float x1, float z1, float height, float scale = 1f, bool rail = false, bool afloat = false)
+            {
+                Path = path; X0 = x0; Z0 = z0; X1 = x1; Z1 = z1; Height = height; Scale = scale; Rail = rail; Afloat = afloat;
+            }
+        }
+
+        /// <summary>A map's prop kind → its model.</summary>
+        public static readonly Dictionary<string, Model> Props = new()
+        {
+            ["counter"] = new(Furnish + "counter.fbx", -1.02f, -0.44f, 1.02f, 0.35f, 1.08f),
+            ["table"] = new(Furnish + "table.fbx", -0.65f, -0.42f, 0.65f, 0.43f, 1.01f),
+            ["chair"] = new(Furnish + "chair.fbx", -0.23f, -0.22f, 0.23f, 0.22f, 0.96f),
+            ["bed"] = new(Furnish + "bed.fbx", -1.01f, -0.5f, 1.04f, 0.5f, 0.75f),
+            ["cot"] = new(Furnish + "cot.fbx", -0.95f, -0.35f, 0.95f, 0.35f, 0.46f),
+            ["shelf"] = new(Furnish + "shelf.fbx", -0.8f, -0.2f, 0.8f, 0.2f, 1.9f),
+            ["stove"] = new(Furnish + "stove.fbx", -0.31f, -0.27f, 0.31f, 0.25f, 2.55f),
+            ["machine"] = new(Furnish + "machine.fbx", -0.75f, -0.42f, 0.75f, 0.42f, 1.35f),
+            ["sandbags"] = new(Furnish + "sandbags.fbx", -1.01f, -0.17f, 1.01f, 0.19f, 0.71f),
+            ["fire_barrel"] = new(Furnish + "fire_barrel.fbx", -0.31f, -0.31f, 0.31f, 0.32f, 0.94f),
+            ["pump"] = new(Furnish + "hand_pump.fbx", -0.6f, -0.6f, 0.6f, 1.05f, 1.46f),
+            ["tent"] = new(Furnish + "tent.fbx", -1.3f, -0.96f, 1.27f, 0.96f, 1.5f),
+            ["planter"] = new(Furnish + "planter.fbx", -0.46f, -0.46f, 0.46f, 0.46f, 0.72f),
+            ["debris"] = new(Furnish + "debris.fbx", -1.09f, -0.88f, 0.89f, 0.95f, 0.54f),
+            ["tire_pile"] = new(Furnish + "tire_pile.fbx", -0.38f, -0.38f, 1.07f, 0.48f, 0.79f),
+            ["car_wreck"] = new(Furnish + "car_wreck.fbx", -2.12f, -0.89f, 2.12f, 0.89f, 1.36f),
+            ["campfire"] = new(Furnish + "campfire.fbx", -0.66f, -0.67f, 0.67f, 0.67f, 0.25f),
+            ["wagon"] = new(Furnish + "wagon.fbx", -2.8f, -0.95f, 1.52f, 0.95f, 1.28f),
+            ["blanket"] = new(Furnish + "blanket.fbx", -0.9f, -0.6f, 1, 0.6f, 0.11f),
+            ["vault_door"] = new(Furnish + "vault_door.fbx", 0.53f, 0.13f, 5.3f, 1.05f, 4.05f),
+            ["barrel"] = new(Frontier + "barrel_rust.fbx", -0.31f, -0.31f, 0.31f, 0.32f, 0.9f),
+            ["barrel_rust"] = new(Frontier + "barrel_rust.fbx", -0.31f, -0.31f, 0.31f, 0.32f, 0.9f),
+            ["crate"] = new(Frontier + "crate_stack.fbx", -0.42f, -0.42f, 1.27f, 0.52f, 1.6f),
+            ["lamp_post"] = new(Frontier + "lamp_post.fbx", -0.05f, -0.11f, 0.56f, 0.11f, 3.2f),
+            ["sign"] = new(Frontier + "sign_post.fbx", -0.55f, -0.05f, 0.75f, 0.05f, 2.4f),
+            ["tank"] = new(Frontier + "water_tank.fbx", -1.23f, -1.23f, 1.25f, 1.23f, 3.3f),
+            ["windpump"] = new(Frontier + "windpump.fbx", -1.35f, -1.02f, 1.35f, 1.5f, 8.55f),
+            ["fence_post"] = new(Frontier + "fence_post.fbx", -0.06f, -0.06f, 0.06f, 0.06f, 1.3f),
+            ["locker"] = new(Shelter + "locker.fbx", -0.25f, -0.27f, 0.25f, 0.25f, 1.9f),
+            ["terminal"] = new(Shelter + "terminal.fbx", -0.4f, -0.32f, 0.4f, 0.3f, 1.4f),
+            ["pipe_h"] = new(Shelter + "pipe_straight.fbx", -2, -0.19f, 2, 0.19f, 0.19f),
+            ["dead_tree"] = new(Nature + "dead_tree_trunk.fbx", -1.28f, -0.12f, 1.77f, 0.15f, 0.29f),
+            ["rock"] = new(Nature + "namaqualand_boulder_03.fbx", -1.22f, -1.5f, 1.18f, 1.56f, 1.47f, scale: 0.6f),   // (boulder_01 was baked with ten times its triangles)
+            ["rock_small"] = new(Nature + "namaqualand_rocks_01_v1.fbx", -0.11f, -0.11f, 0.12f, 0.11f, 0.15f),
+            ["cactus"] = new(Nature + "quiver_tree_02.fbx", -0.44f, -0.42f, 0.43f, 0.46f, 1.47f, scale: 0.6f),
+            ["hound_dormant"] = new(Regions + "hound.fbx", -1.21f, -0.47f, 0.87f, 0.47f, 1.04f),
+            ["horse"] = new(Regions + "tack_rail.fbx", -1.46f, -0.4f, 1.46f, 1.13f, 1.32f),
+        };
+
+        /// <summary>The regions' own things, by the kit's name.</summary>
+        public static readonly Dictionary<string, Model> Own = new()
+        {
+            ["railcar"] = new(Regions + "railcar.fbx", -4.72f, -1.6f, 4.72f, 1.42f, 4.23f, rail: true),
+            ["stock_car"] = new(Regions + "stock_car.fbx", -4.03f, -1.39f, 4.03f, 1.37f, 3.6f, rail: true),
+            ["engine"] = new(Regions + "engine.fbx", -4.09f, -1.42f, 4.09f, 1.42f, 3.6f, rail: true),
+            ["handcar"] = new(Regions + "handcar.fbx", -0.97f, -0.77f, 0.97f, 0.77f, 1.65f, rail: true),
+            ["tram"] = new(Regions + "tram.fbx", -3.97f, -1.41f, 3.97f, 1.13f, 4),
+            ["signal"] = new(Regions + "signal.fbx", -0.35f, -0.35f, 1.35f, 0.44f, 6.65f),
+            ["buffer_stop"] = new(Regions + "buffer_stop.fbx", -0.37f, -1.25f, 1.56f, 1.25f, 1.35f),
+            ["skiff"] = new(Regions + "skiff.fbx", -2.52f, -0.86f, 2.2f, 0.86f, 0.97f, afloat: true),
+            ["launch"] = new(Regions + "launch.fbx", -3.4f, -1.33f, 3.23f, 1.33f, 3.2f, afloat: true),
+            ["barge"] = new(Regions + "barge.fbx", -4.87f, -1.86f, 6.23f, 1.86f, 3.25f, afloat: true),
+            ["net_rack"] = new(Regions + "net_rack.fbx", -1.7f, -0.53f, 1.7f, 0.53f, 2.1f),
+            ["cable_car"] = new(Regions + "cable_car.fbx", -3.2f, -1.18f, 3.2f, 1.16f, 5),
+            ["mine_cage"] = new(Regions + "mine_cage.fbx", -1, -1.09f, 1, 1, 5.1f),
+            ["digger"] = new(Regions + "digger.fbx", -3.02f, -1.09f, 2.14f, 1.09f, 2.1f),
+            ["winch"] = new(Regions + "winch.fbx", -1.91f, -0.85f, 1.15f, 0.86f, 1.71f),
+            ["saw_bench"] = new(Regions + "saw_bench.fbx", -3, -1.65f, 3.1f, 1.4f, 1.63f),
+            ["logs"] = new(Regions + "logs.fbx", -1.92f, -0.67f, 1.97f, 0.67f, 0.94f),
+            ["solar_rack"] = new(Regions + "solar_rack.fbx", -1.01f, -0.74f, 1.01f, 0.74f, 1.56f),
+            ["server_rack"] = new(Regions + "server_rack.fbx", -1.05f, -0.5f, 1.05f, 0.59f, 2.66f),
+            ["kite"] = new(Regions + "kite.fbx", -1.52f, -2.42f, 1.2f, 2.42f, 1.62f),
+            ["perch"] = new(Regions + "perch.fbx", -0.75f, -1.23f, 1.4f, 1.23f, 3.67f),
+            ["escalator"] = new(Regions + "escalator.fbx", -2.63f, -1.02f, 2.63f, 1.02f, 3.7f),
+            ["crane"] = new(Regions + "crane.fbx", -1.85f, -1.85f, 1.85f, 1.9f, 0f),   // (a portal: people walk under it, between its legs)
+            ["lift"] = new(Regions + "lift.fbx", -1.15f, -0.33f, 1.15f, 0.5f, 3.01f),
+        };
+
+        /// <summary>A named prop that stands for something its kind has no word for.</summary>
+        private static readonly Dictionary<string, string> ById = new()
+        {
+            // the Teeth: the cable cars and their engine house, the pit's cage and bucket line, the digger below
+            ["hs_car"] = "cable_car", ["hc_car"] = "cable_car", ["hs_cablehouse"] = "winch", ["tm_cage"] = "mine_cage", ["tm_lv_cage"] = "mine_cage", ["tm_bucket"] = "winch", ["tm_digger"] = "digger",
+            // the Line: engines, handcars, rolling stock
+            ["rc_fw_handcar"] = "handcar", ["rc_hw_handcar"] = "handcar", ["rc_yd_dorcas"] = "engine", ["rc_yd_sixty"] = "engine", ["an_shunter"] = "engine", ["dk_engine"] = "engine",
+            ["rc_yd_van"] = "stock_car", ["rc_yd_car"] = "railcar", ["rc_kt_car"] = "railcar", ["rc_kt_stock"] = "stock_car", ["dr_tram"] = "tram", ["dk_tram"] = "tram",
+            // the water: what floats
+            ["ds_tideboat"] = "launch", ["ds_curlew"] = "launch", ["ds_sow"] = "barge", ["ds_launch"] = "launch", ["ds_skiff"] = "skiff", ["dk_barge"] = "barge", ["dk_tideboat"] = "launch",
+            ["dk_crane1"] = "crane", ["dk_crane2"] = "crane", ["dk_crane6"] = "crane", ["dk_cradle"] = "winch",
+            // the Wet: the saw, the ferry's winch
+            ["nw_st_saw"] = "saw_bench", ["nw_ll_winch"] = "winch",
+            // the machines
+            ["an_perch"] = "perch", ["an_hangar_kite"] = "kite", ["an_lt"] = "server_rack", ["a3_vault_core"] = "server_rack",
+            ["cr_lift"] = "lift", ["cr_service_lift"] = "lift", ["ar_lift"] = "lift",
+        };
+
+        /// <summary>A kind that stands for something else all over one map.</summary>
+        private static readonly Dictionary<(string Map, string Kind), string> ByMap = new()
+        {
+            [("rc_yard", "car_wreck")] = "stock_car", [("rc_kettle", "car_wreck")] = "stock_car",
+            [("nw_sawtown", "pipe_h")] = "logs", [("nw_landing", "pipe_h")] = "logs",
+            [("an_pemberton", "counter")] = "solar_rack", [("md_vault", "machine")] = "server_rack",
+        };
+
+        /// <summary>The model a map's prop is built as (null: none is known for its kind).</summary>
+        public static Model For(string map, string kind, string id)
+        {
+            if (id != null && ById.TryGetValue(id, out var own)) return Own[own];
+            if (kind != null && map != null && ByMap.TryGetValue((map, kind), out own)) return Own[own];
+            return kind != null && Props.TryGetValue(kind, out var m) ? m : null;
+        }
+
+        /// <summary>The floors a legend may name.</summary>
+        public static readonly HashSet<string> Floors = new() { "sand", "dirt", "rubble", "concrete", "asphalt", "metal", "grate", "tile", "wood", "water" };
+        /// <summary>The walls a legend may name.</summary>
+        public static readonly HashSet<string> Walls = new() { "adobe", "brick", "concrete", "wood", "metal", "scrap", "rock", "fence" };
+        /// <summary>The roofs a legend may name.</summary>
+        public static readonly HashSet<string> Roofs = new() { "flat", "tin", "pitched", "none" };
+
+        /// <summary>What a map uses that the builder does not know: its floors, walls, roofs, props and tiles with no legend.</summary>
+        public static List<string> Unknown(MapDef map)
+        {
+            var found = new List<string>();
+            void Say(string what) { if (!found.Contains(what)) found.Add(what); }
+            foreach (var row in map.Layout)
+                foreach (var ch in row)
+                    if (map.Legend == null || !map.Legend.TryGetValue(ch.ToString(), out var d) || d == null) Say($"tile '{ch}'");
+                    else
+                    {
+                        if (d.Wall == null && d.Empty != true && d.Floor != null && !Floors.Contains(d.Floor)) Say($"floor {d.Floor}");
+                        if (d.Wall != null && !Walls.Contains(d.Wall)) Say($"wall {d.Wall}");
+                        if (d.Roof != null && !Roofs.Contains(d.Roof)) Say($"roof {d.Roof}");
+                        if (d.Prop != null && For(map.Id, d.Prop, null) == null) Say($"prop {d.Prop}");
+                    }
+            foreach (var p in map.Props ?? new List<Scene.PropPlacement>())
+                if (For(map.Id, p.Kind, p.Id) == null) Say($"prop {p.Kind}");
+            return found;
+        }
+    }
+}

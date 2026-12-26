@@ -1,4 +1,6 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
+import { yielded } from './yielded';
+import { ARM, ARM_USED, LINK, LINK_USED } from '../chrome/use';
 
 /**
  * Dry Wells: the rifle on the approach, the family in the shacks, and the station at the end of the line from
@@ -25,25 +27,25 @@ export const d_dw_approach: DialogueDef = {
         { skill: 'survival', dc: 30, text: 'Smoke from three shacks, a planter with something green in it, and a line worn in the dust where water has been carried every day for years. People live here, and not many.', effects: [{ learn: 'dw_family_seen' }] },
       ],
       options: [
-        { id: 'dw.hill', text: 'I came from Signal Hill. The relay there feeds a line to this station. DW-4.', if: { lead: 'l_relay_west_line' }, effects: [...ADMIT('hill', 'You told the rifle at Dry Wells where the line comes from, and she let you by.'), { trust: { npc: 'npc_dw_02', by: 10 } }], next: 'hill' },
-        { id: 'dw.pumphand', text: '(Look at the station, not at her.) Twin reciprocating, pre-Burn, a header tank on a tower. Same as the ones I grew up under.', if: { origin: 'pump_hand' }, effects: [...ADMIT('pumphand', 'The rifle at Dry Wells let you by because you knew the pumps by their sound.'), { trust: { npc: 'npc_dw_02', by: 10 } }], next: 'pumphand' },
-        { id: 'dw.ilya', text: '(Let Ilya speak.)', if: { inParty: 'npc_sh_17' }, effects: [...ADMIT('ilya', 'Ilya Strand\'s name got you past the rifle at Dry Wells.'), { approval: { companion: 'npc_sh_17', by: 5 } }], next: 'ilya' },
+        { id: 'dw.hill', text: 'I came from Signal Hill. The relay there feeds a line to this station. DW-4.', if: { lead: 'l_relay_west_line' }, effects: [...ADMIT('hill', 'I told the rifle at Dry Wells where the line comes from, and she let me by.'), { trust: { npc: 'npc_dw_02', by: 10 } }], next: 'hill' },
+        { id: 'dw.pumphand', text: '(Look at the station, not at her.) Twin reciprocating, pre-Burn, a header tank on a tower. Same as the ones I grew up under.', if: { origin: 'pump_hand' }, effects: [...ADMIT('pumphand', 'The rifle at Dry Wells let me by because I knew the pumps by their sound.'), { trust: { npc: 'npc_dw_02', by: 10 } }], next: 'pumphand' },
+        { id: 'dw.ilya', text: '(Let Ilya speak.)', if: { inParty: 'npc_sh_17' }, effects: [...ADMIT('ilya', 'Ilya Strand\'s name got me past the rifle at Dry Wells.'), { approval: { companion: 'npc_sh_17', by: 5 } }], next: 'ilya' },
         { id: 'dw.shale', text: 'I\'m from Shale.', next: 'shale' },
-        { id: 'dw.pay', text: '(Hold up ten Tolls.) For the walk through.', if: { item: 'tolls', count: 10 }, effects: [{ take: 'tolls', count: 10 }, ...ADMIT('paid', 'You paid the rifle at Dry Wells ten Tolls to walk through.')], next: 'through' },
-        { id: 'dw.fight', text: '(Draw.)', effects: [{ set: 'dw_fight' }, { set: 'dw_admitted' }, { decision: { id: 'dw_fought', text: 'You drew on the family at Dry Wells.' } }, { event: 'combat' }], exit: true },
+        { id: 'dw.pay', text: '(Hold up ten Tolls.) For the walk through.', if: { item: 'tolls', count: 10 }, effects: [{ take: 'tolls', count: 10 }, ...ADMIT('paid', 'I paid the rifle at Dry Wells ten Tolls to walk through.')], next: 'through' },
+        { id: 'dw.fight', text: '(Draw.)', effects: [{ set: 'dw_fight' }, { set: 'dw_admitted' }, { decision: { id: 'dw_fought', text: 'I drew on the family at Dry Wells.' } }, { event: 'combat' }], exit: true },
         { text: '(Back off.)', exit: true },
       ],
     },
     shale: {
       text: 'The rifle comes up the width of a hand. "Then you\'ve come for the valve."',
       options: [
-        { id: 'dw.shale.talk', text: 'I don\'t know what valve. I came for the station. Whatever is in it sets Shale\'s water, and Shale is dying of it.', check: { skill: 'speech', dc: 35, mods: [{ if: { knows: 'dw_sable_short' }, dc: -10, why: 'she is low on rounds and you both know it' }] }, effects: [...ADMIT('talked', 'You talked your way past the rifle at Dry Wells without learning what the valve was.')], next: 'through', fail: 'shale_no' },
-        { id: 'dw.shale.pay', text: '(Ten Tolls.) I\'m not here about any valve.', if: { item: 'tolls', count: 10 }, effects: [{ take: 'tolls', count: 10 }, ...ADMIT('paid', 'You paid the rifle at Dry Wells ten Tolls to walk through.')], next: 'through' },
-        { id: 'dw.shale.fight', text: '(Draw.)', effects: [{ set: 'dw_fight' }, { set: 'dw_admitted' }, { decision: { id: 'dw_fought', text: 'You drew on the family at Dry Wells.' } }, { event: 'combat' }], exit: true },
+        { id: 'dw.shale.talk', text: 'I don\'t know what valve. I came for the station. Whatever is in it sets Shale\'s water, and Shale is dying of it.', check: { skill: 'speech', dc: 35, mods: [{ if: { knows: 'dw_sable_short' }, dc: -10, why: 'she is low on rounds and you both know it' }] }, effects: [...ADMIT('talked', 'I talked my way past the rifle at Dry Wells without learning what the valve was.')], next: 'through', fail: 'shale_no' },
+        { id: 'dw.shale.pay', text: '(Ten Tolls.) I\'m not here about any valve.', if: { item: 'tolls', count: 10 }, effects: [{ take: 'tolls', count: 10 }, ...ADMIT('paid', 'I paid the rifle at Dry Wells ten Tolls to walk through.')], next: 'through' },
+        { id: 'dw.shale.fight', text: '(Draw.)', effects: [{ set: 'dw_fight' }, { set: 'dw_admitted' }, { decision: { id: 'dw_fought', text: 'I drew on the family at Dry Wells.' } }, { event: 'combat' }], exit: true },
         { text: '(Back off.)', exit: true },
       ],
     },
-    shale_no: { text: '"Shale doesn\'t send people who don\'t know what the valve is." The bolt goes back, and this time it comes forward. "Go home. Tell them the pressure drop is the drought."', options: [{ id: 'dw.shale.pay2', text: '(Ten Tolls.)', if: { item: 'tolls', count: 10 }, effects: [{ take: 'tolls', count: 10 }, ...ADMIT('paid', 'You paid the rifle at Dry Wells ten Tolls to walk through.')], next: 'through' }, { id: 'dw.shale.fight2', text: '(Draw.)', effects: [{ set: 'dw_fight' }, { set: 'dw_admitted' }, { event: 'combat' }], exit: true }, { text: '(Back off.)', exit: true }] },
+    shale_no: { text: '"Shale doesn\'t send people who don\'t know what the valve is." The bolt goes back, and this time it comes forward. "Go home. Tell them the pressure drop is the drought."', options: [{ id: 'dw.shale.pay2', text: '(Ten Tolls.)', if: { item: 'tolls', count: 10 }, effects: [{ take: 'tolls', count: 10 }, ...ADMIT('paid', 'I paid the rifle at Dry Wells ten Tolls to walk through.')], next: 'through' }, { id: 'dw.shale.fight2', text: '(Draw.)', effects: [{ set: 'dw_fight' }, { set: 'dw_admitted' }, { event: 'combat' }], exit: true }, { text: '(Back off.)', exit: true }] },
     hill: { text: '"DW-4." The rifle comes down slowly, like something being put back where it lives. "Nobody\'s called it that since Grandmother\'s father. He had it painted on the door." She looks at you a long moment. "Then you know more than Shale does. Come and tell her what you know."', options: [{ text: '(Go in.)', next: 'through' }] },
     pumphand: { text: '"Grew up under." She says it twice, trying it. "Under." The rifle goes across her chest. "Then you\'ll know what the clock sounds like. Eleven. Come and tell Grandmother what it sounds like where you\'re from, because she\'s never heard anyone else say it."', options: [{ text: '(Go in.)', next: 'through' }] },
     ilya: { text: '"Luz." Ilya, beside you, not raising his voice. "It\'s Strand. I brought the cartridges in the spring. I brought this one." A silence in which the kid starts whistling again. "Strand," she says. "You still owe me three." The rifle goes down.', options: [{ text: '(Go in.)', next: 'through' }] },
@@ -54,16 +56,32 @@ export const d_dw_approach: DialogueDef = {
 
 export const d_dw_sable: DialogueDef = {
   id: 'd_dw_sable', owner: 'npc_dw_02',
-  start: [{ if: { flag: 'dw_fight' }, node: 'hostile' }, { if: { flag: 'dw_sable_met' }, node: 'again' }, { node: 'intro' }],
+  start: [{ if: yielded({ flag: 'dw_fight' }, 'npc_dw_02'), node: 'yielded' }, { if: { flag: 'dw_fight' }, node: 'hostile' }, { if: { flag: 'dw_sable_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
+    yielded: {
+      text: [
+        { if: { dead: 'npc_dw_04' }, text: `"Cato had a pipe," says Luz. "You had all that, and Cato had a pipe." She doesn't seem to want an answer.` },
+        { text: `"I had rounds left," says Luz. "I'd like you to know that. I stopped because the kids were watching."` },
+      ],
+      again: `"What?" says Luz. She isn't counting anything.`,
+      options: [
+        { id: 'sable.y.shale', text: 'Why shoot at Shale?', if: { not: { knows: 'dw_bypass_known' } }, next: 'y_why' },
+        { id: 'sable.y.station', text: 'What\'s in the station?', if: { not: { knows: 'dw_control_locked' } }, next: 'y_station' },
+        { id: 'sable.y.schedule', text: 'The pumps run on a schedule. Who sets it?', if: { not: { knows: 'dw_schedule_upstream' } }, next: 'y_schedule' },
+        bye,
+      ],
+    },
+    y_why: { text: `"The water under this floor is theirs, and the valve on the line is ours," she says. "We take a trickle. A trickle in Shale is a bucket. A bucket here is five people alive. You can go and tell their sheriff, now. I expect you will."`, effects: [{ learn: 'dw_bypass_known' }, { lead: 'l_dw_bypass' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_station: { text: `"The pumps. A room at the end, with a green light on the other side of the door. It was locked when Grandmother was a girl, and she's got the key, and she doesn't go in." She looks at the ground between you. "It makes a noise before eleven. You'll hear it. There's nobody going to stop you hearing it."`, effects: [{ learn: 'dw_control_locked' }, { learn: 'dw_key_oriel' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
+    y_schedule: { text: `"The city, Grandmother says. I say it doesn't matter who. It's been on time for ninety years, and nobody that I've met has been on time for a week." She rubs her shoulder, where the rifle goes. "You might meet it. I'd be interested to hear which of you gives up."`, effects: [{ learn: 'dw_schedule_upstream' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
-      text: '"Luz. I shoot things for the family and I count what I shoot with." The rifle lies across her knees on the sandbags. "Seven rounds. Six, now. I don\'t spend one on Shale unless Shale brings a wagon."',
+      text: '"Luz. I shoot things for the family and I count what I shoot with." The rifle lies along the sandbags. "Seven rounds. Six, now. I don\'t spend one on Shale unless Shale brings a wagon."',
       effects: [{ set: 'dw_sable_met' }],
       options: [
         { id: 'sable.shale', text: 'Why shoot at Shale?', next: 'why', once: true },
         { id: 'sable.station', text: 'What\'s in the station?', next: 'station', once: true },
         { id: 'sable.schedule', text: 'The pumps run on a schedule. Who sets it?', next: 'schedule', once: true },
-        { id: 'sable.east', text: 'East. What\'s past the windpumps?', if: { all: [{ flag: 'dw_outcome' }, { not: { flag: 'escort_east' } }] }, next: 'east' },
+        { id: 'sable.east', text: 'The road on. What\'s past the windpumps?', if: { all: [{ flag: 'dw_outcome' }, { not: { flag: 'escort_east' } }] }, next: 'east' },
         bye,
       ],
     },
@@ -74,7 +92,7 @@ export const d_dw_sable: DialogueDef = {
         { id: 'sable.shale.again', text: 'Why shoot at Shale?', if: { not: { seen: 'sable.shale' } }, next: 'why' },
         { id: 'sable.station.again', text: 'What\'s in the station?', if: { not: { seen: 'sable.station' } }, next: 'station' },
         { id: 'sable.schedule.again', text: 'The pumps run on a schedule. Who sets it?', if: { not: { seen: 'sable.schedule' } }, next: 'schedule' },
-        { id: 'sable.east.again', text: 'East. What\'s past the windpumps?', if: { all: [{ flag: 'dw_outcome' }, { not: { flag: 'escort_east' } }] }, next: 'east' },
+        { id: 'sable.east.again', text: 'The road on. What\'s past the windpumps?', if: { all: [{ flag: 'dw_outcome' }, { not: { flag: 'escort_east' } }] }, next: 'east' },
         bye,
       ],
     },
@@ -83,18 +101,18 @@ export const d_dw_sable: DialogueDef = {
       { companion: WREN, text: 'At "rope" Wren looks away, at nothing, for a moment longer than she needs to.' },
     ], effects: [{ learn: 'dw_bypass_known' }, { lead: 'l_dw_bypass' }], options: [{ text: 'Noted.', next: 'again' }] },
     station: { text: '"The pumps, and a room at the end with a door that was locked when Grandmother was a girl, and a light that\'s green on the other side of it. Her father had the key. She has it now. She doesn\'t go in." A beat. "It makes a noise before eleven. Every day. You\'ll hear it."', effects: [{ learn: 'dw_control_locked' }, { learn: 'dw_key_oriel' }], options: [{ text: 'Noted.', next: 'again' }] },
-    schedule: { text: '"Not us. Not Shale; Shale thinks it\'s the weather, or God, or the Tollmen. Grandmother says the city. I say it doesn\'t matter who, it matters that it\'s on time." She looks east. "Something that\'s been on time for ninety years is a thing I don\'t want to meet."', effects: [{ learn: 'dw_schedule_upstream' }], options: [{ text: 'Noted.', next: 'again' }] },
+    schedule: { text: '"Not us. Not Shale; Shale thinks it\'s the weather, or God, or the Tollmen. Grandmother says the city. I say it doesn\'t matter who, it matters that it\'s on time." She looks out along the pipe. "Something that\'s been on time for ninety years is a thing I don\'t want to meet."', effects: [{ learn: 'dw_schedule_upstream' }], options: [{ text: 'Noted.', next: 'again' }] },
     east: {
       text: [
-        { if: { any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, text: '"The graveyard, then the glass, then a bridge with a town on it. I\'ve walked it twice." She looks at the station, where the pumps are running outside the clock. "You did a thing in there that somebody east will come to look at. I\'ll walk you as far as the glass, so you\'re not the first thing they see. Past that you\'re on your own, and so is everyone."' },
-        { text: '"East is east. Don\'t get shot." She goes back to counting.' },
+        { if: { any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, text: '"The graveyard, then the glass, then a bridge with a town on it. I\'ve walked it twice." She looks at the station, where the pumps are running outside the clock. "You did a thing in there that somebody will come to look at. I\'ll walk you as far as the glass, so you\'re not the first thing they see. Past that you\'re on your own, and so is everyone."' },
+        { text: '"On is on. Don\'t get shot." She goes back to counting.' },
       ],
       again: [
         { if: { flag: 'escort_east' }, text: '"Sandbags, when you\'re ready. I said."' },
-        { text: '"Still east." She doesn\'t look up from the rounds.' },
+        { text: '"Still on." She doesn\'t look up from the rounds.' },
       ],
       options: [
-        { id: 'sable.escort', text: 'To the glass, then.', if: { any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, effects: [{ set: 'escort_east', value: 'sable' }, { decision: { id: 'escort_sable', text: 'Luz Marr will walk you east as far as the glass.' } }, { trust: { npc: 'npc_dw_02', by: 10 } }], next: 'escort' },
+        { id: 'sable.escort', text: 'To the glass, then.', if: { any: [{ flag: 'dw_restored' }, { flag: 'dw_freed' }] }, effects: [{ set: 'escort_east', value: 'sable' }, { decision: { id: 'escort_sable', text: 'Luz Marr will walk me as far as the glass.' } }, { trust: { npc: 'npc_dw_02', by: 10 } }], next: 'escort' },
         { text: 'Noted.', next: 'again' },
       ],
     },
@@ -109,7 +127,7 @@ export const d_dw_oriel: DialogueDef = {
   start: [{ if: { flag: 'dw_oriel_fight_done' }, node: 'cold' }, { if: { flag: 'dw_fight' }, node: 'after_fight' }, { if: { flag: 'dw_oriel_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old woman in a chair that was built for sitting, hands folded on a stick, eyes that measured you from the window before you reached the door. "Luz let you by, so you said something true. Sit. I\'m Oriel Marr. My father was the pump man here, and his father before the Burn, and that chair you\'re not sitting in was his." She waits. Under the floor, something clicks, and the pumps begin.',
+      text: 'An old woman, up out of a chair that was built for sitting, a stick hooked over the back of it, eyes that measured you from the window before you reached the door. "Luz let you by, so you said something true. Sit. I\'m Oriel Marr. My father was the pump man here, and his father before the Burn, and that chair you\'re not sitting in was his." She waits. Under the floor, something clicks, and the pumps begin.',
       effects: [{ set: 'dw_oriel_met' }, { learn: 'dw_oriel_met' }],
       passives: [
         { skill: 'medicine', dc: 25, text: 'The cough she is holding in is wet. Lungs, not dust. She has been holding it in for a long time.', effects: [{ learn: 'dw_oriel_cough' }] },
@@ -137,13 +155,13 @@ export const d_dw_oriel: DialogueDef = {
         { id: 'oriel.stay.again', text: 'Shale could take you in.', if: { all: [{ knows: 'dw_origin_known' }, { not: { seen: 'oriel.stay' } }, { not: { flag: 'dw_ghosts_decided' } }, { not: { flag: 'ada_ghosts_decided' } }] }, next: 'stay' },
         { id: 'oriel.shale.yes.again', text: 'Sheriff Vey says yes. Under her law, as townsfolk, and the valve closes.', if: { all: [{ flag: 'ada_ghosts_ok' }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'go_shale' },
         { id: 'oriel.shale.no.again', text: 'Sheriff Vey says no.', if: { all: [{ flag: 'ada_ghosts_decided' }, { not: { flag: 'ada_ghosts_ok' } }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'no_shale' },
-        { id: 'oriel.moveon.again', text: '(Forty Tolls.) For the road east.', if: { all: [{ knows: 'dw_origin_known' }, { item: 'tolls', count: 40 }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'move_on' },
+        { id: 'oriel.moveon.again', text: '(Forty Tolls.) For the road on.', if: { all: [{ knows: 'dw_origin_known' }, { item: 'tolls', count: 40 }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'move_on' },
         { id: 'oriel.leave.again', text: 'Stay, then. I won\'t tell Shale about the valve.', if: { all: [{ knows: 'dw_bypass_known' }, { knows: 'dw_origin_known' }, { not: { flag: 'dw_ghosts_decided' } }] }, next: 'leave_be' },
         bye,
       ],
     },
     who: {
-      text: '"Ghosts. That\'s what the Tollmen call us, when they call us anything." She smiles with half her face. "We came out of a hole in the ground, same as you by the look of you. Not yours. Another one, east, with a number on it. Its pumps stopped when I was nine and the door didn\'t open, and my father opened it with a bar. Forty of us walked. Five of us are here."',
+      text: '"Ghosts. That\'s what the Tollmen call us, when they call us anything." She smiles with half her face. "We came out of a hole in the ground, same as you by the look of you. Not yours. Another one, out under the glass, with a number on it. Its pumps stopped when I was nine and the door didn\'t open, and my father opened it with a bar. Forty of us walked. Five of us are here."',
       interject: [{ companion: TAMSIN, text: '"Its pumps stopped," Tamsin repeats. She has gone white under the freckles. "And the door didn\'t open. And nobody came." She looks at you. "Nobody came."' }],
       effects: [{ learn: 'dw_origin_known' }, { lead: 'l_dw_ghosts' }, { quest: 'q_dw_ghosts', start: true }, { xp: 40 }],
       options: [{ text: 'Why here?', next: 'why_here' }, { text: 'Noted.', next: 'again' }],
@@ -160,26 +178,26 @@ export const d_dw_oriel: DialogueDef = {
         { text: 'Not yet.', next: 'again' },
       ],
     },
-    key_pumphand: { text: '"Then it\'s the same clock." She lifts the cord over her head as if it weighs what it weighed when she was nine. "He\'d have given it to one of his own. Go and read his gauge." The key is warm. "And if the thing in there asks you for a word, the word is on the first page of his book. He never let me read past it."', effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_oriel_key' }, { learn: 'dw_override_word' }, { trust: { npc: 'npc_dw_01', by: 15 } }, { decision: { id: 'dw_key_pumphand', text: 'Oriel Marr gave you her father\'s key because you knew his clock.' } }, { xp: 60 }], options: [{ text: '(Take it.)', next: 'again' }] },
-    key_given: { text: 'She looks at you for the length of a pump run, and then lifts the cord over her head. "For them first." The key is warm from sixty years of being held. "If the thing in there asks you for a word, the word is on the first page of his book. He never let me read past it."', effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_oriel_key' }, { set: 'dw_promised_stay' }, { learn: 'dw_override_word' }, { trust: { npc: 'npc_dw_01', by: 15 } }, { decision: { id: 'dw_key_promise', text: 'Oriel Marr gave you her father\'s key on your word that the family comes first.' } }, { xp: 60 }], options: [{ text: '(Take it.)', next: 'again' }] },
+    key_pumphand: { text: '"Then it\'s the same clock." She lifts the cord over her head as if it weighs what it weighed when she was nine. "He\'d have given it to one of his own. Go and read his gauge." The key is warm. "And if the thing in there asks you for a word, the word is on the first page of his book. He never let me read past it."', effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_oriel_key' }, { learn: 'dw_override_word' }, { trust: { npc: 'npc_dw_01', by: 15 } }, { decision: { id: 'dw_key_pumphand', text: 'Oriel Marr gave me her father\'s key because I knew his clock.' } }, { xp: 60 }], options: [{ text: '(Take it.)', next: 'again' }] },
+    key_given: { text: 'She looks at you for the length of a pump run, and then lifts the cord over her head. "For them first." The key is warm from sixty years of being held. "If the thing in there asks you for a word, the word is on the first page of his book. He never let me read past it."', effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_oriel_key' }, { set: 'dw_promised_stay' }, { learn: 'dw_override_word' }, { trust: { npc: 'npc_dw_01', by: 15 } }, { decision: { id: 'dw_key_promise', text: 'Oriel Marr gave me her father\'s key on my word that the family comes first.' } }, { xp: 60 }], options: [{ text: '(Take it.)', next: 'again' }] },
     key_no: { text: '"Everybody says first." Her hand closes on the key. "My father said it, about Shale. Come back when you\'ve done something for us that wasn\'t a sentence."', again: 'Her hand stays shut on the key. "Another sentence," she says.', effects: [{ set: 'dw_key_refused' }], options: [{ text: 'Noted.', next: 'again' }] },
     key_taken: { text: 'She does not resist, which is worse than if she had. The cord comes over her head; her hair catches in it. "There," she says. "Now you\'re the same as the thing in there."', interject: [
       { companion: TAMSIN, text: '"She\'s dying," Tamsin says. "You took it off a dying woman\'s neck." She doesn\'t say anything else, and she doesn\'t need to.', effects: [{ approval: { companion: TAMSIN, by: -5 } }] },
       { companion: ILYA, text: '"Right," Ilya says, flat, and goes out to stand where he can\'t see the chair.', effects: [{ approval: { companion: ILYA, by: -5 } }] },
-    ], effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_key_forced' }, { trust: { npc: 'npc_dw_01', by: -30 } }, { trust: { npc: 'npc_dw_02', by: -20 } }, { memory: { npc: 'npc_dw_01', tag: 'took_key', valence: -40, strength: 100 } }, { decision: { id: 'dw_key_forced', text: 'You took the station key off Oriel Marr\'s neck.' } }], options: [{ text: '(Go.)', exit: true }] },
+    ], effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_key_forced' }, { trust: { npc: 'npc_dw_01', by: -30 } }, { trust: { npc: 'npc_dw_02', by: -20 } }, { memory: { npc: 'npc_dw_01', tag: 'took_key', valence: -40, strength: 100 } }, { decision: { id: 'dw_key_forced', text: 'I took the station key off Oriel Marr\'s neck.' } }], options: [{ text: '(Go.)', exit: true }] },
     stay: { text: '"Under a rope, you mean. The valve\'s a hanging in Shale." She considers it anyway, which is more than you expected. "Juno would go. Wick would go and come back. Cato would stay for the valve and Luz would stay for Cato. Ask your sheriff. If she says yes and means it, I\'ll decide for all of them, which is what I\'m for."', effects: [{ learn: 'dw_oriel_would_go' }], options: [{ text: 'I\'ll ask her.', next: 'again' }] },
     go_shale: { text: '"As townsfolk." She says it like a word in another language. "Then close the valve yourself, so Cato can hate you and not me, and we\'ll walk. I have walked out of one place with less." She stands, which takes a while. "Tell your sheriff: five, and one of them coughs."', effects: [{ set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_shale' }, { set: 'dw_valve_closed' }, { decision: { id: 'dw_ghosts_shale', text: 'The Dry Wells family walked to Shale under Sheriff Vey\'s law.' } }, { news: { tag: 'ghosts_in_shale', text: 'five people out of a dead cistern have come in off the Dry Wells track and the sheriff has given them the old tannery', valence: 5, size: 6, at: 'shale' } }, { trust: { npc: 'npc_dw_01', by: 20 } }, { xp: 100 }], options: [{ text: '(Help her up.)', exit: true }] },
     no_shale: { text: '"No." She nods as if she had bet on it. "Then we stay, and the valve stays, and when Shale comes it comes. It was always going to." A click under the floor.', effects: [{ set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_left' }, { decision: { id: 'dw_ghosts_refused', text: 'Shale refused the Dry Wells family; they stay on their trickle.' } }, { xp: 40 }], options: [{ text: 'Noted.', next: 'again' }] },
-    move_on: { text: 'She looks at the Tolls a long time before she takes them. "The graveyard, then the glass. My father walked it the other way." She puts the money in the stick, which is hollow. "Luz will say no and come anyway. Give us a week."', effects: [{ take: 'tolls', count: 40 }, { set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_moved' }, { decision: { id: 'dw_ghosts_moved', text: 'You paid the Dry Wells family to move on east.' } }, { trust: { npc: 'npc_dw_01', by: 5 } }, { xp: 60 }], options: [{ text: 'Noted.', exit: true }] },
-    leave_be: { text: '"Then you\'re the first from that direction who didn\'t." She closes her eyes. "Eleven o\'clock. Listen."', effects: [{ set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_left' }, { decision: { id: 'dw_ghosts_left', text: 'You left the Dry Wells family on their trickle and told Shale nothing.' } }, { trust: { npc: 'npc_dw_01', by: 15 } }, { trust: { npc: 'npc_dw_02', by: 10 } }, { xp: 60 }], options: [{ text: 'Noted.', exit: true }] },
+    move_on: { text: 'She looks at the Tolls a long time before she takes them. "The graveyard, then the glass. My father walked it the other way." She puts the money in the stick, which is hollow. "Luz will say no and come anyway. Give us a week."', effects: [{ take: 'tolls', count: 40 }, { set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_moved' }, { decision: { id: 'dw_ghosts_moved', text: 'I paid the Dry Wells family to move on.' } }, { trust: { npc: 'npc_dw_01', by: 5 } }, { xp: 60 }], options: [{ text: 'Noted.', exit: true }] },
+    leave_be: { text: '"Then you\'re the first from that direction who didn\'t." She closes her eyes. "Eleven o\'clock. Listen."', effects: [{ set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_left' }, { decision: { id: 'dw_ghosts_left', text: 'I left the Dry Wells family on their trickle and told Shale nothing.' } }, { trust: { npc: 'npc_dw_01', by: 15 } }, { trust: { npc: 'npc_dw_02', by: 10 } }, { xp: 60 }], options: [{ text: 'Noted.', exit: true }] },
     after_fight: {
-      text: 'She is in the chair. She has not moved. "You shot at my family from behind a sandbag they filled. Take the key. Take the chair. There\'s nothing in that room worth what you paid for it."',
+      text: 'She is by the chair. She has not moved. "You shot at my family from behind a sandbag they filled. Take the key. Take the chair. There\'s nothing in that room worth what you paid for it."',
       effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_key_forced' }, { set: 'dw_ghosts_decided' }, { set: 'dw_ghosts_left' }, { set: 'dw_oriel_fight_done' }, { memory: { npc: 'npc_dw_01', tag: 'shot_family', valence: -60, strength: 100 } }],
       options: [{ text: '(Take it.)', exit: true }],
     },
     cold: {
-      text: 'She is in the chair. She does not look at you, and she does not speak. Under the floor the pumps keep their clock.',
-      again: 'The chair, the stick, the old woman in it, looking at the wall and not at you.',
+      text: 'She is by the chair. She does not look at you, and she does not speak. Under the floor the pumps keep their clock.',
+      again: 'The chair, and the old woman beside it, looking at the wall and not at you.',
       options: [{ text: '(Leave her.)', exit: true }],
     },
   },
@@ -193,8 +211,8 @@ export const d_dw_juno: DialogueDef = {
       text: '"Beans. In a planter. In Dry Wells." She does not look up from them. "Grandmother says that\'s a joke. I say it\'s beans. They don\'t care what they\'re a joke about."',
       again: '"Still beans." She doesn\'t look up. "Still not a joke."',
       options: [
-        { id: 'juno.cough', text: 'Your grandmother\'s cough. (Give her a knit kit for it.)', if: { all: [{ knows: 'dw_oriel_cough' }, { item: 'c_knitkit' }, { not: { flag: 'dw_oriel_treated' } }] }, effects: [{ take: 'c_knitkit' }, { set: 'dw_oriel_treated' }, { trust: { npc: 'npc_dw_01', by: 15 } }, { trust: { npc: 'npc_dw_03', by: 15 } }, { decision: { id: 'dw_oriel_treated', text: 'You left medicine for Oriel Marr\'s lungs with her granddaughter.' } }, { xp: 40 }], next: 'cough' },
-        { id: 'juno.cough.med', text: 'Your grandmother\'s cough. (Show her how to steam the lungs: a bucket, a cloth, the stove.)', if: { all: [{ knows: 'dw_oriel_cough' }, { not: { flag: 'dw_oriel_treated' } }] }, check: { skill: 'medicine', dc: 30 }, effects: [{ set: 'dw_oriel_treated' }, { trust: { npc: 'npc_dw_01', by: 10 } }, { trust: { npc: 'npc_dw_03', by: 15 } }, { decision: { id: 'dw_oriel_treated', text: 'You showed Juno Marr how to ease her grandmother\'s lungs.' } }, { xp: 40 }], next: 'cough', fail: 'cough_no' },
+        { id: 'juno.cough', text: 'Your grandmother\'s cough. (Give her a knit kit for it.)', if: { all: [{ knows: 'dw_oriel_cough' }, { item: 'c_knitkit' }, { not: { flag: 'dw_oriel_treated' } }] }, effects: [{ take: 'c_knitkit' }, { set: 'dw_oriel_treated' }, { trust: { npc: 'npc_dw_01', by: 15 } }, { trust: { npc: 'npc_dw_03', by: 15 } }, { decision: { id: 'dw_oriel_treated', text: 'I left medicine for Oriel Marr\'s lungs with her granddaughter.' } }, { xp: 40 }], next: 'cough' },
+        { id: 'juno.cough.med', text: 'Your grandmother\'s cough. (Show her how to steam the lungs: a bucket, a cloth, the stove.)', if: { all: [{ knows: 'dw_oriel_cough' }, { not: { flag: 'dw_oriel_treated' } }] }, check: { skill: 'medicine', dc: 30 }, effects: [{ set: 'dw_oriel_treated' }, { trust: { npc: 'npc_dw_01', by: 10 } }, { trust: { npc: 'npc_dw_03', by: 15 } }, { decision: { id: 'dw_oriel_treated', text: 'I showed Juno Marr how to ease her grandmother\'s lungs.' } }, { xp: 40 }], next: 'cough', fail: 'cough_no' },
         { id: 'juno.shale', text: 'Would you go to Shale, if they\'d have you?', if: { knows: 'dw_origin_known' }, next: 'shale', once: true },
         bye,
       ],
@@ -208,7 +226,7 @@ export const d_dw_juno: DialogueDef = {
 
 export const d_dw_cato: DialogueDef = {
   id: 'd_dw_cato', owner: 'npc_dw_04',
-  start: [{ if: { flag: 'dw_fight' }, node: 'hostile' }, { if: { flag: 'dw_valve_closed' }, node: 'closed' }, { node: 'intro' }],
+  start: [{ if: { all: [{ flag: 'dw_fight' }, { not: { out: 'npc_dw_04' } }] }, node: 'hostile' }, { if: { flag: 'dw_valve_closed' }, node: 'closed' }, { if: yielded({ flag: 'dw_fight' }, 'npc_dw_04'), node: 'yielded' }, { node: 'intro' }],
   nodes: {
     intro: {
       text: '"The valve\'s mine." He says it before you have asked anything. "Grandmother says when, I say how far. A quarter turn at eleven, back at noon. Shale never missed it. Shale never will."',
@@ -219,9 +237,22 @@ export const d_dw_cato: DialogueDef = {
         bye,
       ],
     },
+    yielded: {
+      text: [
+        { if: { dead: 'npc_dw_02' }, text: `"Luz is dead," says Cato, as if you might not have heard. "So there's the valve. Shut it or don't. I'm not going to hit anybody."` },
+        { text: `"Go on, then, shut it," says Cato. "It's what anybody from Shale would come for." He swallows. "It sticks at the half. You have to lean on it."` },
+      ],
+      again: `"It sticks at the half," says Cato.`,
+      options: [
+        { id: 'cato.y.cut', text: 'Shale\'s short because the schedule was cut. Sixty-two parts in a hundred.', if: { all: [{ knows: 'dw_schedule_shale' }, { not: { knows: 'dw_cato_blames_room' } }] }, next: 'cut' },
+        { id: 'cato.y.who', text: 'Who else is here?', next: 'y_who', once: true },
+        bye,
+      ],
+    },
+    y_who: { text: `"Grandmother. Juno. Wick's up his tower." He wipes his face on his sleeve. "They saw it. You might think about that, going through."`, options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     cut: { text: '"Then it was the city cut it, not us." He does not move. "Our quarter turn was there before the cut and after it. You want somebody to blame for Shale, there\'s a room at the end of the station with a green light in it. Go and blame that."', effects: [{ learn: 'dw_cato_blames_room' }], options: [{ text: 'Noted.', exit: true }] },
     close: { text: '"You close it and I open it. You break it and we die here, slow, in front of Grandmother." He picks up the pipe, not to use it, just to have it. "Which do you want to be?"', options: [{ text: 'Neither.', exit: true }] },
-    closed: { text: 'He is standing by the valve with the pipe in both hands and does not look at you. "Noon," he says. "It\'s past noon."', again: 'He is still by the shut valve. He has nothing to turn, and he has not put the pipe down.', options: [{ text: '(Leave him.)', exit: true }] },
+    closed: { text: 'He is standing about with nothing to turn, and does not look at you. "Noon," he says. "It\'s past noon."', again: 'The valve is still shut. He has nothing to turn, and his hands keep closing on it.', options: [{ text: '(Leave him.)', exit: true }] },
     hostile: { text: 'He has the pipe up.', again: 'The pipe is still up.', options: [{ text: '(Fight.)', exit: true }] },
   },
 };
@@ -231,7 +262,7 @@ export const d_dw_wick: DialogueDef = {
   start: [{ if: { flag: 'dw_fight' }, node: 'hostile' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A kid on the tower ladder, barefoot, with a sling in his belt. "I can hear it. The click. Luz says it\'s the pipe cooling. It isn\'t. It\'s before, not after."',
+      text: 'A kid by the tower, all elbows, with a sling in his belt. "I can hear it. The click. Luz says it\'s the pipe cooling. It isn\'t. It\'s before, not after."',
       again: '"Listen," Wick says, from the ladder, before you can speak. "There. Before, not after."',
       passives: [{ attr: 'senses', dc: 6, text: 'He is right. A click, then the pumps. Something counts first.', effects: [{ learn: 'dw_pumps_click' }, { lead: 'l_pumps_clock' }] }],
       options: [
@@ -249,8 +280,22 @@ export const d_dw_wick: DialogueDef = {
 /** The locked door at the east end of the pump hall. */
 export const d_dw_door: DialogueDef = {
   id: 'd_dw_door', owner: 'narrator',
-  start: [{ if: { flag: 'dw_control_open' }, node: 'open' }, { node: 'locked' }],
+  // (whoever sees the family off without having asked for the key finds it here: she is the only one who had it)
+  start: [
+    { if: { flag: 'dw_control_open' }, node: 'open' },
+    { if: { all: [{ any: [{ flag: 'dw_ghosts_shale' }, { flag: 'dw_ghosts_moved' }] }, { not: { flag: 'dw_has_key' } }] }, node: 'left' },
+    { node: 'locked' },
+  ],
   nodes: {
+    left: {
+      text: 'A steel door at the east end of the pump hall, painted with a number worn to a shape: 4. A brass key hangs from the handle on a loop of cord, rubbed to gold on one side by a thumb. She must have stopped here on her way out, and it is a long way across the yard for her.',
+      again: 'The door with the worn 4 on it, and the brass key hanging from the handle.',
+      effects: [{ learn: 'dw_control_locked' }],
+      options: [
+        { id: 'door.left', text: '(Take the key and open it.)', effects: [{ give: 'k_station_key' }, { set: 'dw_has_key' }, { set: 'dw_control_open' }, { set: 'dw_door_keyed' }], next: 'opens' },
+        { text: '(Leave it.)', exit: true },
+      ],
+    },
     locked: {
       text: 'A steel door at the east end of the pump hall, painted with a number worn to a shape: 4. The lock is a good one, pre-Burn, oiled by someone who never opened it. Behind it something hums at a pitch you feel in your teeth.',
       again: 'The door with the worn 4 on it, and the hum behind it in your teeth.',
@@ -259,6 +304,7 @@ export const d_dw_door: DialogueDef = {
         { id: 'door.key', text: '(Use the brass key.)', if: { item: 'k_station_key' }, effects: [{ set: 'dw_control_open' }, { set: 'dw_door_keyed' }], next: 'opens' },
         { id: 'door.pick', text: '(Pick it.)', check: { skill: 'security', dc: 35, mods: [{ if: { origin: 'door_watch' }, dc: -10, why: 'you have stood on the other side of locks like this' }] }, effects: [{ set: 'dw_control_open' }, { set: 'dw_door_picked' }, { xp: 40 }], next: 'opens', fail: 'pick_no' },
         { id: 'door.force', text: '(Force it.)', check: { attr: 'brawn', dc: 8, mods: [{ if: { item: 'w_pipe' }, dc: -2, why: 'a pipe for a lever' }, { if: { item: 'w_sledge' }, dc: -3, why: 'a sledge' }] }, effects: [{ set: 'dw_control_open' }, { set: 'dw_door_forced' }, { trust: { npc: 'npc_dw_01', by: -15 } }, { trust: { npc: 'npc_dw_02', by: -10 } }, { memory: { npc: 'npc_dw_01', tag: 'forced_door', valence: -20, strength: 80 } }, { xp: 30 }], next: 'forced', fail: 'force_no' },
+        { id: 'door.arm', text: '(Set the arm\'s fingers in the seam and pull the frame out of the wall. Drift +4)', if: ARM, effects: [ARM_USED, { set: 'dw_control_open' }, { set: 'dw_door_forced' }, { trust: { npc: 'npc_dw_01', by: -15 } }, { trust: { npc: 'npc_dw_02', by: -10 } }, { memory: { npc: 'npc_dw_01', tag: 'forced_door', valence: -20, strength: 80 } }, { xp: 30 }], next: 'forced' },
         { text: '(Leave it.)', exit: true },
       ],
     },
@@ -287,6 +333,7 @@ export const d_dw_console: DialogueDef = {
         { id: 'console.c9', text: '(Find the Cistern on the schedule.)', if: { any: [{ origin: 'pump_hand' }, { knows: 'c9_pressure_constant' }] }, next: 'c9', once: true },
         { id: 'console.word', text: '(Enter the pump man\'s credential and set Shale\'s allocation by hand.)', if: { knows: 'dw_override_word' }, effects: [{ set: 'dw_how', value: 'word' }], next: 'restored' },
         { id: 'console.restore', text: '(Override the schedule. Give Shale the full allocation.)', check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'relay_log_read' }, dc: -10, why: 'you have seen the format upstream' }, { if: { origin: 'archive_clerk' }, dc: -10, why: 'the log is in your hand' }, { if: { knows: 'dw_allocation_target' }, dc: -5, why: 'you know what the number is' }] }, effects: [{ set: 'dw_how', value: 'science' }], next: 'restored', fail: 'restore_no' },
+        { id: 'console.link', text: '(Put the link to the console and turn Shale\'s number up from the inside. Drift +5)', if: LINK, effects: [LINK_USED, { set: 'dw_how', value: 'science' }], next: 'restored' },
         { id: 'console.keep', text: '(Leave the schedule as it is.)', next: 'keep_sure' },
         { text: '(Step back.)', exit: true },
       ],
@@ -294,7 +341,7 @@ export const d_dw_console: DialogueDef = {
     c9: {
       text: 'C9 RESERVE — HELD — INFLOW: NETWORK 4 — SETPOINT: CONSTANT. The reservoir you grew up under is not a reservoir. It is a tank on a line, and the line comes through here, and the needle you watched for twenty years never moved because this console was holding it still.',
       interject: [{ companion: TAMSIN, text: '"Constant." Tamsin reads it twice. "The needle never moved because something out here held it still. Twenty years I wiped that gauge." Her laugh cracks in the middle. "The fridge never said."' }],
-      effects: [{ learn: 'c9_fed_from_outside' }, { lead: 'l_c9_fed' }, { decision: { id: 'pressure_answered', text: 'You found the Cistern on the Dry Wells schedule: its water was never its own.' } }, { xp: 80 }],
+      effects: [{ learn: 'c9_fed_from_outside' }, { lead: 'l_c9_fed' }, { decision: { id: 'pressure_answered', text: 'I found the Cistern on the Dry Wells schedule: its water was never its own.' } }, { xp: 80 }],
       options: [{ text: '(Read on.)', next: 'menu' }],
     },
     menu: {
@@ -304,6 +351,7 @@ export const d_dw_console: DialogueDef = {
         { id: 'console.c9.menu', text: '(Find the Cistern on the schedule.)', if: { all: [{ any: [{ origin: 'pump_hand' }, { knows: 'c9_pressure_constant' }] }, { not: { knows: 'c9_fed_from_outside' } }] }, next: 'c9' },
         { id: 'console.word2', text: '(Enter the pump man\'s credential and set Shale\'s allocation by hand.)', if: { knows: 'dw_override_word' }, effects: [{ set: 'dw_how', value: 'word' }], next: 'restored' },
         { id: 'console.restore2', text: '(Override the schedule. Give Shale the full allocation.)', check: { skill: 'science', dc: 45, mods: [{ if: { knows: 'relay_log_read' }, dc: -10, why: 'you have seen the format upstream' }, { if: { origin: 'archive_clerk' }, dc: -10, why: 'the log is in your hand' }, { if: { knows: 'dw_allocation_target' }, dc: -5, why: 'you know what the number is' }] }, effects: [{ set: 'dw_how', value: 'science' }], next: 'restored', fail: 'restore_no' },
+        { id: 'console.link2', text: '(Put the link to the console and turn Shale\'s number up from the inside. Drift +5)', if: LINK, effects: [LINK_USED, { set: 'dw_how', value: 'science' }], next: 'restored' },
         { id: 'console.keep2', text: '(Leave the schedule as it is.)', next: 'keep_sure' },
         { text: '(Step back.)', exit: true },
       ],
@@ -317,7 +365,7 @@ export const d_dw_console: DialogueDef = {
         { companion: ILYA, text: 'Ilya counts the pumps up under the floor, both of them, out loud. "Full measure," he says. "Shale drinks tonight. Ada won\'t know who to thank, and she won\'t ask."', effects: [{ approval: { companion: ILYA, by: 5 } }] },
         { companion: TAMSIN, text: '"Both pumps," Tamsin says. "Outside the clock." She puts her palm flat on the floor to feel them. "Rust it. That\'s what a door opening sounds like."', effects: [{ approval: { companion: TAMSIN, by: 10 } }] },
       ],
-      effects: [{ set: 'dw_outcome', value: 'restored' }, { set: 'dw_restored' }, { decision: { id: 'dw_restored', text: 'You set Shale\'s allocation at Dry Wells to the full measure. Something upstream will notice.' } }, { xp: 150 }],
+      effects: [{ set: 'dw_outcome', value: 'restored' }, { set: 'dw_restored' }, { decision: { id: 'dw_restored', text: 'I set Shale\'s allocation at Dry Wells to the full measure. Something upstream will notice.' } }, { xp: 150 }],
       options: [{ text: '(Step back.)', exit: true }],
     },
     restore_no: { text: 'The console rejects the number twice, and the second time it logs you: a line in shorthand, the hour, the attempt. The screen goes back to the table. Patient.', effects: [{ set: 'dw_restore_failed' }, { time: 30 }], options: [{ text: '(Step back.)', exit: true }] },
@@ -325,7 +373,7 @@ export const d_dw_console: DialogueDef = {
       text: 'SHALE — 0.62. The pumps on their clock. Shale thinner every year, in a way nobody there can name. Somewhere upstream, a line in a book stays as it was.',
       again: 'SHALE — 0.62, and the pumps on their clock. Leave it, or don\'t.',
       options: [
-        { id: 'console.keep.yes', text: '(Leave it. It isn\'t yours to change, and whatever changed it can change it back.)', effects: [{ set: 'dw_outcome', value: 'kept' }, { set: 'dw_kept' }, { decision: { id: 'dw_kept', text: 'You left the Dry Wells schedule as you found it: Shale at 0.62.' } }, { xp: 100 }], next: 'kept' },
+        { id: 'console.keep.yes', text: '(Leave it. It isn\'t yours to change, and whatever changed it can change it back.)', effects: [{ set: 'dw_outcome', value: 'kept' }, { set: 'dw_kept' }, { decision: { id: 'dw_kept', text: 'I left the Dry Wells schedule as I found it: Shale at 0.62.' } }, { xp: 100 }], next: 'kept' },
         { text: '(No. Look again.)', next: 'menu' },
       ],
     },
@@ -342,7 +390,7 @@ export const d_dw_console: DialogueDef = {
     c9_after: {
       text: 'C9 RESERVE — HELD — INFLOW: NETWORK 4 — SETPOINT: CONSTANT. The reservoir you grew up under is not a reservoir. It is a tank on a line, and the line comes through here.',
       interject: [{ companion: TAMSIN, text: '"Constant." Tamsin reads it twice. "Twenty years I wiped that gauge, and it was never ours." Her laugh cracks in the middle. "The fridge never said."' }],
-      effects: [{ learn: 'c9_fed_from_outside' }, { lead: 'l_c9_fed' }, { decision: { id: 'pressure_answered', text: 'You found the Cistern on the Dry Wells schedule: its water was never its own.' } }, { xp: 80 }],
+      effects: [{ learn: 'c9_fed_from_outside' }, { lead: 'l_c9_fed' }, { decision: { id: 'pressure_answered', text: 'I found the Cistern on the Dry Wells schedule: its water was never its own.' } }, { xp: 80 }],
       options: [{ text: '(Step back.)', exit: true }],
     },
   },
@@ -365,7 +413,7 @@ export const d_dw_panel: DialogueDef = {
     },
     broken_now: {
       text: 'The seal goes, then the box. The pumps lurch, miss, and come up together at a pitch the hall was never built for; the floor hums; the tower pipe sings. Through the door the console says FAULT and then says nothing. Shale will have water tonight. All of it, until something gives.',
-      effects: [{ set: 'dw_outcome', value: 'freed' }, { set: 'dw_freed' }, { set: 'dw_governor_broken' }, { set: 'dw_how', value: 'governor' }, { decision: { id: 'dw_freed', text: 'You broke the governor at Dry Wells. The pumps run flat out, for Shale, until something gives.' } }, { trust: { npc: 'npc_dw_01', by: -15 } }, { trust: { npc: 'npc_dw_04', by: -20 } }, { xp: 120 }],
+      effects: [{ set: 'dw_outcome', value: 'freed' }, { set: 'dw_freed' }, { set: 'dw_governor_broken' }, { set: 'dw_how', value: 'governor' }, { decision: { id: 'dw_freed', text: 'I broke the governor at Dry Wells. The pumps run flat out, for Shale, until something gives.' } }, { trust: { npc: 'npc_dw_01', by: -15 } }, { trust: { npc: 'npc_dw_04', by: -20 } }, { xp: 120 }],
       options: [{ text: '(Step back.)', exit: true }],
     },
     break_no: { text: 'The box is built like the door. You skin a knuckle on the seal and the needle does not so much as tremble.', effects: [{ time: 20 }], options: [{ text: '(Leave it.)', exit: true }] },
@@ -378,11 +426,11 @@ export const d_dw_valve: DialogueDef = {
   start: [{ if: { flag: 'dw_valve_closed' }, node: 'closed' }, { node: 'look' }],
   nodes: {
     look: {
-      text: 'A hand-wheel on the line where it leaves the hall, going north under the floor toward Shale. Off it, a branch, newer, hand-made, running west toward the shacks. The paint on the wheel is gone on exactly one quarter.',
+      text: 'A hand-wheel on the line where it leaves the hall, going out under the floor toward Shale. Off it, a branch, newer, hand-made, running west toward the shacks. The paint on the wheel is gone on exactly one quarter.',
       again: 'The hand-wheel, the newer branch running west, and the one bare quarter of paint.',
       passives: [{ skill: 'mechanics', dc: 20, text: 'A bypass. The family\'s tap. Whatever Shale gets, this takes a little first.', effects: [{ learn: 'dw_bypass_known' }, { lead: 'l_dw_bypass' }] }],
       options: [
-        { id: 'valve.close', text: '(Close the bypass.)', if: { knows: 'dw_bypass_known' }, check: { skill: 'mechanics', dc: 25 }, effects: [{ set: 'dw_valve_closed' }, { set: 'dw_valve_closed_by_you' }, { trust: { npc: 'npc_dw_01', by: -15 } }, { trust: { npc: 'npc_dw_02', by: -15 } }, { trust: { npc: 'npc_dw_04', by: -20 } }, { decision: { id: 'dw_valve_closed', text: 'You closed the family\'s bypass at Dry Wells.' } }, { xp: 30 }], next: 'closed_now', fail: 'close_no' },
+        { id: 'valve.close', text: '(Close the bypass.)', if: { knows: 'dw_bypass_known' }, check: { skill: 'mechanics', dc: 25 }, effects: [{ set: 'dw_valve_closed' }, { set: 'dw_valve_closed_by_you' }, { trust: { npc: 'npc_dw_01', by: -15 } }, { trust: { npc: 'npc_dw_02', by: -15 } }, { trust: { npc: 'npc_dw_04', by: -20 } }, { decision: { id: 'dw_valve_closed', text: 'I closed the family\'s bypass at Dry Wells.' } }, { xp: 30 }], next: 'closed_now', fail: 'close_no' },
         { text: '(Leave it.)', exit: true },
       ],
     },
@@ -431,7 +479,7 @@ export const d_dw_diary_table: DialogueDef = {
     },
     take: {
       text: [
-        { if: { flag: 'dw_oriel_key' }, text: '"Take it," says Oriel from the chair, without opening her eyes. "I know what\'s in it. I\'ve had sixty years."' },
+        { if: { flag: 'dw_oriel_key' }, text: '"Take it," says Oriel, without opening her eyes. "I know what\'s in it. I\'ve had sixty years."' },
         { if: { flag: 'dw_fight' }, text: 'Nobody says anything. The book is lighter than it looks.' },
         { text: 'She watches you put it under your coat and says nothing, which is worse than if she had.' },
       ],

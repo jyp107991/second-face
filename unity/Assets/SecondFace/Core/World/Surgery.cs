@@ -60,12 +60,25 @@ namespace SecondFace.Core.World
 
         public static int SurgeonMedicine(NpcDef npc) => npc?.Skills != null && npc.Skills.TryGetValue("medicine", out var m) ? m : 30;
 
+        /// <summary>The id the player goes by as a surgeon (<see cref="Self"/>).</summary>
+        public const string Own = "self";
+
+        /// <summary>The player as their own surgeon, for one who has the mastery of it (Surgeon): their own Medicine, nothing to sell
+        /// and nobody to pay. Null for anybody else.</summary>
+        public static NpcDef Self(GameState g) => !Sheet.HasFlag(g.Pc.Sheet, "m_med_surgeon") ? null : new NpcDef
+        {
+            Id = Own, Name = g.Pc.Sheet.Name, Surgeon = new SurgeonDef { Fee = 0 },
+            Skills = new Dictionary<string, int> { ["medicine"] = Checks.EffectiveSkill(g.Pc.Sheet, g.Pc.Inventory, "medicine") },
+        };
+
+        /// <summary>Nobody pays themselves, nor one of the Menders' Code another.</summary>
+        private static bool Free(NpcDef npc, GameState g) => npc?.Id == Own || (g != null && Ranks.Colleague(g, npc));
         private static double BaseFee(NpcDef npc) => npc?.Surgeon?.Fee ?? 40;
 
-        /// <summary>Base fee plus the piece's difficulty.</summary>
-        public static int FitFee(NpcDef npc, ChromeDef def) => Num.RoundInt(BaseFee(npc) + def.Surgery.Difficulty);
-        public static int RepairFee(NpcDef npc, double condition) => Num.RoundInt(BaseFee(npc) * 0.5 + (1 - condition) * 80);
-        public static int RemoveFee(NpcDef npc) => Num.RoundInt(BaseFee(npc) * 0.75);
+        /// <summary>Base fee plus the piece's difficulty (what the player of <paramref name="g"/> is asked; without one, anybody).</summary>
+        public static int FitFee(NpcDef npc, ChromeDef def, GameState g = null) => Free(npc, g) ? 0 : Num.RoundInt(BaseFee(npc) + def.Surgery.Difficulty);
+        public static int RepairFee(NpcDef npc, double condition, GameState g = null) => Free(npc, g) ? 0 : Num.RoundInt(BaseFee(npc) * 0.5 + (1 - condition) * 80);
+        public static int RemoveFee(NpcDef npc, GameState g = null) => Free(npc, g) ? 0 : Num.RoundInt(BaseFee(npc) * 0.75);
 
         /// <summary>The flag that remembers a stock piece was sold (each once a game).</summary>
         public static string SoldFlag(string npcId, string chromeId) => $"surgery_sold_{npcId}_{chromeId}";
@@ -80,7 +93,7 @@ namespace SecondFace.Core.World
             var grit = Grit(g);
             SurgeryOffer Offer(ChromeDef def, string source, int packIndex)
             {
-                var fee = FitFee(npc, def);
+                var fee = FitFee(npc, def, g);
                 var price = source == "stock" ? def.Price : 0;
                 ChromeDef replaces = null;
                 if (sheet.Chrome != null && sheet.Chrome.TryGetValue(def.Slot, out var cur) && cur != null) replaces = Chrome.Def(cur.Id);
@@ -143,7 +156,7 @@ namespace SecondFace.Core.World
                 return r;
             }
             if (o.Source == "stock") g.SetFlag(SoldFlag(npcId, o.Def.Id), true);
-            if (old != null && old.Id != o.Def.Id && Box(inv, old.Id)) r.Boxed = Chrome.Def(old.Id);
+            if (old != null && Box(inv, old.Id)) r.Boxed = Chrome.Def(old.Id);
             return r;
         }
 
@@ -152,7 +165,7 @@ namespace SecondFace.Core.World
         {
             var sheet = g.Pc.Sheet;
             if (sheet.Chrome == null || !sheet.Chrome.TryGetValue(slot, out var p) || p == null) return new TableWork { Reason = "nothing" };
-            var fee = RepairFee(npc, p.Condition);
+            var fee = RepairFee(npc, p.Condition, g);
             var w = new TableWork { Fee = fee, Def = Chrome.Def(p.Id) };
             if (g.Pc.Inventory.Tolls < fee) { w.Reason = "cannot_pay"; return w; }
             g.Pc.Inventory.Tolls -= fee;
@@ -167,7 +180,7 @@ namespace SecondFace.Core.World
         {
             var sheet = g.Pc.Sheet;
             if (sheet.Chrome == null || !sheet.Chrome.TryGetValue(slot, out var p) || p == null) return new TableWork { Reason = "nothing" };
-            var fee = RemoveFee(npc);
+            var fee = RemoveFee(npc, g);
             var w = new TableWork { Fee = fee, Def = Chrome.Def(p.Id) };
             if (g.Pc.Inventory.Tolls < fee) { w.Reason = "cannot_pay"; return w; }
             g.Pc.Inventory.Tolls -= fee;
@@ -178,8 +191,8 @@ namespace SecondFace.Core.World
             return w;
         }
 
-        /// <summary>What a piece gives, as (target, amount) lines for the screen: its modifiers (an add or a multiplier)
-        /// and its abilities (an ability's id with no amount).</summary>
+        /// <summary>What a piece's modifiers give, as (target, amount) lines for the screen: an add or a multiplier. (What its abilities do is
+        /// said by <see cref="Combat.BionicView.OfPiece"/>, from the rules' own numbers.)</summary>
         public static List<(string What, string Amount)> Gives(ChromeDef def)
         {
             var list = new List<(string, string)>();
@@ -192,8 +205,6 @@ namespace SecondFace.Core.World
                 if (m.Add is double add) list.Add((target, (add > 0 ? "+" : "") + add.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
                 else if (m.Mul is double mul) list.Add((target, "×" + mul.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
             }
-            foreach (var a in def.Abilities ?? new List<string>())
-                list.Add(((a.StartsWith("chrome_") ? a.Substring(7) : a).Replace('_', ' '), null));
             return list;
         }
     }

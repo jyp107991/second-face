@@ -167,6 +167,9 @@ namespace SecondFace.Core.Combat
         /// <summary>The chance this attack downs the target (rough: hit × the share of the damage range that kills).</summary>
         public double KillChance;
         public double Expected;
+        /// <summary>Their weapon and its condition (0..1), for one who can see it (Mechanic's Eye); null otherwise.</summary>
+        public string TheirWeapon;
+        public double TheirCond;
     }
 
     /// <summary>How a shot is taken (the radial's choice).</summary>

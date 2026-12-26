@@ -107,6 +107,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(3600000)]
         public IEnumerator TheOpeningPlaysThroughOnFoot()
         {
+            using var heard = new StoryErrors();
             yield return KnockTests.NewGame(b => _boot = b);
             var g = Walk.Game;
             Assert.That(g.World.Quests.ContainsKey("q_ch1_knock"), Is.True, "hatch day");
@@ -149,7 +150,7 @@ namespace SecondFace.Tests
             yield return Talk("npc_kn_out_lead", "d_kn_outriders", "(Hand over the notebook.)", "What due?", "(Go to Maud.)");
             Assert.That(g.World.Quests["q_ch1_outriders"].Stage, Is.EqualTo("burned"));
             yield return Shot("kn_play_morning");
-            yield return Use("grille", "d_kn_grille", "Pell can save her", "(Leave the Grille.)");
+            yield return Use("grille", "d_a3_grille", "Pell can save her", "(Leave the Grille.)");
             yield return Use("hatch", "d_kn_hatch", "Please.", "(Leave it.)");
             yield return Talk("npc_kn_maud", "d_kn_maud", "They came for the stranger", "I'll come home.", "I'll write.");
             Assert.That(g.Flags.ContainsKey("kn_free_to_leave"), Is.True, "free to leave");
@@ -158,6 +159,7 @@ namespace SecondFace.Tests
             yield return WalkTo(road, "the road out", 3f);
             yield return Shot("kn_play_road");
             Debug.Log("KnockPlaythrough: " + string.Join("; ", _route) + $"; the clock {(_boot.Stage.Clock.Minutes % 1440) / 60.0:0.0} h day {_boot.Stage.Clock.Day}");
+            heard.None();
         }
     }
 }

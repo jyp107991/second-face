@@ -438,6 +438,12 @@ export const sump: MapDef = {
       kind: "rock_small",
       x: 2,
       y: 34
+    },
+    {
+      kind: "sign",
+      x: 19,
+      y: 20,
+      id: "jobs_board"
     }
   ],
   lights: [
@@ -563,6 +569,8 @@ export const sump: MapDef = {
         spawn: "tunnel"
       },
       label: "The tunnel down",
+      kind: "tunnel",
+      shut: "The mouth is sandbagged, and both rims keep somebody at it. Nobody goes down on their own say.",
       if: {
         flag: "sp_tunnel_open"
       }
@@ -592,6 +600,10 @@ export const sump: MapDef = {
     sp_crane: {
       dialogue: "d_sp_crane",
       name: "The crane-arm"
+    },
+    jobs_board: {
+      dialogue: "d_jobs_sump",
+      name: "The bucket list"
     }
   },
   containers: {
@@ -933,9 +945,11 @@ export const sump: MapDef = {
         "west_rim"
       ],
       barks: [
-        "Grel says the tunnel's ours. The Tanners say otherwise. The guild says keep digging.",
-        "Scrip on the fourth day. Always the fourth day.",
-        "Don't cross the bowl after dark."
+        "Mind the edge.",
+        "Is that the tunnel? Or me?",
+        "Scrip on the fourth day.",
+        "Don't breathe through your mouth.",
+        "Who's got my lamp?"
       ]
     },
     {
@@ -959,9 +973,10 @@ export const sump: MapDef = {
         "east_rim"
       ],
       barks: [
-        "Hesk says the tunnel's ours. Grel says otherwise. The guild pays both, which should tell you something.",
-        "There's a door down there that never opened.",
-        "West rim's got the better cabins. We've got the better knives."
+        "We've got the better cabins.",
+        "Rope! Mind the rope!",
+        "It's gone quiet down there.",
+        "Never whistle. Not here."
       ]
     }
   ],

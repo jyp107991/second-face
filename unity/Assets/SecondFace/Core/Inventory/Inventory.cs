@@ -15,8 +15,10 @@ namespace SecondFace.Core.Inventory
         public int? Loaded;
         /// <summary>Ammo item id currently loaded.</summary>
         public string LoadedAmmo;
+        /// <summary>(Additive, 2026-12-22) A weapon worked over by a machinist: what its damage is multiplied by (null: as it was made).</summary>
+        public double? Worked;
 
-        public ItemInst Clone() => new ItemInst { Def = Def, Qty = Qty, Cond = Cond, Loaded = Loaded, LoadedAmmo = LoadedAmmo };
+        public ItemInst Clone() => new ItemInst { Def = Def, Qty = Qty, Cond = Cond, Loaded = Loaded, LoadedAmmo = LoadedAmmo, Worked = Worked };
     }
 
     public sealed class Inventory
@@ -204,9 +206,13 @@ namespace SecondFace.Core.Inventory
             var it = inv.Items[index];
             var d = Items.Def(it.Def);
             if (d.Consumable == null) return new UseResult { Ok = false, Message = $"You can't use {d.Name}." };
-            roll ??= () => new Random().NextDouble();
+            // (a caller with no dice of its own still gets the same answer for the same moment: nothing in Core is unseeded)
+            roll ??= new Rng((uint)(now * 31 + s.Hp + 1)).Next;
             var mods = Sheet.AllMods(s);
             int healed = 0;
+            bool eaten = d.Consumable.Effects.Any(e => e.Kind is "food" or "water");
+            // (a glutton's good of it is food's alone: a dressing is no better on them than on anybody)
+            if (!eaten && Sheet.HasFlag(s, "hungry")) mods = Sheet.WithoutTrait(s, mods, "hungry");
             foreach (var e in d.Consumable.Effects)
             {
                 switch (e.Kind)
@@ -219,11 +225,11 @@ namespace SecondFace.Core.Inventory
                         healed += s.Hp - before;
                         break;
                     }
-                    case "rads": s.Rads = Math.Max(0, s.Rads + (int)(e.Amount ?? 0)); break;
+                    case "rads": s.Rads = Math.Max(0, s.Rads + Dose(s, (int)(e.Amount ?? 0), eaten)); break;
                     case "cureCripple": s.Crippled = new Dictionary<string, bool>(); break;
                     case "effect":
                         s.Effects = s.Effects.Where(x => x.Id != e.Id).ToList();
-                        s.Effects.Add(new ActiveEffect { Id = e.Id, Name = e.Name, Mods = e.Mods ?? new List<Modifier>(), Until = now + (e.Minutes ?? 0) });
+                        s.Effects.Add(new ActiveEffect { Id = e.Id, Name = e.Name, Mods = e.Mods ?? new List<Modifier>(), Until = now + Lasts(s, e) });
                         break;
                     case "addiction":
                         if (roll() < (e.Chance ?? 0) && !s.Effects.Any(x => x.Id == e.EffectId))
@@ -232,12 +238,39 @@ namespace SecondFace.Core.Inventory
                     case "food": case "water": break;
                 }
             }
+            // a field medic sets a limb with whatever is at hand: any dressing does for one
+            if (!eaten && s.Crippled.Count > 0 && d.Consumable.Effects.Any(e => e.Kind == "heal") && Sheet.HasFlag(s, "field_surgery")) s.Crippled.Remove(s.Crippled.Keys.First());
             RemoveItem(inv, it.Def, 1);
             return new UseResult { Ok = true, Message = healed > 0 ? $"{d.Name}: +{healed} HP" : $"Used {d.Name}.", Healed = healed };
         }
 
+        /// <summary>What a dose of radiation comes to in this body: less by its resistance (never more than 85 % less), half of it
+        /// for a rad-eater's food and drink, none of it for an iron stomach's. A purge (below nothing) is whole.</summary>
+        public static int Dose(CharacterSheet s, int rads, bool eaten = false)
+        {
+            if (rads <= 0) return rads;
+            if (eaten && Sheet.HasFlag(s, "iron_stomach")) return 0;
+            double k = 1 - Num.Clamp(Sheet.Derived(s).RadResist, 0, 85) / 100.0;
+            if (eaten && Sheet.HasFlag(s, "rad_food")) k *= 0.5;
+            return Num.RoundInt(rads * k);
+        }
+
+        /// <summary>How long a chem works, minutes: twice as long for a chemist, who makes the good of it last and not the bad (an
+        /// effect with nothing but losses in it keeps its time); half as long, good and bad, in quick blood.</summary>
+        private static int Lasts(CharacterSheet s, ConsumableEffect e)
+        {
+            var good = e.Mods != null && e.Mods.Any(m => (m.Add ?? 0) > 0 || (m.Mul ?? 1) > 1);
+            return (e.Minutes ?? 0) * (good && Sheet.HasFlag(s, "long_chems") ? 2 : 1) / (Sheet.HasFlag(s, "short_chems") ? 2 : 1);
+        }
+
         /// <summary>Restore condition (repair kits, Menders).</summary>
         public static void Repair(ItemInst it, double amount) { if (it.Cond != null) it.Cond = Math.Min(1, it.Cond.Value + amount); }
+
+        /// <summary>What a machinist's reworking makes of a weapon's damage.</summary>
+        public const double Reworked = 1.15;
+
+        /// <summary>Wear by use in its owner's hands: half as fast in a machinist's.</summary>
+        public static bool Wear(CharacterSheet by, ItemInst it, double amount = 1) => Wear(it, amount * (by != null && Sheet.HasFlag(by, "m_mech_machinist") ? 0.5 : 1));
 
         /// <summary>Wear a weapon/armour piece by a small amount; returns true if it broke this time.</summary>
         public static bool Wear(ItemInst it, double amount = 1)

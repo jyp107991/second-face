@@ -76,6 +76,10 @@ export interface ExitDef {
   label?: string;
   /** Usable only while this holds (a hatch you have opened, a gate you are allowed through). */
   if?: Cond;
+  /** What sort of way it is, for the line said of it while it is shut (a road when not given). */
+  kind?: 'door' | 'hatch' | 'gate' | 'tunnel' | 'stair' | 'road';
+  /** The place's own line for it while it is shut, where the place has a reason to give. */
+  shut?: string;
   /** Applied when taken (flags such as "left home"). */
   effects?: Effect[];
 }

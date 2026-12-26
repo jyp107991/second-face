@@ -10,7 +10,7 @@ import type { NpcDef } from '../../engine/npc/defs';
 const HC = { team: 'neutral', settlement: 'halcyon' } as const;
 const stand = (spot: string) => [{ from: 0, to: 24, spot, activity: 'idle' as const }];
 const sleep = (spot: string, from = 22, to = 6) => ({ from, to, spot, activity: 'sleep' as const });
-/** The Clean on the hill: they turn on whoever raises the alarm (a blown trunk, a ward emptied by force, a fight at the Board). */
+/** The greys on the hill: they turn on whoever raises the alarm (a blown trunk, a ward emptied by force, a fight at the Board). */
 const clean = { team: 'concern', settlement: 'halcyon', faction: 'concern', role: 'corp' as const, hostileIf: { flag: 'hc_alarm' }, courage: 70, minor: true };
 
 export const HALCYON_NPCS: NpcDef[] = [
@@ -59,9 +59,9 @@ export const HALCYON_NPCS: NpcDef[] = [
     barks: ['A contract is a promise. The implant is how we keep it.', 'Sit back. You will feel the Concern\'s work go in, and then you will not feel it at all.', 'Citizen grade. The best there is, and it reports.'],
   },
   {
-    // captain of the Clean on the hill
+    // captain of the greys on the hill
     id: 'npc_hc_10', name: 'Ingrid Saar', look: { seed: 4210, frame: 'narrow', age: 44, ancestry: 'north_european', over: { hair: { style: 'paint_buzz', color: 0x7a6a58 }, weathering: 0.1, scars: ['brow_cut'] } }, role: 'corp',
-    level: 8, team: 'concern', settlement: 'halcyon', faction: 'concern', hostileIf: { flag: 'hc_alarm' }, courage: 85, dialogue: 'd_hc_kask', attrs: { senses: 8, reflex: 8, grit: 8 }, skills: { firearms: 70, speech: 50, security: 50 }, tolls: 90,
+    level: 8, chrome: ['ch_eye_concern', 'ch_neural_lattice'], team: 'concern', settlement: 'halcyon', faction: 'concern', hostileIf: { flag: 'hc_alarm' }, courage: 85, dialogue: 'd_hc_kask', attrs: { senses: 8, reflex: 8, grit: 8 }, skills: { firearms: 70, speech: 50, security: 50 }, tolls: 90,
     equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]],
     schedule: stand('kask'),
     barks: ['The lens decides. I only say it aloud.', 'Halcyon has not had a door forced in ninety years. Do not be the first.', 'Clean boots. Clean hands. It is the uniform.'],
@@ -142,14 +142,14 @@ export const HALCYON_NPCS: NpcDef[] = [
     schedule: stand('listener'),
     barks: ['(She is writing something down without looking at the page.)', 'Reserve nine, point six. Thursday. Write it down.', 'Is it day? It is always the same light in here.'],
   },
-  // the Clean on the hill, in grey that never sees the slope
+  // the greys on the hill, in grey that never sees the slope
   { id: 'npc_hc_g1', name: 'Guard', look: { seed: 4231, frame: 'broad', age: 31, ancestry: 'north_european', over: { hair: { style: 'paint_buzz', color: 0x3a3028 } } }, ...clean, level: 7, dialogue: 'd_hc_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], schedule: stand('gate_in_a'), barks: ['Face to the lens.', 'Inside the arch, please. Not on the line.'] },
   { id: 'npc_hc_g2', name: 'Guard', look: { seed: 4232, frame: 'narrow', age: 27, ancestry: 'east_african', over: { hair: { style: 'coily_twa', color: 0x0e0c0a } } }, ...clean, level: 7, dialogue: 'd_hc_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], schedule: stand('gate_in_b'), barks: ['The Board\'s guests to the left.', 'Contracts to the arch.'] },
-  { id: 'npc_hc_g3', name: 'Guard', look: { seed: 4233, frame: 'broad', age: 38, ancestry: 'latin_american', over: { hair: { style: 'cut_crop', color: 0x1a1410 } } }, ...clean, level: 7, dialogue: 'd_hc_clean', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], schedule: stand('roadpost_a'), barks: ['The road ends here. The yard is for the yard.', 'Gardeners at dawn. Freight at two. Nobody else.'] },
+  { id: 'npc_hc_g3', name: 'Guard', look: { seed: 4233, frame: 'broad', age: 38, ancestry: 'latin_american', over: { hair: { style: 'cut_crop', color: 0x1a1410 } } }, ...clean, level: 7, chrome: ['ch_arm_contract'], dialogue: 'd_hc_clean', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], schedule: stand('roadpost_a'), barks: ['The road ends here. The yard is for the yard.', 'Gardeners at dawn. Freight at two. Nobody else.'] },
   { id: 'npc_hc_g4', name: 'Guard', look: { seed: 4234, frame: 'broad', age: 29, ancestry: 'south_asian', over: { hair: { style: 'paint_shaved', color: 0x16120e } } }, ...clean, level: 7, dialogue: 'd_hc_clean', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], schedule: stand('roadpost_b'), barks: ['Since the cable house, we count every head.', 'Nobody from the slope comes up.'] },
   { id: 'npc_hc_g5', name: 'Guard', look: { seed: 4235, frame: 'narrow', age: 34, ancestry: 'east_asian', over: { hair: { style: 'ponytail01', color: 0x0e0c0a } } }, ...clean, level: 6, dialogue: 'd_hc_clean', equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: stand('patrol_garden'), barks: ['Do not touch the tree.', 'Paths, please. The beds are the keeper\'s.'] },
   { id: 'npc_hc_g6', name: 'Guard', look: { seed: 4236, frame: 'broad', age: 40, ancestry: 'mediterranean', over: { hair: { style: 'short04', color: 0x2a2018 } } }, ...clean, level: 6, dialogue: 'd_hc_clean', equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: stand('lift_guard'), barks: ['Nine is for staff.', 'The lift reads you. I only watch it.'] },
-  { id: 'npc_hc_g7', name: 'Guard', look: { seed: 4237, frame: 'broad', age: 36, ancestry: 'west_african', over: { hair: { style: 'paint_fade', color: 0x0e0c0a } } }, ...clean, level: 7, dialogue: 'd_hc_clean', equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: stand('hall_guard'), barks: ['The Board is at the ball.', 'Glasses, not hands.'] },
+  { id: 'npc_hc_g7', name: 'Guard', look: { seed: 4237, frame: 'broad', age: 36, ancestry: 'west_african', over: { hair: { style: 'paint_fade', color: 0x0e0c0a } } }, ...clean, level: 7, chrome: ['ch_eye_concern'], dialogue: 'd_hc_clean', equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: stand('hall_guard'), barks: ['The Board is at the ball.', 'Glasses, not hands.'] },
   { id: 'npc_hc_g8', name: 'Guard', look: { seed: 4238, frame: 'narrow', age: 30, ancestry: 'north_european', over: { hair: { style: 'paint_buzz', color: 0x8a7a68 } } }, ...clean, level: 7, dialogue: 'd_hc_clean', equip: ['w_pistol9'], inventory: [['a_9mm', 12]], schedule: stand('lobby_guard'), barks: ['The designate. Go through.', 'The Board is pleased.'] },
-  { id: 'npc_hc_g9', name: 'Guard', look: { seed: 4239, frame: 'broad', age: 45, ancestry: 'indigenous_american', over: { hair: { style: 'cut_crop', color: 0x2a2420 } } }, ...clean, level: 7, dialogue: 'd_hc_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], schedule: stand('core_door'), barks: ['Nobody goes near the core door.', 'The line is the line. The core is not your business.'] },
+  { id: 'npc_hc_g9', name: 'Guard', look: { seed: 4239, frame: 'broad', age: 45, ancestry: 'indigenous_american', over: { hair: { style: 'cut_crop', color: 0x2a2420 } } }, ...clean, level: 7, chrome: ['ch_neural_lattice'], dialogue: 'd_hc_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], schedule: stand('core_door'), barks: ['Nobody goes near the core door.', 'The line is the line. The core is not your business.'] },
 ];

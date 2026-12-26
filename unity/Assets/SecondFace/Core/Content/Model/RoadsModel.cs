@@ -32,5 +32,9 @@ namespace SecondFace.Core.World
         [JsonProperty("dialogue")] public string Dialogue;
         [JsonProperty("text")] public string Text;
         [JsonProperty("effects")] public JArray Effects;
+        /// <summary>Where on its road it waits, when it waits at one point of it (a job's): the end it is counted from, and
+        /// how far along (0 to 1). Null: wherever the traveller has got to.</summary>
+        [JsonIgnore] public string AlongFrom;
+        [JsonIgnore] public double? Along;
     }
 }

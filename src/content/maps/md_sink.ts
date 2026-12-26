@@ -1237,7 +1237,13 @@ export const md_sink: MapDef = {
       x: 19,
       y: 3,
       facing: 0,
-      schedule: [],
+      schedule: [
+        {
+          from: 21,
+          to: 7,
+          activity: "away"
+        }
+      ],
       if: {
         flag: "ca_squatter",
         eq: "catalogued"
@@ -1404,6 +1410,58 @@ export const md_sink: MapDef = {
       ]
     },
     {
+      id: "pale_store",
+      x: 54,
+      y: 10,
+      w: 4,
+      h: 16,
+      once: false,
+      if: {
+        all: [
+          {
+            flag: "unlocked:md_sink/sk_cold"
+          },
+          {
+            item: "k_sk_heart"
+          },
+          {
+            not: {
+              member: "pale"
+            }
+          },
+          {
+            not: {
+              any: [
+                {
+                  flag: "sk_heart_bought"
+                },
+                {
+                  flag: "sk_heart_pale_paid"
+                },
+                {
+                  flag: "sk_fight_pumps"
+                },
+                {
+                  flag: "sk_fight_pale"
+                },
+                {
+                  out: "npc_sk_06"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      effects: [
+        {
+          event: "talk",
+          data: {
+            npc: "npc_sk_06"
+          }
+        }
+      ]
+    },
+    {
       id: "pale",
       x: 54,
       y: 10,
@@ -1459,10 +1517,10 @@ export const md_sink: MapDef = {
         "shelf_sit"
       ],
       barks: [
-        "Line's a hand higher this year.",
-        "Pumps run for the Precinct. We run for the stairs.",
-        "Ocho's free. Ocho's always free. Don't ask what it costs him.",
-        "Don't go east on the walk. The Pale don't like faces."
+        "Mind the third board.",
+        "Listen. That's the pump.",
+        "Nothing dries. Nothing ever dries.",
+        "East? No. Not east."
       ]
     },
     {
@@ -1489,8 +1547,9 @@ export const md_sink: MapDef = {
       ],
       barks: [
         "Sit. The queue sits.",
-        "Teng buys. Teng buys anything that was ever warm.",
-        "Spring's coming up the stair this year, you watch."
+        "Is it me? Am I next?",
+        "Put your hand up. Keep it up.",
+        "You get used to the smell."
       ]
     },
     {
@@ -1513,8 +1572,10 @@ export const md_sink: MapDef = {
         "walk_e"
       ],
       barks: [
-        "Mind the third board.",
-        "Water's warm. That's the worst of it."
+        "It's warm. That's the worst of it.",
+        "Hold the rail. What rail?",
+        "Somebody's lost a shoe.",
+        "One, two. One, two."
       ]
     }
   ],

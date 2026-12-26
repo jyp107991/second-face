@@ -3,6 +3,7 @@ import { DS_ENCOUNTERS } from './ds_shore';
 import { B5C_ENCOUNTERS } from './b5c_wilds';
 import { B5D_ENCOUNTERS } from './b5d_ashlands';
 import { A3_ENCOUNTERS } from './a3_roads';
+import { RARE_ENCOUNTERS } from './rare';
 
 /**
  * Road encounters, by region. A leg of a trip rolls its risk; on a hit one of these that fits the place, the hour and
@@ -54,7 +55,7 @@ export const ROAD_ENCOUNTERS: Record<string, RoadEncounterDef> = Object.fromEntr
   },
   {
     id: 're_scouts', regions: ['sallow'], weight: 3, map: 'wild_track', dialogue: 'd_re_scouts',
-    if: { all: [{ knows: 'overpass_dogs' }, { not: { flag: 'rd_dissolved' } }] },
+    if: { knows: 'overpass_dogs' },
     npcs: [{ def: 'npc_w_scout_a', spot: 'ahead', facing: 3 }, { def: 'npc_w_scout_b', spot: 'side', facing: 3 }],
   },
   {
@@ -116,5 +117,5 @@ export const ROAD_ENCOUNTERS: Record<string, RoadEncounterDef> = Object.fromEntr
   // --- the Ashlands' remnant machines and the Long Night's roads (B5d): b5d_ashlands.ts
   ...B5D_ENCOUNTERS,
   // --- Act 3's road home (B6c): a3_roads.ts
-  ...A3_ENCOUNTERS,
+  ...RARE_ENCOUNTERS, ...A3_ENCOUNTERS,
 ] as RoadEncounterDef[]).map((e) => [e.id, e]));

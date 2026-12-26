@@ -20,7 +20,7 @@ namespace SecondFace.Game.UI
     /// Everything placed on screen is placed each frame from the camera's own view (<see cref="Frame"/>), reusing its
     /// elements (no allocation per frame once grown).
     /// </summary>
-    public sealed class CombatHud
+    public sealed partial class CombatHud
     {
         /// <summary>One fighter as the HUD shows them (filled by the fight when anything changes; placed every frame).</summary>
         public sealed class Fighter
@@ -38,6 +38,10 @@ namespace SecondFace.Game.UI
             public bool Sees, Watching, Caught;
             /// <summary>Whom they mean to go for (the shown intent), or null.</summary>
             public string Intent;
+            /// <summary>Behind a wall or smoke, seen by the heat of them (a scan).</summary>
+            public bool Heat;
+            /// <summary>Why they have a mark at the screen's edge while out of view: "watching" (a shot held), "next" (they act next); null: none.</summary>
+            public string Edge;
             public readonly List<(string Id, int Turns)> Statuses = new();
         }
 
@@ -66,14 +70,14 @@ namespace SecondFace.Game.UI
         }
         private float _bannerUntil;
 
-        /// <summary>A cluster button pressed (its id: stance, throw, swap, heal, undo, reload, overwatch, end_turn).</summary>
+        /// <summary>A cluster button pressed (its id: stance, throw, swap, heal, undo, reload, overwatch, end_turn; bionics beside them).</summary>
         public event Action<string> Pressed;
         /// <summary>A portrait in the turn order tapped (its place in the order).</summary>
         public event Action<int> PortraitTapped;
 
         private sealed class Chip { public VisualElement Root, Face, Fill; public Label Initials; public Texture Shown; public bool Set; public readonly List<VisualElement> Status = new(); }
         private static readonly string[] FloatKinds = { "miss", "graze", "hit", "crit", "heal", "down", "status", "break", "yield", "surprised" };
-        private sealed class Bar { public VisualElement Root, Fill, Cover, Flank, Eye, Watch, Caught, Intent; public Label Name, IntentName; }
+        private sealed class Bar { public VisualElement Root, Fill, Cover, Flank, Eye, Watch, Heat, Caught, Intent; public Label Name, IntentName; public Vector2 At; public string Named, Short; }
         private sealed class FloatNum { public Label Label; public Vector3 At; public float Born; public bool Live; public int Stack; }
 
         public static readonly string[] ActionIds = { "stance", "throw", "swap", "heal", "undo", "reload", "overwatch", "end_turn" };
@@ -144,6 +148,8 @@ namespace SecondFace.Game.UI
             var bottom = Row(_buttons, "sf-combat__action-row");
             for (var i = 0; i < ActionIds.Length; i++) Button(i < 4 ? top : bottom, ActionIds[i]);
 
+            BuildBionics(ui, area);
+
             _banner = Plate("combat-banner", "sf-combat__banner", area);
             _bannerText = Text(_banner, "sf-combat__banner-text");
             _banner.style.display = DisplayStyle.None;
@@ -197,7 +203,7 @@ namespace SecondFace.Game.UI
             var b = new Button(() => Pressed?.Invoke(id)) { name = "combat-" + id };
             b.AddToClassList("sf-hud__action");
             b.AddToClassList("sf-combat__action");
-            b.Add(Icons.Make(id, 38f));
+            b.Add(Icons.Make(id, 34f));
             var label = new Label { pickingMode = PickingMode.Ignore };
             label.AddToClassList("sf-hud__action-label");
             Strings.Bind(label, "combat." + id);
@@ -419,6 +425,7 @@ namespace SecondFace.Game.UI
         {
             // the order
             while (_chips.Count < count) _chips.Add(NewChip(_chips.Count));
+            _order.EnableInClassList("sf-combat__order--many", count > ManyChips);
             for (var i = 0; i < _chips.Count; i++)
             {
                 var chip = _chips[i];
@@ -452,7 +459,9 @@ namespace SecondFace.Game.UI
                 b.Root.style.left = at.Value.x - 70f; b.Root.style.top = at.Value.y - 52f;
                 b.Root.EnableInClassList("sf-combat__float--hostile", f.Hostile);
                 b.Root.EnableInClassList("sf-combat__float--current", f.Current);
-                b.Name.text = f.Player ? "" : f.Name;
+                b.At = at.Value;
+                if (b.Named != f.Name) { b.Named = f.Name; b.Short = ShortName(f.Name); }
+                b.Name.text = f.Player ? "" : b.Short;
                 Fill(b.Fill, f);
                 var shield = f.Cover == "half" || f.Cover == "full";
                 b.Cover.style.display = shield && !f.Flanked ? DisplayStyle.Flex : DisplayStyle.None;
@@ -460,10 +469,12 @@ namespace SecondFace.Game.UI
                 b.Flank.style.display = f.Flanked ? DisplayStyle.Flex : DisplayStyle.None;
                 b.Eye.style.display = f.Sees ? DisplayStyle.Flex : DisplayStyle.None;
                 b.Watch.style.display = f.Watching ? DisplayStyle.Flex : DisplayStyle.None;
+                b.Heat.style.display = f.Heat ? DisplayStyle.Flex : DisplayStyle.None;
                 b.Caught.style.display = f.Caught ? DisplayStyle.Flex : DisplayStyle.None;
                 b.Intent.style.display = f.Intent != null ? DisplayStyle.Flex : DisplayStyle.None;
                 b.IntentName.text = f.Intent ?? "";
             }
+            NamesApart(fighters, count);
             // the shields at the point
             for (var i = 0; i < MaxShields; i++)
             {
@@ -505,6 +516,67 @@ namespace SecondFace.Game.UI
             // the banner
             if (_banner.style.display == DisplayStyle.Flex && now > _bannerUntil) _banner.style.display = DisplayStyle.None;
         }
+
+        /// <summary>More in the order than this and the portraits are drawn smaller, so that the strip ends before the compass.</summary>
+        public const int ManyChips = 13;
+
+        private readonly List<int> _named = new();
+        private readonly List<Rect> _taken = new();
+        private readonly List<(double X, double Y, double W, double H)> _over = new();
+        /// <summary>The names over heads now (tests read them, with where each stands).</summary>
+        public List<(string Name, Rect At)> NamesOverHeads()
+        {
+            var l = new List<(string, Rect)>();
+            foreach (var b in _floating)
+                if (b.Root.style.display != DisplayStyle.None && b.Name.style.visibility != Visibility.Hidden && !string.IsNullOrEmpty(b.Name.text)) l.Add((b.Name.text, b.Name.worldBound));
+            return l;
+        }
+
+        /// <summary>Names never lie over one another, nor under the turn order, the plate, the actions or the walkabout's own pieces (whoever
+        /// stands behind one of those has no bar either): the one acting keeps theirs first, then those who
+        /// mean something, then the nearer to the viewer (lower on the screen); the others keep their bar, and their portrait in
+        /// the order says who they are.</summary>
+        private void NamesApart(IReadOnlyList<Fighter> fighters, int count)
+        {
+            _named.Clear(); _taken.Clear();
+            // (what stands over the world: a name half under the plate or a portrait reads as neither, and a bar shows through)
+            Blocked(_over);
+            foreach (var (x, y, bw, bh) in _over) _taken.Add(new Rect((float)x, (float)y, (float)bw, (float)bh));
+            for (var i = 0; i < count && i < _floating.Count; i++)
+            {
+                var b = _floating[i];
+                if (b.Root.style.display == DisplayStyle.None) continue;
+                foreach (var t in _taken) if (t.Contains(new Vector2(b.At.x, b.At.y - 6f))) { b.Root.style.display = DisplayStyle.None; break; }
+            }
+            if (count > 0 && _chips.Count >= count)
+            {
+                var a = _bars.WorldToLocal(_chips[0].Root.worldBound); var z = _bars.WorldToLocal(_chips[count - 1].Root.worldBound);
+                if (z.xMax > a.xMin) _taken.Add(Rect.MinMaxRect(a.xMin, 0f, z.xMax, Mathf.Max(a.yMax, z.yMax)));
+            }
+            for (var i = 0; i < count && i < _floating.Count; i++)
+            {
+                var b = _floating[i];
+                if (b.Root.style.display == DisplayStyle.None || string.IsNullOrEmpty(b.Name.text)) continue;
+                var at = _named.Count;
+                while (at > 0 && Rank(fighters[i], b) > Rank(fighters[_named[at - 1]], _floating[_named[at - 1]])) at--;
+                _named.Insert(at, i);
+            }
+            foreach (var i in _named)
+            {
+                var b = _floating[i];
+                var w = b.Name.resolvedStyle.width; var h = b.Name.resolvedStyle.height;
+                if (float.IsNaN(w) || w <= 1f) w = b.Name.text.Length * 9f;
+                if (float.IsNaN(h) || h <= 1f) h = 22f;
+                // (the marks' row, 24 units, stands over the name in the fighter's piece, which hangs 52 over the point)
+                var r = new Rect(b.At.x - w * 0.5f, b.At.y - 28f, w, h);
+                var free = true;
+                foreach (var t in _taken) if (t.Overlaps(r)) { free = false; break; }
+                if (free) _taken.Add(r);
+                b.Name.style.visibility = free ? Visibility.Visible : Visibility.Hidden;
+            }
+        }
+
+        private static float Rank(Fighter f, Bar b) => (f.Current ? 200000f : 0f) + (f.Intent != null || f.Watching ? 100000f : 0f) + b.At.y;
 
         private Chip NewChip(int index)
         {
@@ -555,6 +627,7 @@ namespace SecondFace.Game.UI
             b.Flank = Mark("flanked", "sf-combat__mark--flank");
             b.Eye = Mark("eye", "sf-combat__mark--eye");
             b.Watch = Mark("watching", "sf-combat__mark--watch");
+            b.Heat = Mark("heat", "sf-combat__mark--heat");
             b.Caught = Mark("caught", "sf-combat__mark--caught");
             b.Intent = Mark("intent", "sf-combat__mark--intent");
             b.IntentName = Text(marks, "sf-combat__intent");
@@ -587,6 +660,9 @@ namespace SecondFace.Game.UI
             return (c, f, e, w, i, k);
         }
 
+        /// <summary>Those marked as seen by their heat now (tests read it).</summary>
+        public int HeatMarks { get { var n = 0; foreach (var b in _floating) if (b.Root.style.display != DisplayStyle.None && b.Heat.style.display == DisplayStyle.Flex) n++; return n; } }
+
         /// <summary>Portraits shown in the order now (tests read it).</summary>
         public int Portraits { get { var n = 0; foreach (var c in _chips) if (c.Root.style.display == DisplayStyle.Flex && c.Initials.style.display == DisplayStyle.None) n++; return n; } }
         public int OrderShown { get { var n = 0; foreach (var c in _chips) if (c.Root.style.display == DisplayStyle.Flex) n++; return n; } }
@@ -617,8 +693,17 @@ namespace SecondFace.Game.UI
         public static string InitialsOf(string name)
         {
             if (string.IsNullOrEmpty(name)) return "?";
-            var parts = name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            return parts.Length >= 2 ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[^1][0])}" : name.Substring(0, Math.Min(2, name.Length));
+            var parts = name.Split(new[] { ' ', '(', ')', '"' }, StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length == 0) return "?";
+            return parts.Length >= 2 ? $"{char.ToUpperInvariant(parts[0][0])}{char.ToUpperInvariant(parts[^1][0])}" : parts[0].Substring(0, Math.Min(2, parts[0].Length));
+        }
+
+        /// <summary>A name as it stands over a head: the one they go by when it is given in brackets after what they are.</summary>
+        public static string ShortName(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return "";
+            var a = name.IndexOf('('); var z = name.LastIndexOf(')');
+            return a > 0 && z > a + 1 ? name.Substring(a + 1, z - a - 1).Trim() : name;
         }
 
         public void Close() => Root.RemoveFromHierarchy();

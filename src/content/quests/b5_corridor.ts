@@ -33,8 +33,8 @@ export const q_rc_kettle: QuestDef = {
       journal: 'The guild\'s factor at Four Ways pays two hundred Tolls and a pass on every section for the band that stops freight at Kettle Cut, a cutting on the Line between Yard Nine and West Halt. They lay a sleeper on the rails, open one sealed car, and are gone. A guild guard, Hamish Gorse, was killed there a fortnight ago.',
       objectives: [
         { id: 'kettle', text: 'See Kettle Cut', done: { knows: 'rc_kettle_seen' } },
-        { id: 'who', text: 'Find out who the band is', done: { knows: 'rc_watch_known' } },
-        { id: 'why', text: 'Find out why they only ever open the Concern\'s cars', done: { knows: 'rc_why_known' }, optional: true },
+        { id: 'who', text: 'Find out who the band is', at: { map: 'rc_kettle' }, done: { knows: 'rc_watch_known' } },
+        { id: 'why', text: 'Find out why they only ever open the Concern\'s cars', at: { map: 'rc_kettle' }, done: { knows: 'rc_why_known' }, optional: true },
       ],
       next: [...OUTCOMES, { if: { knows: 'rc_watch_known' }, stage: 'watch' }],
     },
@@ -42,11 +42,11 @@ export const q_rc_kettle: QuestDef = {
       journal: 'The band at Kettle is West Halt\'s own watch, riding a handcar along the Line at night, and someone at Four Ways lets them onto the section. Chela Ortega captains it. Four Ways has four rules, and one of them is a rope.',
       objectives: [
         { id: 'brodsky', text: 'Hear what the stationmaster has to say for himself', done: { knows: 'rc_brodsky_told' }, optional: true },
-        { id: 'end', text: 'Decide what happens to the band at Kettle', done: { flag: 'rc_bandits' } },
+        { id: 'end', text: 'Decide what happens to the band at Kettle', at: { map: 'rc_kettle' }, done: { flag: 'rc_bandits' } },
       ],
       next: OUTCOMES,
     },
-    ambush: { journal: 'West Halt\'s watch is broken: shot down on the Line by my hand. The guild owes me its bounty. The halts will have nothing now but the length they keep for nobody.', end: 'done' },
+    ambush: { journal: 'West Halt\'s watch is broken, on the Line and by my hand. The guild owes me its bounty. The halts will have nothing now but the length they keep for nobody.', end: 'done' },
     exposed: { journal: 'I proved to Severin Kask whose watch it was. He paid me and sent his riders west. The guild needs the stationmaster\'s signals, so it will not have heard his name; it will hang whoever shot Gorse.', end: 'done' },
     pilot: { journal: 'Four Ways\' token instrument failed in the night, and Rule 183 says every section is worked by pilot: every train stops at both halts for a pilotman from that halt, and the guild pays him. The hold-ups stopped. Nobody was hanged for them.', end: 'done' },
     deal: { journal: 'Kask signed a sheet at his desk: length money per train passing, request stops at both halts, the through to stop when flagged. The stationmaster stood his watch down. The guild was never told whose watch it was.', end: 'done' },
@@ -66,7 +66,7 @@ export const q_rc_abe: QuestDef = {
     sentence: {
       journal: 'Brodsky has sentenced Abe Mutasa of West Halt to hang at dawn at the end of Four Ways\' platform, for Hamish Gorse. Murder: the rope. The boy says the guard fired first, five times, into a stock car full of people.',
       objectives: [
-        { id: 'cases', text: 'Find out who fired first at Kettle', done: { any: [{ item: 'k_rc_casings' }, { knows: 'rc_ferris_saw' }] }, optional: true },
+        { id: 'cases', text: 'Find out who fired first at Kettle', at: { map: 'rc_kettle' }, done: { any: [{ item: 'k_rc_casings' }, { knows: 'rc_ferris_saw' }] }, optional: true },
         { id: 'end', text: 'Abe Mutasa', done: { flag: 'rc_abe' } },
       ],
       next: [{ if: AB('exiled'), stage: 'exiled' }, { if: AB('fled'), stage: 'fled' }, { if: AB('guild'), stage: 'guild' }, { if: AB('hanged'), stage: 'hanged' }],
@@ -98,7 +98,7 @@ export const q_rc_stock: QuestDef = {
     },
     twelve: {
       journal: 'Twelve people live in the drum of West Halt\'s water tower, bought at the Ninebridge block on Concern paper stamped INTAKE — WEIGHHOUSE — TWO-TWELVE. Chela Ortega opened their car at Kettle; her brother Joaquin is one of them. The Concern\'s man at Yard Nine pays fifteen a head to anyone who knows where they are.',
-      objectives: [{ id: 'end', text: 'Decide what becomes of the twelve', done: { flag: 'rc_stock' } }],
+      objectives: [{ id: 'end', text: 'Decide what becomes of the twelve', at: { map: 'rc_halt_w' }, done: { flag: 'rc_stock' } }],
       next: [{ if: S('openfield'), stage: 'openfield' }, { if: S('bought'), stage: 'bought' }, { if: S('forged'), stage: 'forged' }, { if: S('sold'), stage: 'sold' }],
     },
     openfield: { journal: 'I walked the twelve south to Openfield by night, and a woman at the Choir\'s gate looked at twelve faces with no papers and opened it. Joaquin Ortega turned back at the last fence to keep West Halt\'s length.', end: 'done' },
@@ -112,7 +112,7 @@ export const q_rc_engine: QuestDef = {
   id: 'q_rc_engine', title: 'Yard Nine\'s Dead Engine', act: 'a2', start: 'cold', xp: 200,
   routes: [
     { id: 'contract', kind: 'barter', label: 'Have the depot sign the Concern\'s exclusive for a new board' },
-    { id: 'dark', kind: 'chrome', label: 'Wake the board without its channel, through a grid link or with Kes', requires: { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }] } },
+    { id: 'dark', kind: 'chrome', label: 'Wake the board without its channel, through a grid link or with Kes', requires: { ability: 'chrome_grid_link' } },
     { id: 'spare', kind: 'talk', label: 'Talk the signalwoman out of her last pre-war spare', requires: { skill: 'speech', gte: 45 } },
     { id: 'ashlands', kind: 'survival', label: 'Bring an army board out of a shunter in the Ashlands (B5d)' },
     { id: 'read', kind: 'knowledge', label: 'Read the board and when it died', requires: { skill: 'mechanics', gte: 40 } },
@@ -128,7 +128,7 @@ export const q_rc_engine: QuestDef = {
     },
     leashed: {
       journal: 'Dorcas did not die. Her board is the Concern\'s, and it was switched off from far away the night after the yard sent the Concern\'s first letter back unsigned.',
-      objectives: [{ id: 'run', text: 'Get Dorcas running', done: { flag: 'rc_engine' } }],
+      objectives: [{ id: 'run', text: 'Get Dorcas running: Ida will know where there is a board', done: { flag: 'rc_engine' } }],
       next: [{ if: E('contract'), stage: 'contract' }, { if: E('dark'), stage: 'dark' }, { if: E('spare'), stage: 'spare' }, { if: E('ashlands'), stage: 'ashlands' }],
     },
     contract: { journal: 'Ida signed the Concern\'s exclusive and Whitlock fitted a new board. Dorcas runs, on the Concern\'s board and the Concern\'s terms: twenty years of its freight first on every path.', end: 'done' },
@@ -151,7 +151,7 @@ export const q_rc_east: QuestDef = {
     bolts: {
       journal: 'Gerrit Haas, East Halt\'s old line-keeper, finds the bolts on two joints of the east length backed off every morning, a rail\'s width from coming apart under a train, and tightens them every morning.',
       objectives: [
-        { id: 'who', text: 'Find out who is loosening them', done: { knows: 'rc_east_known' } },
+        { id: 'who', text: 'Find out who is loosening them', at: { map: 'rc_halt_e' }, done: { knows: 'rc_east_known' } },
       ],
       next: [{ if: X('fixed'), stage: 'fixed' }, { if: { knows: 'rc_east_known' }, stage: 'plan' }],
     },
@@ -166,7 +166,7 @@ export const q_rc_east: QuestDef = {
     told: { journal: 'I told the stationmaster. His watch put Imani Wekesa off the Line at dawn. East Halt has thirteen people.', end: 'done' },
     helped: {
       journal: 'I helped Imani loosen the east length. The through comes past East Halt at two.',
-      objectives: [{ id: 'wreck', text: 'The through, at two', done: { flag: 'rc_derailed' } }],
+      objectives: [{ id: 'wreck', text: 'The through, at two', at: { map: 'rc_halt_e' }, done: { flag: 'rc_derailed' } }],
       next: [{ if: { flag: 'rc_derailed' }, stage: 'derailed' }],
     },
     derailed: { journal: 'The Concern\'s through came off the rails on the east length at two in the morning. East Halt strips its cars in a line, and the guild will be stopping there for a season.', end: 'done' },

@@ -1,6 +1,7 @@
 import type { CheckDef, DialogueDef, OptionDef } from '../../engine/dialogue/dialogue';
 import type { Cond, Effect } from '../../engine/world/logic';
 import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } from './rc_line';
+import { LINK } from '../chrome/use';
 
 /**
  * Spindle (B5d): the pickers' camp on the Ashlands' western edge. The weigher and her board, the picking runs onto the glass
@@ -14,7 +15,7 @@ import { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave } f
 export { A, ASH, IN, ILYA, KES, NINE, ODILE, TAMSIN, TOLLS, WREN, bye, leave };
 export const on: OptionDef = { text: '(Go on.)', exit: true };
 export const DAY: Cond = { hour: { from: 6, to: 19 } };
-export const GRID_CHROME: Cond = { any: [{ chrome: 'ch_neural_link' }, { chrome: 'ch_neural_lattice' }] };
+export const GRID_CHROME: Cond = LINK;
 
 // ---------------------------------------------------------------- state
 
@@ -179,8 +180,8 @@ export const d_an_hester: DialogueDef = {
   start: [{ if: { knows: 'an_hester_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A tall woman in a re-dyed army jacket at the school\'s scale, her grey hair cropped to the skull, her forearms tight with old burn scars, reading your boots before your face. "New." Not a question. "I\'m Hester. I weigh. If you go on the glass you put your name on the board first, and you come back and I tick it, and I buy what you bring at a fair weight. If you don\'t come back I don\'t come looking. Nobody does."',
-      again: 'Hester, at the scale.',
+      text: 'A tall woman in a re-dyed army jacket with a weigher\'s pencil behind her ear, her grey hair cropped to the skull, her forearms tight with old burn scars, reading your boots before your face. "New." Not a question. "I\'m Hester. I weigh. If you go on the glass you put your name on the board first, and you come back and I tick it, and I buy what you bring at a fair weight. If you don\'t come back I don\'t come looking. Nobody does."',
+      again: 'Hester, the pencil behind her ear.',
       effects: [{ learn: 'an_hester_met' }, { learn: 'loc_spindle' }],
       interject: [
         { companion: TAMSIN, text: '"Nobody comes looking," Tamsin says, very quietly, after. "She said that like it was the rules for a game."' },
@@ -190,9 +191,9 @@ export const d_an_hester: DialogueDef = {
     },
     hub: {
       text: [
-        { if: KITE_DAY, text: 'Hester at the scale with her hands flat on the table. She does not weigh anything. "The flag\'s up," she says. "He went to the panels at dawn."' },
-        { if: KWESI_DEAD, text: 'Hester at the scale. She weighs what she is given and ticks what she is told and does not look up at anyone she does not have to, and least at you.' },
-        { if: { flag: 'an_kwesi_home' }, text: 'Hester at the scale, and her grandson on a crate by the stove pretending he is not listening. "Name on the board?" she says to you, and almost smiles.' },
+        { if: KITE_DAY, text: 'Hester has glass dust on her cuffs and has not brushed it off. She does not weigh anything. "The flag\'s up," she says. "He went to the panels at dawn."' },
+        { if: KWESI_DEAD, text: 'Hester, her sleeves rolled. She weighs what she is given and ticks what she is told and does not look up at anyone she does not have to, and least at you.' },
+        { if: { flag: 'an_kwesi_home' }, text: 'Hester, and her grandson in the west room pretending he is not listening. "Name on the board?" she says to you, and almost smiles.' },
         { text: '"Weighing, or asking?" Hester does not stop sorting glass.' },
       ],
       again: 'Hester waits.',
@@ -234,7 +235,7 @@ export const d_an_hester: DialogueDef = {
       options: [{ text: 'Something else.', next: 'hub' }],
     },
     out: {
-      text: 'She hears you out. Then she gets up from the scale, which you have not seen her do, and walks to the east room, and you hear her voice through the wall, low, the whole of it said once and not repeated. When she comes back she sits down and picks up a piece of glass. "He\'s going," she says. "He can camp at Kelso\'s gate with his card and see who comes to him there." Then she goes to the board and chalks under the four names, and her hand is steady.',
+      text: 'She hears you out. Then she leaves the scale, which you have not seen her do, and walks to the east room, and you hear her voice through the wall, low, the whole of it said once and not repeated. When she comes back she picks up a piece of glass. "He\'s going," she says. "He can camp at Kelso\'s gate with his card and see who comes to him there." Then she goes to the board and chalks under the four names, and her hand is steady.',
       again: '"He can camp at Kelso\'s gate."',
       options: [{ text: 'Something else.', next: 'hub' }],
     },
@@ -260,7 +261,7 @@ export const d_an_hester: DialogueDef = {
         { text: 'I\'ll think about it.', next: 'hub' },
       ],
     },
-    pumped: { text: 'She has the pump\'s housing open before you have finished speaking, and an hour later the well\'s handle is going up and down under a child\'s hands, and what comes out of the spout is clear. Hester fills a tin cup and drinks it standing, all of it, and then sits down at the scale as if nothing has happened.', again: 'The well, running clear.', options: [{ text: 'Something else.', next: 'hub' }] },
+    pumped: { text: 'She has the pump\'s housing open before you have finished speaking, and an hour later the well\'s handle is going up and down under a child\'s hands, and what comes out of the spout is clear. Hester fills a tin cup and drinks it, all of it, and then goes back to the scale as if nothing has happened.', again: 'The well, running clear.', options: [{ text: 'Something else.', next: 'hub' }] },
   },
 };
 
@@ -271,8 +272,8 @@ export const d_an_kwesi: DialogueDef = {
   start: [{ if: { flag: 'an_kwesi_home' }, node: 'home' }, { if: { knows: 'an_kwesi_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A boy of sixteen on a cot in the west room with a sheet of glass across his knees, scratching on it with a nail. He hides the glass as you come. "Have you been out? Out far? Kelso, or the panels?" He does not wait. "Gran says I can do the edge when I\'m seventeen. The edge is for babies. There\'s nothing on the edge."',
-      again: 'Kwesi, with his sheet of glass.',
+      text: 'A boy of sixteen by a cot in the west room with glass dust on his knees and a bent nail behind his ear. He pushes a sheet of scratched glass under the cot with his foot as you come. "Have you been out? Out far? Kelso, or the panels?" He does not wait. "Gran says I can do the edge when I\'m seventeen. The edge is for babies. There\'s nothing on the edge."',
+      again: 'Kwesi, glass dust on his knees.',
       effects: [{ learn: 'an_kwesi_met' }],
       options: [{ id: 'kwesi.glass', text: 'What are you drawing?', next: 'drawing' }, bye],
     },
@@ -289,9 +290,9 @@ export const d_an_kwesi: DialogueDef = {
     home: {
       text: [
         { if: { flag: 'an_kite', eq: 'shot' }, text: 'Kwesi, with the shaking gone out of him and something else come in instead. "You shot them," he says. "Two. Out of the sky. Nobody does that." He looks east. "Gran says something will have counted."' },
-        { text: 'Kwesi on a crate by the stove, not drawing anything. "He gave me a coin," he says, before you ask. "The clean man. For the turns. How they fly round. I didn\'t know what for." He looks at his hands. "I still don\'t."' },
+        { text: 'Kwesi, not drawing anything. "He gave me a coin," he says, before you ask. "The clean man. For the turns. How they fly round. I didn\'t know what for." He looks at his hands. "I still don\'t."' },
       ],
-      again: 'Kwesi, by the stove.',
+      again: 'Kwesi, by his cot.',
       options: [bye],
     },
   },
@@ -335,14 +336,14 @@ export const d_an_ingmar: DialogueDef = {
     },
     hub: {
       text: [
-        { if: KITE_DAY, text: 'Ingmar at the tower\'s foot with the scope at his eye, pointed south-east at nothing you can see. "Three up," he says. "Over the panels. Working the rows."' },
-        { if: KITES_DOWN, text: 'Ingmar sits at the tower\'s foot with the scope across his knees and nothing to point it at. "Came down one at a time," he says. "Like birds that forgot how. I don\'t know what to do with my days."' },
-        { text: 'Ingmar has the scope on the horizon. "Clear," he says. "For now."' },
+        { if: KITE_DAY, text: 'Ingmar at the tower\'s foot, looking south-east at nothing you can see. "Three up," he says. "Over the panels. Working the rows."' },
+        { if: KITES_DOWN, text: 'Ingmar stands at the tower\'s foot with the scope slung and nothing to point it at. "Came down one at a time," he says. "Like birds that forgot how. I don\'t know what to do with my days."' },
+        { text: 'Ingmar has his eyes on the horizon. "Clear," he says. "For now."' },
       ],
-      again: 'Ingmar, with the scope.',
+      again: 'Ingmar, the scope on his back.',
       options: [
         { id: 'ingmar.kites', text: 'Tell me about the kites.', if: { not: { seen: 'ingmar.ok' } }, next: 'kites' },
-        { id: 'ingmar.east', text: 'Where do they go at dusk?', if: { all: [{ seen: 'ingmar.ok' }, { not: { seen: 'ingmar.east' } }] }, next: 'east' },
+        { id: 'ingmar.east', text: 'Where do they go at dusk?', if: { all: [{ any: [{ seen: 'ingmar.ok' }, { seen: 'ingmar.kites' }] }, { not: { seen: 'ingmar.east' } }] }, next: 'east' },
         { id: 'ingmar.boy', text: 'Can Kwesi be got back?', if: KITE_DAY, next: 'boy' },
         bye,
       ],
@@ -376,8 +377,8 @@ export const d_an_delphine: DialogueDef = {
   start: [{ if: { knows: 'an_delphine_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman in a canvas apron in a scrap shack that smells of vinegar and iodine, washing a picker\'s eyes out with a squeeze bottle. "Arcand. Doctor, near enough." She does not stop. "Show me your hands. Show me your eyes. Iodine before you go out, flush after you come back if you were long in the craters, and don\'t look at the glass at noon. That\'s all the medicine there is, out here."',
-      again: 'Delphine, with the squeeze bottle.',
+      text: 'A woman in a canvas apron in a scrap shack that smells of vinegar and iodine, a squeeze bottle in the apron\'s pocket. "Arcand. Doctor, near enough." She does not ask your name. "Show me your hands. Show me your eyes. Iodine before you go out, flush after you come back if you were long in the craters, and don\'t look at the glass at noon. That\'s all the medicine there is, out here."',
+      again: 'Delphine, the squeeze bottle in her apron.',
       effects: [{ learn: 'an_delphine_met' }],
       options: [{ id: 'delph.go', text: 'Thanks.', next: 'hub' }],
     },
@@ -392,7 +393,7 @@ export const d_an_delphine: DialogueDef = {
       ],
     },
     parveen: {
-      text: '"Glass." She sets the bottle down. "She came back across the apron at Kelso on her hands and knees in the noon light, a mile of it, because her legs had stopped. The palms are healing. The rest of her isn\'t." She looks out of the door to where Parveen sits by the fire. "She won\'t let me dress them any more. Bring her something for them yourself and she might talk to you. I\'m the one who told her they\'d heal, and she\'s angry at me for it."',
+      text: '"Glass." She sets the bottle down. "She came back across the apron at Kelso on her hands and knees in the noon light, a mile of it, because her legs had stopped. The palms are healing. The rest of her isn\'t." She looks out of the door to where Parveen is, by the fire. "She won\'t let me dress them any more. Bring her something for them yourself and she might talk to you. I\'m the one who told her they\'d heal, and she\'s angry at me for it."',
       again: '"Bring her something for them yourself."',
       effects: [{ learn: 'an_parveen_hands' }],
       interject: [{ companion: ASH, text: 'Ash says nothing until you are outside. "Angry at the one who says it\'ll heal." He nods slowly. "That\'s the right person to be angry at. It\'s the only one who\'ll stay."' }],
@@ -416,7 +417,7 @@ export const d_an_radu: DialogueDef = {
   start: [{ if: { knows: 'an_radu_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man with a burned cheek on an upturned bucket in a fenced yard, and lying at his feet, the way a dog lies, a machine: grey plates, four folded legs, one lens. It lifts its head as you come to the fence. He puts a hand on its neck without looking. "Ilie. That\'s Pidge. Don\'t put your hand out; she doesn\'t know hands." He considers you. "She knows feet. Yours are all right."',
+      text: 'A broad man with a burned cheek by an upturned bucket in a fenced yard, and lying at his feet, the way a dog lies, a machine: grey plates, four folded legs, one lens. It lifts its head as you come to the fence. He clicks his tongue at it without looking. "Ilie. That\'s Pidge. Don\'t put your hand out; she doesn\'t know hands." He considers you. "She knows feet. Yours are all right."',
       again: 'Radu, and the hound at his feet.',
       effects: [{ learn: 'an_radu_met' }],
       interject: [
@@ -487,11 +488,11 @@ export const d_an_parveen: DialogueDef = {
   start: [{ if: { knows: 'an_parveen_told' }, node: 'after' }, { if: { knows: 'an_parveen_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman by the fire with her hands held in her lap palms up, the palms glazed and shiny, the fingers curled. She does not look up. "Don\'t," she says. "Whatever you\'re going to ask. Don\'t."',
-      again: 'Parveen, with her palms up.',
+      text: 'A woman by the fire, the palms of her hands glazed and shiny, the fingers curled so that they will not open. She does not look up. "Don\'t," she says. "Whatever you\'re going to ask. Don\'t."',
+      again: 'Parveen, her fingers curled.',
       effects: [{ learn: 'an_parveen_met' }],
       options: [
-        { id: 'parveen.dress', text: '(Kneel and dress her hands.)', check: { skill: 'medicine', dc: 30, mods: [{ if: { knows: 'an_parveen_hands' }, dc: -10, why: 'you know what the glass did' }] }, effects: [{ take: 'c_bandage' }, { trust: { npc: 'npc_an_06', by: 15 } }], if: { item: 'c_bandage' }, next: 'dressed', fail: 'dress_no' },
+        { id: 'parveen.dress', text: '(Kneel and dress her hands.)', check: { skill: 'medicine', dc: 30, mods: [{ if: { knows: 'an_parveen_hands' }, dc: -10, why: 'you know what the glass did' }] }, effects: [{ take: 'c_bandage' }, { set: 'an_parveen_dressed' }, { trust: { npc: 'npc_an_06', by: 15 } }], if: { item: 'c_bandage' }, next: 'dressed', fail: 'dress_no' },
         { id: 'parveen.ask', text: 'I\'m going to Kelso. I\'d rather not die at the door.', check: { skill: 'speech', dc: 40, mods: [{ if: { lead: 'l_an_four' }, dc: -5, why: 'you know the four names' }] }, next: 'told', fail: 'no' },
         bye,
       ],
@@ -500,8 +501,8 @@ export const d_an_parveen: DialogueDef = {
       text: 'Parveen by the fire. "You again."',
       again: 'Parveen waits.',
       options: [
-        { id: 'parveen.dress2', text: '(Kneel and dress her hands.)', if: { all: [{ item: 'c_bandage' }, { not: { trust: { npc: 'npc_an_06', gte: 15 } } }] }, check: { skill: 'medicine', dc: 30, mods: [{ if: { knows: 'an_parveen_hands' }, dc: -10, why: 'you know what the glass did' }] }, effects: [{ take: 'c_bandage' }, { trust: { npc: 'npc_an_06', by: 15 } }], next: 'dressed', fail: 'dress_no' },
-        { id: 'parveen.ask2', text: 'Kelso. The door. What happened?', if: { trust: { npc: 'npc_an_06', gte: 15 } }, next: 'told' },
+        { id: 'parveen.dress2', text: '(Kneel and dress her hands.)', if: { all: [{ item: 'c_bandage' }, { not: { trust: { npc: 'npc_an_06', gte: 15 } } }, { not: { flag: 'an_parveen_dressed' } }] }, check: { skill: 'medicine', dc: 30, mods: [{ if: { knows: 'an_parveen_hands' }, dc: -10, why: 'you know what the glass did' }] }, effects: [{ take: 'c_bandage' }, { set: 'an_parveen_dressed' }, { trust: { npc: 'npc_an_06', by: 15 } }], next: 'dressed', fail: 'dress_no' },
+        { id: 'parveen.ask2', text: 'Kelso. The door. What happened?', if: { all: [{ trust: { npc: 'npc_an_06', gte: 15 } }, { not: { knows: 'an_parveen_told' } }] }, next: 'told' },
         bye,
       ],
     },
@@ -510,7 +511,7 @@ export const d_an_parveen: DialogueDef = {
     dressed: {
       text: 'You clean the glazed skin and lay the dressing on loose, the way it has to go on a burn that has to breathe, and she watches your hands the whole time. When you have done she flexes the fingers an inch. "Delphine does it tight," she says. "She thinks I\'ll pick at it. I would." She breathes out. "Ask, then."',
       again: '"Ask, then."',
-      options: [{ id: 'parveen.dressed.ask', text: 'Kelso. The door. What happened?', next: 'told' }],
+      options: [{ id: 'parveen.dressed.ask', text: 'Kelso. The door. What happened?', if: { not: { knows: 'an_parveen_told' } }, next: 'told' }, { text: '(Let her have her hands back.)', exit: true }],
     },
     told: {
       text: '"Matei found a way across. By day, past the three in the shade, the long way round the craters, quiet. We were at the blockhouse by noon." She is looking at the fire. "The clean man gave him a card. White, with copper. He said hold it to the door and the door would know him. Matei held it to the door." Her fingers curl. "The door didn\'t open. The three got up. All at once, like they\'d been called to supper. Matei still had the card in his hand when they reached him." She looks at you at last. "Don\'t hold it to the door. Whatever he tells you."',
@@ -541,7 +542,7 @@ export const d_an_sorlie: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: { flag: 'an_sorlie', eq: 'out' }, text: 'A man in a clean field coat on a folding stool at Kelso\'s gate, a tarp rigged against the sun, a rifle-carrier beside him, his boots shined. "Ah. Spindle\'s envoy." He is not offended; he is never offended. "Sorlie. Contractor. The weigher has strong views. I respect a strong view. I am still here."' },
+        { if: { flag: 'an_sorlie', eq: 'out' }, text: 'A man in a clean field coat at Kelso\'s gate, a tarp rigged against the sun, a rifle-carrier beside him, his boots shined. "Ah. Spindle\'s envoy." He is not offended; he is never offended. "Sorlie. Contractor. The weigher has strong views. I respect a strong view. I am still here."' },
         { text: 'A man at a clean desk in the school\'s east room with a field case open in front of him and a rifle-carrier at the door. His coat is the Skirts\' cut but nobody in the Skirts has a coat that clean. "Sorlie. Contractor." He offers his hand and takes it back when you do not, without any feeling. "I have a board recovery at Kelso and no guide. Three hundred Tolls on delivery."' },
       ],
       again: 'Sorlie, courteous.',
@@ -612,7 +613,7 @@ export const d_an_sorlie: DialogueDef = {
       ],
     },
     fight: {
-      text: 'He does not stand up. His man in the door does. "I would rather not," Sorlie says. "It would be costed to the contract, and to you." He waits, his hands flat on the desk, as polite as a man ordering lunch.',
+      text: 'He does not move. His man in the door does. "I would rather not," Sorlie says. "It would be costed to the contract, and to you." He waits, his hands flat on the desk, as polite as a man ordering lunch.',
       again: '"I would rather not."',
       options: [
         { id: 'sorlie.fight.go', text: '(Draw.)', effects: [{ set: 'an_sorlie_fight' }, { set: 'an_sorlie', value: 'dead' }, { rep: { faction: 'concern', respect: -15, fear: 5 } }, { set: 'an_concern_marked' }, A(ILYA, 2), A(ASH, -5), A(NINE, -3),
@@ -641,7 +642,7 @@ export const d_an_sorlie_desk: DialogueDef = {
 
 export const d_an_hired: DialogueDef = {
   id: 'd_an_hired', owner: 'npc_an_g1', start: [{ node: 'look' }],
-  nodes: { look: { text: 'A Skirts man on a contractor\'s wage, carbine across his chest and the Concern\'s closed eye stitched small on his cuff. "Mr Sorlie does the talking."', again: '"Mr Sorlie does the talking."', options: [leave] } },
+  nodes: { look: { text: 'A Skirts man on a contractor\'s wage, a carbine slung and the Concern\'s closed eye stitched small on his cuff. "Mr Sorlie does the talking."', again: '"Mr Sorlie does the talking."', options: [leave] } },
 };
 
 // ---------------------------------------------------------------- the camp
@@ -656,7 +657,7 @@ export const d_an_bunk: DialogueDef = {
       ],
       again: 'The room to let.',
       options: [
-        { id: 'bunk.rent', text: '(Take the room. 25 Tolls.)', if: { all: [{ not: { flag: 'an_bunk_rented' } }, TOLLS(25)] }, effects: [{ take: 'tolls', count: 25 }, { set: 'an_bunk_rented' }], next: 'rented' },
+        { id: 'spindle.bunk.rent', text: '(Take the room. 25 Tolls.)', if: { all: [{ not: { flag: 'an_bunk_rented' } }, TOLLS(25)] }, effects: [{ take: 'tolls', count: 25 }, { set: 'an_bunk_rented' }], next: 'rented' },
         { id: 'bunk.rest', text: '(Rest, mend, write.)', if: { flag: 'an_bunk_rented' }, effects: [{ event: 'camp' }], exit: true, repeat: true },
         leave,
       ],
@@ -676,7 +677,7 @@ export const d_an_tower: DialogueDef = {
     look: {
       text: 'The last tower of a pre-war wind farm: a grey steel pin a hundred feet high, its nacelle at the top with no blades on it, a ladder up its inside behind a hatch. A plate at its foot: MARCH GRID — TURBINE 31 — DECOMMISSIONED. The rest of the farm is stumps in the glass, east, as far as you can see.',
       again: 'Turbine 31, bladeless.',
-      options: [{ id: 'tower.climb', text: '(Climb to the nacelle and look east.)', check: { attr: 'grit', dc: 6 }, effects: [{ time: 40 }, { learn: 'loc_lm_ash_01' }, { learn: 'loc_lm_ash_02' }], next: 'top', fail: 'top_no' }, leave],
+      options: [{ id: 'spindle.tower.climb', text: '(Climb to the nacelle and look east.)', check: { attr: 'grit', dc: 6 }, effects: [{ time: 40 }, { learn: 'loc_lm_ash_01' }, { learn: 'loc_lm_ash_02' }], next: 'top', fail: 'top_no' }, leave],
     },
     top: { text: 'A long climb inside a steel tube that hums with wind, and then the nacelle: a tin room on a pin over the world. East, the glass, white to the horizon, and on it a dark grid that is Kelso\'s apron and a shimmer that is Pemberton\'s panels, and beyond both a black ridge like a saddle. Over the ridge, specks, turning.', again: 'The glass, from the nacelle.', options: [leave] },
     top_no: { text: 'Halfway up, the tube sways, and your hands decide for you. You come down. Ingmar does not laugh, which is worse.', again: 'The tube sways.', options: [leave] },
@@ -707,7 +708,7 @@ export const d_an_well: DialogueDef = {
         { text: 'Spindle\'s well: a pre-war pump on a cracked board that grinds as the handle goes, and a still beside it to boil what comes up, because what comes up tastes of metal.' },
       ],
       again: 'Spindle\'s well.',
-      options: [{ id: 'well.drink', text: '(Fill a bottle.)', effects: [{ give: 'c_water', count: 1 }, { time: 10 }], if: { flag: 'an_well_clean' }, exit: true, repeat: true }, leave],
+      options: [{ id: 'well.drink', text: '(Fill a bottle.)', effects: [{ give: 'c_water', count: 1 }, { time: 10 }], if: { all: [{ flag: 'an_well_clean' }, { not: { item: 'c_water', count: 3 } }] }, exit: true, repeat: true }, leave],
     },
   },
 };

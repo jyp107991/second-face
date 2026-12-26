@@ -9,6 +9,8 @@ tents and fires. The road in comes from the south (Shale); a track leaves north-
 import json, os, re
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+# the raid on Tollhouse 9 agreed and not yet run (nor made idle by a stamped pass): Vasha and her Dogs wait by the wall, not at the camp
+RAID_ON = {'all': [{'flag': 'rd_raid_agreed'}, {'not': {'flag': 'th_raided'}}, {'not': {'flag': 'th_passed'}}, {'not': {'flag': 'a2_spire_done'}}]}
 W, H = 60, 46
 
 
@@ -17,6 +19,11 @@ def ts(obj):
     s = re.sub(r'"([A-Za-z_][A-Za-z0-9_]*)":', r'\1:', s)
     s = re.sub(r'"hex:(0x[0-9a-fA-F]+)"', r'\1', s)
     return s
+
+
+def watch(post, does, way, bed):
+    """The night's watch: up from the afternoon to the morning (their day's post, then a way in), asleep between."""
+    return [{'from': 14, 'to': 22, 'spot': post, 'activity': does}, {'from': 22, 'to': 6, 'spot': way, 'activity': 'patrol'}, {'from': 6, 'to': 14, 'spot': bed, 'activity': 'sleep'}]
 
 
 g = [['.'] * W for _ in range(H)]
@@ -122,8 +129,8 @@ overpass = {
         {'id': 'cage', 'x': 34, 'y': 23, 'facing': 2},
     ],
     'exits': [
-        {'x': 27, 'y': 44, 'w': 5, 'h': 1, 'to': {'worldMap': True}, 'label': 'The road south'},
-        {'x': 58, 'y': 20, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track north-east'},
+        {'x': 27, 'y': 44, 'w': 5, 'h': 1, 'to': {'worldMap': True}, 'label': 'The track to Shale'},
+        {'x': 58, 'y': 20, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track up to the highway'},
     ],
     'talk': {
         'water_tank': {'dialogue': 'd_rd_tank', 'name': 'The water tank'},
@@ -141,22 +148,30 @@ overpass = {
     'spots': {
         'hall': {'x': 25, 'y': 20}, 'hall_door': {'x': 25, 'y': 24}, 'hall_cot': {'x': 22, 'y': 18},
         'vasha': {'x': 33, 'y': 20}, 'vasha_fire': {'x': 37, 'y': 21},
-        'lookout': {'x': 29, 'y': 34}, 'lookout_b': {'x': 13, 'y': 11}, 'gate': {'x': 29, 'y': 36},
+        'lookout': {'x': 29, 'y': 34}, 'lookout_b': {'x': 13, 'y': 11}, 'gate': {'x': 29, 'y': 36}, 'track': {'x': 54, 'y': 22},
         'pens': {'x': 11, 'y': 26}, 'pens_b': {'x': 21, 'y': 27}, 'bench': {'x': 43, 'y': 19}, 'tank': {'x': 49, 'y': 26},
         'fire_a': {'x': 26, 'y': 28}, 'fire_b': {'x': 13, 'y': 21}, 'fire_c': {'x': 35, 'y': 6}, 'tent_a': {'x': 11, 'y': 6}, 'tent_b': {'x': 23, 'y': 6}, 'tent_c': {'x': 41, 'y': 6},
         'cage': {'x': 34, 'y': 25},
     },
     'npcs': [
         {'def': 'npc_rd_01', 'x': 25, 'y': 20, 'facing': 2},
-        # Vasha goes to the city when the season closes there (B3.12: the Bridgeward booth); Wren is nowhere once she has hanged
-        {'def': 'npc_rd_02', 'x': 33, 'y': 20, 'facing': 3, 'if': {'not': {'flag': 'a2_spire_done'}}},
-        {'def': 'npc_rd_03', 'x': 29, 'y': 34, 'facing': 2, 'if': {'all': [{'not': {'inParty': 'npc_rd_03'}}, {'not': {'flag': 'wren_hanged'}}]}},
+        # the night somebody is expected in his hall he sits up for them, the lamp lit, instead of going to the cot
+        {'def': 'npc_rd_01', 'id': 'npc_rd_01_late', 'x': 25, 'y': 20, 'facing': 2, 'schedule': [], 'if': {'all': [{'flag': 'vasha_coup_agreed', 'eq': True}, {'hour': {'from': 22, 'to': 5}}]}},
+        # Vasha goes to the city when the season closes there (B3.12: the Bridgeward booth), and is at Shale's wells while the
+        # tithe is unanswered; Wren is nowhere once she has hanged
+        {'def': 'npc_rd_02', 'x': 33, 'y': 20, 'facing': 3, 'if': {'all': [{'not': {'flag': 'a2_spire_done'}}, {'not': RAID_ON}, {'not': {'all': [{'flag': 'tribute_day'}, {'not': {'flag': 'tribute_resolved'}}]}}]}},
+        {'def': 'npc_rd_03', 'x': 29, 'y': 34, 'facing': 2, 'if': {'all': [{'not': {'inParty': 'npc_rd_03'}}, {'not': {'flag': 'wren_hanged'}},
+         {'not': {'all': [{'flag': 'a3_summoned'}, {'flag': 'wren_joined'}, {'not': {'flag': 'wren_left'}}]}}]}},  # with the others at the Spire's close
         {'def': 'npc_rd_05', 'x': 11, 'y': 26, 'facing': 1},
         {'def': 'npc_rd_06', 'x': 29, 'y': 36, 'facing': 2},
         {'def': 'npc_rd_07', 'x': 43, 'y': 19, 'facing': 2},
         {'def': 'npc_sh_07', 'x': 34, 'y': 25, 'facing': 2, 'if': {'not': {'flag': 'teo_freed'}}},
-        {'def': 'npc_rd_g1', 'x': 49, 'y': 26, 'facing': 3}, {'def': 'npc_rd_g2', 'x': 26, 'y': 28, 'facing': 0}, {'def': 'npc_rd_g3', 'x': 13, 'y': 21, 'facing': 1},
-        {'def': 'npc_rd_g4', 'x': 35, 'y': 6, 'facing': 2}, {'def': 'npc_rd_g5', 'x': 13, 'y': 11, 'facing': 2}, {'def': 'npc_rd_g6', 'x': 23, 'y': 6, 'facing': 2},
+        {'def': 'npc_rd_g1', 'x': 49, 'y': 26, 'facing': 3}, {'def': 'npc_rd_g2', 'x': 26, 'y': 28, 'facing': 0, 'if': {'not': RAID_ON}},
+        # two keep the watch at night, one at each way in (a camp of enemies is never all asleep)
+        {'def': 'npc_rd_g3', 'x': 13, 'y': 21, 'facing': 1, 'schedule': watch('fire_b', 'idle', 'track', 'tent_b')},
+        # Act 3: a Dog with a wedding coat to let out (side quest q_a3_table), until she has gone up the Line
+        {'def': 'npc_sq_26', 'x': 21, 'y': 27, 'facing': 1, 'if': {'all': [{'flag': 'a3_open'}, {'not': {'dead': 'npc_rd_05'}}, {'not': {'flag': 'a3_table', 'eq': 'away'}}]}},
+        {'def': 'npc_rd_g4', 'x': 35, 'y': 6, 'facing': 2, 'if': {'not': RAID_ON}}, {'def': 'npc_rd_g5', 'x': 13, 'y': 11, 'facing': 2, 'schedule': watch('lookout_b', 'patrol', 'gate', 'tent_a')}, {'def': 'npc_rd_g6', 'x': 23, 'y': 6, 'facing': 2, 'if': {'not': RAID_ON}},
     ],
     'triggers': [
         {'id': 'gate', 'x': 26, 'y': 36, 'w': 7, 'h': 2, 'if': {'not': {'flag': 'rd_admitted'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_rd_gate', 'name': 'The gate'}}]},
@@ -164,7 +179,7 @@ overpass = {
         {'id': 'water', 'x': 47, 'y': 24, 'w': 7, 'h': 6, 'text': 'Shale\'s water, in a tank with Shale\'s name still stencilled on it.', 'effects': [{'learn': 'seen_stolen_water'}]},
     ],
     'extras': [
-        {'count': 5, 'roles': ['raider', 'raider', 'street'], 'life': 'hard', 'team': 'rustdogs', 'faction': 'rust_dogs', 'hostileIf': {'flag': 'rustdogs_hostile'}, 'area': {'x': 20, 'y': 17, 'w': 22, 'h': 10}},
+        {'count': 5, 'roles': ['raider', 'raider', 'street'], 'life': 'hard', 'team': 'rustdogs', 'faction': 'rust_dogs', 'hostileIf': {'flag': 'rustdogs_hostile'}, 'area': {'x': 20, 'y': 17, 'w': 22, 'h': 10}, 'barks': ['Keep that fire low.', "Who's on the rail?", "That's my blanket. That is mine.", "That's an engine. No. No, it isn't.", "Beans. It's always beans."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xb8a284', 'fogDensity': 0.02, 'dust': 0.9, 'grade': 0.75, 'mood': 'grim', 'sound': 'wind'},
 }

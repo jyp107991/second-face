@@ -331,7 +331,8 @@ export const md_crown: MapDef = {
       kind: "shelf",
       x: 44,
       y: 4,
-      rot: 3
+      rot: 3,
+      id: "cr_shelf"
     },
     {
       kind: "planter",
@@ -471,7 +472,8 @@ export const md_crown: MapDef = {
     {
       kind: "crate",
       x: 46,
-      y: 39
+      y: 39,
+      id: "cr_wine"
     },
     {
       kind: "crate",
@@ -481,7 +483,8 @@ export const md_crown: MapDef = {
     {
       kind: "barrel",
       x: 58,
-      y: 33
+      y: 33,
+      id: "cr_barrel"
     },
     {
       kind: "machine",
@@ -786,6 +789,40 @@ export const md_crown: MapDef = {
       ],
       tolls: 25,
       lock: 30
+    },
+    cr_wine: {
+      name: "Wine Crate",
+      items: [
+        [
+          "c_stillwater",
+          5
+        ]
+      ],
+      lock: 35
+    },
+    cr_shelf: {
+      name: "Shelf of Favours",
+      items: [
+        [
+          "r_velvet",
+          1
+        ],
+        [
+          "c_kick",
+          2
+        ]
+      ],
+      tolls: 210,
+      lock: 50
+    },
+    cr_barrel: {
+      name: "Kitchen Barrel",
+      items: [
+        [
+          "c_fruit",
+          6
+        ]
+      ]
     }
   },
   spots: {
@@ -1009,6 +1046,11 @@ export const md_crown: MapDef = {
           },
           {
             not: {
+              flag: "cr_chair"
+            }
+          },
+          {
+            not: {
               all: [
                 {
                   flag: "a3_summoned"
@@ -1165,17 +1207,17 @@ export const md_crown: MapDef = {
             }
           },
           {
-            dead: "npc_cr_w1"
+            out: "npc_cr_w1"
           },
           {
-            dead: "npc_cr_w2"
+            out: "npc_cr_w2"
           },
           {
-            dead: "npc_cr_08"
+            out: "npc_cr_08"
           }
         ]
       },
-      text: "Through the gate over three wardens. Somewhere a bell has started that is not for dinner, and the people on the promenade are going indoors the way birds go off a field.",
+      text: "Through the gate past three wardens who could not hold it. Somewhere a bell has started that is not for dinner, and the people on the promenade are going indoors the way birds go off a field.",
       effects: [
         {
           set: "cr_entry",
@@ -1204,7 +1246,7 @@ export const md_crown: MapDef = {
         {
           decision: {
             id: "cr_forced",
-            text: "You went into the Crown over its wardens."
+            text: "I went into the Crown over its wardens."
           }
         },
         {
@@ -1312,10 +1354,11 @@ export const md_crown: MapDef = {
         "parapet_lean"
       ],
       barks: [
-        "Vane's season. Everyone says so, so it must be.",
-        "The near end. Have you heard? The near end of a bridge.",
-        "The Concern sent a man. The Concern never sends a man.",
-        "I don't go down. Fenwick goes down. Look what it did to him."
+        "Is that a new face? How brave.",
+        "One doesn't go down.",
+        "Vane's season. Everybody says so.",
+        "You can hardly smell it today.",
+        "Don't lean, darling. It's a long way."
       ]
     },
     {
@@ -1337,9 +1380,11 @@ export const md_crown: MapDef = {
         "hall_sit"
       ],
       barks: [
-        "The Chair, tonight. They say the file already knows.",
-        "Honora won't duel. Honora buys.",
-        "Smile. The lens likes a smile."
+        "Smile. The lens likes a smile.",
+        "Who let that in?",
+        "I voted for lunch.",
+        "Honora doesn't duel. Honora buys.",
+        "Is it starting? Has it started?"
       ]
     },
     {
@@ -1359,9 +1404,10 @@ export const md_crown: MapDef = {
         "kitchen_work"
       ],
       barks: [
-        "Forty covers. Forty! For people who don't eat.",
-        "Down by the lift at four, or walk.",
-        "Don't look at them. They don't look at you."
+        "Forty covers! For people who don't eat.",
+        "Behind you! Hot!",
+        "They sent it back. It was perfect.",
+        "Don't look up. They hate it."
       ]
     },
     {
@@ -1381,8 +1427,10 @@ export const md_crown: MapDef = {
         "garden_sit"
       ],
       barks: [
-        "Green all the way through. It's the water. They have the water.",
-        "Mind the beds."
+        "Mind the beds.",
+        "Green all the way through.",
+        "More water than I've had all week.",
+        "He's picked one. He's thrown it down."
       ]
     }
   ],

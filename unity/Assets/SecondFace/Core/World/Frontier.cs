@@ -84,13 +84,29 @@ namespace SecondFace.Core.World
             return null;
         }
 
-        /// <summary>Resolve due events. Each resolves once: world.events[id] = happened | prevented.</summary>
-        public static List<string> RunWorldEvents(GameState g, IReadOnlyDictionary<string, WorldEventDef> events, ILogicHost host = null)
+        /// <summary>What a few leads laid side by side come to: nothing; a part of something, the rest of it still to be found; or the whole.</summary>
+        public enum Fit { None, Part, Whole }
+
+        /// <summary>What of the leads one has adds up already, and has not been put together yet.</summary>
+        public static IEnumerable<ConclusionDef> Ripe(GameState g, IReadOnlyDictionary<string, ConclusionDef> conclusions) =>
+            conclusions == null ? Enumerable.Empty<ConclusionDef>() : conclusions.Values.Where(c => !g.World.Conclusions.Contains(c.Id) && c.From.All(g.World.Leads.Contains));
+
+        /// <summary>Lays the leads picked out side by side (<see cref="TryConclude"/>: ten minutes, whatever comes of it), and says how near it was.</summary>
+        public static Fit PutTogether(GameState g, ICollection<string> picked, IReadOnlyDictionary<string, ConclusionDef> conclusions, out ConclusionDef made, ILogicHost host = null)
+        {
+            made = TryConclude(g, picked, conclusions, host);
+            if (made != null) return Fit.Whole;
+            return picked.Count > 0 && conclusions.Values.Any(c => !g.World.Conclusions.Contains(c.Id) && picked.Count < c.From.Count && picked.All(c.From.Contains)) ? Fit.Part : Fit.None;
+        }
+
+        /// <summary>Resolve due events. Each resolves once: world.events[id] = happened | prevented. All of them, or only those of the
+        /// place the player is in (<paramref name="places"/> true), or only those that are no place's (false: the player is on the road).</summary>
+        public static List<string> RunWorldEvents(GameState g, IReadOnlyDictionary<string, WorldEventDef> events, ILogicHost host = null, bool? places = null)
         {
             var fired = new List<string>();
             foreach (var e in events.Values)
             {
-                if (g.World.Events.ContainsKey(e.Id)) continue;
+                if (g.World.Events.ContainsKey(e.Id) || places != null && places != (e.At.Where != null)) continue;
                 if (e.ArmedIf != null && !Logic.Test(e.ArmedIf, g)) continue;
                 double due;
                 if (e.At.Day != null) due = (e.At.Day.Value - 1) * 1440 + (e.At.Hour ?? 0) * 60;
@@ -103,7 +119,7 @@ namespace SecondFace.Core.World
                     double dayStart = Math.Floor(armed / 1440) * 1440;
                     due = dayStart + (e.At.Hour ?? 0) * 60;
                     if (due <= armed) due += 1440;
-                    if (e.At.Where != null && g.LocationId != e.At.Where) continue;
+                    if (e.At.Where != null && !Here.Is(g, e.At.Where)) continue;
                 }
                 if (g.Minutes < due) continue;
                 bool prevented = e.PreventedIf != null && Logic.Test(e.PreventedIf, g);

@@ -108,7 +108,8 @@ export const hc_works: MapDef = {
       kind: "shelf",
       x: 45,
       y: 18,
-      rot: 3
+      rot: 3,
+      id: "hc_wk_shelf"
     },
     {
       kind: "machine",
@@ -530,10 +531,10 @@ export const hc_works: MapDef = {
         "line_pair_b"
       ],
       barks: [
-        "Yield on line three is down a point. Again.",
-        "Ninety years and she still holds a tolerance.",
-        "Don't go near the core door. Nobody goes near the core door.",
-        "The keeper's been in that chair since my mother was on the line."
+        "Down a point. Again.",
+        "She still holds a tolerance.",
+        "Nobody goes near that door.",
+        "Was that a click?"
       ]
     }
   ],
@@ -549,5 +550,25 @@ export const hc_works: MapDef = {
     grade: 0.3,
     mood: "grim",
     sound: "hum"
+  },
+  containers: {
+    hc_wk_shelf: {
+      name: "Controller Shelf",
+      items: [
+        [
+          "j_controller",
+          3
+        ],
+        [
+          "j_electronics",
+          6
+        ],
+        [
+          "u_powercell",
+          2
+        ]
+      ],
+      lock: 65
+    }
   }
 };

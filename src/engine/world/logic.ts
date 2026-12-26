@@ -5,7 +5,7 @@ import { attr, addXp, hasFlag, skill } from '../stats/sheet';
 import type { AttributeId, SkillId } from '../stats/rules';
 import { clamp100, relation, rep, type Memory } from './world';
 import { addNews, heard, standing } from './frontier';
-import { enlist, expel, factionDefs, isMember, setRank, syncMembership, type MembershipStatus } from './factions';
+import { enlist, expel, factionDefs, hasAccess, isMember, setRank, syncMembership, type MembershipStatus } from './factions';
 
 /**
  * Conditions and effects: the shared data language of dialogue, quests and triggers.
@@ -31,6 +31,8 @@ export type Cond =
   | { pronouns: 'he' | 'she' | 'they' }
   | { seen: string }
   | { dead: string }
+  /** Out of it: dead, or alive and beaten, given up or got away (Unity). What waits on a fight being over asks this. */
+  | { out: string }
   | { hour: { from: number; to: number } }
   | { lead: string }
   | { concluded: string }
@@ -43,6 +45,8 @@ export type Cond =
   | { drift: { gte?: number; lte?: number } }
   /** Live member of a faction (at `rank` or higher); or a past member with the given status. */
   | { member: string; rank?: string; status?: MembershipStatus }
+  /** A store, a bed or a gate that a rank in some faction opens (`RankDef.access`; a cover opens them too). */
+  | { access: string }
   /** The player is on this map right now. */
   | { at: string }
   /** The item worn on the body (a disguise, the Velvet's evening clothes). */
@@ -67,6 +71,8 @@ export type Effect =
   | { after: { minutes: number; id: string; effects: Effect[] } }
   | { join: string } | { leave: string }
   | { time: number }
+  /** What a use of an implant puts on the body (off it, with a minus), within 0 to 100. */
+  | { drift: number }
   /** Time passes until the next time the clock shows this hour (0-23): a night's watch, a sleep to dawn. */
   | { until: number }
   | { event: string; data?: unknown }
@@ -131,6 +137,7 @@ export function test(c: Cond | undefined, g: GameState): boolean {
   if ('pronouns' in c) return g.pc.pronouns === c.pronouns;
   if ('seen' in c) return !!w.seen[c.seen];
   // NPC state is keyed by map ("shale/npc_sh_02"); a bare id matches on any map.
+  if ('out' in c) return Object.entries(g.npcs).some(([k, v]) => (k === c.out || k.endsWith('/' + c.out)) && (!!v.dead || !!v.yielded));
   if ('dead' in c) return Object.entries(g.npcs).some(([k, v]) => (k === c.dead || k.endsWith('/' + c.dead)) && !!v.dead);
   if ('hour' in c) { const h = (g.minutes % 1440) / 60; return c.hour.from <= c.hour.to ? h >= c.hour.from && h < c.hour.to : h >= c.hour.from || h < c.hour.to; }
   if ('lead' in c) return !!w.leads[c.lead];
@@ -148,6 +155,7 @@ export function test(c: Cond | undefined, g: GameState): boolean {
     if (c.status && c.status !== 'member') return w.membership[c.member]?.status === c.status;
     return isMember(g, factionDefs(), c.member, c.rank);
   }
+  if ('access' in c) return hasAccess(g, factionDefs(), c.access);
   return false;
 }
 
@@ -182,12 +190,13 @@ export function apply(effects: Effect[] | undefined, g: GameState, host: LogicHo
     else if ('join' in e) { if (!w.party.includes(e.join)) w.party.push(e.join); }
     else if ('leave' in e) w.party = w.party.filter((p) => p !== e.leave);
     else if ('time' in e) g.minutes += e.time;
+    else if ('drift' in e) g.pc.sheet.drift = Math.max(0, Math.min(100, (g.pc.sheet.drift ?? 0) + e.drift));
     else if ('until' in e) { const at = ((e.until * 60 - (g.minutes % 1440)) % 1440 + 1440) % 1440; g.minutes += at === 0 ? 1440 : at; }
     else if ('event' in e) host.event?.(e.event, e.data);
     else if ('enlist' in e) {
       const defs = factionDefs();
       for (const out of enlist(g, defs, e.enlist, { rank: e.rank, cover: e.cover })) {
-        w.decisions.push({ id: `expelled_${out}_for_${e.enlist}`, text: `Joining ${defs[e.enlist].name} cost you your place with ${defs[out].name}.`, minutes: g.minutes });
+        w.decisions.push({ id: `expelled_${out}_for_${e.enlist}`, text: `Joining ${defs[e.enlist].name} cost me my place with ${defs[out].name}.`, minutes: g.minutes });
       }
       syncMembership(g, defs);
     } else if ('promote' in e) { setRank(g, factionDefs(), e.promote.faction, e.promote.rank); syncMembership(g, factionDefs()); }

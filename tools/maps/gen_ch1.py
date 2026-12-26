@@ -131,9 +131,10 @@ cistern9 = {
         {'id': 'from_shaft', 'x': 42, 'y': 28, 'facing': 3},
     ],
     'exits': [
-        {'x': 5, 'y': 1, 'w': 3, 'h': 1, 'to': {'location': 'c9_mouth', 'spawn': 'door'}, 'label': 'The great door',
+        {'x': 5, 'y': 1, 'w': 3, 'h': 1, 'to': {'location': 'c9_mouth', 'spawn': 'door'}, 'label': 'The great door', 'kind': 'door',
          'if': {'flag': 'c9_door_open'}, 'effects': [{'set': 'c9_left'}]},
         {'x': 43, 'y': 29, 'to': {'location': 'c9_mouth', 'spawn': 'shaft'}, 'label': 'The pump run',
+         'kind': 'hatch', 'shut': 'The hatch is dogged down, and the wheel has not turned in years.',
          'if': {'flag': 'c9_shaft_open'}, 'effects': [{'set': 'c9_left'}, {'set': 'c9_left_by_shaft'}]},
     ],
     'talk': {
@@ -170,7 +171,7 @@ cistern9 = {
     'npcs': [
         {'def': 'npc_c9_02', 'x': 5, 'y': 15, 'facing': 1},
         {'def': 'npc_c9_01', 'x': 18, 'y': 16, 'facing': 0},
-        {'def': 'npc_c9_03', 'x': 34, 'y': 4, 'facing': 2},
+        {'def': 'npc_c9_03', 'x': 34, 'y': 4, 'facing': 2, 'if': {'not': {'any': [{'knows': 'tamsin_replied'}, {'flag': 'tam_out'}]}}},
         {'def': 'npc_c9_04', 'x': 18, 'y': 3, 'facing': 0},
         {'def': 'npc_c9_06', 'x': 7, 'y': 26, 'facing': 1},
         {'def': 'npc_c9_r1', 'x': 40, 'y': 5, 'facing': 2},
@@ -288,14 +289,18 @@ cistern9['talk'].update({
     'hatch_lift': {'dialogue': 'd_a3_lift', 'name': 'The tray lift'},
 })
 cistern9['exits'] += [
-    {'x': 5, 'y': 1, 'w': 3, 'h': 1, 'to': {'location': 'c9_mouth', 'spawn': 'door'}, 'label': 'The apron',
-     'if': {'all': [{'flag': 'a3_door_cycled'}, {'not': {'flag': 'c9_door_open'}}]}},
+    {'x': 5, 'y': 1, 'w': 3, 'h': 1, 'to': {'location': 'c9_mouth', 'spawn': 'door'}, 'label': 'The apron', 'kind': 'door',
+     # (whoever opened it: turned from outside until it is sealed again, or opened by how things were settled)
+     'if': {'all': [{'any': [{'all': [{'flag': 'a3_door_cycled'}, {'not': {'flag': 'a3_c9', 'eq': 'sealed'}}]},
+                             {'flag': 'a3_c9', 'eq': 'opened'}, {'flag': 'a3_c9', 'eq': 'relocated'}]},
+                    {'not': {'flag': 'c9_door_open'}}]}},
     {'x': 43, 'y': 29, 'to': {'location': 'c9_mouth', 'spawn': 'shaft'}, 'label': 'The pump run',
+     'kind': 'hatch', 'shut': 'The hatch is dogged down, and the wheel has not turned in years.',
      'if': {'all': [{'flag': 'a3_shaft_open'}, {'not': {'flag': 'c9_shaft_open'}}]}},
 ]
 for t_ in cistern9['triggers']:
     if t_['id'] == 'hall_first':
-        t_['if'] = {'not': {'flag': 'a3_door_cycled'}}
+        t_['if'] = {'not': {'any': [{'flag': 'a3_door_cycled'}, {'flag': 'a3_c9'}]}}
 cistern9['triggers'].append({'id': 'a3_faces', 'x': 1, 'y': 1, 'w': 44, 'h': 29, 'if': {'all': [A3, {'flag': 'a3_inside'}, {'not': {'flag': 'a3_faces'}}]},
                              'effects': [{'event': 'dialogue', 'data': {'tree': 'd_a3_faces', 'name': 'Cistern 9'}}]})
 _cl = rows(g)

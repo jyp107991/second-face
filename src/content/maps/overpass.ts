@@ -526,7 +526,7 @@ export const overpass: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The road south"
+      label: "The track to Shale"
     },
     {
       x: 58,
@@ -536,7 +536,7 @@ export const overpass: MapDef = {
       to: {
         worldMap: true
       },
-      label: "The track north-east"
+      label: "The track up to the highway"
     }
   ],
   talk: {
@@ -658,6 +658,10 @@ export const overpass: MapDef = {
       x: 29,
       y: 36
     },
+    track: {
+      x: 54,
+      y: 22
+    },
     pens: {
       x: 11,
       y: 26
@@ -711,14 +715,78 @@ export const overpass: MapDef = {
       facing: 2
     },
     {
+      def: "npc_rd_01",
+      id: "npc_rd_01_late",
+      x: 25,
+      y: 20,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "vasha_coup_agreed",
+            eq: true
+          },
+          {
+            hour: {
+              from: 22,
+              to: 5
+            }
+          }
+        ]
+      }
+    },
+    {
       def: "npc_rd_02",
       x: 33,
       y: 20,
       facing: 3,
       if: {
-        not: {
-          flag: "a2_spire_done"
-        }
+        all: [
+          {
+            not: {
+              flag: "a2_spire_done"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "rd_raid_agreed"
+                },
+                {
+                  not: {
+                    flag: "th_raided"
+                  }
+                },
+                {
+                  not: {
+                    flag: "th_passed"
+                  }
+                },
+                {
+                  not: {
+                    flag: "a2_spire_done"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "tribute_day"
+                },
+                {
+                  not: {
+                    flag: "tribute_resolved"
+                  }
+                }
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -736,6 +804,23 @@ export const overpass: MapDef = {
           {
             not: {
               flag: "wren_hanged"
+            }
+          },
+          {
+            not: {
+              all: [
+                {
+                  flag: "a3_summoned"
+                },
+                {
+                  flag: "wren_joined"
+                },
+                {
+                  not: {
+                    flag: "wren_left"
+                  }
+                }
+              ]
             }
           }
         ]
@@ -780,31 +865,167 @@ export const overpass: MapDef = {
       def: "npc_rd_g2",
       x: 26,
       y: 28,
-      facing: 0
+      facing: 0,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "rd_raid_agreed"
+            },
+            {
+              not: {
+                flag: "th_raided"
+              }
+            },
+            {
+              not: {
+                flag: "th_passed"
+              }
+            },
+            {
+              not: {
+                flag: "a2_spire_done"
+              }
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_rd_g3",
       x: 13,
       y: 21,
-      facing: 1
+      facing: 1,
+      schedule: [
+        {
+          from: 14,
+          to: 22,
+          spot: "fire_b",
+          activity: "idle"
+        },
+        {
+          from: 22,
+          to: 6,
+          spot: "track",
+          activity: "patrol"
+        },
+        {
+          from: 6,
+          to: 14,
+          spot: "tent_b",
+          activity: "sleep"
+        }
+      ]
+    },
+    {
+      def: "npc_sq_26",
+      x: 21,
+      y: 27,
+      facing: 1,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              dead: "npc_rd_05"
+            }
+          },
+          {
+            not: {
+              flag: "a3_table",
+              eq: "away"
+            }
+          }
+        ]
+      }
     },
     {
       def: "npc_rd_g4",
       x: 35,
       y: 6,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "rd_raid_agreed"
+            },
+            {
+              not: {
+                flag: "th_raided"
+              }
+            },
+            {
+              not: {
+                flag: "th_passed"
+              }
+            },
+            {
+              not: {
+                flag: "a2_spire_done"
+              }
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_rd_g5",
       x: 13,
       y: 11,
-      facing: 2
+      facing: 2,
+      schedule: [
+        {
+          from: 14,
+          to: 22,
+          spot: "lookout_b",
+          activity: "patrol"
+        },
+        {
+          from: 22,
+          to: 6,
+          spot: "gate",
+          activity: "patrol"
+        },
+        {
+          from: 6,
+          to: 14,
+          spot: "tent_a",
+          activity: "sleep"
+        }
+      ]
     },
     {
       def: "npc_rd_g6",
       x: 23,
       y: 6,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "rd_raid_agreed"
+            },
+            {
+              not: {
+                flag: "th_raided"
+              }
+            },
+            {
+              not: {
+                flag: "th_passed"
+              }
+            },
+            {
+              not: {
+                flag: "a2_spire_done"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   triggers: [
@@ -875,7 +1096,14 @@ export const overpass: MapDef = {
         y: 17,
         w: 22,
         h: 10
-      }
+      },
+      barks: [
+        "Keep that fire low.",
+        "Who's on the rail?",
+        "That's my blanket. That is mine.",
+        "That's an engine. No. No, it isn't.",
+        "Beans. It's always beans."
+      ]
     }
   ],
   ambience: {

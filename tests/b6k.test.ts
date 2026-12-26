@@ -103,7 +103,7 @@ describe('B6k: the reserve carried west comes to Carrick\'s buffer, and only the
     kill(k.g, 'npc_md_01'); kill(k.g, 'npc_md_12', 'md_precinct');
     expect(here('md_docks', k.g).filter((id) => id.startsWith('npc_md_'))).toEqual([]);
     expect(here('md_docks', k.g)).toContain('npc_a3_g3_buffer');
-    expect(talk(P, k.g, k.q).view()!.text).toContain('Warden Kress sits on the tailboard');
+    expect(talk(P, k.g, k.q).view()!.text).toContain('Warden Kress is at the tailboard');
   });
 
   it('end to end: "carry on" at the door; the next seven o\'clock brings the Ledger\'s card and the receipt slip anywhere; the platform\'s trigger opens the scene', () => {
@@ -129,7 +129,7 @@ describe('B6k: the reserve carried west comes to Carrick\'s buffer, and only the
     expect(arrive.node).toBe('arrive');
     expect(arrive.view()!.text).toContain('PRECINCT SUPPLY — RECEIVING');
     expect(arrive.view()!.text).toContain('The tailboard is up and chained');
-    expect(arrive.view()!.text).toContain('Captain Lowe sits on an upturned crate');
+    expect(arrive.view()!.text).toContain('Captain Lowe is at the tailboard');
     // the slip is not posted for a sale, or a kept door, and it comes once
     expect(waitFor(a.g, a.q, 'md_docks', 7)).toEqual([]);
     for (const f of [{ a3_c9: 'relocated', a3_c9_how: 'sold' }, { a3_c9: 'sealed', a3_c9_how: 'lowe' }] as Flags[]) {
@@ -168,7 +168,7 @@ describe('B6k: the reserve carried west comes to Carrick\'s buffer, and only the
     for (const t of ['Why wait for me', 'What happens at the receipt?', '(Go to the slats.)']) expect(has_(r, t), t).toBe(false);
     // the cadet reads the names at the car, when she stayed in the column (the hostile Linnet ran to the city)
     const b = carried('hostile', {});
-    expect(talk(P, b.g, b.q).view()!.text).toContain('Cadet Ferrow sits at the far end of the tailboard');
+    expect(talk(P, b.g, b.q).view()!.text).toContain('Cadet Ferrow is at the far end of the tailboard');
   });
 });
 

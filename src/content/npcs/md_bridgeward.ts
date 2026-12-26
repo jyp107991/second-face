@@ -21,7 +21,7 @@ export const BRIDGEWARD_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_bw_02', name: 'Corvo', look: { seed: 9602, frame: 'broad', age: 36, ancestry: 'mediterranean', over: { hair: { style: 'paint_buzz', color: 0x1a1410 }, facialHair: 'short_beard', weathering: 0.45 } },
-    level: 6, ...rust, dialogue: 'd_bw_corvo', attrs: { brawn: 8, grit: 8 }, skills: { melee: 55, firearms: 40, barter: 35 }, tolls: 120,
+    level: 6, chrome: ['ch_arm_breaker'], drift: 72, ...rust, dialogue: 'd_bw_corvo', attrs: { brawn: 8, grit: 8 }, skills: { melee: 55, firearms: 40, barter: 35 }, tolls: 120,
     equip: ['w_pipe', 'w_revolver38'], inventory: [['a_38', 12]],
     schedule: [{ from: 7, to: 24, spot: 'hand', activity: 'work' }, sleep('hall_cot', 0, 7)],
     barks: ['Boss\'s Hand. The hand does the lifting.', 'Tithe\'s a hundred, or a haul. Haul\'s honest.', 'The Gilt want the chain. The Gilt want a lot.'],
@@ -29,7 +29,7 @@ export const BRIDGEWARD_NPCS: NpcDef[] = [
   {
     id: 'npc_bw_03', name: 'Petrov', look: { seed: 9603, frame: 'broad', age: 49, ancestry: 'north_european', over: { hair: { style: 'none', color: 0x202020 }, facialHair: 'full_beard', weathering: 0.5 } }, role: 'tech',
     level: 4, ...BW, courage: 45, dialogue: 'd_bw_petrov', attrs: { wits: 8, mechanics: 8 } as never, skills: { mechanics: 65, barter: 45 }, tolls: 300,
-    merchant: { buys: ['junk', 'tool', 'weapon', 'misc'], cash: 300, restockDays: 4, markup: 1.4, stock: [['t_repair', 3], ['j_electronics', 4], ['j_wiring', 6], ['w_pipe', 2], ['a_38', 24], ['a_9mm', 24], ['w_zip38', 1]] },
+    merchant: { faction: 'rustmouths', buys: ['junk', 'tool', 'weapon', 'misc'], cash: 300, restockDays: 4, markup: 1.4, stock: [['t_repair', 3], ['j_electronics', 4], ['j_wiring', 6], ['w_pipe', 2], ['a_38', 24], ['a_9mm', 24], ['w_zip38', 1]] },
     schedule: [{ from: 7, to: 22, spot: 'chop_counter', activity: 'trade' }, sleep('chop_cot', 22, 7)],
     barks: ['Anything with wheels. Anything that had wheels.', 'I cut cars. The Rustmouths cut me. That\'s the trade.', 'The Dogs left a buggy here once. I still have the seat.'],
   },
@@ -60,7 +60,7 @@ export const BRIDGEWARD_NPCS: NpcDef[] = [
   },
   {
     id: 'npc_bw_08', name: 'Jax', look: { seed: 9608, frame: 'broad', age: 23, ancestry: 'south_asian', over: { hair: { style: 'paint_shaved', color: 0xd8b040 }, weathering: 0.1 } },
-    level: 5, ...gilt, dialogue: 'd_bw_jax', attrs: { reflex: 8, presence: 6 }, skills: { firearms: 50, speech: 40 }, tolls: 90,
+    level: 5, chrome: ['ch_neural_reflex'], drift: 70, ...gilt, dialogue: 'd_bw_jax', attrs: { reflex: 8, presence: 6 }, skills: { firearms: 50, speech: 40 }, tolls: 90,
     equip: ['w_pistol9'], inventory: [['a_9mm', 12]],
     schedule: [{ from: 0, to: 24, spot: 'chain_w', activity: 'patrol' }],
     barks: ['Chain says works. Chain means ours, as far as the fire barrel.', 'Pip says the bridge is next. Pip says.', 'Rustmouths charge the Crown\'s toll and keep the Crown\'s money. Somebody should tell the Crown.'],

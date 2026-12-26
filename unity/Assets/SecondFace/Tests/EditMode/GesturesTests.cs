@@ -31,6 +31,29 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void EveryStillTouchIsATapOrALongPress()
+        {
+            var g = new Gestures();
+            g.Update(0f, F((1, 100, 100))); g.Update(0.3f, F((1, 101, 100))); g.Update(0.35f, None);
+            Assert.That(g.Tap, Is.Not.Null, "a slow finger's tap");
+            g.Update(2f, F((2, 100, 100))); g.Update(2.6f, None);
+            Assert.That(g.Tap, Is.Not.Null, "seen in one frame only, and that frame was long: nobody held it that anyone could see");
+        }
+
+        [Test]
+        public void AFinerScreenAllowsAFingerTheSameDrift()
+        {
+            var g = new Gestures { Scale = 2f };
+            g.Update(0f, F((1, 100, 100))); g.Update(0.05f, F((1, 120, 100)));
+            Assert.That(g.Dragging, Is.False, "20 pixels of 1440 are 10 of 720");
+            g.Update(0.1f, None);
+            Assert.That(g.Tap, Is.Not.Null);
+            g.Scale = 1f;
+            g.Update(1f, F((2, 100, 100))); g.Update(1.05f, F((2, 120, 100)));
+            Assert.That(g.Dragging, Is.True, "and on 720 they are a drag");
+        }
+
+        [Test]
         public void ATouchThatMovesDragsAndNeverTaps()
         {
             var g = new Gestures();

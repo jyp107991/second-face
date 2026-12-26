@@ -1,4 +1,6 @@
 import type { DialogueDef } from '../../engine/dialogue/dialogue';
+import { payFirst } from './first';
+import { FACES } from '../chrome/use';
 
 /**
  * The road: what the people on it say when a trip stops. Each tree opens on arrival at a roadside map; leaving the
@@ -16,7 +18,7 @@ const on = { text: '(Walk on.)', exit: true };
 export const d_re_patrol: DialogueDef = {
   id: 'd_re_patrol', owner: 'npc_w_outrider_a',
   // (a rider caught skimming does not stop you twice, so the catch is rewarded once; a bluff likewise pays once)
-  start: [{ if: { flag: 're_patrol_hostile' }, node: 'hostile' }, { if: { flag: 'th_raid' }, node: 'raid' }, { if: { flag: 'patrol_caught_skimming' }, node: 'waved' }, { node: 'halt' }],
+  start: [{ if: { flag: 're_patrol_hostile' }, node: 'hostile' }, { if: { flag: 'th_raid_started' }, node: 'raid' }, { if: { flag: 'patrol_caught_skimming' }, node: 'waved' }, { node: 'halt' }],
   nodes: {
     halt: {
       text: 'Two bikes across the track, engines ticking as they cool, and a man with a ledger open on the tank. "Guild road." He does not look up yet. "Papers, or the rate."',
@@ -24,23 +26,27 @@ export const d_re_patrol: DialogueDef = {
       passives: [{ skill: 'barter', dc: 30, text: 'The ledger has a column headed FEES and no column headed RECEIPTS. Whatever you pay here stays here.', effects: [{ learn: 'patrol_skims' }] }],
       options: [
         { id: 'patrol.pass', text: '(Show the stamped pass.)', if: { item: 'k_pass_stamped' }, next: 'passed' },
-        { id: 'patrol.packet', text: '(Show the sealed packet.) Courier. Ninebridge.', if: { item: 'k_packet' }, next: 'courier' },
-        { id: 'patrol.pay', text: '(Pay the rate. 5 Tolls)', if: { item: 'tolls', count: 5 }, effects: [{ take: 'tolls', count: 5 }, { rep: { faction: 'tollmen', respect: 2 } }], next: 'paid' },
+        ...payFirst({ id: 'patrol.packet', text: '(Show the sealed packet.) Courier. Ninebridge.', if: { item: 'k_packet' }, next: 'courier' }, [{ rep: { faction: 'tollmen', respect: 3 } }], 're_patrol_courier'),
+        ...payFirst({ id: 'patrol.pay', text: '(Pay the rate. 5 Tolls)', if: { item: 'tolls', count: 5 }, effects: [{ take: 'tolls', count: 5 }], next: 'paid' }, [{ rep: { faction: 'tollmen', respect: 2 } }], 're_patrol_paid'),
         { id: 'patrol.skim', text: 'There\'s no receipts column in that book. I\'ll pay the post, not you.', if: { knows: 'patrol_skims' }, check: { skill: 'speech', dc: 35 }, next: 'skim', fail: 'skim_no' },
         { id: 'patrol.fence', text: '(The pass is forged, or there is no pass.) I came through the gate like anyone.', if: { all: [{ not: { item: 'k_pass_stamped' } }, { not: { knows: 'patrol_bluffed' } }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { flag: 'th_forged' }, dc: -10, why: 'you have told this story before' }] }, next: 'bluffed', fail: 'bluff_no' },
         { id: 'patrol.fence.again', text: '(The pass is forged, or there is no pass.) I came through the gate like anyone.', if: { all: [{ not: { item: 'k_pass_stamped' } }, { knows: 'patrol_bluffed' }] }, check: { skill: 'speech', dc: 40, mods: [{ if: { flag: 'th_forged' }, dc: -10, why: 'you have told this story before' }] }, next: 'bluffed_again', fail: 'bluff_no' },
+        { id: 'patrol.face', text: '(The eye puts a name beside his face, and a sum beside the name.) Tadesse. You owe the pay office at the Skirts ninety, and you\'re late.', if: { all: [FACES, { not: { knows: 'patrol_faced' } }] }, next: 'faced' },
+        { id: 'patrol.face.again', text: 'Ninety, Tadesse. I haven\'t told anyone.', if: { all: [FACES, { knows: 'patrol_faced' }] }, next: 'faced_again' },
         { id: 'patrol.fight', text: '(Draw.)', effects: [{ set: 're_patrol_hostile' }, { rep: { faction: 'tollmen', fear: 6, respect: -12 } }, { event: 'combat' }], exit: true },
         { text: '(Turn back and go round.)', effects: [{ time: 90 }], exit: true },
       ],
     },
     passed: { text: 'He checks the stamp against a card from his pocket, writes a line, and closes the book. "Bearer and goods. As per." The bikes do not move; you go round them.', effects: [{ learn: 'patrol_met' }], options: [on] },
-    courier: { text: 'The seal gets a longer look than you do. "Courier." He writes your description in the book, not your name, the way the clerk did. "The road is yours. Don\'t open it."', effects: [{ learn: 'patrol_met' }, { rep: { faction: 'tollmen', respect: 3 } }], options: [on] },
+    courier: { text: 'The seal gets a longer look than you do. "Courier." He writes your description in the book, not your name, the way the clerk did. "The road is yours. Don\'t open it."', effects: [{ learn: 'patrol_met' }], options: [on] },
     paid: { text: 'The coins go into a pocket, not the tank bag. A line in the book. "Guild thanks you for your custom."', effects: [{ learn: 'patrol_met' }], options: [on] },
-    skim: { text: 'The pen stops. The other rider finds something interesting on the horizon. "Post nine-west will have your description," he says, and then, closing the book: "Go on."', interject: [{ companion: WREN, text: '"No receipts column." Wren watches the bikes not move. "Kessler would have liked him. Then robbed him."' }], effects: [{ learn: 'patrol_met' }, { set: 'patrol_caught_skimming' }, { memory: { npc: 'npc_w_outrider_a', tag: 'caught_skimming', valence: -20, strength: 80 } }, { xp: 40 }], options: [on] },
+    skim: { text: 'The pen stops. The other rider finds something interesting on the horizon. "Post nine-south will have your description," he says, and then, closing the book: "Go on."', interject: [{ companion: WREN, text: '"No receipts column." Wren watches the bikes not move. "Kessler would have liked him. Then robbed him."' }], effects: [{ learn: 'patrol_met' }, { set: 'patrol_caught_skimming' }, { memory: { npc: 'npc_w_outrider_a', tag: 'caught_skimming', valence: -20, strength: 80 } }, { xp: 40 }], options: [on] },
     skim_no: { text: '"The rate is the rate." He writes something longer than a line. "Five. Or the road is closed to you between here and the post, which is a long way round."', options: [{ id: 'patrol.skim.pay', text: '(Pay. 5 Tolls)', if: { item: 'tolls', count: 5 }, effects: [{ take: 'tolls', count: 5 }], next: 'paid' }, { text: '(Turn back and go round.)', effects: [{ time: 90 }], exit: true }] },
     bluffed: { text: 'He looks at you the way the gate did. "Everyone comes through the gate like anyone." But he writes nothing, and the bikes do not move, and you go round.', effects: [{ learn: 'patrol_met' }, { learn: 'patrol_bluffed' }, { xp: 30 }], options: [on] },
     bluffed_again: { text: '"Through the gate like anyone. Again." He writes nothing this time either, and you go round.', options: [on] },
     bluff_no: { text: '"No stamp." He says it to the other rider, not to you. "No stamp is a fee." Ten Tolls, or the road closes.', options: [{ id: 'patrol.bluff.pay', text: '(Pay. 10 Tolls)', if: { item: 'tolls', count: 10 }, effects: [{ take: 'tolls', count: 10 }], next: 'paid' }, { id: 'patrol.bluff.fight', text: '(Draw.)', effects: [{ set: 're_patrol_hostile' }, { rep: { faction: 'tollmen', fear: 6, respect: -12 } }, { event: 'combat' }], exit: true }, { text: '(Turn back and go round.)', effects: [{ time: 90 }], exit: true }] },
+    faced: { text: 'He looks up then. He looks at one of your eyes and not the other. "Sorin," says the rider behind him, "what does it mean, ninety?" He shuts the ledger on his thumb. "It means go round," he says to you, and he does not write you down, and he watches you all the way to the bend.', effects: [{ learn: 'patrol_met' }, { learn: 'patrol_faced' }, { xp: 30 }], options: [on] },
+    faced_again: { text: 'He has the ledger shut before you have finished saying it. "Round," he says. The other rider is counting something on her fingers.', options: [on] },
     raid: { text: 'The ledger closes before you have reached the bikes. "You." The rider\'s hand is on the carbine. "The gate at nine. You were with the Dogs." There is nothing to show him.', again: 'The hand stays on the carbine. He has said all he means to.', effects: [{ set: 're_patrol_hostile' }], options: [{ id: 'patrol.raid.fight', text: '(Draw.)', effects: [{ event: 'combat' }], exit: true }, { text: '(Run for the rough.)', check: { attr: 'reflex', dc: 6 }, effects: [{ time: 30 }], next: 'ran', fail: 'ran_no' }] },
     ran: { text: 'The bikes don\'t do rock. You lose them in the first gully and your breath in the second.', options: [on] },
     ran_no: { text: 'The first shot is over your head. The second is not meant to be.', effects: [{ event: 'combat' }], options: [{ text: '(Fight.)', exit: true }] },
@@ -62,16 +68,16 @@ export const d_re_drifter: DialogueDef = {
         { skill: 'survival', dc: 30, text: 'His pack has been gone through, by him, several times. Water: none. He has been here two days.', effects: [{ learn: 'drifter_dry' }] },
       ],
       options: [
-        { id: 'drifter.treat', text: '(Treat the leg. A knitkit, a bandage.)', if: { all: [{ item: 'c_knitkit' }, { item: 'c_bandage' }] }, effects: [{ take: 'c_knitkit' }, { take: 'c_bandage' }, { set: 're_drifter_done' }, { set: 'drifter_saved' }, { trust: { npc: 'npc_w_drifter', by: 40 } }, { decision: { id: 'drifter_saved', text: 'You treated a dying drifter\'s leg on the road.' } }, { news: { tag: 'saved_drifter', text: 'the salt-cut stranger stopped for a drifter on the road and doctored a leg nobody else would have', valence: 10, size: 4, at: 'shale' } }, { xp: 60 }], next: 'treated' },
+        { id: 'drifter.treat', text: '(Treat the leg. A knitkit, a bandage.)', if: { all: [{ item: 'c_knitkit' }, { item: 'c_bandage' }] }, effects: [{ take: 'c_knitkit' }, { take: 'c_bandage' }, { set: 're_drifter_done' }, { set: 'drifter_saved' }, { trust: { npc: 'npc_w_drifter', by: 40 } }, { decision: { id: 'drifter_saved', text: 'I treated a dying drifter\'s leg on the road.' } }, { news: { tag: 'saved_drifter', text: 'the salt-cut stranger stopped for a drifter on the road and doctored a leg nobody else would have', valence: 10, size: 4, at: 'shale' } }, { xp: 60 }], next: 'treated' },
         { id: 'drifter.water', text: '(Give him water.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }, { trust: { npc: 'npc_w_drifter', by: 15 } }, { xp: 20 }], next: 'water' },
         { id: 'drifter.kite', text: 'What happened to the leg?', next: 'kite', once: true },
-        { id: 'drifter.rob', text: '(Take the machete and the pack.)', effects: [{ set: 're_drifter_done' }, { set: 'drifter_robbed' }, { give: 'w_machete' }, { give: 'j_cloth', count: 2 }, { decision: { id: 'drifter_robbed', text: 'You robbed a dying drifter on the road.' } }, { news: { tag: 'robbed_drifter', text: 'someone stripped a crippled drifter on the salt track and left him', valence: -15, size: 4, at: 'shale' } }], next: 'robbed' },
+        { id: 'drifter.rob', text: '(Take the machete and the pack.)', effects: [{ set: 're_drifter_done' }, { set: 'drifter_robbed' }, { give: 'w_machete' }, { give: 'j_cloth', count: 2 }, { decision: { id: 'drifter_robbed', text: 'I robbed a dying drifter on the road.' } }, { news: { tag: 'robbed_drifter', text: 'someone stripped a crippled drifter on the salt track and left him', valence: -15, size: 4, at: 'shale' } }], next: 'robbed' },
         { text: '(Leave him.)', effects: [{ set: 're_drifter_done' }], exit: true },
       ],
     },
     kite: { text: '"A kite." He watches you not believe it. "Big wings, no bird in them. It came down on the pan at dusk and sat, and I went to look, because I\'m a fool, and something on it opened and I ran, and I fell on my own blade. I know. I know how it sounds." A shrug. "It\'s still out there. South, on the white."', effects: [{ learn: 'drifter_kite' }, { lead: 'l_kite_seen' }, { lead: 'l_kite_on_the_pan' }], options: [{ text: 'Noted.', next: 'fire' }] },
     treated: { text: 'He makes a noise through his teeth while the knitkit does its work, and then another, different noise. "Amory," he says. "Ignacio Amory. I don\'t forget a face. I\'ll be in Shale if the leg holds and at the overpass if it doesn\'t, and either way I owe you a thing I can\'t name yet." He gives you the machete. "I\'ll get another."', interject: [{ companion: ILYA, text: '"Right," Ilya says, quietly, when the man can bend the knee. It sounds like the good kind.', effects: [{ approval: { companion: ILYA, by: 5 } }] }], effects: [{ give: 'w_machete' }, { lead: 'l_drifter_owes' }], options: [on] },
-    water: { text: 'He drinks half and stops himself, which is the hardest thing you have seen anyone do this week. "Amory. Ignacio." He looks at the leg. "If you\'ve got anything for this, I\'m listening. If you haven\'t, go on, and don\'t look back, I hate that."', options: [{ id: 'drifter.treat2', text: '(Treat the leg. A knitkit, a bandage.)', if: { all: [{ item: 'c_knitkit' }, { item: 'c_bandage' }] }, effects: [{ take: 'c_knitkit' }, { take: 'c_bandage' }, { set: 're_drifter_done' }, { set: 'drifter_saved' }, { trust: { npc: 'npc_w_drifter', by: 40 } }, { decision: { id: 'drifter_saved', text: 'You treated a dying drifter\'s leg on the road.' } }, { xp: 60 }], next: 'treated' }, { text: '(Leave him.)', effects: [{ set: 're_drifter_done' }], exit: true }] },
+    water: { text: 'He drinks half and stops himself, which is the hardest thing you have seen anyone do this week. "Amory. Ignacio." He looks at the leg. "If you\'ve got anything for this, I\'m listening. If you haven\'t, go on, and don\'t look back, I hate that."', options: [{ id: 'drifter.treat2', text: '(Treat the leg. A knitkit, a bandage.)', if: { all: [{ item: 'c_knitkit' }, { item: 'c_bandage' }] }, effects: [{ take: 'c_knitkit' }, { take: 'c_bandage' }, { set: 're_drifter_done' }, { set: 'drifter_saved' }, { trust: { npc: 'npc_w_drifter', by: 40 } }, { decision: { id: 'drifter_saved', text: 'I treated a dying drifter\'s leg on the road.' } }, { xp: 60 }], next: 'treated' }, { text: '(Leave him.)', effects: [{ set: 're_drifter_done' }], exit: true }] },
     robbed: { text: 'He does not fight you for it. "Fine," he says, to the fire that is out. "Fine."', interject: [
       { companion: TAMSIN, text: '"He was dying," Tamsin says. She doesn\'t say anything else for a mile.', effects: [{ approval: { companion: TAMSIN, by: -5 } }] },
       { companion: ILYA, text: 'Ilya doesn\'t look at the machete, or at you. He counts something under his breath all the way back to the track.', effects: [{ approval: { companion: ILYA, by: -5 } }] },
@@ -84,14 +90,14 @@ export const d_re_drifter: DialogueDef = {
 export const d_re_scouts: DialogueDef = {
   id: 'd_re_scouts', owner: 'npc_w_scout_a',
   // (Wren's name and the player's own are worth something once: later meetings remember, without paying again)
-  start: [{ if: { flag: 're_scouts_fight' }, node: 'hostile' }, { if: { rep: { faction: 'rust_dogs', respect: 30 } }, node: 'known' }, { if: { all: [{ inParty: 'npc_rd_03' }, { knows: 'scouts_know_wren' }] }, node: 'wren_again' }, { if: { inParty: 'npc_rd_03' }, node: 'wren' }, { if: { knows: 'scouts_let_by' }, node: 'let_by' }, { node: 'halt' }],
+  start: [{ if: { flag: 're_scouts_fight' }, node: 'hostile' }, { if: { any: [{ rep: { faction: 'rust_dogs', respect: 30 } }, { ability: 'dog_safe_passage' }] }, node: 'known' }, { if: { all: [{ inParty: 'npc_rd_03' }, { knows: 'scouts_know_wren' }] }, node: 'wren_again' }, { if: { inParty: 'npc_rd_03' }, node: 'wren' }, { if: { knows: 'scouts_let_by' }, node: 'let_by' }, { node: 'halt' }],
   nodes: {
     halt: {
       text: 'Two of them come up out of the ditch where they were lying in the shade, scrap plates and a sawn-off and a zip gun, and the one with the gun says what they all say. "Water. Then we\'ll see."',
       again: '"Water," the woman says again. "Then we\'ll see." Nobody has come any further out of the ditch.',
       passives: [{ attr: 'senses', dc: 7, text: 'They are a long way from the overpass on foot, and the one with the zip gun is counting her rounds with her thumb. Scouts, not a raid.', effects: [{ learn: 'scouts_thin' }] }],
       options: [
-        { id: 'scouts.water', text: '(Hand over a water.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }, { rep: { faction: 'rust_dogs', respect: 3 } }], next: 'watered' },
+        ...payFirst({ id: 'scouts.water', text: '(Hand over a water.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }], next: 'watered' }, [{ rep: { faction: 'rust_dogs', respect: 3 } }], 're_scouts_watered'),
         { id: 'scouts.kessler', text: 'Kessler knows my face. Say my name at the overpass and see what it buys you.', if: { knows: 'kessler_name' }, check: { skill: 'speech', dc: 35, mods: [{ if: { knows: 'scouts_thin' }, dc: -10, why: 'they want a reason to go home' }, { if: { rep: { faction: 'rust_dogs', respect: 15 } }, dc: -10, why: 'the Dogs have heard of you' }] }, next: 'named', fail: 'named_no' },
         { id: 'scouts.fear', text: '(Say nothing. Let them look at you.)', if: { rep: { faction: 'rust_dogs', fear: 20 } }, next: 'feared' },
         { id: 'scouts.fight', text: '(Draw.)', effects: [{ set: 're_scouts_fight' }, { event: 'combat' }], exit: true },
@@ -102,13 +108,13 @@ export const d_re_scouts: DialogueDef = {
     named: { text: 'The name does something to the man\'s face. "Kessler\'s." He looks at the woman. She shrugs. "Then you\'re Kessler\'s problem," he says, and sits back down in the ditch.', interject: [{ companion: ILYA, text: '"Kessler\'s problem," Ilya says, when the ditch is behind you. "Till they\'re Kade\'s."' }], effects: [{ rep: { faction: 'rust_dogs', respect: 3 } }, { learn: 'scouts_let_by' }, { xp: 30 }], options: [on] },
     named_no: { text: '"Everybody knows Kessler." The sawn-off comes up a little. "Water."', options: [{ id: 'scouts.water2', text: '(Hand over a water.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }], next: 'watered' }, { id: 'scouts.fight2', text: '(Draw.)', effects: [{ set: 're_scouts_fight' }, { event: 'combat' }], exit: true }, { text: '(Back off into the rough.)', effects: [{ time: 60 }], exit: true }] },
     feared: { text: 'You do not say anything. After a while the woman says a name that is yours, and something that was done at the overpass, and the man lowers the sawn-off and looks at the ditch as if it had been his idea to sit there.', effects: [{ learn: 'scouts_let_by' }, { xp: 30 }], options: [on] },
-    known: { text: 'They know you before you are close enough to be a threat, and the greeting is a lifted hand and a lowered gun. "Kessler\'s friend." The man grins with what teeth he has. "Water, if you\'ve got it. We\'re a long way from the pipe."', again: 'A lifted hand from the ditch. "Kessler\'s friend. Still a long way from the pipe."', options: [{ id: 'scouts.known.water', text: '(Hand over a water.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }, { rep: { faction: 'rust_dogs', respect: 3 } }], next: 'watered' }, on] },
+    known: { text: 'They know you before you are close enough to be a threat, and the greeting is a lifted hand and a lowered gun. "Kessler\'s friend." The man grins with what teeth he has. "Water, if you\'ve got it. We\'re a long way from the pipe."', again: 'A lifted hand from the ditch. "Kessler\'s friend. Still a long way from the pipe."', options: [...payFirst({ id: 'scouts.known.water', text: '(Hand over a water.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }], next: 'watered' }, [{ rep: { faction: 'rust_dogs', respect: 3 } }], 're_scouts_watered'), on] },
     wren: { text: '"Calloway." The man says it before Wren has said anything. "Thought you were dead, or Shale, which is the same." Wren says nothing for long enough that he looks away first. "Go on," he says, to you.', effects: [{ approval: { companion: 'npc_rd_03', by: 3 } }, { learn: 'scouts_know_wren' }], options: [on] },
     wren_again: { text: 'The man sees Wren before he sees you, and finds something to do with the ditch. "Go on," he says, to you.', again: 'Neither of them looks at Wren. "Go on."', options: [on] },
     let_by: {
       text: '"Kessler\'s problem." The man doesn\'t get up out of the ditch this time. "Water, if you\'re offering. If not, go on."',
       again: '"Still Kessler\'s problem," he says, from the ditch.',
-      options: [{ id: 'scouts.let.water', text: '(Hand over a water.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }, { rep: { faction: 'rust_dogs', respect: 3 } }], next: 'watered' }, on],
+      options: [...payFirst({ id: 'scouts.let.water', text: '(Hand over a water.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }], next: 'watered' }, [{ rep: { faction: 'rust_dogs', respect: 3 } }], 're_scouts_watered'), on],
     },
     hostile: { text: 'Nobody is talking.', again: 'Nobody is talking. The sawn-off is up.', options: [{ text: '(Fight.)', exit: true }] },
   },
@@ -126,14 +132,14 @@ export const d_re_wheel: DialogueDef = {
       effects: [{ set: 're_wheel_met' }, { learn: 'wheel_met_rider' }, { lead: 'l_wheel_passing' }],
       passives: [{ skill: 'survival', dc: 30, text: 'The trough is fed: a buried line, a tap, a stone to hide it. The Wheel has water on roads nobody else knows have it.', effects: [{ learn: 'wheel_troughs' }] }],
       options: [
-        { id: 'wheel.who', text: 'The Wheel. Forty wagons. I\'ve heard of you.', next: 'who', once: true },
+        { id: 'wheel.who', text: 'The Wheel. Seven wagons. I\'ve heard of you.', next: 'who', once: true },
         { id: 'wheel.trade', text: 'Trade?', effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'wheel.where', text: 'Where is the Wheel now?', if: { seen: 'wheel.who' }, next: 'where', once: true },
         { text: '(Leave him to his horses.)', exit: true },
       ],
     },
-    who: { text: '"Forty-one, since spring." He pats the near horse. "A town that moves. We trade with everyone and owe no one, and we go where the water is, which is never where the map says." He looks at you properly for the first time. "You walk like someone with a long way to go and no horse. The Wheel has horses."', effects: [{ learn: 'wheel_has_horses' }], options: [{ text: 'Noted.', next: 'trough' }] },
-    where: { text: '"East of the dead pumps, this month, in the lee of the hill. Next month, who knows; the mother does." He names her: Sefa. "Come with something to trade and a horse\'s worth of manners and they\'ll feed you. Come with the guild\'s paper and they\'ll feed you to the dogs."', effects: [{ learn: 'wheel_sefa' }, { learn: 'wheel_near_windpumps' }, { lead: 'l_wheel_where' }, { xp: 30 }], options: [{ text: 'Noted.', next: 'trough' }] },
+    who: { text: '"Seven wagons, nine families and four horses, and here\'s half the horses." He pats the near one. "A town that moves. We trade with everyone and owe no one, and we go where the water is, which is never where the map says." He looks at you properly for the first time. "You walk like someone with a long way to go and no horse. The Wheel has horses."', effects: [{ learn: 'wheel_has_horses' }], options: [{ text: 'Noted.', next: 'trough' }] },
+    where: { text: '"Off the pan by the dead pumps, in the lee of the hill, till the fourth morning. After that, who knows; the mother does." He names her: Sefa. "Come with something to trade and a horse\'s worth of manners and they\'ll feed you. Come with the guild\'s paper and they\'ll feed you to the dogs."', effects: [{ learn: 'wheel_sefa' }, { learn: 'wheel_near_windpumps' }, { lead: 'l_wheel_where' }, { xp: 30 }], options: [{ text: 'Noted.', next: 'trough' }] },
     again: { text: '"Still here. The horses drink slow."', again: 'He doesn\'t stop filling the trough. "Still slow."', options: [{ id: 'wheel.trade.again', text: 'Trade?', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'wheel.where.again', text: 'Where is the Wheel now?', if: { all: [{ seen: 'wheel.who' }, { not: { seen: 'wheel.where' } }] }, next: 'where', once: true }, { text: '(Leave him to his horses.)', exit: true }] },
   },
 };
@@ -161,7 +167,7 @@ export const d_re_walker: DialogueDef = {
     stopped: {
       text: 'He is lighter than he should be and does not struggle; he just keeps leaning east, the way a plant leans. Up close his lips are cracked white and his eyes are somewhere else. "I had a name," he says. "It\'s in the book now."',
       options: [
-        { id: 'walker.water', text: '(Water. Slowly.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }, { set: 're_walker_helped' }, { learn: 'walker_helped' }, { decision: { id: 'walker_helped', text: 'You stopped a man walking east to die and gave him water.' } }, { xp: 40 }], next: 'watered' },
+        { id: 'walker.water', text: '(Water. Slowly.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }, { set: 're_walker_helped' }, { learn: 'walker_helped' }, { decision: { id: 'walker_helped', text: 'I stopped a man walking east to die and gave him water.' } }, { xp: 40 }], next: 'watered' },
         { text: '(Let him go.)', effects: [{ set: 're_walker_gone' }], exit: true },
       ],
     },
@@ -186,7 +192,7 @@ export const d_re_caravan: DialogueDef = {
         { text: '(Walk on.)', exit: true },
       ],
     },
-    fixed: { text: 'A split block and a bent pin; an hour with a bar, a wedge and a lot of the carter\'s opinions, and the wagon stands up. He pays like a man who has been told to: ten Tolls and two waters, counted twice. "Guild thanks you for your custom." The guard lowers the gun a finger.', effects: [{ set: 're_caravan_done' }, { give: 'tolls', count: 10 }, { give: 'c_water', count: 2 }, { rep: { faction: 'tollmen', respect: 6 } }, { time: 60 }, { decision: { id: 'caravan_fixed', text: 'You put a guild wagon back on its wheels on the road.' } }, { xp: 50 }], options: [on] },
+    fixed: { text: 'A split block and a bent pin; an hour with a bar, a wedge and a lot of the carter\'s opinions, and the wagon stands up. He pays like a man who has been told to: ten Tolls and two waters, counted twice. "Guild thanks you for your custom." The guard lowers the gun a finger.', effects: [{ set: 're_caravan_done' }, { give: 'tolls', count: 10 }, { give: 'c_water', count: 2 }, { rep: { faction: 'tollmen', respect: 6 } }, { time: 60 }, { decision: { id: 'caravan_fixed', text: 'I put a guild wagon back on its wheels on the road.' } }, { xp: 50 }], options: [on] },
     fix_no: { text: 'The block is split through and the pin is not coming out for anyone without a forge. You get grease to the elbow and the carter\'s respect, which is worth nothing. "Post will send a wagon," he says. "Eventually."', effects: [{ set: 're_caravan_done' }, { time: 40 }], options: [{ id: 'caravan.trade2', text: 'Water, you said. Trade?', effects: [{ event: 'barter' }], exit: true, repeat: true }, on] },
     again: { text: '"Still here." The mule has not moved either.', again: 'The carter nods. The mule, still, does not.', options: [{ id: 'caravan.trade3', text: 'Trade?', effects: [{ event: 'barter' }], exit: true, repeat: true }, on] },
   },

@@ -22,7 +22,7 @@ namespace SecondFace.Game.World
         public SkyController Sky { get; private set; }
         /// <summary>The world's data loaded and the streamer, sky and camera made.</summary>
         public bool Raised { get; private set; }
-        public string Status { get; private set; } = "raising the world…";
+        public string Status { get; private set; } = "";
 
         public IEnumerator Raise()
         {
@@ -32,10 +32,13 @@ namespace SecondFace.Game.World
             if (!World.Ready) { Status = "world failed: " + World.Error; yield break; }
             Streamer = WorldOrigin.Contain(new GameObject("Streamer")).AddComponent<WorldStreamer>();
             Streamer.World = World; Streamer.Layers = Assets.Layers; Streamer.Catalog = Assets.Catalog; Streamer.Details = Assets.Details; Streamer.Places = Assets.Places;
+            var t0 = Time.realtimeSinceStartup;
+            StartCoroutine(Making());
             yield return Streamer.Prewarm();
+            Debug.Log($"WorldStage: the ground's pool made in {Time.realtimeSinceStartup - t0:0.0} s");
 
             var skyGo = WorldOrigin.Contain(new GameObject("Sky"));
-            Clock = skyGo.AddComponent<TimeService>(); Clock.Paused = true; Clock.SetHour(Hour);
+            Clock = skyGo.AddComponent<TimeService>(); Clock.Paused = true; Clock.SetHour(Hour);   // (it runs from a game's beginning: Walkabout.Begin)
             // the world's sun: the scene's own directional light, never the studio's (portraits light their faces with
             // lights of their own, off between pictures, on their own layer: taken for the sun, the sky turned a dead
             // light while the scene's stayed at noon round the clock); a second directional light in the scene is put
@@ -49,13 +52,24 @@ namespace SecondFace.Game.World
             }
             if (sun != null) sun.shadows = LightShadows.Soft;
             Sky = skyGo.AddComponent<SkyController>();
-            Sky.Sun = sun; Sky.Clock = Clock; Sky.World = World; Sky.Profile = Assets.Sky; Sky.Force = WeatherKind.Clear;
+            Sky.Sun = sun; Sky.Clock = Clock; Sky.World = World; Sky.Profile = Assets.Sky;   // (the weather is the regions' own; it was held clear from the first walkabout on, so no rain, dust or snow ever fell)
 
             if (Camera == null) Camera = Camera.main;
             Camera.orthographic = false; Camera.fieldOfView = 28f; Camera.nearClipPlane = 0.3f; Camera.farClipPlane = 3000f;
             Camera.clearFlags = CameraClearFlags.Skybox;
             Raised = true;
             Status = null;
+        }
+
+        /// <summary>The line the title shows while the pool is made: how far it is (a wait that says so is not a stopped screen; and a
+        /// test whose world never rose says where it stood).</summary>
+        private IEnumerator Making()
+        {
+            while (!Raised && Streamer != null && Streamer.Warm < 1f)
+            {
+                Status = $"{SecondFace.Game.UI.Strings.Get("title.raising")} {Mathf.RoundToInt(Streamer.Warm * 100f)}%";
+                yield return null;
+            }
         }
 
         /// <summary>Waits until the ground round a point (3 × 3 chunks), a place if named, and the props are in, or the
@@ -67,10 +81,11 @@ namespace SecondFace.Game.World
             while (Time.realtimeSinceStartup - t0 < timeout)
             {
                 var cw = WorldOrigin.ToWorld(centre);
-                var ground = WorldGrid.Around(cw.x, cw.z, 1).All(c => Streamer.IsBuilt(c.cx, c.cz));
+                var near = WorldGrid.Around(cw.x, cw.z, 1).Count(c => Streamer.IsBuilt(c.cx, c.cz));   // (of nine)
                 var town = place == null || (Streamer.PlaceSpawner != null && Streamer.PlaceSpawner.IsShown(place));
-                if (ground && town && Streamer.Spawner != null && Streamer.Spawner.Idle) break;
-                Status = $"raising the world… {Streamer.Built.Count} chunks{(town && place != null ? ", " + place : "")}";
+                if (near >= 9 && town && Streamer.Spawner != null && Streamer.Spawner.Idle) break;
+                // (what a player reads while they wait: how far it is, never what the parts are called)
+                Status = $"{SecondFace.Game.UI.Strings.Get("title.raising")} {near * 7 + (town ? 27 : 0)}%";
                 yield return null;
             }
             Status = null;

@@ -33,18 +33,18 @@ export const d_sh_tent_a: DialogueDef = {
   start: [{ if: { knows: 'tent_a_done' }, node: 'done' }, { node: 'cot' }],
   nodes: {
     cot: {
-      text: 'An old man on a cot, breathing like a bellows with a hole in it. Each breath is a decision. "Dust," he says, when he can. "Forty years of it. Don\'t — don\'t fuss."',
-      again: 'The bellows breath again, in and out, each one decided. He lifts two fingers off the blanket: you, again.',
+      text: 'An old man up off his cot, breathing like a bellows with a hole in it. Each breath is a decision. "Dust," he says, when he can. "Forty years of it. Don\'t — don\'t fuss."',
+      again: 'The bellows breath again, in and out, each one decided. He lifts two fingers: you, again.',
       options: [
-        { id: 'tent_a.med', text: '(Sit him up, open the tent flap for air, make him breathe slow with you.)', check: { skill: 'medicine', dc: 30 }, next: 'eased', fail: 'eased_no' },
+        { id: 'tent_a.med', text: '(Sit him down, open the tent flap for air, make him breathe slow with you.)', check: { skill: 'medicine', dc: 30 }, next: 'eased', fail: 'eased_no' },
         { id: 'tent_a.water', text: '(Give him water, a sip at a time.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }], next: 'watered' },
         tentBye,
       ],
     },
     eased: { text: 'It takes a quarter of an hour and all of your attention, and at the end of it he is breathing in the rhythm you gave him and not his own. "Where\'d you learn that." You don\'t answer. "Don\'t tell me. Keep it."', effects: [{ learn: 'tent_a_done' }, { learn: 'tent_a_medicine' }, { time: 20 }, { trust: { npc: 'npc_sh_05', by: 3 } }, { xp: 20 }], options: [tentBye] },
-    eased_no: { text: 'You sit him up and the coughing gets worse before it gets better, and then it does not get better. Calla comes and does something with her hands to his back, and he sleeps. "Next time," she says, "ask me first."', effects: [{ learn: 'tent_a_done' }, { time: 30 }], options: [tentBye] },
+    eased_no: { text: 'You sit him down and the coughing gets worse before it gets better, and then it does not get better. Calla comes and does something with her hands to his back, and he sleeps. "Next time," she says, "ask me first."', effects: [{ learn: 'tent_a_done' }, { time: 30 }], options: [tentBye] },
     watered: { text: 'He drinks the way a wall drinks rain. It will not fix his lungs. It fixes the next hour. "Two a measure," he says, meaning the water, meaning thank you.', effects: [{ learn: 'tent_a_done' }, { time: 10 }, { trust: { npc: 'npc_sh_05', by: 2 } }, { xp: 10 }], options: [tentBye] },
-    done: { text: 'He is asleep, or doing a good impression of it. His breath is slow.', again: 'Still asleep. Still slow.', options: [tentBye] },
+    done: { text: 'He has his eyes shut, and may be asleep on his feet. His breath is slow.', again: 'Eyes still shut. Still slow.', options: [tentBye] },
   },
 };
 
@@ -53,12 +53,12 @@ export const d_sh_tent_b: DialogueDef = {
   start: [{ if: { knows: 'pip_reported' }, node: 'gone' }, { if: { knows: 'tent_b_done' }, node: 'done' }, { node: 'cot' }],
   nodes: {
     cot: {
-      text: 'A girl of fifteen or so with her left arm strapped to a board, watching the tent flap and not you. "It\'s fine. It\'s fine. Calla did it. I don\'t need —" She stops when you sit down. "Who are you?"',
+      text: 'A girl of fifteen or so with her left arm strapped to a board, watching the tent flap and not you. "It\'s fine. It\'s fine. Calla did it. I don\'t need —" She stops when you come closer. "Who are you?"',
       again: 'She is watching the flap again. "You\'re back," she says to it.',
       passives: [{ attr: 'senses', dc: 7, text: 'The sleeve of her good arm has ridden up. On the forearm, in blue, badly: a dog\'s head with a bolt through it. The overpass puts that on its children.', effects: [{ learn: 'pip_is_dog' }] }],
       options: [
-        { id: 'tent_b.med', text: '(Check the splint and re-tie it; the board has slipped.)', check: { skill: 'medicine', dc: 25 }, next: 'set', fail: 'set_no' },
-        { id: 'tent_b.splint', text: '(Replace the board with a proper splint.)', if: { item: 'c_splint' }, effects: [{ take: 'c_splint' }], next: 'splinted' },
+        { id: 'tent_b.med', text: '(Check the splint and re-tie it; the board has slipped.)', if: { not: { knows: 'tent_b_done' } }, check: { skill: 'medicine', dc: 25 }, next: 'set', fail: 'set_no' },
+        { id: 'tent_b.splint', text: '(Replace the board with a proper splint.)', if: { all: [{ item: 'c_splint' }, { not: { knows: 'tent_b_done' } }] }, effects: [{ take: 'c_splint' }], next: 'splinted' },
         { id: 'tent_b.dog', text: 'You\'re from the overpass.', if: { knows: 'pip_is_dog' }, next: 'dog', once: true },
         tentBye,
       ],
@@ -71,7 +71,7 @@ export const d_sh_tent_b: DialogueDef = {
       again: 'Her good hand is still on the edge of the cot. "Please," she says again, smaller.',
       interject: [{ companion: WREN, text: '"Kessler lets the ones who fall off the deck stay fallen," Wren says, low, from the flap. "Vasha keeps a list."' }],
       options: [
-        { id: 'tent_b.keep', text: 'I didn\'t see anything.', effects: [{ learn: 'pip_kept' }, { decision: { id: 'pip_kept', text: 'You kept a Rust Dog child\'s secret in the Choir tent.' } }, { memory: { npc: 'npc_sh_21', tag: 'kept', valence: 1, strength: 2 } }], next: 'kept' },
+        { id: 'tent_b.keep', text: 'I didn\'t see anything.', effects: [{ learn: 'pip_kept' }, { decision: { id: 'pip_kept', text: 'I kept a Rust Dog child\'s secret in the Choir tent.' } }, { memory: { npc: 'npc_sh_21', tag: 'kept', valence: 1, strength: 2 } }], next: 'kept' },
         { id: 'tent_b.warn', text: 'The sheriff will hear it from somebody. Better it\'s from me, with you ready.', next: 'warned' },
         { text: '(Say nothing.)', next: 'cot' },
       ],
@@ -88,8 +88,8 @@ export const d_sh_tent_c: DialogueDef = {
   start: [{ if: { knows: 'tent_c_done' }, node: 'done' }, { node: 'cot' }],
   nodes: {
     cot: {
-      text: 'A big man shaking under two blankets in the heat of the day, eyes wet and far. "Kit?" he says, to you. "Kit, the rope." Then, closer: "Sorry. Sorry. Thought you were —" The fever takes him back.',
-      again: 'Still shaking under the blankets. His eyes find you and lose you again.',
+      text: 'A big man up off his cot and shaking, in the heat of the day, eyes wet and far. "Kit?" he says, to you. "Kit, the rope." Then, closer: "Sorry. Sorry. Thought you were —" The fever takes him back.',
+      again: 'Still shaking. His eyes find you and lose you again.',
       options: [
         { id: 'tent_c.med', text: '(Cool him: wet cloth, the blankets off, water by the spoon.)', check: { skill: 'medicine', dc: 35, mods: [{ if: { item: 'c_water' }, dc: -10, why: 'you have water to spare for it' }] }, next: 'cooled', fail: 'cooled_no' },
         { id: 'tent_c.sit', text: '(Sit with him an hour and keep him drinking.)', if: { item: 'c_water' }, effects: [{ take: 'c_water' }, { time: 60 }], next: 'sat' },
@@ -99,7 +99,7 @@ export const d_sh_tent_c: DialogueDef = {
     cooled: { text: 'The blankets come off over his protests and the cloth goes on, and in half an hour the shaking is a shiver and the eyes are his own. "Who\'s Kit?" you ask. "Nobody," he says, and sleeps.', effects: [{ learn: 'tent_c_done' }, { time: 40 }, { trust: { npc: 'npc_sh_05', by: 3 } }, { xp: 20 }], options: [tentBye] },
     cooled_no: { text: 'He fights the cloth and wins, and the fever climbs, and Calla comes with something bitter in a cup and says nothing at all, which is her way of saying it.', effects: [{ learn: 'tent_c_done' }, { time: 40 }], options: [tentBye] },
     sat: { text: 'An hour of spoon and cup and the far side of a fever. Toward the end of it he knows where he is. "You\'re the one from the salt cut." Everyone is. "Thanks."', effects: [{ learn: 'tent_c_done' }, { trust: { npc: 'npc_sh_05', by: 2 } }, { xp: 10 }], options: [tentBye] },
-    done: { text: 'Asleep, and not shaking.', again: 'Still asleep. The blankets are folded at his feet.', options: [tentBye] },
+    done: { text: 'Eyes shut, and not shaking.', again: 'Still asleep. The blankets are folded at his feet.', options: [tentBye] },
   },
 };
 
@@ -133,7 +133,7 @@ export const d_sh_hesper: DialogueDef = {
       ],
     },
     truth: { text: 'She sits down on the edge of the trough and writes on the back of his letter, slowly, stopping twice. "That she kept it. The thing he sent before. That she talked about the door." She gives you the sheet. "That she\'s gone, and I\'m here. He can do what he likes with the rest."', effects: [{ give: 'k_hesper_reply' }, { learn: 'bram_reply_truth' }, { trust: { npc: 'npc_sh_14', by: 8 } }], options: [{ text: 'I\'ll carry it.', exit: true }] },
-    kind: { text: '"I won\'t lie in her hand." But she tells you, in pieces, what her mother used to say, and how she said it, and you write it down in a hand that is nobody\'s, and when you read it back to her she turns away. "Give him that, then. God help you both."', effects: [{ give: 'k_hesper_reply_forged' }, { learn: 'bram_reply_forged' }, { decision: { id: 'forged_edda', text: 'You wrote Bram a letter from a dead woman.' } }, { trust: { npc: 'npc_sh_14', by: -4 } }], options: [{ text: 'I\'ll carry it.', exit: true }] },
+    kind: { text: '"I won\'t lie in her hand." But she tells you, in pieces, what her mother used to say, and how she said it, and you write it down in a hand that is nobody\'s, and when you read it back to her she turns away. "Give him that, then. God help you both."', effects: [{ give: 'k_hesper_reply_forged' }, { learn: 'bram_reply_forged' }, { decision: { id: 'forged_edda', text: 'I wrote Bram a letter from a dead woman.' } }, { trust: { npc: 'npc_sh_14', by: -4 } }], options: [{ text: 'I\'ll carry it.', exit: true }] },
     kind_no: { text: '"No." Flat. "She\'s dead. Either tell him or tell him nothing. I won\'t help you make her say things."', options: [{ id: 'hesper.truth2', text: 'Then the truth. Kindly.', next: 'truth' }, { id: 'hesper.tell2', text: 'I\'ll tell him myself.', next: 'tell' }] },
     tell: { text: '"Then tell him." She keeps the letter. "Tell him she kept the other one. Tell him I\'m called Hesper. He\'ll know why."', effects: [{ learn: 'bram_tell' }, { trust: { npc: 'npc_sh_14', by: 4 } }], options: [{ text: 'I will.', exit: true }] },
   },

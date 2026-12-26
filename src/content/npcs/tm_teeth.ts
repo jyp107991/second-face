@@ -3,12 +3,12 @@ import type { NpcDef } from '../../engine/npc/defs';
 /**
  * The Teeth mines (B5c): Number Four, the free pit on the Teeth's south face, and the people who come over the col to it.
  * Miners' wear is the Skirts' left behind: company grey cut down and re-dyed every colour a smelter's rag will take, quilted
- * against the cold, patched with hide; nobody at Four wears the Concern's grey as it came. The Clean on the col wear it as
+ * against the cold, patched with hide; nobody at Four wears the Concern's grey as it came. The greys on the col wear it as
  * it came. Story notes: story/B5c_NOTES_SECRET.md.
  */
 const sleep = (spot: string, from = 22, to = 6) => ({ from, to, spot, activity: 'sleep' as const });
 const FOUR = { team: 'neutral', settlement: 'number_four' } as const;
-/** The Clean's collection party on the col: they fire on anyone who fires on them. */
+/** The greys' collection party on the col: they fire on anyone who fires on them. */
 const clean = { team: 'concern', settlement: 'number_four', faction: 'concern', role: 'corp' as const, hostileIf: { flag: 'tm_clean_fight' }, courage: 65, minor: true };
 
 export const TEETH_NPCS: NpcDef[] = [
@@ -38,7 +38,7 @@ export const TEETH_NPCS: NpcDef[] = [
     // the smelter: the furnace, the store, the face crew
     id: 'npc_tm_04', name: 'Gaspard Okoro', look: { seed: 5304, frame: 'broad', age: 45, ancestry: 'west_african', over: { hair: { style: 'paint_shaved', color: 0x120e0b }, facialHair: 'short_beard', weathering: 0.6, scars: ['burn_left'] } }, role: 'labourer',
     level: 4, ...FOUR, courage: 50, dialogue: 'd_tm_gaspard', attrs: { brawn: 8, grit: 7, wits: 7 }, skills: { mechanics: 50, barter: 45, science: 35 }, tolls: 140,
-    merchant: { buys: ['junk', 'tool', 'consumable'], cash: 150, restockDays: 4, markup: 1.3, stock: [['j_tin', 6], ['j_powder', 4], ['t_lamp', 1], ['c_jerky', 6], ['c_water', 4], ['j_scrap', 6]] },
+    merchant: { buys: ['junk', 'tool', 'consumable', 'ammo'], cash: 180, restockDays: 4, markup: 1.3, stock: [['a_12ga', 12], ['a_308', 8], ['j_tin', 6], ['j_powder', 4], ['t_lamp', 1], ['c_jerky', 6], ['c_water', 4], ['j_scrap', 6]] },
     schedule: [{ from: 6, to: 13, spot: 'gaspard', activity: 'work' }, { from: 13, to: 20, spot: 'gaspard_store', activity: 'trade' }, sleep('gaspard_sleep', 20, 6)],
     barks: ['Tin\'s the only honest metal. Ask anyone who\'s had to eat off it.', 'Twelve a bar, at East Halt. Don\'t ask me why. I don\'t.', 'Mind the furnace. It minds nobody.'],
   },
@@ -64,8 +64,8 @@ export const TEETH_NPCS: NpcDef[] = [
     schedule: [{ from: 7, to: 21, spot: 'ikenna_bunk', activity: 'idle' }, sleep('ikenna_bunk', 21, 7)],
     barks: ['Is it always this cold?', 'I saw the gardens from the top. They glow.', 'Mum says don\'t talk to anyone. You\'re anyone.'],
   },
-  // the Clean's collection party at the switchback
-  { id: 'npc_tm_g1', name: 'Guard', look: { seed: 5321, frame: 'broad', age: 36, ancestry: 'north_european', over: { hair: { style: 'paint_buzz', color: 0x46301f } } }, ...clean, level: 6, dialogue: 'd_tm_clean', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], barks: ['Stand aside.', 'Concern business.'] },
+  // the greys' collection party at the switchback
+  { id: 'npc_tm_g1', name: 'Guard', look: { seed: 5321, frame: 'broad', age: 36, ancestry: 'north_european', over: { hair: { style: 'paint_buzz', color: 0x46301f } } }, ...clean, level: 6, chrome: ['ch_eye_concern'], dialogue: 'd_tm_clean', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], barks: ['Stand aside.', 'Concern business.'] },
   { id: 'npc_tm_g2', name: 'Guard', look: { seed: 5322, frame: 'narrow', age: 31, ancestry: 'south_asian', over: { hair: { style: 'ponytail01', color: 0x16120e } } }, ...clean, level: 6, dialogue: 'd_tm_clean', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 20]], barks: ['One name. That\'s all we\'re here for.', 'Keep your hands where I can see them.'] },
   // the Teeth's trails
   {

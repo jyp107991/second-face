@@ -120,7 +120,8 @@ Shader "SecondFace/Weathered"
                 Cutaway(i.positionWS);
                 half4 albedo = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv);
                 // a wall's inside, seen where the cut opens it: a dark cap of the wall's own colour
-                if (!front) return half4(MixFog(albedo.rgb * 0.22h, i.fog), 1);
+                // (under the ground, where _SF_CutMin.w is 1, that is all the rock and wall between the rooms, half the picture: all but black, so the rooms are what is seen)
+                if (!front) return half4(MixFog(_SF_CutMin.w > 0.5 ? min(albedo.rgb * 0.05h, 0.02h) : albedo.rgb * 0.22h, i.fog), 1);
                 half4 mask = SAMPLE_TEXTURE2D(_MaskMap, sampler_BaseMap, i.uv);
                 half3 nTS = UnpackNormal(SAMPLE_TEXTURE2D(_BumpMap, sampler_BaseMap, i.uv));
                 half3 bitangent = cross(i.normalWS, i.tangentWS.xyz) * i.tangentWS.w;
@@ -162,6 +163,7 @@ Shader "SecondFace/Weathered"
                 input.shadowMask = half4(1, 1, 1, 1);
 
                 SurfaceData surface = (SurfaceData)0;
+                albedo.rgb *= 0.38h / max(0.38h, max(albedo.r, max(albedo.g, albedo.b)));   // (nothing out here is whiter than 0.65 on the screen: it burnt out at noon)
                 surface.albedo = albedo.rgb;
                 surface.metallic = mask.r * (1.0h - saturate(grime + dust));
                 surface.smoothness = mask.a * (1.0h - saturate(grime + dust) * 0.7h);

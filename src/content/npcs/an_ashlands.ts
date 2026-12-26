@@ -17,9 +17,9 @@ export const ASHLANDS_NPCS: NpcDef[] = [
     // the weigher: buys what comes off the glass, keeps the board, closes the roads that kill
     id: 'npc_an_01', name: 'Hester Kwarteng', look: { seed: 5801, frame: 'narrow', age: 58, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x8a8782 }, weathering: 0.8 } }, role: 'trader',
     level: 5, ...SPINDLE, courage: 60, dialogue: 'd_an_hester', attrs: { wits: 8, presence: 7, grit: 8 }, skills: { barter: 60, survival: 45, speech: 45 }, tolls: 220,
-    merchant: { buys: ['junk', 'tool', 'consumable'], cash: 260, restockDays: 5, markup: 1.3, stock: [['c_water', 4], ['c_jerky', 4], ['t_lamp', 1], ['j_scrap', 4], ['c_iodine', 2]] },
+    merchant: { buys: ['junk', 'tool', 'consumable', 'weapon', 'armor', 'ammo'], cash: 650, restockDays: 5, markup: 1.3, stock: [['c_water', 4], ['c_jerky', 4], ['t_lamp', 1], ['j_scrap', 4], ['c_iodine', 2], ['w_hand44', 1], ['a_44', 12], ['a_556', 16], ['r_gasmask', 1], ['t_repair', 1]] },
     schedule: [{ from: 7, to: 20, spot: 'hester', activity: 'trade' }, { from: 20, to: 22, spot: 'hester_board', activity: 'idle' }, sleep('hester_sleep', 22, 7)],
-    barks: ['Names on the board before you go.', 'I weigh what comes back. I don\'t weigh who doesn\'t.', 'Kelso\'s shut. I shut it.'],
+    barks: ['Names on the board before you go.', 'I weigh what comes back. I don\'t weigh who doesn\'t.', 'That gun came back. It\'s for sale.', 'Kelso\'s shut. I shut it.'],
   },
   {
     // her grandson: sixteen, and wants the glass the way boys want the sea
@@ -61,13 +61,13 @@ export const ASHLANDS_NPCS: NpcDef[] = [
   },
   {
     // the Concern's contractor: a Skirts man with a contract, a good coat and a work order
-    id: 'npc_an_07', name: 'Benedikt Sorlie', look: { seed: 5807, frame: 'broad', age: 49, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x6a5a48 }, facialHair: 'stubble_light', weathering: 0.35 } }, role: 'corp',
+    id: 'npc_an_07', name: 'Benedikt Sorlie', noQuarter: true, look: { seed: 5807, frame: 'broad', age: 49, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x6a5a48 }, facialHair: 'stubble_light', weathering: 0.35 } }, role: 'corp',
     level: 6, team: 'concern', settlement: 'spindle', faction: 'concern', hostileIf: { flag: 'an_sorlie_fight' }, courage: 50, dialogue: 'd_an_sorlie', attrs: { wits: 8, presence: 7 }, skills: { barter: 55, speech: 50, science: 45, firearms: 35 }, tolls: 300,
     equip: ['w_pistol9'], inventory: [['a_9mm', 12]],
     schedule: [{ from: 7, to: 22, spot: 'sorlie', activity: 'work' }, sleep('sorlie_sleep', 22, 7)],
     barks: ['A board recovery. Nothing more exotic.', 'I pay on delivery. I always pay on delivery.', 'Losses are costed to the contract.'],
   },
-  { id: 'npc_an_g1', name: 'Guard', look: { seed: 5821, frame: 'broad', age: 34, ancestry: 'east_asian', over: { hair: { style: 'paint_buzz', color: 0x16120e } } }, ...hired, level: 5, dialogue: 'd_an_hired', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 16]], barks: ['Mr Sorlie is busy.', 'Step off.'], schedule: [{ from: 7, to: 22, spot: 'sorlie_g', activity: 'idle' }, sleep('sorlie_g2', 22, 7)] },
+  { id: 'npc_an_g1', name: 'Guard', look: { seed: 5821, frame: 'broad', age: 34, ancestry: 'east_asian', over: { hair: { style: 'paint_buzz', color: 0x16120e } } }, ...hired, level: 5, chrome: ['ch_arm_contract'], dialogue: 'd_an_hired', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 16]], barks: ['Mr Sorlie is busy.', 'Step off.'], schedule: [{ from: 7, to: 22, spot: 'sorlie_g', activity: 'idle' }, sleep('sorlie_g2', 22, 7)] },
   { id: 'npc_an_g2', name: 'Guard', look: { seed: 5822, frame: 'narrow', age: 30, ancestry: 'latin_american', over: { hair: { style: 'ponytail01', color: 0x1a1410 } } }, ...hired, level: 5, dialogue: 'd_an_hired', equip: ['w_smg9', 'r_riot'], inventory: [['a_9mm', 16]], barks: ['Contract business.', 'Keep walking.'], schedule: [] },
   // the glass
   {

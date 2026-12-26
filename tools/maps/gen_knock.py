@@ -19,6 +19,8 @@ W, H = 56, 46
 # src/content/world/a3_conds.ts (tests/b6f.test.ts checks each against the TS one on the fixture's states).
 A3 = {'flag': 'a3_open'}
 NOT_A3 = {'not': A3}
+# Linnet goes on ahead to Shale with the salt cart as the player leaves Knock with her (she is at Mags's: gen_shale.py)
+GONE_TO_SHALE = {'all': [{'flag': 'c9_left'}, {'flag': 'kn_linnet_to_shale'}]}
 ORDER_READ = {'flag': 'a3_order_read'}
 COLUMN_HERE = {'all': [A3, {'not': {'flag': 'a3_c9'}}]}
 LOWE_DEAD = {'dead': 'npc_md_01'}
@@ -43,11 +45,13 @@ UW_NIGHT = {'all': [A3, {'hour': {'from': 21, 'to': 4}}]}
 UW_WAITING = {'all': [{'any': [{'not': {'flag': 'a3_unwritten'}}, {'all': [{'flag': 'a3_unwritten', 'eq': 'burning'}, {'not': {'event': 'a3_burning'}}]}]},
                       {'not': {'any': [{'flag': 'a3_c9', 'eq': 'opened'}, {'flag': 'a3_c9', 'eq': 'relocated'}]}}]}
 UW_FIGHTING = {'all': [{'flag': 'a3_uw_fight'}, {'not': {'flag': 'a3_unwritten'}}]}
-UNWRITTEN_HERE = {'any': [{'all': [UW_NIGHT, UW_WAITING]}, UW_FIGHTING]}
+UNWRITTEN_HERE = {'all': [{'not': {'flag': 'a3_pnr'}}, {'any': [{'all': [UW_NIGHT, UW_WAITING]}, UW_FIGHTING]}]}
 UW_DOWN = {'all': [{'any': [{'all': [{'flag': 'a3_uw_fight', 'eq': 'petra'}, {'dead': 'npc_of_02'}]}, {'all': [{'flag': 'a3_uw_fight', 'eq': 'juniper'}, {'dead': 'npc_a3_u1'}]}]},
                    {'dead': 'npc_a3_u2'}, {'dead': 'npc_a3_u3'}]}
 HALE_FIGHTING = {'all': [{'flag': 'a3_hale_fight'}, {'not': {'flag': 'a3_hale'}}]}
 HALE_DOWN = {'dead': 'npc_kn_out_lead_a3'}
+# (beaten and alive: gave up, or got away)
+HALE_BEATEN = {'all': [{'out': 'npc_kn_out_lead_a3'}, {'not': HALE_DOWN}]}
 HALE_ANSWERED = {'flag': 'a3_hale', 'eq': 'answered'}
 # B6j (mirrors src/content/world/a3_conds.ts: COLUMN_APRON, LED_BY_*, DOOR_*; tests/b6j.test.ts checks them on hand-made states):
 # the column at its camp until it comes down the lane to the apron (the door cycled from outside, or the designate's word to its
@@ -64,7 +68,7 @@ DOOR_FIGHTING = {'all': [{'flag': 'a3_door_fight'}, {'not': {'flag': 'a3_c9'}}]}
 DOOR_LEAD_DOWN = {'any': [{'all': [LED_BY_LOWE, {'dead': 'npc_md_01_apron'}]}, {'all': [LED_BY_REYES, {'dead': 'npc_md_12_apron'}]},
                           {'all': [LED_BY_KRESS, {'dead': 'npc_a3_g3_apron'}]}]}
 def _down(i):
-    return {'any': [{'dead': i}, {'dead': i + '_apron'}]}
+    return {'any': [{'out': i}, {'out': i + '_apron'}]}
 DOOR_TWO_DOWN = {'any': [{'all': [_down(a), _down(b)]} for k, a in enumerate(COLUMN_WARDENS) for b in COLUMN_WARDENS[k + 1:]]}
 DOOR_BROKEN = {'all': [DOOR_FIGHTING, DOOR_LEAD_DOWN]}
 DOOR_YIELDS = {'all': [DOOR_FIGHTING, {'not': DOOR_LEAD_DOWN}, DOOR_TWO_DOWN]}
@@ -223,7 +227,7 @@ A3_NPCS = [
      'schedule': sched((6, 12, 'linnet_hatch', 'work'), (12, 18, 'linnet_square', 'work'), (18, 22, 'linnet_fire', 'idle'), (22, 6, 'linnet_cot', 'sleep')), 'if': {'all': [A3, LINNET_KNOCK]}},
     {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_column', 'x': 21, 'y': 7, 'facing': 1, 'dialogue': 'd_a3_linnet',
      'schedule': sched((6, 22, 'cadet_post', 'work'), (22, 6, 'camp_tent_c', 'sleep')), 'if': {'all': [COLUMN_CAMP, LINNET_COLUMN]}},
-    {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_dogs', 'x': 47, 'y': 33, 'facing': 3, 'dialogue': 'd_a3_linnet', 'schedule': [], 'if': {'all': [A3, LINNET_DOGS]}},
+    {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_dogs', 'x': 47, 'y': 33, 'facing': 3, 'dialogue': 'd_a3_linnet', 'schedule': [], 'if': {'all': [A3, LINNET_DOGS, {'not': {'flag': 'a3_linnet_down'}}]}},
     {'def': 'npc_kn_dace', 'id': 'npc_kn_dace_a3', 'x': 17, 'y': 19, 'facing': 3, 'dialogue': 'd_a3_dace',
      'schedule': sched((7, 14, 'dace_boards', 'work'), (14, 19, 'dace_square', 'idle'), (19, 23, 'dace_shack', 'idle'), (23, 7, 'dace_shack', 'sleep')),
      'if': {'all': [A3, {'not': {'all': [GUILD_IN, {'not': DACE_FREE}]}}]}},
@@ -243,8 +247,9 @@ A3_NPCS = [
      'if': {'all': [COLUMN_CAMP, LOWE_DEAD, {'not': {'dead': 'npc_md_12'}}]}},
     {'def': 'npc_a3_g3', 'x': 19, 'y': 4, 'facing': 1, 'schedule': sched((6, 22, 'ward_camp', 'work'), (22, 6, 'camp_tent_b', 'sleep')), 'if': COLUMN_CAMP},
     {'def': 'npc_a3_g4', 'x': 31, 'y': 5, 'facing': 3, 'schedule': sched((6, 22, 'ward_stand', 'work'), (22, 6, 'camp_tent_b', 'sleep')), 'if': COLUMN_CAMP},
-    {'def': 'npc_a3_g5', 'x': 24, 'y': 9, 'facing': 2, 'schedule': sched((6, 22, 'ward_road', 'patrol'), (22, 6, 'camp_tent_c', 'sleep')), 'if': COLUMN_CAMP},
-    {'def': 'npc_a3_g6', 'x': 34, 'y': 40, 'facing': 0, 'schedule': sched((6, 22, 'ward_apron', 'work'), (22, 6, 'camp_tent_a', 'sleep')), 'if': COLUMN_CAMP},
+    # (two keep the watch at night: one on the road in, one at the door)
+    {'def': 'npc_a3_g5', 'x': 24, 'y': 9, 'facing': 2, 'schedule': sched((14, 6, 'ward_road', 'patrol'), (6, 14, 'camp_tent_c', 'sleep')), 'if': COLUMN_CAMP},
+    {'def': 'npc_a3_g6', 'x': 34, 'y': 40, 'facing': 0, 'schedule': sched((14, 6, 'ward_apron', 'work'), (6, 14, 'camp_tent_a', 'sleep')), 'if': COLUMN_CAMP},
     # the guild's party when the guild is in play: Hale if he lives, the handlers when it brought hounds (the hounds are the
     # runtime's stand-ins until a live hound exists)
     {'def': 'npc_kn_out_lead', 'id': 'npc_kn_out_lead_a3', 'x': 42, 'y': 2, 'facing': 2, 'dialogue': 'd_a3_hale', 'schedule': [], 'if': {'all': [A3, GUILD_IN, HALE_HERE, {'not': HALE_ANSWERED}, {'not': {'all': [SOLD_WALKED, {'not': {'flag': 'a3_hale'}}]}}]}},
@@ -276,10 +281,10 @@ A3_NPCS = [
     {'def': 'npc_a3_g18', 'x': 44, 'y': 34, 'facing': 3, 'schedule': [], 'if': {'all': [COLUMN_HERE, {'flag': 'a3_ally_dogs'}]}},
     # (B6k) after an opened door, the residents out on the apron and the slope (the rest of the sixty are the runtime's crowd):
     # Ines at the apron's edge, Wes facing south for rain, Ola at Afua's goat pen, Effie at the head of the lane
-    {'def': 'npc_c9_01', 'id': 'npc_c9_01_apron', 'x': 26, 'y': 38, 'facing': 0, 'dialogue': 'd_a3_ap_ines', 'schedule': [], 'if': OPENED},
-    {'def': 'npc_c9_r2', 'id': 'npc_c9_r2_apron', 'x': 30, 'y': 40, 'facing': 2, 'dialogue': 'd_a3_ap_wes', 'schedule': [], 'if': OPENED},
-    {'def': 'npc_c9_r1', 'id': 'npc_c9_r1_apron', 'x': 15, 'y': 37, 'facing': 3, 'dialogue': 'd_a3_ap_ola', 'schedule': [], 'if': OPENED},
-    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_apron', 'x': 27, 'y': 7, 'facing': 0, 'dialogue': 'd_a3_ap_effie', 'schedule': [], 'if': OPENED},
+    {'def': 'npc_c9_01', 'id': 'npc_c9_01_apron', 'x': 26, 'y': 38, 'facing': 0, 'dialogue': 'd_a3_ap_ines', 'schedule': [{'from': 22, 'to': 5, 'activity': 'away'}], 'if': OPENED},
+    {'def': 'npc_c9_r2', 'id': 'npc_c9_r2_apron', 'x': 30, 'y': 40, 'facing': 2, 'dialogue': 'd_a3_ap_wes', 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': OPENED},
+    {'def': 'npc_c9_r1', 'id': 'npc_c9_r1_apron', 'x': 15, 'y': 37, 'facing': 3, 'dialogue': 'd_a3_ap_ola', 'schedule': [{'from': 21, 'to': 6, 'activity': 'away'}], 'if': OPENED},
+    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_apron', 'x': 27, 'y': 7, 'facing': 0, 'dialogue': 'd_a3_ap_effie', 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': OPENED},
     # (B6k) Tamsin, who walked into the door over the designate's word and lives, on the apron by the door once it is settled
     # (unless she went after the car to Carrick: md_docks places her there)
     {'def': 'npc_c9_03', 'id': 'npc_c9_03_after', 'x': 27, 'y': 42, 'facing': 0, 'dialogue': 'd_a3_tam_after', 'schedule': [], 'if': TAM_AT_KNOCK_AFTER},
@@ -327,6 +332,10 @@ A3_TRIGGERS = [
      'text': 'Brannick Hale lies on the guild\'s ground east of the stand, his hat on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks, and goes back in. Down the lane Knock is at its doors, and nobody says anything at all.',
      'effects': [{'set': 'a3_hale', 'value': 'dead'}, {'rep': {'faction': 'tollmen', 'respect': -5, 'fear': 5}}, {'xp': 60},
                  {'decision': {'id': 'a3_hale', 'text': 'At Knock I killed Brannick Hale, the outrider who burned the post-house, on the guild\'s own ground.'}}]},
+    {'id': 'a3_hale_spared', 'x': 1, 'y': 1, 'w': 54, 'h': 44, 'once': False, 'if': {'all': [HALE_FIGHTING, HALE_BEATEN]},
+     'text': 'Brannick Hale\'s revolver is lying on the guild\'s ground east of the stand, and Brannick Hale is not. He is a long way up the toll road already, on foot, with one arm held in the other and no hat. The hat is on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks up the road after him, and goes back in.',
+     'effects': [{'set': 'a3_hale', 'value': 'gone'}, {'rep': {'faction': 'tollmen', 'respect': -5, 'fear': 5}}, {'xp': 60},
+                 {'decision': {'id': 'a3_hale', 'text': 'At Knock I beat Brannick Hale, the outrider who burned the post-house, on the guild\'s own ground, and he left it on foot.'}}]},
 ]
 
 knock = {
@@ -386,7 +395,7 @@ knock = {
         'dace_crate': {'name': 'Dace\'s Crate', 'items': [['j_scrap', 1], ['c_dirtywater', 1]], 'lock': 20},
         'rib_locker': {'name': 'Relay Locker', 'items': [['j_electronics', 1], ['j_wiring', 2]], 'lock': 20},
         'rib_crate': {'name': 'Relay Crate', 'items': [['j_scrap', 3], ['j_glass', 1], ['c_tin', 1]]},
-        'rib_box': {'name': 'Relay Box', 'items': [['j_electronics', 2], ['j_fuel', 1]], 'lock': 35},
+        'rib_box': {'name': 'Battery Box', 'items': [['j_electronics', 2], ['j_fuel', 1]], 'lock': 35},
         'home_crate': {'name': 'Household Crate', 'items': [['c_dirtywater', 1], ['j_hide', 1]]},
     },
     'spots': {
@@ -404,7 +413,7 @@ knock = {
         # (the night the stranger comes she comes down in her nightdress, by the door, until the player goes to bed)
         {'def': 'npc_kn_maud', 'x': 12, 'y': 18, 'facing': 2, 'if': {'not': {'all': [{'flag': 'kn_stranger_dead'}, {'not': {'flag': 'kn_outriders'}}]}}},
         {'def': 'npc_kn_maud', 'id': 'maud_night', 'x': 24, 'y': 38, 'facing': 0, 'schedule': [], 'if': {'all': [{'flag': 'kn_stranger_dead'}, {'not': {'flag': 'kn_outriders'}}]}},
-        {'def': 'npc_kn_linnet', 'x': 9, 'y': 21, 'facing': 1, 'if': {'any': [{'not': {'flag': 'kn_linnet_away'}}, {'flag': 'kn_linnet_home'}]}},
+        {'def': 'npc_kn_linnet', 'x': 9, 'y': 21, 'facing': 1, 'if': {'all': [{'any': [{'not': {'flag': 'kn_linnet_away'}}, {'flag': 'kn_linnet_home'}]}, {'not': GONE_TO_SHALE}]}},
         {'def': 'npc_kn_linnet', 'id': 'linnet_post', 'x': 34, 'y': 6, 'facing': 1, 'schedule': [], 'if': {'all': [{'flag': 'kn_linnet_away'}, {'not': {'flag': 'kn_linnet_home'}}]}},
         {'def': 'npc_kn_dace', 'x': 13, 'y': 8, 'facing': 3, 'if': {'not': {'all': [{'flag': 'kn_rib_open'}, {'not': {'flag': 'kn_rib_done'}}]}}},
         {'def': 'npc_kn_dace', 'id': 'dace_rib', 'x': 9, 'y': 8, 'facing': 3, 'schedule': [], 'if': {'all': [{'flag': 'kn_rib_open'}, {'not': {'flag': 'kn_rib_done'}}]}},
@@ -427,15 +436,16 @@ knock = {
     'triggers': [
         {'id': 'rib_mouth', 'x': 11, 'y': 6, 'w': 2, 'h': 4, 'text': 'The Rib. The mast came down before you were born and took the cut with it. Somebody is in there: the scrape of a bar on steel, a woman laughing.', 'effects': [{'learn': 'kn_rib_rusks'}]},
         {'id': 'rib_rusks', 'x': 3, 'y': 3, 'w': 8, 'h': 8, 'once': True, 'if': {'all': [{'flag': 'kn_rib_open'}, {'not': {'any': [{'flag': 'kn_rib_clear'}, {'flag': 'kn_rib_fight'}, {'flag': 'kn_rib_done'}]}}]}, 'effects': [{'event': 'talk', 'data': {'npc': 'npc_kn_rib_a'}}]},
-        {'id': 'road_leave', 'x': 24, 'y': 0, 'w': 8, 'h': 2, 'if': {'all': [{'flag': 'kn_free_to_leave'}, {'not': {'flag': 'c9_left'}}]}, 'text': 'You walk up past the stand. You look back once, at the black frame of the post-house and the door in the rock, and then you don\'t.', 'effects': [{'set': 'c9_left'}]},
+        {'id': 'road_leave_two', 'x': 24, 'y': 0, 'w': 8, 'h': 2, 'if': {'all': [{'flag': 'kn_free_to_leave'}, {'flag': 'kn_linnet_to_shale'}, {'not': {'flag': 'c9_left'}}]}, 'text': 'The salt cart is at the stand, going north, with one place on the tailboard. Linnet has it, with her bag in her lap, before you have finished asking. "Mags\'s," she says. "I\'ll be there. I\'ll be *working*." You look back once, at the black frame of the post-house and the door in the rock. She doesn\'t.', 'effects': [{'set': 'c9_left'}]},
+        {'id': 'road_leave', 'x': 24, 'y': 0, 'w': 8, 'h': 2, 'if': {'all': [{'flag': 'kn_free_to_leave'}, {'not': {'flag': 'kn_linnet_to_shale'}}, {'not': {'flag': 'c9_left'}}]}, 'text': 'You walk up past the stand. You look back once, at the black frame of the post-house and the door in the rock, and then you don\'t.', 'effects': [{'set': 'c9_left'}]},
         {'id': 'apron', 'x': 18, 'y': 37, 'w': 21, 'h': 3, 'text': 'The door is the colour of the rock and as old. Nobody in Knock has ever seen it move. Beside it, the hatch and the Grille, the only two mouths it has.', 'effects': [{'learn': 'kn_seen_door'}]},
         {'id': 'road_top', 'x': 24, 'y': 1, 'w': 8, 'h': 2, 'text': 'The toll road. North to Shale in a day, if your water holds. Nobody from Knock walks it without a reason.', 'effects': [{'learn': 'kn_road'}], 'if': {'not': {'flag': 'kn_free_to_leave'}}},
         {'id': 'stranger_seen', 'x': 22, 'y': 36, 'w': 13, 'h': 7, 'once': True, 'if': {'all': [{'flag': 'kn_night'}, {'not': {'flag': 'kn_stranger_dead'}}]}, 'effects': [{'event': 'talk', 'data': {'npc': 'npc_kn_stranger'}}]},
         {'id': 'outriders_seen', 'x': 18, 'y': 12, 'w': 20, 'h': 14, 'once': True, 'if': {'all': [{'flag': 'kn_outriders'}, {'not': {'flag': 'kn_outriders_met'}}]}, 'effects': [{'event': 'talk', 'data': {'npc': 'npc_kn_out_lead'}}]},
     ],
     'extras': [
-        {'count': 5, 'roles': ['settler', 'settler', 'labourer', 'drifter'], 'life': 'hard', 'area': {'x': 17, 'y': 19, 'w': 20, 'h': 8}, 'hours': {'from': 7, 'to': 18}, 'barks': ['Wool for water. Same as my mother did, and hers.', 'MOTHER says thank you. MOTHER always says thank you.', 'Get your goats off the apron, Afua!']},
-        {'count': 2, 'roles': ['settler'], 'ages': [8, 13], 'area': {'x': 12, 'y': 26, 'w': 16, 'h': 10}, 'hours': {'from': 8, 'to': 18}, 'barks': ['I put my ear to the door. It hums.', 'Linnet says she\'s going to the city.', 'Race you to the tank!']},
+        {'count': 5, 'roles': ['settler', 'settler', 'labourer', 'drifter'], 'life': 'hard', 'area': {'x': 17, 'y': 19, 'w': 20, 'h': 8}, 'hours': {'from': 7, 'to': 18}, 'barks': ['Get your goats off the apron, Afua!', 'Where did I put that shuttle?', 'Wool for water. Same as my mother.', "My back's telling me it'll be hot.", "Who's had my good bucket?"]},
+        {'count': 2, 'roles': ['settler'], 'ages': [8, 13], 'area': {'x': 12, 'y': 26, 'w': 16, 'h': 10}, 'hours': {'from': 8, 'to': 18}, 'barks': ['Race you to the tank!', 'Put your ear there. It hums.', "You're it! You're it!", "I'm not tired. I'm not."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xcdb48c', 'fogDensity': 0.012, 'dust': 0.6, 'grade': 0.75, 'mood': 'peaceful', 'sound': 'wind'},
 }

@@ -25,6 +25,7 @@ The glass (a cell): the roadside map for the Ashlands' encounters.
 """
 import json, os, re, sys
 from collections import deque
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -150,7 +151,10 @@ OUT = {}
 
 # The kite flag is up (a kite day: Spindle stays indoors) while the boy is out at Pemberton and nobody has brought him in.
 KITE_DAY = {'all': [{'flag': 'an_kite_day'}, {'not': {'flag': 'an_kite'}}]}
-SORLIE_HERE = {'not': {'flag': 'an_sorlie'}}
+# "by day, at the blockhouse": once the player has agreed to guide him in, he and his man are at Kelso's hall in the daytime
+GUIDING = {'all': [{'flag': 'an_guiding'}, {'not': {'flag': 'an_kelso'}}, {'hour': {'from': 7, 'to': 19}}]}
+SORLIE_HERE = {'all': [{'not': {'flag': 'an_sorlie'}}, {'not': GUIDING}]}
+RECOVERY = {'any': [{'not': {'flag': 'an_keep'}}, {'flag': 'an_keep', 'eq': 'fight'}]}
 
 # ================================================================ Spindle (the pickers' camp)
 W, H = 64, 48
@@ -175,7 +179,7 @@ props = [
     # the school: the hall (the weigher's table, the board, the stove), the west room (bunks), the east rooms
     {'kind': 'table', 'x': 19, 'y': 9, 'id': 'an_table'}, {'kind': 'chair', 'x': 19, 'y': 8, 'rot': 2}, {'kind': 'counter', 'x': 17, 'y': 9},
     {'kind': 'sign', 'x': 16, 'y': 6, 'rot': 2, 'id': 'an_board'}, {'kind': 'stove', 'x': 22, 'y': 7}, {'kind': 'shelf', 'x': 23, 'y': 15, 'rot': 3},
-    {'kind': 'crate', 'x': 16, 'y': 15}, {'kind': 'barrel', 'x': 22, 'y': 15},
+    {'kind': 'crate', 'x': 16, 'y': 15}, {'kind': 'barrel', 'x': 22, 'y': 15}, {'kind': 'counter', 'x': 20, 'y': 6, 'id': 'sq_office'},
     {'kind': 'cot', 'x': 7, 'y': 6, 'rot': 1}, {'kind': 'cot', 'x': 7, 'y': 9, 'rot': 1}, {'kind': 'cot', 'x': 7, 'y': 12, 'rot': 1}, {'kind': 'cot', 'x': 7, 'y': 15, 'rot': 1},
     {'kind': 'cot', 'x': 13, 'y': 6, 'rot': 3}, {'kind': 'cot', 'x': 13, 'y': 9, 'rot': 3, 'id': 'an_kwesi_cot'}, {'kind': 'cot', 'x': 13, 'y': 15, 'rot': 3},
     {'kind': 'table', 'x': 27, 'y': 7, 'id': 'an_sorlie_desk'}, {'kind': 'cot', 'x': 29, 'y': 6, 'rot': 3}, {'kind': 'locker', 'x': 25, 'y': 6, 'id': 'an_sorlie_case'},
@@ -193,6 +197,8 @@ props = [
     {'kind': 'hound_dormant', 'x': 13, 'y': 34, 'rot': 1, 'id': 'an_pidge'}, {'kind': 'tent', 'x': 17, 'y': 32, 'rot': 3}, {'kind': 'crate', 'x': 10, 'y': 36}, {'kind': 'fence_post', 'x': 21, 'y': 33},
     # the doctor's shack
     {'kind': 'table', 'x': 50, 'y': 37, 'id': 'an_doc_table'}, {'kind': 'cot', 'x': 47, 'y': 35, 'rot': 1}, {'kind': 'cot', 'x': 47, 'y': 39, 'rot': 1}, {'kind': 'shelf', 'x': 53, 'y': 35, 'rot': 3}, {'kind': 'stove', 'x': 53, 'y': 40},
+    # the assessor's cloth is laid on this one
+    {'kind': 'car_wreck', 'x': 9, 'y': 21, 'rot': 1},
     # the road signs
     {'kind': 'sign', 'x': 3, 'y': 21, 'rot': 1, 'id': 'an_sign_w'}, {'kind': 'sign', 'x': 60, 'y': 21, 'rot': 3, 'id': 'an_sign_e'},
     {'kind': 'rock', 'x': 58, 'y': 31}, {'kind': 'rock_small', 'x': 5, 'y': 45}, {'kind': 'rock', 'x': 60, 'y': 44}, {'kind': 'debris', 'x': 56, 'y': 29},
@@ -219,6 +225,9 @@ npcs = [
     # the Concern's man in the school's east room, until he is put out, has what he came for, or is dead
     {'def': 'npc_an_07', 'x': 26, 'y': 7, 'facing': 2, 'if': SORLIE_HERE},
     {'def': 'npc_an_g1', 'x': 26, 'y': 9, 'facing': 2, 'schedule': [], 'if': SORLIE_HERE},
+    # the school's children; the Concern's Recovery of Property on the road, until it is settled
+    {'def': 'npc_sq_08', 'x': 10, 'y': 14, 'facing': 1}, {'def': 'npc_sq_09', 'x': 20, 'y': 7, 'facing': 0},
+    {'def': 'npc_sq_10', 'x': 11, 'y': 21, 'facing': 2, 'if': RECOVERY}, {'def': 'npc_sq_11', 'x': 12, 'y': 20, 'facing': 2, 'if': RECOVERY}, {'def': 'npc_sq_12', 'x': 9, 'y': 23, 'facing': 2, 'if': RECOVERY},
 ]
 spawns = [
     {'id': 'start', 'x': 2, 'y': 23, 'facing': 1}, {'id': 'from_drywells', 'x': 2, 'y': 24, 'facing': 1},
@@ -241,6 +250,7 @@ an_spindle = {
     'talk': {
         'an_table': {'dialogue': 'd_an_table', 'name': 'The weigher\'s table'},
         'an_board': {'dialogue': 'd_an_board', 'name': 'The board'},
+        'sq_office': {'dialogue': 'd_sq_office', 'name': 'A painted-over shutter'},
         'an_kwesi_cot': {'dialogue': 'd_an_kwesi_cot', 'name': 'A cot'},
         'an_sorlie_desk': {'dialogue': 'd_an_sorlie_desk', 'name': 'A clean desk'},
         'an_bunk': {'dialogue': 'd_an_bunk', 'name': 'The room to let'},
@@ -264,9 +274,9 @@ an_spindle = {
     ],
     'extras': [
         {'count': 4, 'roles': ['drifter', 'labourer', 'nomad'], 'life': 'hard', 'ages': [16, 58], 'area': {'x': 22, 'y': 29, 'w': 14, 'h': 14}, 'spots': ['fire_a', 'fire_b', 'yard_work', 'yard_work_b', 'laager', 'well'], 'hours': {'from': 6, 'to': 21},
-         'barks': ['Names on the board before you go.', 'Glass cuts boots. Glass cuts everything.', 'If the flag goes up, you go in. No arguing with a kite.', 'Hester weighs fair. Hester weighs everything.', 'Iodine first, then the glass. Not the other way.']},
+         'barks': ['Names on the board before you go.', 'Glass cuts boots.', 'Iodine first. Then the glass.', 'Watch the flag.', 'Never argue with a kite.']},
         {'count': 2, 'roles': ['drifter', 'settler'], 'life': 'hard', 'ages': [8, 66], 'area': {'x': 15, 'y': 6, 'w': 9, 'h': 10}, 'spots': ['hall_sit', 'hester_board'],
-         'barks': ['Four names not ticked. Four.', 'Don\'t touch his hound. It doesn\'t like hands.', 'Kelso\'s shut. Hester says.']},
+         'barks': ["Is that somebody? No. It's glass.", "Don't put your hand on that.", "They'll be back. They'll be back.", 'It sings, when it gets dark.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc8bfae', 'fogDensity': 0.01, 'dust': 0.25, 'grade': 0.35, 'mood': 'haze', 'sound': 'wind'},
     'hunting': 0.2,
@@ -319,7 +329,7 @@ props = [
 spots = {'gate': {'x': 4, 'y': 25}, 'gate_b': {'x': 4, 'y': 26}, 'door': {'x': 35, 'y': 28}, 'tower': {'x': 33, 'y': 7}, 'shed': {'x': 10, 'y': 41}, 'dead': {'x': 47, 'y': 21}, 'apron': {'x': 30, 'y': 25}}
 npcs = [
     # the Concern's man, camped at the gate once Spindle has put him out
-    {'def': 'npc_an_07', 'id': 'an_sorlie_gate', 'x': 4, 'y': 25, 'facing': 1, 'schedule': [], 'if': {'flag': 'an_sorlie', 'eq': 'out'}},
+    {'def': 'npc_an_07', 'id': 'an_sorlie_gate', 'x': 4, 'y': 25, 'facing': 1, 'schedule': [], 'if': {'all': [{'flag': 'an_sorlie', 'eq': 'out'}, {'not': GUIDING}]}},
     {'def': 'npc_an_g2', 'id': 'an_guard_gate', 'x': 4, 'y': 26, 'facing': 1, 'schedule': [], 'if': {'flag': 'an_sorlie', 'eq': 'out'}},
 ]
 spawns = [
@@ -380,8 +390,8 @@ for x in range(6, 28, 3):                           # the cradles where the depo
     props.append({'kind': 'cot', 'x': x, 'y': 17, 'rot': 0})
 spots = {'stair': {'x': 18, 'y': 3}, 'rack': {'x': 32, 'y': 12}, 'sorlie': {'x': 17, 'y': 4}, 'guard': {'x': 19, 'y': 4}}
 npcs = [
-    {'def': 'npc_an_07', 'id': 'an_sorlie_hall', 'x': 17, 'y': 4, 'facing': 2, 'schedule': [], 'dialogue': 'd_an_sorlie_hall', 'if': {'all': [{'flag': 'an_guiding'}, {'not': {'flag': 'an_kelso'}}]}},
-    {'def': 'npc_an_g1', 'id': 'an_guard_hall', 'x': 19, 'y': 4, 'facing': 2, 'schedule': [], 'if': {'all': [{'flag': 'an_guiding'}, {'not': {'flag': 'an_kelso'}}]}},
+    {'def': 'npc_an_07', 'id': 'an_sorlie_hall', 'x': 17, 'y': 4, 'facing': 2, 'schedule': [], 'dialogue': 'd_an_sorlie_hall', 'if': GUIDING},
+    {'def': 'npc_an_g1', 'id': 'an_guard_hall', 'x': 19, 'y': 4, 'facing': 2, 'schedule': [], 'if': GUIDING},
 ]
 spawns = [{'id': 'start', 'x': 18, 'y': 3, 'facing': 2}, {'id': 'stair', 'x': 18, 'y': 3, 'facing': 2}]
 an_hall = {
@@ -389,6 +399,7 @@ an_hall = {
     'layout': rows, 'legend': legend_for(rows), 'props': props,
     'lights': [light(18, 2, 2.4, COLD, 0.8, 5), light(34, 12, 1.4, GREEN, 0.9, 6, 0.4), light(31, 9, 1.2, COLD, 0.6, 4)],
     'spawns': spawns,
+    'exits': [{'x': 16, 'y': 1, 'w': 5, 'h': 1, 'to': {'location': 'an_kelso', 'spawn': 'start'}, 'label': 'Up the stair'}],
     'talk': {
         'an_hall_stair': {'dialogue': 'd_an_hall_stair', 'name': 'The stair'},
         'an_lt': {'dialogue': 'd_an_lt', 'name': 'The rack'},
@@ -524,5 +535,5 @@ OUT['an_glass'] = an_glass
 HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated by tools/maps/gen_an_ashlands.py — edit the generator, then re-run it.\n"
 for mid, m in OUT.items():
     with open(os.path.join(ROOT, 'src', 'content', 'maps', f"{mid}.ts"), 'w') as f:
-        f.write(f"{HEADER}export const {mid}: MapDef = {ts(m)};\n")
+        f.write(f"{HEADER}export const {mid}: MapDef = {ts(placed(m))};\n")
     print(mid, len(m['layout'][0]), 'x', len(m['layout']))

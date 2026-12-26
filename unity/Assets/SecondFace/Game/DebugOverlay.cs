@@ -82,6 +82,38 @@ namespace SecondFace.Game
             if (_since < RefreshSeconds) return;
             _since = 0;
             Text = Compose();
+            // (what the memory holds, once a minute, in a development build's log on a phone: it looks at every object there is)
+            if (!Debug.isDebugBuild || Application.isEditor || Time.realtimeSinceStartup < _weighAt) return;
+            _weighAt = Time.realtimeSinceStartup + 60f;
+            Debug.Log(Weigh());
+        }
+
+        private float _weighAt = 20f;
+
+        /// <summary>What the memory holds, by kind, and its heaviest things (MB; the sizes are told in development builds and the editor).</summary>
+        public static string Weigh(int heaviest = 25)
+        {
+            static double Mega(long b) => b / 1048576.0;
+            var all = new List<(long size, string kind, string name)>();
+            void Of<T>(string kind) where T : Object
+            {
+                foreach (var o in Resources.FindObjectsOfTypeAll<T>())
+                    if (o != null) all.Add((UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(o), o is RenderTexture ? "render textures" : kind, o.name));
+            }
+            Of<Texture>("textures"); Of<Mesh>("meshes"); Of<AnimationClip>("clips"); Of<AudioClip>("sounds"); Of<Material>("materials"); Of<Shader>("shaders");
+            Of<TerrainData>("terrains"); Of<ScriptableObject>("data"); Of<TextAsset>("texts");
+            var kinds = new Dictionary<string, (long size, int n)>();
+            foreach (var (size, kind, _) in all) { kinds.TryGetValue(kind, out var k); kinds[kind] = (k.size + size, k.n + 1); }
+            var sb = new StringBuilder("Memory (MB): ");
+            sb.Append($"allocated {Mega(UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong()):0} of {Mega(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong()):0} reserved, ");
+            sb.Append($"scripts {Mega(UnityEngine.Profiling.Profiler.GetMonoUsedSizeLong()):0} of {Mega(UnityEngine.Profiling.Profiler.GetMonoHeapSizeLong()):0}, ");
+            sb.Append($"graphics {Mega(UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver()):0}");
+            var order = new List<KeyValuePair<string, (long size, int n)>>(kinds);
+            order.Sort((a, b) => b.Value.size.CompareTo(a.Value.size));
+            foreach (var k in order) sb.Append($"; {k.Key} {Mega(k.Value.size):0.0} ({k.Value.n})");
+            all.Sort((a, b) => b.size.CompareTo(a.size));
+            for (var i = 0; i < all.Count && i < heaviest; i++) sb.Append($"\n  {Mega(all[i].size):0.0} {all[i].kind} {all[i].name}");
+            return sb.ToString();
         }
 
         /// <summary>Three fingers down together (or F3) toggles; held fingers do not toggle again until lifted.</summary>
@@ -120,6 +152,7 @@ namespace SecondFace.Game
             var world = World?.Invoke();
             if (!string.IsNullOrEmpty(world)) _sb.Append(world).Append('\n');
             _sb.Append($"tier {QualitySettings.names[QualitySettings.GetQualityLevel()]} · {SystemInfo.graphicsDeviceType} · {Screen.width}×{Screen.height}{(Debug.isDebugBuild ? " · development" : "")}\n");
+            if (QualityService.Instance != null) _sb.Append(QualityService.Instance.Line()).Append('\n');
             _sb.Append($"{SystemInfo.deviceModel} · {SystemInfo.graphicsDeviceName} · {SystemInfo.systemMemorySize} MB");
             var report = Report?.Invoke();
             if (!string.IsNullOrEmpty(report)) _sb.Append('\n').Append(report);

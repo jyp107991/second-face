@@ -17,6 +17,8 @@ namespace SecondFace.Game.UI
         public ICollection<string> Known = new HashSet<string>();
         /// <summary>The place the player is at (or last was).</summary>
         public string Here;
+        /// <summary>The place the tracked objective is met in (null: none to mark).</summary>
+        public string Aim;
         /// <summary>The player in world metres (x, z), and the way they face, degrees clockwise from north.</summary>
         public Vector2? Player;
         public float Heading;
@@ -24,6 +26,11 @@ namespace SecondFace.Game.UI
         public Func<string, Trip> Plan;
         /// <summary>Sets out for a place (null: the map offers no travel yet).</summary>
         public Action<string> Travel;
+        /// <summary>Why nobody sets out from here now, in words (null: they can). The place's card says it in the button's stead.</summary>
+        public Func<string> Held;
+        /// <summary>The player's own mark (the world's x and z), and what is done when they set one or take it away (null).</summary>
+        public Vector2? Mark;
+        public Action<Vector2?> Marked;
     }
 
     /// <summary>
@@ -38,15 +45,18 @@ namespace SecondFace.Game.UI
         public const float MaxZoom = 6f;
 
         private readonly MapModel _m;
-        private VisualElement _view, _sheet, _you, _card;
+        private VisualElement _view, _sheet, _edge, _you, _card;
         private Label _cardTitle, _cardRegion, _cardTrip;
         private Button _travel;
         private readonly Dictionary<string, VisualElement> _markers = new();
+        private readonly Dictionary<string, Label> _names = new();
         private readonly Dictionary<int, Vector2> _pointers = new();
         private float _zoom = 1f, _zoomStart, _pinchStart;
         private float _sw, _sh;   // the sheet's size at zoom 1 (set when the view is laid out)
         private Vector2 _pan, _panStart, _midStart, _downAt;
         private bool _dragging;
+        private VisualElement _mark;
+        private IVisualElementScheduledItem _hold;
         private bool _onPlayer = true;   // follows the player through layout changes until the map is moved
 
         public MapScreen(MapModel model) => _m = model;
@@ -74,6 +84,13 @@ namespace SecondFace.Game.UI
             title.AddToClassList("sf-map__title");
             Strings.Bind(title, "map.title");
             head.Add(title);
+            if (_m.Marked != null)
+            {
+                var hint = new Label { pickingMode = PickingMode.Ignore };
+                hint.AddToClassList("sf-map__hint");
+                Strings.Bind(hint, "map.hold");
+                head.Add(hint);
+            }
             var spacer = new VisualElement();
             spacer.AddToClassList("sf-grow");
             head.Add(spacer);
@@ -99,6 +116,10 @@ namespace SecondFace.Game.UI
             _sheet.style.position = Position.Absolute;
             _sheet.style.transformOrigin = new TransformOrigin(0, 0);
             if (_m.Sheet is Texture2D t) _sheet.style.backgroundImage = new StyleBackground(t);
+            // (a printed sheet's own margin: the ruled line round the world, the paper going on past it; no bare desk beside the land)
+            _edge = new VisualElement { name = "map-edge", pickingMode = PickingMode.Ignore };
+            _edge.AddToClassList("sf-map__edge");
+            _view.Add(_edge);
             _view.Add(_sheet);
 
             if (_m.Layout != null)
@@ -109,12 +130,22 @@ namespace SecondFace.Game.UI
                     var marker = new Button(() => Choose(id)) { name = "place-" + id };
                     marker.AddToClassList("sf-map__place");
                     marker.EnableInClassList("sf-map__place--here", id == _m.Here);
+                    marker.EnableInClassList("sf-map__place--aim", id == _m.Aim);
                     var dot = new VisualElement { pickingMode = PickingMode.Ignore };
                     dot.AddToClassList("sf-map__dot");
+                    if (id == _m.Aim)
+                    {
+                        // (a ring about the dot: the mark is not by colour alone)
+                        var ring = new VisualElement { name = "map-aim", pickingMode = PickingMode.Ignore };
+                        ring.AddToClassList("sf-map__ring");
+                        marker.Add(ring);
+                    }
                     marker.Add(dot);
                     var name = new Label(p.Name ?? p.Id) { pickingMode = PickingMode.Ignore };
                     name.AddToClassList("sf-map__name");
                     marker.Add(name);
+                    name.RegisterCallback<GeometryChangedEvent>(e => { if (e.oldRect.size != e.newRect.size) _named = 0f; Names(); });
+                    _names[id] = name;
                     Place(marker, p.Centre[0], p.Centre[1]);
                     _sheet.Add(marker);
                     _markers[id] = marker;
@@ -127,6 +158,15 @@ namespace SecondFace.Game.UI
                 _you.generateVisualContent += mgc => DrawArrow(mgc, heading);
                 Place(_you, at.x, at.y);
                 _sheet.Add(_you);
+            }
+
+            if (_m.Marked != null)
+            {
+                _mark = new Button(() => SetMark(null)) { name = "map-mark" };
+                _mark.AddToClassList("sf-map__place"); _mark.AddToClassList("sf-map__mark");
+                _mark.generateVisualContent += DrawMark;
+                _sheet.Add(_mark);
+                ShowMark();
             }
 
             _card = new VisualElement { name = "map-card" };
@@ -150,12 +190,31 @@ namespace SecondFace.Game.UI
             _view.Add(_card);
 
             _view.RegisterCallback<GeometryChangedEvent>(_ => Fit());
-            _view.RegisterCallback<PointerDownEvent>(OnDown);
-            _view.RegisterCallback<PointerMoveEvent>(OnMove);
-            _view.RegisterCallback<PointerUpEvent>(OnUp);
-            _view.RegisterCallback<PointerCancelEvent>(e => _pointers.Remove(e.pointerId));
+            // (on the way down: a place's marker is a button and keeps its presses to itself, and after a drag every place on the map was dead
+            // to the finger, 2026-12-23)
+            _view.RegisterCallback<PointerDownEvent>(OnDown, TrickleDown.TrickleDown);
+            _view.RegisterCallback<PointerMoveEvent>(OnMove, TrickleDown.TrickleDown);
+            _view.RegisterCallback<PointerUpEvent>(OnUp, TrickleDown.TrickleDown);
+            _view.RegisterCallback<PointerCancelEvent>(OnCancel, TrickleDown.TrickleDown);
+            foreach (var held in _markers.Values) Held(held);
+            if (_mark != null) Held(_mark);
             _view.RegisterCallback<WheelEvent>(e => ZoomAbout(e.localMousePosition, _zoom * Mathf.Exp(-e.delta.y * 0.08f)));
             return root;
+        }
+
+        /// <summary>A pressed button holds its finger and nobody above it hears of that finger again: what it does next is passed on from the
+        /// button, so that the map can be dragged from a place as from bare paper (2026-12-23).</summary>
+        private void Held(VisualElement button)
+        {
+            button.RegisterCallback<PointerMoveEvent>(e => { if (button.HasPointerCapture(e.pointerId)) OnMove(e); }, TrickleDown.TrickleDown);
+            button.RegisterCallback<PointerUpEvent>(e => { if (button.HasPointerCapture(e.pointerId)) OnUp(e); }, TrickleDown.TrickleDown);
+            button.RegisterCallback<PointerCancelEvent>(e => { if (button.HasPointerCapture(e.pointerId)) OnCancel(e); }, TrickleDown.TrickleDown);
+        }
+
+        private void OnCancel(PointerCancelEvent e)
+        {
+            _pointers.Remove(e.pointerId);
+            _hold?.Pause();
         }
 
         /// <summary>Puts an element at a world point on the sheet (percent of the sheet, centred on the point).</summary>
@@ -190,7 +249,7 @@ namespace SecondFace.Game.UI
             var h = _view.layout.height;
             if (float.IsNaN(w) || w <= 0 || h <= 0) return;
             var aspect = WorldGrid.Width / WorldGrid.Depth;
-            var s = Mathf.Min(w / aspect, h);
+            var s = Mathf.Min((w - 28f) / aspect, h - 28f);   // (its ruled line in the view too)
             _sw = s * aspect;
             _sh = s;
             _sheet.style.width = _sw;
@@ -209,19 +268,79 @@ namespace SecondFace.Game.UI
             var vw = _view.layout.width; var vh = _view.layout.height;
             var sw = _sw; var sh = _sh;
             if (sw <= 0) return;
-            // keep the sheet over the view, its margin allowed a quarter of the view in (so a place by the edge can be
-            // brought to the centre), never dragged away
-            var maxX = Mathf.Max(0f, (sw * _zoom - vw) * 0.5f) + vw * 0.25f;
-            var maxY = Mathf.Max(0f, (sh * _zoom - vh) * 0.5f) + vh * 0.25f;
+            // keep the sheet over the view, its margin allowed up to a quarter of the view in (so a place by the edge can be
+            // brought to the centre), never dragged away; a side that fits the view whole stands in its middle (the world
+            // seen whole hung off the top with a blank band under it)
+            static float Give(float sheet, float view) { var over = Mathf.Max(0f, sheet - view); return over * 0.5f + Mathf.Min(over, view * 0.25f); }
+            var maxX = Give(sw * _zoom, vw);
+            var maxY = Give(sh * _zoom, vh);
             _pan = new Vector2(Mathf.Clamp(_pan.x, -maxX, maxX), Mathf.Clamp(_pan.y, -maxY, maxY));
             var left = (vw - sw * _zoom) * 0.5f + _pan.x;
             var top = (vh - sh * _zoom) * 0.5f + _pan.y;
             _sheet.style.translate = new Translate(left, top);
             _sheet.style.scale = new Scale(new Vector2(_zoom, _zoom));
+            // (the ruled line, 10 units off the land at every zoom)
+            _edge.style.left = left - 10f; _edge.style.top = top - 10f;
+            _edge.style.width = sw * _zoom + 20f; _edge.style.height = sh * _zoom + 20f;
             var counter = new Scale(new Vector2(1f / _zoom, 1f / _zoom));
             foreach (var m in _markers.Values) m.style.scale = counter;
             if (_you != null) _you.style.scale = counter;
+            if (_mark != null) _mark.style.scale = counter;
+            Names();
         }
+
+        /// <summary>The zoom the names were last set out at (0: not yet, or a name was laid out anew).</summary>
+        private float _named;
+
+        /// <summary>The names set out so that none lies over another, a dot or the player's arrow: right of its dot, else left, below,
+        /// above, at a corner or a little further off; one with room nowhere waits for a closer look (a tap on its dot still opens its card). Where the player is, where the
+        /// objective is and the place chosen come first and are always named.</summary>
+        private void Names()
+        {
+            if (_sw <= 0 || Mathf.Abs(_named - _zoom) < 0.001f) return;
+            foreach (var n in _names.Values) if (float.IsNaN(n.layout.width) || n.layout.width <= 0f) return;
+            _named = _zoom;
+            Vector2 At(PlaceInfo p) => new(p.Centre[0] / WorldGrid.Width * _sw * _zoom, (1f - p.Centre[1] / WorldGrid.Depth) * _sh * _zoom);
+            int First(string id) => id == Chosen ? 0 : id == _m.Here ? 1 : id == _m.Aim ? 2 : 3;
+            var taken = new List<Rect>(); var marks = 0;   // (the dots and the arrow first: a name forced to stand somewhere takes another name's room before a dot's)
+            foreach (var id in _names.Keys) { var c = At(_m.Layout.Places[id]); taken.Add(new Rect(c.x - 12f, c.y - 12f, 24f, 24f)); }
+            if (_m.Player is { } at) taken.Add(new Rect(at.x / WorldGrid.Width * _sw * _zoom - 17f, (1f - at.y / WorldGrid.Depth) * _sh * _zoom - 17f, 34f, 34f));
+            marks = taken.Count;
+            var ids = new List<string>(_names.Keys);
+            ids.Sort((a, b) => First(a) != First(b) ? First(a).CompareTo(First(b)) : string.CompareOrdinal(a, b));
+            foreach (var id in ids)
+            {
+                var name = _names[id];
+                float w = name.layout.width, h = name.layout.height;
+                var c = At(_m.Layout.Places[id]);
+                // (from the marker's middle: its 64 units about the dot)
+                var spots = new[] { new Vector2(16f, -h * 0.5f), new Vector2(-16f - w, -h * 0.5f), new Vector2(-w * 0.5f, 14f), new Vector2(-w * 0.5f, -14f - h),
+                    new Vector2(10f, -h - 6f), new Vector2(10f, 6f), new Vector2(-10f - w, -h - 6f), new Vector2(-10f - w, 6f),
+                    new Vector2(30f, -h * 0.5f), new Vector2(-30f - w, -h * 0.5f), new Vector2(-w * 0.5f, 28f), new Vector2(-w * 0.5f, -28f - h),
+                    new Vector2(24f, -h - 18f), new Vector2(24f, 18f), new Vector2(-24f - w, -h - 18f), new Vector2(-24f - w, 18f) };
+                int best = -1; var least = float.MaxValue;
+                for (var i = 0; i < spots.Length && least > 0f; i++)
+                {
+                    // (two units clear of the rest: each stands on whole dots of the screen, and two that only touched lay over each other)
+                    var r = new Rect(c + spots[i] - new Vector2(2f, 2f), new Vector2(w + 4f, h + 4f));
+                    var over = 0f;
+                    for (var k = 0; k < taken.Count; k++)
+                    {
+                        var t = taken[k];
+                        over += (k < marks ? 8f : 1f) * Mathf.Max(0f, Mathf.Min(r.xMax, t.xMax) - Mathf.Max(r.xMin, t.xMin)) * Mathf.Max(0f, Mathf.Min(r.yMax, t.yMax) - Mathf.Max(r.yMin, t.yMin));
+                    }
+                    if (over < least) { least = over; best = i; }
+                }
+                var shown = least <= 0f || First(id) < 3;
+                name.style.visibility = shown ? Visibility.Visible : Visibility.Hidden;
+                if (!shown) continue;
+                name.style.left = 32f + spots[best].x; name.style.top = 32f + spots[best].y;
+                taken.Add(new Rect(c + spots[best], new Vector2(w, h)));
+            }
+        }
+
+        /// <summary>The name of a place as it stands on the map (tests read it).</summary>
+        public Label NameOf(string id) => _names.TryGetValue(id, out var n) ? n : null;
 
         /// <summary>Where a world point is in the view (panel units).</summary>
         public Vector2 InView(float x, float z)
@@ -260,10 +379,52 @@ namespace SecondFace.Game.UI
 
         private void OnDown(PointerDownEvent e)
         {
-            _pointers[e.pointerId] = e.localPosition;
-            _downAt = e.localPosition;
+            _pointers[e.pointerId] = _downAt = _view.WorldToLocal(e.position);
             _dragging = false;
+            _hold?.Pause();
             if (_pointers.Count == 2) StartPinch();
+            else if (_pointers.Count == 1 && _m.Marked != null && e.target is not Button)   // (a place held is no bare paper)
+            {
+                var at = _downAt;
+                _hold = _view.schedule.Execute(() => { if (_pointers.Count == 1 && !_dragging) { SetMark(OnSheet(at)); _dragging = true; } })
+                    .StartingIn((long)(SecondFace.Core.Input.Gestures.LongPressSeconds * 1000));
+            }
+        }
+
+        /// <summary>The world's point under a point of the view (the other way of <see cref="InView"/>, from the view's own corner).</summary>
+        public Vector2 OnSheet(Vector2 inView)
+        {
+            var left = (_view.layout.width - _sw * _zoom) * 0.5f + _pan.x;
+            var top = (_view.layout.height - _sh * _zoom) * 0.5f + _pan.y;
+            return new Vector2(Mathf.Clamp01((inView.x - left) / (_sw * _zoom)) * WorldGrid.Width, (1f - Mathf.Clamp01((inView.y - top) / (_sh * _zoom))) * WorldGrid.Depth);
+        }
+
+        /// <summary>The player's own mark is put down at a point of the world, or taken up (null): what holding a finger on the sheet and
+        /// tapping the mark do.</summary>
+        public void SetMark(Vector2? at)
+        {
+            _m.Mark = at; _m.Marked?.Invoke(at);
+            ShowMark();
+        }
+
+        public VisualElement Mark => _mark;
+
+        private void ShowMark()
+        {
+            if (_mark == null) return;
+            _mark.style.display = _m.Mark != null ? DisplayStyle.Flex : DisplayStyle.None;
+            if (_m.Mark is { } at) Place(_mark, at.x, at.y);
+        }
+
+        private static void DrawMark(MeshGenerationContext mgc)
+        {
+            var p = mgc.painter2D; var c = mgc.visualElement.contentRect.center;
+            foreach (var (colour, width) in new[] { (new Color(0.98f, 0.95f, 0.88f), 8f), (new Color(0.13f, 0.37f, 0.40f), 4f) })
+            {
+                p.strokeColor = colour; p.lineWidth = width; p.lineCap = LineCap.Round;
+                p.BeginPath(); p.Arc(c, 11f, 0f, 360f); p.Stroke();
+                p.BeginPath(); p.MoveTo(c + new Vector2(0f, -4f)); p.LineTo(c + new Vector2(0f, 4f)); p.MoveTo(c + new Vector2(-4f, 0f)); p.LineTo(c + new Vector2(4f, 0f)); p.Stroke();
+            }
         }
 
         private void StartPinch()
@@ -279,7 +440,8 @@ namespace SecondFace.Game.UI
         private void OnMove(PointerMoveEvent e)
         {
             if (!_pointers.TryGetValue(e.pointerId, out var last)) return;
-            _pointers[e.pointerId] = e.localPosition;
+            var now = _view.WorldToLocal(e.position);
+            _pointers[e.pointerId] = now;
             if (_pointers.Count >= 2)
             {
                 var ps = new List<Vector2>(_pointers.Values);
@@ -292,17 +454,19 @@ namespace SecondFace.Game.UI
                 Apply();
                 return;
             }
-            if (!_dragging && Vector2.Distance((Vector2)e.localPosition, _downAt) > 10f)
+            if (!_dragging && Vector2.Distance(now, _downAt) > 10f)
             {
                 _dragging = true;
+                _hold?.Pause();
                 _view.CapturePointer(e.pointerId);   // only once it is a drag: a tap still reaches the place it fell on
             }
-            if (_dragging) { _onPlayer = false; _pan += (Vector2)e.localPosition - last; Apply(); }
+            if (_dragging) { _onPlayer = false; _pan += now - last; Apply(); }
         }
 
         private void OnUp(PointerUpEvent e)
         {
             _pointers.Remove(e.pointerId);
+            _hold?.Pause();
             if (_view.HasPointerCapture(e.pointerId)) _view.ReleasePointer(e.pointerId);
             if (_pointers.Count < 2) _zoomStart = _zoom;
         }
@@ -313,6 +477,7 @@ namespace SecondFace.Game.UI
             if (_dragging || _m.Layout == null || !_m.Layout.Places.TryGetValue(id, out var p)) return;
             Chosen = id;
             foreach (var kv in _markers) kv.Value.EnableInClassList("sf-map__place--on", kv.Key == id);
+            _named = 0f; Names();
             _cardTitle.text = p.Name ?? id;
             _cardRegion.text = (p.Region ?? "").Replace('_', ' ').ToUpperInvariant();
             Trip trip = null;
@@ -322,7 +487,9 @@ namespace SecondFace.Game.UI
                 trip = _m.Plan?.Invoke(id);
                 _cardTrip.text = trip == null ? Strings.Get("map.no_way") : Describe(trip);
             }
-            _travel.style.display = _m.Travel != null && trip != null ? DisplayStyle.Flex : DisplayStyle.None;
+            var held = _m.Travel != null && trip != null ? _m.Held?.Invoke() : null;
+            if (held != null) _cardTrip.text += "\n" + held;
+            _travel.style.display = _m.Travel != null && trip != null && held == null ? DisplayStyle.Flex : DisplayStyle.None;
             _card.style.display = DisplayStyle.Flex;
         }
 

@@ -13,7 +13,7 @@ import {
  * side round the fire barrel (their own trees; B6n–B6o's fire), and:
  * - **The Concern's officer** (`d_a3_quill`): Director Pilar Soto if the player met her at Halcyon (B4b), else Mr Quill. The
  *   Board's paper, the instrument of transfer for the city's forecasting core, which only the chair's first act can make the
- *   Ledger keep. Always offered, its terms said truthfully (worse for a designate the Shift marked and the Clean's gate shut
+ *   Ledger keep. Always offered, its terms said truthfully (worse for a designate the Shift marked and the greys' gate shut
  *   on). Taken to sign at the core, carried with no promise, or refused (`a3_concern_terms`, item `k_a3_transfer`). Refused
  *   once, the officer does not ask again; the Grand Factor at Ninebridge holds the guild's copy (`SARR_*`, spread into
  *   `d_nb_sarr`).
@@ -84,8 +84,8 @@ export const d_a3_close: DialogueDef = {
         {
           if: UW_CLOSE, label: 'the Unwritten',
           text: [
-            { if: PETRA_DEAD, text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Juniper Lowry and the two who came with her from Knock. They said they would come east for the book, and came.' },
-            { text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Petra Mason and two of her people. They said they would come east for the book, and came.' },
+            { if: PETRA_DEAD, text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Juniper Lowry and the two who came with her from Knock. They said they would come for the book, and came.' },
+            { text: 'At the west end of the close, on the cold stone with their hoods down and their faces bare to the city\'s lamps: Petra Mason and two of her people. They said they would come for the book, and came.' },
           ],
         },
         { if: ALLY('choir'), label: 'the Choir', text: 'Below the planters, a sister of the Choir in undyed homespun, and behind her a dozen more on the stone in a loose ring. Two of them are singing under their breath. The wardens at the lane post keep looking at them.' },
@@ -207,7 +207,7 @@ const QUILL_NODES: Record<string, NodeDef> = {
   },
   q_me: {
     text: [
-      { if: TERMS_WORSE, text: '"Less than there was." He takes no pleasure in it, which is worse. "The Board has read the Skirts\' file. The Shift marked you, and the Clean shut the gate on you, and the Board has a long memory for the people who stood in its gate. The seat is withdrawn." A figure, arrived at somewhere behind his eyes. "What remains is a sum: an annuity, paid at Ninebridge, for life, and the Concern\'s clinics at the end of it, which are the best in the Reach. And your life kept on file, which is a kindness you will not understand until you are old."' },
+      { if: TERMS_WORSE, text: '"Less than there was." He takes no pleasure in it, which is worse. "The Board has read the Skirts\' file. The Shift marked you, and the greys shut the gate on you, and the Board has a long memory for the people who stood in its gate. The seat is withdrawn." A figure, arrived at somewhere behind his eyes. "What remains is a sum: an annuity, paid at Ninebridge, for life, and the Concern\'s clinics at the end of it, which are the best in the Reach. And your life kept on file, which is a kindness you will not understand until you are old."' },
       { if: TERRACE_YES, text: '"The seat. You have the card." He does not need to look at it. "A seat at the Board\'s table on the terrace, a contract that is a citizenship, the gardens under glass, and the Board\'s season, which is longer than other people\'s. Considerably." He waits for you to ask what that means, and when you do not, he looks almost approving. "Nobody up there looks their age. You would not either."' },
       { text: '"A seat at the Board\'s table." He says it the way other men say bread. "A contract that is a citizenship on the terrace above the Skirts, rooms with real wood on the walls, the gardens under glass, and the Board\'s season, which is longer than other people\'s. Considerably." He waits for you to ask what that means, and when you do not, he looks almost approving. "Nobody up there looks their age. You would not either."' },
     ],
@@ -283,9 +283,9 @@ const SOTO_NODES: Record<string, NodeDef> = Object.fromEntries(Object.entries({
     text: [
       { if: HOLDS, text: '"You have it." Soto looks at your pack and not at your face. "I find I would rather you had refused. I would also rather you had it than anyone else. Both are true."' },
       { if: F('a3_concern_terms', 'refused'), text: '"Designate." She has not moved from the lamp. "The answer stands. I have written it down."' },
-      { text: '"Designate." She has put her hands in her pockets, which is as close as she comes to waiting.' },
+      { text: '"Designate." She turns up her collar, which is as close as she comes to waiting.' },
     ],
-    again: 'Soto, by the lamp, her hands in her pockets.',
+    again: 'Soto, by the lamp, her collar up.',
     options: officerTopics('s', true),
   },
   s_what: {
@@ -311,7 +311,7 @@ const SOTO_NODES: Record<string, NodeDef> = Object.fromEntries(Object.entries({
   },
   s_me: {
     text: [
-      { if: TERMS_WORSE, text: '"Less than I asked for." She does not look away. "Captain Saar read the Skirts\' file to the Board, every page. The Shift marked you, and the gate was shut on you, and the Board will not seat a person its own Clean shut out. I argued. I lost." Plainly: "An annuity, at Ninebridge, for life. Care at the end, in our clinics, which are the best there are. That is all I could get you. It is more than they wanted to give."' },
+      { if: TERMS_WORSE, text: '"Less than I asked for." She does not look away. "Captain Saar read the Skirts\' file to the Board, every page. The Shift marked you, and the gate was shut on you, and the Board will not seat a person its own greys shut out. I argued. I lost." Plainly: "An annuity, at Ninebridge, for life. Care at the end, in our clinics, which are the best there are. That is all I could get you. It is more than they wanted to give."' },
       { text: '"A seat." Plainly. "At the Board\'s table on the terrace, a contract that makes you a citizen of the hill, rooms with real wood, the gardens. And the season." She does not look away. "You know what the season is. I have been forty for eighty years. You could be twenty-five for as long as you liked, and you would sign the Board\'s papers for all of it."' },
     ],
     again: 'Soto waits. She has said the price; she will not say it twice.',
@@ -349,7 +349,7 @@ const SOTO_NODES: Record<string, NodeDef> = Object.fromEntries(Object.entries({
   },
   s_refused: {
     text: '"No." She writes nothing down this time; she has nothing to write in. "Good," she says, which surprises both of you. "Then we wait. The Grand Factor at Ninebridge holds the guild\'s copy as agent; the floor keeps everything twice. I will not tell you to go to her." She looks at the lamp. "I will not tell you not to."',
-    again: 'Soto, by the lamp, her hands in her pockets.',
+    again: 'Soto, by the lamp, her collar up.',
     interject: [
       { companion: KES, text: '"No," Kes says, trying it out. "To her face. She said good." Kes looks as though she does not know what to do with that.' },
       { companion: ASH, text: '"That\'s one door you didn\'t walk through," Ash says. "Good."' },
@@ -358,7 +358,7 @@ const SOTO_NODES: Record<string, NodeDef> = Object.fromEntries(Object.entries({
   },
   s_returned: {
     text: '"Ah." She takes it back, and holds it a moment before it goes into the case. "That is braver than never taking it. The answer is no, then; the Board will not ask again." She closes the case. "Imelda Sarr holds the guild\'s copy at Ninebridge, if you change your mind a second time. People do."',
-    again: 'Soto, by the lamp, her hands in her pockets.',
+    again: 'Soto, by the lamp, her collar up.',
     effects: [{ learn: 'a3_sarr_holds' }],
     options: [back('s')],
   },
@@ -382,8 +382,8 @@ export const SARR_TERMS_START = { if: SARR_OFFERS, node: 'a3_sarr' };
 export const SARR_TERMS_NODES: Record<string, NodeDef> = {
   a3_sarr: {
     text: [
-      { if: NOT(OFFICER_HERE), text: 'The Grand Factor does not look up from the pen. "The Concern\'s officer is not in a position to call on you," she says, which is how the floor says dead. She turns a folder round on the desk without looking at it: cream, the closed eye in one corner. "The guild is the Concern\'s agent of record. The floor holds everything twice." The clocks on her shelves disagree about the date. "Everything is for sale, designate. Say what you want and I\'ll say what it costs."' },
-      { text: 'The Grand Factor does not look up from the pen. "The Concern\'s officer sent a runner from the Spire: the designate turned his paper down." She turns a folder round on the desk without looking at it: cream, the closed eye in one corner. "The guild is the Concern\'s agent of record. The floor holds everything twice." The clocks on her shelves disagree about the date. "Everything is for sale. Even a no. Especially a no, after a while."' },
+      { if: NOT(OFFICER_HERE), text: 'The Grand Factor does not look up from the desk. "The Concern\'s officer is not in a position to call on you," she says, which is how the floor says dead. She turns a folder round on the desk without looking at it: cream, the closed eye in one corner. "The guild is the Concern\'s agent of record. The floor holds everything twice." The clocks on her shelves disagree about the date. "Everything is for sale, designate. Say what you want and I\'ll say what it costs."' },
+      { text: 'The Grand Factor does not look up from the desk. "The Concern\'s officer sent a runner from the Spire: the designate turned his paper down." She turns a folder round on the desk without looking at it: cream, the closed eye in one corner. "The guild is the Concern\'s agent of record. The floor holds everything twice." The clocks on her shelves disagree about the date. "Everything is for sale. Even a no. Especially a no, after a while."' },
     ],
     again: 'The cream folder, squared to the edge of the desk. The pen moves. She waits for a figure.',
     options: [
@@ -543,7 +543,7 @@ export const d_a3_acquisitions: DialogueDef = {
 /** Comfort Asamoah at the Sink's tally wall (her Act 2 end): one option, and her word. Spread into `d_ar_copyist`. */
 export const COMFORT_WORD_OPTION: OptionDef = { id: 'copy.a3.word', text: 'Keeper Marwood has your book in her acquisitions drawer. Will you say it was lent?', if: ALL(REGISTER_ASK, NOT(KNOWS('a3_comfort_word'))), next: 'a3_word' };
 /** The tally node's text once the register is back (prepended to its own). */
-export const COMFORT_TALLY_BACK: { if: Cond; text: string } = { if: F('a3_register_back'), text: 'At the foot of the Sink\'s tally wall, with her hand flat over her own name: ASAMOAH, C. — R12 — STAIR. "They tell me it\'s on the desk under the bench," she says, without turning. "In my hand. Good." She takes her hand away from the wall. "I came down to see if they\'d spelled me right. They had. They\'ll have to spell the next ones right too, now. Somebody will be reading."' };
+export const COMFORT_TALLY_BACK: { if: Cond; text: string } = { if: F('a3_register_back'), text: 'At the foot of the Sink\'s tally wall, in front of her own name: ASAMOAH, C. — R12 — STAIR. "They tell me it\'s on the desk under the bench," she says, without turning. "In my hand. Good." She puts one finger on the name, and takes it away. "I came down to see if they\'d spelled me right. They had. They\'ll have to spell the next ones right too, now. Somebody will be reading."' };
 export const COMFORT_WORD_NODES: Record<string, NodeDef> = {
   a3_word: {
     text: 'She takes her hand off her own name and turns round, which you have not seen her do. "Lent." She looks at you the way she looks at a page somebody else has copied. "Yes. I lent it to you. I said bring it back." The wall behind her has four hundred names on it in chalk. "Tell Junko Marwood that Comfort Asamoah says it was lent, and that she knows my hand better than she knows her own, and that a person does not sell their own case." A breath. "I don\'t want it back. The dead don\'t keep books. I want it on the desk under the bench, where Three reads it, and where the next one who stands at that rail can be read against it." She turns back to the wall. "That\'s all. That\'s all it was ever for."',
@@ -586,12 +586,12 @@ export const d_a3_lowe_close: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: LOWE_AS('stood_down'), text: 'Captain Lowe at the foot of the steps, cap under his arm, in the same grey he wore on Knock\'s apron, pressed. "Designate." He does not salute; he never has. "The Precinct has given me the close until the designate attends. It considers that a reprimand. I wrote ATTENDED. DECLINED. COLUMN WITHDRAWN. across the foot of an order of the Ledger\'s, and a captain who does that is given a square to stand in." He looks at the square. "It is a good square."' },
-        { if: LOWE_AS('withdrawn'), text: 'Captain Lowe at the foot of the steps, cap under his arm. "Designate." He does not salute; he never has. "The order did not execute. Nobody stood it down. It is on my desk with a pin through it, and the Precinct has asked me what I intend to do with it." A pause the length of a clause. "I have said: wait. It is what the order does. I am learning it from the order."' },
-        { if: LOWE_AS('yielded'), text: 'Captain Lowe at the foot of the steps, his left arm strapped across his chest under the grey, standing as straight as the strap lets him. "Designate." He does not salute; he could not. "I yielded on your apron with two of mine on the concrete. I have written to their families. I write a bad letter. I have had practice, and it has not helped." He does not say it to wound you. He says it so that it has been said.' },
-        { if: ALL(CARRIED, F('a3_tamsin_dead')), text: 'Captain Lowe at the foot of the steps, cap under his arm. He looks older than the grey. "Designate." The same voice he uses for everything, and it nearly holds. "Thirty-two doors, in eleven years and a month. I knelt by one of them." He does not say her name. He does not need to; it is in the way he does not say it.' },
-        { if: CARRIED, text: 'Captain Lowe at the foot of the steps, cap under his arm. "Designate." The same voice he uses for everything. "Thirty-two doors, in eleven years and a month. Lawful, every one. I checked." He looks at the steps, not at you. "The Precinct has given me the close until the designate attends. It considers that an honour."' },
-        { text: 'Captain Lowe at the foot of the steps, cap under his arm. "Designate." He does not salute; he never has. "The Precinct has given me the close until the designate attends. I keep it."' },
+        { if: LOWE_AS('stood_down'), text: 'Captain Lowe at the foot of the steps, bareheaded, in the same grey he wore on Knock\'s apron, pressed. "Designate." He does not salute; he never has. "The Precinct has given me the close until the designate attends. It considers that a reprimand. I wrote ATTENDED. DECLINED. COLUMN WITHDRAWN. across the foot of an order of the Ledger\'s, and a captain who does that is given a square to stand in." He looks at the square. "It is a good square."' },
+        { if: LOWE_AS('withdrawn'), text: 'Captain Lowe at the foot of the steps, bareheaded. "Designate." He does not salute; he never has. "The order did not execute. Nobody stood it down. It is on my desk with a pin through it, and the Precinct has asked me what I intend to do with it." A pause the length of a clause. "I have said: wait. It is what the order does. I am learning it from the order."' },
+        { if: LOWE_AS('yielded'), text: 'Captain Lowe at the foot of the steps, his left arm stiff in a dressing under the grey, standing as straight as it lets him. "Designate." He does not salute; he could not. "I yielded on your apron with two of mine on the concrete. I have written to their families. I write a bad letter. I have had practice, and it has not helped." He does not say it to wound you. He says it so that it has been said.' },
+        { if: ALL(CARRIED, F('a3_tamsin_dead')), text: 'Captain Lowe at the foot of the steps, bareheaded. He looks older than the grey. "Designate." The same voice he uses for everything, and it nearly holds. "Thirty-two doors, in eleven years and a month. I knelt by one of them." He does not say her name. He does not need to; it is in the way he does not say it.' },
+        { if: CARRIED, text: 'Captain Lowe at the foot of the steps, bareheaded. "Designate." The same voice he uses for everything. "Thirty-two doors, in eleven years and a month. Lawful, every one. I checked." He looks at the steps, not at you. "The Precinct has given me the close until the designate attends. It considers that an honour."' },
+        { text: 'Captain Lowe at the foot of the steps, bareheaded. "Designate." He does not salute; he never has. "The Precinct has given me the close until the designate attends. I keep it."' },
       ],
       again: 'Captain Lowe, at the foot of the steps.',
       effects: [{ learn: 'a3_lowe_close_met' }, { set: 'a3_lowe_close' }],
@@ -599,8 +599,8 @@ export const d_a3_lowe_close: DialogueDef = {
     },
     hub: {
       text: [
-        { if: LOWE_AS('yielded'), text: 'Captain Lowe, the strapped arm, the cap under the good one. "Designate."' },
-        { text: 'Captain Lowe at the foot of the steps, cap under his arm. "Designate."' },
+        { if: LOWE_AS('yielded'), text: 'Captain Lowe, bareheaded, the left arm stiff. "Designate."' },
+        { text: 'Captain Lowe at the foot of the steps, bareheaded. "Designate."' },
       ],
       again: 'Captain Lowe waits, at ease, which on him looks like attention.',
       options: loweTopics('.hub'),
@@ -610,7 +610,7 @@ export const d_a3_lowe_close: DialogueDef = {
         { if: LOWE_AS('stood_down'), text: '"An inquiry, after. Whatever comes after." He says it the way he says the weather. "The Precinct does not dismiss captains; it moves them to squares." Then, lower: "If one morning the lens has nothing to say to us, designate, the wardens will still be at their posts. Order is a habit before it is a schedule. I have spent eleven years on the schedule. I will spend whatever is left on the habit."' },
         { if: LOWE_AS('withdrawn'), text: '"Nothing, until the order does something." He almost smiles. "It is the first time in eleven years I have had a paper on my desk that I am not obliged to carry out and not permitted to throw away. I find I read it every morning. I find it reads the same."' },
         { if: LOWE_AS('yielded'), text: '"The Precinct will want to know why a captain yielded to a designate." He moves the strapped arm a quarter-inch and stops. "I will tell it: because the designate was standing in front of a door, and so was I, and only one of us was wrong. I expect it will not like the answer. I did not expect it to."' },
-        { if: CARRIED, text: '"Promoted, probably." Flat. "They promote the captains who carry. They are short of us." He turns the cap round once in his hand. "I have been told I may choose my next square. I asked for this one. I wanted to see what the first act of the chair looks like from the bottom of the steps."' },
+        { if: CARRIED, text: '"Promoted, probably." Flat. "They promote the captains who carry. They are short of us." He passes a hand once over his cropped head. "I have been told I may choose my next square. I asked for this one. I wanted to see what the first act of the chair looks like from the bottom of the steps."' },
         { text: '"The close, until you attend. Then whatever the chair decides." He looks at you. "It will be you deciding. I would rather know that than not."' },
       ],
       again: '"The habit," Lowe says, "or the schedule." He does not say which.',
@@ -622,7 +622,7 @@ export const d_a3_lowe_close: DialogueDef = {
         { if: F('a3_c9', 'opened'), text: '"Out." Something nearly like pleasure crosses his face and leaves again. "Some in the city, of their own will; I signed them through the gate myself, with their names. Ola Fairley asked me what the sky does at night. I told her. She did not believe me."' },
         { if: F('a3_c9_how', 'consent'), text: '"On their feet, with their names." He looks at his hands. "I have never once carried people who asked to come. I did not know how to hold a door for them. Sayer Quist showed me. He held it for me."' },
         { if: F('a3_c9_how', 'sold'), text: '"Up the guild\'s road, to the Weighhouse." He does not look away from you. "I read the paper, as you said I must. Two lawful papers on one door. I chose the one you signed."' },
-        { if: F('a3_c9', 'relocated'), text: '"In the Hospice block. Graded. Fed. Most of them alive in ten years." His own words from the apron, said back without inflection. "Never asked." He turns the cap round once. "I go and look at them on my day off. I am not sure who that is for."' },
+        { if: F('a3_c9', 'relocated'), text: '"In the Hospice block. Graded. Fed. Most of them alive in ten years." His own words from the apron, said back without inflection. "Never asked." He passes a hand once over his cropped head. "I go and look at them on my day off. I am not sure who that is for."' },
         { text: '"Sixty names," he says, "and Knock\'s. I have them all. I had them before I came down the toll road."' },
       ],
       again: '"Sixty," Lowe says. "I have the names."',
@@ -687,7 +687,7 @@ const uwTopics = (p: 'p' | 'j', hub: boolean): OptionDef[] => {
   return [
     { id: `a3uc.do${x}`, text: 'What will you do here?', if: onceOf('a3uc.do', SFX_U), next: `${p}_do` },
     { id: `a3uc.sash${x}`, text: 'And if I come down those steps in their sash?', if: onceOf('a3uc.sash', SFX_U), next: `${p}_sash` },
-    ...(p === 'p' ? [{ id: `a3uc.father${x}`, text: 'Your father.', if: onceOf('a3uc.father', SFX_U), next: 'p_father' }] : []),
+    ...(p === 'p' ? [{ id: `a3uc.father${x}`, text: 'Your father.', if: onceOf('a3uc.father', ['.p', '.p.hub']), next: 'p_father' }] : []),
     leave('(Leave them to the stone.)'),
   ];
 };
@@ -697,13 +697,13 @@ const uwNodes = (p: 'p' | 'j', who: string): Record<string, NodeDef> => {
   const nodes: Record<string, NodeDef> = {
     [`${p}_intro`]: {
       text: p === 'p'
-        ? 'Petra Mason on the cold stone at the west end of the close, her hood down and her face bare to the city\'s lamps, which may be the bravest thing anybody has done on this square in ninety years. Thaddeus is beside her with the machete across his knees, not sharpened, only out; Rhoda has her back to the Spire. "We came east," Petra says. "Not for you. For the book." She looks up the steps to the doors, and down to the steel door in the Spire\'s foot. "It\'s under there. Everybody in the Reach is in it, a season early. And you\'re the only one it\'s going to open for."'
-        : 'Juniper Lowry on the cold stone at the west end of the close, hood down, her face bare to the lamps, which she has never got used to and faces anyway. Thaddeus beside her with the machete across his knees; Rhoda with her back to the Spire. "We came east. For the book." She says the next name the way the Unwritten say names, once, so that it stays said. "Petra would have." She looks down at the steel door in the Spire\'s foot. "It\'s under there. You\'re the only one it opens for."',
+        ? 'Petra Mason on the cold stone at the west end of the close, her hood down and her face bare to the city\'s lamps, which may be the bravest thing anybody has done on this square in ninety years. Thaddeus is beside her with the machete bare at his belt, not sharpened, only there; Rhoda has her back to the Spire. "We came," Petra says. "Not for you. For the book." She looks up the steps to the doors, and down to the steel door in the Spire\'s foot. "It\'s under there. Everybody in the Reach is in it, a season early. And you\'re the only one it\'s going to open for."'
+        : 'Juniper Lowry on the cold stone at the west end of the close, hood down, her face bare to the lamps, which she has never got used to and faces anyway. Thaddeus beside her with the machete bare at his belt; Rhoda with her back to the Spire. "We came. For the book." She says the next name the way the Unwritten say names, once, so that it stays said. "Petra would have." She looks down at the steel door in the Spire\'s foot. "It\'s under there. You\'re the only one it opens for."',
       again: `${lead}, on the stone, her face to the lamps.`,
       effects: [{ learn: 'a3_uw_close_met' }],
       options: uwTopics(p, false),
     },
-    [`${p}_hub`]: { text: `"Designate." ${lead} does not get up.`, again: `${lead} waits on the stone.`, options: uwTopics(p, true) },
+    [`${p}_hub`]: { text: `"Designate." ${lead} does not come to meet you.`, again: `${lead} waits on the stone.`, options: uwTopics(p, true) },
     [`${p}_do`]: {
       text: `"Wait." ${p === 'p' ? 'She nearly smiles.' : 'She does not smile.'} "You\'re the only book we allow, remember. Nothing happens unless you\'re on the stone to see it." She looks at the steel door again. "If you go down there and want it burned, we know fire. We know it better than anybody alive. If you don\'t, we\'ll have walked a long way to sit on cold stone in a city that counts us." A shrug under the homespun. "It\'s been done."`,
       again: `"Wait," ${lead} says. "We\'re good at it now."`,
@@ -744,7 +744,7 @@ export const d_a3_thaddeus_close: DialogueDef = {
   id: 'd_a3_thaddeus_close', owner: U2, start: [{ node: 'here' }],
   nodes: {
     here: {
-      text: 'Thaddeus, the machete across his knees, not sharpened, only out. He looks at your face for exactly as long as it takes to know it again. "She says you\'re for the book." He looks up the steps, to the doors. "I\'ll watch you go up."',
+      text: 'Thaddeus, the machete bare at his belt, not sharpened, only there. He looks at your face for exactly as long as it takes to know it again. "She says you\'re for the book." He looks up the steps, to the doors. "I\'ll watch you go up."',
       again: '"I\'ll watch you go up," Thaddeus says again, to the steps.',
       options: [leave('(Leave him.)')],
     },
@@ -767,7 +767,7 @@ export const d_a3_nine_walkin: DialogueDef = {
   id: 'd_a3_nine_walkin', owner: NINE, start: [{ node: 'walkin' }],
   nodes: {
     walkin: {
-      text: 'Nine on a crate at the edge of the fire barrel\'s ring, its ledger on its knee and dust from somewhere outside the Wall on its plating. "NOT FOUND," it says, before you can ask. "I walked in through the Precinct gate at six this morning. The lens did not look up. An asset written off is not looked for; I have now tested this." The lens clicks. "The card said the designate will attend the steps. It did not say the designate would attend them alone. I have assumed an omission."',
+      text: 'Nine at the edge of the fire barrel\'s ring, with dust from somewhere outside the Wall on its plating. "NOT FOUND," it says, before you can ask. "I walked in through the Precinct gate at six this morning. The lens did not look up. An asset written off is not looked for; I have now tested this." The lens clicks. "The card said the designate will attend the steps. It did not say the designate would attend them alone. I have assumed an omission."',
       again: '"The record suggests we were going somewhere," Nine says.',
       options: [
         { id: 'a3nw.come', text: 'We\'re going. Come on.', effects: [{ join: NINE }, { set: 'a3_nine_fetched' }, A(NINE, 3)], exit: true },
@@ -797,9 +797,9 @@ const sit = (id: string, owner: string, intro: Text, again: string, topics: { id
 
 const MASON_HOME: Cond = ALL(NOT(MASON_DEAD), NOT(MASON_EXILED));
 export const d_a3_keziah = sit('d_a3_keziah', 'npc_a3_31', [
-  { if: MASON_HOME, text: 'A sister of the Choir in undyed homespun gone grey on the road, on the cold stone below the planters with a dozen more behind her in a loose ring. Two of them are singing under their breath. "Keziah Abernethy. The Elder sent us." She does not get up; she pats the stone beside her instead. "The sky keeps no books, so nobody will write down that we came. We came."' },
-  { if: CALLA_FREE, text: 'A sister of the Choir in undyed homespun gone grey on the road, on the cold stone below the planters with a dozen more behind her in a loose ring. Two of them are singing under their breath. "Keziah Abernethy. Sister Calla sent us. She\'d have come herself; she\'s setting a leg in Shale and won\'t leave it half set." She pats the stone beside her. "The sky keeps no books. We came anyway."' },
-  { text: 'A sister of the Choir in undyed homespun gone grey on the road, on the cold stone below the planters with a dozen more behind her in a loose ring. Two of them are singing under their breath. "Keziah Abernethy. The seed-keeper sent us, Doria. She counted who would walk, and it was more than she had bread for." She pats the stone beside her. "The sky keeps no books. We came anyway."' },
+  { if: MASON_HOME, text: 'A sister of the Choir in undyed homespun gone grey on the road, on the cold stone below the planters with a dozen more behind her in a loose ring. Two of them are singing under their breath. "Keziah Abernethy. The Elder sent us." She does not put out a hand; she makes room beside her on the stone instead. "The sky keeps no books, so nobody will write down that we came. We came."' },
+  { if: CALLA_FREE, text: 'A sister of the Choir in undyed homespun gone grey on the road, on the cold stone below the planters with a dozen more behind her in a loose ring. Two of them are singing under their breath. "Keziah Abernethy. Sister Calla sent us. She\'d have come herself; she\'s setting a leg in Shale and won\'t leave it half set." She makes room beside her on the stone. "The sky keeps no books. We came anyway."' },
+  { text: 'A sister of the Choir in undyed homespun gone grey on the road, on the cold stone below the planters with a dozen more behind her in a loose ring. Two of them are singing under their breath. "Keziah Abernethy. The seed-keeper sent us, Doria. She counted who would walk, and it was more than she had bread for." She makes room beside her on the stone. "The sky keeps no books. We came anyway."' },
 ], '"Sit, if you\'re sitting," Keziah says.', [
   { id: 'vigil', text: 'What will the Choir do?', node: 'vigil', reply: '"Sit." She means it as an answer and as an act. "On this stone, the night you go up, and every night after it that it takes. We\'ll sing; it unnerves wardens, and it helps people find a square in the dark if the lights ever go." She looks at the lamps. "They never have, here. That\'s a thing that might change."', interject: [{ companion: ASH, text: '"They\'ll sing the long one," Ash says. "The one with no end. You keep going until somebody stops you." Keziah: "Nobody ever has, Brother."' }] },
   { id: 'calla', text: 'Sister Calla.', if: ALL(CALLA_CASE_OPEN, NOT(F('ca_calla'))), node: 'calla', reply: '"In the Precinct\'s cells, since the night at Openfield. Listed for sedition, which means for saying the sky keeps no books where a lens could hear it." She turns her hands over; they are a nurse\'s hands. "Her card is on the Court\'s docket. Nobody has called it. A citizen can speak for her there, the usher says: clause twelve. We have no citizens."', effects: [{ learn: 'a3_calla_told' }] },
@@ -810,7 +810,7 @@ export const d_a3_lucan = sit('d_a3_lucan', 'npc_a3_32', 'A rider of the Wheel w
   { id: 'mast', text: 'Dario is at Signal Hill with the switch.', if: F('a3_mast_keeper', 'wheel'), node: 'mast', reply: '"He wanted a door that shuts." Lucan almost laughs. "He\'s got a hill that talks. He says it\'s the same thing, if you hold the handle." A beat. "Sefa says he\'s never been happier. Sefa says it like it\'s a complaint."' },
 ], 'a3_close_wheel');
 
-export const d_a3_ifeoma = sit('d_a3_ifeoma', 'npc_a3_33', 'A docker from Carrick in her work clothes, the tally hook still on her belt, sitting on the close\'s good stone as if she were pricing it. "Ifeoma Okonjo. Connie\'s on the quays; I\'m the one she could spare." She nods back towards the docks, which you cannot see from here. "The Stand keeps the quays the night you go up, and every night after it has to. Nobody loads. Nobody unloads. Nobody burns anything they can\'t unburn."', 'Ifeoma, on the good stone, pricing it.', [
+export const d_a3_ifeoma = sit('d_a3_ifeoma', 'npc_a3_33', 'A docker from Carrick in her work clothes, the tally hook still on her belt, standing on the close\'s good stone as if she were pricing it. "Ifeoma Okonjo. Connie\'s on the quays; I\'m the one she could spare." She nods back towards the docks, which you cannot see from here. "The Stand keeps the quays the night you go up, and every night after it has to. Nobody loads. Nobody unloads. Nobody burns anything they can\'t unburn."', 'Ifeoma, on the good stone, pricing it.', [
   {
     id: 'why', text: 'Why would the dockers stand for me?', node: 'why',
     reply: [
@@ -820,11 +820,11 @@ export const d_a3_ifeoma = sit('d_a3_ifeoma', 'npc_a3_33', 'A docker from Carric
   },
 ], 'a3_close_stand');
 
-export const d_a3_tuan = sit('d_a3_tuan', 'npc_a3_34', 'A young man from Bridgeward on the Court\'s side of the close, eating an apple down to the pips, wearing the three crews\' colours in three different places, which in Bridgeward is a passport. "Tuan. I run for the chain." He nods at the lane as if Bridgeward were at the end of it. "Auntie Holt says the streets are kept. The Gilt keep theirs, the Pale keep theirs, the Rustmouths keep ours, and nobody likes it, which is how you know it\'s fair."', 'Tuan, finishing the apple.', [
+export const d_a3_tuan = sit('d_a3_tuan', 'npc_a3_34', 'A young man from Bridgeward on the Court\'s side of the close, with juice on his chin from an apple he has eaten down to the pips, wearing the three crews\' colours in three different places, which in Bridgeward is a passport. "Tuan. I run for the chain." He nods at the lane as if Bridgeward were at the end of it. "Auntie Holt says the streets are kept. The Gilt keep theirs, the Pale keep theirs, the Rustmouths keep ours, and nobody likes it, which is how you know it\'s fair."', 'Tuan, finishing the apple.', [
   { id: 'how', text: 'How do three crews keep one night?', node: 'how', reply: '"Same as they keep the chain. Everybody holds one link and nobody lets go first." He eats the core, pips and all. "If something comes down off this hill that nobody planned for, Bridgeward doesn\'t burn. That\'s the whole promise. It\'s a big promise, for Bridgeward."' },
 ], 'a3_close_gangs');
 
-export const d_a3_verity_close = sit('d_a3_verity_close', VERITY, 'Verity of the Saints on a bench by the empty plinth, a radio in her lap with the back off, listening to the hiss with her head on one side. "I said I would come if it came to reading." She does not take the earpiece out. "The girl stays in the tower. She hears it every night; she does not need to hear it on a stair." A small adjustment with a screwdriver. "If that night comes, the Saints read first, gently, on every set that listens. And if what has to be read has to be read here, at the source, I am here. I read slowly. Nobody has ever asked me to read anything fast that was worth it."', 'Verity, the radio in her lap, listening.', [
+export const d_a3_verity_close = sit('d_a3_verity_close', VERITY, 'Verity of the Saints by the empty plinth, an earpiece in and a radio at her belt with the back off, listening to the hiss with her head on one side. "I said I would come if it came to reading." She does not take the earpiece out. "The girl stays in the tower. She hears it every night; she does not need to hear it on a stair." A small adjustment with a thumbnail. "If that night comes, the Saints read first, gently, on every set that listens. And if what has to be read has to be read here, at the source, I am here. I read slowly. Nobody has ever asked me to read anything fast that was worth it."', 'Verity, the earpiece in, listening.', [
   { id: 'first', text: 'What would you read first?', node: 'first', reply: '"The ones that have already happened." She turns the radio over. "A forecast that has already come true is only news, and people can hear news. Then the ones that can still be changed, so they know which those are. Then the rest, slowly, with a pause after each, so that a person can put the set down." She looks at you. "You will want to read the rest fast. Don\'t."' },
 ], 'a3_close_saints');
 

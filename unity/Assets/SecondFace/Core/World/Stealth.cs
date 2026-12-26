@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+using SecondFace.Core.Stats;
 
 namespace SecondFace.Core.World
 {
@@ -57,6 +60,16 @@ namespace SecondFace.Core.World
             return r * surface;
         }
 
+        /// <summary>What the player brings to a sneak at an hour: their Stealth, and 15 more after dark for a night walker.</summary>
+        public static int SkillAt(CharacterSheet s, double hour) =>
+            Sheet.Skill(s, "stealth") + (Dark(hour) && Sheet.HasFlag(s, "night_walker") ? 15 : 0);
+
+        /// <summary>From nine in the evening to five in the morning.</summary>
+        public static bool Dark(double hour) => hour >= 21 || hour < 5;
+
+        /// <summary>How much of the noise of walking a light step makes.</summary>
+        public static double Tread(CharacterSheet s) => Sheet.HasFlag(s, "light_step") ? 0.5 : 1;
+
         /// <summary>An observer's awareness after <paramref name="dt"/> s: rising while they see the player (in sight
         /// range, in the eye, nothing between) faster the nearer, and while they hear them; else fading.</summary>
         /// <param name="angle">Degrees between where the observer faces and the player.</param>
@@ -73,6 +86,10 @@ namespace SecondFace.Core.World
             if (gain <= 0) return Math.Max(0, awareness - Decay * dt);
             return Math.Min(Max, awareness + gain * dt);
         }
+
+        /// <summary>Whether the enemies near fall on the player now, by what each has made of them: at once on one who comes upright; past
+        /// one in a sneak only when somebody has noticed (then all of them, whoever had not caught unaware).</summary>
+        public static bool Fallen(bool sneaking, IEnumerable<double> awareness) => !sneaking || awareness.Any(a => a >= Noticed);
 
         private static double Clamp01(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
     }

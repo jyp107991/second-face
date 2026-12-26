@@ -1362,8 +1362,18 @@ import readable for it, nature scans stand in as their boxes). Roads stop at a p
 (`RoadStrips.PlaceFade`): the place's streets are its own. Captures `place_shale_street`, `_square`, `_wide`
 (`PlacePlayTests`, which also walks the NavMesh road to road and in through the saloon's door).
 
+**A.5b What lies about in a place** (2026-12-22). `PlaceDress` (Core, no Unity) lays out every map from its plan, seeded by
+the map's name: groups where a job is done (`Layouts`, by theme and region), scenes by walls, islands, quays, marks on the
+ground, lamps. It keeps the ways between doors, exits and posts bare, shuts no post or thing off, takes at most 12 % of the
+open floor (`FloorTaken`) and 30,000 triangles a 24 m cell (`CellTriangles`). Cells and ruins are dressed too. `PlaceBuilder`
+keeps the layout with the prefab; Game `PlaceDressing` makes it into one mesh per material and cell round the player (never per
+thing), and `SunMesh` throws its shadows. Lamps are not `Light`s: one box each, drawn by `SecondFace/Dress Light` over the
+frame's depth, so floors must write depth in cells (`Surface(raise: 0)`). The grounds of a map run into each other by
+`GroundEdge`. Its rules are held by `PlaceDressTests`, `PlaceGroundTests` and `PlacePlanTests`; `PlacesPlayTests` photographs
+every place and writes draws and triangles per view (`Screenshots/places.csv`; 150 draws, 400,000 triangles).
+
 **A.6 Day, weather, light.** `TimeService` keeps world minutes; sun elevation by hour and region latitude;
-`Light` directional with `shadows.distance` 80 m (Mid), cascades 2; ambient from the sky gradient (trilight);
+`Light` directional; shadows in one cascade, as far as the frame shows ground (corrected 2026-12-22: Core `ShadowReach`, Game `SunReach`; the grade sets the most, `Quality.Of`); ambient from the sky gradient (trilight);
 fog colour and density per region/weather with exponential-squared mode. Point lights realtime ≤ 4 visible,
 others emissive-only. No baked lighting in v1 (CI cannot afford bakes; APV revisited after v1 if the Floor tier
 needs it).
@@ -1378,8 +1388,8 @@ applies and lerps (region borders, weather changes). Core `Weather`: one kind pe
 table (the web game's, with its FNV hash, so a region's days match it), in spells of two to three days; most Sallow
 days are clear (0.54 measured), never snow; the Teeth snow; the Wet rains. Weather changes the look on top: sun ×,
 fog × (clear air 0.0012, 95 % fogged at ~1.4 km, just past the streamed ground's edge; a storm ~20 % at the game
-camera's 60 m), cloud cover, the sky towards grey or dust, particles. Game: `TimeService` (a day in 24 real minutes by
-default, `SetHour`, paused for captures), `SkyController` (recomputes ten times a second: the look of the regions
+camera's 60 m), cloud cover, the sky towards grey or dust, particles. Game: `TimeService` (a day in 72 real minutes of
+walking about, held while a page, a talk or a fight is on; 24 was too fast for a street's hours, 2026-12-22; `SetHour`, paused for captures), `SkyController` (recomputes ten times a second: the look of the regions
 round the focus, the focus's own weight 2 and six points 300 m out, the day's weather blended in over the two hours
 before dawn; applies the light, trilight ambient, exp² fog, the sky material; `DynamicGI.UpdateEnvironment` every half
 game hour, to be measured on the phone), `WeatherLayers` (rain ≤ 4000 stretched streaks, snow, drifting motes, and
@@ -1719,8 +1729,13 @@ Collision: `CinemachineDeoccluder` against `Occluder` layer only (walls, large r
 - Double tap on the leader: recentre. A compass button recentres yaw to north.
 Gamepad: right stick orbit, left stick move, triggers zoom, bumpers rotate 90°.
 
+*Changed 2026-12-23 (found by playing on an emulated phone).* The pixels above are those of a screen 720 high, scaled to
+the phone's (a finer screen neither spoils taps nor turns the view faster); a finger may drift 14 of them (Android's 8 dp);
+every still touch shorter than a long press is a tap (between 220 and 450 ms it was nothing); a touch that begins and ends
+between two frames counts; Back is an input action, so the first one of a session is heard.
+
 *As built (step 25).* Core `Input.Gestures` (pure, `GesturesTests`): fed the fingers each frame, it reports drag
-(after 12 px), tap (< 220 ms, still), double tap (≤ 300 ms, ≤ 40 px), long press (450 ms, once), pinch ratio and
+(after 14 px), tap (still, under 450 ms), double tap (≤ 300 ms, ≤ 40 px), long press (450 ms, once), pinch ratio and
 centroid pan (two fingers; such a touch never taps). `Game.Play.TouchInput` reads `Touchscreen.current` (a mouse in
 the editor: left = finger, wheel = zoom, right = pan), skips touches that begin on the debug overlay, and drives
 `OrbitRig` (Cinemachine 3: `CinemachineCamera` + `CinemachineOrbitalFollow` in world-space binding +
@@ -1762,7 +1777,9 @@ records with every roll logged (seeded `Rng` so replays are deterministic and te
   arc electrifies connected water/metal). Rendered as decals + particles.
 - Reactions: overwatch stores a cone; any enemy move through it triggers one shot at −15; interrupts from perks;
   companion cover fire as an overwatch granted by a perk.
-- Bionic abilities raise Drift (Core `Chrome`); an episode at the threshold forces a lost turn or a random move.
+- Bionic abilities raise Drift (Core `Chrome`, their numbers in `Core/Stats/Bionics.cs`). From 75 an episode may come at the start of a
+  turn or on a use, its chance shown beforehand (5 % at 75, 50 % at 100): one of three, said in words, and never a whole lost turn; it
+  takes Drift down by 10, and none comes while another lasts.
 - Party: direct control of every companion; undo of a move not yet observed by an enemy (store the pre-move state
   and replay); surrender when morale (a per-side value from losses) breaks; talk out on an enemy's turn start if
   a dialogue is marked `inCombat`.
@@ -1801,7 +1818,7 @@ points of the fixture game and reloads each, asserting state equality.
 - **Decals**: URP Decal Projector (grime, cracks, posters, blood, scorch).
 
 ### 6.K Performance
-Tiers (PORT.md §4): Flagship (2024+ flagship SoC): 60 fps, 1.0× render scale, shadows 2 cascades 100 m,
+Tiers (PORT.md §4): Flagship (2024+ flagship SoC): 60 fps, 1.0× render scale, shadows 1 cascade, 70 m at most (corrected 2026-12-22: seen from above, a near cascade covers air),
 SSAO on, scatter density 1.0; Mid: 30 fps, 0.85× scale, 1 cascade 60 m, SSAO off, density 0.7; Floor: 30 fps,
 0.7× scale, no realtime shadows beyond the sun at 30 m, density 0.4, LOD bias 0.7. `QualityService` picks the
 tier on first run from `SystemInfo` (GPU name list + memory + core count), Adaptive Performance lowers render
@@ -2578,9 +2595,22 @@ widest zoom, inside the saloon (opened), the town's edge over the scrub; each vi
 - **A URP renderer made in code has no post-process data** (`UniversalRendererData.postProcessData` null): its cameras
   silently render without tone mapping, grade, bloom or vignette, whatever the camera and volumes ask. The GLES3 tier was
   made so: every editor and CI capture (the editor renders that tier) and GLES3 phones are ungraded. Assigning the package's
-  PostProcessData crashed the editor's software GL driver (a segfault in its draw call, `PeoplesLineup`), so the tier stays
-  as it was and the people's gate grades its portraits on readback (`PeopleGateTests.Studio.Grade`); GLES3 phones are an
-  open decision for a device. Check `postProcessData` on every renderer asset when a look "does nothing".
+  PostProcessData once crashed the editor's software GL driver (a segfault in its draw call, `PeoplesLineup`), so the tier was left
+  without and the people's gate grades its portraits on readback (`PeopleGateTests.Studio.Grade`, a camera of its own that asks for
+  no post-processing, so nothing is graded twice). **Mended 2026-12-22**: the tier has the data, the same lineup draws graded on
+  GitHub's driver, and every picture taken since 6a6b494a is graded; older ones are not, and showed nights grey that a phone draws
+  nearly black. Check `postProcessData` on every renderer asset when a look "does nothing".
+- **A player build leaves out what no material or setting in it names** (2026-12-22, seen on an emulated phone, never in the editor):
+  a quality level whose `excludedTargetPlatforms` names the platform (phones without Vulkan got the Vulkan tier and no world), every
+  kind of haze no scene uses (`m_FogStripping`), every shader feature only code switches on. What code turns on at run time is named
+  by an asset or a setting that ships (`RenderTierTests.ThePhonesBuildCarriesBothTiersAndTheHaze`, `BiomeLayerSet.Passes`).
+- **Two shadow maps are worse than one under an overhead camera** (2026-12-22): each is half as fine, and the first is spent on the air
+  between the camera and the ground. A caster is drawn in from its skin by the normal bias times a dot of the map times the soft
+  edge (2.5): at 70 m that was 7 cm near and 23 cm beyond 21 m, so arms, legs and rails threw no shadow. Now one map over what the
+  camera sees (`SunReach`, Core `ShadowReach`), biases 0.5 and 0.3 (the pipeline's own slope bias keeps slopes clean).
+- **A bundle carries a copy of every shader its entries use, the pipeline's own included** (2026-12-22): with each library surface a
+  bundle of its own the lit shader lay in memory some hundreds of times (620 shaders, 723 MB on the phone), and was compiled anew
+  for each. `SharedContent` makes every texture, model and shader that the world's bundles use an entry of a shared one.
 - **Compare people with people of the same mix.** A pooled real mean (FairFace's mix of peoples) against ours (another mix)
   hides by-people differences of opposite sign: the eyes' contrast is positive on fair skin and negative on dark skin in
   ours, and the pool read as "no change".
@@ -2671,6 +2701,17 @@ widest zoom, inside the saloon (opened), the town's edge over the scrub; each vi
   to 1.9 cm on the same code over six runs: it takes the deepest of whoever stands in view for three seconds of real time.
   Before blaming the last change, read what the failing reading was (`ArmClearance.DepthWhere`: the arm's part, its sleeve,
   the body's clothes) and measure the same reading in the gate's fixed states (`tools/qa/patches/arm_depth_diag.py`).
+- **Far from the world's middle, rebuild a point from the camera, not from the whole matrix.** `ComputeWorldSpacePosition` with
+  the inverse view-projection, at Shale (15 km out), put points about 24 mm off in 32-bit floats, more than a pixel; a facing
+  taken from neighbouring pixels failed on one in five (simulated) and lamps' light fell in dashes. Carry the ray from the camera in the
+  vertex stage and scale it by the pixel's eye depth (`DressLight.shader`): 0.1 mm.
+- **A light that multiplies the frame needs room above white.** `Blend DstColor One` into an 8-bit target stops at double,
+  channel by channel: grey discs with coloured rings, and a warm lamp that only reddens. The game's frame is HDR; a test
+  camera drawing straight into a texture is not, so it must draw into a half-float target (`PlacesPlayTests.PixelsOf`).
+- **A texture's `.meta` of two lines imports as nothing useful, in silence.** The ground's noise and the marks' sheet were
+  unbound up to run 51170632767 and every floor drew flat grey. Write whole metas, and log what a material's map loaded as.
+- **Before saying shadows are off, ask which sun.** A cell under a place throws its shadows through its own map's sun, not the
+  surface's; and a caster switched on and photographed in the same frame has not cast yet.
 
 ## 9. Open decisions for the owner (spoiler-free; defaults in force until answered)
 

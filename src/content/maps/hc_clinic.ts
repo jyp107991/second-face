@@ -199,7 +199,8 @@ export const hc_clinic: MapDef = {
       kind: "shelf",
       x: 41,
       y: 12,
-      rot: 1
+      rot: 1,
+      id: "hc_cl_shelf"
     },
     {
       kind: "terminal",
@@ -222,7 +223,8 @@ export const hc_clinic: MapDef = {
     {
       kind: "locker",
       x: 10,
-      y: 28
+      y: 28,
+      id: "hc_cl_locker"
     },
     {
       kind: "locker",
@@ -237,7 +239,8 @@ export const hc_clinic: MapDef = {
     {
       kind: "locker",
       x: 21,
-      y: 28
+      y: 28,
+      id: "hc_cl_locker2"
     },
     {
       kind: "locker",
@@ -747,10 +750,32 @@ export const hc_clinic: MapDef = {
         "corridor_pair_b"
       ],
       barks: [
-        "Bed four is a Board renewal. Quiet, please.",
-        "Holdfast at six. Holdfast at six.",
-        "The match is good. The match is always good.",
-        "Don't read the charts, read the numbers."
+        "Quiet, please.",
+        "Read the numbers. Not the faces.",
+        "Bed four's a renewal.",
+        "Has somebody signed for that?"
+      ],
+      if: {
+        not: {
+          any: [
+            {
+              flag: "hc_clinic",
+              eq: "freed"
+            },
+            {
+              flag: "hc_clinic",
+              eq: "closed"
+            }
+          ]
+        }
+      },
+      own: [
+        {
+          k: 0
+        },
+        {
+          k: 1
+        }
       ]
     }
   ],
@@ -766,5 +791,55 @@ export const hc_clinic: MapDef = {
     grade: 0.15,
     mood: "grim",
     sound: "hum"
+  },
+  containers: {
+    hc_cl_locker: {
+      name: "Staff Locker",
+      items: [
+        [
+          "c_kick",
+          2
+        ],
+        [
+          "c_radflush",
+          2
+        ]
+      ],
+      tolls: 140,
+      lock: 55
+    },
+    hc_cl_locker2: {
+      name: "Staff Locker",
+      items: [
+        [
+          "c_knitkit",
+          2
+        ],
+        [
+          "c_dk_inhaler",
+          1
+        ]
+      ],
+      tolls: 95,
+      lock: 55
+    },
+    hc_cl_shelf: {
+      name: "Dispensary Shelf",
+      items: [
+        [
+          "c_iodine",
+          3
+        ],
+        [
+          "c_bandage",
+          5
+        ],
+        [
+          "c_splint",
+          2
+        ]
+      ],
+      lock: 50
+    }
   }
 };

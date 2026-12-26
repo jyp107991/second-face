@@ -1,13 +1,14 @@
 using System;
 using System.Globalization;
 using SecondFace.Core.Save;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace SecondFace.Game.UI
 {
     /// <summary>
-    /// The settings (P5.3j, DESIGN_UNITY §5.8): one page on the desk, in three parts: the words (four sizes, high
-    /// contrast), the camera (how far a drag turns it, which way) and play (difficulty, which touches enemy aim and damage
+    /// The settings (P5.3j, DESIGN_UNITY §5.8): one page on the desk, in five parts: the words (four sizes, high
+    /// contrast), the camera (how far a drag turns it, which way), the sound (all of it, the music, the world, what is done in it), the look (how much of it the phone is asked for, the frames a second) and play (difficulty, which touches enemy aim and damage
     /// only, and combat speed and whether the other side's turns skip their show, read by the fights; skipping lines already heard; autosaves; the one-time tips' switch
     /// comes with the tips). Every choice takes at once and is kept (the
     /// owner of <see cref="Settings"/> applies them: a bigger size re-sets every word on screen, this page too).
@@ -16,12 +17,14 @@ namespace SecondFace.Game.UI
     {
         private readonly Func<Settings> _get;
         private readonly Action<Action<Settings>> _change;
+        private readonly Action _report;
         private ScrollView _scroll;
         private VisualElement _page;
 
         /// <param name="get">The settings now.</param>
         /// <param name="change">Changes them (kept and applied by the owner).</param>
-        public SettingsScreen(Func<Settings> get, Action<Action<Settings>> change) { _get = get; _change = change; }
+        /// <param name="report">Hands over what the game wrote down of its troubles (null: no such line).</param>
+        public SettingsScreen(Func<Settings> get, Action<Action<Settings>> change, Action report = null) { _get = get; _change = change; _report = report; }
 
         protected internal override VisualElement Build()
         {
@@ -72,9 +75,20 @@ namespace SecondFace.Game.UI
             Heading("settings.words");
             Chips("settings.text_size", Settings.TextScales, s.TextScale, v => Strings.Get("settings.text_" + Array.IndexOf(Settings.TextScales, v)), v => _change(x => x.TextScale = v), "text");
             Toggle("settings.contrast", s.HighContrast, v => _change(x => x.HighContrast = v), "contrast");
+            Toggle("settings.colours", s.ClearColours, v => _change(x => x.ClearColours = v), "colours", "settings.colours_clear", "settings.colours_usual");
+            Note(Strings.Get("settings.colours_note"));
             Heading("settings.camera");
             Chips("settings.turn_speed", TurnSpeeds, s.TurnSpeed, v => v.ToString("0.##", CultureInfo.InvariantCulture) + "×", v => _change(x => x.TurnSpeed = v), "turn");
             Toggle("settings.invert_turn", s.InvertTurn, v => _change(x => x.InvertTurn = v), "invert", "settings.turn_reversed", "settings.turn_natural");
+            Heading("settings.sound");
+            Volume("settings.volume", s.Volume, (x, v) => x.Volume = v, "volume");
+            Volume("settings.volume_music", s.MusicVolume, (x, v) => x.MusicVolume = v, "music");
+            Volume("settings.volume_ambience", s.AmbienceVolume, (x, v) => x.AmbienceVolume = v, "ambience");
+            Volume("settings.volume_effects", s.EffectsVolume, (x, v) => x.EffectsVolume = v, "effects");
+            Heading("settings.look");
+            Chips("settings.graphics", SecondFace.Core.World.Quality.Choices, s.Graphics, v => Strings.Get("settings.graphics_" + v), v => _change(x => x.Graphics = v), "graphics");
+            Chips("settings.frames", SecondFace.Core.World.Quality.Frames, s.Frames, v => v == 0 ? Strings.Get("settings.graphics_auto") : v.ToString(CultureInfo.InvariantCulture), v => _change(x => x.Frames = v), "frames");
+            Note(Strings.Get("settings.look_note"));
             Heading("settings.play");
             Chips("settings.difficulty", Settings.Difficulties, s.Difficulty, v => Strings.Get("settings.difficulty_" + v), v => _change(x => x.Difficulty = v), "difficulty");
             Note(Strings.Get("settings.difficulty_note"));
@@ -82,6 +96,20 @@ namespace SecondFace.Game.UI
             Toggle("settings.combat_skip", s.CombatSkip, v => _change(x => x.CombatSkip = v), "combat-skip", "settings.combat_skip_on", "settings.combat_skip_off");
             Toggle("settings.skip_seen", s.SkipSeen, v => _change(x => x.SkipSeen = v), "skip");
             Toggle("settings.autosave", s.Autosave, v => _change(x => x.Autosave = v), "autosave");
+            Toggle("settings.tips", s.Tips, v => _change(x => { if (v && !x.Tips) x.TipsTold.Clear(); x.Tips = v; }), "tips");
+            Note(Strings.Get("settings.tips_note"));
+            var credits = new Button(() => UI?.Open(new CreditsScreen())) { name = "settings-credits", text = Strings.Get("settings.credits") };
+            credits.AddToClassList("sf-button");
+            credits.AddToClassList("sf-button--quiet");
+            credits.AddToClassList("sf-notebook__track");
+            _page.Add(credits);
+            if (_report == null) return;
+            var report = new Button(() => _report()) { name = "settings-report", text = Strings.Get("settings.report") };
+            report.AddToClassList("sf-button");
+            report.AddToClassList("sf-button--quiet");
+            report.AddToClassList("sf-notebook__track");
+            _page.Add(report);
+            Note(Strings.Get("settings.report_note"));
         }
 
         /// <summary>The turn speeds offered (Core clamps 0.5..2).</summary>
@@ -135,6 +163,9 @@ namespace SecondFace.Game.UI
                 chips.Add(Chip(label(v), Equals(v, now), () => { set(v); Refresh(); }, $"{name}-{id}"));
             }
         }
+
+        private void Volume(string key, float now, Action<Settings, float> set, string name) =>
+            Chips(key, Settings.Volumes, now, v => v <= 0f ? Strings.Get("settings.volume_off") : Mathf.RoundToInt(v * 100) + "%", v => _change(x => set(x, v)), name);
 
         private void Toggle(string key, bool on, Action<bool> set, string name, string onKey = "settings.on", string offKey = "settings.off")
         {

@@ -18,6 +18,9 @@ export interface SurgeonDef {
   fee?: number;
 }
 
+/** How a companion grows with the player: where their skill points go (shares), and their perks in the order they are taken. */
+export interface GrowthDef { skills: Partial<Record<SkillId, number>>; perks: string[] }
+
 export interface NpcDef {
   id: string;
   name: string;
@@ -34,6 +37,8 @@ export interface NpcDef {
   tagged?: SkillId[];
   traits?: string[];
   perks?: Record<string, number>;
+  /** Someone who can travel with the player: how they keep pace with them. */
+  grows?: GrowthDef;
   inventory?: [string, number][];
   /** Item ids to equip (weapon → primary, then secondary; armour to its slot). */
   equip?: string[];
@@ -48,8 +53,17 @@ export interface NpcDef {
   beaten?: Effect[];
   /** Fights on your side in encounters on their map while this holds (a town's militia on the day). */
   ally?: Cond;
+  /** Has a name and yet turns out like rank and file for a player who gives the orders in their faction (a rank's command flag):
+   *  somebody the story can do without (Unity runtime). */
+  musters?: boolean;
+  /** The implants in them (catalogue ids), whole; they fight with what those do (Unity). A list, not a look. */
+  chrome?: string[];
+  /** The Drift they live with, where it is more than their implants weigh. */
+  drift?: number;
   /** 0..100 */
   courage?: number;
+  /** Fights to the end: never gives up, never runs, hears no parley (somebody whose end the story tells as a death). */
+  noQuarter?: boolean;
   /** Creature attack when unarmed. */
   natural?: WeaponDef;
   /** Leader of their team (morale hit when they fall). */

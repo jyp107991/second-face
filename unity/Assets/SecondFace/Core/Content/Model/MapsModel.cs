@@ -83,6 +83,10 @@ namespace SecondFace.Core.Scene
         [JsonProperty("label")] public string Label;
         /// <summary>Usable only while this holds (a hatch you have opened, a gate you are allowed through).</summary>
         [JsonProperty("if")] public JObject If;
+        /// <summary>What sort of way it is (door, hatch, gate, tunnel, stair; a road when not given), for the line said of it while it is
+        /// shut; and the place's own line for that, where it has a reason to give.</summary>
+        [JsonProperty("kind")] public string Kind;
+        [JsonProperty("shut")] public string Shut;
         /// <summary>Applied when taken (flags such as "left home").</summary>
         [JsonProperty("effects")] public JArray Effects;
     }
@@ -176,10 +180,16 @@ namespace SecondFace.Core.Scene
         [JsonProperty("barks")] public List<string> Barks;
         /// <summary>Generic talk tree (default by role).</summary>
         [JsonProperty("talk")] public string Talk;
+        /// <summary>There only while this holds (a picket until the strike is settled).</summary>
+        [JsonProperty("if")] public JObject If;
+        /// <summary>Those among them with a condition of their own instead (none: always there).</summary>
+        [JsonProperty("own")] public List<OwnIf> Own;
+
+        public sealed class OwnIf { [JsonProperty("k")] public int K; [JsonProperty("if")] public JObject If; }
     }
 
     /// <summary>An authored place: rows of legend characters, props, lights, spawns, exits, people and scripts.</summary>
-    public sealed class MapDef
+    public class MapDef
     {
         [JsonProperty("id")] public string Id;
         [JsonProperty("name")] public string Name;

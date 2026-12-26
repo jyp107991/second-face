@@ -43,6 +43,8 @@ namespace SecondFace.Game.UI
         public event Action StackChanged;
         /// <summary>The back gesture with no screen open (the open world: the pause opens).</summary>
         public event Action BackUnhandled;
+        /// <summary>The frame in which a page last opened or closed.</summary>
+        public int ChangedFrame { get; private set; } = -10;
 
         /// <summary>A safe area to use instead of the screen's (normalised, origin bottom-left, as Screen.safeArea): tests
         /// and the notch preview.</summary>
@@ -57,6 +59,9 @@ namespace SecondFace.Game.UI
         private Rect? _override;
         private Rect _area = new(0, 0, 1, 1);
         private bool _insetsDirty = true;
+        // Android's back comes as Escape, down and up at once. An action hears every change of a key; asking the key (wasPressedThisFrame)
+        // misses the first press of a keyboard just found, and Android's is found with its first key: the first Back of a session did nothing
+        private InputAction _back;
 
         public IReadOnlyList<UIScreen> Stack => _stack;
         public UIScreen Top => _stack.Count > 0 ? _stack[^1] : null;
@@ -95,10 +100,14 @@ namespace SecondFace.Game.UI
         {
             if (Instance == this) Instance = null;
             if (Panel != null) Destroy(Panel);
+            _back?.Dispose();
         }
 
         private void Build()
         {
+            _back = new InputAction("back", InputActionType.Button, "<Keyboard>/escape");
+            _back.AddBinding("<Gamepad>/buttonEast");
+            _back.Enable();
             Root = Document.rootVisualElement;
             Root.pickingMode = PickingMode.Ignore;
             Root.AddToClassList("sf-root");
@@ -130,7 +139,7 @@ namespace SecondFace.Game.UI
             var area = _override ?? ScreenSafeArea();
             if (area != _area) { _area = area; _insetsDirty = true; }
             if (_insetsDirty) ApplyInsets();
-            if (BackPressed() && !Back()) BackUnhandled?.Invoke();
+            if (_back.WasPressedThisFrame() && !Back()) BackUnhandled?.Invoke();
         }
 
         private Rect ScreenSafeArea()
@@ -141,11 +150,12 @@ namespace SecondFace.Game.UI
         }
 
         /// <summary>The settings' text size (an index into Core <c>Settings.TextScales</c>) and contrast, as classes on the
-        /// root the theme answers (every font size is a variable the size class scales; contrast darkens the soft inks).</summary>
-        public void Present(int textSize, bool highContrast)
+        /// root the theme answers (every font size is a variable the size class scales; contrast darkens the soft inks), and the fight's clearer colours.</summary>
+        public void Present(int textSize, bool highContrast, bool clearColours = false)
         {
             for (var i = 0; i < 4; i++) Root.EnableInClassList("sf-text-" + i, i == textSize);
             Root.EnableInClassList("sf-contrast", highContrast);
+            Root.EnableInClassList("sf-clear", clearColours);
         }
 
         /// <summary>Works the insets out from the safe area and the panel's size and pads the safe elements (once laid out).</summary>
@@ -171,15 +181,6 @@ namespace SecondFace.Game.UI
             e.style.paddingTop = Insets.y;
             e.style.paddingRight = e.ClassListContains(SafeNoRightClass) ? 0f : Insets.z;
             e.style.paddingBottom = Insets.w;
-        }
-
-        private static bool BackPressed()
-        {
-            // Android's back arrives as Escape
-            var k = Keyboard.current;
-            if (k != null && k.escapeKey.wasPressedThisFrame) return true;
-            var g = Gamepad.current;
-            return g != null && g.buttonEast.wasPressedThisFrame;
         }
 
         /// <summary>Opens a screen on top of the stack (built on its first opening).</summary>
@@ -258,6 +259,7 @@ namespace SecondFace.Game.UI
         /// it (a conversation): nothing hidden is drawn.</summary>
         private void Refresh()
         {
+            ChangedFrame = Time.frameCount;
             var covered = false;
             var hud = true;
             for (var i = _stack.Count - 1; i >= 0; i--)
@@ -293,6 +295,17 @@ namespace SecondFace.Game.UI
             if (picked == null) return false;
             for (var e = Root; e != null; e = e.parent) if (picked == e) return false;   // the root and the panel's own
             return true;
+        }
+
+        /// <summary>What of the interface lies over a point of the screen, by name, with where it stands (tests say it); null: nothing.</summary>
+        public string Over(Vector2 screen)
+        {
+            var panel = Root?.panel;
+            if (panel == null || !Covers(screen)) return null;
+            var picked = panel.Pick(ToPanel(screen)); var named = picked;
+            while (named.parent != null && named != Root && string.IsNullOrEmpty(named.name)) named = named.parent;
+            var b = named.worldBound; var r = Root.worldBound;
+            return $"{named.name} ({string.Join(" ", named.GetClasses())}) {b.xMin:0} to {b.xMax:0} of {r.width:0}, {b.yMin:0} to {b.yMax:0} of {r.height:0}";
         }
     }
 }

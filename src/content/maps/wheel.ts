@@ -390,7 +390,7 @@ export const wheel: MapDef = {
     },
     ring_b_sit: {
       x: 24,
-      y: 20
+      y: 19
     },
     ring_c_lean: {
       x: 15,
@@ -458,6 +458,15 @@ export const wheel: MapDef = {
       def: "npc_wh_04",
       x: 27,
       y: 26
+    },
+    {
+      def: "npc_sq_16",
+      x: 29,
+      y: 21,
+      facing: 1,
+      if: {
+        flag: "a3_open"
+      }
     }
   ],
   extras: [
@@ -470,7 +479,13 @@ export const wheel: MapDef = {
         "ring_a_pair_a",
         "ring_a_pair_b"
       ],
-      faction: "wheel"
+      faction: "wheel",
+      barks: [
+        "Check that axle.",
+        "Hush, girl. Hush, now.",
+        "Tighter on the left.",
+        "There's weather in that."
+      ]
     },
     {
       count: 3,
@@ -484,7 +499,13 @@ export const wheel: MapDef = {
         "ring_c_lean",
         "ring_d_work"
       ],
-      faction: "wheel"
+      faction: "wheel",
+      barks: [
+        "Whose turn is it for water?",
+        "That rim won't see the winter.",
+        "Pass me the long one.",
+        "Sing something. Not that."
+      ]
     },
     {
       count: 5,
@@ -500,7 +521,14 @@ export const wheel: MapDef = {
         w: 17,
         h: 16
       },
-      faction: "wheel"
+      faction: "wheel",
+      barks: [
+        "Fire's drawing well.",
+        "I'll trade you for the pan.",
+        "Has she eaten? Has anybody asked her?",
+        "We were here last spring. Weren't we?",
+        "Save the crust for the old man."
+      ]
     },
     {
       count: 3,
@@ -519,9 +547,10 @@ export const wheel: MapDef = {
       },
       faction: "wheel",
       barks: [
-        "Mam says the horses first.",
         "Race you to the water wagon!",
-        "Are you from a town? What's a town like?"
+        "Mam says the horses first.",
+        "I can see a town!",
+        "Not it!"
       ]
     }
   ]

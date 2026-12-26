@@ -241,7 +241,7 @@ export function actThree(preset: Preset = 'prepared', over: Over = {}): A3 {
   const b4b = over.b4b ? { ...h.b4b, ...(typeof over.b4b === 'object' ? over.b4b : {}) } : {};
   Object.assign(g.flags, b4b);
   for (const [id, stage] of Object.entries({
-    q_ch1_knock: 'done', q_ch1_outriders: 'done', q_ch1_door: 'done', q_ch1_shale: 'done', q_ch1_map: 'done', q_ch1_tribute: 'negotiated', q_ch1_name: 'read',
+    q_ch1_knock: 'done', q_ch1_outriders: 'done', q_ch1_shale: 'done', q_ch1_map: 'done', q_ch1_tribute: 'negotiated', q_ch1_name: 'read',
     q_a1_tollhouse: 'through', q_a1_signal: 'done', q_a1_jonah: g.flags.jonah_lived ? 'lived' : 'fell', q_a1_drywells: String(g.flags.dw_outcome),
     q_a2_ninebridge: 'paid', q_a2_openfield: String(g.flags.of_blight_outcome), q_a2_cistern4: 'proof', q_a2_precinct: 'inside', q_a2_calendar: 'future', q_a2_spire: String(g.flags.ar_verdict),
     q_a2_longnight: NIGHT_END[side].any ?? NIGHT_END[side][band]!,

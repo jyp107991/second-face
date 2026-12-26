@@ -6,7 +6,7 @@ face runs along the top, with the funicular going up through it at Footgate (the
 fence and its gate). North-west, Number Six: the pithead on the old car park (the lamp room, the pit office, the
 powder magazine, the headframe and its cage), and Lampblack, a bar in a container under the headframe. North middle, the
 Lodge: the old ski lodge, the Shift's hall. Down the middle, Cascade: the stepped street of the old main run, the
-market. East of it the Window (the pay office) and Provision (the company store), and the Weighhouse (the Concern's intake
+market. East of it the pay office and Provision (the company store), and the Weighhouse (the Concern's intake
 clinic) with a freight lane up to the station's freight gate. West, Nursery: shacks on the beginners' slope. South-west the
 Pond, the dry snowmaking reservoir where the bouts are. Along the south, Two-Twelve: the Line's last halt.
 
@@ -16,6 +16,7 @@ board, the room-and-pillar workings, and the fall.
 """
 import json, os, re, sys
 from collections import deque
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 
@@ -108,7 +109,7 @@ fill(64, 4, 67, 13, 'g')                              # the track in the station
 fill(70, 4, 70, 9, 'C'); g[8][70] = 'c'               # the cable house's wall and door
 fill(77, 4, 78, 15, 'c')                              # the freight dock behind the station
 fill(57, 16, 78, 16, 'F'); g[16][66] = 'd'; g[16][67] = 'd'; g[16][77] = 'd'
-# the Window, Provision, the Weighhouse
+# the pay office, Provision, the Weighhouse
 building(47, 19, 56, 26, 'C', 'c', [(47, 23)])
 building(47, 28, 56, 36, 'C', 'c', [(47, 32)])
 building(60, 20, 76, 32, 'C', 't', [(60, 26), (76, 28)])
@@ -153,7 +154,7 @@ props = [
     {'kind': 'machine', 'x': 73, 'y': 5, 'rot': 2, 'id': 'hs_cablehouse'}, {'kind': 'pipe_h', 'x': 72, 'y': 7}, {'kind': 'pipe_h', 'x': 74, 'y': 7},
     {'kind': 'crate', 'x': 77, 'y': 9}, {'kind': 'crate', 'x': 78, 'y': 9}, {'kind': 'crate', 'x': 78, 'y': 12}, {'kind': 'sign', 'x': 77, 'y': 18, 'rot': 0, 'id': 'hs_freight'},
     {'kind': 'sign', 'x': 62, 'y': 18, 'rot': 0, 'id': 'hs_post'}, {'kind': 'lamp_post', 'x': 64, 'y': 17}, {'kind': 'lamp_post', 'x': 69, 'y': 17},
-    # the Window: the counter, the exchange; Provision: the counter, the shelves, the price board
+    # the pay office: the counter, the exchange; Provision: the counter, the shelves, the price board
     {'kind': 'counter', 'x': 50, 'y': 21, 'rot': 0}, {'kind': 'counter', 'x': 51, 'y': 21, 'rot': 0}, {'kind': 'counter', 'x': 52, 'y': 21, 'rot': 0}, {'kind': 'terminal', 'x': 55, 'y': 20, 'rot': 3, 'id': 'hs_grid'}, {'kind': 'shelf', 'x': 48, 'y': 25, 'rot': 1},
     {'kind': 'counter', 'x': 51, 'y': 30, 'rot': 1}, {'kind': 'counter', 'x': 51, 'y': 31, 'rot': 1}, {'kind': 'counter', 'x': 51, 'y': 32, 'rot': 1},
     {'kind': 'shelf', 'x': 55, 'y': 29, 'rot': 3}, {'kind': 'shelf', 'x': 55, 'y': 31, 'rot': 3}, {'kind': 'shelf', 'x': 55, 'y': 33, 'rot': 3}, {'kind': 'crate', 'x': 54, 'y': 35}, {'kind': 'sign', 'x': 49, 'y': 29, 'rot': 1, 'id': 'hs_prices'},
@@ -193,7 +194,7 @@ spots = {
     'lodge_pair_a': {'x': 34, 'y': 13}, 'lodge_pair_b': {'x': 35, 'y': 13}, 'lodge_lean': {'x': 44, 'y': 10},
     # Footgate
     'bell': {'x': 52, 'y': 6}, 'office_wait': {'x': 52, 'y': 9}, 'gate_a': {'x': 65, 'y': 17}, 'gate_b': {'x': 68, 'y': 17}, 'freight_gate': {'x': 77, 'y': 17}, 'station': {'x': 63, 'y': 9},
-    # the Window, Provision, the Weighhouse
+    # the pay office, Provision, the Weighhouse
     'window_grid': {'x': 54, 'y': 22}, 'window_clerk': {'x': 51, 'y': 20}, 'window_queue': {'x': 50, 'y': 24}, 'window_queue_b': {'x': 51, 'y': 24},
     'mercy': {'x': 52, 'y': 31}, 'provision_shop': {'x': 49, 'y': 33}, 'provision_shop_b': {'x': 50, 'y': 34},
     'lisle': {'x': 63, 'y': 24}, 'weigh_queue': {'x': 63, 'y': 29}, 'weigh_queue_b': {'x': 64, 'y': 29}, 'ward_nils': {'x': 71, 'y': 26}, 'ward_b': {'x': 73, 'y': 24}, 'weigh_door': {'x': 58, 'y': 26},
@@ -212,30 +213,32 @@ spots = {
 
 KES, MAREN = 'npc_hs_01', 'npc_hs_02'
 npcs = [
-    {'def': KES, 'x': 54, 'y': 22, 'facing': 2, 'if': {'not': {'inParty': KES}}},
-    {'def': MAREN, 'x': 36, 'y': 7, 'facing': 2, 'if': {'not': {'flag': 'ks_maren', 'eq': 'hanged'}}},
+    # with the others at the Spire's close, once the city has sent for the player (gen_md_spire.py)
+    {'def': KES, 'x': 54, 'y': 22, 'facing': 2, 'if': {'all': [{'not': {'inParty': KES}}, {'not': {'all': [{'flag': 'a3_summoned'}, {'flag': 'kes_joined'}, {'not': {'flag': 'kes_left'}}]}}]}},
+    {'def': MAREN, 'x': 36, 'y': 7, 'facing': 2, 'if': {'all': [{'not': {'flag': 'ks_maren', 'eq': 'hanged'}}, {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_shift'}]}}]}},
     # Act 3 (B6m): away at the Spire's close with the Shift's powder cases while it gathers (gen_md_spire.py places him there)
-    {'def': 'npc_hs_03', 'x': 41, 'y': 8, 'facing': 2, 'if': {'all': [{'not': {'flag': 'hs_rafe_dead'}}, {'not': {'all': [{'flag': 'a3_summoned'}, {'not': {'flag': 'a3_pnr'}}, {'flag': 'a3_ally_shift'}]}}]}},
+    {'def': 'npc_hs_03', 'x': 41, 'y': 8, 'facing': 2, 'if': {'all': [{'not': {'flag': 'hs_rafe_dead'}}, {'not': {'all': [{'flag': 'a3_summoned'}, {'not': {'flag': 'a3_pnr'}}, {'flag': 'a3_ally_shift'}]}},
+         {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_shift_armed'}]}}]}},
     {'def': 'npc_hs_04', 'x': 52, 'y': 6, 'facing': 2},
     {'def': 'npc_hs_05', 'x': 15, 'y': 5, 'facing': 2, 'if': {'not': {'flag': 'hs_dysart_gone'}}},
     {'def': 'npc_hs_06', 'x': 7, 'y': 10, 'facing': 2},
     {'def': 'npc_hs_07', 'x': 63, 'y': 24, 'facing': 3, 'if': {'not': {'flag': 'hs_lisle_gone'}}},
     {'def': 'npc_hs_08', 'x': 15, 'y': 23, 'facing': 2},
     {'def': 'npc_hs_09', 'x': 71, 'y': 26, 'facing': 3, 'schedule': [], 'if': {'not': {'flag': 'hs_nils'}}},
-    {'def': 'npc_hs_09', 'id': 'npc_hs_09_free', 'x': 22, 'y': 34, 'facing': 2, 'schedule': [], 'if': {'flag': 'hs_nils', 'eq': 'freed'}},
+    {'def': 'npc_hs_09', 'id': 'npc_hs_09_free', 'x': 22, 'y': 34, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'hs_nils', 'eq': 'freed'}},
     {'def': 'npc_hs_10', 'x': 40, 'y': 19, 'facing': 0},
     # B4b: Dawit Mekonnen (9-1182) home from Halcyon's floor nine, outside his own shack, when the service ward was emptied in time
-    {'def': 'npc_hc_20', 'id': 'npc_hc_20_home', 'x': 7, 'y': 31, 'facing': 2, 'schedule': [], 'if': {'all': [{'any': [{'flag': 'hc_clinic', 'eq': 'freed'}, {'flag': 'hc_clinic', 'eq': 'closed'}]}, {'not': {'flag': 'hs_parts', 'eq': 'exposed'}}]}},
+    {'def': 'npc_hc_20', 'id': 'npc_hc_20_home', 'x': 7, 'y': 31, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': {'all': [{'any': [{'flag': 'hc_clinic', 'eq': 'freed'}, {'flag': 'hc_clinic', 'eq': 'closed'}]}, {'not': {'flag': 'hs_parts', 'eq': 'exposed'}}]}},
     {'def': 'npc_hs_11', 'x': 50, 'y': 48, 'facing': 2},
     {'def': 'npc_hs_12', 'x': 52, 'y': 52, 'facing': 0, 'schedule': [], 'if': {'not': {'any': [{'flag': 'hs_scrip', 'eq': 'par'}, {'flag': 'hs_scrip', 'eq': 'paid'}, {'flag': 'hs_scrip', 'eq': 'forged'}]}}},
     {'def': 'npc_hs_13', 'x': 63, 'y': 54, 'facing': 0, 'schedule': [], 'if': {'all': [{'flag': 'hs_scabs_here'}, {'not': {'flag': 'hs_scabs'}}]}},
-    {'def': 'npc_hs_13', 'id': 'npc_hs_13_lodge', 'x': 30, 'y': 12, 'facing': 1, 'schedule': [], 'if': {'flag': 'hs_scabs', 'eq': 'turned'}},
-    {'def': 'npc_hs_13', 'id': 'npc_hs_13_pit', 'x': 18, 'y': 9, 'facing': 2, 'schedule': [], 'if': {'flag': 'hs_scabs', 'eq': 'through'}},
+    {'def': 'npc_hs_13', 'id': 'npc_hs_13_lodge', 'x': 30, 'y': 12, 'facing': 1, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'hs_scabs', 'eq': 'turned'}},
+    {'def': 'npc_hs_13', 'id': 'npc_hs_13_pit', 'x': 18, 'y': 9, 'facing': 2, 'schedule': [{'from': 20, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'hs_scabs', 'eq': 'through'}},
     {'def': 'npc_hs_14', 'x': 11, 'y': 14, 'facing': 3},
     {'def': 'npc_hs_15', 'x': 16, 'y': 12, 'facing': 2},
     {'def': 'npc_hs_16', 'x': 13, 'y': 52, 'facing': 0},
     {'def': 'npc_hs_17', 'x': 52, 'y': 31, 'facing': 3},
-    # the Clean: the cage while the pit is shut, the station's gate, the freight gate by night, the Weighhouse door
+    # the greys: the cage while the pit is shut, the station's gate, the freight gate by night, the Weighhouse door
     {'def': 'npc_hs_g1', 'x': 11, 'y': 16, 'facing': 2, 'if': {'not': {'flag': 'hs_shift'}}},
     {'def': 'npc_hs_g2', 'x': 65, 'y': 17, 'facing': 2},
     {'def': 'npc_hs_g3', 'x': 77, 'y': 17, 'facing': 2},
@@ -287,7 +290,7 @@ hs_skirts = {
         'hs_graves': {'dialogue': 'd_hs_graves', 'name': 'The slope'},
         'hs_strikeboard': {'dialogue': 'd_hs_strikeboard', 'name': 'The strike board'},
         'hs_notice': {'dialogue': 'd_hs_notice', 'name': 'The wall on Cascade'},
-        'hs_grid': {'dialogue': 'd_hs_grid', 'name': 'The Window\'s exchange'},
+        'hs_grid': {'dialogue': 'd_hs_grid', 'name': 'The pay office\'s exchange'},
         'hs_prices': {'dialogue': 'd_hs_prices', 'name': 'Provision\'s price board'},
         'hs_car': {'dialogue': 'd_hs_car', 'name': 'The car'},
         'hs_cablehouse': {'dialogue': 'd_hs_cablehouse', 'name': 'The cable house'},
@@ -312,9 +315,9 @@ hs_skirts = {
     'triggers': [
         {'id': 'arrive', 'x': 26, 'y': 52, 'w': 52, 'h': 5, 'text': 'Two-Twelve: the Line\'s last halt, a platform of plate steel under the Teeth with the rails running out into nothing beyond it. Above, the town climbs the mountain in steps of tin and timber all the way up to a wall of rock, and over the rock, faint even by day, a green glow. Somebody has painted on the platform\'s edge, in letters a yard high: NO LAMPS DOWN.', 'effects': [{'learn': 'seen_skirts'}, {'set': 'hs_open'}, {'learn': 'hs_strike_heard'}, {'quest': 'q_a2_halcyon', 'start': True}]},
         {'id': 'hail', 'x': 30, 'y': 52, 'w': 10, 'h': 5, 'if': {'not': {'flag': 'kes_hailed'}}, 'text': 'The Line board over the platform, which has said ARRIVALS — NONE since you stepped off, flickers. The letters run, stop, and run again: DESIGNATE. YOU\'RE LIT UP LIKE THE GARDENS. LODGE, AFTER DARK. — K. Then: ARRIVALS — NONE. Nobody else on the platform looks up.', 'effects': [{'set': 'kes_hailed'}, {'learn': 'kes_hail'}]},
-        {'id': 'pithead', 'x': 2, 'y': 9, 'w': 23, 'h': 10, 'text': 'Number Six: a headframe of riveted girders over a cage house, a winding engine gone cold, and a lamp room with every lamp on its rack. People sit along the spoil heaps in their work clothes, not working. Two of the Concern\'s security stand at the cage in clean grey with nothing on their boots. Nobody in the Skirts calls them anything but the Clean.', 'effects': [{'learn': 'hs_six_seen'}, {'quest': 'q_hs_cavein', 'start': True}]},
+        {'id': 'pithead', 'x': 2, 'y': 9, 'w': 23, 'h': 10, 'text': 'Number Six: a headframe of riveted girders over a cage house, a winding engine gone cold, and a lamp room with every lamp on its rack. People sit along the spoil heaps in their work clothes, not working. Two of the Concern\'s security stand at the cage in clean grey with nothing on their boots. Nobody in the Skirts calls them anything but the greys.', 'effects': [{'learn': 'hs_six_seen'}, {'quest': 'q_hs_cavein', 'start': True}]},
         {'id': 'lodge', 'x': 28, 'y': 5, 'w': 17, 'h': 10, 'text': 'The Lodge: a ski lodge from before the Burn, its beams black with ninety winters of stove smoke, long tables, and a board of names. It smells of wet wool and soup. Whoever is here is the Shift.', 'effects': [{'learn': 'hs_lodge_seen'}]},
-        {'id': 'footgate', 'x': 57, 'y': 17, 'w': 20, 'h': 3, 'text': 'Footgate. A fence, a gate, the Clean, and behind them the valley station where the funicular goes up into the rock on a track as steep as a ladder. The car sits at the bottom with its doors shut. A board on the station says, in clean print, SERVICE SUSPENDED — INDUSTRIAL ACTION. Somebody has chalked under it: NO LAMPS DOWN, NO CAR UP.', 'effects': [{'learn': 'hs_footgate_seen'}, {'learn': 'hs_car_stopped_seen'}]},
+        {'id': 'footgate', 'x': 57, 'y': 17, 'w': 20, 'h': 3, 'text': 'Footgate. A fence, a gate, the greys, and behind them the valley station where the funicular goes up into the rock on a track as steep as a ladder. The car sits at the bottom with its doors shut. A board on the station says, in clean print, SERVICE SUSPENDED — INDUSTRIAL ACTION. Somebody has chalked under it: NO LAMPS DOWN, NO CAR UP.', 'effects': [{'learn': 'hs_footgate_seen'}, {'learn': 'hs_car_stopped_seen'}]},
         {'id': 'weighhouse', 'x': 57, 'y': 21, 'w': 3, 'h': 10, 'text': 'The Weighhouse: a long concrete shed that weighed ore before the Burn, with the scale\'s iron deck still set in its floor by the door. A queue on a bench inside. A woman in clinic white writes on a board. Nobody in the queue is talking.', 'effects': [{'learn': 'hs_weighhouse_seen'}]},
         {'id': 'cascade', 'x': 37, 'y': 17, 'w': 9, 'h': 5, 'text': 'Cascade: the old main run, stepped with concrete and lined with stalls from the Lodge down to the Line. Everything is priced in scrip. Halfway up, a wall of notices: lost, found, for sale, gone.', 'effects': [{'learn': 'hs_cascade_seen'}]},
         {'id': 'pond', 'x': 4, 'y': 47, 'w': 19, 'h': 10, 'text': 'The Pond: a dry reservoir where the old resort made its snow, cracked concrete with a low wall round it and wrecks piled for seats. Blood and sawdust on the floor. A slate on a post.', 'effects': [{'learn': 'hs_pond_seen'}]},
@@ -322,19 +325,19 @@ hs_skirts = {
     ],
     'extras': [
         {'count': 5, 'roles': ['labourer', 'labourer', 'tech'], 'life': 'hard', 'faction': 'the_shift', 'area': {'x': 6, 'y': 16, 'w': 16, 'h': 3}, 'spots': ['picket_sit', 'picket_pair_a', 'picket_pair_b', 'pithead_work_b'], 'hours': {'from': 6, 'to': 19},
-         'barks': ['No lamps down.', 'Eleven. Say the number.', 'The Window cut the ration again. Let it.', 'Maren says hold. We hold.', 'The Clean don\'t get their boots dirty. Look at them.']},
+         'barks': ['No lamps down.', 'Eleven. Say the number.', 'Whose tin is this?', 'Mind the greys.', 'Hold the line, there.'], 'if': {'not': {'flag': 'hs_shift'}}, 'own': [{'k': 0, 'if': {'not': {'flag': 'hs_shift', 'eq': 'revolt'}}}, {'k': 4, 'if': {'any': [{'not': {'flag': 'hs_shift'}}, {'flag': 'hs_shift', 'eq': 'revolt'}]}}]},
         {'count': 6, 'roles': ['labourer', 'trader', 'street', 'tech'], 'life': 'hard', 'area': {'x': 37, 'y': 20, 'w': 9, 'h': 30}, 'spots': ['market_a', 'market_b', 'market_c', 'market_d', 'market_pair_a', 'market_pair_b', 'market_lean', 'market_sit'], 'hours': {'from': 6, 'to': 22},
-         'barks': ['Scrip only. Tolls at the changer.', 'Turnip, two scrip. Two. It\'s a good turnip.', 'Provision\'s up again. Everybody\'s up again.', 'You can see the gardens from the top of Cascade, at night. Green. Like a lamp left on.', 'Nobody comes back from the Weighhouse. Nobody comes back from the hill. Same thing.']},
+         'barks': ['Scrip only.', "It's a good turnip!", "Up again. Everything's up again.", 'Look at it. Green. All night long.', 'Mind the cart!']},
         {'count': 5, 'roles': ['settler', 'labourer', 'street'], 'life': 'starved', 'ages': [5, 70], 'area': {'x': 1, 'y': 26, 'w': 35, 'h': 18}, 'spots': ['nursery_fire', 'nursery_sit', 'nursery_pair_a', 'nursery_pair_b', 'nursery_work'],
-         'barks': ['Mind the cough. It\'s catching, or it isn\'t. Nobody knows.', 'Cabbage again.', 'My father dug Six for thirty years. Six dug him back.', 'There\'s an orange tree up there. Kes says. Kes has seen it.']},
+         'barks': ['Mind the cough.', 'Cabbage again.', "Shut that door, you're letting it in.", "He's on nights. Keep it down."]},
         {'count': 4, 'roles': ['labourer', 'street', 'drifter'], 'life': 'hard', 'area': {'x': 4, 'y': 47, 'w': 19, 'h': 10}, 'spots': ['pond_sit', 'pond_sit_b', 'pond_lean', 'pond_pair_a', 'pond_pair_b'], 'hours': {'from': 18, 'to': 24},
-         'barks': ['Baek. Baek. Always Baek.', 'No chrome in the Pond. The Pond\'s rule.', 'Two scrip on the stranger. For the colour.']},
+         'barks': ['Baek! Baek!', 'No chrome in the Pond.', "He's still up!", 'Two scrip on the stranger.']},
         {'count': 3, 'roles': ['trader', 'drifter', 'labourer'], 'life': 'hard', 'area': {'x': 26, 'y': 52, 'w': 50, 'h': 5}, 'spots': ['platform_a', 'platform_b', 'platform_lean', 'platform_sit'],
-         'barks': ['The Line\'s late. The Line\'s always late.', 'Six to one at the booth. Six to one.', 'Whatever comes up the Line is for the Window.']},
+         'barks': ["The Line's late.", 'Listen. Is that it?', 'Stand clear of the edge.', "Six to one. I should've bet."]},
         {'count': 3, 'roles': ['labourer', 'settler'], 'life': 'starved', 'area': {'x': 61, 'y': 28, 'w': 6, 'h': 3}, 'spots': ['weigh_queue', 'weigh_queue_b'], 'hours': {'from': 8, 'to': 20},
-         'barks': ['Over the line. That\'s all. Over the line.', 'They say you go up to the gardens. Service.', 'My paper\'s heavier than I am.']},
+         'barks': ["Over the line. That's all.", 'They called a name. Was it mine?', 'Hold my place.', "My paper's heavier than I am."]},
         {'count': 3, 'roles': ['labourer', 'settler', 'tech'], 'life': 'hard', 'area': {'x': 15, 'y': 12, 'w': 7, 'h': 4}, 'spots': ['lampblack_sit', 'lampblack_pair_a', 'lampblack_pair_b'], 'hours': {'from': 16, 'to': 24},
-         'barks': ['Rosa\'s pour. Rosa\'s rules.', 'Dust\'s for people with something to lose. Deal me in.', 'Six East. Say it again and I\'ll drink to it again.']},
+         'barks': ["Rosa's pour. Rosa's rules.", 'Deal me in.', 'Wash your hands first. Look at them.', "To them that's still down."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x8c949c', 'fogDensity': 0.011, 'dust': 0.2, 'grade': 0.3, 'mood': 'bustling', 'sound': 'wind'},
 }
@@ -400,5 +403,5 @@ check('hs_six', rows6, hs_six['legend'], props6, spawns6, [], spots6, 'start')
 HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated by tools/maps/gen_hs_skirts.py — edit the generator, then re-run it.\n"
 for m in (hs_skirts, hs_six):
     with open(os.path.join(ROOT, 'src', 'content', 'maps', f"{m['id']}.ts"), 'w') as f:
-        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(m)};\n")
+        f.write(f"{HEADER}export const {m['id']}: MapDef = {ts(placed(m))};\n")
     print(m['id'], len(m['layout'][0]), 'x', len(m['layout']))

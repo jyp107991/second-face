@@ -17,6 +17,12 @@ namespace SecondFace.Game.UI
         public VisualElement Root { get; }
         public Compass Compass { get; }
         public VisualElement Objective { get; }
+        /// <summary>What a place says as the player comes into it, under the objective.</summary>
+        public PlaceCard Place { get; }
+        /// <summary>How far down the picture what a place says may reach (share of its height).</summary>
+        public const float ReadsTo = 0.46f;
+        /// <summary>What people say as the player goes by, over their heads.</summary>
+        public BarkLabel Bark { get; }
         public VisualElement Party { get; }
         public Button NotebookButton { get; }
         public Button MapButton { get; }
@@ -34,14 +40,15 @@ namespace SecondFace.Game.UI
         private readonly Label _when, _quest, _line, _note;
         private readonly VisualElement _eyeFill;
         private IVisualElementScheduledItem _noteOff;
-        private readonly VisualElement _actions;
+        private float _noteLeft, _noteAt;
+        private readonly VisualElement _actions, _column;
         private readonly List<Member> _members = new();
         private Action _notebook, _map, _pack, _camp, _sneak, _menu;
 
         private sealed class Member
         {
             public VisualElement Root, Face, Fill;
-            public Label Initial, Name;
+            public Label Initial, Name, Mark;
         }
 
         public Hud(UIService ui)
@@ -63,7 +70,19 @@ namespace SecondFace.Game.UI
             Objective.Add(_quest = Text("sf-hud__quest"));
             Objective.Add(_line = Text("sf-hud__line"));
             Objective.RegisterCallback<ClickEvent>(_ => ObjectiveTapped?.Invoke());
-            area.Add(Objective);
+            // what there is to read stands in one column: the objective, and under it what the place says
+            var column = new VisualElement { name = "hud-column", pickingMode = PickingMode.Ignore };
+            column.AddToClassList("sf-hud__column");
+            _column = column;
+            column.Add(Objective);
+            Place = new PlaceCard(column, () =>
+            {
+                // (over the middle of the picture, where the player stands and who is spoken to beside them: a longer text comes in more pieces.
+                // Half-way down it lies over who stands to the player's left, and a finger put on them turns its page)
+                var all = ui.Root.worldBound; var end = all.yMin + all.height * ReadsTo;
+                return Party.childCount > 0 && Party.worldBound.height > 0f ? Math.Min(Party.worldBound.yMin, end) : end;
+            });
+            area.Add(column);
 
             Compass = new Compass();
             area.Add(Compass);
@@ -92,6 +111,8 @@ namespace SecondFace.Game.UI
             Eye.Add(bar);
             Eye.style.display = DisplayStyle.None;
             area.Add(Eye);
+
+            Bark = new BarkLabel(ui, area, () => new[] { Objective, Place.Root, Compass, MenuButton, _note, Eye, Party, _actions });
 
             Party = new VisualElement { name = "hud-party", pickingMode = PickingMode.Ignore };
             Party.AddToClassList("sf-hud__party");
@@ -129,12 +150,14 @@ namespace SecondFace.Game.UI
             return b;
         }
 
-        /// <summary>A fight is on: the walkabout's buttons and the eye give way to the fight's own (Combat's HUD); the
-        /// party and the objective stay.</summary>
+        /// <summary>A fight is on: the walkabout's buttons, the objective, what a place says and the eye give way to the fight's own
+        /// (Combat's HUD: the turn order stands where the objective did, which it covered until 2026-12-22); the party stays.</summary>
         public void Fighting(bool on)
         {
             _actions.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
+            _column.style.display = on ? DisplayStyle.None : DisplayStyle.Flex;
             if (on) Eye.style.display = DisplayStyle.None;
+            Root.EnableInClassList("sf-hud--fight", on);
             Fight = on;
         }
 
@@ -159,7 +182,9 @@ namespace SecondFace.Game.UI
         public void Watched(bool sneaking, double awareness)
         {
             SneakButton.EnableInClassList("sf-hud__action--on", sneaking);
-            var show = !Fight && (sneaking || awareness >= 0.05);
+            // (only while sneaking: a town sees who walks through it all day long, and an eye that burns red for that says nothing;
+            // whose a thing is and who is watching stands on its page before anything is taken)
+            var show = !Fight && sneaking;
             Eye.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
             if (!show) return;
             _eyeFill.style.width = Length.Percent((float)Math.Clamp(awareness, 0, 1) * 100f);
@@ -167,13 +192,33 @@ namespace SecondFace.Game.UI
             Eye.EnableInClassList("sf-hud__eye--seen", awareness >= SecondFace.Core.World.Stealth.Noticed);
         }
 
+        /// <summary>A portrait of the party strip was tapped (0 the player): their page opens.</summary>
+        public event Action<int> MemberTapped;
+        /// <summary>Whether a member's portrait carries the mark (something to choose; tests read it).</summary>
+        public bool Marked(int member) => _members[member].Mark.style.display == DisplayStyle.Flex;
+
         /// <summary>A line for a moment at the top (a quicksave made, a load failed).</summary>
-        public void Note(string text)
+        public void Note(string text) => Note(text, 2400);
+
+        /// <summary>A line at the top for as long as it takes to read. While a page or a conversation hides the HUD its time does not run:
+        /// what was said behind it is there when it closes (2026-12-23: a refusal given to the open map was over before anyone could see it).</summary>
+        public void Note(string text, long ms)
         {
             _note.text = text;
             _note.style.display = DisplayStyle.Flex;
-            _noteOff?.Pause();
-            _noteOff = _note.schedule.Execute(() => _note.style.display = DisplayStyle.None).StartingIn(2400);
+            _noteLeft = ms / 1000f; _noteAt = Time.unscaledTime;
+            if (_noteOff == null) _noteOff = _note.schedule.Execute(CountNote).Every(100); else _noteOff.Resume();
+        }
+
+        private void CountNote()
+        {
+            var now = Time.unscaledTime; var since = Mathf.Min(now - _noteAt, 0.5f);
+            _noteAt = now;
+            for (var e = Root; e != null; e = e.parent) if (e.resolvedStyle.display == DisplayStyle.None) return;
+            _noteLeft -= since;
+            if (_noteLeft > 0f) return;
+            _note.style.display = DisplayStyle.None;
+            _noteOff.Pause();
         }
 
         /// <summary>The line shown now (null when none; tests read it).</summary>
@@ -193,10 +238,13 @@ namespace SecondFace.Game.UI
         {
             var when = Strings.Get("hud.when", s.Day, s.Clock);
             _when.text = (string.IsNullOrEmpty(s.Place) ? when : $"{s.Place} · {when}").ToUpperInvariant();
-            _quest.text = s.Quest ?? "";
+            _quest.text = string.IsNullOrEmpty(s.Where) ? s.Quest ?? "" : Strings.Get("hud.quest_where", s.Quest, s.Where);
             _quest.style.display = string.IsNullOrEmpty(s.Quest) ? DisplayStyle.None : DisplayStyle.Flex;
-            _line.text = string.IsNullOrEmpty(s.Objective) ? Strings.Get("hud.quiet") : s.Objective;
+            // (a quest with nothing to tick off now is its title; "nothing pressing" is said only when nothing is open)
+            _line.text = !string.IsNullOrEmpty(s.Objective) ? s.Objective : string.IsNullOrEmpty(s.Quest) ? Strings.Get("hud.quiet") : "";
+            _line.style.display = _line.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             Compass.Pin = s.Bearing;
+            Compass.Mark = s.Mark;
             while (_members.Count < s.Party.Count) _members.Add(NewMember());
             for (var i = 0; i < _members.Count; i++)
             {
@@ -204,9 +252,10 @@ namespace SecondFace.Game.UI
                 if (i >= s.Party.Count) { m.Root.style.display = DisplayStyle.None; continue; }
                 var p = s.Party[i];
                 m.Root.style.display = DisplayStyle.Flex;
-                m.Name.text = p.Name ?? "";
+                m.Name.text = CalledBy(p.Name);
                 m.Root.EnableInClassList("sf-hud__member--leader", p.Leader);
                 SetFace(m, p);
+                m.Mark.style.display = p.Mark ? DisplayStyle.Flex : DisplayStyle.None;
                 var h = p.Health;
                 m.Fill.style.width = Length.Percent(h * 100f);
                 m.Fill.EnableInClassList("sf-hud__fill--low", h <= 0.5f && h > 0.25f);
@@ -222,6 +271,16 @@ namespace SecondFace.Game.UI
         {
             var f = _members[member].Fill;
             return f.ClassListContains("sf-hud__fill--critical") ? "critical" : f.ClassListContains("sf-hud__fill--low") ? "low" : "";
+        }
+
+        private static readonly HashSet<string> Titles = new() { "Assessor", "Brother", "Sister", "Deputy", "Factor", "Corporal", "Captain", "Sergeant", "Doctor", "Doc", "Old" };
+
+        /// <summary>What a companion is called under their portrait: their first name, or what follows a title (whole names ran into one
+        /// another as soon as two people came along, seen 2026-12-23).</summary>
+        public static string CalledBy(string name)
+        {
+            var words = CombatHud.ShortName(name).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+            return words.Length == 0 ? "" : words.Length > 1 && Titles.Contains(words[0]) ? words[1] : words[0];
         }
 
         private static void SetFace(Member m, HudMember p)
@@ -245,6 +304,10 @@ namespace SecondFace.Game.UI
             m.Initial = Text("sf-hud__initial");
             m.Face.Add(m.Initial);
             m.Root.Add(m.Face);
+            m.Mark = Text("sf-hud__mark");
+            m.Mark.text = "+";
+            m.Mark.style.display = DisplayStyle.None;
+            m.Root.Add(m.Mark);
             m.Name = Text("sf-hud__name");
             m.Root.Add(m.Name);
             var bar = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -254,6 +317,9 @@ namespace SecondFace.Game.UI
             bar.Add(m.Fill);
             m.Root.Add(bar);
             Party.Add(m.Root);
+            var at = _members.Count;
+            m.Root.name = "member-" + at;
+            m.Root.AddManipulator(new Clickable(() => MemberTapped?.Invoke(at)));
             return m;
         }
     }

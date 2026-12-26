@@ -78,7 +78,7 @@ export const d_ds_oona: DialogueDef = {
     },
     again: {
       text: [
-        { if: F('ds_claim', 'guild'), text: 'Oona at the Book with the pen in her fingers. A page near the back is newer than the rest, and the ink on it is still blue. "The Stilts are quieter. Not better. Quieter. That\'s what a true thing does."' },
+        { if: F('ds_claim', 'guild'), text: 'Oona at the Book with blue ink on her fingers. A page near the back is newer than the rest, and the ink on it is still blue. "The Stilts are quieter. Not better. Quieter. That\'s what a true thing does."' },
         { if: F('ds_claim', 'sea'), text: 'Oona at the Book. She does not open it while you are standing there. "The sea\'s," she says. "It\'s written."' },
         { if: NIGHT, text: 'The Greta\'s lamps, and Oona under them with the Book shut and her hands on it. "Court doesn\'t sit at night. I do."' },
         { text: 'Oona looks up from the Book. "You\'re back aboard."' },
@@ -299,7 +299,7 @@ export const d_ds_lua: DialogueDef = {
   nodes: {
     ebb: {
       text: 'She does not look up from the net. Up close you can see it is a child, eleven or so, small for it, and that somebody has washed the black off his face and could not get it out of his hair. "Kai," she says, as if you had asked. "He went under the Gut for my net. I told him a net\'s a net." The tide goes out over his feet. "The Rig did this. The Rig and its oil. I\'ve called the court. Page nine." She looks at you, then: a stranger, off the road, with nothing to do with any of it. "The Stilts won\'t stand up. They need Hum\'s tar and they\'re scared of the guild\'s scale. Will you?"',
-      again: 'Lua keeps her hands flat on the net.',
+      again: 'Lua does not look up.',
       effects: [{ set: 'ds_lua_met' }, { learn: 'ds_lua' }, { lead: 'l_ds_kai' }],
       interject: [
         { companion: ASH, text: 'Ash kneels on the step below her without being asked, so his head is lower than hers. "Water\'s a grave that doesn\'t hold still," he says. "I\'m a digger. I\'d dig him one if you\'d let me." "No," she says. "He\'s a Stilts boy. He goes out." Ash nods as if he had been told something holy.', effects: [A(ASH, 3)] },
@@ -315,8 +315,8 @@ export const d_ds_lua: DialogueDef = {
     again: {
       text: [
         { if: F('ds_lua_gone'), text: 'Lua\'s loft, empty. Somebody has taken the nets down.' },
-        { if: NIGHT, text: 'Lua at her loft door with a lamp, mending nothing. "Well?"' },
-        { text: 'Lua at the table in her loft with a net across her knees she is not mending. "Well?"' },
+        { if: NIGHT, text: 'Lua at her loft door in the dark, mending nothing. "Well?"' },
+        { text: 'Lua in her loft with net twine wound round her fingers, mending nothing. "Well?"' },
       ],
       again: 'Lua waits.',
       options: [
@@ -332,8 +332,8 @@ export const d_ds_lua: DialogueDef = {
     sea: { text: '"Don\'t." Not loud. "Don\'t say the sea to me. The sea\'s been taking people off this shore for sixty years and it never once came back black."', again: '"Don\'t say the sea to me."', options: [{ text: '(Leave her.)', exit: true }] },
     net: { text: 'She takes it and holds it and does not cry, which you would have preferred. Her thumb finds the brass collar knotted in the mesh. "Joint fourteen," she reads. "That\'s the old line." She gives it back. "Keep it. The court will want to hold it. I already have."', again: '"Keep it. The court will want it."', effects: [{ trust: { npc: 'npc_ds_02', by: 15 } }], options: [{ text: 'Something else.', next: 'again' }] },
     guild: { text: 'She takes it in slowly. "The guild." She looks out at the tide post at the Greta\'s stern, where Thorne is weighing fish. "Then it\'s the guild\'s boat I want." A pause. "Or it\'s the guild\'s boat I\'ll burn. I haven\'t decided which."', again: '"The guild\'s boat. One way or another."', effects: [{ learn: 'ds_lua_knows_guild' }], options: [{ text: 'Something else.', next: 'again' }] },
-    court: { text: '"Then be ready." She goes back to the net on her knees.', again: '"Be ready."', options: [{ text: 'Something else.', next: 'again' }, { text: '(Leave her.)', exit: true }] },
-    after_guild: { text: [{ if: F('ds_barge', 'burned'), text: 'Lua at her loft door with a net across her knees. "Oona wrote the guild\'s barge down as his boat," she says. "The one that burned at Blackcap." She looks at you a long moment. "I saw the smoke from here. I thought it was the tank." She does not ask. She goes back to the net.' }, { if: F('ds_barge', 'pyre'), text: 'Lua at her loft door. She has started a new net, small, green, the kind a child is given to learn on, and is not hiding it. "Kai\'s boat went out a long way," she says. "Longer than any of ours would."' }, { text: 'Lua at her loft door with a net across her knees, mending it. "They paid," she says. "Oona wrote that they paid. Not what." She bites the twine. "That\'s right. It\'s right."' }], again: 'Lua mends.', options: [{ id: 'lua.ag.thanks', text: 'How are you?', once: true, effects: [{ trust: { npc: 'npc_ds_02', by: 5 } }], next: 'after_how' }, bye] },
+    court: { text: '"Then be ready." She goes back to her twine.', again: '"Be ready."', options: [{ text: 'Something else.', next: 'again' }, { text: '(Leave her.)', exit: true }] },
+    after_guild: { text: [{ if: F('ds_barge', 'burned'), text: 'Lua at her loft door with net twine wound round her fingers. "Oona wrote the guild\'s barge down as his boat," she says. "The one that burned at Blackcap." She looks at you a long moment. "I saw the smoke from here. I thought it was the tank." She does not ask. She goes back to the twine.' }, { if: F('ds_barge', 'pyre'), text: 'Lua at her loft door. She has started a new net, small, green, the kind a child is given to learn on, and is not hiding it. "Kai\'s boat went out a long way," she says. "Longer than any of ours would."' }, { text: 'Lua at her loft door with net twine wound round her fingers. "They paid," she says. "Oona wrote that they paid. Not what." She bites the twine. "That\'s right. It\'s right."' }], again: 'Lua winds twine.', options: [{ id: 'lua.ag.thanks', text: 'How are you?', once: true, effects: [{ trust: { npc: 'npc_ds_02', by: 5 } }], next: 'after_how' }, bye] },
     after_how: { text: '"Breathing." She holds the net up to the light. "My mother said when the water takes one of yours you make something with your hands for a month or you go in after them." She almost smiles. "Twenty-nine days."', again: '"Breathing. Twenty-nine days."', options: [bye] },
     after_rig: { text: 'Lua at her loft door. "The Stilts\' boats went out to Hum," she says. "Kai\'s Rig." She looks at you as if you had given her something. "Thank you." You have never been thanked for anything worse.', again: 'Lua nods to you.', options: [bye] },
   },
@@ -358,7 +358,7 @@ export const d_ds_yewande: DialogueDef = {
     again: {
       text: [
         { if: ADE_RUNS, text: 'Yewande is not here.' },
-        { if: F('ds_light', 'court'), text: 'Yewande on Ade\'s boat, teaching him to read a line by its shiver. She nods at you, and it costs her something, and she pays it.' },
+        { if: F('ds_light', 'court'), text: 'Yewande has been out in Ade\'s boat, teaching him to read a line by its shiver. She nods at you, and it costs her something, and she pays it.' },
         { if: NIGHT, text: 'Yewande on the stage at night, with the hose coiled and her eyes on the fog coming in over the Jesty.' },
         { text: 'Yewande on the stage, one hand on the hose. "Slack at the turn. You going down?"' },
       ],
@@ -368,7 +368,7 @@ export const d_ds_yewande: DialogueDef = {
         { id: 'yew.kai2', text: 'Kai Tanoa.', if: NOT({ seen: 'yew.kai' }), next: 'kai' },
         { id: 'yew.trade', text: 'Let me see what you\'ve got.', effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'yew.light', text: 'You put out Lean\'s light, and hung your own on the Jesty.', if: ALL(ANY({ concluded: 'c_ds_false_light' }, ALL({ item: 'k_ds_salt' }, { knows: 'ds_amara_burns' })), NOT(KNOWS_WRECKER), LIGHT_OPEN), next: 'light' },
-        { id: 'yew.stop', text: 'Stop it. Nobody needs to know.', if: ALL(KNOWS_WRECKER, LIGHT_OPEN), check: { skill: 'speech', dc: 50, mods: [{ if: FISH_BACK, dc: -20, why: 'the fish are coming back' }, { if: { knows: 'ds_amara_burns' }, dc: -5, why: 'Amara\'s fingers' }, { if: { inParty: TAMSIN }, dc: -5, why: 'Tamsin asks her for the girl' }] }, effects: [{ set: 'ds_light', value: 'stopped' }, A(TAMSIN, 5), A(ASH, 3), { xp: 150 }, DEC('ds_light', 'Yewande Coker put the false light away for good, and nobody but you knows she ever hung it.')], next: 'stopped', fail: 'not_stopping' },
+        { id: 'yew.stop', text: 'Stop it. Nobody needs to know.', if: ALL(KNOWS_WRECKER, LIGHT_OPEN), check: { skill: 'speech', dc: 50, mods: [{ if: FISH_BACK, dc: -20, why: 'the fish are coming back' }, { if: { knows: 'ds_amara_burns' }, dc: -5, why: 'Amara\'s fingers' }, { if: { inParty: TAMSIN }, dc: -5, why: 'Tamsin asks her for the girl' }] }, effects: [{ set: 'ds_light', value: 'stopped' }, A(TAMSIN, 5), A(ASH, 3), { xp: 150 }, DEC('ds_light', 'Yewande Coker put the false light away for good, and nobody but me knows she ever hung it.')], next: 'stopped', fail: 'not_stopping' },
         bye,
       ],
     },
@@ -438,7 +438,7 @@ export const d_ds_thorne: DialogueDef = {
       effects: [{ set: 'ds_thorne_offer' }],
       interject: [{ companion: WREN, text: 'Wren looks at the purse and then at him. "Man\'s weighing a boy," she says. "On a scale. In front of me." She does not say anything else, and does not need to.' }],
       options: [
-        { id: 'th.take', text: '(Take the purse.)', effects: [{ give: 'tolls', count: 150 }, { set: 'ds_thorne_paid' }, { rep: { faction: 'tollmen', respect: 10 } }, A(WREN, -10), A(TAMSIN, -10), A(ASH, -10), A(KES, -10), DEC('ds_thorne_paid', 'You took Factor Thorne\'s hundred and fifty to let Kai Tanoa\'s death find the sea.')], next: 'taken' },
+        { id: 'th.take', text: '(Take the purse.)', effects: [{ give: 'tolls', count: 150 }, { set: 'ds_thorne_paid' }, { rep: { faction: 'tollmen', respect: 10 } }, A(WREN, -10), A(TAMSIN, -10), A(ASH, -10), A(KES, -10), DEC('ds_thorne_paid', 'I took Factor Thorne\'s hundred and fifty to let Kai Tanoa\'s death find the sea.')], next: 'taken' },
         { id: 'th.refuse', text: 'Keep it. The court will hear what the water knows.', effects: [A(WREN, 3), A(TAMSIN, 3)], next: 'refused' },
       ],
     },
@@ -449,13 +449,13 @@ export const d_ds_thorne: DialogueDef = {
     name_yewande: {
       text: 'He writes the name down. "The dive master." He is not surprised; he is never surprised. "Thank you. The guild will want her at the post at dawn." A purse, on the scale: a hundred. "If there is a girl," he says, as if mentioning the weather, "the guild is not interested in girls. Mrs Coker will see to that herself, I expect."',
       again: 'The purse on the scale.',
-      options: [{ id: 'th.yew.take', text: '(Take the hundred.)', effects: [{ give: 'tolls', count: 100 }, { set: 'ds_light', value: 'exposed' }, { rep: { faction: 'tollmen', respect: 10 } }, A(TAMSIN, -10), A(ASH, -10), A(KES, -10), A(WREN, -5), DEC('ds_light', 'You gave Yewande Coker to the guild for the false light.'), NEWS('ds_light_exposed', 'a stranger gave Gull Stilts\' dive master to the guild for wrecking its barges', -10, 7)], next: 'taken_yew' }],
+      options: [{ id: 'th.yew.take', text: '(Take the hundred.)', effects: [{ give: 'tolls', count: 100 }, { set: 'ds_light', value: 'exposed' }, { rep: { faction: 'tollmen', respect: 10 } }, A(TAMSIN, -10), A(ASH, -10), A(KES, -10), A(WREN, -5), DEC('ds_light', 'I gave Yewande Coker to the guild for the false light.'), NEWS('ds_light_exposed', 'a stranger gave Gull Stilts\' dive master to the guild for wrecking its barges', -10, 7)], next: 'taken_yew' }],
     },
     taken_yew: { text: '"Dawn," he says. "The guild is grateful."', again: '"Dawn."', options: [bye] },
     name_ewan: {
       text: 'He writes it down. "The lamp-keeper." He considers the name the way he considers fish. "A drunk, whose light was dark the night the barge struck. That will satisfy the guild\'s men." He looks up. "Whether it satisfies anyone else is not the guild\'s concern." A purse, on the scale: a hundred.',
       again: 'The purse on the scale.',
-      options: [{ id: 'th.ewan.take', text: '(Take the hundred.)', effects: [{ give: 'tolls', count: 100 }, { set: 'ds_light', value: 'framed' }, { rep: { faction: 'tollmen', respect: 5 } }, A(TAMSIN, -20), A(ASH, -20), A(WREN, -15), A(KES, -15), A(ILYA, -10), A(NINE, -10), A(ODILE, -10), DEC('ds_light', 'You gave the guild Ewan Tulloch, Lean\'s lamp-keeper, for the false light he did not hang.'), NEWS('ds_light_framed', 'the guild took the Rigs\' old lamp-keeper for the wrecks on the Jesty', -4, 5)], next: 'taken_ewan' }],
+      options: [{ id: 'th.ewan.take', text: '(Take the hundred.)', effects: [{ give: 'tolls', count: 100 }, { set: 'ds_light', value: 'framed' }, { rep: { faction: 'tollmen', respect: 5 } }, A(TAMSIN, -20), A(ASH, -20), A(WREN, -15), A(KES, -15), A(ILYA, -10), A(NINE, -10), A(ODILE, -10), DEC('ds_light', 'I gave the guild Ewan Tulloch, Lean\'s lamp-keeper, for the false light he did not hang.'), NEWS('ds_light_framed', 'the guild took the Rigs\' old lamp-keeper for the wrecks on the Jesty', -4, 5)], next: 'taken_ewan' }],
     },
     taken_ewan: { text: '"Dawn," he says, and blots the line.', again: '"Dawn."', options: [bye] },
   },
@@ -466,7 +466,7 @@ export const d_ds_mateo: DialogueDef = {
   start: [{ if: F('ds_court', 'written'), node: 'rig' }, { if: ANY(F('ds_court', 'living'), F('ds_court', 'sold')), node: 'curlew' }, { if: F('ds_mateo_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man sitting on a crate at the Landing with his back to the village, too thin for his frame, with a beard he has not had long enough to know what to do with. "You\'re not from the Stilts." He seems glad of it. "Nobody from the Stilts will look at me. I\'m in the Book." He laughs, once, at nothing. "Mateo Ibarra. Taken by the water, two years back. Ask the old woman; she wrote it. My boat\'s the Curlew. My wife\'s Paz." He looks along the Gut toward the Netlofts. "I hear the Curlew\'s Rui Sousa\'s now. I hear Paz is too."',
+      text: 'A man at the Landing with his back to the village, too thin for his frame, with a beard he has not had long enough to know what to do with. "You\'re not from the Stilts." He seems glad of it. "Nobody from the Stilts will look at me. I\'m in the Book." He laughs, once, at nothing. "Mateo Ibarra. Taken by the water, two years back. Ask the old woman; she wrote it. My boat\'s the Curlew. My wife\'s Paz." He looks along the Gut toward the Netlofts. "I hear the Curlew\'s Rui Sousa\'s now. I hear Paz is too."',
       again: 'Mateo looks along the Gut toward the Netlofts.',
       effects: [{ set: 'ds_mateo_met' }, { learn: 'ds_mateo' }],
       passives: [{ skill: 'medicine', dc: 35, text: 'Under his cuff, on the inside of the left wrist: a brand, healed two years, the colour of a burn. Letters and a number.', effects: [{ learn: 'ds_brand_seen' }] }],
@@ -478,14 +478,14 @@ export const d_ds_mateo: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: NIGHT, text: 'Mateo on his crate at the Landing in the dark, not sleeping.' }, { text: 'Mateo on his crate. "Well?"' }],
+      text: [{ if: NIGHT, text: 'Mateo at the Landing in the dark, not sleeping.' }, { text: 'Mateo, at the Landing. "Well?"' }],
       again: 'Mateo waits.',
       options: [
         { id: 'mat.where2', text: 'Where have you been?', if: NOT({ seen: 'mat.where' }), next: 'where' },
         { id: 'mat.want2', text: 'What do you want?', if: NOT({ seen: 'mat.want' }), next: 'want' },
         { id: 'mat.brand', text: 'That\'s a Ninebridge block brand on your wrist.', if: ALL({ knows: 'ds_brand_seen' }, NOT({ knows: 'ds_brand' })), next: 'brand' },
         { id: 'mat.court', text: 'Stand up on the Greta and ask the court. I\'ll stand up with you.', if: NOT(F('ds_mateo_heard')), effects: [{ set: 'ds_mateo_heard' }, { trust: { npc: 'npc_ds_05', by: 15 } }], next: 'court' },
-        { id: 'mat.quiet', text: 'Take a boat and go up the delta. Leave her be. Mele\'s old skiff, eighty Tolls; I\'ll pay.', if: ALL(TOLLS(80), NOT(F('ds_court'))), effects: [{ take: 'tolls', count: 80 }, { set: 'ds_court', value: 'quiet' }, { set: 'ds_mateo_gone' }, A(TAMSIN, -5), A(NINE, -3), { xp: 100 }, DEC('ds_court', 'You paid for Mateo Ibarra to row up the delta and leave Paz be. She never knew what Rui did.'), NEWS('ds_court_quiet', 'the man the Stilts\' Book had drowned rowed up the delta again in a bought skiff', 0, 3)], next: 'quiet' },
+        { id: 'mat.quiet', text: 'Take a boat and go up the delta. Leave her be. Mele\'s old skiff, eighty Tolls; I\'ll pay.', if: ALL(TOLLS(80), NOT(F('ds_court'))), effects: [{ take: 'tolls', count: 80 }, { set: 'ds_court', value: 'quiet' }, { set: 'ds_mateo_gone' }, A(TAMSIN, -5), A(NINE, -3), { xp: 100 }, DEC('ds_court', 'I paid for Mateo Ibarra to row up the delta and leave Paz be. She never knew what Rui did.'), NEWS('ds_court_quiet', 'the man the Stilts\' Book had drowned rowed up the delta again in a bought skiff', 0, 3)], next: 'quiet' },
         bye,
       ],
     },
@@ -502,10 +502,10 @@ export const d_ds_mateo: DialogueDef = {
     who: { text: '"I don\'t know." He has thought about nothing else for two years, and it shows. "Somebody on the Stilts. Everybody on the Stilts knew where I slept. I slept on the Curlew." He looks at the Netlofts again.', again: '"Somebody on the Stilts."', options: [{ text: 'Something else.', next: 'again' }] },
     brand: { text: 'He pushes the cuff back and shows you properly. "N-B 4471. You know the block." He covers it. "Don\'t tell the Stilts. No. Tell them. Tell them all."', again: '"N-B 4471."', effects: [{ learn: 'ds_brand' }, { lead: 'l_ds_brand' }], options: [{ text: 'Something else.', next: 'again' }] },
     want: { text: '"My boat." No pause. Then a long one. "And my wife. If she wants me. I don\'t know which of those I can ask the court for. The Book says a drowned man\'s got no claim to either." He picks at a splinter on the crate. "I didn\'t drown. I keep saying it. It doesn\'t get any truer."', again: '"My boat. My wife, if she wants me."', effects: [{ learn: 'ds_mateo_wants' }], options: [{ text: 'Something else.', next: 'again' }] },
-    court: { text: '"On the Greta." He breathes out. "In front of all of them. In front of her." He stands up, and is taller than you thought. "All right. Tell the old woman. I\'ll be here."', again: '"Tell the old woman. I\'ll be here."', options: [bye] },
+    court: { text: '"On the Greta." He breathes out. "In front of all of them. In front of her." He straightens up, and is taller than you thought. "All right. Tell the old woman. I\'ll be here."', again: '"Tell the old woman. I\'ll be here."', options: [bye] },
     quiet: { text: 'He looks at the purse for a long time. "She\'d never know," he says. "Would she." It is not a question. In the morning Mele\'s old skiff is gone from the Landing, and so is Mateo Ibarra, up the delta on the flood, and the Book still says what it said.', options: [{ text: '(Leave it.)', exit: true }] },
-    rig: { text: 'Mateo on Hum\'s deck in a crew jersey, carrying a drum of tar he does not need both arms for. "They take anyone who can carry," he says. "I can carry." He looks east, where the Stilts are a line of posts on the water. "You can see the Curlew from the flare stack. If you know where to look."', again: 'Mateo shifts the drum.', options: [bye] },
-    curlew: { text: [{ if: F('ds_paz', 'rui'), text: 'Mateo in the Curlew at the finger jetty, mending a net with his back to the Netlofts. "She\'s got a child," he says, before you can say anything. "Two years is a long time to be drowned." He bites the twine. "The Curlew still pulls left. Rui never fixed it."' }, { text: 'Mateo in the Curlew under Paz\'s loft, mending a net. He does not look up at the loft. He has not looked up at it all day, which means he has looked at nothing else. "She says good morning," he says. "Yesterday she didn\'t."' }], again: 'Mateo mends.', options: [bye] },
+    rig: { text: 'Mateo on Hum\'s deck in a crew jersey, tar to the elbows and a drum\'s rim printed on his shoulder. "They take anyone who can carry," he says. "I can carry." He looks south, where the Stilts are a line of posts on the water. "You can see the Curlew from the flare stack. If you know where to look."', again: 'Mateo shifts the drum.', options: [bye] },
+    curlew: { text: [{ if: F('ds_paz', 'rui'), text: 'Mateo by the Curlew at the finger jetty, net twine round his fingers and his back to the Netlofts. "She\'s got a child," he says, before you can say anything. "Two years is a long time to be drowned." He bites the twine. "The Curlew still pulls left. Rui never fixed it."' }, { text: 'Mateo by the Curlew under Paz\'s loft, net twine round his fingers. He does not look up at the loft. He has not looked up at it all day, which means he has looked at nothing else. "She says good morning," he says. "Yesterday she didn\'t."' }], again: 'Mateo winds twine.', options: [bye] },
   },
 };
 
@@ -515,8 +515,8 @@ export const d_ds_paz: DialogueDef = {
   nodes: {
     intro: {
       text: [
-        { if: F('ds_mateo_here'), text: 'A woman at a loft door with a baby on her hip, who knows exactly who you have been talking to. "You were at the Landing." Low, so the baby does not wake. "He\'s thin." It is the first thing she says about him and you can see she hates herself for it. "Paz. I said the words for him at the Ebb Steps over his coat. I meant them. I didn\'t have anything else to say them over."' },
-        { text: 'A woman at a loft door with a baby on her hip, mending a net one-handed. "Paz. Talk quiet or go; she\'s only just down."' },
+        { if: F('ds_mateo_here'), text: 'A woman at a loft door, one ear on the baby behind her, who knows exactly who you have been talking to. "You were at the Landing." Low, so the baby does not wake. "He\'s thin." It is the first thing she says about him and you can see she hates herself for it. "Paz. I said the words for him at the Ebb Steps over his coat. I meant them. I didn\'t have anything else to say them over."' },
+        { text: 'A woman at a loft door, one ear on the baby behind her and net twine round her fingers. "Paz. Talk quiet or go; she\'s only just down."' },
       ],
       again: 'Paz shifts the baby to her other hip.',
       effects: [{ set: 'ds_paz_met' }],
@@ -527,7 +527,7 @@ export const d_ds_paz: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: F('ds_paz', 'alone'), text: 'Paz at the loft door with the baby. Below her, in the Curlew, a man mending a net looks up and then down. "Morning," she says to him. Then, to you: "Well?"' }, { text: 'Paz at the loft door with the baby. "Well?"' }],
+      text: [{ if: F('ds_paz', 'alone'), text: 'Paz at the loft door, one ear on the baby. Below her, by the Curlew, a man with net twine round his fingers looks up and then down. "Morning," she says to him. Then, to you: "Well?"' }, { text: 'Paz at the loft door, one ear on the baby. "Well?"' }],
       again: 'Paz waits.',
       options: [
         { id: 'paz.rui2', text: 'Rui found the Curlew?', if: NOT({ seen: 'paz.rui' }), next: 'rui' },
@@ -547,7 +547,7 @@ export const d_ds_rui: DialogueDef = {
   start: [{ if: F('ds_rui_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man in the Curlew, or by her, coiling a line with hands that know it. "Rui." He does not offer anything else. "If it\'s about the Landing, I found her adrift. Found is found. Page twelve." He goes on coiling. "Good boat, the Curlew. Pulls left."',
+      text: 'A broad man with rope burns across both palms. "Rui." He does not offer anything else. "If it\'s about the Landing, I found her adrift. Found is found. Page twelve." He rubs at the rope burns. "Good boat, the Curlew. Pulls left."',
       again: 'Rui coils the line.',
       effects: [{ set: 'ds_rui_met' }],
       options: [
@@ -557,7 +557,7 @@ export const d_ds_rui: DialogueDef = {
     },
     again: {
       text: 'Rui coils a line that is already coiled. "What."',
-      again: 'Rui waits, the coil in his fist.',
+      again: 'Rui waits, rubbing his palms.',
       options: [
         { id: 'jq.found2', text: 'Where did you find her?', if: NOT({ seen: 'jq.found' }), next: 'found' },
         {
@@ -569,7 +569,7 @@ export const d_ds_rui: DialogueDef = {
       ],
     },
     found: { text: '"Off the Jesty. Dawn. A week after he went." He stops coiling. "His coat in her bow. Oars in." He starts again. "Mele found her first. I got a line on her first. That\'s finding."', again: '"Off the Jesty. Dawn."', options: [{ text: 'Something else.', next: 'again' }] },
-    deny: { text: '"Get off my boat." He does not get up. "Mateo owed. Everybody knew he owed. The guild collects. I found a boat." His hands have stopped. "Get off my boat."', again: '"Get off my boat."', options: [{ text: '(Go.)', exit: true }] },
+    deny: { text: '"Get away from my boat." He does not raise his voice. "Mateo owed. Everybody knew he owed. The guild collects. I found a boat." His hands have stopped. "Get off my boat."', again: '"Get off my boat."', options: [{ text: '(Go.)', exit: true }] },
     confess: {
       text: 'The coil goes down in the bottom of the boat. He looks at it, not at you. "He owed three hundred. The factor said the guild would have it out of him or out of her. Out of her." His jaw works. "He said if I said where Mateo slept they\'d take him and not her, and the debt would go in the water with him, page whatever, and the guild would write me a boat for my trouble." He looks up at the Netlofts. "I\'d have married her anyway. I\'d have—" He stops. "I wanted the boat too. I always wanted his boat."',
       again: 'Rui looks at the coil in the bottom of the boat.',
@@ -596,7 +596,7 @@ export const d_ds_mele: DialogueDef = {
   start: [{ if: F('ds_mele_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman at the tiller of a flat delta boat with an outboard that runs on Hum\'s rig diesel and a mast for when it does not. She looks at the water before she looks at you, the way some people look at a sky. "Mele. The tide boat. Up the delta to the city at six every morning and back on the evening flood; out to the Rigs when there\'s a fare; Blackcap if you\'ve a reason, and I\'ll not ask it." She spits over the side, downwind. "Water keeps every track. You have to know how it writes."',
+      text: 'A woman by a flat delta boat with an outboard that runs on Hum\'s rig diesel and a mast for when it does not. She looks at the water before she looks at you, the way some people look at a sky. "Mele. The tide boat. Up the delta to the city at six every morning and back on the evening flood; out to the Rigs when there\'s a fare; Blackcap if you\'ve a reason, and I\'ll not ask it." She spits off the landing, downwind. "Water keeps every track. You have to know how it writes."',
       again: 'Mele watches the water.',
       effects: [{ set: 'ds_mele_met' }, { learn: 'ds_tide_boat' }],
       interject: [{ companion: WREN, text: '"Every track?" Wren says, interested despite herself. Mele points at a line of foam going out across the bay at an angle to the wind. "That\'s the old line under the bottom. Warm. Oil\'s warm." Wren looks at it for a long time.', effects: [A(WREN, 2)] }],
@@ -607,8 +607,8 @@ export const d_ds_mele: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: NIGHT, text: 'Mele\'s boat tied up for the night, and Mele asleep in the bottom of it under a tarp. She opens one eye. "Morning," she says, and shuts it.' }, { text: 'Mele at the tiller. "Where to?"' }],
-      again: 'Mele waits at the tiller.',
+      text: [{ if: NIGHT, text: 'Mele\'s boat tied up for the night, and Mele asleep in the bottom of it under a tarp. She opens one eye. "Morning," she says, and shuts it.' }, { text: 'Mele, by the tide boat. "Where to?"' }],
+      again: 'Mele waits by the boat.',
       options: [
         ...RIDES.map((o) => ({ ...o, id: `${o.id}2`, if: ALL(o.if!, DAY) })),
         { id: 'mo.night2', text: 'Who goes out at night?', if: NOT({ seen: 'mo.night' }), next: 'night' },
@@ -626,7 +626,7 @@ export const d_ds_tideboat: DialogueDef = {
   start: [{ if: NIGHT, node: 'night' }, { node: 'boat' }],
   nodes: {
     night: { text: 'The tide boat, tied up at the jetty for the night, with someone asleep in the bottom of it under a tarp. Not tonight.', options: [leave] },
-    boat: { text: 'The tide boat at the jetty: flat-bottomed, tarred, an outboard on the transom and a mast laid along the thwarts. Mele is at the tiller. "Where to?"', again: 'Mele waits at the tiller.', options: [...RIDES.map((o) => ({ ...o, id: `boat.${o.id}` })), leave] },
+    boat: { text: 'The tide boat at the jetty: flat-bottomed, tarred, an outboard on the transom and a mast laid along the thwarts. Mele is at the tiller. "Where to?"', again: 'Mele waits by the boat.', options: [...RIDES.map((o) => ({ ...o, id: `boat.${o.id}` })), leave] },
   },
 };
 
@@ -688,7 +688,7 @@ export const d_ds_amara: DialogueDef = {
   start: [{ if: F('ds_coker_dead'), node: 'after' }, { if: F('ds_amara_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A girl of fourteen sitting on the edge of the stage with her feet in the water, sculling an oar for no reason. "Mam says don\'t talk to the guild." She looks you over. "You\'re not the guild. Guild wear coats." She sculls. "I row. I don\'t dive. Mam won\'t let me dive since Kai."',
+      text: 'A girl of fourteen on the edge of the stage with wet feet and an oar\'s blisters on both palms. "Mam says don\'t talk to the guild." She looks you over. "You\'re not the guild. Guild wear coats." She shows you the blisters. "I row. I don\'t dive. Mam won\'t let me dive since Kai."',
       again: 'Amara sculls the oar.',
       effects: [{ set: 'ds_amara_met' }],
       passives: [{ skill: 'medicine', dc: 35, text: 'The tips of her right fingers are shiny and pink: small burns, a few days healed, the kind you get holding hot glass.', effects: [{ learn: 'ds_amara_burns' }] }],
@@ -699,7 +699,7 @@ export const d_ds_amara: DialogueDef = {
       ],
     },
     again: {
-      text: 'Amara on the stage\'s edge, sculling. "What."',
+      text: 'Amara on the stage\'s edge, with wet feet. "What."',
       again: 'Amara sculls.',
       options: [
         { id: 'am.row2', text: 'Where do you row?', if: NOT({ seen: 'am.row' }), next: 'row' },
@@ -709,7 +709,7 @@ export const d_ds_amara: DialogueDef = {
     },
     row: { text: '"Places." She sculls harder. "The Sow, for Mam. Out to the wreck and back." She looks at the fog bank lying out past the Jesty. "You can smell the fog before it comes. Mam can\'t. I can."', again: '"Places."', options: [{ text: 'Something else.', next: 'again' }] },
     hands: { text: 'She puts the hand in her armpit. "The stove." She is a bad liar, like her mother, and knows it, and stops trying. "Don\'t tell Mam you saw."', again: '"The stove." She doesn\'t look at you.', effects: [{ learn: 'ds_amara_lamp' }], options: [{ text: 'Something else.', next: 'again' }] },
-    after: { text: 'Amara on the stage\'s edge with her feet in the water. She does not scull the oar. She does not look at you. Ade Bankole stands behind her at the pump with his hand on her shoulder and looks at you instead.', options: [{ text: '(Leave her.)', exit: true }] },
+    after: { text: 'Amara on the stage\'s edge with wet feet. The oar is beside her, and she does not touch it. She does not look at you. Ade Bankole stands behind her at the pump with his hand on her shoulder and looks at you instead.', options: [{ text: '(Leave her.)', exit: true }] },
   },
 };
 
@@ -727,7 +727,7 @@ export const d_ds_ishmael: DialogueDef = {
   id: 'd_ds_ishmael', owner: 'npc_ds_w_boy',
   start: [{ node: 'hi' }],
   nodes: {
-    hi: { text: 'The boy off the dike, at the Netlofts with a net in his lap and a mending needle he is holding wrong. "It\'s you." He holds up the net. "Paz is teaching me. I\'m bad at it." He does not stop. "My mam doesn\'t know where I am. I\'ll write. Somebody here can write."', again: 'Ishmael mends, badly.', options: [{ id: 'ish.ok', text: 'You\'re all right here?', once: true, next: 'ok' }, bye] },
+    hi: { text: 'The boy off the dike, at the Netlofts, with a mending needle behind his ear and twine in his hair. "It\'s you." He shows you his fingers, which are all pricks. "Paz is teaching me. I\'m bad at it." He sucks one of them. "My mam doesn\'t know where I am. I\'ll write. Somebody here can write."', again: 'Ishmael sucks a pricked finger.', options: [{ id: 'ish.ok', text: 'You\'re all right here?', once: true, next: 'ok' }, bye] },
     ok: { text: '"They feed you if you mend. Nobody\'s got a sack." He says it as if that were the whole of what a place could offer, and for him it is.', again: '"Nobody\'s got a sack."', options: [bye] },
   },
 };
@@ -889,9 +889,9 @@ export const d_ds_loft: DialogueDef = {
     let: {
       text: 'A trawler\'s hull turned keel-up on the stilts over Hassan\'s net store, with a door cut in her side and a ladder to it: a cabin under her ribs, a bed of nets and blankets, a locker, a porthole over the water. A card on the ladder: TO LET — ASK HASSAN — 20. Somebody has written under it: BRING YOUR OWN SMELL.',
       again: 'TO LET. Twenty Tolls.',
-      options: [{ id: 'loft.rent', text: '(Pay Hassan twenty Tolls.)', if: TOLLS(20), effects: [{ take: 'tolls', count: 20 }, { set: 'ds_loft_rented' }, DEC('ds_loft', 'You rented the cabin under the upturned hull over Hassan\'s net store at Gull Stilts.')], next: 'mine' }, leave],
+      options: [{ id: 'loft.rent', text: '(Pay Hassan twenty Tolls.)', if: TOLLS(20), effects: [{ take: 'tolls', count: 20 }, { set: 'ds_loft_rented' }, DEC('ds_loft', 'I rented the cabin under the upturned hull over Hassan\'s net store at Gull Stilts.')], next: 'mine' }, leave],
     },
-    mine: { text: 'Your cabin under the upturned hull: the bed of nets, the locker, the porthole over the water, the Stilts\' lamps coming on one by one along the Gut, and Lean\'s light out west on the horizon.', again: 'Your cabin under the hull at Gull Stilts.', options: [{ id: 'loft.rest', text: '(Rest, mend, write.)', effects: [{ event: 'camp' }], exit: true, repeat: true }, leave] },
+    mine: { text: 'Your cabin under the upturned hull: the bed of nets, the locker, the porthole over the water, the Stilts\' lamps coming on one by one along the Gut, and Lean\'s light far out on the horizon.', again: 'Your cabin under the hull at Gull Stilts.', options: [{ id: 'loft.rest', text: '(Rest, mend, write.)', effects: [{ event: 'camp' }], exit: true, repeat: true }, leave] },
   },
 };
 
@@ -960,27 +960,7 @@ export const d_ds_tally: DialogueDef = {
   },
 };
 
-// ---------------------------------------------------------------- background people
-function tree(id: string, owner: string, lines: { if?: Cond; text: string }[], asks: { text: string; reply: string }[], again: string): DialogueDef {
-  const nodes: DialogueDef['nodes'] = {
-    hello: { text: lines, again, options: [...asks.map((a, i) => ({ id: `${id}.${i}`, text: a.text, next: `a${i}`, once: true })), { text: 'Take care.', exit: true }] },
-  };
-  asks.forEach((a, i) => { nodes[`a${i}`] = { text: a.reply, again: a.reply, options: [{ text: 'Thanks.', next: 'hello' }] }; });
-  return { id, owner, start: [{ node: 'hello' }], nodes };
-}
-
-export const d_ds_x_fisher = tree('d_ds_x_fisher', 'narrator', [
-  { if: { standing: { settlement: 'hamlet_shore', gte: 15 } }, text: '"It\'s you." A nod from somebody mending a float. "Mind the boards by the Greta. Rotten since the spring."' },
-  { if: { standing: { settlement: 'hamlet_shore', lte: -15 } }, text: 'They look at you, and then at the water, and go on with what they were doing.' },
-  { if: FISH_BACK, text: '"Mackerel came in clean this morning." Said as if it were the weather, which on the Stilts it is.' },
-  { text: '"Off the road?" Not unfriendly. "Mind your feet. The Gut\'s slippy when the tide\'s been over it."' },
-], [
-  { text: 'Where do I sleep?', reply: '"Hassan\'s got a cabin under the old hull over the net store, twenty. Or the Greta\'s deck, if Oona doesn\'t catch you."' },
-  { text: 'What\'s the oil?', reply: '"The Rig." They spit. "Or it isn\'t, and everybody says it is because it\'s easier. Ask Oona; she\'s the one who writes it down."' },
-  { text: 'Who\'s in charge?', reply: '"Nobody. The Book. Oona, when the Book needs a mouth." A shrug. "And the guild, when it\'s buying."' },
-], '"Something else?"');
-
 export const STILTS_DIALOGUES: DialogueDef[] = [
   d_ds_oona, d_ds_lua, d_ds_yewande, d_ds_thorne, d_ds_mateo, d_ds_paz, d_ds_rui, d_ds_mele, d_ds_tideboat, d_ds_hassan, d_ds_nets, d_ds_amara, d_ds_ade, d_ds_ishmael,
-  d_ds_dive, d_ds_tides, d_ds_book, d_ds_notice, d_ds_kai, d_ds_curlew, d_ds_loft, d_ds_ebb, d_ds_jesty, d_ds_wreck, d_ds_seawall, d_ds_tally, d_ds_x_fisher,
+  d_ds_dive, d_ds_tides, d_ds_book, d_ds_notice, d_ds_kai, d_ds_curlew, d_ds_loft, d_ds_ebb, d_ds_jesty, d_ds_wreck, d_ds_seawall, d_ds_tally,
 ];

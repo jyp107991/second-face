@@ -8,6 +8,7 @@ yard, the refugees' tents. East: the open-sky burial ground under a dead windpum
     python3 tools/maps/gen_openfield.py
 """
 import json, os, re
+from finds import placed
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W, H = 64, 56
@@ -126,13 +127,17 @@ OF_IS = lambda *v: {'any': [{'flag': 'ln_openfield', 'eq': x} for x in v]}
 # after an eviction that took the Choir's people away (relocated on schedule, or removed as property), their houses are empty
 CHOIR_STAYS = {'not': {'any': [{'flag': 'ln_people', 'eq': 'removed'}, {'flag': 'ln_people', 'eq': 'relocated'}]}}
 MASON_HERE = {'all': [{'not': LN_ON}, {'not': {'any': [{'flag': 'ks_mason', 'eq': 'dead'}, {'flag': 'ks_mason', 'eq': 'exiled'}]}}, {'not': OF_IS('evicted', 'guild')}]}
-PETRA_HERE = {'all': [{'not': LN_ON}, {'not': {'flag': 'ln_petra_taken'}}, {'not': OF_IS('evicted', 'guild')}, {'not': {'dead': 'npc_of_02'}}, {'not': {'flag': 'a3_unwritten', 'eq': 'with_you'}}]}  # B6g: not once killed at Knock; B6l: gone east to the Spire once turned
+# as gen_knock.py's UNWRITTEN_HERE: down at Knock's apron with the lamp and the oil, those nights
+UNWRITTEN_AT_KNOCK = {'any': [{'all': [{'flag': 'a3_open'}, {'hour': {'from': 21, 'to': 4}}, {'any': [{'not': {'flag': 'a3_unwritten'}}, {'all': [{'flag': 'a3_unwritten', 'eq': 'burning'}, {'not': {'event': 'a3_burning'}}]}]},
+                                      {'not': {'any': [{'flag': 'a3_c9', 'eq': 'opened'}, {'flag': 'a3_c9', 'eq': 'relocated'}]}}]},
+                              {'all': [{'flag': 'a3_uw_fight'}, {'not': {'flag': 'a3_unwritten'}}]}]}
+PETRA_HERE = {'all': [{'not': LN_ON}, {'not': {'flag': 'ln_petra_taken'}}, {'not': OF_IS('evicted', 'guild')}, {'not': {'dead': 'npc_of_02'}}, {'not': {'flag': 'a3_unwritten', 'eq': 'with_you'}}, {'not': UNWRITTEN_AT_KNOCK}]}  # B6g: not once killed at Knock; B6l: gone east to the Spire once turned
 CAR_CARRICK = {'all': [{'flag': 'rc_line', 'eq': 'guild'}, {'not': {'flag': 'rc_pilot'}}, {'not': {'flag': 'rc_box_nospare'}}]}
 LN_ARRIVE = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_calla_taken'}}, {'not': {'flag': 'ln_done'}}]}
 CAME = lambda f: {'all': [LN_ON, {'flag': f}]}
 # the night goes on after a fight at midnight once the other side's three are down (the trigger must not reopen the night mid-fight)
-DEAD3 = lambda a, b, c: {'all': [{'dead': a}, {'dead': b}, {'dead': c}]}
-LN_FIGHT_OVER = {'any': [{'not': {'flag': 'ln_midnight_fought'}}, {'all': [{'flag': 'ln_riders_fight'}, DEAD3('npc_ln_r1', 'npc_ln_r2', 'npc_ln_r3')]}, {'all': [{'flag': 'ln_wardens_fight'}, DEAD3('npc_ln_w1', 'npc_ln_w2', 'npc_ln_w3')]}]}
+OUT3 = lambda a, b, c: {'all': [{'out': a}, {'out': b}, {'out': c}]}
+LN_FIGHT_OVER = {'any': [{'not': {'flag': 'ln_midnight_fought'}}, {'all': [{'flag': 'ln_riders_fight'}, OUT3('npc_ln_r1', 'npc_ln_r2', 'npc_ln_r3')]}, {'all': [{'flag': 'ln_wardens_fight'}, OUT3('npc_ln_w1', 'npc_ln_w2', 'npc_ln_w3')]}]}
 LN_ARRIVE_TEXT = 'Openfield, on the eve of its Long Night. On the lane east, the guild\'s wagons drawn up in a line with their beds empty, riders on bikes, and in the lee of them a folding chair with an old woman on it under a rug. At the west end, a line of wardens in the Precinct\'s grey, very straight, and a captain by the well, where a paper with the city\'s seal is nailed to the post. And on the green, as you come, the wardens reading the first name off the paper aloud, CALLA, SISTER, OF SHALE, and two of them walking a woman in a grey scarf out of the shrine with her bag still on her shoulder, toward a cart on the west track. She sees you and shakes her head, once: don\'t. The Choir is sitting down in front of the seed store, the old ones in front.'
 LN_ARRIVE_FX = [{'set': 'ln_calla_taken'}, {'set': 'ln_at_openfield'}, {'quest': 'q_a2_longnight', 'start': True}, {'quest': 'q_ln_calla', 'start': True}, {'learn': 'ln_calla_west'},
                 {'decision': {'id': 'ln_calla_taken_first', 'text': 'At Openfield, on the eve of its Long Night, the city\'s wardens read Sister Calla\'s name off their order first and took her west to the Line.'}}]
@@ -159,8 +164,8 @@ openfield = {
         {'id': 'green', 'x': 32, 'y': 25, 'facing': 0},
     ],
     'exits': [
-        {'x': 0, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track west'},
-        {'x': 63, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track east'},
+        {'x': 0, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track to Ninebridge'},
+        {'x': 63, 'y': 26, 'w': 1, 'h': 4, 'to': {'worldMap': True}, 'label': 'The track on, to the city'},
     ],
     'talk': {
         'of_well': {'dialogue': 'd_of_well', 'name': 'The well'},
@@ -204,7 +209,7 @@ openfield = {
         {'def': 'npc_of_01', 'x': 42, 'y': 21, 'facing': 0, 'if': MASON_HERE},
         {'def': 'npc_of_02', 'x': 32, 'y': 17, 'facing': 2, 'if': PETRA_HERE},
         {'def': 'npc_of_03', 'x': 55, 'y': 21, 'facing': 1, 'if': {'any': [{'not': {'flag': 'ash_joined'}}, {'all': [{'any': [{'flag': 'ash_left'}, {'flag': 'ash_gone'}]}, {'not': {'inParty': 'npc_of_03'}}]}]}},
-        {'def': 'npc_of_04', 'x': 10, 'y': 9, 'facing': 2, 'if': CHOIR_STAYS},
+        {'def': 'npc_of_04', 'x': 10, 'y': 9, 'facing': 2, 'if': {'all': [CHOIR_STAYS, {'not': {'flag': 'of_tobias_gone'}}]}},   # (his father walked him to the track, or his sister took him in)
         {'def': 'npc_of_05', 'x': 41, 'y': 36, 'facing': 0, 'if': CHOIR_STAYS},
         {'def': 'npc_of_06', 'x': 21, 'y': 20, 'facing': 2, 'if': CHOIR_STAYS},
         {'def': 'npc_of_07', 'x': 22, 'y': 7, 'facing': 2, 'if': CHOIR_STAYS},
@@ -227,18 +232,20 @@ openfield = {
         {'def': 'npc_ln_w1', 'x': 8, 'y': 26, 'facing': 1, 'if': {'any': [LN_ON, OF_IS('evicted')]}},
         {'def': 'npc_ln_w2', 'x': 8, 'y': 28, 'facing': 1, 'if': {'any': [LN_ON, OF_IS('evicted')]}},
         {'def': 'npc_ln_w3', 'x': 9, 'y': 27, 'facing': 1, 'if': LN_ON},
-        {'def': 'npc_rc_02', 'id': 'ln_chela', 'x': 16, 'y': 28, 'facing': 1, 'schedule': [], 'dialogue': 'd_ln_chela', 'if': {'all': [CAME('ln_came_halts'), {'not': {'flag': 'rc_kettle_fight'}}]}},
+        {'def': 'npc_rc_02', 'id': 'ln_chela', 'x': 16, 'y': 28, 'facing': 1, 'schedule': [], 'dialogue': 'd_ln_chela', 'if': {'all': [CAME('ln_came_halts'), {'not': {'flag': 'rc_kettle_fight'}},
+         {'not': {'all': [{'flag': 'rc_kettle_run'}, {'not': {'flag': 'rc_bandits'}}]}}, *[{'not': {'flag': 'rc_chela', 'eq': v}} for v in ('off', 'stocks')]]}},
         {'def': 'npc_rc_11', 'id': 'ln_yaw', 'x': 19, 'y': 24, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_yaw', 'if': CAME('ln_came_twelve')},
         {'def': 'npc_tm_02', 'id': 'ln_desmond', 'x': 24, 'y': 28, 'facing': 0, 'schedule': [], 'dialogue': 'd_ln_desmond', 'if': CAME('ln_came_four')},
         {'def': 'npc_hs_02', 'id': 'ln_maren', 'x': 26, 'y': 27, 'facing': 0, 'schedule': [], 'dialogue': 'd_ln_maren', 'if': CAME('ln_came_shift')},
         {'def': 'npc_hs_03', 'id': 'ln_rafe', 'x': 12, 'y': 30, 'facing': 1, 'schedule': [], 'dialogue': 'd_ln_rafe', 'if': CAME('ln_came_shift_armed')},
         {'def': 'npc_rd_02', 'id': 'ln_vasha', 'x': 59, 'y': 28, 'facing': 3, 'schedule': [], 'dialogue': 'd_ln_vasha', 'if': {'all': [LN_ON, {'any': [{'flag': 'ln_came_vasha'}, {'flag': 'ln_against_vasha'}]}, {'not': {'flag': 'rustdogs_hostile'}}]}},
-        {'def': 'npc_sh_05', 'id': 'ln_calla_of', 'x': 33, 'y': 16, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_calla', 'if': {'all': [{'flag': 'ln_calla', 'eq': 'freed'}, {'not': OF_IS('evicted', 'guild')}]}},
+        {'def': 'npc_sh_05', 'id': 'ln_calla_of', 'x': 33, 'y': 16, 'facing': 2, 'schedule': [], 'dialogue': 'd_ln_calla', 'if': {'all': [LN_ON, {'flag': 'ln_calla', 'eq': 'freed'}, {'not': OF_IS('evicted', 'guild')}]}},
+        {'def': 'npc_sh_05', 'id': 'npc_sh_05_of', 'x': 33, 'y': 16, 'facing': 2, 'schedule': [{'from': 22, 'to': 5, 'spot': 'hall_door', 'activity': 'sleep'}], 'dialogue': 'd_ln_calla', 'if': {'all': [{'not': LN_ON}, {'flag': 'ln_calla', 'eq': 'freed'}, {'not': OF_IS('evicted', 'guild')}]}},
         {'def': 'npc_or_05', 'id': 'of_mote', 'x': 56, 'y': 45, 'facing': 0, 'schedule': [{'from': 7, 'to': 18, 'spot': 'field_d_work', 'activity': 'work'}, {'from': 18, 'to': 22, 'spot': 'camp_fire', 'activity': 'idle'}, {'from': 22, 'to': 7, 'spot': 'camp_tent_b', 'activity': 'sleep'}], 'dialogue': 'd_of_mote', 'if': {'flag': 'or_thieves_choir'}},
     ],
     'triggers': [
         {'id': 'arrive_w', 'x': 1, 'y': 24, 'w': 6, 'h': 8, 'text': 'Openfield. Rows and rows of green in the glass, which is a thing you have seen once before in your life, on a smaller scale, north of Shale; two long timber halls; a well with a wheel on it; and people in grey scarves bending to the soil who straighten as you come, and look at the sky, and go back to it.', 'effects': [{'learn': 'seen_openfield'}, {'learn': 'loc_openfield'}]},
-        {'id': 'arrive_e', 'x': 57, 'y': 24, 'w': 6, 'h': 8, 'text': 'Openfield, from the east: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.', 'effects': [{'learn': 'seen_openfield'}, {'learn': 'loc_openfield'}]},
+        {'id': 'arrive_e', 'x': 57, 'y': 24, 'w': 6, 'h': 8, 'text': 'Openfield, from the city side: a burial ground of cairns under a dead windpump, and past it the green rows the Choir has coaxed out of the glass.', 'effects': [{'learn': 'seen_openfield'}, {'learn': 'loc_openfield'}]},
         {'id': 'fields', 'x': 6, 'y': 3, 'w': 51, 'h': 11, 'text': 'The fields. Every third row is grey: leaves curled and spotted, stalks gone soft at the root, the smell of something sweet going wrong. The rows between are green and do not know yet.', 'effects': [{'learn': 'seen_blight'}]},
         {'id': 'burial', 'x': 49, 'y': 12, 'w': 12, 'h': 13, 'text': 'The burial ground: cairns in rows under the open sky, no names on them, a dead windpump turning for nobody. One grave is new.', 'effects': [{'learn': 'seen_burial_ground'}]},
         {'id': 'ln_arrive', 'x': 1, 'y': 18, 'w': 62, 'h': 14, 'if': {'all': [LN_ARRIVE, {'not': CAR_CARRICK}]}, 'text': LN_ARRIVE_TEXT, 'effects': [{'set': 'ln_car', 'value': 'west_halt'}] + LN_ARRIVE_FX},
@@ -253,14 +260,14 @@ openfield = {
         {'id': 'hatch', 'x': 13, 'y': 38, 'w': 2, 'h': 1, 'once': False, 'if': {'not': {'flag': 'of_cellar_open'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_of_cellar', 'name': 'The hatch'}}]},
     ],
     'extras': [
-        {'count': 4, 'roles': ['pilgrim', 'settler', 'labourer'], 'faction': 'choir', 'area': {'x': 6, 'y': 3, 'w': 51, 'h': 11}, 'spots': ['field_a_work', 'field_b_work', 'field_c_work', 'field_e_work', 'field_lean'], 'hours': {'from': 6, 'to': 19}, 'barks': ['Every third row. We pull it and it comes back.', 'The sky keeps no books.', 'Don\'t drink from the north trough; the Elder says.', 'Sing or don\'t. The soil doesn\'t mind.']},
-        {'count': 3, 'roles': ['pilgrim', 'settler'], 'faction': 'choir', 'ages': [6, 14], 'area': {'x': 26, 'y': 18, 'w': 13, 'h': 8}, 'spots': ['green_pair_a', 'green_pair_b', 'green_sit', 'shrine_sit'], 'hours': {'from': 7, 'to': 20}, 'barks': ['Are you from the bridge? Did you see the planks?', 'Petra says don\'t talk to strangers. You\'re a stranger.', 'I can sing the whole sky-song. All of it.']},
-        {'count': 2, 'roles': ['pilgrim', 'drifter'], 'life': 'hard', 'area': {'x': 50, 'y': 38, 'w': 11, 'h': 11}, 'spots': ['camp_sit', 'camp_fire'], 'barks': ['They feed us first. First! Nobody ever fed us first.', 'Came from the Sump. Don\'t go to the Sump.']},
+        {'count': 4, 'roles': ['pilgrim', 'settler', 'labourer'], 'faction': 'choir', 'area': {'x': 6, 'y': 3, 'w': 51, 'h': 11}, 'spots': ['field_a_work', 'field_b_work', 'field_c_work', 'field_e_work', 'field_lean'], 'hours': {'from': 6, 'to': 19}, 'barks': ["Mind your feet. There's glass.", 'More for the bucket.', "Sing or don't. The beans don't mind.", "Who's got the good hoe?", "It'll be cooler in an hour."]},
+        {'count': 3, 'roles': ['pilgrim', 'settler'], 'faction': 'choir', 'ages': [6, 14], 'area': {'x': 26, 'y': 18, 'w': 13, 'h': 8}, 'spots': ['green_pair_a', 'green_pair_b', 'green_sit', 'shrine_sit'], 'hours': {'from': 7, 'to': 20}, 'barks': ['I can see the planks from here!', "You're standing on a bean.", 'I counted nine lizards.', "It's my go with the bucket!"]},
+        {'count': 2, 'roles': ['pilgrim', 'drifter'], 'life': 'hard', 'area': {'x': 50, 'y': 38, 'w': 11, 'h': 11}, 'spots': ['camp_sit', 'camp_fire'], 'barks': ['They fed us first. First!', 'Is that bread?', 'I could sleep standing up.', "Take your boots off. Nobody'll take them."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc2c4a6', 'fogDensity': 0.012, 'dust': 0.15, 'grade': 0.4, 'mood': 'peaceful', 'sound': 'birds'},
 }
 
 HEADER = "import type { MapDef } from '../../engine/data/types';\n\n// Generated by tools/maps/gen_openfield.py — edit the generator, then re-run it.\n"
 with open(os.path.join(ROOT, 'src', 'content', 'maps', 'openfield.ts'), 'w') as f:
-    f.write(f"{HEADER}export const openfield: MapDef = {ts(openfield)};\n")
+    f.write(f"{HEADER}export const openfield: MapDef = {ts(placed(openfield))};\n")
 print('openfield', W, 'x', H)
