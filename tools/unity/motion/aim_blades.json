@@ -14,7 +14,7 @@
       "min": 0.795,
       "max": 1.465,
       "frames": 63,
-      "targetFromFront": 1.156
+      "targetFromFront": 1.045
     },
     "f": {
       "state": "rifle_aim",
@@ -23,10 +23,10 @@
       "body": "Female_Adult_01",
       "gun": "w_carbine556",
       "deg": 1.95,
-      "min": 1.713,
+      "min": 1.712,
       "max": 2.301,
       "frames": 63,
-      "targetFromFront": 1.87
+      "targetFromFront": 1.95
     }
   }
 }
