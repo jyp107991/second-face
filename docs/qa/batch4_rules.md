@@ -67,6 +67,10 @@ garment points, the stamps and the controller are batch 4's own files from befor
 Read on 2026-12-26 and in: **N, the foot a throw leaves a person standing on keeps its heading until it steps** (`Fighter.Feet`; docs/qa/picks/feet9.txt, its rules held on all 79: 56 cells closed, 1 opened, none of
 the feet's). Its line here: of the women's F4 cells failing in `after_throw` in batch 3's verdict at least 3 in 4 close.
 
+Read on 2026-12-26 and in: **P, a man parries with the off arm in his blade guard** (`melee_block_e16_built`, tools/unity/motion/off_arm_guard.py; docs/qa/picks/parry1.txt, its rules held on all 54 men: A2 in
+strike:melee_block closed on all 54 by the limits the measure batch brings, 1 cell opened elsewhere). By main's limits, which judge this batch, those cells pass before and after it. Its line here: no cell of
+`strike:melee_block` opens on a man against batch 3's verdict.
+
 Out on trial, each by rules written before its runs, to join when it holds (docs/qa/picks/ on the branch named):
 | pick | what | cells it is for | branch |
 |---|---|---|---|
@@ -74,8 +78,8 @@ Out on trial, each by rules written before its runs, to join when it holds (docs
 | feet 14, SR or ESR | the women's way down entered when both feet have turned, the hips as high as the knees need (closed 63 of 63 in pick 11); and the standing foot's heading kept from the crossfade's first frame | cover, cover_up, crouch:rifle F4, the women | wip/pick-feet14 |
 | feet 13, O | the first foot out of a throw lands wide (pick 12 closed all 50 cells and missed its rule 2 on three women's high heels; read once more, by the same rules, on this batch's flat shoes) | after_throw F3w, the women | this one, once its people are built |
 | way 1, W | a hand keeps the way round the body it took | none (V75: a hand that jumps up to 40 cm) | wip/pick-way1 |
-| parry 1, P | a man parries with the off arm in his blade guard | A2 in strike:melee_block (measure batch 2) | wip/pick-parry1 |
 | get-up 4 | a body gets up over the ground, trunk and all, its arms going with the trunk and keeping the side they took (picks 2 and 3 are out: the arms went through the trunk and were thrown from side to side) | rise C1, V85 | wip/pick-getup4 |
+| elbow 1, K | a held elbow looks further for a clear way and keeps the one it has | C1 with the two-handed club (the women) and the rifle's sleeves | wip/pick-elbow1 |
 
 **The order of the batches, set on 2026-12-26: batch 3, then this one, then the measure batch of the three limits (`wip/measure-steps`).** The waiver F2 combat:throw (three women's heels in a throw, since main's verdict of
 2026-12-26T09:22Z) falls due at the second verdict after it. Batch 3's is the first; this batch's flat shoes are what mends it, so this batch's has to be the second. With the measure batch between them that one would be blocked by it.
