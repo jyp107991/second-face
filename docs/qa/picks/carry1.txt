@@ -1,0 +1,17 @@
+Carry pick 1 (2026-12-26, wip/pick-carry, on the cloth pick's branch). Written before it was run.
+
+Why. The phone run of 2026-12-26 has the arms' clearance at 1.4 to 1.9 ms of the main thread for each person (8.8 ms with eight people), against 8 ms for
+everything on the middle grade. Most of the people a player sees stand at rest, and there the correction hardly changes from one frame to the next.
+ArmClearance.CarryFrames lays the last correction on the frame's own pose for that many frames, comes to a new one evenly, and works out every frame for
+whoever walks, gestures, holds something, fights or changes state.
+
+Arms: K0 every frame worked out (as now); K3 three frames carried. Everyday states alone, all 79 people (CarryOne1 to CarryOne4), and the town at noon
+(PeopleCostTests.CarryCosts, each arm read twice).
+
+The rule for K3:
+1. in the town the cost a person a frame falls by 40 % or more in both pairs, and nobody falls back to the managed step;
+2. in the everyday states it opens at most 6 cells, and in no one state and measure for more than 2 people, and does not open more than it closes by over 4;
+3. nothing ticks: standing, how far a wrist strays against the hips from where its last two frames were taking it rises by at most 0.2 mm at the 99th
+   percentile for every person, and at most 1 mm at its largest for all but 2.
+All three: it goes into the batch after batch 3, with its number in the grade (three on every grade). If 2 or 3 is missed it stays out, and is not tried
+again with another number: the cost is then taken by distance from the camera.

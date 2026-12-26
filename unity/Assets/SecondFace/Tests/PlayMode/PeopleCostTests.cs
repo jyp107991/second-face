@@ -68,6 +68,34 @@ namespace SecondFace.Tests
             done(n > 0 ? ms / n : double.NaN, frames > 0 ? (double)people / frames : 0, frames);
         }
 
+        /// <summary>TEMP carry pick (wip/pick-carry; never to land): the town at noon read four times over, the correction worked out every frame and
+        /// carried three frames, by turns.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator CarryCosts()
+        {
+            Bootstrap boot = null;
+            yield return PartyTests.Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            var town = walk.People.Town("shale");
+            NavMesh.SamplePosition(boot.Stage.Marker("shale", "spot", "plaza").transform.position, out var hit, 3f, NavMesh.AllAreas);
+            walk.Walker.Agent.Warp(hit.position);
+            boot.Stage.Clock.SetHour(12);
+            yield return BootTests.TownSettled(() => town.People.Count, "Shale at noon");
+            try
+            {
+                foreach (var n in new[] { 0, 3, 0, 3 })
+                {
+                    ArmClearance.CarryFrames = n;
+                    for (var i = 0; i < 30; i++) { PartyTests.Quiet(walk); yield return null; }
+                    var fell = new Dictionary<string, int>(ArmClearance.Fallbacks); long c = ArmClearance.CarriedSteps, s = ArmClearance.JobSkinSteps + ArmClearance.JobSectionSteps;
+                    double cost = 0, on = 0; var frames = 0;
+                    yield return Read(() => true, (a, b, f) => { cost = a; on = b; frames = f; }, () => PartyTests.Quiet(walk));
+                    Debug.Log($"TEMP carry cost: CarryFrames {n}: {cost:0.000} ms a person a frame, {on:0.0} people on, {frames} frames, {ArmClearance.CarriedSteps - c} steps carried, {ArmClearance.JobSkinSteps + ArmClearance.JobSectionSteps - s} worked out; fell back: {FellBack(fell)}");
+                }
+            }
+            finally { ArmClearance.CarryFrames = 0; }
+        }
+
         [UnityTest, Timeout(1800000)]
         public IEnumerator TheArmsClearanceFitsItsShareOfTheFrame()
         {

@@ -99,13 +99,14 @@ namespace SecondFace.Game.People
             if (Time.frameCount >= _heldLogAt) { _heldLogAt = Time.frameCount + 3000; if (HeldMsPerFighter.Count > 0) Debug.Log(HeldSummary()); }
             _taken.Clear();
             var handles = new NativeArray<JobHandle>(All.Count, Allocator.Temp);
-            var n = 0;
+            var n = 0; var carried = 0;
             for (var i = All.Count - 1; i >= 0; i--) if (All[i] == null) All.RemoveAt(i);
             foreach (var a in All)
             {
                 if (!a.isActiveAndEnabled) continue;
                 // (L4, ruled 2026-12-04) a body the Animator did not write this frame is not corrected again (its own LateUpdate skips it too)
                 if (!a.DrawnNow()) continue;
+                if (a.Carry()) { a.CostFrames++; carried++; continue; }
                 var why = a.JobWhyNot();
                 if (why != null) { a.NoteFallback(why); continue; }
                 if (!a.Prepare(out var job)) { a.NoteFallback("the job's arrays not made (no skin's or no profile's)"); continue; }
@@ -119,10 +120,10 @@ namespace SecondFace.Game.People
                 foreach (var a in _taken) a.Finish();
             }
             handles.Dispose();
-            if (_taken.Count == 0) return;
+            if (_taken.Count + carried == 0) return;
             var ms = (System.Diagnostics.Stopwatch.GetTimestamp() - t0) * 1000.0 / System.Diagnostics.Stopwatch.Frequency;
-            MainMs += ms; PersonFrames += _taken.Count;
-            var share = ms / _taken.Count;
+            MainMs += ms; PersonFrames += _taken.Count + carried;
+            var share = ms / Mathf.Max(1, _taken.Count);
             foreach (var a in _taken) { a.CostMs += share; a.CostFrames++; }
         }
     }

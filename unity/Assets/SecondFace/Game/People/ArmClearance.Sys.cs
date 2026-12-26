@@ -230,6 +230,57 @@ namespace SecondFace.Game.People
         }
 
         private static readonly int[] ArmBones = { NLU, NLL, NLH, NRU, NRL, NRH };
+
+        // ------------------------------------------------------------------------- a calm person's correction, carried
+        /// <summary>
+        /// How many frames a calm person's arms go by the last correction before it is worked out anew (0: worked out every frame). Somebody who
+        /// stands at rest moves with their breath, and what keeps their arms off their body hardly changes from one frame to the next, yet the
+        /// step costs a phone about a millisecond and a half for each of them (2026-12-26). The correction is laid on the frame's own pose, so the
+        /// arms still move with the clip; a new one is come to evenly over the frames till the next, so nothing ticks. Whoever walks, gestures,
+        /// holds something or changes state has every frame worked out.
+        /// </summary>
+        public static int CarryFrames = 0;
+        /// <summary>The frames gone by a carried correction since the start (tests).</summary>
+        public static long CarriedSteps;
+        private static int _slots;
+        private int _slot = -1, _carried, _calmState;
+        private float _carriedDt, _carriedUnscaled;
+        private bool _corrected, _calm;
+        private JobData _shownBy;
+        private readonly Quaternion[] _posed = new Quaternion[6], _wanted = new Quaternion[6], _shown = new Quaternion[6];
+
+        private bool Calm()
+        {
+            if (_restW < 0.999f || Holding || _again || _heldFrame == Time.frameCount) return false;
+            if (_gestureLayer >= 0 && _animator.GetLayerWeight(_gestureLayer) > 0.05f) return false;
+            if (_hasSpeed && _animator.GetFloat(SpeedId) > 0.1f) return false;
+            return _animator.runtimeAnimatorController != null && !_animator.IsInTransition(0);
+        }
+
+        /// <summary>This frame by the last correction (false: it has to be worked out).</summary>
+        internal bool Carry()
+        {
+            if (CarryFrames <= 0 || !_corrected || !_calm || _carried >= CarryFrames || _takenFrame != Time.frameCount - 1 || _shownBy == null) return false;
+            if (!Calm() || _animator.GetCurrentAnimatorStateInfo(0).fullPathHash != _calmState) return false;
+            foreach (var n in ArmBones) if (_shownBy.Named[n] >= 0 && _shownBy.Bones[_shownBy.Named[n]] == null) return false;
+            _takenFrame = Time.frameCount; _carried++; CarriedSteps++;
+            _carriedDt += Time.deltaTime; _carriedUnscaled += Time.unscaledDeltaTime;
+            for (var k = 0; k < ArmBones.Length; k++) { var i = _shownBy.Named[ArmBones[k]]; if (i >= 0) _posed[k] = _shownBy.Bones[i].localRotation; }
+            Lay(_shownBy, 1f / (CarryFrames + 1 - _carried));
+            return true;
+        }
+
+        /// <summary>The arms' turns: the frame's pose with the correction on it, come so far of the way to the one wanted.</summary>
+        private void Lay(JobData d, float way)
+        {
+            for (var k = 0; k < ArmBones.Length; k++)
+            {
+                var i = d.Named[ArmBones[k]];
+                if (i < 0) continue;
+                _shown[k] = way >= 1f ? _wanted[k] : Quaternion.Slerp(_shown[k], _wanted[k], way);
+                d.Bones[i].localRotation = _shown[k] * _posed[k];
+            }
+        }
         private static float3 F(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q(Quaternion q) => new(q.x, q.y, q.z, q.w);
 
@@ -285,7 +336,7 @@ namespace SecondFace.Game.People
             var hipsB = _animator.GetBoneTransform(HumanBodyBones.Hips);
             d.In[0] = new Inputs
             {
-                Dt = Time.deltaTime, UnscaledDt = Time.unscaledDeltaTime, Again = _again ? 1 : 0, ScaleY = Mathf.Max(0.01f, transform.lossyScale.y), LossyY = transform.lossyScale.y,
+                Dt = Time.deltaTime + _carriedDt, UnscaledDt = Time.unscaledDeltaTime + _carriedUnscaled, Again = _again ? 1 : 0, ScaleY = Mathf.Max(0.01f, transform.lossyScale.y), LossyY = transform.lossyScale.y,
                 HipsRot = _hips != null ? Q(_hips.rotation) : new float4(0f, 0f, 0f, 1f),
                 Forward = F(transform.forward), Right = F(transform.right), Cam = cam != null ? F(cam.transform.position) : float3.zero, HasCam = cam != null ? 1 : 0,
                 Hips = hipsB != null ? F(hipsB.position) : float3.zero, Neck = neck != null ? F(neck.position) : float3.zero, HasNeck = neck != null && hipsB != null ? 1 : 0,
@@ -306,6 +357,8 @@ namespace SecondFace.Game.People
                 r.WP = F(t.position); r.WR = Q(t.rotation); r.WM = t.localToWorldMatrix;
                 d.Rig[i] = r;
             }
+            _carriedDt = _carriedUnscaled = 0f;
+            if (CarryFrames > 0) for (var k = 0; k < ArmBones.Length; k++) { var i = d.Named[ArmBones[k]]; if (i >= 0) _posed[k] = d.Bones[i].localRotation; }
         }
 
         private bool PrepareSkin(out StepJob job)
@@ -361,6 +414,7 @@ namespace SecondFace.Game.People
                 d.Bones[i].localRotation = new Quaternion(r.LR.x, r.LR.y, r.LR.z, r.LR.w);
             }
             FromState(d.State[0]);
+            Corrected(d);
             CopyOutputsOut(d);
             // (3a) the held arms the batch solved (the torso sections' step solves none)
             HeldSolvedFrame = Time.frameCount; HeldSolvedR = d.OutI[IHeld] != 0; HeldSolvedL = d.OutI[IHeld + 1] != 0;
@@ -372,6 +426,24 @@ namespace SecondFace.Game.People
             if (wl < 0f) return;
             if (_skin != null) { _skin.FlankL = wl; _skin.FlankR = wr; }
             FlankShapes(wl, wr);
+        }
+
+        /// <summary>After a step: what it turned, for the frames that go by it, and whether this person is calm enough for that.</summary>
+        private void Corrected(JobData d)
+        {
+            if (CarryFrames <= 0) { _corrected = false; return; }
+            if (_slot < 0) _slot = _slots++;
+            var on = _corrected && _calm && _shownBy == d;   // (it goes on from what is shown, else begins at what was worked out)
+            for (var k = 0; k < ArmBones.Length; k++)
+            {
+                var i = d.Named[ArmBones[k]];
+                if (i >= 0) _wanted[k] = d.Bones[i].localRotation * Quaternion.Inverse(_posed[k]);
+            }
+            _calm = Calm(); _calmState = _animator.runtimeAnimatorController != null ? _animator.GetCurrentAnimatorStateInfo(0).fullPathHash : 0;
+            // (not everybody in the same frame: each begins somewhere else in the round)
+            _carried = on ? 0 : _slot % (CarryFrames + 1);
+            _shownBy = d; _corrected = true;
+            Lay(d, on && _calm ? 1f / (CarryFrames + 1) : 1f);
         }
 
         private Settings SettingsNow() => new()

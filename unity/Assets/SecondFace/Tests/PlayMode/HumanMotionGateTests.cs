@@ -814,6 +814,73 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
+        // ---------------------------------------------------------------- TEMP carry pick (2026-12-26, branch wip/pick-carry; never to land)
+        // everyday states alone, the whole cast in four parts, two arms: K0 every frame worked out (as now); K3 a calm person's correction carried
+        // three frames (ArmClearance.CarryFrames). Rules: docs/qa/picks/carry1.txt
+        [DefaultExecutionOrder(9999)]
+        private sealed class WristSteps : MonoBehaviour
+        {
+            private Animator _a; private Transform _h; private Transform[] _w;
+            private readonly Vector3[] _p1 = new Vector3[2], _p2 = new Vector3[2]; private int _n; private bool _speed;
+            public readonly List<float> Mm = new(); public string Id;
+            private void Start()
+            {
+                _a = GetComponent<Animator>(); _h = _a.GetBoneTransform(HumanBodyBones.Hips);
+                _w = new[] { _a.GetBoneTransform(HumanBodyBones.LeftHand), _a.GetBoneTransform(HumanBodyBones.RightHand) };
+                _speed = _a.runtimeAnimatorController != null && _a.parameters.Any(x => x.name == "Speed");
+            }
+            // (standing, in one state: how far each wrist strays, against the hips, from where its last two frames were taking it)
+            private void LateUpdate()
+            {
+                if (_a.IsInTransition(0) || (_speed && _a.GetFloat("Speed") > 0.05f)) { _n = 0; return; }
+                for (var s = 0; s < 2; s++)
+                {
+                    var p = _h.InverseTransformPoint(_w[s].position) * _h.lossyScale.y;
+                    if (_n >= 2) Mm.Add((p - 2f * _p1[s] + _p2[s]).magnitude * 1000f);
+                    _p2[s] = _p1[s]; _p1[s] = p;
+                }
+                _n++;
+            }
+        }
+        private static bool Wrists;
+        private static readonly List<WristSteps> WristsOn = new();
+        private static IEnumerator CarryArms(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 4 == part - 1).ToArray();
+            var all = 0; var steps = new System.Text.StringBuilder("arm,person,frames,p50mm,p99mm,maxmm\n");
+            foreach (var (arm, frames) in new[] { ("K0", 0), ("K3", 3) })
+            {
+                for (int at = 0, k = 0; at < ids.Length; at += 10, k++)
+                {
+                    var ten = ids.Skip(at).Take(10).ToArray();
+                    var failed = new List<string>(); var measured = new int[1];
+                    ArmClearance.CarryFrames = frames; EverydayAlone = true; Wrists = true; WristsOn.Clear();
+                    long c0 = ArmClearance.CarriedSteps, s0 = ArmClearance.JobSkinSteps + ArmClearance.JobSectionSteps;
+                    var inner = Fixed(on.Gate(ten, $"motion_gate_carry_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { EverydayAlone = false; Wrists = false; ArmClearance.CarryFrames = 0; }
+                    all += measured[0];
+                    foreach (var w in WristsOn)
+                    {
+                        var v = w.Mm.OrderBy(x => x).ToArray(); if (v.Length == 0) continue;
+                        steps.Append(System.FormattableString.Invariant($"{arm},{w.Id},{v.Length},{v[v.Length / 2]:0.000},{v[(int)(v.Length * 0.99f)]:0.000},{v[v.Length - 1]:0.000}\n"));
+                    }
+                    Debug.Log($"TEMP carry pick: part {part}.{k}, arm {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits, {ArmClearance.CarriedSteps - c0} steps carried, {ArmClearance.JobSkinSteps + ArmClearance.JobSectionSteps - s0} worked out");
+                }
+            }
+            System.IO.File.WriteAllText(System.IO.Path.Combine(Application.dataPath, "..", "test-results", $"motion_gate_carrysteps_{part}.csv"), steps.ToString());
+            Assert.That(all, Is.GreaterThan(0), "TEMP carry pick: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator CarryOne1() => CarryArms(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator CarryOne2() => CarryArms(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator CarryOne3() => CarryArms(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator CarryOne4() => CarryArms(this, 4);
         [UnityTest, Timeout(18000000)] public IEnumerator ClothOne1() => ClothArms(this, 1);
         [UnityTest, Timeout(18000000)] public IEnumerator ClothOne2() => ClothArms(this, 2);
         [UnityTest, Timeout(18000000)] public IEnumerator ClothOne3() => ClothArms(this, 3);
@@ -872,6 +939,7 @@ namespace SecondFace.Tests
                 a.cullingMode = AnimatorCullingMode.AlwaysAnimate;   // measured every frame, seen or not
                 if (amb != null) { amb.MinGap = amb.MaxGap = 1e6f; }   // the gestures are played by the gate, each in turn
                 var probe = a.gameObject.AddComponent<MotionProbe>();
+                if (Wrists) { var ws = a.gameObject.AddComponent<WristSteps>(); ws.Id = ids[i]; WristsOn.Add(ws); }   // TEMP carry pick
                 probe.Person = ids[i] + (asPlayer ? " (player)" : "");
                 probe.Ground = grounds;
                 // the first person, and the first man (their strides differ: one woman's trace hid the men's skate), traced
