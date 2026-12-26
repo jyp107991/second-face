@@ -15,3 +15,10 @@ down too. The mend of everyday contact was already built for batch 4. It comes h
 - What the new build changes offline, over all 79 people (the share of a garment's edge that stands more than half a centimetre off the body the arm rule counts): belts 8.0 to 3.0 %, shin wraps 10.9 to
   0.2 %, straps 6.2 to 2.8 %, vests 3.8 to 2.2 %, neck wraps 4.2 to 2.5 %, trousers 1.9 to 0.9 %, jackets 2.1 to 2.0 %, capes 3.7 to 4.0 % (measured on batch 4's build, which has the same cut).
 - A part that misses its line comes out, and the batch is measured again without it. The batch as a whole then goes by the waiver policy (CLAUDE.md) like any other.
+
+Added on 2026-12-26, before the batch's people were built again: **cloth pick 3** (`docs/qa/picks/cloth3.txt`): nothing of the clothes is given to an arm at rest (C0, `ArmClearance.GiveMost` 0), four bodies'
+sleeves and gear drawn in (S4), and every garment point's shares of its bones made whole (N). Its rules are in that file and are read in this batch's verdict; if one fails C0 and S4 come out, and N stays: it is
+a fault mended. G and E go in only together with C0: E without it had already failed its line above (the everyday cells it was to close are held open by the half of the clothes that was given), and is read with it.
+
+Added on 2026-12-26, before any run of it on these people: **crouch pick 6** (`docs/qa/picks/crouch6.txt`), a held gun arm that finds no way clear takes the one least in the body itself (R). Its rules are read in its own
+trial on this batch's people, over all 79; the batch's verdict is run with it in at the same time, and is void if it falls.
