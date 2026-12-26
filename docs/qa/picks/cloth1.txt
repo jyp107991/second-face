@@ -14,3 +14,13 @@ The rule for C2:
 3. nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle), so nobody is seen to hold their arms off;
 4. pictures of three of the changed people at ease from the game's camera, before and after: the arms hang.
 All four: C2 goes into batch 3. If only 1 is missed and C0 holds 1 to 4, C0 goes in. Otherwise neither: the cells that stay are traced garment by garment.
+
+READ, 2026-12-26 (runs 51928393353, 51928595119, 51928779198, 51928957988: all 79 people; A has 225 everyday C1 cells here).
+ C2: rule 1 fails (121 of 225 close, 80 in 100 asked), 2 and 3 hold; rule 4 held (run 51935418465).
+ C0: rule 1 holds (181 of 225, 80.4 in 100), rule 2 holds (3 cells open), rule 3 FAILS: Female_Adult_02's upper arm stands 2.61 degrees further out in idle1 (2.5 allowed).
+So NEITHER goes in, by the rule as written, and batch 3 goes without. What stays under C0, garment by garment:
+ Female_Adult_15, 26 cells: the shoulder cape stands in itself at the chest, one point of it on the arm's front inner side: the garment's cut, no arm's fault.
+ Female_Adult_02, rule 3's one miss: her bare arm lies on the same cape's part on the trunk under the arm (1.9 cm off the skin), where a cape that hangs over the arm has nothing.
+ Male_Adult_04, 13 cells: his jacket's sleeve by the elbow 0.51 to 0.53 cm in the jacket's own side: RestGive's 2.5 mm and as much again that the skin's points read too shallow.
+ Construction_Male_06 3 (arm wraps on the vest), Construction_Male_05 1 (cape), Male_Adult_03 1 (belt).
+Next: batch 4's cape is cut open under the arm (wip/flat-shoes); C0 is tried again there as cloth pick 2, by these same four rules.
