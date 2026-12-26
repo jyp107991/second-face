@@ -10,6 +10,8 @@ namespace SecondFace.Game.People
     /// quarter of a metre in one fall of four. The elbow is lifted by the shoulder, the hand by bending the elbow, the fingers by the wrist;
     /// a leg the same while the lying pose goes over. What is over the ground is left as it is, so nothing jumps where it begins or ends.
     /// From <see cref="Ragdoll.StandUp"/> until the hips are up; after the arms' clearance (10), before the fighter's own place (30).
+    /// TEMP get-up pick 5 (docs/qa/picks/getup5.txt), <see cref="PickFirst"/>: before the arms' clearance (<see cref="OverGroundFirst"/>, 7), which then takes the lifted arms out of the body, and
+    /// after it again for what it pushed under the ground. Lifted after it alone, an arm went back into the body it had just been taken out of (18 of the 19 falls that failed for it).
     /// </summary>
     [DefaultExecutionOrder(12)]
     [RequireComponent(typeof(Animator))]
@@ -21,6 +23,11 @@ namespace SecondFace.Game.People
         public const float Shoulder = 0.045f, Neck = 0.065f, Skull = 0.05f, Hip = 0.08f;
         /// <summary>TEMP get-up pick 3 (docs/qa/picks/getup3.txt): the trunk is kept over the ground too.</summary>
         public static bool PickTrunk;
+        /// <summary>TEMP get-up pick 5: over the ground before the arms' clearance too.</summary>
+        public static bool PickFirst;
+        /// <summary>The furthest an elbow, a hand or a finger was lifted after the arms' clearance since the body began to rise (m).</summary>
+        public float LiftedAfter { get; private set; }
+        private bool _movedFirst;
         private Animator _a; private Ragdoll _rag; private Transform[] _arms, _legs; private Transform _hips, _lean, _neck, _skull;
         private Vector3 _at, _up = Vector3.up; private bool _moved; private float _since;
 
@@ -43,7 +50,8 @@ namespace SecondFace.Game.People
                 foreach (var b in new[] { HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest }) { var t = _a.GetBoneTransform(b); if (t != null && (thigh == null || !thigh.IsChildOf(t))) { _lean = t; break; } }
                 _neck = _a.GetBoneTransform(HumanBodyBones.Neck); _skull = _a.GetBoneTransform(HumanBodyBones.Head);
             }
-            _at = at; _up = up.y > 0.7f ? up.normalized : Vector3.up; _since = 0f; enabled = true;
+            _at = at; _up = up.y > 0.7f ? up.normalized : Vector3.up; _since = 0f; enabled = true; _movedFirst = false; LiftedAfter = 0f;
+            if (PickFirst && GetComponent<OverGroundFirst>() == null) gameObject.AddComponent<OverGroundFirst>().Of = this;
         }
 
         private float Over(Vector3 p) => Vector3.Dot(p - _at, _up);
@@ -103,9 +111,18 @@ namespace SecondFace.Game.People
             if (_rag != null && _rag.Blending) for (var i = 0; i < 8; i += 4) Limb(_legs, i, Knee, Ankle, Toe);
         }
 
+        /// <summary>The first pass: as the pose stands before the arms' clearance.</summary>
+        internal void First() { Keep(); _movedFirst = _moved; }
+
         private void LateUpdate()
         {
-            Keep(); _since += Time.deltaTime;
+            for (var i = 0; i < 8; i += 4)
+            {
+                if (_arms[i + 1] != null) LiftedAfter = Mathf.Max(LiftedAfter, Elbow - Over(_arms[i + 1].position));
+                if (_arms[i + 2] != null) LiftedAfter = Mathf.Max(LiftedAfter, Wrist - Over(_arms[i + 2].position));
+                if (_arms[i + 3] != null) LiftedAfter = Mathf.Max(LiftedAfter, Finger - Over(_arms[i + 3].position));
+            }
+            Keep(); _moved |= _movedFirst; _movedFirst = false; _since += Time.deltaTime;
             // (up: the hips at four fifths of their standing height and nothing left to lift)
             if (!_moved && (_rag == null || !_rag.Blending) && (_hips == null || Over(_hips.position) > 0.8f * _a.humanScale || _since > 14f)) enabled = false;
         }

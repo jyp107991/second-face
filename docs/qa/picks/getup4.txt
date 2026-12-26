@@ -27,3 +27,14 @@ THE RECORD'S FIRST RUN IS HALF A RECORD (52011049341, part 2: ten people, 80 fal
  C1 (one reading a fall): fails in 6 falls of 80 in A, 19 in U, 27 in UW. The way kept (W) halves the jumps and does not take the arm out of the trunk; that is what V is for.
 
 W ELSEWHERE IS OUT (way pick 2, 2026-12-26; written 22:22Z, before any row of VW or VWM was seen). UW, VW and VWM use it. If one of them goes on trial it uses W while a body gets up and nowhere else, and that is how the trial is built.
+
+THE RECORD READ (both parts, 20 people, 160 falls a form; A and U of runs 52010851844 and 52011049341, UW, VW and VWM of 52015900321 and 52016102808; everybody got up; written 2026-12-26 22:36Z)
+                                                       A      U      UW     VW     VWM
+ falls that fail C1                                    10     32     34     27     36      (UW's first run: 49)
+ a joint under 1 cm while the lying pose goes over     124    21     20     26     24      (at the worst 65 cm; 0.9; 0.7; 0.9; 0.9)
+ the trunk under 3 cm                                  79     4      3      4      4
+ the fastest joint, middle and 98th in 100 (m/s)       14.3 46.4   12.7 51.6   6.6 18.2   5.9 16.6   6.7 19.4
+ falls with a joint over 10 m/s                        98     85     26     20     24
+NO FORM GOES ON TRIAL: rule 1 (C1 in at most half of A's falls) cannot hold for any of them. VW is the best of them in all but the joints over the ground.
+WHY THE ARMS ARE IN THE BODY (read fall by fall: the arm rule's own trace beside the gate's row, 171 falls of the four people it is kept for): in 18 of the 19 falls that fail C1 in a new form the arms' clearance had left nothing deeper than 1.5 cm.
+ The pass that keeps the body over the ground comes after it (12 after 10) and lifts an elbow, a hand or a finger with no knowledge of the body: back into it. A has no such pass, and fails in 10. That is what get-up pick 5 takes away (getup5.txt).

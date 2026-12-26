@@ -873,12 +873,12 @@ namespace SecondFace.Tests
                     if (was != null && Time.deltaTime > 0f) { var f = Vector3.Distance(p, was[i]) / Time.deltaTime; if (f > fastAfter) { fastAfter = f; fastAfterAt = RiseEnds[i].ToString(); } was[i] = p; }
                 }
             }
-            _riseLog?.Add(System.FormattableString.Invariant($"{_riseArm},{s.Id},{state},{played},{n},{low * 100f:0.0},{lowAt},{shortest:0.000},{longest:0.000},{fast:0.00},{fastAt},{lay.Item1:0.00},{lay.Item2:0.00},{after * 100f:0.0},{afterAt},{fastAfter:0.00},{fastAfterAt},{trunk * 100f:0.0},{trunkAt}"));
+            _riseLog?.Add(System.FormattableString.Invariant($"{_riseArm},{s.Id},{state},{played},{n},{low * 100f:0.0},{lowAt},{shortest:0.000},{longest:0.000},{fast:0.00},{fastAt},{lay.Item1:0.00},{lay.Item2:0.00},{after * 100f:0.0},{afterAt},{fastAfter:0.00},{fastAfterAt},{trunk * 100f:0.0},{trunkAt},{(s.A.TryGetComponent<OverGround>(out var og) ? og.LiftedAfter * 100f : 0f):0.0}"));
         }
         private static WorldAssets _riseAssets;
         private static void GetUpArm(string arm)
         {
-            Ragdoll.PickBlend = arm == "A" ? 0 : arm.Contains("V") ? 2 : 1; CombatMotion.PickMirror = arm.EndsWith("M"); OverGround.PickTrunk = arm[0] is 'U' or 'V'; ArmClearance.PickWay = arm.Contains("W") ? 2 : 0;
+            Ragdoll.PickBlend = arm == "A" ? 0 : arm.Contains("V") ? 2 : 1; CombatMotion.PickMirror = arm.EndsWith("M"); OverGround.PickTrunk = arm[0] is 'U' or 'V'; ArmClearance.PickWay = arm.Contains("W") ? 2 : 0; OverGround.PickFirst = arm.Contains("B");
 #if UNITY_EDITOR
             // (every arm on the copy of the table with the mirrored getting up in it: only SM ever asks for it)
             if (_riseAssets != null) return;
@@ -894,7 +894,7 @@ namespace SecondFace.Tests
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var mine = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 4 == part - 1).ToArray();
             var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
-            _riseLog = new List<string> { "arm,person,state,played,frames,lowest_cm,lowest_at,shortest_limb,longest_limb,fastest_ms,fastest_at,front_up,right_up,after_cm,after_at,after_ms,after_ms_at,trunk_cm,trunk_at" };
+            _riseLog = new List<string> { "arm,person,state,played,frames,lowest_cm,lowest_at,shortest_limb,longest_limb,fastest_ms,fastest_at,front_up,right_up,after_cm,after_at,after_ms,after_ms_at,trunk_cm,trunk_at,lifted_after_cm" };
             for (int at = 0, k = 0; at < mine.Length; at += 10, k++)
             foreach (var arm in new[] { "A", "U", "UM" })
             {
@@ -920,15 +920,15 @@ namespace SecondFace.Tests
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var mine = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 8 == (part - 1) * 4 + 1).ToArray();
             var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
-            _riseLog = new List<string> { "arm,person,state,played,frames,lowest_cm,lowest_at,shortest_limb,longest_limb,fastest_ms,fastest_at,front_up,right_up,after_cm,after_at,after_ms,after_ms_at,trunk_cm,trunk_at" };
-            foreach (var arm in new[] { "UW", "VW", "VWM" })
+            _riseLog = new List<string> { "arm,person,state,played,frames,lowest_cm,lowest_at,shortest_limb,longest_limb,fastest_ms,fastest_at,front_up,right_up,after_cm,after_at,after_ms,after_ms_at,trunk_cm,trunk_at,lifted_after_cm" };
+            foreach (var arm in _riseForms)
             {
                 var measured = new int[1]; var failed = new List<string>();
                 GetUpArm(arm); RiseAlone = true; _riseArm = arm;
-                var inner = Fixed(on.Gate(mine, $"motion_gate_getup4why_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                var inner = Fixed(on.Gate(mine, $"motion_gate_{_riseName}_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { GetUpArm("A"); RiseAlone = false; }
-                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"getup4why_{part}.csv"), _riseLog);
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{_riseName}_{part}.csv"), _riseLog);
                 Debug.Log($"TEMP get-up pick 4, the record: part {part}, arm {arm}: {mine.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
             Assert.That(all, Is.GreaterThan(0), "TEMP get-up pick 4: nothing was measured");
@@ -938,6 +938,11 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
+        private static string[] _riseForms = { "UW", "VW", "VWM" }; private static string _riseName = "getup4why";
+        // TEMP get-up pick 5's record (docs/qa/picks/getup5.txt): the same twenty people and falls, over the ground before the arms' clearance as well as after it (B)
+        private static IEnumerator GetUpFiveWhy(HumanMotionGateTests on, int part) { _riseForms = new[] { "VW", "VB", "VWB" }; _riseName = "getup5why"; return GetUpFourWhy(on, part); }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpFiveWhy1() => GetUpFiveWhy(this, 1);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpFiveWhy2() => GetUpFiveWhy(this, 2);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpFourWhy1() => GetUpFourWhy(this, 1);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpFourWhy2() => GetUpFourWhy(this, 2);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpThree1() => GetUpThree(this, 1);

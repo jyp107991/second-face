@@ -1,0 +1,9 @@
+GET-UP PICK 5: OVER THE GROUND FIRST, THEN OUT OF THE BODY (written 2026-12-26 22:36Z, before any run of it; a record first, its trial after)
+
+The cause is getup4.txt's last paragraph: the pass that keeps a rising body over the ground came after the arms' clearance and put the arms back into the body.
+B    the same pass (OverGround.Keep) before the arms' clearance (7), which then takes the lifted arms out of the body, and after it (12) again, for what the clearance pushed under the ground.
+VW   pick 4's, run again beside it. VB: VW without the way kept (W), with B. VWB: with both. W is used while a body gets up and nowhere else.
+THE RECORD: GetUpFiveWhy1 and 2, pick 4's twenty people and eight falls each. New in a fall's line: how far an elbow, a hand or a finger still had to be lifted after the clearance (cm). Where that is more than nothing the two passes want
+ different things, and C1 and the ground cannot both hold by their order alone. Nothing is judged by the record.
+WHICH FORM GOES ON TRIAL: VB or VWB, the one with fewer falls that fail C1 (alike within 2: the one with fewer falls over 10 m/s), and only if C1 fails in at most 5 of the record's 160 falls, half of A's 10. Otherwise neither.
+THE TRIAL: that form on all 79 against A by get-up pick 3's rules 1 to 5 and 7 as they stand (docs/qa/picks/getup3.txt), nothing in them changed.
