@@ -23,7 +23,7 @@ namespace SecondFace.Tests
     /// </summary>
     public class StepInPlayTests
     {
-        [UnityTearDown] public IEnumerator TearDown() { Time.timeScale = 1f; yield return BootTests.Clear(); }
+        [UnityTearDown] public IEnumerator TearDown() { Time.timeScale = 1f; Time.captureDeltaTime = 0f; yield return BootTests.Clear(); }
 
         private const System.Reflection.BindingFlags Np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         /// <summary>How near the weapon's point (or the nearer knuckles) must be to the target's skin at the beat (m).</summary>
@@ -93,6 +93,11 @@ namespace SecondFace.Tests
             yield return Until(() => !c.Active || c.PlayersTurn, 300f);
             Assert.That(c.PlayersTurn, Is.True, "the player's turn");
             foreach (var u in b.Units) { u.Watch = null; u.C.Sheet.Hp = 500; }
+            // (nobody looks through a camera here between the pictures, and a fighter out of view is not posed: the first run read, at every
+            // beat, the arm as the last picture had left it. The fight gives each its own way back at its end)
+            foreach (var u in b.Units)
+                if (c.BodyOf(u) != null)
+                    foreach (var a in c.BodyOf(u).GetComponentsInChildren<Animator>()) a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             var run = new List<Read>();
             foreach (var woman in new[] { false, true })
             {
@@ -224,6 +229,7 @@ namespace SecondFace.Tests
                 if (!began)
                 {
                     began = true; r.State = play.State;
+                    Time.captureDeltaTime = 1f / 60f;   // (a phone's frames up to the beat: the machine's own are a tenth of a second, in which a swing goes 45 degrees)
                     beat = f.Set != null ? f.Set.Beat(play.State, f.Female, "impact") : 0.45f;
                     r.Start = Tactics.Dist(play.FromX, play.FromZ, def.PX, def.PZ);
                     r.FromPlace = Flat(body.position - WorldOrigin.ToUnity(play.FromX, 0f, play.FromZ)).magnitude;
@@ -232,7 +238,7 @@ namespace SecondFace.Tests
                 var at = Point(out var skin);
                 r.Nearest = Mathf.Min(r.Nearest, skin);
                 if (t < beat) return;
-                beaten = true;
+                beaten = true; Time.captureDeltaTime = 0f;
                 r.AtBeat = skin; r.ToBeat = Time.time - t0;
                 var from = WorldOrigin.ToUnity(play.FromX, 0f, play.FromZ); var to = Flat(WorldOrigin.ToUnity(def.PX, 0f, def.PZ) - from).normalized;
                 var d = Flat(at - from);
@@ -259,7 +265,7 @@ namespace SecondFace.Tests
                 }
                 yield return Until(() => done, 60f);
             }
-            finally { Time.timeScale = 1f; b.PlayResolved -= Ordered; c.MoveBegun -= Began; c.MoveEnded -= Over; Object.Destroy(eyes.gameObject); Object.Destroy(baked); }
+            finally { Time.timeScale = 1f; Time.captureDeltaTime = 0f; b.PlayResolved -= Ordered; c.MoveBegun -= Began; c.MoveEnded -= Over; Object.Destroy(eyes.gameObject); Object.Destroy(baked); }
             Assert.That(play, Is.Not.Null, name + ": the battle ordered the blow");
             Debug.Log($"StepInPlayTests: {name} {r.State}: from {r.Far:0.00} m, struck from {r.Start:0.00} (contact {r.Contact:0.00}), the body {r.FromPlace * 100:0.0} cm off its place; at the beat the point {r.AtBeat * 100f:0} cm from the skin "
                       + $"(nearest {r.Nearest * 100f:0}), {r.Ahead * 100f:0} cm ahead, {r.Aside * 100f:0} aside (right +), {r.Height * 100f:0} up; the target {r.FacingOff:0.0} deg off the facing, the point {r.PointOff:0.0} deg off the target (right +); "

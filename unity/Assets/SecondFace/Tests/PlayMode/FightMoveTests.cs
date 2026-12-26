@@ -1973,7 +1973,7 @@ namespace SecondFace.Tests
                             if (!inReach) { setupFail ??= $"{def.C.Id} still out of reach after 4 set-up moves"; break; }
                         }
                         attacks++;
-                        yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false });
+                        yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false, null });
                     }
                     if (att.Alive) Stand(c, att);
                 }
@@ -2112,7 +2112,7 @@ namespace SecondFace.Tests
                 b.Rng.State = found.Value;
                 b.PlayResolved += Ordered; SecondFace.Game.Fighting.Fighter.AppliedRootEnded += AppliedEnded;
                 n0 = b.History.Count;
-                yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false });
+                yield return (IEnumerator)attackM.Invoke(c, new object[] { att, def, null, false, null });
                 var t2 = Time.realtimeSinceStartup;
                 while (watch.Frame < 0 && Time.realtimeSinceStartup - t2 < 10f) yield return null;
                 for (var k = 0; k < 30; k++) yield return null;   // (ends read a little past the fall)
@@ -2890,7 +2890,8 @@ namespace SecondFace.Tests
                         if (dv > k2Max) { k2Max = dv; k2At = i; }
                     }
                     if (k2Max > k2Worst) { k2Worst = k2Max; k2WorstAt = $"{who} frame {k2At} of {m.At.Count} (end {end}): played {m.Played[k2At]:0.000}, Speed {m.Speed[k2At]:0.000}"; }
-                    if (k2Over > 0) bad.Add($"{who}: the legs play a speed off the body's by more than a walking foot's slide ({k2Bound:0.00} m/s, the gate's W1) in {k2Over} frames, at most {k2Max:0.000} m/s (frame {k2At}, the move's end {end})");
+                    if (k2Over > 0) bad.Add($"{who}: the legs play a speed off the body's by more than a walking foot's slide ({k2Bound:0.00} m/s, the gate's W1) in {k2Over} frames, at most {k2Max:0.000} m/s (frame {k2At}, the move's end {end}; frame: body, legs, Speed: "
+                        + string.Join("; ", Enumerable.Range(Mathf.Max(1, k2At - 4), 9).Where(i => i < Mathf.Min(m.Played.Count, m.At.Count) && i < m.Speed.Count).Select(i => $"{i}: {(m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]):0.00}, {m.Played[i]:0.00}, {m.Speed[i]:0.00}")) + ")");
                     // the stop: the locomotion's Speed at a stand half a second after it
                     var spFrom = last.Count > 0 ? last[0] : end;
                     var spAt = Enumerable.Range(spFrom, Mathf.Max(0, m.Speed.Count - spFrom)).Where(i => !float.IsNaN(m.Speed[i])).ToList();
@@ -3409,7 +3410,9 @@ namespace SecondFace.Tests
             // one of them notices
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 30f && !(c.Active && c.Battle != null)) { them[0].Awareness = SecondFace.Core.World.Stealth.Max; yield return null; }
-            Assert.That(c.Active && c.Battle != null, Is.True, "one has noticed: a fight");
+            Assert.That(c.Active && c.Battle != null, Is.True, "one has noticed: a fight ("
+                + $"busy {walk.Busy}, a conversation open {walk.Conversation != null && walk.Conversation.IsOpen}, people settling {walk.People.Settling}, sneaking {walk.Walker.Sneaking}, active {c.Active}; "
+                + string.Join("; ", them.Select(p => p == null ? "gone" : $"{p.Def.Id} {(p.gameObject.activeInHierarchy ? "out" : "off")} inside {p.Inside} hostile {Combat.Hostile(g, p)} aware {p.Awareness:0.00} at {Vector3.Distance(p.transform.position, walk.Walker.transform.position):0.0} m")) + ")");
             var units = c.Battle.Units.Where(u => u.Hostile).ToList();
             Assert.That(units.First(u => u.C.Id == them[0].Def.Id).Surprised, Is.False, "who has noticed is not caught unaware");
             Assert.That(units.Count(u => u.Surprised), Is.GreaterThan(0), "the others are");
