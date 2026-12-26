@@ -890,7 +890,7 @@ namespace SecondFace.Tests
                 if (where() is not { } again) { yield return Put(far); yield break; }
                 far = again;
             }
-            if (!NavMesh.SamplePosition(far, out var hit, 4f, NavMesh.AllAreas)) { if (!Walk.Walker.enabled) yield return Put(far); yield break; }   // (said by the walk there)
+            if (!Footing(far, out var hit)) { if (!Walk.Walker.enabled) yield return Put(far); yield break; }   // (said by the walk there)
             // (on their own side of a line between two places)
             var held = PlaceCells.For(map) == null ? _core.Holds(map) : null;
             bool Side(Vector3 at) { var w = WorldOrigin.ToWorld(at); return held == null || _layout.PlaceAt(w.x, w.z) is not { } p || p.Id == held; }
@@ -945,12 +945,27 @@ namespace SecondFace.Tests
         }
 
         /// <summary>Walks to it, as a tap there would have them.</summary>
+        /// <summary>The ground to walk on by a thing: on its own level when there is any within two metres (the nearest point of the mesh may be the
+        /// top of the wall it stands by, 2.6 m up, 2026-12-26), else the nearest.</summary>
+        private static bool Footing(Vector3 at, out NavMeshHit hit)
+        {
+            var any = NavMesh.SamplePosition(at, out hit, 4f, NavMesh.AllAreas);
+            if (any && Mathf.Abs(hit.position.y - at.y) <= 1.2f) return true;
+            foreach (var r in new[] { 0.9f, 1.4f, 2f })
+                for (var k = 0; k < 12; k++)
+                {
+                    var q = at + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * r;
+                    if (NavMesh.SamplePosition(q, out var h, 0.8f, NavMesh.AllAreas) && Mathf.Abs(h.position.y - at.y) <= 1.2f) { hit = h; return true; }
+                }
+            return any;
+        }
+
         private IEnumerator Afoot(Func<Vector3> where, string what, float near, Func<bool> done) => Afoot(() => (Vector3?)where(), what, near, done);
         private IEnumerator Afoot(Func<Vector3?> where, string what, float near, Func<bool> done = null)
         {
             if (done != null && done() || where() is not { } at) yield break;
-            if (!NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", "none within 4 m"); yield break; }
-            var t = Now; var seen = Now;
+            if (!Footing(at, out var hit)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", "none within 4 m"); yield break; }
+            var t = Now; var seen = Now; var sought = Now;
             while (Now - t < 60f)
             {
                 if (done != null && done()) yield break;
@@ -958,10 +973,12 @@ namespace SecondFace.Tests
                 if (!Walk.Placed) yield break;   // (taken somewhere)
                 if (WorldOrigin.Pending) { yield return null; continue; }   // (the world has moved under them, its mesh comes the frame after)
                 if (where() is not { } now) yield break;
-                if (Flat(now, at) > 1f || !hit.hit)
+                // (found on another level while the ground was still being made: looked for again)
+                if (Flat(now, at) > 1f || !hit.hit || Mathf.Abs(hit.position.y - now.y) > 1.2f && Now - sought > 2f)
                 {
+                    sought = Now;
                     // (no ground there for a moment is no reason to give up: the mesh is being made anew)
-                    if (!NavMesh.SamplePosition(now, out var there, 4f, NavMesh.AllAreas)) { if (Now - seen > 2f) break; yield return null; continue; }
+                    if (!Footing(now, out var there)) { if (Now - seen > 2f) break; yield return null; continue; }
                     at = now; hit = there; Walk.Walker.GoTo(hit.position);
                 }
                 seen = Now;
