@@ -32,3 +32,11 @@ read 2026-12-26 20:20Z, before the numbers). Rule 5 HOLDS for D and for DSR.
  Up: in A the foot that stays turns on the floor while the other steps back (pictures 49 to 51); in D and DSR it stands as it stood, and is set down in the new stance by its own step at 52 to 54. Some 60 degrees between the two feet for
  three pictures. Each foot steps once each way; none jumps.
  Not this pick's: Female_Adult_15's right hand changes from one side of her knee to the other while she crouches, in all three (V75, way pick 1).
+
+THE WOMEN, 16 of 25, read on 2026-12-26 20:59Z (runs 52000432860, 52000047031; the last nine still running and not able to change it):
+ rule 1: of the F4 cells failing in cover_up D closes 17 of 36: FAILS (75 in 100 needed, and the last nine women have too few). Rules 2, 3 and 4 hold for DSR: cover and crouch:rifle 39 of 39 closed, feet and knees 59 closed and
+ none opened, 3 others opened.
+D, AND WITH IT DSR, IS OUT ON THE WOMEN by rule 1.
+What it missed (19 cells of eight women, all with a pistol, a club or a rifle, none with a blade or bare hands), read in the frames recorded for pick 10 (run down1, Female_Adult_15): D is decided where the feet's carries are decided
+(`Fighter.Carries`), which waits until both feet are on the ground. With a pistol her left foot sets off for its step on the very frame the crossfade out of the way up begins, so nothing was decided until it had landed, 16 frames
+later, and by then the crossfade had turned the right foot, the one she stands on, 40 degrees on the floor at 150 degrees a second. With bare hands neither foot steps by itself there, and D had its say in time.
