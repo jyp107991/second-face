@@ -15,7 +15,7 @@ namespace SecondFace.Core.World
     public static partial class DressKit
     {
         /// <summary>The surfaces (slices of the texture arrays, in this order; the editor's DressBuild bakes them).</summary>
-        public enum Skin { Planks, Timber, Bark, Rust, Tin, Scrap, Steel, Paint, Concrete, Brick, Canvas, Burlap, Tile, Earth, Rubble, Plaster, Plain, Print, Carton, Net, Grass, Leaf }
+        public enum Skin { Planks, Timber, Bark, Rust, Tin, Scrap, Steel, Paint, Concrete, Brick, Canvas, Burlap, Tile, Earth, Rubble, Plaster, Plain, Print, Carton, Net, Grass, Leaf, Clipped }
 
         /// <summary>Where a surface comes from: a library texture (null: drawn by DressBuild), the metres one tile covers, how
         /// far its colour is the vertex's (0: its own, the vertex colour <see cref="Own"/> leaves it as it is; 1: the texture is
@@ -31,7 +31,7 @@ namespace SecondFace.Core.World
             new("planks", 1.6f, 0.75f), new("wood_floor", 1.6f, 0.85f), new("bark_brown", 1.2f, 0.5f), new("rust", 1.4f, 0f, 0.35f, 0.7f), new("tin", 1f, 0.8f, 0.55f, 0.8f),
             new("scrap", 1.5f, 0f, 0.4f, 0.8f), new("steel", 1.5f, 0.8f, 0.7f), new(null, 1.5f, 1f, 0.1f), new("concrete", 1.6f, 0.9f), new("brick", 2f, 0.85f),
             new("canvas", 0.8f, 1f), new("burlap", 0.7f, 0.7f), new("tiles", 3f, 0.6f), new("scrub_soil", 3f, 0.8f), new("rubble", 2.4f, 0.8f), new("adobe", 1.6f, 0.9f),
-            new(null, 1f, 1f, 0, 1), new(null, 1f, 1f), new(null, 0.8f, 1f), new(null, 0.6f, 1f), new(null, 1f, 1f), new(null, 1f, 1f),
+            new(null, 1f, 1f, 0, 1), new(null, 1f, 1f), new(null, 0.8f, 1f), new(null, 0.6f, 1f), new(null, 1f, 1f), new(null, 1f, 1f), new(null, 0.8f, 1f),
         };
 
         /// <summary>Drawn with holes in it (nets, grass, leaves): in the mesh of cut-out faces.</summary>
@@ -294,7 +294,7 @@ namespace SecondFace.Core.World
             /// on. The rich quarter's things are washed. What shines is left as it is.</summary>
             private Rgb Worn(Rgb c, Skin skin, float x, float y, float z, float up)
             {
-                if (skin is Skin.Grass or Skin.Leaf or Skin.Print) return c;
+                if (skin is Skin.Grass or Skin.Leaf or Skin.Clipped or Skin.Print) return c;
                 // (brick that has lain in the sun is brown and pale, not red)
                 if (skin == Skin.Brick) c = new Rgb(c.R + (0.60f - c.R) * 0.6f, c.G + (0.51f - c.G) * 0.6f, c.B + (0.43f - c.B) * 0.6f);
                 var rich = _n == 6; float most = Math.Max(c.R, Math.Max(c.G, c.B)), grey = 0.3f * c.R + 0.59f * c.G + 0.11f * c.B;
