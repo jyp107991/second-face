@@ -25,3 +25,10 @@ Rules, each against A:
  5. Four people seen going down and coming up (every 0.1 s, the game's camera, time running; a man with a blade, three women): one movement, each foot steps at most once each way, no foot jumps, no foot stands turned more than a quarter turn from the other.
 DSR for the women and D for the men if all hold. If only rule 2 fails for the women, or DSR fails 3, 4 or 5 where D holds them: D for everybody. If D fails 1, 3, 4 or 5 on the women it is out for them, on the men for them.
 For batch 4. No line is changed after its result is known.
+
+THE PICTURES (run 51999853174, four people going down and coming up: Female_Adult_01 with a blade, Female_Adult_15 bare-handed, Business_Female_03 with a rifle, Male_Adult_05 with a blade; 71 pictures each of A, D and DSR, 0.1 s apart;
+read 2026-12-26 20:20Z, before the numbers). Rule 5 HOLDS for D and for DSR.
+ Down: in A and in D the women stand up straight first and go down after 0.7 s; in DSR they go straight down, low within 0.6 s, and stay there: one movement. The man is the same in A and D but for the first two pictures.
+ Up: in A the foot that stays turns on the floor while the other steps back (pictures 49 to 51); in D and DSR it stands as it stood, and is set down in the new stance by its own step at 52 to 54. Some 60 degrees between the two feet for
+ three pictures. Each foot steps once each way; none jumps.
+ Not this pick's: Female_Adult_15's right hand changes from one side of her knee to the other while she crouches, in all three (V75, way pick 1).
