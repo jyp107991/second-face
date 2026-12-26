@@ -1,4 +1,4 @@
-RIFLE PICK 13, REGISTERED BEFORE ITS LAUNCH AND BEFORE PICK 12's LAST THREE JOBS (1, 4, 5) WERE READ (2026-12-26, ~05:15Z)
+RIFLE PICK 13, REGISTERED BEFORE ITS LAUNCH AND BEFORE PICK 12's LAST THREE JOBS (1, 4, 5) WERE READ (2026-12-26, 04:58Z)
 
 Why. Pick 12 (rifle11_12.txt), read on 49 people (jobs 2, 3, 6, 7, 8): S closes 60 and opens none, the aim's hips (UN) close 44 and
 open none, L opens 10 F1 of the crouch (out by P1), and the ready's turn T, with s, closes 205 and opens 7 (C1 5, Kb 1, F4 1: out by
