@@ -1,8 +1,7 @@
 {
  "name": "fir_branch",
- "model": "fir_sapling_medium",
  "width_m": 1.2,
  "height_m": 1.129,
  "root": "bottom",
- "licence": "CC0 (Poly Haven scan, rendered)"
+ "licence": "ours (drawn by tools/unity/kits/sprays.py)"
 }
