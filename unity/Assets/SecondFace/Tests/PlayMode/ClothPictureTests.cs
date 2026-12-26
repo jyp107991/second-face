@@ -33,7 +33,7 @@ namespace SecondFace.Tests
             var keep = Time.captureDeltaTime; Time.captureDeltaTime = 1f / 60f; var read = 0;
             try
             {
-                foreach (var (arm, most) in new[] { ("A", 1f), ("C2", 0.002f) })
+                foreach (var (arm, most) in new[] { ("C0", 0f) })   // (A and C2 are taken: run 51935418465)
                 {
                     ArmClearance.PickGiveMost = most;
                     foreach (var p in RbPeople.All)
@@ -56,7 +56,7 @@ namespace SecondFace.Tests
             }
             finally { ArmClearance.PickGiveMost = float.NaN; Time.captureDeltaTime = keep; }
             Object.Destroy(ground); Object.Destroy(sun.gameObject); Object.Destroy(eye.gameObject);
-            Assert.That(read, Is.GreaterThan(100));
+            Assert.That(read, Is.GreaterThan(70));
         }
     }
 }
