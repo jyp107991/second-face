@@ -29,3 +29,9 @@ RULE 4, JUDGED ON THE PICTURES OF RUN 51960701309 (2026-12-26 14:50Z, before any
  S is A's pictures on both, to the last point: the gun never goes out ahead in this crouch. It holds, and does nothing here.
  W does not hold: on Medical_Female_03 the fore arm's elbow swings wide of the knee and back while she holds still (2.4 to 2.7 s).
  The two elbows read as a person's in every arm but that; nothing else jumps.
+
+READ AS FAR AS PARTS 1, 2, 3 AND 8 (39 people, 2026-12-26 15:28Z): no form holds all four rules any more, whatever the other parts say.
+ R closes 1 and opens 2 (rule 2 fails), RS closes 1 and opens 1 (fails), S closes none and opens 2 (fails 1 and 2), W closes 23 and opens 2 (fails 2, 3 and 4).
+ Every cell any of them opens is C1 in combat:rise:unarmed: somebody getting up with bare hands, on whom none of these forms runs (ArmClearance.Job.SolveSide returns when no hand is held to a
+ weapon). It is chance: the fault, 1 to 4.6 cm deep for a few frames, comes to about one person in 39 in every arm, and A itself has it on rel_FA06k (3.6 cm) where A2, the same game, has none. Rule 2
+ leaves out a cell in which A and A2 differ, and so sees chance only where it fell on A or A2. That is a fault of this trial's design, not a reason to read it otherwise: pick 4 ends here, all forms out.
