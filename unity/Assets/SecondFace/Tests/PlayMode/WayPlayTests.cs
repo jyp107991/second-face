@@ -126,9 +126,9 @@ namespace SecondFace.Tests
             var seen = 0;
             for (var at = 0; at < ids.Length; at += 10)
             foreach (var (item, stance) in new[] { ("", "crouch"), ("w_machete", "crouch"), ("w_pistol9", "crouch"), ("w_pipe", "crouch"), ("", "stand"), ("w_machete", "stand"), ("w_pistol9", "stand") })
-            foreach (var arm in new[] { "A", "M", "W" })
+            foreach (var arm in new[] { "A", "WM" })
             {
-                ArmClearance.PickWay = arm == "A" ? 0 : arm == "M" ? 1 : 2;
+                ArmClearance.PickWay = arm == "A" ? 0 : arm == "M" ? 1 : arm == "WM" ? 3 : 2;
                 var row = new List<(string Id, GameObject Body, Animator A, ArmClearance C, AnimatedUnitView V)>();
                 foreach (var (id, k) in ids.Skip(at).Take(10).Select((x, k) => (x, k)))
                 {

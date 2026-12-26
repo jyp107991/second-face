@@ -781,7 +781,7 @@ namespace SecondFace.Tests
 
         // ---------------------------------------------------------------- TEMP way pick 1 (docs/qa/picks/way1.txt; never to land)
         // the whole gate, every state, in the verdict's own tens and order, a ten a part: A as the arms' rule is, W with every frame going on from last frame's answer
-        private static void WayArm(string arm) => ArmClearance.PickWay = arm == "W" ? 2 : 0;
+        private static void WayArm(string arm) => ArmClearance.PickWay = arm == "WM" ? 3 : arm == "W" ? 2 : 0;
         private static IEnumerator WayGate(HumanMotionGateTests on, int part)
         {
 #if UNITY_EDITOR
@@ -800,6 +800,29 @@ namespace SecondFace.Tests
                 Debug.Log($"TEMP way pick 1: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
             Assert.That(all, Is.GreaterThan(0), "TEMP way pick 1: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        // way pick 3's record (docs/qa/picks/way3.txt): the ten people on whom W opened something, every state, A, W and WM. Nothing is judged by it
+        [UnityTest, Timeout(18000000)] public IEnumerator WayThreeWhy() => WayThree(this);
+        private static IEnumerator WayThree(HumanMotionGateTests on)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var ids = new[] { "cap_Fire_Male_07n", "cap_Police_Male_03n", "cap_Police_Male_05n", "Female_Adult_07", "Female_Adult_11", "Female_Adult_13", "Female_Adult_15", "Male_Adult_04", "Male_Adult_05", "Medical_Female_01" }.OrderBy(s => s).ToArray();
+            var all = 0; Directory.CreateDirectory(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")));
+            foreach (var arm in new[] { "A", "W", "WM" })
+            {
+                var measured = new int[1]; var failed = new List<string>();
+                WayArm(arm);
+                var inner = Fixed(on.Gate(ids, $"motion_gate_way3why_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { WayArm("A"); }
+                all += measured[0];
+                Debug.Log($"TEMP way pick 3, the record: arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP way pick 3: nothing was measured");
 #else
             yield break;
 #endif
