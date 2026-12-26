@@ -190,6 +190,12 @@ namespace SecondFace.Tests
         public void ACrouchCountsOnceItIsHeld()
         {
             const string crouch = "combat:crouch:rifle";
+            foreach (var arms in new[] { "pistol", "melee", "unarmed", "club2" })
+            {
+                Assert.IsTrue(MotionProbe.Crouch($"combat:cover:{arms}"), arms + ": the other weapons' crouch is read as the long gun's");
+                Assert.That(HumanMotionGateTests.LimitsFor($"combat:cover:{arms}").Select(l => (l.M, l.Lo, l.Hi)), Is.EqualTo(HumanMotionGateTests.LimitsFor(crouch).Select(l => (l.M, l.Lo, l.Hi))));
+                Assert.IsFalse(MotionProbe.Crouch($"combat:cover_up:{arms}"), "the way up counts from its first frame");
+            }
             // the crouch's held measures are its calibrated limits (CrouchLimits), every other holds over the whole state
             var all = HumanMotionGateTests.LimitsFor(crouch).Select(l => l.M).ToList();
             CollectionAssert.AreEquivalent(all.Where(MotionProbe.HeldOnly), new[] { "K1", "Kb", "H1", "H2", "H3", "F2", "F3w", "A1", "A2" });
@@ -270,6 +276,36 @@ namespace SecondFace.Tests
             // (iii) an arm that cannot reach the paper's grip is out (NaN), never clamped to a straight arm
             Assert.IsTrue(float.IsNaN(HumanMotionGateTests.AimDelta(15f, 15f)));
             Assert.IsTrue(float.IsNaN(HumanMotionGateTests.AimFlexAt(30f, 1f, 20f)));
+        }
+
+        // ---------------------------------------------------------------- a guard after a throw (ruled 2026-12-22)
+
+        /// <summary>The arms' limits, read from held guards, wait for the crossfade's end in a guard after a throw; nothing else there
+        /// waits, and no other state's reading changes.</summary>
+        [Test]
+        public void AThrownGuardsArmsCountOnceItsCrossfadeIsOver()
+        {
+            foreach (var arms in new[] { "melee", "unarmed" })
+            {
+                var st = $"combat:after_throw:{arms}";
+                foreach (var m in new[] { "A1", "A2" }) { Assert.IsFalse(MotionProbe.Counts(st, m, true, false), m + " in the crossfade"); Assert.IsTrue(MotionProbe.Counts(st, m, true, true), m + " after it"); }
+                foreach (var m in new[] { "K1", "Kb", "H1", "F1", "F2", "F3w", "F4", "C1", "A1.first", "A2.first", "GH" }) Assert.IsTrue(MotionProbe.Counts(st, m, true, false), m + ": from the first frame");
+                Assert.That(HumanMotionGateTests.LimitsFor(st).Select(l => l.M), Is.EqualTo(HumanMotionGateTests.LimitsFor($"combat:guard:{arms}").Select(l => l.M).Append("GH")), "the guard's own limits, and the hold's");
+            }
+            foreach (var st in new[] { "combat:guard:melee", "combat:guard:unarmed", "combat:ready:rifle", "combat:after_throw:rifle", "combat:crouch:rifle", "combat:cover:melee", "combat:throw:rifle", "combat:strike:melee", "stand" })
+                foreach (var m in new[] { "A1", "A2", "K1", "F4" })
+                    foreach (var held in new[] { false, true })
+                        Assert.That(MotionProbe.Counts(st, m, held, false), Is.EqualTo(MotionProbe.Counts(st, m, held)), $"{st} {m}: as before");
+        }
+
+        /// <summary>A guard held later than the longest real raise fails on its own line.</summary>
+        [Test]
+        public void AThrownGuardHeldTooLateFails()
+        {
+            Pass("combat:after_throw:melee", "GH", new List<float> { 0.23f }, "the arms up as the crossfade ends");
+            Pass("combat:after_throw:melee", "GH", new List<float> { 0.8f }, "as slow as the slowest real raise");
+            Fail("combat:after_throw:melee", "GH", new List<float> { 0.85f }, "slower than any real raise found");
+            Assert.IsTrue(HumanMotionGateTests.GuardArmsIn(60f, 130f)); Assert.IsFalse(HumanMotionGateTests.GuardArmsIn(20f, 47f), "the arms hanging"); Assert.IsFalse(HumanMotionGateTests.GuardArmsIn(125f, 130f), "an arm past the cap");
         }
     }
 }

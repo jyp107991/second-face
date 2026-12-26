@@ -321,13 +321,23 @@ Which limits each state is held to (`HumanMotionGateTests.CombatLimits`), and C1
 | dodge | a slip or a duck from a blow | Dodge's legs, head and feet; F1 (the arms are thrown about) |
 | aim | a long gun's aim, its shot and its burst | Aim, all of it (§8, three actors; A2 from real shooters, calibration §13, moved per body); F1, F4, WG1, WG2 |
 | aim_pistol | a pistol's aim and shots (both hands by IK on the long gun's captured stance) | Aim's legs and feet and H1; H2 and H3 as standing (§2.1: no stock at the cheek); F1, F4, WG1, WG2 |
-| crouch | down into cover, the crouch held | Crouch / cover, all of it; F1, F4, WG1, WG2 |
+| crouch | down into cover, the crouch held, with a long gun | Crouch / cover, all of it; F1, F4, WG1, WG2 |
+| cover | the same with a pistol, a one-handed weapon, bare hands, a two-handed club (read since batch 3, 2026-12-26) | as crouch |
+| cover_up | the way up out of cover, every weapon (since batch 3) | K1 ≤ 147 (148), no lower end (it ends straight); Kb ≤ 148 (148); F3w 2.1 … 64.7; A2 ≤ 140.7 (141.5): PROVISIONAL, twelve people rising from a crouch; F1, F4, WG1, WG2 |
+| throw_more | the throw with every weapon in hand before it (since batch 3; the long gun's first is `throw`) | as throw |
+| after_throw | the stance a throw comes back to, its first 2.5 s (since batch 3) | that stance's own (a guard's, or a weapon's ready's); a guard's A1 and A2 count once the crossfade out of the throw is over, and the guard must be held within 0.80 s (**GH**, the longest of 8 real raises into a guard by 2 women; borrowed for the men) |
+| lower | a long gun's or a pistol's aim let down (since batch 3) | F1; C1 |
 | reload | a reload | as a gesture (§2.2): F1, F2, F4, H1 −25 … +15, H2, S1 ≤ 10; WG1 |
 | yield | hands up | as a gesture (§2.2) with stretch's S1 (≤ 20) |
 | hit | a crit's stagger (with the procedural hit on every hit) | Strike's legs, head and feet; F1 (the arms are thrown about) |
 | throw | a throw | Its own legs, head and feet from real stepping throws (2026-12-18, provisional, above); F1 (the arms are thrown about) |
 | rise | the captured get-up after the ragdoll | C1 only: no real people's limits for rising are measured yet; reviewed by eye at the game's cameras |
 | carry | a long gun carried over a walk | §2.4 walking's own limits but W3 and A6 (the arms hold the weapon, as §2.2 frees them for a gesture); WG1, WG2 |
+
+**The states added in batch 3 (2026-12-26).** `cover`, `cover_up`, `throw_more`, `after_throw` and `lower` were played by the game
+and never read by the gate: its count was too low by what they fail. Each is a set of its own, so no older set's number holds
+them; the ratchet first compares them with the verdict after the one that brings them. They are played after everything the gate
+played before (`lower` and the long gun's `cover_up` read in waits that were there), so nothing it judged is moved.
 
 While the fight's own stance plays, the standing systems that hold quiet standing's own limits give way to the fight's, as the
 foot plant gives way to a fall: the foot plant (it keeps quiet standing's stance width and straight bearing leg) is paused and

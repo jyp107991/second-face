@@ -29,7 +29,7 @@ namespace SecondFace.Tests
 
         /// <summary>state → measure → values (degrees, centimetres, cm/s, or a ratio).</summary>
         public readonly Dictionary<string, Dictionary<string, List<float>>> Samples = new();
-        public string Error { get; private set; }
+        public string Error { get; set; }
         /// <summary>Per state, the deepest a hand or forearm went into the body, and where (for the report).</summary>
         public readonly Dictionary<string, (float, string)> WorstClip = new();
         /// <summary>Per state, the furthest a resting hand stood off the hip or thigh past A4's limit, and where (for the
@@ -230,8 +230,8 @@ namespace SecondFace.Tests
         public const float CrouchHeldShare = 0.70f, CrouchStillSpeed = 0.2f, FootDownHeight = 0.03f;
         public static bool Held(float hips, float standing, float hipsSpeed, float footL, float footR)
             => standing > 0f && hips <= CrouchHeldShare * standing && Mathf.Abs(hipsSpeed) < CrouchStillSpeed && footL < FootDownHeight && footR < FootDownHeight;
-        /// <summary>A fight's crouch state (the gate's set <c>crouch</c>).</summary>
-        public static bool Crouch(string state) => state != null && state.StartsWith("combat:crouch:");
+        /// <summary>A fight's crouch state (the gate's set <c>crouch</c>, the long gun's; and <c>cover</c>, every other weapon's, read since batch 3).</summary>
+        public static bool Crouch(string state) => state != null && (state.StartsWith("combat:crouch:") || state.StartsWith("combat:cover:"));
         /// <summary>The crouch's limits calibrated on real crouches held (HumanMotionGateTests.CrouchLimits: §7's crouch column);
         /// only these wait for the hold. C1, F1, F4, WG1 and WG2 (the owner's rules and standing's feet) hold over the whole
         /// state, the way down included.</summary>
@@ -239,7 +239,37 @@ namespace SecondFace.Tests
         /// <summary>Whether a frame's sample of <paramref name="measure"/> counts in <paramref name="state"/>.</summary>
         public static bool Counts(string state, string measure, bool held) => held || !Crouch(state) || !HeldOnly(measure);
         /// <summary>The same for this person's frame now (the gate's own samples, Kb, ask it).</summary>
-        public bool Counts(string state, string measure) => Counts(state, measure, _held);
+        public bool Counts(string state, string measure) => Counts(state, measure, _held, _arrived);
+        /// <summary>A guard come back to after a throw (<c>combat:after_throw:melee|unarmed</c>), recorded from the first frame of the crossfade
+        /// out of the throw. Its arms' limits (A1, A2) are the guard's, read from people holding a guard (§7: both hands up by the head and
+        /// still), and the captured throw ends with both arms hanging; real people raising their arms into a guard fail them too (8 raises of
+        /// 8). So the arms count from the crossfade's end on, and every other measure from the first frame (ruled 2026-12-22). No other state is
+        /// read so.</summary>
+        public static bool ThrownGuard(string state) => state is "combat:after_throw:melee" or "combat:after_throw:unarmed";
+        /// <summary>How soon that guard must be held (GH, seconds from the state's first frame to the first with the crossfade over and the
+        /// arms within the guard's caps); one that is not fails on this line. 0.80 s is the longest of the real raises found, from the last
+        /// frame with both arms hanging to the calibration's first held guard: 8 raises, 2 actors, both women (CMU 144, 113). BORROWED for
+        /// the men until there are men's raises: 399 takes searched, none by a man into a fighting guard.</summary>
+        public const float GuardHeldWithin = 0.80f;
+        /// <summary>Said in every GH row of the verdict, so that whoever reads the number reads this with it.</summary>
+        public const string GuardHeldNote = "limit 0.80 s, borrowed: the longest of 8 real raises into a guard, 2 actors, both women; no captured raise into a guard by a man exists here, so the limit stays borrowed";
+        /// <summary>The same with a thrown guard's arms: they count once the crossfade is over (<paramref name="arrived"/>).</summary>
+        public static bool Counts(string state, string measure, bool held, bool arrived)
+            => ThrownGuard(state) && (measure is "A1" or "A2") ? arrived : Counts(state, measure, held);
+        private static readonly HashSet<int> Throws = new(SecondFace.Core.Combat.CombatMotion.States.Where(s => s.Gate == "throw").SelectMany(s => new[] { s.AnimName(false), s.AnimName(true) }).Select(Animator.StringToHash));
+        private string _arriveIn; private bool _arrived = true, _guarded; private float _since; private int _fullLayer = -2;
+        /// <summary>One frame of a guard after a throw, before its arms are sampled: whether the crossfade is over, when the guard is held
+        /// (GH), and the arms from the first frame on (A1.first, A2.first: written beside, never judged).</summary>
+        private void Arrive(float dt, float a1, float a2)
+        {
+            if (State != _arriveIn) { _arriveIn = State; _arrived = !ThrownGuard(State); _guarded = false; _since = 0f; } else _since += dt;
+            if (!ThrownGuard(State)) return;
+            if (_fullLayer == -2) _fullLayer = _a.GetLayerIndex(SecondFace.Core.Combat.CombatMotion.FullLayer);
+            if (!_arrived) _arrived = !_a.IsInTransition(_fullLayer) && !Throws.Contains(_a.GetCurrentAnimatorStateInfo(_fullLayer).shortNameHash);
+            Add("A1.first", a1); Add("A2.first", a2);
+            if (_guarded || !_arrived || !HumanMotionGateTests.GuardArmsIn(a1, a2)) return;
+            _guarded = true; Add("GH", _since);
+        }
         private bool _held = true, _haveHipsH;
         private float _hipsStand, _prevHipsH;
 
@@ -1044,7 +1074,7 @@ namespace SecondFace.Tests
         private (List<float> L, int I) AddAt(string measure, float value)
         {
             if (string.IsNullOrEmpty(State)) return (null, -1);
-            if (!Counts(State, measure, _held)) return (null, -1);   // (a crouch's held limits: only once held)
+            if (!Counts(State, measure)) return (null, -1);   // (a crouch's held limits: only once held; a thrown guard's arms: once the crossfade is over)
             if (!Samples.TryGetValue(State, out var m)) Samples[State] = m = new Dictionary<string, List<float>>();
             if (!m.TryGetValue(measure, out var l)) m[measure] = l = new List<float>();
             l.Add(value);
@@ -1150,7 +1180,7 @@ namespace SecondFace.Tests
                         }
                     }
                 }
-                if (k == K.Stand) ArmSamples(working, a1L, a1R, a2L, a2R, Add);
+                if (k == K.Stand) { Arrive(dt, Mathf.Max(a1L, a1R), Mathf.Max(a2L, a2R)); ArmSamples(working, a1L, a1R, a2L, a2R, Add); }
                 if (k == K.Stand) Fingers();
                 // the shoulders, in the avatar's own muscle space (degrees above its neutral)
                 _hp.GetHumanPose(ref _pose);
