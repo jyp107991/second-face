@@ -950,7 +950,7 @@ namespace SecondFace.Tests
         private IEnumerator GetUpThreeAll() => Fixed(Seen("getup3", new[] { "A", "U", "UM" }.Select(m => (m, (System.Action)(() => GetUpArm(m)))).ToArray(),
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("ahead", "Male_Adult_05", null, 6f, (v, r) => FallAndRise(v, Vector3.forward * 8f)), ("behind", "Female_Adult_11", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
-                ("behind", "Business_Female_02", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)), ("behind", "Male_Adult_01", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
+                ("behind", "Business_Female_02", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)), ("behind", "Male_Adult_04", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
                 ("right", "cap_Police_Male_04n", null, 6f, (v, r) => FallAndRise(v, Vector3.right * 8f)), ("left", "Female_Adult_04", null, 6f, (v, r) => FallAndRise(v, Vector3.left * 8f)) }));
 
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
