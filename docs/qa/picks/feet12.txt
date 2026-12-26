@@ -19,3 +19,12 @@ All hold, and N holds its own rules on everybody: both into batch 4. One fails: 
 THE PICTURES (run 51998057183, three women throwing bare-handed, with a pistol and with a club, 61 pictures each of A, N and NO; read 2026-12-26 20:06Z, before the numbers). Rule 4 HOLDS.
  With the pistol and the club: in NO the first foot (her left) lands about half a foot's width further out than in N at picture 38, the other steps at 39 to 40, and she stands so from then on: two steps, one each, nothing moves again.
  Bare-handed she already goes into a wide stance in A; N and NO are the same there. In A the foot that stands has turned on the floor by picture 38; in N and NO it has not.
+
+THE WOMEN READ, all 25, on 2026-12-26 20:38Z (runs 51997644970, 51997849072): 12025 cells, failing 301 -> 255
+ 1. after_throw F3w closed 50 of 50: holds
+ 2. feet and knees: 52 closed, 3 opened, all three in throw_more:unarmed F2 (Female_Adult_11, 13, 15: 6.9 -> 7.2, 7.2, 7.3 against 7.1): 3 people in one state and measure, where 2 are allowed: FAILS
+ 3. others opened 4 (C1, one each in cover_up:club2, cover_up:melee, cover_up:pistol, rise:unarmed): holds
+O IS OUT by rule 2, on these people as they are here. The men's runs are cancelled: nothing they say could change that.
+What the three cells are: the heel's height at the top of a second throw, which on these three women stands within 2 mm of the line in every weapon, in N as in NO (7.0 to 7.4), and falls on one side or the other with which frame of
+42 is caught: with a blade in the hands NO closes two of the same three women's cells (7.20 -> 7.05, 7.17 -> 7.02). They are three of the five women whose high heels stand past that line in batch 3 (waiver F2 combat:throw); batch 4
+gives them flat shoes (S). So this trial read O on shoes the batch it was meant for takes off. It is not read again here, and its line is not moved.
