@@ -10,21 +10,31 @@ The final verdict of the batch replaces these numbers; the groups and their caus
 | `after_throw` F4 | 120 | 25 women, 52 men (melee all of them; bare hands women) | Each foot takes one real step back into the stance within the 2.5 s; a step's own first and last frames count as sliding (4 frames of 150 are over the line of 2 %) | The question about step frames, below; women's feet: J, feet pick 6 |
 | `cover` F4 | 118 | 21 women, 41 men | The step into the crouch, as above; the women's feet are set down where they will not stay | Feet pick 5 (K), batch 4; then the same question |
 | `throw_more` H3 | 104 | 25 women, 54 men | The first frames of the throw are still the guard, whose head is tilted as a guard's may be; the throw's limit judges them | The question about the instants between two states |
-| `after_throw` F3w | 102 | 25 women | Only the narrowest moments are too close (p2 16 to 21 cm against 21.2): the middle of the state is 32 to 60 cm, and the throw itself has the same narrow moments and passes by its own limit (13.2). When they come is not yet read (the traces had no stance width) | The debt the new women's throw brought, known when it was taken: 265 cells of these states against 65. If they are the throw's last frames, the question about the instants between two states; if they are the step's, J (feet pick 6) |
+| `after_throw` F3w | 102 | 25 women | The throw's last footing, judged by the stance's limit. Read frame by frame on three women with every weapon (2026-12-26): the feet are 15 to 20 cm apart as the throw ends (its own limit allows 13.2, and it passes), stay so for the first 0.05 to 0.4 s, and the first step takes them to 30 to 60 cm, where they stand for the rest. 3 to 25 frames of 150 are under 21.2; 3 are enough to fail | The question about the instants between two states (below). Without it, only a throw that ends on wider feet |
 | `cover_up` F4 | 91 | 25 women | As `cover` F4, on the way up | as there |
 | `cover_up` C1 | 86 | 15 women, 54 men (69 with the two-handed club) | Left upper arm in the trunk as one rises with the club: the hold hangs from the main shoulder alone, and a man turning as he rises has his other shoulder up to 13 cm over it, so the off hand is drawn down along his side (read from club pick 1's frames, 36 men) | Club pick 2: the hold hangs from the higher shoulder |
 | `lower` C1 | 70 | 14 women, 54 men (68 with the long gun) | The left arm goes through the trunk as the gun is let down | Mend L, batch 4 |
 | `cover` C1 | 69 | 8 women, 49 men (56 with the club) | One hold of the club for standing and crouching: a crouching man's thighs are where it is held | Club pick 1 |
 | `cover_up` A2 | 52 | 52 men, bare hands | The last half second is the guard already, its elbow (142.3, allowed there) judged by the rise's provisional 140.7 | The question about the instants between two states |
-| `after_throw` C1 | 19 | 6 women, 9 men | Not traced | After the club |
+| `after_throw` C1 | 19 | 6 women, 9 men | 16 of the 19 are the same person's own ready or guard stance, held after the throw, at the same depth as there (club 6, rifle 3, bare hands 7). The other three: Construction_Male_03 with the pistol (0.55 cm), Male_Adult_04 bare-handed (1.37), cap_Police_Male_04n with a blade (2.58) | The stances' own mends (the club's hold, the rifle, the guard); the last of the three with his sleeve, below |
 | `throw_more` F2 | 14 | 5 women | Heel 7.2 to 7.8 cm over the ball against 7.1, as in `throw` | With the throw's own three cells |
-| `throw_more` C1 | 6 | 2 men | One man's throw, all weapons, about 5 cm | Not traced |
+| `throw_more` C1 | 6 | 2 men | Five are cap_Police_Male_04n, about 5 cm: the slack under his jacket's sleeve, half way down the upper arm, goes into his own vest. The arm rule holds no point of his arm above 0.66 of its length there. The same points are most of his 53 failing contacts over all states. The sixth is cap_Fire_Male_07n with the pistol (0.53) | His sleeve, being measured (wip/pick-sleeve) |
 | `cover` Kb | 2 | 1 woman | Knee folded to 148.4 against 148 | With `crouch` Kb |
 
 **Three questions about the measures are the owner's**, and nothing is changed until they are answered: whether a step's lifting off and
 landing count as sliding in a state that lasts two or three seconds (about 330 cells here); whose limits judge the instants in which one
-state goes over into the next (about 156); and the elbow in a punch (108 cells of the older states).
+state goes over into the next (about 258: 156 of the head and the elbow, 102 of the women's feet after a throw); and the elbow in a punch (108 cells of the older states).
 
-**The older states' fifteen new cells**, to be listed one by one in the waivers if the final verdict still has them: C1 `strike:melee` 4 and
-`strike:unarmed` 1 (single frames), C1 `rise:unarmed` 3 (men, the new rises), C1 `guard:unarmed` 3 (men), C1 `reload:pistol` 2, C1
-`dodge:unarmed_block` 2.
+**The older states' fifteen new cells**, to be listed one by one in the waivers if the final verdict still has them (read 2026-12-26 against
+main's own verdict, person by person):
+
+- **Eight are the same movement met on other frames**: C1 `guard:unarmed` 3 (Construction_Male_05, cap_Military_Male_03n, Male_Adult_12),
+  `strike:unarmed` 1 (rel_MA15s) and `strike:melee` 4 (cap_Military_Male_03n, Medical_Female_03, Medical_Male_02, Police_Male_06). In these
+  three states every reading of the arms, the head, the hands and the stance's width is the same on all 79 people in both runs; contact alone
+  is read on every few frames, and its first frame fell elsewhere. Construction_Male_05's contact was there before at the same depth (its
+  largest 1.42 cm, now 1.43) and fell outside the 98 in 100. So the contacts are real and were always there: they are owed a mend, and
+  the waiver's cause says so.
+- **Three are the men's new rise**: C1 `rise:unarmed` (Business_Male_07 2.8 cm, cap_Police_Male_03n 1.0, Construction_Male_07 1.0); one other person's closes.
+- **Two are the reload** (`reload:pistol`: cap_Fire_Male_07n 0.9, Sports_Female_02 0.8) and **two the bare-handed parry**
+  (`dodge:unarmed_block`: Medical_Female_03 0.58, Sports_Female_02 0.51): each is read on one frame more than before; whether the contact is
+  new or newly met is not known.

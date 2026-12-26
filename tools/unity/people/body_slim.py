@@ -36,8 +36,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, '..', '..', 'qa', 'calibration'))
 
 # the bases slimmed: the five whose hanging arm must stand 14-17° out with their own sleeves and gear (the audit's §2 and
-# item 6: Medical_Male_02 14°), and Male_Adult_05, cap_PM02m's own mesh (the coordinator's decision, 2026-11-18)
-BASES = ['Construction_Male_02', 'cap_Police_Male_03n', 'cap_Military_Male_03n', 'cap_PM02m', 'Male_Adult_05', 'Medical_Male_02']
+# item 6: Medical_Male_02 14°), and Male_Adult_05, cap_PM02m's own mesh (the coordinator's decision, 2026-11-18); and, 2026-12-26 (docs/qa/picks/cloth3.txt), the two of
+# item 6 whose sleeve's folds hold the arm 11° out and past the limit of a hanging arm once clothes give nothing, and the two left with gear 2 to 3 cm over the flank's own line
+BASES = ['Construction_Male_02', 'cap_Police_Male_03n', 'cap_Military_Male_03n', 'cap_PM02m', 'Male_Adult_05', 'Medical_Male_02', 
+         'cap_Police_Male_01n', 'cap_Security_Male_01n', 'Construction_Male_03', 'Construction_Male_06']
 # a jacket sleeve over the arm: real fabric plus ease, about 1 cm radial (2026-11-18; 1.6 before, the most a jacket stands
 # off, docs/PEOPLE_MOTION.md §2.6)
 EASE = 0.010
