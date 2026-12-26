@@ -790,7 +790,18 @@ namespace SecondFace.Tests
         [DefaultExecutionOrder(9000)]
         private sealed class HangWatch : MonoBehaviour
         {
-            public string Id; public Animator A; public ArmClearance C; public List<string> Log;
+            public string Id; public Animator A; public ArmClearance C; public List<string> Log; private MotionProbe _probe;
+            private static readonly System.Reflection.FieldInfo SkinField = typeof(ArmClearance).GetField("_skin", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            private string Touch(int k)
+            {
+                if (_probe == null) _probe = GetComponentInChildren<MotionProbe>(true);
+                var state = _probe != null ? _probe.State : "";
+                if (C.PushPart[k] < 0 || SkinField?.GetValue(C) is not BodySkin sk || !sk.Ready) return "," + state + ",,,,,,,,,,,,";
+                sk.Pose(); int i = C.DiagAt[k * 4], b = C.DiagAt[k * 4 + 1]; var turn = Quaternion.Inverse(A.transform.rotation); var hips = A.GetBoneTransform(HumanBodyBones.Hips).position;
+                if (i < 0 || b < 0) return "," + state + ",,,,,,,,,,,,";
+                var bp = turn * (sk.P[b] - hips) * 100f; var bn = turn * sk.N[b]; var an = turn * sk.N[i]; var skin = bp.x - bn.x * sk.Off(b) * 100f;
+                return System.FormattableString.Invariant($",{state},{i},{sk.PartOf(i)},{sk.Off(i) * 100f:0.00},{an.x:0.00},{b},{sk.PartOf(b)},{sk.Off(b) * 100f:0.00},{bn.x:0.00},{bp.x:0.0},{bp.y:0.0},{bp.z:0.0},{skin:0.0}");
+            }
             private void LateUpdate()
             {
                 if (A == null || C == null || Time.frameCount % 10 != 0) return;
@@ -798,9 +809,9 @@ namespace SecondFace.Tests
                 for (var k = 0; k < 2; k++)
                 {
                     var up = A.GetBoneTransform(k == 0 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm); var lo = A.GetBoneTransform(k == 0 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
-                    var a1 = Vector3.Angle(lo.position - up.position, Vector3.down); if (a1 < 17.5f || a1 > 35f) continue;
+                    var a1 = Vector3.Angle(lo.position - up.position, Vector3.down); if (a1 < _hangFrom || a1 > 35f) continue;
                     var at = turn * (C.PushAt[k] - hips.position) * 100f; var el = turn * (lo.position - hips.position) * 100f;
-                    Log.Add(System.FormattableString.Invariant($"{Id},{Time.frameCount},{(k == 0 ? "L" : "R")},{a1:0.00},{C.PushDeg[k]:0.00},{C.PushPart[k]},{C.PushDepth[k]:0.00},{at.x:0.0},{at.y:0.0},{at.z:0.0},{C.RestDeg[k]:0.00},{C.RestPart[k]},{C.RestDepth[k]:0.00},{C.RestBody[k]},{C.RestBodyY[k]:0.0},{el.x:0.0},{el.y:0.0},{el.z:0.0}"));
+                    Log.Add(System.FormattableString.Invariant($"{Id},{Time.frameCount},{(k == 0 ? "L" : "R")},{a1:0.00},{C.PushDeg[k]:0.00},{C.PushPart[k]},{C.PushDepth[k]:0.00},{at.x:0.0},{at.y:0.0},{at.z:0.0},{C.RestDeg[k]:0.00},{C.RestPart[k]},{C.RestDepth[k]:0.00},{C.RestBody[k]},{C.RestBodyY[k]:0.0},{el.x:0.0},{el.y:0.0},{el.z:0.0}") + Touch(k));
                 }
             }
         }
@@ -853,7 +864,22 @@ namespace SecondFace.Tests
 #endif
         }
 
-        private static List<string> _hangLog;
+        private static List<string> _hangLog; private static float _hangFrom = 17.5f;
+        // TEMP cloth pick 4's record (docs/qa/picks/cloth4.txt): the five men whose arms hang more than 2.5 degrees further out once nothing of the clothes is given: the arm's point and the body's that hold it, and the cloth on each
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator FiveMenAtEase()
+        {
+            LogAssert.ignoreFailingMessages = true;
+            var ids = new[] { "Male_Adult_06", "Male_Adult_10", "Male_Adult_16", "cap_Military_Male_03n", "cap_Police_Male_05n" };
+            _hangLog = new List<string> { "person,frame,side,a1,push,pushpart,pushdepth,x,y,z,rest,restpart,restdepth,restbody,restbodyy,ex,ey,ez,state,arm_point,arm_part,arm_cloth_cm,arm_n_out,body_point,body_part,body_cloth_cm,body_n_out,body_x,body_y,body_z,skin_x" };
+            var measured = new int[1]; var failed = new List<string>(); EverydayAlone = true; _hangFrom = 0f;
+            var inner = Fixed(Gate(ids, "motion_gate_ease4", captures: false, failures: failed, assert: false, measured: measured));
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { EverydayAlone = false; _hangFrom = 17.5f; }
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            File.WriteAllLines(Path.Combine(dir, "ease4_hang.csv"), _hangLog);
+            Assert.That(measured[0], Is.GreaterThan(0)); Assert.That(_hangLog.Count, Is.GreaterThan(1000), "TEMP cloth pick 4: the record is empty");
+        }
         [UnityTest, Timeout(18000000)]
         public IEnumerator BroadMenAtEase()
         {

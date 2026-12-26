@@ -1,0 +1,6 @@
+CLOTH PICK 4: WHAT HOLDS FIVE MEN'S ARMS OUT AT EASE, ONCE NOTHING OF THE CLOTHES IS GIVEN (written 2026-12-26 22:32Z, before any run of it; a record first, nothing judged by it)
+
+Cloth pick 3 (cloth3.txt): with nothing of the clothes given to an arm at rest (C0) 198 of 213 everyday contacts close, and five men's arms hang 2.7 to 5.1 degrees further out than before; its rule allowed 2.5, so it is out of batch 3.
+What is known: the arm rule turns those arms out to its own bound (17 degrees of 17) or near it. cap_Police_Male_05n (run 51973624198, the frames over 17.5 degrees): his left upper arm on one place of his side, 28 cm over the pelvis and 18 cm out, in 546 of 801 frames.
+THE RECORD (FiveMenAtEase): the five men, the everyday states, every tenth frame: the point of the arm and the point of the body that hold each other off, and how thick the clothes lie on each. A place that is gear or a sleeve's fold is a fault of that body and is
+mended there, as the soldier's pouch was; a place that is the man himself is not.
