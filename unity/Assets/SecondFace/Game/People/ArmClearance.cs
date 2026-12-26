@@ -1657,6 +1657,9 @@ namespace SecondFace.Game.People
 
         /// <summary>At rest: the hand turned out of the body at the elbow before the arm is at the shoulder.</summary>
         public bool ElbowFirst = true;
+        /// <summary>A hold on its way in or out is a blend of two poses, each clear of the body, and the way between them need not be: until the hand is on its
+        /// grip, such an arm is pushed out of the body as any other is (ArmClearance.Job.cs, SolveSide).</summary>
+        public static bool ClearTheWay = false;
         /// <summary>At rest: the forearm's outer part (12 cm and more from the elbow) turned out of the hip and thigh at the
         /// elbow too, before the shoulder (turned out at the shoulder for it, the broad men's whole arms stood 22-27° off the
         /// vertical though their forearms hung at 14°: the shoulder's pushes for the forearm on the hip, 14-28 states a man,

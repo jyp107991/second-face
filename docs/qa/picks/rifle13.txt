@@ -31,3 +31,15 @@ a fail, read against A of its own job.
     trace of what is left. No other lines afterwards.
  Told with it, whatever comes: the feet test's lines of PSTR (pick 12: a woman's long gun 5.9 -> 7.6 % of planted frames over 10 cm/s,
  a man's 7.9 -> 6.9); how fast the shoulders turn going down into the crouch and into the throw (rS), PST against A.
+
+AMENDMENT 1, 2026-12-26 05:13Z, before the launch (nothing of pick 13 has run; pick 12's job 1 read since: S 73 closed, 0 opened; UN 48, 0)
+The first whole-cast check of the measure batch found a woman's elbow in her side for 2-4 frames as she takes the long gun back after a
+throw (weight of the hold 0.11-0.44): the way between two poses, each clear, is not itself clear (docs/COMBAT_ROOT_CAUSE.md 27 on
+wip/joined). Its mend, w: until the hand is on its grip, a held arm no plane clears gives way as any other arm does
+(ArmClearance.ClearTheWay). It is meant for the measure batch, so batch 3 will stand on it; and cause 2 above, the off hand let go over
+0.15 s in a slip, may be the same thing at the hold's other end, in which case r is not needed.
+Arms added: PSW (PS + w), PSTW (PST + w).
+ Q5 w is safe for batch 3 when PSW against PS, and PSTW against PST, open nothing in any state (twins as Q0).
+ Q6 r or w. Where w is in the batch, r lands only if PSTR closes C1 cells of the dodge from the aim that PSTW leaves failing, with Q3's
+    other half; if PSTW closes as many, r stays out (one mend for one cause).
+ Q1 and Q2 are judged as written, on PS and PST; with w in the batch, on PSW and PSTW as well, by the same lines, and both must hold.
