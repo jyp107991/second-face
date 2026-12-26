@@ -159,7 +159,7 @@ namespace SecondFace.Tests
                 Assert.That(with, Is.GreaterThanOrEqualTo(40), $"{w}, black boards at midnight"); Assert.That(with, Is.LessThan(75), $"{w}: still a night");
                 Assert.That(Sky.NearWanted(Sky.At(12, w)), Is.Zero, $"{w}, noon");
             }
-            Assert.That(PlaceDress.Beside(6f, 1f, 0f, 0f), Is.EqualTo(1f), "under a lamp"); Assert.That(PlaceDress.Beside(6f, 1f, 14f, 0f), Is.Zero, "well away from it");
+            Assert.That(PlaceDress.Lamplit(6f, 1f, 0f, 0f), Is.EqualTo(1f), "under a lamp"); Assert.That(PlaceDress.Lamplit(6f, 1f, 14f, 0f), Is.Zero, "well away from it");
         }
 
         [Test]

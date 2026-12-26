@@ -32,6 +32,18 @@ namespace SecondFace.Core.World
         /// <summary>What so many times the moonlit ground come to, laid together.</summary>
         public static float Together(float times) => times <= Adds ? times : Adds + (MostLight - Adds) * (1 - (float)Math.Exp(-(times - Adds) / (MostLight - Adds)));
 
+        /// <summary>The same of a light with a colour: it levels off by its strongest and keeps its colour. (Each colour by itself, a warm lamp's red
+        /// levelled off first and its green went on: orange at the edge, yellow further in, nearly white in the middle, a rainbow round every lamp
+        /// that stood by another.)</summary>
+        public static Rgb Together(Rgb times) { var most = Math.Max(times.R, Math.Max(times.G, times.B)); return times * (Together(most) / most); }
+
+        /// <summary>What a spot comes to, so many times the moon each colour, when a lamp is laid over it that makes <paramref name="with"/> of what would be
+        /// <paramref name="were"/> without it: it takes nothing away.</summary>
+        public static Rgb Laid(Rgb was, Rgb were, Rgb with)
+        {
+            Rgb a = Together(were), b = Together(with); return new Rgb(was.R * Math.Max(1f, b.R / a.R), was.G * Math.Max(1f, b.G / a.G), was.B * Math.Max(1f, b.B / a.B));
+        }
+
         /// <summary>How many times the moon a lamp adds on what lies flat, so far from its middle to a side and so far under it, before its colour.</summary>
         public static float LitBy(float r, float a, float dx, float dy, float dz)
         {
@@ -103,7 +115,7 @@ namespace SecondFace.Core.World
                         {
                             float r = 1, g = 1, b = 1;
                             foreach (var o in others) if (o >= 0) { var q = kept[o].P; var by = LitBy(q.R, q.A, q.X - x, q.Y, q.Z - z); if (by <= 0) continue; var t = Linear(q.Tint); r += by * t.R; g += by * t.G; b += by * t.B; }
-                            now = new Rgb(was.R * Together(r + s * tint.R) / Together(r), was.G * Together(g + s * tint.G) / Together(g), was.B * Together(b + s * tint.B) / Together(b));
+                            var were = new Rgb(r, g, b); now = Laid(was, were, were + tint * s);
                         }
                         spots.Add(((i, j), now)); float whole = Math.Max(now.R, Math.Max(now.G, now.B)), before = Math.Max(was.R, Math.Max(was.G, was.B));
                         if (whole > before * 1.02f) most = Math.Max(most, whole);   // (a spot that is as bright without it is not its doing)
@@ -118,7 +130,7 @@ namespace SecondFace.Core.World
 
         /// <summary>How far a lamp so far off lights the ground about a spot, 0 to 1: the near light gives way to it (the lamps are laid over the
         /// picture and would brighten it with everything else: <see cref="LampGain"/>).</summary>
-        public static float Beside(float r, float a, float dx, float dz) =>
+        public static float Lamplit(float r, float a, float dx, float dz) =>
             Math.Clamp(1.5f * a * (1f - (float)Math.Sqrt(dx * dx + dz * dz) / (r + 8f)), 0f, 1f);
 
         /// <summary>The lamps before one that count most where it shines (−1: none).</summary>

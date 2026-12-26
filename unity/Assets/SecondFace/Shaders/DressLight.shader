@@ -66,7 +66,8 @@ Shader "SecondFace/Dress Light"
             }
 
             // (so many times the ground's own light, laid together: Core PlaceDress.Together)
-            half3 Together(half3 t) { return t <= 7.0h ? t : 12.0h - 5.0h * exp(-(t - 7.0h) * 0.2h); }
+            // (by its strongest colour, and it keeps its colour: each by itself, a warm lamp went yellow and then white towards its middle)
+            half3 Together(half3 t) { half m = max(t.r, max(t.g, t.b)); return m <= 7.0h ? t : t * ((12.0h - 5.0h * exp(-(m - 7.0h) * 0.2h)) / m); }
 
             Varyings Vert(Attributes v)
             {

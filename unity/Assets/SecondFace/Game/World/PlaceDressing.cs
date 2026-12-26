@@ -85,7 +85,7 @@ namespace SecondFace.Game.World
                 if (d == null || !d._shown || d._lamps == null) continue;
                 var p = d.transform.InverseTransformPoint(at);
                 foreach (var l in d._lamps)
-                    if (Mathf.Abs(l.P.Y - p.y) < 8f) most = Mathf.Max(most, PlaceDress.Beside(l.P.R, l.P.A, l.P.X - p.x, l.P.Z - p.z));
+                    if (Mathf.Abs(l.P.Y - p.y) < 8f) most = Mathf.Max(most, PlaceDress.Lamplit(l.P.R, l.P.A, l.P.X - p.x, l.P.Z - p.z));
             }
             return most;
         }
