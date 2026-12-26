@@ -51,9 +51,9 @@ on:
         type: boolean
         default: false
       land:
-        description: "A LAND8 branch's job, alone (none: the build and the tests as above; generate: what Unity generates, by tools/unity/editor.sh; editmode: the EditMode suite; check: npm run check)"
+        description: "A LAND8 branch's job, alone (none: the build and the tests as above; generate: what Unity generates, by tools/unity/editor.sh; editmode: the EditMode suite; check: npm run check; cast: the whole cast's verdict, its eight parts side by side and then one job that puts them together)"
         type: choice
-        options: [none, generate, editmode, check]
+        options: [none, generate, editmode, check, cast]
         default: none
 
 concurrency:
@@ -238,7 +238,7 @@ jobs:
   # motion gate 35 min). The last slice is everything the others do not name, so a new test class always runs somewhere.
   slices:
     name: The tests to run
-    if: ${{ !cancelled() && inputs.what != 'build' && (inputs.land || 'none') == 'none' }}
+    if: ${{ !cancelled() && inputs.what != 'build' && contains(fromJSON('["none", "cast"]'), inputs.land || 'none') }}
     runs-on: ubuntu-latest
     outputs:
       list: ${{ steps.list.outputs.list }}
@@ -248,7 +248,9 @@ jobs:
           FILTER: ${{ inputs.filter }}
           LAUNCHES: ${{ inputs.launches }}
           REFS: ${{ inputs.launch_refs }}
+          LAND: ${{ inputs.land }}
         run: |
+          [ "$LAND" != cast ] || [ -z "$FILTER$LAUNCHES$REFS" ] || { echo "::error::the whole cast is measured alone: no filter, no launches"; exit 1; }
           [[ "$FILTER" =~ ^[A-Za-z0-9_.\;]*$ ]] || { echo "::error::a filter holds names and ';' only"; exit 1; }
           [[ "$LAUNCHES" =~ ^([A-Za-z0-9_.\;]+(\|[A-Za-z0-9_.\;]+)?)?$ ]] || { echo "::error::two further launches at the most, each a filter of names and ';', '|' between"; exit 1; }
           [ -z "$LAUNCHES" ] || [ -n "$FILTER" ] || { echo "::error::further launches need a first one: the filter"; exit 1; }
@@ -273,7 +275,10 @@ jobs:
               'story2b': full('StoryPlayTests.Second3 StoryPlayTests.Second4'),
           }
           pick = os.environ['FILTER']
-          if pick:
+          if os.environ['LAND'] == 'cast':
+              # (the whole cast's verdict in one launch took 3 h 17 min to over 4 h, by the machine, and was cut off by its own limit, 2026-12-26)
+              out = [{'name': f'cast{k}', 'filter': f'SecondFace.Tests.HumanMotionGateTests.EveryPersonPart{k}', 'more': [], 'refs': ['']} for k in range(1, 9)]
+          elif pick:
               more = [x for x in os.environ['LAUNCHES'].split('|') if x]
               refs = os.environ['REFS'].split('|')
               out = [{'name': 'picked', 'filter': pick, 'more': more, 'refs': (refs + [''] * 3)[:1 + len(more)]}]
@@ -288,7 +293,7 @@ jobs:
     needs: slices
     strategy:
       fail-fast: false
-      max-parallel: 6   # (one Unity account: a dozen sign-ins together were refused)
+      max-parallel: ${{ inputs.land == 'cast' && 8 || 6 }}   # (one Unity account: a dozen sign-ins together were refused)
       matrix:
         slice: ${{ fromJSON(needs.slices.outputs.list) }}
     runs-on: ubuntu-latest
@@ -391,7 +396,7 @@ jobs:
           # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
           # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
           # session's editor (BUILD_PLAN §7.0).
-          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
+          customParameters: ${{ (inputs.land == 'cast' || (inputs.heavy && inputs.filter)) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity tests (${{ matrix.slice.name }})
@@ -421,7 +426,7 @@ jobs:
           # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
           # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
           # session's editor (BUILD_PLAN §7.0).
-          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
+          customParameters: ${{ (inputs.land == 'cast' || (inputs.heavy && inputs.filter)) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity tests (${{ matrix.slice.name }})
@@ -449,7 +454,7 @@ jobs:
           # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
           # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
           # session's editor (BUILD_PLAN §7.0).
-          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
+          customParameters: ${{ (inputs.land == 'cast' || (inputs.heavy && inputs.filter)) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.filter }}
           artifactsPath: test-results
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity tests (${{ matrix.slice.name }})
@@ -637,7 +642,7 @@ jobs:
       # over 10 GB, all that GitHub keeps for a repository, and one more pushed the app's own Library out (2026-12-23: a build
       # that began with nothing was still compiling shaders after an hour and a half)
       - name: Save the Library
-        if: always() && steps.library.outputs.cache-hit != 'true' && (inputs.filter == '' || steps.library.outputs.cache-matched-key == '')
+        if: always() && steps.library.outputs.cache-hit != 'true' && ((inputs.filter == '' && inputs.land != 'cast') || steps.library.outputs.cache-matched-key == '')
         uses: actions/cache/save@v4
         with:
           path: unity/Library
@@ -697,6 +702,116 @@ jobs:
           path: unity/Screenshots
           if-no-files-found: warn
           retention-days: 30
+
+  # The whole cast's one verdict, out of its parts' results (docs/PEOPLE_MOTION.md §1.9): each part's chunk carries the hash of the tree it
+  # measured, and only chunks of this tree stand; what is missing or was cut off is measured here, so a lost part costs time and never people
+  cast:
+    name: The whole cast's verdict
+    needs: test
+    if: ${{ !cancelled() && inputs.land == 'cast' && needs.test.result != 'skipped' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: External assets (CC0, by manifest)
+        uses: actions/cache@v4
+        id: assets
+        with:
+          path: unity/Assets/External
+          key: External-${{ hashFiles('tools/unity/assets.py') }}
+
+      - name: Fetch external assets
+        if: steps.assets.outputs.cache-hit != 'true'
+        run: |
+          python3 -m pip install --quiet pillow numpy
+          python3 tools/unity/assets.py
+
+      - name: Restore the Library
+        uses: actions/cache/restore@v4
+        with:
+          path: unity/Library
+          key: Library-Tests-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: |
+            Library-Tests-
+
+      - name: The parts' results
+        uses: actions/download-artifact@v4
+        with:
+          pattern: Unity-test-results-cast*
+          path: parts
+
+      - name: Put them where the whole run looks for them
+        run: |
+          mkdir -p unity/test-results
+          find parts -name 'motion_gate_full_[0-9]*' -type f -exec mv -n {} unity/test-results/ \;
+          mv parts "$RUNNER_TEMP/parts"
+          ls unity/test-results | grep chunk || echo "no part left a result: every one is measured here"
+
+      - name: Take turns at the licence server
+        run: sleep $((RANDOM % 60))
+
+      - name: Write the verdict
+        uses: game-ci/unity-test-runner@v4
+        id: tests
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          customParameters: -testFilter SecondFace.Tests.HumanMotionGateTests.EveryPersonStandsAndMovesLikePeople
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: The whole cast's verdict
+
+      # (the licence server not answering: once more, as every test job does)
+      - name: Did it run at all
+        id: ran
+        if: always()
+        run: |
+          if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          sleep $((180 + RANDOM % 120))
+
+      - name: Write the verdict, second try
+        uses: game-ci/unity-test-runner@v4
+        if: steps.tests.outcome == 'failure' && steps.ran.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          customParameters: -testFilter SecondFace.Tests.HumanMotionGateTests.EveryPersonStandsAndMovesLikePeople
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: The whole cast's verdict
+
+      # (red while people are past their limits, as the test is; no verdict file changed: nothing was judged)
+      - name: Is there a verdict, and is it green
+        if: always()
+        run: |
+          git diff --quiet HEAD -- docs/qa/gates/motion_gate.json && { echo "::error::no verdict was written"; exit 1; }
+          python3 -c "import json; v = json.load(open('docs/qa/gates/motion_gate.json')); print(v['date'], v['bodies'], 'people', v['cells'], 'cells', v['failures'], 'past their limits'); raise SystemExit(0 if v['green'] else 1)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Unity-test-results-verdict
+          path: |
+            test-results
+            unity/test-results
+            docs/qa/gates/motion_gate.json
+          retention-days: 14
 
   # LAND8 (KM, 2026-12-22): a batch's branch is generated, measured and checked here instead of on the session's machine; each job is
   # dispatched by itself (land: generate | editmode | check) and its artifact is judged offline (place_l8.py, land_l8.py) before
