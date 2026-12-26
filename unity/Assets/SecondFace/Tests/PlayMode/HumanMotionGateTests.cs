@@ -879,9 +879,10 @@ namespace SecondFace.Tests
                             if (!runs.TryGetValue((c, side), out var run)) runs[(c, side)] = run = new ElbowRun();
                             if (_handLog != null && pr.State.EndsWith(":club2"))
                             {
+                                string Hf(float x) => x.ToString("0.000", inv);
                                 var hand = bd.B[side * 3 + 2].position; var inside = bd.Chest.InverseTransformPoint(hand); var dt0 = Mathf.Max(1e-4f, Time.deltaTime); var on1 = run.HandFrame == Time.frameCount - 1;
-                                _handLog.Add(string.Join(",", arm, bd.Who, pr.State, Time.time.ToString("0.0000", inv), side == 0 ? "R" : "L", on1 ? F((hand - run.HandAt).magnitude / dt0) : "", on1 ? F((inside - run.HandIn).magnitude * bd.Chest.lossyScale.x / dt0) : "",
-                                    F(c.HeldOut[side * 4]), F(c.HeldOut[side * 4 + 1]), F(c.HeldOut[side * 4 + 2]), F(c.HeldOut[side * 4 + 3])));
+                                _handLog.Add(string.Join(",", arm, bd.Who, pr.State, Time.time.ToString("0.0000", inv), side == 0 ? "R" : "L", on1 ? Hf((hand - run.HandAt).magnitude / dt0) : "", on1 ? Hf((inside - run.HandIn).magnitude * bd.Chest.lossyScale.x / dt0) : "",
+                                    Hf(c.HeldOut[side * 4]), Hf(c.HeldOut[side * 4 + 1]), Hf(c.HeldOut[side * 4 + 2]), Hf(c.HeldOut[side * 4 + 3])));
                                 run.HandAt = hand; run.HandIn = inside; run.HandFrame = Time.frameCount;
                             }
                             var v = Swing(run, bd.Chest, bd.B[side * 3], bd.B[side * 3 + 1], bd.B[side * 3 + 2], c.HeldOut[side * 4 + 1], out var step);
