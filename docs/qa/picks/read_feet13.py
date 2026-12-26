@@ -6,7 +6,9 @@ for f in glob.glob(os.path.join(D, 'feet13_*', '**', 'motion_gate_feet13_*.json'
     if m:
         for r in json.load(open(f)):
             if 'measure' in r: T[m[2]][r['person'], r['state'], r['measure'], m[1]] = r
-A, X = T["B"], T["BO"]; keys = [k for k in A if k in X]; P = {s: len({k[0] for k in keys if k[3] == s}) for s in 'wm'}
+A, X = T["B"], T["BO"]; keys = [k for k in A if k in X]
+if not keys: sys.exit('NOTHING READ: no rule is judged')
+P = {s: len({k[0] for k in keys if k[3] == s}) for s in 'wm'}
 cl = [k for k in keys if not A[k]['pass'] and X[k]['pass']]; op = [k for k in keys if A[k]['pass'] and not X[k]['pass']]
 print('women', P['w'], 'men', P['m'], '' if P == {'w': 25, 'm': 54} else 'NOT ALL READ', '; cells', len(keys), 'failing', sum(not A[k]['pass'] for k in keys), '->', sum(not X[k]['pass'] for k in keys), 'closes', dict(collections.Counter(k[2] for k in cl)))
 for k in sorted(op, key=lambda k: (k[2], k[1])): print('    opened', *k[:3], round(A[k]['p98'] or 0, 2), '->', round(X[k]['p98'] or 0, 2), X[k]['why'][:80])
