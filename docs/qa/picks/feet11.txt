@@ -43,3 +43,10 @@ recorded for pick 10, run down1), so nothing was decided until it had landed 16 
 That is not the whole of it. (Corrected: the first version of this paragraph, 21:00Z, gave the turn as the cause of all of them, from one woman's frames; the counts say otherwise.) The gate reads the lowest point of the ball of the
 foot, and how fast a turn sweeps that depends on the shoe. On Business_Female_04 and rel_FA10k the turn shows (15 of 255 frames over the limit, none faster than 15 cm/s). On Female_Adult_11, 13 and 15 and on Medical_Female_01 five
 frames of 245 are over it, up to 25 cm/s, one frame too many: the edges of a step, not a turn. No rule about a standing foot's heading will close those.
+
+THE MEN, all 54, read on 2026-12-26 21:38Z (runs FeetElevenMen1 to 4: 52001642265, 52001846037, 52002258385, 52002872693; 26,239 cells): rule 2: of the F4 cells failing in cover and crouch:rifle D closes 11 of 11 (all cover:melee). Rule 1 has
+nothing to read: no F4 fails in cover_up on a man. Rule 3: 11 closed, none opened. Rule 4: 2 opened (cap_PM01i and Male_Adult_01, C1 in rise:unarmed). Rule 5 holds on the man seen: down and up in one movement. ALL HOLD: D FOR THE MEN GOES INTO BATCH 4.
+
+CORRECTED on 2026-12-26 21:38Z: what is written above of the women's pictures, that rule 5 holds, is wrong for the way up. Looked at again with pick 14's: in A, D and DSR alike a woman's hips go from 34 to 60 cm in the first fifth of a second,
+stay about there for a second while her trunk leans forward, and only then rise. That is not one movement. The take is the cause: rise_f_built (CMU 114_05) starts with the hips 62 cm up and 40 cm behind the feet, as from a seat, and the
+crouch she comes from has them at 34 cm. It changes nothing for D and DSR on the women, who were out by rule 1 already.
