@@ -62,7 +62,7 @@ namespace SecondFace.Game
         {
             if (Instance == this) Instance = null;
             if (!Application.isEditor) return;
-            QualitySettings.lodBias = _detail; QualitySettings.vSyncCount = _vsync; ChunkTerrain.Grown(1f, ChunkTerrain.DetailDistance); Look.Glow(true);
+            QualitySettings.lodBias = _detail; QualitySettings.vSyncCount = _vsync; ChunkTerrain.Grown(1f, ChunkTerrain.DetailDistance); Look.Glow(2);
             if (_was != null || QualitySettings.renderPipeline == _pipeline) QualitySettings.renderPipeline = _was;
             if (_pipeline != null) Destroy(_pipeline);
         }

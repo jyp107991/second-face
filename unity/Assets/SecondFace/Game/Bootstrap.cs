@@ -51,6 +51,11 @@ namespace SecondFace.Game
         private string _error;
         private TitleCard _card;
 
+        /// <summary>The most of the game's time one frame carries (s): slower than ten frames a second the game slows down and nobody leaps. At
+        /// Unity's own third of a second somebody jogging went a metre a frame, over the corner of the way and back again: the player's first walk
+        /// went 93 m to and fro beside their own door (played 2026-12-26). The tests in the editor keep Unity's, but for the first hour's.</summary>
+        public const float LongestStep = 0.1f;
+
         private void Awake()
         {
             Step("the scene");   // (the clock begins as this is made: what the scene names is read in after it, before this)
@@ -58,6 +63,7 @@ namespace SecondFace.Game
             Application.lowMemory += ShortOfMemory;
             RenderTier.Apply();   // the rendering tier by graphics API, before anything renders
             Application.targetFrameRate = 60;
+            if (!Application.isEditor) Time.maximumDeltaTime = LongestStep;
             QualityService.InSoftware();
             if (Application.isMobilePlatform) QualityService.Create(transform);   // (as the phone carries it; the settings' choice once they are read)
             if (QualityService.Instance != null) QualityService.Instance.Apply(null);

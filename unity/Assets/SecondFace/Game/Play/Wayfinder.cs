@@ -36,11 +36,11 @@ namespace SecondFace.Game.Play
             }
             else
             {
-                var p = at.Npc != null ? w.People?.Of(at.Npc) : null;
+                var kept = Kept(w, id, at.Npc, out var r, out var e); var p = kept ? r.Person : null;
                 if (p != null && !p.Inside && p.gameObject.activeInHierarchy) to = WorldOrigin.ToWorld(p.transform.position);
                 // (too far off to be drawn, or gone in to bed: where their day has them, their own door by night. The needle went out at
                 // nightfall for whoever slept, and a newcomer tried everybody else for a quarter of an hour, played 2026-12-26)
-                else if (at.Npc != null && Kept(w, at.Npc, out var r, out var e) && e?.Activity != "away" && w.People.Town(id) is { } folk)
+                else if (kept && e?.Activity != "away" && w.People.Town(id) is { } folk)
                     to = WorldOrigin.ToWorld(folk.Where(r.Map, r.Post, e));
                 else if (at.Thing != null && w.Thing(at.Map, at.Thing) is { } thing) to = WorldOrigin.ToWorld(thing.transform.position);
                 else return null;
@@ -49,11 +49,22 @@ namespace SecondFace.Game.Play
             return x * x + z * z < 4f ? null : Mathf.Repeat(Mathf.Atan2(x, z) * Mathf.Rad2Deg, 360f);
         }
 
-        /// <summary>Someone of the standing places and what their day has them at now (false: nobody by that id).</summary>
-        private static bool Kept(Walkabout w, string npc, out Resident r, out ScheduleEntry e)
+        /// <summary>Someone of a place and what their day has them at now (false: nobody there by that id). Of somebody a map places twice
+        /// (asleep in their bed, and come out with a blanket) the one who is about.</summary>
+        private static bool Kept(Walkabout w, string place, string npc, out Resident r, out ScheduleEntry e)
         {
-            r = w.People != null ? w.People.Resident(npc) : null;
-            e = r != null ? Routine.Now(r.Placement, r.Def, w.People.Clock != null ? w.People.Clock.Hour : 12.0) : null;
+            r = null; e = null;
+            if (w.People == null || npc == null) return false;
+            var hour = w.People.Clock != null ? w.People.Clock.Hour : 12.0;
+            foreach (var x in w.People.ResidentsOf(place))
+            {
+                if (x.Id != npc && x.Def?.Id != npc) continue;
+                var now = Routine.Now(x.Placement, x.Def, hour);
+                if (r != null && Routine.Hidden(now)) continue;
+                var about = r != null && !Routine.Hidden(e);
+                if (about && !(r.Person == null && x.Person != null)) continue;
+                r = x; e = now;
+            }
             return r != null;
         }
 
@@ -61,7 +72,7 @@ namespace SecondFace.Game.Play
         /// the player is in, or it is not a person).</summary>
         public static (double Until, bool Asleep)? Waits(Walkabout w, ObjectivePlace at)
         {
-            if (at?.Npc == null || Place(w, at) is not { } id || id != w.Game.LocationId || !Kept(w, at.Npc, out var r, out var e) || !Routine.Hidden(e)) return null;
+            if (at?.Npc == null || Place(w, at) is not { } id || id != w.Game.LocationId || !Kept(w, id, at.Npc, out var r, out var e) || !Routine.Hidden(e)) return null;
             return Routine.Back(r.Placement, r.Def, w.People.Clock != null ? w.People.Clock.Hour : 12.0) is { } until ? (until, e.Activity == "sleep") : null;
         }
 
