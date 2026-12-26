@@ -44,3 +44,10 @@ the code. They were tried with K in every arm. Their line here is the trial's ow
 
 Read on 2026-12-26 in batch 3's rehearsal, before this batch was run: every woman whose heel stands past F2's line in a throw (17 cells of five women; the waiver F2 combat:throw, due at this batch's verdict) is one
 of the fifteen S gives flat shoes. S's line stays what it is; that those cells close is what is expected of it and is read with it, for the waiver blocks the batch if they do not.
+
+Read on 2026-12-26: **UT, a man's hold on the two-handed club goes by the lean of his trunk and hangs from the higher shoulder** (`CombatMotion.Hold`, `Fighter.ReadyHold`), holds club pick 3's four rules on all 54
+men (48 cells closed, 1 opened; docs/qa/picks/club3.txt). It goes in once batch 3's code, which has the crouched hold it starts from, is on this branch. Its line here: of the men's C1 cells failing in
+`cover_up:club2` in batch 3's verdict at least 3 in 4 close, and no more than 2 people open in any one state and measure of the club that H's line does not already count.
+
+Added on 2026-12-26, before the batch was run: **the pose held while no time passes** (`People/Standstill.cs`). No measure of the gate reads a frame in which no time passes; the batch's verdict must be the same with it.
+It is judged by `StandstillTests`: five people, at ease and in a fight's stances, move less than half a millimetre while the time stands, and go on from the same states after.
