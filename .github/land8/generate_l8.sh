@@ -68,6 +68,8 @@ say "processor: $(grep -m1 'model name' /proc/cpuinfo | sed 's/.*: //'), $(nproc
 [ -z "$(git status --porcelain -uall)" ] || { say "STOP: git status is not empty at the start"; exit 1; }
 [ ! -e "$TRS/stance_capture.json" ] || { say "STOP: a capture is there before the capture"; exit 1; }
 rec s0
+# (the women's flat soles: the bases with a slim beside their FBX imported with it, their skin points, soles, layers and flanks built again)
+ul bs run SecondFace.EditorTools.BodySlim.Rebuild
 ul c run SecondFace.EditorTools.MotionImportPostprocessor.ConfigureAll
 ul sc run SecondFace.EditorTools.StanceWidthBuild.Capture
 [ -f "$TRS/stance_capture.json" ] && mv -n "$TRS/stance_capture.json" "$OUT/stance/stance_capture.json" || { say "STOP at sw: no capture"; fin; exit 1; }
