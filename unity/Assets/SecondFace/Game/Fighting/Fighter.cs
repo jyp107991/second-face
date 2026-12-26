@@ -429,7 +429,7 @@ namespace SecondFace.Game.Fighting
             _weapon.SetActive(true);
             var g = CombatMotion.MainGrip(Held.Model);
             Attach(_weapon.transform, _right.Bone, _right.Centre, _right.Frame * Quaternion.Inverse(Quaternion.LookRotation(Hand.V(g.Across), Hand.V(g.Palm))));
-            InHand = true;
+            InHand = true; _haft = 0f;
         }
 
         /// <summary>The weapon to its holster or sling (A1: out of a fight); a thrown weapon goes in the pack (hidden).</summary>
@@ -440,6 +440,25 @@ namespace SecondFace.Game.Fighting
             if (!_holsters.TryGetValue(Held.Arms, out var h) || h.Bone == null) { _weapon.SetActive(false); return; }
             _weapon.SetActive(true);
             Attach(_weapon.transform, h.Bone, h.Pos, h.Rot);
+        }
+
+        /// <summary>How far up the haft (m, along the weapon's own line) the main hand holds now, from where the weapon's frame has it.</summary>
+        private float _haft;
+
+        /// <summary>A captured blow is held as its actor held it for as much of the pose as its clip makes (<see cref="CombatMotion.CutPalms"/>): the
+        /// main hand goes up the haft as the blow comes in and back as it goes out, the off hand stays where it holds.</summary>
+        private void Haft()
+        {
+            var up = 0f;
+            if (InHand && _w != null && _w.HasOff)
+            {
+                float Of(AnimatorStateInfo s) => Names.TryGetValue(s.shortNameHash, out var n) && CombatMotion.CutPalms(CombatMotion.State(n), Female) is { } p ? (float)p - _w.GripOff.magnitude : 0f;
+                up = Of(_a.GetCurrentAnimatorStateInfo(_full));
+                if (_a.IsInTransition(_full)) up = Mathf.Lerp(up, Of(_a.GetNextAnimatorStateInfo(_full)), _a.GetAnimatorTransitionInfo(_full).normalizedTime);
+                up *= Smooth(_fullW);
+                if (up != _haft) { var t = _weapon.transform; t.position += t.rotation * Vector3.forward * (_haft - up); }
+            }
+            _haft = up;
         }
 
         private static void Attach(Transform t, Transform bone, Vector3 localPos, Quaternion localRot)
@@ -2551,6 +2570,7 @@ namespace SecondFace.Game.Fighting
             float Want(HandsIk mode) =>
                 Mathf.Max(full != null && full.Hands == mode ? Smooth(_fullW) : 0f, carry != null && carry.Hands == mode ? Smooth(_armsW) : 0f);
             var weapon = InHand && _weapon != null && _w != null;
+            Haft();
             var step = _drawnAgain ? 1f : dt / 0.15f;   // (K3) drawn again: each weight at its target
             // a long gun's or a two-handed club's ready hold, made for this body (CombatMotion.ReadyHold): both hands on it
             // (a state that holds is a two-handed weapon's hold: with any other weapon its hands are the clip's)
@@ -2625,7 +2645,7 @@ namespace SecondFace.Game.Fighting
             // what the tests and the gate read: the main grip on the palm, the off hand on its grip
             if (weapon)
             {
-                MainError = (_weapon.transform.position - _right.CentreNow).magnitude;
+                MainError = (_weapon.transform.position + _weapon.transform.rotation * Vector3.forward * _haft - _right.CentreNow).magnitude;
                 if (_offW > 0.98f || _pistolW > 0.98f) OffError = (OffPoint() - _left.CentreNow).magnitude;
                 if (_aimHoldW > 0.98f && _w.HasButt) { var t = _weapon.transform; ButtError = (t.position + t.rotation * _w.Butt - Pocket()).magnitude; }
             }
@@ -2692,7 +2712,7 @@ namespace SecondFace.Game.Fighting
             // (the off hand's wrist, where its IK chain ends, from its palm on grip_off: the palm in the off grip's frame)
             var offPalm = Quaternion.LookRotation(Hand.V(CombatMotion.OffGrip(Held.Model).Across), Hand.V(CombatMotion.OffGrip(Held.Model).Palm)) * _left.PalmFromWrist;
             var goesOn = _laid != null && _laidFrame == Time.frameCount - 1 && _laidOf == Held.Model;
-            var (local, line) = CombatMotion.PlaceHold(hold, T(inv * (sL - sR)), _right.Reach, _left.Arm, T(_w.GripOff), T(offPalm), goesOn ? _laid : null, Time.deltaTime);
+            var (local, line) = CombatMotion.PlaceHold(hold, T(inv * (sL - sR)), _right.Reach, _left.Arm, T(_w.GripOff - Vector3.forward * _haft), T(offPalm), goesOn ? _laid : null, Time.deltaTime);
             _laid = line; _laidFrame = Time.frameCount; _laidOf = Held.Model;
             var grip = sR + frame * Hand.V(local);
             var weapon = frame * Quaternion.Euler(0f, -(float)line.Across, 0f) * Quaternion.Euler((float)line.Pitch, 0f, 0f);

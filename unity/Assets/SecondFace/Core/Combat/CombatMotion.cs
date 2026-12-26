@@ -145,7 +145,7 @@ namespace SecondFace.Core.Combat
     {
         /// <summary>Bump when the states or their clips change: the editor rebuilds the layers (the controller carries
         /// "combat_v&lt;Version&gt;").</summary>
-        public const int Version = 12;   // 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
+        public const int Version = 13;   // 13: batch 4: the long gun's lowering left once the gun is down; a man's hands on the club as his captured man's. 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
         public const string FullLayer = "Combat", ArmsLayer = "CombatArms";
         /// <summary>A one-shot's way back unless its state says otherwise (s).</summary>
         public const float Back = 0.25f;
@@ -324,7 +324,9 @@ namespace SecondFace.Core.Combat
             // he blades into the aim, and a crossfade straight between the ready and the aim turned the planted feet 9.8°
             S("rifle_raise", "rifle_raise_cmu", then: "rifle_aim", from: 0.42f, speed: 1.5f, cut: 0.95f, fade: 0.15f, hands: HandsIk.OffHand, gate: "aim");
             S("rifle_aim", "rifle_aim_cmu", loop: true, fade: 0.2f, hands: HandsIk.OffHand, gate: "aim");
-            S("rifle_lower", "rifle_lower_cmu", then: ToIdle, cut: 0.92f, fade: 0.3f, hands: HandsIk.OffHand, gate: "aim", inPlace: true);
+            // (left once the gun is down: the actor's hands are there at 0.55 of the take, his feet still since 0.3, and the rest is him standing
+            // with his left arm on the side of his trunk, 0.8 s that a reload and hands up waited for: C1 combat:lower 63 of 79, combat:reload 7)
+            S("rifle_lower", "rifle_lower_cmu", then: ToIdle, cut: 0.55f, fade: 0.3f, hands: HandsIk.OffHand, gate: "aim", inPlace: true);
             S("rifle_reload", "reload_rifle_u_built", then: ToIdle, cut: 0.95f, fade: 0.2f, hands: HandsIk.Free, gate: "reload");
             // the pistol: its aim on each sex's own ready's stance (ACCAD Male2_A1, Female1_A01: one take a sex, v4.1), both hands
             // by IK (the shot is a recoil on it)
@@ -783,6 +785,11 @@ namespace SecondFace.Core.Combat
             Arms.Club2 => ClubReady,
             _ => null,
         };
+
+        /// <summary>How far apart a blow's hands hold a two-handed club while its clip plays (m, palm to palm along the haft; null: as the weapon has
+        /// them, 9 cm). The captured man of the men's cut holds his 16.9 to 17.8 cm apart all through it, 17.6 in the middle (CMU 02_07); with the
+        /// off hand drawn up to 9 the left upper arm lay on the chest (C1 strike2:club2, 26 men). The women's cut keeps today's.</summary>
+        public static double? CutPalms(MotionState s, bool female) => !female && s != null && s.ClipFor(false) == "club_cut_m_cmu" ? 0.176 : null;
 
         /// <summary>A woman stands with the two-handed club as the swordsman whose cut she plays stood before his blows (CMU 02_07, 17.80-18.77 s,
         /// medians, mirrored onto the main hand), and crouches in the common hold.</summary>
