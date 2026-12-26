@@ -176,6 +176,7 @@ notebook.close	Close
 notebook.empty	Nothing written here yet.
 notebook.track	Track this
 notebook.untrack	Stop tracking
+notebook.keep	Keep tracking this
 notebook.tracked	Tracked
 notebook.optional	optional
 notebook.day	day {0}

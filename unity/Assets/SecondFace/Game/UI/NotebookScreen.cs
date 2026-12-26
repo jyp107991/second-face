@@ -46,6 +46,8 @@ namespace SecondFace.Game.UI
         public Button JoinButton { get; private set; }
         /// <summary>What came of the last putting together, by its key (null: nothing tried, or it held).</summary>
         public string Answer { get; private set; }
+        /// <summary>The quest the HUD follows: the one the player pinned, else the one the game picked (null on the other tabs).</summary>
+        public string Followed { get; private set; }
         /// <summary>The track button on a quest's page (null elsewhere).</summary>
         public Button TrackButton { get; private set; }
 
@@ -142,6 +144,7 @@ namespace SecondFace.Game.UI
                 "decisions" => Notebook.Decisions(_g),
                 _ => new List<NoteEntry>(),
             };
+            Followed = section == "quests" ? Notebook.Tracked(_g, _quests) : null;
             _list.Clear();
             if (_entries.Count == 0)
             {
@@ -179,7 +182,7 @@ namespace SecondFace.Game.UI
         {
             var parts = new List<string>();
             if (Section == "leads" && Picked.Contains(e.Id)) parts.Add(Strings.Get("notebook.picked"));
-            if (e.Pinned) parts.Add(Strings.Get("notebook.tracked"));
+            if (e.Pinned || (Section == "quests" && e.Id == Followed)) parts.Add(Strings.Get("notebook.tracked"));
             if (!string.IsNullOrEmpty(e.Status)) parts.Add(Strings.Get("notebook." + e.Status));
             if (!string.IsNullOrEmpty(e.Where)) parts.Add(e.Where);
             if (e.Day > 0) parts.Add(Strings.Get("notebook.day", e.Day));
@@ -248,8 +251,9 @@ namespace SecondFace.Game.UI
             {
                 TrackButton = new Button(() => Track(e.Pinned ? null : e.Id)) { name = "track" };
                 TrackButton.AddToClassList("sf-button");
-                if (e.Pinned) TrackButton.AddToClassList("sf-button--quiet");
-                Strings.Bind(TrackButton, e.Pinned ? "notebook.untrack" : "notebook.track");
+                if (e.Pinned || e.Id == Followed) TrackButton.AddToClassList("sf-button--quiet");
+                // (followed because the game picked it: the button keeps it there when others begin)
+                Strings.Bind(TrackButton, e.Pinned ? "notebook.untrack" : e.Id == Followed ? "notebook.keep" : "notebook.track");
                 TrackButton.AddToClassList("sf-notebook__track");
                 _detail.Add(TrackButton);
             }
