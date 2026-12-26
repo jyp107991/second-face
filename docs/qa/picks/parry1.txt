@@ -20,3 +20,7 @@ Rules:
  4. Three men seen parrying twice from the game's camera (every 0.1 s, the parry as it was and P): the blade's arm goes the way it went, the off hand stays up and touches neither the blade nor the body, no jerk
     where the parry begins or ends.
 All four hold: P goes into batch 4 (a generate run builds its tables). One fails: it is out, and the parry stays the named failure it is.
+
+THE PICTURES (run 51995271591, three men parrying twice, 40 pictures each of A and P; read 2026-12-26 19:45Z, before any of the numbers).
+Rule 4 HOLDS. The blade's arm goes the way it went. The off hand stays up before the shoulder where it dropped and hung away from him before; it touches neither the blade nor the body in any of the pictures of the
+block itself, looked at enlarged. From one picture to the next no more changes in P than in A (at most 10.7, 12.0 and 9.7 against 10.7, 12.3 and 9.7).
