@@ -602,7 +602,7 @@ namespace SecondFace.Game.Play
         /// <summary>Into a sneak or out of it (P6.3; the HUD's sneak button, Ctrl, the pad's left stick pressed).</summary>
         public void ToggleSneak()
         {
-            if (Walker != null) Walker.Sneak(!Walker.Sneaking);
+            if (Walker != null) Walker.Sneak(!Walker.Sneaking, Stealth.SneakPace(Game?.Pc?.Sheet));
         }
 
         private readonly Dictionary<string, Interactable> _things = new();

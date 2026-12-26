@@ -26,6 +26,11 @@ namespace SecondFace.Core.World
         public const double NoonLight = 2.5;
         /// <summary>How fast one goes in a sneak, m/s (the captured crouched walk's own pace).</summary>
         public const float SneakSpeed = 0.85f;
+        /// <summary>The same for one who has learnt it (the perk flag <c>fast_sneak</c>): almost a walk's 1.4 m/s, the same steps taken 1.4 times as
+        /// fast (within the crouched walk's own rate cap, <c>Pace.Set</c>).</summary>
+        public const float QuickSneakSpeed = 1.2f;
+        /// <summary>How fast this person goes in a sneak, m/s.</summary>
+        public static float SneakPace(CharacterSheet s) => s != null && Sheet.HasFlag(s, "fast_sneak") ? QuickSneakSpeed : SneakSpeed;
 
         /// <summary>How lit a body is, 0 (dark) to 1 (the noon sun): the key light of the sky (<paramref name="key"/>, its
         /// intensity) unless <paramref name="shaded"/> (under a roof), the sky's ambient light (its luminance, linear) and
