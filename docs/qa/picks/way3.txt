@@ -22,3 +22,5 @@ All hold: WM goes into the batch after. One fails: out. No line is changed after
 THE RECORD, ITS FIRST HALF (WayWatch1, run 52017748654; written 2026-12-26 22:54Z): 40 people, seven held stances each, 42,000 frames of each arm. A: 1,340 jumps of a hand, the furthest 39.2 cm. WM: none; the furthest a hand goes in a
  frame is 2.7 cm. The arms are not frozen: where A had no jump the hands go as far in all as they did (a median of 26.3 cm a stance in both), and the rule had work in 17,611 frames (A 19,606). Nothing is judged by it: rules 1 and 2 are
  read anew on batch 4's own people (runs way3t_1, way3t_2), with the gate (way3_g1 to way3_g8), by read_way3.py.
+ITS SECOND HALF (WayWatch2, run 52017944027; 23:00Z): all 79 now, 82,950 frames of each arm. A: 2,140 jumps in 112 stances, the furthest 40.0 cm. WM: 6 jumps in 5 stances, the furthest 7.1 cm: what the text above says can still happen, where what
+ is left of last frame's turn stands in the body and a new way is chosen.
