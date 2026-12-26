@@ -196,6 +196,7 @@ namespace SecondFace.Core.Combat
             C("surrender_enter_slip_m_built", set: "m"), C("surrender_hold_slip_m_built", set: "m"),
             // combat set v4.4 (staging combat/v4_6, as v4.4 made it): up from each crouched hold on the hold's feet, her duck on her guard's take
             C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
+            C("rise_pistol_m_built", y: RootY.Keep, set: "m"), C("rise_blade_m_built", y: RootY.Keep, set: "m"),   // (each lands its steps on its own weapon's stance)
             C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
             // combat set v4.5 (staging combat/v4_6, as v4.5 made it): the throws from a still stance to a still stance, resolved at the release
             // (resolve_at), and the break from the crouched hold into a run on the hold's feet (its travel applied in the take's frame)
@@ -353,6 +354,8 @@ namespace SecondFace.Core.Combat
             S("cover_leave", "cover_leave_m_built", "cover_leave_f_built", then: ToIdle, cut: 0.3f, fade: 0.15f, gate: "crouch");
             // up from a crouched hold (combat set v4.4): the hold's own actor's rise on its feet, then the standing state
             S("cover_rise", "rise_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_pistol", "rise_pistol_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_blade", "rise_blade_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
             S("cover_rise_long", "rise_long_m_built", "rise_long_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
             // heavy hits (with the procedural directional hit on every hit): shoved from behind; from the front a woman's
             // captured stagger, a man's hand-keyed stopgaps (no man's stagger is captured)
@@ -429,8 +432,9 @@ namespace SecondFace.Core.Combat
 
         /// <summary>The crouch held behind cover (two hands on a long gun or a two-handed club).</summary>
         public static string Cover(Arms a) => a == Arms.Rifle || a == Arms.Club2 ? "cover_hold_long" : "cover_hold";
-        /// <summary>Up out of the crouched hold (combat set v4.4): the hold's own actor's rise, then the standing state.</summary>
-        public static string StandUp(Arms a) => a == Arms.Rifle || a == Arms.Club2 ? "cover_rise_long" : "cover_rise";
+        /// <summary>Up out of the crouched hold (combat set v4.4): the hold's own actor's rise, then the standing state. A man's last two steps
+        /// land on the stance he rises into, so each stance has a rise of its own (one for all left the feet to slide 5 to 20 cm in the crossfade).</summary>
+        public static string StandUp(Arms a) => a == Arms.Rifle || a == Arms.Club2 ? "cover_rise_long" : a == Arms.Pistol ? "cover_rise_pistol" : a == Arms.Melee ? "cover_rise_blade" : "cover_rise";
 
         /// <summary>The aim hold (null: a melee weapon or fists: the guard is the aim).</summary>
         public static string Aim(Arms a) => a == Arms.Rifle ? "rifle_aim" : a == Arms.Pistol ? "pistol_aim" : null;

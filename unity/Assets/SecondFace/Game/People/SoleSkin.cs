@@ -5,6 +5,7 @@ using System.Text;
 using Unity.Burst;
 using Unity.Collections;
 using Unity.Jobs;
+using SecondFace.Core.Npc;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -55,6 +56,7 @@ namespace SecondFace.Game.People
             public float3[] Pos;
             public int4[] Slot;
             public float4[] W;
+            public Vector3[][] Bear;   // (V2) SolePoints: the left foot's, its toes', the right foot's, its toes', each in its bone's frame
         }
 
         private static readonly Dictionary<TextAsset, Set> Cache = new();
@@ -72,6 +74,10 @@ namespace SecondFace.Game.People
         public string WhyNot { get; private set; }
         public int Count => _set?.Pos.Length ?? 0;
         public string Content => _set?.Content;
+        /// <summary>(V2, ruled 2026-12-22) The points of a foot's skin that can bear it (<see cref="SolePoints"/>), the foot's own in the
+        /// foot bone's frame and the toes' in the toes'; null when the body's soles are not used or a bone is missing.</summary>
+        public Vector3[] FootL => Bear(0); public Vector3[] ToesL => Bear(1); public Vector3[] FootR => Bear(2); public Vector3[] ToesR => Bear(3);
+        private Vector3[] Bear(int i) => Ready && _set.Bear != null ? _set.Bear[i] : null;
 
         private void Awake() => Bind();
         private void OnDestroy() => Release();
@@ -110,6 +116,32 @@ namespace SecondFace.Game.People
                 slot[i] = t;
             }
             _set = s; _slot = slot;
+            s.Bear ??= Bearing(s, slot, GetComponentInChildren<Animator>(true));
+        }
+
+        // (V2) once a foot file, as it is loaded: each vertex goes with the bone that moves it most (its first weight)
+        private static Vector3[][] Bearing(Set s, Transform[] slot, Animator a)
+        {
+            if (a == null || !a.isHuman) return null;
+            var at = new float[3 * s.Pos.Length]; var o = new Vector3[4][];
+            for (var i = 0; i < s.Pos.Length; i++) { at[3 * i] = s.Pos[i].x; at[3 * i + 1] = s.Pos[i].y; at[3 * i + 2] = s.Pos[i].z; }
+            for (var side = 0; side < 2; side++)
+            {
+                int Slot(HumanBodyBones b) { var t = a.GetBoneTransform(b); return t == null ? -1 : System.Array.IndexOf(slot, t); }
+                int foot = Slot(side == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot), toes = Slot(side == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes),
+                    calf = Slot(side == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
+                if (foot < 0 || toes < 0 || calf < 0) return null;
+                var up = math.inverse(s.SlotBind[calf]).c3 - math.inverse(s.SlotBind[foot]).c3; var (axis, sign) = SolePoints.Up(up.x, up.y, up.z);
+                for (var k = 0; k < 2; k++)
+                {
+                    var bone = k == 0 ? foot : toes; var part = new List<int>();
+                    for (var i = side == 0 ? 0 : s.NL; i < (side == 0 ? s.NL : s.Pos.Length); i++) if (s.Slot[i].x == bone) part.Add(i);
+                    var ix = SolePoints.Bearing(at, part, axis, sign); if (ix.Length == 0) return null;
+                    var p = o[2 * side + k] = new Vector3[ix.Length];
+                    for (var i = 0; i < ix.Length; i++) p[i] = math.transform(s.SlotBind[bone], s.Pos[ix[i]]);
+                }
+            }
+            return o;
         }
 
         private void Tell(string why)
