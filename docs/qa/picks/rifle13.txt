@@ -1,0 +1,33 @@
+RIFLE PICK 13, REGISTERED BEFORE ITS LAUNCH AND BEFORE PICK 12's LAST THREE JOBS (1, 4, 5) WERE READ (2026-12-26, ~05:15Z)
+
+Why. Pick 12 (rifle11_12.txt), read on 49 people (jobs 2, 3, 6, 7, 8): S closes 60 and opens none, the aim's hips (UN) close 44 and
+open none, L opens 10 F1 of the crouch (out by P1), and the ready's turn T, with s, closes 205 and opens 7 (C1 5, Kb 1, F4 1: out by
+P4). T stays out as it was. None of the seven is in a state that stands on the ready's feet:
+ 1. combat:crouch:rifle, three women. One C1 (0.45 -> 1.70 cm, the off forearm in the thigh): the hip line's correction (2.09 degrees
+    on 64 of the 79) is the loss measured on the READY's clip; under a crouch's trunk, bent well forward, it carries the chest and the
+    gun held on it about 1.1 cm to the side over thighs that stay where they are (the men's small contacts on the other side, 0.2-0.5
+    cm, all go to 0 in the same arm: one shift). One Kb (one moment, 149.7 against 148) and one F4 (3 % of frames over 10 cm/s): the
+    feet are turned in the crouch and not in the ready, so they step another way into it.
+ 2. combat:dodge:rifle_from_aim, four men (0.7-2.4 cm; men fail there in A too, 13 of the first 40, up to 3.0). The slip's clip takes the
+    gun away with the main hand, 33 degrees in 0.07 s (45 with the turn), and the off hand, let go over 0.15 s, goes on being put on
+    the leaving gun: its upper arm crosses the chest for three or four frames.
+Mends. h: the turn is laid only on the states the clips' actor plays on the ready's feet (LongGunStance.OnTheReadysFeet: the ready, the
+raise, aim and lower, the reload, hands up, the long gun's two front hits), over the standing feet; kneels, slips, ducks, throws and
+get-ups are as in A; between the two it comes and goes at the actor's own rate, 54 degrees a second at most. It was laid on every
+state so that no hand-over turned the body; the hand-over is now a turn a man makes. r: in a slip a long gun's off hand lets go
+where it last held the gun, on the chest (Fighter._letGo).
+
+Arms: A (today); PS (m, e, g, n with p and s: exactly what pick 12 has passed so far, never run together); PST (PS + t + h); PSTR (PST
++ r); A2. Ten people a job, eight jobs, and TheFightsFeetThirteen (A, PS, PSTR, A2). A cell is (person, state, measure) with a pass or
+a fail, read against A of its own job.
+ Q0 Twins as R-1 has them. A job whose A and A2 differ in a state before the fall, or in pass and fail anywhere, is not read.
+ Q1 p and s land together when both have passed their lines of pick 12 over all 79 (P2, P3), PS closes at least 95 % of the cells that
+    S or UN closed there, opens none, and TheFightsFeet's share of fast planted frames is at most 0.5 points over A's in each line.
+ Q2 T lands with h on P4's own lines, unchanged: PST closes at least 230 cells; opens none of C1, WG1, WG2, F1, F2, Kb, K1, in any
+    state; closes at least fifty times what it opens of the others, each named with its cause; the raise's shoulder peak: median at
+    most 1.10 of A's, nobody over 1.20.
+ Q3 r lands with it when PSTR closes C1 cells of the dodge from the aim against PST and opens nothing against PST in any state.
+ Q4 The last trial of T before batch 3 lands. Missing a line, batch 3 goes with p and s alone (or without them, by Q1) and T waits for a
+    trace of what is left. No other lines afterwards.
+ Told with it, whatever comes: the feet test's lines of PSTR (pick 12: a woman's long gun 5.9 -> 7.6 % of planted frames over 10 cm/s,
+ a man's 7.9 -> 6.9); how fast the shoulders turn going down into the crouch and into the throw (rS), PST against A.

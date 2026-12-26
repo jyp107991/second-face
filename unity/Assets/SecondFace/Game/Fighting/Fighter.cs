@@ -1318,6 +1318,7 @@ namespace SecondFace.Game.Fighting
         /// <summary>The turn of the whole pose behind a long gun this frame (<see cref="LongGunStance"/>; degrees about up, + clockwise from
         /// above), and of the hip joints' line under the held chest.</summary>
         public float StandYaw { get; private set; }
+        private float _standTurn = float.NaN;   // (last frame's, before the layer's weight; none: the stance was not there)
         public float StandHips { get; private set; }
         /// <summary>The share of <see cref="StandYaw"/> the feet take (degrees), and how far the hips came down for the legs' reach (m).</summary>
         public float StandFeet { get; private set; }
@@ -1341,6 +1342,7 @@ namespace SecondFace.Game.Fighting
                 _clipUnder = new Vector2(Flat(_footL.position - _hips.position).magnitude, Flat(_footR.position - _hips.position).magnitude);
             if (RecordAnimatorKnees) { AnimatorKnees = _clipKnees; AnimatorKneesFrame = Time.frameCount; }
             TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; TurnThighs = 0f; StandYaw = StandHips = StandLate = StandFeet = StandDrop = 0f;
+            var turned = _standTurn; _standTurn = float.NaN;
             if (!BonesWritten) return;   // (H5: no pose written this frame to turn)
             if (!Ready || _a == null || !_a.enabled || _hips == null || Set == null || _skel == null || _full < 0) return;
             var w = Smooth(_fullW);
@@ -1358,6 +1360,8 @@ namespace SecondFace.Game.Fighting
                 if (Mathf.Abs(late) > 0.001f) own = Mathf.Lerp(own, OwnHips(_a.GetNextAnimatorStateInfo(_full)), k);
                 hips = Quaternion.Slerp(hips, hn, k); tl = Quaternion.Slerp(tl, ln, k); tr = Quaternion.Slerp(tr, rn, k); shift = Vector3.Lerp(shift, sn, k);
             }
+            // (at the rate its actor brings his hips back to the ready: a state that does not stand on the ready's feet is entered in 0.06-0.25 s)
+            if (!LongGunStance.TurnsEveryState) { if (!float.IsNaN(turned)) yaw = Mathf.MoveTowards(turned, yaw, (float)LongGunStance.BackToReady * Time.deltaTime * Rate); _standTurn = yaw; }
             hips = Quaternion.Slerp(Quaternion.identity, hips, w); tl = Quaternion.Slerp(Quaternion.identity, tl, w); tr = Quaternion.Slerp(Quaternion.identity, tr, w); shift *= w;
             var root = _a.transform;
             var rr = root.rotation; var ir = Quaternion.Inverse(rr);
@@ -2451,6 +2455,10 @@ namespace SecondFace.Game.Fighting
         /// main hand as it ends up).</summary>
         private readonly HeldArm[] _req = new HeldArm[4];
         private float _offReqW; private Vector3? _offReqPole;
+        /// <summary>TEMP (pick 13): the off hand let go of a long gun follows it as it leaves, as today.</summary>
+        public static bool LetsGoAsToday = true;
+        // where a long gun's off hand held it when it was last whole on it (its palm's centre and frame, on the chest), and whether it is letting go of it there
+        private Vector3 _heldOff; private Quaternion _heldOffPalm = Quaternion.identity; private int _heldOffAt = -9; private bool _letGo;
         private readonly System.Diagnostics.Stopwatch _packWatch = new();
 
         private void Req(int slot, float w, Vector3 centre, Quaternion palm, Vector3? pole)
@@ -2496,6 +2504,9 @@ namespace SecondFace.Game.Fighting
                 _offReqW = _offW * (1f - _pistolW);
                 if (_holdW > 0.5f && _left.Ready) _offReqPole = _left.Upper.position + Vector3.down * 0.3f - RightAx * 0.12f;
             }
+            // (a slip's clip takes the gun away with the main hand, 33-45 degrees in the 0.07 s of its fade; the off hand, let go over 0.15 s, went after it
+            // across the trunk, its upper arm 0.5-3.1 cm in the chest, 7 of 30 men out of the aim. A hand that lets go stays where it held)
+            _letGo = !LetsGoAsToday && Held.Arms == Arms.Rifle && full != null && full.Gate == "dodge" && _chest != null && _offReqW > 0f && (_letGo || _heldOffAt == Time.frameCount - 1);
             if (_clear != null)
             {
                 _clear.HoldClear();
@@ -2508,7 +2519,12 @@ namespace SecondFace.Game.Fighting
                     var (pos, rot) = hand.BoneFor(_req[i].Centre, _req[i].Palm);
                     _clear.HoldArm(i, _req[i].W, pos, rot, _req[i].Pole, crouch);
                 }
-                if (_offReqW > 1e-4f && _right.Ready && _left.Ready)
+                if (_letGo && _offReqW > 1e-4f && _left.Ready)
+                {
+                    var (pos, rot) = _left.BoneFor(_chest.TransformPoint(_heldOff), _chest.rotation * _heldOffPalm);
+                    _clear.HoldArm(4, _offReqW, pos, rot, _offReqPole, crouch);
+                }
+                else if (_offReqW > 1e-4f && _right.Ready && _left.Ready)
                 {
                     var (at, turn) = InMain(); var g = CombatMotion.OffGrip(Held.Model);
                     _clear.HoldOffOnMain(4, _offReqW, at, turn,
@@ -2551,6 +2567,7 @@ namespace SecondFace.Game.Fighting
             {
                 MainError = (_weapon.transform.position - _right.CentreNow).magnitude;
                 if (_offW > 0.98f || _pistolW > 0.98f) OffError = (OffPoint() - _left.CentreNow).magnitude;
+                if (_offW > 0.98f && Held.Arms == Arms.Rifle && _chest != null && _left.Ready) { _heldOff = _chest.InverseTransformPoint(_left.CentreNow); _heldOffPalm = Quaternion.Inverse(_chest.rotation) * _left.FrameNow; _heldOffAt = Time.frameCount; }
                 if (_aimHoldW > 0.98f && _w.HasButt) { var t = _weapon.transform; ButtError = (t.position + t.rotation * _w.Butt - Pocket()).magnitude; }
             }
         }
@@ -2585,6 +2602,7 @@ namespace SecondFace.Game.Fighting
             // in the ready hold the elbow bends down and out (the stopgap's own arm is straight: its bend says nothing)
             Vector3? pole = null;
             if (hold > 0.5f && _left.Ready) pole = _left.Upper.position + Vector3.down * 0.3f - RightAx * 0.12f;
+            if (_letGo && _chest != null) { centre = _chest.TransformPoint(_heldOff); palm = _chest.rotation * _heldOffPalm; }
             _left.Reach_(centre, palm, w, pole);
         }
 

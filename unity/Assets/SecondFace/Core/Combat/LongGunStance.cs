@@ -47,6 +47,9 @@ namespace SecondFace.Core.Combat
 
         /// <summary>TEMP (pick 8): the family without the ready's turn: the hold on the clip's shoulders, the long gun's own hits and their entry.</summary>
         public static bool NoTurn = true;
+        /// <summary>TEMP (pick 13): the turn laid on every state's clip too, as pick 12 had it; false: only where the body stands on the ready's feet
+        /// (<see cref="OnTheReadysFeet"/>), over them, and it comes and goes at the actor's own rate (<see cref="BackToReady"/>).</summary>
+        public static bool TurnsEveryState = true;
         public static bool Holds(Arms arms) => arms == Arms.Rifle && !Off && (!NoTurn || HipsOfTheMen);
 
         /// <summary>The states the clips' actor plays without moving his feet from the ready's places: ready, raise, aim, lower, reload, hands up,
@@ -93,6 +96,9 @@ namespace SecondFace.Core.Combat
         {
             yaw = hips = feet = 0.0;
             if (s == null) return;
+            // (the turn and the hips' loss are the ready clip's own, measured on it. Laid on a kneel, bent well forward, the 2.1 degrees of the hips carried the
+            // chest and the gun about 1.1 cm across the thighs, and the feet, turned there and not in the ready, had another way to step)
+            if (!TurnsEveryState && !OnTheReadysFeet(s)) return;
             var ready = s.Name == "rifle_aim" ? 0.0 : s.Name == "rifle_raise" ? 1.0 - Unwound(s, t) : s.Name == "rifle_lower" ? Through(s, t) : 1.0;
             var up = s.Gate != "rise" ? 1.0 : s.Loop ? 0.0 : Through(s, t);
             var aim = AimOnLine + AimBlades.Of("rifle_aim", female);
@@ -107,6 +113,6 @@ namespace SecondFace.Core.Combat
 
         /// <summary>The turn on the way a state's clip carries the body (its root's path, <see cref="AppliedSteps"/>): the pose's own, so that the
         /// feet travel the way they point: as far as the feet turn. None for a get-up, whose way is the lying body's.</summary>
-        public static double Path(Arms arms, MotionState s) => Holds(arms) && !NoTurn && s != null && s.Gate != "rise" && !OnTheReadysFeet(s) ? Ready : 0.0;
+        public static double Path(Arms arms, MotionState s) => Holds(arms) && !NoTurn && TurnsEveryState && s != null && s.Gate != "rise" && !OnTheReadysFeet(s) ? Ready : 0.0;
     }
 }
