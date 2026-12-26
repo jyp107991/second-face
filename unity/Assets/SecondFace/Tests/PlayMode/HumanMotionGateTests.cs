@@ -568,7 +568,7 @@ namespace SecondFace.Tests
 
         /// <summary>TEMP, never to land: the gate over one man and two beside him, his jacket's points as it files them in the log (SLEEVE).</summary>
         [UnityTest, Timeout(3600000)]
-        public IEnumerator SleeveInTheGate() => Fixed(Gate(new[] { "cap_Police_Male_03n", "cap_Police_Male_04n", "cap_Police_Male_05n" }, "sleeve_gate", captures: false, assert: false));
+        public IEnumerator SleeveInTheGate() => Fixed(Gate(new[] { "cap_Police_Male_01n", "cap_Police_Male_03n", "cap_Police_Male_04n", "cap_Police_Male_05n", "cap_Security_Male_01n", "Construction_Female_01", "Construction_Male_02", "Construction_Male_03", "Construction_Male_05", "Construction_Male_06" }, "sleeve_gate", captures: false, assert: false));
 
         /// <summary>The gate over the people named in GATE_PEOPLE (a comma list), for a look at a few of the whole cast's
         /// failures without its 35 minutes: written as test-results/motion_gate_pick.*, never a verdict (only the quick set's

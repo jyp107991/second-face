@@ -933,7 +933,7 @@ namespace SecondFace.Tests
                     {
                         var loc = _root.InverseTransformPoint(p); var o = new System.Text.StringBuilder();
                         foreach (var (a1, b1, sp1) in segs) { var d1 = DistSeg(p, a1, b1); if (d1 < 0.16f) { var ab1 = b1 - a1; o.Append(System.FormattableString.Invariant($" {sp1} {d1 * 100f:0.0} at {Vector3.Dot(p - a1, ab1) / Mathf.Max(ab1.sqrMagnitude, 1e-8f):0.00}")); } }
-                        Debug.Log(System.FormattableString.Invariant($"SLEEVE {Person} bomber {i} at {loc.x:0.000} {loc.y:0.000} {loc.z:0.000}: filed {larm.Contains(i)}, {part} along {along:0.000} off {best * 100f:0.0};{o}; root {_root.position} {_root.rotation.eulerAngles}, animator init {_a.isInitialized}, renderer {r.transform.localPosition} {r.transform.localRotation.eulerAngles} of {lv.Length}"));
+                        Debug.Log(System.FormattableString.Invariant($"SLEEVE {Person} bomber {i} at {loc.x:0.000} {loc.y:0.000} {loc.z:0.000}: filed {larm.Contains(i)}, {part} along {along:0.000} off {best * 100f:0.0};{o}; arm {_root.InverseTransformPoint(segs.First(q => q.Item3 == Part.UpperArmL).Item1):F4} {_root.InverseTransformPoint(segs.First(q => q.Item3 == Part.UpperArmL).Item2):F4}; root {_root.position} {_root.rotation.eulerAngles}, animator init {_a.isInitialized}, renderer {r.transform.localPosition} {r.transform.localRotation.eulerAngles} of {lv.Length}"));
                     }
                 }
                 var lt = new List<int>();

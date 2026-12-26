@@ -22,6 +22,44 @@ namespace SecondFace.Tests
     {
         private const BindingFlags Any = BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Instance;
 
+        /// <summary>One man and his two neighbours at several places in the row, each made and calibrated as the gate does it: what is filed as the
+        /// arm at each place, and where his points and his arms' bones lie in his own frame there (SLEEVEAT in the log).</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator WhatTheGateFilesByWhereHeStands()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/SecondFace/People/Locomotion.controller");
+            if (cat == null || controller == null) { Assert.Ignore("the cast's prefabs or the locomotion controller are not built"); yield break; }
+            yield return BootTests.Clear();
+            var ci = System.Globalization.CultureInfo.InvariantCulture;
+            foreach (var id in new[] { "cap_Police_Male_04n", "cap_Police_Male_03n", "Female_Adult_08" })
+                foreach (var x in new[] { 0f, 3.5f, 17.5f, -3.5f, -17.5f, -31.5f, 0f, -17.5f })
+                {
+                    var go = Object.Instantiate(cat.Get(id), new Vector3(x, 0f, 0f), Quaternion.identity); go.name = "gate_" + id;
+                    var p = RbPeople.Of(id);
+                    RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                    var a = go.GetComponentInChildren<Animator>();
+                    PeopleService.Animate(a, controller, id, p?.Male ?? true);
+                    a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    var probe = a.gameObject.AddComponent<MotionProbe>(); probe.Person = id + "@" + x.ToString("0.0", ci);
+                    var ok = probe.Calibrate();
+                    var line = new System.Text.StringBuilder($"SLEEVEAT {probe.Person} ok {ok} {probe.Error}");
+                    foreach (var s in (IEnumerable)typeof(MotionProbe).GetField("_surfs", Any).GetValue(probe))
+                    {
+                        var arm = (int[])s.GetType().GetField("Arm", Any).GetValue(s); var h = 17; foreach (var i in arm) h = unchecked(h * 31 + i);
+                        line.Append($" | {(string)s.GetType().GetField("Name", Any).GetValue(s)} {arm.Length} {h:x8}");
+                    }
+                    Debug.Log(line.ToString());
+                    Object.Destroy(go);
+                    yield return null;
+                }
+#else
+            yield break;
+#endif
+        }
+
         [UnityTest, Timeout(3600000)]
         public IEnumerator WhatTheGateFilesAsTheArm()
         {
