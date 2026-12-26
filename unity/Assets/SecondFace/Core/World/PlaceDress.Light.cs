@@ -116,6 +116,11 @@ namespace SecondFace.Core.World
             return kept;
         }
 
+        /// <summary>How far a lamp so far off lights the ground about a spot, 0 to 1: the near light gives way to it (the lamps are laid over the
+        /// picture and would brighten it with everything else: <see cref="LampGain"/>).</summary>
+        public static float Beside(float r, float a, float dx, float dz) =>
+            Math.Clamp(1.5f * a * (1f - (float)Math.Sqrt(dx * dx + dz * dz) / (r + 8f)), 0f, 1f);
+
         /// <summary>The lamps before one that count most where it shines (−1: none).</summary>
         public static void Known(IReadOnlyList<LampLight> all, int k, int[] others)
         {

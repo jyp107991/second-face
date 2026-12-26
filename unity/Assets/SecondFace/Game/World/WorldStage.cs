@@ -53,6 +53,7 @@ namespace SecondFace.Game.World
             if (sun != null) sun.shadows = LightShadows.Soft;
             Sky = skyGo.AddComponent<SkyController>();
             Sky.Sun = sun; Sky.Clock = Clock; Sky.World = World; Sky.Profile = Assets.Sky;   // (the weather is the regions' own; it was held clear from the first walkabout on, so no rain, dust or snow ever fell)
+            skyGo.AddComponent<NearLight>().Sky = Sky;   // (what is seen round the player on a dark night)
 
             if (Camera == null) Camera = Camera.main;
             Camera.orthographic = false; Camera.fieldOfView = 28f; Camera.nearClipPlane = 0.3f; Camera.farClipPlane = 3000f;

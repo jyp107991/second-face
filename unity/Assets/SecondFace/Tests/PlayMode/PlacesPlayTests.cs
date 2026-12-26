@@ -229,7 +229,7 @@ namespace SecondFace.Tests
                     if (!ruins) views.Add(("heart", heart, 55f, 30f, OrbitRig.MaxDistance));
                     // (the farthest and steepest the player can look: no terrain through the place's ground)
                     if (mapId is "shale" or "rc_fourways" or "orchard" or "nw_sawtown") views.Add(("far", heart, 62f, 30f, OrbitRig.MaxDistance));
-                    foreach (var (hour, name) in ruins ? new[] { (12.0, "noon") } : new[] { (12.0, "noon"), (22.5, "night") })
+                    foreach (var (hour, name) in ruins && !id.EndsWith("_04") ? new[] { (12.0, "noon") } : new[] { (12.0, "noon"), (22.5, "night") })
                     {
                         clock.SetHour(hour); sky.Apply();
                         foreach (var v in views)
