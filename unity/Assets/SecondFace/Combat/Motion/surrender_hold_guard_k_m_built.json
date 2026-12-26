@@ -1,0 +1,248 @@
+{
+ "name": "surrender_hold_guard_k_m_built",
+ "src": "KYO B0367_S01_E02_T01",
+ "loop": true,
+ "speed": 0.0,
+ "root": false,
+ "hip": 0.828,
+ "fps": 30,
+ "frames": 61,
+ "src_fps": 200.0,
+ "sex": "m",
+ "sex_source": "the dataset's own subject table (Sci Data 2021, doi 10.1038/s41597-021-00801-5)",
+ "set": "m",
+ "licence": "Szczesna, Blaszczyszyn, Pawlyta: Kyokushin karate motion capture, figshare 12315629 (doi 10.6084/m9.figshare.12315629), CC0",
+ "source": "https://doi.org/10.6084/m9.figshare.12315629 (2017-01-31-B0367-S01-E02-T01.c3d, by kyo2bvh.py)",
+ "state": "S20",
+ "gate": "yield",
+ "kind": "hands up, open, palms forward, held, on his guard's stance (a man; built on guard_k_m_built's own rows)",
+ "weapon": "any",
+ "two_hands": false,
+ "source_kind": "built",
+ "authoring": "built on capture KYO B0367_S01_E02_T01 (feet planted; hands up by IK; feet planted (after the stance was lengthened))",
+ "evidence": [
+  "design"
+ ],
+ "range": [
+  1.2,
+  2.2
+ ],
+ "facing": "mean",
+ "travel_m": [
+  0.0,
+  0.0
+ ],
+ "root_note": "in place",
+ "closed": false,
+ "flips_repaired": {
+  "RightForeArm": [
+   [
+    856,
+    860
+   ],
+   [
+    862,
+    866
+   ]
+  ]
+ },
+ "resolved": false,
+ "floor_shift_m": 0.0,
+ "mirrored": false,
+ "humanoid": {
+  "mapping": {
+   "Hips": "Hips",
+   "Spine": "Spine",
+   "Chest": "Chest",
+   "UpperChest": "UpperChest",
+   "Neck": "Neck",
+   "Head": "Head",
+   "LeftShoulder": "LeftShoulder",
+   "LeftUpperArm": "LeftUpperArm",
+   "LeftLowerArm": "LeftLowerArm",
+   "LeftHand": "LeftHand",
+   "LeftUpperLeg": "LeftUpperLeg",
+   "LeftLowerLeg": "LeftLowerLeg",
+   "LeftFoot": "LeftFoot",
+   "LeftToes": "LeftToes",
+   "RightShoulder": "RightShoulder",
+   "RightUpperArm": "RightUpperArm",
+   "RightLowerArm": "RightLowerArm",
+   "RightHand": "RightHand",
+   "RightUpperLeg": "RightUpperLeg",
+   "RightLowerLeg": "RightLowerLeg",
+   "RightFoot": "RightFoot",
+   "RightToes": "RightToes"
+  },
+  "inbetween": [],
+  "rule": "explicit: each Humanoid bone is the bone of its own name (LeftHand/RightHand are the hands); every other bone is in-between (the wrist twist bones, Neck2, the hip joints, 100STYLE's Chest3), held at its rest under convention D (docs/MOTION_ROOT_CAUSE.md \u00a77, motion v6.1)"
+ },
+ "stature_est_m": 1.667,
+ "root_basis": "take",
+ "chain": "guard_k",
+ "frame": {
+  "yaw_deg": 189.556,
+  "origin_m": [
+   -0.1588,
+   0.3019
+  ],
+  "ref": "guard_k_m_built",
+  "note": "origin: guard_k_m_built's first-key centre of mass on the ground; +Z: the cross's own line turned 17 deg toward the line from the root to the fist (its wrist within 15 cm of straight ahead)",
+  "front": {
+   "by": "blow",
+   "turn_deg": 17,
+   "of": "fist_onetwo_m_kyo's cross"
+  }
+ },
+ "plant_record": {
+  "stances": {
+   "Left": [
+    [
+     0,
+     60
+    ]
+   ],
+   "Right": [
+    [
+     0,
+     60
+    ]
+   ]
+  },
+  "held_keys": 122,
+  "max_shift_cm": 0.0,
+  "out_of_reach_keys": 0,
+  "foot_pitched_keys": 0,
+  "foot_pitched_max_deg": 0.0,
+  "pivots": {
+   "Left": {
+    "0-60": {
+     "u": 0.8,
+     "reach_cm": 0.0
+    }
+   },
+   "Right": {
+    "0-60": {
+     "u": 1.0,
+     "reach_cm": 0.0
+    }
+   }
+  },
+  "second_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      60
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      60
+     ]
+    ]
+   },
+   "held_keys": 122,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-60": {
+      "u": 0.8,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-60": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  },
+  "third_pass": {
+   "stances": {
+    "Left": [
+     [
+      0,
+      60
+     ]
+    ],
+    "Right": [
+     [
+      0,
+      60
+     ]
+    ]
+   },
+   "held_keys": 122,
+   "max_shift_cm": 0.0,
+   "out_of_reach_keys": 0,
+   "foot_pitched_keys": 0,
+   "foot_pitched_max_deg": 0.0,
+   "pivots": {
+    "Left": {
+     "0-60": {
+      "u": 0.8,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    },
+    "Right": {
+     "0-60": {
+      "u": 1.0,
+      "reach_cm": 0.0,
+      "from_capture": true
+     }
+    }
+   }
+  }
+ },
+ "ik_record": {
+  "hands": "up, open, palms forward",
+  "enter_s": null,
+  "beyond_reach_cm_max": 0.0
+ },
+ "collar": {
+  "db": "kyo",
+  "set": "m",
+  "R": [
+   -12.8,
+   -0.7
+  ],
+  "mirrored": false,
+  "flags": {
+   "L0": true,
+   "anchor": true,
+   "rhythm": true
+  },
+  "subject": "B0367",
+  "take": "B0367_S01_E02_T01.bvh",
+  "S": {
+   "Left": [
+    -5.506,
+    -3.286
+   ],
+   "Right": [
+    -6.945,
+    -1.508
+   ]
+  },
+  "offset": {
+   "Left": [
+    -7.294,
+    2.586
+   ],
+   "Right": [
+    -5.855,
+    0.808
+   ]
+  },
+  "anchor_applied": true
+ }
+}

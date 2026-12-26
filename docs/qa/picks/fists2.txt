@@ -1,0 +1,24 @@
+THE MEN'S CAPTURED PUNCHES, READ AGAIN ON BATCH 3'S FEET (registered 2026-12-26, before any run)
+
+What is tried: form 1, unchanged since pick 31 (the guard guard_k_m_built, the one-two fist_onetwo_m_kyo, the hands up on that guard; one karate
+fighter, figshare 12315629, CC0). Not a third form: the ruling of 12-23 was to read it again once the landing of a carried foot was mended.
+Why it failed then (54 men, against the feet of main): strike:unarmed went from 108 failing cells to 6, and 122 cells opened elsewhere: strike F1 6,
+yield F4 10, crouch F4 4, up out of cover F3w 48, the guard after a rise F4 54.
+What the landing trace of 12-24 shows of it (run 51240366322, six men, every frame): through the crossfade out of cover into the guard the standing
+left foot turned flat on the ground at 160 degrees a second for 15 frames, its heel sliding at 50 cm/s, while the right was carried; then it stepped.
+In the crouch the right foot turned at 31-45 degrees a second on its whole sole, its heel at 8-13 cm/s. Batch 3 has the mend for the first of these
+(Fighter.Heading, a planted foot keeps its heading through a crossfade and turns in the air), written for the rifle's ready; the punches never had it.
+
+Arms: A = batch 3 as it stands with today's fists (branch wip/pick-fists2a), B = the same with form 1 (wip/pick-fists2). The 54 men, 27 to a job, the
+whole gate and after it four states the gate does not play (three hits bare-handed, the guard after a rise), on the limits of the same kind of state.
+
+Rules, B against A, man by man:
+ 1. strike:unarmed A1 and A2: at least 100 of the 108 close.
+ 2. No everyday cell opens. In the gate's fight states no measure of a state opens for more than 2 of the 54 men, and not more than 10 cells in all.
+ 3. The guard after a rise (not in the gate): F4 fails for no more than 5 of the 54.
+ 4. The pictures (Business_Male_01, the tallest, the shortest; guard, jab, cross, hands up) show a man who stands and strikes as men do; judged before the
+    counts are called a pass.
+All four hold: the set lands with the batch after next, its opened cells waived by name. 1 holds and 2 or 3 fails: the cells that opened are traced to
+their cause in the feet; the clips are not touched, and no other take is tried. 1 fails: out for good, and main's men keep today's fists until better
+captures exist.
+Limits, measures and the probe are the gate's own; nothing here writes a verdict.
