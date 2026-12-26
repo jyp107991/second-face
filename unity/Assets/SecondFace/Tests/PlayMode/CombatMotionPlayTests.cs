@@ -13,6 +13,9 @@ using SecondFace.Game.People;
 using SecondFace.Game.Play;
 using SecondFace.Game.World;
 using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Experimental.Animations;
+using UnityEngine.Playables;
 using UnityEngine.TestTools;
 #if UNITY_EDITOR
 using UnityEditor;
@@ -738,6 +741,151 @@ namespace SecondFace.Tests
                 }
             SecondFace.Game.Fighting.Fighter.RecordAnimatorKnees = false;
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+        }
+
+        /// <summary>Over the Animator's own output, the hips at no number.</summary>
+        private struct NoPose : IAnimationJob
+        {
+            public TransformStreamHandle Hips;
+            public void ProcessRootMotion(AnimationStream stream) { }
+            public void ProcessAnimation(AnimationStream stream) => Hips.SetLocalPosition(stream, new Vector3(float.NaN, float.NaN, float.NaN));
+        }
+
+        /// <summary>The bones of a person that stand at no number, the first of them with where they stand in their own terms and in the world (null: none).</summary>
+        private static string NoNumber(Animator a)
+        {
+            static bool Is(Vector3 p) { var s = p.x + p.y + p.z; return !float.IsNaN(s) && !float.IsInfinity(s); }
+            static bool Turn(Quaternion r) { var s = r.x + r.y + r.z + r.w; return !float.IsNaN(s) && !float.IsInfinity(s); }
+            var bones = System.Enum.GetValues(typeof(HumanBodyBones)).Cast<HumanBodyBones>().Where(b => b != HumanBodyBones.LastBone).Select(b => (b, t: a.GetBoneTransform(b))).Where(x => x.t != null).ToList();
+            var own = bones.Where(x => !Is(x.t.localPosition) || !Turn(x.t.localRotation)).ToList(); var none = own.Concat(bones.Where(x => !own.Contains(x) && !Is(x.t.position))).ToList();
+            return none.Count == 0 ? null : $"{none.Count} of {bones.Count} bones at no number, {own.Count} of them in their own terms: "
+                + string.Join("; ", none.Take(3).Select(x => $"{x.b} at {x.t.localPosition}, turned {x.t.localRotation}, in the world {x.t.position} (under {x.t.parent.name} at {x.t.parent.localPosition})"));
+        }
+
+        /// <summary>A frame the Animator hands over with its hips at no number is not drawn so, nothing is solved from it, and the body is as last
+        /// drawn, every bone of it, until the next one comes (<see cref="Fighter.LostPoses"/>: a fight that took a body just stopped from a walk
+        /// had such frames).</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator APoseThatIsNoneIsNeitherDrawnNorSolvedFrom()
+        {
+            yield return Arena();
+            // (the engine takes the bounds of the body as the Animator hands it over, before any script can put it right, and says so: that one
+            // message, in the planted frames alone. How often it does is its own affair, so it is counted here and not expected by number;
+            // every other word against the game, and this one at any other time, fails the test)
+            const string bounds = "Invalid worldAABB. Object is too large or too far away from the origin.";
+            var refused = new List<string>(); var planted = new HashSet<int>(); var said = 0; var bake = new Mesh();
+            void Heard(string s, string trace, LogType type)
+            {
+                if (type is LogType.Log or LogType.Warning) return;
+                if (s == bounds && planted.Contains(Time.frameCount)) said++; else refused.Add($"frame {Time.frameCount}: {s}");
+            }
+            Application.logMessageReceived += Heard;
+            var graph = PlayableGraph.Create("no pose");
+            try
+            {
+                var f = Person(Man, Vector3.zero, "w_carbine556").Fighter; var a = f.Animator;
+                yield return Wait(2f);
+                var bones = System.Enum.GetValues(typeof(HumanBodyBones)).Cast<HumanBodyBones>().Where(b => b != HumanBodyBones.LastBone).Select(a.GetBoneTransform).Where(t => t != null).ToList();
+                var hips = a.GetBoneTransform(HumanBodyBones.Hips);
+                // (and the skin as those bones draw it)
+                string Skin()
+                {
+                    foreach (var r in a.GetComponentsInChildren<SkinnedMeshRenderer>())
+                    {
+                        if (r.sharedMesh == null || !r.enabled) continue;
+                        r.BakeMesh(bake, true);
+                        foreach (var v in bake.vertices) if (!(v.sqrMagnitude < 25f)) return $"{r.name} at {v}";   // (a number, and within five metres of its own place)
+                    }
+                    return null;
+                }
+                var stood = hips.localPosition; var lost = Fighter.LostPoses;
+                // (the trunk and the limbs as last drawn; the face and the fingers have lives of their own)
+                var body = bones.Where(t => t != a.GetBoneTransform(HumanBodyBones.LeftEye) && t != a.GetBoneTransform(HumanBodyBones.RightEye) && t != a.GetBoneTransform(HumanBodyBones.Jaw) && !t.name.Contains("Finger")).ToList();
+                var drawn = body.Select(t => (t.localPosition, t.localRotation)).ToList();
+                Assert.That(NoNumber(a), Is.Null, "the body before");
+                Assert.That(Skin(), Is.Null, "its skin before");
+                var output = AnimationPlayableOutput.Create(graph, "no pose", a);
+                output.SetAnimationStreamSource(AnimationStreamSource.PreviousInputs);
+                output.SetSourcePlayable(AnimationScriptPlayable.Create(graph, new NoPose { Hips = a.BindStreamTransform(hips) }));
+                LogAssert.ignoreFailingMessages = true;   // (the listener judges each from here to the last planted frame)
+                graph.Play(); planted.Add(Time.frameCount);
+                for (var i = 0; i < 10 && Fighter.LostPoses < lost + 3; i++)
+                {
+                    planted.Add(Time.frameCount + 1);
+                    yield return null;   // (between frames: the bones as the last one drew them)
+                    Assert.That(NoNumber(a), Is.Null, $"drawn at no number, {Fighter.LostPoses - lost} such pose(s) in");
+                    Assert.That(Skin(), Is.Null, $"its skin drawn from no number, {Fighter.LostPoses - lost} such pose(s) in");
+                    if (Fighter.LostPoses > lost)
+                        for (var k = 0; k < body.Count; k++)
+                            Assert.That(Quaternion.Angle(body[k].localRotation, drawn[k].localRotation) < 1f && (body[k].localPosition - drawn[k].localPosition).magnitude < 0.01f, Is.True,
+                                $"{body[k].name} is not as last drawn, {Fighter.LostPoses - lost} such pose(s) in: {Quaternion.Angle(body[k].localRotation, drawn[k].localRotation):0.0} degrees and {(body[k].localPosition - drawn[k].localPosition).magnitude * 100f:0.0} cm off");
+                    else drawn = body.Select(t => (t.localPosition, t.localRotation)).ToList();
+                }
+                Assert.That(Fighter.LostPoses, Is.GreaterThanOrEqualTo(lost + 3), "the set-up: the Animator's output at no number");
+                graph.Stop();
+                yield return null; yield return null;
+                LogAssert.ignoreFailingMessages = false;
+                Debug.Log($"Lost poses: {Fighter.LostPoses - lost} planted over {planted.Count} frames, the engine's word on the bounds {said} time(s)");
+                var after = Fighter.LostPoses;
+                for (var i = 0; i < 30; i++) { yield return null; Assert.That(NoNumber(a), Is.Null, "after it"); }
+                Assert.That(Skin(), Is.Null, "its skin after it");
+                Assert.That(Fighter.LostPoses, Is.EqualTo(after), "its own pose again");
+                Assert.That((hips.localPosition - stood).magnitude, Is.LessThan(0.08f), "the hips where they stood");
+                Assert.That(refused, Is.Empty, string.Join("\n", refused.Distinct()));
+            }
+            finally { LogAssert.ignoreFailingMessages = false; Application.logMessageReceived -= Heard; if (graph.IsValid()) graph.Destroy(); Object.Destroy(bake); }
+        }
+
+        /// <summary>A fight takes a body in the moment it has stopped dead from a walk: its gait still easing out, its cadence 0 (Pace.Set), the
+        /// base's state without end. The base goes over to the fight's own state at a time that is a number, and the body is drawn all through
+        /// (one of a story's fights took a companion so, and nothing of her was seen until it was over). And the crossfade as it was asked, on
+        /// a second body, still gives none: the set-up is the fault's.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator ABodyStoppedDeadIsTakenByAFightWithItsPose()
+        {
+            yield return Arena();
+            int speed = Animator.StringToHash("Speed"), rate = Animator.StringToHash("LocoRate"), loco = Animator.StringToHash("Locomotion"), stand = Animator.StringToHash(CombatMotion.StanceBase);
+            var bad = new List<string>();
+            var f = Person(Man, Vector3.zero, "w_pistol9").Fighter; var g = Person(Woman, new Vector3(3f, 0f, 0f), "w_pistol9").Fighter;
+            yield return Wait(1.5f);
+            IEnumerator WalkedAndStopped(Fighter x)
+            {
+                var a = x.Animator;
+                x.Release(0.05f);
+                for (var t = 0f; t < 6f && (a.IsInTransition(0) || a.GetCurrentAnimatorStateInfo(0).shortNameHash != loco); t += Time.deltaTime) yield return null;
+                a.SetFloat(speed, 1.3f); a.SetFloat(rate, 1f);
+                yield return Wait(0.7f);
+                a.SetFloat(rate, 0f);
+                yield return null; yield return null;
+                var i = a.GetCurrentAnimatorStateInfo(0);
+                Assert.That(i.shortNameHash == loco && float.IsInfinity(i.length), Is.True, $"the set-up: the locomotion at a cadence of 0 (its length {i.length} s)");
+            }
+            yield return WalkedAndStopped(f);
+            var hips = f.Animator.GetBoneTransform(HumanBodyBones.Hips); var lost = Fighter.LostPoses;
+            f.Play(CombatMotion.Idle(Arms.Pistol));
+            var into = false;
+            for (var n = 0; n < 60; n++)
+            {
+                yield return null;
+                var a = f.Animator; var now = a.GetCurrentAnimatorStateInfo(0); var next = a.GetNextAnimatorStateInfo(0); var p = hips.position;
+                into |= now.shortNameHash == stand;
+                if (float.IsNaN(now.normalizedTime) || a.IsInTransition(0) && float.IsNaN(next.normalizedTime)) bad.Add($"frame {n}: the base's state at no number");
+                if (float.IsNaN(p.x + p.y + p.z)) bad.Add($"frame {n}: the hips at no number");
+            }
+            if (!into) bad.Add("the base never went over to the fight's state");
+            if (Fighter.LostPoses != lost) bad.Add($"{Fighter.LostPoses - lost} pose(s) lost");
+            Assert.That(bad, Is.Empty, string.Join("\n", bad));
+            LogAssert.ignoreFailingMessages = true;
+            yield return WalkedAndStopped(g);
+            var was = g.Animator.GetCurrentAnimatorStateInfo(0);
+            g.Animator.CrossFadeInFixedTime(stand, Fighter.BaseFade, 0, 0.5f * was.length);
+            yield return null; yield return null;
+            var to = g.Animator.IsInTransition(0) ? g.Animator.GetNextAnimatorStateInfo(0) : g.Animator.GetCurrentAnimatorStateInfo(0);
+            Assert.That(float.IsNaN(to.normalizedTime) || float.IsInfinity(to.normalizedTime), Is.True, $"the fault itself: the state entered at {to.normalizedTime}");
+            // (and what the guard makes of the real one: whatever the Animator hands over, no bone is drawn at no number; the log has which it lost)
+            var before = Fighter.LostPoses;
+            for (var n = 0; n < 30; n++) { yield return null; Assert.That(NoNumber(g.Animator), Is.Null, $"the fault itself, {n} frames on, {Fighter.LostPoses - before} pose(s) lost"); }
+            Debug.Log($"The fault itself: {Fighter.LostPoses - before} pose(s) lost in 30 frames");
         }
 
         /// <summary>The fight clips' turn back onto their actors (CombatSet.ClipTurn, docs/COMBAT_ROOT_CAUSE.md 19) comes in with

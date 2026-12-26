@@ -154,14 +154,23 @@ namespace SecondFace.Game.Fighting
         public static int DeferDropped { get; private set; }
         /// <summary>(Q2) A whole-body play asked is waiting for a cut: it has not started. A caller that times anything off a play it asked
         /// times it from the play's real start (<see cref="Started"/>; <see cref="Until"/> does).</summary>
-        public bool Deferring => _deferred != null;
+        public bool Deferring => _queue.Any;
+        /// <summary>(Q2) A play the battle ordered is waiting for its turn: the body has not shown yet what already happened to it.</summary>
+        public bool OwesOrdered => _queue.HasOrdered;
+        /// <summary>How many whole-body plays it has begun: who waits for a row of them sees by it that the row gets on.</summary>
+        public int Begun => _plays;
+        /// <summary>The battle's play the whole-body play now asked (or under way) is, null for one of the view's own.</summary>
+        public AppliedPlay Ordered { get; private set; }
+        /// <summary>Told each of the battle's plays that will not be played after all (a walk, a release or a get-up came first), and by what:
+        /// whoever waits for it stops waiting. One listener, the fight's view of this body.</summary>
+        public System.Action<AppliedPlay, string> Dropped;
         /// <summary>(Q2) Waits until no play asked is waiting for a cut (bounded: the funnel plays it at <see cref="DeferBound"/>).</summary>
         public IEnumerator Started()
         {
-            for (var w = 0f; _deferred != null && w < DeferBound + 1f; w += Time.deltaTime) yield return null;
+            for (var w = 0f; _queue.Any && w < DeferBound + 1f; w += Time.deltaTime) yield return null;
         }
         private int _rootAsked = -1; private double _rootCut; private string _rootState; private float _rootAskedAt;
-        private (string State, float? Fade, bool Restart, float? From)? _deferred; private float _deferredAt; private int _deferredFrame;
+        private readonly PlayQueue _queue = new();
         private string _applied;
         private int _appliedPlay, _plays;
         /// <summary>The weapon carried over the walk (the arms layer's state), null: none.</summary>
@@ -293,6 +302,7 @@ namespace SecondFace.Game.Fighting
             _loco = _a.HasState(0, LocomotionId) ? LocomotionId : 0;
             _right = new Hand(_a, false); _left = new Hand(_a, true);
             _hips = _a.GetBoneTransform(HumanBodyBones.Hips);
+            PoseBones();   // (PoseLost: before the first frame's own)
             // the body's skeleton (the fight clips' turns back onto their actors are baked per skeleton) and the component that
             // turns it first in the frame
             _skel = CombatSet.SkeletonKey(_a);
@@ -503,29 +513,29 @@ namespace SecondFace.Game.Fighting
         /// <summary>Plays a state on its layer by name (Core <see cref="CombatMotion.States"/>), crossfading
         /// (<paramref name="fade"/> s; the state's own when null) and bringing its layer in: a whole-body state takes the body
         /// from the locomotion, a carry plays over the walk's legs.</summary>
-        public bool Play(string state, float? fade = null, bool restart = false, float? from = null)
+        public bool Play(string state, float? fade = null, bool restart = false, float? from = null, AppliedPlay ordered = null)
         {
             var s = CombatMotion.State(state);
             if (!Ready || s == null || _a == null || !_a.isActiveAndEnabled) return false;
             if (s.Only == "m" && Female || s.Only == "f" && !Female) return false;
             // (Q2, ruled 2026-12-03, the single funnel) a whole-body play asked over a root-applying play before its cut waits for the cut,
-            // played then (Flush, in LateUpdate); a later ask meanwhile takes its place, as a later crossfade would have
+            // played then (Flush, in LateUpdate); the battle's own plays each in their turn, one of the view's own only until the next ask
+            // (PlayQueue)
             // (S1, ruled 2026-12-03 17:00Z) and while the body is bound (a root play still applying, or held for its shift); a root-applying play
             // also while a view's turn is under way (one writer at a time)
             var overTurn = s.Layer != CombatMotion.ArmsLayer && !Bound && TurnInProgress && RootRow(s, state, out _);
-            if (s.Layer != CombatMotion.ArmsLayer && (Bound || overTurn))
+            // (nor past one that waits: the body comes free some frames' time before the flush, and an ask just then went first)
+            if (s.Layer != CombatMotion.ArmsLayer && (Bound || overTurn || _queue.Any))
             {
-                if (_deferred == null) { _deferredAt = Now; _deferredFrame = Time.frameCount; }
-                else DeferReplaced++;
                 if (overTurn) TurnDeferrals++;
-                _deferred = (state, fade, restart, from);
+                if (_queue.Add(new PlayQueue.Ask(state, fade, restart, from, ordered, Now, Time.frameCount))) DeferReplaced++;
                 return true;
             }
-            return Issue(s, state, fade, restart, from, false);
+            return Issue(s, state, fade, restart, from, false, ordered);
         }
 
         /// <summary>(Q2) The play itself: its crossfade asked of the Animator (from a deferral, in LateUpdate: taken at its next update).</summary>
-        private bool Issue(MotionState s, string state, float? fade, bool restart, float? from, bool late)
+        private bool Issue(MotionState s, string state, float? fade, bool restart, float? from, bool late, AppliedPlay ordered)
         {
             if (!Ready || s == null || _a == null || !_a.isActiveAndEnabled) return false;
             var layer = s.Layer == CombatMotion.ArmsLayer ? _armsLayer : _full;
@@ -543,6 +553,7 @@ namespace SecondFace.Game.Fighting
                 // (S1, the restart fix) a play of the state the layer is in or crossfading into is a new instance: its time is read from it alone
                 if (same) { _restartPlay = _plays; _restartT0 = from ?? s.From; _restartJudged = false; } else _restartPlay = -1;
                 _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
+                Ordered = ordered;
             }
             else { Carrying = state; _askedArms = Time.frameCount; }
             return true;
@@ -597,33 +608,39 @@ namespace SecondFace.Game.Fighting
             cut = row.Cut; return true;
         }
 
-        /// <summary>(Q2) The deferred play, played once the play it waits for is at its cut (or past the bound), in LateUpdate.</summary>
+        /// <summary>(Q2) The first of the plays that wait, played once the play before it is at its cut (or past the bound), in LateUpdate.</summary>
         private void Flush()
         {
-            if (_deferred == null) return;
-            var waited = Now - _deferredAt;
+            if (!_queue.Any) return;
+            var first = _queue.First; var waited = _queue.Waited(Now);
             var before = BeforeCut;
             // (S1) released on the acknowledged shift: not before the cut, nor while the play still applies or the body is held; a root play not
             // while a view's turn is under way
-            var ds = CombatMotion.State(_deferred.Value.State);
-            var waits = Bound || (TurnInProgress && RootRow(ds, _deferred.Value.State, out _));
-            if (waits && !before && _applied != null && !_bodyHeld) { GapFrames++; if (_gapCounted != _deferredFrame) { _gapCounted = _deferredFrame; GapDeferrals++; } }
+            var ds = CombatMotion.State(first.State);
+            var waits = Bound || (TurnInProgress && RootRow(ds, first.State, out _));
+            if (waits && !before && _applied != null && !_bodyHeld) { GapFrames++; if (_gapCounted != first.Frame) { _gapCounted = first.Frame; GapDeferrals++; } }
             if (waits && waited < DeferBound) return;
-            var d = _deferred.Value; _deferred = null;
+            var d = _queue.Take(Now);
             Deferrals++; DeferMax = Mathf.Max(DeferMax, waited);
             var t = _applied != null && _appliedPlay == _rootAsked ? _appliedT : Progress(_rootState);
             if (waits) { DeferredAtBound++; Debug.LogWarning($"Fighter: {name}'s {d.State} deferred {waited:0.0} s over {_rootState}, {(before ? "not at its cut" : _bodyHeld ? "its body held for the shift" : _applied != null ? $"{_applied} still applying" : "a turn under way")} (t {t:0.000} of {_rootCut:0.000}): played at the bound (Q2, S1)"); _rootAsked = -1; }
-            else Debug.Log($"Fighter: {name}'s {d.State} deferred {waited * 1000f:0} ms ({Time.frameCount - _deferredFrame} frames) over {_rootState}, played at t {t:0.000} of its cut {_rootCut:0.000} (Q2)");
-            if (!Issue(CombatMotion.State(d.State), d.State, d.Fade, d.Restart, d.From, true)) Debug.LogWarning($"Fighter: {name}'s deferred {d.State} could not be played (Q2)");
+            else Debug.Log($"Fighter: {name}'s {d.State} deferred {waited * 1000f:0} ms ({Time.frameCount - d.Frame} frames) over {_rootState}, played at t {t:0.000} of its cut {_rootCut:0.000} (Q2)");
+            if (Issue(CombatMotion.State(d.State), d.State, d.Fade, d.Restart, d.From, true, d.Ordered)) return;
+            Debug.LogWarning($"Fighter: {name}'s deferred {d.State} could not be played (Q2)");
+            if (d.Ordered != null) Dropped?.Invoke(d.Ordered, "the fighter, which could not play it");
         }
 
-        /// <summary>(Q2) A deferred play dropped: a walk, a fall or a get-up came after it (as it would have taken the body from the play).</summary>
+        /// <summary>(Q2) The plays that wait dropped: a walk, a fall or a get-up came after them (as it would have taken the body from the play).
+        /// Whoever ordered one is told.</summary>
         private void DropDeferred(string by)
         {
-            if (_deferred == null) return;
-            DeferDropped++;
-            Debug.Log($"Fighter: {name}'s deferred {_deferred.Value.State} dropped by {by}, {(Now - _deferredAt) * 1000f:0} ms on (Q2)");
-            _deferred = null;
+            if (!_queue.Any) return;
+            foreach (var d in _queue.Clear())
+            {
+                DeferDropped++;
+                Debug.Log($"Fighter: {name}'s deferred {d.State} dropped by {by}, {(Now - d.At) * 1000f:0} ms on (Q2)");
+                if (d.Ordered != null) Dropped?.Invoke(d.Ordered, by);
+            }
         }
 
         // the frame a crossfade was last asked on each layer (the Animator takes it at its next update)
@@ -644,6 +661,7 @@ namespace SecondFace.Game.Fighting
             _a.SetLayerWeight(_full, 1f); _a.SetLayerWeight(_armsLayer, 0f);
             Current = state; _plays++;
             _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
+            Ordered = null;
             _a.Update(0f);
         }
 
@@ -747,7 +765,7 @@ namespace SecondFace.Game.Fighting
         public IEnumerator Until(string state, float t, float timeout)
         {
             // (Q2) from the play's real start: a play deferred to a cut has not begun
-            if (_deferred != null && _deferred.Value.State == state) yield return Started();
+            if (_queue.Has(state)) yield return Started();
             var waited = 0f; var seen = false;
             while (waited < timeout)
             {
@@ -1023,7 +1041,7 @@ namespace SecondFace.Game.Fighting
         }
         /// <summary>(S1) What binds the body now (logs).</summary>
         public string BoundWhy => BeforeCut ? $"{_rootState} before its cut" : _applied != null ? $"{_applied} applying" : _bodyHeld ? $"held for {_heldFor}'s shift"
-            : _deferred != null ? $"{_deferred.Value.State} deferred" : "free";
+            : _queue.Any ? $"{_queue.First.State} deferred{(_queue.Count > 1 ? $" and {_queue.Count - 1} behind it" : "")}" : "free";
         /// <summary>(S1) A view's turn under way (AnimatedUnitView.Turn, for its whole length): a root-applying play asked meanwhile waits for it
         /// (one writer of the body at a time).</summary>
         public bool TurnInProgress { get; set; }
@@ -1268,6 +1286,7 @@ namespace SecondFace.Game.Fighting
             // (item 1) each ankle where this frame draws it (the last of the people's passes): a pin set next frame starts there
             if (_footL != null && _footR != null) { _drawnAnkL = _footL.position; _drawnAnkR = _footR.position; _drawnBallL = Flat(_footL.TransformPoint(_ballL)); _drawnBallR = Flat(_footR.TransformPoint(_ballR)); _drawnAt = Time.frameCount; }
             _drawnAgain = false;   // (K3)
+            KeepPose();
         }
 
         // ------------------------------------------------------------------------------------------- the clip's actor
@@ -1296,6 +1315,91 @@ namespace SecondFace.Game.Fighting
         /// <summary>Frames on which the fighter's passes were skipped because the Animator wrote no bones (H5).</summary>
         public static int CulledSkips;
 
+        /// <summary>Frames on which the Animator wrote a pose that is none (<see cref="PoseLost"/>): 0 expected.</summary>
+        public static int LostPoses { get; private set; }
+
+        /// <summary>The Animator's pose is at no number: seen twice, each time as a fight took a body, and traced the second time to the base's
+        /// crossfade (<see cref="Base"/>), where it is mended; this is for a cause not yet met. What followed was: the hips' moves refused, the
+        /// legs solved from nothing, and the arms' clearance reading its tables at the index such a number casts to (caught by the editor's
+        /// bounds, which a phone's build has not). The hips are not lost alone: the Animator solves the whole body from them, and with only the
+        /// hips put back other bones stood at no number to the end of the frame. So every bone it writes is put back as last drawn
+        /// (<see cref="KeepPose"/>), the frame counts as one with no pose written (<see cref="Drawn.Lost"/>), and the state the Animator was in
+        /// is said, with the bones, for whoever looks for the cause.</summary>
+        private bool PoseLost()
+        {
+            if (_hips == null || _a == null || _poseOf == null || !BonesWritten) return false;
+            var at = _hips.localPosition; var turn = _hips.localRotation;
+            // (a number only when each of them is: the hips, and the end of each limb in the world, which every bone on the way to it moves)
+            var sum = Sum(at, turn);
+            foreach (var t in _ends) sum += Sum(t.position, Quaternion.identity);
+            if (!float.IsNaN(sum) && !float.IsInfinity(sum)) return false;
+            LostPoses++;
+            var none = _poseOf.Concat(_restOf).Where(t => !Sound(t)).Select(t => t.name).ToList();
+            string Layer(int l)
+            {
+                if (l < 0 || l >= _a.layerCount) return "none";
+                var s = _a.GetCurrentAnimatorStateInfo(l); var n = _a.GetNextAnimatorStateInfo(l);
+                return $"{s.shortNameHash} at {s.normalizedTime:0.000} of {s.length:0.000} s x{s.speed * s.speedMultiplier:0.00}, weight {_a.GetLayerWeight(l):0.000}"
+                       + (_a.IsInTransition(l) ? $", to {n.shortNameHash} at {n.normalizedTime:0.000} of {n.length:0.000} s, {_a.GetAnimatorTransitionInfo(l).normalizedTime:0.000} through" : "");
+            }
+            Debug.LogWarning($"Fighter: {name}'s Animator wrote no pose ({none.Count} of {_poseOf.Length + _restOf.Length} bones at no number{(none.Count > 0 ? ": " + string.Join(", ", none.Take(3)) : "")}; hips {at}, turned {turn}; the body at {(Body != null ? Body.position : _a.transform.position)}): {(_kept ? "kept as last drawn" : "put as the avatar stands")}, the frame's passes left out; "
+                + $"playing {Current ?? "nothing"}, frame {Time.frameCount}; base {Layer(0)}; whole body {Layer(_full)}; arms {Layer(_armsLayer)}");
+            var stands = _kept ? null : _a.avatar.humanDescription.skeleton;
+            for (var i = 0; i < _poseOf.Length; i++)
+            {
+                if (_kept) { _poseOf[i].SetLocalPositionAndRotation(_poseAt[i], _poseTurn[i]); continue; }
+                var b = System.Array.FindIndex(stands, x => x.name == _poseOf[i].name);
+                if (b >= 0) _poseOf[i].SetLocalPositionAndRotation(stands[b].position, stands[b].rotation);
+            }
+            for (var i = 0; i < _restOf.Length; i++) if (!Sound(_restOf[i])) _restOf[i].SetLocalPositionAndRotation(_restAt[i], _restTurn[i]);
+            Drawn.Lost(_a);
+            return true;
+        }
+
+        // the body as last drawn: each human bone and what stands between it and the body, with what the frame before is read into; the skin's
+        // other bones (the face's, the twists') as the body was bound; and the ends of the limbs
+        private Transform[] _poseOf, _restOf = System.Array.Empty<Transform>(), _ends;
+        private Vector3[] _poseAt, _nextAt, _restAt; private Quaternion[] _poseTurn, _nextTurn, _restTurn; private bool _kept;
+
+        private static float Sum(Vector3 p, Quaternion r) => p.x + p.y + p.z + r.x + r.y + r.z + r.w;
+        private static bool Sound(Transform t)
+        {
+            t.GetLocalPositionAndRotation(out var p, out var r);
+            var s = Sum(p, r);
+            return !float.IsNaN(s) && !float.IsInfinity(s);
+        }
+
+        private void PoseBones()
+        {
+            Transform Of(HumanBodyBones b) => _a.GetBoneTransform(b);
+            var human = new List<Transform>();
+            for (var b = (HumanBodyBones)0; b < HumanBodyBones.LastBone; b++)
+                for (var t = Of(b); t != null && t != _a.transform && !human.Contains(t); t = t.parent) human.Add(t);
+            _poseOf = human.ToArray();
+            _poseAt = new Vector3[_poseOf.Length]; _nextAt = new Vector3[_poseOf.Length];
+            _poseTurn = new Quaternion[_poseOf.Length]; _nextTurn = new Quaternion[_poseOf.Length];
+            _restOf = GetComponentsInChildren<SkinnedMeshRenderer>(true).SelectMany(r => r.bones).Where(t => t != null && t.IsChildOf(_a.transform) && t != _a.transform).Distinct().Except(human).Where(Sound).ToArray();
+            _restAt = _restOf.Select(t => t.localPosition).ToArray(); _restTurn = _restOf.Select(t => t.localRotation).ToArray();
+            _ends = new[]
+            {
+                Of(HumanBodyBones.Head),
+                Of(HumanBodyBones.LeftMiddleDistal) ?? Of(HumanBodyBones.LeftHand), Of(HumanBodyBones.RightMiddleDistal) ?? Of(HumanBodyBones.RightHand),
+                Of(HumanBodyBones.LeftToes) ?? Of(HumanBodyBones.LeftFoot), Of(HumanBodyBones.RightToes) ?? Of(HumanBodyBones.RightFoot),
+            }.Where(t => t != null).ToArray();
+            _kept = false;
+            KeepPose();
+        }
+
+        /// <summary>The bones as this frame draws them, for <see cref="PoseLost"/> (some fifty turns and places read, once a frame).</summary>
+        private void KeepPose()
+        {
+            if (_poseOf == null || _hips == null) return;
+            var sum = 0f;
+            for (var i = 0; i < _poseOf.Length; i++) { _poseOf[i].GetLocalPositionAndRotation(out var p, out var r); _nextAt[i] = p; _nextTurn[i] = r; sum += Sum(p, r); }
+            if (float.IsNaN(sum) || float.IsInfinity(sum)) return;
+            (_poseAt, _nextAt) = (_nextAt, _poseAt); (_poseTurn, _nextTurn) = (_nextTurn, _poseTurn); _kept = true;
+        }
+
         /// <summary>The turn and shift put on the hips this frame (degrees, m in the world): tests read them.</summary>
         public float TurnAngle { get; private set; }
         public Vector3 TurnShift { get; private set; }
@@ -1316,6 +1420,7 @@ namespace SecondFace.Game.Fighting
         /// </summary>
         public void TurnOntoTheActor()
         {
+            if (PoseLost()) return;
             // (K1 a) the clip's own pose, before any pass: its knees and each ankle's distance from under the hips
             _clipKnees = new Vector2(KneeBend(true), KneeBend(false));
             if (_hips != null && _footL != null && _footR != null)
@@ -1372,7 +1477,12 @@ namespace SecondFace.Game.Fighting
             var from = stance ? _loco : _stanceBase;
             if (info.shortNameHash != from) return;
             var phase = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
-            _a.CrossFadeInFixedTime(stance ? _stanceBase : _loco, BaseFade, 0, phase * info.length);
+            // (a body stopped dead from a walk stands with its cadence at 0 until its gait has eased out (Pace.Set), and a state whose speed is 0
+            // is without end: its length infinite, the phase of it no time at all, and the state entered there at no number for as long as it
+            // played, the whole body with it. A fight that took somebody in those frames lost them from the picture until it was over. The legs
+            // stand still then: the state begins at its start, under the crossfade)
+            var into = phase * info.length;
+            _a.CrossFadeInFixedTime(stance ? _stanceBase : _loco, BaseFade, 0, into >= 0f && into < 1e4f ? into : 0f);
         }
 
         /// <summary>The base layer's crossfade into and out of <see cref="CombatMotion.StanceBase"/> (s): the fight's
