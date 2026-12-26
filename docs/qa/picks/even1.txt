@@ -1,0 +1,21 @@
+Even pick 1 (2026-12-26, wip/pick-even, on batch 3 at a0662a4b). Written before it was run.
+
+Why. The step that keeps an arm off the body looks for the deepest contact anew in every frame. Where two are nearly as deep, a hundred-thousandth of a
+degree chooses the other, and the hand stands 4.6 cm and 24 degrees away for one frame and comes back (docs/qa/v1.md V75: 14 of 4,350 frames of five
+people in the town's states, 5 of 3,750 in the fight's). No measure of the gate reads it; an eye does.
+
+What. What the step adds to an arm (its turn on the frame's own pose, not the arm's motion) may turn by at most ArmClearance.MostTurn = 3 degrees in a
+sixtieth of a second. A larger turn is waited out for one frame, so that what comes and goes is never seen; if it stays, it is come to at that pace. Three
+degrees is twice the pace at which the step itself lets an arm go back (Release, 90 degrees a second): one number, taken from the step, and no other is
+tried here.
+
+Arms: E0 as now (no bound), E1 bounded. All 79 people in four parts, every state of the gate and the added ones (EvenOne1 to EvenOne4).
+
+The rule for E1:
+1. hand jumps: the frames in which what is added to a wrist changes by more than 10 mm fall to a tenth of E0's or fewer;
+2. at most 6 cells open, in no one state and measure for more than 2 people, and not over 4 more than close;
+3. standing, how far a wrist strays against the hips from where its last two frames were taking it rises by at most 0.2 mm at the 99th percentile for
+   every person.
+All three: into batch 4, for everybody. If 2 fails and the cells that opened are the fight's alone (at most 2 open in the everyday states), it goes in for
+people who are not in a fight, and the fight's is traced. Otherwise it stays out. When it is in, ClearanceJobTests.TheJobStepsAsTheManagedStepDoes, red
+for this cause, is to pass as it stands; its tolerance is not touched.

@@ -784,6 +784,105 @@ namespace SecondFace.Tests
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP even pick (2026-12-26, branch wip/pick-even; the test never to land)
+        // every state, the whole cast in four parts, two arms: E0 the correction as it is worked out; E1 bounded (ArmClearance.MostTurn). Rules:
+        // docs/qa/picks/even1.txt
+        // (the wrists as they are when the arms' clearance is about to work: what it adds to them is the difference afterwards)
+        [DefaultExecutionOrder(8)]
+        private sealed class WristsBefore : MonoBehaviour
+        {
+            public Transform H; public Transform[] W; public readonly Vector3[] P = new Vector3[2]; public int At = -1;
+            private void LateUpdate() { if (W == null) return; for (var s = 0; s < 2; s++) P[s] = H.InverseTransformPoint(W[s].position) * H.lossyScale.y; At = Time.frameCount; }
+        }
+        // (and as it has left them, before the fighter's own passes: read in every frame, whatever they do)
+        [DefaultExecutionOrder(11)]
+        private sealed class WristsAfter : MonoBehaviour
+        {
+            public WristsBefore B; private readonly Vector3[] _f1 = new Vector3[2]; private int _at = -9;
+            /// <summary>By how much what the clearance adds to a wrist changes from one frame to the next (mm): V75's hand jumps.</summary>
+            public readonly List<float> Fix = new();
+            private void LateUpdate()
+            {
+                if (B == null || B.At != Time.frameCount) return;
+                for (var s = 0; s < 2; s++)
+                {
+                    var g = B.H.InverseTransformPoint(B.W[s].position) * B.H.lossyScale.y - B.P[s];
+                    if (_at == Time.frameCount - 1) Fix.Add((g - _f1[s]).magnitude * 1000f);
+                    _f1[s] = g;
+                }
+                _at = Time.frameCount;
+            }
+        }
+        [DefaultExecutionOrder(9999)]
+        private sealed class WristSteps : MonoBehaviour
+        {
+            private WristsAfter _after; public List<float> Fix => _after is null ? new List<float>() : _after.Fix;   // (read after the ten are put away: the lists outlive them)
+            private Animator _a; private Transform _h; private Transform[] _w;
+            private readonly Vector3[] _p1 = new Vector3[2], _p2 = new Vector3[2]; private int _n; private bool _speed;
+            public readonly List<float> Mm = new(); public string Id;
+            private void Start()
+            {
+                _a = GetComponent<Animator>(); _h = _a.GetBoneTransform(HumanBodyBones.Hips);
+                _w = new[] { _a.GetBoneTransform(HumanBodyBones.LeftHand), _a.GetBoneTransform(HumanBodyBones.RightHand) };
+                _speed = _a.runtimeAnimatorController != null && _a.parameters.Any(x => x.name == "Speed");
+                var before = gameObject.AddComponent<WristsBefore>(); before.H = _h; before.W = _w;
+                _after = gameObject.AddComponent<WristsAfter>(); _after.B = before;
+            }
+            // (standing, in one state: how far each wrist strays, against the hips, from where its last two frames were taking it)
+            private void LateUpdate()
+            {
+                if (_a.IsInTransition(0) || (_speed && _a.GetFloat("Speed") > 0.05f)) { _n = 0; return; }
+                for (var s = 0; s < 2; s++)
+                {
+                    var p = _h.InverseTransformPoint(_w[s].position) * _h.lossyScale.y;
+                    if (_n >= 2) Mm.Add((p - 2f * _p1[s] + _p2[s]).magnitude * 1000f);
+                    _p2[s] = _p1[s]; _p1[s] = p;
+                }
+                _n++;
+            }
+        }
+        private const float EvenTurn = 3f;   // (degrees in a sixtieth: twice the pace at which the step itself lets an arm go back, Release)
+        private static bool Wrists;
+        private static readonly List<WristSteps> WristsOn = new();
+        private static IEnumerator EvenArms(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 4 == part - 1).ToArray();
+            var all = 0; var steps = new System.Text.StringBuilder("arm,person,frames,p50mm,p99mm,maxmm,fixp99mm,fixmaxmm,fixover5,fixover10,fixover20,fixframes\n");
+            foreach (var (arm, turn) in new[] { ("E0", 0f), ("E1", EvenTurn) })
+            {
+                for (int at = 0, k = 0; at < ids.Length; at += 10, k++)
+                {
+                    var ten = ids.Skip(at).Take(10).ToArray();
+                    var failed = new List<string>(); var measured = new int[1];
+                    ArmClearance.MostTurn = turn; Wrists = true; WristsOn.Clear();
+                    var e0 = ArmClearance.EvenedArms;
+                    var inner = Fixed(on.Gate(ten, $"motion_gate_even_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { Wrists = false; ArmClearance.MostTurn = 0f; }
+                    all += measured[0];
+                    foreach (var w in WristsOn)
+                    {
+                        var v = w.Mm.OrderBy(x => x).ToArray(); var fix = w.Fix.OrderBy(q => q).ToArray(); if (v.Length == 0 || fix.Length == 0) continue;
+                        steps.Append(System.FormattableString.Invariant($"{arm},{w.Id},{v.Length},{v[v.Length / 2]:0.000},{v[(int)(v.Length * 0.99f)]:0.000},{v[v.Length - 1]:0.000},"));
+                        steps.Append(System.FormattableString.Invariant($"{fix[(int)(fix.Length * 0.99f)]:0.000},{fix[fix.Length - 1]:0.000},{fix.Count(q => q > 5f)},{fix.Count(q => q > 10f)},{fix.Count(q => q > 20f)},{fix.Length}\n"));
+                    }
+                    Debug.Log($"TEMP even pick: part {part}.{k}, arm {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits, {ArmClearance.EvenedArms - e0} arms' frames bounded");
+                }
+            }
+            System.IO.File.WriteAllText(System.IO.Path.Combine(Application.dataPath, "..", "test-results", $"motion_gate_evensteps_{part}.csv"), steps.ToString());
+            Assert.That(all, Is.GreaterThan(0), "TEMP even pick: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator EvenOne1() => EvenArms(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator EvenOne2() => EvenArms(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator EvenOne3() => EvenArms(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator EvenOne4() => EvenArms(this, 4);
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -837,6 +936,7 @@ namespace SecondFace.Tests
                 a.cullingMode = AnimatorCullingMode.AlwaysAnimate;   // measured every frame, seen or not
                 if (amb != null) { amb.MinGap = amb.MaxGap = 1e6f; }   // the gestures are played by the gate, each in turn
                 var probe = a.gameObject.AddComponent<MotionProbe>();
+                if (Wrists) { var ws = a.gameObject.AddComponent<WristSteps>(); ws.Id = ids[i]; WristsOn.Add(ws); }   // TEMP even pick
                 probe.Person = ids[i] + (asPlayer ? " (player)" : "");
                 probe.Ground = grounds;
                 // the first person, and the first man (their strides differ: one woman's trace hid the men's skate), traced
