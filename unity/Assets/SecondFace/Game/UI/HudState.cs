@@ -15,6 +15,8 @@ namespace SecondFace.Game.UI
         public string Clock = "";
         /// <summary>The tracked quest's title and its next objective (null: nothing pressing).</summary>
         public string Quest, Objective;
+        /// <summary>When who it is met with is about again, said after it ("asleep until 07:00"; null: they are about).</summary>
+        public string Waits;
         /// <summary>The place the objective is met in, when the player is not in it (null: here, or not said).</summary>
         public string Where;
         public List<HudMember> Party = new();

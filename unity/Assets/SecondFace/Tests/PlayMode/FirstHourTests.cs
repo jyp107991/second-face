@@ -217,8 +217,13 @@ namespace SecondFace.Tests
             var from = Walk.Walker.transform.position; var t = Now; var walked = 0f; var last = from;
             if (!NavMesh.SamplePosition(it.transform.position, out var hit, 4f, NavMesh.AllAreas)) { Row("out of reach", title, "no ground to stand on by it"); yield break; }
             var shot = false;
-            while (it != null && Now - t < 150f && Flat(Walk.Walker.transform.position, it.transform.position) > 2.4f)
+            // (given up when it comes no nearer for a while, or after ten minutes: a slow machine walks 30 m a minute, and a time for the whole way
+            // cut the first walk of the game short twice, 42 m from who was to be spoken to)
+            var nearest = float.PositiveInfinity; var set = Now;
+            while (it != null && Now - t < 90f && Now - set < 600f && Flat(Walk.Walker.transform.position, it.transform.position) > 2.4f)
             {
+                var gap = Flat(Walk.Walker.transform.position, it.transform.position);
+                if (gap < nearest - 1f) { nearest = gap; t = Now; }
                 if (Asks) { yield return Quiet(0.5f); t = Now; if (_boot.Title is { IsOpen: true }) yield break; continue; }
                 if (!Walk.Placed) yield break;
                 if (Walk.Walker.Goal is not { } goal || Flat(goal, it.transform.position) > 2.5f) { if (!Walk.Walker.GoTo(it.transform.position)) break; }
@@ -289,6 +294,19 @@ namespace SecondFace.Tests
                     if (G.LocationId == before) Row("does not set out", s.Where, _boot.Hud.NoteText);
                     else { yield return Wait(2f); yield return Shot("arrives"); }
                     continue;
+                }
+                // who it is met with has gone to bed, and the screen says until when: a player rests till then
+                if (!string.IsNullOrEmpty(s?.Waits) && Wayfinder.Waits(Walk, objective?.At) is { } rest && _tried.Add($"rest:{s.Day}"))
+                {
+                    var hours = Mathf.Max(1, Mathf.CeilToInt((float)((rest.Until - G.Minutes / 60.0 % 24 + 24) % 24)));
+                    var camp = Walk.OpenCamp(); yield return Wait(1f);
+                    if (camp is { IsOpen: true })
+                    {
+                        Row("rests", s.Objective, $"{s.Waits}; {hours} h from {s.Clock}");
+                        camp.Rest(hours); yield return null; yield return Shot("rests"); _seconds += 15; camp.Close(); _tried.RemoveWhere(x => !x.StartsWith("rest:"));
+                        continue;
+                    }
+                    Row("cannot rest", s.Objective, _boot.Hud.NoteText);
                 }
                 var next = Next(objective);
                 if (next == null) { Row("stuck", s?.Objective, "everything about has been tried"); stuck = true; yield return Shot("stuck"); break; }

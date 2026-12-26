@@ -1,0 +1,30 @@
+# The fight's states the gate reads since batch 3
+
+`cover`, `cover_up`, `throw_more`, `after_throw` and `lower` were always played by the game and never read by the gate. This is what they
+fail on the first reading over the whole cast (run 51910150996 on 13efc7ce, 2026-12-26: 79 people, 25 women and 54 men, 71,961 cells,
+1,473 failing): **853 cells** of these states, and 620 of the states the verdict before had, where it had 961 (356 closed, 15 opened).
+The final verdict of the batch replaces these numbers; the groups and their causes stand. Not one of the 853 is new in the game.
+
+| What | Cells | Who | Cause | What mends it |
+|---|---|---|---|---|
+| `after_throw` F4 | 120 | 25 women, 52 men (melee all of them; bare hands women) | Each foot takes one real step back into the stance within the 2.5 s; a step's own first and last frames count as sliding (4 frames of 150 are over the line of 2 %) | The question about step frames, below; women's feet: J, feet pick 6 |
+| `cover` F4 | 118 | 21 women, 41 men | The step into the crouch, as above; the women's feet are set down where they will not stay | Feet pick 5 (K), batch 4; then the same question |
+| `throw_more` H3 | 104 | 25 women, 54 men | The first frames of the throw are still the guard, whose head is tilted as a guard's may be; the throw's limit judges them | The question about the instants between two states |
+| `after_throw` F3w | 102 | 25 women | Only the narrowest moments are too close (p2 16 to 21 cm against 21.2): the middle of the state is 32 to 60 cm, and the throw itself has the same narrow moments and passes by its own limit (13.2). When they come is not yet read (the traces had no stance width) | The debt the new women's throw brought, known when it was taken: 265 cells of these states against 65. If they are the throw's last frames, the question about the instants between two states; if they are the step's, J (feet pick 6) |
+| `cover_up` F4 | 91 | 25 women | As `cover` F4, on the way up | as there |
+| `cover_up` C1 | 86 | 15 women, 54 men (69 with the two-handed club) | Left upper arm in the trunk as one rises with the club: the hold hangs from the main shoulder alone, and a man turning as he rises has his other shoulder up to 13 cm over it, so the off hand is drawn down along his side (read from club pick 1's frames, 36 men) | Club pick 2: the hold hangs from the higher shoulder |
+| `lower` C1 | 70 | 14 women, 54 men (68 with the long gun) | The left arm goes through the trunk as the gun is let down | Mend L, batch 4 |
+| `cover` C1 | 69 | 8 women, 49 men (56 with the club) | One hold of the club for standing and crouching: a crouching man's thighs are where it is held | Club pick 1 |
+| `cover_up` A2 | 52 | 52 men, bare hands | The last half second is the guard already, its elbow (142.3, allowed there) judged by the rise's provisional 140.7 | The question about the instants between two states |
+| `after_throw` C1 | 19 | 6 women, 9 men | Not traced | After the club |
+| `throw_more` F2 | 14 | 5 women | Heel 7.2 to 7.8 cm over the ball against 7.1, as in `throw` | With the throw's own three cells |
+| `throw_more` C1 | 6 | 2 men | One man's throw, all weapons, about 5 cm | Not traced |
+| `cover` Kb | 2 | 1 woman | Knee folded to 148.4 against 148 | With `crouch` Kb |
+
+**Three questions about the measures are the owner's**, and nothing is changed until they are answered: whether a step's lifting off and
+landing count as sliding in a state that lasts two or three seconds (about 330 cells here); whose limits judge the instants in which one
+state goes over into the next (about 156); and the elbow in a punch (108 cells of the older states).
+
+**The older states' fifteen new cells**, to be listed one by one in the waivers if the final verdict still has them: C1 `strike:melee` 4 and
+`strike:unarmed` 1 (single frames), C1 `rise:unarmed` 3 (men, the new rises), C1 `guard:unarmed` 3 (men), C1 `reload:pistol` 2, C1
+`dodge:unarmed_block` 2.

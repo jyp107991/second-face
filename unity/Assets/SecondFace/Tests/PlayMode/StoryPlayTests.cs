@@ -301,9 +301,7 @@ namespace SecondFace.Tests
             if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             Walkabout.StartAt = Walkabout.StartPlace;
-            SceneManager.LoadScene("Boot");
-            yield return null;
-            _boot = UnityEngine.Object.FindAnyObjectByType<Bootstrap>();
+            yield return BootTests.Open(b => _boot = b);
             Assert.That(_boot, Is.Not.Null, "the app");
             yield return Until(() => _boot.Title != null, 300f);
             Assert.That(_boot.Title, Is.Not.Null, "the title");

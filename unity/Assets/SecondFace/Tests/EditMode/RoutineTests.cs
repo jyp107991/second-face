@@ -33,6 +33,19 @@ namespace SecondFace.Tests
             Assert.That(Routine.Now(ada, def, 30).Spot, Is.EqualTo("street_c"), "hours past a day wrap");
             var pike = Registry.Npcs["npc_sh_04"];
             Assert.That(Routine.Now(map.Npcs.First(p => p.Def == "npc_sh_04"), pike, 23).Activity, Is.EqualTo("away"));
+            // who sleeps is about again when their day begins, and nobody who is about is waited for
+            Assert.That(Routine.Back(ada, def, 12), Is.Null);
+            foreach (var p in map.Npcs)
+                for (var h = 0.25; h < 24; h += 0.5)
+                {
+                    var d = Registry.Npcs[p.Def];
+                    if (!(Routine.Back(p, d, h) is { } back)) continue;
+                    Assert.That(Routine.Hidden(Routine.Now(p, d, h)), Is.True, $"{p.Def} at {h}");
+                    Assert.That(Routine.Hidden(Routine.Now(p, d, back)), Is.False, $"{p.Def} at {h}: about at {back}");
+                    var wait = (back - h + 24) % 24;
+                    for (var g = 0.0; g < wait - 0.01; g += 0.25) Assert.That(Routine.Hidden(Routine.Now(p, d, h + g)), Is.True, $"{p.Def} at {h}: about before {back}");
+                }
+            Assert.That(Routine.Back(ada, def, 23), Is.Not.Null);
             // every spot the routine of one of Shale's own (always there) names is one of the map's spots; a visitor
             // (a placement with a condition) may name another map's, and stays where placed
             foreach (var p in map.Npcs.Where(p => p.If == null))
