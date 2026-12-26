@@ -32,30 +32,39 @@ A view of a place, on any grade: at most 150 draws, 1.0 M triangles, 4 lights be
 and memory are real. The frame rate, the heat and the battery are measured on a phone only, and have not been yet.
 
 ## The places
-From the run of 2026-12-22 on the dressing branch (17 of the places), before the lights and the yards were thinned.
+From the run of 2026-12-26 (51941955309 on 8c1465ff): every place, the lived-in ones and the ruins by the roads. The run before it (2026-12-22, 17 places, before the lights and the
+yards were thinned) had its dearest view at 302 draws; none is over 150 now.
 
-88 views of 17 places. Middle and dearest view: draws 126 and 302; setpass 27 and 101; triangles 208,337 and 619,730.
-Views over the budget: draws 27, lights 16.
+288 views of 91 places. Middle and dearest view: draws 74 and 137; setpass 41 and 54; triangles 86,816 and 260,438.
+Views over the budget: draws 0, lights 37.
+
+Lights: a view counts every lamp whose reach touches the picture, in rooms and behind walls too. On the phones' main path (Vulkan, Forward+) a pixel is lit only by the lamps that reach it, and on
+the other (GLES) an object by four at most, so the number is a warning and not a cost. The fourteen places over it (up to 11 lamps) are to be timed on a real phone before any lamp is taken away.
+
+The twenty dearest (the rest of the 91 are below them):
 
 | place | draws, dearest view | triangles | lights | file, MB | ways ready, s |
 |---|---|---|---|---|---|
-| ninebridge | 302 (heart, night) | 268,549 | 9 | 2.1 | 1.1 |
-| site_md_bridgeward | 278 (arrival, night) | 529,962 | 4 | 3.6 | 3.5 |
-| site_md_market | 252 (heart, night) | 619,730 | 3 | 4.8 | 6.1 |
-| site_md_lantern | 249 (arrival, night) | 554,067 | 9 | 5.2 | 5.9 |
-| meridian | 211 (arrival, noon) | 425,633 | 9 | 12.7 | 5.8 |
-| cistern9 | 187 (heart, noon) | 201,129 | 5 | 3.4 | 1.0 |
-| openfield | 180 (heart, night) | 288,134 | 5 | 2.8 | 2.1 |
-| rustdogs | 157 (heart, night) | 146,419 | 4 | 1.3 | 0.7 |
-| sump | 152 (heart, night) | 165,136 | 5 | 2.7 | 0.8 |
-| shale | 135 (heart, night) | 344,832 | 1 | 3.3 | 0.8 |
-| tollhouse | 132 (heart, night) | 328,380 | 5 | 1.5 | 0.8 |
-| drywells | 114 (heart, night) | 258,644 | 3 | 1.4 | 0.4 |
-| wheel | 111 (heart, night) | 211,217 | 1 | 0.7 | 0.4 |
-| lm_sallow_01 | 98 (heart, night) | 132,107 | 0 | 0.7 | 0.6 |
-| signalhill | 89 (arrival, noon) | 170,515 | 2 | 2.0 | 0.4 |
-| lm_sallow_02 | 85 (heart, night) | 128,559 | 0 | 0.9 | 0.9 |
-| orchard | 69 (heart, night) | 211,228 | 2 | 1.0 | 0.8 |
+| halcyon | 137 (arrival, noon) | 195,090 | 5 | 9.3 | 1.7 |
+| site_md_spire | 129 (heart, night) | 186,376 | 4 | 6.6 | 0.3 |
+| site_md_market | 128 (heart, night) | 205,714 | 3 | 5.8 | 4.8 |
+| hamlet_shore | 125 (heart, night) | 189,383 | 2 | 5.4 | 0.4 |
+| rigs | 120 (heart, night) | 131,237 | 4 | 3.0 | 0.3 |
+| ninebridge | 119 (heart, night) | 179,879 | 11 | 2.5 | 0.7 |
+| halt_e | 119 (heart, night) | 126,819 | 1 | 2.1 | 0.3 |
+| site_md_stacks | 118 (arrival, noon) | 145,690 | 5 | 7.8 | 0.8 |
+| skirts | 115 (heart, night) | 260,438 | 4 | 6.5 | 1.9 |
+| site_md_bridgeward | 114 (arrival, night) | 167,970 | 4 | 4.4 | 2.9 |
+| sump | 112 (heart, noon) | 143,437 | 5 | 3.0 | 0.9 |
+| site_md_lantern | 112 (heart, night) | 159,430 | 9 | 6.4 | 5.1 |
+| site_md_docks | 110 (heart, night) | 190,024 | 8 | 8.4 | 2.6 |
+| timber | 110 (heart, night) | 176,171 | 5 | 3.9 | 0.7 |
+| cistern9 | 108 (heart, noon) | 164,395 | 5 | 4.0 | 1.5 |
+| meridian | 107 (heart, night) | 179,003 | 7 | 15.9 | 5.0 |
+| mine_teeth | 107 (arrival, night) | 119,473 | 6 | 4.7 | 0.8 |
+| halt_w | 107 (heart, night) | 138,472 | 3 | 2.4 | 0.4 |
+| depot | 105 (heart, night) | 181,156 | 3 | 3.2 | 1.0 |
+| riverdock | 104 (heart, night) | 170,610 | 3 | 3.4 | 0.8 |
 
 ## Memory
 - In the editor, four rounds of the same play (`LongPlayTests`): 2,451, 2,457, 2,463, 2,464 MB. It settles; the editor itself is most of it.
