@@ -935,6 +935,13 @@ namespace SecondFace.Game.People
         /// waists at the 17° cap, were held 1-2.2 cm into them through a shirt's sleeve and side, and the shoulder turned them out
         /// to 21-26°, A1, 2026-11-16; the gate's C1 is skin on skin, so the cloth pressed between them is not a clip.)</summary>
         public float SleeveGive = 0.5f;
+        /// <summary>The most that both may come to at one contact (m). A pressed vest and a jacket's sleeve gave 0.5 to 1 cm together: nothing by
+        /// the gate as it was, skin on skin; since the owner's answer of 2026-12-21 clothes count as body, and what is drawn is the sleeve
+        /// standing in the vest (213 everyday cells of 31 people, 2026-12-26). With <see cref="RestGive"/> on top it stays under the gate's 0.5 cm.</summary>
+        public float GiveMost = 0.002f;
+        /// <summary>TEMP cloth pick (wip/pick-cloth, never to land): the arm tried in <see cref="GiveMost"/>'s place; NaN: none.</summary>
+        public static float PickGiveMost = float.NaN;
+        private float MostNow => float.IsNaN(PickGiveMost) ? GiveMost : PickGiveMost;
 
         /// <summary>How much of the clothes between the arm's point <paramref name="i"/> and the body's point <see cref="BodySkin.Near"/>
         /// may be pressed in at rest (m): the shares <paramref name="cloth"/> of the body's clothes and <paramref name="sleeve"/> of
@@ -952,7 +959,7 @@ namespace SecondFace.Game.People
             if (cloth > 0f && near >= 0) g += cloth * _skin.Off(near) * Mathf.Max(0f, Vector3.Dot(_skin.N[near], n));
             var s = -Vector3.Dot(_skin.N[i], n);
             if (sleeve > 0f) g += _skin.Off(i) * (s >= 0f ? sleeve * s : s);
-            return g;
+            return Mathf.Min(g, MostNow);
         }
         /// <summary>At rest, how far the upper arm above its third by the elbow may press into the chest's side before it is turned out (m).</summary>
         public float UpperGive = 0.025f;

@@ -1,0 +1,16 @@
+Cloth pick 1 (2026-12-26, wip/pick-cloth, on batch 3 a0662a4b with the measures' batch in it). Written before it was run.
+
+Why. With clothes counted as body (the owner's answer of 2026-12-21) the verdict of 2026-12-26 has 213 everyday C1 cells of 31 people that nothing had read:
+a jacket's sleeve or a bare forearm 0.5 to 1.3 cm inside the vest, belt, cape or cargo pocket beside it. The cause is a rule, not a pose: at rest the arm may
+press in by half the body's clothes and half its own sleeve (ArmClearance.ClothGive and SleeveGive, 0.5 each), given because "the gate's C1 is skin on skin, so
+the cloth pressed between them is not a clip". That reason is gone. The rule is kept, with a bound on what it may come to.
+
+Arms: A as it is; C2 at most 2 mm; C0 nothing. Everyday states alone, all 79 people. The giving is only at rest, but for the elbow's search, so the fight is
+read by batch 3's own verdict before anything lands.
+
+The rule for C2:
+1. at least 170 of the 213 everyday C1 cells (the same share if A has more or fewer) close;
+2. no other measure of any everyday state opens for more than 2 people, and not more than 6 cells open in all;
+3. nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle), so nobody is seen to hold their arms off;
+4. pictures of three of the changed people at ease from the game's camera, before and after: the arms hang.
+All four: C2 goes into batch 3. If only 1 is missed and C0 holds 1 to 4, C0 goes in. Otherwise neither: the cells that stay are traced garment by garment.
