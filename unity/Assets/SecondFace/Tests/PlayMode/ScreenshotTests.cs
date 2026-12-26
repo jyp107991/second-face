@@ -105,14 +105,6 @@ namespace SecondFace.Tests
             var ui = SecondFace.Game.UI.UIService.Instance;
             if (ui == null || ui.Panel == null) { yield return Capture(name, width, height); yield break; }
             yield return null;
-            var cam = Camera.main;
-            Assert.That(cam, Is.Not.Null, "no main camera");
-            cam.transform.rotation = cam.transform.rotation.normalized;
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
-            var request = new RenderPipeline.StandardRequest { destination = rt };
-            if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
-            else { var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev; }
-            var world = Read(rt);
             var prt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
             prt.Create();
             var was = ui.Panel.targetTexture; var cleared = ui.Panel.clearColor; var clear = ui.Panel.colorClearValue;
@@ -127,6 +119,16 @@ namespace SecondFace.Tests
                 over = Read(prt);
             }
             finally { ui.Panel.targetTexture = was; ui.Panel.clearColor = cleared; ui.Panel.colorClearValue = clear; }
+            // (the world after the interface, from where the camera stood as the interface was laid out: drawn before it, three frames apart, a health bar at a
+            // fight's start hung over ground nobody stood on while the camera went to the fighters, 2026-12-26)
+            var cam = Camera.main;
+            Assert.That(cam, Is.Not.Null, "no main camera");
+            cam.transform.rotation = cam.transform.rotation.normalized;
+            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
+            var request = new RenderPipeline.StandardRequest { destination = rt };
+            if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
+            else { var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev; }
+            var world = Read(rt);
             var a = world.GetPixels32(); var b = over.GetPixels32();
             for (var i = 0; i < a.Length; i++)
             {
