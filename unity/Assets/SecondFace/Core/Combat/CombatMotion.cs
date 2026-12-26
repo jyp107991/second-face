@@ -790,6 +790,10 @@ namespace SecondFace.Core.Combat
         /// <summary>The hips over the ground as a share of the body's humanScale (as <c>StanceWidth</c> weighs them): the lowest of the 25 women in the ready's
         /// loop and the highest in the held crouch's, as the gate recorded them. Between them the hold goes from the one to the other.</summary>
         public const double ClubHipsReadyF = 0.8815, ClubHipsCrouchF = 0.3294;
+        /// <summary>A man crouched with the two-handed club: the grip at the long gun's crouched height and reach, the club's own line. One hold for
+        /// standing and crouching held the hands at his knees, and in cover the forearm lay in the thigh of 49 of 54 men (club pick 1, 2026-12-26:
+        /// 40 of those 49 close, none opens). He goes over to it by how high his hips are, as she does to hers.</summary>
+        public static readonly ReadyHold ClubCrouchedM = new(-60, -20, (-0.25, -0.30, 0.42));
 
         /// <summary>TEMP club pick 1 (2026-12-26, never to land): 0 the common hold, 1 and 2 a man's crouched hold (docs/qa/picks/club1.txt).</summary>
         public static int PickClubLow;
