@@ -214,7 +214,7 @@ namespace SecondFace.Tests
                     // a crit from the front staggers; a graze from behind only turns the body (the procedural hit)
                     seen.Clear();
                     yield return Seen(v, Do(() => v.OnHit(target, "torso", "crit")), seen, 0.3f);
-                    if (!seen.Contains(CombatMotion.Heavy(false, "torso"))) wrong.Add($"{who}: a crit played {string.Join(",", seen)}");
+                    if (!seen.Contains(CombatMotion.Heavy(arms, false, "torso"))) wrong.Add($"{who}: a crit played {string.Join(",", seen)}");
                     yield return Returns("a crit", 5f);
                     // down into cover and up
                     seen.Clear();
@@ -230,7 +230,7 @@ namespace SecondFace.Tests
                     var arc = new List<Vector3>();
                     PlaceholderUnitView.ArcPoints(v.Body.position + Vector3.up * 1.5f, target, arc);
                     yield return Seen(v, v.OnThrow(arc, "w_frag"), seen, 0.2f);
-                    if (!seen.Contains("throw")) wrong.Add($"{who}: a throw played {string.Join(",", seen)}");
+                    if (!seen.Contains(CombatMotion.Throw(arms, f.Female))) wrong.Add($"{who}: a throw played {string.Join(",", seen)}");
                     yield return Returns("a throw", 3f);
                     if (f.Held.Shown && !f.InHand) wrong.Add($"{who}: the weapon not back in hand after the throw");
                     // hands up

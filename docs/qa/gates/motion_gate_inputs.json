@@ -46,6 +46,7 @@
     "unity/ProjectSettings/TimeManager.asset",
     "unity/Assets/SecondFace/Core/Combat/AppliedSteps.cs",
     "unity/Assets/SecondFace/Core/Combat/AimBlades.cs",
+    "unity/Assets/SecondFace/Core/Combat/LongGunStance.cs",
     "unity/Assets/SecondFace/Core/Combat/Battle.cs",
     "unity/Assets/SecondFace/Game/Play/CombatCarve.cs",
     "tools/unity/motion/standing_pools.json"

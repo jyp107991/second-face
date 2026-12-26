@@ -91,9 +91,9 @@ namespace SecondFace.Tests
             Assert.That(at11.Cost, Is.EqualTo(at1.Cost).Within(1e-6));
         }
 
-        // the staged throws' facts (staging combat/v4_5: throw_full_m_cmu 132 keys, released at key 73; throw_full_f_cmu 110 keys,
+        // the staged throws' facts (staging combat/v4_5: throw_full_m_cmu, and throw_long_m_cmu made from it, 132 keys, released at key 73; throw_full_f_cmu 110 keys,
         // at key 56; both at 30 fps, the throw state left at 0.97). Read from the imported clips once v4.6 is in the project.
-        private static readonly Dictionary<string, (int Keys, int Release)> Throws = new() { ["throw_full_m_cmu"] = (132, 73), ["throw_full_f_cmu"] = (110, 56) };
+        private static readonly Dictionary<string, (int Keys, int Release)> Throws = new() { ["throw_full_m_cmu"] = (132, 73), ["throw_long_m_cmu"] = (132, 73), ["throw_full_f_cmu"] = (110, 56) };
 
         [Test]
         public void AThrowResolvesAtItsReleaseAndItsRecoveryPlaysOn()

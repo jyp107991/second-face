@@ -575,7 +575,7 @@ namespace SecondFace.Core.Combat
                 var h = answers && i < hit.Result.Hits.Count ? hit.Result.Hits[i] : null;
                 if (h != null && def != null && def.InFight && !def.Surrendered && def.C.Stance == Stances.Stand)
                 {
-                    if (h.Hit && h.Crit) answer = OrderPlay(def, CombatMotion.Heavy(Behind(def, att), h.Part));
+                    if (h.Hit && h.Crit) answer = OrderPlay(def, CombatMotion.Heavy(ArmsOf(def), Behind(def, att), h.Part));
                     else if (!h.Hit && melee) answer = OrderPlay(def, CombatMotion.Miss(ArmsOf(def), def.Female, FromLeft(def, att), def.Misses++));
                 }
                 hit.Reactions.Add(answer);

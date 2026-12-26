@@ -2030,7 +2030,7 @@ def mirror_rest(rig):
     rig.__init__(arm)     # its binds, lengths and pose bones are the reflected skeleton's from here on
 
 
-def mirror_rows(rig, rows):
+def mirror_rows(rig, rows, reflect=True):
     """Left and right swapped and the body reflected through its mid-plane (a left-handed capture made right-handed): each
     bone takes its mirror twin's turn from the bind, reflected (x -> -x in the clip's frame), on the reflected skeleton
     (mirror_rest): a mirrored pose on the take's own lengths stands on the wrong legs."""
@@ -2040,7 +2040,7 @@ def mirror_rows(rig, rows):
     for r in rows:
         rig.pose(r)
         took.append(({nm: rig.rel(nm).to_matrix() for nm in rig.order}, rig.head('Hips')))
-    mirror_rest(rig)
+    if reflect: mirror_rest(rig)     # (`mirror_rest`: false in a job: the clip is a twin of one shipped before this step)
     rest = {nm: (Vector((0.0, 0.0, 0.0)), Quaternion()) for nm in rig.order}
     for k, (rel, hips) in enumerate(took):
         rig.pose(rest)
@@ -2094,6 +2094,34 @@ def pin_feet(rig, rows, pin):
             rig.set_wrot(s + 'Foot', R0)
         rows[k] = rig.capture()
     return {'from': pin['from'], 'max_move_cm': round(worst * 100, 2)}
+
+
+def turn_steps(rig, rows, sp):
+    """An authored turn laid over captured steps (the men's throw with a long gun, 2026-12-22: his recovery ends 9.7 (thighs hung from the spine) or 12.2 deg short of
+    the rifle's ready). `deg` to the body's right about the vertical through the pelvis's own middle, eased from key `keys[0]`
+    to `keys[1]`; the trunk's bones take `share` of it (what each lacks against the state that follows), so the shoulders and
+    the head do not swing past; each foot keeps its place and heading while it stands and takes the whole turn (its place about
+    the pelvis's middle over the keys `about`) in its own captured swing (`swings`), the heights and the timing the capture's."""
+    k0, k1 = sp['keys']; deg = float(sp['deg']); sw = sp['swings']; sh = sp['share']; n = len(rows); feet = ('Left', 'Right')
+    c = Vector((0.0, 0.0, 0.0)); a, b = sp['about']
+    for k in range(a, b + 1): rig.pose(rows[k]); c += rig.head('Hips') / float(b + 1 - a)
+    q = lambda w: Quaternion((0.0, 0.0, 1.0), math.radians(-deg * w))     # (to the right: clockwise seen from above)
+    part = lambda k, ab: smooth(min(1.0, max(0.0, (k - ab[0]) / float(ab[1] - ab[0]))))
+    rec = {'deg_right': deg, 'keys': [k0, k1], 'swings': sw, 'share': sh, 'about_keys': [a, b], 'foot_moved_cm': {}, 'out_of_reach_keys': 0,
+           'authored': "the turn is authored, laid over the capture's two recovery steps; every step, height and time is the capture's"}
+    for k in range(min(k0, *[sw[s][0] for s in feet]) + 1, n):
+        rig.pose(rows[k]); row = rows[k]; w = part(k, (k0, k1))
+        A = {s: rig.head(s + 'Foot').copy() for s in feet}; F = {s: rig.wrot(s + 'Foot') for s in feet}
+        names = [x for x in ('Spine', 'Chest', 'UpperChest', 'Neck', 'Head') if rig.has(x)]; R0 = {x: rig.wrot(x) for x in names}
+        rig.set_wrot('Hips', q(w) @ rig.wrot('Hips'))
+        for x in names: rig.set_wrot(x, q(w * sh[x]) @ R0[x])
+        for s in feet:
+            u = part(k, sw[s]); d = A[s] - c; T = q(u) @ Vector((d.x, d.y, 0.0)) + Vector((c.x, c.y, A[s].z))
+            if k == n - 1: rec['foot_moved_cm'][s] = round((T - A[s]).length * 100, 2)
+            if rig.two_bone(s + 'UpperLeg', s + 'LowerLeg', s + 'Foot', T, knee_pole(rig, s, row)) > 0.002: rec['out_of_reach_keys'] += 1
+            rig.set_wrot(s + 'Foot', q(u) @ F[s])
+        rows[k] = rig.capture()
+    return rec
 
 
 def lead_in(rig, rows, pin, fps):
@@ -2273,7 +2301,7 @@ def make(d, out_dir):
             for k in range(len(rows)):
                 rig.pose(rows[k]); CO.anchor_pose(rig, COLLAR['bind'], cp); rows[k] = rig.capture()
     if d.get('mirror'):
-        mirror_rows(rig, rows); ops.append('mirror')
+        mirror_rows(rig, rows, d.get('mirror_rest', True)); ops.append('mirror')
         if cp is not None: COLLAR['bind'] = CO.Bind(arm)     # (the reflected skeleton's own)
     if cp is not None and CO.RHYTHM and cp['db'] == 'cmu':
         COLLAR['stand'] = CO.standing(COLLAR['bind'], cp)
@@ -2289,6 +2317,8 @@ def make(d, out_dir):
         _, info = op_crouch_gait(rig, rows, d, fps); side['crouch_gait'] = info; speed *= b['stride']; ops.append('crouch gait by leg IK')
     if d.get('settle_in'):
         side['settle_in'] = settle_in(rig, rows, d['settle_in'], fps); ops.append("feet set on " + d['settle_in']['from'] + "'s, each carried to the capture's landing in its first swing")
+    if d.get('turn_steps'):
+        side['turn_steps'] = turn_steps(rig, rows, d['turn_steps']); ops.append("an authored turn of %.2f deg over his two recovery steps, into the long gun's ready" % d['turn_steps']['deg'])
     if d.get('plant', True) and d.get('loop') != 'gait' and not os.environ.get('SF_NO_PLANT'):   # (SF_NO_PLANT=1: unplanted, for comparison)
         PLANSTATE.update(n=0, plan=None)     # (B67 PLAN: a new set of three passes)
         side['plant_record'] = plant(rig, rows, fps, reach=d.get('plant_reach', False))
@@ -2302,7 +2332,7 @@ def make(d, out_dir):
     op = b.get('op')
     info = None
     if d.get('ik'): track, info = op_grip(rig, rows, d, fps); ops.append('weapon hands by IK (' + d['ik']['mode'] + ')')
-    elif op == 'hold': track, info = op_hold(rig, rows, d, fps); ops.append('ready hold by IK')
+    elif op == 'hold' or (op == 'hit' and b.get('hold')): track, info = op_hold(rig, rows, d, fps); ops.append('ready hold by IK')
     elif op == 'aim': track, info = op_aim(rig, rows, d, fps); ops.append('shoulder aim by IK')
     elif op == 'pistol_aim': track, info = op_pistol_aim(rig, rows, d, fps); ops.append('pistol aim by IK')
     elif op == 'reload': track, info = op_reload(rig, rows, d, fps); ops.append('reload hand path by IK')

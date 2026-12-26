@@ -173,11 +173,12 @@ namespace SecondFace.Core.Combat
             var w = Throwable(u.C, itemId);
             u.C.Ap -= plan.Ap;
             Reveal(u);
+            var behind = ArmsOf(u);   // (what he throws from behind, before the thing thrown leaves his hand)
             Spend(u.C, itemId);
             var ang = Rng.Range(0, Math.PI * 2);
             var off = Rng.Next() * plan.Scatter;
             var r = new ThrowResult { Facing = Face(u, x, z), Item = itemId, Kind = plan.Kind, AimX = x, AimZ = z, X = x + Math.Cos(ang) * off, Z = z + Math.Sin(ang) * off, Radius = plan.Radius, Scatter = plan.Scatter };
-            r.Play = OrderPlay(u, "throw");   // (A1) the throw's clip, before what it sets off
+            r.Play = OrderPlay(u, CombatMotion.Throw(behind, u.Female));   // (A1) the throw's clip, before what it sets off
             Say($"{u.C.Name} throws {Items.Def(itemId).Name}.");
             Detonate(r, w, u);
             ClearTurnCaches();
