@@ -790,7 +790,8 @@ namespace SecondFace.Tests
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
         /// <summary>TEMP elbow pick 1: how fast a held elbow swings about the line from shoulder to wrist, every frame: against the chest, the line's own turn taken out, where the elbow stands 5 cm and more off the line (as
         /// tools/qa/calibration/swivel.py reads real fighters), and how far its plane moves off the natural one.</summary>
-        private sealed class ElbowRun { public Vector3 Out, Axis; public float Deg; public int Frame = -9; }
+        private sealed class ElbowRun { public Vector3 Out, Axis, HandAt, HandIn; public float Deg; public int Frame = -9, HandFrame = -9; }
+        private static List<string> _handLog;   // TEMP (docs/qa/picks/elbow1.txt): every frame of a held two-handed club: how fast the hand goes, and where the rule has the elbow
         private static float Swing(ElbowRun run, Transform chest, Transform a, Transform b, Transform c, float deg, out float step)
         {
             var axis = chest.InverseTransformDirection(c.position - a.position).normalized; var to = chest.InverseTransformVector(b.position - a.position); var e = to - Vector3.Dot(to, axis) * axis; var r = -1f; step = -1f;
@@ -876,6 +877,13 @@ namespace SecondFace.Tests
                         {
                             if (!(side == 0 ? c.HeldSolvedR : c.HeldSolvedL)) continue;
                             if (!runs.TryGetValue((c, side), out var run)) runs[(c, side)] = run = new ElbowRun();
+                            if (_handLog != null && pr.State.EndsWith(":club2"))
+                            {
+                                var hand = bd.B[side * 3 + 2].position; var inside = bd.Chest.InverseTransformPoint(hand); var dt0 = Mathf.Max(1e-4f, Time.deltaTime); var on1 = run.HandFrame == Time.frameCount - 1;
+                                _handLog.Add(string.Join(",", arm, bd.Who, pr.State, Time.time.ToString("0.0000", inv), side == 0 ? "R" : "L", on1 ? F((hand - run.HandAt).magnitude / dt0) : "", on1 ? F((inside - run.HandIn).magnitude * bd.Chest.lossyScale.x / dt0) : "",
+                                    F(c.HeldOut[side * 4]), F(c.HeldOut[side * 4 + 1]), F(c.HeldOut[side * 4 + 2]), F(c.HeldOut[side * 4 + 3])));
+                                run.HandAt = hand; run.HandIn = inside; run.HandFrame = Time.frameCount;
+                            }
                             var v = Swing(run, bd.Chest, bd.B[side * 3], bd.B[side * 3 + 1], bd.B[side * 3 + 2], c.HeldOut[side * 4 + 1], out var step);
                             if (v < 0f) continue;
                             var key = (arm, bd.Who, pr.State); swings.TryGetValue(key, out var s); if (s == null) swings[key] = s = new List<(float, float)>(); s.Add((v, step));
@@ -918,6 +926,15 @@ namespace SecondFace.Tests
 #else
             yield break;
 #endif
+        }
+        // TEMP: the hand's speed in the frames elbow pick 1 opened (docs/qa/picks/elbow1.txt). Nothing is judged by it
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator ElbowHands()
+        {
+            MotionProbe.WhyIn = s => s != null && s.EndsWith(":club2");
+            _handLog = new List<string> { "arm,person,state,t,side,hand_ms,hand_to_chest_ms,tried,plane,found,deep_cm" };
+            try { var all = CrouchSeven(this, "hands", new[] { "cap_Fire_Male_07n", "cap_Military_Male_05n", "Female_Adult_01", "Female_Adult_15", "Male_Adult_02" }, new[] { "T", "K" }); while (all.MoveNext()) yield return all.Current; }
+            finally { MotionProbe.WhyIn = null; File.WriteAllLines(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "elbow1_hand_speeds.csv")), _handLog); _handLog = null; }
         }
         [UnityTest, Timeout(3600000)]
         public IEnumerator ElbowSeen() => Fixed(Seen("elbow1", new[] { "T", "K" }.Select(m => (m, (System.Action)(() => CrouchSevenArm(m)))).ToArray(),
