@@ -19,7 +19,8 @@ namespace SecondFace.Tests
     {
         internal static StreamWriter Throw9;
         private static readonly string[] Throw9People = { "Business_Female_01", "Business_Female_02", "Business_Female_03", "Construction_Female_01", "Female_Adult_01", "Female_Adult_05",
-            "Female_Adult_09", "Female_Adult_12", "Female_Adult_14", "Medical_Female_01", "Medical_Female_02", "Medical_Female_03" };
+            "Female_Adult_09", "Female_Adult_12", "Female_Adult_14", "Medical_Female_01", "Medical_Female_02", "Medical_Female_03", "rel_FA06k",
+            "Male_Adult_14" };   // (a man among them, as in every ten of the gate: his throw is the longer, and the state lasts till he is done, so it holds the women's way back to the rifle, 35 frames of it. Without one the first trace ended before it)
 
         [UnityTest, Timeout(7200000)]
         public IEnumerator ThrowTrace()
