@@ -39,6 +39,14 @@ namespace SecondFace.Core.Combat
                 yaw = _yaw != null ? _yaw[i] + (_yaw[i + 1] - _yaw[i]) * f : 0.0;
             }
 
+            /// <summary>The same path mirrored: left for right.</summary>
+            public Step Mirrored(string state)
+            {
+                var x = new float[_x.Length]; for (var i = 0; i < x.Length; i++) x[i] = -_x[i];
+                float[] yaw = null; if (_yaw != null) { yaw = new float[_yaw.Length]; for (var i = 0; i < yaw.Length; i++) yaw[i] = -_yaw[i]; }
+                return new Step(Clip, state, HumanScale, From, Cut, T0, Dt, x, _z, yaw);
+            }
+
             /// <summary>Sample <paramref name="i"/> (tests).</summary>
             public (double X, double Z, double Yaw) Sample(int i) => (_x[i], _z[i], _yaw != null ? _yaw[i] : 0.0);
         }
@@ -49,6 +57,7 @@ namespace SecondFace.Core.Combat
         public static bool TryGet(string clip, string state, out Step step)
         {
             if (clip != null && state != null && Table.TryGetValue(clip + "|" + state, out step)) return true;
+            if (clip != null && state != null && CombatMotion.State(state)?.MirrorOf is { } of && Table.TryGetValue(clip + "|" + of, out var other)) { Table[clip + "|" + state] = step = other.Mirrored(state); return true; }
             step = null; return false;
         }
 

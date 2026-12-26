@@ -126,6 +126,8 @@ namespace SecondFace.Core.Combat
         public string Only;
         /// <summary>The clip for a body (women's take when there is one).</summary>
         public string ClipFor(bool female) => female && ClipF != null ? ClipF : Clip;
+        /// <summary>The state this one is the mirror image of (left for right, its path too); null: played as captured.</summary>
+        public string MirrorOf;
         /// <summary>The Animator state that plays it for a body: one state per clip (the women's take is the state's name
         /// with "_f").</summary>
         public string AnimName(bool female) => female && ClipF != null && ClipF != Clip ? Name + "_f" : Name;
@@ -391,6 +393,8 @@ namespace SecondFace.Core.Combat
             S("rise_back", "getup_back_cmu", "getup_f_cmu", speed: 1.3f, cut: 0.96f, fade: 0.05f, gate: "rise");
             S("rise_front", "getup_front_cmu", speed: 1.3f, cut: 0.96f, fade: 0.05f, gate: "rise");
             S("rise_side", "getup_side_cmu", speed: 1.3f, cut: 0.96f, fade: 0.05f, gate: "rise");
+            // (the take lies on its right side: a body on its left gets up by its mirror image)
+            S("rise_side_l", "getup_side_cmu", speed: 1.3f, cut: 0.96f, fade: 0.05f, gate: "rise").MirrorOf = "rise_side";
             S("rise_crouch", "getup_to_crouch_accad", "getup_to_crouch_f_accad", then: ToCover, speed: 1.2f, cut: 0.95f, fade: 0.05f, gate: "rise");
             // prone: the face-down get-up's first frame held (no prone clip is captured)
             S("prone", "prone_hold_accad", "prone_hold_f_accad", loop: true, fade: 0.6f, gate: "rise");
@@ -522,13 +526,15 @@ namespace SecondFace.Core.Combat
         public static string Heavy(Arms arms, bool fromBehind, string zone) =>
             fromBehind ? "hit_shove" : (zone == "head" || zone == "eyes" ? "hit_head" : "hit_front") + (arms == Arms.Rifle ? "_long" : "");
 
-        /// <summary>The get-up for the side the body lies on (the chest's front against up: 1 face up, -1 face down).</summary>
-        public static string Rise(double frontUp, bool toCrouch)
+        /// <summary>TEMP get-up pick 2 (docs/qa/picks/getup2.txt).</summary>
+        public static bool PickMirror;
+        /// <summary>The get-up for the side the body lies on (the chest's front against up: 1 face up, -1 face down; its right side against up: above 0 it lies on its left).</summary>
+        public static string Rise(double frontUp, bool toCrouch, double rightUp = 0.0)
         {
             if (toCrouch) return "rise_crouch";
             if (frontUp > 0.45) return "rise_back";
             if (frontUp < -0.45) return "rise_front";
-            return "rise_side";
+            return PickMirror && rightUp > 0.0 ? "rise_side_l" : "rise_side";
         }
 
         /// <summary>Where a state goes when it ends, for a weapon and a stance (null: it holds).</summary>

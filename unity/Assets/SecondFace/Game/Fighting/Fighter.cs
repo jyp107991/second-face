@@ -73,7 +73,7 @@ namespace SecondFace.Game.Fighting
         private bool _ambientWasOn = true, _pausedAmbient;
         private float _gazeYaw0 = 26f, _gazeRoll0 = 6f;
         private bool _hasSneak, _hasSneakRate;
-        private Vector3 _chestFront;   // the chest's front in its own space (standing, at bind)
+        private Vector3 _chestFront, _chestRight;   // the chest's front and its right in its own space (standing, at bind)
         private float _hipHeight = 0.935f;
 
         public bool Ready { get; private set; }
@@ -347,7 +347,7 @@ namespace SecondFace.Game.Fighting
             foreach (var p in _a.parameters) { if (p.nameHash == SneakId) _hasSneak = true; if (p.nameHash == SneakRateId) _hasSneakRate = true; }
             var ground = Body != null ? Body.position.y : transform.position.y;
             if (_hips != null) _hipHeight = Mathf.Max(0.5f, _hips.position.y - ground);
-            if (_chest != null) _chestFront = Quaternion.Inverse(_chest.rotation) * Front;
+            if (_chest != null) { _chestFront = Quaternion.Inverse(_chest.rotation) * Front; _chestRight = Quaternion.Inverse(_chest.rotation) * Vector3.Cross(Vector3.up, Front); }
             if (_footL != null && _footR != null)
             {
                 SolePoints(_footL, _a.GetBoneTransform(HumanBodyBones.LeftToes), ground, out _heelL, out _ballL);
@@ -861,6 +861,8 @@ namespace SecondFace.Game.Fighting
         }
 
         /// <summary>The chest's front against up (1 lying face up, -1 face down): which get-up a fallen body needs.</summary>
+        /// <summary>The chest's right side against up (above 0: a lying body is on its left).</summary>
+        public float RightUp() => _chest != null && _chestRight.sqrMagnitude > 0.5f ? Vector3.Dot((_chest.rotation * _chestRight).normalized, Vector3.up) : 0f;
         public float FrontUp() => _chest != null && _chestFront.sqrMagnitude > 0.5f ? Vector3.Dot((_chest.rotation * _chestFront).normalized, Vector3.up) : 0f;
 
         // ------------------------------------------------------------------------------------------- the frame

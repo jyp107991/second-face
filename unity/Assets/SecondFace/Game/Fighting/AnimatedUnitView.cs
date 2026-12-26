@@ -672,7 +672,7 @@ namespace SecondFace.Game.Fighting
                 Fighter.PickUp(inHand: !_ended);
                 yield break;
             }
-            var state = CombatMotion.Rise(Fighter.FrontUp(), (Unit?.C?.Stance ?? "stand") == "crouch" && !_ended);
+            var state = CombatMotion.Rise(Fighter.FrontUp(), (Unit?.C?.Stance ?? "stand") == "crouch" && !_ended, Fighter.RightUp());
             var lyingHips = hips.position;
             var lyingDir = head.position - hips.position; lyingDir.y = 0f;
             rag.StandUp();
