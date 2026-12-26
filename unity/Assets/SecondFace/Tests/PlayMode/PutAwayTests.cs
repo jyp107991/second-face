@@ -41,7 +41,7 @@ namespace SecondFace.Tests
             using var heard = new StoryErrors();
             Walkabout walk = null;
             yield return FightMoveTests.TributeFight(w => walk = w, weak: true, seed: 7);
-            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            var boot = Object.FindObjectsByType<Bootstrap>(FindObjectsSortMode.None).Single(b => b.Walkabout == walk);
             var g = walk.Game;
             var hp = g.Pc.Sheet.Hp;
             var downs = 0;
@@ -80,7 +80,7 @@ namespace SecondFace.Tests
             using var heard = new StoryErrors();
             Walkabout walk = null;
             yield return FightMoveTests.TributeFight(w => walk = w, weak: false, seed: 11);
-            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            var boot = Object.FindObjectsByType<Bootstrap>(FindObjectsSortMode.None).Single(b => b.Walkabout == walk);
             var hp = walk.Game.Pc.Sheet.Hp;
             Combat.Pace = () => new SecondFace.Core.Combat.CombatPace(2f, true);
             var t0 = Now;
