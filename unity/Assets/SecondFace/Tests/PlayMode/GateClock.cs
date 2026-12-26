@@ -58,6 +58,7 @@ namespace SecondFace.Tests
             if (args == null || Array.IndexOf(args, "-runTests") < 0) return false;
             var filter = Filter(args);
             if (string.IsNullOrEmpty(filter)) return false;
+            if (filter.IndexOf("HumanMotionGateTests.ThrowTrace", StringComparison.Ordinal) >= 0) return true;   // TEMP throw9 (branch wip/pick-throw9 only)
             foreach (var name in filter.Split(';'))
             {
                 var ok = false;

@@ -34,7 +34,7 @@ namespace SecondFace.Tests
     /// from the game camera (default and closest zoom), the conversation view and human height. Any measure past its
     /// limit fails the gate (S2).
     /// </summary>
-    public class HumanMotionGateTests
+    public partial class HumanMotionGateTests   // TEMP throw9 (branch wip/pick-throw9 only)
     {
         /// <summary>The quick set (every CI run): women and men, slim, broad and heavy, young and old, several peoples and
         /// trades' clothes; the last is made as the player's body.</summary>
@@ -858,6 +858,12 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (Throw9 != null)   // TEMP throw9: the long gun's visit and the club's throw alone, every frame of a throw read and written
+            {
+                foreach (var s in people) { var tr = s.A.gameObject.AddComponent<Throw9Trace>(); tr.Out = Throw9; tr.Probe = s.Probe; tr.A = s.A; }
+                yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place);
+                goto throw9Judged;
+            }
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1114,6 +1120,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            throw9Judged: ;   // TEMP throw9
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1313,7 +1320,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in Throw9 != null ? new[] { ("w_carbine556", "rifle"), ("w_sledge", "club2") } : new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
@@ -1371,6 +1378,13 @@ namespace SecondFace.Tests
                 }
                 else
                 {
+                    if (Throw9 != null)   // TEMP throw9
+                    {
+                        yield return Measure("combat:throw:club2", 0f, Throw);
+                        foreach (var v in views) v?.OnEnd();
+                        yield return Wait(1.5f); place(Vector3.zero, 0f); yield return Wait(0.5f);
+                        continue;
+                    }
                     var held = arms == "melee" ? Arms.Melee : arms == "club2" ? Arms.Club2 : Arms.Unarmed;
                     yield return Measure($"combat:strike:{arms}", 0f, v => Blows(v, 3),
                         per: k => $"combat:{SetOf(k, CombatMotion.Strike(held, Female(people[k].Id), 0), "strike")}:{arms}");

@@ -908,6 +908,9 @@ namespace SecondFace.Tests
             DrawnSplit = string.Join("; ", _surfs.Select(s => $"{s.Name} {s.Tris.Length / 3} torso and thigh triangles, {s.Arm.Length} arm points"));
         }
 
+        /// <summary>TEMP throw9 (branch wip/pick-throw9 only): the states whose every frame's skin is read, and who is told.</summary>
+        public static string EveryFrameOf; public static System.Action<MotionProbe, float, string> Frame9;
+
         /// <summary>This frame's C1 on the drawn surfaces (m): the deepest an arm point lies under a surface it is inside.</summary>
         private float DrawnC1(Vector3[] v, Vector3[] n)
         {
@@ -1270,6 +1273,7 @@ namespace SecondFace.Tests
                 // (by frames when the gate's frames are fixed: by Time.time the frames baked shifted from run to run with the
                 // editor's start, docs/PEOPLE_MOTION.md §1.9, 2026-11-07)
                 var every = Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(1f / (BakeHz * Time.captureDeltaTime))) : 0;
+                if (EveryFrameOf != null && State != null && State.StartsWith(EveryFrameOf)) every = 1;   // TEMP throw9 (branch wip/pick-throw9 only)
                 if (every > 0 ? (++_bakeCount >= every || k == K.Walk) : (Time.time >= _nextBake || k == K.Walk))
                 {
                     _bakeCount = 0;
@@ -1721,6 +1725,7 @@ namespace SecondFace.Tests
             // (C1's reading before Q7 and Q8, on the body's mesh by the nearest bone: kept beside C1, unchanged, never judged; the
             // gate writes it beside C1 and holds it to what it was, so that a measure batch shows it moved nobody)
             Add("C1o", depthMax * 100f);
+            Frame9?.Invoke(this, depthMax * 100f, worst);   // TEMP throw9
             // (the vertices' planes' reading, C1 before 2026-11-18: a diagnostic beside the verdict, never judged, for the record of
             // the cells the drawn surface changed)
             Add("C1v", _planeMax * 100f);
