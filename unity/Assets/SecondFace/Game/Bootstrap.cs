@@ -495,7 +495,7 @@ namespace SecondFace.Game
 
         private void OnApplicationPause(bool paused)
         {
-            if (paused) Autosave();
+            if (paused && Tour == null) Autosave();   // (the measuring tour turns the clock)
             _frameAt = 0;   // (the time in the pocket is no frame)
             Troubles.Record?.Front(!paused);
         }
@@ -603,12 +603,32 @@ namespace SecondFace.Game
                 Walkabout.Pause(true);
                 Tour = gameObject.AddComponent<MeasureTour>();
                 Tour.Stage = Stage;
+                // (the way round shows each place with its people, as the closing pages do: they and their ground follow the view)
+                var w = Walkabout;
+                Tour.Eye = WorldOrigin.Contain(new GameObject("TourEye")).transform;
+                if (w.Walker != null) Tour.Eye.position = w.Walker.transform.position;
+                if (w.People != null) w.People.Focus = Tour.Eye;
+                if (w.Nav != null) w.Nav.Target = Tour.Eye;
+                if (w.Party != null) w.Party.enabled = false;
+                if (w.Pad != null) w.Pad.enabled = false;
+                Tour.Peopled = () => (w.Nav == null || w.Nav.Settled) && (w.People == null || !w.People.Settling);
             }
             else
             {
                 _lastTour = Tour.Report() ?? _lastTour;
+                if (Tour.Eye != null) Destroy(Tour.Eye.gameObject);
                 Destroy(Tour);
                 Tour = null;
+                var w = Walkabout;
+                if (w.Party != null) w.Party.enabled = true;
+                if (w.Pad != null) w.Pad.enabled = true;
+                if (w.Walker != null)
+                {
+                    WorldOrigin.Rebase(WorldOrigin.ShiftFor(w.Walker.transform.position));
+                    Stage.World.Focus = w.Walker.transform.position;
+                    if (w.Nav != null) w.Nav.Target = w.Walker.transform;
+                    if (w.People != null) w.People.Focus = w.Walker.transform;
+                }
                 Walkabout.Pause(false);
             }
         }
@@ -939,6 +959,8 @@ namespace SecondFace.Game
         {
             Watch();
             if (Tour != null) _lastTour = Tour.Report() ?? _lastTour;
+            // (the emulated phone's way round the country: begun by F4, over when it has gone round)
+            if (MeasureTour.Asked && (Tour != null ? Tour.WentRound : Walkabout != null && Walkabout.Walker != null && Walkabout.Placed && UnityEngine.InputSystem.Keyboard.current is { } keys && keys.f4Key.isPressed)) ToggleTour();
             UpdateHud();
             // the card stays over the world while a game's ground comes in
             if (_card == null || !_card.IsOpen || !_awaitingSetDown || Stage == null) return;

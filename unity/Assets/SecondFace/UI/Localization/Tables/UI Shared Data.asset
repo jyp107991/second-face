@@ -4623,6 +4623,10 @@ MonoBehaviour:
     m_Key: hud.too_deep
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358663
+    m_Key: notebook.keep
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

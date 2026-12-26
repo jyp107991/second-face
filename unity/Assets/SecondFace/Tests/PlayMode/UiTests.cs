@@ -389,7 +389,8 @@ namespace SecondFace.Tests
                 yield return new WaitForSecondsRealtime(1f);
                 Assert.That(hud.NoteText, Is.EqualTo("Behind the page."), $"{width}: nobody has seen it yet");
                 page.Close();
-                yield return new WaitForSecondsRealtime(1.2f);
+                // (its time is counted a tick at a time, and a machine that draws two frames a second ticks twice a second)
+                for (var until = Time.realtimeSinceStartup + 10f; hud.NoteText != null && Time.realtimeSinceStartup < until;) yield return null;
                 Assert.That(hud.NoteText, Is.Null, $"{width}: read");
                 var first = card.Showing;
                 // nothing counts while a page is up; read, it goes on by itself
@@ -623,6 +624,13 @@ namespace SecondFace.Tests
             Assert.That(nb.Selected, Is.EqualTo("q_debt"), "the first entry is written out");
             Assert.That(nb.List.worldBound.xMin, Is.GreaterThanOrEqualTo(inset.x), "the book clears the cutout");
             Assert.That(nb.Tab("quests").ClassListContains("sf-notebook__tab--on"), Is.True);
+            // (the HUD follows one of them although none was pinned: the book says which, and its button says what a tap would do)
+            Assert.That(nb.Followed, Is.EqualTo(Notebook.Tracked(g, defs)).And.Not.Null, "the quest the HUD follows");
+            foreach (var e in nb.Entries)
+                Assert.That(nb.List.Q("entry-" + e.Id).Q<Label>("sub").text.Contains(Strings.Get("notebook.tracked")), Is.EqualTo(e.Id == nb.Followed), e.Id + ": marked as followed or not");
+            nb.Select(nb.Followed);
+            yield return null;
+            Assert.That(nb.TrackButton.text, Is.EqualTo(Strings.Get("notebook.keep")), "followed already: a tap keeps it there");
             nb.Select("q_water");
             yield return null;
             Assert.That(nb.Detail.Query(className: "sf-notebook__item").ToList().Count, Is.EqualTo(2), "the current stage's objectives");
