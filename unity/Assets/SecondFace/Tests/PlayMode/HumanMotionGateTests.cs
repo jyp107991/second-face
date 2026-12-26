@@ -784,6 +784,41 @@ namespace SecondFace.Tests
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP feet pick 4 (2026-12-26, branch wip/pick-feet4; never to land)
+        // the fight alone, every weapon, all 79 people in eight parts, five arms: A batch 3 as it is; F the sole on its ground (batch 4's part F); J a landed
+        // foot stands; FJ both; A2 as A. Rules: docs/qa/picks/feet4.txt
+        private static bool FightAlone;
+        private static IEnumerator FeetArms(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 8 == part - 1).ToArray();
+            var all = 0;
+            foreach (var arm in new[] { "A", "F", "J", "FJ", "A2" })
+            {
+                var measured = new int[1]; var failed = new List<string>();
+                Fighter.PickStand = arm.Contains("F"); Fighter.PickLand = arm.Contains("J"); FightAlone = true;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_feet4_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = Fighter.PickStand = Fighter.PickLand = false; }
+                all += measured[0];
+                Debug.Log($"TEMP feet pick 4: part {part}, arm {arm}: {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 4: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetPick1() => FeetArms(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetPick2() => FeetArms(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetPick3() => FeetArms(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetPick4() => FeetArms(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetPick5() => FeetArms(this, 5);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetPick6() => FeetArms(this, 6);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetPick7() => FeetArms(this, 7);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetPick8() => FeetArms(this, 8);
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -880,6 +915,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (FightAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP feet pick 4
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1136,6 +1172,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP feet pick 4
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();

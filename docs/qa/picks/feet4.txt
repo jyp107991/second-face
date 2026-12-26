@@ -1,0 +1,24 @@
+FEET PICK 4: THE WOMEN'S FOOT ON THE WAY DOWN INTO THE CROUCH (registered 2026-12-26, before any run)
+
+The cells: F4 in crouch:rifle, 14 women and 1 man (2.1 to 5.0 % of planted frames over 10 cm/s; the limit is 2 %).
+The cause, read in the landing trace of 12-24 (run 51240366322, every frame of 14 women): the captured woman (ACCAD Female1 A07) swivels on the balls of both
+feet as she goes down. The game carries the right foot, then steps the left, and sets it down 33-36 frames in, in the middle of that swivel: it turns on the
+floor at 130-180 degrees a second for eight frames and is lifted again two frames after it has landed. The right foot lands turning at 70-150. The turning
+sole is what slides, 8 to 11 frames of some 380.
+
+Arms, on batch 3 with its generated files (wip/batch3 5e4f14d6), the fight alone, every weapon, all 79 people in eight parts:
+ A   batch 3 as it is
+ F   the sole on its ground by its whole skin (batch 4's part F, Fighter.Stand)
+ J   a landed foot stands (StandLeast 0.25 s): every step and carry turns its foot in the air by its own travel and lands it at that heading; the take's own
+     turn is not followed, and no new step begins, until it has stood that long (unless the leg does not reach); then it creeps onto the take's at 10 deg/s
+ FJ  both
+ A2  as A again (the noise: any cell that differs between A and A2 is left out of the reading)
+
+Rules, each arm against A over all the people:
+ 1. At least 10 in 14 of the F4 cells failing in crouch:rifle close.
+ 2. In the measures of feet and knees (F1, F2, F3w, F4, K1, Kb) it closes, over every state, at least five times what it opens, and opens nothing for more than
+    2 people in any one state and measure.
+ 3. No other measure opens more than 5 cells in all.
+F keeps the stricter line it was given in docs/qa/batch4_rules.md (it opens none of F1, F2, F4, K1, Kb) and lands by that alone.
+J passes: it goes into batch 4. J fails by itself and FJ passes: both go in. Neither passes: out, and the clip's own swivel is taken out of the captured take
+instead (the feet's record says they stand all through it). The quarter of a second is not tuned: no other value is tried.
