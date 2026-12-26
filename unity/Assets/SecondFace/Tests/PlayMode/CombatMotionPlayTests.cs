@@ -435,6 +435,7 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
+        public static System.Action<string, Fighter> TheGrip;   // TEMP (the trace of the off hand on its grip)
         /// <summary>COMBAT.md A1: the weapon stays in the hand (its main grip within 1 cm of the palm's centre) in every frame,
         /// and the off hand on the weapon's grip_off (a pistol's support beside its grip) within 2 cm through the aim, the shot
         /// and the burst, and through the carry over a walk.</summary>
@@ -448,7 +449,7 @@ namespace SecondFace.Tests
                 foreach (var id in new[] { Man, Woman })
                 {
                     var v = Person(id, Vector3.zero, item);
-                    var f = v.Fighter;
+                    var f = v.Fighter; var who0 = $"{id},{item}";   // TEMP
                     yield return Wait(1f);
                     var main = new List<float>(); var off = new List<float>();
                     var done = false;
@@ -470,6 +471,7 @@ namespace SecondFace.Tests
                     {
                         if (f.InHand && f.MainError >= 0f) main.Add(f.MainError);
                         if (f.OffError >= 0f) off.Add(f.OffError);
+                        TheGrip?.Invoke(who0, f);   // TEMP
                         yield return null;
                     }
                     var who = $"{id} with {item}";

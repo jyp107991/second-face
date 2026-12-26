@@ -779,6 +779,24 @@ namespace SecondFace.Tests
         /// <summary>The fight's feet test itself (CombatMotionPlayTests), once an arm in this launch: what it says, and its two people's planted frames and those over 10 cm/s (fightsfeet.txt). It fails only if it cannot run.</summary>
         [UnityTest, Order(9), Timeout(5400000)] public IEnumerator TheFightsFeetWithEveryArm() => TheFeet("feet", "A", "M", "T", "E", "P", "G", "U", "UT", "UN", "UTN", "A2");
         [UnityTest, Order(19), Timeout(5400000)] public IEnumerator TheFightsFeetHipsApart() => TheFeet("feet_apart", "A", "M", "T", "E", "P", "G", "X", "XT", "XN", "XTN", "A2");
+        /// <summary>TEMP (2026-12-26): which part takes a woman's off hand off the long gun's grip, and when (batch 3: 2.1 and 2.7 cm, 2 allowed). Every frame of the test's own aim and fire.</summary>
+        private static bool Grips;
+        [UnityTest, Order(40), Timeout(5400000)] public IEnumerator TheGripThirteen()
+        {
+            var rows = new StringBuilder("arm,who,weapon,frame,state,next,t,off_cm,hold,offw,fix,standoff_cm,stretch,elbow\n"); var n = 0;
+            float F(Fighter f, string name) => typeof(Fighter).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(f) is float v ? v : float.NaN;
+            CombatMotionPlayTests.TheGrip = (who, f) =>
+            {
+                var a = f.Animator; if (a == null || !who.Contains("556") && !who.Contains("308")) return;
+                Transform u = a.GetBoneTransform(HumanBodyBones.LeftUpperArm), l = a.GetBoneTransform(HumanBodyBones.LeftLowerArm), h = a.GetBoneTransform(HumanBodyBones.LeftHand);
+                float ul = (l.position - u.position).magnitude, lh = (h.position - l.position).magnitude, uh = (h.position - u.position).magnitude;
+                rows.Append(System.FormattableString.Invariant($"{_arm0},{who},{n++},{f.Current},{f.FullWeight:0.000},{Time.time:0.000},{f.OffError * 100f:0.00},{F(f, "_holdW"):0.000},{F(f, "_offW"):0.000},{F(f, "_fixW"):0.000},{f.StandOff * 100f:0.00},{uh / (ul + lh):0.0000},{Vector3.Angle(u.position - l.position, h.position - l.position):0.0}\n"));
+            };
+            Grips = true;
+            try { var run = TheFeet("grip_thirteen", "A", "S", "UN", "PS", "PSW"); while (run.MoveNext()) yield return run.Current; }
+            finally { Grips = false; CombatMotionPlayTests.TheGrip = null; File.WriteAllText(Path.Combine(Out, "grip.csv"), rows.ToString()); }
+        }
+        private static string _arm0 = "-";
         private static IEnumerator TheFeet(string name, params string[] arms)
         {
 #if UNITY_EDITOR
@@ -786,8 +804,8 @@ namespace SecondFace.Tests
             var said = new StringBuilder(); string broke = null;
             foreach (var arm in arms)
             {
-                Switch(arm); said.Append("== ").Append(arm).Append('\n'); CombatMotionPlayTests.TheShare = (who, fast, planted) => said.Append($"share: {who}: {fast} of {planted}\n");
-                var of = new CombatMotionPlayTests(); var stack = new Stack<IEnumerator>(); stack.Push(of.TheFightsFeetStandOnTheGroundAndStepBetweenStances());
+                _arm0 = arm; Switch(arm); said.Append("== ").Append(arm).Append('\n'); CombatMotionPlayTests.TheShare = (who, fast, planted) => said.Append($"share: {who}: {fast} of {planted}\n");
+                var of = new CombatMotionPlayTests(); var stack = new Stack<IEnumerator>(); stack.Push((Grips ? of.WeaponsStayInHandAndTheOffHandOnItsGrip() : of.TheFightsFeetStandOnTheGroundAndStepBetweenStances()));
                 var end = "passes";
                 while (stack.Count > 0)
                 {
