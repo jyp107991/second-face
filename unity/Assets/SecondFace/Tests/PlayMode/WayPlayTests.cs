@@ -9,6 +9,7 @@ using SecondFace.Core.Content;
 using SecondFace.Core.Inventory;
 using SecondFace.Core.Npc;
 using SecondFace.Core.Stats;
+using SecondFace.Game;
 using SecondFace.Game.Fighting;
 using SecondFace.Game.People;
 using SecondFace.Game.Play;
