@@ -39,7 +39,7 @@ committed; (2) its whole-cast verdict, alone on the runners until it has signed 
 `docs/qa/picks/crouch6.txt`) reads R by itself: if R falls the verdict is void; the waiver C1 combat:crouch has to be at 0 now; (3) read it by `docs/qa/batch3_rules.md` and `cloth3.txt`; (4) a
 waiver row for every key worse than main's verdict; (5) `new_states.md`'s numbers; (6) land it by `gate_ratchet.mjs`.
 **Then the measure batch of three limits** on `wip/measure-steps` (the owner, 12-26: "apply best practice"): the elbow in a punch from 56 captured karate takes, a step's first five and last three
-frames, frames in which one move goes over into the next. Written down before measured (`docs/qa/motion_calibration.md` §13-15 there), landed by itself, the count by the old reading beside the new.
+frames, frames in which one move goes over into the next. Written down before measured (`docs/qa/motion_calibration.md` §15 there), landed by itself, the count by the old reading beside the new.
 **Then batch 4** on `wip/flat-shoes`, by `docs/qa/batch4_rules.md` there: flat shoes, a landed foot that stands (J, W), the women's crouch set down where they will stand (`wip/pick-feet7`, K2), a man
 upright with the club (`wip/pick-club3`: UT holds its rules, in), the pose held while time stands still (`People/Standstill.cs`), and next the long gun's ready turned onto its actor (158 cells; to be tried
 again as pick 16 on that tree), the men's captured punches (`wip/pick-fists3`, 108 cells), the getting up (`wip/pick-getup1`). **Every picture of a trial taken with the time stopped shows the recording's
