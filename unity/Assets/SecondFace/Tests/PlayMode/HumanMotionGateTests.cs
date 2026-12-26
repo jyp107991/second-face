@@ -980,6 +980,44 @@ namespace SecondFace.Tests
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("down", "Female_Adult_01", "w_machete", 6f, (v, r) => DownAndUp(v, 4f)), ("down", "Construction_Female_01", null, 6f, (v, r) => DownAndUp(v, 4f)), ("down", "Business_Female_02", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)) }));
 
+        // ---------------------------------------------------------------- TEMP feet pick 11 (2026-12-26, branch wip/pick-feet11; never to land)
+        // D: a standing foot keeps its heading through the crossfade into a crouch and out of one, until it steps; DSR: D, with the women's way down entered at key 20 (feet pick 10's S) and their hips as
+        // high as their knees need (KneeRoom). The women A, D, DSR, A2; the men A, D, A2. Rules: docs/qa/picks/feet11.txt
+        private static void FeetElevenArm(string arm) { Fighter.PickDuck = arm[0] == 'D'; Fighter.PickRoomHers = arm == "DSR"; FeetTenArm(arm == "DSR" ? "S" : "A"); }
+        private static IEnumerator FeetEleven(HumanMotionGateTests on, bool men, int part, int parts)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { } who && who.Male == men).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % parts == part - 1).ToArray();
+            var all = 0; var sex = men ? "m" : "w";
+            foreach (var arm in men ? new[] { "A", "D", "A2" } : new[] { "A", "D", "DSR", "A2" })
+            {
+                var measured = new int[1]; var failed = new List<string>();
+                FeetElevenArm(arm); FightAlone = true;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_feet11_{sex}{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = false; FeetElevenArm("A"); }
+                all += measured[0];
+                Debug.Log($"TEMP feet pick 11: {sex}{part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 11: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetElevenWomen1() => FeetEleven(this, false, 1, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetElevenWomen2() => FeetEleven(this, false, 2, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetElevenWomen3() => FeetEleven(this, false, 3, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetElevenMen1() => FeetEleven(this, true, 1, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetElevenMen2() => FeetEleven(this, true, 2, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetElevenMen3() => FeetEleven(this, true, 3, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetElevenMen4() => FeetEleven(this, true, 4, 4);
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator FeetElevenSeen() => Fixed(Seen("feet11", new[] { "A", "D", "DSR" }.Select(m => (m, (System.Action)(() => FeetElevenArm(m)))).ToArray(),
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("duck", "Female_Adult_01", "w_machete", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Female_Adult_15", null, 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Business_Female_03", "w_carbine556", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Male_Adult_05", "w_machete", 7f, (v, r) => DownAndUp(v, 3f)) }));
+
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
         /// seen_&lt;pick&gt;_&lt;scene&gt;_&lt;person&gt;_&lt;arm&gt;_&lt;frame&gt;. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>

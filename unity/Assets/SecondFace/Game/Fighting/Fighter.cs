@@ -231,8 +231,12 @@ namespace SecondFace.Game.Fighting
         public static bool PickSettlePlace;
         /// <summary>TEMP feet pick 9 (2026-12-26): N, a foot a throw leaves on the ground keeps its heading (<see cref="Heading"/>) until it steps.</summary>
         public static bool PickThrown;
+        /// <summary>TEMP feet pick 11 (2026-12-26): D, a foot on the ground keeps its heading (<see cref="Heading"/>) through the crossfade into a crouch and out of one, until it steps.</summary>
+        public static bool PickDuck;
         /// <summary>TEMP feet pick 8 (2026-12-26): R, <see cref="KneeRoom"/>.</summary>
         public static bool PickRoom;
+        /// <summary>TEMP feet pick 11: R for the women alone (it is their way down that is entered later).</summary>
+        public static bool PickRoomHers;
         /// <summary>The furthest a knee folds (degrees from straight): a person's calf meets the thigh there.</summary>
         public const float FoldMost = 147f;
         private float _room;
@@ -1825,7 +1829,7 @@ namespace SecondFace.Game.Fighting
             if (_fr.Pinned && !_fr.Stepping) { var r = rotR; Roll(_upR, _loR, _footR, _heelR, _ballR, ref wantR, ref r); rollR = Quaternion.Angle(r, rotR) > 1e-3f; rotR = Quaternion.Slerp(rotR, r, wr); }
             // (feet pick 8) the hips as high as the knees need to fold no further than a person's; a foot the take itself lifts asks for nothing. Up at once, back down at 10 cm/s
             // (a foot that lifts takes its need with it)
-            if (PickRoom)
+            if (PickRoom || (PickRoomHers && Female))
             {
                 var ask = Mathf.Max(liftL ? 0f : KneeRoom(_upL, _loL, _footL, wantL), liftR ? 0f : KneeRoom(_upR, _loR, _footR, wantR));
                 _room = Mathf.Max(ask, drawn ? _room - 0.1f * dt : 0f);
@@ -2687,6 +2691,9 @@ namespace SecondFace.Game.Fighting
             // (N, feet pick 9) nor the foot a throw leaves her standing on: its heading is 45 degrees and more from the guard's, and the crossfade back turned it there on the
             // floor in a quarter of a second, its heel sweeping at 50-60 cm/s, before it stepped. It stays as it stands, and turns in the air with its step
             if (PickThrown && Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var was) && CombatMotion.State(was)?.Gate == "throw") { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
+            // (D, feet pick 11) nor the standing foot of someone going down into a crouch or coming up out of one: the crossfade's blend of the two stances turned it 20 degrees going
+            // down and 30-40 coming up, on the floor, at 110-180 degrees a second, and it stepped straight after. It turns in the air with that step
+            if (PickDuck && Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var stood) && (s.Gate == "crouch") != (CombatMotion.State(stood)?.Gate == "crouch")) { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
             if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime), BallOff(_footL, _ballL));
             if (liftR) Carry(ref _fr, toR, Now + Mathf.Max(left, StepTime), BallOff(_footR, _ballR));
