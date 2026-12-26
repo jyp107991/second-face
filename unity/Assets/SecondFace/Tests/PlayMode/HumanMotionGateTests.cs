@@ -731,6 +731,21 @@ namespace SecondFace.Tests
                 }
                 log.AppendLine($"{id} {off.ToString("0.0", iv)} m: the blow lands at frame {landed}, the other answers at frame {answered}");
                 Debug.Log($"TEMP fists pick: {id} at {off.ToString("0.0", iv)} m: lands at frame {landed}, answered at frame {answered}");
+                if (off > 1.2f)
+                {
+                    // (the pictures the rule asks for beside the blow's: the guard held, and his hands up on it)
+                    yield return Wait(1f);
+                    him.V.OnYield();
+                    foreach (var after in new[] { 0, 20, 40, 70, 120 })
+                    {
+                        for (; frame <= 109 + after; frame++) yield return null;
+                        var keep = Time.timeScale; Time.timeScale = 0f; cam.enabled = true;
+                        var rot = Quaternion.Euler(50f, 230f, 0f); var focus = him.Go.transform.position + Vector3.up * 1.1f;
+                        cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * (OrbitRig.MinDistance * 0.7f), rot);
+                        yield return ScreenshotTests.Capture($"men_fists_yield_{id}_{after:000}", 900, 900);
+                        cam.enabled = false; Time.timeScale = keep;
+                    }
+                }
                 foreach (var x in pair) { x.V.OnEnd(); Object.Destroy(x.Go); }
                 yield return null;
             }
