@@ -20,3 +20,15 @@ Rules, T against A:
  5. Four people seen going down with the rifle and staying down (every 0.1 s, before and after, the game's camera): the hands stay on the gun, the forearm lies on or just over the thigh and does not float, nothing jumps.
 All hold: T is batch 3's (and batch 4's). One fails: T is out in this form, and batch 3 waits.
 To lose no hours the batch's whole-cast verdict is run with T in it at the same time. If T falls here, that verdict is void.
+
+THE PICTURES (rule 5), run 51993738257, looked at on 2026-12-26 19:17Z: HOLDS. Four people going down with the rifle, holding it and coming up again, 51 pictures each a tenth of a second apart, A and T side by side and one against one.
+Both hands stay on the gun throughout; in the held crouch the right forearm lies on or just over the thigh in T as in A (a finger's breadth of light at the most); from picture to picture T changes as much as A does and nowhere more. A and T
+differ at all only from the way down to the way up, and by hardly anything the eye finds: the difference is 9 mm.
+
+THE NUMBERS, all 79 people (runs 51991658087, 51991854990, 51992064075, 51992264344), read on 2026-12-26 19:43Z by read_crouch7.py, T against A:
+ 1. HOLDS: C1 in combat:crouch:rifle fails for nobody (in A for one woman, 0.63 cm).
+ 2. HOLDS: over 0.5 cm at the deepest nobody (in A four women).
+ 3. HOLDS: with a weapon in the hands nothing opens. Beside it, deciding nothing: combat:rise:unarmed, the getting up from a fall, opens for 5 people and closes for 2 (no two falls end alike).
+ 4. HOLDS: the elbow hops 57 times in 4,740 arm frames, 58 in A. Arm frames with no way clear are 2.3 % against 1.1 %.
+ 5. HOLDS (read before any of these numbers, above).
+T IS BATCH 3'S AND BATCH 4'S. The batch's whole-cast verdict that ran beside this trial (run 51992488879, on 23b0deeb, T in it) stands.

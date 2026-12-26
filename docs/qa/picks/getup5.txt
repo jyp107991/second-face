@@ -7,3 +7,7 @@ THE RECORD: GetUpFiveWhy1 and 2, pick 4's twenty people and eight falls each. Ne
  different things, and C1 and the ground cannot both hold by their order alone. Nothing is judged by the record.
 WHICH FORM GOES ON TRIAL: VB or VWB, the one with fewer falls that fail C1 (alike within 2: the one with fewer falls over 10 m/s), and only if C1 fails in at most 5 of the record's 160 falls, half of A's 10. Otherwise neither.
 THE TRIAL: that form on all 79 against A by get-up pick 3's rules 1 to 5 and 7 as they stand (docs/qa/picks/getup3.txt), nothing in them changed.
+
+Added 2026-12-26 23:47Z, before anything of it was run: the tree has batch 3 as it now is (e36d3933) under it. Until then it stood on people whose sides (how much a body gives where the arm hangs) had been measured again by a rebuild
+ that nobody had asked to measure them; the record is of arms in bodies, so it is read on everybody's own sides, as the batch is. Nothing else of the record or its rules is changed. (Pick 4's counts, 27 to 36 of 160 falls against 10, were
+ read on the rebuilt sides; both sides of that comparison were.)

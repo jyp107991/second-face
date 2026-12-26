@@ -620,11 +620,23 @@ namespace SecondFace.Tests
         }
 
         // (4 h: with the skin's points filled in, the whole cast ran past 2 h and the test was stopped in its last batch,
-        // 2026-11-08)
-        [UnityTest, Timeout(14400000), Category("Heavy")]
+        // 2026-11-08; 4 h 50 min: with the fight's new states a slow machine was stopped at 4 h with nine people to go, 2026-12-26)
+        [UnityTest, Timeout(17400000), Category("Heavy")]
         public IEnumerator EveryPersonStandsAndMovesLikePeople() => Fixed(EveryPerson());
 
-        private IEnumerator EveryPerson()
+        // The same cast a part at a time, each on a machine of its own (docs/PEOPLE_MOTION.md §1.9): a part measures its ten people as
+        // the whole run does and leaves their result under the tree's hash; the whole run, given every part's, writes the one verdict
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart1() => Fixed(EveryPerson(0));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart2() => Fixed(EveryPerson(1));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart3() => Fixed(EveryPerson(2));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart4() => Fixed(EveryPerson(3));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart5() => Fixed(EveryPerson(4));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart6() => Fixed(EveryPerson(5));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart7() => Fixed(EveryPerson(6));
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart8() => Fixed(EveryPerson(7));
+
+        /// <summary>The whole cast in chunks of ten; or one of them alone (<paramref name="only"/>), which leaves its result and no verdict.</summary>
+        private IEnumerator EveryPerson(int only = -1)
         {
 #if UNITY_EDITOR
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
@@ -650,6 +662,7 @@ namespace SecondFace.Tests
             Debug.Log($"HumanMotionGate whole cast: {batches.Length} chunks, {batches.Length - plan.ToRun.Count} already measured under this tree's hash, {plan.ToRun.Count} to run");
             foreach (var k in plan.ToRun)
             {
+                if (only >= 0 && k != only) continue;
                 var failed = new List<string>();
                 var measured = new int[1];
                 BuildCm.Clear(); BuildTop.Clear();
@@ -662,6 +675,13 @@ namespace SecondFace.Tests
                     Build = BuildCm.Where(kv => kv.Value > 0f).ToDictionary(kv => kv.Key, kv => kv.Value),
                     Top = BuildTop.ToDictionary(kv => kv.Key, kv => kv.Value),
                 });
+            }
+            if (only >= 0)
+            {
+                var part = Chunks.Load(ChunkPath(only));
+                Assert.That(part != null && part.Hash == hash && part.Measured > 0, Is.True, $"part {only + 1} of the whole cast was not measured to its end under the tree's hash");
+                Debug.Log($"HumanMotionGate whole cast: part {only + 1}: {part.Ids.Length} people, {part.Measured} measures, {part.Failures.Count} past their limits; no verdict (the whole run writes it)");
+                yield break;
             }
             // one verdict for the whole cast, only when every chunk is there under the tree's hash (the lock counts the gate
             // green only on it: docs/PEOPLE_MOTION.md §1.9; a run stopped in its last batch once wrote 70 of 79 as the cast's)
@@ -710,14 +730,15 @@ namespace SecondFace.Tests
             public static void Save(string path, Result r) => File.WriteAllText(path, JsonConvert.SerializeObject(r, Formatting.Indented));
 
             /// <summary>Which chunks stand (measured under <paramref name="hash"/>, of the same people) and which are to run
-            /// (missing, of another tree, or of other people); complete only when none is to run.</summary>
+            /// (missing, of another tree, of other people, or with nothing measured: a chunk cut off by the test's time limit leaves
+            /// such a one, and it was once counted as nine people without a fault, 2026-12-26); complete only when none is to run.</summary>
             public static Plan Assemble(string[][] batches, Result[] found, string hash)
             {
                 var plan = new Plan();
                 for (var k = 0; k < batches.Length; k++)
                 {
                     var r = k < found.Length ? found[k] : null;
-                    if (r == null || r.Hash != hash || r.Ids == null || !r.Ids.SequenceEqual(batches[k])) { plan.ToRun.Add(k); continue; }
+                    if (r == null || r.Hash != hash || r.Measured <= 0 || r.Ids == null || !r.Ids.SequenceEqual(batches[k])) { plan.ToRun.Add(k); continue; }
                     plan.Results.Add(r);
                     plan.Failures.AddRange(r.Failures ?? new List<string>());
                     plan.OldFailures.AddRange(r.OldFailures ?? new List<string>());
@@ -748,6 +769,9 @@ namespace SecondFace.Tests
             // a chunk of other people (the catalogue changed): run again
             var other = Chunks.Assemble(batches, new[] { R("h", new[] { "a", "z" }), R("h", batches[1]) }, "h");
             Assert.That(other.ToRun, Is.EqualTo(new[] { 0 }));
+            // a chunk cut off before it measured anything: run again, never a verdict
+            var cut = Chunks.Assemble(batches, new[] { R("h", batches[0]), new Chunks.Result { Hash = "h", Ids = batches[1] } }, "h");
+            Assert.That(cut.Complete, Is.False); Assert.That(cut.ToRun, Is.EqualTo(new[] { 1 }));
             // fewer files than chunks
             Assert.That(Chunks.Assemble(batches, new[] { R("h", batches[0]) }, "h").ToRun, Is.EqualTo(new[] { 1 }));
         }
