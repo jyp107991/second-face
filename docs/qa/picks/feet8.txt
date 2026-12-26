@@ -21,3 +21,13 @@ R against A on the men:
  5. It opens nothing in the measures of feet and knees, and not more than 5 cells in all.
 1 to 4 hold: K3 goes into batch 4 in K's place, with R for everybody if 5 holds and for the women's fight alone if it does not. One of 1 to 4 fails: K, K2 and K3 are out and K comes out of batch 4; the
 crouch's cells stay as they are, named, for a better take.
+
+READ on 2026-12-26 18:19Z, after two of the women's three parts (17 of the 25 women; runs 51982855771 and 51983069920, on 1593af9f; 8 cells that differed between A and A2 left out):
+ 8169 cells, 348 failing without it, 301 with it: 54 closed (F4 49, C1 4, F2 1), 7 opened.
+ 1. crouch:rifle F4: 8 of 8 close. Holds.
+ 2. FAILS: Female_Adult_11 combat:throw_more:rifle F2 6.94 to 7.26 and rel_FA06k combat:throw_more:pistol F2 6.58 to 7.12 (the line is 7.1). It allows none.
+ 3. Five others opened, all C1 (Business_Female_02 and Medical_Female_01 rise:unarmed, Female_Adult_07 and _11 cover_up:club2, Medical_Female_01 strike2:club2). Holds, with nothing to spare.
+ The furthest fold is 147.0 degrees with it, 147.6 without.
+So K, K2 and K3 are out, and K is taken out of batch 4. The rule is not loosened now that its result is known. What was still running (the women's third part, the pictures, the men's four parts) decides
+nothing any more and was stopped, but for the women's third part, left to finish and be read. R (the hips as high as the knees need) was only ever tried for K2's sake.
+Why two throws changed at all, in states the rule is not written for, was not looked into.
