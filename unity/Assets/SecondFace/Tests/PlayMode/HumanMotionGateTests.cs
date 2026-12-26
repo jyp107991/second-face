@@ -633,7 +633,7 @@ namespace SecondFace.Tests
             var built = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "melee_pick_build.txt"));
             Assert.That(File.Exists(built) ? File.ReadAllText(built) : "no " + built, Does.StartWith("OK"), "TEMP fists pick: the editor's part");
             var set = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset")?.Combat;
-            foreach (var n in new[] { CombatMotion.State(CombatMotion.Idle(Arms.Unarmed)).ClipFor(false), CombatMotion.State(CombatMotion.Strike(Arms.Unarmed, false, 0)).ClipFor(false), CombatMotion.State(CombatMotion.Yield(Arms.Unarmed, false)).ClipFor(false) })
+            foreach (var n in new[] { CombatMotion.State("melee_block").ClipFor(false), CombatMotion.State(CombatMotion.Idle(Arms.Unarmed)).ClipFor(false), CombatMotion.State(CombatMotion.Strike(Arms.Unarmed, false, 0)).ClipFor(false), CombatMotion.State(CombatMotion.Yield(Arms.Unarmed, false)).ClipFor(false) })
             {
                 var facts = set != null ? set.Clips.FirstOrDefault(c => c.Name == n) : null;
                 Assert.That(facts != null && facts.Turns.Length > 0 && facts.Length > 0f, Is.True, $"TEMP fists pick: {n}'s facts and turns are in the set");
@@ -653,6 +653,93 @@ namespace SecondFace.Tests
             Debug.Log($"TEMP fists pick: part {part}: {measured[0]} measures, {failed.Count} past their limits");
             Assert.That(measured[0], Is.GreaterThan(0), "TEMP fists pick: nothing was measured");
         }
+
+        /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
+        /// seen_&lt;pick&gt;_&lt;scene&gt;_&lt;person&gt;_&lt;arm&gt;_&lt;frame&gt;. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
+        private static IEnumerator Seen(string pick, (string Name, System.Action Set)[] arms, (string Name, string Who, string Item, float Seconds, System.Func<AnimatedUnitView, Runner, IEnumerator> Plays)[] scenes)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null && assets.Combat != null, Is.True, "TEMP pictures: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("seen");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var fx = new CombatFx(root.transform);
+            var cam = new GameObject("seen camera") { tag = "MainCamera" }.AddComponent<Camera>();
+            cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false;
+            var rot = Quaternion.Euler(45f, 215f, 0f); var taken = 0;
+            try
+            {
+                foreach (var scene in scenes)
+                foreach (var arm in arms)
+                {
+                    arm.Set();
+                    var p = RbPeople.Of(scene.Who);
+                    var go = Object.Instantiate(cat.Get(scene.Who), Vector3.zero, Quaternion.identity, root.transform); go.name = "gate_" + scene.Who;
+                    RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + scene.Who, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                    var a = go.GetComponentInChildren<Animator>();
+                    var amb = PeopleService.Animate(a, assets.Locomotion, scene.Who, p?.Male ?? false);
+                    if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                    a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    yield return Wait(1f);
+                    var view = CombatViews.ForBody(GateUnit(scene.Who, scene.Item), go.transform, runner, fx, assets.Combat, Female(scene.Who), theirs: false);
+                    yield return Wait(1.5f);
+                    runner.StartCoroutine(scene.Plays(view, runner));
+                    for (var frame = 0; frame <= Frames(scene.Seconds); frame++)
+                    {
+                        if (frame % 6 == 0)
+                        {
+                            // (drawn at once, before the animator's next pass: the bones as the last frame left them. In a frame with the time stopped the feet's rules do not run, and
+                            // what was pictured until 2026-12-26 had the recording's own feet, and the hips over them)
+                            cam.transform.SetPositionAndRotation(Vector3.up * 0.75f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
+                            PlacesPlayTests.Shot(cam, $"seen_{pick}_{scene.Name}_{scene.Who}_{arm.Name}_{frame:000}", 480, 600);
+                            taken++;
+                        }
+                        yield return null;
+                    }
+                    view.OnEnd(); Object.Destroy(go);
+                    yield return Wait(0.5f);
+                }
+            }
+            finally { Time.timeScale = 1f; arms[0].Set(); }
+            Object.Destroy(root);
+            Assert.That(taken, Is.GreaterThan(20));
+#else
+            yield break;
+#endif
+        }
+        private static IEnumerator Parry(AnimatedUnitView v, bool old)
+        {
+            for (var n = 0; n < 2; n++)
+            {
+                if (old) v.Fighter.Play("unarmed_block", null, restart: true); else v.Fighter.Play("melee_block", null, restart: true);
+                yield return Wait(1.9f);
+            }
+        }
+        private static bool _oldParry;
+        /// <summary>TEMP parry pick 1: a man parries twice with a machete, as the block was (A: its clip is the bare-handed state's still) and with the off arm in his guard (P).</summary>
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator ParrySeen() => Fixed(Seen("parry1", new (string, System.Action)[] { ("A", () => _oldParry = true), ("P", () => _oldParry = false) },
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("parry", "Male_Adult_05", "w_machete", 3.9f, (v, r) => Parry(v, _oldParry)), ("parry", "Business_Male_01", "w_machete", 3.9f, (v, r) => Parry(v, _oldParry)), ("parry", "cap_Fire_Male_07n", "w_machete", 3.9f, (v, r) => Parry(v, _oldParry)) }));
 
         /// <summary>TEMP fists pick, pictures and distances: three of the men strike another who stands in his guard, 1.0 and 1.3 m off, seen from the game's camera
         /// (unity/Screenshots/men_fists_*); each frame the fists' distance to his face and to his hands, the frame the blow lands and the frame he answers

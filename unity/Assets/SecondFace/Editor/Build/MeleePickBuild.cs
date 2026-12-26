@@ -23,7 +23,7 @@ namespace SecondFace.EditorTools
     public static class MeleePickBuild
     {
         private const string Report = "test-results/melee_pick_build.txt";
-        private static readonly string[] Trials = { "guard_k_m_built", "fist_onetwo_m_kyo", "surrender_enter_guard_k_m_built", "surrender_hold_guard_k_m_built" };
+        private static readonly string[] Trials = { "melee_block_e16_built" };
         // (stance_sidecar.py's FULL and ZERO, B79 ruling (1))
         private const double Full = 35.3017906572796, Zero = 30.568655819183846;
 
@@ -62,7 +62,7 @@ namespace SecondFace.EditorTools
             var ctl = set != null ? set.Controller as AnimatorController : null;
             if (ctl == null) throw new InvalidDataException("no set or controller after the build");
             var states = ctl.layers.First(l => l.name == CombatMotion.FullLayer).stateMachine.states.Select(s => s.state).ToDictionary(s => s.name, s => s);
-            foreach (var (state, clip) in new[] { ("unarmed_idle", Trials[0]), ("unarmed_onetwo", Trials[1]), ("yield_enter_guard", Trials[2]), ("yield_hold_guard", Trials[3]), ("unarmed_idle_f", "guard_f2_built"), ("unarmed_cross", "fist_cross_c_f_built"), ("yield_enter_guard_f", "surrender_enter_guard_f_built"), ("yield_hold_guard_f", "surrender_hold_guard_f_built") })
+            foreach (var (state, clip) in new[] { ("melee_block", Trials[0]), ("melee_idle", "melee_guard_m_built"), ("melee_strike", "melee_thrust_e15_built") })
             {
                 var want = CombatAnimatorBuild.Clip(clip);
                 if (want == null || !states.TryGetValue(state, out var s) || s.motion != want) throw new InvalidDataException($"the controller's {state} does not play {clip}");

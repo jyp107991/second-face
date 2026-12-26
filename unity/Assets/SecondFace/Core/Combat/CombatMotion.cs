@@ -179,7 +179,7 @@ namespace SecondFace.Core.Combat
             C("fist_hook_r_accad", RootXZ.Apply, set: "m"), C("fist_cross_c_f_built", set: "f"), C("fist_combo_f_cmu", RootXZ.Apply, set: "f"),
             C("melee_forehand_f2_built", set: "f"), C("melee_thrust_f2_built", set: "f"), C("fist_uppercut_l_b_cmu", set: "m"), C("fist_uppercut_r_b_cmu", set: "m"),
             C("crouch_hold_built", y: RootY.Keep, set: "m"), C("crouch_hold_f_built", y: RootY.Keep, set: "f"),
-            C("fist_ready_accad", RootXZ.Apply, set: "m"), C("fist_relax_accad", set: "m"), C("block_mid_r_accad", set: "m"),
+            C("fist_ready_accad", RootXZ.Apply, set: "m"), C("fist_relax_accad", set: "m"), C("block_mid_r_accad", set: "m"), C("melee_block_e16_built", set: "m"),
             C("melee_thrust_e15_built", RootXZ.Apply, set: "m"), C("melee_forehand_built", RootXZ.Apply, set: "m"),
             // the two-handed cut (CMU 02_07, 0.675 to 1.767 s, mirrored onto the main hand), the feet of each sex on its own club ready's
             C("club_cut_m_cmu", set: "m"), C("club_cut_f_cmu", set: "f"),
@@ -345,7 +345,8 @@ namespace SecondFace.Core.Combat
             // hand along an arc
             S("melee_strike", "melee_thrust_e15_built", "melee_thrust_f2_built", fade: 0.12f, cut: 0.92f, gate: "strike");
             S("melee_slash", "melee_forehand_built", "melee_forehand_f2_built", fade: 0.12f, cut: 0.9f, gate: "strike");
-            S("melee_block", "block_mid_r_accad", fade: 0.08f, cut: 0.9f, gate: "strike", only: "m");
+            // (the captured block with the off arm as the blade guard holds it: its actor stood with both elbows opener than any of fourteen karate fighters, 2026-12-26)
+            S("melee_block", "melee_block_e16_built", fade: 0.08f, cut: 0.9f, gate: "strike", only: "m");
             // two-handed club (captured; the off hand on the handle by IK): a swordsman's downward cut on both sexes; a woman ends it bent over and
             // comes up over 0.45 s (AnimatedUnitView: a walk or a turn for its own sake waits for her)
             S("club2_strike", "club_cut_m_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2", backF: 0.45f);
