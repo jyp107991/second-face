@@ -52,6 +52,17 @@ namespace SecondFace.Core.Combat
             step = null; return false;
         }
 
+        /// <summary>TEMP feet pick 10 (2026-12-26): a row's path from its sample <paramref name="skip"/> on, as the exporter writes it for a state entered there (its first sample is one step in); 0: as tabled.</summary>
+        public static void TempStart(string key, int skip)
+        {
+            if (!TempWhole.TryGetValue(key, out var r)) TempWhole[key] = r = Table[key];
+            if (skip <= 0) { Table[key] = r; return; }
+            var n = r.Frames - skip; var x = new float[n]; var z = new float[n]; var yaw = r.Turns ? new float[n] : null; var (x0, z0, yaw0) = r.Sample(skip);
+            for (var i = 0; i < n; i++) { var (a, b, c) = r.Sample(skip + i); x[i] = (float)(a - x0); z[i] = (float)(b - z0); if (yaw != null) yaw[i] = (float)(c - yaw0); }
+            Table[key] = new Step(r.Clip, r.State, r.HumanScale, r.T0 + (skip - 1) * r.Dt, r.Cut, r.T0 + skip * r.Dt, r.Dt, x, z, yaw);
+        }
+        private static readonly Dictionary<string, Step> TempWhole = new();
+
         /// <summary>Every row, keyed "clip|state" (tests).</summary>
         public static IEnumerable<KeyValuePair<string, Step>> All => Table;
 

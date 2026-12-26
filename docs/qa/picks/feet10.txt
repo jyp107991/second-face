@@ -1,0 +1,21 @@
+FEET PICK 10: THE WOMEN'S WAY DOWN INTO THE CROUCH, WITHOUT THE TIME SHE STANDS AND TURNS HER FEET (registered 2026-12-26 18:29Z, before any run)
+
+What fails: F4 in cover and in the rifle's crouch, on the women (under the decided limits, on the ten people read: 3 of 4 women in cover with blade and bare-handed, 2 of 4 with pistol and club, 1 of 4 in crouch:rifle; no
+man). Three rules in the game's own feet were tried for it (K, K2, K3: feet picks 5, 7, 8) and each missed its rules elsewhere.
+
+The cause, read in the recording itself (crouch_down_f_accad, ACCAD Female1 A07, played offline key by key): for its first 0.67 s the actor stands upright, her hips at 94 cm of 94, and turns her feet to where they will
+stand: the right one by 24 degrees at keys 4 to 12, the left one by 23 at keys 14 to 20. At key 20 of 107 both have the heading they keep to the end, and her hips have come down 3 cm. The game crossfades into the
+take in 0.15 s and carries or steps her feet to where the take has them then, in the middle of that turn; the take goes on turning them on the floor.
+
+S  Her state cover_down is entered at key 20 instead of key 0 (the men's stays). Nothing of the way down is left out; she starts down 0.67 s sooner. Its path (AppliedSteps) is counted from there. No rule of the
+   feet changes and the end of the take, the hips' height and the knees' fold with it, is what it was.
+A2 The same as A, for the cells that differ from run to run: those are left out.
+
+On batch 3's own people with the decided limits in the measures, the fight alone, every weapon. The 25 women in three parts: A, S, A2.
+
+Rules, S against A:
+ 1. Of the F4 cells failing in cover (every weapon) and in crouch:rifle at least 3 in 4 close.
+ 2. In F1, F2, F3w, F4, K1 and Kb it opens no more than one cell for every eight it closes, and in no one state and measure on more than 2 people.
+ 3. No more than 5 cells of all the other measures open.
+ 4. Three women seen going down (every 0.1 s, the game's camera, before and after, time running): she goes down in one movement, each foot steps at most once, no foot jumps.
+All hold: S goes into batch 4. One fails: it is out in this form.

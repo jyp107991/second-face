@@ -567,19 +567,19 @@ namespace SecondFace.Game.Fighting
         {
             if (!Ready || s == null || _a == null || !_a.isActiveAndEnabled) return false;
             var layer = s.Layer == CombatMotion.ArmsLayer ? _armsLayer : _full;
-            var f = Mathf.Max(0f, fade ?? HitFade(s, from ?? s.From));
+            var f = Mathf.Max(0f, fade ?? HitFade(s, from ?? s.FromFor(Female)));
             _a.SetInteger(ArmsId, (int)Held.Arms);
             _a.SetBool(CrouchId, Crouched);
             if (!restart && Is(state) && s.Loop) { Bring(layer, f); return true; }
             var length = Set != null ? Set.Length(state, Female) : 1f;
             var same = layer == _full && SameState(s);
-            _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.From) * length);
+            _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.FromFor(Female)) * length);
             Bring(layer, f);
             if (layer == _full)
             {
                 Current = state; _askedFull = late ? Time.frameCount + 1 : Time.frameCount; _plays++;
                 // (S1, the restart fix) a play of the state the layer is in or crossfading into is a new instance: its time is read from it alone
-                if (same) { _restartPlay = _plays; _restartT0 = from ?? s.From; _restartJudged = false; } else _restartPlay = -1;
+                if (same) { _restartPlay = _plays; _restartT0 = from ?? s.FromFor(Female); _restartJudged = false; } else _restartPlay = -1;
                 _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
                 Ordered = ordered;
             }
@@ -685,7 +685,7 @@ namespace SecondFace.Game.Fighting
             // (Q2) a get-up off the ragdoll plays at once: the fall has taken the body from any play; nothing deferred outlives it
             DropDeferred("PlayNow " + state);
             EndHold("a get-up");   // (S1)
-            _a.Play(s.AnimName(Female), _full, s.From);
+            _a.Play(s.AnimName(Female), _full, s.FromFor(Female));
             _fullW = _fullWant = _standW = 1f; _standSlow = false; _armsW = _armsWant = 0f;
             _a.SetLayerWeight(_full, 1f); _a.SetLayerWeight(_armsLayer, 0f);
             Current = state; _plays++;

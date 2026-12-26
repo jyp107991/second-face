@@ -103,6 +103,9 @@ namespace SecondFace.Core.Combat
         public float Speed = 1f;
         /// <summary>Where it is entered (normalized time; a raise played from its second half).</summary>
         public float From;
+        /// <summary>TEMP feet pick 10 (2026-12-26): the women's own <see cref="From"/> (0: the same).</summary>
+        public float FromF;
+        public float FromFor(bool female) => female && FromF > 0f ? FromF : From;
         /// <summary>Where the fight leaves it, crossfading on (normalized; 1: its end). A long cover transition is cut at its
         /// first full stride.</summary>
         public float Cut = 1f;
