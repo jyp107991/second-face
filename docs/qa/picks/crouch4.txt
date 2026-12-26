@@ -1,0 +1,25 @@
+CROUCH PICK 4: A HOLDING ARM THAT FINDS NO WAY CLEAR OF ITS BODY (registered 2026-12-26, before any run)
+
+Why now: batch 3's waiver of C1 combat:crouch (since 2026-12-22) falls due at its verdict and has to stand at 0. The rehearsal had it at 2, and the trials since
+have three women just past or near the line in crouch:rifle: Medical_Female_03 0.67 cm in every run, Sports_Female_02 0.86, Female_Adult_04 0.25 to 0.63 (the limit is 0.5).
+It is one place on all of them: the gun arm's forearm just under the elbow, on the thigh, 0.40 to 0.42 m up, crouched with the long gun. Their trousers are counted
+by the arm's rule at their full thickness, in the old build and the new (checked offline): it is the arm's search that ends with the arm in the thigh.
+
+What the search does (ArmClearance.Job, SolveSide): the hand stays on the grip and the elbow is turned about the line from shoulder to wrist by 0, 5, -5 ... -30 degrees;
+the first way that is clear of the body, with 0.9 cm of air, is taken. Is none clear, it takes the least short OF THAT AIR: a way that lies 0.7 cm in the thigh and one
+that only passes the ribs at 0.2 cm weigh the same.
+
+Arms, on batch 3 (156d7e74) with its people built again; the fight alone, every weapon, all 79 in eight parts:
+ A as it is. R: none clear, the way least in the body itself; between ways that touch nothing, the least short of air. W: as R, and the elbow's ways go on to 60 degrees
+ when none within 30 is clear. S: the gun goes out ahead of a crouching body as it does of a standing one (at most 5 cm, 5 cm/s, Fighter._standOff). RS: R and S. A2 as A
+ (a cell that differs between A and A2 is left out).
+
+Rules, each arm against A over the whole cast:
+ 1. C1 in combat:crouch:rifle fails for nobody.
+ 2. Over every state and measure it closes at least five times what it opens; it opens no more than one cell in any one state and measure, and none in combat:ready:rifle or
+    in any combat:crouch state.
+ 3. The elbow does not hop: of the frames with a held gun arm (every hold, all states), the share in which the way taken is 15 degrees or more from the frame before's
+    is at most a tenth higher than in A.
+ 4. Two women seen going down and up at the game's camera, every arm: the elbow looks like a person's, nothing jumps.
+Of those that hold all four, the one that leaves the fewest cells failing goes into batch 3; within two cells of each other the simpler one, in the order R, S, W, RS.
+If none holds rule 1, the ways tried (crouch4_*_ways.csv: for each, how short of air, how deep in the body, in what part) say why, and one more form may be made for the cause they show.

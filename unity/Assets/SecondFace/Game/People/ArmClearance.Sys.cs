@@ -365,6 +365,7 @@ namespace SecondFace.Game.People
             // (3a) the held arms the batch solved (the torso sections' step solves none)
             HeldSolvedFrame = Time.frameCount; HeldSolvedR = d.OutI[IHeld] != 0; HeldSolvedL = d.OutI[IHeld + 1] != 0;
             for (var i = 0; i < 8; i++) HeldOut[i] = d.OutF[OHeld + i];
+            for (var i = 0; i < 75; i++) PickPlanes[i] = d.OutF[OPlanes + i];
             if (HeldSolvedL || HeldSolvedR) ClearanceSystem.HeldNow++;
             if (d.Skin != null) _skin.FromNative(d.Skin);
             // (the flank's weights: none when the neck or hips are missing, as Flank sets none then)
@@ -388,6 +389,7 @@ namespace SecondFace.Game.People
             ElbowMargin = ElbowMargin, RestCap = RestCap,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
             KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
+            PickLeastIn = PickLeastIn ? 1 : 0, PickWide = PickWide ? 1 : 0,
         };
 
         private State ToState() => new()
@@ -431,6 +433,9 @@ namespace SecondFace.Game.People
         /// <summary>(3a) This frame, each side (right 0-3, left 4-7): the planes tried, the plane taken (degrees off the natural one),
         /// whether it cleared (1) and its worst excess past the margin (cm).</summary>
         [System.NonSerialized] public float[] HeldOut = new float[8];
+        /// <summary>TEMP crouch pick 4 (docs/qa/picks/crouch4.txt): with no way clear, the one least in the body itself; ways to 60 degrees; and the ways tried.</summary>
+        public static bool PickLeastIn, PickWide;
+        [System.NonSerialized] public float[] PickPlanes = new float[75];
         private static float3 F3(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
         /// <summary>(3a) This frame's held arms start (none): call before <see cref="HoldArm"/>.</summary>

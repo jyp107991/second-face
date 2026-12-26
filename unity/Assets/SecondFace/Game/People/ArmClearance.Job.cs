@@ -30,6 +30,7 @@ namespace SecondFace.Game.People
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages;
+            public int PickLeastIn, PickWide;   // TEMP crouch pick 4
         }
 
         internal struct State
@@ -78,7 +79,7 @@ namespace SecondFace.Game.People
         /// <summary>The outputs the gate's report and trace read, as one block (offsets below).</summary>
         internal const int ODiag = 0, OHandDepth = 20, OForearmDepth = 32, OStageA1 = 44, OHold = 58, OHoldFlank = 66, OPushDeg = 68, ORestDepth = 70,
             ORestBodyY = 72, ORestDeg = 74, OPushDepth = 76, OSwingDeg = 78, OSwingTrace = 80, ORestOutDeg = 100, OOutRetryCm = 102, OStrideEndDeg = 104,
-            OFlank = 106, OHeld = 108, OFloats = 116;
+            OFlank = 106, OHeld = 108, OPlanes = 116, OFloats = 116 + 75;   // (OPlanes: TEMP crouch pick 4, the gun arm's ways: 25 of short of air, in the body, the part)
         internal const int IDiagAt = 0, IPushPart = 8, IRestPart = 10, IRestBody = 12, IHeld = 14, IInts = 16;
 
         [BurstCompile(CompileSynchronously = true, FloatMode = FloatMode.Strict, FloatPrecision = FloatPrecision.Standard)]
@@ -285,15 +286,19 @@ namespace SecondFace.Game.People
                 Keep(upper, lower, from, to, 2);
                 var h0 = Rot(hand);
                 var best = float.MaxValue; var bestDeg = 0f; var tried = 0; var found = false; var deg = 0f; var deep = 0f;
-                for (var k = 0; k < 13; k++)
+                var bestIn = float.MaxValue;   // TEMP crouch pick 4
+                if (side == 0) for (var k = 0; k < 75; k++) OutF[OPlanes + k] = -9f;
+                for (var k = 0; k < (S.PickWide != 0 ? 25 : 13); k++)
                 {
                     deg = k == 0 ? 0f : ((k + 1) / 2) * 5f * ((k & 1) == 1 ? 1f : -1f);
                     if (k > 0) { Back(upper, lower, from, to, 2); SetRot(hand, h0); }
                     ReachArm(first, upper, lower, hand, wrist, rot, q, deg);
                     tried++;
-                    deep = Deep(first, q.Crouched != 0, q.W < 0.9999f);
+                    deep = Deep(first, q.Crouched != 0, q.W < 0.9999f, out var into, out var on);
+                    if (side == 0) { OutF[OPlanes + k] = deep * 100f; OutF[OPlanes + 25 + k] = into * 100f; OutF[OPlanes + 50 + k] = on; }
                     if (deep <= 0f) { found = true; break; }
-                    if (deep < best) { best = deep; bestDeg = deg; }
+                    into = CM.Max(0f, into);
+                    if (S.PickLeastIn != 0 ? into < bestIn - 1e-5f || (into <= bestIn + 1e-5f && deep < best) : deep < best) { best = deep; bestDeg = deg; bestIn = into; }
                 }
                 if (!found)
                 {
@@ -336,8 +341,9 @@ namespace SecondFace.Game.People
             /// <paramref name="withHand"/> false at the hold's full weight: ReachArm then puts the hand on its target whatever the
             /// plane, so no plane moves it (its depth is the target's, a hold's). Crouched, a point on a thigh's top (its normal up
             /// past 0.5) may sit at the surface (the triceps on the knee).</summary>
-            private float Deep(BodySkin.Part first, bool crouched, bool withHand)
+            private float Deep(BodySkin.Part first, bool crouched, bool withHand, out float into, out float on)
             {
+                into = -1f; on = -1f;   // TEMP crouch pick 4: how far the arm is in the body itself (m), and in what part
                 int from = Sk.Begin(first), to = withHand ? Sk.End(first + 2) : Sk.Begin(first + 2), fore = Sk.Begin(first + 1);
                 Sk.DepthRange(from, to);
                 var worst = float.MinValue;
@@ -346,6 +352,7 @@ namespace SecondFace.Game.People
                     if (i < fore && (Sk.Flags[i] & BodySkin.ArmLowFlag) == 0) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
                     var limit = -HeldAir;
+                    if (d > into) { into = d; on = (float)(int)Sk.PartOf(Sk.Near) + (n.y > 0.5f ? 0.5f : 0f); }
                     if (crouched && n.y > 0.5f) { var bp = Sk.PartOf(Sk.Near); if (bp == BodySkin.Part.ThighL || bp == BodySkin.Part.ThighR) limit = 0f; }
                     if (d - limit > worst) worst = d - limit;
                 }

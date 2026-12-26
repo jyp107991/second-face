@@ -2729,6 +2729,7 @@ namespace SecondFace.Game.Fighting
             var solved = _clear != null && _clear.HeldSolvedFrame == Time.frameCount;
             var doneR = solved && _clear.HeldSolvedR; var doneL = solved && _clear.HeldSolvedL;
             if (doneR || doneL) ClearanceSystem.NoteHeld(Current, _clear.HeldOut, doneR, doneL);
+            if (doneR) PickLog?.Invoke(this, _clear);   // TEMP crouch pick 4
             if (!doneR) { Apply(_right, 0); Apply(_right, 1); }
             if (!doneL) Apply(_left, 3);
             if (_arcW > 0f) Arc(_arcW, full);
@@ -2808,9 +2809,9 @@ namespace SecondFace.Game.Fighting
             // goes out ahead of the shoulders until one does. The hold knew the arm's length and not the body it stands before: the gun arm's
             // forearm lay 0.5-3.1 cm in the front of the clothes of 13 of the 79 in every ready. Kept: a body is no thinner the next time)
             var low = crouched || Crouched ? 1 : 0;
-            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
+            if (Held.Arms == Arms.Rifle && (low == 0 || PickCrouchOut) && w > 0.99f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
                 && _clear.HeldOut[2] < 0.5f && _clear.HeldOut[3] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
-            if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
+            if ((low == 0 || PickCrouchOut) && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
             var lags = Held.Arms == Arms.Rifle;
@@ -2841,6 +2842,8 @@ namespace SecondFace.Game.Fighting
         /// <summary>How much further ahead of the shoulders the long gun's ready stands for this body's trunk and clothes (m; standing, crouched), at
         /// most: the most any of the 79 needs is 4.5 cm.</summary>
         private readonly float[] _standOff = new float[2];
+        /// <summary>TEMP crouch pick 4: the gun goes out ahead of a crouching body too; and who is told of every held gun arm solved.</summary>
+        public static bool PickCrouchOut; public static System.Action<Fighter, ArmClearance> PickLog;
         private const float StandOffMost = 0.05f, StandOffRate = 0.05f;
         public float StandOff => _standOff[Crouched ? 1 : 0];
 
