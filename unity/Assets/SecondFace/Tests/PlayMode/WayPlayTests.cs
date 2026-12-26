@@ -58,8 +58,11 @@ namespace SecondFace.Tests
 
         /// <summary>Rule 6, the fight: in WayCost the raiders came for its first reading alone (a fight torn down with its test still held the next one's bystanders; the game itself abandons it properly).
         /// So the fight is begun once and read in turns of 20 frames, A W W A and again, in the same fight with the same people; the first 4 frames after each change are left out.</summary>
-        [UnityTest, Timeout(7200000)]
-        public IEnumerator WayCostFight()
+        [UnityTest, Timeout(7200000)] public IEnumerator WayCostFight() => CostFight(new[] { 0, 1, 1, 0 }, 60, 0);
+        /// <summary>Way pick 2 (docs/qa/picks/way2.txt): the same reading, four times as long, in two launches, one beginning with each arm, and a person's first 60 frames of the rule (its set-up) left out in both.</summary>
+        [UnityTest, Timeout(7200000)] public IEnumerator WayCostFightA() => CostFight(new[] { 0, 1, 1, 0 }, 240, 60);
+        [UnityTest, Timeout(7200000)] public IEnumerator WayCostFightW() => CostFight(new[] { 1, 0, 0, 1 }, 240, 60);
+        private static IEnumerator CostFight(int[] turns, int most, int settled)
         {
             LogAssert.ignoreFailingMessages = true;
             Bootstrap boot = null;
@@ -80,14 +83,13 @@ namespace SecondFace.Tests
             Assert.That(walk.Combat.Active, Is.True, "the fight began");
             var driving = false; IEnumerator Drive() { driving = true; yield return walk.Combat.PlayerTurnByAi(); driving = false; }
             var ms = new double[2]; var n = new long[2]; var blocks = new int[2]; var frames = 0;
-            var turns = new[] { 0, 1, 1, 0 };
-            for (var b = 0; b < 60 && walk.Combat.Active; b++)
+            for (var b = 0; b < most && walk.Combat.Active; b++)
             {
                 var arm = turns[b % 4]; ArmClearance.PickWay = arm == 1 ? 2 : 0;
                 Dictionary<ArmClearance, (double Ms, int Frames)> was = null;
                 for (var f = 0; f < 20 && walk.Combat.Active; f++)
                 {
-                    if (f == 4) { was = new(); foreach (var a in UnityEngine.Object.FindObjectsByType<ArmClearance>(FindObjectsSortMode.None)) was[a] = (a.CostMs, a.CostFrames); }
+                    if (f == 4) { was = new(); foreach (var a in UnityEngine.Object.FindObjectsByType<ArmClearance>(FindObjectsSortMode.None)) if (a.CostFrames >= settled) was[a] = (a.CostMs, a.CostFrames); }
                     if (walk.Combat.PlayersTurn && !driving) boot.StartCoroutine(Drive());
                     yield return null; frames++;
                 }

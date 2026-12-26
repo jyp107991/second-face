@@ -1,0 +1,15 @@
+WAY PICK 2: WHAT W COSTS IN A FIGHT, READ ONCE MORE (registered 2026-12-26 21:14Z, before its runs)
+
+W is way pick 1's (way1.txt): a hand keeps the way round the body it took. The code is the same to the letter. Way pick 1 put it out by its rule 6: in a fight it read 20 in 100 dearer than A, and 10 are allowed. This is a second reading after a
+failed first one, and is to be told as that wherever its result is told.
+
+Why once more: the first reading was short (some 760 person-frames an arm) and counted the frames in which the rule is set up for a person it has not seen before, which cost some 200 times a common frame and fall to
+whichever arm is on. Both arms do the same work then. So:
+ - 240 turns of 20 frames instead of 60, the first 4 of each left out, as before;
+ - a person's first 60 frames in the rule are left out, in both arms;
+ - two launches on two machines, one beginning with A and one with W (WayCostFightA, WayCostFightW), read as one: all of W's time over all its person-frames against all of A's.
+
+Rules:
+ 1. The line is way pick 1's: W's mean is no more than a tenth over A's, the two launches together. Nothing else is left out, whatever a turn reads.
+ 2. Way pick 1's rules 3 and 4 over all eight parts of the gate, by their own lines (its rules 1, 2 and 5 held).
+Both hold: W goes into batch 4. One fails: W is out for good in this shape, and V75 stays named. There is no third reading.
