@@ -21,3 +21,10 @@ All hold for ESR: ESR into batch 4. Rule 1 fails, or ESR fails 3, 4 or 5, and SR
 Known beforehand: rule 1 may well fail. On four of the twelve women D left over (Female_Adult_11, 13 and 15, Medical_Female_01) the frames past the limit are the edges of a step, which E does not touch.
 The men: feet pick 11's own runs decide D for them (nothing fails on them coming up out of cover).
 No line is changed after its result is known.
+
+THE PICTURES (run 52009124023, 71 of each arm and woman, 0.1 s apart; read 2026-12-26 21:45Z, before any of the numbers). RULE 5 FAILS for SR and for ESR.
+Down: SR and ESR go straight down in one movement, low in 0.6 s, where A stands up straight for 0.7 s first; each foot steps once. That half is good.
+Up: in all three arms alike she shoots up and hangs half-way. The frames of run down1 (four women, three stances) give it in figures: the hips from 34 to 60 cm in the first fifth of a second, 56 to 66 cm for the second after it while the
+trunk leans forward, then up to 87 to 94. That is not one movement. Neither form touches it and A has it too, but the rule is about what is seen, and what is seen is wrong. (Pick 11's pictures show the same and were passed; corrected there.)
+The cause is the take, rise_f_built (CMU 114_05): it begins with the hips 62 cm up and 40 cm behind the feet, a woman getting up as from a seat; the crouch she holds has them at 34 cm and 14 cm behind.
+By the last lines of the rules both are out in this form, whatever their numbers. Those are read when they come, for the record and as the comparison for feet pick 15, which tries both forms with a way up from the crouch she holds.

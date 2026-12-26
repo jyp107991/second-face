@@ -212,7 +212,7 @@ namespace SecondFace.Core.Combat
             // v4.9: a man's hands up where his slip leaves him (built on ACCAD Male2_E19_DodgeLeft's own end stance)
             C("surrender_enter_slip_m_built", set: "m"), C("surrender_hold_slip_m_built", set: "m"),
             // combat set v4.4 (staging combat/v4_6, as v4.4 made it): up from each crouched hold on the hold's feet, her duck on her guard's take
-            C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
+            C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_f2_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
             C("rise_pistol_m_built", y: RootY.Keep, set: "m"), C("rise_blade_m_built", y: RootY.Keep, set: "m"),   // (each lands its steps on its own weapon's stance)
             C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
             // combat set v4.5 (staging combat/v4_6, as v4.5 made it): the throws from a still stance to a still stance, resolved at the release
@@ -371,10 +371,10 @@ namespace SecondFace.Core.Combat
             S("cover_hold_long", "crouch_rifle_built", "crouch_rifle_f_built", loop: true, fade: 0.3f, hands: HandsIk.Hold, gate: "crouch");
             S("cover_leave", "cover_leave_m_built", "cover_leave_f_built", then: ToIdle, cut: 0.3f, fade: 0.15f, gate: "crouch");
             // up from a crouched hold (combat set v4.4): the hold's own actor's rise on its feet, then the standing state
-            S("cover_rise", "rise_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
-            S("cover_rise_pistol", "rise_pistol_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
-            S("cover_rise_blade", "rise_blade_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
-            S("cover_rise_long", "rise_long_m_built", "rise_long_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
+            S("cover_rise", "rise_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_pistol", "rise_pistol_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_blade", "rise_blade_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_long", "rise_long_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
             // heavy hits (with the procedural directional hit on every hit): shoved from behind; from the front a woman's
             // captured stagger, a man's hand-keyed stopgaps (no man's stagger is captured)
             S("hit_shove", "stagger_fwd_cmu", cut: 0.33f, fade: 0.08f, gate: "hit");

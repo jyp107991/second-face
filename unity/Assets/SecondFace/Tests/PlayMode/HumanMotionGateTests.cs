@@ -1052,6 +1052,50 @@ namespace SecondFace.Tests
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("duck", "Female_Adult_01", "w_machete", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Female_Adult_15", "w_pistol9", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Business_Female_04", "w_carbine556", 7f, (v, r) => DownAndUp(v, 3f)) }));
 
+        // ---------------------------------------------------------------- TEMP feet pick 15 (2026-12-26, branch wip/pick-feet15; never to land)
+        // Pick 14's SR and ESR with the women's way up from the crouch they hold (rise_f2_built, tools/unity/motion/way_up.py) in the place of the rise as from a seat: here the fight's set is built with it, for every
+        // arm. The 25 women, SRU and ESRU, against feet pick 11's A. Rules: docs/qa/picks/feet15.txt
+        public sealed class RisePickSetup : IPrebuildSetup
+        {
+            public void Setup()
+            {
+#if UNITY_EDITOR
+                if (!EditorApplication.ExecuteMenuItem("Second Face/TEMP rise pick")) Debug.LogError("TEMP feet pick 15: the menu step did not run");
+#endif
+            }
+        }
+        private static void RiseBuilt() { var f = Path.Combine(Path.GetDirectoryName(Application.dataPath), "test-results/rise_pick_build.txt"); Assert.That(File.Exists(f) ? File.ReadAllText(f) : "no report", Does.StartWith("OK"), "TEMP feet pick 15: the build before play"); }
+        private static IEnumerator FeetFifteen(HumanMotionGateTests on, int part, int parts)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { } who && !who.Male).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % parts == part - 1).ToArray();
+            var all = 0; RiseBuilt();
+            foreach (var arm in new[] { "SRU", "ESRU" })
+            {
+                var measured = new int[1]; var failed = new List<string>();
+                FeetFourteenArm(arm.Substring(0, arm.Length - 1)); FightAlone = true;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_feet15_w{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = false; FeetFourteenArm("A"); }
+                all += measured[0];
+                Debug.Log($"TEMP feet pick 15: w{part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 15: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetFifteenWomen1() => FeetFifteen(this, 1, 3);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetFifteenWomen2() => FeetFifteen(this, 2, 3);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetFifteenWomen3() => FeetFifteen(this, 3, 3);
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(RisePickSetup))]
+        public IEnumerator FeetFifteenSeen() { RiseBuilt(); return FeetFifteenPictures(); }
+        private static IEnumerator FeetFifteenPictures() => Fixed(Seen("feet15", new[] { "SRU", "ESRU" }.Select(m => (m, (System.Action)(() => FeetFourteenArm(m.Substring(0, m.Length - 1))))).ToArray(),
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("duck", "Female_Adult_01", "w_machete", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Female_Adult_15", "w_pistol9", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Business_Female_04", "w_carbine556", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Medical_Female_01", null, 7f, (v, r) => DownAndUp(v, 3f)) }));
+
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
         /// seen_&lt;pick&gt;_&lt;scene&gt;_&lt;person&gt;_&lt;arm&gt;_&lt;frame&gt;. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
@@ -1085,6 +1129,7 @@ namespace SecondFace.Tests
             cam.transform.SetParent(root.transform);
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false;
             var rot = Quaternion.Euler(45f, 215f, 0f); var taken = 0;
+            var hips = new List<string> { "scene,person,arm,frame,state,hips_m,head_m" };
             try
             {
                 foreach (var scene in scenes)
@@ -1104,6 +1149,7 @@ namespace SecondFace.Tests
                     runner.StartCoroutine(scene.Plays(view, runner));
                     for (var frame = 0; frame <= Frames(scene.Seconds); frame++)
                     {
+                        hips.Add(System.FormattableString.Invariant($"{scene.Name},{scene.Who},{arm.Name},{frame},{view.Fighter?.Current},{a.GetBoneTransform(HumanBodyBones.Hips).position.y:0.0000},{a.GetBoneTransform(HumanBodyBones.Head).position.y:0.0000}"));
                         if (frame % 6 == 0)
                         {
                             // (drawn at once, before the animator's next pass: the bones as the last frame left them. In a frame with the time stopped the feet's rules do not run, and
@@ -1119,6 +1165,7 @@ namespace SecondFace.Tests
                 }
             }
             finally { Time.timeScale = 1f; arms[0].Set(); }
+            var res = Path.Combine(Path.GetDirectoryName(Application.dataPath), "test-results"); Directory.CreateDirectory(res); File.WriteAllLines(Path.Combine(res, $"seen_{pick}_hips.csv"), hips);
             Object.Destroy(root);
             Assert.That(taken, Is.GreaterThan(20));
 #else

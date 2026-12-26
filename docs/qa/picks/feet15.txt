@@ -1,0 +1,24 @@
+FEET PICK 15: THE WOMEN'S WAY UP STARTS FROM THE CROUCH THEY HOLD (registered 2026-12-26 21:41Z, before its runs and before any number of pick 14 was read)
+
+What is wrong: coming up out of cover a woman's hips shoot up 25 cm in a fifth of a second, hang half-way for a second, and only then rise (feet14.txt, the pictures). The take in use begins as from a seat.
+
+U    The way up is her own captured way down (ACCAD Female1_A07_Crouch, crouch_down_f_accad) backwards, from the key at which she is down (47) to the one from which both feet stand (20), its feet set on those of the crouch she holds, which is
+     the same capture's: they lie on them within 4 mm (tools/unity/motion/way_up.py; rise_f2_built, 28 keys, 0.93 s against 1.53). The hips go from 36 to 91 cm without a stop, at most 95 cm/s; the feet stay within 2 cm.
+     Why backwards: no woman in the takes at hand gets up out of a deep crouch (combat_v44_jobs.py lists what was searched). A movement played backwards has the same accelerations and so asks the same push of the floor: a controlled way
+     down is a way up a body can do. The men's way up is their holds' own actor getting up, and stays.
+SRU  U with pick 14's SR (straight down into the crouch, the hips as high as the knees need).
+ESRU U with pick 14's ESR (SR, and the standing foot keeps its heading from the crossfade's first frame).
+
+The 25 women, every fight state (runs FeetFifteenWomen1 to 3), against feet pick 11's A (runs 52000432860, 52000047031, 51999651111: the same code and people with everything off); cells its A and its repeat differ on are left out, as there.
+The fight's set is built before each run with the new clip in it, as a generate run builds it; the table of steps, which no fight reads for a take whose root stays, is made again when the form lands.
+
+Rules (feet pick 14's lines, unchanged but for the names):
+ 1. ESRU: of the F4 cells failing in cover_up (every weapon) at least 3 in 4 close.
+ 2. Of the F4 cells failing in cover (every weapon) and crouch:rifle at least 3 in 4 close (SRU and ESRU each).
+ 3. In F1, F2, F3w, F4, K1 and Kb a form opens no more than one cell for every eight it closes, and in no one state and measure on more than 2 people.
+ 4. No more than 5 cells of all the other measures open.
+ 5. Four women seen going down and coming up (every 0.1 s, the game's camera, time running; a blade, a pistol, a rifle, bare hands): one movement each way, each foot steps at most once each way, no foot jumps, no foot stands turned more
+    than a quarter turn from the other. The hips' height is written down frame by frame beside the pictures: on the way up it never stops (under 10 cm/s) for longer than 0.1 s before she stands.
+All hold for ESRU: ESRU into batch 4. Rule 1 fails, or ESRU fails 3, 4 or 5, and SRU holds 2 to 5: SRU into batch 4, and E is out for good. SRU fails one of 2 to 5: it is out too.
+Known beforehand: rule 1 may well fail. Some of the cells are the edges of a step, which nothing here touches, and the way up is 0.6 s shorter, so the same few frames are a larger share of it.
+No line is changed after its result is known.
