@@ -25,6 +25,7 @@ Shader "SecondFace/Person"
         _Dye1 ("Dye 2 (the legs)", Color) = (0.3, 0.3, 0.3, 1)
         _Dye2 ("Dye 3 (a second piece, patches)", Color) = (0.4, 0.35, 0.3, 1)
         _DyeOn ("Dyes on", Float) = 0
+        _PaintedHair ("The dye mask's red tells where hair is painted on this skin (a head)", Float) = 0
         [NoScaleOffset] _CoverMask ("Covered base vertices (128 x 128, by an outer garment)", 2D) = "black" {}
         _Recolour ("Recolour (a: how much)", Color) = (0, 0, 0, 0)
         _RecolourLum ("The texture's mean luminance", Float) = 0.2
@@ -53,7 +54,7 @@ Shader "SecondFace/Person"
             half4 _BaseColor;
             half4 _Recolour;
             half4 _Dye0, _Dye1, _Dye2;
-            half _DyeOn;
+            half _DyeOn, _PaintedHair;
             half _BumpScale, _Smoothness, _Cutoff, _Grime, _Wear, _RecolourLum, _RecolourIris, _Dyed, _HairSheen, _Grey, _EyeYears;
             half4 _EyeWhite;
             float _Inflate;
@@ -168,6 +169,14 @@ Shader "SecondFace/Person"
                 }
                 clip(albedo.a - _Cutoff);
                 half smoothness = _Smoothness;
+                // the hair painted on a head is lit as the locks laid over it are: lit as skin it took a grey shine they have not,
+                // and the locks lay on it as a hard dark edge (2026-12-26)
+                half hair = _HairSheen > 0.001h ? 1.0h : 0.0h;
+                if (_PaintedHair > 0.5h)
+                {
+                    hair = SAMPLE_TEXTURE2D(_DyeMask, sampler_DyeMask, i.uv).r;
+                    smoothness = lerp(smoothness, 0.22h, hair);
+                }
                 // a chosen colour with the texture's own light and dark (hair), or for the iris alone (eyes)
                 if (_Recolour.a > 0.001h)
                 {
@@ -267,12 +276,12 @@ Shader "SecondFace/Person"
                 half3 nrm = IS_FRONT_VFACE(face, i.normalWS, -i.normalWS);
                 half3 bitangent = i.tangentWS.w * cross(nrm, i.tangentWS.xyz);
                 half3 normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, half3x3(i.tangentWS.xyz, bitangent, nrm)));
-                if (_HairSheen > 0.001h)
+                if (hair > 0.001h)
                 {
                     // a card's smoothed normals turn from the eye while the card is still seen, and a surface seen edge on mirrors the sky:
                     // a flat grey band lay along the roots of a dark fringe (2026-12-23). A lock is round: it has a side to the eye
                     half3 eye = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                    normalWS = normalize(normalWS + eye * max(0.0h, 0.35h - dot(normalWS, eye)));
+                    normalWS = normalize(normalWS + eye * hair * max(0.0h, 0.35h - dot(normalWS, eye)));
                 }
 
                 InputData input = (InputData)0;
@@ -299,13 +308,16 @@ Shader "SecondFace/Person"
                 Light mainL = GetMainLight(input.shadowCoord);
                 half nv = saturate(dot(normalWS, input.viewDirectionWS));
                 // (cloth's: hair has its own band below, and the nap's paler colour greyed its edges)
-                half sheen = _HairSheen > 0.001h ? 0.0h : pow(1.0h - nv, 4.0h) * (1.0h - smoothness) * saturate(dot(normalWS, mainL.direction) + 0.4h);
+                half sheen = (1.0h - hair) * pow(1.0h - nv, 4.0h) * (1.0h - smoothness) * saturate(dot(normalWS, mainL.direction) + 0.4h);
                 colour.rgb += (albedo.rgb * 0.5h + 0.5h) * sheen * mainL.color * mainL.shadowAttenuation * 0.3h;
-                if (_HairSheen > 0.001h)
+                if (hair > 0.001h)
                 {
                     // hair scatters light into its own shade: under a lock lifted a millimetre off the layer, the shadow map
                     // cut the light to black (R5: dark holes in a grey bun); part of it given back, the lock's shade kept
-                    colour.rgb += albedo.rgb * mainL.color * saturate(dot(normalWS, mainL.direction) * 0.5h + 0.5h) * (1.0h - mainL.shadowAttenuation) * 0.45h;
+                    colour.rgb += albedo.rgb * mainL.color * saturate(dot(normalWS, mainL.direction) * 0.5h + 0.5h) * (1.0h - mainL.shadowAttenuation) * 0.45h * hair;
+                }
+                if (_HairSheen > 0.001h)
+                {
                     // P4.15c, hair: Kajiya-Kay along the strand (the cards run root to tip along v, so the strand is the
                     // bitangent), the band tinted by the hair; broad, as on dry, dusty hair, the shift broken up by each
                     // strand and each clump (R5: one smooth band read as a plastic shell; real hair's highlight is torn along

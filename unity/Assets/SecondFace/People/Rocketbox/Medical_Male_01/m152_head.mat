@@ -36,7 +36,7 @@ Material:
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     - _DyeMask:
-        m_Texture: {fileID: 0}
+        m_Texture: {fileID: 2800000, guid: 4bff7ae7c4d6886110e49c3d23e6f927, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -52,6 +52,7 @@ Material:
     - _Grime: 0
     - _HairSheen: 0
     - _Inflate: 0
+    - _PaintedHair: 1
     - _RecolourIris: 0
     - _RecolourLum: 0.2
     - _Smoothness: 0.36

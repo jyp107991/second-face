@@ -138,8 +138,7 @@ namespace SecondFace.Game.Play
             }
             RenderTexture.active = active;
             Destroy(mat);
-            if (lines != null) Resources.UnloadAsset(lines);
-            if (hair != null) Resources.UnloadAsset(hair);
+            if (lines != null) Resources.UnloadAsset(lines);   // (the hair's mask stays: the head's own material wears it)
         }
 
         /// <summary>A phone may take the textures back while the game is away from the screen: drawn again when it is.</summary>
