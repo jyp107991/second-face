@@ -710,7 +710,7 @@ namespace SecondFace.Tests
                 runner.StartCoroutine(Blow());
                 for (; frame <= 108; frame++)
                 {
-                    if (answered < 0 && landed >= 0 && other.V.Fighter.Current == CombatMotion.Heavy(false, "torso")) answered = frame;
+                    if (answered < 0 && landed >= 0 && other.V.Fighter.Current == CombatMotion.Heavy(Arms.Unarmed, false, "torso")) answered = frame;
                     var head = other.A.GetBoneTransform(HumanBodyBones.Head); var face = head.position + Vector3.up * 0.08f + other.Go.transform.forward * 0.09f;
                     string D(bool left)
                     {
