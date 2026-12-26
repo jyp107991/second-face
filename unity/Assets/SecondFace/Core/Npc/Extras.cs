@@ -90,6 +90,23 @@ namespace SecondFace.Core.Npc
             return s;
         }
 
+        /// <summary>A name of a people's for somebody of the crowd whose body turned out to be of another people than their name (the library has few of
+        /// some peoples, and a place shows nobody twice): none that is <paramref name="taken"/> or a named person's while one is free; null for a people
+        /// without a pool.</summary>
+        public static string NameFor(string people, bool male, string id, ICollection<string> taken)
+        {
+            if (people == null || !Names.TryGetValue(people == "caribbean" ? "west_african" : people, out var pool)) return null;
+            var names = male ? pool.M : pool.F;
+            var cast = CastNames();
+            var at = (int)(Bodies.Seed("name:" + id) % (uint)names.Length);
+            for (var step = 0; step < names.Length; step++)
+            {
+                var name = names[(at + step) % names.Length];
+                if (!cast.Contains(name) && (taken == null || !taken.Contains(name))) return name;
+            }
+            return names[at];
+        }
+
         private static string FirstWord(string name)
         {
             foreach (var w in name.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries))
@@ -145,7 +162,8 @@ namespace SecondFace.Core.Npc
                 var male = rng.Chance(MaleShare(role));
                 var look = Bodies.For(id, male, age, role, community: community, fit: false, avoid: faces);
                 if (faces != null) faces.UnionWith(Cast.FacesOf(look));
-                var pool = Names[Pool(look, rng)];
+                var people = Pool(look, rng);
+                var pool = Names[people];
                 var names = male ? pool.M : pool.F;
                 var name = rng.Pick(names);
                 {
@@ -174,7 +192,7 @@ namespace SecondFace.Core.Npc
                 if (Registry.Dialogues.Count > 0 && !Registry.Dialogues.ContainsKey(talk)) talk = "d_x_settler";
                 var npc = new NpcDef
                 {
-                    Id = id, Name = name, Look = new LookDef { Seed = seed, Frame = male ? "broad" : "narrow", Age = age }, Role = role, Level = 1,
+                    Id = id, Name = name, Look = new LookDef { Seed = seed, Frame = male ? "broad" : "narrow", Age = age, Ancestry = people }, Role = role, Level = 1,
                     Team = def.Team ?? "neutral", Faction = def.Faction, HostileIf = def.HostileIf, Courage = 25, Minor = true, Dialogue = talk,
                     Barks = def.Barks ?? (RoleBarks.TryGetValue(role, out var b) ? b.ToList() : RoleBarks["settler"].ToList()),
                 };
