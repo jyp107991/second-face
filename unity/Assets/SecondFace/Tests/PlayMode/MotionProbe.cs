@@ -928,6 +928,13 @@ namespace SecondFace.Tests
                         if (dd < best) { best = dd; part = sp; var ab = b - a; along = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-8f)); }
                     }
                     if (ArmPart(part, (part == Part.UpperArmL || part == Part.UpperArmR) && along >= 0.65f)) larm.Add(i);
+                    // TEMP (the sleeve): what the gate files these points by
+                    if (Person != null && Person.StartsWith("cap_Police_Male_04n") && id == "bomber" && (i == 437 || i == 438 || i == 464 || i == 465 || i == 524 || i == 525 || i == 551 || i == 552 || i == 445 || i == 924 || i == 773))
+                    {
+                        var loc = _root.InverseTransformPoint(p); var o = new System.Text.StringBuilder();
+                        foreach (var (a1, b1, sp1) in segs) { var d1 = DistSeg(p, a1, b1); if (d1 < 0.16f) { var ab1 = b1 - a1; o.Append(System.FormattableString.Invariant($" {sp1} {d1 * 100f:0.0} at {Vector3.Dot(p - a1, ab1) / Mathf.Max(ab1.sqrMagnitude, 1e-8f):0.00}")); } }
+                        Debug.Log(System.FormattableString.Invariant($"SLEEVE {Person} bomber {i} at {loc.x:0.000} {loc.y:0.000} {loc.z:0.000}: filed {larm.Contains(i)}, {part} along {along:0.000} off {best * 100f:0.0};{o}; root {_root.position} {_root.rotation.eulerAngles}, animator init {_a.isInitialized}, renderer {r.transform.localPosition} {r.transform.localRotation.eulerAngles} of {lv.Length}"));
+                    }
                 }
                 var lt = new List<int>();
                 for (var t = 0; t + 2 < d.T.Length; t += 3)
