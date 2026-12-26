@@ -15,7 +15,7 @@ namespace SecondFace.Core.Combat
 
         private static readonly Dictionary<string, double> Table = new()
         {
-            ["unarmed_jab/m"] = -9.4, ["unarmed_cross/m"] = -10.2, ["unarmed_cross_b/m"] = -11.0, ["unarmed_hook_l/m"] = -11.9, ["unarmed_uppercut_l/m"] = -5.3, ["unarmed_uppercut_r/m"] = -12.1,
+            // (a man's one-two is to be read on batch 4's data; its six CMU blows are out of the table)
             ["melee_slash/m"] = 8.5, ["melee_strike/m"] = 37.2, ["club2_strike/m"] = 7.1, ["club2_strike_b/m"] = 7.1,
             ["unarmed_cross/f"] = 23.7, ["melee_slash/f"] = 8.6, ["melee_strike/f"] = 23.7, ["club2_strike/f"] = 9.3, ["club2_strike_b/f"] = 9.3,
         };

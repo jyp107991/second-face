@@ -145,7 +145,7 @@ namespace SecondFace.Core.Combat
     {
         /// <summary>Bump when the states or their clips change: the editor rebuilds the layers (the controller carries
         /// "combat_v&lt;Version&gt;").</summary>
-        public const int Version = 13;   // 13: batch 4: the long gun's lowering left once the gun is down; a man's hands on the club as his captured man's; a woman going down into the crouch sets each foot down as it will stand. 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
+        public const int Version = 13;   // 13: batch 4: the long gun's lowering left once the gun is down; a man's hands on the club as his captured man's; a woman going down into the crouch sets each foot down as it will stand; a man's bare hands on one karate take set (guard_k_m_built, fist_onetwo_m_kyo: jab and cross, one hit) and his hands up on that guard (yield_enter_guard, yield_hold_guard). 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
         public const string FullLayer = "Combat", ArmsLayer = "CombatArms";
         /// <summary>A one-shot's way back unless its state says otherwise (s).</summary>
         public const float Back = 0.25f;
@@ -171,13 +171,13 @@ namespace SecondFace.Core.Combat
             // "root"), the height as captured for the crouched, lying and rising ones. Root motion by step events (ruled 2026-12-02):
             // the transform marks where the person stands; a clip whose played window has no step event (a foot lifting and landing
             // 1 cm or more from its lift, by the gate's foot contact; the root-motion probe, u32) bakes its travel into the pose
-            C("melee_guard_m_built", set: "m"), C("guard_m_built", set: "m"), C("guard_f2_built", set: "f"),
+            C("melee_guard_m_built", set: "m"), C("guard_k_m_built", set: "m"), C("guard_f2_built", set: "f"),
             C("pistol_ready_built", set: "m"), C("pistol_ready_f_built", set: "f"), C("rifle_ready_u_built"),
             C("club_ready_u_built"), C("club_ready_f_built", set: "f"),
-            // combat set v4.2: the men's blows and guard on CMU 143_23, the women's on 144_21 (one take, one stance each)
-            C("fist_jab_m_cmu", set: "m"), C("fist_cross_m_cmu", set: "m"), C("fist_cross_b_m_cmu", set: "m"), C("fist_hook_l_m_cmu", set: "m"),
+            // combat set v5.2: a man's guard and blow on Kyokushin B0367-S01-E02-T01; v4.2: the women's on CMU 144_21 (one take, one stance each)
+            C("fist_onetwo_m_kyo", set: "m"),
             C("fist_hook_r_accad", RootXZ.Apply, set: "m"), C("fist_cross_c_f_built", set: "f"), C("fist_combo_f_cmu", RootXZ.Apply, set: "f"),
-            C("melee_forehand_f2_built", set: "f"), C("melee_thrust_f2_built", set: "f"), C("fist_uppercut_l_b_cmu", set: "m"), C("fist_uppercut_r_b_cmu", set: "m"),
+            C("melee_forehand_f2_built", set: "f"), C("melee_thrust_f2_built", set: "f"),
             C("crouch_hold_built", y: RootY.Keep, set: "m"), C("crouch_hold_f_built", y: RootY.Keep, set: "f"),
             C("fist_ready_accad", RootXZ.Apply, set: "m"), C("fist_relax_accad", set: "m"), C("block_mid_r_accad", set: "m"),
             C("melee_thrust_e15_built", RootXZ.Apply, set: "m"), C("melee_forehand_built", RootXZ.Apply, set: "m"),
@@ -203,6 +203,8 @@ namespace SecondFace.Core.Combat
             C("surrender_enter_u_built"), C("surrender_hold_u_built"), C("surrender_enter_club_u_built"), C("surrender_hold_club_u_built"),
             // a woman's hands up on her guard's stance (staging: tools/unity/motion/combat_v47_jobs.py, chain guard_f, CMU 144_21)
             C("surrender_enter_guard_f_built", set: "f"), C("surrender_hold_guard_f_built", set: "f"),
+            // v5.2: a man's on his bare hands' guard (built on guard_k_m_built's own rows)
+            C("surrender_enter_guard_k_m_built", set: "m"), C("surrender_hold_guard_k_m_built", set: "m"),
             // v4.9: a man's hands up where his slip leaves him (built on ACCAD Male2_E19_DodgeLeft's own end stance)
             C("surrender_enter_slip_m_built", set: "m"), C("surrender_hold_slip_m_built", set: "m"),
             // combat set v4.4 (staging combat/v4_6, as v4.4 made it): up from each crouched hold on the hold's feet, her duck on her guard's take
@@ -222,6 +224,9 @@ namespace SecondFace.Core.Combat
         /// the footwork, side steps, turns, peeks, crawls, the other reloads and hits), imported with the same rules.</summary>
         public static readonly MotionClip[] Spare =
         {
+            // (a man's bare hands before Version 13: CMU 143_23 lands the fist 7-8 cm over his shoulder, A1 past its limit on every man)
+            C("guard_m_built", set: "m"), C("fist_jab_m_cmu", set: "m"), C("fist_cross_m_cmu", set: "m"), C("fist_cross_b_m_cmu", set: "m"),
+            C("fist_hook_l_m_cmu", set: "m"), C("fist_uppercut_l_b_cmu", set: "m"), C("fist_uppercut_r_b_cmu", set: "m"),
             C("fist_guard_accad", set: "m"), C("melee_thrust_built", RootXZ.Apply, set: "m"),   // (the man's one-handed guard and thrust before Version 10)
             C("throw_full_f_cmu", RootXZ.Apply, set: "f", resolve: 56),   // (the woman's throw before throw_full_c_f_cmu: its head rolled past the limit on every woman)
             C("block_low_r_accad", set: "m"), C("block_mid_l_accad", set: "m"), C("club_guard_cmu"),
@@ -312,7 +317,7 @@ namespace SecondFace.Core.Combat
             }
             // idles (the fight's ready stance, per weapon; the women's guard is a man's take until a woman's is captured; a long
             // gun's and a two-handed club's ready hold made for each body on the stopgap's legs and trunk: HandsIk.Hold)
-            S("unarmed_idle", "guard_m_built", "guard_f2_built", loop: true, fade: 0.35f, gate: "guard");
+            S("unarmed_idle", "guard_k_m_built", "guard_f2_built", loop: true, fade: 0.35f, gate: "guard");
             S("pistol_idle", "pistol_ready_built", "pistol_ready_f_built", loop: true, fade: 0.35f, gate: "ready");
             S("rifle_idle", "rifle_ready_u_built", loop: true, fade: 0.35f, hands: HandsIk.Hold, gate: "ready");
             S("melee_idle", "melee_guard_m_built", "guard_f2_built", loop: true, fade: 0.35f, gate: "guard");
@@ -333,13 +338,10 @@ namespace SecondFace.Core.Combat
             S("pistol_aim", "pistol_aim_m_built", "pistol_aim_c_built", loop: true, fade: 0.25f, hands: HandsIk.PistolAim, gate: "aim_pistol");
             S("pistol_reload", "reload_pistol_built", "reload_pistol_f_built", then: ToIdle, cut: 0.95f, fade: 0.2f, hands: HandsIk.Free, gate: "reload");
             // unarmed blows (men's and women's takes are different blows: picked by sex, see Strikes)
-            S("unarmed_jab", "fist_jab_m_cmu", fade: 0.12f, cut: 0.9f, gate: "strike", only: "m");
-            S("unarmed_cross", "fist_cross_m_cmu", "fist_cross_c_f_built", fade: 0.12f, cut: 0.9f, gate: "strike");
-            S("unarmed_cross_b", "fist_cross_b_m_cmu", fade: 0.12f, cut: 0.9f, gate: "strike", only: "m");
-            S("unarmed_hook_l", "fist_hook_l_m_cmu", fade: 0.12f, cut: 0.9f, gate: "strike", only: "m");
+            // (v5.2: a man's jab and cross with his step in and back, one attack and one hit: the clip's one impact is the cross)
+            S("unarmed_onetwo", "fist_onetwo_m_kyo", fade: 0.12f, cut: 0.95f, gate: "strike", only: "m");
+            S("unarmed_cross", "fist_cross_c_f_built", fade: 0.12f, cut: 0.9f, gate: "strike", only: "f");
             S("unarmed_hook_r", "fist_hook_r_accad", fade: 0.12f, cut: 0.9f, gate: "strike", only: "m");
-            S("unarmed_uppercut_l", "fist_uppercut_l_b_cmu", fade: 0.12f, cut: 0.9f, gate: "strike", only: "m");
-            S("unarmed_uppercut_r", "fist_uppercut_r_b_cmu", fade: 0.12f, cut: 0.9f, gate: "strike", only: "m");
             S("unarmed_combo", "fist_combo_f_cmu", fade: 0.12f, cut: 0.92f, gate: "strike", only: "f");
             S("unarmed_block", "block_mid_r_accad", fade: 0.08f, cut: 0.9f, gate: "strike", only: "m");
             S("unarmed_relax", "fist_relax_accad", then: None, cut: 0.8f, fade: 0.2f, gate: "guard", only: "m");
@@ -407,8 +409,9 @@ namespace SecondFace.Core.Combat
             S("yield_hold_club", "surrender_hold_club_u_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield", only: "m");
             // a woman's hands up on her guard's stance (CMU 144_21, chain guard_f: the stance her fists, a one-handed weapon and a
             // throw stand on), built as the others are on theirs (on her stand's take, stand_f, both her feet had 35-39 cm to go)
-            S("yield_enter_guard", "surrender_enter_guard_f_built", then: "yield_hold_guard", cut: 0.95f, fade: 0.15f, hands: HandsIk.Free, gate: "yield", only: "f");
-            S("yield_hold_guard", "surrender_hold_guard_f_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield", only: "f");
+            // (v5.2) and a man's on his bare hands' guard: its feet stand 57 cm apart, the common pair's 29
+            S("yield_enter_guard", "surrender_enter_guard_k_m_built", "surrender_enter_guard_f_built", then: "yield_hold_guard", cut: 0.95f, fade: 0.15f, hands: HandsIk.Free, gate: "yield");
+            S("yield_hold_guard", "surrender_hold_guard_k_m_built", "surrender_hold_guard_f_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield");
             // (v4.9) a man's over his slip: he ends it 48 cm wide with both feet where they stood, and the common pair stands 28 cm wide
             S("yield_enter_slip", "surrender_enter_slip_m_built", then: "yield_hold_slip", cut: 0.95f, fade: 0.15f, hands: HandsIk.Free, gate: "yield", only: "m");
             S("yield_hold_slip", "surrender_hold_slip_m_built", loop: true, fade: 0.2f, hands: HandsIk.Free, gate: "yield", only: "m");
@@ -464,15 +467,16 @@ namespace SecondFace.Core.Combat
         public static string Reload(Arms a) => a == Arms.Rifle ? "rifle_reload" : a == Arms.Pistol ? "pistol_reload" : null;
 
         /// <summary>Hands up, on the weapon class's own stance (the class held as the hands go up): a long gun's on its chain's
-        /// rest, a man's two-handed club's on the club's, a woman's on her guard wherever her idle is her guard (fists, a
-        /// one-handed weapon, a throw); a man's over a slip (<paramref name="from"/>: the state he is in) on the slip's own end
+        /// rest, a man's two-handed club's on the club's, a man's on his bare hands' guard, a woman's on her guard wherever her
+        /// idle is her guard (fists, a one-handed weapon, a throw); a man's over a slip (<paramref name="from"/>: the state he is in) on the slip's own end
         /// stance, whatever he holds; everyone else's (a woman's pistol and club: her stand) the common one. The enter state;
         /// it goes on to its own hold.</summary>
         public static string Yield(Arms a, bool female, string from = null) => !female && from is "miss_left" or "miss_right" ? "yield_enter_slip" : a == Arms.Rifle ? "yield_enter_long" : a == Arms.Club2 && !female ? "yield_enter_club"
-            : female && (Idle(a) is "unarmed_idle" or "melee_idle") ? "yield_enter_guard" : "yield_enter";
+            : Idle(a) == "unarmed_idle" || (female && Idle(a) == "melee_idle") ? "yield_enter_guard" : "yield_enter";
 
-        // (combat set v4.2: CMU 143_23 throws no right hook, so unarmed_hook_r stays in the table but out of the pool)
-        private static readonly string[] MenBlows = { "unarmed_jab", "unarmed_cross", "unarmed_cross_b", "unarmed_hook_l", "unarmed_uppercut_l", "unarmed_uppercut_r" };
+        // (v5.2: one blow until another man's passes the strike's limits: B0367's other one-twos and front kicks, B0371's and B0391's one-twos and CMU 143_23's six do not,
+        // docs/COMBAT_ASSETS.md; unarmed_hook_r stays in the table but out of the pool)
+        private static readonly string[] MenBlows = { "unarmed_onetwo" };
         /// <summary>The women's single blows (the combination is three blows: it is not a single attack's).</summary>
         // (v4.2: her jab shares no take with a still guard; one blow under G2's two takes, flagged)
         private static readonly string[] WomenBlows = { "unarmed_cross" };
@@ -498,7 +502,7 @@ namespace SecondFace.Core.Combat
         public static string Miss(Arms a, bool female, bool fromLeft, int n)
         {
             // (a block is a man's: no woman's captured block passes the clip QA's timing, combat set v4 §6)
-            // (v4.2: a man's unarmed miss slips: no block shares CMU 143_23's take; a one-handed weapon's guard stays v4's)
+            // (v4.2: a man's unarmed miss slips: no block shares his guard's take; a one-handed weapon's guard stays v4's)
             if (!female && a == Arms.Melee && n % 2 == 0) return "melee_block";
             if (female) return "miss_duck";
             return fromLeft ? "miss_right" : "miss_left";
