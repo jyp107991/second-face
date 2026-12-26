@@ -5,8 +5,9 @@
 import type { QuestDef } from '../../src/engine/quest/quest';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-/** `thing`: one of the map's things to look at (`talk`) or to open (`containers`), by its key. */
-export interface Whither { map: string; npc?: string; thing?: string }
+/** `thing`: one of the map's things to look at (`talk`) or to open (`containers`), by its key. `among`: several of the map's people, any of
+ * whom may settle it, when its words send the player to each of them, by name or by the place they keep (the nearest is pointed at). */
+export interface Whither { map: string; npc?: string; thing?: string; among?: string[] }
 interface Content { quests: Record<string, QuestDef>; dialogues: Record<string, any>; npcs: Record<string, any>; maps: Record<string, any> }
 interface Writer { map: string; npc?: string; thing?: string }
 
@@ -96,6 +97,9 @@ function settle(cond: any, by: Map<string, Writer[]>, maps: Record<string, any>)
   return null;
 }
 
+/** Whether someone is one of those who can settle a condition. */
+const settles = (cond: any, npc: string, by: Map<string, Writer[]>, maps: Record<string, any>): boolean => (settle(cond, by, maps) ?? []).some((x) => x.npc === npc);
+
 /** The names an objective's words may use for a person. */
 const TITLES = new Set(['the', 'old', 'sheriff', 'deputy', 'captain', 'factor', 'warden', 'doctor', 'doc', 'mother', 'father', 'brother', 'sister', 'elder', 'sergeant', 'outrider', 'guild', 'grand', 'mrs', 'mr', 'miss', 'judge']);
 export function names(text: string, npc: any): boolean {
@@ -141,6 +145,12 @@ export function whither(c: Content): Map<string, Whither> {
     // somebody its words name comes before the place (they may be met in several: where they are is found in the game)
     const named = Object.values(c.npcs).filter((n: any) => names(o.text, n) && (w ?? []).some((x) => x.npc === n.id));
     if (named.length === 1) { const id = (named[0] as any).id; out.set(at, { map: w!.find((x) => x.npc === id)!.map, npc: id }); continue; }
+    // several of one place, each by name: any of them
+    if (named.length > 1) {
+      const ids = named.map((n: any) => n.id as string);
+      const both = [...new Set(w!.map((x) => x.map))].filter((m) => ids.every((id) => w!.some((x) => x.map === m && x.npc === id)));
+      if (both.length > 0) { out.set(at, { map: both[0], among: ids }); continue; }
+    }
     if (!w) continue;
     const maps = [...new Set(w.map((x) => x.map))];
     if (maps.length === 1) {
@@ -166,6 +176,7 @@ export const NOWHERE: Record<string, string> = {
  * place given by hand is one the game has, with nobody marked whom the words do not name. */
 export function validatePlaces(c: Content, nowhere: Record<string, string> = NOWHERE): string[] {
   const at = whither(c);
+  const by = writersOf(c);
   const out: string[] = [];
   const met = new Set<string>();
   for (const q of Object.values(c.quests)) for (const [sid, s] of Object.entries(q.stages)) for (const o of s.objectives ?? []) {
@@ -175,6 +186,10 @@ export function validatePlaces(c: Content, nowhere: Record<string, string> = NOW
       if (!m) out.push(`objective ${id}: no map "${o.at.map}"`);
       else if (o.at.npc && !(m.npcs ?? []).some((n: any) => n.def === o.at!.npc)) out.push(`objective ${id}: "${o.at.npc}" is not on ${o.at.map}`);
       if (m && o.at.thing && !m.talk?.[o.at.thing] && !m.containers?.[o.at.thing]) out.push(`objective ${id}: no thing "${o.at.thing}" on ${o.at.map}`);
+      for (const n of o.at.among ?? []) {
+        if (m && !(m.npcs ?? []).some((x: any) => x.def === n)) out.push(`objective ${id}: "${n}" is not on ${o.at.map}`);
+        else if (!settles(o.done, n, by, c.maps)) out.push(`objective ${id}: "${n}" is one of those it is asked of, and cannot settle it`);
+      }
       if (o.at.npc && c.npcs[o.at.npc] && !names(o.text, c.npcs[o.at.npc])) out.push(`objective ${id}: marks ${o.at.npc}, whom its words do not name`);
     }
     if (!q.critical || o.optional || o.hidden) continue;

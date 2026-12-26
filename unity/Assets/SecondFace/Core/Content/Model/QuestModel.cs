@@ -11,6 +11,8 @@ namespace SecondFace.Core.Quest
         [JsonProperty("npc")] public string Npc;
         /// <summary>One of the map's things to look at or to open, by its key.</summary>
         [JsonProperty("thing")] public string Thing;
+        /// <summary>Several of the map's people, any of whom may settle it: its words send the player to each, by name or by the place they keep.</summary>
+        [JsonProperty("among")] public string[] Among;
     }
 
     public sealed class ObjectiveDef

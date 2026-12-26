@@ -31,6 +31,16 @@ describe('where an objective is met', () => {
     expect(at({ text: 'Learn it at the Fourways', done: { knows: 'both' } })).toEqual({ map: 'road' });
     expect(at({ text: 'Learn it', done: { knows: 'nobody_teaches_this' } })).toBeUndefined();
   });
+  it('is several people of one place, when its words name each of them', () => {
+    const two = { ...world, maps: { ...world.maps, town: { ...world.maps.town, npcs: [{ def: 'n1' }, { def: 'n2' }] } } };
+    const on = (o: any) => whither({ ...two, quests: quest([{ id: 'o', ...o }]) } as any).get('q/s/o');
+    expect(on({ text: 'Ask Mags or Pike', done: { knows: 'both' } })).toEqual({ map: 'town', among: ['n1', 'n2'] });
+    expect(on({ text: 'Ask Mags', done: { knows: 'both' } })).toEqual({ map: 'town', npc: 'n1' });
+    const faults = (among: string[]) => validatePlaces({ ...two, quests: quest([{ id: 'o', text: 'Ask at the bar, and at the counter', done: { flag: 'told' }, at: { map: 'town', among } }]) } as any, {});
+    expect(faults(['n1'])).toEqual([]);
+    expect(faults(['n1', 'n2'])).toHaveLength(1);
+    expect(faults(['n1', 'n3'])).toHaveLength(1);
+  });
   it('is the content\'s own word where it is given', () => {
     expect(at({ text: 'Learn it', done: { knows: 'both' }, at: { map: 'town' } })).toEqual({ map: 'town' });
   });
@@ -46,6 +56,7 @@ describe('where an objective is met', () => {
     for (const [k, v] of w) {
       expect((MAPS as any)[v.map], k).toBeDefined();
       if (v.npc) expect((MAPS as any)[v.map].npcs.some((n: any) => n.def === v.npc), k).toBe(true);
+      for (const n of v.among ?? []) expect((MAPS as any)[v.map].npcs.some((x: any) => x.def === n), k).toBe(true);
       if (v.thing) expect((MAPS as any)[v.map].talk?.[v.thing] ?? (MAPS as any)[v.map].containers?.[v.thing], k).toBeDefined();
     }
   });

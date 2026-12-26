@@ -27,6 +27,16 @@ namespace SecondFace.Game.Play
         {
             if (Place(w, at) is not { } id || w.Walker == null) return null;
             var from = WorldOrigin.ToWorld(w.Walker.transform.position);
+            // (sent to several, "at the pumps, the saloon, the store": the nearest who is about. With no needle a newcomer tried nineteen
+            // other things first, twenty minutes, played 2026-12-26)
+            if (at.Among is { Length: > 0 } some && id == w.Game.LocationId)
+            {
+                float? best = null; var near = float.MaxValue;
+                foreach (var n in some)
+                    if (Stands(w, id, n, true) is { } p && (p.x - from.x) * (p.x - from.x) + (p.z - from.z) * (p.z - from.z) is var d && d < near)
+                    { near = d; best = Toward(from, p); }
+                return best;
+            }
             Vector3 to;
             if (id != w.Game.LocationId)
             {
@@ -36,17 +46,30 @@ namespace SecondFace.Game.Play
             }
             else
             {
-                var kept = Kept(w, id, at.Npc, out var r, out var e); var p = kept ? r.Person : null;
-                if (p != null && !p.Inside && p.gameObject.activeInHierarchy) to = WorldOrigin.ToWorld(p.transform.position);
-                // (too far off to be drawn, or gone in to bed: where their day has them, their own door by night. The needle went out at
-                // nightfall for whoever slept, and a newcomer tried everybody else for a quarter of an hour, played 2026-12-26)
-                else if (kept && e?.Activity != "away" && w.People.Town(id) is { } folk)
-                    to = WorldOrigin.ToWorld(folk.Where(r.Map, r.Post, e));
+                if (Stands(w, id, at.Npc, false) is { } p) to = p;
                 else if (at.Thing != null && w.Thing(at.Map, at.Thing) is { } thing) to = WorldOrigin.ToWorld(thing.transform.position);
                 else return null;
             }
+            return Toward(from, to);
+        }
+
+        /// <summary>The bearing from one point of the world to another (null: as good as there).</summary>
+        private static float? Toward(Vector3 from, Vector3 to)
+        {
             float x = to.x - from.x, z = to.z - from.z;
             return x * x + z * z < 4f ? null : Mathf.Repeat(Mathf.Atan2(x, z) * Mathf.Rad2Deg, 360f);
+        }
+
+        /// <summary>Where someone of the place the player is in stands, the world's metres (null: nobody there by that id, or away;
+        /// with <paramref name="about"/> only somebody who is up).</summary>
+        private static Vector3? Stands(Walkabout w, string place, string npc, bool about)
+        {
+            if (!Kept(w, place, npc, out var r, out var e) || (about && Routine.Hidden(e))) return null;
+            var p = r.Person;
+            if (p != null && !p.Inside && p.gameObject.activeInHierarchy) return WorldOrigin.ToWorld(p.transform.position);
+            // (too far off to be drawn, or gone in to bed: where their day has them, their own door by night. The needle went out at
+            // nightfall for whoever slept, and a newcomer tried everybody else for a quarter of an hour, played 2026-12-26)
+            return e?.Activity != "away" && w.People.Town(place) is { } folk ? WorldOrigin.ToWorld(folk.Where(r.Map, r.Post, e)) : null;
         }
 
         /// <summary>Someone of a place and what their day has them at now (false: nobody there by that id). Of somebody a map places twice
