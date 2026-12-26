@@ -1687,6 +1687,9 @@ namespace SecondFace.Game.Fighting
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
             Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL, _soles?.FootL, _soles?.ToesL);
             Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR, _soles?.FootR, _soles?.ToesR);
+            // (batch 4, F) each held foot's sole on its ground as it is drawn, its toes laid with it
+            var laidL = Stand(_fl, _footL, _toeL, _tipL, _haveTipL, _heelL, _ballL, gL, _soles?.FootL, _soles?.ToesL, ref wantL, rotL, ref toeL, out var onL);
+            var laidR = Stand(_fr, _footR, _toeR, _tipR, _haveTipR, _heelR, _ballR, gR, _soles?.FootR, _soles?.ToesR, ref wantR, rotR, ref toeR, out var onR);
             Hold(ref _fl, _footL, _ballL, drawn, _drawnBallL, ref wantL, rotL); Hold(ref _fr, _footR, _ballR, drawn, _drawnBallR, ref wantR, rotR);
             Shape(_fl, _footL, _heelL, _ballL, ref wantL, ref rotL); Shape(_fr, _footR, _heelR, _ballR, ref wantR, ref rotR);
             // (item 1) a held foot is solved whole while the stance comes in or holds, whatever the layer's fade (the standing foot plant let it
@@ -1706,7 +1709,9 @@ namespace SecondFace.Game.Fighting
             // (R3) the heel rising before the ball, the foot rolls over its toe joint: the toes keep their turn (the clip's, laid flat with
             // the sole) and stay on the floor (turned down with the foot about the ball, their tips went into it)
             if (_toeL != null && (_fl.LiftH > _fl.LiftB || rollL)) _toeL.rotation = toeL;
+            else if (_toeL != null && laidL) _toeL.rotation = _footL.rotation * onL;
             if (_toeR != null && (_fr.LiftH > _fr.LiftB || rollR)) _toeR.rotation = toeR;
+            else if (_toeR != null && laidR) _toeR.rotation = _footR.rotation * onR;
             SoleOver = new Vector2(SoleLow(_footL, _heelL, _ballL) - gL, SoleLow(_footR, _heelR, _ballR) - gR);
             Planted = new Vector2(_fl.Pinned && !_fl.Stepping ? 1f : 0f, _fr.Pinned && !_fr.Stepping ? 1f : 0f);
         }
@@ -2329,6 +2334,43 @@ namespace SecondFace.Game.Fighting
                 }
             }
             want = w; rot = q * rot; toe = q * toe;
+        }
+
+        /// <summary>How far a sole may stand off its ground, or a toe hang under its ball, before <see cref="Stand"/> moves it (m).</summary>
+        private const float StandSlack = 0.005f;
+        /// <summary>
+        /// (batch 4, F) The last word on a held foot's height, after <see cref="Level"/>. Place sets a sole down by its lowest skin as the clip has the
+        /// foot, and only in part while the clip has it 2-4 cm up; Level then lays the foot about that lowest point. Where that point was a toe the clip
+        /// bends down (a duck's rear foot, the women's), or the clip's foot stood 2-3 cm up, the foot came to rest with its ball 2.0-2.6 cm over the
+        /// floor and hung there for the crouch's first half second; the clip turning the foot meanwhile, its heel swept the floor at 35-48 cm/s about a
+        /// ball that was not down (crouch:rifle F4, the women). So the toes that hang under the ball are laid level with it, and the foot goes down until
+        /// its whole sole's lowest point (<see cref="SoleLowest"/>) is on its ground; turning, it turns about a ball that stands. First tried by the
+        /// heel's, the ball's and the toe tip's marks (pick 12, l): the skin lies up to 2.5 cm under them, and 14 of 59 people's feet went into the floor.
+        /// The arcs of a step are laid on top (<see cref="Shape"/>); a foot in its set-down has its own height (Place, f.Down).
+        /// </summary>
+        /// <returns>Whether the toes were laid; <paramref name="onFoot"/> their turn in the foot's frame.</returns>
+        private bool Stand(in Foot f, Transform foot, Transform toes, Vector3 tip, bool haveTip, Vector3 heel, Vector3 ball, float ground, Vector3[] skinFoot, Vector3[] skinToes, ref Vector3 want, Quaternion rot, ref Quaternion toe, out Quaternion onFoot)
+        {
+            onFoot = Quaternion.identity;
+            if (foot == null || toes == null || skinFoot == null || skinToes == null || !f.Pinned || f.W < 1f || f.Lay <= 0f || (f.Carry && f.Down)) return false;
+            var h0 = want + Off(foot, heel, rot); var b0 = want + Off(foot, ball, rot);
+            var gh = GroundAt(h0, ground); var gb = GroundAt(b0, ground); var laid = false;
+            if (haveTip)
+            {
+                var joint = want + Off(foot, foot.InverseTransformPoint(toes.position), rot);
+                var t = toe * (Quaternion.Inverse(toes.rotation) * (toes.TransformPoint(tip) - toes.position));
+                var hangs = b0.y - gb - StandSlack - (joint.y + t.y - GroundAt(joint + t, ground)); var fwd = Flat(t);
+                if (hangs > 0f && fwd.sqrMagnitude > 1e-6f)
+                {
+                    var len = t.magnitude; var y = Mathf.Clamp(t.y + hangs * f.Lay, -len, len);
+                    var to = fwd.normalized * Mathf.Sqrt(Mathf.Max(0f, len * len - y * y)) + Vector3.up * y;
+                    toe = Quaternion.FromToRotation(t, to) * toe; laid = true;
+                }
+            }
+            var low = SoleLowest(want, rot, toe, foot, toes, skinFoot, skinToes, h0, b0, gh, gb, out _);
+            if (low > StandSlack) want.y -= (low - StandSlack) * f.Lay;
+            onFoot = Quaternion.Inverse(rot) * toe;
+            return laid;
         }
 
         /// <summary>(V2) A foot's lowest point over its ground (m) and where it is, of its whole sole (<see cref="SoleSkin.FootL"/>,
