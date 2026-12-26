@@ -4,7 +4,6 @@ using System.Linq;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using SecondFace.Core.Content;
-using SecondFace.Core.Content.Model;
 using SecondFace.Core.Inventory;
 using SecondFace.Core.World;
 
