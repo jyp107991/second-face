@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -118,6 +119,23 @@ namespace SecondFace.Tests
             b.SendEvent(e);
         }
 
+        /// <summary>Loads the Boot scene and gives its own Bootstrap, never one the test before left standing: a frame after the load the old one
+        /// could still be found, its title long gone, and a test waited two minutes for it (PutAwayTests after PortraitTests, 2026-12-26).</summary>
+        internal static IEnumerator Open(System.Action<Bootstrap> got)
+        {
+            var before = new HashSet<Bootstrap>(Object.FindObjectsByType<Bootstrap>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+            SceneManager.LoadScene("Boot");
+            Bootstrap boot = null; var t0 = Time.realtimeSinceStartup;
+            do
+            {
+                yield return null;
+                foreach (var b in Object.FindObjectsByType<Bootstrap>(FindObjectsSortMode.None)) if (!before.Contains(b)) boot = b;
+            }
+            while (boot == null && Time.realtimeSinceStartup - t0 < 60f);
+            Assert.That(boot, Is.Not.Null, "the Boot scene's Bootstrap");
+            got(boot);
+        }
+
         /// <summary>Loads the Boot scene, goes from the title through a new game (an origin, a name, begin: P5.3j) and
         /// waits until the walker stands on the NavMesh.</summary>
         internal static IEnumerator Boot(System.Action<Bootstrap> done)
@@ -126,9 +144,7 @@ namespace SecondFace.Tests
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             // these tests walk the town: their new game begins at Shale, not the opening's home (KnockTests)
             SecondFace.Game.Play.Walkabout.StartAt = "shale";
-            SceneManager.LoadScene("Boot");
-            yield return null;
-            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            Bootstrap boot = null; yield return Open(b => boot = b);
             Assert.That(boot, Is.Not.Null, "the Boot scene's Bootstrap");
             Assert.That(boot.World, Is.Not.Null, "the Boot scene holds the world assets (Second Face/Wire the Boot scene)");
             Assert.That(boot.World.Complete, Is.True, "every world asset is named");
@@ -165,9 +181,7 @@ namespace SecondFace.Tests
             if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             SecondFace.Game.Play.Walkabout.StartAt = SecondFace.Game.Play.Walkabout.StartPlace;
-            SceneManager.LoadScene("Boot");
-            yield return null;
-            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            Bootstrap boot = null; yield return Open(b => boot = b);
             var t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 120f && boot.Title == null) yield return null;
             Assert.That(boot.Title, Is.Not.Null, "the title opened once the content was in");
