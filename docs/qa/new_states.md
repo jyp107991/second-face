@@ -21,6 +21,9 @@ The final verdict of the batch replaces these numbers; the groups and their caus
 | `throw_more` C1 | 6 | 2 men | Five are cap_Police_Male_04n, about 5 cm: the slack under his jacket's sleeve, half way down the upper arm, goes into his own vest. The arm rule holds no point of his arm above 0.66 of its length there. The same points are most of his 53 failing contacts over all states. The sixth is cap_Fire_Male_07n with the pistol (0.53) | His sleeve, being measured (wip/pick-sleeve) |
 | `cover` Kb | 2 | 1 woman | Knee folded to 148.4 against 148 | With `crouch` Kb |
 
+**Answered 2026-12-26** (the owner: "apply best practice"): all three are decided on real people and published practice, in a batch of their own after this one (wip/measure-steps;
+`docs/PEOPLE_MOTION.md` §4, `docs/qa/motion_calibration.md` §15). This batch is judged by the measures as they were. As they stood:
+
 **Three questions about the measures are the owner's**, and nothing is changed until they are answered: whether a step's lifting off and
 landing count as sliding in a state that lasts two or three seconds (about 330 cells here); whose limits judge the instants in which one
 state goes over into the next (about 258: 156 of the head and the elbow, 102 of the women's feet after a throw); and the elbow in a punch (108 cells of the older states).

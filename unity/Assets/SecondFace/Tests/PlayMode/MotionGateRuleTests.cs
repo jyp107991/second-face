@@ -166,7 +166,7 @@ namespace SecondFace.Tests
         [Test]
         public void AFightIsJudgedByTheWorkingArm()
         {
-            const string fight = "combat:strike:unarmed";   // A1 ≤ 88.5 (112), A2 83.9 … 140.5 (41.1 … 145.7)
+            const string fight = "combat:strike:unarmed";   // A1 ≤ 88.5 (112), A2 100.4 … 149.3 (41.1 … 161.3)
             var jab = Enumerable.Range(0, 60).Select(i => (20f + 50f * Mathf.Sin(i * 0.1f) * Mathf.Sin(i * 0.1f), 12f, 100f + 30f * Mathf.Sin(i * 0.1f) * Mathf.Sin(i * 0.1f), 18f)).ToList();
             // (i) a working arm jabbing with the off arm idle at the side
             var w = Arms(fight, jab);
@@ -306,6 +306,79 @@ namespace SecondFace.Tests
             Pass("combat:after_throw:melee", "GH", new List<float> { 0.8f }, "as slow as the slowest real raise");
             Fail("combat:after_throw:melee", "GH", new List<float> { 0.85f }, "slower than any real raise found");
             Assert.IsTrue(HumanMotionGateTests.GuardArmsIn(60f, 130f)); Assert.IsFalse(HumanMotionGateTests.GuardArmsIn(20f, 47f), "the arms hanging"); Assert.IsFalse(HumanMotionGateTests.GuardArmsIn(125f, 130f), "an arm past the cap");
+        }
+
+        // ---------------------------------------------------------------- 2026-12-26: three readings from real fighters (docs/qa/motion_calibration.md §15)
+        [Test]
+        public void ABlowsElbowBendsAsRealFightersBendIt()
+        {
+            const string blow = "combat:strike:unarmed";
+            List<float> Elbow(float guard) => Enumerable.Range(0, 120).Select(i => guard - 32f * Mathf.Pow(Mathf.Sin(i / 119f * Mathf.PI), 8)).ToList();
+            Pass(blow, "A2", Elbow(144f), "a punch out of a guard bent to 144° (12 of 14 fighters bend past 140.5)");
+            Fail(blow, "A2", Elbow(152f), "a guard folded past them");
+            Fail(blow, "A2", Elbow(120f), "an arm that stays open");
+            Fail(blow, "A2", Elbow(144f).Select((v, i) => i == 5 ? 165f : v).ToList(), "one frame folded past any of them");
+            // what the fighters did not ask for stays: how high the arm is raised, and the guard's own elbow
+            Fail(blow, "A1", Enumerable.Repeat(90f, 60).ToList(), "an arm raised past the limit there was");
+            Assert.AreEqual(146.9f, HumanMotionGateTests.LimitsFor("combat:guard:unarmed").First(l => l.M == "A2").Hi, 1e-4f);
+        }
+
+        /// <summary>A foot that stands, steps <paramref name="far"/> m in a swing of 18 frames, slides on for <paramref name="settle"/> frames at 60 cm/s as it lands, and stands.</summary>
+        private static List<MotionProbe.Foot> Step(float far, int settle, float height = 0.08f, int stand = 60)
+        {
+            var visit = new List<MotionProbe.Foot>(); var x = 0f;
+            void Add(float h, float v) { x += v / 100f * Dt; visit.Add(new MotionProbe.Foot(h, v, h, v, 0, h, x, 0f)); }
+            for (var i = 0; i < stand; i++) Add(0f, 0f);
+            for (var i = 0; i < 18; i++) Add(height, far * 100f / (18 * Dt));
+            for (var i = 0; i < settle; i++) Add(0f, 60f);
+            for (var i = 0; i < stand; i++) Add(0f, 0f);
+            return visit;
+        }
+        private static List<float> Slides(List<MotionProbe.Foot> visit, bool steps) { var o = new List<float>(); MotionProbe.F4Samples(visit, o, 60f, steps); return o; }
+
+        [Test]
+        public void AStepsLandingIsNotAStandingFootsSlide()
+        {
+            const string fight = "combat:after_throw:melee";
+            // five frames from landing to rest, as the middle one of 123 real landings: a fault by the reading before, none by this
+            Fail(fight, "F4", Slides(Step(0.4f, 5), false), "a real landing (the reading before 2026-12-26)");
+            Pass(fight, "F4", Slides(Step(0.4f, 5), true), "a real landing");
+            // a foot that slides on after it is down still fails: ten frames, five of them past the landing
+            Fail(fight, "F4", Slides(Step(0.4f, 10), true), "a foot that slides on after landing");
+            // no step, no landing: a foot that flickers off the floor and comes down where it was, or that is dragged along the floor
+            Fail(fight, "F4", Slides(Step(0.02f, 5), true), "a flicker taken for a step");
+            Fail(fight, "F4", Slides(Step(0.4f, 5, 0f), true), "a foot dragged along the floor");
+            // the state's own first frames are no landing: nothing before them was read
+            var begins = Slides(Step(0.4f, 5).Skip(78).ToList(), true);
+            Assert.AreEqual(5, begins.Count(v => v > 10f), "a state that begins on a sliding foot");
+            // both ends of the step: 5 frames after it lands, 3 before it lifts, no more
+            var planted = Enumerable.Range(0, 100).Select(i => i < 40 || i >= 58).ToList();
+            var at = Enumerable.Range(0, 100).Select(i => new Vector2(i < 40 ? 0f : i >= 58 ? 0.4f : 0.2f, 0f)).ToList();
+            CollectionAssert.AreEqual(new[] { 37, 38, 39, 58, 59, 60, 61, 62 }, MotionProbe.StepEdges(planted, at, planted.Select(p => p ? 0f : 0.05f).ToList(), 60f).Select((e, i) => e ? i : -1).Where(i => i >= 0));
+            CollectionAssert.DoesNotContain(MotionProbe.StepEdges(planted, at, planted.Select(_ => 0.01f).ToList(), 60f), true, "a foot that never left the floor");
+            // and only in a fight: everyday feet are read as they were
+            Fail("idle", "F4", Slides(Step(0.4f, 5), false), "an everyday foot");
+        }
+
+        [Test]
+        public void AFrameBetweenTwoMovesIsHeldToEither()
+        {
+            const string thr = "combat:throw_more:melee";   // the head's tilt: a throw's ≤ 8.7 (9.2), a guard's ≤ 19.5
+            var lim = HumanMotionGateTests.LimitsFor(thr).First(l => l.M == "H3");
+            List<float> Read(float tilt, string shown, int frames = 12)
+            {
+                var v = Enumerable.Range(0, 100).Select(i => i < frames ? tilt : 4f).ToList();
+                return MotionProbe.ByWhatIsShown(v, v.Select((_, i) => i < frames ? shown : null).ToList(), set => HumanMotionGateTests.BandOf(set, "H3"), lim.Lo, lim.Hi);
+            }
+            Pass(thr, "H3", Read(15f, "guard|throw"), "the guard's own tilt while the throw blends in");
+            Fail(thr, "H3", Read(15f, null), "the same tilt once the throw alone is shown");
+            Fail(thr, "H3", Read(15f, "throw"), "the same tilt in the throw");
+            Fail(thr, "H3", Read(25f, "guard|throw"), "a tilt neither allows");
+            Fail(thr, "H3", Read(20.5f, "guard|throw"), "a tilt within the guard's cap and past its limit");
+            Assert.AreEqual(100, Read(15f, "guard|throw").Count, "every frame is still judged");
+            // no set lends what it was not measured for, and contact, the soles, the slide and the hands are never lent
+            foreach (var m in new[] { "C1", "F1", "F2", "F4", "WG1", "WG2" }) Assert.IsFalse(MotionProbe.Carriage(m), m);
+            Assert.IsNull(HumanMotionGateTests.BandOf("aim", "A2")); Assert.IsNull(HumanMotionGateTests.BandOf("step", "K1")); Assert.IsNull(HumanMotionGateTests.BandOf("rise", "K1"));
         }
     }
 }

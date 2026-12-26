@@ -200,7 +200,7 @@ namespace SecondFace.Tests
         // foot still in the air when the state began, 7 cm up and stepping, was taken for one bearing weight against the
         // lowest so far and its step counted as a slide, 2026-11-07); _f4Base: the samples of earlier visits, final
         private readonly List<Foot> _f4Now = new();
-        private int _f4Base;
+        private int _f4Base, _f4WasBase;   // (_f4WasBase: the same for F4's reading before 2026-12-26, F4.was)
         /// <summary>Where to write a per-frame trace of the feet (a CSV), for the states whose name starts with <see cref="TraceState"/>.</summary>
         public string TracePath, TraceState;
         /// <summary>The way to the fight's target (flat, world), while a fight's state is measured: the pelvis's and the chest's
@@ -306,12 +306,22 @@ namespace SecondFace.Tests
         /// (as the ankle was before 2026-12-16: a step lifts it off). Since 2026-12-21 (Q1) only while the foot is planted as the
         /// calibration defines a stance (<see cref="Planted"/>): a swinging foot's frames, its lift-off and landing at speed
         /// among them, are not a slide.</summary>
-        public static void F4Samples(IReadOnlyList<Foot> visit, List<float> into, float fps)
+        /// <para><paramref name="steps"/> (2026-12-26, docs/qa/motion_calibration.md §15): in a fight a foot that has just landed from a step, or is about to
+        /// lift into one, is not yet, or no longer, a standing foot: those frames are left out (<see cref="StepEdges"/>).</para>
+        public static void F4Samples(IReadOnlyList<Foot> visit, List<float> into, float fps, bool steps = false)
         {
             float h0 = float.MaxValue, h1 = float.MaxValue, b0 = float.MaxValue, b1 = float.MaxValue;
             foreach (var f in visit)
                 if (f.Side == 0) { h0 = Mathf.Min(h0, f.HeelH); b0 = Mathf.Min(b0, f.BallH); } else { h1 = Mathf.Min(h1, f.HeelH); b1 = Mathf.Min(b1, f.BallH); }
             var planted = new[] { PlantedOf(visit, 0, fps), PlantedOf(visit, 1, fps) };
+            if (steps)
+                for (var side = 0; side < 2; side++)
+                {
+                    var ankle = new List<Vector2>(); var low = new List<float>();
+                    foreach (var f in visit) if (f.Side == side) { ankle.Add(new Vector2(f.AnkleX, f.AnkleZ)); low.Add(f.Low); }
+                    var edge = StepEdges(planted[side], ankle, low, fps);
+                    for (var i = 0; i < edge.Length; i++) if (edge[i]) planted[side][i] = false;
+                }
             var at = new int[2];
             foreach (var f in visit)
             {
@@ -322,6 +332,91 @@ namespace SecondFace.Tests
                 if (v.HasValue) into.Add(v.Value);
             }
         }
+        /// <summary>How long a real foot still moves over F4's 10 cm/s once it is down from a step, and how long before it lifts into one: the
+        /// MEDIANS of fourteen karate fighters' 123 landings (5 frames of a sixtieth; nine in ten are within 9) and 103 lifts (3; nine in ten within 7), read
+        /// by this gate's own rules (tools/qa/calibration/karate.py). The medians, not the longest: half of the real steps would still
+        /// have frames counted. A foot over <see cref="PlantedSpeed"/> is not planted at all, so within these frames it can slide no further than
+        /// 8 cm landing and 5 lifting (theirs: 17.0 and 8.4 at the 98th percentile).</summary>
+        public const float LandingTime = 5f / 60f, LiftingTime = 3f / 60f;
+        /// <summary>A step: the foot leaves the floor (its lower sole point over <see cref="PlantedHeight"/>) and comes down over 8 cm from where it left,
+        /// as the fighters' steps were counted. A foot that only flickers off the floor, or is dragged along it, has made none, and every
+        /// frame of it counts.</summary>
+        public const float StepMove = 0.08f;
+        /// <summary>One foot's planted frames that belong to a step: the first <see cref="LandingTime"/> after a swing and the last
+        /// <see cref="LiftingTime"/> before one, a swing being the frames between two planted runs that lie over <see cref="StepMove"/>
+        /// apart, in which the foot was off the floor. The visit's own first and last frames are no step's: nothing before or after them was read.</summary>
+        public static bool[] StepEdges(IReadOnlyList<bool> planted, IReadOnlyList<Vector2> ankle, IReadOnlyList<float> low, float fps)
+        {
+            var n = planted.Count; var edge = new bool[n];
+            int land = Mathf.RoundToInt(LandingTime * fps), lift = Mathf.RoundToInt(LiftingTime * fps), end = -1;   // end: the last frame of the run before
+            for (var i = 0; i < n; i++)
+            {
+                if (!planted[i]) continue;
+                var off = false;
+                if (end >= 0) for (var j = end + 1; j < i; j++) off |= low[j] >= PlantedHeight;
+                if (off && (ankle[i] - ankle[end]).magnitude > StepMove)
+                {
+                    for (var j = i; j < n && j < i + land && planted[j]; j++) edge[j] = true;
+                    for (var j = end; j >= 0 && j > end - lift && planted[j]; j--) edge[j] = true;
+                }
+                end = i;
+            }
+            return edge;
+        }
+
+        // ---------------------------------------------------------------- the frames between two moves
+        /// <summary>The measures of a pose a crossfade passes through (the body's own carriage). Contact, the soles, the slide and the hands on the weapon
+        /// (C1, F1, F2, F4, WG1, WG2) hold in every frame whatever is shown.</summary>
+        public static bool Carriage(string measure) => measure is "K1" or "Kb" or "H1" or "H2" or "H3" or "F3w" or "A1" or "A2";
+        /// <summary>Beside each carriage sample of a fight's state, the gate sets of the moves the animator showed in that frame, where one of them is
+        /// not the state's own ("guard", "guard|throw"; else null): <see cref="ByWhatIsShown"/>.</summary>
+        public readonly Dictionary<string, Dictionary<string, List<string>>> ShownBeside = new();
+        private static Dictionary<int, string> _gateOf;
+        /// <summary>The sets of the moves shown this frame: the one the fight's layer plays, and while the animator itself blends to
+        /// another (Animator.IsInTransition) that one's too.</summary>
+        public string Shown()
+        {
+            if (_fullLayer == -2) _fullLayer = _a != null ? _a.GetLayerIndex(SecondFace.Core.Combat.CombatMotion.FullLayer) : -1;
+            if (_fullLayer < 0) return null;
+            if (_gateOf == null)
+            {
+                _gateOf = new Dictionary<int, string>();
+                foreach (var s in SecondFace.Core.Combat.CombatMotion.States)
+                    if (!string.IsNullOrEmpty(s.Gate)) { _gateOf[Animator.StringToHash(s.AnimName(false))] = s.Gate; _gateOf[Animator.StringToHash(s.AnimName(true))] = s.Gate; }
+            }
+            _gateOf.TryGetValue(_a.GetCurrentAnimatorStateInfo(_fullLayer).shortNameHash, out var now);
+            string next = null;
+            if (_a.IsInTransition(_fullLayer)) _gateOf.TryGetValue(_a.GetNextAnimatorStateInfo(_fullLayer).shortNameHash, out next);
+            return now == null ? next : next == null || next == now ? now : now + "|" + next;
+        }
+        /// <summary>Notes what was shown beside the sample just added to <paramref name="list"/>.</summary>
+        public void NoteShown(string state, string measure, List<float> list)
+        {
+            if (state == null || !state.StartsWith("combat:") || !Carriage(measure)) return;
+            if (!ShownBeside.TryGetValue(state, out var m)) ShownBeside[state] = m = new Dictionary<string, List<string>>();
+            if (!m.TryGetValue(measure, out var l)) m[measure] = l = new List<string>();
+            while (l.Count < list.Count - 1) l.Add(null);
+            var s = Shown(); var own = state.Split(':')[1];
+            l.Add(s == own ? null : s);
+        }
+        /// <summary>A state's samples as its limits judge them (2026-12-26, docs/PEOPLE_MOTION.md §4): a frame in which the animator shows another move,
+        /// alone or blending with this one, is that move's as much as this one's, and is held to EITHER's limits: where it lies within the other's own
+        /// p2 to p98 (<paramref name="band"/>: a set's limits of this measure, or null) it counts as a frame within this one's (read at the nearer end of
+        /// <paramref name="lo"/> to <paramref name="hi"/>); where it does not, it is judged here as it stands. So a pose that neither move
+        /// allows still fails, no limit is widened, and as many frames are judged as before (left out instead, the few bad ones would weigh more).</summary>
+        public static List<float> ByWhatIsShown(IReadOnlyList<float> vals, IReadOnlyList<string> shown, System.Func<string, (float Lo, float Hi)?> band, float lo, float hi)
+        {
+            var read = new List<float>(vals.Count);
+            for (var i = 0; i < vals.Count; i++)
+            {
+                var v = vals[i];
+                if (shown != null && i < shown.Count && shown[i] != null && (v < lo || v > hi))
+                    foreach (var set in shown[i].Split('|')) { var b = band(set); if (b.HasValue && vals[i] >= b.Value.Lo && vals[i] <= b.Value.Hi) v = Mathf.Clamp(vals[i], lo, hi); }
+                read.Add(v);
+            }
+            return read;
+        }
+
         /// <summary>A sole point rigid on its foot bone: the ankle and the foot's rotation now, the point's offset in the bind.</summary>
         public static Vector3 OnFoot(Vector3 ankle, Quaternion foot, Vector3 local) => ankle + foot * local;
 
@@ -1078,6 +1173,7 @@ namespace SecondFace.Tests
             if (!Samples.TryGetValue(State, out var m)) Samples[State] = m = new Dictionary<string, List<float>>();
             if (!m.TryGetValue(measure, out var l)) m[measure] = l = new List<float>();
             l.Add(value);
+            NoteShown(State, measure, l);
             return (l, l.Count - 1);
         }
 
@@ -1212,6 +1308,7 @@ namespace SecondFace.Tests
                 if (_minState != State)
                 {
                     _minState = State; _f4Now.Clear();
+                    _f4WasBase = State != null && Samples.TryGetValue(State, out var f4Old) && f4Old.TryGetValue("F4.was", out var f4OldList) ? f4OldList.Count : 0;
                     _f4Base = State != null && Samples.TryGetValue(State, out var f4Was) && f4Was.TryGetValue("F4", out var f4WasList) ? f4WasList.Count : 0;
                     _soleNow.Clear(); _f4Count[0] = _f4Count[1] = 0;
                     _f1Base = State != null && Samples.TryGetValue(State, out var f1Was) && f1Was.TryGetValue("F1", out var f1WasList) ? f1WasList.Count : 0;
@@ -1243,7 +1340,15 @@ namespace SecondFace.Tests
                         if (!Samples.TryGetValue(State, out var f4Map)) Samples[State] = f4Map = new Dictionary<string, List<float>>();
                         if (!f4Map.TryGetValue("F4", out var f4List)) f4Map["F4"] = f4List = new List<float>();
                         if (f4List.Count > _f4Base) f4List.RemoveRange(_f4Base, f4List.Count - _f4Base);
-                        F4Samples(_f4Now, f4List, fps);
+                        // (a fight's steps, read on real fighters: §15; every other state's feet as before, and the reading before beside it)
+                        var fight = State.StartsWith("combat:");
+                        F4Samples(_f4Now, f4List, fps, fight);
+                        if (fight)
+                        {
+                            if (!f4Map.TryGetValue("F4.was", out var f4Was)) f4Map["F4.was"] = f4Was = new List<float>();
+                            if (f4Was.Count > _f4WasBase) f4Was.RemoveRange(_f4WasBase, f4Was.Count - _f4WasBase);
+                            F4Samples(_f4Now, f4Was, fps);
+                        }
                     }
                     if (TracePath != null && State != null && TraceState != null && State.StartsWith(TraceState))
                         System.IO.File.AppendAllText(TracePath, $"{State},{Time.time:0.000},{root.x:0.000},{root.z:0.000},{ankleL.y - GroundY(ankleL) - _ankleSoleL:0.000},{toeL.y - GroundY(toeL) - _toeSoleL:0.000},{ankleL.z:0.000},{ankleR.y - GroundY(ankleR) - _ankleSoleR:0.000},{toeR.y - GroundY(toeR) - _toeSoleR:0.000},{ankleR.z:0.000},{_a.GetFloat("Speed"):0.000},{_hips.position.z - root.z:0.000},{FootDiag()},{_traceA1L:0.0},{_traceA1R:0.0},{ElbowTrace()},{StageTrace()},{HoldTrace()}\n");
