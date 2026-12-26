@@ -17,3 +17,7 @@ Rules, L and W against A, over all falls (632):
  4. Three falls seen (every 0.1 s, the game's camera, before and after): no limb folds the wrong way, nothing jumps, a person gets up.
 One holds: that one, into batch 4. Both hold: the one with fewer failing falls, L if they are within 5 of each other. Neither: out; the change is then to be a rule that knows the body (the arms' clearance run
 through it), and that is another pick. The limbs' lengths are reported and decide nothing. No line is changed after its result is known.
+
+The pictures (run 51987481947, 2026-12-26 18:31Z), before any number was read: rule 4 is NOT decided by them. In two of the three falls the upper body lies out of the picture. What can be seen: in A the forearm shrinks and
+folds through itself between 0.3 and 0.6 s after the start (the man fallen on his side); in L and W it goes round at its length. Picture 25 of every arm shows the recording's pose for one picture: it is taken in the frame
+in which the rise is asked, after StandUp has posed the Animator and before that frame's LateUpdate; the game draws after it, so nobody sees it. The pictures are taken again from twice as far off (GetUpOneSeen, SeenFrom).

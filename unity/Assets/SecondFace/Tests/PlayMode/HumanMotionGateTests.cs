@@ -844,6 +844,7 @@ namespace SecondFace.Tests
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
         /// seen_&lt;pick&gt;_&lt;scene&gt;_&lt;person&gt;_&lt;arm&gt;_&lt;frame&gt;. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
+        private static float SeenFrom = 1f;   // (how far off the pictures are taken, times the game's nearest: a fall ends a body's length from where it began)
         private static IEnumerator Seen(string pick, (string Name, System.Action Set)[] arms, (string Name, string Who, string Item, float Seconds, System.Func<AnimatedUnitView, Runner, IEnumerator> Plays)[] scenes)
         {
 #if UNITY_EDITOR
@@ -897,8 +898,8 @@ namespace SecondFace.Tests
                         {
                             // (drawn at once, before the animator's next pass: the bones as the last frame left them. In a frame with the time stopped the feet's rules do not run, and what
                             // was pictured until 2026-12-26 had the recording's own feet, and the hips over them)
-                            cam.transform.SetPositionAndRotation(Vector3.up * 0.75f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
-                            PlacesPlayTests.Shot(cam, $"seen_{pick}_{scene.Name}_{scene.Who}_{arm.Name}_{frame:000}", 480, 600);
+                            cam.transform.SetPositionAndRotation(Vector3.up * 0.75f - rot * Vector3.forward * OrbitRig.MinDistance * SeenFrom, rot);
+                            PlacesPlayTests.Shot(cam, $"seen_{pick}_{scene.Name}_{scene.Who}_{arm.Name}_{frame:000}", SeenFrom > 1f ? 900 : 480, SeenFrom > 1f ? 900 : 600);
                             taken++;
                         }
                         yield return null;
@@ -916,7 +917,8 @@ namespace SecondFace.Tests
         }
         private static IEnumerator FallAndRise(AnimatedUnitView v, Vector3 from) { v.OnFall(v.Body.position + from); yield return Wait(2.5f); v.OnRise(); for (var t = 0f; t < 20f && v.Rising; t += Time.deltaTime) yield return null; }
         [UnityTest, Timeout(3600000)]
-        public IEnumerator GetUpOneSeen() => Fixed(Seen("getup1", new[] { ("A", 0), ("L", 1), ("W", 2) }.Select(m => (m.Item1, (System.Action)(() => Ragdoll.PickBlend = m.Item2))).ToArray(),
+        public IEnumerator GetUpOneSeen() { SeenFrom = 2f; try { var all = GetUpOneAll(); while (all.MoveNext()) yield return all.Current; } finally { SeenFrom = 1f; } }
+        private IEnumerator GetUpOneAll() => Fixed(Seen("getup1", new[] { ("A", 0), ("L", 1), ("W", 2) }.Select(m => (m.Item1, (System.Action)(() => Ragdoll.PickBlend = m.Item2))).ToArray(),
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("ahead", "Male_Adult_05", null, 6f, (v, r) => FallAndRise(v, Vector3.forward * 8f)), ("behind", "Female_Adult_11", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)), ("side", "cap_Police_Male_04n", null, 6f, (v, r) => FallAndRise(v, Vector3.right * 8f)) }));
 
