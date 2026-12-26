@@ -1660,6 +1660,9 @@ namespace SecondFace.Game.People
         /// <summary>A hold on its way in or out is a blend of two poses, each clear of the body, and the way between them need not be: until the hand is on its
         /// grip, such an arm is pushed out of the body as any other is (ArmClearance.Job.cs, SolveSide).</summary>
         public static bool ClearTheWay = false;
+        /// <summary>(pick 14) Such an arm gives way to the body itself, not to the margin of air round it: whole from the depth flesh and cloth give (0.5 cm), less above, nothing where the
+        /// arm only comes near. Pushed for the air, a straight arm raising a bolt rifle was taken 6 cm off the grip (Female_Adult_01, 2 allowed).</summary>
+        public static bool WayByDepth = false;
         /// <summary>At rest: the forearm's outer part (12 cm and more from the elbow) turned out of the hip and thigh at the
         /// elbow too, before the shoulder (turned out at the shoulder for it, the broad men's whole arms stood 22-27° off the
         /// vertical though their forearms hung at 14°: the shoulder's pushes for the forearm on the hip, 14-28 states a man,

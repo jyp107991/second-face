@@ -29,7 +29,7 @@ namespace SecondFace.Game.People
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
-            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, ClearTheWay, TraceStages;
+            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, ClearTheWay, WayByDepth, TraceStages;
         }
 
         internal struct State
@@ -304,6 +304,7 @@ namespace SecondFace.Game.People
                     if (S.ClearTheWay != 0 && q.W < 0.9999f)
                     {
                         var share = CM.Clamp01((1f - q.W) * 4f);
+                        if (S.WayByDepth != 0) share *= CM.Clamp01((deep + HeldAir) / 0.005f);
                         for (var pass = 0; pass < 3; pass++)
                         {
                             var r = SkinNeed(upper, first);
