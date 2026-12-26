@@ -981,17 +981,17 @@
     },
     "cap_Military_Male_03n": {
       "builder": "5328707c2be5cf8a",
-      "content": "1a75b421a29d43dd",
+      "content": "bb465211bc47ff27",
       "sources": {
         "cap_Military_Male_03n.fbx": "b7e10267c286b695",
         "cap_Military_Male_03n.fbx.meta": "044ce04266aaf06e",
-        "cap_Military_Male_03n_flank.bytes": "f9ce9b4b734d6ff9",
-        "cap_Military_Male_03n_slim.bytes": "0230cb17deb7e51e",
+        "cap_Military_Male_03n_flank.bytes": "ffd0119b46d4f4a0",
+        "cap_Military_Male_03n_slim.bytes": "11212ec89ac128ed",
         "sm004_body_dye.png": "a170f20fb98ea810"
       },
       "products": {
-        "cap_Military_Male_03n_layers.bytes": "9c5fab10cee24d06",
-        "cap_Military_Male_03n_skin.bytes": "26d7d96af04e16be",
+        "cap_Military_Male_03n_layers.bytes": "f8a291f97586516d",
+        "cap_Military_Male_03n_skin.bytes": "13828ebcadd4ba16",
         "cap_Military_Male_03n_soles.bytes": "21e9d1f7bc326711"
       }
     },
