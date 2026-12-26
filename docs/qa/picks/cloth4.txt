@@ -13,3 +13,9 @@ CLOTH PICK 3'S PICTURES BESIDE MAIN'S (its rule 4's open question; before: run 5
  All the new ones came with G (the garments' new cut), read off the garments' own files: without G both people's are main's byte for byte (wip/batch3, ca4ec756).
 SO G DOES NOT COME BACK AS IT WAS. Before it is built again: its cut about the neck leaves gear (straps, belts) and a hood alone; the cape's opening lies under the arm, where nobody sees it from behind; and the pictures of every person whose
  garments it changes are laid beside main's before any number of it is read.
+
+WHAT WAITS BEHIND THE FIVE MEN (the whole-cast verdict of batch 3 with cloth pick 3 in it, run 51992488879 on 23b0deeb, whole: 79 people, 71,961 cells; read 2026-12-26 22:47Z; it lands nothing, by cloth pick 3's rule 3)
+ In the states main judges 400 cells fail where main has 961; at peace 8 where main has 213; not one key of the ratchet is worse than main's. Over all states, the newly judged ones too: 1,194 (the first rehearsal, without the clothes: 1,473).
+ The same five men's arms hang further out than in that rehearsal, by the same amounts: 5.1, 4.1, 3.6, 3.2 and 2.8 degrees.
+ It is not landed for the ratchet's sake. The rule was written before the number, and the cut breaks straps, a hood and a cape in plain sight. What it says is that C0 is right for 74 people and that the five are one question.
+ The eight left at peace: Construction_Male_06 (idle1, turn, talk), Construction_Male_07 (idle1), Female_Adult_04 (look90, after:argue, after:wave), Male_Adult_03 (idle1), 0.52 to 0.65 cm where 0.5 is allowed.
