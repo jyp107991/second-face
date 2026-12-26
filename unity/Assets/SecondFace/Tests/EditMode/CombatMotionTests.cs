@@ -474,8 +474,8 @@ namespace SecondFace.Tests
         [Test]
         public void TheClubsHoldFollowsTheHips()
         {
-            static bool Same(CombatMotion.ReadyHold? a, CombatMotion.ReadyHold b) => a is { } h && Math.Abs(h.Pitch - b.Pitch) < 1e-9 && Math.Abs(h.Across - b.Across) < 1e-9
-                && Math.Abs(h.Grip.X - b.Grip.X) < 1e-9 && Math.Abs(h.Grip.Y - b.Grip.Y) < 1e-9 && Math.Abs(h.Grip.Z - b.Grip.Z) < 1e-9;
+            static bool Same(CombatMotion.ReadyHold? a, CombatMotion.ReadyHold b) => a is { } h && System.Math.Abs(h.Pitch - b.Pitch) < 1e-9 && System.Math.Abs(h.Across - b.Across) < 1e-9
+                && System.Math.Abs(h.Grip.X - b.Grip.X) < 1e-9 && System.Math.Abs(h.Grip.Y - b.Grip.Y) < 1e-9 && System.Math.Abs(h.Grip.Z - b.Grip.Z) < 1e-9;
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, false, CombatMotion.ClubHipsCrouchF), CombatMotion.ClubCrouchedM), "a man at the crouch's height");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95), CombatMotion.ClubReady), "a man standing");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, true, 0.2), CombatMotion.ClubReady), "a woman crouched");
