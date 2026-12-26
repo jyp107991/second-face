@@ -591,6 +591,171 @@ namespace SecondFace.Tests
             yield return Fixed(Gate(ids, "motion_gate_pick", captures: System.Environment.GetEnvironmentVariable("GATE_SHOTS") == "1"));
         }
 
+        // ---------------------------------------------------------------- TEMP fists pick (m1melee 2026-12-23; never to land)
+        // (the 54 men, 27 to a job, the whole gate as PickedPeopleStandAndMove runs it, and after it what starts from and returns to a man's guard and
+        // no gate state reads (Around). The same code on two branches: one plays today's fists, one the trial's; the difference is the landing's files)
+        private static readonly string[] MeleePeople =
+        {
+            "Business_Male_01", "Business_Male_02", "Business_Male_03", "Business_Male_04", "Business_Male_05", "Business_Male_06",
+            "Business_Male_07", "Construction_Male_02", "Construction_Male_03", "Construction_Male_05", "Construction_Male_06", "Construction_Male_07",
+            "Construction_Male_08", "Gardener_Male_01", "Male_Adult_01", "Male_Adult_02", "Male_Adult_03", "Male_Adult_04",
+            "Male_Adult_05", "Male_Adult_06", "Male_Adult_07", "Male_Adult_08", "Male_Adult_09", "Male_Adult_10",
+            "Male_Adult_11", "Male_Adult_12", "Male_Adult_13", "Male_Adult_14", "Male_Adult_16", "Male_Adult_20",
+            "Medical_Male_01", "Medical_Male_02", "Medical_Male_03", "Police_Male_06", "Police_Male_07", "Sports_Male_04",
+            "Wood_Male_01", "cap_DM01s", "cap_Fire_Male_07n", "cap_MA17k", "cap_Military_Male_02n", "cap_Military_Male_03n",
+            "cap_Military_Male_05n", "cap_PM01i", "cap_PM02m", "cap_Pilot_Male_03n", "cap_Police_Male_01n", "cap_Police_Male_03n",
+            "cap_Police_Male_04n", "cap_Police_Male_05n", "cap_Security_Male_01n", "rel_MA15s", "rel_MA19k", "rel_MA21pk"
+        };
+
+        /// <summary>TEMP fists pick: the editor's part before play mode (Editor/Build/MeleePickBuild.cs), once a launch.</summary>
+        public sealed class MeleePickSetup : IPrebuildSetup
+        {
+            public void Setup()
+            {
+#if UNITY_EDITOR
+                if (!EditorApplication.ExecuteMenuItem("Second Face/TEMP melee pick")) Debug.LogError("TEMP fists pick: the menu step did not run");
+#endif
+            }
+        }
+
+        private static bool Around;   // TEMP fists pick: Fighting's last part
+
+        /// <summary>TEMP fists pick: writes test-results/motion_gate_kyo_1 and _2, never a verdict; each passes when its people were measured, whatever the measures say.</summary>
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MenPickK1() => Melee("1", 0);
+        [UnityTest, Timeout(14400000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MenPickK2() => Melee("2", 1);
+
+        private static void PickBuilt()
+        {
+#if UNITY_EDITOR
+            // the editor's part must have gone through, or the run is not worth its hour: it writes OK as its first word only at its end
+            var built = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "melee_pick_build.txt"));
+            Assert.That(File.Exists(built) ? File.ReadAllText(built) : "no " + built, Does.StartWith("OK"), "TEMP fists pick: the editor's part");
+            var set = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset")?.Combat;
+            foreach (var n in new[] { CombatMotion.State(CombatMotion.Idle(Arms.Unarmed)).ClipFor(false), CombatMotion.State(CombatMotion.Strike(Arms.Unarmed, false, 0)).ClipFor(false), CombatMotion.State(CombatMotion.Yield(Arms.Unarmed, false)).ClipFor(false) })
+            {
+                var facts = set != null ? set.Clips.FirstOrDefault(c => c.Name == n) : null;
+                Assert.That(facts != null && facts.Turns.Length > 0 && facts.Length > 0f, Is.True, $"TEMP fists pick: {n}'s facts and turns are in the set");
+                Debug.Log($"TEMP fists pick: a man's bare hands play {n}, {facts.Length:0.000} s");
+            }
+#endif
+        }
+
+        private IEnumerator Melee(string part, int k)
+        {
+            PickBuilt();
+            var measured = new int[1]; var failed = new List<string>();
+            var inner = Fixed(Gate(MeleePeople.Skip(27 * k).Take(27).ToArray(), "motion_gate_kyo_" + part, captures: false, failures: failed, assert: false, measured: measured));
+            Around = true;
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { Around = false; }
+            Debug.Log($"TEMP fists pick: part {part}: {measured[0]} measures, {failed.Count} past their limits");
+            Assert.That(measured[0], Is.GreaterThan(0), "TEMP fists pick: nothing was measured");
+        }
+
+        /// <summary>TEMP fists pick, pictures and distances: three of the men strike another who stands in his guard, 1.0 and 1.3 m off, seen from the game's camera
+        /// (unity/Screenshots/men_fists_*); each frame the fists' distance to his face and to his hands, the frame the blow lands and the frame he answers
+        /// (test-results/men_fists.txt). Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(MeleePickSetup))]
+        public IEnumerator MenPickShots() => Fixed(MeleeShots());
+
+        private static IEnumerator MeleeShots()
+        {
+#if UNITY_EDITOR
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            PickBuilt();
+            Assert.That(cat != null && assets != null && assets.Combat != null, Is.True, "TEMP fists pick: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("melee shots");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+            RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var fx = new CombatFx(root.transform);
+            var cam = new GameObject("shots camera") { tag = "MainCamera" }.AddComponent<Camera>();
+            cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 28f; cam.enabled = false;
+            var log = new System.Text.StringBuilder();
+            var iv = System.Globalization.CultureInfo.InvariantCulture;
+            Vector3 Fist(Animator a, bool left) { var h = a.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand).position; return h + (h - a.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm).position).normalized * 0.095f; }
+            foreach (var id in new[] { "Male_Adult_05", "Business_Male_01", "cap_Fire_Male_07n" })
+            foreach (var off in new[] { 1.0f, 1.3f })
+            {
+                var pair = new List<(GameObject Go, Animator A, AnimatedUnitView V)>();
+                foreach (var (who, at, yaw) in new[] { (id, Vector3.zero, 0f), ("Police_Male_06", Vector3.forward * off, 180f) })
+                {
+                    var go = Object.Instantiate(cat.Get(who), at, Quaternion.Euler(0f, yaw, 0f), root.transform);
+                    go.name = "gate_" + who;
+                    var p = RbPeople.Of(who);
+                    RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + who, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                    var a = go.GetComponentInChildren<Animator>();
+                    var amb = PeopleService.Animate(a, assets.Locomotion, who, p?.Male ?? false);
+                    if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                    a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    pair.Add((go, a, null));
+                }
+                yield return Wait(1f);
+                for (var i = 0; i < 2; i++) pair[i] = (pair[i].Go, pair[i].A, CombatViews.ForBody(GateUnit(pair[i].Go.name.Substring(5), null), pair[i].Go.transform, runner, fx, assets.Combat, Female(pair[i].Go.name.Substring(5)), theirs: i == 1));
+                yield return Wait(1.5f);
+                var (him, other) = (pair[0], pair[1]);
+                int frame = 0, landed = -1, answered = -1;
+                IEnumerator Blow()
+                {
+                    yield return him.V.OnStrike(other.Go.transform.position, true);
+                    landed = frame;
+                    other.V.OnHit(him.Go.transform.position, "torso", "crit");
+                }
+                runner.StartCoroutine(Blow());
+                for (; frame <= 108; frame++)
+                {
+                    if (answered < 0 && landed >= 0 && other.V.Fighter.Current == CombatMotion.Heavy(Arms.Unarmed, false, "torso")) answered = frame;
+                    var head = other.A.GetBoneTransform(HumanBodyBones.Head); var face = head.position + Vector3.up * 0.08f + other.Go.transform.forward * 0.09f;
+                    string D(bool left)
+                    {
+                        var f = Fist(him.A, left); var hands = Mathf.Min(Vector3.Distance(f, other.A.GetBoneTransform(HumanBodyBones.LeftHand).position), Vector3.Distance(f, other.A.GetBoneTransform(HumanBodyBones.RightHand).position));
+                        return string.Format(iv, "face {0:0.0} plane {1:0.0} hands {2:0.0} chest {3:0.0}", Vector3.Distance(f, face) * 100f, Vector3.Dot(face - f, him.Go.transform.forward) * 100f, hands * 100f, Vector3.Distance(f, other.A.GetBoneTransform(HumanBodyBones.UpperChest)?.position ?? head.position) * 100f);
+                    }
+                    log.AppendLine(string.Format(iv, "{0} {1:0.0} m f{2:000} {3} | left: {4} | right: {5}", id, off, frame, him.V.Fighter.Current, D(true), D(false)));
+                    if (frame % 9 == 0 || frame == 31 || frame == 44 || frame == 48)
+                    {
+                        var keep = Time.timeScale; Time.timeScale = 0f;   // the frame held while it is captured, as the gate's walk captures are
+                        cam.enabled = true;
+                        var focus = (him.Go.transform.position + other.Go.transform.position) * 0.5f + Vector3.up * 1.2f; var rot = Quaternion.Euler(50f, 230f, 0f);
+                        cam.transform.SetPositionAndRotation(focus - rot * Vector3.forward * OrbitRig.MinDistance, rot);
+                        yield return ScreenshotTests.Capture($"men_fists_{id}_{off * 100f:0}_{frame:000}", 900, 900);
+                        cam.enabled = false; Time.timeScale = keep;
+                    }
+                    yield return null;
+                }
+                log.AppendLine($"{id} {off.ToString("0.0", iv)} m: the blow lands at frame {landed}, the other answers at frame {answered}");
+                Debug.Log($"TEMP fists pick: {id} at {off.ToString("0.0", iv)} m: lands at frame {landed}, answered at frame {answered}");
+                foreach (var x in pair) { x.V.OnEnd(); Object.Destroy(x.Go); }
+                yield return null;
+            }
+            File.WriteAllText(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", "men_fists.txt")), log.ToString());
+            Object.Destroy(root);
+            yield return null;
+#else
+            Assert.Ignore("editor only");
+            yield break;
+#endif
+        }
+
         /// <summary>The gate's frames each a fixed 1/60 s of game time (a phone's frame), whatever the machine running it
         /// takes to draw them: the same code measures the same, run after run (the test machine's frames ran 4-131 ms and
         /// the same code's verdicts differed by 3-6 failures a measure, so "no measure worse" compared noise,
@@ -1519,6 +1684,26 @@ namespace SecondFace.Tests
                     stop();
                 }
                 yield return Measure($"combat:throw_more:{arms}", 0f, v => ThrowOut(v, $"combat:after_throw:{arms}"), per: k => people[k].Probe.State);
+                foreach (var v in views) v?.OnEnd();
+                yield return Wait(1.5f);
+                place(Vector3.zero, 0f);
+                yield return Wait(0.5f);
+            }
+            if (Around)   // TEMP fists pick: a man's guard and what no gate state reads from it, each on the limits of the same kind of state
+            {
+                views.Clear();
+                foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, null), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                yield return Wait(1.2f);
+                yield return Measure("combat:hit:unarmed", 2.5f, v => Then(() => v.OnHit(v.Body.position + ahead, "torso", "crit"), 0.1f));
+                yield return Wait(1f);
+                yield return Measure("combat:hit:unarmed_head", 2.5f, v => Then(() => v.OnHit(v.Body.position + ahead, "head", "crit"), 0.1f));
+                yield return Wait(1f);
+                yield return Measure("combat:hit:unarmed_back", 2.5f, v => Then(() => v.OnHit(v.Body.position - ahead, "torso", "crit"), 0.1f));
+                yield return Wait(1f);
+                foreach (var v in views) v?.OnFall(v.Body.position + ahead);
+                yield return Wait(2.5f);
+                yield return Measure("combat:rise:unarmed_b", 0f, Rise);
+                yield return Measure("combat:guard:unarmed_risen", 1.5f, null);
                 foreach (var v in views) v?.OnEnd();
                 yield return Wait(1.5f);
                 place(Vector3.zero, 0f);

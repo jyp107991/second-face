@@ -1,0 +1,21 @@
+THE MEN'S CAPTURED PUNCHES, READ ON THE MEASURES AS DECIDED ON 2026-12-26 (registered 2026-12-26, before any run)
+
+The same set as in fists2.txt, not a clip touched: the guard guard_k_m_built, the one-two fist_onetwo_m_kyo, the hands up on that guard (one karate fighter,
+figshare 12315629, CC0). It is not a third form and not a second try at the same question: fists2 failed by one cause, written down there as (b), and that cause was a
+question put to the owner, not a fault of the set: whether a step's landing and lifting are a standing foot's slide. It is decided now (docs/PEOPLE_MOTION.md §4,
+docs/qa/motion_calibration.md §15), on 123 landings and 103 lifts of the fourteen fighters, for everybody and before this was read again: 5 frames after a landing and 3 before a
+lift are the step's own.
+The decision was not made for this set, but this set gains by it, and that is said here: the count by the reading before stands beside the new one in every row (was_why),
+and both are to be reported.
+
+Arms: A = wip/measure-steps with today's fists (branch wip/pick-fists3a), B = the same with the set (wip/pick-fists3). The 54 men, 27 to a job, the whole gate and after it the
+four states the gate does not play (three hits bare-handed, the guard after a rise).
+
+Rules, B against A, man by man (fists2's, the first one's number changed because the elbow's limit has):
+ 1. strike:unarmed: A1 closes for at least 50 of the 54, and A2 fails for no more men than in A.
+ 2. No everyday cell opens. In the gate's fight states no measure of a state opens for more than 2 of the 54 men, and not more than 10 cells in all.
+ 3. The guard after a rise (not in the gate): F4 fails for no more than 5 of the 54.
+ 4. The pictures: judged and held on 2026-12-26 (fists2.txt), on the same clips and the same feet; not taken again.
+All four hold: the set goes into batch 4, its opened cells waived by name, and BlowReach is read again for it first (its cross ends 37 cm beyond the face at 1.0 m, 7 cm at 1.3 m).
+1 fails: out for good. 2 or 3 fails: out until the states before the guard end where the guard stands (fists2.txt, (a)); the clips are not touched and no other reading is sought.
+Limits, measures and the probe are the measure branch's own; nothing here writes a verdict.
