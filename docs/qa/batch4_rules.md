@@ -70,7 +70,8 @@ the feet's). Its line here: of the women's F4 cells failing in `after_throw` in 
 Out on trial, each by rules written before its runs, to join when it holds (docs/qa/picks/ on the branch named):
 | pick | what | cells it is for | branch |
 |---|---|---|---|
-| feet 11, D or DSR | the same going down into a crouch and coming up out of one; for the women the way down entered when both feet have turned, the hips as high as the knees need | cover, cover_up, crouch:rifle F4 | wip/pick-feet11 |
+| feet 11, D | a man's standing foot keeps its heading going down into a crouch and coming up out of one (out on the women by its rule 1; the men's runs decide it for them) | cover, crouch:rifle F4, the men | wip/pick-feet11 |
+| feet 14, SR or ESR | the women's way down entered when both feet have turned, the hips as high as the knees need (closed 63 of 63 in pick 11); and the standing foot's heading kept from the crossfade's first frame | cover, cover_up, crouch:rifle F4, the women | wip/pick-feet14 |
 | feet 13, O | the first foot out of a throw lands wide (pick 12 closed all 50 cells and missed its rule 2 on three women's high heels; read once more, by the same rules, on this batch's flat shoes) | after_throw F3w, the women | this one, once its people are built |
 | way 1, W | a hand keeps the way round the body it took | none (V75: a hand that jumps up to 40 cm) | wip/pick-way1 |
 | parry 1, P | a man parries with the off arm in his blade guard | A2 in strike:melee_block (measure batch 2) | wip/pick-parry1 |
