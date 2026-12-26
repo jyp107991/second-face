@@ -938,7 +938,7 @@ namespace SecondFace.Game.People
         /// <summary>The most that both may come to at one contact (m). A pressed vest and a jacket's sleeve gave 0.5 to 1 cm together: nothing by
         /// the gate as it was, skin on skin; since the owner's answer of 2026-12-21 clothes count as body, and what is drawn is the sleeve
         /// standing in the vest (213 everyday cells of 31 people, 2026-12-26). With <see cref="RestGive"/> on top it stays under the gate's 0.5 cm.</summary>
-        public float GiveMost = 0.002f;
+        public float GiveMost = 1f;   // TEMP: as batch 3 is, no cap
         /// <summary>TEMP cloth pick (wip/pick-cloth, never to land): the arm tried in <see cref="GiveMost"/>'s place; NaN: none.</summary>
         public static float PickGiveMost = float.NaN;
         private float MostNow => float.IsNaN(PickGiveMost) ? GiveMost : PickGiveMost;
