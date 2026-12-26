@@ -23,3 +23,7 @@ women are the shoes', G cells the garments').
 Added on 2026-12-26, before the batch was run: **V, a blow is struck at its target's line** (`Core/Combat/BlowTurns.cs`, one line of `Battle.Face`). No measure of the gate reads it, for the gate plays
 its blows at nobody; the batch's verdict must be the same with it. It is judged by `StepInPlayTests.AtTheBeatTheBlowReachesTheBody`: every blow's point within 8 degrees of the line to its target at the beat
 (the man's thrust was 37 off, the woman's thrust and cross 24), and no blow farther from the skin than before.
+
+Added on 2026-12-26, before the batch was run: **B, the thumb of a fist** (`Hand.ThumbOver`, `CombatMotion.Fist`). Every fist in the game had its thumb out: its root was turned by 25 degrees and
+nothing folded. It lies over the first two fingers now. It is judged by `FistTests` (its end 0.6 to 3 cm from the middle finger's middle bone on all people, both hands) and by its pictures; and it opens
+no cell in the batch's verdict (the hand is part of C1). A miss of either: out.

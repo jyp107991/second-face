@@ -69,6 +69,9 @@ namespace SecondFace.Game.Fighting
         private Joint[] _joints;
         private Transform _thumb;
         private Vector3 _thumbAxis;
+        // (a fist's thumb: its two joints beyond the root and its end, the index's knuckle, and the first two fingers' middle bones)
+        private Transform _thumbMid, _thumbTip, _knuckle, _indexMid, _indexTip, _middleMid, _middleTip;
+        private Vector3 _thumbEnd;
         public bool Ready => Bone != null && Upper != null && Lower != null;
 
         public Hand(Animator a, bool left)
@@ -137,7 +140,41 @@ namespace SecondFace.Game.Fighting
                 var axis = Vector3.Cross((thumbTip.position - _thumb.position).normalized, normal).normalized;
                 if (axis.sqrMagnitude > 1e-6f) _thumbAxis = Quaternion.Inverse(_thumb.rotation) * axis;
             }
+            if (_thumb != null && index != null && middle != null)
+            {
+                _thumbMid = a.GetBoneTransform(B("ThumbIntermediate")); _thumbTip = a.GetBoneTransform(B("ThumbDistal")); _knuckle = index;
+                _indexMid = a.GetBoneTransform(B("IndexIntermediate")); _indexTip = a.GetBoneTransform(B("IndexDistal"));
+                _middleMid = a.GetBoneTransform(B("MiddleIntermediate")); _middleTip = a.GetBoneTransform(B("MiddleDistal"));
+                // (the last bone's end: its own where the rig has one, else on along the bone before by three quarters of it)
+                if (_thumbMid != null && _thumbTip != null)
+                    _thumbEnd = _thumbTip.childCount > 0 ? _thumbTip.GetChild(0).localPosition
+                        : _thumbTip.InverseTransformPoint(_thumbTip.position + (_thumbTip.position - _thumbMid.position) * 0.75f);
+            }
             _ = scale;
+        }
+
+        /// <summary>A fist's thumb lies across the first two fingers' middle bones, folded at both its joints. (To 2026-12-26 its root alone was
+        /// turned, by 25 degrees, and every fist had its thumb out.) Each bone in turn is turned onto where a fist has it, measured from the
+        /// fingers as they are closed now, in shares of the hand's length; no joint further than it bends in life.</summary>
+        private void ThumbOver(float weight)
+        {
+            if (_thumbMid == null || _thumbTip == null || _indexMid == null || _indexTip == null || _middleMid == null || _middleTip == null) return;
+            var palm = FrameNow; Vector3 across = palm * Vector3.forward, normal = palm * Vector3.up;
+            var along = Vector3.Cross(normal, across).normalized;
+            if (Vector3.Dot(along, _knuckle.position - Bone.position) < 0f) along = -along;
+            // the root: beside the index's knuckle, a little short of it and out of the palm
+            Turn(_thumb, _thumbMid.position, _knuckle.position + (across * 0.12f - along * 0.2f + normal * 0.35f) * Length, 55f, weight);
+            // the middle: over the index's middle bone; the end: over the middle finger's
+            Turn(_thumbMid, _thumbTip.position, (_indexMid.position + _indexTip.position) * 0.5f + normal * (0.18f * Length), 60f, weight);
+            Turn(_thumbTip, _thumbTip.TransformPoint(_thumbEnd), (_middleMid.position + _middleTip.position) * 0.5f + normal * (0.16f * Length), 75f, weight);
+        }
+
+        private static void Turn(Transform bone, Vector3 end, Vector3 to, float most, float weight)
+        {
+            Vector3 now = end - bone.position, want = to - bone.position;
+            if (now.sqrMagnitude < 1e-8f || want.sqrMagnitude < 1e-8f) return;
+            var turn = Quaternion.RotateTowards(Quaternion.identity, Quaternion.FromToRotation(now, want), most);
+            bone.rotation = Quaternion.Slerp(Quaternion.identity, turn, weight) * bone.rotation;
         }
 
         /// <summary>The palm's centre in the world now.</summary>
@@ -189,6 +226,7 @@ namespace SecondFace.Game.Fighting
                 var turn = Mathf.Clamp(want - now, -120f, 120f) * weight;
                 j.Bone.rotation = Quaternion.AngleAxis(turn, axis) * j.Bone.rotation;
             }
+            if (g.ThumbOver) { ThumbOver(weight); return; }
             if (_thumb != null && _thumbAxis.sqrMagnitude > 0.5f)
                 _thumb.localRotation = _thumb.localRotation * Quaternion.AngleAxis((float)g.Thumb * 0.5f * weight, _thumbAxis);
         }

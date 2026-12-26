@@ -689,8 +689,10 @@ namespace SecondFace.Core.Combat
             public readonly (double X, double Y, double Z) Palm;
             /// <summary>The finger joints' bend (knuckle, middle, tip), the index's own (on a trigger), the thumb's.</summary>
             public readonly double Knuckle, Middle, Tip, Index, Thumb;
-            public Grip((double, double, double) across, (double, double, double) palm, double knuckle, double middle, double tip, double index, double thumb)
-            { Across = across; Palm = palm; Knuckle = knuckle; Middle = middle; Tip = tip; Index = index; Thumb = thumb; }
+            /// <summary>Nothing is held: the thumb lies over the closed fingers.</summary>
+            public readonly bool ThumbOver;
+            public Grip((double, double, double) across, (double, double, double) palm, double knuckle, double middle, double tip, double index, double thumb, bool thumbOver = false)
+            { Across = across; Palm = palm; Knuckle = knuckle; Middle = middle; Tip = tip; Index = index; Thumb = thumb; ThumbOver = thumbOver; }
         }
 
         /// <summary>A pistol grip (pistol, revolver, a long gun's grip): the barrel along the hand, the handle across the palm,
@@ -708,7 +710,7 @@ namespace SecondFace.Core.Combat
         /// <summary>The off hand wrapping a pistol's grip from the left (palm to the grip, the index under the guard).</summary>
         public static readonly Grip PistolSupport = new((0, 1, 0), (1, 0, 0), 70, 78, 42, 70, 20);
         /// <summary>A fist (the guard, a blow).</summary>
-        public static readonly Grip Fist = new((0, 1, 0), (-1, 0, 0), 92, 100, 70, 92, 50);
+        public static readonly Grip Fist = new((0, 1, 0), (-1, 0, 0), 92, 100, 70, 92, 50, thumbOver: true);
 
         /// <summary>Where a hand holds (the palm's centre, the axis of a handle in a closed hand) from its wrist, in shares of the
         /// hand's length (wrist to the middle finger's knuckle): along the hand towards the knuckles, and out of the palm (a
