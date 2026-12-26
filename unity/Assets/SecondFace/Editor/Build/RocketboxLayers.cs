@@ -97,6 +97,15 @@ namespace SecondFace.EditorTools
         }
         private static float CapeHem(V v, Joints j) => v.P.y - Mathf.Lerp(j.Chest - 0.08f, j.ChestTop - 0.06f, Smooth(-0.07f, 0.05f, v.P.z));
         private static float CapeSleeve(V v, Joints j) => Mathf.Max((0.5f - v.Arm) * 0.2f, 0.13f - ShoulderOff(v, j));
+        /// <summary>A cape hangs over the arm and is open on the side towards the body, from 3 cm below the shoulder's joint: cut right round the arm,
+        /// its inner side stood up to 3.7 cm in the part over the chest whenever the arm hung or swung (C1, Female_Adult_15, 28 everyday states, 2026-12-26).</summary>
+        private static float CapeOpen(V v, Joints j)
+        {
+            var left = v.P.x < 0f; var shoulder = left ? j.ShoulderL : j.ShoulderR; var along = ((left ? j.ElbowL : j.ElbowR) - shoulder).normalized;
+            var r = v.P - shoulder; var down = Vector3.Dot(r, along); var off = r - along * down;
+            var inward = Vector3.ProjectOnPlane(left ? Vector3.right : Vector3.left, along).normalized;
+            return Mathf.Max(Mathf.Max((0.5f - v.Arm) * 0.2f, 0.03f - down), 0.42f * off.magnitude - Vector3.Dot(off, inward));
+        }
         /// <summary>A sleeve's end: square across the forearm, 2.5 cm over the wrist.</summary>
         private static float Cuff(V v, Joints j)
         {
@@ -141,7 +150,7 @@ namespace SecondFace.EditorTools
                 Lines = new[] { Strap(1), Strap(-1), new Func<V, Joints, float>[] { (v, j) => 0.025f - Mathf.Abs(v.P.y - j.Waist), NotArm } } },
             // a shoulder cape: the shoulders, the upper chest, the back to below the shoulder blades, the top of the arms
             new() { Id = "cape", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Accent, Thick = 0.019f,
-                Lines = new[] { new Func<V, Joints, float>[] { CapeHem, OuterRing(0.012f), CapeSleeve, NotHair } } },
+                Lines = new[] { new Func<V, Joints, float>[] { CapeHem, OuterRing(0.012f), CapeSleeve, CapeOpen, NotHair } } },
             // a belt at the hips, over the trousers (6 mm) and its own 5 mm of leather (at 1.7 cm off the skin it stood the
             // resting hand and the arm out where they hang past it, A1/A4, 2026-11-06)
             new() { Id = "belt", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.011f, Tile = 0.2f,

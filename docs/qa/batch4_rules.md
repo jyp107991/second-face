@@ -7,7 +7,7 @@ women are the shoes', G cells the garments').
 | Part | What it changes | It lands if |
 |---|---|---|
 | S | fifteen women's high heels made flat work shoes (their `_slim.bytes`) | on those women no F1, F2, F3w, F4, K1 or Kb cell opens in any state |
-| G | garments about the neck cut by smooth lines; an earpiece drawn into one man's neck | no G1, G2, A4 or C1 cell opens on anybody in any state |
+| G | garments about the neck cut by smooth lines; the cape open on the arm's inner side (Female_Adult_15's everyday C1, 28 cells); an earpiece drawn into one man's neck | no G1, G2, A4 or C1 cell opens on anybody in any state |
 | H | a man holds the two-handed club, while his captured cut plays, as the captured man did: palms 17.6 cm apart (CMU 02_07: 16.9 to 17.8 all through the cut) instead of 9 | of the men's C1 cells failing in `strike2:club2` in batch 3's verdict at least 20 in 26 close (the same share if there are more or fewer), and none opens for a man in `strike2:club2` or `ready:club2` |
 | L | the long gun's lowering is left once the gun is down (0.55 of the take, the feet still since 0.3) instead of at 0.92; a reload and hands up begin 0.8 s sooner | at least 4 in 7 of the C1 cells failing in `reload:rifle` close, C1 fails less often in `lower:rifle`, and no cell opens in either or in the ready after them |
 
