@@ -570,7 +570,7 @@ namespace SecondFace.Core.Combat
             var r = new StepResult();
             switch (a.Kind)
             {
-                case "attack": case "burst": { var h = Attack(u, a.Target, a.Aimed, a.Kind == "burst"); if (h != null) { r.Hits.Add(h); r.Done = true; } break; }
+                case "attack": case "burst": { var h = Blow(u, a.Target, a.Aimed, a.Kind == "burst"); if (h != null) { r.Hits.Add(h); r.Done = true; } break; }
                 case "throw": { var t = Throw(u, a.Item, a.X, a.Z); if (t != null) { r.Throw = t; r.Done = true; } break; }
                 case "shoot_prop": { var h = AttackProp(u, a.Prop); if (h != null) { r.Hits.Add(h); r.Done = true; } break; }
                 case "overwatch": r.Done = Overwatch(u, a.X, a.Z, a.HalfAngle); break;
@@ -586,6 +586,7 @@ namespace SecondFace.Core.Combat
                 case "surrender": Surrender(u); Say($"{u.C.Name} throws down their weapon."); r.Done = true; break;
                 case "flee": Flee(u); r.Done = true; break;
                 case "overclock": case "scan": case "read": case "link": case "break":
+                    if (a.Kind == "break" && PlanBionic(u, a.Kind, a.Target).Ok) StepIn(u, a.Target);
                     r.Bionic = UseBionic(u, a.Kind, a.Target); r.Done = r.Bionic.Done;
                     if (r.Bionic.Hit != null) r.Hits.Add(r.Bionic.Hit);
                     break;
@@ -636,6 +637,7 @@ namespace SecondFace.Core.Combat
             if (metres < 0.2) { u.C.Ap = Math.Max(0, u.C.Ap - 1); return new MoveOutcome { X = u.PX, Z = u.PZ }; }
             var end = metres >= len - 1e-6 ? (x, z) : Along(path, metres);
             var o = Moved(u, end.Item1, end.Item2, metres);
+            foreach (var r in o.Reactions) HeldBlow(r);
             if (u.Alive) Trip(u);
             return o;
         }

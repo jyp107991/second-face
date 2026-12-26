@@ -149,7 +149,7 @@ namespace SecondFace.Core.Combat
             else if (d <= CombatRules.MeleeReach(w)) p.Reason = "Too close to charge";
             else if (d > ChargeMax + Near) p.Reason = "Too far to charge";
             if (p.Reason != null) return p;
-            var stop = Math.Min(1.4, CombatRules.MeleeReach(w) - 0.3);
+            var stop = Contact(u);   // (the run ends where the blow is struck from)
             p.X = t.PX + (u.PX - t.PX) / d * stop; p.Z = t.PZ + (u.PZ - t.PZ) / d * stop;
             if (Geometry != null && !Geometry.Standable(u, p.X, p.Z, out var sx, out var sz)) { p.X = sx; p.Z = sz; }
             var path = PathFor(u, p.X, p.Z);
@@ -191,7 +191,7 @@ namespace SecondFace.Core.Combat
             var p = BeginCharge(u, t);
             if (p == null) return null;
             Moved(u, p.X, p.Z, p.Metres);
-            var hit = RunHome(u, t) ? Attack(u, t) : null;
+            var hit = RunHome(u, t) ? Blow(u, t) : null;
             EndCharge(u);
             return hit;
         }

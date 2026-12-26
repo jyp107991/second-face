@@ -428,7 +428,12 @@ namespace SecondFace.Core.Combat
         public MoveOutcome Walked(BattleUnit u, double x, double z, double metres)
         {
             _running = _dash.Unit != null && _dash.Unit == u;
-            try { return Moved(u, x, z, metres); }
+            try
+            {
+                var o = Moved(u, x, z, metres);
+                foreach (var r in o.Reactions) HeldBlow(r);
+                return o;
+            }
             finally { _running = false; }
         }
 

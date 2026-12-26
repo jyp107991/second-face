@@ -12,7 +12,7 @@ namespace SecondFace.Core.Combat
     /// blocked by walls and by ground higher than the line. Cell (i, j) spans [i, i+1) × [j, j+1); its centre is a point
     /// a unit can stand on.
     /// </summary>
-    public sealed class GridField : IBattleField, IBattleGeometry
+    public sealed class GridField : IBattleField, IBattleGeometry, ICellField
     {
         public const byte Open = 0, Low = 1, Wall = 2;
         public readonly int W, H;
@@ -53,6 +53,17 @@ namespace SecondFace.Core.Combat
             if (!Walkable(ni, nj)) return false;
             if (Math.Abs(_height[Ix(ni, nj)] - _height[Ix(i, j)]) > 1.01) return false;
             if (ni != i && nj != j && (!Walkable(ni, j) || !Walkable(i, nj))) return false;
+            return true;
+        }
+
+        public bool LineOpen(double ax, double az, double bx, double bz)
+        {
+            var h = HeightAt(C(ax), C(az));
+            foreach (var (i, j) in SurfaceGrid.Cells(new[] { (ax, az), (bx, bz) }))
+            {
+                if (!Walkable(i, j) || Math.Abs(HeightAt(i, j) - h) > 1.01) return false;
+                h = HeightAt(i, j);
+            }
             return true;
         }
 

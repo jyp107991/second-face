@@ -2890,7 +2890,8 @@ namespace SecondFace.Tests
                         if (dv > k2Max) { k2Max = dv; k2At = i; }
                     }
                     if (k2Max > k2Worst) { k2Worst = k2Max; k2WorstAt = $"{who} frame {k2At} of {m.At.Count} (end {end}): played {m.Played[k2At]:0.000}, Speed {m.Speed[k2At]:0.000}"; }
-                    if (k2Over > 0) bad.Add($"{who}: the legs play a speed off the body's by more than a walking foot's slide ({k2Bound:0.00} m/s, the gate's W1) in {k2Over} frames, at most {k2Max:0.000} m/s (frame {k2At}, the move's end {end})");
+                    if (k2Over > 0) bad.Add($"{who}: the legs play a speed off the body's by more than a walking foot's slide ({k2Bound:0.00} m/s, the gate's W1) in {k2Over} frames, at most {k2Max:0.000} m/s (frame {k2At}, the move's end {end}; frame: body, legs, Speed: "
+                        + string.Join("; ", Enumerable.Range(Mathf.Max(1, k2At - 4), 9).Where(i => i < Mathf.Min(m.Played.Count, m.At.Count) && i < m.Speed.Count).Select(i => $"{i}: {(m.At[i] - m.At[i - 1]).magnitude / Mathf.Max(1e-4f, m.Dt[i]):0.00}, {m.Played[i]:0.00}, {m.Speed[i]:0.00}")) + ")");
                     // the stop: the locomotion's Speed at a stand half a second after it
                     var spFrom = last.Count > 0 ? last[0] : end;
                     var spAt = Enumerable.Range(spFrom, Mathf.Max(0, m.Speed.Count - spFrom)).Where(i => !float.IsNaN(m.Speed[i])).ToList();
