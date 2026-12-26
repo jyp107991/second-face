@@ -131,7 +131,7 @@ namespace SecondFace.Game.People
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = false;
             Fallen = false;
             _blendT = 0f;
-            if (PickBlend == 1) { if (_over == null && !TryGetComponent(out _over)) _over = gameObject.AddComponent<OverGround>(); _over.Begin(at, normal); Lying(); }
+            if (PickBlend != 0) { if (_over == null && !TryGetComponent(out _over)) _over = gameObject.AddComponent<OverGround>(); _over.Begin(at, normal); Lying(); }
             // (get-up pick 4) the arms' clearance starts anew: what it had turned them by before the fall is no answer for a body on the ground
             if ((PickBlend == 2 || ArmClearance.PickWay != 0) && TryGetComponent<ArmClearance>(out var arms)) arms.Forget();
         }

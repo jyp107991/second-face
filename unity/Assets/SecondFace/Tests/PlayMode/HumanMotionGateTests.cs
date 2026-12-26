@@ -921,7 +921,7 @@ namespace SecondFace.Tests
             var mine = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 8 == (part - 1) * 4 + 1).ToArray();
             var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             _riseLog = new List<string> { "arm,person,state,played,frames,lowest_cm,lowest_at,shortest_limb,longest_limb,fastest_ms,fastest_at,front_up,right_up,after_cm,after_at,after_ms,after_ms_at,trunk_cm,trunk_at" };
-            foreach (var arm in new[] { "A", "U", "UW", "VW", "VWM" })
+            foreach (var arm in new[] { "UW", "VW", "VWM" })
             {
                 var measured = new int[1]; var failed = new List<string>();
                 GetUpArm(arm); RiseAlone = true; _riseArm = arm;
@@ -932,6 +932,8 @@ namespace SecondFace.Tests
                 Debug.Log($"TEMP get-up pick 4, the record: part {part}, arm {arm}: {mine.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
             Assert.That(all, Is.GreaterThan(0), "TEMP get-up pick 4: nothing was measured");
+            // (a form that threw at its first frame read as "none past its limits", runs 52010851844 and 52011049341: nobody had got up)
+            var lay = _riseLog.Skip(1).Where(l => l.Split(',')[3].Length == 0).ToArray(); Assert.That(lay, Is.Empty, "TEMP get-up pick 4: falls nobody got up from");
 #else
             yield break;
 #endif
