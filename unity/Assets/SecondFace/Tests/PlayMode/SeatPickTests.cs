@@ -75,11 +75,14 @@ namespace SecondFace.Tests
                     {
                         foreach (var g in group) g.W.Sit(sit, g.W.transform.position, 0f);
                         yield return Frames(75);
+                        // (both arms from the sit's own beginning, frame for frame: read one after the other the clip had moved on between them, and the hands' own gestures were what the first run
+                        // measured, 65 cm for everybody on the ground, 2026-12-26)
+                        Again(group, sit); yield return Frames(45);
                         var a = group.Select(_ => new Reading()).ToList(); yield return Read(group, a);
                         Pictures(cam, group, sit, a, "A");
                         cam.transform.position = new Vector3(0f, 9f, 16f); cam.transform.LookAt(new Vector3(0f, 0.5f, 0f)); cam.fieldOfView = 60f;
                         foreach (var g in group) g.C.enabled = true;
-                        yield return Frames(45);
+                        Again(group, sit); yield return Frames(45);
                         var n = group.Select(_ => new Reading()).ToList(); yield return Read(group, n);
                         Pictures(cam, group, sit, a, "N");
                         cam.transform.position = new Vector3(0f, 9f, 16f); cam.transform.LookAt(new Vector3(0f, 0.5f, 0f)); cam.fieldOfView = 60f;
@@ -107,6 +110,16 @@ namespace SecondFace.Tests
 
         /// <summary>How far a joint has gone between the two, on the average over the loop (cm; left and right wrist, left and right elbow).</summary>
         private static float Gone(Reading a, Reading b, int j) => (a.At[j] / Mathf.Max(1, a.N) - b.At[j] / Mathf.Max(1, b.N)).magnitude * 100f;
+
+        private static void Again(List<(string Id, Walker W, ArmClearance C)> group, string sit)
+        {
+            foreach (var g in group)
+            {
+                if (g.W.Animator.TryGetComponent<Ambient>(out var idle)) idle.enabled = false;   // (its gestures come by a clock of their own)
+                for (var l = 1; l < g.W.Animator.layerCount; l++) if (g.W.Animator.GetLayerName(l) == Ambient.GestureLayer) g.W.Animator.SetLayerWeight(l, 0f);
+                g.W.Animator.Play(sit, 0, 0f);
+            }
+        }
 
         private static IEnumerator Frames(int n) { for (var i = 0; i < n; i++) yield return null; }
 
