@@ -22,3 +22,8 @@ READ AS FAR AS PARTS 1 AND 2 (40 people, runs 51959514642 and 51959703817, 2026-
  20.4 allowed them; 19.5 in A), and one C1. FAILS. 3. The furthest out is Female_Adult_02's arm, 2.42 degrees (2.5 allowed). 4. Not judged.
  Read beside it: batch 3's own garments (parts G and E) against the same people at the same places in cloth pick 1's A: 41 everyday cells close, 26 open (rel_MA15s C1 10, Construction_Male_06 A4 10).
  E's line (docs/qa/batch3_rules.md) lets none open. With C0 on them none of those is left.
+
+READ OVER ALL 79 (parts 3 and 4 = runs 51960099448 and 51960299064, 2026-12-26 16:10Z): out by rule 2, as said above.
+ 1. 186 of A's 193 everyday C1 cells close; left: Construction_Male_06 3, Female_Adult_04 3, Construction_Male_07 1. 2. 37 cells open: A1 in twelve states each on cap_Police_Male_01n (20.9
+ degrees, 20.4 allowed), cap_Security_Male_01n (20.9, 20.3) and a third man, cap_Military_Male_03n (20.6, 20.0; 19.6 in A), and one C1 of Male_Adult_03. FAILS. 3. The furthest out stays
+ Female_Adult_02's arm, 2.42 degrees. 4. Not judged. The third man was not known when cloth pick 3 was registered on parts 1 and 2: see there.

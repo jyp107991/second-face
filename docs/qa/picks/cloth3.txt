@@ -22,3 +22,14 @@ They are read in the batch's own verdict over the whole cast, against the batch'
  4. pictures of three people at ease from the game's camera, one of the four slimmed men among them: the arms hang, and no sleeve or gear looks torn or pinched.
 All four hold: the three stay in the batch. One fails: the batch does not land with C0 and S4 in it. N stays whatever comes of the others: it is a fault mended, and what it opens is a true reading.
 E's line in docs/qa/batch3_rules.md is read on the same verdict, with C0 in the tree: E without C0 has already failed it (cloth pick 2, read beside).
+
+A FIFTH BODY, ADDED 2026-12-26 17:00Z, before anything of this trial was read by its rules and before its verdict was started. The rules above are not touched.
+ S4 was registered on cloth pick 2's first two parts (40 people). Its last part showed a third man past the limit of a hanging arm with C0: cap_Military_Male_03n, 20.6 degrees where 20.0 are allowed
+ him, in twelve everyday states. Rule 2 would have failed on him alone, so the verdict was not started, and ten people were measured at ease on this batch's own rebuilt bodies first (run 51973624198,
+ BroadMenAtEase): the two police men pass now (19.7 of 20.4 and 20.3), he does not.
+ The cause, frame by frame: his left arm alone, on one place of the pouch on his left side, 29 cm over the pelvis and 22.0 cm out, where his other side is 18.7 cm out (547 of the 576 frames near the limit).
+ The pouch was drawn in on 2026-11-18 from 4.6 cm over the flank's line. S4's measure (gear 2 cm or more over the flank's own line where the arm hangs) was read on the bodies as imported, where he
+ counted as done; read on the bodies as they are in the game his pouch still stands 2.10 cm over the line, the only one of the 79 at 2 cm or more (the next: Construction_Male_03, 1.84).
+ So the tool's rule for the flank is applied again to a side whose gear, once drawn in, still stands 2 cm or more over the line (body_slim.py, FLANK_MOST): 2.10 to 1.28 cm, 44 points of the pouch, 8.3 mm at
+ most. No other body changes (the other nine come out as they are in the game to a thousandth of a millimetre), and no setting of the tool was moved.
+ One of rule 4's pictures is of him.

@@ -145,6 +145,10 @@ which the decision keeps. The in-game result (A1 on the pick) is in `docs/MOTION
 Two police men's sleeves stood as far off as cap_Police_Male_03n's had; the two builders carry a tool on the flank where the arm hangs. The tool was run over all 79 bodies and named no others with gear 2 cm or more over
 the flank's line.
 
+**cap_Military_Male_03n a second time, 2026-12-26**: that run read the bodies as imported, where he counted as done. As he stood in the game his pouch was still 2.10 cm over the line, the only one of the 79 at 2 cm or more,
+and it alone held his left arm out (run 51973624198). The tool now draws a side in again, by the same rule, while its gear stands 2 cm or more over the line: 2.10 → 1.28 cm, 44 points moved, 8.3 mm at most; waist at the elbow
+39.3 → 39.0 cm, least hang 12.3 → 12.0°. The other nine bodies are unchanged.
+
 Sources: ANSUR II public data (Gordon et al. 2014, US Army Natick; `tools/unity/people/gate/README.md`); Meskers CGM et al.
 (1998) In vivo estimation of the glenohumeral joint rotation center from scapular bony landmarks by linear regression, J
 Biomech 31:93-96; Campbell AC et al. (2009) Validation of a new method for estimating the glenohumeral joint centre.
