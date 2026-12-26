@@ -13,3 +13,12 @@ The rules for C0, the same as pick 1's:
 4. pictures of three of the changed people at ease from the game's camera, before and after: the arms hang.
 All four: C0 goes into batch 4. Otherwise it stays out, and no other number is tried.
 If the capes' cut alone has closed so much that A holds fewer than 100 such cells, rule 1 is read on what is left all the same.
+
+Moved on 2026-12-26, before anything of it was run: the capes' cut (G) and the garments' edges (E) are batch 3's now, so this is run on batch 3 (156d7e74 and its people built again), and C0 goes into
+batch 3 if it holds all four. The people are the same but for fifteen women's shoes. The arms, the people and the four rules stay as they are written above.
+
+READ AS FAR AS PARTS 1 AND 2 (40 people, runs 51959514642 and 51959703817, 2026-12-26 15:25Z): C0 is out by rule 2, whatever the other parts say.
+ 1. 58 of A's 61 everyday C1 cells close. 2. 25 cells open where 6 were allowed: A1 in twelve states each on cap_Police_Male_01n and cap_Security_Male_01n (their arms hang at 20.9 degrees, 20.3 to
+ 20.4 allowed them; 19.5 in A), and one C1. FAILS. 3. The furthest out is Female_Adult_02's arm, 2.42 degrees (2.5 allowed). 4. Not judged.
+ Read beside it: batch 3's own garments (parts G and E) against the same people at the same places in cloth pick 1's A: 41 everyday cells close, 26 open (rel_MA15s C1 10, Construction_Male_06 A4 10).
+ E's line (docs/qa/batch3_rules.md) lets none open. With C0 on them none of those is left.

@@ -133,6 +133,18 @@ Medical_Male_02 are broad bodies (41.5, 42.1, 39.1 cm at the elbow), left as the
 garments, the least hang is 12.0-15.8°, still over a real man in a jacket (about 11° at p98): the remainder is their breadth,
 which the decision keeps. The in-game result (A1 on the pick) is in `docs/MOTION_ROOT_CAUSE.md` §9.
 
+**Four more, 2026-12-26** (cloth pick 3, `docs/qa/picks/cloth3.txt`), by the same tool with its settings as they were:
+
+| Base | Sleeve r med / p90 cm | Elbow r med / p90 cm | Gear over the flank line cm (+x / −x), moved | Waist at the elbow cm | Least hang with the sleeve ° | Vertices moved |
+|---|---|---|---|---|---|---|
+| cap_Police_Male_01n | 7.4 / 9.6 → 7.4 / 9.0 | 6.4 / 8.2 → 6.4 / 7.8 | 1.0 / 1.0, 0.0 | 37.7 → 37.7 | 11.1 → 10.0 | 72 |
+| cap_Security_Male_01n | 7.4 / 9.6 → 7.4 / 9.0 | 6.4 / 8.2 → 6.4 / 7.8 | 1.0 / 1.0, 0.0 | 37.7 → 37.7 | 11.1 → 10.0 | 72 |
+| Construction_Male_03 | 7.6 / 9.7 → 7.6 / 9.3 | 6.0 / 8.5 → 6.0 / 8.1 | 2.0 / 3.0, 1.6 | 34.0 → 34.0 | 7.4 → 6.8 | 194 |
+| Construction_Male_06 | 7.3 / 9.8 → 7.2 / 9.0 | 5.7 / 8.2 → 5.7 / 7.8 | 1.7 / 2.4, 1.1 | 35.1 → 35.1 | 8.8 → 7.4 | 143 |
+
+Two police men's sleeves stood as far off as cap_Police_Male_03n's had; the two builders carry a tool on the flank where the arm hangs. The tool was run over all 79 bodies and named no others with gear 2 cm or more over
+the flank's line.
+
 Sources: ANSUR II public data (Gordon et al. 2014, US Army Natick; `tools/unity/people/gate/README.md`); Meskers CGM et al.
 (1998) In vivo estimation of the glenohumeral joint rotation center from scapular bony landmarks by linear regression, J
 Biomech 31:93-96; Campbell AC et al. (2009) Validation of a new method for estimating the glenohumeral joint centre.

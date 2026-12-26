@@ -116,7 +116,7 @@ namespace SecondFace.Core.Npc
         }
 
         /// <summary>Peoples near each other in looks (a face of one stands for the other when the library has none).</summary>
-        private static double Kin(string a, string b)
+        public static double Kin(string a, string b)
         {
             if (a == null || b == null) return 0.5;
             if (a == b) return 1;
@@ -251,12 +251,14 @@ namespace SecondFace.Core.Npc
 
         private static readonly Dictionary<string, RbPerson> _named = new();
 
-        /// <summary>A named person's Rocketbox person: the same every time, never the one standing for someone drawn before
-        /// them in any place they share (<see cref="Cast.Before"/>).</summary>
+        /// <summary>A named person's Rocketbox person: the cast's own table (<see cref="RbCastData"/>); for whoever is not in it yet one that is the
+        /// same every time, never the one standing for someone drawn before them in any place they share (<see cref="Cast.Before"/>).</summary>
         public static RbPerson Named(NpcDef def, bool male)
         {
             if (def == null) return null;
             if (_named.TryGetValue(def.Id, out var hit)) return hit;
+            // (worked out for the whole cast at once, two who look alike far from one another in the story: tools/unity/people/cast_faces.py)
+            if (RbCastData.Face.TryGetValue(def.Id, out var face) && Of(face) is { } given && given.Male == male) return _named[def.Id] = given;
             var avoid = new HashSet<string>();
             foreach (var other in Cast.Before(def.Id))
                 if (Registry.Npcs.TryGetValue(other, out var od))

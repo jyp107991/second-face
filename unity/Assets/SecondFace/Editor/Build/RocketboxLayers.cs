@@ -1186,7 +1186,10 @@ namespace SecondFace.EditorTools
                 var s = b.weight0 + b.weight1 + b.weight2 + b.weight3;
                 if (s <= 0f) s = 1f;
                 var q0 = Mathf.RoundToInt(b.weight0 / s * 255f); var q1 = Mathf.RoundToInt(b.weight1 / s * 255f); var q2 = Mathf.RoundToInt(b.weight2 / s * 255f);
-                var q3 = Mathf.Max(0, 255 - q0 - q1 - q2);
+                // (three rounded up can come to one too many: the largest gives it back, so that they are always the whole)
+                var many = q0 + q1 + q2 - 255;
+                if (many > 0) { if (q0 >= q1 && q0 >= q2) q0 -= many; else if (q1 >= q2) q1 -= many; else q2 -= many; }
+                var q3 = 255 - q0 - q1 - q2;
                 w.Write((byte)q0); w.Write((byte)q1); w.Write((byte)q2); w.Write((byte)q3);
             }
             w.Write(T.Count);

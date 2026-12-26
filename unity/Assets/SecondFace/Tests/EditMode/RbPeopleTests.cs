@@ -102,6 +102,57 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>The cast's table (tools/unity/people/cast_faces.py) has everybody grown who stands in a place, each with a body there is, of their
+        /// own sex, and no two of one place are the same person (nor two companions: the tool's own --check). (Drawn a place at a time, three pairs of the
+        /// first hour's people had one face, and the companions fifty doubles; played 2026-12-26.)</summary>
+        [Test]
+        public void NobodyMeetsTheirDoubleWhereTheyStand()
+        {
+            var none = new List<string>();
+            foreach (var map in Registry.Maps.Values.Where(m => m.Npcs != null))
+            {
+                var by = new Dictionary<string, string>();
+                foreach (var id in map.Npcs.Where(p => p.Def != null && Registry.Npcs.ContainsKey(p.Def)).Select(p => p.Def).Distinct())
+                {
+                    var d = Registry.Npcs[id];
+                    if ((d.Look?.Age ?? 35.0) < 16) continue;
+                    if (!RbCastData.Face.TryGetValue(id, out var face) || RbPeople.Of(face) is not { } body || body.Male != Routine.Male(d.Look)) { none.Add(id); continue; }
+                    Assert.That(RbPeople.Named(d, Routine.Male(d.Look)).Id, Is.EqualTo(face), id);
+                    if (by.TryGetValue(face, out var other)) Assert.Fail($"{id} and {other} of {map.Id} are both {face}");
+                    by[face] = id;
+                }
+            }
+            Assert.That(none, Is.Empty, "no face in the table for them (run tools/unity/people/cast_faces.py)");
+        }
+
+        /// <summary>Somebody of the crowd carries a name of the people they look to be of, one nobody of the story has and nobody beside them.</summary>
+        [Test]
+        public void TheCrowdsNamesAreOfTheirPeople()
+        {
+            foreach (var people in Bodies.Clusters.Select(c => c.Id).Append("caribbean"))
+                foreach (var male in new[] { false, true })
+                {
+                    var pool = Extras.NamePools[people == "caribbean" ? "west_african" : people]; var names = male ? pool.M : pool.F;
+                    var taken = new HashSet<string>(); var free = names.Count(n => !Extras.CastNames().Contains(n));
+                    for (var k = 0; k < free; k++)
+                    {
+                        var name = Extras.NameFor(people, male, $"x_{k}", taken);
+                        Assert.That(names, Does.Contain(name), people);
+                        Assert.That(Extras.CastNames().Contains(name), Is.False, name);
+                        Assert.That(taken.Add(name), Is.True, $"{name} twice");
+                    }
+                    Assert.That(names, Does.Contain(Extras.NameFor(people, male, "x_more", taken)), "spent, a name all the same");
+                }
+            Assert.That(Extras.NameFor("nobody's", true, "x", null), Is.Null);
+            foreach (var map in Registry.Maps.Values)
+                foreach (var x in Extras.Of(map))
+                {
+                    Assert.That(x.Def.Look.Ancestry, Is.Not.Null, x.Def.Id);
+                    var pool = Extras.NamePools[x.Def.Look.Ancestry];
+                    Assert.That(x.Male ? pool.M : pool.F, Does.Contain(x.Def.Name), $"{x.Def.Id}: {x.Def.Look.Ancestry}");
+                }
+        }
+
         [Test]
         public void ApartReadsLightnessAndHue()
         {

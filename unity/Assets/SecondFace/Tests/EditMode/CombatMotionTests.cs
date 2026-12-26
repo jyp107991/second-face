@@ -482,6 +482,26 @@ namespace SecondFace.Tests
             Assert.That(CombatMotion.CutPalms(null, false), Is.Null);
         }
 
+        /// <summary>A man's two-handed club goes up out of his crouched hold as his hips rise and ends in the common one; a woman's ends in hers, from the common
+        /// one; no other weapon's hold follows the hips. (One hold for both had the club's hands at a crouching man's knees, 2026-12-26.)</summary>
+        [Test]
+        public void TheClubsHoldFollowsTheHips()
+        {
+            static bool Same(CombatMotion.ReadyHold? a, CombatMotion.ReadyHold b) => a is { } h && System.Math.Abs(h.Pitch - b.Pitch) < 1e-9 && System.Math.Abs(h.Across - b.Across) < 1e-9
+                && System.Math.Abs(h.Grip.X - b.Grip.X) < 1e-9 && System.Math.Abs(h.Grip.Y - b.Grip.Y) < 1e-9 && System.Math.Abs(h.Grip.Z - b.Grip.Z) < 1e-9;
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, false, CombatMotion.ClubHipsCrouchF), CombatMotion.ClubCrouchedM), "a man at the crouch's height");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95), CombatMotion.ClubReady), "a man standing");
+            // (upright, his is the swordsman's, who stood so: his own is made for the lean of his ready, club pick 3)
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95, CombatMotion.ClubLeanUpright), CombatMotion.ClubReadyF), "a man standing upright");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95, 45), CombatMotion.ClubReady), "a man leaning further than his ready");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, false, CombatMotion.ClubHipsCrouchF, CombatMotion.ClubLeanUpright), CombatMotion.ClubCrouchedM), "a man at the crouch's height, upright");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, true, 0.2), CombatMotion.ClubReady), "a woman crouched");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, true, 0.95), CombatMotion.ClubReadyF), "a woman standing");
+            var last = double.PositiveInfinity;
+            for (var hips = 0.3; hips <= 0.95; hips += 0.05) { var y = CombatMotion.Hold(Arms.Club2, true, false, hips).Value.Grip.Y; Assert.That(y, Is.LessThanOrEqualTo(last + 1e-9), $"hips at {hips:0.00}"); last = y; }
+            foreach (var hips in new[] { 0.3, 0.6, 0.95 }) Assert.That(Same(CombatMotion.Hold(Arms.Rifle, true, false, hips), CombatMotion.LongGunCrouched), $"the long gun, hips at {hips:0.00}");
+        }
+
         private static (double X, double Y, double Z) Add((double X, double Y, double Z) a, (double X, double Y, double Z) b) => (a.X + b.X, a.Y + b.Y, a.Z + b.Z);
 
         [Test]

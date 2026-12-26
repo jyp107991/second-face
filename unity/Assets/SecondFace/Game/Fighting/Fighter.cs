@@ -2921,7 +2921,9 @@ namespace SecondFace.Game.Fighting
         {
             // (the hips' height over the avatar's own scale, which no pose changes: _hipHeight is taken in the pose the fight finds the body in)
             var hips = _hips != null ? (_hips.position.y - (Body != null ? Body.position.y : transform.position.y)) / Mathf.Max(0.5f, _a.humanScale * _a.transform.lossyScale.y) : 1f;
-            var h = CombatMotion.Hold(Held.Arms, crouched || Crouched, Female, hips);
+            _neckBone ??= _a.GetBoneTransform(HumanBodyBones.Neck);
+            var lean = _hips != null && _neckBone != null ? Vector3.Angle(_neckBone.position - _hips.position, Vector3.up) : (float)CombatMotion.ClubLeanReadyM;
+            var h = CombatMotion.Hold(Held.Arms, crouched || Crouched, Female, hips, lean);
             if (h == null || _w == null || !_w.HasOff || !_right.Ready || !_left.Ready) return;
             var hold = h.Value;
             // (the trunk and what it wears in the hold's way: the clearance tried every elbow plane last frame and none stood clear, so the gun
@@ -2935,6 +2937,9 @@ namespace SecondFace.Game.Fighting
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
             var lags = Held.Arms == Arms.Rifle;
             var sR = lags ? _clipShR : _right.Upper.position; var sL = lags ? _clipShL : _left.Upper.position;
+            // (a man's club hangs from the higher shoulder. The hold's height is under the main one, and a body that turns as it rises has the off one up to 13 cm over it: the
+            // club drew the off hand down along the trunk, and the upper arm went into it whatever the elbow's plane)
+            if (Held.Arms == Arms.Club2 && !Female) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y + Mathf.Max(0f, sL.y - sR.y) / _right.Reach, hold.Grip.Z));
             var across = sR - sL; across.y = 0f;
             if (across.sqrMagnitude < 1e-4f) across = RightAx;
             var fwd = Vector3.Cross(across.normalized, Vector3.up);
@@ -2961,6 +2966,7 @@ namespace SecondFace.Game.Fighting
         /// <summary>How much further ahead of the shoulders the long gun's ready stands for this body's trunk and clothes (m; standing, crouched), at
         /// most: the most any of the 79 needs is 4.5 cm.</summary>
         private readonly float[] _standOff = new float[2];
+        private Transform _neckBone;   // (ReadyHold: the trunk's lean)
         private const float StandOffMost = 0.05f, StandOffRate = 0.05f;
         public float StandOff => _standOff[Crouched ? 1 : 0];
 

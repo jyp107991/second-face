@@ -799,16 +799,32 @@ namespace SecondFace.Core.Combat
         /// <summary>The hips over the ground as a share of the body's humanScale (as <c>StanceWidth</c> weighs them): the lowest of the 25 women in the ready's
         /// loop and the highest in the held crouch's, as the gate recorded them. Between them the hold goes from the one to the other.</summary>
         public const double ClubHipsReadyF = 0.8815, ClubHipsCrouchF = 0.3294;
+        /// <summary>A man crouched with the two-handed club: the grip at the long gun's crouched height and reach, the club's own line. One hold for
+        /// standing and crouching held the hands at his knees, and in cover the forearm lay in the thigh of 49 of 54 men (club pick 1, 2026-12-26:
+        /// 40 of those 49 close, none opens). He goes over to it by how high his hips are, as she does to hers.</summary>
+        public static readonly ReadyHold ClubCrouchedM = new(-60, -20, (-0.25, -0.30, 0.42));
 
-        /// <summary>The hold a body wants now, by how high its hips are (<paramref name="hips"/>, a share of its humanScale). He stood upright: his guard
-        /// says nothing of a crouch, where the hold stays as it was. How fast a hold goes over is <see cref="HoldTowards"/>'s alone.</summary>
-        public static ReadyHold? Hold(Arms a, bool crouched, bool female, double hips)
+        /// <summary>How far the trunk leans (degrees, hips to neck off the vertical) in a man's ready with the club at the least, and in the swordsman's, which the women play, at the most
+        /// (2 and 98 in 100 of the frames of their loops).</summary>
+        public const double ClubLeanReadyM = 34.2, ClubLeanUpright = 5.5;
+
+        /// <summary>The hold a body wants now, by how high its hips are (<paramref name="hips"/>, a share of its humanScale). The swordsman stood upright:
+        /// his guard says nothing of a crouch, where a woman's hold stays the common one. How fast a hold goes over is <see cref="HoldTowards"/>'s alone.
+        /// <para>A man's standing hold is made for the lean of his ready, which hangs the arms clear of the trunk; upright, as he comes up from cover, the same hold had the hands at
+        /// the belly and the off upper arm along his side (50 of 54 men). So by how far his trunk leans (<paramref name="lean"/>, degrees, hips to neck off the vertical) it goes from
+        /// his own to the hold of the swordsman, who stood upright (docs/qa/picks/club3.txt: 48 of 59 failing cells closed, one opened).</para></summary>
+        public static ReadyHold? Hold(Arms a, bool crouched, bool female, double hips, double lean = ClubLeanReadyM)
         {
             var h = Hold(a, crouched);
-            if (!female || a != Arms.Club2 || h is not { } low) return h;
+            if (a != Arms.Club2 || h is not { } common) return h;
+            var u = female ? 1.0 : Math.Max(0.0, Math.Min(1.0, (ClubLeanReadyM - lean) / (ClubLeanReadyM - ClubLeanUpright)));
+            var (low, up) = (female ? common : ClubCrouchedM, Between(common, ClubReadyF, u));
             var k = Math.Max(0.0, Math.Min(1.0, (hips - ClubHipsCrouchF) / (ClubHipsReadyF - ClubHipsCrouchF)));
-            return new ReadyHold(low.Pitch + (ClubReadyF.Pitch - low.Pitch) * k, low.Across + (ClubReadyF.Across - low.Across) * k, Add(low.Grip, Mul(Sub(ClubReadyF.Grip, low.Grip), k)));
+            return Between(low, up, k);
         }
+
+        private static ReadyHold Between(ReadyHold a, ReadyHold b, double k) =>
+            new(a.Pitch + (b.Pitch - a.Pitch) * k, a.Across + (b.Across - a.Across) * k, Add(a.Grip, Mul(Sub(b.Grip, a.Grip), k)));
 
         /// <summary>A direction in the weapon's frame turned into the shoulders' frame by a hold's line (Unity's turns:
         /// across about +Y toward -X, then the pitch about +X tipping +Z down).</summary>
