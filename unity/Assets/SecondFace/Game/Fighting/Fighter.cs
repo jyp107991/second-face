@@ -1787,7 +1787,7 @@ namespace SecondFace.Game.Fighting
             // (mend 1b, crouch5) the two feet of a carry whose order the loaded foot's rule changed: each at the heading it stands at, before its pitch,
             // its ball's hold and a step's shape
             var share = _fullWant > 0.5f ? 1f : w; var fading = _full >= 0 && _a.IsInTransition(_full);
-            if (PickLand) { Holds(ref _fl); Holds(ref _fr); }   // (J)
+            if (PickLand) { KeepsHeading(ref _fl); KeepsHeading(ref _fr); }   // (J)
             if (Kept(ref _fl, _footL, _heelL, _ballL, fading)) { var h = Heading(ref _fl, _footL, _heelL, _ballL, fading, share, dt); rotL = h * rotL; toeL = h * toeL; }
             if (Kept(ref _fr, _footR, _heelR, _ballR, fading)) { var h = Heading(ref _fr, _footR, _heelR, _ballR, fading, share, dt); rotR = h * rotR; toeR = h * toeR; }
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
@@ -2197,7 +2197,7 @@ namespace SecondFace.Game.Fighting
         private const float StandLeast = 0.25f;
 
         /// <summary>(J) Every step and carry turns its foot in the air, by its travel, from the heading it stood at (<see cref="Heading"/>), and lands it there.</summary>
-        private static void Holds(ref Foot f)
+        private static void KeepsHeading(ref Foot f)
         {
             if (f.Keep || !(f.Stepping || f.Carry)) return;
             f.Keep = true; f.HaveHead = false;
