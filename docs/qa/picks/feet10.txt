@@ -19,3 +19,6 @@ Rules, S against A:
  3. No more than 5 cells of all the other measures open.
  4. Three women seen going down (every 0.1 s, the game's camera, before and after, time running): she goes down in one movement, each foot steps at most once, no foot jumps.
 All hold: S goes into batch 4. One fails: it is out in this form.
+
+THE PICTURES (rule 4), run 51990844951, looked at on 2026-12-26: HOLDS. Three women, every 0.1 s. In A she first stands up for some 0.6 s and then goes down over some 1.4 s; in S she goes straight down in some 0.6 s.
+In S the rear foot steps once, then the front foot once; no foot jumps. Construction_Female_01's right hand hops round her knee for single pictures, in A and in S alike: an older fault (V75), on trial in way1.txt.
