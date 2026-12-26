@@ -9,7 +9,8 @@ WHAT IS CHANGED, and nothing else: in both forms the drawn body is read on EVERY
 A      batch 4's own women as built (flat shoes; the men's D, N, T, J, W(feet), UT, H, V in).
 ESRU   A with pick 15's down, new way up and up-and-over.
 All 25 women, every fighting state, as pick 15 had it (written "every state" at first; put right 22:41Z, before any run: nothing in it touches a person at peace). Each form is a tree of its own, as it would land: wip/pick-feet16 is batch 4,
- wip/pick-feet16e the same with the form in as plain code; the fight's set is built anew before each run in both. A cell counts as opened or closed as before (A holds and ESRU fails; A fails and ESRU holds).
+ wip/pick-feet16e the same with the form in as plain code; the fight's set is built anew before each run in both. A is run twice (A, A2), and a cell on which it differs from itself is left out, as in
+ pick 15 (added 22:42Z, before any run). A cell counts as opened or closed as before (A holds and ESRU fails; A fails and ESRU holds).
 
 RULES, pick 15's lines 1 to 5 as they stand, word for word, for ESRU alone:
  1. of the F4 cells failing in cover_up (every weapon) at least 3 in 4 close;
