@@ -16,7 +16,7 @@ namespace SecondFace.Game.People
     /// </summary>
     public static class Drawn
     {
-        private struct Entry { public int Frame; public bool Written, Culled, Again; }
+        private struct Entry { public int Frame; public bool Written, Culled, Again; public int Wrote; }   // (Wrote: the last frame it wrote in while time ran, one on)
         private static readonly Dictionary<Animator, Entry> Of = new();
         private static readonly List<Renderer> Shown = new();
         private static readonly List<Animator> Gone = new();
@@ -30,13 +30,16 @@ namespace SecondFace.Game.People
         /// the get-up's own blend are their own transition).</summary>
         public static bool Again(Animator a) => Read(a).Again;
 
+        /// <summary>The last frame in which <paramref name="a"/> wrote its bones and time ran; -1: in none (<see cref="Standstill"/>).</summary>
+        public static int WroteAt(Animator a) => a != null && Of.TryGetValue(a, out var e) ? e.Wrote - 1 : -1;
+
         /// <summary>The pose <paramref name="a"/> wrote this frame is none (a bone at no number): from here on in the frame it counts as one it
         /// wrote nothing in, so every pass that asks leaves the body be, and the next frame's eased states start at their targets.</summary>
         public static void Lost(Animator a)
         {
             if (a == null) return;
             Read(a);
-            Of[a] = new Entry { Frame = Time.frameCount, Culled = true };
+            Of[a] = new Entry { Frame = Time.frameCount, Culled = true };   // (and none of its poses to keep: Wrote)
         }
 
         private static Entry Read(Animator a)
@@ -45,6 +48,8 @@ namespace SecondFace.Game.People
             var f = Time.frameCount;
             var had = Of.TryGetValue(a, out var e);
             if (had && e.Frame == f) return e;
+            // (no time passes: nothing written, nothing corrected, and what it was before stands for when time runs on)
+            if (Standstill.Holds(a)) { e.Frame = f; e.Written = e.Again = false; Of[a] = e; return e; }
             var written = a.isActiveAndEnabled;
             if (written && a.cullingMode != AnimatorCullingMode.AlwaysAnimate)
             {
@@ -55,7 +60,7 @@ namespace SecondFace.Game.People
             }
             // (again: written now, and the last frame read was culled)
             var again = written && had && e.Culled;
-            e = new Entry { Frame = f, Written = written, Culled = !written && a.isActiveAndEnabled, Again = again };
+            e = new Entry { Frame = f, Written = written, Culled = !written && a.isActiveAndEnabled, Again = again, Wrote = written && Time.deltaTime > 0f ? f + 1 : e.Wrote };
             Of[a] = e;
             Sweep(f);
             return e;

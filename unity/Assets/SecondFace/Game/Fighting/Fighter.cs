@@ -557,7 +557,7 @@ namespace SecondFace.Game.Fighting
         public bool Play(string state, float? fade = null, bool restart = false, float? from = null, AppliedPlay ordered = null)
         {
             var s = CombatMotion.State(state);
-            if (!Ready || s == null || _a == null || !_a.isActiveAndEnabled) return false;
+            if (!Ready || s == null || !Standstill.On(_a)) return false;
             if (s.Only == "m" && Female || s.Only == "f" && !Female) return false;
             // (Q2, ruled 2026-12-03, the single funnel) a whole-body play asked over a root-applying play before its cut waits for the cut,
             // played then (Flush, in LateUpdate); the battle's own plays each in their turn, one of the view's own only until the next ask
@@ -578,7 +578,7 @@ namespace SecondFace.Game.Fighting
         /// <summary>(Q2) The play itself: its crossfade asked of the Animator (from a deferral, in LateUpdate: taken at its next update).</summary>
         private bool Issue(MotionState s, string state, float? fade, bool restart, float? from, bool late, AppliedPlay ordered)
         {
-            if (!Ready || s == null || _a == null || !_a.isActiveAndEnabled) return false;
+            if (!Ready || s == null || !Standstill.On(_a)) return false;
             var layer = s.Layer == CombatMotion.ArmsLayer ? _armsLayer : _full;
             var f = Mathf.Max(0f, fade ?? HitFade(s, from ?? s.From));
             _a.SetInteger(ArmsId, (int)Held.Arms);
@@ -773,7 +773,7 @@ namespace SecondFace.Game.Fighting
         /// fired on the lowering gun, and asking for the hold again was ignored: CombatMotionPlayTests, 2026-11-17.)</summary>
         public bool Is(string state)
         {
-            if (_a == null || !_a.isActiveAndEnabled) return false;
+            if (!Standstill.On(_a)) return false;
             var s = CombatMotion.State(state);
             if (s == null) return false;
             var arms = s.Layer == CombatMotion.ArmsLayer;
@@ -787,7 +787,7 @@ namespace SecondFace.Game.Fighting
         /// <summary>A state's normalized time now (its own layer's current state, or the one being crossfaded into); -1: not playing.</summary>
         public float Progress(string state)
         {
-            if (_a == null || !_a.isActiveAndEnabled) return -1f;
+            if (!Standstill.On(_a)) return -1f;
             var s = CombatMotion.State(state);
             if (s == null) return -1f;
             var layer = s.Layer == CombatMotion.ArmsLayer ? _armsLayer : _full;
@@ -911,7 +911,7 @@ namespace SecondFace.Game.Fighting
         private void Update()
         {
             Tick();
-            if (!Ready || _a == null || !_a.enabled) return;
+            if (!Ready || !Standstill.On(_a)) return;
             if (_sheatheDue) { _sheatheDue = false; if (_fullWant < 0.5f) Sheathe(); }
             var dt = Time.deltaTime;
             if (_drawnAgain) { _fullW = _fullWant; _armsW = _armsWant; }   // (K3, L3) after a cull: the layers at their weights (no signal read at Update)
@@ -985,7 +985,7 @@ namespace SecondFace.Game.Fighting
         /// applied, the whole-body layer in, not walking), with the Animator running; null when none.</summary>
         private string AppliesRoot()
         {
-            if (!Ready || _a == null || !_a.enabled) return null;
+            if (!Ready || !Standstill.On(_a)) return null;
             var s = CombatMotion.State(Current);
             if (s == null || s.InPlace || _fullW < 0.5f || Moving) return null;   // (A2: a play in place applies nothing)
             var clip = CombatMotion.Clip(s.ClipFor(Female));
@@ -1003,7 +1003,7 @@ namespace SecondFace.Game.Fighting
                 AppliedEndT = _appliedT;
                 // (A1, ruled 2026-12-03) the state that took over, named; "restart" only for the same state played again (another state's play
                 // that applies no root was called a restart, u50d)
-                AppliedEndCause = now != null && now != was ? now : _plays != _appliedPlay ? (now == was ? "restart" : Current ?? "none") : !Ready || _a == null || !_a.enabled ? "animator"
+                AppliedEndCause = now != null && now != was ? now : _plays != _appliedPlay ? (now == was ? "restart" : Current ?? "none") : !Ready || !Standstill.On(_a) ? "animator"
                     : Moving ? "walk" : _fullW < 0.5f ? "layer" : Current ?? "none";
                 if (AppliedEndCause == "layer") { LayerEnds++; Debug.LogWarning($"Fighter: {name}'s {was} cut by the layer letting go at t {AppliedEndT:0.000} (S1, 0 expected)"); }
                 _agentKept = false;
@@ -1175,7 +1175,7 @@ namespace SecondFace.Game.Fighting
         /// <summary>The applied state's normalized time now (its own, current or next in a crossfade; else as it last was).</summary>
         private float AppliedTime(string state, float was)
         {
-            if (!Ready || _a == null || !_a.enabled || _full < 0) return was;
+            if (!Ready || !Standstill.On(_a) || _full < 0) return was;
             // (S1, ruled 2026-12-03 17:00Z, the restart fix) a new play of the same state: its own instance only, never the outgoing one (read
             // first, the outgoing instance gave the restart's first frame its t ~0.84, a 23.4 mm pop, r44b): as it starts until the Animator takes
             // it, then the state crossfaded into, then the current state once it is in
@@ -1289,9 +1289,10 @@ namespace SecondFace.Game.Fighting
         {
             if (_legsFrame == Time.frameCount) return;
             _legsFrame = Time.frameCount; _handsDue = false;
+            if (Standstill.Holds(_a)) return;   // (no time passes: the pose last drawn stands, and what plays plays on after)
             _animFrame = Time.frameCount;
             OffError = -1f; MainError = -1f; ButtError = -1f; _aimHoldW = 0f;
-            if (!Ready || _a == null || !_a.enabled) { FollowApplied(); HoldBound(); Flush(); return; }
+            if (!Ready || !Standstill.On(_a)) { FollowApplied(); HoldBound(); Flush(); return; }
             var dt = Time.deltaTime;
             var info = _a.IsInTransition(_full) ? _a.GetNextAnimatorStateInfo(_full) : _a.GetCurrentAnimatorStateInfo(_full);
             if (_fullWant > 0.5f && Names.TryGetValue(info.shortNameHash, out var now)) Current = now;
@@ -1478,6 +1479,7 @@ namespace SecondFace.Game.Fighting
         /// </summary>
         public void TurnOntoTheActor()
         {
+            if (Standstill.Holds(_a)) return;   // (no time passes: as it was drawn)
             if (PoseLost()) return;
             // (K1 a) the clip's own pose, before any pass: its knees and each ankle's distance from under the hips
             _clipKnees = new Vector2(KneeBend(true), KneeBend(false));
@@ -1487,7 +1489,7 @@ namespace SecondFace.Game.Fighting
             TurnAngle = 0f; TurnShift = Vector3.zero; TurnRot = TurnThighL = TurnThighR = Quaternion.identity; TurnThighs = 0f; StandYaw = StandHips = StandLate = StandDrop = 0f;
             var turned = _standTurn; _standTurn = float.NaN;
             if (!BonesWritten) return;   // (H5: no pose written this frame to turn)
-            if (!Ready || _a == null || !_a.enabled || _hips == null || Set == null || _skel == null || _full < 0) return;
+            if (!Ready || !Standstill.On(_a) || _hips == null || Set == null || _skel == null || _full < 0) return;
             var w = Smooth(_fullW);
             var late = Smooth(_standW) - w;   // (the hips and the trunk behind, or ahead of, the layer: a walk's start and end)
             if (w <= 0.001f && late <= 0.001f) return;
@@ -3237,7 +3239,7 @@ namespace SecondFace.Game.Fighting
             if (_clear != null) _clear.Holding = false;
             if (_gaze != null) { _gaze.MaxNeckYaw = _gazeYaw0; _gaze.MaxRoll = _gazeRoll0; _gaze.SightWeight = 0f; }
             // (the base layer back to its locomotion, Foot IK and all, if the fighter stops while the stance had it)
-            if (_a != null && _a.isActiveAndEnabled && _stanceBase != 0 && _loco != 0)
+            if (Standstill.On(_a) && _stanceBase != 0 && _loco != 0)
             {
                 var info = _a.GetCurrentAnimatorStateInfo(0);
                 if (info.shortNameHash == _stanceBase) _a.Play(_loco, 0, info.normalizedTime - Mathf.Floor(info.normalizedTime));
