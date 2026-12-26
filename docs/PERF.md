@@ -72,6 +72,13 @@ Views over the budget: draws 27, lights 16.
   what is left with the game gone after 4, 29, 54 and 74 starts (`test-results/starts_memory.txt`).
 - A development build on a phone writes to its log once a minute what the memory holds, by kind and by its heaviest things
   (`DebugOverlay.Weigh`): the title's memory is to be read from it before anything more is made smaller.
+- Read on 2026-12-26 (OpenGL ES, Android 15, a development build, five minutes in the first settlement; PSS 1,490 MB): textures 332 MB, meshes
+  284, shaders 178, render textures 104, texts 37, scripts 229. The shaders stood unpacked whole (the engine's default): the project now packs
+  them by 1 MB and keeps four such packs of each unpacked (Player settings, shader variant loading); what that saves is to be read on the next
+  run. Of the meshes about 270 MB are the 79 people's bodies, all in memory from the start because the catalogue names them directly: to be
+  loaded as they are met (a gate-hashed file: with a later batch).
+- The measuring tour round the whole country (`-tour-everywhere`, the emulated phone alone) writes tour.csv: every place by day and by night
+  with its people, the memory at each, and Shale's before and after.
 
 ## Starts
 Seventy-five starts from the app's scene to a walk begun (`StartsTests`, 2026-12-22, a server without a graphics card): none stood still.

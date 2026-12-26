@@ -959,6 +959,8 @@ namespace SecondFace.Game
         {
             Watch();
             if (Tour != null) _lastTour = Tour.Report() ?? _lastTour;
+            // (the emulated phone's way round the country: begun by F4, over when it has gone round)
+            if (MeasureTour.Asked && (Tour != null ? Tour.WentRound : Walkabout != null && Walkabout.Walker != null && Walkabout.Placed && UnityEngine.InputSystem.Keyboard.current is { } keys && keys.f4Key.isPressed)) ToggleTour();
             UpdateHud();
             // the card stays over the world while a game's ground comes in
             if (_card == null || !_card.IsOpen || !_awaitingSetDown || Stage == null) return;

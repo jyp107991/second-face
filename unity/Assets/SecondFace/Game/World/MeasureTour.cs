@@ -36,7 +36,8 @@ namespace SecondFace.Game.World
         /// <summary>The argument that asks for the way round (adb shell am start ... -e unity "-tour-everywhere").</summary>
         public const string Everywhere = "-tour-everywhere";
         /// <summary>The way round is gone after the first lap.</summary>
-        public bool GoesRound = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Everywhere) >= 0;
+        public bool GoesRound = Asked;
+        public static readonly bool Asked = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), Everywhere) >= 0;
         /// <summary>The way round: how long a place is looked at by day and again by night (s), and how long one is waited for (s).</summary>
         public float PlaceSeconds = 4f, PlaceTimeout = 60f;
         /// <summary>The places the way round goes to (null: every one that is built).</summary>
@@ -79,6 +80,7 @@ namespace SecondFace.Game.World
         private IEnumerator Start()
         {
             if (Stage == null) yield break;
+            Debug.Log($"MeasureTour: begun{(GoesRound ? ", the whole country after the first lap" : "")}");
             if (!Stage.Raised) yield return Stage.Raise();
             if (!Stage.Raised) yield break;
             var world = Stage.World;
