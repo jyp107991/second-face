@@ -803,8 +803,8 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
-        // ---------------------------------------------------------------- TEMP way pick 1 (docs/qa/picks/way1.txt; never to land)
-        // the whole gate, every state, in the verdict's own tens and order, a ten a part: A as the arms' rule is, W with every frame going on from last frame's answer
+        // ---------------------------------------------------------------- TEMP way pick 3 (docs/qa/picks/way3.txt; never to land)
+        // the whole gate, every state, in the verdict's own tens and order, a ten a part: A as the arms' rule is, WM with last frame's turn worth as much less as the arm has moved since
         private static void WayArm(string arm) => ArmClearance.PickWay = arm == "WM" ? 3 : arm == "W" ? 2 : 0;
         private static IEnumerator WayGate(HumanMotionGateTests on, int part)
         {
@@ -813,17 +813,17 @@ namespace SecondFace.Tests
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((part - 1) * 10).Take(10).ToArray();
             var all = 0; Directory.CreateDirectory(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")));
-            foreach (var arm in new[] { "A", "W" })
+            foreach (var arm in new[] { "A", "WM" })
             {
                 var measured = new int[1]; var failed = new List<string>();
                 WayArm(arm);
-                var inner = Fixed(on.Gate(ids, $"motion_gate_way1_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                var inner = Fixed(on.Gate(ids, $"motion_gate_way3_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { WayArm("A"); }
                 all += measured[0];
-                Debug.Log($"TEMP way pick 1: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                Debug.Log($"TEMP way pick 3: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP way pick 1: nothing was measured");
+            Assert.That(all, Is.GreaterThan(0), "TEMP way pick 3: nothing was measured");
 #else
             yield break;
 #endif
@@ -935,14 +935,21 @@ namespace SecondFace.Tests
         }
         private static IEnumerator Held(AnimatedUnitView v, string stance) { v.OnStance(stance); yield return Wait(4f); }
         [UnityTest, Timeout(3600000)]
-        public IEnumerator WaySeen() => Fixed(Seen("way1", new[] { "A", "W" }.Select(m => (m, (System.Action)(() => WayArm(m)))).ToArray(),
+        public IEnumerator WaySeen() => Fixed(Seen("way3", new[] { "A", "WM" }.Select(m => (m, (System.Action)(() => WayArm(m)))).ToArray(),
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("crouch", "Business_Female_02", null, 4f, (v, r) => Held(v, "crouch")),
                 ("guard", "Business_Female_02", "w_pistol9", 4f, (v, r) => Held(v, "stand")),
                 ("crouch", "Female_Adult_02", null, 4f, (v, r) => Held(v, "crouch")),
                 ("guard", "Female_Adult_02", "w_pistol9", 4f, (v, r) => Held(v, "stand")),
                 ("crouch", "cap_Military_Male_03n", null, 4f, (v, r) => Held(v, "crouch")),
-                ("guard", "cap_Military_Male_03n", null, 4f, (v, r) => Held(v, "stand"))  }));
+                ("guard", "cap_Military_Male_03n", null, 4f, (v, r) => Held(v, "stand")),
+                ("blows", "Female_Adult_15", "w_sledge", 6f, (v, r) => TwoBlows(v))  }));
+        /// <summary>Two blows one after the other, as the gate strikes them (Blows): the second is the one way pick 3's rule 5 asks to see.</summary>
+        private static IEnumerator TwoBlows(AnimatedUnitView v)
+        {
+            v.OnStance("stand"); yield return Wait(1f);
+            for (var i = 0; i < 2; i++) { yield return v.OnStrike(v.Body.position + v.Body.forward * 0.96f, true); yield return Wait(0.9f); }
+        }
 
         /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
         /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved

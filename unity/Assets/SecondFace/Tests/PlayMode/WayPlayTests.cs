@@ -85,7 +85,7 @@ namespace SecondFace.Tests
             var ms = new double[2]; var n = new long[2]; var blocks = new int[2]; var frames = 0;
             for (var b = 0; b < most && walk.Combat.Active; b++)
             {
-                var arm = turns[b % 4]; ArmClearance.PickWay = arm == 1 ? 2 : 0;
+                var arm = turns[b % 4]; ArmClearance.PickWay = arm == 1 ? 3 : 0;
                 Dictionary<ArmClearance, (double Ms, int Frames)> was = null;
                 for (var f = 0; f < 20 && walk.Combat.Active; f++)
                 {
@@ -96,7 +96,7 @@ namespace SecondFace.Tests
                 if (was == null) break;
                 double m = 0; long c = 0; foreach (var (a, w) in was) if (a != null) { m += a.CostMs - w.Ms; c += a.CostFrames - w.Frames; }
                 ms[arm] += m; n[arm] += c; blocks[arm]++;
-                Debug.Log($"TEMP way pick 1: the fight, block {b}, arm {(arm == 1 ? "W" : "A")}: {(c > 0 ? m / c : 0):0.0000} ms a person a frame over {c} person-frames");
+                Debug.Log($"TEMP way pick 1: the fight, block {b}, arm {(arm == 1 ? "WM" : "A")}: {(c > 0 ? m / c : 0):0.0000} ms a person a frame over {c} person-frames");
             }
             ArmClearance.PickWay = 0;
             Debug.Log($"TEMP way pick 1: the fight in all: A {ms[0] / System.Math.Max(1, n[0]):0.0000} ms ({blocks[0]} blocks, {n[0]} person-frames), W {ms[1] / System.Math.Max(1, n[1]):0.0000} ms ({blocks[1]} blocks, {n[1]} person-frames), {frames} frames");
