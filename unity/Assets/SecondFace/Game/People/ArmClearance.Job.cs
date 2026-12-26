@@ -1135,8 +1135,8 @@ namespace SecondFace.Game.People
             }
 
             /// <summary>TEMP way pick 3 (WM): last frame's turn was made for the place the arm was in then, so it is worth as much less as the clip's own arm has moved since (degrees, the elbow's or the hand's way round the
-            /// shoulder, the further of the two, in the body's own directions). An arm held still keeps it whole; a blow, which goes that far in a frame or two, begins anew. So a hand never goes further in a frame than
-            /// about twice as far as its own movement takes it.</summary>
+            /// shoulder, the further of the two, in the body's own directions). An arm held still keeps it whole; a blow, which goes that far in a frame or two, begins anew. The letting go
+            /// moves a hand no further in a frame than its own movement does.</summary>
             private void Fade(int upper, int lower, int hand, bool left)
             {
                 var up = InBody(CM.Sub(Pos(lower), Pos(upper))); var ha = hand >= 0 ? InBody(CM.Sub(Pos(hand), Pos(upper))) : up;
