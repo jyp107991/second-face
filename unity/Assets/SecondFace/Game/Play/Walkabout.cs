@@ -1085,7 +1085,8 @@ namespace SecondFace.Game.Play
                     : id == "pc" ? Walker != null ? Walker.gameObject : null
                     : People?.Of(id) is { } p ? p.gameObject
                     : Party?.Of(id) is { } f ? f.gameObject : null;
-            return with != null && with.GetComponentInChildren<Animator>() != null ? FacePictures.Of(with) : null;
+            // (still being dressed: as they were last seen)
+            return with == null ? null : with.GetComponentInChildren<Animator>() != null ? FacePictures.Of(with) : FacePictures.Last(with);
         }
 
         /// <summary>A speaker's name in a conversation with no face: nobody's for the narrator, the player's own, a person's
