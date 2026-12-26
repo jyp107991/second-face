@@ -22,3 +22,10 @@ Rules (feet pick 14's lines, unchanged but for the names):
 All hold for ESRU: ESRU into batch 4. Rule 1 fails, or ESRU fails 3, 4 or 5, and SRU holds 2 to 5: SRU into batch 4, and E is out for good. SRU fails one of 2 to 5: it is out too.
 Known beforehand: rule 1 may well fail. Some of the cells are the edges of a step, which nothing here touches, and the way up is 0.6 s shorter, so the same few frames are a larger share of it.
 No line is changed after its result is known.
+
+RULE 5 READ (run 52012836767, 568 pictures and the hips' height frame by frame; written 2026-12-26 22:12Z, before any number of the gate's was in): HOLDS for SRU and for ESRU.
+ The hips on the way up go from 0.32-0.33 m to 0.90-0.92 m in 0.67 to 0.75 s and are slower than 10 cm/s for one frame at the most (0.017 s, the rifle's last 2 cm); the fastest is 95 to 98 cm/s, as in the clip.
+ Down: the back foot steps in, then the front one, once each, and the body goes down in one movement. Up: both feet stay where they are until she stands, then the back foot steps out, then the front one, once each. No foot
+ jumps, none stands across the other. SRU and ESRU cannot be told apart by eye.
+ Seen beside it, in both forms, and no line of rule 5's: the pistol woman's gun hand goes from one side of her knee to the other and back while she holds (pictures 8 to 12 and 32 to 36), a tenth of a second apart.
+ It is the hand that jumps round the body (V75), which way pick 2's W is for; this pick does nothing for it and does not count it as mended.
