@@ -106,6 +106,13 @@ namespace SecondFace.EditorTools
             var inward = Vector3.ProjectOnPlane(left ? Vector3.right : Vector3.left, along).normalized;
             return Mathf.Max(Mathf.Max((0.5f - v.Arm) * 0.2f, 0.03f - down), 0.42f * off.magnitude - Vector3.Dot(off, inward));
         }
+        /// <summary>And on the body's side under the arm: nothing of a cape that hangs over the arm lies between it and the ribs (its 1.9 cm there held a
+        /// hanging arm off, Female_Adult_02, or stood round it, Female_Adult_07, C1 and A1 idle1, 2026-12-26). Before and behind it comes down as it did.</summary>
+        private static float CapeSide(V v, Joints j)
+        {
+            var shoulder = v.P.x < 0f ? j.ShoulderL : j.ShoulderR;
+            return Mathf.Max(Mathf.Max((v.Arm - 0.5f) * 0.2f, v.P.y - shoulder.y + 0.05f), Mathf.Max((0.35f - Mathf.Abs(v.N.x)) * 0.1f, Mathf.Abs(shoulder.x) - 0.04f - Mathf.Abs(v.P.x)));
+        }
         /// <summary>A sleeve's end: square across the forearm, 2.5 cm over the wrist.</summary>
         private static float Cuff(V v, Joints j)
         {
@@ -150,7 +157,7 @@ namespace SecondFace.EditorTools
                 Lines = new[] { Strap(1), Strap(-1), new Func<V, Joints, float>[] { (v, j) => 0.025f - Mathf.Abs(v.P.y - j.Waist), NotArm } } },
             // a shoulder cape: the shoulders, the upper chest, the back to below the shoulder blades, the top of the arms
             new() { Id = "cape", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Accent, Thick = 0.019f,
-                Lines = new[] { new Func<V, Joints, float>[] { CapeHem, OuterRing(0.012f), CapeSleeve, CapeOpen, NotHair } } },
+                Lines = new[] { new Func<V, Joints, float>[] { CapeHem, OuterRing(0.012f), CapeSleeve, CapeOpen, CapeSide, NotHair } } },
             // a belt at the hips, over the trousers (6 mm) and its own 5 mm of leather (at 1.7 cm off the skin it stood the
             // resting hand and the arm out where they hang past it, A1/A4, 2026-11-06)
             new() { Id = "belt", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.011f, Tile = 0.2f,
