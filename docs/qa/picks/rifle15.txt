@@ -17,3 +17,11 @@ Rules, T against A:
     dragged round, the turn comes as a person turns.
 The raise's shoulder peak was read in pick 13 (0.53 of today's in the middle, 0.81 at most) and nothing here touches it.
 All hold, and K2, J and W pass their own picks: T goes into batch 4. Any fails, or one of those three stays out: T stays out of batch 4. No other lines afterwards.
+
+READ 2026-12-26 on all 79 people (runs 51953127828, 51953321861, 51957546764, 51957729130; A and A2 agree in every cell): T STAYS OUT, by rule 2.
+Rule 1 holds: 158 of 158 facing cells close. Rule 3 holds: 181 close in all (293 failing in A, 114 in T). Rule 2 was that it opens nothing, and it opens two:
+ a. Female_Adult_07, after_throw:rifle, F4: 5.3 % of 282 foot-frames over 10 cm/s (about 15), 13.1 at p98 against 2.0. She takes one step more on her way back to the turned ready.
+ b. Medical_Female_01, lower:rifle, C1: the upper arm 1.0 cm in the vest for a moment as the gun goes down (0.05 in A).
+As written no line is changed. Both are of kinds batch 4 has work on by itself: a step's landing and lifting are no longer read as a standing foot's slide (decided for everybody on
+2026-12-26, docs/qa/motion_calibration.md §15 on wip/measure-steps), and the long gun's lowering is left sooner (L, batch4_rules.md). Whether either closes its cell is not known: it has not been
+measured. T is to be tried again as a new pick, by these same rules with rule 2 unchanged, on batch 4 as it then stands with both of them in it.
