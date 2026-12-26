@@ -64,3 +64,14 @@ women's crouch, where the foot came to rest 2-2.6 cm up and turned there (l goes
  P4 T lands when UTNSL closes at least 230 cells, opens none of C1, WG1, WG2, F1, F2, Kb, K1, closes at least fifty times what it opens
     of the others, each of those named with its cause; and the raise's shoulder peak: median at most 1.10 of A's, nobody over 1.20.
  P5 What lands is the arm that holds exactly the parts that pass; missing a line, a part stays out. No other lines afterwards.
+
+
+PICK 12, READ (2026-12-26, all eight jobs, 79 people; runs 51890354349, 51890707533, 51890894351, 51891074304, 51891257094, 51891435567,
+51891607087, 51891783961)
+P0 every job read: A and A2 alike before the fall and in every pass and fail. A fails 507 of its cells.
+P1 L: closes 2 (one of F4 crouch), opens 24 (21 F1, 3 F4, all in the crouch): OUT.
+P2 S: closes 84, opens 0, every crouch cell as A's: LANDS.
+P3 P: UN closes 72 (68 asked), opens 0: LANDS.
+P4 T: UTNSL closes 319, opens 30 of C1, F1 and Kb and 6 others; the raise's shoulder peak 0.52 of A's in the middle, 0.80 at most: OUT as
+   registered (its second form is pick 13's).
+P5 What lands of this pick: S and P (with pick 11's G, N, E and M).
