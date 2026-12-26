@@ -7,6 +7,7 @@ using SecondFace.Core.Npc;
 using SecondFace.Core.State;
 using SecondFace.Core.Stats;
 using SecondFace.Game.People;
+using SecondFace.Game.Play;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -160,9 +161,16 @@ namespace SecondFace.Game.UI
             var look = Creation.Look;
             Figure.Scale = LookView.Scale(look);
             Figure.Dress(PlayerBody.Own(Figure.Wardrobe, look));
-            Figure.Look(look);
+            Wear(look);
             DrawFigure();
             Root.schedule.Execute(DrawFigure).ExecuteLater(1);
+        }
+
+        /// <summary>Puts the look on the figure, and a library's person's scar and tattoo into their own skin (<see cref="FaceMarks"/>).</summary>
+        private void Wear(PlayerLook look)
+        {
+            Figure.Look(look);
+            if (Rb) AgedFace.Put(Figure.Body, look, 0);
         }
 
         public void DrawFigure()
@@ -412,14 +420,25 @@ namespace SecondFace.Game.UI
         private void LookPage()
         {
             var look = Creation.Look;
-            void Show() { if (Figure != null) { Figure.Look(look); DrawFigure(); } }
+            void Show() { if (Figure != null) { Wear(look); DrawFigure(); } }
+            void Scars()
+            {
+                // (a mark just chosen is turned to the eye)
+                void Turn(string mark) { if (Rb && Figure != null && FaceMarks.Known(mark)) Figure.Yaw = FaceMarks.Turn(mark); }
+                Heading("create.scar");
+                Marks("scar", Looks.Scars, look.Scar, v => { look.Scar = v; Turn(v); Show(); Refresh(); });
+                Heading("create.tattoo");
+                Marks("tattoo", Looks.Tattoos, look.Tattoo, v => { look.Tattoo = v; Turn(v); Show(); Refresh(); });
+            }
             if (Rb)
             {
-                // a Rocketbox person's skin, hair and eyes are their own, as photographed (the owner's people rule)
+                // a Rocketbox person's skin, hair and eyes are their own, as photographed (the owner's people rule); what life did to
+                // that skin is the player's to say
                 Heading("create.skin");
                 var own = new Label(Strings.Get("create.look_own"));
                 own.AddToClassList("sf-creation__note");
                 _page.Add(own);
+                Scars();
                 return;
             }
             Heading("create.skin");
@@ -463,10 +482,7 @@ namespace SecondFace.Game.UI
                 var eye = id;
                 eyes.Add(Swatch("eyes-" + id, LookView.Colour(rgb), look.Eyes == id, () => { look.Eyes = eye; Show(); Refresh(); }));
             }
-            Heading("create.scar");
-            Marks("scar", Looks.Scars, look.Scar, v => { look.Scar = v; Show(); Refresh(); });
-            Heading("create.tattoo");
-            Marks("tattoo", Looks.Tattoos, look.Tattoo, v => { look.Tattoo = v; Show(); Refresh(); });
+            Scars();
             if (look.Body == "m")
             {
                 Heading("create.beard");

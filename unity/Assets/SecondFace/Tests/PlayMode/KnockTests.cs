@@ -77,6 +77,19 @@ namespace SecondFace.Tests
                     }
                     for (var i = 0; i < 3; i++) yield return null;
                 }
+                // what life did to their skin: a scar and a tattoo in it, and off again (the opening goes on without)
+                BootTests.Press(creation.Root.Q<UnityEngine.UIElements.Button>("tab-look"));
+                for (var i = 0; i < 3; i++) yield return null;
+                BootTests.Press(creation.Content.Q<UnityEngine.UIElements.Button>("tattoo-tally_cheek"));
+                BootTests.Press(creation.Content.Q<UnityEngine.UIElements.Button>("scar-brow_cut"));
+                var marked = creation.Figure.Body.GetComponent<AgedFace>();
+                Assert.That(marked, Is.Not.Null, "the marks are in their skin");
+                Assert.That((marked.Scar, marked.Tattoo), Is.EqualTo(("brow_cut", "tally_cheek")));
+                for (var i = 0; i < 6; i++) yield return null;
+                yield return ScreenshotTests.CaptureWithUi("knock_create_look", 1920, 1080);
+                BootTests.Press(creation.Content.Q<UnityEngine.UIElements.Button>("tattoo-none"));
+                BootTests.Press(creation.Content.Q<UnityEngine.UIElements.Button>("scar-none"));
+                Assert.That(marked.Worn.Any(), Is.False, "and off again");
                 BootTests.Press(creation.Root.Q<UnityEngine.UIElements.Button>("tab-body"));
                 for (var i = 0; i < 6; i++) yield return null;
                 yield return ScreenshotTests.CaptureWithUi("knock_create_body", 1920, 1080);

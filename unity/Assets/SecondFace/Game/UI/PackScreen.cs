@@ -6,6 +6,7 @@ using SecondFace.Core.Npc;
 using SecondFace.Core.State;
 using SecondFace.Core.Stats;
 using SecondFace.Game.People;
+using SecondFace.Game.Play;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -228,7 +229,7 @@ namespace SecondFace.Game.UI
                 _wearKey = key;
                 var look = _m.Look;
                 Figure.Dress(Wear.Of(Inventory, Character, look?.Body ?? _m.Fit, look != null ? PlayerBody.Own(Figure.Wardrobe, look) : null));
-                if (look != null) { Figure.Look(look); Figure.Scale = LookView.Scale(look); }
+                if (look != null) { Figure.Look(look); Figure.Scale = LookView.Scale(look); if (look.Rb != null) AgedFace.Put(Figure.Body, look, 0, TheirAge.Close); }
                 // drawn again once the garments taken off are gone (they go at the frame's end)
                 Root.schedule.Execute(DrawFigure).ExecuteLater(1);
             }

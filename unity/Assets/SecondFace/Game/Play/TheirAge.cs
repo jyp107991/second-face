@@ -11,6 +11,7 @@ namespace SecondFace.Game.Play
     /// it is past forty and nobody past sixty, so of the 56 named women of fifty and more 49 wore a face under forty
     /// (2026-12-23). Whoever is older than the face that stands for them wears it with the years between on it, as the player does in
     /// the pictures of later (<see cref="AgedFace"/>: their own photograph, lined, the hair grey from fifty-five by their age).
+    /// Whoever is written with a scar wears it the same way (43 named people were, and none of it was to be seen).
     /// Only those within <see cref="Near"/> m, one more at a time, and in small textures, for a head seen from the game's camera is some
     /// fifty pixels high: under a megabyte a person. Their picture on a page and a camera brought close get finer ones.
     /// </summary>
@@ -50,14 +51,15 @@ namespace SecondFace.Game.Play
         private void See(Townsperson p, RbPerson face, Vector3 from, ref int room)
         {
             var years = Ageing.YearsOn(p.Def?.Look?.Age, face);
-            if (years == 0) return;
+            var scar = Bodies.ScarOf(p.Def?.Look?.Over);
+            if (years == 0 && scar == null) return;
             var to = p.transform.position - from; to.y = 0f;
             var far = to.magnitude;
             if (!p.TryGetComponent<AgedFace>(out var aged))
             {
                 if (far > Near || room <= 0) return;
                 room--;
-                Put(p.gameObject, face, years, Far);
+                Put(p.gameObject, face, years, scar, Far);
                 return;
             }
             if (far > Away) { Destroy(aged); return; }
@@ -84,22 +86,21 @@ namespace SecondFace.Game.Play
             if (_here == null || _here.Walkabout == null || _here.Walkabout.People?.Rocketbox == null || body == null || !body.TryGetComponent<Townsperson>(out var p)) return;
             var face = _here.FaceOf(p);
             var years = Ageing.YearsOn(p.Def?.Look?.Age, face);
-            if (years == 0) return;
-            if (!body.TryGetComponent<AgedFace>(out var aged)) aged = Put(body, face, years, Close);
+            if (!body.TryGetComponent<AgedFace>(out var aged)) aged = Put(body, face, years, Bodies.ScarOf(p.Def?.Look?.Over), Close);
             if (aged == null) return;
             aged.Redraw(Close);
             _here._pictured[aged] = Time.frameCount + 10;
         }
 
-        /// <summary>Puts a person's years on the body that stands for them (null when they are no older than its face).</summary>
-        public static AgedFace Put(GameObject body, NpcDef who, RbPerson face, int smaller) => Put(body, face, Ageing.YearsOn(who?.Look?.Age, face), smaller);
+        /// <summary>Puts a person's years and their scar on the body that stands for them (null when they are no older than its face and have none).</summary>
+        public static AgedFace Put(GameObject body, NpcDef who, RbPerson face, int smaller) => Put(body, face, Ageing.YearsOn(who?.Look?.Age, face), Bodies.ScarOf(who?.Look?.Over), smaller);
 
-        private static AgedFace Put(GameObject body, RbPerson face, int years, int smaller)
+        private static AgedFace Put(GameObject body, RbPerson face, int years, string scar, int smaller)
         {
-            if (years == 0) return null;
+            if (face == null || years == 0 && scar == null) return null;
             // (the shape goes with the years where the head has the sculptor's shapes)
-            if (face.Face && body.GetComponentInChildren<People.FaceSculpt>() == null) body.AddComponent<People.FaceSculpt>();
-            return AgedFace.Put(body, new PlayerLook { Rb = face.Id, Body = face.Male ? "m" : "f" }, years, smaller);
+            if (years > 0 && face.Face && body.GetComponentInChildren<People.FaceSculpt>() == null) body.AddComponent<People.FaceSculpt>();
+            return AgedFace.Put(body, new PlayerLook { Rb = face.Id, Body = face.Male ? "m" : "f", Scar = scar }, years, smaller);
         }
     }
 }

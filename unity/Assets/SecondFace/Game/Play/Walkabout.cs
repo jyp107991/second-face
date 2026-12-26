@@ -388,7 +388,7 @@ namespace SecondFace.Game.Play
             WorldOrigin.Keeper.Ensure();
             WorldOrigin.Keeper.Leader = Walker.transform;   // (the box is kept about the walker)
             _down = ticket;
-            if (body != null) PlayerBody.Apply(Walker.gameObject, Game.Pc);
+            if (body != null) { PlayerBody.Apply(Walker.gameObject, Game.Pc); AgedFace.Put(Walker.gameObject, pcLook, 0, TheirAge.Close); }   // (their scar and tattoo)
             if (Nav == null) Nav = gameObject.AddComponent<WorldNav>();
             Nav.Streamer = Stage.Streamer;
             Nav.Target = Walker.transform;

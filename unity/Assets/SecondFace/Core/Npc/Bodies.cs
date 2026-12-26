@@ -512,11 +512,7 @@ namespace SecondFace.Core.Npc
                     }
                 }
             }
-            if (over["scars"] is Newtonsoft.Json.Linq.JArray scars && scars.Count > 0)
-                look.Scar = scars[0].ToString() switch
-                {
-                    "eye_scar" => "eye_line", "burn_left" => "burn_cheek", "burn_right" => "burn_jaw", var v => Array.IndexOf(Looks.Scars, v) >= 0 ? v : look.Scar,
-                };
+            look.Scar = ScarOf(over) ?? look.Scar;
             if (over["facialHair"] != null)
             {
                 var f = over["facialHair"].ToString();
@@ -533,6 +529,13 @@ namespace SecondFace.Core.Npc
             }
             return look;
         }
+
+        /// <summary>The scar a person is written with (<see cref="Looks.Scars"/>; the first of several), or null.</summary>
+        public static string ScarOf(Newtonsoft.Json.Linq.JObject over) =>
+            over?["scars"] is not Newtonsoft.Json.Linq.JArray { Count: > 0 } scars ? null : scars[0].ToString() switch
+            {
+                "eye_scar" => "eye_line", "burn_left" => "burn_cheek", "burn_right" => "burn_jaw", var v => Array.IndexOf(Looks.Scars, v) >= 0 ? v : null,
+            };
 
         /// <summary>One of our hair forms for a web game's hair style (the grooming rule: never a styled cut).</summary>
         public static string HairOf(string style)

@@ -447,10 +447,9 @@ namespace SecondFace.Game.Play
             go.name = "picture_pc";
             var anim = go.GetComponentInChildren<Animator>();
             if (anim != null) Walker.Animate(anim, assets.Locomotion, male);
-            if (body != null) PlayerBody.Apply(go, pc);
+            if (body != null) { PlayerBody.Apply(go, pc); AgedFace.Put(go, look, years); }
             if (body != null && years > 0)
             {
-                AgedFace.Put(go, look, years);
                 if (look?.Rb != null)
                 {
                     var worn = Epilogue.Worn(years);

@@ -6,7 +6,8 @@ using UnityEngine;
 namespace SecondFace.Game.Play
 {
     /// <summary>
-    /// A Rocketbox body shown some years older (the pictures of the player later in life): their own face, never another's.
+    /// A Rocketbox body with its years and its marks: shown some years older (the pictures of the player later in life; whoever is older
+    /// than their face), and wearing the scar and the tattoo it has (<see cref="FaceMarks"/>): their own face, never another's.
     /// The shape goes towards the old one inside the sculptor's limits, and their own photographed textures are drawn once more
     /// with the years on them (Resources AgedFace.shader: the older face's lines, and the hair gone grey by their real age,
     /// Core <see cref="Ageing"/>) into textures this body alone wears, by a property block on its head's and its hair's
@@ -20,11 +21,16 @@ namespace SecondFace.Game.Play
         private static readonly int BaseMap = Shader.PropertyToID("_BaseMap"), BumpMap = Shader.PropertyToID("_BumpMap");
         private static readonly int LinesId = Shader.PropertyToID("_Lines"), HairId = Shader.PropertyToID("_Hair"), FrameId = Shader.PropertyToID("_Frame"), TintId = Shader.PropertyToID("_Tint");
         private static readonly int SkinId = Shader.PropertyToID("_Skin"), WhiteId = Shader.PropertyToID("_White"), LodId = Shader.PropertyToID("_Lod"), HairLumId = Shader.PropertyToID("_HairLum");
+        private static readonly int ScarId = Shader.PropertyToID("_Scar"), ScarAtId = Shader.PropertyToID("_ScarAt"), ScarBareId = Shader.PropertyToID("_ScarBare");
+        private static readonly int InkId = Shader.PropertyToID("_Ink"), InkAtId = Shader.PropertyToID("_InkAt");
         private const int Colour = 0, Normal = 1, Cards = 2;
 
         /// <summary>Whose face it is, and the years on it.</summary>
         public string Head { get; private set; }
         public int Years { get; private set; }
+        /// <summary>The scar and the tattoo drawn into the skin (<see cref="Looks.Scars"/>, <see cref="Looks.Tattoos"/>; null: none).</summary>
+        public string Scar { get; private set; }
+        public string Tattoo { get; private set; }
         /// <summary>How often the photographs' side is halved for the textures drawn (0: as they are). A head seen from the game's
         /// camera is some fifty pixels high.</summary>
         public int Smaller { get; private set; }
@@ -35,26 +41,53 @@ namespace SecondFace.Game.Play
         private readonly List<(Texture From, RenderTexture To, int Pass)> _made = new();
 
         /// <summary>Ages a body that already wears a look (<see cref="PlayerBody.Apply"/>). Null when it is not one of the library's:
-        /// an older base has no photograph to draw on, and takes its skin's own years and the same greying.</summary>
+        /// an older base has no photograph to draw on, and takes its skin's own years and the same greying. With no years it wears the
+        /// look's scar and tattoo alone, and with neither it is as photographed (what it wore of either comes off).</summary>
         public static AgedFace Put(GameObject body, PlayerLook look, int years, int smaller = 0)
         {
-            if (body == null || years <= 0) return null;
+            if (body == null) return null;
+            years = Mathf.Max(0, years);
+            body.TryGetComponent<AgedFace>(out var a);
+            if (years == 0 && !FaceMarks.Any(look)) { if (a != null) a.Off(); return null; }
             var face = body.GetComponentInChildren<FaceSculpt>();
             var person = RbPeople.Of(look?.Rb);
             if (person == null)
             {
-                if (face == null) return null;
+                if (face == null || years == 0) return null;
                 var grey = (float)Ageing.Grey(Ageing.MadeAt + years);
                 face.SkinAge = Mathf.Max(face.SkinAge, (float)Ageing.Shape(years));
                 face.HairGrey = Mathf.Max(face.HairGrey, grey); face.BeardGrey = Mathf.Max(face.BeardGrey, grey);
                 face.Apply();
                 return null;
             }
-            if (face != null) { face.Aged = (float)Ageing.Old(person.Id, years); face.Set(Ageing.Face(person.Id, look.Face, years)); }
-            if (!body.TryGetComponent<AgedFace>(out var a)) a = body.AddComponent<AgedFace>();
-            a.Head = person.Id; a.Years = years; a.Smaller = Mathf.Max(0, smaller);
+            if (face != null && years > 0) { face.Aged = (float)Ageing.Old(person.Id, years); face.Set(Ageing.Face(person.Id, look.Face, years)); }
+            if (a == null) a = body.AddComponent<AgedFace>();
+            var (scar, tattoo) = (FaceMarks.Known(look.Scar) ? look.Scar : null, FaceMarks.Known(look.Tattoo) ? look.Tattoo : null);
+            smaller = Mathf.Max(0, smaller);
+            // (drawn already, and only put on again: creation shows the figure anew at every touch)
+            if (a._made.Count > 0 && (a.Head, a.Years, a.Smaller, a.Scar, a.Tattoo) == (person.Id, years, smaller, scar, tattoo)) { a.Paint(a.Made); return a; }
+            (a.Head, a.Years, a.Smaller, a.Scar, a.Tattoo) = (person.Id, years, smaller, scar, tattoo);
             a.Wear(person);
             return a;
+        }
+
+        /// <summary>Their own photograph again, at once.</summary>
+        private void Off()
+        {
+            Bare();
+            (Head, Years, Scar, Tattoo) = (null, 0, null, null);
+        }
+
+        private void Bare()
+        {
+            if (_made.Count > 0) Paint((from, _) => from);
+            Release();
+        }
+
+        private Texture Made(Texture from, int pass)
+        {
+            foreach (var m in _made) if (m.From == from) return m.To;
+            return null;
         }
 
         /// <summary>The same face in textures of another size.</summary>
@@ -68,7 +101,7 @@ namespace SecondFace.Game.Play
 
         private void Wear(RbPerson person)
         {
-            Release();
+            Bare();   // (what is not drawn this time is the photograph again)
             var shader = Resources.Load<Shader>("AgedFace");
             if (shader == null || !shader.isSupported) return;   // (the shape alone, on their own textures)
             var by = new Dictionary<Texture, RenderTexture>();
@@ -104,7 +137,7 @@ namespace SecondFace.Game.Play
 
         private RenderTexture Make(Dictionary<Texture, RenderTexture> by, Texture from, int pass)
         {
-            if (from == null) return null;
+            if (from == null || Years == 0 && (pass == Cards || pass == Normal && Scar == null)) return null;   // (nothing to draw there)
             if (by.TryGetValue(from, out var had)) return had;
             var rt = new RenderTexture(Mathf.Max(32, from.width >> Smaller), Mathf.Max(32, from.height >> Smaller), 0, RenderTextureFormat.ARGB32, pass == Normal ? RenderTextureReadWrite.Linear : RenderTextureReadWrite.sRGB)
             {
@@ -118,16 +151,21 @@ namespace SecondFace.Game.Play
         private void Draw(RbPerson person, Shader shader)
         {
             if (_made.Count == 0) return;
-            var lines = Resources.Load<Texture2D>(person.Male ? "Ageing/lines_m" : "Ageing/lines_f");
+            var lines = Years > 0 ? Resources.Load<Texture2D>(person.Male ? "Ageing/lines_m" : "Ageing/lines_f") : null;
             var hair = Resources.Load<Texture2D>("Ageing/" + person.Id);
             var (head, cards) = AgeingData.HairOf(person.Id);
             var tint = AgeingData.Tint(person.Male);
             var mat = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
-            mat.SetTexture(LinesId, lines); mat.SetTexture(HairId, hair != null ? hair : Texture2D.blackTexture);
+            if (lines != null) mat.SetTexture(LinesId, lines);
+            mat.SetTexture(HairId, hair != null ? hair : Texture2D.blackTexture);
             mat.SetVector(FrameId, new Vector4(AgeingData.Frame.X, AgeingData.Frame.Y, AgeingData.Frame.W, AgeingData.Frame.H));
             mat.SetVector(TintId, new Vector4(tint.R, tint.G, tint.B, 0f));
             mat.SetFloat(SkinId, lines != null ? (float)Ageing.Skin(person.People, person.Age, person.Age + Years) : 0f);
             mat.SetFloat(WhiteId, (float)Ageing.Greyed(person.Age, person.Age + Years));
+            var scar = FaceMarks.Map(Scar, out var scarAt, out var bare);
+            var ink = FaceMarks.Map(Tattoo, out var inkAt, out _);
+            if (scar != null) { mat.SetTexture(ScarId, scar); mat.SetVector(ScarAtId, scarAt); mat.SetFloat(ScarBareId, bare); }
+            if (ink != null) { mat.SetTexture(InkId, ink); mat.SetVector(InkAtId, inkAt); }
             var active = RenderTexture.active;
             foreach (var (from, to, pass) in _made)
             {
@@ -138,6 +176,8 @@ namespace SecondFace.Game.Play
             }
             RenderTexture.active = active;
             Destroy(mat);
+            if (scar != null) Resources.UnloadAsset(scar);
+            if (ink != null) Resources.UnloadAsset(ink);
             if (lines != null) Resources.UnloadAsset(lines);   // (the hair's mask stays: the head's own material wears it)
         }
 
@@ -155,10 +195,6 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>Their own photograph again (the body lives on when only the years are taken off it).</summary>
-        private void OnDestroy()
-        {
-            if (_made.Count > 0) Paint((from, _) => from);
-            Release();
-        }
+        private void OnDestroy() => Bare();
     }
 }

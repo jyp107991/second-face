@@ -3,7 +3,8 @@
 // added, and the hair, brows and beard gone white strand by strand, the lighter strands first, their own light and dark
 // kept. The lines are one small map for each sex, in the layout every Rocketbox head shares: R the logarithm of their light and dark,
 // G and B the slopes of their relief, all about the middle; it covers the face alone (_Frame). Never a skin of its own:
-// everything drawn is a photograph of the library's. The hair is told by a mask for each head (R the head's, G the cut-out cards').
+// everything drawn is a photograph of the library's. A scar or a tattoo they chose or are written with is laid in with the years,
+// under them (Game FaceMarks: its map, its place in the layout). The hair is told by a mask for each head (R the head's, G the cut-out cards').
 Shader "Hidden/SecondFace/Aged Face"
 {
     Properties
@@ -11,6 +12,8 @@ Shader "Hidden/SecondFace/Aged Face"
         _MainTex ("The person's own texture", 2D) = "white" {}
         [NoScaleOffset] _Lines ("The years' lines (linear)", 2D) = "gray" {}
         [NoScaleOffset] _Hair ("Where the hair is (linear)", 2D) = "black" {}
+        [NoScaleOffset] _Scar ("A scar: lighter or darker, its slopes, how much is scar (linear)", 2D) = "black" {}
+        [NoScaleOffset] _Ink ("A tattoo's ink (linear)", 2D) = "black" {}
     }
     SubShader
     {
@@ -20,6 +23,9 @@ Shader "Hidden/SecondFace/Aged Face"
         #include "UnityCG.cginc"
         #pragma target 3.0
         sampler2D _MainTex, _Lines, _Hair;
+        sampler2D _Scar, _Ink;
+        float4 _ScarAt, _InkAt;         // each one's place in the layout: its corner and its size (no size: none)
+        float _ScarBare;                // how far up the face the bare skin is that shows where the scar parts a brow
         float4 _Frame;                  // the lines' place in the layout: its corner and its size
         float4 _Tint;                   // the colour the lines take
         float _Skin, _White, _HairLum;  // how much of the lines; the share gone white; the hair's own middle luminance (linear)
@@ -30,6 +36,26 @@ Shader "Hidden/SecondFace/Aged Face"
             float2 p = (uv - _Frame.xy) / _Frame.zw;
             float3 l = tex2Dlod(_Lines, float4(saturate(p), 0, 0)).rgb - 128.0 / 255.0;
             return all(p > 0) && all(p < 1) ? l * _Skin : 0;
+        }
+
+        static const float4 Plain = float4(128, 128, 128, 0) / 255.0;   // no scar
+        float4 Mark(sampler2D map, float4 at, float2 uv, float4 none)
+        {
+            float2 p = (uv - at.xy) / max(at.zw, 1e-5);
+            float4 m = tex2D(map, saturate(p));
+            return at.z > 0 && all(p > 0) && all(p < 1) ? m : none;
+        }
+
+        // healed skin: paler and a little pinker than their own, no hair in it; old ink: blue-black, sunk into the skin, under the hair
+        float3 Marked(float3 c, float2 uv, float hair)
+        {
+            float ink = Mark(_Ink, _InkAt, uv, 0).r;
+            c = lerp(c, c * float3(0.20, 0.27, 0.33) + float3(0.004, 0.006, 0.009), ink * (1.0 - hair) * 0.86);
+            float4 s = Mark(_Scar, _ScarAt, uv, Plain);
+            c = lerp(c, tex2Dlod(_MainTex, float4(uv + float2(0, _ScarBare), 0, _Lod)).rgb, s.a * hair);
+            c *= exp((s.r - Plain.r) * 2.0);
+            float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
+            return lerp(c, c * float3(1.12, 1.03, 1.05) + lum * float3(0.12, 0.05, 0.065), s.a);
         }
 
         float3 Whitened(float3 c, float hair)
@@ -53,6 +79,7 @@ Shader "Hidden/SecondFace/Aged Face"
             {
                 float4 c = tex2Dlod(_MainTex, float4(i.uv, 0, _Lod));
                 float hair = tex2Dlod(_Hair, float4(i.uv, 0, 0)).r;
+                c.rgb = Marked(c.rgb, i.uv, hair);
                 c.rgb *= exp(Lines(i.uv).r * _Tint.rgb * (1.0 - hair));
                 return float4(Whitened(c.rgb, hair), c.a);
             }
@@ -79,7 +106,7 @@ Shader "Hidden/SecondFace/Aged Face"
                 p.a *= p.r; n.xy = p.ag * 2.0 - 1.0; n.z = sqrt(max(1e-4, 1.0 - saturate(dot(n.xy, n.xy))));
                 #endif
                 float hair = tex2Dlod(_Hair, float4(i.uv, 0, 0)).r;
-                float2 s = n.xy / max(n.z, 0.15) + Lines(i.uv).gb * (1.0 - hair);
+                float2 s = n.xy / max(n.z, 0.15) + Lines(i.uv).gb * (1.0 - hair) + (Mark(_Scar, _ScarAt, i.uv, Plain).gb - Plain.gb) * 2.0;
                 n = normalize(float3(s, 1.0)) * 0.5 + 0.5;
                 #if defined(UNITY_ASTC_NORMALMAP_ENCODING)
                 return n.yyyx;

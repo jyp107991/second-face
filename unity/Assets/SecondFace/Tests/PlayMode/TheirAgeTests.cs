@@ -56,7 +56,7 @@ namespace SecondFace.Tests
             }
             Debug.Log($"TheirAgeTests: {older.Count} people, {bytes / 1048576.0:0.0} MB of textures: " + string.Join(", ", older.Select(r => $"{r.Id} {r.Def.Look.Age}={r.Rb.Id} {r.Rb.Age}")));
             // nobody else is touched
-            foreach (var r in walk.People.ResidentsOf(Place).Where(r => r.Person != null && Ageing.YearsOn(r.Def.Look?.Age, r.Rb) == 0)) Assert.That(r.Person.GetComponent<AgedFace>(), Is.Null, r.Id);
+            foreach (var r in walk.People.ResidentsOf(Place).Where(r => r.Person != null && Ageing.YearsOn(r.Def.Look?.Age, r.Rb) == 0 && Bodies.ScarOf(r.Def.Look?.Over) == null)) Assert.That(r.Person.GetComponent<AgedFace>(), Is.Null, r.Id);
             yield return ScreenshotTests.CaptureWithUi("their_age_square", 1920, 1080);
 
             // each face as the library has it, as the world shows it, and as a page's picture has it
