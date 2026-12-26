@@ -125,6 +125,7 @@ namespace SecondFace.Game
             // the fight's bodies: captured motion and weapons in hands (COMBAT.md A1–A8) where the set is built
             Fighting.CombatViews.Install(World != null ? World.Combat : null);
             if (UI != null) UI.BackUnhandled += () => { if (Walkabout != null && Walkabout.Walker != null && Tour == null) OpenPause(); };
+            FrameCosts.Ensure();
             var overlay = DebugOverlay.Ensure();
             Step("the saves and settings");
             if (World == null) yield break;
