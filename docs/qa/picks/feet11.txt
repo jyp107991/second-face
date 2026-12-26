@@ -33,10 +33,13 @@ read 2026-12-26 20:20Z, before the numbers). Rule 5 HOLDS for D and for DSR.
  three pictures. Each foot steps once each way; none jumps.
  Not this pick's: Female_Adult_15's right hand changes from one side of her knee to the other while she crouches, in all three (V75, way pick 1).
 
-THE WOMEN, 16 of 25, read on 2026-12-26 20:59Z (runs 52000432860, 52000047031; the last nine still running and not able to change it):
- rule 1: of the F4 cells failing in cover_up D closes 17 of 36: FAILS (75 in 100 needed, and the last nine women have too few). Rules 2, 3 and 4 hold for DSR: cover and crouch:rifle 39 of 39 closed, feet and knees 59 closed and
- none opened, 3 others opened.
+THE WOMEN, all 25, read on 2026-12-26 21:01Z (runs 52000432860, 52000047031, 51999651111):
+ rule 1: of the F4 cells failing in cover_up D closes 21 of 46: FAILS (3 in 4 needed; one more cell, which A and its repeat differ on, is left out).
+ rule 2: of the F4 cells failing in cover and crouch:rifle DSR closes 63 of 63 (D alone 1). Rule 3: 87 closed, none opened. Rule 4: 5 opened, the most allowed. All three hold for DSR.
 D, AND WITH IT DSR, IS OUT ON THE WOMEN by rule 1.
-What it missed (19 cells of eight women, all with a pistol, a club or a rifle, none with a blade or bare hands), read in the frames recorded for pick 10 (run down1, Female_Adult_15): D is decided where the feet's carries are decided
-(`Fighter.Carries`), which waits until both feet are on the ground. With a pistol her left foot sets off for its step on the very frame the crossfade out of the way up begins, so nothing was decided until it had landed, 16 frames
-later, and by then the crossfade had turned the right foot, the one she stands on, 40 degrees on the floor at 150 degrees a second. With bare hands neither foot steps by itself there, and D had its say in time.
+What it missed: 25 cells of twelve women, all with a pistol, a club or a rifle, none with a blade or bare hands. In 22 of them D reads the same as A to the last figure: it never acted. D is decided where the feet's carries are
+decided (`Fighter.Carries`), which waits until both feet are on the ground; with those three stances the left foot sets off for its step on the very frame the crossfade out of the way up begins (seen in the frames of all four women
+recorded for pick 10, run down1), so nothing was decided until it had landed 16 frames later, when the crossfade was over and had turned the standing foot 40 degrees on the floor.
+That is not the whole of it. (Corrected: the first version of this paragraph, 21:00Z, gave the turn as the cause of all of them, from one woman's frames; the counts say otherwise.) The gate reads the lowest point of the ball of the
+foot, and how fast a turn sweeps that depends on the shoe. On Business_Female_04 and rel_FA10k the turn shows (15 of 255 frames over the limit, none faster than 15 cm/s). On Female_Adult_11, 13 and 15 and on Medical_Female_01 five
+frames of 245 are over it, up to 25 cm/s, one frame too many: the edges of a step, not a turn. No rule about a standing foot's heading will close those.

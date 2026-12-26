@@ -233,6 +233,8 @@ namespace SecondFace.Game.Fighting
         public static bool PickThrown;
         /// <summary>TEMP feet pick 11 (2026-12-26): D, a foot on the ground keeps its heading (<see cref="Heading"/>) through the crossfade into a crouch and out of one, until it steps.</summary>
         public static bool PickDuck;
+        /// <summary>TEMP feet pick 14, never to land: D decided on the first frame of the crossfade, whatever the feet are doing then.</summary>
+        public static bool PickDuckNow;
         /// <summary>TEMP feet pick 8 (2026-12-26): R, <see cref="KneeRoom"/>.</summary>
         public static bool PickRoom;
         /// <summary>TEMP feet pick 11: R for the women alone (it is their way down that is entered later).</summary>
@@ -295,7 +297,7 @@ namespace SecondFace.Game.Fighting
         // (P1b) when a foot was first predicted to leave its reach (Now; -1: none) and whether its step has been taken since
         private float _leaveSince = -1f; private bool _leaveDone;
         // (K1 b (2)) the full layer's crossfade the feet were last carried for
-        private int _carriedFor;
+        private int _carriedFor, _duckedFor;   // (TEMP feet pick 14: _duckedFor)
         private Vector3 _drawnAnkL, _drawnAnkR, _drawnBallL, _drawnBallR;   // (the ball: Hold)
         private int _drawnAt = -1;
 
@@ -2637,12 +2639,22 @@ namespace SecondFace.Game.Fighting
         /// reach (with both so left, the one left further out of it); with neither, the farther as before.</summary>
         private void Carries(float k)
         {
-            if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; return; }
+            if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; _duckedFor = 0; return; }
             var next = _a.GetNextAnimatorStateInfo(_full);
             if (next.fullPathHash == _carriedFor) return;
             if (!Names.TryGetValue(next.shortNameHash, out var name)) { _carriedFor = next.fullPathHash; return; }
             var s = CombatMotion.State(name);
             if (s == null || !Pins(s.Gate) || Set == null || _skel == null) { _carriedFor = next.fullPathHash; return; }
+            // (E, feet pick 14) D's rule, on the crossfade's first frame: a foot already stepping then turns in the air with that step, and the other, the one stood on, keeps its heading meanwhile
+            if (PickDuckNow && _duckedFor != next.fullPathHash)
+            {
+                _duckedFor = next.fullPathHash;
+                if (Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var from) && (s.Gate == "crouch") != (CombatMotion.State(from)?.Gate == "crouch"))
+                {
+                    if (_fl.Pinned && !_fl.Keep) { _fl.Keep = true; _fl.HaveHead = false; }
+                    if (_fr.Pinned && !_fr.Keep) { _fr.Keep = true; _fr.HaveHead = false; }
+                }
+            }
             // (item 1) decided on the first frame both feet are down and held (never both off the ground, K1 b (1)); until then asked again
             var ground = _fl.Pinned && !_fl.Stepping && _fr.Pinned && !_fr.Stepping;
             if (!ground) return;
@@ -2685,7 +2697,7 @@ namespace SecondFace.Game.Fighting
             // the crossfade's blend of two stances and slid its ball (F4: Medical_Female_01's left foot, 42 cm/s), which no foot on the ground does. Only
             // these two, not every held foot of the fight: that costs a new failing F4 in the yield, which this rule does not
             // touch (combat:yield:unarmed, Male_Adult_20, cap_Military_Male_02n and _03n, cap_Police_Male_01n: worst 52.6 cm/s to 88-93, the foot pick)
-            if (leftFirst != takes) { leftFirst = takes; _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
+            if (leftFirst != takes) { leftFirst = takes; if (!PickDuckNow || !_fl.Keep) _fl.HaveHead = false; if (!PickDuckNow || !_fr.Keep) _fr.HaveHead = false; _fl.Keep = _fr.Keep = true; }
             // (settled) nor does the standing foot turn on the floor as the crossfade brings in a stance whose feet have their last heading at once
             if (PickSettle && Settles.ContainsKey(s.ClipFor(Female) ?? "")) { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             // (N, feet pick 9) nor the foot a throw leaves her standing on: its heading is 45 degrees and more from the guard's, and the crossfade back turned it there on the
