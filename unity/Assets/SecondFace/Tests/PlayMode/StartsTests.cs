@@ -108,9 +108,7 @@ namespace SecondFace.Tests
                 Walkabout.StartAt = "shale";
                 float t0 = Time.realtimeSinceStartup, at = t0, longest = 0f; var where = "";
                 void Tick(string step) { onlooker.Beat(step); var now = Time.realtimeSinceStartup; if (now - at > longest) { longest = now - at; where = step; } at = now; }
-                SceneManager.LoadScene("Boot");
-                yield return null; Tick("the scene");
-                var boot = Object.FindAnyObjectByType<Bootstrap>();
+                Bootstrap boot = null; yield return BootTests.Open(b => boot = b); Tick("the scene");
                 while (Time.realtimeSinceStartup - t0 < 900f && boot.Title == null) { yield return null; Tick("to the title"); }
                 Assert.That(boot.Title, Is.Not.Null, "the title");
                 for (var i = 0; i < 2; i++) { yield return null; Tick("the title"); }

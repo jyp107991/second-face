@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
@@ -118,6 +119,23 @@ namespace SecondFace.Tests
             b.SendEvent(e);
         }
 
+        /// <summary>Loads the Boot scene and gives its own Bootstrap, never one the test before left standing: a frame after the load the old one
+        /// could still be found, its title long gone, and a test waited two minutes for it (PutAwayTests after PortraitTests, 2026-12-26).</summary>
+        internal static IEnumerator Open(System.Action<Bootstrap> got)
+        {
+            var before = new HashSet<Bootstrap>(Object.FindObjectsByType<Bootstrap>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+            SceneManager.LoadScene("Boot");
+            Bootstrap boot = null; var t0 = Time.realtimeSinceStartup;
+            do
+            {
+                yield return null;
+                foreach (var b in Object.FindObjectsByType<Bootstrap>(FindObjectsSortMode.None)) if (!before.Contains(b)) boot = b;
+            }
+            while (boot == null && Time.realtimeSinceStartup - t0 < 60f);
+            Assert.That(boot, Is.Not.Null, "the Boot scene's Bootstrap");
+            got(boot);
+        }
+
         /// <summary>Loads the Boot scene, goes from the title through a new game (an origin, a name, begin: P5.3j) and
         /// waits until the walker stands on the NavMesh.</summary>
         internal static IEnumerator Boot(System.Action<Bootstrap> done)
@@ -126,9 +144,7 @@ namespace SecondFace.Tests
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             // these tests walk the town: their new game begins at Shale, not the opening's home (KnockTests)
             SecondFace.Game.Play.Walkabout.StartAt = "shale";
-            SceneManager.LoadScene("Boot");
-            yield return null;
-            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            Bootstrap boot = null; yield return Open(b => boot = b);
             Assert.That(boot, Is.Not.Null, "the Boot scene's Bootstrap");
             Assert.That(boot.World, Is.Not.Null, "the Boot scene holds the world assets (Second Face/Wire the Boot scene)");
             Assert.That(boot.World.Complete, Is.True, "every world asset is named");
@@ -165,9 +181,7 @@ namespace SecondFace.Tests
             if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             SecondFace.Game.Play.Walkabout.StartAt = SecondFace.Game.Play.Walkabout.StartPlace;
-            SceneManager.LoadScene("Boot");
-            yield return null;
-            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            Bootstrap boot = null; yield return Open(b => boot = b);
             var t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 120f && boot.Title == null) yield return null;
             Assert.That(boot.Title, Is.Not.Null, "the title opened once the content was in");
@@ -878,6 +892,13 @@ namespace SecondFace.Tests
                 var dyed = p.GetComponentsInChildren<Renderer>().Any(r => r.sharedMaterials.Any(m => m != null && m.HasProperty("_DyeOn") && m.GetFloat("_DyeOn") > 0.5f));
                 Assert.That((w != null && (w.Wearing.ContainsKey("full") || w.Wearing.ContainsKey("top"))) || dyed, Is.True, $"{p.Id}: dressed");
             }
+            // nobody stands in somebody else, nor in the walker, who was on the plaza's spot before them
+            var about = town.People.Where(p => p != null && !p.Inside && p.gameObject.activeInHierarchy).Select(p => (p.Id, At: p.transform.position))
+                .Append(("the walker", walk.Walker.transform.position)).ToList();
+            var into = (from a in Enumerable.Range(0, about.Count) from b in Enumerable.Range(a + 1, about.Count - a - 1)
+                let d = new Vector2(about[a].Item2.x - about[b].Item2.x, about[a].Item2.z - about[b].Item2.z).magnitude where d < 0.35f
+                select $"{about[a].Item1} and {about[b].Item1} {d:0.00} m").ToList();
+            Assert.That(into, Is.Empty, "in one another: " + string.Join("; ", into));
             // a look over the plaza
             walk.Rig.Follow(walk.Walker.transform);
             walk.Rig.View(30f, 50f, 16f);

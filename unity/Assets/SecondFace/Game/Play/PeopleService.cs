@@ -123,7 +123,7 @@ namespace SecondFace.Game.Play
             var main = World != null && World.Layout.Places.TryGetValue(id, out var info) && !string.IsNullOrEmpty(info.Map) ? info.Map : id;
             var folk = WorldOrigin.Contain(new GameObject("people_" + id)).AddComponent<Townsfolk>();
             folk.transform.SetParent(transform, false);
-            folk.Clock = Clock;
+            folk.Clock = Clock; folk.Focus = () => Focus;
             folk.Bind(place, main);
             var town = new Group { Id = id, Place = place, Folk = folk };
             Fill(town, place, main);
@@ -206,21 +206,28 @@ namespace SecondFace.Game.Play
         {
             var built = Rocketbox.Ids();
             var used = new HashSet<string>(town.Residents.Where(r => r.Rb != null).Select(r => r.Rb.Id));
+            var mine = new HashSet<string>(town.Residents.Select(r => r.Map).Distinct().SelectMany(m => m?.Npcs ?? new List<NpcPlacement>()).Where(n => n.Def != null)
+                .Select(n => Registry.Npcs.TryGetValue(n.Def, out var d) ? RbPeople.Named(d, Routine.Male(d.Look))?.Id : null).Where(x => x != null));
             foreach (var r in town.Residents.Where(r => r.Rb == null).OrderBy(r => Registry.Npcs.ContainsKey(r.Def.Id) ? 0 : 1))
             {
                 var named = Registry.Npcs.ContainsKey(r.Def.Id);
+                // somebody the map places twice (at the hatch by day, come out with a blanket by night) is one person: the same body in the same
+                // clothes. The second of them was given another's body, and dyes of their own: blonde by night (played 2026-12-26)
+                if (named && town.Residents.Find(o => o != r && o.Rb != null && o.Def.Id == r.Def.Id) is { } same) { r.Rb = same.Rb; r.Dyes = same.Dyes; continue; }
                 var p = named ? RbPeople.Named(r.Def, r.Male) : null;
                 if (p == null || used.Contains(p.Id) || !built.Contains(p.Id))
                 {
                     var avoid = new HashSet<string>(used);
+                    // (nor a body of one of the place's named who may come in later: they would be given another's)
+                    if (!named) avoid.UnionWith(mine);
                     foreach (var q in RbPeople.All) if (!built.Contains(q.Id)) avoid.Add(q.Id);
                     p = RbPeople.Pick(r.Id, r.Male, r.Def.Look?.Age ?? 35.0, r.Def.Role, r.Def.Look?.Ancestry, avoid);
-                    if (p != null && avoid.Contains(p.Id)) p = null;
+                    if (p != null && avoid.Contains(p.Id) && (named || used.Contains(p.Id) || !built.Contains(p.Id))) p = null;
                 }
                 if (p == null) continue;
                 used.Add(p.Id);
                 r.Rb = p;
-                r.Dyes = RbPeople.DyesFor(p, r.Id, r.Def.Role, r.Def.Faction);
+                r.Dyes = RbPeople.DyesFor(p, r.Def.Id, r.Def.Role, r.Def.Faction);
             }
         }
 

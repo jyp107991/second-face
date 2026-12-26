@@ -389,7 +389,8 @@ namespace SecondFace.Tests
                 yield return new WaitForSecondsRealtime(1f);
                 Assert.That(hud.NoteText, Is.EqualTo("Behind the page."), $"{width}: nobody has seen it yet");
                 page.Close();
-                yield return new WaitForSecondsRealtime(1.2f);
+                // (its time is counted a tick at a time, and a machine that draws two frames a second ticks twice a second)
+                for (var until = Time.realtimeSinceStartup + 10f; hud.NoteText != null && Time.realtimeSinceStartup < until;) yield return null;
                 Assert.That(hud.NoteText, Is.Null, $"{width}: read");
                 var first = card.Showing;
                 // nothing counts while a page is up; read, it goes on by itself

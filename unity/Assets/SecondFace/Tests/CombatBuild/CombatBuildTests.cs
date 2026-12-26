@@ -345,7 +345,7 @@ namespace SecondFace.Tests
 
         /// <summary>The sits' turns (CombatSet.Seats, SeatTurn) are baked from the base layer's seated states (the people's
         /// controller's states tagged "sit") on every body skeleton there is, from the clips as committed: the stamp matches,
-        /// each sit has a turn for each skeleton with ordered keys over the whole clip, and one baked again equals the stored.</summary>
+        /// each sit has a turn for each skeleton with ordered keys over the whole clip, and one baked again plays as the stored does.</summary>
         [Test]
         public void TheSeatsTurnsAreBakedFromTheSitsAndSkeletonsThereAre()
         {
@@ -368,10 +368,17 @@ namespace SecondFace.Tests
                     if (tu == null || tu.Keys < 2 || fl.Length != tu.Keys * CombatSet.ClipTurn.Stride) { wrong.Add($"{state}: no turn for skeleton {k}"); continue; }
                     var times = Enumerable.Range(0, tu.Keys).Select(i => fl[i * CombatSet.ClipTurn.Stride]).ToArray();
                     if (times[0] != 0f || times[^1] != 1f || times.Zip(times.Skip(1), (a, b) => b > a).Any(x => !x)) wrong.Add($"{state} on {k}: its keys' times");
-                    var again = CombatAnimatorBuild.BakeTurnAt(path, clip, k, v.Prefab, out _, out _, out _, out _, out _).Floats();
-                    if (again.Length != fl.Length) { wrong.Add($"{state} on {k}: baked again {again.Length} floats, stored {fl.Length}"); continue; }
-                    var off = again.Zip(fl, (a, b) => Mathf.Abs(a - b)).Max();
-                    if (off > 1e-4f) wrong.Add($"{state} on {k}: baked again differs by up to {off}");
+                    // (as played, not key by key: the bake thins its keys to within TurnTolDeg and TurnTolM of the take's samples, and which keys
+                    // it keeps turns on a last bit another processor rounds the other way; two bakes of one take are within twice that of each other)
+                    var again = CombatAnimatorBuild.BakeTurnAt(path, clip, k, v.Prefab, out _, out _, out _, out _, out _);
+                    float deg = 0f, m = 0f;
+                    for (var i = 0; i <= 2000; i++)
+                    {
+                        tu.At(i / 2000f, out var h0, out var l0, out var r0, out var s0); again.At(i / 2000f, out var h1, out var l1, out var r1, out var s1);
+                        deg = Mathf.Max(deg, Mathf.Max(Quaternion.Angle(h0, h1), Mathf.Max(Quaternion.Angle(l0, l1), Quaternion.Angle(r0, r1)))); m = Mathf.Max(m, (s0 - s1).magnitude);
+                    }
+                    // (Quaternion.Angle, which the thinning reads too, says 0 of anything under 0.162 deg: 2 acos(1 - 1e-6))
+                    if (deg > 2f * Mathf.Max(CombatAnimatorBuild.TurnTolDeg, 0.1621f) || m > 2f * CombatAnimatorBuild.TurnTolM) wrong.Add($"{state} on {k}: baked again it plays up to {deg:0.000} deg and {m * 1000f:0.00} mm off the stored");
                 }
             }
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));

@@ -11,19 +11,29 @@
     },
     {
       "key": "C1 combat:rise",
-      "before": 2,
+      "before": 4,
       "after": 4,
       "cause": "unknown: the unarmed rise, 4 people (two of them new, two of the verdict before's gone), a peak frame each, max 1.6-3.9 cm against the cap 1.5, with the fight's clips turned back onto their actors (this batch)",
       "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
-      "since": "2026-11-28T00:54:41Z"
+      "since": "2026-12-26T09:22:02Z",
+      "discharged": {
+        "on": "2026-12-26T09:22:02Z",
+        "old": 2,
+        "before": 2
+      }
     },
     {
       "key": "C1 combat:throw",
-      "before": 48,
-      "after": 78,
+      "before": 4,
+      "after": 4,
       "cause": "unknown: the rifle's throw, 53 people (6 new, 1 gone), mostly a peak frame, max 1.6-3.5 cm against the cap 1.5, with the fight's clips turned back onto their actors (this batch)",
       "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
-      "since": "2026-11-28T00:54:41Z"
+      "since": "2026-12-26T09:22:02Z",
+      "discharged": {
+        "on": "2026-12-26T09:22:02Z",
+        "old": 2,
+        "before": 48
+      }
     },
     {
       "key": "H3 combat:aim",
@@ -59,11 +69,16 @@
     },
     {
       "key": "C1 combat:hit",
-      "before": 27,
-      "after": 28,
+      "before": 31,
+      "after": 31,
       "cause": "hit:rifle, men: the legs of the hit changed with this batch (K1 p98 29 -> 15 deg, Kb 43.05 -> 41.9, F2 1.2 -> 0.5) and the arm angles H2/H3 did not, so the arm clearance's way out is chosen anew from a slightly different entry pose and five men's rifle arm settles on the other side: two open (Business_Male_01 0.00 -> 0.68 cm, Male_Adult_13 0.00 -> 1.50), one closes (Medical_Male_03 0.76 -> 0.08), two who failed already are deeper (Construction_Male_07 0.52 -> 1.70, Construction_Male_08 1.17 -> 1.75), and the other 24 failing people are unchanged to 0.003 cm; the exact input of the choice is not traced (main, 2026-12-22, person by person on run_l6w/tr_left against run_l7e/tr_left)",
       "fix": "m2rifle's captured hit clip, and the clearance's choice of side held in a still pose (both on batch 3's list)",
-      "since": "2026-12-22T17:36:53Z"
+      "since": "2026-12-26T09:22:02Z",
+      "discharged": {
+        "on": "2026-12-26T09:22:02Z",
+        "old": 15,
+        "before": 27
+      }
     },
     {
       "key": "Kb combat:crouch",
@@ -72,6 +87,14 @@
       "cause": "crouch:rifle, five women of the 40: main's women already sit within about 1 degree of the 148 degree limit (p98 146.8-148.3); the batch lowers most of them a little, but on Business_Female_01, _03, Female_Adult_02 and _05 the highest frame rises by 2.4-2.9 degrees (to 150.1-150.9), and Female_Adult_08 passes 148 by 0.1; a short extra fold of the kneeling leg, by the new foot model, on the women whose arm also goes into the thigh in two cases (C1 combat:crouch)",
       "fix": "the crouch's fold at its source, with C1 combat:crouch: m3feet's crouch dump, batch 3",
       "since": "2026-12-22T17:36:53Z"
+    },
+    {
+      "key": "F2 combat:throw",
+      "before": 0,
+      "after": 3,
+      "cause": "the women's new recorded throw (t3, with this batch: it closes the 25 women of H3 and the nine of F3w): as she lets go her heel is up over its ball a hair more than the recorded throwers' (p98 7.32, 7.36, 7.42 cm against 7.1, the largest single frame 7.65 against 11.3), on three of the 34 women; forecast by the pick of 2026-12-24 and ruled before the verdict",
+      "fix": "the clip's own heel at the release, lowered at its source (the held foot's sole rule once named here opened as many feet as it closed on 2026-12-26 and is out); due within two verdicts",
+      "since": "2026-12-26T09:22:02Z"
     }
   ],
   "failing_tests": [
