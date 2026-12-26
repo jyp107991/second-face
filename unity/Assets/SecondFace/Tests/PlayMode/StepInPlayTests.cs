@@ -58,11 +58,14 @@ namespace SecondFace.Tests
             Assert.That(bad, Is.Empty, string.Join("\n", bad));
         }
 
-        /// <summary>The two blows whose clips are known to go wide and stand on the due list (ruled 2026-12-23): reported, not failed, until
-        /// their clips are replaced. Every other blow is held to the line.</summary>
+        /// <summary>The blows whose clips are known to go wide and stand on the due list (ruled 2026-12-23, and the women's on 2026-12-26 for the same
+        /// cause): reported, not failed, until each blow is struck turned by its own clip's angle or its clip is replaced. Every other blow is
+        /// held to the line.</summary>
         private static string Due(Read r) =>
             r.Item == "w_sledge" ? "due list: the bat's blows go 73-77 cm to the side at their beat (the clips')"
-            : !r.Woman && r.State == "melee_strike" ? "due list: the man's one-handed thrust goes off about 30 degrees to his right at its beat (the clip's)" : null;
+            : r.Woman && r.Item == "w_spear" ? "due list: the bat's blows are 46 degrees to her left at their beat, and through the body a moment off it (the clips')"
+            : r.State == "melee_strike" ? $"due list: the one-handed thrust goes off about {(r.Woman ? 24 : 30)} degrees to the right at its beat (the clip's)"
+            : r.Woman && r.State == "unarmed_cross" ? "due list: the woman's cross goes off about 24 degrees to her right at its beat (the clip's)" : null;
 
         /// <summary>At the beat the weapon's point, or the nearer hand's knuckles, is within <see cref="Near"/> of the target's skin.</summary>
         [UnityTest, Timeout(2400000)]

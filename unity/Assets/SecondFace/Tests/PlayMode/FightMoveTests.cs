@@ -2839,7 +2839,7 @@ namespace SecondFace.Tests
                         if (Left(m, m.At[i]) >= 0.5f || i >= end) continue;
                         var prof = Mathf.Min(Mathf.Sqrt(m.V0 * m.V0 + 2f * Walker.Acceleration * gone), Mathf.Sqrt(2f * Arrival.Deceleration * Left(m, m.At[i - 1])));
                         var allow = prof * m.Dt[i] + StepScatter;
-                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.00} m/s x {m.Dt[i] * 1000f:0} ms = {allow * 1000f:0.0} mm)"); break; }
+                        if (st > allow) { bad.Add($"{who}: a step of {st * 1000f:0.0} mm in its last half metre, past the stop's profile there ({prof:0.0000} m/s x {m.Dt[i] * 1000f:0.000} ms = {allow * 1000f:0.000} mm, {(st - allow) * 1e6f:0} thousandths over, frame {i} of {end})"); break; }
                     }
                     // a rise only after the move's speed peak (ruled 2026-11-28): there it is the defect this was written for, speeding up
                     // again while it should brake. Before the peak a move is still getting up to speed, at the agent's acceleration, which the
@@ -3409,9 +3409,16 @@ namespace SecondFace.Tests
             Assert.That(ring, Does.Contain("attack"), "the first blow is the player's"); Assert.That(ring, Does.Not.Contain("talk"));
             // one of them notices
             t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < 30f && !(c.Active && c.Battle != null)) { them[0].Awareness = SecondFace.Core.World.Stealth.Max; yield return null; }
+            // (whoever comes up to speak meanwhile is heard out first, as in the game: a fight waits for the page to close)
+            string spoke = null;
+            while (Time.realtimeSinceStartup - t0 < 30f && !(c.Active && c.Battle != null))
+            {
+                if (walk.Conversation != null && walk.Conversation.IsOpen) { spoke ??= walk.Conversation.Tree; PartyTests.Quiet(walk); }
+                them[0].Awareness = SecondFace.Core.World.Stealth.Max;
+                yield return null;
+            }
             Assert.That(c.Active && c.Battle != null, Is.True, "one has noticed: a fight ("
-                + $"busy {walk.Busy}, a conversation open {walk.Conversation != null && walk.Conversation.IsOpen}, people settling {walk.People.Settling}, sneaking {walk.Walker.Sneaking}, active {c.Active}; "
+                + $"busy {walk.Busy}, a conversation open {walk.Conversation != null && walk.Conversation.IsOpen} (one was: {spoke ?? "none"}), people settling {walk.People.Settling}, sneaking {walk.Walker.Sneaking}, active {c.Active}; "
                 + string.Join("; ", them.Select(p => p == null ? "gone" : $"{p.Def.Id} {(p.gameObject.activeInHierarchy ? "out" : "off")} inside {p.Inside} hostile {Combat.Hostile(g, p)} aware {p.Awareness:0.00} at {Vector3.Distance(p.transform.position, walk.Walker.transform.position):0.0} m")) + ")");
             var units = c.Battle.Units.Where(u => u.Hostile).ToList();
             Assert.That(units.First(u => u.C.Id == them[0].Def.Id).Surprised, Is.False, "who has noticed is not caught unaware");
