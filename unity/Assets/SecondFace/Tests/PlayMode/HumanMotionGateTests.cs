@@ -907,6 +907,7 @@ namespace SecondFace.Tests
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("down", "Medical_Female_03", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)), ("down", "cap_Fire_Male_07n", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)) }));
 
+        private static readonly List<string> OldC1Fails = new();
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
