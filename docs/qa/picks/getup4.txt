@@ -15,3 +15,6 @@ VWM  VW, and a body on its left side gets up by the mirror image of the take.
 
 THE RECORD: GetUpFourWhy1 and 2, ten people each, eight falls each, all five arms. Nothing is judged by it; it says which one form goes on trial.
 THE TRIAL: that form on all 79 against A, by get-up pick 3's rules 1 to 7 as they stand there (docs/qa/picks/getup3.txt), 6 only if it is VWM; nothing in them is changed for it.
+
+THE CAUSE TRIED ON OTHER PEOPLE (get-up pick 2's part 4, run 51996505044, read 2026-12-26 20:12Z; the trace of four people, 96 falls over the three arms): the upper arm jumps by more than 20 degrees in a frame in 37 falls, and in every
+ one of them the arm had gone more than 4 cm into the trunk; in the 21 falls where it had not, it never jumps. Parts 1 and 4 of pick 2 together (39 people, 312 falls an arm): C1 fails in 26 falls in A, 84 in S, 91 in SM.
