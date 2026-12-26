@@ -38,11 +38,26 @@ namespace SecondFace.Game.World
         {
             if (At(to)) return true;
             if (!NavMesh.SamplePosition(from, out var a, 4f, NavMesh.AllAreas) || !NavMesh.SamplePosition(to, out var b, 4f, NavMesh.AllAreas)) return false;
-            var path = new NavMeshPath();
-            if (NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete) return false;
-            var end = path.corners.Length > 0 ? path.corners[^1] : a.position;
+            if (Way(a.position, b.position, out var end, out _)) return false;
             for (float d = 0f, l = Vector3.Distance(end, b.position); d < l; d += 2f) if (At(Vector3.MoveTowards(end, b.position, d), true)) return true;
             return false;
+        }
+
+        /// <summary>Whether one can walk from a point of the walkable mesh to another, and where the way ends. The engine's search looks at so
+        /// many pieces of the mesh and no more: over a long stretch of broken ground it comes back with part of a way though the ground goes
+        /// on. So it is asked again from where it ended, as long as that brings it nearer (<paramref name="asked"/>: how often in all); a way
+        /// that is truly cut ends where it ended before.</summary>
+        public static bool Way(Vector3 from, Vector3 to, out Vector3 end, out int asked)
+        {
+            var path = new NavMeshPath(); end = from;
+            for (asked = 1; ; asked++)
+            {
+                if (!NavMesh.CalculatePath(end, to, NavMesh.AllAreas, path) || path.corners.Length == 0) return false;
+                var next = path.corners[^1]; var nearer = Vector3.Distance(end, to) - Vector3.Distance(next, to);
+                end = next;
+                if (path.status == NavMeshPathStatus.PathComplete) return true;
+                if (nearer < 1f || asked >= 8) return false;
+            }
         }
 
         /// <summary>Adds the deep water that meets a volume to a build's sources.</summary>

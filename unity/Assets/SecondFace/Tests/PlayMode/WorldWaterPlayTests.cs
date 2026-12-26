@@ -143,7 +143,13 @@ namespace SecondFace.Tests
             yield return Ground(world, streamer, nav, walker, mid.x, mid.y);
             Vector3 On(Vector2 p) { Assert.That(NavMesh.SamplePosition(WorldOrigin.ToUnity(new Vector3(p.x, Height(streamer, p.x, p.y), p.y)), out var hit, 4f, NavMesh.AllAreas), Is.True, $"ground at {p}"); return hit.position; }
             var path = new NavMeshPath(); NavMesh.CalculatePath(On(a), On(b), NavMesh.AllAreas, path);
-            Assert.That(path.status, Is.EqualTo(NavMeshPathStatus.PathComplete), $"over the river from {a} to {b}");
+            // (in one search the engine came back with part of a way here, 170 m on one mesh, while EveryFordIsWalkedFromBankToBank walks the
+            // same ford in two pieces: whether the ground is cut or the search gave up is told by asking on from where it ended)
+            var way = DeepWater.Way(On(a), On(b), out var stop, out var asked); var at = WorldOrigin.ToWorld(stop);
+            var said = $"over the river from {a} to {b}: one search {path.status}, {path.corners.Length} corners; asked {asked} times, ended at {at.x:0.0}, {at.z:0.0}, {Vector3.Distance(stop, On(b)):0.0} m from the other bank, " +
+                       $"{Under(at.x, at.z):0.00} m deep, deep water there: {DeepWater.At(stop, true)}; {NavMesh.CalculateTriangulation().indices.Length / 3} triangles of walkable mesh";
+            Debug.Log("WorldWaterPlayTests: " + said);
+            Assert.That(way, Is.True, said);
             var most = 0f; foreach (var c in path.corners) { var w = WorldOrigin.ToWorld(c); most = Mathf.Max(most, Under(w.x, w.z)); }
             Assert.That(most, Is.LessThan(WorldWater.Wade + 0.3f), "by the ford");
             var beside = 0;
