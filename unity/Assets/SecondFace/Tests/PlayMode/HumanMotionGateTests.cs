@@ -881,8 +881,8 @@ namespace SecondFace.Tests
                     {
                         var v = w.Mm.OrderBy(x => x).ToArray(); if (v.Length == 0) continue;
                         steps.Append(System.FormattableString.Invariant($"{arm},{w.Id},{v.Length},{v[v.Length / 2]:0.000},{v[(int)(v.Length * 0.99f)]:0.000},{v[v.Length - 1]:0.000},"));
-                        var x = w.Fix.OrderBy(q => q).ToArray();
-                        steps.Append(x.Length == 0 ? ",,,,\n" : System.FormattableString.Invariant($"{x[(int)(x.Length * 0.99f)]:0.000},{x[x.Length - 1]:0.000},{x.Count(q => q > 5f)},{x.Count(q => q > 10f)},{x.Count(q => q > 20f)}\n"));
+                        var fix = w.Fix.OrderBy(q => q).ToArray();
+                        steps.Append(fix.Length == 0 ? ",,,,\n" : System.FormattableString.Invariant($"{fix[(int)(fix.Length * 0.99f)]:0.000},{fix[fix.Length - 1]:0.000},{fix.Count(q => q > 5f)},{fix.Count(q => q > 10f)},{fix.Count(q => q > 20f)}\n"));
                     }
                     Debug.Log($"TEMP carry pick: part {part}.{k}, arm {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits, {ArmClearance.CarriedSteps - c0} steps carried, {ArmClearance.JobSkinSteps + ArmClearance.JobSectionSteps - s0} worked out");
                 }
