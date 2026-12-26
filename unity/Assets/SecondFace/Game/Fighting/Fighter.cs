@@ -154,14 +154,23 @@ namespace SecondFace.Game.Fighting
         public static int DeferDropped { get; private set; }
         /// <summary>(Q2) A whole-body play asked is waiting for a cut: it has not started. A caller that times anything off a play it asked
         /// times it from the play's real start (<see cref="Started"/>; <see cref="Until"/> does).</summary>
-        public bool Deferring => _deferred != null;
+        public bool Deferring => _queue.Any;
+        /// <summary>(Q2) A play the battle ordered is waiting for its turn: the body has not shown yet what already happened to it.</summary>
+        public bool OwesOrdered => _queue.HasOrdered;
+        /// <summary>How many whole-body plays it has begun: who waits for a row of them sees by it that the row gets on.</summary>
+        public int Begun => _plays;
+        /// <summary>The battle's play the whole-body play now asked (or under way) is, null for one of the view's own.</summary>
+        public AppliedPlay Ordered { get; private set; }
+        /// <summary>Told each of the battle's plays that will not be played after all (a walk, a release or a get-up came first), and by what:
+        /// whoever waits for it stops waiting. One listener, the fight's view of this body.</summary>
+        public System.Action<AppliedPlay, string> Dropped;
         /// <summary>(Q2) Waits until no play asked is waiting for a cut (bounded: the funnel plays it at <see cref="DeferBound"/>).</summary>
         public IEnumerator Started()
         {
-            for (var w = 0f; _deferred != null && w < DeferBound + 1f; w += Time.deltaTime) yield return null;
+            for (var w = 0f; _queue.Any && w < DeferBound + 1f; w += Time.deltaTime) yield return null;
         }
         private int _rootAsked = -1; private double _rootCut; private string _rootState; private float _rootAskedAt;
-        private (string State, float? Fade, bool Restart, float? From)? _deferred; private float _deferredAt; private int _deferredFrame;
+        private readonly PlayQueue _queue = new();
         private string _applied;
         private int _appliedPlay, _plays;
         /// <summary>The weapon carried over the walk (the arms layer's state), null: none.</summary>
@@ -176,6 +185,8 @@ namespace SecondFace.Game.Fighting
         // ------------------------------------------------------------------------------------------- the hands
 
         private float _offW, _pistolW, _arcW, _fixW, _fistW, _holdW;
+        // the trunk's share of the aim's correction (AimFix): the held aim's alone, eased in with that state's own fade
+        private float _trunkW;
         private Vector3 _aimAt;
         private bool _haveAim;
         /// <summary>The off hand's palm from its grip_off this frame (m; -1: not held), and the weapon's main grip from the
@@ -204,7 +215,8 @@ namespace SecondFace.Game.Fighting
 
         private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay, Pitch; public Vector3 Was; public bool HaveWas;
             public bool Hurry, Carry, HaveBall, HeelFirst, Leave, HaveTo; public Vector3 CarryTo, BallOff, To; public float CarryT0, CarryT1;
-            public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
+            public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear;
+            public float Head, Head0, HeadClip, HeadDrawn; public bool HaveHead, HeadPinned, HeadStepped, Keep; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
         private bool _turning;
         // each foot's sole in its bone's frame (the heel's and the ball's contact, from the bind with the feet flat; the body's
@@ -290,6 +302,7 @@ namespace SecondFace.Game.Fighting
             _loco = _a.HasState(0, LocomotionId) ? LocomotionId : 0;
             _right = new Hand(_a, false); _left = new Hand(_a, true);
             _hips = _a.GetBoneTransform(HumanBodyBones.Hips);
+            PoseBones();   // (PoseLost: before the first frame's own)
             // the body's skeleton (the fight clips' turns back onto their actors are baked per skeleton) and the component that
             // turns it first in the frame
             _skel = CombatSet.SkeletonKey(_a);
@@ -500,33 +513,33 @@ namespace SecondFace.Game.Fighting
         /// <summary>Plays a state on its layer by name (Core <see cref="CombatMotion.States"/>), crossfading
         /// (<paramref name="fade"/> s; the state's own when null) and bringing its layer in: a whole-body state takes the body
         /// from the locomotion, a carry plays over the walk's legs.</summary>
-        public bool Play(string state, float? fade = null, bool restart = false, float? from = null)
+        public bool Play(string state, float? fade = null, bool restart = false, float? from = null, AppliedPlay ordered = null)
         {
             var s = CombatMotion.State(state);
             if (!Ready || s == null || _a == null || !_a.isActiveAndEnabled) return false;
             if (s.Only == "m" && Female || s.Only == "f" && !Female) return false;
             // (Q2, ruled 2026-12-03, the single funnel) a whole-body play asked over a root-applying play before its cut waits for the cut,
-            // played then (Flush, in LateUpdate); a later ask meanwhile takes its place, as a later crossfade would have
+            // played then (Flush, in LateUpdate); the battle's own plays each in their turn, one of the view's own only until the next ask
+            // (PlayQueue)
             // (S1, ruled 2026-12-03 17:00Z) and while the body is bound (a root play still applying, or held for its shift); a root-applying play
             // also while a view's turn is under way (one writer at a time)
             var overTurn = s.Layer != CombatMotion.ArmsLayer && !Bound && TurnInProgress && RootRow(s, state, out _);
-            if (s.Layer != CombatMotion.ArmsLayer && (Bound || overTurn))
+            // (nor past one that waits: the body comes free some frames' time before the flush, and an ask just then went first)
+            if (s.Layer != CombatMotion.ArmsLayer && (Bound || overTurn || _queue.Any))
             {
-                if (_deferred == null) { _deferredAt = Now; _deferredFrame = Time.frameCount; }
-                else DeferReplaced++;
                 if (overTurn) TurnDeferrals++;
-                _deferred = (state, fade, restart, from);
+                if (_queue.Add(new PlayQueue.Ask(state, fade, restart, from, ordered, Now, Time.frameCount))) DeferReplaced++;
                 return true;
             }
-            return Issue(s, state, fade, restart, from, false);
+            return Issue(s, state, fade, restart, from, false, ordered);
         }
 
         /// <summary>(Q2) The play itself: its crossfade asked of the Animator (from a deferral, in LateUpdate: taken at its next update).</summary>
-        private bool Issue(MotionState s, string state, float? fade, bool restart, float? from, bool late)
+        private bool Issue(MotionState s, string state, float? fade, bool restart, float? from, bool late, AppliedPlay ordered)
         {
             if (!Ready || s == null || _a == null || !_a.isActiveAndEnabled) return false;
             var layer = s.Layer == CombatMotion.ArmsLayer ? _armsLayer : _full;
-            var f = Mathf.Max(0f, fade ?? s.Fade);
+            var f = Mathf.Max(0f, fade ?? HitFade(s, from ?? s.From));
             _a.SetInteger(ArmsId, (int)Held.Arms);
             _a.SetBool(CrouchId, Crouched);
             if (!restart && Is(state) && s.Loop) { Bring(layer, f); return true; }
@@ -540,8 +553,37 @@ namespace SecondFace.Game.Fighting
                 // (S1, the restart fix) a play of the state the layer is in or crossfading into is a new instance: its time is read from it alone
                 if (same) { _restartPlay = _plays; _restartT0 = from ?? s.From; _restartJudged = false; } else _restartPlay = -1;
                 _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
+                Ordered = ordered;
             }
             else { Carrying = state; _askedArms = Time.frameCount; }
+            return true;
+        }
+
+        /// <summary>A hit's fade behind a long gun, by how far the hips stand from its start now (<see cref="LongGunStance.HitFade"/>); any other
+        /// play's: its own.</summary>
+        private float HitFade(MotionState s, float at)
+        {
+            if (Held.Arms != Arms.Rifle || _fullW < 0.5f || LongGunStance.HitRise(s) <= 0.0 || Set == null || !HipLine(s, at, out var to)) return s.Fade;
+            var info = _a.GetCurrentAnimatorStateInfo(_full);
+            if (!HipLine(info, out var now)) return s.Fade;
+            if (_a.IsInTransition(_full) && HipLine(_a.GetNextAnimatorStateInfo(_full), out var next))
+                now += Mathf.DeltaAngle(now, next) * Mathf.Clamp01(_a.GetAnimatorTransitionInfo(_full).normalizedTime);
+            return (float)LongGunStance.HitFade(s, Mathf.DeltaAngle(now, to));
+        }
+
+        private bool HipLine(AnimatorStateInfo info, out float deg)
+        {
+            deg = 0f;
+            return Names.TryGetValue(info.shortNameHash, out var n) && HipLine(CombatMotion.State(n), info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out deg);
+        }
+
+        /// <summary>The way a state stands the hip joints' line at its normalized time (degrees about up in the root's frame, + clockwise from
+        /// above); false: no hip joints baked.</summary>
+        private bool HipLine(MotionState s, float t, out float deg)
+        {
+            deg = 0f;
+            if (s == null || !Set.HipsOf(s.ClipFor(Female), _skel, t, out var l, out var r)) return false;
+            deg = Mathf.Atan2(-(r.z - l.z), r.x - l.x) * Mathf.Rad2Deg;
             return true;
         }
 
@@ -566,33 +608,39 @@ namespace SecondFace.Game.Fighting
             cut = row.Cut; return true;
         }
 
-        /// <summary>(Q2) The deferred play, played once the play it waits for is at its cut (or past the bound), in LateUpdate.</summary>
+        /// <summary>(Q2) The first of the plays that wait, played once the play before it is at its cut (or past the bound), in LateUpdate.</summary>
         private void Flush()
         {
-            if (_deferred == null) return;
-            var waited = Now - _deferredAt;
+            if (!_queue.Any) return;
+            var first = _queue.First; var waited = _queue.Waited(Now);
             var before = BeforeCut;
             // (S1) released on the acknowledged shift: not before the cut, nor while the play still applies or the body is held; a root play not
             // while a view's turn is under way
-            var ds = CombatMotion.State(_deferred.Value.State);
-            var waits = Bound || (TurnInProgress && RootRow(ds, _deferred.Value.State, out _));
-            if (waits && !before && _applied != null && !_bodyHeld) { GapFrames++; if (_gapCounted != _deferredFrame) { _gapCounted = _deferredFrame; GapDeferrals++; } }
+            var ds = CombatMotion.State(first.State);
+            var waits = Bound || (TurnInProgress && RootRow(ds, first.State, out _));
+            if (waits && !before && _applied != null && !_bodyHeld) { GapFrames++; if (_gapCounted != first.Frame) { _gapCounted = first.Frame; GapDeferrals++; } }
             if (waits && waited < DeferBound) return;
-            var d = _deferred.Value; _deferred = null;
+            var d = _queue.Take(Now);
             Deferrals++; DeferMax = Mathf.Max(DeferMax, waited);
             var t = _applied != null && _appliedPlay == _rootAsked ? _appliedT : Progress(_rootState);
             if (waits) { DeferredAtBound++; Debug.LogWarning($"Fighter: {name}'s {d.State} deferred {waited:0.0} s over {_rootState}, {(before ? "not at its cut" : _bodyHeld ? "its body held for the shift" : _applied != null ? $"{_applied} still applying" : "a turn under way")} (t {t:0.000} of {_rootCut:0.000}): played at the bound (Q2, S1)"); _rootAsked = -1; }
-            else Debug.Log($"Fighter: {name}'s {d.State} deferred {waited * 1000f:0} ms ({Time.frameCount - _deferredFrame} frames) over {_rootState}, played at t {t:0.000} of its cut {_rootCut:0.000} (Q2)");
-            if (!Issue(CombatMotion.State(d.State), d.State, d.Fade, d.Restart, d.From, true)) Debug.LogWarning($"Fighter: {name}'s deferred {d.State} could not be played (Q2)");
+            else Debug.Log($"Fighter: {name}'s {d.State} deferred {waited * 1000f:0} ms ({Time.frameCount - d.Frame} frames) over {_rootState}, played at t {t:0.000} of its cut {_rootCut:0.000} (Q2)");
+            if (Issue(CombatMotion.State(d.State), d.State, d.Fade, d.Restart, d.From, true, d.Ordered)) return;
+            Debug.LogWarning($"Fighter: {name}'s deferred {d.State} could not be played (Q2)");
+            if (d.Ordered != null) Dropped?.Invoke(d.Ordered, "the fighter, which could not play it");
         }
 
-        /// <summary>(Q2) A deferred play dropped: a walk, a fall or a get-up came after it (as it would have taken the body from the play).</summary>
+        /// <summary>(Q2) The plays that wait dropped: a walk, a fall or a get-up came after them (as it would have taken the body from the play).
+        /// Whoever ordered one is told.</summary>
         private void DropDeferred(string by)
         {
-            if (_deferred == null) return;
-            DeferDropped++;
-            Debug.Log($"Fighter: {name}'s deferred {_deferred.Value.State} dropped by {by}, {(Now - _deferredAt) * 1000f:0} ms on (Q2)");
-            _deferred = null;
+            if (!_queue.Any) return;
+            foreach (var d in _queue.Clear())
+            {
+                DeferDropped++;
+                Debug.Log($"Fighter: {name}'s deferred {d.State} dropped by {by}, {(Now - d.At) * 1000f:0} ms on (Q2)");
+                if (d.Ordered != null) Dropped?.Invoke(d.Ordered, by);
+            }
         }
 
         // the frame a crossfade was last asked on each layer (the Animator takes it at its next update)
@@ -613,6 +661,7 @@ namespace SecondFace.Game.Fighting
             _a.SetLayerWeight(_full, 1f); _a.SetLayerWeight(_armsLayer, 0f);
             Current = state; _plays++;
             _rootAsked = RootRow(s, state, out _rootCut) ? _plays : -1; _rootState = state; _rootAskedAt = Now;
+            Ordered = null;
             _a.Update(0f);
         }
 
@@ -716,7 +765,7 @@ namespace SecondFace.Game.Fighting
         public IEnumerator Until(string state, float t, float timeout)
         {
             // (Q2) from the play's real start: a play deferred to a cut has not begun
-            if (_deferred != null && _deferred.Value.State == state) yield return Started();
+            if (_queue.Has(state)) yield return Started();
             var waited = 0f; var seen = false;
             while (waited < timeout)
             {
@@ -976,9 +1025,23 @@ namespace SecondFace.Game.Fighting
         /// <summary>(S1) The body belongs to an applied play or to its shift: a root-applying play asked and not at its cut, a play still applying
         /// its root, or the hold. The one predicate every writer of the body but the battle's own waits on.</summary>
         public bool Bound => BeforeCut || _applied != null || _bodyHeld;
+        /// <summary>On a slow way back (<see cref="MotionState.BackFor"/> over the usual <see cref="CombatMotion.Back"/>): the one-shot itself or its
+        /// crossfade into the stance. A walk or a turn takes the whole layer away in 0.25 or 0.15 s, so begun now it would lift the body as
+        /// fast as the short way back did; <see cref="AnimatedUnitView"/> starts them once she is up.</summary>
+        public bool ComingBack
+        {
+            get
+            {
+                if (!Ready || _a == null || _full < 0) return false;
+                var c = _a.GetCurrentAnimatorStateInfo(_full);
+                if (!Names.TryGetValue(c.shortNameHash, out var n)) return false;
+                var s = CombatMotion.State(n);
+                return s != null && !s.Loop && s.BackFor(Female) > CombatMotion.Back;
+            }
+        }
         /// <summary>(S1) What binds the body now (logs).</summary>
         public string BoundWhy => BeforeCut ? $"{_rootState} before its cut" : _applied != null ? $"{_applied} applying" : _bodyHeld ? $"held for {_heldFor}'s shift"
-            : _deferred != null ? $"{_deferred.Value.State} deferred" : "free";
+            : _queue.Any ? $"{_queue.First.State} deferred{(_queue.Count > 1 ? $" and {_queue.Count - 1} behind it" : "")}" : "free";
         /// <summary>(S1) A view's turn under way (AnimatedUnitView.Turn, for its whole length): a root-applying play asked meanwhile waits for it
         /// (one writer of the body at a time).</summary>
         public bool TurnInProgress { get; set; }
@@ -1201,12 +1264,16 @@ namespace SecondFace.Game.Fighting
             _handsDue = true;
             // (item 3a, ruled 2026-12-19) the trunk's hit and recoil turns, then the holds' targets, before the clearance's batch (9):
             // it clears the clip's arms and solves the held ones against the trunk and legs this frame draws
+            // (the shoulders as the clip has them, before a blow's spring turns the trunk: what the long gun's ready hold is built on)
+            if (_right != null && _right.Ready) _clipShR = _right.Upper.position;
+            if (_left != null && _left.Ready) _clipShL = _left.Upper.position;
             Springs(dt);
             HeldTargets(dt);
         }
 
         private int _legsFrame = -1;
         private bool _handsDue;
+        private Vector3 _clipShR, _clipShL;
 
         /// <summary>The late pass's second half, at 30: the hit reactions, the hands, the ankles' record (the first half: <see cref="LegsPass"/>).</summary>
         private void LateUpdate()
@@ -1219,6 +1286,7 @@ namespace SecondFace.Game.Fighting
             // (item 1) each ankle where this frame draws it (the last of the people's passes): a pin set next frame starts there
             if (_footL != null && _footR != null) { _drawnAnkL = _footL.position; _drawnAnkR = _footR.position; _drawnBallL = Flat(_footL.TransformPoint(_ballL)); _drawnBallR = Flat(_footR.TransformPoint(_ballR)); _drawnAt = Time.frameCount; }
             _drawnAgain = false;   // (K3)
+            KeepPose();
         }
 
         // ------------------------------------------------------------------------------------------- the clip's actor
@@ -1247,6 +1315,91 @@ namespace SecondFace.Game.Fighting
         /// <summary>Frames on which the fighter's passes were skipped because the Animator wrote no bones (H5).</summary>
         public static int CulledSkips;
 
+        /// <summary>Frames on which the Animator wrote a pose that is none (<see cref="PoseLost"/>): 0 expected.</summary>
+        public static int LostPoses { get; private set; }
+
+        /// <summary>The Animator's pose is at no number: seen twice, each time as a fight took a body, and traced the second time to the base's
+        /// crossfade (<see cref="Base"/>), where it is mended; this is for a cause not yet met. What followed was: the hips' moves refused, the
+        /// legs solved from nothing, and the arms' clearance reading its tables at the index such a number casts to (caught by the editor's
+        /// bounds, which a phone's build has not). The hips are not lost alone: the Animator solves the whole body from them, and with only the
+        /// hips put back other bones stood at no number to the end of the frame. So every bone it writes is put back as last drawn
+        /// (<see cref="KeepPose"/>), the frame counts as one with no pose written (<see cref="Drawn.Lost"/>), and the state the Animator was in
+        /// is said, with the bones, for whoever looks for the cause.</summary>
+        private bool PoseLost()
+        {
+            if (_hips == null || _a == null || _poseOf == null || !BonesWritten) return false;
+            var at = _hips.localPosition; var turn = _hips.localRotation;
+            // (a number only when each of them is: the hips, and the end of each limb in the world, which every bone on the way to it moves)
+            var sum = Sum(at, turn);
+            foreach (var t in _ends) sum += Sum(t.position, Quaternion.identity);
+            if (!float.IsNaN(sum) && !float.IsInfinity(sum)) return false;
+            LostPoses++;
+            var none = _poseOf.Concat(_restOf).Where(t => !Sound(t)).Select(t => t.name).ToList();
+            string Layer(int l)
+            {
+                if (l < 0 || l >= _a.layerCount) return "none";
+                var s = _a.GetCurrentAnimatorStateInfo(l); var n = _a.GetNextAnimatorStateInfo(l);
+                return $"{s.shortNameHash} at {s.normalizedTime:0.000} of {s.length:0.000} s x{s.speed * s.speedMultiplier:0.00}, weight {_a.GetLayerWeight(l):0.000}"
+                       + (_a.IsInTransition(l) ? $", to {n.shortNameHash} at {n.normalizedTime:0.000} of {n.length:0.000} s, {_a.GetAnimatorTransitionInfo(l).normalizedTime:0.000} through" : "");
+            }
+            Debug.LogWarning($"Fighter: {name}'s Animator wrote no pose ({none.Count} of {_poseOf.Length + _restOf.Length} bones at no number{(none.Count > 0 ? ": " + string.Join(", ", none.Take(3)) : "")}; hips {at}, turned {turn}; the body at {(Body != null ? Body.position : _a.transform.position)}): {(_kept ? "kept as last drawn" : "put as the avatar stands")}, the frame's passes left out; "
+                + $"playing {Current ?? "nothing"}, frame {Time.frameCount}; base {Layer(0)}; whole body {Layer(_full)}; arms {Layer(_armsLayer)}");
+            var stands = _kept ? null : _a.avatar.humanDescription.skeleton;
+            for (var i = 0; i < _poseOf.Length; i++)
+            {
+                if (_kept) { _poseOf[i].SetLocalPositionAndRotation(_poseAt[i], _poseTurn[i]); continue; }
+                var b = System.Array.FindIndex(stands, x => x.name == _poseOf[i].name);
+                if (b >= 0) _poseOf[i].SetLocalPositionAndRotation(stands[b].position, stands[b].rotation);
+            }
+            for (var i = 0; i < _restOf.Length; i++) if (!Sound(_restOf[i])) _restOf[i].SetLocalPositionAndRotation(_restAt[i], _restTurn[i]);
+            Drawn.Lost(_a);
+            return true;
+        }
+
+        // the body as last drawn: each human bone and what stands between it and the body, with what the frame before is read into; the skin's
+        // other bones (the face's, the twists') as the body was bound; and the ends of the limbs
+        private Transform[] _poseOf, _restOf = System.Array.Empty<Transform>(), _ends;
+        private Vector3[] _poseAt, _nextAt, _restAt; private Quaternion[] _poseTurn, _nextTurn, _restTurn; private bool _kept;
+
+        private static float Sum(Vector3 p, Quaternion r) => p.x + p.y + p.z + r.x + r.y + r.z + r.w;
+        private static bool Sound(Transform t)
+        {
+            t.GetLocalPositionAndRotation(out var p, out var r);
+            var s = Sum(p, r);
+            return !float.IsNaN(s) && !float.IsInfinity(s);
+        }
+
+        private void PoseBones()
+        {
+            Transform Of(HumanBodyBones b) => _a.GetBoneTransform(b);
+            var human = new List<Transform>();
+            for (var b = (HumanBodyBones)0; b < HumanBodyBones.LastBone; b++)
+                for (var t = Of(b); t != null && t != _a.transform && !human.Contains(t); t = t.parent) human.Add(t);
+            _poseOf = human.ToArray();
+            _poseAt = new Vector3[_poseOf.Length]; _nextAt = new Vector3[_poseOf.Length];
+            _poseTurn = new Quaternion[_poseOf.Length]; _nextTurn = new Quaternion[_poseOf.Length];
+            _restOf = GetComponentsInChildren<SkinnedMeshRenderer>(true).SelectMany(r => r.bones).Where(t => t != null && t.IsChildOf(_a.transform) && t != _a.transform).Distinct().Except(human).Where(Sound).ToArray();
+            _restAt = _restOf.Select(t => t.localPosition).ToArray(); _restTurn = _restOf.Select(t => t.localRotation).ToArray();
+            _ends = new[]
+            {
+                Of(HumanBodyBones.Head),
+                Of(HumanBodyBones.LeftMiddleDistal) ?? Of(HumanBodyBones.LeftHand), Of(HumanBodyBones.RightMiddleDistal) ?? Of(HumanBodyBones.RightHand),
+                Of(HumanBodyBones.LeftToes) ?? Of(HumanBodyBones.LeftFoot), Of(HumanBodyBones.RightToes) ?? Of(HumanBodyBones.RightFoot),
+            }.Where(t => t != null).ToArray();
+            _kept = false;
+            KeepPose();
+        }
+
+        /// <summary>The bones as this frame draws them, for <see cref="PoseLost"/> (some fifty turns and places read, once a frame).</summary>
+        private void KeepPose()
+        {
+            if (_poseOf == null || _hips == null) return;
+            var sum = 0f;
+            for (var i = 0; i < _poseOf.Length; i++) { _poseOf[i].GetLocalPositionAndRotation(out var p, out var r); _nextAt[i] = p; _nextTurn[i] = r; sum += Sum(p, r); }
+            if (float.IsNaN(sum) || float.IsInfinity(sum)) return;
+            (_poseAt, _nextAt) = (_nextAt, _poseAt); (_poseTurn, _nextTurn) = (_nextTurn, _poseTurn); _kept = true;
+        }
+
         /// <summary>The turn and shift put on the hips this frame (degrees, m in the world): tests read them.</summary>
         public float TurnAngle { get; private set; }
         public Vector3 TurnShift { get; private set; }
@@ -1267,6 +1420,7 @@ namespace SecondFace.Game.Fighting
         /// </summary>
         public void TurnOntoTheActor()
         {
+            if (PoseLost()) return;
             // (K1 a) the clip's own pose, before any pass: its knees and each ankle's distance from under the hips
             _clipKnees = new Vector2(KneeBend(true), KneeBend(false));
             if (_hips != null && _footL != null && _footR != null)
@@ -1323,7 +1477,12 @@ namespace SecondFace.Game.Fighting
             var from = stance ? _loco : _stanceBase;
             if (info.shortNameHash != from) return;
             var phase = info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime);
-            _a.CrossFadeInFixedTime(stance ? _stanceBase : _loco, BaseFade, 0, phase * info.length);
+            // (a body stopped dead from a walk stands with its cadence at 0 until its gait has eased out (Pace.Set), and a state whose speed is 0
+            // is without end: its length infinite, the phase of it no time at all, and the state entered there at no number for as long as it
+            // played, the whole body with it. A fight that took somebody in those frames lost them from the picture until it was over. The legs
+            // stand still then: the state begins at its start, under the crossfade)
+            var into = phase * info.length;
+            _a.CrossFadeInFixedTime(stance ? _stanceBase : _loco, BaseFade, 0, into >= 0f && into < 1e4f ? into : 0f);
         }
 
         /// <summary>The base layer's crossfade into and out of <see cref="CombatMotion.StanceBase"/> (s): the fight's
@@ -1393,7 +1552,7 @@ namespace SecondFace.Game.Fighting
                 if (_fl.Pinned) _fl.Pin = Flat(_footL.position);
                 if (_fr.Pinned) _fr.Pin = Flat(_footR.position);
                 _fl.Stepping = _fl.Carry = _fl.Hurry = false; _fr.Stepping = _fr.Carry = _fr.Hurry = false;
-                _fl.HaveWas = _fr.HaveWas = false; _fl.HaveAt = _fr.HaveAt = false; _fl.Down = _fr.Down = false;
+                _fl.HaveWas = _fr.HaveWas = false; _fl.HaveAt = _fr.HaveAt = false; _fl.Down = _fr.Down = false; _fl.HaveHead = _fr.HaveHead = false;
                 _leaveSince = -1f; _leaveDone = false;
             }
             var root = Body.position.y;
@@ -1501,9 +1660,14 @@ namespace SecondFace.Game.Fighting
             if (pin) Carries(k);
             var rotL = _footL.rotation; var rotR = _footR.rotation;
             var toeL = _toeL != null ? _toeL.rotation : Quaternion.identity; var toeR = _toeR != null ? _toeR.rotation : Quaternion.identity;
+            // (mend 1b, crouch5) the two feet of a carry whose order the loaded foot's rule changed: each at the heading it stands at, before its pitch,
+            // its ball's hold and a step's shape
+            var share = _fullWant > 0.5f ? 1f : w; var fading = _full >= 0 && _a.IsInTransition(_full);
+            if (Kept(ref _fl, _footL, _heelL, _ballL, fading)) { var h = Heading(ref _fl, _footL, _heelL, _ballL, fading, share, dt); rotL = h * rotL; toeL = h * toeL; }
+            if (Kept(ref _fr, _footR, _heelR, _ballR, fading)) { var h = Heading(ref _fr, _footR, _heelR, _ballR, fading, share, dt); rotR = h * rotR; toeR = h * toeR; }
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
-            Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL);
-            Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR);
+            Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL, _soles?.FootL, _soles?.ToesL);
+            Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR, _soles?.FootR, _soles?.ToesR);
             Hold(ref _fl, _footL, _ballL, drawn, _drawnBallL, ref wantL, rotL); Hold(ref _fr, _footR, _ballR, drawn, _drawnBallR, ref wantR, rotR);
             Shape(_fl, _footL, _heelL, _ballL, ref wantL, ref rotL); Shape(_fr, _footR, _heelR, _ballR, ref wantR, ref rotR);
             // (item 1) a held foot is solved whole while the stance comes in or holds, whatever the layer's fade (the standing foot plant let it
@@ -1710,9 +1874,12 @@ namespace SecondFace.Game.Fighting
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
         private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, bool haveDrawn, Vector3 drawn, bool past, bool leave, bool haveTo, Vector3 to, float left, float untilDown)
         {
-            // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands)
+            // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands over the ground)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
-            var want = new Vector3(a.x, a.y - e * down, a.z);
+            // (the floor rule, ruled 2026-12-22) but never under it: a foot is never below its own ground. The hips stand on the foot that is down, and
+            // where an actor's two feet stand at different heights (CMU 141: her right ankle 0.3-6.3 cm over her left) the lifted one was left up to
+            // 5 cm in the floor (the women's throw, F1 on 25 of 25). Continuous where the sole meets the floor; it changes nothing above it
+            var want = new Vector3(a.x, a.y - (lifted ? Mathf.Min(e, 0f) : e * down), a.z);
             var speed = f.HaveWas ? Flat(a - f.Was).magnitude / dt : 0f;
             f.Was = a; f.HaveWas = true;
             var was = f.Pinned;
@@ -1830,7 +1997,8 @@ namespace SecondFace.Game.Fighting
             {
                 f.FreedFor += dt;
                 f.Clear = Mathf.Min(FreeClear * k, f.FreedFor * FreeRise) * Mathf.Clamp01(untilDown / 0.1f);   // back down over the 0.1 s before the record sets it down
-                want.y += Mathf.Max(0f, f.Clear - e);
+                // (over its ground now: the floor rule above has already brought a foot under it up to it, so its depth is not added again)
+                want.y += Mathf.Max(0f, f.Clear - Mathf.Max(e, 0f));
             }
             if (f.W > 0f) { want.x = Mathf.Lerp(want.x, f.Pin.x, f.W); want.z = Mathf.Lerp(want.z, f.Pin.z, f.W); }
             if (air >= 0f) want.y = a.y - e + air;
@@ -1841,6 +2009,58 @@ namespace SecondFace.Game.Fighting
         /// a 0.935 m hip height); (release) how far a foot its record lifts clears the ground (m) and how fast it gets there (m/s); (landing)
         /// the share of a step's travel after which it comes down on the spot it is over.</summary>
         private const float DownTravel = 0.45f, DownHold = 0.4f, DownClear = 0.035f, FreeClear = 0.03f, FreeRise = 0.6f, LandAt = 0.97f;
+
+        /// <summary>(mend 1b) How fast a kept foot's heading eases to the clip's (degrees/s).</summary>
+        private const float HeadCreep = 10f;
+
+        /// <summary>(mend 1b) A foot's heading as the clip has it now: the flat line from its heel to its ball (degrees), and how flat it
+        /// stands: 1 within 30 degrees of flat, 0 beyond 45 (a kneeling foot on its toes, whose heading is the clip's).</summary>
+        private static float ClipHeading(Transform foot, Vector3 heel, Vector3 ball, out float flat)
+        {
+            var v = foot.TransformPoint(ball) - foot.TransformPoint(heel);
+            flat = Mathf.Clamp01((Flat(v).magnitude / Mathf.Max(1e-5f, v.magnitude) - 0.7071f) / 0.1589f);
+            return Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>(mend 1b) A planted foot (<see cref="Kept"/>) keeps its heading through a crossfade as <see cref="Hold"/> keeps its ball: the turn about up
+        /// from the clip's heading to it. Out of a crossfade it follows the take's own turn of the foot frame by frame; a crossfade's blend of
+        /// two stances is no turn of the foot, and swept the far side of the ball it stands on at 32-35 cm/s (the men's left foot, 39 degrees
+        /// into the ready while the right stepped: the way up out of cover, F4). It eases to the clip's at <see cref="HeadCreep"/>; a step or a
+        /// carry turns it in the air, by its own travel.</summary>
+        private Quaternion Heading(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading, float share, float dt)
+        {
+            var clip = ClipHeading(foot, heel, ball, out var flat);
+            if (!f.HaveHead || _drawnAgain) { f.Head = f.HeadClip = f.HeadDrawn = clip; f.HeadPinned = f.Pinned; f.HeadStepped = false; f.HaveHead = true; }
+            var moving = f.Stepping || f.Carry;
+            if (moving)
+            {
+                if (!f.HeadStepped) f.Head0 = f.Head;
+                var u = f.Carry ? Mathf.InverseLerp(f.CarryT0, f.CarryT1, Now) : Mathf.Clamp01(f.T);
+                f.Head = f.Head0 + Mathf.DeltaAngle(f.Head0, clip) * Travel(u);
+            }
+            else if (f.Pinned)
+            {
+                if (!f.HeadPinned) f.Head = f.HeadDrawn;   // (as drawn the frame before, as its pin)
+                else if (!f.HeadStepped && !fading) f.Head += Mathf.DeltaAngle(f.HeadClip, clip);
+                f.Head += Mathf.Clamp(Mathf.DeltaAngle(f.Head, clip), -HeadCreep * dt, HeadCreep * dt);
+            }
+            f.HeadPinned = f.Pinned; f.HeadStepped = moving; f.HeadClip = clip;
+            if (flat <= 0f) f.Head = clip;
+            var off = Mathf.DeltaAngle(clip, f.Head) * f.W * flat * share;
+            f.HeadDrawn = clip + off;
+            return Quaternion.AngleAxis(off, Vector3.up);
+        }
+
+        /// <summary>(mend 1b) Whether a foot of a re-ordered carry still keeps its heading: until its own step or carry has landed (turned to the
+        /// clip's by then, by its travel), it is let go, or, never stepped, it has crept onto the clip's once the crossfade is over.</summary>
+        private static bool Kept(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading)
+        {
+            if (!f.Keep) return false;
+            var moving = f.Stepping || f.Carry;
+            if (foot == null || !f.Pinned || (f.HaveHead && f.HeadStepped && !moving)
+                || (f.HaveHead && !fading && !moving && Mathf.Abs(Mathf.DeltaAngle(f.Head, ClipHeading(foot, heel, ball, out _))) < 0.05f)) f.Keep = false;
+            return f.Keep;
+        }
 
         /// <summary>The ball a foot stands on stays where it is (F4 reads the ball: the owner's ruling, 2026-12-16; a foot turns about its
         /// ball). After <see cref="Level"/>, so with the foot turned as it is drawn: a held foot's ankle moves by what its ball moved (the
@@ -1874,7 +2094,10 @@ namespace SecondFace.Game.Fighting
                 f.Locked = false;
                 if (!have) return;
                 var s = at - (b - (f.Pin - f.From));
-                if (s.sqrMagnitude < 0.0025f) { want += s * (1f - done); f.Pin += s * (1f - done); }
+                // (mend 1a) held at 5 cm, not dropped whole once it passes them: a foot the crossfade turns in the air passed them a third of the
+                // way across and jumped 2.0-4.4 cm in one frame (the way down into cover, women: the rifle's, 7 today; the pistol's and the club's, 25 each once the loaded foot goes first)
+                s = Vector3.ClampMagnitude(s, 0.05f);
+                want += s * (1f - done); f.Pin += s * (1f - done);
                 f.BallAt = at; f.HaveAt = true;   // (the ball's place as the step began)
                 return;
             }
@@ -2035,12 +2258,14 @@ namespace SecondFace.Game.Fighting
         /// which stays, until the heel stands over the ball, each over its own ground, by the take's rise (the heel-to-ball length by the
         /// pitch's sine); eased in over 0.1 s as a pin takes the foot and out as it lets it go; turned only as far as the leg still reaches
         /// the ankle (as the build's plant pass turns a foot), and left as the clip has it where it is out of reach as the clip has it too or
-        /// no take has its pitch baked. The ankle is what the leg gives. Only what the crossfade adds is taken out: a foot is laid flat only
+        /// no take has its pitch baked. (V2, ruled 2026-12-22) The lowest sole point is that of the whole sole (<see cref="SoleSkin.FootL"/>), and
+        /// turned the foot stands as high over its ground as before: about the lowest of the three marks, up to 4 cm over the skin of a foot
+        /// that is tilted, the turn put it into the floor (99 of 100 held feet that sank did so here). The ankle is what the leg gives. Only what the crossfade adds is taken out: a foot is laid flat only
         /// where the take has it flat (held as the crossfade drew it, a foot waiting while the other was in the air stood on its ball with
         /// its heel 1.1-1.5 cm up, the yield's women, where the take has it flat), and a toe-stand the take holds keeps its pitch (laid flat,
         /// the kneeling foot's bent toes went into the floor and the toe tip, (b'), lifted the whole foot 4.8 cm: crouch:rifle men, p72d6t).
         /// </summary>
-        private void Level(ref Foot f, float? pitch, Transform foot, Transform toes, Vector3 tip, bool haveTip, Transform up, Transform lo, Vector3 heel, Vector3 ball, float ground, float dt, ref Vector3 want, ref Quaternion rot, ref Quaternion toe)
+        private void Level(ref Foot f, float? pitch, Transform foot, Transform toes, Vector3 tip, bool haveTip, Transform up, Transform lo, Vector3 heel, Vector3 ball, float ground, float dt, ref Vector3 want, ref Quaternion rot, ref Quaternion toe, Vector3[] onFoot, Vector3[] onToes)
         {
             var target = f.Pinned && f.W >= 1f && pitch.HasValue ? 1f : 0f;
             if (pitch.HasValue) f.Pitch = pitch.Value;
@@ -2064,7 +2289,15 @@ namespace SecondFace.Game.Fighting
                 var t0 = want + Off(foot, foot.InverseTransformPoint(toes.position), rot) + toe * (Quaternion.Inverse(toes.rotation) * (toes.TransformPoint(tip) - toes.position));
                 if (t0.y - GroundAt(t0, ground) < low) p = t0;
             }
-            var w = p + q * (want - p);
+            Vector3 a0 = want; Quaternion r0 = rot, k0 = toe; var whole = onFoot != null && onToes != null && toes != null;
+            if (whole) low = SoleLowest(a0, r0, k0, foot, toes, onFoot, onToes, h0, b0, gh, gb, out p);
+            Vector3 Laid(Quaternion by)
+            {
+                var to_ = p + by * (a0 - p);
+                if (whole) to_.y += low - SoleLowest(to_, by * r0, by * k0, foot, toes, onFoot, onToes, h0, b0, gh, gb, out _);
+                return to_;
+            }
+            var w = Laid(q);
             if (up != null && lo != null)
             {
                 var leg = (Vector3.Distance(up.position, lo.position) + Vector3.Distance(lo.position, foot.position)) * 0.998f;
@@ -2072,11 +2305,30 @@ namespace SecondFace.Game.Fighting
                 {
                     if (Vector3.Distance(up.position, want) > leg) return;   // out of reach as the clip has it too: left so
                     float a = 0f, b = 1f;
-                    for (var i = 0; i < 12; i++) { var m = 0.5f * (a + b); if (Vector3.Distance(up.position, p + Quaternion.Slerp(Quaternion.identity, q, m) * (want - p)) <= leg) a = m; else b = m; }
-                    q = Quaternion.Slerp(Quaternion.identity, q, a); w = p + q * (want - p);
+                    for (var i = 0; i < 12; i++) { var m = 0.5f * (a + b); if (Vector3.Distance(up.position, Laid(Quaternion.Slerp(Quaternion.identity, q, m))) <= leg) a = m; else b = m; }
+                    q = Quaternion.Slerp(Quaternion.identity, q, a); w = Laid(q);
                 }
             }
             want = w; rot = q * rot; toe = q * toe;
+        }
+
+        /// <summary>(V2) A foot's lowest point over its ground (m) and where it is, of its whole sole (<see cref="SoleSkin.FootL"/>,
+        /// <see cref="SoleSkin.ToesL"/>), with the ankle at <paramref name="ankle"/> and the foot and toes turned to <paramref name="rot"/> and
+        /// <paramref name="toe"/>. The ground under a point: the heel's (<paramref name="gh"/>) to the ball's (<paramref name="gb"/>) by how far along it lies.</summary>
+        private static float SoleLowest(Vector3 ankle, Quaternion rot, Quaternion toe, Transform foot, Transform toes, Vector3[] onFoot, Vector3[] onToes, Vector3 heel, Vector3 ball, float gh, float gb, out Vector3 at)
+        {
+            var low = float.MaxValue; var best = ankle; var along = Flat(ball - heel); var l2 = Mathf.Max(1e-6f, along.sqrMagnitude); var level = Mathf.Abs(gb - gh) < 1e-5f;
+            void Over(Vector3 from, Quaternion by, Vector3 scale, Vector3[] points)
+            {
+                foreach (var p in points)
+                {
+                    var x = from + by * Vector3.Scale(p, scale); var h = x.y - (level ? gh : Mathf.Lerp(gh, gb, Vector3.Dot(Flat(x - heel), along) / l2));
+                    if (h < low) { low = h; best = x; }
+                }
+            }
+            Over(ankle, rot, foot.lossyScale, onFoot);
+            Over(ankle + Off(foot, foot.InverseTransformPoint(toes.position), rot), toe, toes.lossyScale, onToes);
+            at = best; return low;
         }
 
         /// <summary>(R3) A stepping foot's ankle target and turn from its heel's and ball's arcs (<see cref="Arcs"/>), from its sole as
@@ -2163,9 +2415,58 @@ namespace SecondFace.Game.Fighting
             var rL = 0f; var rR = 0f;
             if (Set.HipsOf(s.ClipFor(Female), _skel, tEnd, out var hl, out var hr)) { rL = Reach(_fl, hl, pl, _upL, _loL, _footL); rR = Reach(_fr, hr, pr, _upR, _loR, _footR); }
             var leftFirst = rL > 1f || rR > 1f ? rL >= rR : dL >= dR;
+            // (the loaded foot first) both feet due, and neither leg out of its reach (or both, by as much as each other to within
+            // Replant): the foot the incoming pose loads as the carried foot lands goes first. The other, unloaded then, can still step
+            // after it; a loaded foot left for later may step only past StepReach, and stood up to 4.8 cm off its place until the next
+            // crossfade lifted it at full crouch (l7c, crouch:rifle, frames 197-214: Kb 150.1-150.9, C1 2.9 cm)
+            // (mend 3) only where the incoming take's own record keeps the other foot down until the carry lands: else the take itself lifts the
+            // foot left to stand while this one is in the air (the men's fists' relax, fist_relax_accad, whose right foot is off the ground for its
+            // first 0.53 s: both feet off it, 54 of 54 men, the crouch pick's tree f)
+            var takes = leftFirst;
+            if (dL > hold && dR > hold)
+            {
+                float Leg(Transform up, Transform lo, Transform foot) => up == null || lo == null || foot == null ? 0f : Vector3.Distance(up.position, lo.position) + Vector3.Distance(lo.position, foot.position);
+                var even = rL > 1f || rR > 1f ? rL > 1f && rR > 1f && Mathf.Abs(rL * Leg(_upL, _loL, _footL) - rR * Leg(_upR, _loR, _footR)) < hold : true;
+                if (LoadsLeft(s.ClipFor(Female), next, Mathf.Max(left, StepTime), out var loadL) && even && StaysDown(s.ClipFor(Female), next, !loadL, Mathf.Max(left, StepTime))) takes = loadL;
+            }
+            // (mend 1b) the two feet of a carry whose order the rule changed keep their headings through it (Heading): the standing foot turned with
+            // the crossfade's blend of two stances and slid its ball (F4: Medical_Female_01's left foot, 42 cm/s), which no foot on the ground does. Only
+            // these two, not every held foot of the fight: that costs a new failing F4 in the yield, which this rule does not
+            // touch (combat:yield:unarmed, Male_Adult_20, cap_Military_Male_02n and _03n, cap_Police_Male_01n: worst 52.6 cm/s to 88-93, the foot pick)
+            if (leftFirst != takes) { leftFirst = takes; _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
             if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime), BallOff(_footL, _ballL));
             if (liftR) Carry(ref _fr, toR, Now + Mathf.Max(left, StepTime), BallOff(_footR, _ballR));
+        }
+
+        /// <summary>Whether a clip's own record keeps a foot down from now for <paramref name="secs"/> seconds (<see cref="DownOver"/>; a clip with
+        /// no record counts as down).</summary>
+        private bool StaysDown(string clip, AnimatorStateInfo at, bool left, float secs)
+        {
+            var facts = Set.ClipOf(clip); var spans = facts == null ? null : left ? facts.DownL : facts.DownR;
+            if (spans == null || spans.Length < 2) return true;
+            var t = at.loop ? at.normalizedTime - Mathf.Floor(at.normalizedTime) : Mathf.Clamp01(at.normalizedTime); var span = secs / Mathf.Max(1e-3f, at.length);
+            return DownOver(spans, t, at.loop ? Mathf.Min(span, 1f) : Mathf.Min(span, 1f - t));
+        }
+
+        /// <summary>Whether the left foot is the one a clip loads <paramref name="after"/> seconds on (K1 a's reading, on the clip's own baked hip
+        /// joints and ankles on this skeleton: the straighter knee; within <see cref="LoadKnee"/>, the foot nearer under the hips).</summary>
+        private bool LoadsLeft(string clip, AnimatorStateInfo at, float after, out bool left)
+        {
+            left = false;
+            var t = at.normalizedTime + after / Mathf.Max(1e-3f, at.length);
+            t = at.loop ? t - Mathf.Floor(t) : Mathf.Clamp01(t);
+            if (_upL == null || _loL == null || _footL == null || _upR == null || _loR == null || _footR == null) return false;
+            if (!Set.PlantOf(clip, _skel, t, out var fl, out var fr) || !Set.HipsOf(clip, _skel, t, out var hl, out var hr)) return false;
+            var root = _a.transform;
+            float Bend(Vector3 hip, Vector3 foot, Transform up, Transform lo, Transform an)
+            {
+                float a = Vector3.Distance(up.position, lo.position), b = Vector3.Distance(lo.position, an.position), d = Vector3.Distance(root.TransformPoint(hip), root.TransformPoint(foot));
+                return 180f - Mathf.Acos(Mathf.Clamp((a * a + b * b - d * d) / Mathf.Max(1e-6f, 2f * a * b), -1f, 1f)) * Mathf.Rad2Deg;
+            }
+            float kl = Bend(hl, fl, _upL, _loL, _footL), kr = Bend(hr, fr, _upR, _loR, _footR); var mid = (hl + hr) * 0.5f;
+            left = Mathf.Abs(kl - kr) >= LoadKnee ? kl < kr : Flat(fl - mid).magnitude <= Flat(fr - mid).magnitude;
+            return true;
         }
 
         private void Carry(ref Foot f, Vector3 to, float t1, Vector3 ballOff)
@@ -2308,7 +2609,12 @@ namespace SecondFace.Game.Fighting
             if (!doneL) Apply(_left, 3);
             if (_arcW > 0f) Arc(_arcW, full);
             if (!doneR) Apply(_right, 2);
-            if (_fixW > 0f) AimFix(_fixW);
+            // (one corrector for one error: while the gun comes up and goes down the hold brings it onto its line by the arms, from 24 to
+            // 12 degrees off; the trunk, turned by what the hold had not taken yet, swung out by up to 12 degrees and back within a few
+            // frames: 309 of the 375 deg/s of the shoulders in the raise, 265 of 337 in the lower, for an error of 0.4 at the raise's end)
+            _trunkW = Current != "rifle_aim" ? 0f : Mathf.MoveTowards(_trunkW, 1f, Time.deltaTime * Rate / Mathf.Max(1e-3f, (float)CombatMotion.State("rifle_aim").Fade));
+            var trunk = _fixW * Smooth(_trunkW);
+            if (trunk > 0f) AimFix(trunk);
             if (!doneL && _offReqW > 0f) OffHand(_offReqW, _holdW);
             // the fingers round what they hold
             var grip = Mathf.Max(Smooth(_fullW), Smooth(_armsW));
@@ -2369,10 +2675,15 @@ namespace SecondFace.Game.Fighting
         /// grip_off after (<see cref="OffHand"/>).</summary>
         private void ReadyHold(float w, bool crouched)
         {
-            var h = CombatMotion.Hold(Held.Arms, crouched || Crouched);
+            // (the hips' height over the avatar's own scale, which no pose changes: _hipHeight is taken in the pose the fight finds the body in)
+            var hips = _hips != null ? (_hips.position.y - (Body != null ? Body.position.y : transform.position.y)) / Mathf.Max(0.5f, _a.humanScale * _a.transform.lossyScale.y) : 1f;
+            var h = CombatMotion.Hold(Held.Arms, crouched || Crouched, Female, hips);
             if (h == null || _w == null || !_w.HasOff || !_right.Ready || !_left.Ready) return;
             var hold = h.Value;
-            var sR = _right.Upper.position; var sL = _left.Upper.position;
+            // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
+            // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
+            var lags = Held.Arms == Arms.Rifle;
+            var sR = lags ? _clipShR : _right.Upper.position; var sL = lags ? _clipShL : _left.Upper.position;
             var across = sR - sL; across.y = 0f;
             if (across.sqrMagnitude < 1e-4f) across = RightAx;
             var fwd = Vector3.Cross(across.normalized, Vector3.up);
@@ -2380,12 +2691,24 @@ namespace SecondFace.Game.Fighting
             var inv = Quaternion.Inverse(frame);
             // (the off hand's wrist, where its IK chain ends, from its palm on grip_off: the palm in the off grip's frame)
             var offPalm = Quaternion.LookRotation(Hand.V(CombatMotion.OffGrip(Held.Model).Across), Hand.V(CombatMotion.OffGrip(Held.Model).Palm)) * _left.PalmFromWrist;
-            var (local, line) = CombatMotion.PlaceHold(hold, T(inv * (sL - sR)), _right.Reach, _left.Arm, T(_w.GripOff), T(offPalm));
+            var goesOn = _laid != null && _laidFrame == Time.frameCount - 1 && _laidOf == Held.Model;
+            var (local, line) = CombatMotion.PlaceHold(hold, T(inv * (sL - sR)), _right.Reach, _left.Arm, T(_w.GripOff), T(offPalm), goesOn ? _laid : null, Time.deltaTime);
+            _laid = line; _laidFrame = Time.frameCount; _laidOf = Held.Model;
             var grip = sR + frame * Hand.V(local);
             var weapon = frame * Quaternion.Euler(0f, -(float)line.Across, 0f) * Quaternion.Euler((float)line.Pitch, 0f, 0f);
+            if (lags)
+            {
+                // (the off hand still within PlaceHold's own share of its arm, from the shoulder as drawn)
+                var (wrist, _) = _left.BoneFor(grip + weapon * _w.GripOff, Hand.PalmOn(weapon, CombatMotion.OffGrip(Held.Model)));
+                var gap = _left.Upper.position - wrist; var over = gap.magnitude - 0.95f * _left.Arm;
+                if (over > 0f) grip += gap.normalized * over;
+            }
             HoldGrip = grip;
             Req(0, w, grip, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), sR + Vector3.down * 0.3f + frame * Vector3.right * 0.15f - fwd * 0.1f);
         }
+
+        // (the hold laid last frame, whose weapon it was: CombatMotion.HoldTowards goes on from it)
+        private CombatMotion.ReadyHold? _laid; private int _laidFrame = -9; private string _laidOf;
 
         /// <summary>Where the ready hold put the main grip this frame (tests read it).</summary>
         public Vector3 HoldGrip { get; private set; }

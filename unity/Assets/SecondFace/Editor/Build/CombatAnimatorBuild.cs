@@ -222,11 +222,12 @@ namespace SecondFace.EditorTools
                     if (!made.TryGetValue(s.AnimName(female), out var from)) continue;
                     if (from.transitions.Length > 0) continue;   // (one sex's state shared by both: done)
                     var exit = Mathf.Min(s.Cut, 0.97f);
-                    if (s.Then == CombatMotion.None) { Exit(from, none, exit); continue; }
+                    var back = s.BackFor(female);
+                    if (s.Then == CombatMotion.None) { Exit(from, none, exit, back); continue; }
                     if (s.Then != CombatMotion.ToIdle && s.Then != CombatMotion.ToCover)
                     {
                         var to = CombatMotion.State(s.Then);
-                        if (to != null && made.TryGetValue(to.AnimName(female), out var target)) Exit(from, target, exit);
+                        if (to != null && made.TryGetValue(to.AnimName(female), out var target)) Exit(from, target, exit, back);
                         continue;
                     }
                     foreach (Arms arms in System.Enum.GetValues(typeof(Arms)))
@@ -234,19 +235,19 @@ namespace SecondFace.EditorTools
                         {
                             var to = CombatMotion.State(CombatMotion.Next(s, arms, crouched));
                             if (to == null || !made.TryGetValue(to.AnimName(female), out var target)) continue;
-                            var t = Exit(from, target, exit);
+                            var t = Exit(from, target, exit, back);
                             t.AddCondition(AnimatorConditionMode.Equals, (int)arms, CombatMotion.ArmsParam);
                             if (s.Then == CombatMotion.ToIdle) t.AddCondition(crouched ? AnimatorConditionMode.If : AnimatorConditionMode.IfNot, 0, CombatMotion.CrouchParam);
                         }
                 }
         }
 
-        private static AnimatorStateTransition Exit(AnimatorState from, AnimatorState to, float at)
+        private static AnimatorStateTransition Exit(AnimatorState from, AnimatorState to, float at, float back)
         {
             var t = from.AddTransition(to);
             t.hasExitTime = true;
             t.exitTime = at;
-            t.duration = 0.25f;
+            t.duration = back;
             t.hasFixedDuration = true;
             t.interruptionSource = TransitionInterruptionSource.None;
             return t;
@@ -353,9 +354,12 @@ namespace SecondFace.EditorTools
             return d;
         }
 
-        /// <summary>The clips the fight's whole-body layer plays (its states' takes for both sexes).</summary>
+        /// <summary>The clips the fight's whole-body layer plays (its states' takes for both sexes), and the recorded pools' members no state
+        /// plays: a clip taken out of play stays the standing reference of its take's other clips, which must not move for it.</summary>
         public static List<string> WholeBodyClips() => CombatMotion.States.Where(s => s.Layer == CombatMotion.FullLayer)
-            .SelectMany(s => new[] { s.ClipFor(false), s.ClipFor(true) }).Where(n => n != null).Distinct().OrderBy(n => n, System.StringComparer.Ordinal).ToList();
+            .SelectMany(s => new[] { s.ClipFor(false), s.ClipFor(true) }).Where(n => n != null)
+            .Concat((LoadPoolRecord().Pools ?? new RecordedPool[0]).SelectMany(p => p.Members).Where(n => CombatMotion.Clips.Any(c => c.Name == n)))
+            .Distinct().OrderBy(n => n, System.StringComparer.Ordinal).ToList();
 
         /// <summary>The turns' inputs: the bake's version, every whole-body clip's file and import settings (the .fbx and its
         /// .meta, as committed: the same on every machine), its sidecar (the .json beside it: its stance curves, which the ankles are

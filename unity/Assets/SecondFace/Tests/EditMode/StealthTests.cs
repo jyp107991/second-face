@@ -62,6 +62,18 @@ namespace SecondFace.Tests
             Assert.That(Watch(20, 30, 10, true, 0, 0, 1.0), Is.LessThan(Stealth.Suspicious), "out of sight it fades");
         }
 
+        /// <summary>Somebody who has learnt to goes almost as fast in a sneak as at a walk; nobody else does, and it is no louder for it.</summary>
+        [Test]
+        public void APractisedSneakIsAlmostAsFastAsAWalk()
+        {
+            ContentFixture.Db();
+            var s = SecondFace.Core.Stats.Sheet.Empty();
+            Assert.That(Stealth.SneakPace(null), Is.EqualTo(Stealth.SneakSpeed)); Assert.That(Stealth.SneakPace(s), Is.EqualTo(Stealth.SneakSpeed));
+            s.Perks["ghost_step"] = 1;
+            Assert.That(Stealth.SneakPace(s), Is.GreaterThan(1.1f).And.LessThan(1.4f), "almost a walk");
+            Assert.That(Stealth.Noise(Stealth.SneakPace(s), true, 20), Is.EqualTo(Stealth.Noise(Stealth.SneakSpeed, true, 20)));
+        }
+
         /// <summary>A camp's watch at night can be crept past, not walked past; by day it cannot be crept past either. (An enemy within a
         /// fight's reach began one whatever they had made of the player.)</summary>
         [Test]

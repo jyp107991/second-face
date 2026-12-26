@@ -182,12 +182,16 @@ namespace SecondFace.Game.Play
 
         // ---- the fighters -----------------------------------------------------------------------------------------------
 
-        /// <summary>A living fighter standing: its agent stopped, put on its logical place and turned off, and its carve cut there.</summary>
+        /// <summary>A living fighter standing: its agent stopped, put on its logical place (unless its body has an ordered play still to
+        /// show) and turned off, and its carve cut there. One whose ordered play is under way too (the blow its turn ended on): the battle has
+        /// had it at the play's end since that was resolved, as one struck while it stands (<see cref="Resolved"/>). Left uncarved until the
+        /// play was over, the next one's way was found straight through it, and the hole cut across that way then stopped the body for good:
+        /// the walk gave up after 6 s, 2.1 m off.</summary>
         private void Stand(BattleUnit u)
         {
             if (u == null || !u.Alive || _carves.ContainsKey(u) || Shifting(u)) return;
-            // (ruled 2026-12-03: not while a clip's root is applying; its end's shift stands it, on its new place)
-            if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView { LeadingIn: false } av && av.Fighter != null && av.Fighter.Applying != null) return;
+            // (ruled 2026-12-03: not while a clip's root is applying that the battle did not order; its end's shift stands it, on its new place)
+            if (!Leads(u, out _, out _) && ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView { LeadingIn: false } av && av.Fighter != null && av.Fighter.Applying != null) return;
             var body = BodyOf(u);
             if (body == null) return;
             var at = PlaceOf(u);   // (its height first, from the uncarved mesh: inside its own hole the mesh's nearest point is the hole's edge)
@@ -200,9 +204,15 @@ namespace SecondFace.Game.Play
                     if (ag.isOnNavMesh)
                     {
                         ag.ResetPath(); ag.velocity = Vector3.zero;
-                        var off = Flat(body.position, at);
-                        if (off > PlaceholderUnitView.SettleMax) Debug.LogWarning($"Combat: {u.C.Id} put onto its place from {off:0.000} m as it stands");
-                        ag.Warp(at);
+                        // (a play ordered and not over on the body, a crouch as its turn ends: the battle's place is that play's END already.
+                        // The carve is cut there; the body stays where the play starts, and is put on the end by the play's own end. Put there
+                        // before it, a fighter jumped 4 to 13 cm on and back as his crouch began, 2026-12-22)
+                        if (!Leads(u, out _, out _))
+                        {
+                            var off = Flat(body.position, at);
+                            if (off > PlaceholderUnitView.SettleMax) Debug.LogWarning($"Combat: {u.C.Id} put onto its place from {off:0.000} m as it stands");
+                            ag.Warp(at);
+                        }
                     }
                     ag.enabled = false;
                 }

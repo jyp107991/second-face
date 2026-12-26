@@ -9,6 +9,7 @@
     "unity/Assets/SecondFace/Game/Play/PartyFollowers.cs",
     "unity/Assets/SecondFace/Game/World/PlaceNav.cs",
     "unity/Assets/SecondFace/Core/Npc/RbPeople.cs",
+    "unity/Assets/SecondFace/Core/Npc/SolePoints.cs",
     "unity/Assets/SecondFace/Editor/Build/RocketboxLayers.cs",
     "unity/Assets/SecondFace/Editor/Build/RocketboxPeopleBuild.cs",
     "unity/Assets/SecondFace/Editor/Build/RocketboxSoles.cs",
@@ -46,6 +47,7 @@
     "unity/ProjectSettings/TimeManager.asset",
     "unity/Assets/SecondFace/Core/Combat/AppliedSteps.cs",
     "unity/Assets/SecondFace/Core/Combat/AimBlades.cs",
+    "unity/Assets/SecondFace/Core/Combat/LongGunStance.cs",
     "unity/Assets/SecondFace/Core/Combat/Battle.cs",
     "unity/Assets/SecondFace/Game/Play/CombatCarve.cs",
     "tools/unity/motion/standing_pools.json"
@@ -62,13 +64,9 @@
   },
   "aliases_about": "A fight's state set introduced after a baseline verdict, and the set it was measured under before (its baseline key). tools/qa/people_gate.mjs compares a new verdict with the one it replaces on the baseline's keys: each measure's failing cells of an aliased set are summed into the baseline set's (e.g. 'A1 combat:strike2' into 'A1 combat:strike'), so a state moved to a set of its own is never compared against nothing. Introduced with combat set v4 (2026-11-18): the gate now measures each person's fight records under the set of the state the table plays for them (HumanMotionGateTests.Fighting), and v4 put its two-handed blows (club2_strike, club2_strike_b) in 'strike2' and its slips and ducks (miss_left, miss_right, miss_duck) in 'dodge', each to the limits real actors of that action set (docs/qa/motion_calibration.md §8; docs/PEOPLE_MOTION.md §2.7, §1.9). Both were measured under 'strike' in the baseline: the blows as the strike action, and every miss as that action's block ('combat:strike:<arms>_block'), whatever the table's own gate for misses then ('hit'). Never alias a set to hide a regression: a set is aliased only to the one its states were measured under in the baseline.",
   "remeasured": {
-    "F1": "2026-12-21 (the owner, Q4 and Q1): read on the foot's skin (the lowest vertex of the heel's and the ball's part) and only on the frames the foot is planted as calibrated (measures.contacts); a cell may now fail that passed",
-    "F2": "2026-12-21 (the owner, Q4 and Q1): heel minus ball as F1 now reads them, planted frames only; and in the crouch, held frames as the skin now reads 'both feet down'; a cell may now fail that passed",
-    "F3w": "2026-12-21 (the owner, Q3): across the Hips bone's front averaged over 3 s (measures.body_front 'stand'), not the root's; and in the crouch, held frames as the skin now reads 'both feet down'",
-    "F4": "2026-12-21 (the owner, Q4 and Q1): the heel's and the ball's slide read on the foot's skin, only on frames the foot is planted as calibrated; a cell may now fail that passed",
-    "F5": "2026-12-21 (the owner, Q4): a foot's sole read on its skin's heel and ball parts at the bakes"
+    "C1": "2026-12-2x (the owner's Q7 and Q8, delegated 2026-12-22; the measure batch): read on what is drawn: the torso's and thighs' drawn body as the build files it by dominant skin weight (RBS6), not the neutral pose's nearest bone, and every worn layer's shell as a surface and its sleeves' points as arm points; a cell may now fail that passed. Its reading before is kept as C1o and written beside the verdict (oldReadings.C1): its open waivers are held to it (tools/qa/gate_ratchet.mjs rule 4)"
   },
-  "remeasured_about": "Measures whose definition or limit was made stricter in the gate's code since the verdict before (by name, with why): only these are left out of the never-worse comparison while the two verdicts' measures hashes differ. Empty for combat set v4 (2026-11-18): its limit changes (§8's aim, two-handed blows, dodge) only loosen or add.",
+  "remeasured_about": "Measures whose definition or limit was made stricter in the gate's code since the verdict before (by name, with why): only these are left out of the never-worse comparison while the two verdicts' measures hashes differ, and only if the verdict carries each one's reading before (oldReadings), on which no key may be worse and on which the open waivers of its keys stay due (tools/qa/gate_ratchet.mjs rule 4). Empty an entry once a verdict on its code is committed (it is then compared as any other). Empty for combat set v4 (2026-11-18): its limit changes (§8's aim, two-handed blows, dodge) only loosen or add. F1, F2, F3w, F4 and F5 (the owner's Q1, Q3 and Q4, 2026-12-21) were emptied in the measure batch of Q7 and Q8: committed on their code since.",
   "introduced": {},
   "introduced_about": "A measure added after the verdict a batch is compared with: its cells are no regression of an old key. Left out of the comparison and of the totals while the measures' hash differs from that verdict's (tools/qa/gate_ratchet.mjs exempt); from the first verdict committed on its code it is compared as any other. Never used to hide an old measure's regression."
 }

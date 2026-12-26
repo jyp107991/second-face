@@ -42,6 +42,14 @@ namespace SecondFace.Game.People
         /// <summary>The gestures their activity calls for (a drinker drinks, a trader talks; P6.2), over the talker's and
         /// the idle pools; null for those.</summary>
         public string[] Pool;
+        /// <summary>Whether someone stands with them whom they face (<see cref="SecondFace.Game.Play.Together"/> says, once a second);
+        /// null where nobody says (the gate's people, a line-up): the pools as they are. Alone, nobody talks, argues or waves.</summary>
+        public bool? Company;
+        /// <summary>The gestures made to somebody.</summary>
+        public static readonly string[] Social = { "talk", "talk_b", "argue", "wave" };
+        /// <summary>Something to drink in their hand: without it, and with <see cref="Company"/> known, nobody lifts an empty hand to
+        /// their mouth.</summary>
+        public bool Cup;
 
         private static readonly int IdleId = Animator.StringToHash("Idle");
         private static readonly int SpeedId = Animator.StringToHash("Speed");
@@ -76,11 +84,23 @@ namespace SecondFace.Game.People
             _next = Time.time + Mathf.Lerp(MinGap, MaxGap, Random01());
             if (_animator.GetFloat(SpeedId) > 0.1f) return;
             var pool = Pool != null && Pool.Length > 0 ? Pool : Talker && Random01() < 0.7f ? Talk : Idle;
-            pool = System.Array.FindAll(pool, g => Can(_animator, g));
+            // (with someone: most of what they do is talk, whatever they stand there for)
+            if (Company == true && Random01() < 0.7f) pool = Talk;
+            pool = System.Array.FindAll(pool, May);
             // (an activity's gestures all a woman's captures, a man's patrol: his own mix instead)
-            if (pool.Length == 0) pool = System.Array.FindAll(Idle, g => Can(_animator, g));
+            if (pool.Length == 0) pool = System.Array.FindAll(Idle, May);
             if (pool.Length == 0) return;
             Gesture(pool[(int)(Random01() * pool.Length) % pool.Length]);
+        }
+
+        /// <summary>Whether this body plays a gesture of its own accord, as it stands: its sex's captures; made to somebody, only with
+        /// somebody (a wave is a greeting, not part of a talk); a drink, only with something in the hand.</summary>
+        private bool May(string g)
+        {
+            if (!Can(_animator, g)) return false;
+            if (Company is not { } with) return true;
+            if (g == "drink") return Cup;
+            return System.Array.IndexOf(Social, g) < 0 || (with && g != "wave");
         }
 
         /// <summary>Plays a gesture by its state name on the gesture layer (false if the controller has none).</summary>

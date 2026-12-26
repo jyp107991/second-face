@@ -75,6 +75,16 @@ export function totals(folded, sets = null, left = null) {
  *  3. a waived key still above its pre-waiver value two verdicts after the one it was waived on (`since`, that verdict's date)
  *     fails: it must be back within two batches, or the next batch is blocked. `history` holds the dates of the verdicts
  *     there have been (committed, and the new one).
+ *  4. a remeasured measure wipes no debt (main's ruling for the measure batch of Q7 and Q8, 2026-12-22): while a measure named in
+ *     `spec.remeasured` is left out (the measures' hash differs) and the verdict before has keys of it, the new verdict carries
+ *     that measure's reading before, `oldReadings[<measure>]` (its failing cells by key, as byMeasure), and
+ *     a. no key of it is worse on the reading before than on the verdict before (a measure batch changes the measure, not people);
+ *     b. a waiver on a key of it stays due as it was, judged on the reading before: two verdicts after its `since` and still
+ *        over its `before` there, it fails (rule 3 on the new reading holds as well);
+ *     c. a waiver whose count on the reading before is at or below its `before` is discharged, by rule and in its row:
+ *        `discharged: { on: <the new verdict's date>, old: <that count>, before: <its before then> }`, with `before` and `after`
+ *        its count on the new reading and `since` the new verdict's date (the new reading's count is its baseline from then on);
+ *        a row due to be discharged and not, or discharged and not due, or discharged with other numbers, fails.
  * Returns `{ problems, worse, totals: { before, now } }`.
  */
 export function judge(before, verdict, spec = {}, waivers = [], history = []) {
@@ -107,5 +117,39 @@ export function judge(before, verdict, spec = {}, waivers = [], history = []) {
     const at = now[w.key] ?? 0;
     if (since >= 2 && at > (w.before ?? 0)) problems.push(`waiver ${w.key} expired: ${since} verdicts since ${w.since} and still ${at}, over its pre-waiver ${w.before}; the batch is blocked until it is back`);
   }
+  if (same) problems.push(...oldReadingProblems(before, verdict, spec, waivers, history, was, now, left));
   return { problems, worse: bad, totals: t };
+}
+
+/** Rule 4 of `judge` (a remeasured measure wipes no debt): its problems. */
+export function oldReadingProblems(before, verdict, spec, waivers, history, was, now, left) {
+  const problems = [];
+  const aliases = spec.aliases ?? {};
+  const measuredBefore = new Set(Object.keys(was).map(setOf));
+  for (const m of Object.keys(spec.remeasured ?? {})) {
+    if (!left.has(m) || !Object.keys(was).some((k) => k.split(' ')[0] === m)) continue;
+    const raw = verdict.oldReadings?.[m];
+    if (!raw || typeof raw !== 'object') { problems.push(`remeasured ${m}: the verdict carries no reading before (oldReadings.${m}); its old keys and their waivers cannot be judged`); continue; }
+    const old = fold(raw, aliases);
+    if (Object.keys(old).some((k) => k.split(' ')[0] !== m)) problems.push(`remeasured ${m}: oldReadings.${m} holds keys of another measure`);
+    for (const [key, n] of Object.entries(old)) {
+      if (key.split(' ')[0] !== m || !measuredBefore.has(setOf(key))) continue;
+      if (n > (was[key] ?? 0)) problems.push(`remeasured ${m}: ${key} is worse on its reading before, ${was[key] ?? 0} -> ${n}: a measure batch changes the measure, not people`);
+    }
+    for (const w of waivers ?? []) {
+      if (!w || !w.key || w.key.split(' ')[0] !== m) continue;
+      const o = old[w.key] ?? 0, at = now[w.key] ?? 0, d = w.discharged;
+      if (d && d.on === verdict.date) {
+        if (!(typeof d.before === 'number' && o <= d.before)) problems.push(`waiver ${w.key}: discharged, but its reading before is ${o}, over its before ${d.before}`);
+        if (d.old !== o) problems.push(`waiver ${w.key}: discharged on a reading before of ${d.old}, the verdict's is ${o}`);
+        if (w.before !== at || w.after !== at || w.since !== verdict.date) problems.push(`waiver ${w.key}: discharged, so its before and after are its new count ${at} and its since ${verdict.date} (it reads ${w.before}, ${w.after}, ${w.since})`);
+        continue;
+      }
+      if (!w.since) continue;
+      if (o <= (w.before ?? 0)) { problems.push(`waiver ${w.key}: its reading before is ${o}, at or below its before ${w.before}: discharge it (discharged { on, old, before }; before and after ${at}, since ${verdict.date})`); continue; }
+      const since = (history ?? []).filter((x) => x > w.since).length;
+      if (since >= 2) problems.push(`waiver ${w.key} expired on the reading before: ${since} verdicts since ${w.since} and still ${o}, over its pre-waiver ${w.before}; the batch is blocked until it is back`);
+    }
+  }
+  return problems;
 }

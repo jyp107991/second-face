@@ -30,6 +30,15 @@ namespace SecondFace.Game.People
         /// the get-up's own blend are their own transition).</summary>
         public static bool Again(Animator a) => Read(a).Again;
 
+        /// <summary>The pose <paramref name="a"/> wrote this frame is none (a bone at no number): from here on in the frame it counts as one it
+        /// wrote nothing in, so every pass that asks leaves the body be, and the next frame's eased states start at their targets.</summary>
+        public static void Lost(Animator a)
+        {
+            if (a == null) return;
+            Read(a);
+            Of[a] = new Entry { Frame = Time.frameCount, Culled = true };
+        }
+
         private static Entry Read(Animator a)
         {
             if (a == null) return default;

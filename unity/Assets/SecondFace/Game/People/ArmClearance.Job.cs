@@ -25,7 +25,7 @@ namespace SecondFace.Game.People
         internal struct Settings
         {
             public float RestGap, RestMax, RestRate, Margin;
-            public float SkinMargin, MoveMargin, RestGive, SkinGap, SkinRange, Release, FlankFull, FlankNone, SwingFull, SwingNone, RestFlex, RestFront,
+            public float SkinMargin, MoveMargin, AimAir, RestGive, SkinGap, SkinRange, Release, FlankFull, FlankNone, SwingFull, SwingNone, RestFlex, RestFront,
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
@@ -308,6 +308,10 @@ namespace SecondFace.Game.People
                 if (!cleared) { if (side == 0) St.AngleR = 0f; else St.AngleL = 0f; }
             }
 
+            /// <summary>The clear air a held arm's search asks for: <see cref="ArmClearance.AimAir"/> as far as a long gun's aim is held (its raise, aim,
+            /// shot, burst and lower: the aim hold's own weight), the moving arm's margin in every other hold.</summary>
+            private float HeldAir => CM.Lerp(S.SkinMargin + S.MoveMargin, S.AimAir, Held[2].On != 0 ? CM.Clamp01(Held[2].W) : 0f);
+
             /// <summary>((a') item 1, ruled 2026-12-19) How far the arm stands past the clearance's margin in the body as posed now (m;
             /// <= 0 clear), read over the arm the gate's C1 reads (MotionProbe: the hand, the forearm and the upper arm's part by the
             /// elbow, from 0.65 of the way from the shoulder in the avatar's neutral pose, the gate's own exclusion; the same points
@@ -325,7 +329,7 @@ namespace SecondFace.Game.People
                 {
                     if (i < fore && (Sk.Flags[i] & BodySkin.ArmLowFlag) == 0) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
-                    var limit = -(S.SkinMargin + S.MoveMargin);
+                    var limit = -HeldAir;
                     if (crouched && n.y > 0.5f) { var bp = Sk.PartOf(Sk.Near); if (bp == BodySkin.Part.ThighL || bp == BodySkin.Part.ThighR) limit = 0f; }
                     if (d - limit > worst) worst = d - limit;
                 }

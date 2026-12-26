@@ -6,9 +6,9 @@ using UnityEngine.AI;
 namespace SecondFace.Game.People
 {
     /// <summary>
-    /// A person's ragdoll (BUILD_PLAN P4 step 5): built on the first fall from the Humanoid avatar's bones (eleven
-    /// bodies: hips, spine, chest, head, upper and lower arms and legs; ~70 kg shared like a body's; character joints with
-    /// limits a body allows), so the many who never fall carry no physics. <see cref="Fall"/> hands the body to physics
+    /// A person's ragdoll (BUILD_PLAN P4 step 5): built on the first fall from the Humanoid avatar's bones (sixteen
+    /// bodies: hips, spine, chest, head, upper and lower arms and legs, hands and feet; ~70 kg shared like a body's; character joints
+    /// with the ranges a body has, <see cref="Join"/>), so the many who never fall carry no physics. <see cref="Fall"/> hands the body to physics
     /// with a push (death, a heavy hit, a blast); <see cref="StandUp"/> puts the person back under their hips, facing
     /// where the hips face, and blends from the lying pose to the animation. No get-up clip yet (none captured): the blend
     /// is the bridge.
@@ -30,14 +30,16 @@ namespace SecondFace.Game.People
         {
             public HumanBodyBones Bone;
             public Transform T;
-            public Rigidbody Body;
+            public Rigidbody Body, Up;
             public Collider Collider;
+            public CharacterJoint Joint;
         }
 
         private Animator _animator;
         private readonly List<Part> _parts = new();
         private bool _built;
         private readonly List<(Transform t, Vector3 p, Quaternion r)> _snapshot = new();
+        private static readonly HashSet<Transform> _mapped = new();   // (StandUp)
         private float _blendT = -1f;
         private static readonly RaycastHit[] StandHits = new RaycastHit[32];   // (StandUp)
 
@@ -56,9 +58,11 @@ namespace SecondFace.Game.People
             Build();
             if (_parts.Count == 0) return;
             _blendT = -1f;
+            var fell = Fallen;
             Fallen = true;
             Others(false);
             _animator.enabled = false;
+            if (!fell) Join();
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = true;   // bounds follow the body
             Part nearest = null; var best = float.MaxValue;
             foreach (var p in _parts)
@@ -108,8 +112,17 @@ namespace SecondFace.Game.People
             var forward = Vector3.ProjectOnPlane(hips.forward, Vector3.up);
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.ProjectOnPlane(-hips.up, Vector3.up);
             _snapshot.Clear();
-            foreach (var t in hips.GetComponentsInChildren<Transform>()) _snapshot.Add((t, t.position, t.rotation));
-            foreach (var p in _parts) { p.Body.isKinematic = true; p.Body.interpolation = RigidbodyInterpolation.None; p.Collider.enabled = false; }   // (Build) at rest it writes nothing
+            // (only the bones the avatar maps: the Animator writes those every frame. A bone it does not write, the face's, kept last frame's
+            // correction and was corrected again, and stayed centimetres off its head for good, 2026-12-22. Physics never moved it against its
+            // parent, so there is nothing to blend)
+            _mapped.Clear();
+            for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) if (_animator.GetBoneTransform(b) is { } m) _mapped.Add(m);
+            foreach (var t in hips.GetComponentsInChildren<Transform>()) if (_mapped.Contains(t)) _snapshot.Add((t, t.position, t.rotation));
+            foreach (var p in _parts)
+            {
+                p.Body.isKinematic = true; p.Body.interpolation = RigidbodyInterpolation.None; p.Collider.enabled = false;   // (Build) at rest it writes nothing
+                if (p.Joint != null) { Destroy(p.Joint); p.Joint = null; }   // (made anew at the next fall)
+            }
             transform.SetPositionAndRotation(at, Quaternion.LookRotation(forward.normalized, Vector3.up));
             _animator.enabled = true;
             _animator.Rebind();
@@ -171,19 +184,30 @@ namespace SecondFace.Game.People
             (HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, 0.07f, 0.055f),
             (HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, 0.1f, 0.075f),
             (HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, 0.07f, 0.055f),
+            // (a hand and a foot of their own: a wrist cocked as its owner fell stayed cocked in the air, a foot's toes went through the ground)
+            (HumanBodyBones.LeftHand, HumanBodyBones.LeftMiddleProximal, 0.006f, 0.022f),
+            (HumanBodyBones.RightHand, HumanBodyBones.RightMiddleProximal, 0.006f, 0.022f),
+            (HumanBodyBones.LeftFoot, HumanBodyBones.LeftToes, 0.014f, 0.035f),
+            (HumanBodyBones.RightFoot, HumanBodyBones.RightToes, 0.014f, 0.035f),
         };
 
-        /// <summary>Twist (low, high) and swing (1, 2) limits by bone, degrees.</summary>
-        private static (float lo, float hi, float s1, float s2) Limits(HumanBodyBones b) => b switch
+        /// <summary>How far each joint goes either way from the middle of its range (<see cref="Middle"/>), degrees: about the part's own length
+        /// (an elbow or a knee: about its hinge), about the axis across the body it bends on, and sideways.</summary>
+        private static (float turn, float bend, float side) Range(HumanBodyBones b) => b switch
         {
-            HumanBodyBones.Spine or HumanBodyBones.Chest => (-20f, 20f, 20f, 10f),
-            HumanBodyBones.Head => (-40f, 25f, 30f, 20f),
-            HumanBodyBones.LeftUpperArm or HumanBodyBones.RightUpperArm => (-70f, 10f, 60f, 30f),
-            HumanBodyBones.LeftLowerArm or HumanBodyBones.RightLowerArm => (-90f, 0f, 5f, 5f),
-            HumanBodyBones.LeftUpperLeg or HumanBodyBones.RightUpperLeg => (-20f, 70f, 30f, 20f),
-            HumanBodyBones.LeftLowerLeg or HumanBodyBones.RightLowerLeg => (-80f, 0f, 5f, 5f),
-            _ => (-20f, 20f, 20f, 20f),
+            HumanBodyBones.Spine or HumanBodyBones.Chest => (20f, 25f, 20f),
+            HumanBodyBones.Head => (60f, 40f, 35f),
+            HumanBodyBones.LeftUpperArm or HumanBodyBones.RightUpperArm => (80f, 100f, 100f),
+            HumanBodyBones.LeftLowerArm or HumanBodyBones.RightLowerArm or HumanBodyBones.LeftLowerLeg or HumanBodyBones.RightLowerLeg => (HingeMiddle - Straight, 5f, 5f),
+            HumanBodyBones.LeftUpperLeg or HumanBodyBones.RightUpperLeg => (35f, 70f, 40f),
+            HumanBodyBones.LeftHand or HumanBodyBones.RightHand => (70f, 60f, 20f),
+            HumanBodyBones.LeftFoot or HumanBodyBones.RightFoot => (15f, 40f, 15f),
+            _ => (20f, 20f, 20f),
         };
+
+        /// <summary>An elbow and a knee bend one way only, from (nearly) straight; the middle of their range; a thigh's, forward of the trunk's
+        /// line (degrees).</summary>
+        private const float Straight = 3f, HingeMiddle = 77f, ThighMiddle = 45f;
 
         private void Build()
         {
@@ -204,6 +228,8 @@ namespace SecondFace.Game.People
                 // reads the bones before the Animator would read that pose, and it costs every frame; only a fall interpolates (Fall)
                 body.interpolation = RigidbodyInterpolation.None;
                 body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+                body.solverIterations = 12;   // (a chain of sixteen: a hand hangs from the chest by three joints)
+                body.angularDamping = 1f;     // (no joint of a body swings on by itself: limp, it is at rest in some three seconds)
                 var c = Collider(t, bone, child, radius);
                 c.enabled = false;
                 _parts.Add(new Part { Bone = bone, T = t, Body = body, Collider = c });
@@ -211,36 +237,88 @@ namespace SecondFace.Game.People
             // each part hangs from the nearest part above it in the skeleton (an avatar without a chest bone joins the
             // arms and head to the spine)
             foreach (var part in _parts)
+                for (var a = part.T.parent; a != null && part.Up == null; a = a.parent)
+                    foreach (var q in _parts) if (q.T == a) { part.Up = q.Body; break; }
+        }
+
+        /// <summary>
+        /// The joints, made at each fall with the body in the middle of every joint's range (<see cref="Middle"/>) and the pose it falls in put
+        /// back: a joint's range counts from the pose it is made in, so made in the pose of the fall it held the limbs to that pose (an elbow
+        /// and a knee within 5°, their ranges given to turning about their own length: a man shot with his rifle up lay with his forearms in
+        /// the air, 2026-12-22). From the middle every range is the same both ways, and is the body's own whatever pose it falls in.
+        /// </summary>
+        private void Join()
+        {
+            var all = GetComponentsInChildren<Transform>(true);
+            var at = new Vector3[all.Length]; var turn = new Quaternion[all.Length];
+            for (var i = 0; i < all.Length; i++) { at[i] = all[i].localPosition; turn[i] = all[i].localRotation; }
+            Middle();
+            Physics.SyncTransforms();
+            var across = Across;
+            foreach (var p in _parts)
             {
-                if (part.Bone == HumanBodyBones.Hips) continue;
-                Rigidbody up = null;
-                for (var a = part.T.parent; a != null && up == null; a = a.parent)
-                    foreach (var q in _parts) if (q.T == a) { up = q.Body; break; }
-                if (up == null) continue;
-                var child = HumanBodyBones.LastBone;
-                foreach (var l in Layout) if (l.bone == part.Bone) child = l.child;
-                var j = part.T.gameObject.AddComponent<CharacterJoint>();
-                j.connectedBody = up;
+                if (p.Up == null) continue;
+                var hinge = p.Bone is HumanBodyBones.LeftLowerArm or HumanBodyBones.RightLowerArm or HumanBodyBones.LeftLowerLeg or HumanBodyBones.RightLowerLeg;
+                var along = Along(p.Bone, p.T);
+                // (what it bends on: an elbow or a knee its hinge, a hand the line across the palm, all else the line across the body)
+                var bend = hinge ? Hinge(p) : p.Bone is HumanBodyBones.LeftHand ? Palm(HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftLittleProximal, across)
+                    : p.Bone is HumanBodyBones.RightHand ? Palm(HumanBodyBones.RightIndexProximal, HumanBodyBones.RightLittleProximal, across) : across;
+                bend = Vector3.ProjectOnPlane(bend, along);
+                if (bend.sqrMagnitude < 1e-4f) bend = Vector3.Cross(along, Mathf.Abs(along.y) < 0.9f ? Vector3.up : Vector3.forward);
+                var (t, b, s) = Range(p.Bone);
+                var j = p.Joint = p.T.gameObject.AddComponent<CharacterJoint>();
+                j.connectedBody = p.Up;
                 j.enablePreprocessing = false;
-                var along = Along(part.T, child);
-                j.axis = along;
-                var swing = Vector3.Cross(along, part.T.InverseTransformDirection(transform.right));
-                if (swing.sqrMagnitude < 1e-3f) swing = Vector3.Cross(along, part.T.InverseTransformDirection(transform.forward));
-                j.swingAxis = swing.normalized;
-                var (lo, hi, s1, s2) = Limits(part.Bone);
-                j.lowTwistLimit = new SoftJointLimit { limit = lo };
-                j.highTwistLimit = new SoftJointLimit { limit = hi };
-                j.swing1Limit = new SoftJointLimit { limit = s1 };
-                j.swing2Limit = new SoftJointLimit { limit = s2 };
+                j.axis = p.T.InverseTransformDirection(hinge ? bend.normalized : along);
+                j.swingAxis = p.T.InverseTransformDirection(hinge ? along : bend.normalized);
+                j.lowTwistLimit = new SoftJointLimit { limit = -t };
+                j.highTwistLimit = new SoftJointLimit { limit = t };
+                j.swing1Limit = new SoftJointLimit { limit = b };
+                j.swing2Limit = new SoftJointLimit { limit = s };
+            }
+            for (var i = 0; i < all.Length; i++) if (all[i] != transform) { all[i].localPosition = at[i]; all[i].localRotation = turn[i]; }
+            Physics.SyncTransforms();   // (the push meets the body where it is)
+        }
+
+        /// <summary>The body in the middle of its joints' ranges: the Humanoid's neutral pose (every muscle at nought: upright, the arms half
+        /// down and half forward, the elbows and knees bent), the elbows and knees at the middle of theirs, the thighs forward.</summary>
+        private void Middle()
+        {
+            using (var hp = new HumanPoseHandler(_animator.avatar, transform))
+            {
+                var pose = new HumanPose();
+                hp.GetHumanPose(ref pose);
+                for (var i = 0; i < pose.muscles.Length; i++) pose.muscles[i] = 0f;
+                hp.SetHumanPose(ref pose);
+            }
+            var across = Across; var hips = Bone(HumanBodyBones.Hips); var top = Bone(HumanBodyBones.Neck) ?? Bone(HumanBodyBones.Head);
+            var up = Vector3.ProjectOnPlane(top.position - hips.position, across).normalized;
+            var thigh = Quaternion.AngleAxis(-ThighMiddle, across) * -up;   // (about the line to the right: forward and up is against its turn)
+            foreach (var p in _parts)
+            {
+                if (p.Bone is HumanBodyBones.LeftUpperLeg or HumanBodyBones.RightUpperLeg) p.T.rotation = Quaternion.FromToRotation(Along(p.Bone, p.T), thigh) * p.T.rotation;
+                else if (p.Bone is HumanBodyBones.LeftLowerArm or HumanBodyBones.RightLowerArm or HumanBodyBones.LeftLowerLeg or HumanBodyBones.RightLowerLeg)
+                    p.T.rotation = Quaternion.AngleAxis(HingeMiddle - Vector3.Angle(p.T.position - p.Up.transform.position, Along(p.Bone, p.T)), Hinge(p)) * p.T.rotation;
             }
         }
 
-        /// <summary>The bone's direction to its child in its own space (down the limb), or its local up for the ends.</summary>
-        private Vector3 Along(Transform t, HumanBodyBones child)
+        private Transform Bone(HumanBodyBones b) => _animator.GetBoneTransform(b);
+
+        /// <summary>The line across the body, to its right (the thighs' joints).</summary>
+        private Vector3 Across => (Bone(HumanBodyBones.RightUpperLeg).position - Bone(HumanBodyBones.LeftUpperLeg).position).normalized;
+
+        /// <summary>The line across the palm.</summary>
+        private Vector3 Palm(HumanBodyBones index, HumanBodyBones little, Vector3 none) => Bone(index) is var i && Bone(little) is var l && i != null && l != null ? l.position - i.position : none;
+
+        /// <summary>What an elbow or a knee turns about as it bends (bent as in the neutral pose): a turn about it bends it further.</summary>
+        private Vector3 Hinge(Part p) => Vector3.Cross(p.T.position - p.Up.transform.position, Along(p.Bone, p.T)).normalized;
+
+        /// <summary>The way a part goes from its joint, in the world: to its child, or the trunk's line for the head.</summary>
+        private Vector3 Along(HumanBodyBones bone, Transform t)
         {
-            var c = child != HumanBodyBones.LastBone ? _animator.GetBoneTransform(child) : null;
-            if (c == null) return t.InverseTransformDirection(Vector3.up).normalized;
-            return t.InverseTransformPoint(c.position).normalized;
+            foreach (var l in Layout)
+                if (l.bone == bone && l.child != HumanBodyBones.LastBone && Bone(l.child) is var c && c != null) return (c.position - t.position).normalized;
+            return (t.position - Bone(HumanBodyBones.Hips).position).normalized;
         }
 
         private Collider Collider(Transform t, HumanBodyBones bone, HumanBodyBones child, float radius)
@@ -255,6 +333,7 @@ namespace SecondFace.Game.People
             }
             var c = child != HumanBodyBones.LastBone ? _animator.GetBoneTransform(child) : null;
             var local = c != null ? t.InverseTransformPoint(c.position) : Vector3.up * (0.2f / scale);
+            if (bone is HumanBodyBones.LeftHand or HumanBodyBones.RightHand) local *= 1.7f;   // (the knuckles', on to the half curled fingers')
             var cap = t.gameObject.AddComponent<CapsuleCollider>();
             var axis = Mathf.Abs(local.x) > Mathf.Abs(local.y) ? (Mathf.Abs(local.x) > Mathf.Abs(local.z) ? 0 : 2) : (Mathf.Abs(local.y) > Mathf.Abs(local.z) ? 1 : 2);
             cap.direction = axis;

@@ -183,11 +183,11 @@ namespace SecondFace.Tests
         private static (double X, double Z) Norm(JToken v, double hs) => (v[0].Value<double>() / hs * RefHip, v[1].Value<double>() / hs * RefHip);
 
         /// <summary>The states each arms class and sex can be given by the fight's choosers (Idle, Cover, StandUp, Aim, Carry, Reload, Yield,
-        /// Strike, Miss, Heavy, Rise).</summary>
+        /// Strike, Miss, Heavy, Throw, Rise).</summary>
         private static HashSet<string> Chosen(Arms a, bool female)
         {
             var h = new HashSet<string> { CombatMotion.Idle(a), CombatMotion.Cover(a), CombatMotion.StandUp(a), CombatMotion.Aim(a), CombatMotion.Carry(a), CombatMotion.Reload(a), CombatMotion.Yield(a, female),
-                CombatMotion.Heavy(true, "torso"), CombatMotion.Heavy(false, "head"), CombatMotion.Heavy(false, "torso"), CombatMotion.Rise(1, false), CombatMotion.Rise(-1, false), CombatMotion.Rise(0, false), CombatMotion.Rise(0, true) };
+                CombatMotion.Heavy(a, true, "torso"), CombatMotion.Heavy(a, false, "head"), CombatMotion.Heavy(a, false, "torso"), CombatMotion.Throw(a, female), CombatMotion.Rise(1, false), CombatMotion.Rise(-1, false), CombatMotion.Rise(0, false), CombatMotion.Rise(0, true) };
             for (var n = 0; n < 12; n++) h.Add(CombatMotion.Strike(a, female, n));
             for (var n = 0; n < 4; n++) foreach (var left in new[] { true, false }) { var m = CombatMotion.Miss(a, female, left, n); h.Add(m); h.Add(CombatMotion.Yield(a, female, m)); }
             h.Remove(null);

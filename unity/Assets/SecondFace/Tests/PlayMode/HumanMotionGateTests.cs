@@ -230,6 +230,10 @@ namespace SecondFace.Tests
             L("H3", -Inf, 19.5f, -Inf, 21.5f), L("F2", -Inf, 9.8f, -Inf, 14.4f), L("F3w", 21.2f, 70.4f, 3.9f, 79.2f),
         };
         private static readonly Lim[] GuardArms = { L("A1", -Inf, 103f, -Inf, 119f), L("A2", 112.8f, 146.9f, 109.3f, 149.9f) };
+        /// <summary>The arms within the guard's caps in one frame (a guard after a throw is held from the first such frame: MotionProbe GH).</summary>
+        internal static bool GuardArmsIn(float a1, float a2) => a1 <= GuardArms[0].CapHi && a2 >= GuardArms[1].CapLo && a2 <= GuardArms[1].CapHi;
+        /// <summary>A guard after a throw is held in time (seconds; <see cref="MotionProbe.GuardHeldWithin"/>, borrowed from women's raises).</summary>
+        private static readonly Lim[] GuardHeld = { L("GH", -Inf, MotionProbe.GuardHeldWithin, -Inf, MotionProbe.GuardHeldWithin) };
         private static readonly Lim[] StrikeLegsHead =
         {
             L("K1", -Inf, 82f, -Inf, 89f), L("Kb", -Inf, 90.5f, -Inf, 97.1f), L("H1", -41.9f, 16.8f, -53.3f, 22.9f), L("H2", -Inf, 56.8f, -Inf, 65.9f),
@@ -261,6 +265,12 @@ namespace SecondFace.Tests
             L("K1", 16.7f, 147f, 16.1f, 148f), L("Kb", -Inf, 148f, -Inf, 148f), L("H1", -44.7f, 33.8f, -53.3f, 35.4f), L("H2", -Inf, 92.1f, -Inf, 93.2f),
             L("H3", -Inf, 36.7f, -Inf, 45.6f), L("F2", -Inf, 17.1f, -Inf, 17.2f), L("F3w", 18.9f, 50.6f, 16.0f, 51.0f), L("A1", -Inf, 134f, -Inf, 135f),
             L("A2", -Inf, 140.7f, -Inf, 141.5f),
+        };
+        /// <summary>The way up out of cover, PROVISIONAL: from twelve people rising from a crouch (ruled 2026-12-23): the crouch's upper ends, no lower one
+        /// for the straighter knee (it ends straight), and the feet as close and as wide as theirs came.</summary>
+        private static readonly Lim[] CoverUpLimits =
+        {
+            L("K1", -Inf, 147f, -Inf, 148f), L("Kb", -Inf, 148f, -Inf, 148f), L("F3w", 2.1f, 64.7f, 2.1f, 64.7f), L("A2", -Inf, 140.7f, -Inf, 141.5f),
         };
         /// <summary>A throw's own limits (the owner, 2026-12-16: "throws get their own limits, measured from real throwing
         /// captures"), PROVISIONAL: docs/qa/motion_calibration.md §12, from the real throws that are the game's action, an overhand
@@ -295,6 +305,17 @@ namespace SecondFace.Tests
             // the pistol's aim on the long gun's captured stance: its legs; no stock at the cheek, so the head as standing (§2.1)
             "aim_pistol" => AimLegs.Concat(new[] { AimHead[0], L("H2", -Inf, 30f, -Inf, 45f), L("H3", -Inf, 10f, -Inf, 15f), F1, F4, C1, WG1, WG2 }).ToArray(),
             "crouch" => CrouchLimits.Concat(new[] { F1, F4, C1, WG1, WG2 }).ToArray(),
+            // (batch 3, 2026-12-26: the states the gate had never read, each in a set of its own: their cells are counted from there on and
+            // never lie in an older set's number) down into cover and the crouch held with every weapon but the long gun ("crouch" is its)
+            "cover" => CrouchLimits.Concat(new[] { F1, F4, C1, WG1, WG2 }).ToArray(),
+            // the way up out of cover, every weapon
+            "cover_up" => CoverUpLimits.Concat(new[] { F1, F4, C1, WG1, WG2 }).ToArray(),
+            // the throw with every weapon in hand before it (the long gun's own first throw is "throw")
+            "throw_more" => ThrowLegsHead.Concat(new[] { F1, C1 }).ToArray(),
+            // the stance after a throw: the weapon's own (LimitsFor: a guard's arms once the crossfade is over)
+            "after_throw" => GuardLegsHead.Concat(new[] { F1, F4, C1, WG1, WG2 }).ToArray(),
+            // the aim let down: nothing clips, nothing sinks (no real people's limits for it yet)
+            "lower" => new[] { F1, C1 },
             // a reload is a gesture with a weapon (§2.2)
             "reload" => new[] { C1, F1, F2, F4, L("H1", -25f, 15f, -30f, 20f), L("H2", -Inf, 30f, -Inf, 45f), L("S1", -Inf, 10f, -Inf, 10f), WG1 },
             // hands up raises the shoulders as a stretch does (§2.2's stretch)
@@ -316,9 +337,11 @@ namespace SecondFace.Tests
         /// ready re-derived 2026-12-21 (the owner, Q6: "Re-derive the limit"; main's ruling (h): the ready follows) along the line the
         /// game aims along, from the main shoulder's pocket (Fighter.Pocket) to the supporting hand, from the same captures by the
         /// same method (§11); until then along the hands' line (aim FY1 45.3 … 60.4 (44.9 … 68.7), FY2 56.3 … 76.5 (56.1 … 84.6);
-        /// ready FY1 22.3 … 42.4 (22.3 … 42.5), FY2 15.4 … 44.3 (14.9 … 44.3)).</summary>
-        private static readonly Lim[] AimFacing = { L("FY1", 38.3f, 57.4f, 38.1f, 57.6f), L("FY2", 53.4f, 66.0f, 53.4f, 69.3f) };
-        private static readonly Lim[] ReadyLongFacing = { L("FY1", 14.7f, 39.2f, 14.7f, 39.3f), L("FY2", 7.8f, 41.1f, 7.3f, 41.1f) };
+        /// ready FY1 22.3 … 42.4 (22.3 … 42.5), FY2 15.4 … 44.3 (14.9 … 44.3)). The line's far end put where the game's gun line ends,
+        /// on the supporting PALM (Hand.Centre), not the wrist joint (2026-12-22, §11, tools/qa/calibration/long_gun_facing.py; on the wrist: aim FY1
+        /// 38.3 … 57.4 (38.1 … 57.6), FY2 53.4 … 66.0 (53.4 … 69.3); ready FY1 14.7 … 39.2 (14.7 … 39.3), FY2 7.8 … 41.1 (7.3 … 41.1)).</summary>
+        private static readonly Lim[] AimFacing = { L("FY1", 35.9f, 52.2f, 35.7f, 52.4f), L("FY2", 48.3f, 63.7f, 48.1f, 66.7f) };
+        private static readonly Lim[] ReadyLongFacing = { L("FY1", 12.4f, 34.0f, 12.4f, 34.1f), L("FY2", 5.5f, 35.9f, 5.0f, 35.9f) };
         private static readonly Lim[] StrikeFacing = { L("FY1", -69.5f, 47.6f, -87.2f, 109.5f), L("FY2", -64.4f, 50.4f, -80.3f, 99.0f) };
 
         internal static Lim[] LimitsFor(string state)
@@ -330,6 +353,7 @@ namespace SecondFace.Tests
                 if (set == "aim") return lims.Concat(AimFacing).ToArray();
                 if (set == "strike") return lims.Concat(StrikeFacing).ToArray();
                 if (state == "combat:ready:rifle") return lims.Concat(ReadyLongFacing).ToArray();
+                if (MotionProbe.ThrownGuard(state)) return CombatLimits("guard").Concat(GuardHeld).ToArray();
                 return lims;
             }
             if (state.StartsWith("gesture:")) return GestureLimits(state.Substring(8));
@@ -634,7 +658,7 @@ namespace SecondFace.Tests
                 var after = Hash();
                 Chunks.Save(ChunkPath(k), new Chunks.Result
                 {
-                    Hash = after == hash ? hash : after, Ids = batches[k], Measured = measured[0], Failures = failed,
+                    Hash = after == hash ? hash : after, Ids = batches[k], Measured = measured[0], Failures = failed, OldFailures = OldC1Fails.ToList(),
                     Build = BuildCm.Where(kv => kv.Value > 0f).ToDictionary(kv => kv.Key, kv => kv.Value),
                     Top = BuildTop.ToDictionary(kv => kv.Key, kv => kv.Value),
                 });
@@ -646,7 +670,7 @@ namespace SecondFace.Tests
             Assert.That(whole.Complete, Is.True, $"the whole cast is not complete under one hash: chunks {string.Join(", ", whole.ToRun)} to run again");
             BuildCm.Clear(); BuildTop.Clear();
             foreach (var r in whole.Results) { foreach (var kv in r.Build) BuildCm[kv.Key] = kv.Value; foreach (var kv in r.Top) BuildTop[kv.Key] = kv.Value; }
-            if (deterministic) Verdict("motion_gate_full", whole.Measured, whole.Failures, whole.People, ids.Length);
+            if (deterministic) Verdict("motion_gate_full", whole.Measured, whole.Failures, whole.People, ids.Length, whole.OldFailures);
             else Debug.LogWarning("HumanMotionGate whole cast: no verdict written (a working check: see its hand-over line)");
             Assert.That(whole.Failures, Is.Empty, $"{whole.Failures.Count} measures past their limits:\n" + string.Join("\n", whole.Failures.Take(80)));
         }
@@ -661,6 +685,8 @@ namespace SecondFace.Tests
                 public string[] Ids = new string[0];
                 public int Measured;
                 public List<string> Failures = new();
+                /// <summary>C1's reading before Q7 and Q8: the cells it fails (never judged; the verdict's oldReadings).</summary>
+                public List<string> OldFailures = new();
                 public Dictionary<string, float> Build = new();
                 public Dictionary<string, string> Top = new();
             }
@@ -671,6 +697,7 @@ namespace SecondFace.Tests
                 public List<int> ToRun = new();
                 public List<Result> Results = new();
                 public List<string> Failures = new();
+                public List<string> OldFailures = new();
                 public int Measured, People;
             }
 
@@ -693,6 +720,7 @@ namespace SecondFace.Tests
                     if (r == null || r.Hash != hash || r.Ids == null || !r.Ids.SequenceEqual(batches[k])) { plan.ToRun.Add(k); continue; }
                     plan.Results.Add(r);
                     plan.Failures.AddRange(r.Failures ?? new List<string>());
+                    plan.OldFailures.AddRange(r.OldFailures ?? new List<string>());
                     plan.Measured += r.Measured;
                     plan.People += r.Ids.Length;
                 }
@@ -751,8 +779,14 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
+        /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
+        /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved
+        /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
+        private static readonly List<string> OldC1Fails = new();
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
+            OldC1Fails.Clear();
 #if UNITY_EDITOR
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
@@ -1108,9 +1142,13 @@ namespace SecondFace.Tests
             // (C1 by the vertices' planes, its reading before 2026-11-18, judged by the same limit beside the verdict: the record of
             // the cells the drawn surface changed, docs/PEOPLE_MOTION.md §2.6 C1)
             var c1v = new List<Dictionary<string, object>>();
+            var thrownFirst = new List<Dictionary<string, object>>(); int thrownNow = 0, thrownWas = 0;   // (a thrown guard's arms, both ways)
             foreach (var s in people)
             {
                 if (s.Probe.Error != null) fails.Add($"{s.Probe.Person}: {s.Probe.Error}");
+                if (s.Probe.DrawnError != null) fails.Add($"{s.Probe.Person}: {s.Probe.DrawnError}");
+                if (s.Probe.DrawnSplit != null) Debug.Log($"HumanMotionGate drawn split: {s.Probe.Person}: {s.Probe.DrawnSplit}");
+                foreach (var (st, (d, where)) in s.Probe.WorstDrawn) Debug.Log($"HumanMotionGate clip (drawn): {s.Probe.Person} {st}: {where}");
                 foreach (var (st, (d, where)) in s.Probe.WorstClip) Debug.Log($"HumanMotionGate clip: {s.Probe.Person} {st}: {where}");
                 foreach (var (st, (d, where)) in s.Probe.WorstHand) Debug.Log($"HumanMotionGate hand off: {s.Probe.Person} {st}: {where}");
                 if (s.Probe.SkinFit != null) Debug.Log($"HumanMotionGate skin fit: {s.Probe.Person}: {s.Probe.SkinFit}; {s.Probe.SkinWhy}");
@@ -1153,6 +1191,13 @@ namespace SecondFace.Tests
                                 table.Add(new Dictionary<string, object> { ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = 0, ["p2"] = 0f, ["p50"] = 0f, ["p98"] = 0f, ["min"] = 0f, ["max"] = 0f, ["mean"] = 0f, ["over"] = 0f, ["pass"] = false, ["why"] = "never held: never low (hips at or below 0.70 of standing), still (under 0.2 m/s) and on both feet at once" });
                                 fails.Add($"{s.Probe.Person} {state} {lim.M}: never held (never low, still and on both feet at once)");
                             }
+                            // a guard never held after a throw fails on its own line, and so do the arms never read
+                            else if (MotionProbe.ThrownGuard(state) && (lim.M is "GH" or "A1" or "A2") && measures.Count > 0)
+                            {
+                                table.Add(new Dictionary<string, object> { ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = 0, ["p2"] = 0f, ["p50"] = 0f, ["p98"] = 0f, ["min"] = 0f, ["max"] = 0f, ["mean"] = 0f, ["over"] = 0f, ["pass"] = false, ["why"] = "the guard never held after the throw" });
+                                if (lim.M == "GH") table[^1]["note"] = MotionProbe.GuardHeldNote;
+                                fails.Add($"{s.Probe.Person} {state} {lim.M}: the guard never held after the throw");
+                            }
                             continue;
                         }
                         var why = Judge(lim, vals, out var p2, out var p50, out var p98, out var min, out var max, out var mean, out var over);
@@ -1162,16 +1207,35 @@ namespace SecondFace.Tests
                             ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = vals.Count, ["p2"] = p2, ["p50"] = p50,
                             ["p98"] = p98, ["min"] = min, ["max"] = max, ["mean"] = mean, ["over"] = over, ["pass"] = why.Count == 0, ["why"] = string.Join("; ", why),
                         });
+                        if (lim.M == "GH") table[^1]["note"] = MotionProbe.GuardHeldNote;
                         if (why.Count > 0) fails.Add($"{s.Probe.Person} {state} {lim.M}: {string.Join("; ", why)}");
+                        if (MotionProbe.ThrownGuard(state) && measures.TryGetValue(lim.M + ".first", out var firsts))
+                        {
+                            // both ways, side by side: as judged (from the crossfade's end), and from the state's first frame
+                            var was = Judge(lim, firsts, out var q2, out var q50, out var q98, out var qMin, out var qMax, out _, out _);
+                            if (why.Count > 0) thrownNow++;
+                            if (was.Count > 0) thrownWas++;
+                            thrownFirst.Add(new Dictionary<string, object> { ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = firsts.Count, ["p2"] = q2, ["p50"] = q50, ["p98"] = q98, ["min"] = qMin, ["max"] = qMax, ["pass"] = was.Count == 0, ["pass_judged"] = why.Count == 0 });
+                        }
                         if (lim.M == "C1" && measures.TryGetValue("C1v", out var cv) && cv.Count > 0)
                         {
                             var sv = cv.OrderBy(x => x).ToList();
                             var v98 = sv[Mathf.Clamp((int)System.Math.Round(0.98 * (sv.Count - 1)), 0, sv.Count - 1)];
-                            c1v.Add(new Dictionary<string, object>
+                            var row = new Dictionary<string, object>
                             {
                                 ["person"] = s.Probe.Person, ["state"] = state, ["n"] = sv.Count, ["p98"] = v98, ["max"] = sv[^1],
                                 ["pass"] = v98 <= lim.Hi && sv[^1] <= lim.CapHi, ["drawn_p98"] = p98, ["drawn_max"] = max, ["drawn_pass"] = why.Count == 0,
-                            });
+                            };
+                            // C1's reading before Q7 and Q8 (on the body's mesh by the nearest bone), judged by the same limit, every field
+                            // as a table row has it: the measure batch holds it to the verdict before, cell by cell
+                            if (measures.TryGetValue("C1o", out var co) && co.Count > 0)
+                            {
+                                var owhy = Judge(lim, co, out var o2, out var o50, out var o98, out var omin, out var omax, out var omean, out var oover);
+                                row["old_n"] = co.Count; row["old_p2"] = o2; row["old_p50"] = o50; row["old_p98"] = o98; row["old_min"] = omin; row["old_max"] = omax;
+                                row["old_mean"] = omean; row["old_over"] = oover; row["old_pass"] = owhy.Count == 0; row["old_why"] = string.Join("; ", owhy);
+                                if (owhy.Count > 0) OldC1Fails.Add($"{s.Probe.Person} {state} C1: {string.Join("; ", owhy)}");
+                            }
+                            c1v.Add(row);
                         }
                     }
             }
@@ -1179,12 +1243,17 @@ namespace SecondFace.Tests
             Directory.CreateDirectory(dir);
             File.WriteAllText(Path.Combine(dir, report + ".json"), JsonConvert.SerializeObject(table, Formatting.Indented));
             File.WriteAllText(Path.Combine(dir, report + "_c1v.json"), JsonConvert.SerializeObject(c1v, Formatting.Indented));
+            if (thrownFirst.Count > 0)
+            {
+                File.WriteAllText(Path.Combine(dir, report + "_thrown_first.json"), JsonConvert.SerializeObject(thrownFirst, Formatting.Indented));
+                Debug.Log($"HumanMotionGate {report}: the arms in the guard after a throw, {thrownFirst.Count} cells: {thrownNow} fail as judged (from the crossfade's end), {thrownWas} from its first frame");
+            }
             File.WriteAllText(Path.Combine(dir, report + ".md"), Markdown(table));
             Debug.Log($"HumanMotionGate {report}: {table.Count} measures, {table.Count(r => !(bool)r["pass"])} past their limits\n" + string.Join("\n", fails.Take(200)));
             if (measured != null) measured[0] += table.Count;
             if (report == "motion_gate")
             {
-                if (_deterministic) Verdict(report, table.Count, fails, ids.Length, ids.Length);
+                if (_deterministic) Verdict(report, table.Count, fails, ids.Length, ids.Length, OldC1Fails);
                 else Debug.LogWarning("HumanMotionGate motion_gate: no verdict written (a working check: see its hand-over line)");
             }
             Object.Destroy(root);
@@ -1267,6 +1336,44 @@ namespace SecondFace.Tests
                 yield return v.OnThrow(arc, "w_frag");
                 yield return Wait(0.8f);
             }
+            // each person's way up out of cover, to 0.7 s after they left it (eight seconds at the most)
+            IEnumerator UpFromCover(string state)
+            {
+                var since = new float[people.Count];
+                for (var i = 0; i < Frames(8f); i++)
+                {
+                    yield return null;
+                    var open = false;
+                    for (var k = 0; k < people.Count && k < views.Count; k++)
+                    {
+                        if (people[k].Probe.State != state || people[k].Probe.Kind == null) continue;
+                        var cur = views[k]?.Fighter?.Current;
+                        if (cur == null) { people[k].Probe.Kind = null; continue; }
+                        Grips(people[k], views[k], state);
+                        since[k] = cur.StartsWith("cover_") ? 0f : since[k] + Time.deltaTime;
+                        if (since[k] >= 0.7f) people[k].Probe.Kind = null; else open = true;
+                    }
+                    if (!open) yield break;
+                }
+            }
+            // a throw to its end, then 2.5 s of the stance it comes back to, under that stance's own limits
+            IEnumerator ThrowOut(AnimatedUnitView v, string after)
+            {
+                var probe = people[views.IndexOf(v)].Probe;
+                var arc = new List<Vector3>();
+                PlaceholderUnitView.ArcPoints(v.Body.position + Vector3.up * 1.5f, v.Body.position + ahead, arc);
+                bool over = false, seen = false; var left = -1f;
+                IEnumerator Whole() { yield return v.OnThrow(arc, "w_frag"); over = true; }
+                runner.StartCoroutine(Whole());
+                for (var t = 0f; t < 16f && (left < 0f || !over || Time.time < left + 2.5f - 1e-4f); t += Time.deltaTime)
+                {
+                    var on = v.Fighter.Current != null && v.Fighter.Current.StartsWith("throw"); seen |= on;
+                    if (seen && !on && left < 0f) { left = Time.time; probe.State = after; }
+                    yield return null;
+                }
+                if (left < 0f) probe.Error ??= $"{after}: the throw never ended";
+                probe.Kind = null;
+            }
             IEnumerator Rise(AnimatedUnitView v)
             {
                 v.OnRise();
@@ -1306,7 +1413,9 @@ namespace SecondFace.Tests
                     yield return Measure($"combat:{aim}:{arms}_shot", 0f, v => Shoot(v, 1));
                     yield return Measure($"combat:{aim}:{arms}_burst", 0f, v => Shoot(v, 3));
                     foreach (var v in views) if (v != null) v.Unit.Watch = null;
+                    record($"combat:lower:{arms}", MotionProbe.K.Stand);   // (read in place: the aim lets itself down in this wait)
                     yield return Wait(2f);
+                    stop();
                     yield return Measure($"combat:reload:{arms}", 0f, v => v.OnReload());
                     if (arms == "rifle")
                     {
@@ -1335,11 +1444,13 @@ namespace SecondFace.Tests
                         // down into cover, the crouch held, and up
                         yield return Measure("combat:crouch:rifle", 3.5f, v => Then(() => v.OnStance("crouch"), 0.1f));
                         yield return Shot("crouch_rifle", 0);
+                        record("combat:cover_up:rifle", MotionProbe.K.Stand); runner.StartCoroutine(UpFromCover("combat:cover_up:rifle"));   // (read in place)
                         foreach (var v in views) v?.OnStance("stand");
                         // (up through the rise, combat set v4.4, before the next order: as the game's next turn)
                         yield return Wait(0.5f);
                         for (var rise = 0f; rise < 5f && views.Any(v => v != null && v.Fighter.Current != null && v.Fighter.Current.StartsWith("cover_rise")); rise += Time.deltaTime) yield return null;
                         yield return Wait(0.7f);
+                        stop();
                         yield return Measure("combat:throw:rifle", 0f, Throw);
                         yield return Measure("combat:hit:rifle", 2.5f, v => Then(() => v.OnHit(v.Body.position + ahead, "torso", "crit"), 0.1f));
                     }
@@ -1364,6 +1475,26 @@ namespace SecondFace.Tests
                     yield return Wait(2.5f);
                     yield return Measure("combat:rise:unarmed", 0f, Rise);
                 }
+                foreach (var v in views) v?.OnEnd();
+                yield return Wait(1.5f);
+                place(Vector3.zero, 0f);
+                yield return Wait(0.5f);
+            }
+            // (batch 3) after everything the gate played before, so that nothing it judged is moved: cover and the throw with every other weapon
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            {
+                views.Clear();
+                foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                yield return Wait(1.2f);
+                if (arms != "rifle")
+                {
+                    yield return Measure($"combat:cover:{arms}", 3.5f, v => Then(() => v.OnStance("crouch"), 0.1f));
+                    record($"combat:cover_up:{arms}", MotionProbe.K.Stand);
+                    foreach (var v in views) v?.OnStance("stand");
+                    yield return UpFromCover($"combat:cover_up:{arms}");
+                    stop();
+                }
+                yield return Measure($"combat:throw_more:{arms}", 0f, v => ThrowOut(v, $"combat:after_throw:{arms}"), per: k => people[k].Probe.State);
                 foreach (var v in views) v?.OnEnd();
                 yield return Wait(1.5f);
                 place(Vector3.zero, 0f);
@@ -1432,7 +1563,7 @@ namespace SecondFace.Tests
 
         /// <summary>The gate's verdict where the lock reads it (docs/qa/gates/motion_gate.json; tools/qa/people_gate.mjs, run by
         /// npm run check and CI): while it is red nothing with a person in it goes to the owner (docs/PEOPLE_MOTION.md §1.8).</summary>
-        private static void Verdict(string report, int measures, List<string> fails, int people, int cast)
+        private static void Verdict(string report, int measures, List<string> fails, int people, int cast, List<string> oldC1 = null)
         {
             var path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "docs", "qa", "gates", "motion_gate.json"));
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -1454,6 +1585,12 @@ namespace SecondFace.Tests
                 ["buildCm"] = BuildCm.Where(kv => kv.Value > 0f).OrderBy(kv => kv.Key, System.StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => (float)System.Math.Round(kv.Value, 2)),
                 // each man's base's baked top and its allowance a side (cm; docs/qa/gates/motion_build_tops.json)
                 ["buildTop"] = BuildTop.OrderBy(kv => kv.Key, System.StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value),
+                // a remeasured measure's reading before (motion_gate_inputs.json remeasured: C1, Q7 and Q8), its failing cells keyed as
+                // byMeasure: never judged as a cell; the ratchet holds the open waivers on its keys to it (tools/qa/gate_ratchet.mjs)
+                ["oldReadings"] = new Dictionary<string, object>
+                {
+                    ["C1"] = (oldC1 ?? new List<string>()).Select(MeasureKey).GroupBy(m => m).OrderBy(g => g.Key, System.StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count()),
+                },
             };
             File.WriteAllText(path, JsonConvert.SerializeObject(verdict, Formatting.Indented));
         }

@@ -447,3 +447,24 @@ stances are normal for a captured library, and the slide where they meet is the 
   rise_crouch: end 6.2 (men's), 5.5 (women's) against cover_hold;
 - cover_rise / cover_rise_long: start 0.1 against their holds, end 2.3-10.6 against the idles;
 - crouch_down_b_accad (baked, as the men's cover_down): end 12.0 against cover_hold.
+
+## 2026-12-22: a body with no pose for a whole fight (the story's runs)
+
+**27. A stopped walk's state has no length, and the fight entered its own state at that length.** Seen twice in the story's runs, each time as
+a fight took a body (runs 51088460220 and 51180976426, a companion): the hips at NaN, the body not drawn, over 10,000 solver assertions in the
+second until the fight was over. The trace of the second names the writer: the base layer in `fight_stand` (CombatMotion.StanceBase), its time
+NaN, its length infinite, its speed multiplier 0, with "LocoRate" 0 and "Speed" 0.26 still easing out.
+- `Pace.Set` gives a body that stops dead from a walk a cadence of 0 at once while its gait eases out over about 0.1 s (K2). Unity tells a
+  state at speed 0 an infinite length.
+- `Fighter.Base` (the base's crossfade into and out of the fight's own state) began the new state at phase x that length: infinity, or NaN
+  at phase 0. The state keeps that time for as long as it plays.
+- So any fight that takes somebody within those frames does it, companions walking behind the player first of all.
+Removed at its source: the state begins at its start when the length is none (the legs stand still in those frames). Test, with the old crossfade
+on a second body as its control: `CombatMotionPlayTests.ABodyStoppedDeadIsTakenByAFightWithItsPose` (compiled; its first run still to come).
+`Fighter.PoseLost` stays, for a cause not yet met, and warns with every layer's state.
+
+**28. A pose at no number is lost whole, not at the hips alone** (run 51201640918: the hips put back, and human bones still at no number to the
+end of the frame). The Animator hands such a frame over with the hips' turn at (0, 0, 0, 1), which no clip gives them (they stand turned by 120
+degrees in the skeleton): the engine solves the whole body from the hips and the rest goes with them. So the guard keeps every bone the Animator
+writes (each human bone and what stands between it and the body, as last drawn, read once a frame; the skin's other bones as the body was bound)
+and puts them all back; the frame is the one before, held. The test names the bones; the warning names them of the Animator's own.

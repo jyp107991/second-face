@@ -929,9 +929,6 @@ namespace SecondFace.Tests
         private static IEnumerable<string> Sources(params string[] of) =>
             of.SelectMany(d => Directory.GetFiles(Path.Combine(Root(), d), "*.cs", SearchOption.AllDirectories));
 
-        /// <summary>Flags whose rule is on its way in files of its own (each must go from here when it lands).</summary>
-        private static readonly HashSet<string> Coming = new() { "fast_sneak" };
-
         [Test]
         public void EveryFlagIsAskedForSomewhere()
         {
@@ -950,7 +947,7 @@ namespace SecondFace.Tests
                 .Concat(Rules.Masteries.SelectMany(s => s.Value.Select(m => (Id: s.Key + "/" + m.Name, Flags: new List<string> { m.Flag }, Mods: (List<Modifier>)null))))
                 .Concat(Registry.Factions.Values.SelectMany(f => f.Ranks.Where(r => r.Flags != null).Select(r => (Id: f.Id + "/" + r.Id, r.Flags, r.Mods)))).ToList();
             Assert.That(Rules.Masteries.Count == Rules.SkillInfos.Count && Rules.Masteries.Values.All(m => m.Length == 2), Is.True, "two masteries a skill");
-            var dead = granted.SelectMany(p => (p.Flags ?? new List<string>()).Select(f => (p.Id, Flag: f))).Where(x => !asked.Contains(x.Flag) && !Coming.Contains(x.Flag)).ToList();
+            var dead = granted.SelectMany(p => (p.Flags ?? new List<string>()).Select(f => (p.Id, Flag: f))).Where(x => !asked.Contains(x.Flag)).ToList();
             Assert.That(dead, Is.Empty, "granted, and nothing asks for them");
             foreach (var p in granted) Assert.That(p.Flags is { Count: > 0 } || p.Mods is { Count: > 0 }, Is.True, p.Id + " does something");
             // (an origin gives attributes, skills and traits, and is remembered: all of them the game's own)

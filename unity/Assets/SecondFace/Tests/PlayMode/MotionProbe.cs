@@ -29,7 +29,7 @@ namespace SecondFace.Tests
 
         /// <summary>state → measure → values (degrees, centimetres, cm/s, or a ratio).</summary>
         public readonly Dictionary<string, Dictionary<string, List<float>>> Samples = new();
-        public string Error { get; private set; }
+        public string Error { get; set; }
         /// <summary>Per state, the deepest a hand or forearm went into the body, and where (for the report).</summary>
         public readonly Dictionary<string, (float, string)> WorstClip = new();
         /// <summary>Per state, the furthest a resting hand stood off the hip or thigh past A4's limit, and where (for the
@@ -230,8 +230,8 @@ namespace SecondFace.Tests
         public const float CrouchHeldShare = 0.70f, CrouchStillSpeed = 0.2f, FootDownHeight = 0.03f;
         public static bool Held(float hips, float standing, float hipsSpeed, float footL, float footR)
             => standing > 0f && hips <= CrouchHeldShare * standing && Mathf.Abs(hipsSpeed) < CrouchStillSpeed && footL < FootDownHeight && footR < FootDownHeight;
-        /// <summary>A fight's crouch state (the gate's set <c>crouch</c>).</summary>
-        public static bool Crouch(string state) => state != null && state.StartsWith("combat:crouch:");
+        /// <summary>A fight's crouch state (the gate's set <c>crouch</c>, the long gun's; and <c>cover</c>, every other weapon's, read since batch 3).</summary>
+        public static bool Crouch(string state) => state != null && (state.StartsWith("combat:crouch:") || state.StartsWith("combat:cover:"));
         /// <summary>The crouch's limits calibrated on real crouches held (HumanMotionGateTests.CrouchLimits: §7's crouch column);
         /// only these wait for the hold. C1, F1, F4, WG1 and WG2 (the owner's rules and standing's feet) hold over the whole
         /// state, the way down included.</summary>
@@ -239,7 +239,37 @@ namespace SecondFace.Tests
         /// <summary>Whether a frame's sample of <paramref name="measure"/> counts in <paramref name="state"/>.</summary>
         public static bool Counts(string state, string measure, bool held) => held || !Crouch(state) || !HeldOnly(measure);
         /// <summary>The same for this person's frame now (the gate's own samples, Kb, ask it).</summary>
-        public bool Counts(string state, string measure) => Counts(state, measure, _held);
+        public bool Counts(string state, string measure) => Counts(state, measure, _held, _arrived);
+        /// <summary>A guard come back to after a throw (<c>combat:after_throw:melee|unarmed</c>), recorded from the first frame of the crossfade
+        /// out of the throw. Its arms' limits (A1, A2) are the guard's, read from people holding a guard (§7: both hands up by the head and
+        /// still), and the captured throw ends with both arms hanging; real people raising their arms into a guard fail them too (8 raises of
+        /// 8). So the arms count from the crossfade's end on, and every other measure from the first frame (ruled 2026-12-22). No other state is
+        /// read so.</summary>
+        public static bool ThrownGuard(string state) => state is "combat:after_throw:melee" or "combat:after_throw:unarmed";
+        /// <summary>How soon that guard must be held (GH, seconds from the state's first frame to the first with the crossfade over and the
+        /// arms within the guard's caps); one that is not fails on this line. 0.80 s is the longest of the real raises found, from the last
+        /// frame with both arms hanging to the calibration's first held guard: 8 raises, 2 actors, both women (CMU 144, 113). BORROWED for
+        /// the men until there are men's raises: 399 takes searched, none by a man into a fighting guard.</summary>
+        public const float GuardHeldWithin = 0.80f;
+        /// <summary>Said in every GH row of the verdict, so that whoever reads the number reads this with it.</summary>
+        public const string GuardHeldNote = "limit 0.80 s, borrowed: the longest of 8 real raises into a guard, 2 actors, both women; no captured raise into a guard by a man exists here, so the limit stays borrowed";
+        /// <summary>The same with a thrown guard's arms: they count once the crossfade is over (<paramref name="arrived"/>).</summary>
+        public static bool Counts(string state, string measure, bool held, bool arrived)
+            => ThrownGuard(state) && (measure is "A1" or "A2") ? arrived : Counts(state, measure, held);
+        private static readonly HashSet<int> Throws = new(SecondFace.Core.Combat.CombatMotion.States.Where(s => s.Gate == "throw").SelectMany(s => new[] { s.AnimName(false), s.AnimName(true) }).Select(Animator.StringToHash));
+        private string _arriveIn; private bool _arrived = true, _guarded; private float _since; private int _fullLayer = -2;
+        /// <summary>One frame of a guard after a throw, before its arms are sampled: whether the crossfade is over, when the guard is held
+        /// (GH), and the arms from the first frame on (A1.first, A2.first: written beside, never judged).</summary>
+        private void Arrive(float dt, float a1, float a2)
+        {
+            if (State != _arriveIn) { _arriveIn = State; _arrived = !ThrownGuard(State); _guarded = false; _since = 0f; } else _since += dt;
+            if (!ThrownGuard(State)) return;
+            if (_fullLayer == -2) _fullLayer = _a.GetLayerIndex(SecondFace.Core.Combat.CombatMotion.FullLayer);
+            if (!_arrived) _arrived = !_a.IsInTransition(_fullLayer) && !Throws.Contains(_a.GetCurrentAnimatorStateInfo(_fullLayer).shortNameHash);
+            Add("A1.first", a1); Add("A2.first", a2);
+            if (_guarded || !_arrived || !HumanMotionGateTests.GuardArmsIn(a1, a2)) return;
+            _guarded = true; Add("GH", _since);
+        }
         private bool _held = true, _haveHipsH;
         private float _hipsStand, _prevHipsH;
 
@@ -647,6 +677,8 @@ namespace SecondFace.Tests
                 // the upper arm's third nearest the elbow (higher, it rests on the side of the chest: docs/PEOPLE_MOTION.md C1)
                 _armLow[i] = (part == Part.UpperArmL || part == Part.UpperArmR) && along >= 0.65f;
             }
+            // (Q7 and Q8: C1's drawn surfaces and arm points, in the same pose)
+            DrawnSurfaces(v, segs);
             for (var i = 0; i < saved.Length; i++) _pose.muscles[i] = saved[i];
             _hp.SetHumanPose(ref _pose);
             // how high the ankle stands over the heel's sole and the ball over its own, in the bind pose (feet flat)
@@ -738,6 +770,277 @@ namespace SecondFace.Tests
             return s;
         }
 
+        // ======== C1 on what is drawn (the owner's Q7 and Q8, delegated 2026-12-22; main's rulings for the measure batch) ========
+        // C1 reads how far a hand, a forearm or the elbow's third of an upper arm lies inside the torso or a thigh as they are drawn:
+        //  - Q8: the body's torso and thighs are the drawn body the build files by dominant skin weight (RBS6, Editor/Build/
+        //    RocketboxLayers.cs: a vertex is the body's when the torso or a thigh holds the most weight, ties within 1e-6 to the body;
+        //    a triangle is the body's when its three corners are), read as BodySkin holds it, not the nearest bone of the neutral pose,
+        //    which files the skin under and behind the armpit as arm, so that an arm sinking there read 0;
+        //  - Q7: every worn layer's shell (RbLayerSet: the body's surface offset outward by the cloth's thickness, hemmed) is a surface
+        //    too, its torso and thighs filed by the same rule on the shell's own skin weights, and its points over a hand, a forearm or
+        //    the elbow's third of an upper arm are arm points (before, C1 saw the bare body only, under the cloth);
+        //  - the arm points otherwise as before (the neutral pose's nearest bone: hands, forearms, the upper arm's third by the
+        //    elbow), less every vertex of the drawn body; a point's depth is the deepest it lies under any of these surfaces it is
+        //    inside, found as before: the three nearest vertices' planes find the candidates, level rays confirm, the nearest point on
+        //    the surface's triangles measures.
+        // C1's reading before (the body's mesh only, by the nearest bone) is kept beside it, unchanged, as "C1o"; "C1v" as before.
+        private sealed class Surf
+        {
+            public string Name;
+            public SkinnedMeshRenderer R;        // the shell's renderer (null: the body's own mesh, baked with the rest)
+            public Mesh Baked;
+            public int[] Tris = new int[0];      // its torso's and thighs' triangles (indices into its vertices)
+            public int[] Verts = new int[0];     // the vertices those triangles use
+            public int[] Arm = new int[0];       // its arm points
+            public Vector3[] V, N;
+            public Vector3[] Lo, Hi;
+            public float[] YLo, YHi;
+            public readonly Dictionary<Vector3Int, List<int>> Grid = new();
+        }
+        private readonly List<Surf> _surfs = new();
+        private readonly List<(int Surf, int Src, int I, float Plane)> _dCand = new();
+        /// <summary>Why C1 on the drawn surfaces could not be set up for this person (null: it was); the gate fails on it.</summary>
+        public string DrawnError { get; private set; }
+        /// <summary>The drawn surfaces as calibrated (for the report).</summary>
+        public string DrawnSplit;
+        /// <summary>Per state, the deepest an arm point went under a drawn surface (C1), and where (for the report).</summary>
+        public readonly Dictionary<string, (float, string)> WorstDrawn = new();
+
+        /// <summary>The build's part of a bone (RocketboxLayers.cs RBS6's PartOf, by the bone's name): 0 the torso, 1 and 2 the
+        /// thighs, 3-5 the left upper arm, forearm and hand, 6-8 the right's, 9 the rest.</summary>
+        public static int DrawnPartOf(string n)
+        {
+            n = n.Replace("Bip01 ", "");
+            if (n is "Pelvis" or "Spine" or "Spine1" or "Spine2" or "L Clavicle" or "R Clavicle") return 0;
+            if (n.StartsWith("L Thigh")) return 1; if (n.StartsWith("R Thigh")) return 2;
+            if (n.StartsWith("L UpperArm")) return 3; if (n.StartsWith("L Forearm")) return 4; if (n.StartsWith("L Hand") || n.StartsWith("L Finger")) return 5;
+            if (n.StartsWith("R UpperArm")) return 6; if (n.StartsWith("R Forearm")) return 7; if (n.StartsWith("R Hand") || n.StartsWith("R Finger")) return 8;
+            return 9;
+        }
+
+        /// <summary>The build's rule (RBS6) for one vertex: its skin weights summed per part; the body's when the torso or a thigh
+        /// holds the most, and ties within 1e-6 that include a body part go to the body.</summary>
+        public static bool DrawnBodyVertex(int[] bone, float[] weight, int[] bpart)
+        {
+            var s = new float[10];
+            for (var k = 0; k < bone.Length; k++) s[bone[k] >= 0 && bone[k] < bpart.Length ? bpart[bone[k]] : 9] += weight[k];
+            var best = 0; for (var k = 1; k < 10; k++) if (s[k] > s[best]) best = k;
+            return best <= 2 || s[best] - s[0] <= 1e-6f || s[best] - s[1] <= 1e-6f || s[best] - s[2] <= 1e-6f;
+        }
+
+        private static bool ArmPart(Part s, bool low) => s == Part.HandL || s == Part.HandR || s == Part.ForearmL || s == Part.ForearmR || low;
+
+        /// <summary>A worn layer set's shells as built (RBL1/RBL2, RbLayerSet.Read's format): each layer's skin weights and
+        /// triangles, by its id (the shells' meshes are not readable at run time).</summary>
+        private static readonly Dictionary<TextAsset, Dictionary<string, (byte[] B, float[] W, int[] T)>> ShellData = new();
+        private static Dictionary<string, (byte[] B, float[] W, int[] T)> ReadShells(TextAsset data)
+        {
+            if (data == null) return null;
+            if (ShellData.TryGetValue(data, out var have)) return have;
+            var o = new Dictionary<string, (byte[] B, float[] W, int[] T)>();
+            using (var gz = new System.IO.Compression.GZipStream(new MemoryStream(data.bytes), System.IO.Compression.CompressionMode.Decompress))
+            using (var r = new BinaryReader(gz))
+            {
+                var magic = new string(r.ReadChars(4));
+                if (magic != "RBL1" && magic != "RBL2") return null;
+                var v2 = magic == "RBL2";
+                var nb = r.ReadInt32();
+                for (var b = 0; b < nb * 16; b++) r.ReadSingle();
+                var nl = r.ReadInt32();
+                for (var l = 0; l < nl; l++)
+                {
+                    var id = r.ReadString(); r.ReadByte(); r.ReadByte(); r.ReadSingle(); r.ReadSingle(); r.ReadSingle();
+                    var nv = r.ReadInt32();
+                    var bi = new byte[nv * 4]; var bw = new float[nv * 4];
+                    for (var i = 0; i < nv; i++)
+                    {
+                        for (var k = 0; k < 8; k++) r.ReadSingle();
+                        for (var k = 0; k < 4; k++) bi[i * 4 + k] = r.ReadByte();
+                        for (var k = 0; k < 4; k++) bw[i * 4 + k] = r.ReadByte() / 255f;
+                    }
+                    var nt = r.ReadInt32();
+                    var tris = new int[nt];
+                    for (var i = 0; i < nt; i++) tris[i] = r.ReadInt32();
+                    if (v2 && r.ReadByte() != 0)
+                        for (var i = 0; i < nv; i++) if (r.ReadByte() != 0) { r.ReadSingle(); r.ReadSingle(); r.ReadSingle(); }
+                    o[id] = (bi, bw, tris);
+                }
+            }
+            ShellData[data] = o;
+            return o;
+        }
+
+        /// <summary>At calibration, in the neutral pose (<paramref name="v"/>, the body as baked; <paramref name="segs"/>, its
+        /// bones): the drawn surfaces and the arm points (above). Sets <see cref="DrawnError"/> and measures nothing on a mismatch
+        /// with what the build made.</summary>
+        private void DrawnSurfaces(Vector3[] v, List<(Vector3, Vector3, Part)> segs)
+        {
+            _surfs.Clear();
+            string Fail(string why) { DrawnError = "drawn C1: " + why; _surfs.Clear(); return null; }
+            // the body: the build's own drawn body, as BodySkin holds it (its vertices' indices in this mesh)
+            var skin = GetComponent<SecondFace.Game.People.BodySkin>();
+            if (skin == null || !skin.Ready) { Fail("no BodySkin ready on the person"); return; }
+            var set = typeof(SecondFace.Game.People.BodySkin).GetField("_set", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)?.GetValue(skin);
+            var dMesh = set?.GetType().GetField("DMesh")?.GetValue(set) as int[];
+            var dtObj = set?.GetType().GetField("DT")?.GetValue(set);
+            if (dMesh == null || !(dtObj is int dT)) { Fail("BodySkin holds no drawn body (RBS6)"); return; }
+            if (dMesh.Length == 0 || dMesh.Length != skin.DrawnCount) { Fail($"the drawn body's {dMesh.Length} vertices are not BodySkin's {skin.DrawnCount}"); return; }
+            var inD = new bool[v.Length];
+            foreach (var i in dMesh) { if (i < 0 || i >= v.Length) { Fail($"the drawn body's vertex {i} is not in the mesh's {v.Length}"); return; } inD[i] = true; }
+            var all = _baked.triangles;
+            var tris = new List<int>();
+            for (var t = 0; t + 2 < all.Length; t += 3)
+                if (inD[all[t]] && inD[all[t + 1]] && inD[all[t + 2]]) { tris.Add(all[t]); tris.Add(all[t + 1]); tris.Add(all[t + 2]); }
+            // (identity: the three-corner rule on this mesh gives the build's own triangles, so the vertices are this mesh's)
+            if (tris.Count / 3 != dT) { Fail($"the three-corner rule gives {tris.Count / 3} triangles on this mesh, the build's drawn body {dT}"); return; }
+            var arm = new List<int>();
+            for (var i = 0; i < v.Length; i++) if (!inD[i] && ArmPart((Part)_seg[i], _armLow[i])) arm.Add(i);
+            _surfs.Add(new Surf { Name = "body", Tris = tris.ToArray(), Verts = dMesh.Distinct().OrderBy(i => i).ToArray(), Arm = arm.ToArray() });
+            // the worn layers' shells (active now, as the game dressed the person), each filed by the same rule on its own weights
+            var layers = GetComponentInParent<SecondFace.Game.People.RbLayerSet>() ?? GetComponentInChildren<SecondFace.Game.People.RbLayerSet>(true);
+            var worn = GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => r != _smr && r.name.StartsWith("layer_") && r.gameObject.activeInHierarchy && r.sharedMesh != null).OrderBy(r => r.name, System.StringComparer.Ordinal).ToList();
+            var data = worn.Count > 0 ? ReadShells(layers != null ? layers.Data : null) : null;
+            if (worn.Count > 0 && data == null) { Fail($"{worn.Count} worn layers and no readable layer set"); return; }
+            foreach (var r in worn)
+            {
+                var id = r.name.Substring("layer_".Length);
+                if (!data.TryGetValue(id, out var d)) { Fail($"layer {id} is worn and not in the layer set"); return; }
+                var s = new Surf { Name = r.name, R = r, Baked = new Mesh() };
+                r.BakeMesh(s.Baked, true);
+                var lv = s.Baked.vertices;
+                if (lv.Length * 4 != d.B.Length || s.Baked.triangles.Length != d.T.Length) { Fail($"layer {id}: {lv.Length} vertices and {s.Baked.triangles.Length / 3} triangles baked, {d.B.Length / 4} and {d.T.Length / 3} in the layer set"); return; }
+                var rl2w = Matrix4x4.TRS(r.transform.position, r.transform.rotation, Vector3.one);
+                var bpart = r.bones.Select(t => t != null ? DrawnPartOf(t.name) : 9).ToArray();
+                var body = new bool[lv.Length];
+                var bone = new int[4]; var weight = new float[4];
+                var larm = new List<int>();
+                for (var i = 0; i < lv.Length; i++)
+                {
+                    for (var k = 0; k < 4; k++) { bone[k] = d.B[i * 4 + k]; weight[k] = d.W[i * 4 + k]; }
+                    body[i] = DrawnBodyVertex(bone, weight, bpart);
+                    if (body[i]) continue;
+                    // its arm part as the body's arm points are filed: the neutral pose's nearest bone
+                    var p = rl2w.MultiplyPoint3x4(lv[i]);
+                    var best = float.MaxValue; var part = Part.None; var along = 0f;
+                    foreach (var (a, b, sp) in segs)
+                    {
+                        var dd = DistSeg(p, a, b);
+                        if (dd < best) { best = dd; part = sp; var ab = b - a; along = Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-8f)); }
+                    }
+                    if (ArmPart(part, (part == Part.UpperArmL || part == Part.UpperArmR) && along >= 0.65f)) larm.Add(i);
+                }
+                var lt = new List<int>();
+                for (var t = 0; t + 2 < d.T.Length; t += 3)
+                    if (body[d.T[t]] && body[d.T[t + 1]] && body[d.T[t + 2]]) { lt.Add(d.T[t]); lt.Add(d.T[t + 1]); lt.Add(d.T[t + 2]); }
+                s.Tris = lt.ToArray(); s.Verts = lt.Distinct().OrderBy(i => i).ToArray(); s.Arm = larm.ToArray();
+                _surfs.Add(s);
+            }
+            DrawnSplit = string.Join("; ", _surfs.Select(s => $"{s.Name} {s.Tris.Length / 3} torso and thigh triangles, {s.Arm.Length} arm points"));
+        }
+
+        /// <summary>This frame's C1 on the drawn surfaces (m): the deepest an arm point lies under a surface it is inside.</summary>
+        private float DrawnC1(Vector3[] v, Vector3[] n)
+        {
+            if (_surfs.Count == 0 || n == null || n.Length != v.Length) return 0f;
+            for (var q = 0; q < _surfs.Count; q++)
+            {
+                var s = _surfs[q];
+                if (s.R == null) { s.V = v; s.N = n; }
+                else
+                {
+                    if (!s.R.gameObject.activeInHierarchy) { DrawnError ??= $"drawn C1: {s.Name} was taken off after calibration"; s.V = null; continue; }
+                    s.R.BakeMesh(s.Baked, true);
+                    var lv = s.Baked.vertices; var ln = s.Baked.normals;
+                    var rl2w = Matrix4x4.TRS(s.R.transform.position, s.R.transform.rotation, Vector3.one);
+                    for (var i = 0; i < lv.Length; i++) lv[i] = rl2w.MultiplyPoint3x4(lv[i]);
+                    if (ln != null && ln.Length == lv.Length) for (var i = 0; i < ln.Length; i++) ln[i] = s.R.transform.rotation * ln[i];
+                    s.V = lv; s.N = ln != null && ln.Length == lv.Length ? ln : null;
+                }
+                var nt = s.Tris.Length / 3;
+                if (s.Lo == null || s.Lo.Length != nt) { s.Lo = new Vector3[nt]; s.Hi = new Vector3[nt]; s.YLo = new float[nt]; s.YHi = new float[nt]; }
+                for (int t = 0, k = 0; t < s.Tris.Length; t += 3, k++)
+                {
+                    Vector3 a = s.V[s.Tris[t]], b = s.V[s.Tris[t + 1]], c = s.V[s.Tris[t + 2]];
+                    s.Lo[k] = Vector3.Min(a, Vector3.Min(b, c)); s.Hi[k] = Vector3.Max(a, Vector3.Max(b, c));
+                    s.YLo[k] = s.Lo[k].y; s.YHi[k] = s.Hi[k].y;
+                }
+                s.Grid.Clear();
+                foreach (var i in s.Verts)
+                {
+                    var c = new Vector3Int(Mathf.FloorToInt(s.V[i].x / Cell), Mathf.FloorToInt(s.V[i].y / Cell), Mathf.FloorToInt(s.V[i].z / Cell));
+                    if (!s.Grid.TryGetValue(c, out var l)) s.Grid[c] = l = new List<int>();
+                    l.Add(i);
+                }
+            }
+            // the candidates: an arm point (of the body or of a shell) behind all three nearest vertices' planes of a surface
+            _dCand.Clear();
+            for (var q = 0; q < _surfs.Count; q++)
+            {
+                var s = _surfs[q];
+                if (s.V == null || s.N == null || s.Tris.Length == 0) continue;
+                for (var src = 0; src < _surfs.Count; src++)
+                {
+                    var a = _surfs[src];
+                    if (a.V == null) continue;
+                    foreach (var i in a.Arm)
+                    {
+                        var p = a.V[i];
+                        var c = new Vector3Int(Mathf.FloorToInt(p.x / Cell), Mathf.FloorToInt(p.y / Cell), Mathf.FloorToInt(p.z / Cell));
+                        float b0 = float.MaxValue, b1 = float.MaxValue, b2 = float.MaxValue; int i0 = -1, i1 = -1, i2 = -1;
+                        for (var dx = -1; dx <= 1; dx++)
+                            for (var dy = -1; dy <= 1; dy++)
+                                for (var dz = -1; dz <= 1; dz++)
+                                    if (s.Grid.TryGetValue(new Vector3Int(c.x + dx, c.y + dy, c.z + dz), out var l))
+                                        foreach (var j in l)
+                                        {
+                                            var d = (s.V[j] - p).sqrMagnitude;
+                                            if (d < b0) { b2 = b1; i2 = i1; b1 = b0; i1 = i0; b0 = d; i0 = j; }
+                                            else if (d < b1) { b2 = b1; i2 = i1; b1 = d; i1 = j; }
+                                            else if (d < b2) { b2 = d; i2 = j; }
+                                        }
+                        if (i2 < 0) continue;
+                        var depth = Mathf.Min(-Vector3.Dot(p - s.V[i0], s.N[i0]), Mathf.Min(-Vector3.Dot(p - s.V[i1], s.N[i1]), -Vector3.Dot(p - s.V[i2], s.N[i2])));
+                        if (depth > 0f) _dCand.Add((q, src, i, depth));
+                    }
+                }
+            }
+            // the measure: the deepest confirmed candidate's depth under its surface (deepest planes first, as C1 before)
+            var best = 0f; string where = null;
+            _dCand.Sort((x, y) => y.Plane.CompareTo(x.Plane));
+            foreach (var (q, src, i, plane) in _dCand)
+            {
+                if (plane <= best) break;
+                var s = _surfs[q]; var p = _surfs[src].V[i];
+                var depth = DrawnDepth(p, s.V, s.Tris, s.Lo, s.Hi, plane + 0.05f);
+                if (depth <= best || !InSurf(s, p)) continue;
+                best = depth;
+                where = $"{_surfs[src].Name} vertex {i} {depth * 100f:0.0} cm under {s.Name} ({plane * 100f:0.0} cm behind its nearest vertices' planes) at {(p.y - _root.position.y):0.00} m";
+            }
+            _dCand.Clear();
+            if (best > 0.005f && where != null && (!WorstDrawn.TryGetValue(State, out var w) || w.Item1 < best)) WorstDrawn[State] = (best, where);
+            return best;
+        }
+
+        /// <summary>Whether a point is inside a drawn surface: as <see cref="InBody"/> (level rays out from it, away from the
+        /// body's middle and to either side, each counting the surface's crossings within 0.8 m, both faces; odd is in, two of three).</summary>
+        private bool InSurf(Surf s, Vector3 p)
+        {
+            var away = p - _hips.position; away.y = 0f;
+            away = away.sqrMagnitude > 1e-6f ? away.normalized : _root.right;
+            var votes = 0;
+            foreach (var dir in new[] { away, Quaternion.AngleAxis(90f, Vector3.up) * away, Quaternion.AngleAxis(-90f, Vector3.up) * away })
+            {
+                var crossings = 0;
+                for (int t = 0, k = 0; t < s.Tris.Length; t += 3, k++)
+                {
+                    if (p.y < s.YLo[k] || p.y > s.YHi[k]) continue;
+                    if (Hit(p, dir, s.V[s.Tris[t]], s.V[s.Tris[t + 1]], s.V[s.Tris[t + 2]], 0.8f)) crossings++;
+                }
+                if ((crossings & 1) == 1) votes++;
+            }
+            return votes >= 2;
+        }
+
         private static float DistSeg(Vector3 p, Vector3 a, Vector3 b)
         {
             var ab = b - a;
@@ -771,7 +1074,7 @@ namespace SecondFace.Tests
         private (List<float> L, int I) AddAt(string measure, float value)
         {
             if (string.IsNullOrEmpty(State)) return (null, -1);
-            if (!Counts(State, measure, _held)) return (null, -1);   // (a crouch's held limits: only once held)
+            if (!Counts(State, measure)) return (null, -1);   // (a crouch's held limits: only once held; a thrown guard's arms: once the crossfade is over)
             if (!Samples.TryGetValue(State, out var m)) Samples[State] = m = new Dictionary<string, List<float>>();
             if (!m.TryGetValue(measure, out var l)) m[measure] = l = new List<float>();
             l.Add(value);
@@ -877,7 +1180,7 @@ namespace SecondFace.Tests
                         }
                     }
                 }
-                if (k == K.Stand) ArmSamples(working, a1L, a1R, a2L, a2R, Add);
+                if (k == K.Stand) { Arrive(dt, Mathf.Max(a1L, a1R), Mathf.Max(a2L, a2R)); ArmSamples(working, a1L, a1R, a2L, a2R, Add); }
                 if (k == K.Stand) Fingers();
                 // the shoulders, in the avatar's own muscle space (degrees above its neutral)
                 _hp.GetHumanPose(ref _pose);
@@ -1445,10 +1748,14 @@ namespace SecondFace.Tests
                 }
                 _candidates.Clear();
             }
-            Add("C1", depthMax * 100f);
+            // (C1's reading before Q7 and Q8, on the body's mesh by the nearest bone: kept beside C1, unchanged, never judged; the
+            // gate writes it beside C1 and holds it to what it was, so that a measure batch shows it moved nobody)
+            Add("C1o", depthMax * 100f);
             // (the vertices' planes' reading, C1 before 2026-11-18: a diagnostic beside the verdict, never judged, for the record of
             // the cells the drawn surface changed)
             Add("C1v", _planeMax * 100f);
+            // C1: on the drawn surfaces (Q7 and Q8, above DrawnSurfaces), when they could be set up for this person
+            if (_surfs.Count > 0) Add("C1", DrawnC1(v, hasNormals ? n : null) * 100f);
             if (depthMax > 0.005f && worst != null && (!WorstClip.TryGetValue(State, out var w) || w.Item1 < depthMax))
             {
                 WorstClip[State] = (depthMax, worst + Runtime(v, worstVertex) + RuntimeBody(v, worstBody));
@@ -1559,6 +1866,7 @@ namespace SecondFace.Tests
         private void OnDestroy()
         {
             if (_baked != null) Destroy(_baked);
+            foreach (var s in _surfs) if (s.Baked != null) Destroy(s.Baked);
             _cv = null;
             _hp?.Dispose();
         }

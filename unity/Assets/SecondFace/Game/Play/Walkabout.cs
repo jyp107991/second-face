@@ -70,6 +70,8 @@ namespace SecondFace.Game.Play
         internal void SpeakUp(Transform head, string line) => Spoke?.Invoke(head, line);
         /// <summary>The people about saying things as the player goes by.</summary>
         public Chatter Chatter { get; private set; }
+        /// <summary>Who of the people about stands with whom.</summary>
+        public Together Together { get; private set; }
         /// <summary>The container open now (null when none).</summary>
         public LootScreen Loot { get; private set; }
         /// <summary>Things on the ground: the bundles in the world (P6.1).</summary>
@@ -414,6 +416,7 @@ namespace SecondFace.Game.Play
             }
             if (Chatter == null) { Chatter = gameObject.AddComponent<Chatter>(); Chatter.Walkabout = this; }
             if (!TryGetComponent<TheirAge>(out _)) gameObject.AddComponent<TheirAge>().Walkabout = this;
+            if (Together == null) { Together = gameObject.AddComponent<Together>(); Together.Walkabout = this; }
             if (Triggers == null) { Triggers = gameObject.AddComponent<Triggers>(); Triggers.Walkabout = this; }
             if (Exits == null) { Exits = gameObject.AddComponent<Exits>(); Exits.Walkabout = this; }
             if (Pad == null)
@@ -599,7 +602,7 @@ namespace SecondFace.Game.Play
         /// <summary>Into a sneak or out of it (P6.3; the HUD's sneak button, Ctrl, the pad's left stick pressed).</summary>
         public void ToggleSneak()
         {
-            if (Walker != null) Walker.Sneak(!Walker.Sneaking);
+            if (Walker != null) Walker.Sneak(!Walker.Sneaking, Stealth.SneakPace(Game?.Pc?.Sheet));
         }
 
         private readonly Dictionary<string, Interactable> _things = new();

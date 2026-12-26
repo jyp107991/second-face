@@ -773,13 +773,35 @@ def heel_down(rig, rows, hd, name=''):
     return rec
 
 
-def plant(rig, rows, fps, skip=None):
-    """G4: each weight-bearing foot's contact point held still (module docstring, step 2). Returns the record."""
+def _reach_spot(dev, A_, HJ, LL, rng):
+    """Where a foot's standing stands so that its leg holds it: the horizontal shift of its spot (m). dev: key -> the ankle's target on the captured spot.
+    The least shift with which the leg reaches every key with the captured foot turn, within the captured point's own range `rng`."""
+    ks = sorted(dev); T0 = np.array([dev[k] for k in ks]); H = HJ[ks]; L = LL[ks]
+    exc = lambda d: np.linalg.norm(T0 + d - H, axis=1) - L
+    g = np.arange(-rng, rng + 5e-4, 1e-3); best = ((round(float(max(0.0, exc(np.zeros(3)).max())), 5), 0.0), 0.0, 0.0)
+    for x in g:
+        for z in g:
+            r = math.hypot(x, z)
+            if r > rng: continue
+            q = float(max(0.0, exc(np.array([x, 0.0, z])).max())); key = (round(q, 5), r)
+            if key < best[0]: best = (key, x, z)
+    d = np.array([best[1], 0.0, best[2]])
+    return d, {'form': 'reach', 'shift_cm': round(float(np.linalg.norm(d)) * 100, 2), 'worst_excess_cm': [round(float(exc(np.zeros(3)).max()) * 100, 2), round(float(exc(d).max()) * 100, 2)],
+               'keys_out_of_reach': [int((exc(np.zeros(3)) > 0).sum()), int((exc(d) > 0).sum())], 'range_cm': round(rng * 100, 2)}
+
+
+REACH_LEAD = 8     # (plant_reach: the most keys of a swing its landing's shift is carried in over)
+
+
+def plant(rig, rows, fps, skip=None, reach=False):
+    """G4: each weight-bearing foot's contact point held still (module docstring, step 2). reach (a job's plant_reach): a foot set down where its leg
+    cannot hold it with the captured foot turn is set down where it can, instead of turning on its ball. Returns the record."""
     n = len(rows)
-    an = {s: [] for s in ('Left', 'Right')}; ba = {s: [] for s in an}; Rf = {s: [] for s in an}
+    an = {s: [] for s in ('Left', 'Right')}; ba = {s: [] for s in an}; Rf = {s: [] for s in an}; hipj = {s: [] for s in an}; legl = {s: [] for s in an}
     for r in rows:
         rig.pose(r)
         for s in an:
+            hipj[s].append(to_file(rig.head(s + 'UpperLeg'))); legl[s].append(((rig.head(s + 'LowerLeg') - rig.head(s + 'UpperLeg')).length + (rig.head(s + 'Foot') - rig.head(s + 'LowerLeg')).length) * 0.998)
             an[s].append(to_file(rig.head(s + 'Foot'))); ba[s].append(to_file(rig.head(s + 'Toes'))); Rf[s].append(rot_file(rig.wrot(s + 'Foot')))
     tgt = {s: [None] * n for s in an}; piv = {s: [None] * n for s in an}
     first = PLANSTATE['n'] == 0; PLANSTATE['n'] += 1     # (PLAN: the first pass of a set reads the capture's plan)
@@ -842,11 +864,22 @@ def plant(rig, rows, fps, skip=None):
                                                                    **({'rolloff_key': roll[(a, b)][0], 'rolloff_to': roll[(a, b)][1]} if (a, b) in roll else {}),
                                                                    **({'from_capture': True} if (a, b) in carried else {}))
                                                   for (a, b), v in pivot.items()}
-        off = np.zeros(3); held, mode, cur = None, None, None
+        off = np.zeros(3); held, mode, cur = None, None, None; dev, spots, start = {}, {}, {}
+        HJ = np.array(hipj[s]); LL = np.array(legl[s])
+        if B89_PB: LL = np.maximum(LL, PLANSTATE['dcap'][s])
         hgt = np.minimum(heel[:, 1] - fl[0], ball[:, 1] - fl[1]) * 100
-        for k in range(n):
+        stand = {}; last = None     # (stances of one standing, the foot not lifted between them (at most 2 keys, under STILL_CM), share the first one's spot)
+        for x in sorted(set(stance_of.values())):
+            if last is not None and x[0] - last[1] <= 3 and hgt[last[1]:x[0] + 1].max() < STILL_CM: stand[x] = stand[last]
+            else: stand[x] = [x, x[1]]
+            stand[x][1] = x[1]; last = x
+        k = -1
+        while k + 1 < n:
+            k += 1
             if k in stance_of and not (skip and k in skip):
-                if stance_of[k] != cur: cur = stance_of[k]; held, mode = None, None
+                if stance_of[k] != cur:
+                    cur = stance_of[k]; held, mode = None, None
+                    if cur not in start: start[cur] = off.copy()     # (the offset the stance begins with)
                 bdown = (ball[k, 1] - fl[1]) * 100 < PL.ROLL_CM or (ball[k, 1] - fl[1]) <= (heel[k, 1] - fl[0])
                 if mode is None:
                     mode = 'ball' if bdown else 'heel'
@@ -863,9 +896,23 @@ def plant(rig, rows, fps, skip=None):
                     mode = 'ball'
                 if held is None: held = (heel[k] if mode in ('heel', 'rheel') else ball[k] if mode == 'ball' else heel[k] + pivot[cur][0] * (ball[k] - heel[k])) + off
                 _c = (hl if mode in ('heel', 'rheel') else bl if mode == 'ball' else pl)
-                hk = held
-                if B89_PA: hk = held.copy(); hk[1] = (A_[k] + R_[k] @ _c)[1]     # (B89 P-A: the held point's height as captured at this key)
+                hk = held + spots[cur] if stand[cur][0] == cur and cur in spots else held
+                if B89_PA: hk = hk.copy(); hk[1] = (A_[k] + R_[k] @ _c)[1]     # (B89 P-A: the held point's height as captured at this key)
                 tgt[s][k] = hk - R_[k] @ _c
+                if reach and stand[cur][0] not in spots:
+                    # its swing is carried to the new spot (smoothstep over its last keys, at most REACH_LEAD); none within the range: it stays as captured
+                    dev[k] = tgt[s][k].copy(); f0 = stand[cur][0]
+                    if k == stand[cur][1]:
+                        sh, info_ = _reach_spot(dev, A_, HJ, LL, max(pivot[x][1] for x in stand if stand[x][0] == f0)); dev = {}
+                        if info_['worst_excess_cm'][1] > 0.1: info_['left'] = True; sh = np.zeros(3)
+                        spots[f0] = sh; rec.setdefault('hold', {}).setdefault(s, []).append(dict(info_, stance=[int(f0[0]), int(cur[1])]))
+                        if sh.any():
+                            a = f0[0]; j = a - 1; m = 0
+                            while j >= 0 and j not in stance_of and m < REACH_LEAD: j -= 1; m += 1
+                            for i in range(1, m + 1):
+                                w = 1.0 - i / (m + 1.0); w = w * w * (3.0 - 2.0 * w); q = a - i
+                                tgt[s][q] = (tgt[s][q] if tgt[s][q] is not None else A_[q].copy()) + sh * w
+                            off = start[f0].copy(); k = a - 1; cur = None; continue     # the standing once more, on that spot
                 if mode == 'pt': piv[s][k] = (hk + R_[k] @ (bl - pl), 'ball')     # (P1': out of reach, the foot rises on its ball)
                 else: piv[s][k] = (hk.copy(), 'heel' if mode == 'rheel' else mode)
                 off = tgt[s][k] - A_[k]; off[1] = 0.0
@@ -1983,7 +2030,7 @@ def mirror_rest(rig):
     rig.__init__(arm)     # its binds, lengths and pose bones are the reflected skeleton's from here on
 
 
-def mirror_rows(rig, rows):
+def mirror_rows(rig, rows, reflect=True):
     """Left and right swapped and the body reflected through its mid-plane (a left-handed capture made right-handed): each
     bone takes its mirror twin's turn from the bind, reflected (x -> -x in the clip's frame), on the reflected skeleton
     (mirror_rest): a mirrored pose on the take's own lengths stands on the wrong legs."""
@@ -1993,7 +2040,7 @@ def mirror_rows(rig, rows):
     for r in rows:
         rig.pose(r)
         took.append(({nm: rig.rel(nm).to_matrix() for nm in rig.order}, rig.head('Hips')))
-    mirror_rest(rig)
+    if reflect: mirror_rest(rig)     # (`mirror_rest`: false in a job: the clip is a twin of one shipped before this step)
     rest = {nm: (Vector((0.0, 0.0, 0.0)), Quaternion()) for nm in rig.order}
     for k, (rel, hips) in enumerate(took):
         rig.pose(rest)
@@ -2047,6 +2094,34 @@ def pin_feet(rig, rows, pin):
             rig.set_wrot(s + 'Foot', R0)
         rows[k] = rig.capture()
     return {'from': pin['from'], 'max_move_cm': round(worst * 100, 2)}
+
+
+def turn_steps(rig, rows, sp):
+    """An authored turn laid over captured steps (the men's throw with a long gun, 2026-12-22: his recovery ends 9.7 (thighs hung from the spine) or 12.2 deg short of
+    the rifle's ready). `deg` to the body's right about the vertical through the pelvis's own middle, eased from key `keys[0]`
+    to `keys[1]`; the trunk's bones take `share` of it (what each lacks against the state that follows), so the shoulders and
+    the head do not swing past; each foot keeps its place and heading while it stands and takes the whole turn (its place about
+    the pelvis's middle over the keys `about`) in its own captured swing (`swings`), the heights and the timing the capture's."""
+    k0, k1 = sp['keys']; deg = float(sp['deg']); sw = sp['swings']; sh = sp['share']; n = len(rows); feet = ('Left', 'Right')
+    c = Vector((0.0, 0.0, 0.0)); a, b = sp['about']
+    for k in range(a, b + 1): rig.pose(rows[k]); c += rig.head('Hips') / float(b + 1 - a)
+    q = lambda w: Quaternion((0.0, 0.0, 1.0), math.radians(-deg * w))     # (to the right: clockwise seen from above)
+    part = lambda k, ab: smooth(min(1.0, max(0.0, (k - ab[0]) / float(ab[1] - ab[0]))))
+    rec = {'deg_right': deg, 'keys': [k0, k1], 'swings': sw, 'share': sh, 'about_keys': [a, b], 'foot_moved_cm': {}, 'out_of_reach_keys': 0,
+           'authored': "the turn is authored, laid over the capture's two recovery steps; every step, height and time is the capture's"}
+    for k in range(min(k0, *[sw[s][0] for s in feet]) + 1, n):
+        rig.pose(rows[k]); row = rows[k]; w = part(k, (k0, k1))
+        A = {s: rig.head(s + 'Foot').copy() for s in feet}; F = {s: rig.wrot(s + 'Foot') for s in feet}
+        names = [x for x in ('Spine', 'Chest', 'UpperChest', 'Neck', 'Head') if rig.has(x)]; R0 = {x: rig.wrot(x) for x in names}
+        rig.set_wrot('Hips', q(w) @ rig.wrot('Hips'))
+        for x in names: rig.set_wrot(x, q(w * sh[x]) @ R0[x])
+        for s in feet:
+            u = part(k, sw[s]); d = A[s] - c; T = q(u) @ Vector((d.x, d.y, 0.0)) + Vector((c.x, c.y, A[s].z))
+            if k == n - 1: rec['foot_moved_cm'][s] = round((T - A[s]).length * 100, 2)
+            if rig.two_bone(s + 'UpperLeg', s + 'LowerLeg', s + 'Foot', T, knee_pole(rig, s, row)) > 0.002: rec['out_of_reach_keys'] += 1
+            rig.set_wrot(s + 'Foot', q(u) @ F[s])
+        rows[k] = rig.capture()
+    return rec
 
 
 def lead_in(rig, rows, pin, fps):
@@ -2226,7 +2301,7 @@ def make(d, out_dir):
             for k in range(len(rows)):
                 rig.pose(rows[k]); CO.anchor_pose(rig, COLLAR['bind'], cp); rows[k] = rig.capture()
     if d.get('mirror'):
-        mirror_rows(rig, rows); ops.append('mirror')
+        mirror_rows(rig, rows, d.get('mirror_rest', True)); ops.append('mirror')
         if cp is not None: COLLAR['bind'] = CO.Bind(arm)     # (the reflected skeleton's own)
     if cp is not None and CO.RHYTHM and cp['db'] == 'cmu':
         COLLAR['stand'] = CO.standing(COLLAR['bind'], cp)
@@ -2242,11 +2317,13 @@ def make(d, out_dir):
         _, info = op_crouch_gait(rig, rows, d, fps); side['crouch_gait'] = info; speed *= b['stride']; ops.append('crouch gait by leg IK')
     if d.get('settle_in'):
         side['settle_in'] = settle_in(rig, rows, d['settle_in'], fps); ops.append("feet set on " + d['settle_in']['from'] + "'s, each carried to the capture's landing in its first swing")
+    if d.get('turn_steps'):
+        side['turn_steps'] = turn_steps(rig, rows, d['turn_steps']); ops.append("an authored turn of %.2f deg over his two recovery steps, into the long gun's ready" % d['turn_steps']['deg'])
     if d.get('plant', True) and d.get('loop') != 'gait' and not os.environ.get('SF_NO_PLANT'):   # (SF_NO_PLANT=1: unplanted, for comparison)
         PLANSTATE.update(n=0, plan=None)     # (B67 PLAN: a new set of three passes)
-        side['plant_record'] = plant(rig, rows, fps)
-        side['plant_record']['second_pass'] = plant(rig, rows, fps)     # the stances the planted clip shows, held too
-        side['plant_record']['third_pass'] = plant(rig, rows, fps)
+        side['plant_record'] = plant(rig, rows, fps, reach=d.get('plant_reach', False))
+        side['plant_record']['second_pass'] = plant(rig, rows, fps, reach=d.get('plant_reach', False))     # the stances the planted clip shows, held too
+        side['plant_record']['third_pass'] = plant(rig, rows, fps, reach=d.get('plant_reach', False))
         ops.append('feet planted')
     if d.get('pin_feet'):
         side['pin_feet'] = pin_feet(rig, rows, d['pin_feet']); ops.append('ankles set where ' + d['pin_feet']['from'] + ' leaves them')
@@ -2255,7 +2332,7 @@ def make(d, out_dir):
     op = b.get('op')
     info = None
     if d.get('ik'): track, info = op_grip(rig, rows, d, fps); ops.append('weapon hands by IK (' + d['ik']['mode'] + ')')
-    elif op == 'hold': track, info = op_hold(rig, rows, d, fps); ops.append('ready hold by IK')
+    elif op == 'hold' or (op == 'hit' and b.get('hold')): track, info = op_hold(rig, rows, d, fps); ops.append('ready hold by IK')
     elif op == 'aim': track, info = op_aim(rig, rows, d, fps); ops.append('shoulder aim by IK')
     elif op == 'pistol_aim': track, info = op_pistol_aim(rig, rows, d, fps); ops.append('pistol aim by IK')
     elif op == 'reload': track, info = op_reload(rig, rows, d, fps); ops.append('reload hand path by IK')
@@ -2269,8 +2346,8 @@ def make(d, out_dir):
     if op == 'hit' and side.get('_events') is None: pass
     if op in ('reload', 'hands_up') and d.get('plant', True):
         PLANSTATE.update(n=0, plan=None)     # (B67 PLAN: a new set of three passes)
-        side['plant_record'] = plant(rig, rows, fps); side['plant_record']['second_pass'] = plant(rig, rows, fps)
-        side['plant_record']['third_pass'] = plant(rig, rows, fps)
+        side['plant_record'] = plant(rig, rows, fps, reach=d.get('plant_reach', False)); side['plant_record']['second_pass'] = plant(rig, rows, fps, reach=d.get('plant_reach', False))
+        side['plant_record']['third_pass'] = plant(rig, rows, fps, reach=d.get('plant_reach', False))
         ops.append('feet planted (after the stance was lengthened)')
     if side.get('plant_record'):     # (B74: after the clip's last plant set; the record's last pass says which feet are lifted)
         sw = swing_drags(rig, rows, fps, side['plant_record'], name)
@@ -2361,6 +2438,7 @@ def make(d, out_dir):
         js['collar'] = cp     # B68: the collar's record (none in a control)
     if C.HEAD_RECORD:
         js['head_rebase'] = C.HEAD_RECORD     # B66: the head re-based on its subject's offset or its BASE window (head_rebase.py)
+    if d.get('feet_zero_record'): js['feet_zero'] = d['feet_zero_record']     # both feet's zero from the take's own standing keys (feet_zero.py)
     C.HEAD_REBASE = None; C.HEAD_RECORD = None
     if track: js['ik'] = track.json()
     if d.get('weapon') in ('long', 'pistol') and d.get('state') in ('S1a', 'S1b', 'S2', 'S3', 'S17', 'S18', 'S21'):

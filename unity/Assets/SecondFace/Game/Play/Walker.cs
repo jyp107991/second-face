@@ -40,8 +40,10 @@ namespace SecondFace.Game.Play
         /// <summary>Where it stands, or would stand up to while seated (what a save keeps).</summary>
         public Vector3 Footing => Seated ? _standAt : transform.position;
 
-        /// <summary>In a sneak (P6.3): crouched, at the captured crouched walk's pace (<see cref="Stealth.SneakSpeed"/>).</summary>
+        /// <summary>In a sneak (P6.3): crouched, at the captured crouched walk's pace (<see cref="SneakSpeed"/>).</summary>
         public bool Sneaking { get; private set; }
+        /// <summary>How fast it goes in a sneak, m/s (<see cref="Stealth.SneakPace"/>; the captured crouched walk's own unless told).</summary>
+        public float SneakSpeed { get; private set; } = Stealth.SneakSpeed;
 
         public NavMeshAgent Agent { get; private set; }
         public Animator Animator { get; private set; }
@@ -113,7 +115,7 @@ namespace SecondFace.Game.Play
             if (Seated) Stand();
             if (!Agent.isOnNavMesh && !Settle()) return false;
             if (!NavMesh.SamplePosition(point, out var hit, SampleRadius, NavMesh.AllAreas)) return false;
-            Agent.speed = Sneaking ? Stealth.SneakSpeed : Vector3.Distance(transform.position, hit.position) > JogBeyond ? JogSpeed : WalkSpeed;
+            Agent.speed = Sneaking ? SneakSpeed : Vector3.Distance(transform.position, hit.position) > JogBeyond ? JogSpeed : WalkSpeed;
             if (!path) Agent.ResetPath();
             else if (!Agent.SetDestination(hit.position)) return false;
             Goal = hit.position;
@@ -137,17 +139,17 @@ namespace SecondFace.Game.Play
             Goal = null;
             if (Agent.hasPath) Agent.ResetPath();
             var dir = direction.normalized;
-            var top = Sneaking ? Stealth.SneakSpeed : WalkSpeed;
+            var top = Sneaking ? SneakSpeed : WalkSpeed;
             Agent.velocity = dir * (amount > 0.9f && !Sneaking ? JogSpeed : top * Mathf.Lerp(0.6f, 1f, Mathf.InverseLerp(0.15f, 0.9f, amount)));
             transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(dir, Vector3.up), Agent.angularSpeed * Time.deltaTime);
         }
 
-        /// <summary>Goes into a sneak or out of it (P6.3): crouched and slow, or up and walking.</summary>
-        public void Sneak(bool on)
+        /// <summary>Goes into a sneak or out of it (P6.3): crouched and slow (at <paramref name="pace"/> m/s), or up and walking.</summary>
+        public void Sneak(bool on, float pace = Stealth.SneakSpeed)
         {
-            Sneaking = on;
+            Sneaking = on; SneakSpeed = pace;
             if (Animator != null) Animator.SetBool(SneakOn, on);
-            Agent.speed = on ? Stealth.SneakSpeed : WalkSpeed;
+            Agent.speed = on ? SneakSpeed : WalkSpeed;
         }
 
         /// <summary>Stops and stoops to pick something up (the controller's "pickup"; it straightens and goes back to

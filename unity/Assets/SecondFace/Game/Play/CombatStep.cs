@@ -70,6 +70,7 @@ namespace SecondFace.Game.Play
             if (p != null) yield return StepUp(u, _battle.StepsIn.LastOrDefault(s => s.Unit == u && s.X == p.FromX && s.Z == p.FromZ), p.FromFacing);
             fv.FaceNext(f.Facing);
             yield return fv.OnAim(at.position);
+            yield return Caught(ViewOf(f.Defender));   // (as every blow: none is swung at a body that has yet to begin its last dodge)
             Heard?.Swing(u, fv.Body.position + Vector3.up * 1.2f);
             yield return fv.OnStrike(at.position, f.Result != null && f.Result.Hits.Any(h => h.Hit), p);
             if (u != _turnUnit) Stand(u);
