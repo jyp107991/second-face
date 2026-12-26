@@ -569,7 +569,9 @@ namespace SecondFace.Core.World
                     for (var q = 0; q < nw; q++)
                     {
                         var u = H(850, (int)(a.X0 + p * 7), (int)(a.Z0 + q * 5)); var by = 0.86f + 0.24f * H(853, p, q);
-                        var (key, tint) = u < 0.12f ? ("rust", White) : u < 0.34f ? ("painted", paint[(int)(H(851, p, q) * paint.Length) % paint.Length]) : ("metal", new Rgb(plate.R * by, plate.G * by, plate.B * by));
+                        // (the rust sheet is an old white paint half gone: whole plates of it burnt white in the sun; and the painted ones were
+                        // painted concrete, whose chips are a hand wide: on steel they read as camouflage)
+                        var (key, tint) = u < 0.12f ? ("rust", new Rgb(0.5f, 0.42f, 0.4f)) : u < 0.34f ? ("metal", paint[(int)(H(851, p, q) * paint.Length) % paint.Length]) : ("metal", new Rgb(plate.R * by, plate.G * by, plate.B * by));
                         Lay(key, (p + 0.5f) * pl, (q + 0.5f) * pw, pl - 0.05f, pw - 0.05f, 0.05f, tint, 0.9f);
                     }
                 if (wide < 6f) return;

@@ -60,9 +60,7 @@ namespace SecondFace.Tests
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             Walkabout.StartAt = "shale";
             if (Object.FindAnyObjectByType<Bootstrap>() != null) yield return BootTests.Clear();
-            SceneManager.LoadScene("Boot");
-            yield return null;
-            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            Bootstrap boot = null; yield return BootTests.Open(b => boot = b);
             Assert.That(boot, Is.Not.Null, "the Boot scene's Bootstrap");
             var t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 120f && boot.Title == null) yield return null;
@@ -399,22 +397,28 @@ namespace SecondFace.Tests
             // (which side of the line between the two they are on, and where along it they cross)
             float Side(Vector3 p) => Vector3.Dot(p - mid, across);
             float Along(Vector3 p) => Vector3.Dot(p - from, (to - from).normalized) / Flat(from, to);
-            var was = go.transform.position; float? crossed = null; var nearest = float.MaxValue; t0 = Time.time;
+            var was = go.transform.position; float? crossed = null; var nearest = float.MaxValue; var brushed = float.MaxValue; t0 = Time.time;
             while (Time.time - t0 < 14f && Flat(go.transform.position, ends.B) > 0.6f)
             {
                 yield return null;
                 var now = go.transform.position; nearest = Mathf.Min(nearest, Flat(now, mid));
+                brushed = Mathf.Min(brushed, Mathf.Min(Flat(now, me.position), Flat(now, who.transform.position)));
                 if (Side(was) > 0f && Side(now) <= 0f) crossed = Along(now);
                 was = now;
             }
-            Debug.Log($"[between] the two {Flat(from, to):0.00} m apart; a passer-by crossed at {crossed:0.00} of the way, nearest the middle {nearest:0.00} m, {Flat(go.transform.position, ends.B):0.00} m short of the far side");
+            Debug.Log($"[between] the two {Flat(from, to):0.00} m apart; a passer-by crossed at {crossed:0.00} of the way, nearest the middle {nearest:0.00} m and one of them {brushed:0.00} m, {Flat(go.transform.position, ends.B):0.00} m short of the far side");
             Object.Destroy(go);
             Assert.That(Flat(from, me.position), Is.LessThan(0.25f), "the player is not pushed off their spot");
             Assert.That(crossed is > 0.1f and < 0.9f, Is.False, "nobody goes between them");
+            Assert.That(Flat(to, who.transform.position), Is.LessThan(0.25f), "nor is the other");
+            Assert.That(brushed, Is.GreaterThan(0.4f), "nor through one of them");
             walk.Conversation.Close();
             t0 = Time.time;
             while (Time.time - t0 < 10f && walk.Busy) yield return null;
-            Assert.That(GameObject.Find("between them"), Is.Null, "the ground is anyone's again");
+            // (their talk is over two frames after its page: what it asked for would open in them)
+            for (var i = 0; i < 30 && GameObject.Find("between them") != null; i++) yield return null;
+            Assert.That(GameObject.Find("between them") == null, Is.True, "the ground is anyone's again");
+            Assert.That(who.Agent.avoidancePriority, Is.GreaterThan(50), "and they make way as before");
         }
 
         [UnityTest, Timeout(1200000)]

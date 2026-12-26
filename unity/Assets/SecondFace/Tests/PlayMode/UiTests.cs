@@ -71,6 +71,9 @@ namespace SecondFace.Tests
         private UIService _ui;
         private RenderTexture _rt;
 
+        [UnitySetUp]
+        public IEnumerator Alone() => BootTests.Nothing();
+
         [UnityTearDown]
         public IEnumerator TearDown()
         {
@@ -389,8 +392,9 @@ namespace SecondFace.Tests
                 yield return new WaitForSecondsRealtime(1f);
                 Assert.That(hud.NoteText, Is.EqualTo("Behind the page."), $"{width}: nobody has seen it yet");
                 page.Close();
-                // (its time is counted a tick at a time, and a machine that draws two frames a second ticks twice a second)
-                for (var until = Time.realtimeSinceStartup + 10f; hud.NoteText != null && Time.realtimeSinceStartup < until;) yield return null;
+                // (its time is counted a tick at a time, and a tick is a frame at the least: twenty frames, however long they take)
+                var frames = 0;
+                for (var until = Time.realtimeSinceStartup + 10f; hud.NoteText != null && (frames < 20 || Time.realtimeSinceStartup < until); frames++) yield return null;
                 Assert.That(hud.NoteText, Is.Null, $"{width}: read");
                 var first = card.Showing;
                 // nothing counts while a page is up; read, it goes on by itself
