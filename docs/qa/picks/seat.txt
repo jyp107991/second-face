@@ -1,0 +1,19 @@
+SEAT PICK: THE ARMS OF PEOPLE WHO SIT (registered 2026-12-26, before any run)
+
+What is seen. Seated, the player's figure has a hand, a forearm or an upper arm in the body: 3.4, 3.1, 1.5 and 2.8 cm on the two people
+PeopleMotionTests.SeatedArmsStayOutOfTheBody reads (limit 1.2).
+The cause supposed. Walker.Planting(false) takes the arms' clearance off while the player sits: "seated, the hands rest on the lap: the torso's clearance
+would push them off it". That was the clearance by a round trunk. It now reads the drawn skin, the thighs' too, and moves an arm no further than the skin.
+(A trial of the same kind on 2026-12-22 missed its line on 4 of 54 readings of men; what it read is lost with the machine it was on. So this one is read
+afresh, over everybody, and says by how much.)
+
+Arms: A, today: off in a seat. N: on. Everybody of the cast (79) in the three sits (chair, ground, stool), in the same sit, one after the other.
+Test SeatPickTests.EverybodySits; seat.csv: how deep an arm is, where, how far the wrists and elbows go, their fastest step in a frame; pictures of the worst.
+
+Rules.
+ 1. Of the readings over 1.2 cm in A, at least 90 % come to 1.2 cm or less in N; and none at or under 1.2 cm in A goes over it in N.
+ 2. The hands stay where the person laid them: a wrist goes no further than 2 cm more than the arm was deep, in 95 % of the readings, and never more than 8 cm.
+ 3. Nothing jumps: the fastest step of a wrist or an elbow in a frame is at most 1 cm more than in A, in every reading.
+ 4. The pictures show a person sitting at ease: nobody's hand hovers over the lap, no elbow sticks out.
+All four: N goes into batch 4 (Walker.Planting leaves the clearance alone). Missing 1 only, with every reading deeper than 1.2 cm at least halved: N goes in and
+what is left is listed as a debt with its cause. Else it stays out.
