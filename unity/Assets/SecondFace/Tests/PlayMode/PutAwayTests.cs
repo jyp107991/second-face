@@ -87,6 +87,9 @@ namespace SecondFace.Tests
             while (Now - t0 < 900f && walk.Combat.Active)
             {
                 walk.Game.Pc.Sheet.Hp = Mathf.Min(1, walk.Game.Pc.Sheet.Hp);   // (one more blow is the last)
+                // (nor can the town win it for them: on some dice its people had the raiders giving up before anyone struck the player)
+                foreach (var u in walk.Combat.Battle.Units)
+                    if (u.C.Sheet != walk.Game.Pc.Sheet && u.Alive) u.C.Sheet.Hp = u.Hostile ? SecondFace.Core.Stats.Sheet.Derived(u.C.Sheet).MaxHp : Mathf.Min(1, u.C.Sheet.Hp);
                 if (walk.Combat.PlayersTurn) { var end = boot.UI.Root.Q<Button>("combat-end_turn"); if (end != null && end.enabledInHierarchy) BootTests.Press(end); }
                 yield return null;
             }
