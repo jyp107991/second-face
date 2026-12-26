@@ -31,6 +31,30 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator WayWatch1() => Watch(1);
         [UnityTest, Timeout(18000000)] public IEnumerator WayWatch2() => Watch(2);
 
+        /// <summary>Rule 6: what the arms cost a person a frame, before and after, on one machine: the cost test itself, A W W A (its own readings are in the log; its own bar is not judged here).</summary>
+        [UnityTest, Timeout(7200000)]
+        public IEnumerator WayCost()
+        {
+            LogAssert.ignoreFailingMessages = true; var read = 0;
+            foreach (var arm in new[] { "A", "W", "W", "A" })
+            {
+                ArmClearance.PickWay = arm == "W" ? 2 : 0;
+                Debug.Log($"TEMP way pick 1: the cost, arm {arm}, begins");
+                var inner = new PeopleCostTests().TheArmsClearanceFitsItsShareOfTheFrame();
+                while (true)
+                {
+                    object step;
+                    try { if (!inner.MoveNext()) break; step = inner.Current; }
+                    catch (AssertionException e) { Debug.Log($"TEMP way pick 1: the cost, arm {arm}: {e.Message.Trim().Replace('\n', ' ')}"); break; }
+                    yield return step;
+                }
+                Debug.Log($"TEMP way pick 1: the cost, arm {arm}, ends"); read++;
+                yield return BootTests.Clear();
+            }
+            ArmClearance.PickWay = 0;
+            Assert.That(read, Is.EqualTo(4));
+        }
+
         private static IEnumerator Watch(int part)
         {
             LogAssert.ignoreFailingMessages = true;

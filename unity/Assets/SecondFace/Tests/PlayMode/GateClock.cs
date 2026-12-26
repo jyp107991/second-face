@@ -28,7 +28,7 @@ namespace SecondFace.Tests
         public const float Step = 1f / 60f;
 
         /// <summary>The gate's entries: only a launch whose test filter names these alone runs on the gate's clock.</summary>
-        public static readonly string[] Entries = { "PeopleStandAndMoveLikePeople", "PickedPeopleStandAndMove", "EveryPersonStandsAndMovesLikePeople" };
+        public static readonly string[] Entries = { "PeopleStandAndMoveLikePeople", "PickedPeopleStandAndMove", "EveryPersonStandsAndMovesLikePeople", "WayGate1", "WayGate2", "WayGate3", "WayGate4", "WayGate5", "WayGate6", "WayGate7", "WayGate8", "WaySeen" };   // TEMP way pick 1: the last nine
 
         /// <summary>What a gate run outside the regime says (the hand-over warning; the chunks' stamp).</summary>
         public const string Outside = "outside the deterministic regime";
