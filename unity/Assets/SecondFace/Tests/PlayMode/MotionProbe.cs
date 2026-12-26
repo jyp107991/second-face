@@ -939,6 +939,8 @@ namespace SecondFace.Tests
         }
 
         /// <summary>This frame's C1 on the drawn surfaces (m): the deepest an arm point lies under a surface it is inside.</summary>
+        /// <summary>TEMP crouch pick 7: who is told of each frame's deepest drawn point (its depth, place, number and mesh, and the surface it is under).</summary>
+        public static System.Action<MotionProbe, float, Vector3, int, string, Vector3[]> Why;
         private float DrawnC1(Vector3[] v, Vector3[] n)
         {
             if (_surfs.Count == 0 || n == null || n.Length != v.Length) return 0f;
@@ -1005,7 +1007,7 @@ namespace SecondFace.Tests
                 }
             }
             // the measure: the deepest confirmed candidate's depth under its surface (deepest planes first, as C1 before)
-            var best = 0f; string where = null;
+            var best = 0f; string where = null; Vector3 whyP = default; int whyQ = -1, whyI = -1; string whyS = null;   // TEMP crouch pick 7
             _dCand.Sort((x, y) => y.Plane.CompareTo(x.Plane));
             foreach (var (q, src, i, plane) in _dCand)
             {
@@ -1013,10 +1015,11 @@ namespace SecondFace.Tests
                 var s = _surfs[q]; var p = _surfs[src].V[i];
                 var depth = DrawnDepth(p, s.V, s.Tris, s.Lo, s.Hi, plane + 0.05f);
                 if (depth <= best || !InSurf(s, p)) continue;
-                best = depth;
+                best = depth; whyP = p; whyQ = q; whyI = i; whyS = _surfs[src].Name;
                 where = $"{_surfs[src].Name} vertex {i} {depth * 100f:0.0} cm under {s.Name} ({plane * 100f:0.0} cm behind its nearest vertices' planes) at {(p.y - _root.position.y):0.00} m";
             }
             _dCand.Clear();
+            if (Why != null && State == "combat:crouch:rifle") Why(this, best, whyP, whyI, whyS, whyQ < 0 ? null : _surfs[whyQ].V);
             if (best > 0.005f && where != null && (!WorstDrawn.TryGetValue(State, out var w) || w.Item1 < best)) WorstDrawn[State] = (best, where);
             return best;
         }

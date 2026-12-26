@@ -385,7 +385,7 @@ namespace SecondFace.Game.People
             ElbowRest = ElbowRest, UpperAim = UpperAim, PoleIn = PoleIn, UpperMax = UpperMax, RestFrontMax = RestFrontMax, FrontRate = FrontRate,
             ClothGive = ClothGive, SleeveGive = SleeveGive, GiveMost = GiveMost, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
-            ElbowMargin = ElbowMargin, RestCap = RestCap,
+            ElbowMargin = ElbowMargin, RestCap = RestCap, ThighAir = PickThigh,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
             KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
         };
@@ -431,6 +431,8 @@ namespace SecondFace.Game.People
         /// <summary>(3a) This frame, each side (right 0-3, left 4-7): the planes tried, the plane taken (degrees off the natural one),
         /// whether it cleared (1) and its worst excess past the margin (cm).</summary>
         [System.NonSerialized] public float[] HeldOut = new float[8];
+        /// <summary>TEMP crouch pick 7 (docs/qa/picks/crouch7.txt): the air a crouched held arm keeps over the top of a thigh (m).</summary>
+        public static float PickThigh;
         private static float3 F3(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
         /// <summary>(3a) This frame's held arms start (none): call before <see cref="HoldArm"/>.</summary>

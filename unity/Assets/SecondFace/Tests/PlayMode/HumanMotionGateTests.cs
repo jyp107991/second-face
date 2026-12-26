@@ -782,8 +782,169 @@ namespace SecondFace.Tests
         /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
         /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
-        private static readonly List<string> OldC1Fails = new();
+        // ---------------------------------------------------------------- TEMP crouch pick 7 (2026-12-26, branch wip/pick-crouch7; never to land)
+        // a crouched held arm on the top of a thigh: A at its surface, as before; T with the air it keeps from every other place of the body. The fight alone, every weapon, the whole cast in
+        // four parts, on batch 3's own people. Rules: docs/qa/picks/crouch7.txt
+        private static bool FightAlone;
+        private static void CrouchSevenArm(string arm) => ArmClearance.PickThigh = arm == "T" ? 0.009f : 0f;
+        private static IEnumerator CrouchSeven(HumanMotionGateTests on, string part, string[] these, string[] arms)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var mine = these ?? cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 4 == int.Parse(part) - 1).ToArray();
+            var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var inv = System.Globalization.CultureInfo.InvariantCulture; const System.Reflection.BindingFlags Np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var why = new List<string> { "arm,person,t,gate_cm,mesh,vertex,height,side,skin_depth_at_it,near_part,normal_y,arm_point,arm_point_off_cm,arm_part,low,cloth_cm,its_depth,its_normal_y,drawn_off_skin_cm,deepR,deepR_part,deepL,deepL_part,"
+                + string.Join(",", Enumerable.Range(0, 8).Select(i => "held" + i)) };
+            var hops = new Dictionary<(string, string), (int N, int None, int Hops)>();
+            for (int at = 0, k = 0; at < mine.Length; at += 10, k++)
+            foreach (var arm in arms)
+            {
+                var ids = mine.Skip(at).Take(10).ToArray(); var measured = new int[1]; var failed = new List<string>();
+                var clears = new Dictionary<MotionProbe, ArmClearance>(); var last = new Dictionary<(string, int), (int Frame, float Deg)>();
+                CrouchSevenArm(arm); FightAlone = true;
+                MotionProbe.Why = (pr, depth, p, vertex, mesh, under) =>
+                {
+                    if (!clears.TryGetValue(pr, out var c)) clears[pr] = c = pr.transform.root.GetComponentsInChildren<ArmClearance>(true).FirstOrDefault(q => q.transform.IsChildOf(pr.transform) || pr.transform.IsChildOf(q.transform));
+                    if (c == null) return;
+                    for (var side = 0; side < 2; side++)
+                    {
+                        var key = (pr.Person, side); var deg = c.HeldOut[side * 4 + 1]; hops.TryGetValue((arm, pr.Person), out var h);
+                        var hop = last.TryGetValue(key, out var was) && was.Frame >= Time.frameCount - 8 && Mathf.Abs(was.Deg - deg) >= 14.9f;
+                        hops[(arm, pr.Person)] = (h.N + 1, h.None + (c.HeldOut[side * 4 + 2] < 0.5f ? 1 : 0), h.Hops + (hop ? 1 : 0)); last[key] = (Time.frameCount, deg);
+                    }
+                    if (depth < 0.001f || typeof(ArmClearance).GetField("_skin", Np)?.GetValue(c) is not BodySkin sk || !sk.Ready) return;
+                    sk.Pose();
+                    string F(float x) => x.ToString("0.000", inv);
+                    var got = sk.Depth(p, out var dp, out var np); var under1 = got && sk.Near >= 0 ? sk.PartOf(sk.Near).ToString() : "-";
+                    int from = sk.Begin(BodySkin.Part.UpperArmL), to = sk.End(BodySkin.Part.HandR), best = -1; var bd = float.MaxValue;
+                    for (var i = from; i < to; i++) { var d = (sk.P[i] - p).sqrMagnitude; if (d < bd) { bd = d; best = i; } }
+                    sk.DepthRange(from, to);
+                    var own = sk.Got(best, out var od, out var on2);
+                    // (the drawn body's nearest vertex off the skin's own nearest point, along its normal)
+                    var off = 0f;
+                    if (under != null)
+                    {
+                        var v = under.OrderBy(q => (q - p).sqrMagnitude).First(); var nb = -1; var nd = float.MaxValue;
+                        for (int i = 0, n = sk.End(BodySkin.Part.ThighR); i < n; i++) { var d = (sk.P[i] - v).sqrMagnitude; if (d < nd) { nd = d; nb = i; } }
+                        off = Vector3.Dot(v - sk.P[nb], sk.N[nb]);
+                    }
+                    (float, string) Side(BodySkin.Part first)
+                    {
+                        var w = -1f; var at2 = "-"; var fore = sk.Begin(first + 1);
+                        for (var i = sk.Begin(first); i < sk.End(first + 2); i++)
+                        {
+                            if (i < fore && !ArmLow(sk, i)) continue;
+                            if (sk.Got(i, out var d, out var n) && d > w) { w = d; at2 = $"{sk.PartOf(i)}>{sk.PartOf(sk.Near)}/{n.y.ToString("0.0", inv)}"; }
+                        }
+                        return (w, at2);
+                    }
+                    var (rd, rp) = Side(BodySkin.Part.UpperArmR); var (ld, lp) = Side(BodySkin.Part.UpperArmL);
+                    why.Add(string.Join(",", new[] { arm, pr.Person, F(Time.time), F(depth * 100f), mesh, vertex.ToString(inv), F(p.y - pr.transform.root.position.y), F(Vector3.Dot(p - c.transform.position, c.transform.right)), got ? F(dp * 100f) : "-", under1, F(np.y),
+                        best.ToString(inv), F(Mathf.Sqrt(bd) * 100f), sk.PartOf(best).ToString(), ArmLow(sk, best) ? "1" : "0", F(sk.Off(best) * 100f), own ? F(od * 100f) : "-", F(on2.y), F(off * 100f), F(rd * 100f), rp, F(ld * 100f), lp }.Concat(c.HeldOut.Select(F))));
+                };
+                var inner = Fixed(on.Gate(ids, $"motion_gate_crouch7_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { CrouchSevenArm("A"); FightAlone = false; MotionProbe.Why = null; }
+                all += measured[0];
+                File.WriteAllLines(Path.Combine(dir, $"crouch7_{part}_why.csv"), why);
+                File.WriteAllLines(Path.Combine(dir, $"crouch7_{part}_hops.csv"), hops.Select(h => System.FormattableString.Invariant($"{h.Key.Item1},{h.Key.Item2},{h.Value.N},{h.Value.None},{h.Value.Hops}")).Prepend("arm,person,arm_frames,none_clear,hops15"));
+                Debug.Log($"TEMP crouch pick 7: part {part}.{k}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP crouch pick 7: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        private static readonly System.Reflection.FieldInfo SkinSet = typeof(BodySkin).GetField("_set", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        private static bool ArmLow(BodySkin sk, int i) => SkinSet.GetValue(sk) is { } set && set.GetType().GetField("Flags").GetValue(set) is byte[] f && (f[i] & BodySkin.ArmLowFlag) != 0;
+        [UnityTest, Timeout(18000000)] public IEnumerator CrouchWhy() => CrouchSeven(this, "why", new[] { "Business_Female_02", "Female_Adult_04", "Female_Adult_15", "Male_Adult_03", "Medical_Female_03", "Sports_Female_02" }, new[] { "A", "T" });
+        [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven1() => CrouchSeven(this, "1", null, new[] { "A", "T" });
+        [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven2() => CrouchSeven(this, "2", null, new[] { "A", "T" });
+        [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven3() => CrouchSeven(this, "3", null, new[] { "A", "T" });
+        [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven4() => CrouchSeven(this, "4", null, new[] { "A", "T" });
 
+        // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
+        /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
+        /// seen_&lt;pick&gt;_&lt;scene&gt;_&lt;person&gt;_&lt;arm&gt;_&lt;frame&gt;. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
+        private static IEnumerator Seen(string pick, (string Name, System.Action Set)[] arms, (string Name, string Who, string Item, float Seconds, System.Func<AnimatedUnitView, Runner, IEnumerator> Plays)[] scenes)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null && assets.Combat != null, Is.True, "TEMP pictures: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("seen");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var fx = new CombatFx(root.transform);
+            var cam = new GameObject("seen camera") { tag = "MainCamera" }.AddComponent<Camera>();
+            cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false;
+            var rot = Quaternion.Euler(45f, 215f, 0f); var taken = 0;
+            try
+            {
+                foreach (var scene in scenes)
+                foreach (var arm in arms)
+                {
+                    arm.Set();
+                    var p = RbPeople.Of(scene.Who);
+                    var go = Object.Instantiate(cat.Get(scene.Who), Vector3.zero, Quaternion.identity, root.transform); go.name = "gate_" + scene.Who;
+                    RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + scene.Who, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                    var a = go.GetComponentInChildren<Animator>();
+                    var amb = PeopleService.Animate(a, assets.Locomotion, scene.Who, p?.Male ?? false);
+                    if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                    a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    yield return Wait(1f);
+                    var view = CombatViews.ForBody(GateUnit(scene.Who, scene.Item), go.transform, runner, fx, assets.Combat, Female(scene.Who), theirs: false);
+                    yield return Wait(1.5f);
+                    runner.StartCoroutine(scene.Plays(view, runner));
+                    for (var frame = 0; frame <= Frames(scene.Seconds); frame++)
+                    {
+                        if (frame % 6 == 0)
+                        {
+                            // (drawn at once, before the animator's next pass: the bones as the last frame left them. In a frame with the time stopped the feet's rules do not run, and what
+                            // was pictured until 2026-12-26 had the recording's own feet, and the hips over them)
+                            cam.transform.SetPositionAndRotation(Vector3.up * 0.75f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
+                            PlacesPlayTests.Shot(cam, $"seen_{pick}_{scene.Name}_{scene.Who}_{arm.Name}_{frame:000}", 480, 600);
+                            taken++;
+                        }
+                        yield return null;
+                    }
+                    view.OnEnd(); Object.Destroy(go);
+                    yield return Wait(0.5f);
+                }
+            }
+            finally { Time.timeScale = 1f; arms[0].Set(); }
+            Object.Destroy(root);
+            Assert.That(taken, Is.GreaterThan(20));
+#else
+            yield break;
+#endif
+        }
+        private static IEnumerator DownAndUp(AnimatedUnitView v, float held) { v.OnStance("crouch"); yield return Wait(held); v.OnStance("stand"); }
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator CrouchSevenSeen() => Fixed(Seen("crouch7", new[] { "A", "T" }.Select(m => (m, (System.Action)(() => CrouchSevenArm(m)))).ToArray(),
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("down", "Medical_Female_03", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)), ("down", "cap_Fire_Male_07n", "w_carbine556", 5f, (v, r) => DownAndUp(v, 3f)) }));
+
+        private static readonly List<string> OldC1Fails = new();
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -880,6 +1041,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (FightAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP crouch pick 6
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1136,6 +1298,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP crouch pick 6
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();

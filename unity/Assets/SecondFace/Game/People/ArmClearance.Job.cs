@@ -29,6 +29,7 @@ namespace SecondFace.Game.People
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, GiveMost, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
+            public float ThighAir;   // TEMP crouch pick 7
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages;
         }
 
@@ -346,7 +347,7 @@ namespace SecondFace.Game.People
                     if (i < fore && (Sk.Flags[i] & BodySkin.ArmLowFlag) == 0) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
                     var limit = -HeldAir;
-                    if (crouched && n.y > 0.5f) { var bp = Sk.PartOf(Sk.Near); if (bp == BodySkin.Part.ThighL || bp == BodySkin.Part.ThighR) limit = 0f; }
+                    if (crouched && n.y > 0.5f) { var bp = Sk.PartOf(Sk.Near); if (bp == BodySkin.Part.ThighL || bp == BodySkin.Part.ThighR) limit = -S.ThighAir; }
                     if (d - limit > worst) worst = d - limit;
                 }
                 return worst == float.MinValue ? -1f : worst;
