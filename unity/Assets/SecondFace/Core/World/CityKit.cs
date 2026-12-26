@@ -475,6 +475,9 @@ namespace SecondFace.Core.World
             return c;
         }
 
+        /// <summary>How a district's plan is read: the docks' high fence stands round a yard under the sky (read as a wall it made one shed of it).</summary>
+        public static PlacePlan.Reads ReadsFor(string mapId) => StyleFor(mapId)?.Id == "docks" ? PlacePlan.Reads.HighFences : PlacePlan.Reads.Town;
+
         /// <summary>The border wall tiles a district takes as its map's edge, row-major: a district's maps are walled round
         /// (the web game's edge), and walls all round would close the whole district into one room. A border wall that
         /// backs a thick wall of its own kind (a megablock reaching the edge) stays.</summary>
@@ -1724,6 +1727,10 @@ namespace SecondFace.Core.World
                     var e = Math.Min(len, s + 2f);
                     if (InGate(s, e)) continue;
                     On(f, s + 0.05f, e - 0.05f, 0.05f, h - 0.05f, 0, 0.03f, "grate", C(0x9a9a94), 0.4f);
+                    if (h < 1.9f) continue;
+                    // (a high one, round a yard: rails, and wire on arms leaning out)
+                    foreach (var y in new[] { h * 0.5f, h - 0.05f }) On(f, s, e, y - 0.025f, y + 0.025f, 0, 0.05f, "steel", _s.Trim);
+                    foreach (var q in new[] { 0.12f, 0.24f }) On(f, s, e, h + q, h + q + 0.015f, 0.06f + q * 0.5f, 0.015f, "steel", C(0x8a8a86), 0.5f);
                 }
                 for (var s = 0f; s <= len + 0.01f; s += 2f)
                     if (!fence.Gates.Any(g => Math.Abs(g.At - s) < g.Width / 2)) On(f, s - 0.04f, s + 0.04f, 0, h + 0.05f, 0, 0.08f, "steel", _s.Trim);
@@ -1769,8 +1776,12 @@ namespace SecondFace.Core.World
                     key = with.Body; tint = with.Tint;
                     _building = with.Room;
                 }
-                var mb = new MassBlock { Mass = k, Kind = kind, Height = height, Crest = height + (kind == "join" ? 0.06f : Parapet) };
+                // a block of sheet no taller than a room and two tiles wide, by itself on a quay or in a yard: shipping containers
+                var boxes = _s.Id == "docks" && (kind is "wall" or "pillar") && m.Kind == "metal" && m.Height <= PlacePlan.Storey + 0.01f && Math.Min(w, d) >= 3.5f && Math.Max(w, d) is >= 5f and <= 16f;
+                if (boxes) { kind = "containers"; height = Tiers(m, k) * ContainerHigh; }
+                var mb = new MassBlock { Mass = k, Kind = kind, Height = height, Crest = height + (kind == "join" ? 0.06f : kind == "containers" ? 0.1f : Parapet) };
                 _c.Masses.Add(mb);
+                if (boxes) { Containers(m, k); return; }
                 float cx = (m.X0 + m.X1) / 2, cz = (m.Z0 + m.Z1) / 2;
                 if (kind == "join")
                 {
@@ -1836,6 +1847,62 @@ namespace SecondFace.Core.World
                     mb.Crest = height + 1.7f;
                 }
                 else Pier(m, height, k, key, tint, faces);
+            }
+
+            private const float ContainerHigh = 2.6f;
+            private static readonly Rgb[] ContainerPaint = { C(0x3f6f92), C(0xa8492f), C(0x4c7a54), C(0xc9c4b6), C(0xb98a35), C(0x6c4a3c), C(0x59666e) };
+
+            /// <summary>How a block of containers is laid: how many end to end (some six metres each), and how high they stand at each.</summary>
+            private static int Along(PlacePlan.Mass m) => Math.Max(1, (int)Math.Round(Math.Max(m.X1 - m.X0, m.Z1 - m.Z0) / 6f));
+            private int Tier(int k, int row, int q) => H(153, k, row * 8 + q) < 0.3f ? 2 : 1;
+            private int Tiers(PlacePlan.Mass m, int k) { var most = 1; for (var row = 0; row < 2; row++) for (var q = 0; q < Along(m); q++) most = Math.Max(most, Tier(k, row, q)); return most; }
+
+            /// <summary>Shipping containers in two rows, each in its own paint: corner posts and rails, ribbed sides and roofs, a pair of doors
+            /// with their locking bars at one end.</summary>
+            private void Containers(PlacePlan.Mass m, int k)
+            {
+                float w = m.X1 - m.X0, d = m.Z1 - m.Z0; var alongX = w >= d;
+                float cx = (m.X0 + m.X1) / 2, cz = (m.Z0 + m.Z1) / 2, deep = Math.Min(w, d) / 2, high = ContainerHigh;
+                var n = Along(m); var unit = Math.Max(w, d) / n;
+                // (s along the block from its start, c across it from its middle)
+                Piece Put(string key, float s, float y, float c, float along, float tall, float across, Rgb tint, float a) =>
+                    Free(key, alongX ? m.X0 + s : cx + c, y, alongX ? cz + c : m.Z0 + s, alongX ? along : across, tall, alongX ? across : along, 0, tint, a);
+                for (var row = 0; row < 2; row++)
+                    for (var q = 0; q < n; q++)
+                        for (int t = 0, tiers = Tier(k, row, q); t < tiers; t++)
+                        {
+                            var id = row * 32 + q * 2 + t; var paint = Pick(ContainerPaint, H(154, k, id)); var frame = Darker(paint, 0.72f); var worn = 0.45f + 0.5f * H(155, k, id);
+                            float s0 = q * unit + 0.05f, s1 = (q + 1) * unit - 0.05f, mid = (s0 + s1) / 2, len = s1 - s0, wide = deep - 0.08f, c = (row - 0.5f) * deep, y0 = t * high, side = row == 0 ? -1f : 1f;
+                            var body = Put("metal", mid, y0 + high / 2, c, len - 0.1f, high - 0.12f, wide - 0.1f, paint, worn); if (t > 0) body.Bottom = true;
+                            foreach (var e in new[] { -1f, 1f })
+                            {
+                                foreach (var o in new[] { -1f, 1f }) Put("metal", mid + e * (len / 2 - 0.07f), y0 + high / 2, c + o * (wide / 2 - 0.07f), 0.14f, high - 0.02f, 0.14f, frame, worn);
+                                Put("metal", mid, y0 + (e < 0 ? 0.08f : high - 0.06f), c + side * (wide / 2 - 0.05f), len - 0.28f, e < 0 ? 0.14f : 0.1f, 0.1f, frame, worn);
+                                Put("metal", mid + e * (len / 2 - 0.05f), y0 + high - 0.06f, c, 0.1f, 0.1f, wide - 0.28f, frame, worn);
+                            }
+                            // the ribs of the side that is seen, and of the roof where nothing stands on it
+                            var ribs = (int)((len - 0.5f) / 0.44f); var pitch = (len - 0.5f) / ribs;
+                            for (var b = 0; b < ribs; b++)
+                            {
+                                var s = s0 + 0.25f + (b + 0.5f) * pitch;
+                                Put("metal", s, y0 + high / 2, c + side * (wide / 2 - 0.035f), pitch * 0.52f, high - 0.3f, 0.05f, paint, worn);
+                                if (t == tiers - 1) Put("metal", s, y0 + high - 0.05f, c, pitch * 0.52f, 0.04f, wide - 0.24f, paint, worn);
+                            }
+                            // its doors, at an end that nothing stands against: two leaves, a seam, four bars and their handles
+                            var end = q == 0 && (n > 1 || H(156, k, id) < 0.5f) ? -1f : q == n - 1 ? 1f : 0f;
+                            if (end == 0f) continue;
+                            var at = end < 0 ? s0 + 0.03f : s1 - 0.03f;
+                            foreach (var leaf in new[] { -1f, 1f })
+                            {
+                                Put("metal", at, y0 + high / 2, c + leaf * wide / 4, 0.05f, high - 0.36f, wide / 2 - 0.17f, Darker(paint, 0.92f), worn);
+                                foreach (var bar in new[] { 0.12f, 0.36f })
+                                {
+                                    var x = c + leaf * wide * bar;
+                                    Put("steel", at + end * 0.045f, y0 + high / 2, x, 0.035f, high - 0.3f, 0.035f, C(0xa8a49a), 0.5f);
+                                    Put("steel", at + end * 0.07f, y0 + 1.05f, x + leaf * 0.09f, 0.025f, 0.04f, 0.2f, C(0xa8a49a), 0.5f);
+                                }
+                            }
+                        }
             }
 
             /// <summary>A pillar was a blank box six metres high. It is what is left standing of a pier: the joints between its pours, a painted

@@ -46,7 +46,7 @@ namespace SecondFace.Core.World
 
         /// <summary>A map read for building.</summary>
         public static PlacePlan Plan(MapDef map) =>
-            City(map.Id) ? PlacePlan.Build(CityKit.Prepare(map)) : PlacePlan.Build(map, 0, RegionKit.ReadsFor(map.Id));
+            City(map.Id) ? PlacePlan.Build(CityKit.Prepare(map), 0, CityKit.ReadsFor(map.Id)) : PlacePlan.Build(map, 0, RegionKit.ReadsFor(map.Id));
 
         /// <summary>Whether a player walks into a map's place from the country round it (not a cell, not a deck out at sea).</summary>
         public static bool WalkedInto(string map, string region = null) => PlaceCells.For(map) == null && Look(map, region) is not { Offshore: true };

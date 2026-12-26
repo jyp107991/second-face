@@ -41,7 +41,7 @@ namespace SecondFace.Tests
         private static (PlacePlan Plan, CityKit.City City) Build(string mapId, int? seed = null)
         {
             var map = Registry.Maps[mapId];
-            var plan = PlacePlan.Build(CityKit.Prepare(map));
+            var plan = PlaceWorks.Plan(map);
             var d = Districts.FirstOrDefault(x => x.Map == mapId);
             var round = Areas.Where(a => (a.Id == "halcyon") == (mapId == "hc_terrace")).ToArray();
             var city = CityKit.Build(plan, map, CityKit.StyleFor(mapId), seed ?? (int)(map.Seed ?? 1), d.Area, round, round, aloft: mapId == "md_crown");
@@ -464,6 +464,26 @@ namespace SecondFace.Tests
             var stacks = Build("md_stacks").City;
             Assert.That(stacks.Masses.Where(m => m.Kind == "megablock").Select(m => m.Height).DefaultIfEmpty(0).Min(), Is.GreaterThan(20f), "the Stacks' megablocks");
             Assert.That(stacks.Masses.All(m => m.Reveal), Is.True);
+        }
+
+        [Test]
+        public void TheDocksYardIsOpenAndItsBoxesAreContainers()
+        {
+            var (plan, city) = Build("md_docks");
+            Assert.That(plan.Rooms.Any(r => r.Wall == "fence"), Is.False, "a yard behind a fence is no building");
+            Assert.That(plan.Fences.Where(f => f.Kind == "fence" && f.Height > 2f).Sum(f => f.Length), Is.GreaterThan(80f), "its fence stands");
+            Assert.That(plan.Fences.Where(f => f.Kind == "fence" && f.Height > 2f).SelectMany(f => f.Gates).Any(), Is.True, "with its gate");
+            var boxes = city.Masses.Where(m => m.Kind == "containers").ToList();
+            Assert.That(boxes.Count, Is.GreaterThanOrEqualTo(6));
+            Assert.That(boxes.Select(m => m.Height).Distinct().Count(), Is.EqualTo(2), "some stand two high");
+            Assert.That(boxes.All(m => m.Height is > 2f and < 6f), Is.True);
+            foreach (var b in boxes)
+            {
+                var m = plan.Masses[b.Mass];
+                var its = city.Pieces.Where(p => p.Key is "metal" or "steel" && p.X > m.X0 && p.X < m.X1 && p.Z > m.Z0 && p.Z < m.Z1).ToList();
+                Assert.That(its.Count, Is.InRange(60, 700), $"the pieces of the block at ({m.X0:0}, {m.Z0:0})");
+                Assert.That(its.All(p => p.Y + p.SY / 2 <= b.Height + 0.05f), Is.True);
+            }
         }
 
         /// <summary>The skyline from the world's own layout, when its files are here (they are not in every checkout).</summary>

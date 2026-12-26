@@ -216,15 +216,26 @@ def grass():
 
 
 def leaf():
+    """A bush's spray: stems fanning out of one foot, the back ones dark, narrow leaves in pairs along them and air between (a round of loose
+    leaves ran together a few steps off, and a ring of such cards was a cabbage)."""
     def one(d, rng, c):
-        mid = c / 2; H = c * rng.uniform(.8, .94)
-        for _ in range(9):
-            t = rng.uniform(-.38, .38) * c; d.line([(mid, c), (mid + t * .45, c - H * .45), (mid + t, c - H * rng.uniform(.6, .95) * (1 - abs(t) / c * .6))], fill=(95, 255), width=8)
-        for q in range(330):
-            v = rng.random() ** 0.8; s = c * .46 * np.sin(np.pi * min(1, 0.22 + v * .74)) ** .6; px = np.clip(mid + np.clip(rng.normal(0, .5), -1, 1) * s, 40, c - 40); py = min(c - 6, c - H * (0.06 + 0.94 * v))
-            a = rng.uniform(0, 6.283); L = rng.uniform(22, 40); W = L * rng.uniform(.36, .52); u, z = np.cos(a), np.sin(a); g = int(rng.uniform(90, 150) + 90 * v)
-            d.polygon([(px - u * L, py - z * L), (px - z * W - u * L * .1, py + u * W - z * L * .1), (px + u * L, py + z * L), (px + z * W - u * L * .1, py - u * W - z * L * .1)], fill=(min(250, g), 255))
-            d.line([(px - u * L, py - z * L), (px + u * L * .8, py + z * L * .8)], fill=(max(60, g - 35), 255), width=3)
+        mid = c / 2; n = 9
+        order = sorted(range(n), key=lambda _: rng.random())
+        for m, q in enumerate(order):
+            dark = 0.55 + 0.45 * m / (n - 1); a = (q - (n - 1) / 2) / n * 1.75 + rng.normal(0, .07); H = c * rng.uniform(.62, .93) * (1 - 0.30 * abs(a)); bend = rng.normal(0, .22) + 0.25 * a
+            pts = [(mid, c)]; b = a * 0.75
+            for _ in range(12): b += bend / 12; pts.append((pts[-1][0] + np.sin(b) * H / 12, pts[-1][1] - np.cos(b) * H / 12))
+            pts = [(min(c - 30, max(30, x)), y) for x, y in pts]
+            for t in range(12): d.line([pts[t], pts[t + 1]], fill=(int(95 * dark), 255), width=max(3, 9 - t // 2))
+            for e in range(4, 25):
+                f = e / 2; t = min(11, int(f)); x = pts[t][0] + (pts[t + 1][0] - pts[t][0]) * (f - t); y = pts[t][1] + (pts[t + 1][1] - pts[t][1]) * (f - t)
+                along = np.arctan2(pts[t + 1][0] - pts[t][0], pts[t][1] - pts[t + 1][1])
+                for side in (-1, 1):
+                    if rng.random() < .12: continue
+                    L = c * rng.uniform(.085, .125) * (1.1 - 0.45 * f / 12); W = L * rng.uniform(.13, .2); u = along + side * rng.uniform(.55, 1.0); ux, uy = np.sin(u), -np.cos(u)
+                    g = min(250, int((120 + 95 * f / 12 + rng.uniform(-22, 22)) * dark)); tip = (x + ux * L, y + uy * L); half = (x + ux * L * .42, y + uy * L * .42)
+                    if not (4 < tip[0] < c - 4 and 4 < tip[1] < c - 2): continue
+                    d.polygon([(x, y), (half[0] - uy * W, half[1] + ux * W), tip], fill=(g, 255)); d.polygon([(x, y), (half[0] + uy * W, half[1] - ux * W), tip], fill=(int(g * .84), 255))
     plants('leaf', one)
 
 
