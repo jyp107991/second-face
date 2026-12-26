@@ -963,12 +963,15 @@ namespace SecondFace.Tests
             var arm = CombatMotion.State("cover_rise").ClipFor(true) == "rise_f2_built" ? "ESRU" : "A";
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { } who && !who.Male).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % parts == part - 1).ToArray();
-            var measured = new int[1]; var failed = new List<string>(); FightAlone = EveryFrame = true;
-            var inner = Fixed(on.Gate(ids, $"motion_gate_feet16_w{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
-            try { while (inner.MoveNext()) yield return inner.Current; }
-            finally { FightAlone = EveryFrame = false; }
-            Debug.Log($"TEMP feet pick 16: w{part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
-            Assert.That(measured[0], Is.GreaterThan(0), "TEMP feet pick 16: nothing was measured");
+            foreach (var name in arm == "A" ? new[] { "A", "A2" } : new[] { arm })   // (A twice: what one form does to itself is left out, as in pick 15)
+            {
+                var measured = new int[1]; var failed = new List<string>(); FightAlone = EveryFrame = true;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_feet16_w{part}_{name}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = EveryFrame = false; }
+                Debug.Log($"TEMP feet pick 16: w{part}, arm {name}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                Assert.That(measured[0], Is.GreaterThan(0), "TEMP feet pick 16: nothing was measured");
+            }
 #else
             yield break;
 #endif
