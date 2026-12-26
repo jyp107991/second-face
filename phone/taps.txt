@@ -3,25 +3,30 @@
 15 shot start
 1 tap 117 465
 12 shot create
-# the last page, the name typed there, and its button
+# the last page (its tab stands a little to the right on a phone with a camera in its edge: both places), the name typed there, and its button
 4 tap 770 80
+3 tap 803 80
 8 shot begin
 2 tap 700 720
 8 text Sam
 4 shot typing
-# (the keyboard's own OK; `back` here for an app that holds 8a19a68e or later: the name must stay)
-4 tap 951 278
+# (Back puts the keyboard away and keeps the name)
+4 back
 6 shot name
 3 tap 505 785
 15 shot opening
 15 shot opening
 15 shot opening
-15 shot opening
-# the first walk, the view turned, the pages
-2 tap 600 640
+# without the tester's figures over it (F3), and with them again
+2 key 133
+6 shot hud
+2 key 133
+2 tap 400 640
 10 shot walk
 2 drag 420 450 620 450 900
 6 shot turned
+2 tap 350 600
+10 shot walk
 2 tap 674 905
 8 shot notebook
 2 back

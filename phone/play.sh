@@ -56,6 +56,7 @@ while read -r wait what a b c d ms; do
     drag) adb shell input swipe $((X*a/1000)) $((Y*b/1000)) $((X*c/1000)) $((Y*d/1000)) ${ms:-400};;
     back) adb shell input keyevent 4;;
     home) adb shell input keyevent 3;;
+    key) adb shell input keyevent $a;;
     open) adb shell monkey -p "$P" -c android.intent.category.LAUNCHER 1 > /dev/null;;
     text) adb shell input text "$a";;
     shot) shot "${a:-look}"; mem;;
