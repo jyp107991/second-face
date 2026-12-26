@@ -2611,6 +2611,11 @@ namespace SecondFace.Game.Fighting
             // these two, not every held foot of the fight: that costs a new failing F4 in the yield, which this rule does not
             // touch (combat:yield:unarmed, Male_Adult_20, cap_Military_Male_02n and _03n, cap_Police_Male_01n: worst 52.6 cm/s to 88-93, the foot pick)
             if (leftFirst != takes) { leftFirst = takes; _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
+            // the state the crossfade leaves
+            var leaves = Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var gone) ? CombatMotion.State(gone)?.Gate : null;
+            // (N, feet pick 9, 2026-12-26: docs/qa/picks/feet9.txt) nor does the foot a throw leaves someone standing on: its heading is 45 degrees and more from the guard's, and the crossfade back
+            // turned it there on the floor in a quarter of a second, its heel sweeping at 50-60 cm/s, before it stepped. It stays as it stands, and turns in the air with its step
+            if (leaves == "throw") { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
             if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime), BallOff(_footL, _ballL));
             if (liftR) Carry(ref _fr, toR, Now + Mathf.Max(left, StepTime), BallOff(_footR, _ballR));

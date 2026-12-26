@@ -64,10 +64,12 @@ It is judged by `StandstillTests`: five people, at ease and in a fight's stances
 **Joined on 2026-12-26: batch 3 as its verdict run has it** (wip/batch3, with crouch pick 7's T: a crouched forearm keeps its air over the top of a thigh too; all five rules hold on all 79). Fifteen women's
 garment points, the stamps and the controller are batch 4's own files from before the join and are made again, with everybody's, by the generate run this batch needs before its verdict.
 
+Read on 2026-12-26 and in: **N, the foot a throw leaves a person standing on keeps its heading until it steps** (`Fighter.Feet`; docs/qa/picks/feet9.txt, its rules held on all 79: 56 cells closed, 1 opened, none of
+the feet's). Its line here: of the women's F4 cells failing in `after_throw` in batch 3's verdict at least 3 in 4 close.
+
 Out on trial, each by rules written before its runs, to join when it holds (docs/qa/picks/ on the branch named):
 | pick | what | cells it is for | branch |
 |---|---|---|---|
-| feet 9, N | the foot a throw leaves a person standing on keeps its heading until it steps (holds on all 25 women: 56 closed, none opened; the men running) | after_throw F4 | wip/pick-feet9 |
 | feet 11, D or DSR | the same going down into a crouch and coming up out of one; for the women the way down entered when both feet have turned, the hips as high as the knees need | cover, cover_up, crouch:rifle F4 | wip/pick-feet11 |
 | feet 12, O | the first foot out of a throw lands wide | after_throw F3w, the women | wip/pick-feet12 |
 | way 1, W | a hand keeps the way round the body it took | none (V75: a hand that jumps up to 40 cm) | wip/pick-way1 |

@@ -1,0 +1,63 @@
+FEET PICK 9: THE WOMEN'S FEET AFTER A THROW (registered 2026-12-26 18:22Z, before any run)
+
+What fails: in batch 3's rehearsal (run 51910150996) every woman fails F4 in after_throw with a blade (25) and bare-handed (25) and F3w there with every weapon (17 to 25 of 25). The decided limits (the first and
+last frames of a step, the frames between two moves; motion_calibration.md 15) leave F4 with blade and bare hands and F3w with pistol and club, on every woman of the ten read.
+
+The cause, read frame by frame (wip/pick-athrow e8d7cda8; three women, three weapons; athrow_*.csv):
+ - F4. As the throw goes over into the guard she stands on her left foot while the right one steps. That foot's heading in the throw is 45 degrees from the guard's, and the crossfade turns it there on the floor in a
+   quarter of a second, about the ball it is held by. Its toes are up (11 degrees), so it bears on its heel, and the heel sweeps 12 cm at 50 to 60 cm/s. The left foot then steps, half a second later, all the same.
+   A mend thought of first, to hold such a foot by its heel, was dropped before it was run: the same turn would then sweep the ball, which F4 reads as soon as the toes are down.
+ - F3w. Her recording steps back onto her mark at its end: at key 75 to 81 of 106 both feet stand 25 cm apart (across), at key 97 to 106, where the throw is left, 16. The guard begins from there.
+
+N  (Fighter.PickThrown) A foot that a throw leaves on the ground keeps its heading (the rule a re-ordered carry's two feet already have, Fighter.Heading) and turns in the air with its next step.
+C  The women's throw is left at key 78 of 106, the middle of the stretch in which both her feet stand after the release (key 56), instead of at 0.97.
+A2 The same as A, for the cells that differ from run to run: those are left out.
+
+On batch 3's own people with the decided limits in the measures (wip/measure-steps eba509f9 merged in), the fight alone, every weapon. The 25 women in four parts: A, C, N, CN, A2. The 54 men in four: A, N, A2.
+
+Rules. "Feet and knees" are F1, F2, F3w, F4, K1, Kb.
+N against A, the women and the men together:
+ 1. Of the women's F4 cells failing in after_throw at least 3 in 4 close.
+ 2. In feet and knees it opens no more than one cell for every eight it closes, and in no one state and measure on more than 2 people.
+ 3. No more than 5 cells of all the other measures open.
+C against A, the women:
+ 4. Of their F3w cells failing in after_throw at least 3 in 4 close.
+ 5. As 2.
+ 6. As 3.
+Both:
+ 7. If N and C hold by themselves, CN against A holds 1, 2, 3 and 4 too, on the women.
+ 8. Three women seen throwing (every 0.1 s, the game's camera, A and CN, time running): the throwing arm finishes its way without a jerk, no foot jumps, the body comes back into the guard in one movement.
+1 to 3 hold: N goes into batch 4. 4 to 6 and 8 hold: C goes in. Both, if 7 holds as well; if 7 fails, the one that closes more. What misses its rules is out and is not tried again in this form.
+
+Rule 2 is not feet pick 8's rule 2, which allowed no opened cell at all among some 8000 and stands as it was read. It is what the waiver policy asks of a batch: far more closed than opened, nothing opened on
+many people, and each opened cell named and mended within two verdicts.
+
+READ on 2026-12-26 18:50Z, rule 8 alone, before any number of the trial was seen (run 51990003741: Business_Female_02 bare-handed, Female_Adult_12 with a pistol, Female_Adult_01 with a rifle; A and CN, a picture every
+0.1 s, 2 s past the letting go, at two sizes). In A the front foot's toes swing out by some 45 degrees with the foot on the floor, 0.2 to 0.4 s after the throw's end is reached, and she then stands 0.8 s with the arm hanging
+before she comes back into the guard. In CN the arm finishes its swing to beside the hip, the front foot is drawn back and set down pointing as it did, the other foot takes one step back, and the hands come up meanwhile:
+one movement, some 0.8 s earlier than in A. No foot jumps and no hop of the body is seen on any of the three. The gun comes up from hanging to ready in 0.2 s in both arms alike. Rule 8 holds.
+
+THE WOMEN READ, all 25, on 2026-12-26 19:24Z (runs 51989182905, 51989390761, 51989602698, 51989808767); the men still to come, and rules 1 to 3 are read on everybody:
+parts {'wA': 4, 'wN': 4, 'wC': 4, 'wCN': 4, 'wA2': 4} NOT ALL PARTS READ
+N, everybody: people 25, cells 12024, failing 356 -> 300, closes 56 {'F4': 56}, opens 0
+  1. after_throw F4 closed 56 of 56: holds
+  2. feet and knees: 56 closed, 0 opened, at most 0 people in one state and measure: holds
+  3. others opened 0: holds
+C, the women: people 25, cells 12024, failing 356 -> 338, closes 71 {'C1': 5, 'F4': 30, 'F3w': 34, 'F2': 2}, opens 53
+  4. after_throw F3w closed 34 of 50: FAILS
+  5. feet and knees: 66 closed, 46 opened, at most 13 people in one state and measure: FAILS
+  6. others opened 7: FAILS
+CN, the women: people 25, cells 12024, failing 356 -> 312, closes 63 {'F4': 56, 'C1': 5, 'F2': 2}, opens 19
+  1. after_throw F4 closed 56 of 56: holds
+  2. feet and knees: 58 closed, 13 opened, at most 4 people in one state and measure: FAILS
+  3. others opened 6: FAILS
+  4. after_throw F3w closed 0 of 50: FAILS
+C IS OUT (rules 5 and 6), and with it CN. Why C closed F3w and CN did not: leaving the throw at key 78 sets her feet further apart from the start (p2 of the width 22.6 cm against 20.5), but the standing foot is turned on the floor by it (F4), and N,
+which stops that turn, leaves the width between the two feet's steps at 18 cm (pistol, club; the limit is 21.2). What is left of F3w after a throw is some ten frames between one foot's landing and the other's passing, on the women.
+
+EVERYBODY READ, all 79, on 2026-12-26 20:32Z (the men's runs 51996705340, 51996909672, 51997105156, 51994231446):
+N, everybody: people 79, cells 38263, failing 794 -> 739, closes 56 {'F4': 56}, opens 1 (cap_Military_Male_05n combat:rise:unarmed C1 0 -> 3.91; no foot in it: the arm in the getting up is get-up pick 4's)
+  1. after_throw F4 closed 56 of 56: holds
+  2. feet and knees: 56 closed, 0 opened: holds
+  3. others opened 1: holds
+Its pictures: feet pick 12's (run 51998057183), where N is the arm to compare with: the standing foot stays as it stands and turns with its step. N GOES INTO BATCH 4.
