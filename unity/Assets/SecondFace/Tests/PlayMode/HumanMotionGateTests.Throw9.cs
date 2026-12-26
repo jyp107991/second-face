@@ -29,20 +29,31 @@ namespace SecondFace.Tests
             var rows = 0;
             using (var w = new StreamWriter(Path.Combine(dir, "frames.csv")))
             {
-                w.WriteLine("person,state,frame,t,current,u,next,trans,fullW,armsW,holdW,offW,inHand,depth,handLx,handLy,handLz,elbowLx,elbowLy,elbowLz,handRx,handRy,handRz,elbowRx,elbowRy,elbowRz,where");
+                w.WriteLine("arm,person,state,frame,t,current,u,next,trans,fullW,armsW,holdW,offW,inHand,depth,handLx,handLy,handLz,elbowLx,elbowLy,elbowLz,handRx,handRy,handRz,elbowRx,elbowRy,elbowRz,where");
                 Throw9 = w; Throw9Trace.Began.Clear();
                 MotionProbe.EveryFrameOf = "combat:throw";
                 MotionProbe.Frame9 = (p, depth, where) => { if (p.State != null && p.State.StartsWith("combat:throw") && p.TryGetComponent<Throw9Trace>(out var t)) { t.Row(depth, where); rows++; } };
-                try { var inner = Fixed(Gate(Throw9People, "throw9", captures: false, assert: false)); while (inner.MoveNext()) yield return inner.Current; }
-                finally { Throw9 = null; MotionProbe.EveryFrameOf = null; MotionProbe.Frame9 = null; }
+                try
+                {
+                    // A as the batch stands; C with the arm of a hold on its way pushed out of the body (ArmClearance.ClearTheWay)
+                    foreach (var arm in new[] { "A", "C" })
+                    {
+                        for (var i = 0; i < 60 && Time.frameCount % 60 != 0; i++) yield return null;
+                        UnityEngine.Random.InitState(20261226);
+                        Throw9Trace.Arm = arm; Throw9Trace.Began.Clear(); SecondFace.Game.People.ArmClearance.ClearTheWay = arm == "C";
+                        var inner = Fixed(Gate(Throw9People, "throw9_" + arm, captures: false, assert: false)); while (inner.MoveNext()) yield return inner.Current;
+                        w.Flush();
+                    }
+                }
+                finally { Throw9 = null; MotionProbe.EveryFrameOf = null; MotionProbe.Frame9 = null; SecondFace.Game.People.ArmClearance.ClearTheWay = false; }
             }
-            Assert.That(rows, Is.GreaterThan(Throw9People.Length * 300), "TEMP throw9: the throws' frames");
+            Assert.That(rows, Is.GreaterThan(Throw9People.Length * 600), "TEMP throw9: the throws' frames");
         }
     }
 
     public sealed class Throw9Trace : MonoBehaviour
     {
-        public static readonly Dictionary<(string, string), int> Began = new();
+        public static readonly Dictionary<(string, string), int> Began = new(); public static string Arm = "A";
         public StreamWriter Out; public MotionProbe Probe; public Animator A;
         private Fighter _f; private const BindingFlags Np = BindingFlags.Instance | BindingFlags.NonPublic;
         private static float F(Fighter f, string n) => (float)typeof(Fighter).GetField(n, Np).GetValue(f);
@@ -56,7 +67,7 @@ namespace SecondFace.Tests
             var s = layer >= 0 ? A.GetCurrentAnimatorStateInfo(layer) : default; var tr = layer >= 0 && A.IsInTransition(layer);
             var hips = A.GetBoneTransform(HumanBodyBones.Hips).position; var inv = Quaternion.Inverse(transform.rotation);
             string P(HumanBodyBones b) { var p = inv * (A.GetBoneTransform(b).position - hips) * 100f; return FormattableString.Invariant($"{p.x:0.0},{p.y:0.0},{p.z:0.0}"); }
-            Out.WriteLine(FormattableString.Invariant($"{Probe.Person},{Probe.State},{Time.frameCount},{(Time.frameCount - at) / 60f:0.000},{_f.Current},{(layer >= 0 ? s.normalizedTime : -1f):0.0000},{(tr ? A.GetNextAnimatorStateInfo(layer).normalizedTime : -1f):0.0000},{(tr ? A.GetAnimatorTransitionInfo(layer).normalizedTime : -1f):0.000},{_f.FullWeight:0.000},{_f.ArmsWeight:0.000},{F(_f, "_holdW"):0.000},{F(_f, "_offW"):0.000},{(_f.InHand ? 1 : 0)},{depth:0.00},")
+            Out.WriteLine(FormattableString.Invariant($"{Arm},{Probe.Person},{Probe.State},{Time.frameCount},{(Time.frameCount - at) / 60f:0.000},{_f.Current},{(layer >= 0 ? s.normalizedTime : -1f):0.0000},{(tr ? A.GetNextAnimatorStateInfo(layer).normalizedTime : -1f):0.0000},{(tr ? A.GetAnimatorTransitionInfo(layer).normalizedTime : -1f):0.000},{_f.FullWeight:0.000},{_f.ArmsWeight:0.000},{F(_f, "_holdW"):0.000},{F(_f, "_offW"):0.000},{(_f.InHand ? 1 : 0)},{depth:0.00},")
                 + P(HumanBodyBones.LeftHand) + "," + P(HumanBodyBones.LeftLowerArm) + "," + P(HumanBodyBones.RightHand) + "," + P(HumanBodyBones.RightLowerArm) + "," + (where == null || depth < 0.3f ? "" : where.Substring(0, Math.Min(60, where.Length)).Replace(',', ' ')));
         }
     }

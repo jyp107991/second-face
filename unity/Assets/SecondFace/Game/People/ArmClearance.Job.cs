@@ -29,7 +29,7 @@ namespace SecondFace.Game.People
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
-            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages;
+            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, ClearTheWay, TraceStages;
         }
 
         internal struct State
@@ -300,6 +300,17 @@ namespace SecondFace.Game.People
                     Back(upper, lower, from, to, 2); SetRot(hand, h0);
                     ReachArm(first, upper, lower, hand, wrist, rot, q, bestDeg);
                     deg = bestDeg; deep = best;
+                    // (a hold on its way: the hand is not on its grip yet, so the arm gives way as any other does, less and less over the last quarter)
+                    if (S.ClearTheWay != 0 && q.W < 0.9999f)
+                    {
+                        var share = CM.Clamp01((1f - q.W) * 4f);
+                        for (var pass = 0; pass < 3; pass++)
+                        {
+                            var r = SkinNeed(upper, first);
+                            if (r.x <= 0.01f) break;
+                            TurnArm(upper, first, r.x * share, r.yzw);
+                        }
+                    }
                 }
                 var o = OHeld + side * 4;
                 OutF[o] = tried; OutF[o + 1] = deg; OutF[o + 2] = found ? 1f : 0f; OutF[o + 3] = deep * 100f;
