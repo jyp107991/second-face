@@ -30,6 +30,7 @@ namespace SecondFace.Game.People
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, GiveMost, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
             public float ThighAir;   // TEMP crouch pick 7
+            public int LowNeutral, PushPasses;   // TEMP free pick 1
             public int HeldPlanes;   // TEMP elbow pick 1: how many of the elbow's planes are tried (13: to 30 degrees; 31: to 75)
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages;
         }
@@ -809,7 +810,8 @@ namespace SecondFace.Game.People
                     if (nearElbow && i >= forearm && CM.SqrMag(CM.Sub(p, elbowAt)) >= 0.0144f) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
                     if (St.RestW > 0.99f && i < hand && Sk.Near >= 0) d -= Give(i, n, S.ClothGive, S.SleeveGive);
-                    var high = i < forearm && CM.Dot(CM.Sub(p, shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen * upperLen;
+                    // (TEMP free pick 1: in a fight the upper arm's points as the gate and the held search choose them, once in the neutral pose; by the pose a bent elbow's inner side falls out of the reading)
+                    var high = i < forearm && (S.LowNeutral != 0 && I.Holding != 0 ? (Sk.Flags[i] & BodySkin.ArmLowFlag) == 0 : CM.Dot(CM.Sub(p, shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen * upperLen);
                     if (high && St.RestW < 0.99f) continue;
                     if (high) d -= S.UpperGive;
                     var m = i >= forearm ? CM.Lerp(S.SkinMargin + S.MoveMargin, -S.RestGive * CM.Clamp01(-CM.Dot(Sk.Nn[i], n)), St.RestW) : CM.Lerp(S.SkinMargin + S.MoveMargin, 0f, St.RestW);
@@ -884,7 +886,7 @@ namespace SecondFace.Game.People
                 var deep = 0f;
                 for (var i = from; i < to; i++)
                 {
-                    if (i < forearm && CM.Dot(CM.Sub(Sk.P[i], shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen2) continue;
+                    if (i < forearm && (S.LowNeutral != 0 && I.Holding != 0 ? (Sk.Flags[i] & BodySkin.ArmLowFlag) == 0 : CM.Dot(CM.Sub(Sk.P[i], shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen2)) continue;
                     if (Sk.Got(i, out var d, out _) && d > deep) deep = d;
                 }
                 return deep;
@@ -922,7 +924,7 @@ namespace SecondFace.Game.People
                 {
                     TurnArm(upper, first, _ang, _ax);
                     _pushed += _ang;
-                    for (var pass = 0; pass < 2; pass++)
+                    for (var pass = 0; pass < (I.Holding != 0 ? S.PushPasses : 2); pass++)
                     {
                         var r = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
                         if (r.x <= 0.01f) break;

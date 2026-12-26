@@ -786,7 +786,7 @@ namespace SecondFace.Tests
         // a crouched held arm on the top of a thigh: A at its surface, as before; T with the air it keeps from every other place of the body. The fight alone, every weapon, the whole cast in
         // four parts, on batch 3's own people. Rules: docs/qa/picks/crouch7.txt
         private static bool FightAlone;
-        private static void CrouchSevenArm(string arm) { ArmClearance.PickThigh = arm == "A" ? 0f : 0.009f; ArmClearance.PickFar = arm.Contains('E'); Fighter.PickClubOut = arm.Contains('S'); }   // (elbow pick 1's arms: T, E, S, ES, all with crouch pick 7's T)
+        private static void CrouchSevenArm(string arm) { ArmClearance.PickThigh = arm == "A" ? 0f : 0.009f; ArmClearance.PickFar = arm.Contains('E'); Fighter.PickClubOut = arm.Contains('S'); ArmClearance.PickLow = arm.Contains('L'); ArmClearance.PickPasses = arm.Contains('P') ? 8 : 2; }   // (elbow pick 1's arms: T, E, S, ES, all with crouch pick 7's T)
         private static IEnumerator CrouchSeven(HumanMotionGateTests on, string part, string[] these, string[] arms)
         {
 #if UNITY_EDITOR
@@ -796,7 +796,7 @@ namespace SecondFace.Tests
             var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var inv = System.Globalization.CultureInfo.InvariantCulture; const System.Reflection.BindingFlags Np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
             var why = new List<string> { "arm,person,t,gate_cm,mesh,vertex,height,side,skin_depth_at_it,near_part,normal_y,arm_point,arm_point_off_cm,arm_part,low,cloth_cm,its_depth,its_normal_y,drawn_off_skin_cm,deepR,deepR_part,deepL,deepL_part,"
-                + string.Join(",", Enumerable.Range(0, 8).Select(i => "held" + i)) + ",state,holding,held_solved,push_part0,push_part1,push_deg0,push_deg1,push_depth0,push_depth1,swing0,swing1" };
+                + string.Join(",", Enumerable.Range(0, 8).Select(i => "held" + i)) + ",state,holding,held_solved,push_part0,push_part1,push_deg0,push_deg1,push_depth0,push_depth1,swing0,swing1,posed_share,retry0,retry1" };
             var hops = new Dictionary<(string, string), (int N, int None, int Hops)>();
             for (int at = 0, k = 0; at < mine.Length; at += 10, k++)
             foreach (var arm in arms)
@@ -808,6 +808,7 @@ namespace SecondFace.Tests
                 {
                     if (!clears.TryGetValue(pr, out var c)) clears[pr] = c = pr.transform.root.GetComponentsInChildren<ArmClearance>(true).FirstOrDefault(q => q.transform.IsChildOf(pr.transform) || pr.transform.IsChildOf(q.transform));
                     if (c == null) return;
+                    c.TraceStages = true;   // (the free arm's push, read below)
                     for (var side = 0; side < 2; side++)
                     {
                         var key = (pr.Person, side); var deg = c.HeldOut[side * 4 + 1]; hops.TryGetValue((arm, pr.Person), out var h);
@@ -843,7 +844,7 @@ namespace SecondFace.Tests
                     var (rd, rp) = Side(BodySkin.Part.UpperArmR); var (ld, lp) = Side(BodySkin.Part.UpperArmL);
                     why.Add(string.Join(",", new[] { arm, pr.Person, F(Time.time), F(depth * 100f), mesh, vertex.ToString(inv), F(p.y - pr.transform.root.position.y), F(Vector3.Dot(p - c.transform.position, c.transform.right)), got ? F(dp * 100f) : "-", under1, F(np.y),
                         best.ToString(inv), F(Mathf.Sqrt(bd) * 100f), sk.PartOf(best).ToString(), ArmLow(sk, best) ? "1" : "0", F(sk.Off(best) * 100f), own ? F(od * 100f) : "-", F(on2.y), F(off * 100f), F(rd * 100f), rp, F(ld * 100f), lp }.Concat(c.HeldOut.Select(F)).Concat(new[] { pr.State, c.Holding ? "1" : "0", c.HeldSolvedFrame == Time.frameCount ? (c.HeldSolvedR ? "R" : "") + (c.HeldSolvedL ? "L" : "") : "-",
-                        c.PushPart[0].ToString(inv), c.PushPart[1].ToString(inv), F(c.PushDeg[0]), F(c.PushDeg[1]), F(c.PushDepth[0] * 100f), F(c.PushDepth[1] * 100f), F(c.SwingDeg[0]), F(c.SwingDeg[1]) })));
+                        c.PushPart[0].ToString(inv), c.PushPart[1].ToString(inv), F(c.PushDeg[0]), F(c.PushDeg[1]), F(c.PushDepth[0] * 100f), F(c.PushDepth[1] * 100f), F(c.SwingDeg[0]), F(c.SwingDeg[1]), F(Share(pr, sk, best)), F(c.OutRetryCm[0]), F(c.OutRetryCm[1]) })));
                 };
                 var inner = Fixed(on.Gate(ids, $"motion_gate_crouch7_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
@@ -860,7 +861,23 @@ namespace SecondFace.Tests
         }
         private static readonly System.Reflection.FieldInfo SkinSet = typeof(BodySkin).GetField("_set", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         private static readonly System.Reflection.FieldInfo SkinLow = typeof(BodySkin).GetField("_armLow", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        /// <summary>How far down its upper arm a skin point stands in the pose as it is (0 the shoulder, 1 the elbow), as the free rule reads it.</summary>
+        private static float Share(MotionProbe pr, BodySkin sk, int i)
+        {
+            var a = pr.GetComponentInParent<Animator>() ?? pr.GetComponentInChildren<Animator>(); if (a == null) return -1f;
+            var l = i < sk.Begin(BodySkin.Part.UpperArmR); var s = a.GetBoneTransform(l ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm); var e = a.GetBoneTransform(l ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+            return s == null || e == null ? -1f : Vector3.Dot(sk.P[i] - s.position, e.position - s.position) / (e.position - s.position).sqrMagnitude;
+        }
         private static bool ArmLow(BodySkin sk, int i) => SkinLow.GetValue(sk) is not byte[] low || (i < low.Length && low[i] != 0);
+        // TEMP free pick 1's record: the arms that hold nothing with both hands, which the held search never sees: T as it is, L read at the gate's points, LP looked at up to eight times more
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator FreeWhy()
+        {
+            MotionProbe.WhyIn = s => s != null && (s.EndsWith(":unarmed") || s.EndsWith(":melee") || s.EndsWith(":pistol"));
+            try { var all = CrouchSeven(this, "free", new[] { "Business_Female_03", "Female_Adult_02", "Female_Adult_11", "Female_Adult_15", "Medical_Female_03", "Sports_Female_02", "cap_Fire_Male_07n", "cap_Military_Male_03n", "Male_Adult_12", "rel_MA15s",
+                "Business_Male_07", "Construction_Male_03", "Construction_Male_05", "Construction_Male_07", "Male_Adult_04", "Male_Adult_13", "cap_Military_Male_02n", "cap_Police_Male_03n", "cap_Police_Male_04n", "Medical_Male_02" }, new[] { "T", "L", "LP" }); while (all.MoveNext()) yield return all.Current; }
+            finally { MotionProbe.WhyIn = null; }
+        }
         // TEMP elbow pick 1's record: the arms the held rule finds no clear way for (docs/qa/picks/elbow1.txt)
         [UnityTest, Timeout(18000000)]
         public IEnumerator ElbowWhy()
