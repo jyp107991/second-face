@@ -53,12 +53,12 @@ namespace SecondFace.Tests
         /// <summary>What pick 10 lands is in every arm (Landed; false: it stays out, and every arm is main's). An arm is its parts: m the trunk corrects the held aim
         /// alone; t the ready's turn; g the held aim's search asks for the body model's own error of air and no more; e every change of a hold by one law; p the aim's hips at the men's middle; n the new aim clip.</summary>
         private const bool Landed = true;
-        private static string Parts(string arm) => arm switch { "A" or "A2" => "", "M" => "m", "T" => "mt", "E" => "e", "P" => "p", "N" => "n", "G" => "g", "U" => "mepg", "UT" => "mepgt", "UN" => "mepgn", "UTN" => "mepgtn", "V" => "mpg", "VT" => "mpgt", "VN" => "mpgn", "VTN" => "mpgtn", "X" => "meg", "XT" => "megt", "XN" => "megn", "XTN" => "megtn", "Y" => "mg", "YT" => "mgt", "YN" => "mgn", "YTN" => "mgtn", _ => throw new System.ArgumentException(arm) };
+        private static string Parts(string arm) => arm switch { "A" or "A2" => "", "M" => "m", "T" => "mt", "E" => "e", "P" => "p", "N" => "n", "G" => "g", "U" => "mepg", "UT" => "mepgt", "UN" => "mepgn", "UTN" => "mepgtn", "V" => "mpg", "VT" => "mpgt", "VN" => "mpgn", "VTN" => "mpgtn", "X" => "meg", "XT" => "megt", "XN" => "megn", "XTN" => "megtn", "Y" => "mg", "YT" => "mgt", "YN" => "mgn", "YTN" => "mgtn", "L" => "l", "S" => "s", "UNL" => "mepgnl", "UTNS" => "mepgtns", "UTNSL" => "mepgtnsl", _ => throw new System.ArgumentException(arm) };
         private static bool Has(string arm, char part) => Parts(arm).IndexOf(part) >= 0;
         private static void Switch(string arm)
         {
             CombatMotion.ThrowAsToday = CombatMotion.HitsAsToday = !Landed;
-            LongGunStance.Off = !Landed && !Has(arm, 't') && !Has(arm, 'p'); LongGunStance.AimAsClip = LongGunStance.NoStandOff = true; LongGunStance.NoTurn = !Has(arm, 't'); LongGunStance.ActorsUnwinding = false;
+            LongGunStance.Off = !Landed && !Has(arm, 't') && !Has(arm, 'p'); LongGunStance.AimAsClip = true; LongGunStance.NoStandOff = !Has(arm, 's'); Fighter.StandsAsDrawn = Has(arm, 'l'); LongGunStance.NoTurn = !Has(arm, 't'); LongGunStance.ActorsUnwinding = false;
             LongGunStance.HipsOfTheMen = Has(arm, 'p');
             Fighter.TrunkAsToday = !Has(arm, 'm'); Fighter.HoldJumps = !Has(arm, 'e'); ArmClearance.AirAsToday = !Has(arm, 'g');
             Clip(Has(arm, 'n'));
@@ -144,7 +144,7 @@ namespace SecondFace.Tests
 
         /// <summary>The two states a trace of the physics fall is still in (its way down is not the same twice, and 1.7 s later the body is not back to the last digit): played as they are, written
         /// to a folder of their own, and in no comparison (amendment 5). The club's ready is read by ClubReady, on bodies that have never fallen.</summary>
-        private static readonly HashSet<string> AfterAFall = new() { "combat:rise:unarmed", "combat:ready:club2" };
+        private static readonly HashSet<string> AfterAFall = new() { "combat:rise:unarmed", "combat:ready:club2", "combat:strike2:club2" };
         private const string Fallen = "after_a_fall_not_repeatable";
         /// <summary>A record's lines, those of the two states apart from the rest (the state is a line's third field, the plays' fourth).</summary>
         private static (string Kept, string Fell) Apart(string file, string text)
@@ -727,7 +727,7 @@ namespace SecondFace.Tests
 #if UNITY_EDITOR
         /// <summary>The parts after the arms, in the order they are wanted: the feet decide the aim's hips; the others last, the first to go if the clock runs short.</summary>
         private static (string, string[], System.Func<List<One>, Runner, CombatFx, IEnumerator>)[] After(string[] arms) => new (string, string[], System.Func<List<One>, Runner, CombatFx, IEnumerator>)[] {
-            ("the feet", But(arms, "M", "E", "N", "G", "A2"), Feet), ("from the aim", But(arms, "E", "A2"), FromAim), ("the club", arms.Where(a => a is "A" or "A2" || Has(a, 'e')).ToArray(), ClubReady), ("others", new[] { "A", "T" }, Others) };
+            ("the feet", But(arms, "M", "E", "N", "G", "A2"), Feet), ("from the aim", But(arms, "E", "A2"), FromAim), ("the club", arms.Where(a => a is "A" or "A2" || Has(a, 'e')).ToArray(), ClubReady), ("others", arms.Contains("UTNSL") ? new[] { "A", "UN", "UTNSL" } : new[] { "A", "T" }, Others) };
 #endif
         /// <summary>People 1 to 10's parts after the arms, alone: their sixteen arms are HipsApart_1's of ea37eb7e, which stopped before these (amendment 5).</summary>
         [UnityTest, Order(20), Timeout(16200000)] public IEnumerator TheRestHipsApart() => Cast(() =>
@@ -736,6 +736,17 @@ namespace SecondFace.Tests
 #else
             null);
 #endif
+        // (pick 12, 2026-12-26: the aim's hips with the rest; the ready's turn with the standing stand-off, s, and the held foot on its ground, l, the cures of what the turn opened)
+        private static readonly string[] Next = { "A", "L", "S", "UN", "UNL", "UTN", "UTNS", "UTNSL", "A2" };
+        [UnityTest, Order(21), Timeout(16200000)] public IEnumerator Twelve_1() => Tens("twelve_", 1, Next);
+        [UnityTest, Order(22), Timeout(16200000)] public IEnumerator Twelve_2() => Tens("twelve_", 2, Next);
+        [UnityTest, Order(23), Timeout(16200000)] public IEnumerator Twelve_3() => Tens("twelve_", 3, Next);
+        [UnityTest, Order(24), Timeout(16200000)] public IEnumerator Twelve_4() => Tens("twelve_", 4, Next);
+        [UnityTest, Order(25), Timeout(16200000)] public IEnumerator Twelve_5() => Tens("twelve_", 5, Next);
+        [UnityTest, Order(26), Timeout(16200000)] public IEnumerator Twelve_6() => Tens("twelve_", 6, Next);
+        [UnityTest, Order(27), Timeout(16200000)] public IEnumerator Twelve_7() => Tens("twelve_", 7, Next);
+        [UnityTest, Order(28), Timeout(16200000)] public IEnumerator Twelve_8() => Tens("twelve_", 8, Next);
+        [UnityTest, Order(29), Timeout(5400000)] public IEnumerator TheFightsFeetTwelve() => TheFeet("feet_twelve", "A", "L", "UN", "UNL", "UTN", "UTNSL", "A2");
         [UnityTest, Order(1), Timeout(16200000)] public IEnumerator EveryArm_1() => EveryArm(1);
         [UnityTest, Order(2), Timeout(16200000)] public IEnumerator EveryArm_2() => EveryArm(2);
         [UnityTest, Order(3), Timeout(16200000)] public IEnumerator EveryArm_3() => EveryArm(3);

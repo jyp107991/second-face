@@ -1,0 +1,66 @@
+PICK 11, READING RULES RESTATED (2026-12-26, ~03:12Z), written before any arm but A and A2 is read.
+
+The first registration (PREREG_PICK11.txt with amendments 1 to 5) was lost with the old container. This restates what the
+session's transcript still holds of it, and fills what is missing. What I have seen of the arms when writing this: nothing
+but which jobs ended as success or failure, and the head of person 1's cells of arm A.
+
+Arms (ZAimTrunkPickTests.Parts): m the trunk corrects the held aim alone; t the ready's turn (10.86 deg); g the held aim's
+search asks for 0.01 cm; e every change of a hold by one law at 90 deg/s; p the aim's hips at the men's middle; n the new aim
+clip. A and A2 today (with pick 10's hits and throw). Set HipsApart: p in an arm of its own only.
+
+R0 TWINS. In every job A and A2 are the same to the last digit but in combat:rise:unarmed and combat:ready:club2 (after a
+   fall). A third state named: that job's arms are not read, and the pick stops there until the cause is known.
+   An arm's cells are compared only with A of its own job.
+R1 VALID. No ERROR in the log, the frames 1/60 s, states not found 0 in every arm (or the same as A's).
+R2 THE LAW'S ARMS. An arm without e must have A's club blows to the last digit; else its club ready is not read.
+R3 WHAT COUNTS. The gate's own cells (person, state, measure) with a pass or a fail in the arm's cells.csv, the two states of
+   R0 left out. closed: fails in A, passes in the arm. opened: passes in A, fails in the arm.
+R4 A PART LANDS on its own arm (M, T = m + t, E, G, N) against A when:
+   - it closes at least one cell of the 720's kinds, or (e) removes the hand's jump it was made for with nothing opened;
+   - it opens no cell of C1, WG1, WG2, F1, F2, Kb, K1; any other opened cell is listed, its cause found, and closed cells
+     exceed opened ones at least ten to one;
+   - t only: the median person's peak shoulder speed in the raise at most 10 % over A's, nobody over 20 % over his own A.
+R5 THE COMPOSITION is chosen by the parts that pass R4, not by the count: the arm holding exactly those parts. That arm must
+   itself close at least 95 % of what its parts close one by one and open no cell no part opened. With two arms holding the
+   same passing parts the simpler (fewer parts) is taken when they differ by fewer than 5 cells.
+R6 n lands only if the arm with it closes cells the same arm without it does not, opens none, and its feet are no worse
+   (F1, F4, TheFightsFeet's own lines, against A).
+R7 p is read by the feet first (F3w, F4, TheFightsFeet of its arm against A's); it lands only if they are no worse, and only
+   in a later pick: no arm here holds it with the rest.
+R8 REPORT ONLY: the stock's depth in the jacket; how many long-gun C1 cells each arm closes or opens.
+R9 Missing a line: the part stays out. No second reading with other lines.
+
+AMENDMENT R-1 (2026-12-26, ~03:14Z, after reading arms A and A2 only; no other arm read).
+Found: outside the two states of R0, A and A2 differ in jobs 2, 4, 5, 7, 8 (14, 135, 48, 46, 42 cells of ~10,200), in jobs 3 and
+6 in none. Every state that differs is played AFTER the physics fall (order: ... yield, [fall, rise, club's ready], strike2:club2,
+dodge:club2_block, hit:rifle_head, throw:rifle_out, ready:rifle_thrown, the pick's own later parts); no state before the fall
+differs in any job. Sizes: strike2:club2 up to 2.13 (deg, Kb), every other state at most 0.002. No cell goes from pass to fail.
+The cause is known: the fall's trace, longer than the two states. So R0 is read as:
+ - combat:strike2:club2 joins the two states kept apart (the club's own fresh part is read for the club's ready);
+ - in the other states after the fall a cell whose arm's deciding value is within 0.01 of its limit counts as undecided;
+ - states before the fall and combat:ready:club2_fresh are read as they are. Every job's arms are read.
+R2 is read on combat:ready:club2_fresh and combat:dodge:club2_block (the latter within 0.01).
+
+RESULT OF PICK 11 (2026-12-26, runs 51207022854, 51238234790, 51238511038, 51238782293, 51239055256, 51239323886,
+51239582377, 51239846733; feet 51240107940), all 79 people, against arm A (today with pick 10's hits and throw):
+  M    closes 0, opens 0.        E  closes 0, opens 0; the main hand's largest way in one frame in the hit 10.9 -> 1.3 cm (median).
+  G    closes 19, opens 0 (A1 aim).      N  closes 13, opens 3 (A1 aim).      XN (megn) closes 27, opens 0.
+  P    closes 46 (FY1 aim 45, A1 1), opens 1 (A1 aim); its feet as A's.
+  T    closes 178 (FY1 and FY2 of the ready, 79 each; C1 18; Kb 1; F4 1), opens 28 (C1 20, F4 6, Kb 2). The raise's shoulder peak
+       0.52 of A's (median), nobody over 0.78: that line is met, R4's "opens no C1, Kb" is not.
+RULED by R4 to R7: M (with G and N, neutral by itself), E, G, N land. T stays out until what it opens is mended. P waits for a pick
+that holds it with the rest.
+
+PICK 12, REGISTERED BEFORE ITS LAUNCH (2026-12-26)
+Arms: A; L (l: Fighter.StandsAsDrawn, a held foot goes down on its ground by its sole as drawn, its hanging toes laid); S (s: the
+long gun's ready stands further off, standing only); UN (megn + p); UNL; UTN (UN + t); UTNS; UTNSL; A2. Ten people a job, eight jobs,
+and TheFightsFeetTwelve. Why: what T opens is the gun arm's forearm in the trunk of men whose contact it moved (s goes at it) and the
+women's crouch, where the foot came to rest 2-2.6 cm up and turned there (l goes at it: land_trace.csv.gz of run 51240366322).
+ P0 Twins as R-1 has them. A job whose A and A2 differ in a state before the fall, or in pass and fail anywhere, is not read.
+ P1 L lands when it closes cells of F4 crouch, opens none, and TheFightsFeet's share of fast planted frames is at most 0.5 points over
+    A's in each of its six lines.
+ P2 S lands when it closes C1 cells, opens none, and every crouch cell is A's within 0.01.
+ P3 P lands with the rest when UN closes at least 68 cells and opens none.
+ P4 T lands when UTNSL closes at least 230 cells, opens none of C1, WG1, WG2, F1, F2, Kb, K1, closes at least fifty times what it opens
+    of the others, each of those named with its cause; and the raise's shoulder peak: median at most 1.10 of A's, nobody over 1.20.
+ P5 What lands is the arm that holds exactly the parts that pass; missing a line, a part stays out. No other lines afterwards.

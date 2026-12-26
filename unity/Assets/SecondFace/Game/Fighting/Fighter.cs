@@ -1677,6 +1677,10 @@ namespace SecondFace.Game.Fighting
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
             Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL);
             Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR);
+            // (pick 12, l) each held foot's sole on its ground as it is drawn, its toes laid with it
+            var onL = Quaternion.identity; var onR = Quaternion.identity;
+            var laidL = StandsAsDrawn && Stand(_fl, _footL, _toeL, _tipL, _haveTipL, _heelL, _ballL, gL, ref wantL, rotL, ref toeL, out onL);
+            var laidR = StandsAsDrawn && Stand(_fr, _footR, _toeR, _tipR, _haveTipR, _heelR, _ballR, gR, ref wantR, rotR, ref toeR, out onR);
             Hold(ref _fl, _footL, _ballL, drawn, _drawnBallL, ref wantL, rotL); Hold(ref _fr, _footR, _ballR, drawn, _drawnBallR, ref wantR, rotR);
             Shape(_fl, _footL, _heelL, _ballL, ref wantL, ref rotL); Shape(_fr, _footR, _heelR, _ballR, ref wantR, ref rotR);
             // (item 1) a held foot is solved whole while the stance comes in or holds, whatever the layer's fade (the standing foot plant let it
@@ -1696,7 +1700,9 @@ namespace SecondFace.Game.Fighting
             // (R3) the heel rising before the ball, the foot rolls over its toe joint: the toes keep their turn (the clip's, laid flat with
             // the sole) and stay on the floor (turned down with the foot about the ball, their tips went into it)
             if (_toeL != null && (_fl.LiftH > _fl.LiftB || rollL)) _toeL.rotation = toeL;
+            else if (_toeL != null && laidL) _toeL.rotation = _footL.rotation * onL;
             if (_toeR != null && (_fr.LiftH > _fr.LiftB || rollR)) _toeR.rotation = toeR;
+            else if (_toeR != null && laidR) _toeR.rotation = _footR.rotation * onR;
             SoleOver = new Vector2(SoleLow(_footL, _heelL, _ballL) - gL, SoleLow(_footR, _heelR, _ballR) - gR);
             Planted = new Vector2(_fl.Pinned && !_fl.Stepping ? 1f : 0f, _fr.Pinned && !_fr.Stepping ? 1f : 0f);
         }
@@ -2257,6 +2263,45 @@ namespace SecondFace.Game.Fighting
             want = w; rot = q * rot; toe = q * toe;
         }
 
+        /// <summary>TEMP (pick 12, l): a held foot stands on its ground by its sole as it is drawn, not as the clip has it.</summary>
+        public static bool StandsAsDrawn;
+        /// <summary>How far a sole may stand off its ground, or a toe hang under its ball, before <see cref="Stand"/> moves it (m): what the rigid
+        /// points of a sole differ from its skin by.</summary>
+        private const float StandSlack = 0.005f;
+        /// <summary>
+        /// (pick 12) The last word on a held foot's height, after <see cref="Level"/>. Place sets a sole down by its lowest skin as the CLIP has the
+        /// foot, and only in part while the clip has it 2-4 cm up; Level then lays the foot flat about that lowest point. Where that point was a
+        /// toe the clip bends down (a duck's rear foot, the women's), or the clip's foot stood 2-3 cm up, the foot came to rest with its ball
+        /// 2.0-2.6 cm over the floor and hung there for the crouch's first half second; the clip turning the foot meanwhile, its heel swept the
+        /// floor at 35-48 cm/s about a ball that was not down (crouch:rifle and crouch:unarmed F4, the women). So: toes hanging under the ball are
+        /// laid level with it, and the foot goes down until its lowest point is on its ground; turning, it then turns about a ball that stands.
+        /// The arcs of a step are laid on top (<see cref="Shape"/>); a foot in its set-down has its own height (Place, f.Down).
+        /// </summary>
+        /// <returns>Whether the toes were laid; <paramref name="onFoot"/> their turn in the foot's frame.</returns>
+        private bool Stand(in Foot f, Transform foot, Transform toes, Vector3 tip, bool haveTip, Vector3 heel, Vector3 ball, float ground, ref Vector3 want, Quaternion rot, ref Quaternion toe, out Quaternion onFoot)
+        {
+            onFoot = Quaternion.identity;
+            if (foot == null || !f.Pinned || f.W < 1f || f.Lay <= 0f || (f.Carry && f.Down)) return false;
+            var h0 = want + Off(foot, heel, rot); var b0 = want + Off(foot, ball, rot);
+            var over = b0.y - GroundAt(b0, ground); var low = Mathf.Min(h0.y - GroundAt(h0, ground), over); var laid = false;
+            if (haveTip && toes != null)
+            {
+                var joint = want + Off(foot, foot.InverseTransformPoint(toes.position), rot);
+                var t = toe * (Quaternion.Inverse(toes.rotation) * (toes.TransformPoint(tip) - toes.position));
+                var hangs = over - StandSlack - (joint.y + t.y - GroundAt(joint + t, ground)); var fwd = Flat(t);
+                if (hangs > 0f && fwd.sqrMagnitude > 1e-6f)
+                {
+                    var len = t.magnitude; var y = Mathf.Clamp(t.y + hangs * f.Lay, -len, len);
+                    var to = fwd.normalized * Mathf.Sqrt(Mathf.Max(0f, len * len - y * y)) + Vector3.up * y;
+                    toe = Quaternion.FromToRotation(t, to) * toe; t = to; laid = true;
+                }
+                low = Mathf.Min(low, joint.y + t.y - GroundAt(joint + t, ground));
+            }
+            if (low > StandSlack) want.y -= (low - StandSlack) * f.Lay;
+            onFoot = Quaternion.Inverse(rot) * toe;
+            return laid;
+        }
+
         /// <summary>(R3) A stepping foot's ankle target and turn from its heel's and ball's arcs (<see cref="Arcs"/>), from its sole as
         /// <see cref="Level"/> laid it: turned about the lower of the two (the one on or nearer the floor stays where it is), about the
         /// foot's own across axis, by the angle whose sine is their difference over the heel-to-ball length, and lifted by the lower
@@ -2561,9 +2606,9 @@ namespace SecondFace.Game.Fighting
             // goes out ahead of the shoulders until one does. The hold knew the arm's length and not the body it stands before: the gun arm's
             // forearm lay 0.5-3.1 cm in the front of the clothes of 13 of the 79 in every ready. Kept: a body is no thinner the next time)
             var low = crouched || Crouched ? 1 : 0;
-            if (Held.Arms == Arms.Rifle && !LongGunStance.Off && !LongGunStance.NoStandOff && w > 0.99f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
+            if (Held.Arms == Arms.Rifle && !LongGunStance.Off && !LongGunStance.NoStandOff && low == 0 && w > 0.99f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
                 && _clear.HeldOut[2] < 0.5f && _clear.HeldOut[3] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
-            if (_standOff[low] > 0f && Held.Arms == Arms.Rifle && !LongGunStance.Off && !LongGunStance.NoStandOff) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
+            if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle && !LongGunStance.Off && !LongGunStance.NoStandOff) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people, pick 3)
             var lags = Held.Arms == Arms.Rifle && !LongGunStance.Off;
