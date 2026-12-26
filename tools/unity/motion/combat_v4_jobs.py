@@ -205,6 +205,8 @@ CAPTURED = [
     J('peek_lean_r_hold_100s', 'style', 'LeanRight_ID', range=(8.0, 12.0), loop='seam', seam=0.8, face='mean', state='S18', gate='peek', kind='full cover: the right lean held', weapon=ANY),
     # S2 aim, long gun (three actors: CMU 79, 80 and 100STYLE; the gun in the shoulder by IK)
     J('rifle_raise_cmu', 'cmu', '79_96', range=(1.6, 4.3), face='strike_L', state='S2', gate='aim', kind='raise a long gun from rest to the shoulder (aim)', weapon=L, ik=dict(mode='Shoulder', model='rifle_auto', from_s=1.2)),
+    # (2026-12-22, batch 3: the clip in the game is the take's still stretch after the shot's jolt, 5.45 to 5.983 s, played forward and back in this job's
+    # frame, whose gun line is the first cut's below: its sidecar records it. The jolt in the hold's loop turned the held gun off its target twice a cycle.)
     J('rifle_aim_cmu', 'cmu', '79_96', range=(4.1, 6.9), loop='seam', seam=0.6, face='strike_L', state='S2', gate='aim', kind='aim hold, long gun (captured; one small shot-like jolt)', weapon=L, ik=dict(mode='Shoulder', model='rifle_auto')),
     J('rifle_lower_cmu', 'cmu', '79_96', range=(6.7, 8.8), face='strike_L', state='S2', gate='aim', kind='lower a long gun from the shoulder to rest', weapon=L, ik=dict(mode='Shoulder', model='rifle_auto', to_s=1.0)),
     J('rifle_aim_b_cmu', 'cmu', '80_03', range=(4.3, 6.6), loop='seam', seam=0.5, face='strike_L', state='S2', gate='aim', kind='aim hold, long gun (stiller take, a second actor)', weapon=L, ik=dict(mode='Shoulder', model='rifle_auto')),

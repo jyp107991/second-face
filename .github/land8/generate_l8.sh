@@ -81,6 +81,7 @@ ul b run SecondFace.EditorTools.CombatAnimatorBuild.RefreshFacts
 ul k run SecondFace.EditorTools.DerivedAssets.Check
 ul t1 test playmode SecondFace.Tests.RootMotionTableTests.WriteTheRootMotionStepTable
 [ -f "$TRS/root_motion_steps.txt" ] && cp -p "$TRS/root_motion_steps.txt" "$OUT/logs/t1.root_motion_steps.txt"
+ul ab test playmode SecondFace.Tests.AimBladeTableTests.WriteTheAimBladeTable
 porc t3_b; python3 -I -B tools/unity/motion/export_applied_steps.py > "$OUT/logs/t3.txt" 2>&1 || { say "STOP at t3: $(tail -1 "$OUT/logs/t3.txt")"; rec t3; fin; exit 1; }
 python3 -I -B tools/unity/motion/export_applied_steps.py --check > "$OUT/logs/t3c.txt" 2>&1; rec t3; say "t3: export exit 0; --check exit $?"
 fin; say "generate_l8 end: every step ran"

@@ -176,6 +176,8 @@ namespace SecondFace.Game.Fighting
         // ------------------------------------------------------------------------------------------- the hands
 
         private float _offW, _pistolW, _arcW, _fixW, _fistW, _holdW;
+        // the trunk's share of the aim's correction (AimFix): the held aim's alone, eased in with that state's own fade
+        private float _trunkW;
         private Vector3 _aimAt;
         private bool _haveAim;
         /// <summary>The off hand's palm from its grip_off this frame (m; -1: not held), and the weapon's main grip from the
@@ -2497,7 +2499,12 @@ namespace SecondFace.Game.Fighting
             if (!doneL) Apply(_left, 3);
             if (_arcW > 0f) Arc(_arcW, full);
             if (!doneR) Apply(_right, 2);
-            if (_fixW > 0f) AimFix(_fixW);
+            // (one corrector for one error: while the gun comes up and goes down the hold brings it onto its line by the arms, from 24 to
+            // 12 degrees off; the trunk, turned by what the hold had not taken yet, swung out by up to 12 degrees and back within a few
+            // frames: 309 of the 375 deg/s of the shoulders in the raise, 265 of 337 in the lower, for an error of 0.4 at the raise's end)
+            _trunkW = Current != "rifle_aim" ? 0f : Mathf.MoveTowards(_trunkW, 1f, Time.deltaTime * Rate / Mathf.Max(1e-3f, (float)CombatMotion.State("rifle_aim").Fade));
+            var trunk = _fixW * Smooth(_trunkW);
+            if (trunk > 0f) AimFix(trunk);
             if (!doneL && _offReqW > 0f) OffHand(_offReqW, _holdW);
             // the fingers round what they hold
             var grip = Mathf.Max(Smooth(_fullW), Smooth(_armsW));
@@ -2558,7 +2565,9 @@ namespace SecondFace.Game.Fighting
         /// grip_off after (<see cref="OffHand"/>).</summary>
         private void ReadyHold(float w, bool crouched)
         {
-            var h = CombatMotion.Hold(Held.Arms, crouched || Crouched);
+            // (the hips' height over the avatar's own scale, which no pose changes: _hipHeight is taken in the pose the fight finds the body in)
+            var hips = _hips != null ? (_hips.position.y - (Body != null ? Body.position.y : transform.position.y)) / Mathf.Max(0.5f, _a.humanScale * _a.transform.lossyScale.y) : 1f;
+            var h = CombatMotion.Hold(Held.Arms, crouched || Crouched, Female, hips);
             if (h == null || _w == null || !_w.HasOff || !_right.Ready || !_left.Ready) return;
             var hold = h.Value;
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
@@ -2572,7 +2581,9 @@ namespace SecondFace.Game.Fighting
             var inv = Quaternion.Inverse(frame);
             // (the off hand's wrist, where its IK chain ends, from its palm on grip_off: the palm in the off grip's frame)
             var offPalm = Quaternion.LookRotation(Hand.V(CombatMotion.OffGrip(Held.Model).Across), Hand.V(CombatMotion.OffGrip(Held.Model).Palm)) * _left.PalmFromWrist;
-            var (local, line) = CombatMotion.PlaceHold(hold, T(inv * (sL - sR)), _right.Reach, _left.Arm, T(_w.GripOff), T(offPalm));
+            var goesOn = _laid != null && _laidFrame == Time.frameCount - 1 && _laidOf == Held.Model;
+            var (local, line) = CombatMotion.PlaceHold(hold, T(inv * (sL - sR)), _right.Reach, _left.Arm, T(_w.GripOff), T(offPalm), goesOn ? _laid : null, Time.deltaTime);
+            _laid = line; _laidFrame = Time.frameCount; _laidOf = Held.Model;
             var grip = sR + frame * Hand.V(local);
             var weapon = frame * Quaternion.Euler(0f, -(float)line.Across, 0f) * Quaternion.Euler((float)line.Pitch, 0f, 0f);
             if (lags)
@@ -2585,6 +2596,9 @@ namespace SecondFace.Game.Fighting
             HoldGrip = grip;
             Req(0, w, grip, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), sR + Vector3.down * 0.3f + frame * Vector3.right * 0.15f - fwd * 0.1f);
         }
+
+        // (the hold laid last frame, whose weapon it was: CombatMotion.HoldTowards goes on from it)
+        private CombatMotion.ReadyHold? _laid; private int _laidFrame = -9; private string _laidOf;
 
         /// <summary>Where the ready hold put the main grip this frame (tests read it).</summary>
         public Vector3 HoldGrip { get; private set; }
