@@ -8,6 +8,7 @@ for f in glob.glob(os.path.join(D, 'elbow2_[1-4]', '**', 'motion_gate_elbow2_*.j
     for r in json.load(open(f)):
         if 'measure' in r: T[m[2]][(r['person'], r['state'], r['measure'])] = r
 A, K = T['T'], T['KB']; keys = [k for k in A if k in K]
+if not keys: sys.exit('NOTHING READ: no rule is judged')
 woman = lambda p: re.search(r'Female|rel_F', p) is not None
 print(f"parts {sorted(parts)}: {len({k[0] for k in keys})} people{'' if len({k[0] for k in keys}) == 79 else ' NOT ALL READ'}, {len(keys)} cells, failing {sum(not A[k]['pass'] for k in keys)} -> {sum(not K[k]['pass'] for k in keys)}")
 cl = [k for k in keys if not A[k]['pass'] and K[k]['pass']]; op = [k for k in keys if A[k]['pass'] and not K[k]['pass']]
