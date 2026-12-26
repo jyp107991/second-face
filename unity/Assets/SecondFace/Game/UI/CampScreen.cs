@@ -401,7 +401,7 @@ namespace SecondFace.Game.UI
 
         private void HintText(string text)
         {
-            var l = new Label(text);
+            var l = new Label(Prose.Rich(text));
             l.AddToClassList("sf-camp__hint");
             _body.Add(l);
         }

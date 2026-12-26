@@ -4655,6 +4655,10 @@ MonoBehaviour:
     m_Localized: "away until {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358667
+    m_Localized: "{0} and {1} more"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

@@ -42,6 +42,8 @@ namespace SecondFace.EditorTools
             var book = Static("Literata-Regular", literata, rebuildFonts);
             var bookItalic = Static("Literata-Italic", literata, rebuildFonts);
             var bookHeading = Static("Literata-SemiBold", literata, rebuildFonts);
+            Stress(book, bookItalic);   // (a stressed word in the book's type is set in its italic, and in an italic line upright)
+            Stress(bookItalic, book);
             AssetDatabase.SaveAssets();
             // the theme's url()s are resolved to the font assets when it imports
             if (rebuildFonts) AssetDatabase.ImportAsset(ThemeUssPath, ImportAssetOptions.ForceUpdate);
@@ -103,6 +105,14 @@ namespace SecondFace.EditorTools
             foreach (var c in Charset())
                 if (FontEngine.TryGetGlyphIndex(c, out var index) && index != 0) s.Append(c);
             return s.ToString();
+        }
+
+        /// <summary>What a face sets its &lt;i&gt; in (at the regular weight; without one the letters are only slanted).</summary>
+        private static void Stress(FontAsset face, FontAsset other)
+        {
+            if (face == null || other == null || face.fontWeightTable == null || face.fontWeightTable.Length < 5 || face.fontWeightTable[4].italicTypeface == other) return;
+            face.fontWeightTable[4].italicTypeface = other;
+            EditorUtility.SetDirty(face);
         }
 
         private static FontAsset Static(string face, FontAsset fallback, bool rebuild)

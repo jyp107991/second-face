@@ -38,7 +38,7 @@ namespace SecondFace.Game.UI
 
         public void Say(Transform head, string line)
         {
-            _head = head; Showing = line; _label.text = line;
+            _head = head; Showing = line; _label.text = Prose.Rich(line);
             _left = (float)Reading.Seconds(line);
         }
 

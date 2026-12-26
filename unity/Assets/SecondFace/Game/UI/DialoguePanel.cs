@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using SecondFace.Core.Dialogue;
+using Prose = SecondFace.Core.World.Prose;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -214,7 +215,7 @@ namespace SecondFace.Game.UI
                 row.AddToClassList("sf-dialogue__passive--companion");
                 var label = new Label((_nameOf(ij.Companion) ?? ij.Companion).ToUpperInvariant());
                 label.AddToClassList("sf-dialogue__passive-label");
-                var text = new Label(ij.Text);
+                var text = new Label(Prose.Rich(ij.Text));
                 text.AddToClassList("sf-dialogue__passive-text");
                 row.Add(label);
                 row.Add(text);
@@ -253,7 +254,7 @@ namespace SecondFace.Game.UI
                     pill.EnableInClassList("sf-dialogue__check--unmet", !well);
                     b.Add(pill);
                 }
-                var text = new Label(opt.Text) { pickingMode = PickingMode.Ignore };
+                var text = new Label(Prose.Rich(opt.Text)) { pickingMode = PickingMode.Ignore };
                 text.AddToClassList("sf-dialogue__option-text");
                 b.Add(text);
                 _options.Add(b);
@@ -290,7 +291,7 @@ namespace SecondFace.Game.UI
                 l.AddToClassList("sf-dialogue__passive-label");
                 row.Add(l);
             }
-            var t = new Label(text);
+            var t = new Label(Prose.Rich(text));
             t.AddToClassList("sf-dialogue__passive-text");
             row.Add(t);
             _passives.Add(row);
@@ -308,14 +309,14 @@ namespace SecondFace.Game.UI
             if (_held) return;
             _shown += CharsPerSecond * Math.Max(t.deltaTime, 1L) / 1000f;
             if (_shown >= _full.Length) { Finish(); return; }
-            _line.text = _full.Substring(0, (int)_shown);
+            _line.text = Prose.Rich(_full, (int)_shown);
         }
 
         /// <summary>Writes the whole line and shows the passives and choices.</summary>
         public void Finish()
         {
             _reveal?.Pause();
-            _line.text = _full;
+            _line.text = Prose.Rich(_full);
             _passives.style.display = DisplayStyle.Flex;
             _options.style.display = DisplayStyle.Flex;
             ScrollToLine();
@@ -388,7 +389,7 @@ namespace SecondFace.Game.UI
 
         private void Append(string text, string cls)
         {
-            var l = new Label(text);
+            var l = new Label(Prose.Rich(text));
             l.AddToClassList(cls);
             _log.Add(l);
         }
