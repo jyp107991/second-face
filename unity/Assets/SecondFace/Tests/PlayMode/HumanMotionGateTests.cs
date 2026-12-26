@@ -796,7 +796,7 @@ namespace SecondFace.Tests
             var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var inv = System.Globalization.CultureInfo.InvariantCulture; const System.Reflection.BindingFlags Np = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
             var why = new List<string> { "arm,person,t,gate_cm,mesh,vertex,height,side,skin_depth_at_it,near_part,normal_y,arm_point,arm_point_off_cm,arm_part,low,cloth_cm,its_depth,its_normal_y,drawn_off_skin_cm,deepR,deepR_part,deepL,deepL_part,"
-                + string.Join(",", Enumerable.Range(0, 8).Select(i => "held" + i)) };
+                + string.Join(",", Enumerable.Range(0, 8).Select(i => "held" + i)) + ",state,holding,held_solved,push_part0,push_part1,push_deg0,push_deg1,push_depth0,push_depth1,swing0,swing1" };
             var hops = new Dictionary<(string, string), (int N, int None, int Hops)>();
             for (int at = 0, k = 0; at < mine.Length; at += 10, k++)
             foreach (var arm in arms)
@@ -842,7 +842,8 @@ namespace SecondFace.Tests
                     }
                     var (rd, rp) = Side(BodySkin.Part.UpperArmR); var (ld, lp) = Side(BodySkin.Part.UpperArmL);
                     why.Add(string.Join(",", new[] { arm, pr.Person, F(Time.time), F(depth * 100f), mesh, vertex.ToString(inv), F(p.y - pr.transform.root.position.y), F(Vector3.Dot(p - c.transform.position, c.transform.right)), got ? F(dp * 100f) : "-", under1, F(np.y),
-                        best.ToString(inv), F(Mathf.Sqrt(bd) * 100f), sk.PartOf(best).ToString(), ArmLow(sk, best) ? "1" : "0", F(sk.Off(best) * 100f), own ? F(od * 100f) : "-", F(on2.y), F(off * 100f), F(rd * 100f), rp, F(ld * 100f), lp }.Concat(c.HeldOut.Select(F))));
+                        best.ToString(inv), F(Mathf.Sqrt(bd) * 100f), sk.PartOf(best).ToString(), ArmLow(sk, best) ? "1" : "0", F(sk.Off(best) * 100f), own ? F(od * 100f) : "-", F(on2.y), F(off * 100f), F(rd * 100f), rp, F(ld * 100f), lp }.Concat(c.HeldOut.Select(F)).Concat(new[] { pr.State, c.Holding ? "1" : "0", c.HeldSolvedFrame == Time.frameCount ? (c.HeldSolvedR ? "R" : "") + (c.HeldSolvedL ? "L" : "") : "-",
+                        c.PushPart[0].ToString(inv), c.PushPart[1].ToString(inv), F(c.PushDeg[0]), F(c.PushDeg[1]), F(c.PushDepth[0] * 100f), F(c.PushDepth[1] * 100f), F(c.SwingDeg[0]), F(c.SwingDeg[1]) })));
                 };
                 var inner = Fixed(on.Gate(ids, $"motion_gate_crouch7_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
@@ -859,6 +860,14 @@ namespace SecondFace.Tests
         }
         private static readonly System.Reflection.FieldInfo SkinSet = typeof(BodySkin).GetField("_set", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         private static bool ArmLow(BodySkin sk, int i) => SkinSet.GetValue(sk) is { } set && set.GetType().GetField("Flags").GetValue(set) is byte[] f && (f[i] & BodySkin.ArmLowFlag) != 0;
+        // TEMP: the arm contacts nobody has a mend for yet: the women's cover without a long gun, the bare-handed guard, the rifle's ready and hit
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator CoverWhy()
+        {
+            MotionProbe.WhyIn = s => s != null && (s.StartsWith("combat:cover") || s == "combat:guard:unarmed" || s == "combat:ready:rifle" || s == "combat:hit:rifle" || s == "combat:strike:unarmed" || s.StartsWith("combat:after_throw"));
+            try { var all = CrouchSeven(this, "cover", new[] { "Business_Female_03", "Construction_Male_05", "Female_Adult_02", "Female_Adult_11", "Female_Adult_15", "Male_Adult_05", "Medical_Female_03", "cap_Fire_Male_07n", "cap_Military_Male_03n", "rel_MA15s" }, new[] { "T" }); while (all.MoveNext()) yield return all.Current; }
+            finally { MotionProbe.WhyIn = null; }
+        }
         [UnityTest, Timeout(18000000)] public IEnumerator CrouchWhy() => CrouchSeven(this, "why", new[] { "Business_Female_02", "Female_Adult_04", "Female_Adult_15", "Male_Adult_03", "Medical_Female_03", "Sports_Female_02" }, new[] { "A", "T" });
         [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven1() => CrouchSeven(this, "1", null, new[] { "A", "T" });
         [UnityTest, Timeout(18000000)] public IEnumerator CrouchSeven2() => CrouchSeven(this, "2", null, new[] { "A", "T" });

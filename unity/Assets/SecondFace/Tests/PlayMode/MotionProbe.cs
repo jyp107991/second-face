@@ -941,6 +941,8 @@ namespace SecondFace.Tests
         /// <summary>This frame's C1 on the drawn surfaces (m): the deepest an arm point lies under a surface it is inside.</summary>
         /// <summary>TEMP crouch pick 7: who is told of each frame's deepest drawn point (its depth, place, number and mesh, and the surface it is under).</summary>
         public static System.Action<MotionProbe, float, Vector3, int, string, Vector3[]> Why;
+        /// <summary>TEMP the states recorded (null: the rifle's crouch).</summary>
+        public static System.Func<string, bool> WhyIn;
         private float DrawnC1(Vector3[] v, Vector3[] n)
         {
             if (_surfs.Count == 0 || n == null || n.Length != v.Length) return 0f;
@@ -1019,7 +1021,7 @@ namespace SecondFace.Tests
                 where = $"{_surfs[src].Name} vertex {i} {depth * 100f:0.0} cm under {s.Name} ({plane * 100f:0.0} cm behind its nearest vertices' planes) at {(p.y - _root.position.y):0.00} m";
             }
             _dCand.Clear();
-            if (Why != null && State == "combat:crouch:rifle") Why(this, best, whyP, whyI, whyS, whyQ < 0 ? null : _surfs[whyQ].V);
+            if (Why != null && (WhyIn != null ? WhyIn(State) : State == "combat:crouch:rifle")) Why(this, best, whyP, whyI, whyS, whyQ < 0 ? null : _surfs[whyQ].V);
             if (best > 0.005f && where != null && (!WorstDrawn.TryGetValue(State, out var w) || w.Item1 < best)) WorstDrawn[State] = (best, where);
             return best;
         }
