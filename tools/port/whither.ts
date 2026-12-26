@@ -1,7 +1,7 @@
 // Where a quest's objective is met, worked out from the content: whoever or whatever settles its condition (the conversation that
 // sets the flag, the thing that holds the item, the person who dies), and the map they are on. The compass and the map point
-// there. What is shown never says more than the objective does: a person or a thing is marked only when its words name them, otherwise
-// only the place; and nothing is marked where several places could settle it (then it is the player's to find out).
+// there. What is shown never says more than the objective does: a person or a thing is marked only when its words name them, or send the
+// player to speak with one whom they describe ("the widow"), otherwise only the place; and nothing is marked where several places could settle it (then it is the player's to find out).
 import type { QuestDef } from '../../src/engine/quest/quest';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -118,6 +118,11 @@ export function saysThing(text: string, name: unknown): number {
 }
 const thingName = (m: any, thing: string): unknown => m?.talk?.[thing]?.name ?? m?.containers?.[thing]?.name;
 
+/** Whether an objective's words send the player to speak with one person, by what they are if not by name ("Talk to the widow", "Ask the
+ * corporal"). Not where finding out who is the task ("whoever speaks for them"), nor where it is asked of many. */
+export const addresses = (text: string): boolean =>
+  /^(talk|speak) (to|with) (?!whoever|someone|somebody|anyone|anybody|people|everybody|everyone)/i.test(text) || /^(ask|tell) (the|him|her|it|them)\b/i.test(text);
+
 /** A place's name in an objective's words, whole. */
 function saysPlace(text: string, place: unknown): boolean {
   return typeof place === 'string' && place.length > 2 && new RegExp(`(^|[^\\p{L}])${place.replace(/^the /i, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}])`, 'iu').test(text);
@@ -140,8 +145,13 @@ export function whither(c: Content): Map<string, Whither> {
   for (const q of Object.values(c.quests)) for (const [sid, s] of Object.entries(q.stages)) for (const o of s.objectives ?? []) {
     const at = `${q.id}/${sid}/${o.id}`;
     const own = (o as any).at as Whither | undefined;
-    if (own) { out.set(at, own); continue; }
     const w = settle(o.done, by, c.maps);
+    if (own) {
+      // (a town given by hand, and words that send the player to speak with one person of it)
+      const there = own.npc || own.thing || own.among || !addresses(o.text) ? [] : [...new Set((w ?? []).filter((x) => x.map === own.map && x.npc).map((x) => x.npc!))];
+      out.set(at, there.length === 1 ? { map: own.map, npc: there[0] } : own);
+      continue;
+    }
     // somebody its words name comes before the place (they may be met in several: where they are is found in the game)
     const named = Object.values(c.npcs).filter((n: any) => names(o.text, n) && (w ?? []).some((x) => x.npc === n.id));
     if (named.length === 1) { const id = (named[0] as any).id; out.set(at, { map: w!.find((x) => x.npc === id)!.map, npc: id }); continue; }
@@ -152,6 +162,13 @@ export function whither(c: Content): Map<string, Whither> {
       if (both.length > 0) { out.set(at, { map: both[0], among: ids }); continue; }
     }
     if (!w) continue;
+    // sent to speak with one person, whom its words describe: whoever alone can settle it (a needle in the town, never a name)
+    if (addresses(o.text)) {
+      const people = [...new Set(w.filter((x) => x.npc).map((x) => x.npc!))];
+      const things = [...new Set(w.filter((x) => x.thing).map((x) => `${x.map}/${x.thing}`))];
+      if (people.length === 1) { out.set(at, { map: w.find((x) => x.npc === people[0])!.map, npc: people[0] }); continue; }
+      if (people.length === 0 && things.length === 1) { const x = w.find((y) => y.thing)!; out.set(at, { map: x.map, thing: x.thing }); continue; }
+    }
     const maps = [...new Set(w.map((x) => x.map))];
     if (maps.length === 1) {
       const m = c.maps[maps[0]];
