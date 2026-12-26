@@ -81,7 +81,7 @@ Out on trial, each by rules written before its runs, to join when it holds (docs
 | feet 13, O | the first foot out of a throw lands wide (pick 12 closed all 50 cells and missed its rule 2 on three women's high heels; read once more, by the same rules, on this batch's flat shoes) | after_throw F3w, the women | this one, once its people are built |
 | way 1 and 2, W | a hand keeps the way round the body it took | V75 (a hand that jumps up to 40 cm), and C1 where the arms are free (27 cells to 2 on 40 people) | wip/pick-way1 |
 | get-up 4 | a body gets up over the ground, trunk and all, its arms going with the trunk and keeping the side they took (picks 2 and 3 are out: the arms went through the trunk and were thrown from side to side) | rise C1, V85 | wip/pick-getup4 |
-| elbow 1, K | a held elbow looks further for a clear way and keeps the one it has | C1 with the two-handed club (the women) and the rifle's sleeves | wip/pick-elbow1 |
+| elbow 1, K | OUT by its rule 2 (5 opened for 14 closed on 20 people); a second form may follow with rules of its own | C1 with the two-handed club (the women) and the rifle's sleeves | wip/pick-elbow1 |
 
 **The order of the batches, set on 2026-12-26: batch 3, then this one, then the measure batch of the three limits (`wip/measure-steps`).** The waiver F2 combat:throw (three women's heels in a throw, since main's verdict of
 2026-12-26T09:22Z) falls due at the second verdict after it. Batch 3's is the first; this batch's flat shoes are what mends it, so this batch's has to be the second. With the measure batch between them that one would be blocked by it.
