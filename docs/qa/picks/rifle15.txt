@@ -1,0 +1,19 @@
+RIFLE PICK 15: THE READY TURNED ONTO ITS ACTOR (T), ON FEET THAT SETTLE (registered 2026-12-26, before any run)
+
+Pick 13 (rifle13.txt): T with its hand-over (h) and the way of a held arm (w) closed 338 cells, the ready's own 158 (FY1 and FY2 on all 79) among them, and opened six,
+all in crouch:rifle, of four women: F4 of Business_Female_03, Female_Adult_03 and rel_FA10k (2 to 5 % of frames over 10 cm/s), Kb of Female_Adult_05 (150.2 against 148),
+C1 of Business_Female_03 (one moment, 2.5 cm) and Female_Adult_05 (p98 1.25). By its line it stayed out, to be read again once the women's feet settle in the crouch.
+Four of the six are the feet's: turned in the crouch and not in the ready, they stepped another way into it. Two mends of the feet are on trial since:
+K2 (feet7.txt: a woman going down sets each foot where it will stand) and J, W (feet6.txt: a landed foot stands, and none sets off for a stance the body will not come to).
+
+Arms, on batch 3 with K2, J and W in all of them, the fight's long gun states alone, all 79 people in eight groups: A; T (LongGunStance.ReadyTurned); A2 as A.
+A cell is (person, state, measure). A cell that differs between A and A2 is left out.
+
+Rules, T against A:
+ 1. At least 95 in 100 of the FY1 and FY2 cells failing in ready:rifle close.
+ 2. It opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state (pick 13's line, with the feet's and knees' of batch 4).
+ 3. It closes at least fifty times what it opens of the others, each named with its cause.
+ 4. Two people seen (every 0.1 s, the game's camera, before and after): a woman going down into the crouch and coming up, a man raising and lowering his gun. Nothing jumps, no foot is
+    dragged round, the turn comes as a person turns.
+The raise's shoulder peak was read in pick 13 (0.53 of today's in the middle, 0.81 at most) and nothing here touches it.
+All hold, and K2, J and W pass their own picks: T goes into batch 4. Any fails, or one of those three stays out: T stays out of batch 4. No other lines afterwards.

@@ -223,12 +223,25 @@ namespace SecondFace.Game.Fighting
         private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay, Pitch; public Vector3 Was; public bool HaveWas;
             public bool Hurry, Carry, HaveBall, HeelFirst, Leave, HaveTo; public Vector3 CarryTo, BallOff, To; public float CarryT0, CarryT1;
             public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear;
-            public float Head, Head0, HeadClip, HeadDrawn; public bool HaveHead, HeadPinned, HeadStepped, Keep; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
+            public float Head, Head0, HeadClip, HeadDrawn; public bool HaveHead, HeadPinned, HeadStepped, Keep; public float Stood; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
         /// <summary>TEMP feet pick 5 (2026-12-26): K, <see cref="Settle"/>.</summary>
         public static bool PickSettle;
         /// <summary>TEMP feet pick 7 (2026-12-26): K2, with it each foot is at the place it ends at too, not only at its heading.</summary>
         public static bool PickSettlePlace;
+        /// <summary>(W, 2026-12-26) The full layer is on its way back to a stance the body will not come to: a play has been let go this frame that the Animator takes
+        /// at its next update (<see cref="Flush"/> comes before the feet), or one still waits for the play this is the way back from. A man who slips a blow and
+        /// gives up: his hands-up stands where the slip left his feet, but the slip's own way back to the guard begins (0.97 of the clip) in the very frame the
+        /// play is let go; the crossfade's carry set his right foot off for the guard, 17 cm back, and it then stepped 15 cm forward again.</summary>
+        private bool Passing
+        {
+            get
+            {
+                if (_full < 0 || _a == null || !_a.IsInTransition(_full)) return false;
+                if (_askedFull > Time.frameCount) return true;
+                return _queue.Any && CombatMotion.State(_rootState) is { } root && _a.GetNextAnimatorStateInfo(_full).shortNameHash != Animator.StringToHash(root.AnimName(Female));
+            }
+        }
         private bool _turning;
         // each foot's sole in its bone's frame (the heel's and the ball's contact, from the bind with the feet flat; the body's
         // own mesh soles where BodySkin has them), and how far the hips are moved to put the soles on the ground
@@ -1773,6 +1786,7 @@ namespace SecondFace.Game.Fighting
             // (R4, ruled 2026-12-19) a foot the take's own record lifts within a step's time (StepTime at this Rate): never stepped by Place
             var ahead = StepTime / Mathf.Max(1e-3f, Rate);
             var soonL = !liftL && RecordDown(true, ahead) == false; var soonR = !liftR && RecordDown(false, ahead) == false;
+            if (Passing) soonL = soonR = true;   // (W)
             var drawn = _drawnAt == Time.frameCount - 1 && !_drawnAgain;
             // (H2 (b), ruled 2026-12-19) each held foot's place at the height Place sets it (its sole on its ground where the clip has it down)
             var pastL = Past(_fl, _upL, _loL, _footL, _heelL, _ballL, _footL.position.y - eL * (liftL ? 0f : Mathf.Clamp01((0.04f - eL) / 0.02f)));
@@ -1790,6 +1804,7 @@ namespace SecondFace.Game.Fighting
             // (mend 1b, crouch5) the two feet of a carry whose order the loaded foot's rule changed: each at the heading it stands at, before its pitch,
             // its ball's hold and a step's shape
             var share = _fullWant > 0.5f ? 1f : w; var fading = _full >= 0 && _a.IsInTransition(_full);
+            KeepsHeading(ref _fl); KeepsHeading(ref _fr);   // (J)
             if (Kept(ref _fl, _footL, _heelL, _ballL, fading)) { var h = Heading(ref _fl, _footL, _heelL, _ballL, fading, share, dt); rotL = h * rotL; toeL = h * toeL; }
             if (Kept(ref _fr, _footR, _heelR, _ballR, fading)) { var h = Heading(ref _fr, _footR, _heelR, _ballR, fading, share, dt); rotR = h * rotR; toeR = h * toeR; }
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
@@ -2038,6 +2053,8 @@ namespace SecondFace.Game.Fighting
                 var drift = Flat(a) - f.Pin;
                 var far = drift.magnitude;
                 var reach = StepReach * k;
+                // (J) a foot that has just come down bears the weight before it goes up again
+                var fresh = f.Stood < StandLeast && !leave && !past;
                 // (K1 b (1)) never both feet off the ground: a foot past its reach while the other steps hurries that step down, and steps
                 // once it has landed
                 // (R6, ruled 2026-12-19) nor while the take's own record lifts the other (otherLifted): no step begins then; the foot holds
@@ -2054,7 +2071,7 @@ namespace SecondFace.Game.Fighting
                 else if (speed > 0.1f)
                 {
                     // the clip slides it (a crossfade between stances): it stays, and steps once the new place is far enough
-                    if ((far > reach || leave) && !wait && !soon && !otherLifted) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b): or it leaves; item 4)
+                    if ((far > reach || leave) && !fresh && !wait && !soon && !otherLifted) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b): or it leaves; item 4)
                 }
                 // (K1 a) a replant (the clip still) is the unloaded foot's; the loaded foot steps only past its reach, once the unloaded one
                 // has landed (the weight goes over first); short of that it pivots on its ball and creeps
@@ -2062,8 +2079,8 @@ namespace SecondFace.Game.Fighting
                 // it go when its record lifts it. A step begun then was in flight when the record lifted the foot (a stepping foot is not let
                 // go), held it through the take's own move and let it go at the step's end, 7-10 cm behind the take's foot: a crouch's kneel
                 // drew the foot back at 125-194 cm/s on the release's ease (crouch:rifle F4, the men)
-                else if (!loaded && (far > Replant * k || leave) && !o.Stepping && !otherLifted && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b); item 4)
-                else if (loaded && far > reach && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (item 4)
+                else if (!loaded && (far > Replant * k || leave) && !fresh && !o.Stepping && !otherLifted && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b); item 4)
+                else if (loaded && far > reach && !fresh && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (item 4)
                 // the clip's own planted foot creeping or swaying: followed, never faster than a planted foot is allowed (F4)
                 else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; f.BallAt += c; }
             }
@@ -2129,6 +2146,7 @@ namespace SecondFace.Game.Fighting
                 // (over its ground now: the floor rule above has already brought a foot under it up to it, so its depth is not added again)
                 want.y += Mathf.Max(0f, f.Clear - Mathf.Max(e, 0f));
             }
+            f.Stood = f.Stepping || f.Carry ? 0f : f.Pinned ? f.Stood + dt : StandLeast;   // (J)
             if (f.W > 0f) { want.x = Mathf.Lerp(want.x, f.Pin.x, f.W); want.z = Mathf.Lerp(want.z, f.Pin.z, f.W); }
             if (air >= 0f) want.y = a.y - e + air;
             return want;
@@ -2170,7 +2188,7 @@ namespace SecondFace.Game.Fighting
             else if (f.Pinned)
             {
                 if (!f.HeadPinned) f.Head = f.HeadDrawn;   // (as drawn the frame before, as its pin)
-                else if (!f.HeadStepped && !fading) f.Head += Mathf.DeltaAngle(f.HeadClip, clip);
+                else if (!f.HeadStepped && !fading && f.Stood >= StandLeast) f.Head += Mathf.DeltaAngle(f.HeadClip, clip);
                 f.Head += Mathf.Clamp(Mathf.DeltaAngle(f.Head, clip), -HeadCreep * dt, HeadCreep * dt);
             }
             f.HeadPinned = f.Pinned; f.HeadStepped = moving; f.HeadClip = clip;
@@ -2180,14 +2198,27 @@ namespace SecondFace.Game.Fighting
             return Quaternion.AngleAxis(off, Vector3.up);
         }
 
-        /// <summary>(mend 1b) Whether a foot of a re-ordered carry still keeps its heading: until its own step or carry has landed (turned to the
-        /// clip's by then, by its travel), it is let go, or, never stepped, it has crept onto the clip's once the crossfade is over.</summary>
+        /// <summary>
+        /// (J, 2026-12-26) How long a foot that has landed bears the weight before it steps again or turns with the take (s). Nobody's foot goes up again as it
+        /// comes down: even at a run it stands for some quarter of a second.
+        /// </summary>
+        private const float StandLeast = 0.25f;
+
+        /// <summary>(J) Every step and carry turns its foot in the air, by its travel, from the heading it stood at (<see cref="Heading"/>), and lands it there.</summary>
+        private static void KeepsHeading(ref Foot f)
+        {
+            if (f.Keep || !(f.Stepping || f.Carry)) return;
+            f.Keep = true; f.HaveHead = false;
+        }
+
+        /// <summary>(mend 1b; J) Whether a foot still keeps its own heading: from its step or carry (<see cref="KeepsHeading"/>), or from a carry whose order the
+        /// loaded foot's rule changed, until it has stood its time and crept onto the clip's once the crossfade is over, or is let go and eased.</summary>
         private static bool Kept(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading)
         {
             if (!f.Keep) return false;
-            var moving = f.Stepping || f.Carry;
-            if (foot == null || !f.Pinned || (f.HaveHead && f.HeadStepped && !moving)
-                || (f.HaveHead && !fading && !moving && Mathf.Abs(Mathf.DeltaAngle(f.Head, ClipHeading(foot, heel, ball, out _))) < 0.05f)) f.Keep = false;
+            if (foot == null || (!f.Pinned && f.W <= 0f)) f.Keep = false;
+            else if (f.Pinned && f.HaveHead && !fading && !f.Stepping && !f.Carry && f.Stood >= StandLeast
+                && Mathf.Abs(Mathf.DeltaAngle(f.Head, ClipHeading(foot, heel, ball, out _))) < 0.05f) f.Keep = false;
             return f.Keep;
         }
 
@@ -2611,6 +2642,7 @@ namespace SecondFace.Game.Fighting
         private void Carries(float k)
         {
             if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; return; }
+            if (Passing) return;   // (W) (asked again next frame, of the state the play goes to)
             var next = _a.GetNextAnimatorStateInfo(_full);
             if (next.fullPathHash == _carriedFor) return;
             if (!Names.TryGetValue(next.shortNameHash, out var name)) { _carriedFor = next.fullPathHash; return; }

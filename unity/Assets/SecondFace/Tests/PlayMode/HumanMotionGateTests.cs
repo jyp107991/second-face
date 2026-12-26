@@ -788,6 +788,8 @@ namespace SecondFace.Tests
         // the fight alone, every weapon, the women (the take is theirs alone) in three parts, three arms: A batch 3 as it is; K the feet set down as they
         // will stand (Fighter.Settle); A2 as A. Rules: docs/qa/picks/feet5.txt
         private static bool FightAlone;
+        /// <summary>TEMP rifle pick 15: of the fight, the long gun's states alone.</summary>
+        private static bool RifleAlone;
         private static IEnumerator FeetArms(HumanMotionGateTests on, int part, string trace = null)
         {
 #if UNITY_EDITOR
@@ -846,6 +848,39 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator FeetSeven1() => FeetSeven(this, 1, "Female_Adult_17");
         [UnityTest, Timeout(18000000)] public IEnumerator FeetSeven2() => FeetSeven(this, 2, null);
         [UnityTest, Timeout(18000000)] public IEnumerator FeetSeven3() => FeetSeven(this, 3, "Female_Adult_12");
+
+        // ---------------------------------------------------------------- TEMP rifle pick 15 (2026-12-26, branch wip/pick-rifle15; never to land)
+        // the ready's turn on settled feet: A batch 3 with the crouch's feet (K2) and a landed foot that stands (J, W); T with the ready turned; A2 as A. Rules: docs/qa/picks/rifle15.txt
+        private static IEnumerator RifleFifteen(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var cast = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var all = 0;
+            foreach (var group in new[] { part - 1, part + 3 })   // (ten people at a time, as the verdict takes them)
+            {
+                var ids = cast.Where((_, i) => i % 8 == group).ToArray();
+                foreach (var arm in new[] { "A", "T", "A2" })
+                {
+                    var measured = new int[1]; var failed = new List<string>();
+                    Fighter.PickSettle = Fighter.PickSettlePlace = FightAlone = RifleAlone = true; LongGunStance.ReadyTurned = arm == "T";
+                    var inner = Fixed(on.Gate(ids, $"motion_gate_rifle15_{group + 1}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { Fighter.PickSettle = Fighter.PickSettlePlace = FightAlone = RifleAlone = LongGunStance.ReadyTurned = false; }
+                    all += measured[0];
+                    Debug.Log($"TEMP rifle pick 15: group {group + 1}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                }
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP rifle pick 15: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleFifteen1() => RifleFifteen(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleFifteen2() => RifleFifteen(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleFifteen3() => RifleFifteen(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleFifteen4() => RifleFifteen(this, 4);
 
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
@@ -930,6 +965,17 @@ namespace SecondFace.Tests
         public IEnumerator FeetSevenSeen() => Fixed(Seen("feet7", new (string, System.Action)[] { ("A", () => Fighter.PickSettle = Fighter.PickSettlePlace = false), ("K2", () => Fighter.PickSettle = Fighter.PickSettlePlace = true) },
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("down", "Female_Adult_11", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)), ("down", "Female_Adult_12", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)) }));
+
+        private static IEnumerator RaiseAndLower(AnimatedUnitView v, Runner r, float held)
+        {
+            v.Unit.Watch = new Watch(); v.OnHold(Watch.Overwatch); r.StartCoroutine(v.OnAim(v.Body.position + new Vector3(0f, 0f, 8f)));
+            yield return Wait(held); v.Unit.Watch = null;
+        }
+        private static void RifleFifteenArm(bool turned) { Fighter.PickSettle = Fighter.PickSettlePlace = true; LongGunStance.ReadyTurned = turned; }
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator RifleFifteenSeen() => Fixed(Seen("rifle15", new (string, System.Action)[] { ("A", () => RifleFifteenArm(false)), ("T", () => RifleFifteenArm(true)) },
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("down", "Female_Adult_05", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)), ("raise", "Male_Adult_08", "w_carbine556", 5f, (v, r) => RaiseAndLower(v, r, 2.5f)) }));
 
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
@@ -1544,7 +1590,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !RifleAlone || w.Item2 == "rifle"))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
@@ -1630,7 +1676,7 @@ namespace SecondFace.Tests
                 yield return Wait(0.5f);
             }
             // (batch 3) after everything the gate played before, so that nothing it judged is moved: cover and the throw with every other weapon
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !RifleAlone || w.Item2 == "rifle"))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));

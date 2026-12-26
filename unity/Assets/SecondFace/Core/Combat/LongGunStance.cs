@@ -20,7 +20,7 @@ namespace SecondFace.Core.Combat
         /// <summary>Whether the ready is turned so. Not yet: in its trial (docs/qa/picks/rifle13.txt, Q2) it mended the ready and
         /// broke five readings in three women's crouch behind a long gun, whose feet are not steady yet. It comes with the crouch's feet; until then
         /// the ready is the clip's own, and only the aim's hips are turned.</summary>
-        public static readonly bool ReadyTurned = false;
+        public static bool ReadyTurned = false;   // TEMP rifle pick 15: a switch
         /// <summary>The aim's hips, on the line from the pocket to the supporting palm (deg about up; ruled 2026-12-22): the middle of the three men
         /// measured there (38.60, 41.28, 50.19: each one's median; the clip's own actor is the first and the squarest). Every body comes to it from its
         /// own hips in the clip as this set has them baked, over the feet they have; the chest stays.</summary>
