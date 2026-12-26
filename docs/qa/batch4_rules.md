@@ -79,7 +79,7 @@ Out on trial, each by rules written before its runs, to join when it holds (docs
 |---|---|---|---|
 | feet 14 and 15 | the women's way down entered when both feet have turned, the hips as high as the knees need (closed 63 of 63 in pick 11); and the standing foot's heading kept from the crossfade's first frame; and a way up that starts from the crouch she holds (feet pick 15: today's shoots her hips up 25 cm in a fifth of a second) | cover, cover_up, crouch:rifle F4, the women | wip/pick-feet14 |
 | feet 13, O | the first foot out of a throw lands wide (pick 12 closed all 50 cells and missed its rule 2 on three women's high heels; read once more, by the same rules, on this batch's flat shoes) | after_throw F3w, the women | this one, once its people are built |
-| way 1 and 2, W | a hand keeps the way round the body it took | V75 (a hand that jumps up to 40 cm), and C1 where the arms are free (27 cells to 2 on 40 people) | wip/pick-way1 |
+| way 3, WM | W (picks 1 and 2) is OUT: 6 cells of other measures opened, 5 may. WM: last frame's turn counts for as much as the arm has stayed where it was | V75 (a hand that jumps up to 40 cm), and C1 where the arms are free | wip/pick-way3; tried on this batch's own people |
 | get-up 4 | a body gets up over the ground, trunk and all, its arms going with the trunk and keeping the side they took (picks 2 and 3 are out: the arms went through the trunk and were thrown from side to side) | rise C1, V85 | wip/pick-getup4 |
 | elbow 1, K | OUT by its rule 2 (5 opened for 14 closed on 20 people); a second form may follow with rules of its own | C1 with the two-handed club (the women) and the rifle's sleeves | wip/pick-elbow1 |
 
