@@ -4659,6 +4659,10 @@ MonoBehaviour:
     m_Localized: "{0} and {1} more"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358668
+    m_Localized: "Their own face"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

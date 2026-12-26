@@ -62,6 +62,44 @@ namespace SecondFace.Tests.EditMode
             Assert.That(reach[reach.Length / 2], Is.LessThan(0.3f), "a typical woman's chin lengthens by well under a third of a unit");
         }
 
+        /// <summary>Everybody a player may be has another face to ask for (V79): inside their head's room, told from their own and from the
+        /// one before, the same again from the same draw.</summary>
+        [Test]
+        public void EverybodyHasAnotherFace()
+        {
+            var own = new Dictionary<string, float>();
+            foreach (var p in RbPeople.All)
+            {
+                Assert.That(RocketboxSculpt.Knows(p.Id), Is.True, p.Id + ": the head is measured");
+                var rng = new SecondFace.Core.Rng(11);
+                IReadOnlyDictionary<string, float> last = null;
+                for (var n = 0; n < 4; n++)
+                {
+                    var f = RocketboxSculpt.Another(p.Id, p.Male, p.People, p.Age, rng, last);
+                    Inside(p.Id, f, $"another face {n}");
+                    Assert.That(RocketboxSculpt.Apart(p.Id, f, own), Is.GreaterThan(0.35), $"{p.Id} {n}: not their own");
+                    if (last != null) Assert.That(RocketboxSculpt.Apart(p.Id, f, last), Is.GreaterThan(0.35), $"{p.Id} {n}: not the last");
+                    last = f;
+                }
+                var a = RocketboxSculpt.Another(p.Id, p.Male, p.People, p.Age, new SecondFace.Core.Rng(5));
+                Assert.That(RocketboxSculpt.Another(p.Id, p.Male, p.People, p.Age, new SecondFace.Core.Rng(5)), Is.EqualTo(a), p.Id);
+            }
+        }
+
+        /// <summary>A landmark lost in the measuring (a mouth 8 mm wide under a moustache) leaves no head more room than the library is wide.</summary>
+        [Test]
+        public void NoHeadHasMoreRoomThanTheLibraryIsWide()
+        {
+            var mouth = Array.IndexOf(RocketboxSculptData.Features, "mouth_width");
+            var jaw = Array.IndexOf(RocketboxSculptData.Features, "jaw_width");
+            foreach (var h in Heads)
+            {
+                var (below, above) = RocketboxSculptData.Room[h];
+                Assert.That(above[mouth] - below[mouth], Is.LessThan(30), h + ": the mouth");
+                Assert.That(above[jaw] - below[jaw], Is.LessThan(52), h + ": the jaw");
+            }
+        }
+
         [Test]
         public void UncalibratedSlidersAndUnknownHeadsPassThrough()
         {

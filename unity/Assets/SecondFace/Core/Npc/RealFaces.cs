@@ -16,7 +16,7 @@ namespace SecondFace.Core.Npc
         /// <summary>FairFace's races a people of ours is drawn from.</summary>
         public static string[] Races(string cluster) => cluster switch
         {
-            "west_african" or "east_african" => new[] { "black" },
+            "west_african" or "east_african" or "caribbean" => new[] { "black" },
             "north_european" => new[] { "white" },
             "mediterranean" => new[] { "white", "middle_eastern" },
             "latin_american" or "indigenous_american" => new[] { "latino" },

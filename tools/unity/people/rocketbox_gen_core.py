@@ -29,17 +29,21 @@ def main(src, out):
         L.append(f'            ["{s}"] = (new double[] {{ {", ".join(map(f, lo))} }}, new double[] {{ {", ".join(map(f, hi))} }}),')
     L += ['        };', '',
           '        /// <summary>By head: each feature\'s room (mm) below (negative or zero) and above (positive or zero) the',
-          '        /// head\'s own value (999 where the feature could not be measured on the head: no bound).</summary>',
+          '        /// head\'s own value (a middling head\'s where the feature could not be measured on it).</summary>',
           '        public static readonly Dictionary<string, (double[] Below, double[] Above)> Room = new()', '        {']
     for name, face in sorted(d['faces'].items()):
         dist = d['sexes'][face['sex']]['features']; own = face['features']
         below, above = [], []
         for ft in feats:
             v = own.get(ft)
-            if v is None or v != v: below.append(-999.0); above.append(999.0); continue   # not measured: no bound
-            lo, hi = dist[ft]['lo'], dist[ft]['hi']
-            if dist[ft].get('fixed'): lo, hi = v - 1.645 * dist[ft]['sd'], v + 1.645 * dist[ft]['sd']
-            below.append(min(0.0, lo - v)); above.append(max(0.0, hi - v))
+            lo, hi, mid = dist[ft]['lo'], dist[ft]['hi'], dist[ft]['p50']
+            if dist[ft].get('fixed') and v is not None and v == v: lo, hi = v - 1.645 * dist[ft]['sd'], v + 1.645 * dist[ft]['sd']; mid = v
+            if v is None or v != v: below.append(lo - mid); above.append(hi - mid); continue   # not measured: as a middling head's
+            a, b = min(0.0, lo - v), max(0.0, hi - v)
+            # a value half the library's spread or more past its end is a landmark lost (a mouth 8 mm wide under a moustache):
+            # the room it seemed to leave (56 mm) is held to a middling head's
+            if not lo - (hi - lo) / 2 < v < hi + (hi - lo) / 2: a, b = max(a, lo - mid), min(b, hi - mid)
+            below.append(a); above.append(b)
         L.append(f'            ["{name}"] = (new double[] {{ {", ".join(map(f, below))} }}, new double[] {{ {", ".join(map(f, above))} }}),')
     L += ['        };', '    }', '}']
     open(out, 'w').write('\n'.join(L) + '\n')

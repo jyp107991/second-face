@@ -17,7 +17,7 @@ namespace SecondFace.Tests
     /// <summary>
     /// Character creation as the game has it, with the library's people (UiTests' pictures it on the retired bodies). For either sex and every
     /// people there is someone to be, the one shown is one of those offered, and stepping on comes round to the first; each is pictured once by
-    /// the face (create_face_&lt;person&gt;), and every page once (create_page_&lt;page&gt;), a scar, a tattoo and dyed clothes on the figure.
+    /// the face (create_face_&lt;person&gt;; where a people has fewer than three, their other faces beside, _2 and _3), and every page once (create_page_&lt;page&gt;), a scar, a tattoo and dyed clothes on the figure.
     /// </summary>
     public class CreationPeopleTests
     {
@@ -80,14 +80,24 @@ namespace SecondFace.Tests
                         {
                             yield return Frames(2);
                             Assert.That(UiTests.Save(screen.Figure.Texture, "create_face_" + who), Is.GreaterThan(0.15f), who + ": somebody is drawn");
+                            // (the library holds one or two women of some peoples: another face is to be had of each, V79)
+                            var last = screen.Creation.Look.Face;
+                            for (var other = 2; other <= 3 && offered.Count < PlayerPeople.Enough; other++)
+                            {
+                                BootTests.Press(screen.Content.Q<Button>("another-face"));
+                                Assert.That(screen.Creation.Look.Rb, Is.EqualTo(who), "the same person's");
+                                Assert.That(RocketboxSculpt.Apart(who, screen.Creation.Look.Face, last), Is.GreaterThan(0.35), who + ": another face");
+                                last = screen.Creation.Look.Face;
+                                yield return Frames(2);
+                                UiTests.Save(screen.Figure.Texture, $"create_face_{who}_{other}");
+                            }
                         }
                         BootTests.Press(screen.Content.Q<Button>("person-next"));
                     }
                     Assert.That(screen.Creation.Look.Rb, Is.EqualTo(first), $"{body} {people}: round to the first");
                 }
             }
-            Debug.Log($"CreationPeopleTests: {seen.Count} people to choose from; fewer than {PlayerPeople.Enough}: {(few.Count == 0 ? "nowhere" : string.Join(", ", few))}");
-            Assert.That(few, Is.Empty, "a choice for everybody");
+            Debug.Log($"CreationPeopleTests: {seen.Count} people to choose from; with other faces of their own for want of {PlayerPeople.Enough}: {(few.Count == 0 ? "nowhere" : string.Join(", ", few))}");
 
             screen.Show("face");
             yield return Frames(2);
