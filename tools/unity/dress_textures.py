@@ -5,9 +5,10 @@
 
 ground.png   512, tiles: R broad patches, G cracks, B stains, A grit (Shaders/Ground.shader: slabs, cracks, stains, wear)
 marks.png    1024, 4 x 4 cells in the order of Core DressKit.Mark: RGB shade (half grey: the mark's own tint), A shape
-plain, print, carton, net, grass, leaf   512: the slices of the dressing's surfaces no library texture gives
+paint, plain, print, carton, net, grass, leaf   512: the slices of the dressing's surfaces no library texture gives
              (PlaceBuilder.Dressing's DressSlices lays them with the library's in one array); neutral grey, half linear on average: the vertex
-             colour tints them; net, grass and leaf are cut out by their alpha (grass, leaf: four plants, 2 x 2)
+             colour tints them; net, grass and leaf are cut out by their alpha (grass, leaf: four plants, 2 x 2); where the paint
+             is off, paint's alpha is low and the colour under it is its own (Dress.shader tints a solid surface by its alpha)
 Everything comes from the seeds below.
 """
 import os
@@ -135,6 +136,42 @@ def grey(s, a=None):
     return np.dstack([s, s, s, np.ones_like(s) if a is None else a])
 
 
+def paint():
+    """Old paint on sheet metal, 1.5 m a tile: chalked and stained flat colour, chips down to primer and rust, runs of rust below them, a few
+    scrapes. The paint takes the thing's colour; the bare places keep theirs."""
+    from scipy.ndimage import gaussian_filter
+    n = 512
+    l = 0.5 + 0.10 * (field(n, 1, 5, SEED + 140, 0.9) - 0.5) + 0.05 * (field(n, 30, 160, SEED + 141, 0.2) - 0.5)
+    l = l - 0.10 * smooth(0.45, 1.0, field(n, 2, 22, SEED + 142, 1.3)) ** 2                     # (grime in patches)
+    edge = field(n, 4, 120, SEED + 143, 1.25); where = field(n, 1, 4, SEED + 144, 1.0)
+    worn = edge * 0.86 + 0.14 * where; bare = smooth(0.928, 0.944, worn)                        # chips, thicker where the weather sits
+    primer = smooth(0.908, 0.922, worn) - bare
+    # what the rain brings down from a chip: smeared along v, wavering, thinning out
+    run = np.zeros((n, n)); src = bare * smooth(0.35, 0.8, field(n, 20, 90, SEED + 145, 0.3)); keep = src.copy()
+    for k in range(1, 78):
+        keep = np.roll(keep, 1, axis=0) * 0.958
+        run = np.maximum(run, keep)
+    run = gaussian_filter(run, (2.0, 0.9), mode='wrap') * (1 - bare)
+    rng = np.random.default_rng(SEED + 146); im = Image.new('L', (n, n), 0); d = ImageDraw.Draw(im)
+    for _ in range(11):
+        x, y, a, L = rng.random() * n, rng.random() * n, rng.normal(0, 0.35), rng.uniform(20, 95)
+        for ox in (-n, 0, n):
+            for oy in (-n, 0, n): d.line([(x + ox, y + oy), (x + ox + L * np.cos(a), y + oy + L * np.sin(a))], fill=int(rng.uniform(110, 210)), width=int(rng.integers(1, 3)))
+    scrape = np.asarray(im, float) / 255 * (field(n, 20, 90, SEED + 147, 0.3) > 0.3)
+    l = np.clip(l + 0.10 * scrape, 0, 1); l = l + 0.5 - l.mean()
+    # (colours in the light's own scale, as every slice is mixed; written as the screen's)
+    def rgb(c): return (np.array(c, float) / 255) ** 2.2
+    rust = rgb((112, 70, 46))[None, None] * (0.62 + 0.76 * field(n, 8, 110, SEED + 148, 0.7))[..., None]
+    under = rgb((150, 128, 112))[None, None] * np.ones((n, n, 1))
+    c = np.repeat(l[..., None], 3, 2); a = np.ones((n, n))
+    def over(colour, k):
+        nonlocal c, a
+        c = c * (1 - k[..., None]) + colour * k[..., None]; a = a * (1 - k)
+    c = c * (1 - np.clip(run * 1.5, 0, 0.85)[..., None] * (1 - np.array([0.74, 0.42, 0.26])))   # (a stain: the paint seen through it)
+    over(under, np.clip(primer, 0, 1) * 0.7); over(rust, bare)
+    png('paint', np.dstack([c ** (1 / 2.2), a]))
+
+
 def plain():
     n = 512
     l = 0.5 + 0.08 * (field(n, 2, 12, SEED + 80, 0.9) - 0.5) + 0.05 * (field(n, 40, 200, SEED + 81, 0.2) - 0.5) - 0.10 * smooth(0.86, 0.98, field(n, 6, 60, SEED + 82, 0.8))
@@ -239,6 +276,6 @@ def leaf():
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    for make in (ground, marks, plain, printed, carton, net, grass, leaf): make()
+    for make in (ground, marks, paint, plain, printed, carton, net, grass, leaf): make()
     for f in sorted(os.listdir(OUT)):
         if f.endswith('.png'): print(f, os.path.getsize(os.path.join(OUT, f)) // 1024, 'KB')

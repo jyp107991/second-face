@@ -144,7 +144,7 @@ namespace SecondFace.EditorTools
         /// <summary>Writes the sheet when what it is made of has changed (the hash is kept beside it).</summary>
         public static void Build(string path)
         {
-            var own = new Queue<string>(new[] { "plain", "print", "carton", "net", "grass", "leaf" });
+            var own = new Queue<string>(new[] { "paint", "plain", "print", "carton", "net", "grass", "leaf" });
             var from = DressKit.Skins.Select(k => k.Library != null ? TextureLibrary.MapPath(k.Library, "d") : $"{DressTextures.Dir}/{own.Dequeue()}.png").ToArray();
             using var sha = System.Security.Cryptography.SHA256.Create();
             var mark = "1 " + string.Join(" ", from.Select((f, k) => $"{f}:{(File.Exists(f) ? System.BitConverter.ToString(sha.ComputeHash(File.ReadAllBytes(f)), 0, 6) : "none")}:{DressKit.Skins[k].Recolour}"));

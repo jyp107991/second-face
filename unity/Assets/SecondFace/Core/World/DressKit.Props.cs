@@ -32,7 +32,7 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
-        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning" };
+        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck" };
         /// <summary>Those a place has all of one paint.</summary>
         private static readonly HashSet<string> Alike = new() { "lamp_post", "fence_post", "fence_wire", "locker", "pipe_straight", "railing" };
 

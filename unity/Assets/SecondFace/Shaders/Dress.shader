@@ -121,7 +121,11 @@ Shader "SecondFace/Dress"
                 #else
                     half3 normalWS = normalize(i.normalWS) * (front ? 1.0h : -1.0h);
                 #endif
-                half3 albedo = t.rgb * i.paint.rgb;
+                #if defined(_CUT)
+                    half3 albedo = t.rgb * i.paint.rgb;
+                #else
+                    half3 albedo = t.rgb * lerp(half3(1, 1, 1), i.paint.rgb, t.a);   // (bare metal and rust under chipped paint keep their own colour)
+                #endif
 
                 InputData input = (InputData)0;
                 input.positionWS = i.positionWS;
