@@ -29,7 +29,8 @@ namespace SecondFace.EditorTools
             var dress = PlaceDress.Of(map, p, walk, city, country, ruin);
             var m = _dress ??= DressMaterials();
             var on = parent.gameObject.AddComponent<PlaceDressing>();
-            on.Things = PlaceDress.Pack(dress.Things.OrderBy(t => PlaceDress.CellOf(t.X, t.Z)).ToList());
+            var things = dress.Things.OrderBy(t => PlaceDress.CellOf(t.X, t.Z)).ToList(); on.Things = PlaceDress.Pack(things);
+            on.Lamps = PlaceDress.Pack(PlaceDress.Lamps(p, things));
             var boxes = dress.Boxes(); on.Boxes = PlaceDress.Pack(boxes);
             on.Round = PlaceRound.Pack(PlaceRound.Of(boxes));
             // what of it and of the place itself stops a shot (the kits' own models have their colliders)

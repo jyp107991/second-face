@@ -111,6 +111,9 @@ All in `Core/Combat` (pure C#, deterministic on the battle's `Rng`; the AI never
 - **Geometry**: a field may also implement `IBattleGeometry` (Height, CoverAround, Path, SightBetween, GroundAt, Exits);
   the game's `NavField` does (raycasts at 0.7/1.45 m in eight directions; NavMesh heights and corners; no surfaces or
   exits from the world yet: add `GroundAt` from the terrain's water/scrub masks and `Exits` from the place's edges).
+  What stops a shot in a built place is boxes on their own layer, made by one rule (Core `PlaceCover`). A window's ledge
+  is not one of them since 2026-12-22: it stands 10 cm out of a wall that already stops the same shot. So the count of
+  boxes fell on fifteen maps (by 1 to 113) with no cover lost; do not put the ledges back to raise it.
 - **Shot preview (B3)**: `Battle.Preview(att, def, new ShotOptions { Aimed, Burst, FromX, FromZ })` → `ShotPreview`
   (Ok/Reason, Chance with `Hit.Reasons` keyed for `combat.reason.<key>`, Cover, Flanked, HighGround, DamageMin/Max,
   CritMax, Crit, Rounds, Ap, KillChance, Expected, InTheWay, Answered by cover fire). The old tuple overload stays.

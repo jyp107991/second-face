@@ -17,6 +17,7 @@ using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.AI;
 using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
 using UnityEngine.UIElements;
@@ -152,7 +153,7 @@ namespace SecondFace.Tests
                 }
             }
             var csv = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins.csv" : "places.csv");
-            var parts = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins_parts.csv" : "places_parts.csv");
+            var counted = false; var parts = Path.Combine(ScreenshotTests.OutDir(), ruins ? "places_ruins_parts.csv" : "places_parts.csv");
             File.WriteAllText(parts, "map,view,without,draws,setpass,triangles\n");
             File.WriteAllText(csv, "place,map,kind,view,hour,draws,batches,setpass,triangles,seen_renderers,seen_submeshes,seen_triangles,seen_lights,nav_m2,nav_s,markers,unreached,prefab_mb,prefab_triangles,prefab_renderers,build_s,draws_at_first\n");
 
@@ -252,7 +253,8 @@ namespace SecondFace.Tests
                             string N(double x) => x.ToString("0.##", CultureInfo.InvariantCulture);
                             File.AppendAllText(csv, string.Join(",", id, mapId, kind, v.Name, name, whole.Draws, whole.Batches, whole.Passes, whole.Tris, renderers, submeshes, triangles, lights,
                                 N(area), N(navS), markers.Count, unreached.Count, N((double?)made?["Bytes"] / 1048576.0 ?? 0), (int?)made?["Triangles"] ?? 0, (int?)made?["Renderers"] ?? 0, N((double?)made?["Seconds"] ?? 0), atFirst) + "\n");
-                            if (whole.Draws <= (name == "noon" ? 130 : 150) && whole.Tris <= (name == "noon" ? 350000 : 400000)) continue;
+                            if (counted && whole.Draws <= (name == "noon" ? 130 : 150) && whole.Tris <= (name == "noon" ? 350000 : 400000)) continue;
+                            counted = true;   // (a run's first view always: what the glow and the grade cost every one of them)
                             // what a dear view's calls are made of: the same frame without each part of it in turn
                             var sun = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(l => l.type == LightType.Directional).ToList();
                             var terrains = Object.FindObjectsByType<Terrain>(FindObjectsSortMode.None);
@@ -265,12 +267,15 @@ namespace SecondFace.Tests
                                 ("dressing", () => Array.ForEach(dressings, q => q.Holder.localScale = Vector3.zero), () => Array.ForEach(dressings, q => q.Holder.localScale = Vector3.one)),
                                 ("scatter", () => streamer.Spawner.SetVisible(false), () => streamer.Spawner.SetVisible(!below)),
                                 ("details", () => { foreach (var t in terrains) t.drawTreesAndFoliage = false; }, () => { foreach (var t in terrains) t.drawTreesAndFoliage = true; }),
+                                ("glow", () => Look.Glow(0), () => Look.Glow(2)),
+                                ("glow at a quarter", () => Look.Glow(4), () => Look.Glow(2)),   // (what is left is what Mid pays)
+                                ("glow and grade", () => cam.GetUniversalAdditionalCameraData().renderPostProcessing = false, () => cam.GetUniversalAdditionalCameraData().renderPostProcessing = true),
                                 ("ground", () => { foreach (var t in terrains) t.drawHeightmap = false; }, () => { foreach (var t in terrains) t.drawHeightmap = true; }),
                             })
                             {
                                 off();
                                 yield return null;
-                                Shot(cam, null);
+                                Shot(cam, part == "glow at a quarter" ? $"glow_{mapId}_{v.Name}_{name}" : null);
                                 yield return null;
                                 yield return Steady();
                                 File.AppendAllText(parts, string.Join(",", mapId, name == "noon" ? v.Name : $"{v.Name} {name}", part, cost.Draws, cost.Passes, cost.Tris) + "\n");

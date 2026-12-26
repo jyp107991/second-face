@@ -109,7 +109,7 @@ namespace SecondFace.EditorTools
             {
                 var inPlace = key >= 0;
                 var name = inPlace ? $"cell_{key}" : $"skyline_{-1 - key}";
-                CityRenderer(inPlace ? cityRoot : skyline, name, cells[key], $"{meshDir}/{prefix}city_{name}.asset", stored, inPlace);
+                CityRenderers(inPlace ? cityRoot : skyline, name, cells[key], $"{meshDir}/{prefix}city_{name}", stored, inPlace);
             }
 
             // the street: each paving a patch of whole tiles, dirt along the joints between them; earth and rubble run out over it
@@ -315,6 +315,24 @@ namespace SecondFace.EditorTools
             return mesh;
         }
 
+        /// <summary>A merge cell of the city's or a region's pieces, each material a mesh of its own with its own bounds. As one mesh of 48 m a cell
+        /// with a corner in the frame cost every material it had: where two districts meet, 72 draws for the 19 that stood in view.</summary>
+        private static void CityRenderers(Transform parent, string name, CityGeo geo, string path, HashSet<string> stored, bool shadows, Func<string, Material> material = null)
+        {
+            var at = Child(parent, name);
+            foreach (var key in geo.Keys)
+            {
+                var go = Child(at, key).gameObject;
+                go.AddComponent<MeshFilter>().sharedMesh = Store($"{path}_{key}.asset", geo.ToMesh($"{name}_{key}", key), stored);
+                var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = (material ?? CityMaterial)(key);
+                mr.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                _parts.Add(mr);
+            }
+        }
+
+        /// <summary>The meshes that are one material of a cell: the sun has their shadows in its own mesh, however many triangles they are.</summary>
+        private static readonly HashSet<MeshRenderer> _parts = new();
+
         private static void CityRenderer(Transform parent, string name, CityGeo geo, string path, HashSet<string> stored, bool shadows, Func<string, Material> material = null)
         {
             if (geo.Empty) return;
@@ -379,6 +397,8 @@ namespace SecondFace.EditorTools
             private readonly List<Color> _c = new();
             private readonly Dictionary<string, List<int>> _subs = new();
             public bool Empty => _v.Count == 0;
+            /// <summary>The materials it has, in a fixed order.</summary>
+            public IEnumerable<string> Keys => _subs.Keys.OrderBy(k => k, StringComparer.Ordinal);
 
             private List<int> Sub(string key) => _subs.TryGetValue(key, out var l) ? l : _subs[key] = new List<int>();
 
@@ -440,6 +460,18 @@ namespace SecondFace.EditorTools
                 if (p.Bottom) Face(new[] { P(-1, -1, 1), P(-1, -1, -1), P(1, -1, -1), P(1, -1, 1) }, r * Vector3.down, p.Key, colour, extra);
                 Face(new[] { P(1, -1, 1), P(1, 1, 1), P(-1, 1, 1), P(-1, -1, 1) }, r * Vector3.forward, p.Key, colour, extra);
                 Face(new[] { P(-1, -1, -1), P(-1, 1, -1), P(1, 1, -1), P(1, -1, -1) }, r * Vector3.back, p.Key, colour, extra);
+            }
+
+            /// <summary>What it has of one material (no corner is shared between two).</summary>
+            public Mesh ToMesh(string name, string key)
+            {
+                var part = new CityGeo(); var tris = part.Sub(key); var at = new Dictionary<int, int>();
+                foreach (var i in _subs[key])
+                {
+                    if (!at.TryGetValue(i, out var to)) { at[i] = to = part._v.Count; part._v.Add(_v[i]); part._n.Add(_n[i]); part._uv.Add(_uv[i]); part._x.Add(_x[i]); part._c.Add(_c[i]); }
+                    tris.Add(to);
+                }
+                return part.ToMesh(name, out _);
             }
 
             public Mesh ToMesh(string name, out string[] keys)

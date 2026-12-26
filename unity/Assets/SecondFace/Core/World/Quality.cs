@@ -17,8 +17,10 @@ namespace SecondFace.Core.World
         public float Shadows; public int Cascades;
         /// <summary>How much of the grass and the small growth stands (0..1), how far off it is drawn (m), and how soon things are drawn simpler.</summary>
         public float Growth, GrowthReach, Detail;
-        /// <summary>Whether the brightest things glow (bloom: a chain of passes over the whole picture). The colours are graded on every phone.</summary>
-        public bool Glow;
+        /// <summary>The part of the picture's width the brightest things' glow is begun at (bloom): 2 a half (16 draws, which fill three quarters of
+        /// the frame), 4 a quarter (13 draws, a fifth of the frame; <c>Look.Glow</c> narrows it to the same glow), 0 none. Fewer steps down and
+        /// up would save next to nothing: nearly all of the fill is in the first. The colours are graded on every phone (2 draws).</summary>
+        public int Glow;
     }
 
     /// <summary>
@@ -33,8 +35,8 @@ namespace SecondFace.Core.World
 
         public static QualitySteps Of(Grade g) => g switch
         {
-            Grade.High => new QualitySteps { Frames = 60, Scale = 1f, Shadows = 70f, Cascades = 1, Growth = 1f, GrowthReach = 150f, Detail = 1.25f, Glow = true },
-            Grade.Mid => new QualitySteps { Frames = 30, Scale = 0.85f, Shadows = 45f, Cascades = 1, Growth = 0.75f, GrowthReach = 130f, Detail = 1f, Glow = true },
+            Grade.High => new QualitySteps { Frames = 60, Scale = 1f, Shadows = 70f, Cascades = 1, Growth = 1f, GrowthReach = 150f, Detail = 1.25f, Glow = 2 },
+            Grade.Mid => new QualitySteps { Frames = 30, Scale = 0.85f, Shadows = 45f, Cascades = 1, Growth = 0.75f, GrowthReach = 130f, Detail = 1f, Glow = 4 },
             _ => new QualitySteps { Frames = 30, Scale = 0.7f, Shadows = 36f, Cascades = 1, Growth = 0.45f, GrowthReach = 90f, Detail = 0.7f },
         };
 

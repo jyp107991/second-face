@@ -116,7 +116,9 @@ namespace SecondFace.Core.World
                     foreach (var o in Cells(b).SelectMany(c => by.TryGetValue(c, out var l) ? l : Enumerable.Empty<int>()).Distinct().ToList())
                     {
                         if (gone[o]) continue;
-                        // (a window's ledge, a hand high, stands out of its wall by ten centimetres: the wall stops what it would)
+                        // (a window's ledge, a hand high, stands out of its wall by ten centimetres. It is left out on purpose: the wall under it
+                        // stops the same shot, and counted beside it the ledges were 1 to 113 boxes on fifteen maps, 83 in one cell of the
+                        // terraces where 80 is the most. Nothing a body can stand behind went with them; docs/COMBAT.md, Geometry)
                         if (Within(b, live[o], b.Sy < 0.1f ? 0.12f : Slack)) { taken = true; break; }
                         if (!Join(live[o], b, Slack, out var one)) continue;
                         gone[o] = true; b = one; again = true;

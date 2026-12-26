@@ -98,7 +98,8 @@ namespace SecondFace.Tests
                     Assert.That(p.shadowDistance, Is.EqualTo(want.Shadows)); Assert.That(p.shadowCascadeCount, Is.EqualTo(want.Cascades));
                     Assert.That(terrain.detailObjectDensity, Is.EqualTo(want.Growth).Within(0.01f)); Assert.That(terrain.detailObjectDistance, Is.EqualTo(want.GrowthReach));
                     Assert.That(Application.targetFrameRate, Is.EqualTo(want.Frames));
-                    Assert.That(look.profile.TryGet<Bloom>(out var glow) && glow.active, Is.EqualTo(want.Glow), choice + ": the glow");
+                    Assert.That(look.profile.TryGet<Bloom>(out var glow) && glow.active, Is.EqualTo(want.Glow > 0), choice + ": the glow");
+                    if (want.Glow > 0) Assert.That(glow.downscale.value, Is.EqualTo(want.Glow > 2 ? BloomDownscaleMode.Quarter : BloomDownscaleMode.Half), choice + ": where the glow begins");
                     Assert.That(look.sharedProfile.TryGet<Bloom>(out var its0) && its0.active, Is.True, "the project's own look is left alone");
                 }
                 service.Apply(new Settings { Graphics = "low", Frames = 60 });
