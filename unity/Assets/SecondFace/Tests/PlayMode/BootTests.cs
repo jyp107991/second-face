@@ -90,10 +90,20 @@ namespace SecondFace.Tests
         internal static IEnumerator Nothing()
         {
             var town = SceneManager.GetSceneByName("Boot");
-            if (!town.isLoaded) yield break;
+            if (!town.isLoaded && Object.FindAnyObjectByType<Bootstrap>() == null) yield break;
             yield return Clear();
-            SceneManager.SetActiveScene(SceneManager.CreateScene("after the town " + Time.frameCount));
-            yield return SceneManager.UnloadSceneAsync(town);
+            if (town.isLoaded)
+            {
+                SceneManager.SetActiveScene(SceneManager.CreateScene("after the town " + Time.frameCount));
+                yield return SceneManager.UnloadSceneAsync(town);
+            }
+            // (what is left, and what a frame of it takes: a page's test after a town's still took minutes where it takes seconds alone, 2026-12-26)
+            var t0 = Time.realtimeSinceStartup;
+            for (var i = 0; i < 3; i++) yield return null;
+            Debug.Log($"BootTests: after the town a frame takes {(Time.realtimeSinceStartup - t0) / 3f * 1000f:0} ms; left: {Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Length} renderers, "
+                + $"{Object.FindObjectsByType<Camera>(FindObjectsSortMode.None).Length} cameras, {Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None).Length} interfaces, "
+                + $"{Object.FindObjectsByType<Animator>(FindObjectsSortMode.None).Length} bodies, scenes {string.Join(", ", Enumerable.Range(0, SceneManager.sceneCount).Select(i => SceneManager.GetSceneAt(i).name))}; "
+                + $"time x{Time.timeScale}, frames held to {Application.targetFrameRate}, drawn every {UnityEngine.Rendering.OnDemandRendering.renderFrameInterval}");
         }
 
         /// <summary>The saves of a test's app, apart from the device's (emptied first).</summary>
@@ -134,6 +144,8 @@ namespace SecondFace.Tests
         /// could still be found, its title long gone, and a test waited two minutes for it (PutAwayTests after PortraitTests, 2026-12-26).</summary>
         internal static IEnumerator Open(System.Action<Bootstrap> got)
         {
+            // (that one gone first: it outlives scenes, and two games ran in one, each with its own page on top: PutAwayTests asked the wrong one)
+            if (Object.FindAnyObjectByType<Bootstrap>() != null) { var saves = Bootstrap.MakeSession; yield return Clear(); Bootstrap.MakeSession = saves; }
             var before = new HashSet<Bootstrap>(Object.FindObjectsByType<Bootstrap>(FindObjectsInactive.Include, FindObjectsSortMode.None));
             SceneManager.LoadScene("Boot");
             Bootstrap boot = null; var t0 = Time.realtimeSinceStartup;

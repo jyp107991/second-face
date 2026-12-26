@@ -345,7 +345,8 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(1800000)]
         public IEnumerator WhatAPlaceSaysStandsUntilItIsRead()
         {
-            var passage = string.Join(" ", Enumerable.Repeat("Mud-brick and scrap around two pumps, a flag that was a sheet once, and a lot of empty houses.", 5));
+            // (five sentences, none like another: a part that reads as the one before it could not be told from it)
+            var passage = string.Join(" ", new[] { "one", "two", "three", "four", "five" }.Select(n => $"Mud-brick and scrap around {n} pumps, a flag that was a sheet once, and a lot of empty houses."));
             foreach (var width in new[] { 1600, 1280 })
             {
                 _ui = Offscreen(width, 720, out _rt);
