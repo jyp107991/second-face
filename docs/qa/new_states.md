@@ -25,6 +25,16 @@ The final verdict of the batch replaces these numbers; the groups and their caus
 landing count as sliding in a state that lasts two or three seconds (about 330 cells here); whose limits judge the instants in which one
 state goes over into the next (about 156); and the elbow in a punch (108 cells of the older states).
 
-**The older states' fifteen new cells**, to be listed one by one in the waivers if the final verdict still has them: C1 `strike:melee` 4 and
-`strike:unarmed` 1 (single frames), C1 `rise:unarmed` 3 (men, the new rises), C1 `guard:unarmed` 3 (men), C1 `reload:pistol` 2, C1
-`dodge:unarmed_block` 2.
+**The older states' fifteen new cells**, to be listed one by one in the waivers if the final verdict still has them (read 2026-12-26 against
+main's own verdict, person by person):
+
+- **Eight are the same movement met on other frames**: C1 `guard:unarmed` 3 (Construction_Male_05, cap_Military_Male_03n, Male_Adult_12),
+  `strike:unarmed` 1 (rel_MA15s) and `strike:melee` 4 (cap_Military_Male_03n, Medical_Female_03, Medical_Male_02, Police_Male_06). In these
+  three states every reading of the arms, the head, the hands and the stance's width is the same on all 79 people in both runs; contact alone
+  is read on every few frames, and its first frame fell elsewhere. Construction_Male_05's contact was there before at the same depth (its
+  largest 1.42 cm, now 1.43) and fell outside the 98 in 100. So the contacts are real and were always there: they are owed a mend, and
+  the waiver's cause says so.
+- **Three are the men's new rise**: C1 `rise:unarmed` (Business_Male_07 2.8 cm, cap_Police_Male_03n 1.0, Construction_Male_07 1.0); one other man's closes.
+- **Two are the reload** (`reload:pistol`: cap_Fire_Male_07n 0.9, Sports_Female_02 0.8) and **two the bare-handed parry**
+  (`dodge:unarmed_block`: Medical_Female_03 0.58, Sports_Female_02 0.51): their timing changed by a frame or two with this batch's queue;
+  whether the contact is new or newly met is not known.
