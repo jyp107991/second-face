@@ -265,14 +265,14 @@ namespace SecondFace.Game.UI
                 var box = new Label(item.Done ? "●" : "○");
                 box.AddToClassList("sf-notebook__box");
                 row.Add(box);
-                var text = new Label(item.Optional ? $"{item.Text} ({Strings.Get("notebook.optional")})" : item.Text);
+                var text = new Label(Prose.Rich(item.Optional ? $"{item.Text} ({Strings.Get("notebook.optional")})" : item.Text));
                 text.AddToClassList("sf-notebook__item-text");
                 row.Add(text);
                 _detail.Add(row);
             }
             foreach (var p in e.Body)
             {
-                var para = new Label(p);
+                var para = new Label(Prose.Rich(p));
                 para.AddToClassList("sf-notebook__para");
                 _detail.Add(para);
             }

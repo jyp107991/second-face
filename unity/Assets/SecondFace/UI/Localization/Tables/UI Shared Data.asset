@@ -4639,6 +4639,10 @@ MonoBehaviour:
     m_Key: hud.away
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358667
+    m_Key: loot.and_more
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

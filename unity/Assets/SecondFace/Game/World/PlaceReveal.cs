@@ -4,11 +4,11 @@ using UnityEngine.Rendering;
 namespace SecondFace.Game.World
 {
     /// <summary>
-    /// The city's see-through (docs/DESIGN_UNITY.md §2 "occlusion is solved, never fought"): while a Meridian district stands
-    /// (PlaceBuilder puts this on its places), the game camera's every frame tells SecondFace/City where the player is
-    /// (the world's focus, at chest height) and where the camera is, and everything of the city between them, above the
+    /// The see-through (docs/DESIGN_UNITY.md §2 "occlusion is solved, never fought"): while a place stands (PlaceBuilder puts
+    /// this on every one), the game camera's every frame tells SecondFace/City, /Weathered and /Dress where the player is
+    /// (the world's focus, at chest height) and where the camera is, and everything built between them, above the
     /// player's waist and within a radius of the line, dissolves (a screen-space dither, shadows kept): a five-storey
-    /// front, a megablock, a tower never hides the player from the overhead camera. The radius follows the camera's
+    /// front, a tower, a cliff, a warehouse never hides the player from the overhead camera. The radius follows the camera's
     /// distance (<see cref="PerMetre"/>, <see cref="MinRadius"/>–<see cref="MaxRadius"/>); a camera further than
     /// <see cref="MaxCamera"/> (a wide view, photo mode pulled back) sees the city whole. Set just before the main
     /// camera renders; other cameras (portraits, the scene view) see no hole.

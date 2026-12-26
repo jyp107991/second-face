@@ -5,6 +5,7 @@ using SecondFace.Core.Inventory;
 using SecondFace.Core.Npc;
 using SecondFace.Core.State;
 using SecondFace.Core.Stats;
+using Prose = SecondFace.Core.World.Prose;
 using SecondFace.Game.People;
 using SecondFace.Game.Play;
 using UnityEngine;
@@ -359,7 +360,7 @@ namespace SecondFace.Game.UI
             _card.Add(top);
             if (!string.IsNullOrEmpty(d.Desc))
             {
-                var desc = new Label(d.Desc) { name = "card-desc" };
+                var desc = new Label(Prose.Rich(d.Desc)) { name = "card-desc" };
                 desc.AddToClassList("sf-pack__card-desc");
                 _card.Add(desc);
             }

@@ -165,7 +165,12 @@ namespace SecondFace.Core.Inventory
         /// <summary>Whether one sees what a thing is truly worth (Appraiser): in the pack, and at anybody's table.</summary>
         public static bool Appraises(CharacterSheet s) => Sheet.HasFlag(s, "m_barter_appraise");
 
-        public static bool MerchantBuys(MerchantDef def, string item, PriceContext c = default) => c.Anything || def.BuysAll || def.Buys.Contains(Items.Def(item).Category);
+        /// <summary>A thing of the story's (a key, a letter, somebody's photograph): nobody trades in it, as it cannot be dropped.
+        /// Most of them are asked for again, and a trader could be out of reach by then.</summary>
+        public static bool OfTheStory(string item) => Items.Def(item).Category is "key" or "note";
+
+        public static bool MerchantBuys(MerchantDef def, string item, PriceContext c = default) =>
+            !OfTheStory(item) && (c.Anything || def.BuysAll || def.Buys.Contains(Items.Def(item).Category));
 
         public static DealTotals Totals(Inventory player, MerchantState ms, Deal deal, PriceContext c, int day)
         {

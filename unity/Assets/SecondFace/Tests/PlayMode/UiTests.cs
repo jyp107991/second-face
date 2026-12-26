@@ -515,7 +515,7 @@ namespace SecondFace.Tests
         { ""id"": ""hard"", ""text"": ""Open the cistern. Now."", ""check"": { ""skill"": ""barter"", ""dc"": 95 }, ""next"": ""b"", ""fail"": ""c"" },
         { ""id"": ""pass"", ""text"": ""Show the warden's pass."", ""if"": { ""flag"": ""has_pass"" }, ""showLocked"": true, ""next"": ""b"" },
         { ""id"": ""bye"", ""text"": ""Another time."", ""exit"": true } ] },
-    ""b"": { ""text"": ""The Tollmen weigh it. Who else would."", ""options"": [ { ""id"": ""thanks"", ""text"": ""Thanks."", ""exit"": true } ] },
+    ""b"": { ""text"": ""The Tollmen weigh it. Who *else* would."", ""options"": [ { ""id"": ""thanks"", ""text"": ""Thanks."", ""exit"": true } ] },
     ""c"": { ""text"": ""No."", ""options"": [ { ""id"": ""fine"", ""text"": ""Fine."", ""exit"": true } ] }
   } }";
 
@@ -565,6 +565,7 @@ namespace SecondFace.Tests
             Assert.That(panel.Log.childCount, Is.EqualTo(2), "the line and the choice went to the log");
             Assert.That(panel.Line.worldBound.yMin, Is.GreaterThanOrEqualTo(panel.Scroll.worldBound.yMin - 0.5f), "the new line is read from its start");
             Assert.That(panel.Line.text, Does.Contain("Tollmen"));
+            Assert.That(panel.Line.text, Does.Contain("<i>else</i>").And.Not.Contain("*"), "a stressed word is set in italics, its marks unseen");
             Save(_rt, "ui_dialogue_log");
             panel.Choose("thanks");
             Assert.That(ended, Is.EqualTo(1), "the conversation ended");

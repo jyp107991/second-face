@@ -1325,12 +1325,12 @@ namespace SecondFace.Game.Play
                 // (quick fingers: only somebody close by sees it for what it is)
                 if (Walker != null) seeing.RemoveAll(p => !Theft.Sees(Game.Pc.Sheet, Vector3.Distance(p.transform.position, Walker.transform.position)));
                 var witnesses = seeing.Select(p => p.Def != null ? p.Def.Id : p.Id).ToList();
-                if (seeing.Count > 0) model.Seen = string.Join(", ", seeing.Select(p => NameOf(p.Def != null ? p.Def.Id : p.Id)));
+                if (seeing.Count > 0) model.Seen = Onlookers(seeing);
                 model.StolenIn = (g, worth) => Theft.Taken(g, map.Id, map.Name, owner, witnesses, worth);
                 model.Stolen = worth =>
                 {
                     model.StolenIn(Game, worth);
-                    if (seeing.Count > 0) Said?.Invoke(Strings.Get("loot.seen_taking", NameOf(witnesses[0])));
+                    if (seeing.Count > 0) Said?.Invoke(Strings.Get("loot.seen_taking", NameOf(seeing[0])));
                 };
             }
             Loot = ui.Open(new LootScreen(model));
@@ -1356,6 +1356,16 @@ namespace SecondFace.Game.Play
             if (!_owners.TryGetValue(map.Id, out var o)) _owners[map.Id] = o = Owners.Of(map, PlacePlan.Build(map));
             return o;
         }
+
+        /// <summary>The names of those looking on, the first three and how many more there are.</summary>
+        private static string Onlookers(System.Collections.Generic.List<Townsperson> seeing)
+        {
+            var names = string.Join(", ", seeing.Take(3).Select(p => NameOf(p)));
+            return seeing.Count > 3 ? Strings.Get("loot.and_more", names, seeing.Count - 3) : names;
+        }
+
+        /// <summary>The name of somebody who stands there (a passer-by has theirs only on them, not in the content).</summary>
+        private static string NameOf(Townsperson p) => !string.IsNullOrEmpty(p.Def?.Name) ? p.Def.Name : NameOf(p.Def != null ? p.Def.Id : p.Id);
 
         /// <summary>A person's name as the content has it (their id when it has none).</summary>
         private static string NameOf(string npc)

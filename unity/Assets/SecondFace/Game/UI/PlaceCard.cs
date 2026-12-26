@@ -82,7 +82,7 @@ namespace SecondFace.Game.UI
         private void Say(string piece)
         {
             Showing = piece;
-            _text.text = piece;
+            _text.text = Prose.Rich(piece);
             _left = (float)Reading.Seconds(piece);
             Arrow();
         }
