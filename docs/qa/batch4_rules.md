@@ -71,13 +71,15 @@ Read on 2026-12-26 and in: **P, a man parries with the off arm in his blade guar
 strike:melee_block closed on all 54 by the limits the measure batch brings, 1 cell opened elsewhere). By main's limits, which judge this batch, those cells pass before and after it. Its line here: no cell of
 `strike:melee_block` opens on a man against batch 3's verdict.
 
+Read on 2026-12-26 and in: **D for the men, a standing foot keeps its heading going down into a crouch and coming up out of one** (`Fighter.Feet`; docs/qa/picks/feet11.txt: held on all 54 men, 11 F4 cells closed of
+11, none of the feet's or knees' opened, 2 others; out on the women). Its line here: of the men's F4 cells failing in `cover` and `crouch:rifle` in batch 3's verdict at least 3 in 4 close.
+
 Out on trial, each by rules written before its runs, to join when it holds (docs/qa/picks/ on the branch named):
 | pick | what | cells it is for | branch |
 |---|---|---|---|
-| feet 11, D | a man's standing foot keeps its heading going down into a crouch and coming up out of one (out on the women by its rule 1; the men's runs decide it for them) | cover, crouch:rifle F4, the men | wip/pick-feet11 |
-| feet 14, SR or ESR | the women's way down entered when both feet have turned, the hips as high as the knees need (closed 63 of 63 in pick 11); and the standing foot's heading kept from the crossfade's first frame | cover, cover_up, crouch:rifle F4, the women | wip/pick-feet14 |
+| feet 14 and 15 | the women's way down entered when both feet have turned, the hips as high as the knees need (closed 63 of 63 in pick 11); and the standing foot's heading kept from the crossfade's first frame; and a way up that starts from the crouch she holds (feet pick 15: today's shoots her hips up 25 cm in a fifth of a second) | cover, cover_up, crouch:rifle F4, the women | wip/pick-feet14 |
 | feet 13, O | the first foot out of a throw lands wide (pick 12 closed all 50 cells and missed its rule 2 on three women's high heels; read once more, by the same rules, on this batch's flat shoes) | after_throw F3w, the women | this one, once its people are built |
-| way 1, W | a hand keeps the way round the body it took | none (V75: a hand that jumps up to 40 cm) | wip/pick-way1 |
+| way 1 and 2, W | a hand keeps the way round the body it took | V75 (a hand that jumps up to 40 cm), and C1 where the arms are free (27 cells to 2 on 40 people) | wip/pick-way1 |
 | get-up 4 | a body gets up over the ground, trunk and all, its arms going with the trunk and keeping the side they took (picks 2 and 3 are out: the arms went through the trunk and were thrown from side to side) | rise C1, V85 | wip/pick-getup4 |
 | elbow 1, K | a held elbow looks further for a clear way and keeps the one it has | C1 with the two-handed club (the women) and the rifle's sleeves | wip/pick-elbow1 |
 
