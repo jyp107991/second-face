@@ -67,8 +67,8 @@ namespace SecondFace.EditorTools
             m.SetColor("_Mean", DressTextures.Mean(scan));
             // (under the sun and a phone's contrast the pale laid floors went to a bluish white, like snow, with everything on them lost in it: out
             // there they are a quarter darker and a little warm; under a roof they need all they give back)
-            // (the scan of grass is more mustard than green)
-            m.SetColor("_Tint", pale ? new Color(1.04f, 1f, 0.92f) : key == "lawn" ? new Color(0.62f, 0.87f, 1f) : key == "grass" ? new Color(0.87f, 1f, 1.1f) : Color.white);
+            // (a kept lawn is greener than the grass of the wild)
+            m.SetColor("_Tint", pale ? new Color(1.04f, 1f, 0.92f) : key == "lawn" ? new Color(0.78f, 0.92f, 0.68f) : Color.white);
             m.SetFloat("_Lift", u.Lift * (pale ? 0.74f : 1f)); m.SetFloat("_Calm", u.Calm); m.SetFloat("_Turn", u.Turn);
             m.SetFloat("_Slab", u.Slab); m.SetFloat("_Joint", u.Joint); m.SetFloat("_Cracks", u.Cracks);
             m.SetFloat("_Stains", u.Stains); m.SetFloat("_Patches", u.Patches); m.SetFloat("_Weeds", raise > 0f ? u.Weeds : 0f);
