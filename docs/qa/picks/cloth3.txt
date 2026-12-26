@@ -1,0 +1,21 @@
+CLOTH PICK 3: CLOTHES GIVE NOTHING, ON BODIES WHOSE OWN SLEEVES AND GEAR LEAVE THE ARM ROOM, WITH THE GARMENTS' POINTS WHERE THEY BELONG (registered 2026-12-26 15:40Z, before its people were built)
+
+Three causes, each found with evidence and removed once at its source:
+ C0  What clothes gave between an arm at rest and the body (ArmClearance: 2 mm at one contact at most) is nothing: clothes count as body (the owner's answer of 2026-12-21). Cloth pick 2 read it on
+     40 people: 58 of 61 everyday C1 cells close.
+ S4  It fell there on two men alone, whose arms went half a degree past the limit of a hanging arm. The body audit of 2026-11-17 (docs/qa/body_geometry_audit.md, item 6) has both among the bases a
+     hanging arm must stand 10 degrees or more out for (11; real men 7.9 at the most): their sleeves' folds stand 9.6 cm round the upper arm. tools/unity/people/body_slim.py, whose settings are as they
+     were, draws in what stands past a real man's arm in a jacket: 11.1 to 10.0 degrees. The same measure over all 79 bodies names two more, the only ones left whose gear stands 2 cm or more over the
+     flank's own line where the arm hangs: Construction_Male_03 (3.0 cm) and Construction_Male_06 (2.4 cm), both with an arm in that gear in the everyday states. Those four, and no other.
+ N   A worn garment's points carry their four weights as bytes. Three that round up come to 256 in 255 and nothing took the odd one back, so such a point went with its distance from the scene's
+     origin: 7 cm off a jacket worn 17.5 m from it, 12 cm at 31.5 m, where the gate's row ends. 56,278 of 610,541 points, on all 79 people. The gate reads worn clothes there, so what it said of a
+     person's clothes changed with their place in the row (cap_Police_Male_04n: 53 contact cells at 17.5 m, none at the origin; Female_Adult_15: 8 everyday cells in one place, 28 in another). The
+     writer gives the odd one back and the reader takes shares of the whole. It is the game's data that was wrong, not the measure: no line of the measure changes.
+
+They are read in the batch's own verdict over the whole cast, against the batch's rehearsal (run 51910150996), whose everyday states failed in 213 cells, all C1:
+ 1. at least 170 of the 213 close;
+ 2. no other measure of any everyday state opens for more than 2 people, and not more than 6 everyday cells open in all;
+ 3. nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle);
+ 4. pictures of three people at ease from the game's camera, one of the four slimmed men among them: the arms hang, and no sleeve or gear looks torn or pinched.
+All four hold: the three stay in the batch. One fails: the batch does not land with C0 and S4 in it. N stays whatever comes of the others: it is a fault mended, and what it opens is a true reading.
+E's line in docs/qa/batch3_rules.md is read on the same verdict, with C0 in the tree: E without C0 has already failed it (cloth pick 2, read beside).
