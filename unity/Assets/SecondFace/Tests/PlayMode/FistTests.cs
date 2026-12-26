@@ -41,11 +41,14 @@ namespace SecondFace.Tests
                     var side = left ? "Left" : "Right";
                     Transform B(string n) => a.GetBoneTransform((HumanBodyBones)System.Enum.Parse(typeof(HumanBodyBones), side + n));
                     var hand = new Hand(a, left);
+                    // (the thumb's end, on its last bone, taken while the thumb is straight: as Hand has it. Taken after the fold, on along the bone
+                    // before, it left the last joint's bend out, and 50 good hands of 158 were called wrong, 2026-12-26)
+                    Transform tip0 = B("ThumbDistal"), mid0 = B("ThumbIntermediate");
+                    var held = tip0 == null || mid0 == null ? Vector3.zero : tip0.childCount > 0 ? tip0.GetChild(0).localPosition : tip0.InverseTransformPoint(tip0.position + (tip0.position - mid0.position) * 0.75f);
                     hand.Close(CombatMotion.Fist, 1f);
                     Transform tip = B("ThumbDistal"), mid = B("ThumbIntermediate"), from = B("MiddleIntermediate"), to = B("MiddleDistal"), knuckle = B("IndexProximal");
                     if (tip == null || mid == null || from == null || to == null || knuckle == null) { wrong.Add($"{p.Id} {side}: a bone is missing"); continue; }
-                    // (the thumb's end: as Hand has it)
-                    var end = tip.childCount > 0 ? tip.GetChild(0).position : tip.position + (tip.position - mid.position).normalized * (tip.position - mid.position).magnitude * 0.75f;
+                    var end = tip.TransformPoint(held);
                     var way = to.position - from.position;
                     var off = Vector3.Distance(end, from.position + way * Mathf.Clamp01(Vector3.Dot(end - from.position, way) / way.sqrMagnitude));
                     var outside = Vector3.Dot(end - knuckle.position, hand.FrameNow * Vector3.forward);

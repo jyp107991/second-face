@@ -126,6 +126,8 @@ namespace SecondFace.Game.Fighting
                     if (bn == null) continue;
                     var parent = k == 0 ? Bone : bones[k - 1];
                     var next = k + 1 < 3 ? bones[k + 1] : (bn.childCount > 0 ? bn.GetChild(0) : null);
+                    // (the library's fingers have no bone at their ends, so their last joints stay straight and a grip's Tip does nothing. Left so: worked out
+                    // on four bodies, 2026-12-26, the fingertips reach the palm of a fist as they are, and bent by Tip they would lie 1.4-2.3 cm in it)
                     if (parent == null || next == null) continue;
                     var dir = (next.position - bn.position).normalized;
                     var axis = Vector3.Cross(dir, normal).normalized;
