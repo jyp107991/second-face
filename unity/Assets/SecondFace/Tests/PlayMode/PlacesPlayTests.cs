@@ -457,9 +457,7 @@ namespace SecondFace.Tests
             Bootstrap.MakeSession = () => new Session(new Core.Save.DirectoryBackend(saves));
             var start = Walkabout.StartAt;
             Walkabout.StartAt = "shale";
-            SceneManager.LoadScene("Boot");
-            yield return null;
-            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            Bootstrap boot = null; yield return BootTests.Open(b => boot = b);
             Assert.That(boot, Is.Not.Null, "the Boot scene's Bootstrap");
             yield return Until(() => boot.Title != null, 120f);
             Assert.That(boot.Title, Is.Not.Null, "the title");

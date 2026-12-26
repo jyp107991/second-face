@@ -40,9 +40,7 @@ namespace SecondFace.Tests
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             Walkabout.StartAt = Walkabout.StartPlace;
             if (Object.FindAnyObjectByType<Bootstrap>() != null) yield return BootTests.Clear();
-            SceneManager.LoadScene("Boot");
-            yield return null;
-            var boot = Object.FindAnyObjectByType<Bootstrap>();
+            Bootstrap boot = null; yield return BootTests.Open(b => boot = b);
             Assert.That(boot, Is.Not.Null);
             var t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 120f && boot.Title == null) yield return null;
