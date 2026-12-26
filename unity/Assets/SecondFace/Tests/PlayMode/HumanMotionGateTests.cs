@@ -316,9 +316,11 @@ namespace SecondFace.Tests
         /// ready re-derived 2026-12-21 (the owner, Q6: "Re-derive the limit"; main's ruling (h): the ready follows) along the line the
         /// game aims along, from the main shoulder's pocket (Fighter.Pocket) to the supporting hand, from the same captures by the
         /// same method (§11); until then along the hands' line (aim FY1 45.3 … 60.4 (44.9 … 68.7), FY2 56.3 … 76.5 (56.1 … 84.6);
-        /// ready FY1 22.3 … 42.4 (22.3 … 42.5), FY2 15.4 … 44.3 (14.9 … 44.3)).</summary>
-        private static readonly Lim[] AimFacing = { L("FY1", 38.3f, 57.4f, 38.1f, 57.6f), L("FY2", 53.4f, 66.0f, 53.4f, 69.3f) };
-        private static readonly Lim[] ReadyLongFacing = { L("FY1", 14.7f, 39.2f, 14.7f, 39.3f), L("FY2", 7.8f, 41.1f, 7.3f, 41.1f) };
+        /// ready FY1 22.3 … 42.4 (22.3 … 42.5), FY2 15.4 … 44.3 (14.9 … 44.3)). The line's far end put where the game's gun line ends,
+        /// on the supporting PALM (Hand.Centre), not the wrist joint (2026-12-22, §11, tools/qa/calibration/long_gun_facing.py; on the wrist: aim FY1
+        /// 38.3 … 57.4 (38.1 … 57.6), FY2 53.4 … 66.0 (53.4 … 69.3); ready FY1 14.7 … 39.2 (14.7 … 39.3), FY2 7.8 … 41.1 (7.3 … 41.1)).</summary>
+        private static readonly Lim[] AimFacing = { L("FY1", 35.9f, 52.2f, 35.7f, 52.4f), L("FY2", 48.3f, 63.7f, 48.1f, 66.7f) };
+        private static readonly Lim[] ReadyLongFacing = { L("FY1", 12.4f, 34.0f, 12.4f, 34.1f), L("FY2", 5.5f, 35.9f, 5.0f, 35.9f) };
         private static readonly Lim[] StrikeFacing = { L("FY1", -69.5f, 47.6f, -87.2f, 109.5f), L("FY2", -64.4f, 50.4f, -80.3f, 99.0f) };
 
         internal static Lim[] LimitsFor(string state)
@@ -634,7 +636,7 @@ namespace SecondFace.Tests
                 var after = Hash();
                 Chunks.Save(ChunkPath(k), new Chunks.Result
                 {
-                    Hash = after == hash ? hash : after, Ids = batches[k], Measured = measured[0], Failures = failed,
+                    Hash = after == hash ? hash : after, Ids = batches[k], Measured = measured[0], Failures = failed, OldFailures = OldC1Fails.ToList(),
                     Build = BuildCm.Where(kv => kv.Value > 0f).ToDictionary(kv => kv.Key, kv => kv.Value),
                     Top = BuildTop.ToDictionary(kv => kv.Key, kv => kv.Value),
                 });
@@ -646,7 +648,7 @@ namespace SecondFace.Tests
             Assert.That(whole.Complete, Is.True, $"the whole cast is not complete under one hash: chunks {string.Join(", ", whole.ToRun)} to run again");
             BuildCm.Clear(); BuildTop.Clear();
             foreach (var r in whole.Results) { foreach (var kv in r.Build) BuildCm[kv.Key] = kv.Value; foreach (var kv in r.Top) BuildTop[kv.Key] = kv.Value; }
-            if (deterministic) Verdict("motion_gate_full", whole.Measured, whole.Failures, whole.People, ids.Length);
+            if (deterministic) Verdict("motion_gate_full", whole.Measured, whole.Failures, whole.People, ids.Length, whole.OldFailures);
             else Debug.LogWarning("HumanMotionGate whole cast: no verdict written (a working check: see its hand-over line)");
             Assert.That(whole.Failures, Is.Empty, $"{whole.Failures.Count} measures past their limits:\n" + string.Join("\n", whole.Failures.Take(80)));
         }
@@ -661,6 +663,8 @@ namespace SecondFace.Tests
                 public string[] Ids = new string[0];
                 public int Measured;
                 public List<string> Failures = new();
+                /// <summary>C1's reading before Q7 and Q8: the cells it fails (never judged; the verdict's oldReadings).</summary>
+                public List<string> OldFailures = new();
                 public Dictionary<string, float> Build = new();
                 public Dictionary<string, string> Top = new();
             }
@@ -671,6 +675,7 @@ namespace SecondFace.Tests
                 public List<int> ToRun = new();
                 public List<Result> Results = new();
                 public List<string> Failures = new();
+                public List<string> OldFailures = new();
                 public int Measured, People;
             }
 
@@ -693,6 +698,7 @@ namespace SecondFace.Tests
                     if (r == null || r.Hash != hash || r.Ids == null || !r.Ids.SequenceEqual(batches[k])) { plan.ToRun.Add(k); continue; }
                     plan.Results.Add(r);
                     plan.Failures.AddRange(r.Failures ?? new List<string>());
+                    plan.OldFailures.AddRange(r.OldFailures ?? new List<string>());
                     plan.Measured += r.Measured;
                     plan.People += r.Ids.Length;
                 }
@@ -751,8 +757,14 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
+        /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
+        /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved
+        /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
+        private static readonly List<string> OldC1Fails = new();
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
+            OldC1Fails.Clear();
 #if UNITY_EDITOR
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
@@ -1111,6 +1123,9 @@ namespace SecondFace.Tests
             foreach (var s in people)
             {
                 if (s.Probe.Error != null) fails.Add($"{s.Probe.Person}: {s.Probe.Error}");
+                if (s.Probe.DrawnError != null) fails.Add($"{s.Probe.Person}: {s.Probe.DrawnError}");
+                if (s.Probe.DrawnSplit != null) Debug.Log($"HumanMotionGate drawn split: {s.Probe.Person}: {s.Probe.DrawnSplit}");
+                foreach (var (st, (d, where)) in s.Probe.WorstDrawn) Debug.Log($"HumanMotionGate clip (drawn): {s.Probe.Person} {st}: {where}");
                 foreach (var (st, (d, where)) in s.Probe.WorstClip) Debug.Log($"HumanMotionGate clip: {s.Probe.Person} {st}: {where}");
                 foreach (var (st, (d, where)) in s.Probe.WorstHand) Debug.Log($"HumanMotionGate hand off: {s.Probe.Person} {st}: {where}");
                 if (s.Probe.SkinFit != null) Debug.Log($"HumanMotionGate skin fit: {s.Probe.Person}: {s.Probe.SkinFit}; {s.Probe.SkinWhy}");
@@ -1167,11 +1182,21 @@ namespace SecondFace.Tests
                         {
                             var sv = cv.OrderBy(x => x).ToList();
                             var v98 = sv[Mathf.Clamp((int)System.Math.Round(0.98 * (sv.Count - 1)), 0, sv.Count - 1)];
-                            c1v.Add(new Dictionary<string, object>
+                            var row = new Dictionary<string, object>
                             {
                                 ["person"] = s.Probe.Person, ["state"] = state, ["n"] = sv.Count, ["p98"] = v98, ["max"] = sv[^1],
                                 ["pass"] = v98 <= lim.Hi && sv[^1] <= lim.CapHi, ["drawn_p98"] = p98, ["drawn_max"] = max, ["drawn_pass"] = why.Count == 0,
-                            });
+                            };
+                            // C1's reading before Q7 and Q8 (on the body's mesh by the nearest bone), judged by the same limit, every field
+                            // as a table row has it: the measure batch holds it to the verdict before, cell by cell
+                            if (measures.TryGetValue("C1o", out var co) && co.Count > 0)
+                            {
+                                var owhy = Judge(lim, co, out var o2, out var o50, out var o98, out var omin, out var omax, out var omean, out var oover);
+                                row["old_n"] = co.Count; row["old_p2"] = o2; row["old_p50"] = o50; row["old_p98"] = o98; row["old_min"] = omin; row["old_max"] = omax;
+                                row["old_mean"] = omean; row["old_over"] = oover; row["old_pass"] = owhy.Count == 0; row["old_why"] = string.Join("; ", owhy);
+                                if (owhy.Count > 0) OldC1Fails.Add($"{s.Probe.Person} {state} C1: {string.Join("; ", owhy)}");
+                            }
+                            c1v.Add(row);
                         }
                     }
             }
@@ -1184,7 +1209,7 @@ namespace SecondFace.Tests
             if (measured != null) measured[0] += table.Count;
             if (report == "motion_gate")
             {
-                if (_deterministic) Verdict(report, table.Count, fails, ids.Length, ids.Length);
+                if (_deterministic) Verdict(report, table.Count, fails, ids.Length, ids.Length, OldC1Fails);
                 else Debug.LogWarning("HumanMotionGate motion_gate: no verdict written (a working check: see its hand-over line)");
             }
             Object.Destroy(root);
@@ -1432,7 +1457,7 @@ namespace SecondFace.Tests
 
         /// <summary>The gate's verdict where the lock reads it (docs/qa/gates/motion_gate.json; tools/qa/people_gate.mjs, run by
         /// npm run check and CI): while it is red nothing with a person in it goes to the owner (docs/PEOPLE_MOTION.md §1.8).</summary>
-        private static void Verdict(string report, int measures, List<string> fails, int people, int cast)
+        private static void Verdict(string report, int measures, List<string> fails, int people, int cast, List<string> oldC1 = null)
         {
             var path = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "docs", "qa", "gates", "motion_gate.json"));
             Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -1454,6 +1479,12 @@ namespace SecondFace.Tests
                 ["buildCm"] = BuildCm.Where(kv => kv.Value > 0f).OrderBy(kv => kv.Key, System.StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => (float)System.Math.Round(kv.Value, 2)),
                 // each man's base's baked top and its allowance a side (cm; docs/qa/gates/motion_build_tops.json)
                 ["buildTop"] = BuildTop.OrderBy(kv => kv.Key, System.StringComparer.Ordinal).ToDictionary(kv => kv.Key, kv => kv.Value),
+                // a remeasured measure's reading before (motion_gate_inputs.json remeasured: C1, Q7 and Q8), its failing cells keyed as
+                // byMeasure: never judged as a cell; the ratchet holds the open waivers on its keys to it (tools/qa/gate_ratchet.mjs)
+                ["oldReadings"] = new Dictionary<string, object>
+                {
+                    ["C1"] = (oldC1 ?? new List<string>()).Select(MeasureKey).GroupBy(m => m).OrderBy(g => g.Key, System.StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count()),
+                },
             };
             File.WriteAllText(path, JsonConvert.SerializeObject(verdict, Formatting.Indented));
         }

@@ -37,6 +37,11 @@ JOBS = [
     _v4('throw_overhand_b_f_cmu', name='throw_full_f_cmu', range=(4.85, 8.5), root_apply=True, timing='throw_release', resolve_at='release',
         replaces=['throw_overhand_cmu', 'throw_overhand_b_f_cmu', 'throw_rec_f_cmu'],
         kind="overhand throw, right hand, from a still stance to a still stance (woman, CMU 111_33): wind-up, release, recovery"),
+    # (the women's throw from CMU 141_11: both feet's zero from her own standing keys, feet_zero.py; every foot set down where its leg reaches with the
+    # captured foot turn, combat_v4.plant; 111_33's stays built, unused)
+    _v4('throw_overhand_b_f_cmu', name='throw_full_c_f_cmu', src='141_11', range=(7.0, 10.57), feet_zero=True, plant_reach=True, root_apply=True, timing='throw_release', resolve_at='release',
+        replaces=['throw_full_f_cmu'],
+        kind="overhand throw, right hand, from a still stance to a still stance (woman, CMU 141_11): wind-up, release, recovery"),
     J.B('cover_leave_m_built', dict(db='accad', src='Male2_C27_CrouchToRun', face='travel', set='m'), {}, state='S17', gate='crouch',
         weapon=J.ANY, root=True, root_apply=True, fit='crouch_rifle_built', chain='cover_m', replaces=['crouch_to_run_accad'],
         kind="break from the crouched hold into a run (a man; built on ACCAD Male2_C27, the holds' actor: its first key's feet set on the hold's); travels"),
@@ -82,7 +87,7 @@ def plan(frames=None):
 
 
 MAPPING = {
-    'throw': ['throw_full_m_cmu', 'throw_full_f_cmu', 0.0, 0.97, False],      # (left in the still stance; resolved at the release)
+    'throw': ['throw_full_m_cmu', 'throw_full_c_f_cmu', 0.0, 0.97, False],      # (left in the still stance; resolved at the release)
     'cover_leave': ['cover_leave_m_built', 'cover_leave_f_built', 0.0, 0.3, False],
 }
 

@@ -38,17 +38,31 @@ on:
         description: "PlayMode tests to run (Unity's -testFilter: full names, ';' between; empty: every test but Heavy, in slices)"
         required: false
         default: ''
+      launches:
+        description: "PICKS ONLY: further launches after the filter's, on the same runner, each its own Unity: one filter each, '|' between, two at the most (results in test-results/1, 2, 3)"
+        required: false
+        default: ''
+      launch_refs:
+        description: "PICKS ONLY: the commit of each launch, the filter's first: full 40-digit shas, '|' between, an empty place (or an empty list) for the dispatched commit"
+        required: false
+        default: ''
       heavy:
         description: "Run the filter's Heavy tests too (the whole cast's verdict: EveryPersonStandsAndMovesLikePeople, alone)"
         type: boolean
         default: false
+      land:
+        description: "A LAND8 branch's job, alone (none: the build and the tests as above; generate: what Unity generates, by tools/unity/editor.sh; editmode: the EditMode suite; check: npm run check)"
+        type: choice
+        options: [none, generate, editmode, check]
+        default: none
 
 concurrency:
   # a release run (dispatched with `release`) has its own group: a later push to the branch must not cancel it. A running
   # test job is never cancelled by a later push (it takes an hour and more; checkpoint pushes every few minutes would cut off
   # every run before it tested anything): later pushes wait, and only the newest waiting one runs next
   # (tests picked by hand each run by themselves: their names made a group longer than GitHub takes, and the run died unsaid)
-  group: android-${{ github.ref }}-${{ inputs.release || (inputs.filter && github.run_id) || inputs.what || 'ci' }}
+  # (a LAND8 job runs by itself too: a later push must not wait behind it or cancel it)
+  group: android-${{ github.ref }}-${{ inputs.release || (inputs.filter && github.run_id) || ((inputs.land || 'none') != 'none' && github.run_id) || inputs.what || 'ci' }}
   cancel-in-progress: false
 
 jobs:
@@ -56,7 +70,7 @@ jobs:
     name: Build APK
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    if: ${{ !cancelled() && inputs.what != 'tests' }}
+    if: ${{ !cancelled() && inputs.what != 'tests' && (inputs.land || 'none') == 'none' }}
     permissions:
       contents: read
     steps:
@@ -224,7 +238,7 @@ jobs:
   # motion gate 35 min). The last slice is everything the others do not name, so a new test class always runs somewhere.
   slices:
     name: The tests to run
-    if: ${{ !cancelled() && inputs.what != 'build' }}
+    if: ${{ !cancelled() && inputs.what != 'build' && (inputs.land || 'none') == 'none' }}
     runs-on: ubuntu-latest
     outputs:
       list: ${{ steps.list.outputs.list }}
@@ -232,8 +246,15 @@ jobs:
       - id: list
         env:
           FILTER: ${{ inputs.filter }}
+          LAUNCHES: ${{ inputs.launches }}
+          REFS: ${{ inputs.launch_refs }}
         run: |
           [[ "$FILTER" =~ ^[A-Za-z0-9_.\;]*$ ]] || { echo "::error::a filter holds names and ';' only"; exit 1; }
+          [[ "$LAUNCHES" =~ ^([A-Za-z0-9_.\;]+(\|[A-Za-z0-9_.\;]+)?)?$ ]] || { echo "::error::two further launches at the most, each a filter of names and ';', '|' between"; exit 1; }
+          [ -z "$LAUNCHES" ] || [ -n "$FILTER" ] || { echo "::error::further launches need a first one: the filter"; exit 1; }
+          [[ "$REFS" =~ ^([0-9a-f]{40})?(\|([0-9a-f]{40})?)*$ ]] || { echo "::error::a launch's commit is a full sha of 40 digits, '|' between"; exit 1; }
+          bars() { printf '%s' "$1" | tr -cd '|' | wc -c; }
+          [ -z "$REFS" ] || { [ -n "$LAUNCHES" ] && [ "$(bars "$REFS")" -le $(( 1 + $(bars "$LAUNCHES") )) ]; } || { echo "::error::more commits than launches"; exit 1; }
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import json, os
           full = lambda names: ['SecondFace.Tests.' + n for n in names.split()]
@@ -252,7 +273,10 @@ jobs:
               'story2b': full('StoryPlayTests.Second3 StoryPlayTests.Second4'),
           }
           pick = os.environ['FILTER']
-          if pick: out = [{'name': 'picked', 'filter': pick}]
+          if pick:
+              more = [x for x in os.environ['LAUNCHES'].split('|') if x]
+              refs = os.environ['REFS'].split('|')
+              out = [{'name': 'picked', 'filter': pick, 'more': more, 'refs': (refs + [''] * 3)[:1 + len(more)]}]
           else:
               out = [{'name': k, 'filter': ';'.join(v)} for k, v in named.items()]
               out.append({'name': 'rest', 'filter': ';'.join('!' + n for v in named.values() for n in v)})
@@ -305,6 +329,50 @@ jobs:
           restore-keys: |
             Library-Tests-
 
+      # further launches (picks only): two scripts every one of them uses, and the first launch's commit
+      - name: Make ready for launch 1 of several
+        if: matrix.slice.more[0] != ''
+        env:
+          SLICE: ${{ toJSON(matrix.slice) }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          s = json.loads(os.environ['SLICE']); t = os.environ['RUNNER_TEMP'] + '/'
+          open(t + 'filters.txt', 'w').write('\n'.join([s['filter']] + s['more']) + '\n')
+          open(t + 'refs.txt', 'w').write('\n'.join(x or os.environ['GITHUB_SHA'] for x in s['refs']) + '\n')
+          PY
+          cat > "$RUNNER_TEMP/again.sh" <<'SH'
+          # again.sh <k>: the tree as launch k begins from it: its commit, checked out, and nothing a launch left. The fetched assets and the
+          # Library stay: neither was made by a launch, and Unity imports again what differs
+          set -e
+          sha=$(sed -n "$1p" "$RUNNER_TEMP/refs.txt")
+          # (the runner's container writes as root; what it left is this user's from here)
+          sudo chown -R "$(id -u):$(id -g)" test-results unity 2>/dev/null || true
+          git cat-file -e "$sha^{commit}" 2>/dev/null || git fetch -q --no-tags --depth 1 origin "$sha" || { echo "::error::launch $1: the commit $sha is not on origin"; exit 1; }
+          git checkout -q -f --detach "$sha"
+          git clean -fdqx -e /unity/Assets/External -e /unity/Assets/External.meta -e /unity/Library
+          git diff --quiet "$GITHUB_SHA" "$sha" -- tools/unity/assets.py || { echo "::error::launch $1: $sha fetches other assets than the ones that are here"; exit 1; }
+          echo "launch $1 begins from commit $(git rev-parse HEAD); files that differ from the dispatched commit: $(git diff --name-only "$GITHUB_SHA" "$sha" | wc -l); git status:"
+          git status --short | head
+          [ -z "$(git status --porcelain)" ] || { echo "::error::launch $1: the tree is not its commit's"; exit 1; }
+          SH
+          cat > "$RUNNER_TEMP/aside.sh" <<'SH'
+          # aside.sh <k>: launch k's results out of the way of the next, with what they were made from and on
+          set -e
+          to=$RUNNER_TEMP/launches/$1; mkdir -p "$to/unity"
+          sudo chown -R "$(id -u):$(id -g)" test-results unity/test-results unity/Screenshots 2>/dev/null || true
+          { echo "launch: $1"; echo "commit: $(git rev-parse HEAD)"; echo "dispatched commit: $GITHUB_SHA"; echo "filter: $(sed -n "$1p" "$RUNNER_TEMP/filters.txt")"
+            echo "processor: $(grep -m1 'model name' /proc/cpuinfo | sed 's/.*: //'), $(nproc) cores"
+            echo "ran: $([ -s test-results/playmode-results.xml ] && echo yes || echo 'no results')"; } | tee "$to/launch.txt"
+          echo "changed by the launch: $(git status --porcelain | wc -l)"; git status --short | head -40
+          # (LAND8: the whole cast's verdict file is written to docs/, a tracked file the next launch's checkout resets: kept here when the
+          # launch wrote it, beside its chunks)
+          git diff --quiet HEAD -- docs/qa/gates/motion_gate.json || { mkdir -p "$to/docs/qa/gates"; cp -p docs/qa/gates/motion_gate.json "$to/docs/qa/gates/motion_gate.json"; echo "verdict file: kept"; }
+          for d in test-results unity/test-results unity/Screenshots; do [ ! -e "$d" ] || mv "$d" "$to/$d"; done
+          SH
+          # (the last launch's commit first: one that is not there stops the job here, not an hour later)
+          for k in $(seq "$(wc -l < "$RUNNER_TEMP/refs.txt")" -1 1); do bash "$RUNNER_TEMP/again.sh" "$k"; done
+
       # every job signs in to the one Unity account; a dozen at once were refused (2026-12-22, "maximum same user attempt retry count")
       - name: Take turns at the licence server
         run: sleep $((RANDOM % 300))
@@ -336,6 +404,7 @@ jobs:
           if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
           # (the licence server was still out 25 seconds later when a try followed at once: give it a few minutes, each job its own)
           sleep $((180 + RANDOM % 120))
+          [ ! -e "$RUNNER_TEMP/again.sh" ] || bash "$RUNNER_TEMP/again.sh" 1
 
       - name: Run PlayMode tests, second try
         uses: game-ci/unity-test-runner@v4
@@ -363,6 +432,7 @@ jobs:
         run: |
           if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
           sleep $((600 + RANDOM % 300))
+          [ ! -e "$RUNNER_TEMP/again.sh" ] || bash "$RUNNER_TEMP/again.sh" 1
 
       - name: Run PlayMode tests, third try
         uses: game-ci/unity-test-runner@v4
@@ -384,6 +454,184 @@ jobs:
           githubToken: ${{ secrets.GITHUB_TOKEN }}
           checkName: Unity tests (${{ matrix.slice.name }})
 
+      - name: Set launch 1 aside, and make ready for launch 2
+        if: always() && matrix.slice.more[0] != ''
+        run: |
+          bash "$RUNNER_TEMP/aside.sh" 1
+          bash "$RUNNER_TEMP/again.sh" 2
+
+      # every job signs in to the one Unity account; a dozen at once were refused (2026-12-22, "maximum same user attempt retry count")
+      - name: Take turns at the licence server, launch 2
+        if: matrix.slice.more[0] != ''
+        run: sleep $((RANDOM % 300))
+
+      - name: Run PlayMode tests, launch 2
+        uses: game-ci/unity-test-runner@v4
+        id: tests_2
+        if: matrix.slice.more[0] != ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.more[0] }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }}, launch 2)
+
+      # a run lost before a test began (Unity's licence server not answering, 2026-12-22) is run once more
+      - name: Did launch 2 run at all
+        id: ran_2
+        if: always() && steps.tests_2.outcome != 'skipped' && matrix.slice.more[0] != ''
+        run: |
+          if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # (the licence server was still out 25 seconds later when a try followed at once: give it a few minutes, each job its own)
+          sleep $((180 + RANDOM % 120))
+          [ ! -e "$RUNNER_TEMP/again.sh" ] || bash "$RUNNER_TEMP/again.sh" 2
+
+      - name: Run PlayMode tests, launch 2, second try
+        uses: game-ci/unity-test-runner@v4
+        id: again_2
+        if: steps.tests_2.outcome == 'failure' && steps.ran_2.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.more[0] }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }}, launch 2)
+
+      - name: Did the second try of launch 2 run
+        id: ran2_2
+        if: always() && steps.again_2.outcome == 'failure'
+        run: |
+          if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          sleep $((600 + RANDOM % 300))
+          [ ! -e "$RUNNER_TEMP/again.sh" ] || bash "$RUNNER_TEMP/again.sh" 2
+
+      - name: Run PlayMode tests, launch 2, third try
+        uses: game-ci/unity-test-runner@v4
+        id: last_2
+        if: steps.again_2.outcome == 'failure' && steps.ran2_2.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.more[0] }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }}, launch 2)
+
+      - name: Set launch 2 aside, and make ready for launch 3
+        if: always() && matrix.slice.more[1] != ''
+        run: |
+          bash "$RUNNER_TEMP/aside.sh" 2
+          bash "$RUNNER_TEMP/again.sh" 3
+
+      # every job signs in to the one Unity account; a dozen at once were refused (2026-12-22, "maximum same user attempt retry count")
+      - name: Take turns at the licence server, launch 3
+        if: matrix.slice.more[1] != ''
+        run: sleep $((RANDOM % 300))
+
+      - name: Run PlayMode tests, launch 3
+        uses: game-ci/unity-test-runner@v4
+        id: tests_3
+        if: matrix.slice.more[1] != ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.more[1] }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }}, launch 3)
+
+      # a run lost before a test began (Unity's licence server not answering, 2026-12-22) is run once more
+      - name: Did launch 3 run at all
+        id: ran_3
+        if: always() && steps.tests_3.outcome != 'skipped' && matrix.slice.more[1] != ''
+        run: |
+          if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          # (the licence server was still out 25 seconds later when a try followed at once: give it a few minutes, each job its own)
+          sleep $((180 + RANDOM % 120))
+          [ ! -e "$RUNNER_TEMP/again.sh" ] || bash "$RUNNER_TEMP/again.sh" 3
+
+      - name: Run PlayMode tests, launch 3, second try
+        uses: game-ci/unity-test-runner@v4
+        id: again_3
+        if: steps.tests_3.outcome == 'failure' && steps.ran_3.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.more[1] }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }}, launch 3)
+
+      - name: Did the second try of launch 3 run
+        id: ran2_3
+        if: always() && steps.again_3.outcome == 'failure'
+        run: |
+          if [ -s test-results/playmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          sleep $((600 + RANDOM % 300))
+          [ ! -e "$RUNNER_TEMP/again.sh" ] || bash "$RUNNER_TEMP/again.sh" 3
+
+      - name: Run PlayMode tests, launch 3, third try
+        uses: game-ci/unity-test-runner@v4
+        id: last_3
+        if: steps.again_3.outcome == 'failure' && steps.ran2_3.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: playmode
+          # No quotes: GameCI passes them through literally, and a category of "!Heavy" (quotes included) matches
+          # nothing, so Unity ran 0 tests and reported success (run 40663317991). Heavy captures run in the
+          # session's editor (BUILD_PLAN §7.0).
+          customParameters: ${{ (inputs.heavy && inputs.filter) && ' ' || '-testCategory !Heavy' }} -testFilter ${{ matrix.slice.more[1] }}
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: Unity tests (${{ matrix.slice.name }}, launch 3)
+
       # saved whatever the tests did (a cache saved only on success was never saved once the runs began to time out, and
       # every later run imported from the same old Library). A run of picked tests saves one only where there was none: each is
       # over 10 GB, all that GitHub keeps for a repository, and one more pushed the app's own Library out (2026-12-23: a build
@@ -395,8 +643,27 @@ jobs:
           path: unity/Library
           key: Library-Tests-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
 
+      - name: The launches side by side
+        if: always() && matrix.slice.more[0] != ''
+        run: |
+          want=$(wc -l < "$RUNNER_TEMP/filters.txt")
+          # (what lies here is the last launch's, if it began)
+          [ -e "$RUNNER_TEMP/launches/$want" ] || bash "$RUNNER_TEMP/aside.sh" "$want"
+          mkdir -p test-results unity/Screenshots; bad=0
+          for n in $(seq 1 "$want"); do
+            mkdir -p "$RUNNER_TEMP/launches/$n"
+            [ ! -d "$RUNNER_TEMP/launches/$n/unity/Screenshots" ] || mv "$RUNNER_TEMP/launches/$n/unity/Screenshots" "unity/Screenshots/$n"
+            mv "$RUNNER_TEMP/launches/$n" "test-results/$n"
+            f=test-results/$n/test-results/playmode-results.xml
+            t=$(grep -o '<test-run [^>]*' "$f" 2>/dev/null | grep -o ' total="[0-9]*"' | grep -o '[0-9]*' || true)
+            echo "launch $n: ${t:-no results} tests run; $(grep -h 'commit: \|processor: ' "test-results/$n/launch.txt" 2>/dev/null | tr '\n' ' ' || true)"
+            [ "${t:-0}" -gt 0 ] || { echo "::error::launch $n ran no tests"; bad=1; }
+            if grep -o '<test-case [^>]*result="Failed"[^>]*' "$f" 2>/dev/null | sed 's/.*fullname="\([^"]*\)".*/failed: \1/' | grep .; then echo "::error::launch $n has a failed test"; bad=1; fi
+          done
+          exit $bad
+
       - name: Fail if a test run executed nothing
-        if: always() && steps.tests.outcome != 'skipped'
+        if: always() && steps.tests.outcome != 'skipped' && matrix.slice.more[0] == ''
         run: |
           for mode in playmode; do
             f=test-results/$mode-results.xml
@@ -406,7 +673,7 @@ jobs:
           done
 
       - name: Fail if a test failed
-        if: always() && steps.last.outcome != 'success' && steps.again.outcome != 'success' && steps.tests.outcome != 'success'
+        if: always() && steps.last.outcome != 'success' && steps.again.outcome != 'success' && steps.tests.outcome != 'success' && matrix.slice.more[0] == ''
         run: |
           grep -o '<test-case [^>]*result="Failed"[^>]*' test-results/playmode-results.xml | sed 's/.*fullname="\([^"]*\)".*/failed: \1/' || true
           exit 1
@@ -415,10 +682,12 @@ jobs:
         if: always()
         with:
           name: Unity-test-results-${{ matrix.slice.name }}
-          # (the runner's report, and what the tests themselves write: the gate's verdict and traces)
+          # (the runner's report, and what the tests themselves write: the gate's verdict and traces; the whole cast's verdict file
+          # is written to docs/, not test-results: LAND8 lands it from here)
           path: |
             test-results
             unity/test-results
+            docs/qa/gates/motion_gate.json
           retention-days: 14
 
       - uses: actions/upload-artifact@v4
@@ -428,3 +697,239 @@ jobs:
           path: unity/Screenshots
           if-no-files-found: warn
           retention-days: 30
+
+  # LAND8 (KM, 2026-12-22): a batch's branch is generated, measured and checked here instead of on the session's machine; each job is
+  # dispatched by itself (land: generate | editmode | check) and its artifact is judged offline (place_l8.py, land_l8.py) before
+  # anything goes on the branch or on main. The whole cast's verdict is the test job above, dispatched with what: tests,
+  # filter: SecondFace.Tests.HumanMotionGateTests.EveryPersonStandsAndMovesLikePeople and heavy: true, exactly as run 51074288536.
+  land-generate:
+    name: LAND8 generate (the editor's methods, in chain_land7's order)
+    if: ${{ !cancelled() && inputs.land == 'generate' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/ndk /opt/ghc /usr/local/share/boost || true
+          df -h /
+
+      - name: External assets (CC0, by manifest)
+        uses: actions/cache@v4
+        id: assets
+        with:
+          path: unity/Assets/External
+          key: External-${{ hashFiles('tools/unity/assets.py') }}
+
+      - name: Fetch external assets
+        if: steps.assets.outputs.cache-hit != 'true'
+        run: |
+          python3 -m pip install --quiet pillow numpy
+          python3 tools/unity/assets.py
+
+      - name: Restore the Library
+        id: library
+        uses: actions/cache/restore@v4
+        with:
+          path: unity/Library
+          key: Library-Tests-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: |
+            Library-Tests-
+
+      # the editor as the session's machine has it: tools/unity/editor.sh install (6000.3.27f1, changeset 672d562a42a7) under a virtual
+      # display, the licence from the account (editor.sh: the licence file is refused on another machine, the account is not)
+      - name: The editor, by tools/unity/editor.sh
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_HOME: /home/runner/unity/6000.3.27f1
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xauth
+          tools/unity/editor.sh install
+          # ONE sign-in to the account, never a tight loop: on a refusal (143.002 "maximum same user attempt retry count", or 408) it
+          # waits at least 5 minutes; at most three sign-ins in the whole job, counted in $RUNNER_TEMP/land8_signins (generate_l8.sh
+          # counts its own retries there too). No other job of ours starts within 15 minutes before this one (REQUEST_LAND8.txt).
+          echo 0 > "$RUNNER_TEMP/land8_signins"
+          for t in 1 2 3; do
+            echo "$t" > "$RUNNER_TEMP/land8_signins"
+            tools/unity/editor.sh licence && exit 0
+            [ "$t" = 3 ] && { echo "::error::no licence after three sign-ins"; exit 1; }
+            w=$([ "$t" = 1 ] && echo $((300 + RANDOM % 120)) || echo $((600 + RANDOM % 300))); echo "sign-in $t refused; again in ${w}s"; sleep "$w"
+          done
+
+      - name: Generate
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          UNITY_HOME: /home/runner/unity/6000.3.27f1
+          LAND8_SIGNINS: ${{ runner.temp }}/land8_signins
+        run: bash .github/land8/generate_l8.sh "$RUNNER_TEMP/land8_gen"
+
+      # the account's activation given back whatever happened, as the game-ci steps return theirs (no secret is echoed; the client's
+      # log stays on the runner)
+      - name: Return the licence
+        if: always()
+        env:
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          c=/home/runner/unity/6000.3.27f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client
+          u=/home/runner/unity/6000.3.27f1/Editor/Unity
+          [ -x "$u" ] || { echo "no editor: nothing to return"; exit 0; }
+          # the seat is entitlement-based: returned through the editor (as game-ci does), the client's --return-ulf only if that fails;
+          # never a failure of the job
+          xvfb-run -a "$u" -quit -batchmode -nographics -returnlicense -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile "$RUNNER_TEMP/licence-return.log" > /dev/null 2>&1; r=$?
+          if [ "$r" != 0 ] || grep -q -i -E 'fail|error' "$RUNNER_TEMP/licence-return.log"; then
+            [ -x "$c" ] && "$c" --return-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" > "$RUNNER_TEMP/licence-return2.log" 2>&1; echo "editor return exit $r; client fallback exit $?"
+          else echo "returned through the editor"; fi
+          grep -h -i -E 'return|success|fail|error' "$RUNNER_TEMP"/licence-return*.log 2>/dev/null | grep -v -i -F -e password -e "$UNITY_EMAIL" | head -5 || true
+          exit 0
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LAND8-generate
+          path: ${{ runner.temp }}/land8_gen
+          retention-days: 14
+
+  land-editmode:
+    name: LAND8 EditMode suite
+    if: ${{ !cancelled() && inputs.land == 'editmode' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+
+      - name: External assets (CC0, by manifest)
+        uses: actions/cache@v4
+        id: assets
+        with:
+          path: unity/Assets/External
+          key: External-${{ hashFiles('tools/unity/assets.py') }}
+
+      - name: Fetch external assets
+        if: steps.assets.outputs.cache-hit != 'true'
+        run: |
+          python3 -m pip install --quiet pillow numpy
+          python3 tools/unity/assets.py
+
+      - name: Restore the Library
+        id: library
+        uses: actions/cache/restore@v4
+        with:
+          path: unity/Library
+          key: Library-Tests-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          restore-keys: |
+            Library-Tests-
+
+      # the test job's patience at the licence server (wip/v1-int ba86846d, a6fc7471): turns, then up to three tries, 3-5 and 10-15 min apart
+      - name: Take turns at the licence server
+        run: sleep $((RANDOM % 300))
+
+      - name: Run EditMode tests
+        uses: game-ci/unity-test-runner@v4
+        id: tests
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: editmode
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: LAND8 EditMode
+
+      - name: Did the tests run at all
+        id: ran
+        if: always()
+        run: |
+          if [ -s test-results/editmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          sleep $((180 + RANDOM % 120))
+
+      - name: Run EditMode tests, second try
+        uses: game-ci/unity-test-runner@v4
+        id: again
+        if: steps.tests.outcome == 'failure' && steps.ran.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: editmode
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: LAND8 EditMode
+
+      - name: Did the second try run
+        id: ran2
+        if: always() && steps.again.outcome == 'failure'
+        run: |
+          if [ -s test-results/editmode-results.xml ]; then echo "results=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
+          sleep $((600 + RANDOM % 300))
+
+      - name: Run EditMode tests, third try
+        uses: game-ci/unity-test-runner@v4
+        id: last
+        if: steps.again.outcome == 'failure' && steps.ran2.outputs.results == ''
+        continue-on-error: true
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: unity
+          testMode: editmode
+          artifactsPath: test-results
+          githubToken: ${{ secrets.GITHUB_TOKEN }}
+          checkName: LAND8 EditMode
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LAND8-editmode
+          path: |
+            test-results
+            unity/test-results
+          retention-days: 14
+
+  land-check:
+    name: LAND8 npm run check
+    if: ${{ !cancelled() && inputs.land == 'check' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: npm run check
+        run: |
+          mkdir -p land8_check
+          npm ci > land8_check/npm_ci.txt 2>&1
+          set +e; npm run check > land8_check/npm_check.txt 2>&1; echo "exit $?" >> land8_check/npm_check.txt
+          node tools/qa/people_gate.mjs > land8_check/people_gate.txt 2>&1; echo "exit $?" >> land8_check/people_gate.txt
+          git rev-parse HEAD > land8_check/head.txt
+          tail -3 land8_check/npm_check.txt; grep -qx 'exit 0' land8_check/npm_check.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: LAND8-check
+          path: land8_check
+          retention-days: 14

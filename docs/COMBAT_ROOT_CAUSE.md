@@ -447,3 +447,17 @@ stances are normal for a captured library, and the slide where they meet is the 
   rise_crouch: end 6.2 (men's), 5.5 (women's) against cover_hold;
 - cover_rise / cover_rise_long: start 0.1 against their holds, end 2.3-10.6 against the idles;
 - crouch_down_b_accad (baked, as the men's cover_down): end 12.0 against cover_hold.
+
+## 2026-12-26: a hold on its way
+
+**29. The way between two clear poses is not itself clear.** The first check of the measure batch read five women's left upper arms
+1.5 to 2.5 cm in their sides in the long gun's throw, each in one frame read. The rifle trials had read that throw in every frame
+(pick 12, `frames.csv`; the same women, the same depths): the contact lasts two to four frames, just after the throw, when the
+thrower takes the long gun back and the hold comes on (its weight 0.11 to 0.44; clear from 0.55 on). The arm's pose is then a blend
+of the clip's arm, which the clearance has put clear of the body, and the held arm, solved clear of the body too; between them the
+elbow goes through her side. The held solve turned the elbow about the line from the shoulder to the hand, 30 degrees either way:
+near the clip's arm that moves it hardly at all, so none of its 13 planes was clear and the least deep one was taken. It was there
+before this batch too: the old throw with the two-handed club had it on 19 of the women; the gate, which reads the skin in every
+seventh frame, happened to miss it with the long gun.
+- Mended in `ArmClearance.Job.cs` (`SolveSide`): until the hand is on its grip, an arm no plane clears gives way as any other arm
+  does (`SkinNeed`), less and less over the hold's last quarter. A hold at its full weight is as it was.
