@@ -1,0 +1,17 @@
+FEET PICK 12: THE FIRST FOOT OUT OF A THROW LANDS WIDE (registered 2026-12-26 19:32Z, before any run of it)
+
+What is left after feet pick 9's N: F3w (the feet's distance across the body, no less than 21.2 cm in 98 frames of 100 on guard) after a throw with a pistol or a club in the hands, all 25 women, 50 cells.
+The cause, from the record (AfterThrowWatch) and pick 9's numbers: a throw leaves her feet one behind the other, 11-16 cm apart across the body. The first foot goes to its own place in the guard, 15-20 cm from the one that
+still stands (15 with N, which leaves the standing foot as it is; 20 without it, because that foot is turned on the floor), and she stands so until the other has stepped too, some ten frames.
+
+N   feet pick 9's: the standing foot keeps its heading until it steps.
+NO  with it the first foot to step out of a throw lands no nearer the standing one, across the body, than 23.5 cm (or than the guard itself is wide, if that is less), at most 8 cm outside its own place there, and
+    stays so much wider until it next steps. Someone who catches their balance sets the first foot down wide. Everybody and every weapon; it changes nothing where the first foot is wide enough already.
+
+Read: the fight alone, every weapon, everybody (women 2 parts, men 3), N and NO in the same launch.
+Rules, NO against N:
+ 1. At least 3 in 4 of the women's after_throw F3w cells failing in N close.
+ 2. Feet and knees (F1, F2, F3w, F4, K1, Kb): at most 1 opens for every 8 that close, and at most 2 people in any one state and measure.
+ 3. Others: at most 5 open.
+ 4. Three women seen (bare hands, pistol, club; every 0.1 s, the game's camera; A, N, NO): she steps out and stands as someone on guard does; no foot shuffles, none lands and steps again at once.
+All hold, and N holds its own rules on everybody: both into batch 4. One fails: O is out in this form; N stands or falls by its own. No line is changed after its result is known.

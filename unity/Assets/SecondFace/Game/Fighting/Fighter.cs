@@ -223,7 +223,7 @@ namespace SecondFace.Game.Fighting
         private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay, Pitch; public Vector3 Was; public bool HaveWas;
             public bool Hurry, Carry, HaveBall, HeelFirst, Leave, HaveTo; public Vector3 CarryTo, BallOff, To; public float CarryT0, CarryT1;
             public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear;
-            public float Head, Head0, HeadClip, HeadDrawn; public bool HaveHead, HeadPinned, HeadStepped, Keep; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
+            public float Head, Head0, HeadClip, HeadDrawn; public bool HaveHead, HeadPinned, HeadStepped, Keep; public Vector3 Wide; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
         /// <summary>TEMP feet pick 5 (2026-12-26): K, <see cref="Settle"/>.</summary>
         public static bool PickSettle;
@@ -231,6 +231,10 @@ namespace SecondFace.Game.Fighting
         public static bool PickSettlePlace;
         /// <summary>TEMP feet pick 9 (2026-12-26): N, a foot a throw leaves on the ground keeps its heading (<see cref="Heading"/>) until it steps.</summary>
         public static bool PickThrown;
+        /// <summary>TEMP feet pick 12 (2026-12-26): O, the first foot to step out of a throw lands no nearer the one that still stands, across the body, than <see cref="WideLeast"/>
+        /// (or than the stance it goes to is wide, where that is narrower), at most <see cref="WideMost"/> outside its own place there; it stays so much wider until it next steps.</summary>
+        public static bool PickWide;
+        public const float WideLeast = 0.235f, WideMost = 0.08f;
         /// <summary>TEMP feet pick 8 (2026-12-26): R, <see cref="KneeRoom"/>.</summary>
         public static bool PickRoom;
         /// <summary>The furthest a knee folds (degrees from straight): a person's calf meets the thigh there.</summary>
@@ -2046,7 +2050,7 @@ namespace SecondFace.Game.Fighting
                 f.DownFrom = Mathf.Max(0f, e + drawn.y - a.y);
                 was = false;
             }
-            if (!pin || (down < 0.5f && !f.Stepping && !f.Carry)) { f.Pinned = false; f.Stepping = false; f.Carry = false; f.Hurry = false; f.Down = false; }
+            if (!pin || (down < 0.5f && !f.Stepping && !f.Carry)) { f.Wide = Vector3.zero; f.Pinned = false; f.Stepping = false; f.Carry = false; f.Hurry = false; f.Down = false; }
             // (N1 b, ruled 2026-12-04) a pin is set where the foot is as it plants (drawn: the clip's foot, less what is left of a release's ease;
             // the clip's own on the first frame drawn after a cull) and held there at once (its weight below)
             // (item 1) where it was drawn the frame before when known (the standing plant's place as the stance takes the feet over, or what is
@@ -2058,7 +2062,7 @@ namespace SecondFace.Game.Fighting
             if (Jumped(f, a)) { f.Pin = Flat(a); f.Stepping = false; f.Carry = false; f.Hurry = false; f.Down = false; f.HaveAt = false; }
             if (f.Pinned && !f.Stepping && !f.Carry)
             {
-                var drift = Flat(a) - f.Pin;
+                var drift = Flat(a) + f.Wide - f.Pin;
                 var far = drift.magnitude;
                 var reach = StepReach * k;
                 // (K1 b (1)) never both feet off the ground: a foot past its reach while the other steps hurries that step down, and steps
@@ -2350,7 +2354,7 @@ namespace SecondFace.Game.Fighting
             return 0f;
         }
 
-        private static void Step(ref Foot f, Vector3 to, Vector3 ballOff, bool fixedTo = false) { f.Stepping = true; f.From = f.Pin; f.T = 0f; f.TU = 0f; f.Hurry = false; f.HeelFirst = HeelFirst(f.Pin, to, ballOff); f.HaveTo = fixedTo; f.To = to; }
+        private static void Step(ref Foot f, Vector3 to, Vector3 ballOff, bool fixedTo = false) { f.Wide = Vector3.zero; f.Stepping = true; f.From = f.Pin; f.T = 0f; f.TU = 0f; f.Hurry = false; f.HeelFirst = HeelFirst(f.Pin, to, ballOff); f.HaveTo = fixedTo; f.To = to; }
 
         /// <summary>
         /// (R3, ruled 2026-12-19) A step's (or a carry's) shape: the heel and the ball of the sole each on its own arc (<see cref="StepLift"/>
@@ -2688,8 +2692,19 @@ namespace SecondFace.Game.Fighting
             // floor in a quarter of a second, its heel sweeping at 50-60 cm/s, before it stepped. It stays as it stands, and turns in the air with its step
             if (PickThrown && Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var was) && CombatMotion.State(was)?.Gate == "throw") { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             var liftL = dL > hold && leftFirst; var liftR = dR > hold && !liftL;
+            // (O, feet pick 12) a throw leaves her feet one behind the other, 11-16 cm apart across the body; the first foot's own place in the stance to come is 15-20 cm from the
+            // one that still stands, and she stood so narrow until the other had stepped too. Someone catching their balance sets the first foot down wide
+            var wide = Vector3.zero;
+            if (PickWide && (liftL || liftR) && Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var leaves) && CombatMotion.State(leaves)?.Gate == "throw")
+            {
+                var ax = Flat(root.right).normalized;
+                var lack = Mathf.Min(WideLeast, Vector3.Dot(toR - toL, ax)) - (liftL ? Vector3.Dot(_fr.Pin - toL, ax) : Vector3.Dot(toR - _fl.Pin, ax));
+                if (lack > 0f) wide = ax * (Mathf.Min(lack, WideMost) * (liftL ? -1f : 1f));
+                toL += liftL ? wide : Vector3.zero; toR += liftR ? wide : Vector3.zero;
+            }
             if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime), BallOff(_footL, _ballL));
             if (liftR) Carry(ref _fr, toR, Now + Mathf.Max(left, StepTime), BallOff(_footR, _ballR));
+            if (liftL) _fl.Wide = wide; else if (liftR) _fr.Wide = wide;
         }
 
         /// <summary>Whether a clip's own record keeps a foot down from now for <paramref name="secs"/> seconds (<see cref="DownOver"/>; a clip with
@@ -2724,7 +2739,7 @@ namespace SecondFace.Game.Fighting
 
         private void Carry(ref Foot f, Vector3 to, float t1, Vector3 ballOff)
         {
-            f.Carry = true; f.Stepping = true; f.Hurry = false; f.From = f.Pin; f.CarryTo = to; f.CarryT0 = Now; f.CarryT1 = t1;
+            f.Wide = Vector3.zero; f.Carry = true; f.Stepping = true; f.Hurry = false; f.From = f.Pin; f.CarryTo = to; f.CarryT0 = Now; f.CarryT1 = t1;
             f.HeelFirst = HeelFirst(f.Pin, to, ballOff);   // (R3)
         }
 

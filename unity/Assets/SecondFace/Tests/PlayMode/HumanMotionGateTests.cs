@@ -942,6 +942,42 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen3() => FeetNine(this, true, 3, 4);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(HerCutSetup))] public IEnumerator FeetNineMen4() => FeetNine(this, true, 4, 4);
 
+        // ---------------------------------------------------------------- TEMP feet pick 12 (2026-12-26, branch wip/pick-feet12; never to land)
+        // the fight alone, every weapon. N: feet pick 9's; NO: with it the first foot out of a throw lands wide (Fighter.PickWide). Rules: docs/qa/picks/feet12.txt
+        private static void FeetTwelveArm(string arm) { Fighter.PickThrown = arm[0] == 'N'; Fighter.PickWide = arm == "NO"; }
+        private static IEnumerator FeetTwelve(HumanMotionGateTests on, bool men, int part, int parts)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null && RbPeople.Of(e.Id) is { } who && who.Male == men).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % parts == part - 1).ToArray();
+            var all = 0;
+            for (int at = 0, k = 0; at < ids.Length; at += 10, k++)
+            foreach (var arm in new[] { "N", "NO" })
+            {
+                var these = ids.Skip(at).Take(10).ToArray(); var measured = new int[1]; var failed = new List<string>();
+                FeetTwelveArm(arm); FightAlone = true;
+                var inner = Fixed(on.Gate(these, $"motion_gate_feet12_{(men ? "m" : "w")}{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = false; FeetTwelveArm("A"); }
+                all += measured[0];
+                Debug.Log($"TEMP feet pick 12: {(men ? "men" : "women")} {part}.{k}, arm {arm}: {these.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 12: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwelveWomen1() => FeetTwelve(this, false, 1, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwelveWomen2() => FeetTwelve(this, false, 2, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwelveMen1() => FeetTwelve(this, true, 1, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwelveMen2() => FeetTwelve(this, true, 2, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwelveMen3() => FeetTwelve(this, true, 3, 3);
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator FeetTwelveSeen() => Fixed(Seen("feet12", new[] { "A", "N", "NO" }.Select(m => (m, (System.Action)(() => FeetTwelveArm(m)))).ToArray(),
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("throw", "Business_Female_02", null, 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_12", "w_pistol9", 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_01", "w_sledge", 6f, (v, r) => Thrown(v)) }));
+
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
         /// seen_&lt;pick&gt;_&lt;scene&gt;_&lt;person&gt;_&lt;arm&gt;_&lt;frame&gt;. Nothing is judged by it. THE GATE IS RED: no picture of it is a pass.</summary>
