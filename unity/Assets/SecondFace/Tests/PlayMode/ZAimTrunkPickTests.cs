@@ -452,7 +452,7 @@ namespace SecondFace.Tests
             IEnumerator Then(System.Action act, float t) { act(); for (var n = Frames(t); n > 0; n--) yield return null; }
             foreach (var hit in new[] { true, false })
             {
-                if (!hit && _who != "A" && !Has(_who, 't')) yield break;   // (the dodge: today against the turn)
+                if (!hit && !_slipToo && _who != "A" && !Has(_who, 't')) yield break;   // (the dodge: today against the turn; pick 14's rule 2: every arm)
                 foreach (var s in people) { s.View.Unit.Watch = new Watch(); s.View.OnHold(Watch.Overwatch); runner.StartCoroutine(s.View.OnAim(s.View.Body.position + Ahead)); }
                 for (var n = Frames(2.4f); n > 0; n--) yield return null;
                 yield return Stage(people, runner, "pick11:held", 0.1f, null);
@@ -768,6 +768,25 @@ namespace SecondFace.Tests
         [UnityTest, Order(46), Timeout(16200000)] public IEnumerator Fourteen_6() => Tens("fourteen_", 6, ByDepth);
         [UnityTest, Order(47), Timeout(16200000)] public IEnumerator Fourteen_7() => Tens("fourteen_", 7, ByDepth);
         [UnityTest, Order(48), Timeout(16200000)] public IEnumerator Fourteen_8() => Tens("fourteen_", 8, ByDepth);
+        // (pick 14's rule 2: the slip out of the aim, which the ten parts above leave out for every arm without the turn; the two ways out of the aim alone, everybody, in two halves)
+        private static bool _slipToo;
+        private static IEnumerator Slips(int from, int to)
+        {
+#if UNITY_EDITOR
+            _slipToo = true;
+            for (var t = from; t <= to; t++)
+            {
+                var ten = t;
+                yield return Cast(() => new Job { Name = "slip14_" + ten, Whole = true, From = (ten - 1) * 10, To = ten * 10, Arms = System.Array.Empty<string>(),
+                    More = new (string, string[], System.Func<List<One>, Runner, CombatFx, IEnumerator>)[] { ("from the aim", ByDepth, FromAim) } });
+            }
+            _slipToo = false;
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Order(49), Timeout(16200000)] public IEnumerator FourteenSlip_1() => Slips(1, 4);
+        [UnityTest, Order(50), Timeout(16200000)] public IEnumerator FourteenSlip_2() => Slips(5, 8);
         [UnityTest, Order(39), Timeout(5400000)] public IEnumerator TheFightsFeetThirteen() => TheFeet("feet_thirteen", "A", "PS", "PSTR", "A2");
         [UnityTest, Order(1), Timeout(16200000)] public IEnumerator EveryArm_1() => EveryArm(1);
         [UnityTest, Order(2), Timeout(16200000)] public IEnumerator EveryArm_2() => EveryArm(2);

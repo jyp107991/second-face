@@ -12,3 +12,8 @@ PSV takes w's place in batch 3 if all three hold:
  3. The grip: Female_Adult_01's off hand goes no more than 0.3 cm further than with PS, with either weapon.
 Else w stays as it is, and the off hand's 5.8 cm (0.1 s, one weapon) is a debt with its cause known.
 The 2.1-2.2 cm that every arm has is the raise's own (the gun swings to the target ahead of her shoulder) and is not judged here.
+
+Read 2026-12-26 10:10Z. Rule 1 HOLDS over the 79 (24,968 cells an arm: PSW and PSV each close the same 6 of PS's 334, throw:rifle C1 5 and hit:rifle_from_aim C1 1, and open none).
+Rule 3 HOLDS (TheGripThirteen: the bolt rifle PS 2.01, PSW 2.04, PSV 2.05 cm; the carbine 1.51, 1.55, 1.56. The 5.8 cm that prompted this pick did not come back with PSW either: what
+moved it that once is not known). Rule 2 was NOT READ: the parts play the slip out of the aim for today's arm and the arms with the ready's turn only (pick 13's list), so none of the
+three arms here had it. FourteenSlip_1 and _2 play it for all three, the rule as it was registered; PSV goes in when it holds.
