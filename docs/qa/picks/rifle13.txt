@@ -32,7 +32,7 @@ a fail, read against A of its own job.
  Told with it, whatever comes: the feet test's lines of PSTR (pick 12: a woman's long gun 5.9 -> 7.6 % of planted frames over 10 cm/s,
  a man's 7.9 -> 6.9); how fast the shoulders turn going down into the crouch and into the throw (rS), PST against A.
 
-AMENDMENT 1, 2026-12-26 05:13Z, before the launch (nothing of pick 13 has run; pick 12's job 1 read since: S 73 closed, 0 opened; UN 48, 0)
+AMENDMENT 1, 2026-12-26 05:11Z, before the launch (nothing of pick 13 has run; pick 12's job 1 read since: S 73 closed, 0 opened; UN 48, 0)
 The first whole-cast check of the measure batch found a woman's elbow in her side for 2-4 frames as she takes the long gun back after a
 throw (weight of the hold 0.11-0.44): the way between two poses, each clear, is not itself clear (docs/COMBAT_ROOT_CAUSE.md 27 on
 wip/joined). Its mend, w: until the hand is on its grip, a held arm no plane clears gives way as any other arm does
