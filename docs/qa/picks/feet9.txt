@@ -54,3 +54,10 @@ CN, the women: people 25, cells 12024, failing 356 -> 312, closes 63 {'F4': 56, 
   4. after_throw F3w closed 0 of 50: FAILS
 C IS OUT (rules 5 and 6), and with it CN. Why C closed F3w and CN did not: leaving the throw at key 78 sets her feet further apart from the start (p2 of the width 22.6 cm against 20.5), but the standing foot is turned on the floor by it (F4), and N,
 which stops that turn, leaves the width between the two feet's steps at 18 cm (pistol, club; the limit is 21.2). What is left of F3w after a throw is some ten frames between one foot's landing and the other's passing, on the women.
+
+EVERYBODY READ, all 79, on 2026-12-26 20:32Z (the men's runs 51996705340, 51996909672, 51997105156, 51994231446):
+N, everybody: people 79, cells 38263, failing 794 -> 739, closes 56 {'F4': 56}, opens 1 (cap_Military_Male_05n combat:rise:unarmed C1 0 -> 3.91; no foot in it: the arm in the getting up is get-up pick 4's)
+  1. after_throw F4 closed 56 of 56: holds
+  2. feet and knees: 56 closed, 0 opened: holds
+  3. others opened 1: holds
+Its pictures: feet pick 12's (run 51998057183), where N is the arm to compare with: the standing foot stays as it stands and turns with its step. N GOES INTO BATCH 4.
