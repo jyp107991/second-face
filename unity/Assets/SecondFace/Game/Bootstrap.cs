@@ -710,6 +710,8 @@ namespace SecondFace.Game
             _hudState.Quest = page?.Title;
             var next = SecondFace.Core.World.Notebook.Next(page);
             _hudState.Objective = next?.Text;
+            _hudState.Waits = Wayfinder.Waits(Walkabout, next?.At) is { } rest
+                ? Strings.Get(rest.Asleep ? "hud.asleep" : "hud.away", $"{(int)rest.Until:00}:{(int)System.Math.Round(rest.Until * 60 % 60):00}") : null;
             var aim = Wayfinder.Place(Walkabout, next?.At);
             _hudState.Where = aim == null || aim == g.LocationId ? null : PlaceName(aim);
             _hudState.Bearing = Wayfinder.Bearing(Walkabout, next?.At);

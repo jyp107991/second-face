@@ -1,4 +1,6 @@
+using SecondFace.Core.Npc;
 using SecondFace.Core.Quest;
+using SecondFace.Core.Scene;
 using SecondFace.Core.World;
 using SecondFace.Game.World;
 using UnityEngine;
@@ -36,11 +38,31 @@ namespace SecondFace.Game.Play
             {
                 var p = at.Npc != null ? w.People?.Of(at.Npc) : null;
                 if (p != null && !p.Inside && p.gameObject.activeInHierarchy) to = WorldOrigin.ToWorld(p.transform.position);
+                // (too far off to be drawn, or gone in to bed: where their day has them, their own door by night. The needle went out at
+                // nightfall for whoever slept, and a newcomer tried everybody else for a quarter of an hour, played 2026-12-26)
+                else if (at.Npc != null && Kept(w, at.Npc, out var r, out var e) && e?.Activity != "away" && w.People.Town(id) is { } folk)
+                    to = WorldOrigin.ToWorld(folk.Where(r.Map, r.Post, e));
                 else if (at.Thing != null && w.Thing(at.Map, at.Thing) is { } thing) to = WorldOrigin.ToWorld(thing.transform.position);
                 else return null;
             }
             float x = to.x - from.x, z = to.z - from.z;
             return x * x + z * z < 4f ? null : Mathf.Repeat(Mathf.Atan2(x, z) * Mathf.Rad2Deg, 360f);
+        }
+
+        /// <summary>Someone of the standing places and what their day has them at now (false: nobody by that id).</summary>
+        private static bool Kept(Walkabout w, string npc, out Resident r, out ScheduleEntry e)
+        {
+            r = w.People != null ? w.People.Resident(npc) : null;
+            e = r != null ? Routine.Now(r.Placement, r.Def, w.People.Clock != null ? w.People.Clock.Hour : 12.0) : null;
+            return r != null;
+        }
+
+        /// <summary>Until when the person an objective is met with is out of sight, and whether asleep (null: they are about, are not in the place
+        /// the player is in, or it is not a person).</summary>
+        public static (double Until, bool Asleep)? Waits(Walkabout w, ObjectivePlace at)
+        {
+            if (at?.Npc == null || Place(w, at) is not { } id || id != w.Game.LocationId || !Kept(w, at.Npc, out var r, out var e) || !Routine.Hidden(e)) return null;
+            return Routine.Back(r.Placement, r.Def, w.People.Clock != null ? w.People.Clock.Hour : 12.0) is { } until ? (until, e.Activity == "sleep") : null;
         }
 
         /// <summary>How near the player's own mark is reached, metres: it has done its work and goes.</summary>

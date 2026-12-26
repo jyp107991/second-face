@@ -37,6 +37,16 @@ namespace SecondFace.Core.Npc
         /// <summary>Out of sight: away from the place, or asleep (gone in to bed once at home).</summary>
         public static bool Hidden(ScheduleEntry e) => e != null && (e.Activity == "away" || e.Activity == "sleep");
 
+        /// <summary>When someone out of sight now is about again (an hour of the day; null: they are about now, or never on such a day).</summary>
+        public static double? Back(NpcPlacement placement, NpcDef def, double hour)
+        {
+            hour %= 24;
+            if (!Hidden(Now(placement, def, hour)) || Of(placement, def) is not { } day) return null;
+            // (the hours at which anything of theirs begins or ends, from now on round the clock)
+            return day.SelectMany(e => new[] { e.From % 24, e.To % 24 }).Where(h => !Hidden(Now(placement, def, h)))
+                .OrderBy(h => (h - hour + 24) % 24).Select(h => (double?)h).FirstOrDefault();
+        }
+
         /// <summary>A person's sex from their look: a beard says a man; else the frame (broad a man, narrow a woman, as the
         /// web game's figures had it).</summary>
         public static bool Male(LookDef look)

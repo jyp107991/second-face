@@ -4643,6 +4643,18 @@ MonoBehaviour:
     m_Localized: "Keep tracking this"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358664
+    m_Localized: "{0} ({1})"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358665
+    m_Localized: "asleep until {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358666
+    m_Localized: "away until {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

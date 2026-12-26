@@ -125,6 +125,9 @@ hud.pack	Pack
 hud.you	You
 hud.quiet	Nothing pressing. Walk, ask, look.
 hud.quest_where	{0} · {1}
+hud.waits	{0} ({1})
+hud.asleep	asleep until {0}
+hud.away	away until {0}
 hud.place_more	Tap for more
 hud.when	Day {0} · {1}
 verb.talk	Talk
