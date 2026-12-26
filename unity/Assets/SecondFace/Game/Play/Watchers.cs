@@ -130,7 +130,7 @@ namespace SecondFace.Game.Play
                 _lampsAt = Time.unscaledTime + LampsEvery;
                 _lamps.Clear();
                 foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None))
-                    if (l.type == LightType.Point || l.type == LightType.Spot) _lamps.Add(l);
+                    if ((l.type == LightType.Point || l.type == LightType.Spot) && !World.NearLight.Is(l)) _lamps.Add(l);   // (that one is for the player's eye)
             }
             var lamps = 0.0;
             foreach (var l in _lamps)

@@ -363,17 +363,17 @@ namespace SecondFace.Tests
                 for (var k = 0; k < walk.Columns * walk.Rows; k += 3)
                 {
                     if (walk.What(k) >= PlaceReach.Wall) continue; var (x, z) = walk.Middle(k); if (!reach.TryGetValue(((int)Math.Floor(x / 4), (int)Math.Floor(z / 4)), out var near)) continue;
-                    // (in its strongest colour, which goes first)
-                    for (var c = 0; c < 3; c++)
+                    // (by its strongest colour, which is what levels off)
                     {
-                        float By(int i) { var p = all[i].P; var t = PlaceDress.Linear(p.Tint); return PlaceDress.LitBy(p.R, p.A, p.X - x, p.Y, p.Z - z) * (c == 0 ? t.R : c == 1 ? t.G : t.B); }
-                        float laid = 1, added = 1;
+                        Rgb By(int i) { var p = all[i].P; return PlaceDress.Linear(p.Tint) * PlaceDress.LitBy(p.R, p.A, p.X - x, p.Y, p.Z - z); }
+                        float Most(Rgb l) => Math.Max(l.R, Math.Max(l.G, l.B));
+                        var one = new Rgb(1, 1, 1); Rgb laid = one, added = one;
                         foreach (var i in near)
                         {
-                            var s = By(i); added += s; if (all[i].Given) { laid *= 1 + s; continue; }
-                            var were = 1f; foreach (var o in known[i]) if (o >= 0) were += By(o); laid *= PlaceDress.Together(were + s) / PlaceDress.Together(were);
+                            var s = By(i); added += s; if (all[i].Given) { laid *= one + s; continue; }
+                            var were = one; foreach (var o in known[i]) if (o >= 0) were += By(o); laid = PlaceDress.Laid(laid, were, were + s);
                         }
-                        if (laid > 2) lit++; if (added > 2) sum++; if (laid > most) { most = laid; at = (x, z); }
+                        if (Most(laid) > 2) lit++; if (Most(added) > 2) sum++; if (Most(laid) > most) { most = Most(laid); at = (x, z); }
                     }
                 }
                 says.Add($"{id}: {all.Length} lamps, the brightest {most:0.0} times the moon");

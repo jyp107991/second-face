@@ -390,8 +390,17 @@ namespace SecondFace.Game.UI
                 Act(who, "create.person_next", () => { PickPerson(1); MakeFigure(); Refresh(); }, name: "person-next");
             }
             var actions = Row();
-            if (!Rb) Act(actions, "create.another_face", () => { Creation.NewFace(_m.Rng, Creation.Look.Face); Restyle(); Refresh(); });
-            Act(actions, "create.even_face", () => { Creation.Look.Face = new Dictionary<string, float>(); Restyle(); Refresh(); }, quiet: true);
+            Act(actions, "create.another_face", () =>
+            {
+                // (one of the library's: other proportions on the photographed face, as real people of theirs differ; the library has one or two
+                // women of some peoples, V79)
+                var p = Rb ? RbPeople.Of(Creation.Look.Rb) : null;
+                if (p != null) Creation.Look.Face = RocketboxSculpt.Another(p.Id, p.Male, p.People, p.Age, _m.Rng, Creation.Look.Face);
+                else Creation.NewFace(_m.Rng, Creation.Look.Face);
+                Restyle();
+                Refresh();
+            }, name: "another-face");
+            Act(actions, Rb ? "create.own_face" : "create.even_face", () => { Creation.Look.Face = new Dictionary<string, float>(); Restyle(); Refresh(); }, quiet: true);
             var groups = Row("sf-creation__chips");
             foreach (var g in Sculpt.Groups)
             {

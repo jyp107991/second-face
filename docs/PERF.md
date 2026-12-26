@@ -77,8 +77,20 @@ Views over the budget: draws 27, lights 16.
   them by 1 MB and keeps four such packs of each unpacked (Player settings, shader variant loading); what that saves is to be read on the next
   run. Of the meshes about 270 MB are the 79 people's bodies, all in memory from the start because the catalogue names them directly: to be
   loaded as they are met (a gate-hashed file: with a later batch).
+- The same on Vulkan (Android 16, the emulator's software driver, 2026-12-26): 3,037 MB of textures for the 1,298 that are 335 MB on OpenGL ES. One
+  picture of 1024 px, 0.6 MB as ASTC 6x6, is told as 5.9: what it takes unpacked (5.3) and its packed copy together, and the shared slices as
+  35.9 against 3.6. So the engine unpacks them there, though the driver lists ASTC (`vkjson.txt`); why is not known. Phones' own chips read ASTC, so
+  335 MB is what is expected of one, but Vulkan is what a phone runs: this line is to be read on the first real phone.
 - The measuring tour round the whole country (`-tour-everywhere`, the emulated phone alone) writes tour.csv: every place by day and by night
   with its people, the memory at each, and Shale's before and after.
+- Its first whole round (2026-12-26, the app of 987bac43, 91 places twice each, no crash on either phone): PSS (Vulkan) 1,233 MB before it, 1,763 after,
+  the last quarter of an hour within 25 MB, so it settles. Shale at the end held 209 MB more than at the start by Unity's own count on Vulkan and 180 on
+  OpenGL ES (graphics 253 and 134 of it). What is kept by design: every kind of prop once met with the pool of its copies (`ScatterSpawner`), the people's
+  skin and soles (`BodySkin`, `SoleSkin`), the portraits. Not told apart yet: `DebugOverlay.Weigh` before and after would.
+- Draws on that round, with the people: the middle view 103 (Vulkan, Mid) and 99 (OpenGL ES, Low); 41 of 184 looks over 150 on one of the two phones, 14 on
+  both, the most 277. The same places without people are 137 at the most (`PlacesPlayTests`). The round's number was the mean of three to twenty frames after
+  the hour had jumped, when the sky's cube is made anew (some ninety little calls a frame for a few frames), so it says too much; the tour now writes the
+  least of a look's frames and how many people were in it (`draws_least`, `people`). To be read on the next round before anything is thinned.
 
 ## Starts
 Seventy-five starts from the app's scene to a walk begun (`StartsTests`, 2026-12-22, a server without a graphics card): none stood still.

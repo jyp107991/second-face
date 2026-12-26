@@ -15,8 +15,6 @@ namespace SecondFace.Core.Npc
         /// <summary>A change smaller than this (mm per unit) does not hold a slider back (measuring noise).</summary>
         public const double Negligible = 0.4;
 
-
-
         public static bool Knows(string head) => head != null && RocketboxSculptData.Room.ContainsKey(head);
 
         public static bool Calibrated(string slider) => slider != null && RocketboxSculptData.Effect.ContainsKey(slider);
@@ -110,6 +108,58 @@ namespace SecondFace.Core.Npc
                 foreach (var kv in scale) v[kv.Key] = (float)(v[kv.Key] * kv.Value);
             }
             return v;
+        }
+
+        /// <summary>The share of real people's difference another face takes (<see cref="Another"/>): with it the features spread about half as
+        /// far as two people of the library lie apart, all that one photograph carries.</summary>
+        public const double RealShare = 0.8;
+
+        /// <summary>How far another face lies from the head's own and from the last, at the least (<see cref="Apart"/>).</summary>
+        public const double Told = 0.45;
+
+        /// <summary>
+        /// Another face on a head: the difference between real people of theirs, their sex and years (three faces blended,
+        /// <see cref="RealFaces.Pick"/>), never features thrown each on its own (owner, pass 9), a share of it laid on the photographed face through
+        /// the calibrated sliders and held inside that head's room. Told from the head's own face and from the last: drawn again until it is, and
+        /// the furthest kept where the room is too small for that. For the peoples the library has one or two women of (V79).
+        /// </summary>
+        public static Dictionary<string, float> Another(string head, bool male, string people, double age, Rng rng, IReadOnlyDictionary<string, float> last = null)
+        {
+            var best = new Dictionary<string, float>();
+            var middle = RealFaces.Mean(RealFaces.Pool(male, people, age)).V;
+            var own = new Dictionary<string, float>();
+            var far = -1.0;
+            for (var tries = 0; tries < 24 && far < Told; tries++)
+            {
+                var real = RealFaces.Pick(rng, male, people, age);
+                if (real == null) break;
+                var blend = RealFaces.Values(real, middle, 1);
+                var v = new Dictionary<string, float>();
+                foreach (var s in RocketboxSculptData.Sliders)
+                {
+                    var k = Array.IndexOf(FacesData.Sliders, s);
+                    if (k >= 0 && Array.IndexOf(FacesData.Set, s) >= 0) v[s] = (float)(RealShare * (blend[k] - middle[k]));
+                }
+                v = Clamp(head, v);
+                var d = Math.Min(Apart(head, v, own), last == null ? double.MaxValue : Apart(head, v, last));
+                if (d > far) { far = d; best = v; }
+            }
+            return best;
+        }
+
+        /// <summary>How far apart two faces of one head are: over its features, the root of the mean squared difference in quarters of the
+        /// library's spread (two women of the library: 1.7 at the middle, 1.0 for the likest twentieth).</summary>
+        public static double Apart(string head, IReadOnlyDictionary<string, float> a, IReadOnlyDictionary<string, float> b)
+        {
+            var (x, y) = (Change(a), Change(b));
+            var room = Knows(head) ? RocketboxSculptData.Room[head] : default;
+            double sum = 0;
+            for (var f = 0; f < x.Length; f++)
+            {
+                var quarter = room.Below != null ? Math.Max(room.Above[f] - room.Below[f], 0.1) / 4 : 2.0;
+                sum += (x[f] - y[f]) * (x[f] - y[f]) / (quarter * quarter);
+            }
+            return Math.Sqrt(sum / x.Length);
         }
 
         private static double Contribution(string slider, float value, int feature)

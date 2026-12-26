@@ -26,7 +26,7 @@ Shader "SecondFace/Dress Light"
             Cull Front
 
             HLSLPROGRAM
-            #pragma target 3.0
+            #pragma target 3.5   // (eleven things handed from corner to pixel: 3.0 promises ten)
             #pragma vertex Vert
             #pragma fragment Frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -35,7 +35,11 @@ Shader "SecondFace/Dress Light"
 
             float _SF_Night;
             #define NAMED 128   // (Core PlaceDress.Named)
-            float4 _SF_LampAt[NAMED], _SF_LampTint[NAMED];   // (the lamps this cell's know of: middle and reach in the place, light and strength)
+            // (the lamps this cell's know of: middle and reach in the place, light and strength. In a block of their own: loose, their 256 numbers of four are
+            // all that OpenGL ES 3 promises a vertex program, and a phone that gives no more would not draw one lamp)
+            CBUFFER_START(SF_Lamps)
+                float4 _SF_LampAt[NAMED], _SF_LampTint[NAMED];
+            CBUFFER_END
             float4 _SF_LampWhite;   // (what takes the night's own blue out of the ground a lamp lights: SkyController; none given, none taken)
             CBUFFER_START(UnityPerMaterial)
                 float _Gain;
@@ -62,7 +66,8 @@ Shader "SecondFace/Dress Light"
             }
 
             // (so many times the ground's own light, laid together: Core PlaceDress.Together)
-            half3 Together(half3 t) { return t <= 7.0h ? t : 12.0h - 5.0h * exp(-(t - 7.0h) * 0.2h); }
+            // (by its strongest colour, and it keeps its colour: each by itself, a warm lamp went yellow and then white towards its middle)
+            half3 Together(half3 t) { half m = max(t.r, max(t.g, t.b)); return m <= 7.0h ? t : t * ((12.0h - 5.0h * exp(-(m - 7.0h) * 0.2h)) / m); }
 
             Varyings Vert(Attributes v)
             {

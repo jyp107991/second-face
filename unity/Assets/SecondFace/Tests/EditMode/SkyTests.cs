@@ -82,6 +82,8 @@ namespace SecondFace.Tests
             Assert.That(noon.EyeLight, Is.EqualTo(noon.LightIntensity).Within(1e-4f)); Assert.That(noon.EyeSky, Is.EqualTo(noon.AmbientSky.Luma).Within(0.01f), "by day they are one");
         }
 
+        private static Rgb Linear(float r, float g, float b) => Sky.Linear(new Rgb(r, g, b));
+
         /// <summary>What a phone shows of a linear colour, 0 to 255 a channel: the game's look (LookBuild: exposure +0.25, contrast 12 about mid grey in
         /// LogC, saturation 10) and the ACES curve URP draws on Vulkan. Dark tones fall by half in it and the darkest go to
         /// nothing: a night set by the picture without it, as all were before, was nearly black on a phone.</summary>
@@ -139,6 +141,25 @@ namespace SecondFace.Tests
             }
             var night = Phone(Sky.At(0, WeatherKind.Clear).AmbientSky, 0.25, 0.22, 0.18);
             Assert.That(night.b, Is.GreaterThan(night.r * 1.3), "the night is blue");
+        }
+
+        /// <summary>A ruin's black boards are found one's way over at night: round the player the near light gives as much again as the moon does. By day
+        /// there is none of it, and a lamp puts it out (the lamps are laid over the picture and would brighten it with everything else).</summary>
+        [Test]
+        public void DarkGroundReadsRoundThePlayerAtNight()
+        {
+            double Luma((double r, double g, double b) c) => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+            foreach (var w in Weather.Kinds)
+            {
+                var l = Sky.At(0, w); var wanted = Sky.NearWanted(l); Assert.That(wanted, Is.GreaterThan(0.9f), $"{w}, midnight");
+                var near = Linear(0.90f, 0.93f, 1f) * (Sky.MoonLit * Sky.NearAdds * wanted);
+                var without = Luma(Phone(l.AmbientSky + l.LightColour * (l.LightIntensity * l.LightY), 0.10, 0.085, 0.07));
+                var with = Luma(Phone(l.AmbientSky + l.LightColour * (l.LightIntensity * l.LightY) + near, 0.10, 0.085, 0.07));
+                TestContext.WriteLine($"{w}: black boards at midnight {without:0} without it, {with:0} with it");
+                Assert.That(with, Is.GreaterThanOrEqualTo(40), $"{w}, black boards at midnight"); Assert.That(with, Is.LessThan(75), $"{w}: still a night");
+                Assert.That(Sky.NearWanted(Sky.At(12, w)), Is.Zero, $"{w}, noon");
+            }
+            Assert.That(PlaceDress.Lamplit(6f, 1f, 0f, 0f), Is.EqualTo(1f), "under a lamp"); Assert.That(PlaceDress.Lamplit(6f, 1f, 14f, 0f), Is.Zero, "well away from it");
         }
 
         [Test]

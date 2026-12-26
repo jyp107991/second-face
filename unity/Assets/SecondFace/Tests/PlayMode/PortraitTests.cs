@@ -2,8 +2,10 @@ using System.Collections;
 using System.Linq;
 using NUnit.Framework;
 using SecondFace.Core.Combat;
+using SecondFace.Core.Content;
 using SecondFace.Game;
 using SecondFace.Game.People;
+using SecondFace.Game.Play;
 using UnityEngine;
 using UnityEngine.TestTools;
 
@@ -74,6 +76,30 @@ namespace SecondFace.Tests
             sheet.Apply();
             System.IO.File.WriteAllBytes(System.IO.Path.Combine(ScreenshotTests.OutDir(), "portraits_knock.png"), sheet.EncodeToPNG());
             Assert.That(bad, Is.Empty, "portraits that miss the face:\n" + string.Join("\n", bad));
+        }
+
+        /// <summary>A named person put away and brought again is spoken to before they are dressed: their page shows them as last seen, not the letter
+        /// of their name (two talks of the first hour, 2026-12-26).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator APersonBroughtAgainIsShownAsLastSeen()
+        {
+            Bootstrap boot = null;
+            yield return KnockTests.NewGame(b => boot = b);
+            yield return Wait(2f);
+            var walk = boot.Walkabout;
+            var who = walk.People.StandingPeople.First(p => p.Def != null && Registry.Npcs.ContainsKey(p.Def.Id) && p.GetComponentInChildren<Animator>() != null);
+            var id = who.Id;
+            var rt = FacePictures.Of(who.gameObject);
+            for (var from = Time.frameCount; !Portraits.Ready(rt) && Time.frameCount - from < 5;) yield return null;
+            Assert.That(Portraits.Ready(rt), Is.True, "their picture is drawn");
+            walk.People.Begin(walk.Game);
+            yield return null;
+            Townsperson again = null;
+            for (var t = Time.realtimeSinceStartup; again == null && Time.realtimeSinceStartup - t < 30f; again = walk.People.Of(id)) yield return null;
+            Assert.That(again, Is.Not.Null.And.Not.SameAs(who), "brought again");
+            var last = FacePictures.Last(again.gameObject);
+            Assert.That(last, Is.Not.Null, "as they were last seen");
+            Assert.That(last.width, Is.EqualTo(Portraits.Size));
         }
 
         /// <summary>A hand held over the brow, or a head bowed, does not lead the portrait off the face (the first hour's townspeople,

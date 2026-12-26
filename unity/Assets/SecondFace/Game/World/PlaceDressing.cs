@@ -72,6 +72,24 @@ namespace SecondFace.Game.World
         public int Cells { get; private set; }
         public int Triangles { get; private set; }
 
+        private static readonly List<PlaceDressing> Standing = new();
+        private void OnEnable() => Standing.Add(this);
+        private void OnDisable() => Standing.Remove(this);
+
+        /// <summary>How far the lamps that burn about a spot light it, 0 to 1 (Core <see cref="PlaceDress.Beside"/>).</summary>
+        public static float Lamplight(Vector3 at)
+        {
+            var most = 0f;
+            foreach (var d in Standing)
+            {
+                if (d == null || !d._shown || d._lamps == null) continue;
+                var p = d.transform.InverseTransformPoint(at);
+                foreach (var l in d._lamps)
+                    if (Mathf.Abs(l.P.Y - p.y) < 8f) most = Mathf.Max(most, PlaceDress.Lamplit(l.P.R, l.P.A, l.P.X - p.x, l.P.Z - p.z));
+            }
+            return most;
+        }
+
         private void Awake()
         {
             _interiors = GetComponentInParent<PlaceInteriors>(true);

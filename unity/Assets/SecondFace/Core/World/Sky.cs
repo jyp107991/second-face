@@ -131,6 +131,15 @@ namespace SecondFace.Core.World
         /// <summary>How bright the moon and the night's sky leave flat open ground (linear): what the lamps' light is measured against.</summary>
         public const float MoonLit = 0.5f;
 
+        /// <summary>How much light the near light (Game NearLight: what is seen round the player on a dark night) lays on the ground at its foot, in
+        /// times <see cref="MoonLit"/>.</summary>
+        public const float NearAdds = 1f;
+
+        /// <summary>How much of the near light is wanted under a look: all of it up to a moonlit night's light on flat ground, none from 1.8
+        /// times that: by day, in a storm's noon too, at dusk while the sun gives anything, in a room that is lit.</summary>
+        public static float NearWanted(SkyLook l) =>
+            Math.Clamp((1.8f * MoonLit - (l.AmbientSky + l.LightColour * (l.LightIntensity * l.LightY)).Luma) / (0.8f * MoonLit), 0f, 1f);
+
         /// <summary>Under the ground, at any hour and in any weather: a little light down the shafts, the rest from the lamps that
         /// burn there (the night's: the city's windows and signs are lit). <paramref name="lit"/> 0..1: how well lit the rooms are,
         /// a shelter's or a mine's at 0, a clinic's at 1.</summary>
