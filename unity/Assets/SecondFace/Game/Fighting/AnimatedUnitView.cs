@@ -65,6 +65,10 @@ namespace SecondFace.Game.Fighting
         /// <summary>(S1, guards 4 and 5) Turns and walks that waited for their body at their start, the frames they waited, the longest, those
         /// that went on at the bound (a failure, 0 expected); (S4) end turns cancelled by a chained move.</summary>
         public static int TurnWaits, TurnWaitFrames, WalkWaits, WalkWaitFrames, WaitMaxFrames, UnboundAtBound, EndTurnsCancelled;
+        /// <summary>The longest a walk or a turn waits for her to be up again after a blow (s). At the fight's normal pace the wait is 0.36 s at
+        /// most; at twice the pace, or with the other side's turns skipped, the order comes sooner and the bound is met with up to a quarter of the
+        /// way back still to go.</summary>
+        public const float BackWait = 0.4f;
         /// <summary>The logical facing of the action the stage presents next (Core's BattleHit/ThrowResult .Facing): its turn goes there.</summary>
         public void FaceNext(double facing) => _next = facing;
         /// <summary>The logical facing the walk under way ends on (Core's MoveOutcome.Facing): turned to as it ends.</summary>
@@ -208,9 +212,9 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>The body turned onto a logical facing (degrees, Unity's Euler y), ending exactly on it (no turn is too small: ruled
         /// 2026-12-03), and that facing kept as the body's.</summary>
-        private IEnumerator TurnTo(double facing)
+        private IEnumerator TurnTo(double facing, bool own = false)
         {
-            yield return Turn(Quaternion.Euler(0f, (float)facing, 0f));
+            yield return Turn(Quaternion.Euler(0f, (float)facing, 0f), own);
             if (Body == null) yield break;
             if (_turnCut) yield break;   // (S4) cancelled by a chained move: the facing not reached, its turn not judged
             LogicalFacing = facing;
@@ -218,14 +222,15 @@ namespace SecondFace.Game.Fighting
         }
 
         /// <summary>A turn: stepping for a wide one (the stance gives the feet to the foot plant), within the stance for a small one (its
-        /// planted feet held); ends exactly on the goal.</summary>
-        private IEnumerator Turn(Quaternion goal)
+        /// planted feet held); ends exactly on the goal. <paramref name="own"/>: a turn for its own sake, not a blow's, a shot's or a
+        /// throw's onto its target: only such a one waits for a slow way back (the next blow cuts in at once).</summary>
+        private IEnumerator Turn(Quaternion goal, bool own = false)
         {
             var token = _turnCancels; _turnCut = false;
             // (S1, guard 4, ruled 2026-12-03 17:00Z and after) the view's one body-turn primitive waits, before it starts, while the body is bound
             // (an applied play, its end's shift) or a play waits in the funnel; never once under way (no deadlock). Under way the fighter knows
             // (TurnInProgress): a root-applying play asked meanwhile waits for its end (one writer of the body at a time)
-            yield return Unbound("turn", () => _turnCancels != token);
+            yield return Unbound("turn", () => _turnCancels != token, own);
             if (Body == null) yield break;
             if (_turnCancels != token) { _turnCut = true; yield break; }
             var angle = Quaternion.Angle(Body.rotation, goal);
@@ -263,12 +268,13 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>(S1, guards 4 and 5) Waits while the body is bound (Fighter.Bound: a root play before its cut or still applying, or held for its
         /// end's shift) or a play waits in the funnel, before a turn or a walk takes the body; at most the funnel's bound (a failure: logged,
-        /// counted). Counted with the frames waited.</summary>
-        private IEnumerator Unbound(string what, System.Func<bool> cancelled = null)
+        /// counted). Counted with the frames waited. With <paramref name="back"/> (a walk, a turn for its own sake) also while she is on a
+        /// slow way back from her blow (Fighter.ComingBack), at most <see cref="BackWait"/>.</summary>
+        private IEnumerator Unbound(string what, System.Func<bool> cancelled = null, bool back = false)
         {
             if (Fighter == null) yield break;
-            var f0 = Time.frameCount; var t0 = Time.time; var why = Fighter.BoundWhy;
-            while (Fighter.Bound || Fighter.Deferring)
+            var f0 = Time.frameCount; var t0 = Time.time; var why = back && Fighter.ComingBack ? "on her way back" : Fighter.BoundWhy;
+            while (Fighter.Bound || Fighter.Deferring || (back && Fighter.ComingBack && Time.time - t0 < BackWait))
             {
                 if (Body == null || (cancelled != null && cancelled())) break;
                 if (Time.time - t0 > Fighter.DeferBound)
@@ -315,7 +321,7 @@ namespace SecondFace.Game.Fighting
             // (S1, guard 5, ruled 2026-12-03 17:1xZ) the walk takes the body only once nothing binds it (an applied play ended and its end shifted,
             // no play deferred): here, before the lead-in and the locomotion take the full layer
             _bodyWait = true;
-            try { yield return Unbound("walk"); }
+            try { yield return Unbound("walk", back: true); }
             finally { _bodyWait = false; }
             if (_down || _yielded) { _leadingIn = false; yield return _walk.OnMove(goal, path, wait); yield break; }
             _leadingIn = true;
@@ -869,7 +875,7 @@ namespace SecondFace.Game.Fighting
         private IEnumerator EndTurn()
         {
             var f = _walkFacing; _walkFacing = double.NaN;
-            try { if (!double.IsNaN(f) && Body != null && !_down && !_yielded) yield return TurnTo(f); }
+            try { if (!double.IsNaN(f) && Body != null && !_down && !_yielded) yield return TurnTo(f, own: true); }
             finally { _endTurn = false; }
         }
 

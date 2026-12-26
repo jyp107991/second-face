@@ -224,7 +224,7 @@ STATES = {
     'melee_strike': ('melee_thrust_e15_built', 'melee_thrust_f_built', 0.0, 0.92, False),
     'melee_slash': ('melee_forehand_built', 'melee_forehand_f_built', 0.0, 0.9, False),
     'melee_block': ('block_mid_r_accad', None, 0.0, 0.9, False),
-    'club2_strike': ('club_overhead_cmu', 'club_thrust_f_built', 0.0, 0.9, False),
+    'club2_strike': ('club_cut_m_cmu', 'club_cut_f_cmu', 0.0, 0.9, False),
     'throw': ('throw_overhand_m_cmu', 'throw_overhand_cmu', 0.0, 0.9, False),
     'throw_long': ('throw_long_m_cmu', None, 0.0, 0.97, False),   # a man's behind a long gun, ending on its ready
     'cover_down': ('crouch_down_accad', 'crouch_down_f_accad', 0.0, 0.92, False),

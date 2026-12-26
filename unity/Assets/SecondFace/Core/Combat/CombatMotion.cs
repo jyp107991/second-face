@@ -111,6 +111,12 @@ namespace SecondFace.Core.Combat
         public string Then;
         /// <summary>The crossfade into it (s).</summary>
         public float Fade = 0.2f;
+        /// <summary>The crossfade out of it at its end, for everyone and (when above 0) for women (s): the body's way back to the stance it
+        /// goes on in. A woman's two-handed cut ends bent well over: lifted back in <see cref="CombatMotion.Back"/> her trunk turned at up to
+        /// 239 deg/s, faster than its actor ever moves hers (145), and read as a snap.</summary>
+        public float Back = CombatMotion.Back, BackF;
+        /// <summary>The way back's time for a body.</summary>
+        public float BackFor(bool female) => female && BackF > 0f ? BackF : Back;
         public HandsIk Hands = HandsIk.Clip;
         /// <summary>The motion gate's set it is measured under (docs/PEOPLE_MOTION.md §2.7): guard, strike, aim, aim_pistol,
         /// crouch, reload, yield, hit, throw, rise, carry.</summary>
@@ -141,6 +147,8 @@ namespace SecondFace.Core.Combat
         /// "combat_v&lt;Version&gt;").</summary>
         public const int Version = 11;   // 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
         public const string FullLayer = "Combat", ArmsLayer = "CombatArms";
+        /// <summary>A one-shot's way back unless its state says otherwise (s).</summary>
+        public const float Back = 0.25f;
         public const string ArmsParam = "CombatArms", CrouchParam = "CombatCrouch", RateParam = "CombatRate", SexParam = "Sex";
         public const string None = "none";
         /// <summary>The base layer's state while the fight's stance has the body: the people's locomotion as it is, without
@@ -173,6 +181,9 @@ namespace SecondFace.Core.Combat
             C("crouch_hold_built", y: RootY.Keep, set: "m"), C("crouch_hold_f_built", y: RootY.Keep, set: "f"),
             C("fist_ready_accad", RootXZ.Apply, set: "m"), C("fist_relax_accad", set: "m"), C("block_mid_r_accad", set: "m"),
             C("melee_thrust_e15_built", RootXZ.Apply, set: "m"), C("melee_forehand_built", RootXZ.Apply, set: "m"),
+            // the two-handed cut (CMU 02_07, 0.675 to 1.767 s, mirrored onto the main hand), the feet of each sex on its own club ready's
+            C("club_cut_m_cmu", set: "m"), C("club_cut_f_cmu", set: "f"),
+            // (no state plays these two any more; they stay the standing reference of their takes' other clips: standing_pools.json, WholeBodyClips)
             C("club_overhead_cmu"), C("club_thrust_f_built", set: "f"),
             C("rifle_raise_cmu"), C("rifle_aim_cmu"), C("rifle_lower_cmu", RootXZ.Apply),
             C("rifle_aim_c_100s"), C("pistol_aim_m_built", set: "m"), C("pistol_aim_c_built", set: "f"),
@@ -293,9 +304,9 @@ namespace SecondFace.Core.Combat
             var l = new List<MotionState>();
             MotionState S(string name, string clip, string clipF = null, bool loop = false, string then = ToIdle, float speed = 1f,
                           float from = 0f, float cut = 1f, float fade = 0.2f, HandsIk hands = HandsIk.Clip, string gate = null, string layer = FullLayer, string only = null,
-                          bool inPlace = false)
+                          bool inPlace = false, float backF = 0f)
             {
-                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace };
+                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace, BackF = backF };
                 l.Add(s);
                 return s;
             }
@@ -335,9 +346,10 @@ namespace SecondFace.Core.Combat
             S("melee_strike", "melee_thrust_e15_built", "melee_thrust_f2_built", fade: 0.12f, cut: 0.92f, gate: "strike");
             S("melee_slash", "melee_forehand_built", "melee_forehand_f2_built", fade: 0.12f, cut: 0.9f, gate: "strike");
             S("melee_block", "block_mid_r_accad", fade: 0.08f, cut: 0.9f, gate: "strike", only: "m");
-            // two-handed club (captured; the off hand on the handle by IK)
-            S("club2_strike", "club_overhead_cmu", "club_thrust_f_built", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2");
-            S("club2_strike_b", "club_overhead_cmu", "club_thrust_f_built", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2");
+            // two-handed club (captured; the off hand on the handle by IK): a swordsman's downward cut on both sexes; a woman ends it bent over and
+            // comes up over 0.45 s (AnimatedUnitView: a walk or a turn for its own sake waits for her)
+            S("club2_strike", "club_cut_m_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2", backF: 0.45f);
+            S("club2_strike_b", "club_cut_m_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2", backF: 0.45f);
             // throws (the woman's captured; the man's a flagged hand-keyed stopgap: no man's throw is captured)
             // (combat set v4.5: from a still stance to a still stance; the action resolves at the release, ResolveAt, and the
             // recovery plays on to the still stance, 0.97, unless a new order blends it out)

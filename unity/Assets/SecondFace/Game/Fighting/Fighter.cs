@@ -1005,6 +1005,20 @@ namespace SecondFace.Game.Fighting
         /// <summary>(S1) The body belongs to an applied play or to its shift: a root-applying play asked and not at its cut, a play still applying
         /// its root, or the hold. The one predicate every writer of the body but the battle's own waits on.</summary>
         public bool Bound => BeforeCut || _applied != null || _bodyHeld;
+        /// <summary>On a slow way back (<see cref="MotionState.BackFor"/> over the usual <see cref="CombatMotion.Back"/>): the one-shot itself or its
+        /// crossfade into the stance. A walk or a turn takes the whole layer away in 0.25 or 0.15 s, so begun now it would lift the body as
+        /// fast as the short way back did; <see cref="AnimatedUnitView"/> starts them once she is up.</summary>
+        public bool ComingBack
+        {
+            get
+            {
+                if (!Ready || _a == null || _full < 0) return false;
+                var c = _a.GetCurrentAnimatorStateInfo(_full);
+                if (!Names.TryGetValue(c.shortNameHash, out var n)) return false;
+                var s = CombatMotion.State(n);
+                return s != null && !s.Loop && s.BackFor(Female) > CombatMotion.Back;
+            }
+        }
         /// <summary>(S1) What binds the body now (logs).</summary>
         public string BoundWhy => BeforeCut ? $"{_rootState} before its cut" : _applied != null ? $"{_applied} applying" : _bodyHeld ? $"held for {_heldFor}'s shift"
             : _deferred != null ? $"{_deferred.Value.State} deferred" : "free";
