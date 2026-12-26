@@ -1,0 +1,130 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using SecondFace.Core.Combat;
+using SecondFace.Core.Content;
+using SecondFace.Core.Inventory;
+using SecondFace.Core.Npc;
+using SecondFace.Core.Stats;
+using SecondFace.Game.Fighting;
+using SecondFace.Game.People;
+using SecondFace.Game.Play;
+using SecondFace.Game.World;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+namespace SecondFace.Tests
+{
+    /// <summary>TEMP way pick 1 (docs/qa/picks/way1.txt; never to land): how often a hand jumps from one frame to the next in a stance that is only held, on everybody, as the arms' rule is (A) and with it going on from
+    /// the way it took (M, W). Nothing is judged here: unity/test-results/way1_&lt;part&gt;.csv (a line a person, stance and arm) and way1_&lt;part&gt;_hops.csv (a line a jump).</summary>
+    public class WayPlayTests
+    {
+        private sealed class Runner : MonoBehaviour { }
+        private const float Jump = 0.03f;   // a hand that goes further than this in a sixtieth of a second, over the root, in a held stance (1.8 m/s)
+
+        [UnityTearDown] public IEnumerator TearDown() { Time.captureDeltaTime = 0f; ArmClearance.PickWay = 0; yield return null; }
+
+        [UnityTest, Timeout(18000000)] public IEnumerator WayWatch1() => Watch(1);
+        [UnityTest, Timeout(18000000)] public IEnumerator WayWatch2() => Watch(2);
+
+        private static IEnumerator Watch(int part)
+        {
+            LogAssert.ignoreFailingMessages = true;
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(assets != null && assets.Rocketbox != null && assets.Combat != null, Is.True, "the library's people and the fight's set");
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var root = new GameObject("way pick"); var runner = root.AddComponent<Runner>();
+            var floor = GameObject.CreatePrimitive(PrimitiveType.Cube); floor.transform.SetParent(root.transform);
+            floor.transform.localScale = new Vector3(90f, 1f, 40f); floor.transform.position = new Vector3(0f, -0.5f, 0f); Physics.SyncTransforms();
+            Time.captureDeltaTime = 1f / 60f;
+            var ids = assets.Rocketbox.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 2 == part - 1).ToArray();
+            var lines = new List<string> { "arm,person,item,stance,frames,jumps_r,jumps_l,most_cm,most_side,path_r_cm,path_l_cm,spread_r_cm,spread_l_cm,need_frames" };
+            var hops = new List<string> { "arm,person,item,stance,frame,side,hand_cm,elbow_cm,x0,y0,z0,x1,y1,z1,push_deg0,push_deg1,push_part0,push_part1,push_depth0,push_depth1,out_retry0,out_retry1,push_at0,push_at1,held,rest" };
+            var seen = 0;
+            for (var at = 0; at < ids.Length; at += 10)
+            foreach (var (item, stance) in new[] { ("", "crouch"), ("w_machete", "crouch"), ("w_pistol9", "crouch"), ("w_pipe", "crouch"), ("", "stand"), ("w_machete", "stand"), ("w_pistol9", "stand") })
+            foreach (var arm in new[] { "A", "M", "W" })
+            {
+                ArmClearance.PickWay = arm == "A" ? 0 : arm == "M" ? 1 : 2;
+                var row = new List<(string Id, GameObject Body, Animator A, ArmClearance C, AnimatedUnitView V)>();
+                foreach (var (id, k) in ids.Skip(at).Take(10).Select((x, k) => (x, k)))
+                {
+                    var body = Object.Instantiate(assets.Rocketbox.Get(id), new Vector3(-31.5f + 7f * k, 0f, 0f), Quaternion.identity, root.transform); var p = RbPeople.Of(id);
+                    var a = body.GetComponentInChildren<Animator>();
+                    PeopleService.Animate(a, assets.Locomotion, id, p?.Male ?? false);
+                    a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    row.Add((id, body, a, null, null));
+                }
+                for (var i = 0; i < 20; i++) yield return null;
+                for (var k = 0; k < row.Count; k++)
+                {
+                    var (id, body, a, _, _) = row[k]; var bag = Inv.Empty(); var p = RbPeople.Of(id);
+                    if (item != "") { Inv.AddItem(bag, Inv.MakeItem(item)); Inv.Equip(bag, 0); }
+                    var u = new BattleUnit { C = new Combatant { Id = id, Name = id, Team = "test", Sheet = Sheet.Empty(id), Inv = bag, Ap = 8, Morale = 60 } }; u.Place(0, 0);
+                    var v = CombatViews.ForBody(u, body.transform, runner, new CombatFx(root.transform), assets.Combat, !(p?.Male ?? false), theirs: false);
+                    v.OnStance(stance);
+                    var c = body.GetComponentInChildren<ArmClearance>(true); if (c != null) c.TraceStages = true;
+                    row[k] = (id, body, a, c, v);
+                }
+                for (var i = 0; i < 120; i++) yield return null;
+                // (this step runs after the frame's Update and before its Animators and LateUpdate: the bones are as the last frame drew them, and so are the rule's own readings)
+                var was = new Vector3[row.Count, 2]; var el = new Vector3[row.Count, 2]; var lo = new Vector3[row.Count, 2]; var hi = new Vector3[row.Count, 2];
+                var n = new int[row.Count, 2]; var path = new float[row.Count, 2]; var most = new float[row.Count]; var side = new string[row.Count]; var need = new int[row.Count];
+                var before = new string[row.Count];
+                string Now(ArmClearance c) => c == null ? ",,,,,,,,," : string.Join(",", F(c.PushDeg[0]), F(c.PushDeg[1]), c.PushPart[0], c.PushPart[1], F(c.PushDepth[0]), F(c.PushDepth[1]), F(c.OutRetryCm[0]), F(c.OutRetryCm[1]), c.DiagAt[1], c.DiagAt[5]);
+                for (var f = 0; f <= 150; f++)
+                {
+                    for (var k = 0; k < row.Count; k++)
+                    {
+                        var (id, body, a, c, _) = row[k];
+                        if (c != null && (c.PushDeg[0] > 0.01f || c.PushDeg[1] > 0.01f)) need[k]++;
+                        for (var s = 0; s < 2; s++)
+                        {
+                            var h = body.transform.InverseTransformPoint(a.GetBoneTransform(s == 0 ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand).position);
+                            var e = body.transform.InverseTransformPoint(a.GetBoneTransform(s == 0 ? HumanBodyBones.RightLowerArm : HumanBodyBones.LeftLowerArm).position);
+                            if (f == 0) { lo[k, s] = hi[k, s] = h; }
+                            else
+                            {
+                                var d = (h - was[k, s]).magnitude; path[k, s] += d; lo[k, s] = Vector3.Min(lo[k, s], h); hi[k, s] = Vector3.Max(hi[k, s], h);
+                                if (d > most[k]) { most[k] = d; side[k] = s == 0 ? "R" : "L"; }
+                                if (d > Jump)
+                                {
+                                    n[k, s]++;
+                                    if (n[k, s] <= 6) hops.Add(string.Join(",", arm, id, item == "" ? "bare" : item, stance, f, s == 0 ? "R" : "L", F(d * 100f), F((e - el[k, s]).magnitude * 100f), F(was[k, s].x), F(was[k, s].y), F(was[k, s].z), F(h.x), F(h.y), F(h.z),
+                                        Now(c), c != null && c.HeldSolvedFrame >= Time.frameCount - 1 ? (c.HeldSolvedR ? "R" : "") + (c.HeldSolvedL ? "L" : "") : "-", before[k]?.Replace(',', ';')));
+                                }
+                            }
+                            was[k, s] = h; el[k, s] = e;
+                        }
+                        before[k] = Now(c);
+                    }
+                    yield return null;
+                }
+                for (var k = 0; k < row.Count; k++)
+                {
+                    seen++;
+                    lines.Add(string.Join(",", arm, row[k].Id, item == "" ? "bare" : item, stance, 150, n[k, 0], n[k, 1], F(most[k] * 100f), side[k] ?? "-", F(path[k, 0] * 100f), F(path[k, 1] * 100f),
+                        F((hi[k, 0] - lo[k, 0]).magnitude * 100f), F((hi[k, 1] - lo[k, 1]).magnitude * 100f), need[k]));
+                    row[k].V?.OnEnd(); Object.Destroy(row[k].Body);
+                }
+                File.WriteAllLines(Path.Combine(dir, $"way1_{part}.csv"), lines); File.WriteAllLines(Path.Combine(dir, $"way1_{part}_hops.csv"), hops);
+                yield return null;
+            }
+            Object.Destroy(root); ArmClearance.PickWay = 0;
+            Assert.That(seen, Is.GreaterThan(0), "nobody was watched");
+            Debug.Log($"TEMP way pick 1: part {part}, {seen} stances watched, {hops.Count - 1} jumps written");
+        }
+    }
+}
+#endif

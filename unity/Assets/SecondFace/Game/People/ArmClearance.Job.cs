@@ -30,6 +30,7 @@ namespace SecondFace.Game.People
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, GiveMost, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages;
+            public int Way; public float WayKeep;   // TEMP way pick 1
         }
 
         internal struct State
@@ -38,6 +39,7 @@ namespace SecondFace.Game.People
                 PoleOutL, PoleOutR, FlexAddL, FlexAddR, PalmL, PalmR, AngleL, AngleR, NeedDepth, FirstDepth, PushFwd, CarryL, CarryR, RestL, RestR;
             public float3 AxisL, AxisR, RestAxisL, RestAxisR;
             public int ElbowTurnedL, ElbowTurnedR, GapArm, GapBody, NeedAt, NeedFirst, PushMode, DiagResting;
+            public int WayL, WayR; public float4 WarmL, WarmR;   // TEMP way pick 1: the side taken; the whole turn of last frame (degrees; its axis in the body's own directions; none: 0)
         }
 
         /// <summary>What the main thread reads for the job each frame (what a job cannot ask: the animator, the camera, the
@@ -993,13 +995,26 @@ namespace SecondFace.Game.People
                     else Back(upper, lower, from, to, 4);
                     if (S.TraceStages != 0) OutF[OStrideEndDeg + (left ? 0 : 1)] = endO - endN;
                 }
-                else if (S.OutRetry != 0 && _need > 0f && lower >= 0 && St.RestW < 0.01f)
+                else if (S.OutRetry != 0 && lower >= 0 && St.RestW < 0.01f && (_need > 0f || S.Way == 2 && _ang > 0.01f && !Striding()))
                 {
                     int from = Sk.Begin(first), to = Sk.End(first + 2);
                     Keep(upper, lower, from, to, 2);
-                    Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0);
-                    var inN = InDepth(upper, first);
-                    if (inN > S.OutRetryIn)
+                    // TEMP way pick 1: W goes on from where the arm was put last frame
+                    var clip0 = Rot(upper); var ax00 = _ax; var inW = 0f; var settled = false; var wayWas = left ? St.WayL : St.WayR; var way = 0;
+                    if (S.Way == 2 && !Striding())
+                    {
+                        Warm(upper, lower, from, to, first, elbowFirst, elbowForearm, left, dt);
+                        inW = InDepth(upper, first);
+                        settled = inW <= S.OutRetryIn || _need <= 0f;
+                        if (!settled) { Keep(upper, lower, from, to, 4); Back(upper, lower, from, to, 2); _ang = 0f; _ax = ax00; }
+                    }
+                    var inN = 0f;
+                    if (!settled)
+                    {
+                        Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0);
+                        inN = InDepth(upper, first);
+                    }
+                    if (!settled && (inN > S.OutRetryIn || S.Way == 1 && wayWas != 0))
                     {
                         Keep(upper, lower, from, to, 3);
                         var angN = _ang; var axN = _ax; var pushedN = _pushed; var nfN = St.NeedFirst; var fdN = St.FirstDepth; var fuN = _forUpper;
@@ -1024,10 +1039,25 @@ namespace SecondFace.Game.People
                         }
                         var inO = InDepth(upper, first);
                         if (S.TraceStages != 0) OutF[OOutRetryCm + (left ? 0 : 1)] = (inN - inO) * 100f;
-                        if (CM.SqrMag(sideAx) <= 1e-8f || inO + 0.001f >= inN) { Back(upper, lower, from, to, 3); _ang = angN; _ax = axN; _pushed = pushedN; St.NeedFirst = nfN; St.FirstDepth = fdN; _forUpper = fuN; }
+                        if (CM.SqrMag(sideAx) > 1e-8f) way = 1;
+                        if (CM.SqrMag(sideAx) <= 1e-8f || (S.Way == 1 && wayWas != 0 ? inO > inN + S.WayKeep : inO + 0.001f >= inN)) { way = 0; Back(upper, lower, from, to, 3); _ang = angN; _ax = axN; _pushed = pushedN; St.NeedFirst = nfN; St.FirstDepth = fdN; _forUpper = fuN; }
                     }
+                    // TEMP way pick 1
+                    if (S.Way == 2 && !Striding())
+                    {
+                        if (!settled && InDepth(upper, first) + S.WayKeep >= inW) Back(upper, lower, from, to, 4);
+                        CM.ToAngleAxis(CM.QMul(Rot(upper), CM.Inverse(clip0)), out var aW, out var xW);
+                        if (aW > 180f) { aW = 360f - aW; xW = CM.Mul(xW, -1f); }
+                        if (aW <= 0.01f || CM.SqrMag(xW) < 0.5f) { _ang = 0f; if (left) St.WarmL = default; else St.WarmR = default; }
+                        else
+                        {
+                            _ang = aW; _ax = xW; var wL = new float4(aW, CM.Dot(xW, I.Right), xW.y, CM.Dot(xW, I.Forward));
+                            if (left) St.WarmL = wL; else St.WarmR = wL;
+                        }
+                    }
+                    if (left) St.WayL = way; else St.WayR = way;
                 }
-                else Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0);
+                else { Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0); if (left) St.WarmL = default; else St.WarmR = default; if (St.RestW >= 0.01f || Striding() || _ang <= 0.01f) { if (left) St.WayL = 0; else St.WayR = 0; } }
                 if (left) { St.AngleL = _ang; St.AxisL = _ax; } else { St.AngleR = _ang; St.AxisR = _ax; }
                 if (S.TraceStages != 0 && lower >= 0)
                 {
@@ -1101,6 +1131,31 @@ namespace SecondFace.Game.People
                 Diag(left ? 5 : 11, _pushed + restDone);
                 if (S.TraceStages != 0) OutF[ORestDeg + (left ? 0 : 1)] = restDone;
                 Stage(first, 3);
+            }
+
+            /// <summary>TEMP way pick 1 (W): the arm set where it was put last frame (the whole turn of its shoulder off the clip's arm, in the body's own directions); in the body there: pushed on from there, by the
+            /// nearest way out; clear there: let back towards the clip as far as it stays clear.</summary>
+            private void Warm(int upper, int lower, int from, int to, BodySkin.Part first, bool elbowFirst, bool elbowForearm, bool left, float dt)
+            {
+                var kept = left ? St.WarmL : St.WarmR; var a0 = kept.x;
+                var x0 = CM.Norm(CM.Add(CM.Add(CM.Mul(I.Right, kept.y), new float3(0f, kept.z, 0f)), CM.Mul(I.Forward, kept.w)));
+                if (a0 <= 0.01f) { a0 = _ang; x0 = _ax; }
+                if (a0 > 0.01f) TurnArm(upper, first, a0, x0);
+                var r = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
+                if (r.x <= 0.01f)
+                {
+                    if (a0 <= 0.01f) return;
+                    var less = CM.MoveTowards(a0, 0f, Ease(S.Release * dt));
+                    Keep(upper, lower, from, to, 3); Back(upper, lower, from, to, 2);
+                    if (less > 0.01f) TurnArm(upper, first, less, x0);
+                    if (SkinNeed(upper, first, false, elbowFirst, elbowForearm).x > 0.01f) Back(upper, lower, from, to, 3);
+                    return;
+                }
+                for (var pass = 0; pass < 3 && r.x > 0.01f; pass++)
+                {
+                    TurnArm(upper, first, r.x, r.yzw); _pushed += r.x;
+                    r = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
+                }
             }
 
             private float RestPasses(bool outSide, int upper, int lower, BodySkin.Part first, bool left)
