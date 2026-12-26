@@ -23,3 +23,9 @@ Rules, each arm against A over the whole cast:
  4. Two women seen going down and up at the game's camera, every arm: the elbow looks like a person's, nothing jumps.
 Of those that hold all four, the one that leaves the fewest cells failing goes into batch 3; within two cells of each other the simpler one, in the order R, S, W, RS.
 If none holds rule 1, the ways tried (crouch4_*_ways.csv: for each, how short of air, how deep in the body, in what part) say why, and one more form may be made for the cause they show.
+
+RULE 4, JUDGED ON THE PICTURES OF RUN 51960701309 (2026-12-26 14:50Z, before any count was read): two women, down, held and up, 51 pictures an arm, 0.1 s apart, the game's camera.
+ R and RS hold on both. On Medical_Female_03 they are calmer than A: held in the crouch A's elbow still shifts between 2.7 and 3.2 s, theirs does not. On Female_Adult_04 they are A's pictures.
+ S is A's pictures on both, to the last point: the gun never goes out ahead in this crouch. It holds, and does nothing here.
+ W does not hold: on Medical_Female_03 the fore arm's elbow swings wide of the knee and back while she holds still (2.4 to 2.7 s).
+ The two elbows read as a person's in every arm but that; nothing else jumps.
