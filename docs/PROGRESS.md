@@ -36,9 +36,9 @@ for batch 4, are in it now, with the men's club held higher in a crouch (form B;
 `wip/batch3`): nothing of the clothes is given to an arm at rest any more, five bodies are slimmed (the fifth, a soldier's pouch, found by a check of ten people at ease, run 51973624198, before the verdict was started), and the garment points' shares of their bones are made whole (cloth pick 3: one point in eleven
 flew off by its wearer's distance from the scene's origin, in the mesh the gate reads). In order: (1) its people built again (run 51970428406 for all; once more on 2026-12-26 from 17:12Z for the soldier: copy `LAND8-generate` over the tree) and
 committed; (2) the waiver C1 combat:crouch has to be at 0 now, and one woman's sleeve still sinks 0.6 cm into her as she
-crouches with a rifle. The held gun arm's way (R) did not mend it (crouch pick 6, all 79 people) and is out for good, so the verdict that ran with it (run 51983730816) is void and is read as a second rehearsal only. The cause is
-looked for on `wip/pick-crouch7` (test `CrouchWhy`: which arm, which point, which part of the body), then a mend with its rules written first (`docs/qa/picks/crouch7.txt`), then a new whole-cast verdict on `wip/batch3`, alone on the
-runners until it has signed in; (3) read it by `docs/qa/batch3_rules.md` and `cloth3.txt`; (4) a
+crouches with a rifle. The held gun arm's way (R) did not mend it (crouch pick 6, all 79 people) and is out for good, so the verdict that ran with it (run 51983730816) is void and is read as a second rehearsal only. The cause (found 2026-12-26 18:41Z,
+`docs/qa/picks/crouch7.txt`): the arm's rule let a crouched forearm stand at the very top of the thigh, with none of the 9 mm it keeps everywhere else. With that air given (T) the deepest reading of six people falls from 1.16 cm to 0.24.
+T is on trial on all 79 (`CrouchSeven1`..`4` on `wip/pick-crouch7`) and is in `wip/batch3` 23b0deeb, whose whole-cast verdict runs beside it, void if T falls; (3) read it by `docs/qa/batch3_rules.md` and `cloth3.txt`; (4) a
 waiver row for every key worse than main's verdict; (5) `new_states.md`'s numbers; (6) land it by `gate_ratchet.mjs`.
 **Then the measure batch of three limits** on `wip/measure-steps` (the owner, 12-26: "apply best practice"): the elbow in a punch from 56 captured karate takes, a step's first five and last three
 frames, frames in which one move goes over into the next. Written down before measured (`docs/qa/motion_calibration.md` §15 there), landed by itself, the count by the old reading beside the new.
