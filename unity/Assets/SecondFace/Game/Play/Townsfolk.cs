@@ -115,6 +115,8 @@ namespace SecondFace.Game.Play
         public const float Tick = 0.5f, Arrived = 1.2f, WalkSpeed = 1.25f, Jump = 30f;
 
         public TimeService Clock;
+        /// <summary>The walker (asked each time: another may be led), on whose ground nobody is put down.</summary>
+        public System.Func<Transform> Focus;
         public readonly List<Townsperson> People = new();
         /// <summary>Someone the story has elsewhere now, by their definition's id (a companion on the road with the player,
         /// or walking off from them; <see cref="PartyFollowers"/>): wherever a place's placement of theirs still holds,
@@ -262,9 +264,37 @@ namespace SecondFace.Game.Play
             p.Agent.SetDestination(to);
         }
 
-        private static void Place(Townsperson p, Vector3 at)
+        /// <summary>Nearer than this (m) two people are in one another; and how far from a spot somebody is put who finds it taken (within
+        /// <see cref="Arrived"/>, so that they stay).</summary>
+        public const float InOneAnother = 0.5f;
+        private static readonly float[] Beside = { 0.75f, 1.1f };
+
+        /// <summary>Where somebody sent to a spot is put down: on it, or beside it when somebody stands there, or the walker. (Several may
+        /// have one spot in the same hour, and were put into one another after every rest and load, 2026-12-26.)</summary>
+        private Vector3 Room(Townsperson p, Vector3 at)
         {
-            if (NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) at = hit.position;
+            var walker = Focus?.Invoke();
+            bool Free(Vector3 q)
+            {
+                if (walker != null && Flat(q, walker.position) < InOneAnother) return false;
+                foreach (var o in People)
+                    if (o != null && o != p && !o.Inside && Flat(q, o.transform.position) < InOneAnother) return false;
+                return true;
+            }
+            if (Free(at)) return at;
+            foreach (var far in Beside)
+                for (var k = 0; k < 6; k++)
+                {
+                    var q = at + Quaternion.Euler(0f, 60f * k + 30f * far, 0f) * Vector3.forward * far;
+                    if (NavMesh.Raycast(at, q, out _, NavMesh.AllAreas) || !NavMesh.SamplePosition(q, out var hit, 0.5f, NavMesh.AllAreas)) continue;
+                    if (Free(hit.position)) return hit.position;
+                }
+            return at;
+        }
+
+        private void Place(Townsperson p, Vector3 at)
+        {
+            if (NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas)) at = Room(p, hit.position);
             if (Ready(p) && p.Agent.Warp(at) && p.Agent.isOnNavMesh) p.Agent.ResetPath();
             else p.transform.position = at;
         }
