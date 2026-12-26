@@ -1,0 +1,24 @@
+CROUCH PICK 5: R AND RS AGAIN, ON THE FORTY PEOPLE NOT YET READ, IN THE STATES THEY CAN TOUCH (registered 2026-12-26 15:30Z, before parts 4, 5, 6 and 7 of crouch pick 4 were fetched or read)
+
+Why. Crouch pick 4 ended with every form out by its rule 2, and every cell that did it is a bare-handed person's getting up, where none of the forms runs and where the unchanged game differs from
+itself (docs/qa/picks/crouch4.txt, its last part). A trial of a hold can only be read where something is held. The runs for the other forty people were under way and are still unread: they are this
+trial's data, and the 39 read before are not counted for it.
+
+Arms: A, R, RS and A2 as in pick 4 (commit 8b32eae9). S and W are out for good (S mends nothing, W failed on its pictures and its hops).
+People: parts 4, 5, 6 and 7 of pick 4.
+States: every one in which a weapon is in the hands (its name does not end in :unarmed). The bare-handed states are reported beside, for each arm against A and for A2 against A, and decide nothing.
+
+Rules, each arm against A:
+ 1. C1 in combat:crouch:rifle fails for nobody of the forty; nor did it for the 39 (it did not).
+ 2. In the states above it closes at least one cell and at least five times what it opens; it opens no more than one cell in any one state and measure, and none in combat:ready:rifle or in any
+    combat:crouch state (a cell in which A and A2 differ is left out).
+ 3. The elbow does not hop: as in pick 4, at most a tenth more often than in A, over the forty.
+ 4. The pictures: judged and held for both (pick 4).
+Both hold: R, the simpler, unless RS leaves more than two cells fewer. One holds: that one. It goes into batch 3, whose verdict over the whole cast reads it once more: C1 combat:crouch has to stand at 0.
+Neither: out, and batch 3 waits for another mend of that arm.
+
+READ (all four parts, 40 people, 16,435 cells in the states with a weapon; run 51958919918 last, 2026-12-26 15:52Z). A and A2 differ in none of them.
+ R and RS each close nothing and open nothing. 1 holds. 2 FAILS: it asks for a cell closed, and among these forty A has none in the crouch to close. 3 holds (R 0.146 % of frames against 0.142,
+ RS 0.145). 4 was held before. BOTH ARE OUT, as written.
+ What that says and does not: no harm in either on forty more people, and no evidence of good, because there was nobody to do good to. The one person of the 79 whose gun arm still rests in her
+ thigh, Medical_Female_03, was among the 39 read before. That line should have been written for people among whom the fault is; it was not, and it is not read any other way now.
