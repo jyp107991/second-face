@@ -1,0 +1,30 @@
+FEET PICK 19: ON HER WAY DOWN INTO A CROUCH A WOMAN'S LANDED FOOT LIES AS IT LANDED. Written 15:32Z 2026-12-27, before any run of it.
+
+What it is for: F3w combat:cover, 3 cells of two women (Female_Adult_12 with a blade and bare hands, Female_Adult_17 with a blade; 18.4, 18.4 and 18.898 cm between the ankles where 18.9 is the least), waived since batch 5 and due with
+the next verdict. Its first mend, the swivel S, is out for good (swivel1.txt, swivel3.txt).
+The cause, from S's own first record (arm A, every frame): both feet are down by 0.6 s, 20.2 to 23.8 cm apart in all 100 ways into cover. Her take turns each foot 22 degrees on its heel just after; the game holds a foot by its ball. So the
+left is brought round 14 degrees (the middle of the hundred) at 10 a second and the right goes to and fro with the take by up to 10, both on the floor, about the ball; the heels come in. Female_Adult_12: 22.6 cm at 1.2 s, 18.5 at 1.7;
+then the left foot is far enough from its place to step once more (50 of the 100 ways).
+
+L   From cover_down on, and as long as she stays down, a foot that has landed keeps the heading it landed with until its next step: it neither goes round with the take nor is brought round to it. If her body itself has turned on the spot
+    since, by a degree or more, it goes as before. Women alone: the men's take turns no foot on the floor. (Fighter.Lies, PickLies.)
+    It is what a standing foot already does after a throw (N, feet pick 9), through the crossfade up out of cover (E, feet pick 18) and, for the men, into and out of a crouch (D). S did the opposite: it turned the foot ahead, in the air.
+EM  Lower pick 5's tree as it stands: the settled parts of batch 6 with the lowering's E and the hands' calming WM. EML the same with L. Both in one launch.
+Read: the 25 women, the whole fight, every weapon (FeetNineteen1 to 3); pictures (FeetNineteenSeen). Read only when lower pick 5's seven rules and way pick 7's two hold, for batch 6 cannot land without them; if they fail this is not a
+result and L is measured again over what replaces them.
+
+RULES, EML against EM (the first swivel's five; what differs is said):
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no more than half a centimetre narrower there than in EM (2nd percentile, each weapon). (S's line was no narrower at all: S landed the foot further out, L leaves it.)
+ 2. The extra step: of the ways into cover where a foot goes up again within two seconds of both having landed, at least 3 in 4 are gone.
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people.
+ 4. Every other measure: at most 3 cells open, the falls (rise:unarmed) left out, where L does nothing and no two are alike. (S failed this line with four, one of them a fall: said openly. S stays out all the same.)
+ 5. The pictures of three women, bare hands and pistol, down, three seconds in the crouch and up again: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way; judged before any count is read.
+All hold: L goes into batch 6. One fails: L is out in this form. Read once. Reader: read_feet19.py (tried on the first swivel's three parts: it gives back that pick's numbers).
+
+RULE 5, JUDGED 16:25Z 2026-12-27 ON THE PICTURES OF RUN 52134147367, before any count of FeetNineteen1 to 3 was opened: Female_Adult_12, Business_Female_03 and Medical_Female_01, bare hands and pistol, a picture every tenth of a second, the feet cut out large.
+On the way down and in the three seconds of the crouch it holds: with L each foot steps once and lies as it landed, no foot turns on the floor, none stands twisted against its shin.
+On the way up it does NOT hold as it is written ("each foot steps at most once each way"): while Business_Female_03 hangs half-way (V89) her right foot goes up at 3.5 s and again at 4.3 s, her left at 3.8 s and again as she comes to her guard at 4.9 s, pistol and bare hands. EM does the
+same at the same moments: L does nothing there and the fault is today's way up. The line is not loosened for that: L IS OUT AS A FORM OF ITS OWN. It is on trial again only together with the new way up (feet21.txt on wip/pick-feet20). FeetNineteen1 to 3 are not opened before that is read.
+(Feet pick 18's rule 4 looked at again for this: after a crouch of two seconds the women come up in one movement and no foot goes up twice; that judgement stands.)
+
+READ 19:03Z 2026-12-27 with feet pick 21 (feet21.txt on wip/pick-feet20), over lower pick 6's F: L closes the three cells of F3w in cover and leaves the extra step on the way down at 50 of 100 (rule 2 would have failed too): the cause and the next form are in feet22.txt.

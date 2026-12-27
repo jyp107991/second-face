@@ -1,0 +1,32 @@
+SEAT PICK 4: THE SEATS AS THE GAME SHOWS THEM. Written 20:22Z 2026-12-27, before any run of it.
+
+What was wrong with seat picks 1, 2 and 3, and with PeopleMotionTests.SeatedArmsStayOutOfTheBody: they made people by Walker.Create and never gave them the fight's set, which Bootstrap installs when the game starts (CombatViews.Install). Without it SeatTurn finds no table and does nothing, and SeatTurn is what turns a retargeted sit back onto its actor's pose: its baked thigh turns are 57 degrees on the chair and about 40 on the stool and the ground for two of the cast's four body skeletons, and none for the other two (CombatSet.asset, Seats). "Seven women's thighs slope on the stool" and "two women's crossed leg stands up to the chest" (seat3.txt) are that turn missing, not a fault of the game. They also sat everybody in every sit; the game gives a woman the chair's (sit) on whatever she sits, a man the stool's (sit_stool), and both the ground's (Walkabout).
+So the readings of seat picks 1 to 3 are readings of poses the game does not show, and are void both ways: N's, NM's and H's results there neither hold nor fail them. No rule below is changed for it: they are seat pick 3's, word for word, on the poses the game shows.
+
+A    today: the arms' clearance off in a seat, the seat's turns on.
+NM   the clearance on in a seat, as batch 6 has it. Told.
+H    NM, and before it a hand that the recording holds over a thigh, no more than 12 cm above it, is let down until it touches (SeatHands.cs, unchanged since 64778da1).
+Everybody (79), idle gestures off; the test asserts that each one's seat turn is on.
+
+RULES
+ 0. If in A no arm is over 1.2 cm deep and no hand hangs more than 1.5 cm over a thigh, on the chair and the stool, nothing is needed: nothing is changed, and the finding (V127) is closed as the test's own.
+ Otherwise, H against A on the chair and the stool, seat3.txt's 1 to 5:
+ 1. Of the readings over 1.2 cm deep in A, at least 90 % come to 1.2 cm or less; and none at or under 1.2 cm in A goes over it.
+ 2. Of the hands that hang more than 1.5 cm over a thigh in A, at least 95 % hang 1.5 cm or less; and none at or under 1.5 cm in A goes over it.
+ 3. On the level a wrist goes no further than 3 cm in 95 % of the readings, and never more than 6 cm.
+ 4. The fastest step of a wrist or an elbow in a frame is at most 1 cm more than in A, in every reading.
+ 5. The pictures show a person sitting at ease: nobody's hand hovers over the lap or is in it, no wrist is broken, no elbow sticks out. Judged before the table is opened; A's are looked at too, for the legs.
+ (1 and 2 hold where A shows nothing to mend and nothing opens: seat3's reader called that a failure, which its words do not say.)
+All: Walker.Planting leaves the clearance on for the chair and the stool and SeatHands goes onto the player's figure, in the next batch that takes hashed files. One fails: H is out in this form. No limit is changed. Read once.
+Test: SeatPickTests.EverybodySits. Reader: read_seat4.py <folder with seat.csv>.
+
+THE PICTURES (run 52166411445, 140: 21 people on chair and stool in three arms, seven women on the ground), judged 20:52Z 2026-12-27, the table not yet opened.
+ The legs, with the seats' turns the game gives: right on everybody. The women sit back with one leg over the other, the men sit forward with both feet down; no knee stands up to a chest. What picks 1 to 3 showed was the test's own.
+ Rule 5 HOLDS for NM and for H, and A's pictures show the same: nobody's hand is in the lap or hovers over it, no wrist is broken, no elbow sticks out. NM lets the women's hand beside the raised knee stand a finger's breadth further out. The women's hands lie as on a chair's arms: on a chair that has none they rest on nothing (to be looked at in the game's places).
+ On the ground: the forearms lie along the shins, the hands about them; no arm is seen in a leg.
+
+READ ONCE, 20:53Z 2026-12-27 (seat.csv, 79 people). H HOLDS ALL FIVE RULES, and so does NM.
+ 0. The contacts are the game's, not the test's: on chair and stool 23 of 79 people have an arm more than 1.2 cm in the body (at most 3.9 cm). No hand hangs over a thigh on anybody (158 of 158 are over none).
+ 1. 23 of 23 cured, none opened. 2. Nothing to let down. 3. No wrist further than 1.0 cm on the level. 4. No step further than today's by 1 cm. 5. The pictures, above.
+ H and NM are the same in every row and every column: with the seats' turns on no hand is held over a thigh, and SeatHands never acts. What goes into batch 6 is therefore NM alone (Walker.Planting leaves the clearance on for the chair and the stool); SeatHands.cs stays out, a component that would do nothing.
+ The ground, told only: 61 of 62 cured there too, but 24 of 79 wrists go more than 3 cm on the level (at most 9.5 cm), off the shins they lie on: today's stays, and V127 stays open for the ground alone.

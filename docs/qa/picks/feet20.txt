@@ -1,0 +1,23 @@
+FEET PICK 20: A WOMAN COMES UP OUT OF COVER FROM THE CROUCH SHE HOLDS (V89). Written 15:46Z 2026-12-27, before any run of it.
+
+What is wrong: coming up out of cover a woman's hips shoot up 25 cm in a fifth of a second, hang half-way for about a second as if she got off a chair that is not there, and only then rise. Seen again today in club pick 5's pictures, on both women, in every arm.
+The cause (feet14.txt): the take in use, rise_f_built, begins with the hips 62 cm up and 40 cm behind the feet; the crouch she holds has them at 34 cm and 14 cm behind.
+
+U   the way up is her own captured way down backwards from that crouch (rise_f2_built, tools/unity/motion/way_up.py, feet pick 15's take as it is; four states for the women, nothing else, no code).
+What has been tried, said openly: feet picks 15 and 16 tried U joined to two other parts, S and R of the way DOWN (entered later, the hips as high as the knees need) and the foot's heading E. That form, ESRU, is out for good (feet16.txt, rules 1, 3 and 4), and
+SRU with it. U by itself was never read. E has since held by itself (feet pick 18) and is in batch 6; S and R are not brought back. What U is for is not a cell of the gate but the way she gets up, so its first rule is about that.
+
+Both in one launch, over feet pick 19's EML (lower pick 5's held elbow, the hands' calming, a landed foot that lies): EML today's takes, EMLU the new one. The 25 women, the whole fight (FeetTwenty1 to 3), every frame of the ways into and out of cover written down;
+pictures of three women with four weapons (FeetTwentySeen). The fight's set is built before play with both takes in it (RisePickBuild).
+
+RULES (EMLU against EML):
+ 1. One push. From the moment her hips have risen 2 cm until they have made nine tenths of their way up they are never slower than 10 cm/s for longer than 0.1 s, in any of the 25 women with any of the five weapons, and never faster than 1.5 m/s. (The same reading must
+    find the stop in EML in at least 100 of the 125; else the reading is wrong and nothing is judged by it.)
+ 2. In F1, F2, F3w, F4, K1 and Kb it opens no more cells than it closes, and in no one state and measure on more than 2 people; and F3w in combat:cover fails on nobody on whom it holds in EML.
+ 3. No more than 5 cells of all the other measures open.
+ 4. The pictures, judged before any count: coming up is one movement; each foot steps at most once; no foot jumps; no foot stands turned more than a quarter turn from the other; the hands stay on what they hold.
+All four: U goes into the batch after batch 6, or into batch 6 if it is read in time. One fails: U is out, and today's way up stays for v1.
+Read only when feet pick 19's rules and lower pick 5's hold; if one of them does not, it is measured again over what is there in its place. Read once. Reader: docs/qa/picks/read_feet20.py <folder with the three parts>.
+
+16:25Z 2026-12-27, before any run: L alone is out by its rule on the pictures (feet19.txt), so U is not read over L by itself any more: the two are judged together over the tree without either (feet21.txt), and rule 1 here is its rule 5. The runs are the same.
+THE READER CORRECTED, before any run: it looked for the way up in combat:cover:<weapon>, which is the way down; the gate records the way up as combat:cover_up:<weapon>, the long gun's with the others. Tried on made-up rises, with the stop and without: it finds the stop in 125 of 125 and in none.

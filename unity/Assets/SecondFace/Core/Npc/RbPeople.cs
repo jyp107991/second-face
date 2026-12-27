@@ -207,6 +207,7 @@ namespace SecondFace.Core.Npc
             if (!(Apart(d.Shell, d.Top) || Apart(d.Shell, d.Legs)))
                 d.Shell = RbLayers.Canvas.Where(c => Apart(c, d.Top) && Apart(c, d.Legs)).DefaultIfEmpty(RbLayers.Canvas.OrderByDescending(c => Math.Abs(Lum(c) - Lum(d.Top))).First()).First();
             d.Leather = RbLayers.Leathers[lr.Int(0, RbLayers.Leathers.Length - 1)];
+            RbWritten.Put(ref d, id, role, faction);   // (what the words say of their clothes, over all of it)
             return d;
         }
 

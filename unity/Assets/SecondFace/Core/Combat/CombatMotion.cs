@@ -145,7 +145,7 @@ namespace SecondFace.Core.Combat
     {
         /// <summary>Bump when the states or their clips change: the editor rebuilds the layers (the controller carries
         /// "combat_v&lt;Version&gt;").</summary>
-        public const int Version = 13;   // 13: batch 4: a man's bare hands on one karate take set (guard_k_m_built, fist_onetwo_m_kyo: jab and cross, one hit) and his hands up on that guard (yield_enter_guard, yield_hold_guard). 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
+        public const int Version = 14;   // 14: batch 6: a woman comes up out of the crouch she holds (rise_f2_built: her own captured way down backwards; rise_f_built and rise_long_f_built, a rise from a seat, kept as spares). 13: batch 4: a man's bare hands on one karate take set (guard_k_m_built, fist_onetwo_m_kyo: jab and cross, one hit) and his hands up on that guard (yield_enter_guard, yield_hold_guard). 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
         public const string FullLayer = "Combat", ArmsLayer = "CombatArms";
         /// <summary>A one-shot's way back unless its state says otherwise (s).</summary>
         public const float Back = 0.25f;
@@ -208,7 +208,7 @@ namespace SecondFace.Core.Combat
             // v4.9: a man's hands up where his slip leaves him (built on ACCAD Male2_E19_DodgeLeft's own end stance)
             C("surrender_enter_slip_m_built", set: "m"), C("surrender_hold_slip_m_built", set: "m"),
             // combat set v4.4 (staging combat/v4_6, as v4.4 made it): up from each crouched hold on the hold's feet, her duck on her guard's take
-            C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
+            C("rise_m_built", y: RootY.Keep, set: "m"), C("rise_f_built", y: RootY.Keep, set: "f"), C("rise_f2_built", y: RootY.Keep, set: "f"), C("rise_long_m_built", y: RootY.Keep, set: "m"),
             C("rise_pistol_m_built", y: RootY.Keep, set: "m"), C("rise_blade_m_built", y: RootY.Keep, set: "m"),   // (each lands its steps on its own weapon's stance)
             C("rise_long_f_built", y: RootY.Keep, set: "f"), C("duck_f_built", y: RootY.Keep, set: "f"),
             // combat set v4.5 (staging combat/v4_6, as v4.5 made it): the throws from a still stance to a still stance, resolved at the release
@@ -368,10 +368,12 @@ namespace SecondFace.Core.Combat
             S("cover_hold_long", "crouch_rifle_built", "crouch_rifle_f_built", loop: true, fade: 0.3f, hands: HandsIk.Hold, gate: "crouch");
             S("cover_leave", "cover_leave_m_built", "cover_leave_f_built", then: ToIdle, cut: 0.3f, fade: 0.15f, gate: "crouch");
             // up from a crouched hold (combat set v4.4): the hold's own actor's rise on its feet, then the standing state
-            S("cover_rise", "rise_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
-            S("cover_rise_pistol", "rise_pistol_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
-            S("cover_rise_blade", "rise_blade_m_built", "rise_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
-            S("cover_rise_long", "rise_long_m_built", "rise_long_f_built", then: ToIdle, cut: 0.97f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
+            // (a woman comes up from the crouch she holds: her own way down backwards, tools/unity/motion/way_up.py; feet picks 20 and 21, docs/qa/picks. The take before it began as from a seat, hips
+            // 62 cm up: she shot up to it, hung there for a second and only then rose)
+            S("cover_rise", "rise_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_pistol", "rise_pistol_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_blade", "rise_blade_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, gate: "crouch");
+            S("cover_rise_long", "rise_long_m_built", "rise_f2_built", then: ToIdle, cut: 0.97f, fade: 0.15f, hands: HandsIk.Hold, gate: "crouch");
             // heavy hits (with the procedural directional hit on every hit): shoved from behind; from the front a woman's
             // captured stagger, a man's hand-keyed stopgaps (no man's stagger is captured)
             S("hit_shove", "stagger_fwd_cmu", cut: 0.33f, fade: 0.08f, gate: "hit");
