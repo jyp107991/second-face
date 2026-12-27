@@ -448,6 +448,14 @@ namespace SecondFace.Tests
             ag.isStopped = true; ag.velocity = Vector3.zero;
             var reader = new GameObject("step reader").AddComponent<StepReader>(); reader.Body = body;
             var moved = new HashSet<int>(); var clamps = 0; var chainMax = 0.0; var go = dir;
+            // (what a frame whose step was lost needs to be understood by: where the Move had put the body, the mesh builds landed so far, who stood nearest; 2026-12-27)
+            var after = new Dictionary<int, (Vector3 At, int Builds, string By)>();
+            string Nearest()
+            {
+                UnityEngine.AI.NavMeshAgent one = null; var near = 2f;
+                foreach (var x in Object.FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None)) { var d = x == ag ? 9f : Vector3.Distance(x.transform.position, body.position); if (d < near) { near = d; one = x; } }
+                return one == null ? "nobody within 2 m" : $"{one.name} {near:0.00} m off, its agent {(one.enabled ? "on" : "off")}";
+            }
             try
             {
                 yield return null;
@@ -464,22 +472,30 @@ namespace SecondFace.Tests
                         if ((took - step).magnitude > 1e-4f) clamps++;
                         chainMax = System.Math.Max(chainMax, System.Math.Abs((double)took.magnitude - s * dt));
                         moved.Add(Time.frameCount);
+                        after[Time.frameCount] = (F(body.position), walk.Nav.Builds, moved.Count % 20 == 1 ? Nearest() : null);
                     }
                     yield return null;
                 }
                 yield return null;
+                var lost = new List<string>();
                 var errs = new List<double>(); var vMax = 0.0; var far = 0f; var dtMin = float.MaxValue; var dtMax = 0f;
                 for (var k = 1; k < reader.At.Count; k++)
                 {
                     if (!moved.Contains(reader.Frame[k]) || reader.Frame[k - 1] != reader.Frame[k] - 1) continue;
                     var dt = reader.Dt[k]; var e = (double)(reader.At[k] - reader.At[k - 1]).magnitude - (double)(s * dt);
                     errs.Add(e); vMax = System.Math.Max(vMax, System.Math.Abs(e) / dt);
+                    if (System.Math.Abs(e) > StepScatter && lost.Count < 8 && after.TryGetValue(reader.Frame[k], out var had))
+                    {
+                        var by = Enumerable.Range(0, 20).Select(b => after.TryGetValue(reader.Frame[k] - b, out var q) ? q.By : null).FirstOrDefault(q => q != null);
+                        lost.Add($"frame {reader.Frame[k]} ({dt * 1000f:0} ms): {e * 1000:0.0} mm; after its Move {(reader.At[k] - had.At).magnitude * 1000f:0.0} mm on, {had.Builds} builds ({(after.TryGetValue(reader.Frame[k] - 1, out var last) ? had.Builds - last.Builds : 0)} new); {by}");
+                    }
                     far = Mathf.Max(far, Mathf.Max(Mathf.Abs(reader.At[k].x), Mathf.Abs(reader.At[k].z))); dtMin = Mathf.Min(dtMin, dt); dtMax = Mathf.Max(dtMax, dt);
                 }
                 var max = errs.Count > 0 ? errs.Max(x => System.Math.Abs(x)) : 0.0; var mean = errs.Count > 0 ? errs.Average() : 0.0;
                 var sd = errs.Count > 1 ? System.Math.Sqrt(errs.Sum(x => (x - mean) * (x - mean)) / (errs.Count - 1)) : 0.0;
                 var said = $"{errs.Count} steps of {mover.C.Id} at {s} m/s (frames {dtMin * 1000f:0.0}-{dtMax * 1000f:0.0} ms), its place within {far:0.00} m of Unity's origin along x and z: "
                     + $"the step's error against s x dt max {max * 1e6:0.00} µm (the speed's {vMax:0.000000} m/s), mean {mean * 1e6:0.000} µm, sd {sd * 1e6:0.00} µm; at the Move itself max {chainMax * 1e6:0.00} µm; {clamps} step(s) clamped";
+                if (lost.Count > 0) said += "; the first past the scatter: " + string.Join("; ", lost);
                 Debug.Log("FightMoveTests H1: " + said);
                 Assert.That(errs.Count, Is.GreaterThanOrEqualTo(steps), "1000 steps read: " + said);
                 Assert.That(clamps, Is.EqualTo(0), "no step clamped by the mesh (else this measures the mesh, not the chain): " + said);
