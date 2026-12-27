@@ -20,3 +20,17 @@ RULES, S against A:
  4. Every other measure: at most 3 cells open.
  5. The pictures of three women, bare hands and pistol: she comes down on two feet pointing out, no foot turns on the floor or stands twisted against its shin.
 All hold: S goes into batch 6. One fails: S is out in this form, and the waiver's mend is sought elsewhere. Read once.
+
+RULE 5, JUDGED 09:01Z 2026-12-27 on the pictures of run 52082140763, before any count of the gate's three parts was read: Female_Adult_12, Medical_Female_01 and Business_Female_03, bare hands and pistol, every picture from the last
+step to the floor (the 5th to the 13th, then every third) looked at close up on the feet, both arms side by side. With S each foot is already turned out as it comes down and stays as it lies while she sinks; without it the left foot lies some
+20 degrees straighter and goes on turning. No foot turns on the floor, none stands twisted against its shin. HOLDS.
+
+RULES 1 TO 4, READ 09:14Z 2026-12-27 on the three parts (runs 52082332156, 52082513522, 52082689981; 25 women, 12,025 cells an arm; failing 224 in A, 222 in S):
+ 1. HOLDS: F3w in cover 3 -> 0; the middle woman 21.2 to 21.8 cm -> 22.6 with every weapon.
+ 2. HOLDS: the extra step in 50 of 100 ways into cover -> 2.
+ 3. HOLDS: 3 cells close, 2 open (Kb in cover, one woman with a blade and one with bare hands).
+ 4. FAILS: 4 other cells open where 3 may (5 close). All are C1: Female_Adult_05 cover:unarmed (0.8 cm), Female_Adult_11 cover:unarmed (0.8) and cover_up:melee (3.6), Female_Adult_08 rise:unarmed (2.1, one frame).
+ S IS OUT IN THIS FORM. The fourth is a fall, where S does nothing and no two falls are the same; the rule did not leave falls out, so it counts.
+What opened: in the three in cover a point in the middle of a FOREARM (10 cm from the elbow) goes into the thigh under it as she sinks; the thigh stands otherwise when the foot does. That is not the foot's fault but the arms' way, which lets a forearm hop
+between two ways over a thigh (V75). The hands' calming (WM) was made for it: on lower pick 2's tree it closed 10 of the 17 contacts in cover and 10 of the 34 on the way up, Female_Adult_11's among them.
+So S is tried once more only over that (docs/qa/picks/swivel2.txt on wip/pick-swivel2), and only if WM itself holds; the same rules, none looser.
