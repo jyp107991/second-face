@@ -239,7 +239,7 @@ namespace SecondFace.Game.People
             {
                 if (mats[i] == null || !mats[i].HasProperty(CoverRowsId)) continue;
                 body.GetPropertyBlock(mpb, i); if (mpb.isEmpty) body.GetPropertyBlock(mpb);
-                if (mask != null) mpb.SetTexture(CoverMaskId, mask);
+                mpb.SetTexture(CoverMaskId, mask);
                 mpb.SetFloat(CoverRowsId, rows); body.SetPropertyBlock(mpb, i);
             }
             for (var a = 0; a < on.Count; a++)
@@ -253,15 +253,15 @@ namespace SecondFace.Game.People
                     for (var b = 0; b < on.Count && !own[k]; b++) { var c = on[b].Cover[i]; own[k] = b != a && c >= Whole && ((c & ~Whole) > off || (c & ~Whole) == off && b > a); }
                 }
                 (mask, rows) = Mask(own); r.GetPropertyBlock(mpb);
-                if (mask != null) mpb.SetTexture(CoverMaskId, mask);
+                mpb.SetTexture(CoverMaskId, mask);
                 mpb.SetFloat(CoverRowsId, rows); r.SetPropertyBlock(mpb);
             }
         }
 
-        /// <summary>A mesh's hidden points as a texture 128 wide, by their number (no texture and no rows: none is hidden).</summary>
+        /// <summary>A mesh's hidden points as a texture 128 wide, by their number (black and no rows: none is hidden; never the clothes' before, which would hide the whole person where it hid their first point).</summary>
         private (Texture2D, int) Mask(bool[] hidden)
         {
-            if (!hidden.Contains(true)) return (null, 0);
+            if (!hidden.Contains(true)) return (Texture2D.blackTexture, 0);
             var rows = (hidden.Length + 127) / 128; var px = new byte[rows * 128];
             for (var i = 0; i < hidden.Length; i++) if (hidden[i]) px[i] = 255;
             var t = new Texture2D(128, rows, TextureFormat.R8, false, true) { name = "covered", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
