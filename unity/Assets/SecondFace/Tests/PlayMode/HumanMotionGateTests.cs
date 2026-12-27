@@ -878,6 +878,7 @@ namespace SecondFace.Tests
             cam.transform.SetParent(root.transform);
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false;
             var rot = Quaternion.Euler(45f, 215f, 0f); var taken = 0;
+            var hips = new List<string> { "scene,person,arm,frame,state,hips_m,head_m" };
             try
             {
                 foreach (var scene in scenes)
@@ -897,6 +898,7 @@ namespace SecondFace.Tests
                     runner.StartCoroutine(scene.Plays(view, runner));
                     for (var frame = 0; frame <= Frames(scene.Seconds); frame++)
                     {
+                        hips.Add(System.FormattableString.Invariant($"{scene.Name},{scene.Who},{arm.Name},{frame},{view.Fighter?.Current},{a.GetBoneTransform(HumanBodyBones.Hips).position.y:0.0000},{a.GetBoneTransform(HumanBodyBones.Head).position.y:0.0000}"));
                         if (frame % 6 == 0)
                         {
                             // (drawn at once, before the animator's next pass: the bones as the last frame left them. In a frame with the time stopped the feet's rules do not run, and
@@ -912,6 +914,7 @@ namespace SecondFace.Tests
                 }
             }
             finally { Time.timeScale = 1f; arms[0].Set(); }
+            var res = Path.Combine(Path.GetDirectoryName(Application.dataPath), "test-results"); Directory.CreateDirectory(res); File.WriteAllLines(Path.Combine(res, $"seen_{pick}_hips.csv"), hips);
             Object.Destroy(root);
             Assert.That(taken, Is.GreaterThan(20));
 #else
@@ -979,6 +982,14 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetSixteenWomen1() => FeetSixteen(this, 1, 3);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetSixteenWomen2() => FeetSixteen(this, 2, 3);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetSixteenWomen3() => FeetSixteen(this, 3, 3);
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(RisePickSetup))]
+        public IEnumerator FeetSixteenSeen()   // (rule 5: the four women of pick 15's pictures, in the arm this tree is)
+        {
+            var f = Path.Combine(Path.GetDirectoryName(Application.dataPath), "test-results/rise_pick_build.txt"); Assert.That(File.Exists(f) ? File.ReadAllText(f) : "no report", Does.StartWith("OK"), "TEMP feet pick 16: the build before play");
+            return Fixed(Seen("feet16", new (string, System.Action)[] { (CombatMotion.State("cover_rise").ClipFor(true) == "rise_f2_built" ? "ESRU" : "A", () => { }) },
+                new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                    ("duck", "Female_Adult_01", "w_machete", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Female_Adult_15", "w_pistol9", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Business_Female_04", "w_carbine556", 7f, (v, r) => DownAndUp(v, 3f)), ("duck", "Medical_Female_01", null, 7f, (v, r) => DownAndUp(v, 3f)) }));
+        }
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
