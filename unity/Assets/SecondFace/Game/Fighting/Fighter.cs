@@ -2830,6 +2830,7 @@ namespace SecondFace.Game.Fighting
             for (var i = 0; i < _req.Length; i++) _req[i] = default;
             _offReqW = 0f; _offReqPole = null;
             if (_holdW > 0f) ReadyHold(_holdW, full != null && full.Gate == "crouch");
+            OffCollar(dt, weapon, holds && Want(HandsIk.Hold) > 0f);
             if (_pistolW > 0f) PistolAim(_pistolW);
             if (_fixW > 0f && !lowers) AimHold(_fixW);
             _aimHeld = _req[2].On ? _aimHoldW : 0f;
@@ -2882,6 +2883,7 @@ namespace SecondFace.Game.Fighting
             var trunk = _fixW * Smooth(_trunkW);
             if (trunk > 0f) AimFix(trunk);
             if (!doneL && _offReqW > 0f) OffHand(_offReqW, _holdW);
+            NoteOffArm(weapon);
             // the fingers round what they hold
             var grip = Mathf.Max(Smooth(_fullW), Smooth(_armsW));
             if (weapon) _right.Close(CombatMotion.MainGrip(Held.Model), grip);
@@ -2895,6 +2897,43 @@ namespace SecondFace.Game.Fighting
                 if (_offW > 0.98f || _pistolW > 0.98f) OffError = (OffPoint() - _left.CentreNow).magnitude;
                 if (_aimHoldW > 0.98f && _w.HasButt) { var t = _weapon.transform; ButtError = (t.position + t.rotation * _w.Butt - Pocket()).magnitude; }
             }
+        }
+
+        // ---- TEMP club pick 6 (docs/qa/picks/club6.txt): H, the off shoulder goes with its arm while both hands hold the club
+        public static bool PickCollar;
+        private Transform _collarL, _collarR, _spineLow; private float _collar, _offRound, _offRaised;
+        /// <summary>How far the off shoulder stands forward of the clip's now (degrees; tests read it).</summary>
+        public float Collar => _collar;
+
+        /// <summary>The off shoulder brought forward about the collar bone's root as far as a real one goes for an arm that far round the chest (Core <see cref="CombatMotion.CollarForward"/>), before
+        /// either hand is laid on the club: the archive's skeleton has no motion of the girdle, so a man's reach across his chest was solved as his arm's alone, and the upper arm lay in the ribs.
+        /// By the arm as it was last drawn, and no faster than a real one. The hands stay on the haft: only the joint the arm hangs from moves.
+        /// In the holds alone (<paramref name="hold"/>): led by last frame's arm it came a frame late to a blow (club pick 5).</summary>
+        private void OffCollar(float dt, bool weapon, bool hold)
+        {
+            // (while the time stands still the pose last drawn is kept, the shoulder's in it)
+            if (!PickCollar || dt <= 0f || _left == null || !_left.Ready) return;
+            var w = weapon && Held.Arms == Arms.Club2 ? _holdW : 0f;
+            _collar = Mathf.MoveTowards(_collar, w * (float)CombatMotion.CollarForward(_offRound, _offRaised), (float)(hold && weapon ? CombatMotion.CollarHolds : CombatMotion.CollarLets) * dt);
+            if (_collar > 0.01f && Girdle(out var up, out _)) _collarL.rotation = Quaternion.AngleAxis(_collar, up) * _collarL.rotation;
+        }
+
+        /// <summary>The trunk's own frame: up along the spine, out to the off side between the collar bones' roots.</summary>
+        private bool Girdle(out Vector3 up, out Vector3 off)
+        {
+            _collarL ??= _a.GetBoneTransform(HumanBodyBones.LeftShoulder); _collarR ??= _a.GetBoneTransform(HumanBodyBones.RightShoulder); _spineLow ??= _a.GetBoneTransform(HumanBodyBones.Spine);
+            _neckBone ??= _a.GetBoneTransform(HumanBodyBones.Neck); up = Vector3.up; off = Vector3.left;
+            if (_collarL == null || _collarR == null || _spineLow == null || _neckBone == null) return false;
+            up = (_neckBone.position - _spineLow.position).normalized; off = Vector3.ProjectOnPlane(_collarL.position - _collarR.position, up).normalized;
+            return true;
+        }
+
+        /// <summary>How far round the trunk and how high the off arm is as drawn this frame, for the next.</summary>
+        private void NoteOffArm(bool weapon)
+        {
+            if (!PickCollar || !weapon || Held.Arms != Arms.Club2 || _offW <= 0f || !_left.Ready || !Girdle(out var up, out var off)) return;
+            var arm = (_left.Lower.position - _left.Upper.position).normalized;
+            _offRound = Mathf.Atan2(Vector3.Dot(arm, Vector3.Cross(up, off)), Vector3.Dot(arm, off)) * Mathf.Rad2Deg; _offRaised = Vector3.Angle(arm, -up);
         }
 
         /// <summary>Where the off hand's palm goes on the weapon now (its grip_off; a pistol's support beside the grip).</summary>

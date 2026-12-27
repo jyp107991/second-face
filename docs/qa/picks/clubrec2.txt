@@ -1,0 +1,20 @@
+CLUB RECORD 2: WHERE THE ARMS AND LEGS TOUCH WITH THE TWO-HANDED CLUB, BESIDE THE SECOND BLOW (written 12:53Z 2026-12-27, before it is run). Nothing is judged by it and nothing is changed by it.
+
+Why: when batch 6 holds what is meant for it and the long gun's ready is turned, about 135 of the 478 cells are left, and 93 of those are the two-handed club's: 54 the second blow's (club record 1, waiting for the take's own markers) and 39 a
+contact elsewhere, counted on lower pick 3's GM (all 79, every state): up out of cover 20 (13 women, 7 men), in cover 7, after a throw 6, in the ready 5, a parry 1. The gate writes how deep, and the deepest point; not when, nor what the elbow was doing.
+What is seen in its lines already (counted): in the held ready five women's upper arm at 1.23 to 1.25 m in the side of the chest, 0.5 to 4.3 cm (Medical_Female_03, Female_Adult_15, 01, 04, Sports_Female_02), the same five after a throw with one man.
+On the way up the first three of them again; six men's upper arm at 1.25 to 1.29 m, 0.8 to 1.3 cm, who touch nowhere else; seven women at 0.72 to 0.79 m, 0.5 to 2.3 cm, who (but Female_Adult_04) touch nowhere else or in cover alone; and three women
+and one man at 0.36 to 0.49 m, 0.6 to 1.9 cm. In cover itself four at that lower height or 0.37 and three at the chest. Which limb each is, the lines do not say.
+What is written down: all 79, on lower pick 4's tree with K and WM, every state the gate plays with the club: the trunk, both arms, both legs and the club as drawn, thirty times a second (the held ready ten), what the clearance tried for either arm and what it left.
+Read from it, by the replay on each person's own body and clothes that lower record 1 was read with (checked first against the record's own depths): when each contact comes, whether any elbow is clear at that moment, and what would have to
+move if none is. Then a form at that cause with its rules, or the statement that there is none. Club picks 1 to 4 and elbow picks 1 and 2 stay as they were read: what is out is not registered again.
+
+READ 2026-12-27 (run 52116724494, 79 people; replay on each person's own body and clothes, which finds every contact at the height the gate names; its depths differ from the gate's by 0.7 cm in the middle, 2 less to 4.3 more, so it is used for
+differences between forms and not for depths). The club fails C1 in 97 states: the second blow 54, up out of cover 19, in cover 10, after a throw 6, the ready 5, a further throw 3.
+ 1. Six men coming up out of cover, and one more: the trunk stands upright again (6 degrees) while the shoulders are still turned some 30 (6 in the ready), the off arm lies drawn across the chest, reach 0.92, and no elbow is clear: the upper arm is in the chest.
+ 2. Five women in the ready and after a throw: the off upper arm goes about 100 degrees round the trunk, raised 47, reach 0.91, in the side of the chest at 1.25 m.
+ 3. Women in cover and starting up: a forearm in a thigh or in the vest. They still crouch with the common hold, the grip 0.48 of the arm under the shoulder, at the knees; club pick 1's higher one (0.30) was given to the 54 men alone and never tried on women.
+ 4. In 1 and 2 the collar bone stands as the clip has it: tools/unity/motion/collar.py gives it the arm's height alone, never its way across the chest. Fourteen karate fighters, 56 takes: against their own arm ahead the collar bone starts forward at 72 degrees round
+    and goes 0.32 of a degree a degree, 9 at 100 (6.8 to 11.0 with any one left out) for an arm raised 20 to 55; raised 55 to 80, three people reach so far across: 1.6 at 100.
+Foreseen by the replay for the 97: the women's crouched hold at the men's height closes 12 and opens none (3 of the 12, the further throw's, fail by the cap alone, which the replay does not read: not counted on); the collar bone brought forward by the law of 4 closes 28 and opens 1;
+both close 37 and open none. The replay does not know how fast a hold may move, nor the right elbow's side. Its forms are club pick 5's (club5.txt).
