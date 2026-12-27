@@ -1468,7 +1468,7 @@ namespace SecondFace.Game.People
                 else Back(upper, lower, from, to, 4);
                 if (TraceStages) StrideEndDeg[left ? 0 : 1] = endO - endN;
             }
-            else if (OutRetry && need > 0f && lower != null && _restW < 0.01f)
+            else if (OutRetry && lower != null && _restW < 0.01f && (need > 0f || ang > 0.01f && !Striding()))
             {
                 // moving or gesturing, a push along the deepest contact's normal is checked by what it leaves: a contact deeper
                 // than the arm is thick has the nearest surface for its normal, which flips between the flank's side and the
@@ -1477,12 +1477,56 @@ namespace SecondFace.Game.People
                 // Female_Adult_05 and rel_FA10k yawn_b, the forearm 5-9 cm in behind the flank before the clearance,
                 // 2026-11-27). Where it leaves the arm in, the push straight out to the side (as the stride's ease's, EaseOut)
                 // is tried from the same start, and whichever leaves the arm less in kept.
+                // (way picks 1 and 3, 2026-12-26) And an arm goes on from where it was put last frame: as the job's step has it (docs/qa/picks/way1.txt, way3.txt).
                 int from = _skin.Begin(first), to = _skin.End(first + 2);
                 Keep(upper, lower, from, to, 2);
-                var ang0 = ang; var ax0 = ax;
-                Push(0);
-                var inN = InDepth(upper, first);
-                if (inN > OutRetryIn)
+                var clip0 = upper.rotation; var ax00 = ax; var inW = 0f; var settled = false; var on = !Striding();
+                if (on)
+                {
+                    Fade();
+                    Warm();
+                    inW = InDepth(upper, first);
+                    settled = inW <= OutRetryIn || need <= 0f;
+                    if (!settled) { Keep(upper, lower, from, to, 4); Back(upper, lower, from, to, 2); ang = 0f; ax = ax00; }
+                }
+                Vector3 InBody(Vector3 v) => new(Vector3.Dot(v, transform.right), v.y, Vector3.Dot(v, transform.forward));
+                void Fade()   // (the job's own: StepJob.Fade)
+                {
+                    var up = InBody(lower.position - upper.position); var ha = handT != null ? InBody(handT.position - upper.position) : up;
+                    Vector3 up0 = left ? _clipUpL : _clipUpR, ha0 = left ? _clipHandL : _clipHandR;
+                    if (up0.sqrMagnitude > 1e-8f && ha0.sqrMagnitude > 1e-8f)
+                    {
+                        var moved = Mathf.Max(Vector3.Angle(up0, up), Vector3.Angle(ha0, ha));
+                        if (left) _warmL.x = Mathf.Max(0f, _warmL.x - moved); else _warmR.x = Mathf.Max(0f, _warmR.x - moved);
+                        ang = Mathf.Max(0f, ang - moved);
+                    }
+                    if (left) { _clipUpL = up; _clipHandL = ha; } else { _clipUpR = up; _clipHandR = ha; }
+                }
+                void Warm()
+                {
+                    var kept = left ? _warmL : _warmR; var a0 = kept.x;
+                    var x0 = (transform.right * kept.y + Vector3.up * kept.z + transform.forward * kept.w).normalized;
+                    if (a0 <= 0.01f) { a0 = ang; x0 = ax; }
+                    if (a0 > 0.01f) TurnArm(upper, first, a0, x0);
+                    var (r, way) = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
+                    if (r <= 0.01f)
+                    {
+                        if (a0 <= 0.01f) return;
+                        var less = Mathf.MoveTowards(a0, 0f, Ease(Release * dt));
+                        Keep(upper, lower, from, to, 3); Back(upper, lower, from, to, 2);
+                        if (less > 0.01f) TurnArm(upper, first, less, x0);
+                        if (SkinNeed(upper, first, false, elbowFirst, elbowForearm).Angle > 0.01f) Back(upper, lower, from, to, 3);
+                        return;
+                    }
+                    for (var pass = 0; pass < 3 && r > 0.01f; pass++)
+                    {
+                        TurnArm(upper, first, r, way); pushed += r;
+                        (r, way) = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
+                    }
+                }
+                var inN = 0f;
+                if (!settled) { Push(0); inN = InDepth(upper, first); }
+                if (!settled && inN > OutRetryIn)
                 {
                     Keep(upper, lower, from, to, 3);
                     var angN = ang; var axN = ax; var pushedN = pushed; var nfN = _needFirst; var fdN = _firstDepth; var fuN = forUpper;
@@ -1509,8 +1553,18 @@ namespace SecondFace.Game.People
                     if (TraceStages) OutRetryCm[left ? 0 : 1] = (inN - inO) * 100f;
                     if (sideAx.sqrMagnitude <= 1e-8f || inO + 0.001f >= inN) { Back(upper, lower, from, to, 3); ang = angN; ax = axN; pushed = pushedN; _needFirst = nfN; _firstDepth = fdN; forUpper = fuN; }
                 }
+                if (on)
+                {
+                    if (!settled && InDepth(upper, first) + StepJob.WayKeep >= inW) Back(upper, lower, from, to, 4);
+                    (upper.rotation * Quaternion.Inverse(clip0)).ToAngleAxis(out var aW, out var xW);
+                    if (aW > 180f) { aW = 360f - aW; xW = -xW; }
+                    var warm = Vector4.zero;
+                    if (aW <= 0.01f || xW.sqrMagnitude < 0.5f) ang = 0f;
+                    else { ang = aW; ax = xW; warm = new Vector4(aW, Vector3.Dot(xW, transform.right), xW.y, Vector3.Dot(xW, transform.forward)); }
+                    if (left) _warmL = warm; else _warmR = warm;
+                }
             }
-            else Push(0);
+            else { Push(0); if (left) { _warmL = default; _clipUpL = _clipHandL = default; } else { _warmR = default; _clipUpR = _clipHandR = default; } }
             angle = ang; axis = ax;
             if (TraceStages && lower != null)
             {
