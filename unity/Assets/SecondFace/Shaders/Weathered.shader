@@ -22,6 +22,7 @@ Shader "SecondFace/Weathered"
         _Dust ("Dust colour", Color) = (0.78, 0.68, 0.52, 1)
         _DustAmount ("Dust on top faces", Range(0, 1)) = 0.45
         _Variation ("Patch variation", Range(0, 1)) = 0.3
+        _Whole ("Not cut with the building it stands in", Float) = 0
     }
     SubShader
     {
@@ -39,7 +40,7 @@ Shader "SecondFace/Weathered"
             float4 _BaseMap_ST;
             half4 _Grime, _Dust;
             float _GrimeHeight;
-            half _GrimeAmount, _Streaks, _DustAmount, _Variation;
+            half _GrimeAmount, _Streaks, _DustAmount, _Variation, _Whole;
         CBUFFER_END
 
         struct Attributes
@@ -65,10 +66,10 @@ Shader "SecondFace/Weathered"
             return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
         }
 
-        // the open building: nothing above the cut inside its box
+        // the open building: nothing above the cut inside its box (but what stands in it whole, an engine in its shed)
         void Cutaway(float3 p)
         {
-            if (_SF_CutMax.w > 0.5 && p.y > _SF_CutHeight && p.y < _SF_CutMax.y + 4.0
+            if (_Whole < 0.5 && _SF_CutMax.w > 0.5 && p.y > _SF_CutHeight && p.y < _SF_CutMax.y + 4.0
                 && p.x > _SF_CutMin.x - 0.4 && p.x < _SF_CutMax.x + 0.4 && p.z > _SF_CutMin.z - 0.4 && p.z < _SF_CutMax.z + 0.4)
                 clip(-1);
         }

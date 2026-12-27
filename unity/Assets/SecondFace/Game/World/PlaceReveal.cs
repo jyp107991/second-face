@@ -5,7 +5,7 @@ namespace SecondFace.Game.World
 {
     /// <summary>
     /// The see-through (docs/DESIGN_UNITY.md §2 "occlusion is solved, never fought"): while a place stands (PlaceBuilder puts
-    /// this on every one), the game camera's every frame tells SecondFace/City, /Weathered and /Dress where the player is
+    /// this on every one) or the open world is there (<see cref="WorldStage"/>), the game camera's every frame tells SecondFace/City, /Weathered, /Dress and /Crown where the player is
     /// (the world's focus, at chest height) and where the camera is, and everything built between them, above the
     /// player's waist and within a radius of the line, dissolves (a screen-space dither, shadows kept): a five-storey
     /// front, a tower, a cliff, a warehouse never hides the player from the overhead camera. The radius follows the camera's
@@ -25,6 +25,9 @@ namespace SecondFace.Game.World
         public static (Vector3 One, Vector3 Other)? Two;
         /// <summary>The widest it opens for two who stand apart.</summary>
         public const float WidestTwo = 6f;
+        /// <summary>The world whose focus is the player: the stage's own see-through is told it (under trees far from any place), a place's has
+        /// its interiors'.</summary>
+        public WorldService World;
         private PlaceInteriors _interiors;
 
         private void Awake() => _interiors = GetComponent<PlaceInteriors>();
@@ -47,7 +50,7 @@ namespace SecondFace.Game.World
         private static void Before(ScriptableRenderContext context, Camera camera)
         {
             if (_owner == null) foreach (var r in FindObjectsByType<PlaceReveal>(FindObjectsSortMode.None)) { if (r.isActiveAndEnabled) { _owner = r; break; } }
-            var world = _owner != null && _owner._interiors != null ? _owner._interiors.World : null;
+            var world = _owner == null ? null : _owner.World != null ? _owner.World : _owner._interiors != null ? _owner._interiors.World : null;
             if (world == null || camera == null || camera.cameraType != CameraType.Game || !camera.CompareTag("MainCamera"))
             {
                 Shader.SetGlobalVector(At, Vector4.zero);

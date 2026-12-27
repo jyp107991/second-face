@@ -308,7 +308,7 @@ namespace SecondFace.EditorTools
                 _climate = null;
                 var city = PlaceWorks.District(map, plan, id, layout);
                 CityLayer(parent, plan, city, dress, cell, meshDir, prefix, stored, unknown);
-                Give(parent);
+                Give(parent); Opens(parent);
                 Gates(parent, map, plan, layout, meshDir, prefix, stored);
                 SolidUnderfoot(parent, meshDir, prefix, stored);
                 Sun(parent, meshDir, prefix, stored);
@@ -319,7 +319,7 @@ namespace SecondFace.EditorTools
             _climate = look != null ? RegionKit.ClimateOf(look.Climate) : null;
             var region = look != null ? RegionKit.Build(plan, map, look, PlaceWorks.Seed(map), cell) : null;
             Layer(parent, map, plan, region, dress, cell, ruin, meshDir, prefix, stored, unknown, new Hasher(Stable(prefix + id)));
-            Give(parent);
+            Give(parent); Opens(parent);
             Gates(parent, map, plan, layout, meshDir, prefix, stored);
             SolidUnderfoot(parent, meshDir, prefix, stored);
             Sun(parent, meshDir, prefix, stored);
@@ -1264,7 +1264,7 @@ namespace SecondFace.EditorTools
             var go = Child(parent, name).gameObject;
             go.AddComponent<MeshFilter>().sharedMesh = Store(path, mesh, stored);
             var mr = go.AddComponent<MeshRenderer>();
-            mr.sharedMaterials = keys.Select(Weathered).ToArray();
+            mr.sharedMaterials = keys.Select(k => Weathered(k)).ToArray();
             mr.shadowCastingMode = shadows ? ShadowCastingMode.On : ShadowCastingMode.Off;
         }
 
@@ -1272,17 +1272,20 @@ namespace SecondFace.EditorTools
 
         /// <summary>A library surface on SecondFace/Weathered (grime from the ground, streaks, patches, sand on top faces),
         /// for the buildings PlaceBuilder makes; the library's own URP Lit material when the shader or the key is missing.</summary>
-        private static Material Weathered(string key)
+        private static Material Weathered(string key) => _climate != null ? Regional(key, false) : Weathered(key, false);
+
+        /// <summary>The same for a thing that is never cut with the building it stands in (<paramref name="whole"/>), in the climate being built.</summary>
+        private static Material Weathered(string key, bool whole)
         {
-            if (_climate != null) return Regional(key, false);
             var lib = TextureLibrary.Load();
             var shader = Shader.Find("SecondFace/Weathered");
             if (shader == null || !lib.TryGetValue(key, out var e)) return MaterialLibrary.Get(key);
             Directory.CreateDirectory(WeatheredDir);
-            var path = $"{WeatheredDir}/{key}.mat";
+            var climate = whole ? _climate : null;
+            var path = whole ? $"{WeatheredDir}/whole_{climate?.Id ?? "sallow"}_{key}.mat" : $"{WeatheredDir}/{key}.mat";
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             var fresh = m == null;
-            if (fresh) m = new Material(shader) { name = key };
+            if (fresh) m = new Material(shader) { name = Path.GetFileNameWithoutExtension(path) };
             else if (m.shader != shader) m.shader = shader;
             m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "d")));
             m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(TextureLibrary.MapPath(key, "n")));
@@ -1296,7 +1299,12 @@ namespace SecondFace.EditorTools
                 "planks" => (0.5f, 0.3f, 0.4f),
                 _ => (0.2f, 0.1f, 0.3f),
             };
-            m.SetFloat("_GrimeAmount", grime); m.SetFloat("_Streaks", streaks); m.SetFloat("_DustAmount", dust);
+            if (climate != null)
+            {
+                (grime, streaks, dust) = (Mathf.Min(1f, grime * climate.GrimeBy), Mathf.Min(1f, streaks * climate.GrimeBy), Mathf.Min(1f, dust * climate.DustBy));
+                m.SetColor("_Grime", Colour(climate.Grime)); m.SetColor("_Dust", Colour(climate.Dust)); m.SetFloat("_GrimeHeight", climate.GrimeHeight);
+            }
+            m.SetFloat("_GrimeAmount", grime); m.SetFloat("_Streaks", streaks); m.SetFloat("_DustAmount", dust); m.SetFloat("_Whole", whole ? 1f : 0f);
             m.enableInstancing = true;
             if (fresh) AssetDatabase.CreateAsset(m, path); else EditorUtility.SetDirty(m);
             return m;

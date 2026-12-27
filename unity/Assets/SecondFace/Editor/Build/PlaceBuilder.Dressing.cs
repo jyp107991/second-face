@@ -97,6 +97,28 @@ namespace SecondFace.EditorTools
             on.Kits = kits.ToArray(); on.Given = given.ToArray(); on.GivenKits = of.ToArray();
         }
 
+        /// <summary>Higher than this a thing hides whoever stands behind it from the overhead camera.</summary>
+        private const float Hides = 2f;
+
+        /// <summary>What is too big for the dressing to draw (an engine, a tram, a boat, a vault's door, a crane) kept the plain library's surface,
+        /// which never opens: whoever stood behind one was lost from sight. It wears the buildings' weathered one, which dissolves round
+        /// the player, and stays whole where the building it stands in is cut open.</summary>
+        private static void Opens(Transform parent)
+        {
+            foreach (var r in parent.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!r.TryGetComponent<MeshFilter>(out var f) || f.sharedMesh == null || f.sharedMesh.bounds.size.y * Mathf.Abs(r.transform.lossyScale.y) < Hides) continue;
+                var path = AssetDatabase.GetAssetPath(f.sharedMesh); if (!path.StartsWith(KitDir) || path.StartsWith(KitDir + "Trees/")) continue;
+                var mats = r.sharedMaterials; var changed = false;
+                for (var k = 0; k < mats.Length; k++)
+                {
+                    if (mats[k] == null || mats[k].shader.name != "Universal Render Pipeline/Lit") continue;
+                    mats[k] = Weathered(mats[k].name.StartsWith("mat_") ? mats[k].name.Substring(4) : mats[k].name, true); changed = true;
+                }
+                if (changed) r.sharedMaterials = mats;
+            }
+        }
+
         /// <summary>What is made in the place of the named prop a renderer belongs to (Core <see cref="PlaceKinds.MadeOf"/>), if anything is.</summary>
         private static string Named(Transform t, Transform parent)
         {

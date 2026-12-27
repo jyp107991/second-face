@@ -30,6 +30,7 @@ namespace SecondFace.Game.World
             World = WorldOrigin.Contain(new GameObject("World")).AddComponent<WorldService>();
             yield return World.Load();
             if (!World.Ready) { Status = "world failed: " + World.Error; yield break; }
+            World.gameObject.AddComponent<PlaceReveal>().World = World;   // (under the trees of the open country too, where no place stands)
             Streamer = WorldOrigin.Contain(new GameObject("Streamer")).AddComponent<WorldStreamer>();
             Streamer.World = World; Streamer.Layers = Assets.Layers; Streamer.Catalog = Assets.Catalog; Streamer.Details = Assets.Details; Streamer.Places = Assets.Places;
             var t0 = Time.realtimeSinceStartup;

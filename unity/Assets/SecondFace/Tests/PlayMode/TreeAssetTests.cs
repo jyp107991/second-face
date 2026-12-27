@@ -54,7 +54,12 @@ namespace SecondFace.Tests
                     {
                         var key = m.name.StartsWith("mat_") ? m.name.Substring(4) : m.name;
                         if (key.StartsWith("card:") || key.StartsWith("card_"))
+                        {
                             Assert.That(File.Exists($"Assets/SecondFace/Kits/Trees/tex/card_{key.Substring(5)}.png"), Is.True, $"{path}: {m.name}");
+                            // (its crown opens round who walks under it: V136)
+                            var card = AssetDatabase.LoadAssetAtPath<Material>($"Assets/SecondFace/Materials/Library/card_{key.Substring(5)}.mat");
+                            Assert.That(card, Is.Not.Null, $"{path}: no material for {m.name}"); Assert.That(card.shader.name, Is.EqualTo("SecondFace/Crown"), card.name);
+                        }
                         else
                             Assert.That(lib.ContainsKey(key), Is.True, $"{path}: {m.name} is not a library material");
                     }
