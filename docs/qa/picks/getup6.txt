@@ -11,3 +11,14 @@ THE RECORD: GetUpSixWhy1 and 2: A, VWG and VWBG, the twenty people and eight fal
 WHICH FORM GOES ON TRIAL: the one with fewer falls that fail C1 (alike within 2: the one with fewer falls over 10 m/s), and only if C1 fails in at most half of the falls it fails in with A of the same record. Otherwise neither.
 THE TRIAL: that form on all 79 against A by get-up pick 3's rules 1 to 5 and 7 as they stand (docs/qa/picks/getup3.txt), nothing in them changed. The arms' cost is measured with it: it may cost a body getting up more, and nobody else.
 If no form goes on trial, today's way up stays for v1 and V85 stays open; the other idea (the whole body lifted by what its lowest joint lacks) is not tried on top of a form that failed.
+
+THE RECORD READ WHOLE (2026-12-27 07:05Z, runs 52069050178 and 52069244185; twenty people, 160 falls an arm, everybody got up):
+          C1 fails   a joint over 10 m/s   p98 of the fastest   a joint under 1 cm while the lying pose goes over (deepest)   after it   the trunk under 3 cm
+ A        12         103                   46.1 m/s             124 (57.9 cm under)                                           82         83
+ VWG       7          32                   31.4                   3 (0.7 cm over)                                              0          7
+ VWBG     11          52                   28.8                   2 (0.6 cm under)                                             0          4
+THE CONDITION FAILS: the form with fewer falls that fail C1 is VWG, 7, and at most half of A's 12 are 6. One fall too many. NO FORM GOES ON TRIAL, as written above; the line is not moved for it.
+What it shows: told of the ground, the arms keep out of it (124 falls to 3), and the fastest joint of a fall is at 6.1 m/s in the middle fall where it was at 14.3. What is left of the speed is the right hand: it is the
+fastest joint in 23 of the 32 falls over 10 m/s, and in four of VWG's seven contacts it jumps at 31 to 70 m/s. Why it is the right one was not traced. (The falls of two arms are not the same falls: the bodies come to lie
+differently and get up by another take, so a fall of one arm says nothing about the same number of another; only the counts are compared.)
+Today's way up stays for v1; V85 stays open. The trial's launches (GetUpSix1..4, GetUpSixSeen, read_getup6.py) were written while the second half ran and are not sent.
