@@ -23,3 +23,10 @@ PART 1 READ (2026-12-27, run 52054797727, 20 people): failing 60 -> 23. Rule 1's
 Business_Female_01, Business_Female_03 and Business_Female_04, and C1 in lower:rifle on cap_MA17k (1.3 cm). T STAYS OUT in this form, whatever the other parts say; they are read for the
 full list of what it opens, nothing else. What a next form would need first: the narrow first step after a throw mended (feet pick 13), and the lowering's own fault (V97, found
 2026-12-27: both arms jump from frame to frame as the gun comes down, so that which people touch their chest there is as good as chance; docs/qa/picks/lower1.txt on wip/pick-lower1).
+
+READ WHOLE (2026-12-27, runs of parts 1 to 4, all 79 people, 11,218 cells an arm): failing 238 -> 90. T closes 167 (FY1 79 and FY2 79 of ready:rifle, 9 of C1) and opens 19.
+ Rule 1 holds: 158 of 158. RULE 2 FAILS: F3w in after_throw:rifle on 16 of the 25 women (p2 from 21.2-21.9 cm to 19.8-19.9, the limit is 21.2) and C1 in lower:rifle on 3 men
+ (cap_MA17k 0.37 to 3.31 cm, Male_Adult_16 0 to 0.86, rel_MA21pk 0.37 to 1.55). Rule 3 holds (nothing else opens). T IS OUT IN THIS FORM.
+ The women's cause, read on the eight people the runs trace (one a ten): after the throw A steps the right foot first and the left at 0.35 to 0.52 s. Turned, both women traced who opened
+ (Business_Female_01, Female_Adult_11) step the LEFT first and the right second; the woman traced who did not open (Construction_Female_01) and the five men keep A's order. The feet are
+ planned by the hip joints of the pose they go to, so the turn changed which foot was out of its leg's reach first. The men's cause is the lowering's own (V97, lower2.txt).
