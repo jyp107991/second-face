@@ -28,8 +28,9 @@ namespace SecondFace.Tests
         private static IEnumerator Until(System.Func<bool> done, float seconds) { var t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < seconds && !done()) yield return null; }
 
         /// <summary>Somebody with a name is the same person wherever they stand (V122): in every built place whose rooms hold two of the cast with one
-        /// body, each of its named has the body the cast's table gives them.</summary>
-        [UnityTest, Timeout(3600000)]
+        /// body, each of its named has the body the cast's table gives them. (Every place is built first: with the few that lie ready it had nobody to
+        /// look at, and was left out for a pass, 2026-12-27.)</summary>
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(PlacesPlayTests))]
         public IEnumerator SomebodyWithANameIsTheSamePersonEverywhere()
         {
             Bootstrap boot = null;
