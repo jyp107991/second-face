@@ -17,3 +17,5 @@ Rules, lower pick 3's five, word for word, K's lines where G's stood:
     (Judged with the hands and the elbow looked at close up, every picture from 0.3 to 1.2 s, and before any number is read.)
 All eight parts and the pictures are sent together this time: the replay has been over all 79 people, and a part costs less than the wait for it.
 All hold: K goes into batch 6, with way pick 6's WM if that holds too. One fails: out in this form. No line is changed after its result is known. Reader: read_lower4.py.
+
+13:21Z 2026-12-27: the first runs (7e85d6f3) did not compile: the trial's record asks a foot's state of the fighter by a name (FootNow) that the join had left behind on another branch. Nothing was measured by them. The name is put in; no form, rule or limit is changed by it.
