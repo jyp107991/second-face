@@ -27,3 +27,9 @@ READ SO FAR (10:07Z 2026-12-27; parts 2 to 8 sent after it, as written above):
  Part 5 (LowerGate5, run 52093110478, read 11:21Z, six women and four men): rules 1 to 3 hold (the most 5.9 degrees in a frame, Ar 35.2; no dip, Ar 25.0; the off hand on its grip, Ar 15.4 cm off); rule 4, of these ten: 2 of the lowering's 7 close,
  none opens; the five left are 0.5 to 1.8 cm deep. So far 8 of 24. Way pick 5: 7 cells close, none opens.
  Part 6 (LowerGate6, run 52093306006, read 11:22Z, ten men): rules 1 to 3 hold; rule 4, of these ten: 4 of the lowering's 10 close, none opens; the six left are 0.6 to 4.7 cm deep. So far 12 of 34. Way pick 5: none closes, none opens.
+ Part 3 (LowerGate3, run 52092704355, read 11:25Z, ten): rules 1 to 3 hold (the most 5.9 degrees in a frame); rule 4, of these ten: 1 of the lowering's 10 closes, none opens. So far 13 of 44. Way pick 5: none closes, 1 opens.
+ Part 7 (LowerGate7, run 52093500491, read 11:30Z, ten): rules 1 to 3 hold (the most 6.4); rule 4, of these ten: 2 of the lowering's 9 close, none opens. So far 15 of 53. Way pick 5: 1 closes, none opens; so far 19 close and 3 open, both its rules hold.
+
+G IS OUT IN THIS FORM (11:30Z 2026-12-27). Rule 4 can no longer hold: parts 4 and 8 have 19 people, one such cell each at most, so the best that is left is 34 of 72, and half must close. They are read all the same when they end, for the record.
+What G does mend, on every one of the 60 people read: the arms' jumps, the dip of the gun and the off hand torn from its grip are gone, and nothing opens. What it does not: the gun arm passes the chest too near. By its own text WM waits
+again, and swivel pick 2 and rifle pick 18 are not sent. The next form is to be drawn from the arm's own way on all 79 (docs/qa/picks/lowrec1.txt on wip/low-record) and has its rules written before it runs.
