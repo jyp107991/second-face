@@ -287,6 +287,38 @@ namespace SecondFace.Tests
             Assert.That(wrong.Take(12), Is.Empty);
         }
 
+        /// <summary>Whoever is indoors, on a deck, or in a map of its own stands on a floor that is there: the topmost sheet under every
+        /// such tile lies at the height the floor is drawn, and none where there is water.</summary>
+        [Test]
+        public void EveryFloorPeopleStandOnIsSolid()
+        {
+            var wrong = new List<string>(); var says = new List<string>();
+            foreach (var id in Made.Keys)
+            {
+                PlaceWorks.Walk(Registry.Maps[id], out var plan, out var city, out var country, Region(id), _layout); var cell = PlaceCells.For(id);
+                var sheets = PlaceFloor.Of(plan, city, country, cell); var tiles = 0;
+                // (a doorway's tile is no room's, and the floors of the rooms it joins run half way into it, over a deck or the ground)
+                var rooms = plan.Rooms.SelectMany(r => plan.Floored(r).Where(f => f.Floor != "water").Select(f => (F: f, Top: CityKit.FloorTop(r)))).ToList();
+                for (var k = 0; k < plan.RoomAt.Length; k++)
+                {
+                    // (off the middle, where a tile's quarters meet)
+                    var (x, z) = plan.Centre(k % plan.Columns, k / plan.Columns); x += 0.13f; z += 0.17f; var under = sheets.Where(s => x > s.X0 && x < s.X1 && z > s.Z0 && z < s.Z1).ToList();
+                    var room = plan.RoomAt[k] >= 0 ? plan.Rooms[plan.RoomAt[k]] : null; var bridge = room == null && city?.Bridge != null && city.Bridge[k];
+                    var deck = country?.Deck != null && country.Deck[k]; var wet = !bridge && (plan.Water[k] > 0 || country?.Wet != null && country.Wet[k] || room == null && city?.Wet != null && city.Wet[k]);
+                    var over = rooms.Where(r => x > r.F.X0 && x < r.F.X1 && z > r.F.Z0 && z < r.F.Z1).Select(r => r.Top).DefaultIfEmpty(float.NaN).Max();
+                    if (wet) { if (room == null && float.IsNaN(over) && under.Any(s => s.Floor != "water")) wrong.Add($"{id}: a floor over the water at {x:0}, {z:0}"); continue; }
+                    if (plan.Void[k] || room == null && !deck && !bridge && float.IsNaN(over) && (cell == null || plan.Ground[k] is null or "water")) continue;
+                    tiles++; var top = room != null ? CityKit.FloorTop(room) : !float.IsNaN(over) ? over : deck ? PlaceFloor.Deck : bridge ? PlaceFloor.Bridge : 0f;
+                    var got = under.Select(s => s.Top).DefaultIfEmpty(float.NaN).Max();
+                    if (!(Math.Abs(got - top) <= 0.001f)) wrong.Add($"{id}: at {x:0}, {z:0} the floor is {got:0.00} m up, not {top:0.00} ({(room != null ? "a room" : deck ? "a deck" : bridge ? "a bridge" : cell == null ? "a doorway" : "the ground of a map of its own")})");
+                }
+                says.Add($"{id}: {sheets.Count} sheets, {tiles} tiles");
+                if (sheets.Count > 400) wrong.Add($"{id}: {sheets.Count} sheets");
+            }
+            TestContext.WriteLine(string.Join("\n", says));
+            Assert.That(wrong.Take(12), Is.Empty, $"{wrong.Count} in all");
+        }
+
         [Test]
         public void WhatStopsAShotIsWhatIsWalkedRoundAndHighAndWide()
         {

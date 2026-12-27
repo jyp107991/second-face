@@ -99,6 +99,7 @@ namespace SecondFace.Game.Sound
             }
             if (best < 0) return null;
             if (Hits[best].collider.TryGetComponent<Terrain>(out var t)) return Painted(t, Hits[best].point);
+            var on = Hits[best].collider.name; if (on.StartsWith(World.PlaceFloors.Named, System.StringComparison.Ordinal)) return Known(on.Substring(World.PlaceFloors.Named.Length));
             return Hits[best].collider.TryGetComponent<Renderer>(out var r) && r.sharedMaterial != null ? Known(r.sharedMaterial.name) : null;
         }
 
