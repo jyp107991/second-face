@@ -29,3 +29,4 @@ PART 1 (run 52091700860): 8 of 8 women's cells close, nothing opens, nobody lift
 PART 4 (run 52091914335, read 10:27Z, eight women and two men): 16 of 16 women's cells close, nothing opens in 1,910 cells an arm (failing 38 -> 22), nobody lifts both feet, nobody takes a step more. 24 of the 50 so far; parts 2, 3 and 5 to 8 are sent.
 PART 2 (run 52096608243, read 11:03Z, ten men, no woman among them): nothing for P to close, and it changes nothing: 9 cells fail in either arm, none opens in 1,910 an arm, nobody lifts both feet, nobody takes a step more.
 PART 6 (run 52097175044, read 11:05Z, ten men): as part 2: 4 cells fail in either arm, nothing opens or closes, nobody lifts both feet, nobody takes a step more.
+PART 3 (run 52096793291, read 11:07Z, one woman and nine men): 2 of 2 women's cells close, nothing opens in 1,910 cells an arm (failing 6 -> 4), nobody lifts both feet, nobody takes a step more. 26 of the 50 so far; parts 5, 7 and 8 are running.
