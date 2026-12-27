@@ -1,0 +1,21 @@
+SEAT PICK 2: WHOEVER SITS ON A CHAIR OR A STOOL KEEPS THE ARMS' CLEARANCE. Written 15:37Z 2026-12-27, before any run of it.
+
+What it is for: the player's figure, seated, has a hand in its own thigh: on a chair 11 of the 79 people by more than 1.2 cm (3.9 at most), on a stool 23 (3.4). PeopleMotionTests.SeatedArmsStayOutOfTheBody is red for it. No measure of the
+gate reads people who sit.
+What is known (seat.txt, seat pick 1, run 51919343896): with the clearance left on in a seat all 34 were cured and nothing else went in; it was out for what it did on the GROUND (a hand pushed off the knee it lay on, 34 joints that jumped)
+and for two women's wrists on the chair that stepped 1.33 and 1.04 cm further in a frame than today, where 1 may be. Its text says: the chair and the stool alone would be a rule of their own, registered and read afresh, those two traced.
+This is that, and it is said openly that it is made after seeing those numbers: nothing but the ground is left out, and every line stays as it was.
+
+A    today: off in a seat.
+N    on in a seat (Walker.Planting leaves the clearance alone), as main's clearance is.
+NM   on, with the hands' calming (WM, way pick 7).
+The three over the same frames of the same sit, everybody (79), idle gestures off. The ground is read too and told, and changes nothing here: what mends it is the recording (seat.txt).
+Which one is judged: NM if WM has gone into batch 6 by then, N if it has not; the other is told.
+
+RULES, on the chair and the stool (seat.txt's four, word for word):
+ 1. Of the readings over 1.2 cm in A, at least 90 % come to 1.2 cm or less; and none at or under 1.2 cm in A goes over it.
+ 2. The hands stay where the person laid them: a wrist goes no further than 2 cm more than the arm was deep, in 95 % of the readings, and never more than 8 cm.
+ 3. Nothing jumps: the fastest step of a wrist or an elbow in a frame is at most 1 cm more than in A, in every reading. (Whoever fails it is written down frame by frame, to be traced.)
+ 4. The pictures show a person sitting at ease: nobody's hand hovers over the lap, no elbow sticks out. Judged before the table is opened.
+All four: the clearance stays on for the chair and the stool, in the next batch that takes Walker.cs; the ground stays as it is and stays listed. One fails: out in this form.
+Test: SeatPickTests.EverybodySits (seat.csv, seat_frames.csv, pictures). Read once.
