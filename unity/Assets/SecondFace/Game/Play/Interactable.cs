@@ -56,7 +56,7 @@ namespace SecondFace.Game.Play
             Array.Sort(Hits, 0, n, Nearer);
             for (var i = 0; i < n; i++)
             {
-                if (Unseen(Hits[i].collider) || (ignore != null && Hits[i].collider.transform.IsChildOf(ignore))) continue;
+                if (Unseen(Hits[i].collider) || Hits[i].collider.TryGetComponent<SecondFace.Game.World.Underfoot>(out _) || (ignore != null && Hits[i].collider.transform.IsChildOf(ignore))) continue;
                 var it = Of(Hits[i].collider);
                 if (it != null && it.isActiveAndEnabled) return it;
                 if (!Hits[i].collider.isTrigger) return null;   // something solid stands in front

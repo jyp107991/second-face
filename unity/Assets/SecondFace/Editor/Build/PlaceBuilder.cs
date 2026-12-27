@@ -310,6 +310,7 @@ namespace SecondFace.EditorTools
                 CityLayer(parent, plan, city, dress, cell, meshDir, prefix, stored, unknown);
                 Give(parent);
                 Gates(parent, map, plan, layout, meshDir, prefix, stored);
+                SolidUnderfoot(parent, meshDir, prefix, stored);
                 Sun(parent, meshDir, prefix, stored);
                 summary.Add($"{what}, the {city.Style.Id} kit: {city.Pieces.Count} pieces, {city.Towers.Count} towers, {city.Pools.Count} pools, a view about {CityKit.EstimateDraws(city)} draws");
                 return;
@@ -320,6 +321,7 @@ namespace SecondFace.EditorTools
             Layer(parent, map, plan, region, dress, cell, ruin, meshDir, prefix, stored, unknown, new Hasher(Stable(prefix + id)));
             Give(parent);
             Gates(parent, map, plan, layout, meshDir, prefix, stored);
+            SolidUnderfoot(parent, meshDir, prefix, stored);
             Sun(parent, meshDir, prefix, stored);
             summary.Add(region == null ? what : $"{what}, {look.Id}: {region.Pieces.Count} pieces, {region.Extras.Count} things about, {region.Tracks.Count} tracks, {region.Holes.Count} holes");
             _climate = null;
