@@ -32,6 +32,7 @@ namespace SecondFace.EditorTools
             public Fam F;
             public int Side;       // -1 left, +1 right, 0 middle
             public bool Skin;
+            public bool Collar;    // of the shirt's own collar, over the line a gaiter ends at (OwnCollar)
         }
 
         /// <summary>The body's own joints at rest, in its frame.</summary>
@@ -92,6 +93,38 @@ namespace SecondFace.EditorTools
             return hair;
         }
 
+        /// <summary>The gaiter's upper line (<see cref="Throat"/>), and how far over it a shirt's own collar is still taken in (m).</summary>
+        private const float GaiterFront = -0.042f, GaiterBack = -0.012f, CollarOver = 0.045f;
+
+        /// <summary>Marks the shirt's own collar where it stands over the gaiter's line: the gaiter goes over it. Left out, it was a strip of the shirt's
+        /// colour between the gaiter and the neck (a yellow one on each side of a woman's neck, an orange one round a soldier's; pictures of 2026-12-27).
+        /// The collar is cloth of the body's own material that is joined to the shirt below the line, so neither hair nor a hat (read on all 79: it
+        /// stands up to 4 cm over the line).</summary>
+        private static void OwnCollar(List<int> tris, bool[] inBody, V[] v, Joints j)
+        {
+            bool Cloth(int i) => inBody[i] && !v[i].Skin;
+            float Round(int i) => new Vector2(v[i].P.x, v[i].P.z - Mathf.LerpUnclamped(j.NeckZ, j.HeadZ, (v[i].P.y - j.Neck) / (j.NeckTop - j.Neck))).magnitude;
+            // (points at one place are one: the seams of the picture do not part the collar from the shirt)
+            var at = new Dictionary<Vector3Int, int>(); var piece = new int[v.Length];
+            for (var i = 0; i < piece.Length; i++)
+            {
+                var c = Vector3Int.RoundToInt(v[i].P * 10000f);
+                piece[i] = i;
+                if (!Cloth(i)) continue;
+                if (at.TryGetValue(c, out var first)) piece[i] = first; else at[c] = i;
+            }
+            int Of(int i) { while (piece[i] != i) i = piece[i] = piece[piece[i]]; return i; }
+            void Join(int a, int b) { if (Cloth(a) && Cloth(b)) piece[Of(a)] = Of(b); }
+            for (var t = 0; t + 2 < tris.Count; t += 3) { Join(tris[t], tris[t + 1]); Join(tris[t + 1], tris[t + 2]); Join(tris[t + 2], tris[t]); }
+            var shirt = new HashSet<int>();
+            for (var i = 0; i < v.Length; i++) if (Cloth(i) && Round(i) < 0.10f && Throat(v[i], j, GaiterFront, GaiterBack) > 0.03f) shirt.Add(Of(i));
+            for (var i = 0; i < v.Length; i++)
+            {
+                var over = -Throat(v[i], j, GaiterFront, GaiterBack);
+                v[i].Collar = over > 0f && over < CollarOver && Cloth(i) && Round(i) < 0.10f && shirt.Contains(Of(i));
+            }
+        }
+
         /// <summary>How far a point lies inside a garment's opening round the neck (m, by its half width), a scoop with its lowest points at the
         /// heights front and back.</summary>
         private static float Scoop(V v, Joints j, float wide, float front, float back)
@@ -123,7 +156,7 @@ namespace SecondFace.EditorTools
             // a neck gaiter worn down: the neck and a bib on the upper chest and back, its end 2 cm under the vest's neckline (at 2 cm
             // below the chest's top it ended 1 cm over it, and the shirt was a bright line between them on all 79: V94, 2026-12-27)
             new() { Id = "gaiter", Cloth = RbLayerSet.Fabric.Knit, Colour = RbLayerSet.Dye.Accent, Thick = 0.008f,
-                Keep = (v, j) => (v.F is Fam.Neck or Fam.Head or Fam.Torso or Fam.Shoulder) && OfTheNeck(v, j) && Throat(v, j, -0.042f, -0.012f) >= 0f
+                Keep = (v, j) => (v.F is Fam.Neck or Fam.Head or Fam.Torso or Fam.Shoulder) && OfTheNeck(v, j) && (v.Collar || Throat(v, j, GaiterFront, GaiterBack) >= 0f)
                                  && Scoop(v, j, 0.105f, j.ChestTop - 0.05f, j.Neck - 0.045f) > 0f },
             // a work jacket: torso to the waist, sleeves to the wrist, a stand collar; its hem as low as the vest's, over the trousers'
             // top (at 4 cm below the waist it ended above it, and the shirt was a line all round on all 79: V94, 2026-12-27)
@@ -319,6 +352,7 @@ namespace SecondFace.EditorTools
             }
             var hair = HangingHair(tris, inBody, V, j);
             for (var t = tris.Count - 3; t >= 0; t -= 3) if (hair[tris[t]] || hair[tris[t + 1]] || hair[tris[t + 2]]) tris.RemoveRange(t, 3);
+            OwnCollar(tris, inBody, V, j);
             var meshScale = Mathf.Max(1e-4f, smr.transform.lossyScale.y);
             var invRoot = Quaternion.Inverse(root.rotation);
 
@@ -1029,7 +1063,7 @@ namespace SecondFace.EditorTools
         private static V Mix(V a, V b, float t) => new V
         {
             P = Vector3.Lerp(a.P, b.P, t), N = Vector3.Lerp(a.N, b.N, t).normalized,
-            F = t < 0.5f ? a.F : b.F, Side = t < 0.5f ? a.Side : b.Side, Skin = t < 0.5f ? a.Skin : b.Skin,
+            F = t < 0.5f ? a.F : b.F, Side = t < 0.5f ? a.Side : b.Side, Skin = t < 0.5f ? a.Skin : b.Skin, Collar = t < 0.5f ? a.Collar : b.Collar,
         };
 
         /// <summary>Two vertices' skinning blended (the four strongest bones kept, renormalised).</summary>

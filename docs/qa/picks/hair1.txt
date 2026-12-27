@@ -15,5 +15,13 @@ Its rules, on a garments' build of its own over the hems' (wip/hems c5b158b7):
  2. Pictures at the talk's distance and from the game's camera, four sides, with gaiter and vest, gaiter and jacket, gaiter alone, of ten people (the seven, Sports_Female_02,
     Male_Adult_09, Medical_Female_02): the hair is hair from the crown to its ends, no cloth on it; no opening at the neck through which the inside or the background shows;
     where cloth comes through the hair it is a strand's width, not a patch.
- 3. The whole gate on the ten that holds five of the seven (the third) against batch 4's: no more than 3 cells open, none of G1, G2, A4 (the hems' own change is in it).
+ 3. The whole gate on the ten that holds four of the seven (Female_Adult_03, 08, 12 and 14) (the third) against batch 4's: no more than 3 cells open, none of G1, G2, A4 (the hems' own change is in it).
  What misses comes out; no thickness and no limit is changed for it.
+
+ADDED 09:03Z 2026-12-27, before any run of the hair's mend and before any build with this: THE SHIRT'S OWN COLLAR GOES UNDER THE GAITER.
+Why: hems.txt, rule 2's last lines. The gaiter now ends at a slanting line round the throat, and where the shirt has a collar that stands higher it showed above it as a strip.
+What: the gaiter goes over the shirt's own collar as well, up to 4.5 cm over its line: cloth of the body's own material (not skin, not hair, not a hat) that is joined to the shirt below the line, within 10 cm of the neck's axis
+(RocketboxLayers.OwnCollar). The line on the skin stays where it is. The highest collar joined to a shirt read on the 79 is 3.9 cm over the line but for two (5.5 and 6.5).
+The rules above are asked of the garments with both mends in, and
+ 4. Pictures of a third five (cap_Military_Male_03n, Construction_Male_03, Medical_Female_03, Medical_Male_02, Male_Adult_10) with the ten: no strip of the shirt between gaiter and neck on any of the fifteen, no gaiter up on the jaw or
+    torn where collar and skin meet. Fails: the collar's mend comes out, and the hems with it unless another is found.

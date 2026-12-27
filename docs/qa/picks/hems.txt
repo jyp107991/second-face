@@ -24,3 +24,9 @@ Why: A4 of Construction_Male_03 in idle1 (6.25 cm between his hand and his thigh
 A belt draws the trousers in; ours lies on them as if they were loose (6 mm of cloth and 5 of leather). Over the sides of the hips it is now 8 mm off the skin, two proud of the trousers; front and back stay 11, for the vest under it is 10 there.
 Told apart from the hems: rules 1 to 3 hold for both; and
  4. A4 of Construction_Male_03 passes in idle1; no A4 or A1 cell of anybody in the two tens opens. His ten is one of the two. Fails: the belt goes back to 11 all round, the hems stand by their own rules.
+
+RULE 2, JUDGED 09:03Z 2026-12-27 on the pictures of run 52081017206 beside the same ones with main's garments (run 52082879536), five people, three outfits, four sides, near by and from the game's camera, before the gate's two tens were read.
+No torn edge, no square, nothing floating, no shirt between vest and gaiter: the armholes are round, the vest's neck a scoop, the gaiter's bib round where it was a square; the old ones have every one of these faults. HOLDS as it is written.
+The patches of gaiter in Female_Adult_01's jacket collar and the brown strips on the soldier's are in both, and fewer now (V90, V94).
+BUT the pictures show a fault that is new and that no rule names: the shirt's own collar stands over the gaiter's lower line, a yellow strip on each side of Female_Adult_15's neck (seen from the game's camera too) and an orange one round the
+soldier's. Read on all 79 bodies: some seventy have such a collar, up to 4 cm over the line. The hems do not go in with it: the mend is in hair1.txt, ADDED.
