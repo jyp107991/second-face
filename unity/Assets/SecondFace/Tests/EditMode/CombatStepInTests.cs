@@ -208,7 +208,7 @@ namespace SecondFace.Tests
                 Assert.That(s.Unit, Is.SameAs(d));
                 Assert.That(From(p, a), Is.LessThanOrEqualTo(Battle.Touches(d) + 1e-6), $"seed {seed}: {s}");
                 Assert.That((d.PX, d.PZ), Is.EqualTo((p.X, p.Z)), "the place is the blow's end");
-                Assert.That(Battle.Wrap(p.FromFacing - Battle.Heading(p.FromX, p.FromZ, a.PX, a.PZ) + AimBlades.Of(Battle.AimState(d), false)), Is.EqualTo(0).Within(1e-6), "turned to them");
+                Assert.That(Battle.Wrap(p.FromFacing - Battle.Heading(p.FromX, p.FromZ, a.PX, a.PZ) + (Battle.AimState(d) is string aim ? AimBlades.Of(aim, false) : BlowTurns.Of(p.State, false))), Is.EqualTo(0).Within(1e-6), "turned to them, less the blow's own angle");
             }
             Assert.That(ripostes, Is.GreaterThan(3)); Assert.That(stepped, Is.GreaterThan(0), "one of them had to step");
             var carried = 0;
