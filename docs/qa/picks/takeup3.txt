@@ -15,3 +15,9 @@ The reader does not print the others before the pictures are judged and written 
  6. All other measures: at most 3 cells open in all.
 All hold: B05 goes into the next batch. One fails: it is out in this form. Read once.
 Reader: docs/qa/picks/read_takeup3.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 6).
+
+THE PICTURES (rule 2), judged 19:45Z 2026-12-27, before any count was printed (run 52159209275; four people, 61 pictures an arm, the drawing and the way up looked at one by one and enlarged): HOLDS.
+ The long gun (Business_Female_01, Male_Adult_08): it stays on the back while the hand comes down, forward and in; between two pictures it leaves the back, once, and lies across the body with the main hand on it; it comes up a hand's breadth
+ into the ready. In today's form it hung from a straight arm with its muzzle at the shin first. It still goes from the back to the hand in no time, as it does today: no arm reaches over the shoulder for it.
+ The club (Business_Male_07, Female_Adult_12): drawn low beside the leg as today, it swings up in front of the shins, past the free hand and into both hands in seven pictures; it passes in front of the leg and of the free hand, through neither.
+ The off hand comes in to the grip and is on it from then on, in all four. No elbow flips, nothing passes the face, the gun does not flicker.
