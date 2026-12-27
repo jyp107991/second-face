@@ -7,3 +7,18 @@ to 10 out and 10 to 13 ahead.
 What is written down: all 79 people, both blows, every frame: hips, spine, chest, neck, both collar bones, arms and hands as drawn, how many elbow positions were tried, which was taken, whether it was clear, by how much not.
 Read from it, with each person's own body and clothes laid on the bones: when in the blow it happens; how far the collar bone has brought the shoulder forward against the recorded man's; how far the two hands on the club, or the shoulder, or the trunk's
 turn would have to go for the arm to be clear, each by itself. Then a form at the cause with its rules, or the statement that there is none.
+
+READ 10:54Z 2026-12-27 (run 52092112322, all 79 people, 23,463 frames).
+When: on the men no position of the elbow is clear in 4 % of the frames 0.60 s after the blow begins, 24 % at 0.65, 55 % at 0.70, 81 % at 0.75 and 95 to 100 % from 0.80 on: the follow-through. On the women 5 to 17 % from 0.65, 79 to 90 % at 0.90 to 0.95.
+How much: the middle man has 48 of 174 frames not clear, 2.9 cm there; the middle woman 21, 0.7 cm.
+Why, as far as the recording tells: the arm is straight. From 0.65 s on the hand stands at 0.98 to 0.99 of the arm's whole length from the shoulder, in the take and in the game alike, 0.17 to 0.22 of it past the middle of the body, and turning the
+elbow of a straight arm moves nothing. And the archive's skeleton gives the shoulder no motion of its own: over the whole blow the left collar bone turns by 1.8 degrees (collar.note: "no girdle channel"), so what a man does with the shoulder in such a
+reach was solved as a longer reach of the arm. Our collar.py adds the published rhythm for the arm's height only, not for the arm across the chest.
+What real people do there: in 56 takes of 14 karate fighters (karate.py's source) the collar bone comes 0.12 degrees forward for each degree the arm goes across (each person left out in turn: 0.12 to 0.13); their own middles, past the arm hanging ahead, are 6
+degrees for an arm 90 to 105 degrees round and 12 for 105 to 125 (three people). One of them ever has a straight arm past the middle of the body: 9 degrees. A published model (Goncalves, Quental and Folgado, extended abstract, Instituto Superior Tecnico,
+model M0) has the same direction and size.
+Replayed offline on all 79 bodies as posed by this record (the posed trunk is 0.1 mm true at the collar bone's root; the depth is 2.8 cm in the middle and 5.2 at the 90th percentile on ten people where the record says 2.7 and 5.1, but 4.2 and 8.0 on all the
+men, so what follows is counted by the record's own depth less what the replay gains), hands kept on the club, the best elbow taken. Cells of the 54 that would close: the shoulder 6 degrees forward 8, 9 degrees 9; the chest 6 degrees further round 11;
+both 6 degrees 21; the chest 8 and the shoulder 6, 23. No arm runs out of its length by it.
+NO FORM IS REGISTERED ON THIS: at what real people show it is expected to close fewer than half. What would settle it is the take's own marker file (subject 02, trial 07): it says where this man's shoulder and chest went. The archive's server does not
+answer (503 on 2026-12-27 at 06:48Z and 10:53Z). Until it does, the 54 cells stay named here.
