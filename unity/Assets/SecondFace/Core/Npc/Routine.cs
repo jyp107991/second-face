@@ -31,8 +31,14 @@ namespace SecondFace.Core.Npc
         /// (<see cref="Extras.Playing"/>) keep no hours and are none of the place's people, the unnamed as the named: an unnamed one killed in a
         /// fight went on with their day when it had ended, a lying body drawn along to its post, where it stood in the next fight's ways
         /// unseen, and stood up alive once the player had been away. (Who fell in a fight lies where they fell: the game's LyingDead.)</summary>
-        public static ScheduleEntry Now(NpcPlacement placement, NpcDef def, double hour) =>
-            Extras.Playing?.Invoke() is { } g && Deaths.Is(g, def?.Id) ? Gone : Schedule.At(Of(placement, def), hour % 24);
+        public static ScheduleEntry Now(NpcPlacement placement, NpcDef def, double hour)
+        {
+            var g = Extras.Playing?.Invoke();
+            if (g != null && Deaths.Is(g, def?.Id)) return Gone;
+            var day = Of(placement, def); var e = Schedule.At(day, hour % 24);
+            // (whoever the place still has a word to speak through stays up for it)
+            return g != null && e?.Activity == "sleep" && KeptUp.Is(def?.Id, g) ? KeptUp.Before(day, e) ?? e : e;
+        }
 
         /// <summary>Out of sight: away from the place, or asleep (gone in to bed once at home).</summary>
         public static bool Hidden(ScheduleEntry e) => e != null && (e.Activity == "away" || e.Activity == "sleep");
