@@ -21,6 +21,11 @@ women are the shoes', G cells the garments').
   (14 of 26, line 20: out); this is its last trial. Its reason is the capture, not the count.
 - H moves the club in the main hand, so WG1 (the main hand on its grip) is read where the hand is meant to hold, that far up the haft; the limit
   (and WG2's for the off hand) is as it was.
+- **TAKEN OUT on 2026-12-27, before the verdict was begun: H and L both miss their lines.** Read off this batch's own people and code in every fight state (elbow pick 2's arm T, all 79), which is what the verdict reads:
+  H closes 35 of the men's 50 cells in `strike2:club2`; 20 in 26 of them are 39. It was its last trial, so it is not tried again in this form; the cells wait for the cause of what was left (15 men, the left upper arm still 0.6 to
+  4.2 cm in the chest with the palms 17.6 cm apart). L's line asks 4 in 7 of the cells failing in `reload:rifle`; batch 3 had already closed six of the seven it was written for, and the one left does not close (1.07 to 1.01 cm). It
+  closes 16 of 68 in `lower:rifle`, and that alone was not its line. The lowering is being taken up by itself for another fault (V97: both arms flicker, and the gun dips past the ready and comes back; docs/qa/picks/lower1.txt),
+  where its end is chosen again. Neither line is changed. The code is as on main, and so are the lowering's rows (AppliedSteps, root_motion_steps, root_motion_paths) and its twelve exit times in the state machine, main's own.
 - The batch as a whole then goes by the waiver policy (CLAUDE.md) like any other.
 
 Added on 2026-12-26, before the batch was run: **V, a blow is struck at its target's line** (`Core/Combat/BlowTurns.cs`, one line of `Battle.Face`). No measure of the gate reads it, for the gate plays
@@ -116,6 +121,9 @@ How the lines above are read with this: J's line allows 5 opened cells of the fe
 None of these three women is one of the fifteen with flat
 shoes, so S's line is not touched by them; on the fifteen no cell of the feet or knees opens in the fight states of this reading, and F2 in the throws falls from 17 cells to none (the waiver F2 combat:throw).
 The after_throw:unarmed, cover:unarmed and cover_up:unarmed F4 of the men is the punches'. This is written with those cells known and the verdict not run; nothing here is to be widened after it.
+
+**The numbers above are with H, L and N in; they are out (2026-12-27).** With them out the fight states fail in more cells than the 678 read, by at most 132 as far as that reading can say (H 35, L 16, N the 32 women's and at most the men's
+49 of `after_throw` F4), so in some 810 at the most where batch 3's verdict has 1,176. No further key is expected to come out worse than batch 3's: what they closed goes back to what it was there.
 
 **One clip's root is applied, not baked, since those numbers were read (c0b7a6c3, 2026-12-27).** The men's captured one-two came in with its travel baked. The rule for a clip's root (docs/COMBAT.md: whichever leaves the smaller rest wins,
 with no threshold) chooses applied, 6.9 cm against 7.2, and `CombatMotionTests.RootMotionAgreesWithEachClipsTravel` failed on it; Core had not been run on this branch since the punches came in. The rule is followed, not a tie allowed. fists3
