@@ -151,7 +151,7 @@ namespace SecondFace.Game.World
         private static void ApplyRoads(Terrain t, Prepared p, BiomeLayerSet layers)
         {
             var root = t.transform;
-            foreach (Transform child in root) if (child.name.StartsWith("road_")) child.GetComponent<MeshRenderer>().enabled = false;
+            foreach (Transform child in root) if (child.name.StartsWith("road_")) RoadLaid.Show(child, false);
             if (p.Roads == null || layers == null) return;
             foreach (var s in p.Roads)
             {
@@ -182,13 +182,13 @@ namespace SecondFace.Game.World
                 mesh.SetUVs(0, _ruv);
                 mesh.SetColors(_rc);
                 mesh.SetTriangles(s.Triangles, 0);
-                (go.TryGetComponent<RoadLaid>(out var laid) ? laid : go.AddComponent<RoadLaid>()).Triangles = s.Triangles;
+                var laid = go.TryGetComponent<RoadLaid>(out var had) ? had : go.AddComponent<RoadLaid>(); laid.Triangles = s.Triangles;
                 mesh.RecalculateNormals();
                 mesh.RecalculateTangents();
                 mesh.RecalculateBounds();
-                var mr = go.GetComponent<MeshRenderer>();
-                mr.sharedMaterial = mat;
-                mr.enabled = true;
+                go.GetComponent<MeshRenderer>().sharedMaterial = mat;
+                laid.Solid(mesh);
+                RoadLaid.Show(go.transform, true);
             }
         }
 
@@ -263,12 +263,12 @@ namespace SecondFace.Game.World
                 }
             td.SetHoles(0, 0, solid);
             foreach (Transform child in t.transform)
-                if (child.TryGetComponent<RoadLaid>(out var road) && road.Triangles != null && child.GetComponent<MeshRenderer>().enabled) CutRoad(child.GetComponent<MeshFilter>().sharedMesh, road.Triangles, x0, z0, rects);
+                if (child.TryGetComponent<RoadLaid>(out var road) && road.Triangles != null && child.GetComponent<MeshRenderer>().enabled) CutRoad(child.GetComponent<MeshFilter>().sharedMesh, road.Triangles, x0, z0, rects, road);
         }
 
         /// <summary>A road ends where the ground is cut away: its last metres into a place went on over the place's water, a strip of mud in the
         /// air that people walked on (V93, 2026-12-27). A piece with a corner over a hole goes, whole; with none it is as it was laid.</summary>
-        private static void CutRoad(Mesh mesh, System.Collections.Generic.List<int> laid, float x0, float z0, System.Collections.Generic.IReadOnlyList<Rect> rects)
+        private static void CutRoad(Mesh mesh, System.Collections.Generic.List<int> laid, float x0, float z0, System.Collections.Generic.IReadOnlyList<Rect> rects, RoadLaid road)
         {
             const int piece = 18;   // (three strips side by side, two triangles each: RoadStrips.Lay)
             mesh.GetVertices(_rv); var kept = new System.Collections.Generic.List<int>(laid.Count);
@@ -282,7 +282,7 @@ namespace SecondFace.Game.World
                 }
                 if (!over) for (var q = i; q < i + piece; q++) kept.Add(laid[q]);
             }
-            if (kept.Count != mesh.GetIndexCount(0)) mesh.SetTriangles(kept, 0);
+            if (kept.Count != mesh.GetIndexCount(0)) { mesh.SetTriangles(kept, 0); road.Solid(mesh); }
         }
 
         /// <summary>How far the terrain draws its small scatter, metres: the top of the game camera's frame is ~90–140 m
@@ -322,7 +322,9 @@ namespace SecondFace.Game.World
         {
             t.drawHeightmap = false;
             t.drawTreesAndFoliage = false;
-            foreach (Transform child in t.transform) if (child.name.StartsWith("road_") || child.name == WaterName) child.GetComponent<MeshRenderer>().enabled = false;
+            foreach (Transform child in t.transform)
+                if (child.name.StartsWith("road_")) RoadLaid.Show(child, false);
+                else if (child.name == WaterName) child.GetComponent<MeshRenderer>().enabled = false;
         }
 
         /// <summary>A new terrain for one prepared chunk (tests and tools; the streamer pools instead).</summary>

@@ -689,7 +689,8 @@ namespace SecondFace.Tests
 
         /// <summary>The country between the places, which <see cref="EveryFloorIsSolid"/> never walked (V115): on stretches of every kind of way and the land beside them, how far what a person
         /// walks on (the NavMesh) lies from what a foot finds under it and from the road as it is drawn. The first hour's people at a talk by the road had their hips drawn down by the whole
-        /// 15 cm a foot may ask for.</summary>
+        /// 15 cm a foot may ask for: a road was walked on where it is drawn and solid only where the land lies, 5 to 18 cm under it (2026-12-27). So what is solid must be what is drawn, to a
+        /// centimetre, and the walk's own unevenness no more than the places' open ground is allowed (<see cref="Most"/>), which the hips take up.</summary>
         [UnityTest, Timeout(7200000), Category("Heavy")]
         public IEnumerator TheOpenCountryIsSolid()
         {
@@ -726,7 +727,7 @@ namespace SecondFace.Tests
             }
             Assert.That(spots.Count, Is.GreaterThan(5), "ways to walk");
             const int Lent = 31;   // (a layer nothing of the game's is on: the roads as drawn, made solid for the measuring alone)
-            var rows = new List<string> { "spot,kind,floor,points,nothing,off,median_cm,worst_cm,drawn_median_cm,drawn_worst_cm" }; var each = new List<string> { "spot,kind,floor,x,z,walked,solid_cm,hit,land_cm,drawn_cm" }; var wrong = new List<string>();
+            var rows = new List<string> { "spot,kind,floor,points,nothing,off,median_cm,worst_cm,drawn_median_cm,drawn_worst_cm,not_as_drawn" }; var each = new List<string> { "spot,kind,floor,x,z,walked,solid_cm,hit,land_cm,drawn_cm" }; var wrong = new List<string>();
             for (var s = 0; s < spots.Count; s++)
             {
                 var (kind, wx, wz, way) = spots[s];
@@ -767,9 +768,10 @@ namespace SecondFace.Tests
                 {
                     var off = l.Where(q => !float.IsNaN(q.Off)).Select(q => q.Off).OrderBy(q => q).ToList(); var dr = l.Where(q => !float.IsNaN(q.Drawn)).Select(q => q.Drawn).OrderBy(q => q).ToList();
                     float Mid(List<float> v) => v.Count > 0 ? v[v.Count / 2] * 100f : float.NaN; float Worst(List<float> v) => v.Count > 0 ? (Mathf.Abs(v[0]) > Mathf.Abs(v[^1]) ? v[0] : v[^1]) * 100f : float.NaN;
-                    var most = floor == "land" ? Most("out none") : 0.02f; int none = l.Count - off.Count, bad = off.Count(q => Mathf.Abs(q) > most);
-                    rows.Add(FormattableString.Invariant($"{s},{kind},{floor},{l.Count},{none},{bad},{Mid(off):0.0},{Worst(off):0.0},{Mid(dr):0.0},{Worst(dr):0.0}"));
+                    var most = Most("out none"); var apart = l.Count(q => !float.IsNaN(q.Off) && !float.IsNaN(q.Drawn) && Mathf.Abs(q.Off - q.Drawn) > 0.01f); int none = l.Count - off.Count, bad = off.Count(q => Mathf.Abs(q) > most);
+                    rows.Add(FormattableString.Invariant($"{s},{kind},{floor},{l.Count},{none},{bad},{Mid(off):0.0},{Worst(off):0.0},{Mid(dr):0.0},{Worst(dr):0.0},{apart}"));
                     if (none + bad > l.Count / 50) wrong.Add($"spot {s} ({kind}), {floor}: of {l.Count} metres walked {none} have nothing underfoot and {bad} lie off by more than {most * 100:0} cm (the middle {Mid(off):0.0}, the worst {Worst(off):0.0} cm)");
+                    if (apart > l.Count / 50) wrong.Add($"spot {s} ({kind}), {floor}: of {l.Count} metres walked {apart} are solid more than 1 cm from where the road is drawn");
                 }
                 File.WriteAllLines(Path.Combine(ScreenshotTests.OutDir(), "country.csv"), rows); File.WriteAllLines(Path.Combine(ScreenshotTests.OutDir(), "country_points.csv"), each);
             }

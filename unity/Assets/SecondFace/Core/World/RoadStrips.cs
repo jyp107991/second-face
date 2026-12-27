@@ -26,6 +26,8 @@ namespace SecondFace.Core.World
             _ => "trail",
         };
 
+        /// <summary>The lift is the painted part's, over the land's own coarser mesh; it goes out with the paint, so that whoever stands on the
+        /// faded edge stands on the land seen there (V115).</summary>
         public const float PieceLength = 2f, Lift = 0.05f;
         public const float PlaceFade = 6f, PlaceInset = 2f;
         /// <summary>V is counted from a multiple of this inside each chunk (every surface's tile length divides it), so a
@@ -159,7 +161,7 @@ namespace SecondFace.Core.World
                 // fading into a place's own ground
                 var keep = places.Count > 0 ? Math.Clamp((Outside(places, x, z) + PlaceInset) / PlaceFade, 0f, 1f) : 1f;
                 strip.Positions.Add(x - x0);
-                strip.Positions.Add(HeightAt(heights, x - x0, z - z0) + Lift);
+                strip.Positions.Add(HeightAt(heights, x - x0, z - z0) + Lift * alpha * keep);
                 strip.Positions.Add(z - z0);
                 strip.Uvs.Add(off); strip.Uvs.Add(s - vBase);
                 strip.Alphas.Add(alpha * keep);

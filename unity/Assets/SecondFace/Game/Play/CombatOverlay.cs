@@ -139,7 +139,7 @@ namespace SecondFace.Game.Play
         /// rock). A table, a crate, a shelf or a wall is not, however solid: the marks lie under it.</summary>
         private static bool Floor(in RaycastHit h)
         {
-            if (h.collider.GetComponent<Terrain>() != null) return true;
+            if (SecondFace.Game.World.RoadLaid.Open(h.collider)) return true;
             var s = h.collider.bounds.size;
             if (s.y <= 0.35f) return true;
             if (s.y <= 1.5f && Mathf.Max(s.x, s.z) <= 3.2f) return false;

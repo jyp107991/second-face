@@ -248,7 +248,7 @@ namespace SecondFace.Tests
                 }
             }
             for (var v = 0; v < sa.VertexCount; v++)
-                Assert.That(sa.Positions[v * 3 + 1], Is.EqualTo(RoadStrips.HeightAt(ha, sa.Positions[v * 3], sa.Positions[v * 3 + 2]) + RoadStrips.Lift).Within(1e-3f));
+                Assert.That(sa.Positions[v * 3 + 1], Is.EqualTo(RoadStrips.HeightAt(ha, sa.Positions[v * 3], sa.Positions[v * 3 + 2]) + RoadStrips.Lift * sa.Alphas[v]).Within(1e-3f), "lifted as far as it is painted: the faded edge lies on the land");
             // world positions of both strips' vertices: some in A must coincide with some in B (the shared cross-section)
             var (oax, oaz) = WorldGrid.Origin(ax, az); var (obx, obz) = WorldGrid.Origin(bx, bz);
             var inB = new System.Collections.Generic.HashSet<(int, int)>();

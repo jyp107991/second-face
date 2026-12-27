@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using SecondFace.Core.Content;
 using SecondFace.Core.Dialogue;
@@ -187,7 +188,7 @@ namespace SecondFace.Tests
             Application.logMessageReceived += Logged;
             _at = "the app";
             yield return Boot();
-            _core = _plan.Until(from, _layout); _core.Mirror = true; StoryWalk.Arm(_core.G); _given.Clear(); _early.Clear();
+            _core = _plan.Until(from, _layout); _core.Mirror = true; StoryWalk.Arm(_core.G); _given.Clear(); _early.Clear(); _from = from;
             foreach (var b in _core.Broken) Row(true, "plan", b, "", "");
             if (ByNight(story, which)) yield return Night();
             yield return Resume("the stretch's beginning");
@@ -424,6 +425,7 @@ namespace SecondFace.Tests
         /// <summary>What came about in the stretch because its ground was walked on: the triggers and the conversations they brought. The story may
         /// have the same later, as a deed of its own (a place walked through at another hour than the plan's).</summary>
         private readonly HashSet<string> _early = new();
+        private int _from;   // (the stretch's first deed)
 
         /// <summary>The story has whoever turns on the player fall at once; in the game a fight is with those who are near, and it can end
         /// with some of them away or never come to. They are gone to and fought, as a player would: whoever is about, each twice if it takes that.
@@ -1186,7 +1188,40 @@ namespace SecondFace.Tests
             if (_boot.Credited.IsOpen) _boot.Credited.Close();
             yield return Until(() => _boot.Title is { IsOpen: true }, 60f);
             if (_boot.Title is not { IsOpen: true }) Row(true, "end", "the title", "comes back", $"did not ({State()})");
-            foreach (var q in _plan.Closes.Except(StoryPlan.Closed(_core.G))) Row(true, "quest", q, "closed by the end", "not");
+            foreach (var q in _plan.Closes.Except(StoryPlan.Closed(_core.G))) { var by = Overtaken(q); Row(by == null, "quest", q, "closed by the end", by == null ? "not" : "not: " + by); }
+        }
+
+        /// <summary>The planned answer that would have closed a quest and could not be given any more, since a scene the story has later was walked into before it: the order is the
+        /// player's own, and no difference (one letter was to go through a door's slot, and the way to somebody led over the line where the scene at that door begins; stretch 6, 2026-12-27).
+        /// Null when there is none: then the quest should have closed.</summary>
+        private string Overtaken(string closed)
+        {
+            if (!Registry.Quests.TryGetValue(closed.Substring(0, closed.LastIndexOf('.')), out var quest)) return null;
+            var asks = JsonConvert.SerializeObject(quest.Stages);
+            for (var i = _from; i < _plan.Deeds.Count; i++)
+            {
+                var over = _plan.Deeds.Skip(i + 1).FirstOrDefault(d => d.Kind == Beat.Step && _early.Contains(d.Map + "." + d.Id));
+                if (over == null) return null;
+                foreach (var b in _plan.Deeds[i].Then.Prepend(_plan.Deeds[i]))
+                    if (b.Tree != null && Registry.Dialogues.TryGetValue(b.Tree, out var tree))
+                        foreach (var id in b.Said)
+                            if (!_given.Contains(b.Tree + " " + id) && Brings(tree, id).Any(k => asks.Contains("\"" + k + "\""))) return $"{b.Tree} {id} was to close it, and {over} came first";
+            }
+            return null;
+        }
+
+        /// <summary>What an answer makes known or sets, itself and the page it leads to.</summary>
+        private static IEnumerable<string> Brings(DialogueDef tree, string id)
+        {
+            foreach (var (name, node) in tree.Nodes.Select(n => (n.Key, n.Value)))
+                for (var i = 0; i < (node.Options?.Count ?? 0); i++)
+                {
+                    var o = node.Options[i];
+                    if ((o.Id ?? $"{tree.Id}.{name}.{i}") != id) continue;
+                    var page = o.Next != null && tree.Nodes.TryGetValue(o.Next, out var next) ? next.Effects : null;
+                    foreach (var e in (o.Effects ?? new JArray()).Concat(page ?? new JArray()).OfType<JObject>())
+                        foreach (var k in new[] { "learn", "set" }) if (e[k]?.Type == JTokenType.String) yield return (string)e[k];
+                }
         }
     }
 }

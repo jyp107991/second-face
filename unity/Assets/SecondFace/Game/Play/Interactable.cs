@@ -102,7 +102,7 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>The ground over somebody who is under it: it is not drawn then, and a finger goes through it as the eye does.</summary>
-        public static bool Unseen(Collider c) => SecondFace.Game.World.WorldView.Underground && c.GetComponent<Terrain>() != null;
+        public static bool Unseen(Collider c) => SecondFace.Game.World.WorldView.Underground && SecondFace.Game.World.RoadLaid.Open(c);
 
         /// <summary>The solid thing a finger comes to first at a point of the screen, seen things only.</summary>
         public static bool Ground(Ray ray, out RaycastHit first, float range = 2000f)
