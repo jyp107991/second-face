@@ -66,6 +66,10 @@ garment points, the stamps and the controller are batch 4's own files from befor
 
 Read on 2026-12-26 and in: **N, the foot a throw leaves a person standing on keeps its heading until it steps** (`Fighter.Feet`; docs/qa/picks/feet9.txt, its rules held on all 79: 56 cells closed, 1 opened, none of
 the feet's). Its line here: of the women's F4 cells failing in `after_throw` in batch 3's verdict at least 3 in 4 close.
+**TAKEN OUT on 2026-12-27, before the verdict was begun: N comes out of this batch and goes with the measure batch.** Read off this batch's own people and code (elbow pick 2's arm T, all 79), it closes 32 of those 67 cells; 51 were
+needed. Its trial (56 of 56) was read by the limits as decided on 2026-12-26, a step's first and last frames left out (1 frame in 266 over 10 cm/s where 15 were); by main's, which judge this batch, the same feet stand at 6 frames in 282
+where 5 may be (21 before). The line was written here without saying by which limits it had been read. It is not changed now that its result is known. By its trial's rules, which it held on all 79, it belongs to the batch that brings
+those limits; feet pick 13 (O), tried on top of it, goes the same way if it holds, and this batch does not wait for it.
 
 Read on 2026-12-26 and in: **P, a man parries with the off arm in his blade guard** (`melee_block_e16_built`, tools/unity/motion/off_arm_guard.py; docs/qa/picks/parry1.txt, its rules held on all 54 men: A2 in
 strike:melee_block closed on all 54 by the limits the measure batch brings, 1 cell opened elsewhere). By main's limits, which judge this batch, those cells pass before and after it. Its line here: no cell of
@@ -87,7 +91,7 @@ Out on trial, each by rules written before its runs, to join when it holds (docs
 | pick | what | cells it is for | branch |
 |---|---|---|---|
 | feet 14 to 16 | OUT, all of them (pick 16, the last, failed its rules 1, 3 and 4 on 2026-12-27). What is left in cover and coming up from it are two to seven frames as a foot lands or lifts, listed again once the measure batch leaves a step's edges out | cover, cover_up, crouch:rifle F4, the women | none |
-| feet 13, O | the first foot out of a throw lands wide (pick 12 closed all 50 cells and missed its rule 2 on three women's high heels; read once more, by the same rules, on this batch's flat shoes) | after_throw F3w, the women | this one, once its people are built |
+| feet 13, O | the first foot out of a throw lands wide (pick 12 closed all 50 cells and missed its rule 2 on three women's high heels; read once more, by the same rules, on this batch's flat shoes) | after_throw F3w, the women | the measure batch, with N (2026-12-27) |
 | way 3, WM | W (picks 1 and 2) is OUT: 6 cells of other measures opened, 5 may. WM: last frame's turn counts for as much as the arm has stayed where it was | V75 (a hand that jumps up to 40 cm), and C1 where the arms are free | wip/pick-way3; tried on this batch's own people |
 | get-up 5 | a body gets up over the ground, trunk and all, its arms going with the trunk, lifted over the ground before the arm rule takes them out of the body (picks 2 to 4 are out: lifted after it alone, they went back in) | rise C1, V85 | wip/pick-getup4, docs/qa/picks/getup5.txt |
 | elbow 2, KB | OUT by its rule 1 (2026-12-27, all 79): of the women's C1 cells with the two-handed club 16 of 34 closed, 17 were needed; the rifle's 14 of 15, one cell opened for 38 closed. What is left is the upper arm along the chest, where the hold itself puts it: with club pick 4's cells it waits for a woman's own hold | none now | none |

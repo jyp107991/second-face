@@ -2613,9 +2613,6 @@ namespace SecondFace.Game.Fighting
             if (leftFirst != takes) { leftFirst = takes; _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             // the state the crossfade leaves
             var leaves = Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var gone) ? CombatMotion.State(gone)?.Gate : null;
-            // (N, feet pick 9, 2026-12-26: docs/qa/picks/feet9.txt) nor does the foot a throw leaves someone standing on: its heading is 45 degrees and more from the guard's, and the crossfade back
-            // turned it there on the floor in a quarter of a second, its heel sweeping at 50-60 cm/s, before it stepped. It stays as it stands, and turns in the air with its step
-            if (leaves == "throw") { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             // (D, feet pick 11, 2026-12-26: docs/qa/picks/feet11.txt; held on all 54 men, out on the women) nor a man's standing foot as he goes down into a crouch or comes up out of one: the crossfade turned it
             // on the floor, some 20 degrees going down and 30-40 coming up, and it stepped straight after
             if (!Female && (s.Gate == "crouch") != (leaves == "crouch")) { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
