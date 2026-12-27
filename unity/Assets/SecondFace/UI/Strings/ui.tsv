@@ -1030,6 +1030,7 @@ party.full	You cannot keep more than {0} companions beside you. Who waits here?
 party.waits	{0} waits here
 dialogue.regard	How they stand
 dialogue.regard_stands	Trust {0}, affection {1}.
+dialogue.regard_none	No opinion of you yet, good or bad.
 dialogue.regard_against	They hold something against you.
 dialogue.regard_for	They remember something you did for them.
 dialogue.short	{0} short
