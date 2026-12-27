@@ -175,7 +175,7 @@ namespace SecondFace.Core.Combat
             C("pistol_ready_built", set: "m"), C("pistol_ready_f_built", set: "f"), C("rifle_ready_u_built"),
             C("club_ready_u_built"), C("club_ready_f_built", set: "f"),
             // combat set v5.2: a man's guard and blow on Kyokushin B0367-S01-E02-T01; v4.2: the women's on CMU 144_21 (one take, one stance each)
-            C("fist_onetwo_m_kyo", set: "m"),
+            C("fist_onetwo_m_kyo", RootXZ.Apply, set: "m"),
             C("fist_hook_r_accad", RootXZ.Apply, set: "m"), C("fist_cross_c_f_built", set: "f"), C("fist_combo_f_cmu", RootXZ.Apply, set: "f"),
             C("melee_forehand_f2_built", set: "f"), C("melee_thrust_f2_built", set: "f"),
             C("crouch_hold_built", y: RootY.Keep, set: "m"), C("crouch_hold_f_built", y: RootY.Keep, set: "f"),
