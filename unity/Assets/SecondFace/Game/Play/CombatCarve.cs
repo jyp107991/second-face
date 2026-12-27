@@ -153,7 +153,7 @@ namespace SecondFace.Game.Play
         /// <summary>The most frames the one acting waits further for the ground at their place, a carve there given up on (<see cref="Unstood"/>).</summary>
         private const int GroundFrames = 20;
         /// <summary>Whether there is mesh to begin an agent on at a place: some within an agent's radius of it, flat (from the middle of a hole it is twice that and more).</summary>
-        private static bool OnGround(Vector3 at) => NavMesh.SamplePosition(at, out var hit, 1f, NavMesh.AllAreas) && Flat(hit.position, at) < PlaceNav.AgentRadius;
+        private static bool MeshAt(Vector3 at) => NavMesh.SamplePosition(at, out var hit, 1f, NavMesh.AllAreas) && Flat(hit.position, at) < PlaceNav.AgentRadius;
 
         /// <summary>A change given up on: both its beat's time (<see cref="_carveBound"/>) and the carve's own latency in frames
         /// (<see cref="CarveLatencyFrames"/>) have passed since it was made.</summary>
@@ -242,7 +242,7 @@ namespace SecondFace.Game.Play
             var ag = AgentOf(u);
             if (ag == null || !HeldAgents.Contains(ag) || _carves.ContainsKey(u)) yield break;
             if (ViewOf(u) is { Grounded: true }) yield break;
-            for (var i = 0; i < GroundFrames && !OnGround(PlaceOf(u)); i++) yield return null;
+            for (var i = 0; i < GroundFrames && !MeshAt(PlaceOf(u)); i++) yield return null;
             if (ag == null || !HeldAgents.Contains(ag) || _carves.ContainsKey(u) || ViewOf(u) is { Grounded: true }) yield break;   // (as above: a frame is long enough to be carved again, or to fall)
             HeldAgents.Remove(ag);
             ag.enabled = true;
