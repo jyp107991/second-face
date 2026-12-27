@@ -20,3 +20,20 @@ RULES, EMLSU against EM (feet pick 21's six, word for word):
  6. The pictures, EMLSU, judged and written down before any count: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way; coming up is one movement; no foot jumps; no foot stands turned more than a quarter turn from the other; the hands stay on what they hold.
 All six: L, S and U go into batch 6. One fails: out in this form. No limit is changed. Read once; a part again only if it did not finish. Reader: read_feet23.py, tried on feet picks 19's and 20's parts renamed (it gives feet pick 21's numbers).
 What follows if it holds, said now: the gate itself reads contacts 8 times a second, so its next verdict may count some club blows' contacts that this one missed and miss others. If C1 combat:strike2 stands higher there it is a worse key and gets its waiver row with this cause, and the club's blow stays the item that mends it.
+
+THE PICTURES (rule 6), judged 20:03Z 2026-12-27 before any count was opened (run 52160640277: three women with bare hands, pistol, blade and long gun, 56 pictures each, EM beside EMLSU; the whole body on every second picture, the feet close up on every picture of 1 to 14 on the way down and 34 to 47 or later on the way up):
+Down: the near foot comes in under her and the other after it, one step each; from there both stay where they are while she sinks, and none turns on the floor. The feet stand turned out from each other by about as much as in EM, less than a quarter turn.
+Up: with EM she rises, sinks again to a half crouch with an arm thrown back, and rises a second time; with EMLSU she rises once, the way she went down. Then each foot steps at most once into the stance: bare hands and blade the near foot back, then the other forward (as EM does it five pictures later);
+the pistol the far foot, then the near one; the long gun the near one, and the far one on Business_Female_03 alone. Every step lifts and sets down over two or three pictures; none jumps.
+The pistol and the blade stay in the hand and both hands on the long gun in every picture.
+RULE 6 HOLDS.
+
+READ ONCE, WHOLE (parts 52160842077, 52161040359, 52161239917). Written 20:41Z 2026-12-27. EMLSU IS OUT IN THIS FORM (rules 1, 3 and 4). 12,025 cells in each arm, failing 102 -> 350.
+ 1. FAILS: the two waived women close (3 -> 0), one other opens (Construction_Female_01, bare hands: 22.1 -> 18.8 cm where 18.9 is the least). The middle woman stands wider with every weapon.
+ 2. HOLDS: the extra step on 50 of 100 ways down -> 0.
+ 3. FAILS: close 7, open 212: the knee (Kb) on all 25 women coming up with every weapon, and on 18 to 21 of 25 going down with four of five.
+ 4. FAILS: 47 others open, all of them the arms on the body in the crouch or on its way up (C1). Nothing opens in a blow or a throw, read on every frame.
+ 5. HOLDS: one push up in all 125 (EM stops in all 125).
+THE CAUSE IS S, AND ONLY S. With L, and with L and U (feet picks 19 and 21, the same reading), the hips end at 32.0 cm in the crouch as in EM and the middle knee's worst is 147.2 going down and 146.4 coming up; with S the hips end at 31.2 cm (least 30.6 against 31.9) and the middle knee's worst is 148.9 and 151.5, past the 148 of the crouch.
+A foot is set down where her take has it as the crossfade ends (CarryTo). By the time she is down the take's ankle stands somewhere else: with bare hands and the blade the left foot goes 1.1 cm aside and 2.8 cm back in its extra step, on every woman alike; with the other weapons it creeps there. S leaves it where it
+landed, some 3 cm too far ahead of her, and the body goes down after it. What L does to the heading is right, and U's way up is right (rule 5; and no blow's contact opened when each frame was read); a foot must not stay where it landed but land where it is to stay.

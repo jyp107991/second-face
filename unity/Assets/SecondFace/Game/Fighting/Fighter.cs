@@ -413,6 +413,7 @@ namespace SecondFace.Game.Fighting
         /// <summary>Takes up what <paramref name="held"/> says: the model in the hand (<paramref name="inHand"/>) or on the body.</summary>
         public void Equip(CombatMotion.Held held, bool inHand)
         {
+            KeepOnBack(false);
             if (_weapon != null) Destroy(_weapon);
             _weapon = null; _w = null; InHand = false;
             Held = held;
@@ -460,10 +461,31 @@ namespace SecondFace.Game.Fighting
         public void Sheathe()
         {
             if (_weapon == null) return;
+            KeepOnBack(false);
             InHand = false;
             if (!_holsters.TryGetValue(Held.Arms, out var h) || h.Bone == null) { _weapon.SetActive(false); return; }
             _weapon.SetActive(true);
             Attach(_weapon.transform, h.Bone, h.Pos, h.Rot);
+        }
+
+        private const float OnBackFor = 0.5f;   // s, from the draw
+        private Transform _backAt; private bool _onBack;
+        /// <summary>
+        /// (V114, take-up pick 4: docs/qa/picks/takeup4.txt) A long gun taken up after a throw belongs to the hand from the draw and is drawn on the back until the hand is up: the throwing hand is still down by the
+        /// thigh then, and the gun hung from it through the hip.
+        /// </summary>
+        private void KeepOnBack(bool on)
+        {
+            if (on == _onBack || _weapon == null) return;
+            if (on)
+            {
+                if (!_holsters.TryGetValue(Held.Arms, out var h) || h.Bone == null) return;
+                if (_backAt == null) _backAt = new GameObject("on the back").transform;
+                Attach(_backAt, h.Bone, h.Pos, h.Rot);
+            }
+            Transform from = on ? _weapon.transform : _backAt, to = on ? _backAt : _weapon.transform;
+            while (from.childCount > 0) from.GetChild(0).SetParent(to, false);
+            _onBack = on;
         }
 
         private static void Attach(Transform t, Transform bone, Vector3 localPos, Quaternion localRot)
@@ -479,6 +501,7 @@ namespace SecondFace.Game.Fighting
         public void Drop()
         {
             if (_weapon == null) return;
+            KeepOnBack(false);
             var go = _weapon;
             _weapon = null; InHand = false;
             go.transform.SetParent(null, true);
@@ -1793,8 +1816,9 @@ namespace SecondFace.Game.Fighting
             // (item 4, ruled 2026-12-19 on p72d6w) a step begun in the full layer's crossfade into a state that pins goes to that state's plant at
             // the crossfade's end (FadePlants), as a carry does
             var fadeTo = FadePlants(out var fadeToL, out var fadeToR, out var fadeLeft);
-            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), drawn, _drawnAnkL, pastL, leaveL, fadeTo, fadeToL, fadeLeft, liftL ? UntilDown(true) : 0f);
-            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), drawn, _drawnAnkR, pastR, leaveR, fadeTo, fadeToR, fadeLeft, liftR ? UntilDown(false) : 0f);
+            var settles = Settles(out var downL, out var downR); if (settles) { fadeToL = downL; fadeToR = downR; }   // (Z)
+            var wantL = Place(ref _fl, ref _fr, _footL.position, eL, dt, pin, k, liftL, liftR, _loadedL, waitL, soonL, BallOff(_footL, _ballL), drawn, _drawnAnkL, pastL, leaveL, fadeTo, fadeToL, fadeLeft, liftL ? UntilDown(true) : 0f, settles);
+            var wantR = Place(ref _fr, ref _fl, _footR.position, eR, dt, pin, k, liftR, liftL, !_loadedL, waitR, soonR, BallOff(_footR, _ballR), drawn, _drawnAnkR, pastR, leaveR, fadeTo, fadeToR, fadeLeft, liftR ? UntilDown(false) : 0f, settles);
             // (K1 b (2); item 1, 2026-12-04) the crossfade's carry is decided once both feet are held, after this frame's pins are set: decided
             // before them, a crossfade from a state that does not pin (a blow into its idle) found no pin, carried nothing and never looked again
             if (pin) Carries(k);
@@ -2015,7 +2039,7 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>Where a foot goes (its ankle): down on its ground where the clip has it down (<paramref name="e"/>: its lowest
         /// sole point over its ground now), held, stepped or following as <see cref="Feet"/> says.</summary>
-        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, bool haveDrawn, Vector3 drawn, bool past, bool leave, bool haveTo, Vector3 to, float left, float untilDown)
+        private Vector3 Place(ref Foot f, ref Foot o, Vector3 a, float e, float dt, bool pin, float k, bool lifted, bool otherLifted, bool loaded, bool wait, bool soon, Vector3 ballOff, bool haveDrawn, Vector3 drawn, bool past, bool leave, bool haveTo, Vector3 to, float left, float untilDown, bool settles)
         {
             // (a foot the clip's own record lifts is left as the clip has it, wherever its sole stands over the ground)
             var down = lifted ? 0f : Mathf.Clamp01((0.04f - e) / 0.02f);
@@ -2049,11 +2073,10 @@ namespace SecondFace.Game.Fighting
             if (Jumped(f, a)) { f.Pin = Flat(a); f.Stepping = false; f.Carry = false; f.Hurry = false; f.Down = false; f.HaveAt = false; }
             if (f.Pinned && !f.Stepping && !f.Carry)
             {
-                var drift = Flat(a) - f.Pin;
+                var stand = settles ? to : Flat(a);   // (Z)
+                var drift = stand - f.Pin;
                 var far = drift.magnitude;
                 var reach = StepReach * k;
-                // (L, S) a foot that lies as it landed has not fallen behind because the take turned its ankle about the heel: it stays, and is set down again only past a step's reach
-                var stays = Lies(f);
                 // (J) a foot that has just come down bears the weight before it goes up again
                 var fresh = f.Stood < StandLeast && !leave && !past;
                 // (K1 b (1)) never both feet off the ground: a foot past its reach while the other steps hurries that step down, and steps
@@ -2072,7 +2095,7 @@ namespace SecondFace.Game.Fighting
                 else if (speed > 0.1f)
                 {
                     // the clip slides it (a crossfade between stances): it stays, and steps once the new place is far enough
-                    if ((far > reach || leave) && !fresh && !wait && !soon && !otherLifted) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b): or it leaves; item 4)
+                    if ((far > reach || leave) && !fresh && !wait && !soon && !otherLifted) Step(ref f, haveTo ? to : stand, ballOff, haveTo || settles);   // (P1b (b): or it leaves; item 4)
                 }
                 // (K1 a) a replant (the clip still) is the unloaded foot's; the loaded foot steps only past its reach, once the unloaded one
                 // has landed (the weight goes over first); short of that it pivots on its ball and creeps
@@ -2080,10 +2103,10 @@ namespace SecondFace.Game.Fighting
                 // it go when its record lifts it. A step begun then was in flight when the record lifted the foot (a stepping foot is not let
                 // go), held it through the take's own move and let it go at the step's end, 7-10 cm behind the take's foot: a crouch's kneel
                 // drew the foot back at 125-194 cm/s on the release's ease (crouch:rifle F4, the men)
-                else if (!loaded && (far > (stays ? reach : Replant * k) || leave) && !fresh && !o.Stepping && !otherLifted && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b); item 4)
-                else if (loaded && far > reach && !fresh && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (item 4)
+                else if (!loaded && (far > Replant * k || leave) && !fresh && !o.Stepping && !otherLifted && !soon) Step(ref f, haveTo ? to : stand, ballOff, haveTo || settles);   // (P1b (b); item 4)
+                else if (loaded && far > reach && !fresh && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f, haveTo ? to : stand, ballOff, haveTo || settles);   // (item 4)
                 // the clip's own planted foot creeping or swaying: followed, never faster than a planted foot is allowed (F4)
-                else if (!stays) { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; f.BallAt += c; }
+                else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; f.BallAt += c; }
             }
             f.LiftH = f.LiftB = 0f; var air = -1f;
             if (f.Carry)
@@ -2207,10 +2230,9 @@ namespace SecondFace.Game.Fighting
         private const float StandLeast = 0.25f;
 
         /// <summary>
-        /// (L and S, 2026-12-27: docs/qa/picks/feet19.txt, feet22.txt, feet23.txt) On her way down into a crouch and in it a woman's landed foot lies as it landed and
-        /// stays where it landed. Her take turns both feet some 22 degrees on the heel just after the game has set them down; the game holds a foot by its ball,
-        /// turned it there on the floor, and the heels came in by 2 to 4 cm (F3w in cover); and the take's ankle, gone on more than <see cref="Replant"/>, had the
-        /// left foot set down once more. A body that has turned on the spot since takes its feet along as before.
+        /// (L, 2026-12-27: docs/qa/picks/feet19.txt, feet24.txt) On her way down into a crouch and in it a woman's landed foot lies as it landed. Her take turns both feet
+        /// some 22 degrees on the heel just after the game has set them down; the game holds a foot by its ball, turned it there on the floor, and the heels came in by
+        /// 2 to 4 cm (F3w in cover). A body that has turned on the spot since takes its feet along as before.
         /// </summary>
         private bool Lies(in Foot f) => Female && Current is ("cover_down" or "cover_hold" or "cover_hold_long") && Mathf.Abs(Mathf.DeltaAngle(f.HeadRoot, transform.eulerAngles.y)) < 1f;
 
@@ -2538,6 +2560,25 @@ namespace SecondFace.Game.Fighting
             return true;
         }
 
+        /// <summary>
+        /// (Z, 2026-12-27: docs/qa/picks/feet24.txt) Where each of a woman's ankles stands once she is down in a crouch: her take's ankles at the end of its play
+        /// (<see cref="CombatSet.PlantOf"/> at the row's cut) under the body where its own path leaves it (<see cref="AppliedSteps"/>). Her feet are set down there, and one has
+        /// fallen behind only when it is off that place: her take brings the whole body 3 cm back after its feet are down, and read as the crossfade ended, the feet landed 3 to
+        /// 5 cm ahead of where she then stood and had to be moved once more. False but on her way down.
+        /// </summary>
+        private bool Settles(out Vector3 toL, out Vector3 toR)
+        {
+            toL = toR = Vector3.zero;
+            if (!Female || Current != "cover_down" || Set == null || _skel == null || _a == null || Body == null) return false;
+            var s = CombatMotion.State(Current); var clip = s?.ClipFor(true);
+            if (clip == null || !AppliedSteps.TryGet(clip, Current, out var row) || row == null || row.Turns || !Set.PlantOf(clip, _skel, (float)row.Cut, out var pl, out var pr)) return false;
+            var still = Vector3.zero;   // (what is left of the body's way: none for a play in place or held)
+            if (_applied == Current && _anchored && _appliedPlay == _plays) { if (_appliedPlay != _heldRootPlay) still = Flat(PathAt(row.Cut, out _) - Body.position); }
+            else if (!s.InPlace) still = Quaternion.Euler(0f, Body.eulerAngles.y, 0f) * new Vector3((float)row.X, 0f, (float)row.Z) * (float)(_a.humanScale * _a.transform.lossyScale.y / row.HumanScale);
+            toL = Flat(_a.transform.TransformPoint(pl)) + still; toR = Flat(_a.transform.TransformPoint(pr)) + still;
+            return true;
+        }
+
         /// <summary>(K1 a) A foot's ball from its ankle, flat, as the clip has the foot now.</summary>
         private static Vector3 BallOff(Transform foot, Vector3 ball) => Flat(foot.TransformPoint(ball) - foot.position);
 
@@ -2584,6 +2625,7 @@ namespace SecondFace.Game.Fighting
             if (!Set.PlantOf(s.ClipFor(Female), _skel, tEnd, out var pl, out var pr)) return;
             var root = _a.transform;
             var toL = Flat(root.TransformPoint(pl)); var toR = Flat(root.TransformPoint(pr));
+            if (Settles(out var downL, out var downR)) { toL = downL; toR = downR; }   // (Z)
             var dL = _fl.Pinned ? Flat(toL - _fl.Pin).magnitude : 0f; var dR = _fr.Pinned ? Flat(toR - _fr.Pin).magnitude : 0f;
             var hold = Replant * k;
             // (R2, ruled 2026-12-19) a foot held where it stands while the hips go to the incoming pose: its hip joint there against its
@@ -2737,6 +2779,13 @@ namespace SecondFace.Game.Fighting
         /// main hand as it ends up).</summary>
         private readonly HeldArm[] _req = new HeldArm[4];
         private float _offReqW; private Vector3? _offReqPole;
+
+        // (V114: a long gun taken up after a throw. The weapon is back in the hand while the thrower still comes back onto their feet; both hands go to the ready's hold from there on.)
+        private const float TakeUpAfter = 0.1f, OffHandAfter = 0.1f, TakeUpTime = 0.6f;   // s: from the draw to the main hand's setting off, from that to the off hand's, and what either takes
+        private const float TakeUpOut = 0.05f;    // m: how far out in front of the body the hands' way goes, half-way up
+        private const float TakeUpStay = 0.03f, StayLets = 0.25f;   // m the gun stands ahead of the ready's own place until the ready comes in, and s for it to come back
+        private float _taking, _takeStay; private bool _takes;   // (s since the draw, in a throw)
+        private float Taken(float after) => Smooth(Mathf.Clamp01((_taking - after) / TakeUpTime));
         // (how far a lowered gun has come from the aim's hold to the ready's; 1 in every other state. The aim's hold at the last frame's end; the lowering going on)
         private float _fall = 1f, _aimHeld; private bool _lowering;
         // (which way the line of the shoulders points, degrees about up: as the lowering began, last frame, and how far it has turned since)
@@ -2792,6 +2841,13 @@ namespace SecondFace.Game.Fighting
             _lowering = lowers;
             _holdW = Mathf.MoveTowards(_holdW, lowers ? 1f : holds ? Want(HandsIk.Hold) : 0f, step);
             _offW = Mathf.MoveTowards(_offW, weapon && (_w.HasOff || Held.Arms == Arms.Pistol) ? Mathf.Max(Want(HandsIk.OffHand), holds ? Want(HandsIk.Hold) : 0f) : 0f, step);
+            // (a long gun back in the hand after a throw is taken up into the ready while the thrower comes back onto their feet. The recording's hands know nothing of it and hang on for its last second;
+            // the hold began when it was over and brought both hands half a metre in 0.15 s, at 6 metres a second. A two-handed club waits for its elbow: taken up so, its off hand snapped; take-up pick 3)
+            _takes = holds && Held.Arms == Arms.Rifle && full != null && full.Gate == "throw";
+            _takeStay = _takes ? TakeUpStay : Mathf.MoveTowards(_takeStay, 0f, TakeUpStay / StayLets * dt * Rate);
+            _taking = _takes ? _taking + dt * Rate : 0f;
+            KeepOnBack(_takes && _taking < OnBackFor);
+            if (_takes) { _holdW = Taken(TakeUpAfter); _offW = Taken(TakeUpAfter + OffHandAfter); }
             _pistolW = Mathf.MoveTowards(_pistolW, weapon && _haveAim ? Want(HandsIk.PistolAim) : 0f, step);
             _arcW = Mathf.MoveTowards(_arcW, weapon && Current == "melee_slash" ? Smooth(_fullW) : 0f, step);
             _fixW = Mathf.MoveTowards(_fixW, weapon && (_haveAim || Current == "rifle_aim") && Held.Arms == Arms.Rifle && full != null && full.Gate == "aim" ? Smooth(_fullW) : 0f, step);
@@ -2800,13 +2856,16 @@ namespace SecondFace.Game.Fighting
             for (var i = 0; i < _req.Length; i++) _req[i] = default;
             _offReqW = 0f; _offReqPole = null;
             if (_holdW > 0f) ReadyHold(_holdW, full != null && full.Gate == "crouch");
+            // (taken up in front of the body and not along it: straight from the thigh to the chest the stock went through a jacket's front. Laid on by the hold's weight w, the hand stands 4w(1 - w)
+            // of it out: nothing as it sets off, all of it half-way, nothing in the ready)
+            if (_takes && _req[0].On) _req[0].Centre += Front * (4f * TakeUpOut * (1f - _holdW));
             if (_pistolW > 0f) PistolAim(_pistolW);
             if (_fixW > 0f && !lowers) AimHold(_fixW);
             _aimHeld = _req[2].On ? _aimHoldW : 0f;
             if (_offW > 0f && _pistolW < 0.99f && _weapon != null && _w != null && _left != null)
             {
                 _offReqW = _offW * (1f - _pistolW);
-                if (_holdW > 0.5f && _left.Ready) _offReqPole = OffPole();
+                if ((_holdW > 0.5f || _takes) && _left.Ready) _offReqPole = OffPole();
             }
             if (_clear != null)
             {
@@ -2929,9 +2988,12 @@ namespace SecondFace.Game.Fighting
             // goes out ahead of the shoulders until one does. The hold knew the arm's length and not the body it stands before: the gun arm's
             // forearm lay 0.5-3.1 cm in the front of the clothes of 13 of the 79 in every ready. Kept: a body is no thinner the next time)
             var low = crouched || Crouched ? 1 : 0;
-            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
+            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && !_takes && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
                 && _clear.HeldOut[2] < 0.5f && _clear.HeldOut[3] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
             if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
+            // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
+            // seen to below)
+            if (low == 0 && _takeStay > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
             var lags = Held.Arms == Arms.Rifle;
