@@ -707,9 +707,9 @@ namespace SecondFace.Core.World
             /// <summary>Half the way between the rails; the top of a rail over the ground.</summary>
             public const float Gauge = 0.72f, RailTop = 0.24f;
 
-            /// <summary>The top of the stones between the sleepers (2 cm under the sleepers' own tops, as a bed is packed: until 2026-12-27 they lay
-            /// 12 cm under, and a foot between two sleepers sank that far, V93), half the way across them, and how far out their shoulder runs.</summary>
-            public const float BedTop = 0.14f, BedHalf = 1.42f, BedShoulder = 0.3f;
+            /// <summary>The top of the stones between the sleepers (3 cm under the sleepers' own tops, as a bed is packed and as far as two floors must be apart not to flicker, NoFloorLiesInAnother:
+            /// until 2026-12-27 they lay 12 cm under, and a foot between two sleepers sank that far, V93), half the way across them, and how far out their shoulder runs.</summary>
+            public const float BedTop = 0.13f, BedHalf = 1.42f, BedShoulder = 0.3f;
 
             private void Lay(Track t)
             {
