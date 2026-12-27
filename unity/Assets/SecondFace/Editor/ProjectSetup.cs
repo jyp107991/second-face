@@ -101,6 +101,9 @@ namespace SecondFace.EditorTools
                 Debug.Log($"Second Face: created {path}");
             }
             if (pipeline.gpuResidentDrawerMode != drawer) { pipeline.gpuResidentDrawerMode = drawer; EditorUtility.SetDirty(pipeline); }
+            // (the look's table has room for the dark: the low range's holds the light in 255 even steps, and the darkest tones of a night, a hundredth of white and less, had two or three of them
+            // to share, each colour rounded by itself: docs/qa/v1.md V147)
+            if (pipeline.colorGradingMode != ColorGradingMode.HighDynamicRange) { pipeline.colorGradingMode = ColorGradingMode.HighDynamicRange; EditorUtility.SetDirty(pipeline); }
             if (!pipeline.useSRPBatcher) { pipeline.useSRPBatcher = true; EditorUtility.SetDirty(pipeline); }
             return pipeline;
         }
