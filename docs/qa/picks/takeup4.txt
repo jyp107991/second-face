@@ -19,3 +19,9 @@ The reader does not print the others before the pictures are judged and written 
  7. A second into the ready the main hand is within 1 cm of where today's is, on everybody.
 All hold: L53 goes into the next batch that takes hashed files. One fails: it is out in this form. Read once.
 Reader: docs/qa/picks/read_takeup4.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 7). Tried on pick 3's long gun rows, renamed: it gives that trial's own numbers back (0 of 79 too deep, 2.7 m/s, two cells opened) and finds the four women by rule 7.
+
+THE PICTURES (rule 2), judged 20:34Z 2026-12-27, before any part was fetched (run 52165181231; four people, 61 pictures an arm, every third side by side with today's and every picture from the last on the back to well into the ready enlarged):
+ the gun stays on the back while the hand comes down from the throw and up in front of the belt, then is in the hand between one picture and the next (women 30 to 31, men 36 to 37), level ahead of the body; the off hand is under it in that picture and round it in the next.
+ It passes through no body, thigh or face; no elbow flips; it leaves the back once. From the third picture on it stands where the ready has it to the eye: nothing goes out and comes back as the ready comes in. Today's gun hangs from one hand, muzzle at the ground, for 0.7 s of the same pictures.
+ As before: from the back to the hand it goes in no time.
+RULE 2 HOLDS.
