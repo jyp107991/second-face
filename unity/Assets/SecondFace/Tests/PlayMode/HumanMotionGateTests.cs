@@ -869,6 +869,64 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
+        // ---------------------------------------------------------------- TEMP lower record 1 (docs/qa/picks/lowrec1.txt; never to land)
+        // the long gun let down in lower pick 3's G, everybody, every frame of the lowering, the half second before it and the second after it as drawn: the trunk, both arms, the gun, how the clearance left either arm. Nothing is judged by it.
+        private static readonly HumanBodyBones[] LowBones = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.LeftShoulder, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm,
+            HumanBodyBones.LeftHand, HumanBodyBones.RightShoulder, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg };
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator LowerRecord1()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var everybody = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray(); var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir); var rows = 0; var all = 0;
+            using var log = new StreamWriter(Path.Combine(dir, "lowrec1_frames.csv"));
+            log.WriteLine("person,state,now,frame,t,at,standoff,planesR,planeR,clearR,excessR_cm,planesL,planeL,clearL,excessL_cm," + string.Join(",", LowBones.Select(b => b.ToString()).Append("Gun").SelectMany(b => new[] { $"{b}_x", $"{b}_y", $"{b}_z", $"{b}_qx", $"{b}_qy", $"{b}_qz", $"{b}_qw" })));
+            for (var at = 0; at < everybody.Length; at += 10)
+            {
+                var ids = everybody.Skip(at).Take(10).ToArray(); var measured = new int[1]; var failed = new List<string>(); LowerArm("Gr"); RifleAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform[] B, MotionProbe Probe, ArmClearance Arms, Transform Root)>(); var lowered = new Dictionary<AnimatedUnitView, float>(); var line = new System.Text.StringBuilder();
+                every.Do = () =>
+                {
+                    if (_rifleViews == null) return;
+                    foreach (var v in _rifleViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null || v.Fighter.Weapon == null) continue;
+                        var now = v.Fighter.Current; if (now == "rifle_lower") lowered[v] = Time.time;
+                        if (!(now is "rifle_aim" or "rifle_lower" || now == "rifle_idle" && lowered.TryGetValue(v, out var since) && Time.time - since < 1f)) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (LowBones.Select(x => a.GetBoneTransform(x)).ToArray(), v.Body.GetComponentInChildren<MotionProbe>(), a.GetComponent<ArmClearance>(), a.transform);
+                        }
+                        if (now == "rifle_aim" && Time.frameCount % 6 != 0) continue;
+                        var h = b.Arms != null ? b.Arms.HeldOut : null; var toRoot = Quaternion.Inverse(b.Root.rotation); line.Clear();
+                        line.Append(v.Body.name).Append(',').Append(b.Probe != null ? b.Probe.State : "").Append(',').Append(now).Append(',').Append(Time.frameCount).Append(',').Append(Time.time.ToString("0.0000", inv))
+                            .Append(',').Append(v.Fighter.Progress(now).ToString("0.0000", inv)).Append(',').Append((v.Fighter.StandOff * 100f).ToString("0.00", inv));
+                        for (var i = 0; i < 8; i++) line.Append(',').Append(h != null ? h[i].ToString("0.00", inv) : "");
+                        foreach (var x in b.B.Append(v.Fighter.Weapon))
+                        {
+                            if (x == null) { line.Append(",,,,,,,"); continue; }
+                            var p = toRoot * (x.position - b.Root.position); var q = toRoot * x.rotation;
+                            line.Append(',').Append(p.x.ToString("0.0000", inv)).Append(',').Append(p.y.ToString("0.0000", inv)).Append(',').Append(p.z.ToString("0.0000", inv))
+                                .Append(',').Append(q.x.ToString("0.0000", inv)).Append(',').Append(q.y.ToString("0.0000", inv)).Append(',').Append(q.z.ToString("0.0000", inv)).Append(',').Append(q.w.ToString("0.0000", inv));
+                        }
+                        log.WriteLine(line.ToString()); rows++;
+                    }
+                };
+                var inner = Fixed(Gate(ids, $"motion_gate_lowrec1_{at / 10}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { LowerArm("A"); RifleAlone = false; _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); log.Flush(); }
+                all += measured[0]; Debug.Log($"TEMP lower record 1: {ids.Length} people from {at}, {measured[0]} measures, {failed.Count} past their limits, {rows} rows");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP lower record 1: nothing was measured"); Assert.That(rows, Is.GreaterThan(3000));
+#else
+            yield break;
+#endif
+        }
+
         [UnityTest, Timeout(18000000)] public IEnumerator LowerGate1() => LowerGate(this, 1);
         [UnityTest, Timeout(18000000)] public IEnumerator LowerGate2() => LowerGate(this, 2);
         [UnityTest, Timeout(18000000)] public IEnumerator LowerGate3() => LowerGate(this, 3);
