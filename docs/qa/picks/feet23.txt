@@ -20,3 +20,10 @@ RULES, EMLSU against EM (feet pick 21's six, word for word):
  6. The pictures, EMLSU, judged and written down before any count: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way; coming up is one movement; no foot jumps; no foot stands turned more than a quarter turn from the other; the hands stay on what they hold.
 All six: L, S and U go into batch 6. One fails: out in this form. No limit is changed. Read once; a part again only if it did not finish. Reader: read_feet23.py, tried on feet picks 19's and 20's parts renamed (it gives feet pick 21's numbers).
 What follows if it holds, said now: the gate itself reads contacts 8 times a second, so its next verdict may count some club blows' contacts that this one missed and miss others. If C1 combat:strike2 stands higher there it is a worse key and gets its waiver row with this cause, and the club's blow stays the item that mends it.
+
+THE PICTURES (rule 6), judged 20:03Z 2026-12-27 before any count was opened (run 52160640277: three women with bare hands, pistol, blade and long gun, 56 pictures each, EM beside EMLSU; the whole body on every second picture, the feet close up on every picture of 1 to 14 on the way down and 34 to 47 or later on the way up):
+Down: the near foot comes in under her and the other after it, one step each; from there both stay where they are while she sinks, and none turns on the floor. The feet stand turned out from each other by about as much as in EM, less than a quarter turn.
+Up: with EM she rises, sinks again to a half crouch with an arm thrown back, and rises a second time; with EMLSU she rises once, the way she went down. Then each foot steps at most once into the stance: bare hands and blade the near foot back, then the other forward (as EM does it five pictures later);
+the pistol the far foot, then the near one; the long gun the near one, and the far one on Business_Female_03 alone. Every step lifts and sets down over two or three pictures; none jumps.
+The pistol and the blade stay in the hand and both hands on the long gun in every picture.
+RULE 6 HOLDS.
