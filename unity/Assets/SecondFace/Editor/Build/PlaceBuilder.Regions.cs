@@ -110,8 +110,13 @@ namespace SecondFace.EditorTools
                 var mr = go.AddComponent<MeshRenderer>();
                 mr.sharedMaterial = field.Key == region.Look.Bed && field.Key != region.Look.Rock ? Bed(field.Key) : Regional(field.Key, false);
                 mr.shadowCastingMode = field.Key == region.Look.Rock ? ShadowCastingMode.On : ShadowCastingMode.Off;
-                // (the deep's bed is not walked)
+                // (the deep's bed is not walked; what is walked is stood on: the terrain is cut away over water, and in a cell there is none)
                 if (!field.Walk) go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+                else
+                {
+                    var bed = Child(country, PlaceFloors.Named + (field.Key == region.Look.Bed && field.Key != region.Look.Rock ? "water" : "rubble")).gameObject;
+                    bed.AddComponent<MeshCollider>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
+                }
             }
 
             if (region.Water.Count > 0)

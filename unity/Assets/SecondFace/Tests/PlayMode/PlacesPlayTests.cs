@@ -520,7 +520,8 @@ namespace SecondFace.Tests
             streamer.World = world; streamer.Layers = layers; streamer.Catalog = catalog; streamer.Details = details; streamer.Places = places;
             yield return streamer.Prewarm();
             var nav = new GameObject("WorldNav").AddComponent<WorldNav>(); var middle = new GameObject("NavCentre").transform;
-            var wrong = new List<string>(); var csv = Path.Combine(ScreenshotTests.OutDir(), "floors.csv"); File.WriteAllText(csv, "place,map,floor,points,nothing,off,worst_cm,at_x,at_z,middle_cm\n");
+            var wrong = new List<string>(); var csv = Path.Combine(ScreenshotTests.OutDir(), "floors.csv"); File.WriteAllText(csv, "place,map,floor,points,nothing,off,worst_cm,at_x,at_z,middle_cm,out_of_reach\n");
+            var each = Path.Combine(ScreenshotTests.OutDir(), "floors_points.csv"); File.WriteAllText(each, "map,floor,x,z,walked_cm,off_cm,hit,reached,drawn\n");
             foreach (var id in PlaceWorks.Ids)
             {
                 var info = world.Layout.Places[id]; var centre = world.PlaceCentre(id); world.Focus = centre; var t0 = Time.realtimeSinceStartup;
@@ -536,6 +537,7 @@ namespace SecondFace.Tests
                     while (nav.Builds == before && Time.realtimeSinceStartup - n0 < 180f) yield return null;
                     Physics.SyncTransforms();
                     var plan = PlaceWorks.Plan(map); var by = new Dictionary<string, List<(float Off, float X, float Z)>>();
+                    var grid = new Dictionary<(int, int), (string Floor, float Off, float X, float Z, Vector3 Walk, string Hit)>();
                     for (var x = -w / 2 + 0.5f; x < w / 2; x += 1f)
                         for (var z = -d / 2 + 0.5f; z < d / 2; z += 1f)
                         {
@@ -545,18 +547,78 @@ namespace SecondFace.Tests
                             // (indoors the floor's own height where the walk is on it; a rug or a step on it is the walk's)
                             var y = walk.position.y; if (room != null && plan.Water[k] == 0 && Mathf.Abs(y - origin.y - CityKit.FloorTop(room)) < 0.09f) y = origin.y + CityKit.FloorTop(room);
                             var off = Physics.Raycast(new Vector3(walk.position.x, y + 0.45f, walk.position.z), Vector3.down, out var hit, 1.125f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? y - hit.point.y : float.NaN;
-                            if (!by.TryGetValue(floor, out var l)) by[floor] = l = new List<(float, float, float)>(); l.Add((off, x, z));
+                            grid[(Mathf.RoundToInt(x - 0.5f), Mathf.RoundToInt(z - 0.5f))] = (floor, off, x, z, walk.position, float.IsNaN(off) ? "" : hit.collider.name);
                         }
+                    // what can be walked to, from where the game sets people down: its ways in and out and where its people stand (the
+                    // walkable mesh lies on the tops of walls and on the rock round a cellar too, where nobody comes)
+                    var reached = new HashSet<(int, int)>(); var next = new Queue<(int, int)>();
+                    foreach (var (tx, ty) in (map.Spawns ?? new()).Select(s => (s.X, s.Y)).Concat((map.Exits ?? new()).Select(e => (e.X, e.Y))).Concat((map.Npcs ?? new()).Select(n => (n.X, n.Y))))
+                    {
+                        var (cx, cz) = plan.Centre(tx, ty);
+                        foreach (var (at2, g) in grid) if (Mathf.Abs(g.X - cx) < 1.6f && Mathf.Abs(g.Z - cz) < 1.6f && reached.Add(at2)) next.Enqueue(at2);
+                    }
+                    while (next.Count > 0)
+                    {
+                        var here = next.Dequeue();
+                        for (var dx = -1; dx <= 1; dx++)
+                            for (var dz = -1; dz <= 1; dz++)
+                            {
+                                var there = (here.Item1 + dx, here.Item2 + dz); if (reached.Contains(there) || !grid.TryGetValue(there, out var g)) continue;
+                                if (!NavMesh.Raycast(grid[here].Walk, g.Walk, out _, NavMesh.AllAreas)) { reached.Add(there); next.Enqueue(there); }
+                            }
+                    }
+                    if (reached.Count == 0) wrong.Add($"{mapId}: nothing can be walked to from its ways in");
+                    var away = new Dictionary<string, int>(); var lines = new System.Text.StringBuilder(); var told = new Dictionary<string, int>(); var drawn = new DrawnAt(place.transform);
+                    foreach (var (at2, g) in grid.OrderBy(q => q.Key))
+                    {
+                        var can = reached.Contains(at2);
+                        if (can) { if (!by.TryGetValue(g.Floor, out var l)) by[g.Floor] = l = new List<(float, float, float)>(); l.Add((g.Off, g.X, g.Z)); }
+                        else away[g.Floor] = away.TryGetValue(g.Floor, out var a0) ? a0 + 1 : 1;
+                        if (Mathf.Abs(g.Off) <= Most(g.Floor)) continue;
+                        var many = told.TryGetValue(g.Floor, out var m0) ? m0 : 0; if (can) told[g.Floor] = many + 1;
+                        lines.Append(FormattableString.Invariant($"{mapId},{g.Floor},{g.X:0.0},{g.Z:0.0},{(g.Walk.y - origin.y) * 100:0.0},{g.Off * 100:0.0},{g.Hit},{(can ? 1 : 0)},{(can && many < 25 ? drawn.Under(g.Walk) : "")}\n"));
+                    }
+                    File.AppendAllText(each, lines.ToString());
                     foreach (var (floor, l) in by.OrderBy(b => b.Key, StringComparer.Ordinal))
                     {
-                        var most = floor.StartsWith("in ", StringComparison.Ordinal) && floor != "in water" ? 0.01f : 0.12f; var none = l.Count(p => float.IsNaN(p.Off)); var found = l.Where(p => !float.IsNaN(p.Off)).OrderByDescending(p => Mathf.Abs(p.Off)).ToList();
+                        var most = Most(floor); var none = l.Count(p => float.IsNaN(p.Off)); var found = l.Where(p => !float.IsNaN(p.Off)).OrderByDescending(p => Mathf.Abs(p.Off)).ToList();
                         var off = found.Count(p => Mathf.Abs(p.Off) > most); var worst = found.Count > 0 ? found[0] : (float.NaN, l[0].X, l[0].Z); var mid = found.Count > 0 ? found.Select(p => p.Off).OrderBy(v => v).ElementAt(found.Count / 2) : float.NaN;
-                        File.AppendAllText(csv, FormattableString.Invariant($"{id},{mapId},{floor},{l.Count},{none},{off},{worst.Item1 * 100:0.0},{worst.Item2:0.0},{worst.Item3:0.0},{mid * 100:0.0}\n"));
+                        File.AppendAllText(csv, FormattableString.Invariant($"{id},{mapId},{floor},{l.Count},{none},{off},{worst.Item1 * 100:0.0},{worst.Item2:0.0},{worst.Item3:0.0},{mid * 100:0.0},{(away.TryGetValue(floor, out var a1) ? a1 : 0)}\n"));
                         if (none + off > l.Count / 100) wrong.Add($"{mapId}, {floor}: of {l.Count} metres walked {none} have nothing underfoot and {off} lie off by more than {most * 100:0} cm (the worst {worst.Item1 * 100:0} cm)");
                     }
                 }
             }
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+        }
+
+        /// <summary>How far a floor may lie from where it is walked (m): a room's not at all, the open ground's and a pool's as far as its unevenness.</summary>
+        private static float Most(string floor) => floor.StartsWith("in ", StringComparison.Ordinal) && floor != "in water" ? 0.01f : 0.12f;
+
+        /// <summary>What is drawn under a point of a place: the highest triangle from 15 cm over it to 70 cm under it, by its object's name.</summary>
+        private sealed class DrawnAt
+        {
+            private readonly List<(MeshFilter F, Bounds B)> _all; private readonly Dictionary<MeshFilter, (Vector3[] V, int[] T)> _read = new();
+            public DrawnAt(Transform of) => _all = of.GetComponentsInChildren<MeshRenderer>().Where(r => r.enabled).Select(r => (r.GetComponent<MeshFilter>(), r.bounds)).Where(p => p.Item1 != null && p.Item1.sharedMesh != null).ToList();
+            public string Under(Vector3 p)
+            {
+                var best = float.NegativeInfinity; var name = "";
+                foreach (var (f, b) in _all)
+                {
+                    if (p.x < b.min.x || p.x > b.max.x || p.z < b.min.z || p.z > b.max.z || b.min.y > p.y + 0.15f || b.max.y < p.y - 0.7f) continue;
+                    if (!f.sharedMesh.isReadable) { if (name.Length == 0) name = "?" + f.name; continue; }
+                    if (!_read.TryGetValue(f, out var m)) _read[f] = m = (f.sharedMesh.vertices.Select(f.transform.TransformPoint).ToArray(), f.sharedMesh.triangles);
+                    for (var i = 0; i < m.T.Length; i += 3)
+                    {
+                        Vector3 a = m.V[m.T[i]], c = m.V[m.T[i + 1]], d = m.V[m.T[i + 2]];
+                        var w = (c.x - a.x) * (d.z - a.z) - (d.x - a.x) * (c.z - a.z); if (Mathf.Abs(w) < 1e-7f) continue;
+                        var s = ((p.x - a.x) * (d.z - a.z) - (d.x - a.x) * (p.z - a.z)) / w; var t = ((c.x - a.x) * (p.z - a.z) - (p.x - a.x) * (c.z - a.z)) / w;
+                        if (s < 0f || t < 0f || s + t > 1f) continue;
+                        var y = a.y + s * (c.y - a.y) + t * (d.y - a.y); if (y > p.y + 0.15f || y < p.y - 0.7f || y <= best) continue;
+                        best = y; name = f.name;
+                    }
+                }
+                return float.IsNegativeInfinity(best) ? name : FormattableString.Invariant($"{name} {(best - p.y) * 100:0.0}");
+            }
         }
 
         /// <summary>The Stacks: down their stair to the ninth floor, up to the roof, and out again. Each way takes the walker
