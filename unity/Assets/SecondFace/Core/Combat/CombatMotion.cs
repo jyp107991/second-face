@@ -816,10 +816,26 @@ namespace SecondFace.Core.Combat
             var h = Hold(a, crouched);
             if (a != Arms.Club2 || h is not { } common) return h;
             var u = female ? 1.0 : Math.Max(0.0, Math.Min(1.0, (ClubLeanReadyM - lean) / (ClubLeanReadyM - ClubLeanUpright)));
-            var (low, up) = (female ? common : ClubCrouchedM, Between(common, ClubReadyF, u));
+            var (low, up) = (female && !PickWomanCrouch ? common : ClubCrouchedM, Between(common, ClubReadyF, u));
             var k = Math.Max(0.0, Math.Min(1.0, (hips - ClubHipsCrouchF) / (ClubHipsReadyF - ClubHipsCrouchF)));
             return Between(low, up, k);
         }
+
+        /// <summary>TEMP club pick 5 (docs/qa/picks/club5.txt): W, a woman crouches with the club at the height a man does.</summary>
+        public static bool PickWomanCrouch;
+
+        /// <summary>How far the collar bone brings the shoulder forward (degrees) for an upper arm <paramref name="round"/> degrees round the trunk (0 straight out to its own side, 90 straight
+        /// ahead, more across the chest) and <paramref name="raised"/> degrees up from hanging. Fourteen karate fighters, 56 takes (tools/qa/calibration/karate.py's source; clav2.py): against their own
+        /// arm ahead nothing until 72 degrees round, then 0.32 a degree, 9 at 100 (6.8 to 11.0 with any one of them left out), for an arm raised 20 to 55; raised 55 to 80 (three of them reach across so)
+        /// 1.6 at 100. So whole up to 47 degrees raised, the middle of the first, 0.18 of it from 67, the middle of the second, and nothing past where they went (125 round).</summary>
+        public static double CollarForward(double round, double raised)
+        {
+            var s = 1.0 - 0.82 * Math.Max(0.0, Math.Min(1.0, (raised - 47.0) / 20.0));
+            s *= Math.Max(0.0, Math.Min(1.0, raised / 20.0));
+            return 0.32 * Math.Max(0.0, Math.Min(round, 125.0) - 72.0) * s;
+        }
+        /// <summary>The fastest a collar bone brings the shoulder forward or back (deg/s): the fighters' 99.9th percentile.</summary>
+        public const double CollarRate = 225.0;
 
         private static ReadyHold Between(ReadyHold a, ReadyHold b, double k) =>
             new(a.Pitch + (b.Pitch - a.Pitch) * k, a.Across + (b.Across - a.Across) * k, Add(a.Grip, Mul(Sub(b.Grip, a.Grip), k)));

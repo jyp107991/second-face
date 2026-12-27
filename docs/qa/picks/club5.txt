@@ -1,0 +1,22 @@
+CLUB PICK 5: THE OFF SHOULDER GOES WITH ITS ARM, AND A WOMAN CROUCHES WITH THE CLUB WHERE A MAN DOES. Written 14:29Z 2026-12-27, before any run of it.
+
+Why: club record 2 (clubrec2.txt, READ). 97 of the club's states fail C1, and two causes are the club's own hold and the body's own joint, not the elbow's plane:
+ W   a woman's crouched hold is the men's of club pick 1 (the grip 0.30 of the arm under the shoulder; until now 0.48, at the knees, tried on nobody but her since). CombatMotion.Hold alone.
+ C   the off collar bone brings its shoulder forward as far as a real one does for an arm that far round the chest: 0.32 of a degree a degree from 72 degrees round to 125, whole for an arm raised 20 to 47 degrees, 0.18 of it from 67 on and for a hanging arm nothing
+     (14 karate fighters, 56 takes; CombatMotion.CollarForward), by the arm as last drawn, no faster than 225 degrees a second (their 99.9th percentile; the middle 11, the 98th percentile 124), before either hand is laid on the club. Only with a two-handed club
+     in both hands: that is where it was read. The limits and the thickness of a body stay as they are.
+Arms: KM  lower pick 4's tree with its K and WM.   W  the same with W.   WC  the same with W and C. One launch for all three.
+Read: all 79, the club's states alone (ClubFive1 to 4), by batch 5's limits; pictures of four people going down and up again (ClubFiveSeen).
+Neither K nor the long gun is in a club's state; WM is (the hands' calming). If way pick 6 fails and WM is out, this is no result for a tree without it, and W and C wait for their own launch there. Whether K holds does not matter to it.
+
+RULES. W is judged against KM, C as WC against W. Each stands or falls by itself; C falling leaves W, W falling takes C with it (it was not tried without).
+ W1. Of the women's cells that fail C1 in combat:cover:club2 in KM at least half close.
+ C1. Of the men's cells that fail C1 in combat:cover_up:club2 in W at least half close, and in all states at least 15 cells of C1.
+ For either:
+ 2. C1 opens at most one cell for every four it closes, and in no state on more than 2 people.
+ 3. All other measures: at most 3 cells open in all; none of them WG1 or WG2.
+ 4. The off hand: in nobody further from its grip than 2 cm or than in that person's own arm of comparison, whichever is more.
+ 5. No jerk: the off upper arm, in the chest's own frame, turns more than 15 degrees in a frame on no more frames than in the arm of comparison, and more than 10 on no more than a tenth over it.
+ 6. The pictures, looked at before any count: the shoulder stands forward without a point or a fold of the shirt torn, the club is not before a crouched woman's face, and neither arm looks bent the wrong way.
+All hold: it goes into the batch after batch 6 (or into batch 6 if that has not been measured by then and WM is in it). One fails: that mend is out in this form. The second blow's 54 are counted and told, not ruled on: its own mend waits for the take's markers. Read once.
+Reader: read_club5.py.
