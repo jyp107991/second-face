@@ -19,3 +19,8 @@ RULES, EMLS against EM:
 What differs from pick 19, said openly: its line on the pictures was "each foot steps at most once EACH WAY". L failed it on the way up, where L does nothing: today's way up lifts each foot twice on 124 of its 125 ways (one foot once), in EM as in EML (the hang half-way, V89, open, S2). That
 line is not bent for L, which stays out. LS is a new form and is measured for what it does: the way down whole, and on the way up that it makes nothing worse, by count and not by eye. The cure of the way up (U) waits for the club's blow (feet21.txt) and V89 stays open until it is in.
 All six: LS goes into batch 6. One fails: LS is out in this form. No limit is changed. Read once; a part again only if it did not finish. Reader: read_feet22.py.
+
+RULE 6 (pictures of run 52156896487, three women, bare hands, pistol and blade, 56 pictures each way, EM and EMLS; judged 19:31Z 2026-12-27, before any count was opened):
+ On the way down and in the crouch it holds: each foot steps once (the left between pictures 0 and 2, the right between 3 and 5), both lie as they landed until the way up begins, neither turns on the floor, stands twisted or away from its leg.
+ ON THE WAY UP IT DOES NOT HOLD. In EM the right foot is in the air at picture 35 and both feet stand at 37; in EMLS the left foot is in the air at 35 and the right one at 37, on all three women with all three weapons. The feet set out from other places, so the steps come in another order. Nothing in it
+ looks worse than today's, and the rule does not ask that: it says nothing may be seen that EM does not do at the same moment. It is not bent. LS IS OUT IN THIS FORM; the parts are not needed for that.
