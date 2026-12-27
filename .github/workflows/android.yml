@@ -330,9 +330,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: unity/Library
-          key: Library-Tests-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          key: Library-Tests-S${{ hashFiles('unity/Assets/SecondFace/People/Rocketbox/**/*_slim.bytes') }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
           restore-keys: |
-            Library-Tests-
+            Library-Tests-S${{ hashFiles('unity/Assets/SecondFace/People/Rocketbox/**/*_slim.bytes') }}-
 
       # further launches (picks only): two scripts every one of them uses, and the first launch's commit
       - name: Make ready for launch 1 of several
@@ -642,11 +642,11 @@ jobs:
       # over 10 GB, all that GitHub keeps for a repository, and one more pushed the app's own Library out (2026-12-23: a build
       # that began with nothing was still compiling shaders after an hour and a half)
       - name: Save the Library
-        if: always() && steps.library.outputs.cache-hit != 'true' && ((inputs.filter == '' && inputs.land != 'cast') || steps.library.outputs.cache-matched-key == '')
+        if: always() && steps.library.outputs.cache-hit != 'true' && inputs.filter == '' && inputs.land != 'cast'
         uses: actions/cache/save@v4
         with:
           path: unity/Library
-          key: Library-Tests-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          key: Library-Tests-S${{ hashFiles('unity/Assets/SecondFace/People/Rocketbox/**/*_slim.bytes') }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
 
       - name: The launches side by side
         if: always() && matrix.slice.more[0] != ''
@@ -736,9 +736,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: unity/Library
-          key: Library-Tests-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          key: Library-Tests-S${{ hashFiles('unity/Assets/SecondFace/People/Rocketbox/**/*_slim.bytes') }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
           restore-keys: |
-            Library-Tests-
+            Library-Tests-S${{ hashFiles('unity/Assets/SecondFace/People/Rocketbox/**/*_slim.bytes') }}-
 
       - name: The parts' results
         uses: actions/download-artifact@v4
@@ -858,9 +858,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: unity/Library
-          key: Library-Tests-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          key: Library-Tests-S${{ hashFiles('unity/Assets/SecondFace/People/Rocketbox/**/*_slim.bytes') }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
           restore-keys: |
-            Library-Tests-
+            Library-Tests-S${{ hashFiles('unity/Assets/SecondFace/People/Rocketbox/**/*_slim.bytes') }}-
 
       # the editor as the session's machine has it: tools/unity/editor.sh install (6000.3.27f1, changeset 672d562a42a7) under a virtual
       # display, the licence from the account (editor.sh: the licence file is refused on another machine, the account is not)
@@ -949,9 +949,9 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: unity/Library
-          key: Library-Tests-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
+          key: Library-Tests-S${{ hashFiles('unity/Assets/SecondFace/People/Rocketbox/**/*_slim.bytes') }}-${{ hashFiles('unity/Assets/**', 'unity/Packages/**', 'unity/ProjectSettings/**') }}
           restore-keys: |
-            Library-Tests-
+            Library-Tests-S${{ hashFiles('unity/Assets/SecondFace/People/Rocketbox/**/*_slim.bytes') }}-
 
       # the test job's patience at the licence server (wip/v1-int ba86846d, a6fc7471): turns, then up to three tries, 3-5 and 10-15 min apart
       - name: Take turns at the licence server
