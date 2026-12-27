@@ -29,6 +29,7 @@ namespace SecondFace.Game.People
             public NativeArray<float> Zfb, Zfc;
             public NativeArray<int> Clock;    // the pose counter, the drawn body's pose, whether the spacing is measured
             public bool HasW1, HasX, HasFlank, Drawn;
+            public int Wears = -1;   // (which of Wear's readings the flags hold)
 
             public void Dispose()
             {
@@ -111,6 +112,7 @@ namespace SecondFace.Game.People
         internal void ToNative(SkinNative k)
         {
             NativeArray<float>.Copy(_off, 0, k.Off, 0, k.N);
+            if (k.Wears != _wears) { k.Wears = _wears; for (var i = 0; i < k.N; i++) k.Flags[i] = (byte)(Loose(i) ? k.Flags[i] | LooseFlag : k.Flags[i] & ~LooseFlag); }
             // (the managed reckoning may have run since: its pose counter and its spacing carried over)
             k.Clock[0] = _pose;
             if (k.Clock[2] == 0 && _spacing != null && _spacing.Length == k.Body) { k.Spacing.CopyFrom(_spacing); k.Clock[2] = 1; }
@@ -242,6 +244,7 @@ namespace SecondFace.Game.People
             public int End(Part p) => Start[(int)p + 1];
             public bool Low(int i) => (Flags[i] & LowFlag) != 0;
             public float OffAt(int i) => Off[i];
+            public bool Loose(int i) => (Flags[i] & LooseFlag) != 0;
             public Part PartOf(int i)
             {
                 for (var p = Part.HandR; p > Part.Torso; p--) if (i >= Start[(int)p]) return p;
