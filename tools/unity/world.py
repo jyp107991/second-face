@@ -251,7 +251,16 @@ def build():
         for j in range(len(n['stops']) - 1):
             seg = meander(places[n['stops'][j]]['centre'], places[n['stops'][j + 1]]['centre'], 100 + j, amp=0.03, step=600.0)
             pts.extend(seg if not pts else seg[1:])
-        rails.append({'id': nid, 'kind': 'rail', 'width': 6.0, 'points': pts})
+        rail = {'id': nid, 'kind': 'rail', 'width': 6.0, 'points': pts}
+        # the last leg climbs a mountain: it has a line and levels of its own (railway.py), as a real one would
+        up = json.load(open(os.path.join(ROOT, 'tools', 'unity', 'railway.json')))['points'] if os.path.exists(os.path.join(ROOT, 'tools', 'unity', 'railway.json')) else []
+        start = next((i for i, q in enumerate(pts) if up and math.dist(q, up[0][:2]) < 1), None)
+        if start is not None and math.dist(pts[-1], up[-1][:2]) < 1:
+            rail['points'] = pts[:start] + [tuple(q[:2]) for q in up]
+            rail['levels'] = [None] * start + [q[2] for q in up]
+        elif up:
+            raise SystemExit('railway.json does not lie between the last two stops: run tools/unity/railway.py again')
+        rails.append(rail)
     # The Wet's river: past the timber town and the dam to the river landing, then along the city's north side (the
     # barges' docks; the districts stay dry) out to the sea.
     mx, mz = places['meridian']['centre']

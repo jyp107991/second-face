@@ -79,6 +79,43 @@ namespace SecondFace.Tests
             Assert.That(worst, Is.LessThan(1.6f), "no wall steeper than ~58° round the pad");
         }
 
+        /// <summary>The railway's last leg climbs a mountain on a line of its own (tools/unity/railway.py): the ground lies where the line
+        /// does, and no fifty metres of it climb as no train could (V132: it went straight up, 37 in 100).</summary>
+        [Test]
+        public void TheRailwayClimbsAsATrainCan()
+        {
+            const int n = TerrainGen.Resolution;
+            Gen(); var rail = _layout.Rails.Single(); var chunks = new System.Collections.Generic.Dictionary<(int, int), float[]>();
+            var line = new System.Collections.Generic.List<(float x, float z, float level)>();
+            for (var i = 0; i + 1 < rail.Points.Count; i++)
+            {
+                float la = rail.LevelAt(i), lb = rail.LevelAt(i + 1); if (float.IsNaN(la) || float.IsNaN(lb)) continue;
+                float ax = rail.Points[i][0], az = rail.Points[i][1], bx = rail.Points[i + 1][0], bz = rail.Points[i + 1][1];
+                var pieces = Math.Max(1, (int)Math.Ceiling(Math.Sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)) / 10));
+                for (var k = 0; k < pieces; k++) { var t = (float)k / pieces; line.Add((ax + (bx - ax) * t, az + (bz - az) * t, la + (lb - la) * t)); }
+            }
+            Assert.That(line.Count, Is.GreaterThan(500), "the last leg has levels of its own");
+            float Ground(float x, float z)
+            {
+                var c = WorldGrid.ChunkAt(x, z); if (!chunks.TryGetValue(c, out var h)) chunks[c] = h = Gen().Heights(c.Item1, c.Item2);
+                var (x0, z0) = WorldGrid.Origin(c.Item1, c.Item2);
+                return h[(int)Math.Round((z - z0) / TerrainGen.Step) * n + (int)Math.Round((x - x0) / TerrainGen.Step)];
+            }
+            bool ByAPlace(float x, float z) => _layout.Places.Values.Any(p => !p.Offshore && p.Contains(x, z, Gen().Pad(p).falloff));
+            var ground = line.Select(q => Ground(q.x, q.z)).ToList(); var along = new float[line.Count];
+            for (var i = 1; i < line.Count; i++) along[i] = along[i - 1] + (float)Math.Sqrt((line[i].x - line[i - 1].x) * (line[i].x - line[i - 1].x) + (line[i].z - line[i - 1].z) * (line[i].z - line[i - 1].z));
+            float off = 0, steepest = 0, at = 0;
+            for (int i = 0, j = 0; i < line.Count; i++)
+            {
+                if (!ByAPlace(line[i].x, line[i].z)) off = Math.Max(off, Math.Abs(ground[i] - line[i].level));
+                while (j < line.Count && along[j] - along[i] < 50) j++;
+                if (j < line.Count && Math.Abs(ground[j] - ground[i]) / (along[j] - along[i]) is var climb && climb > steepest) { steepest = climb; at = along[i]; }
+            }
+            TestContext.WriteLine($"the line's last leg: {along[^1] / 1000:0.00} km, {ground[^1] - ground[0]:0} m up, at most {steepest * 100:0.0} in 100 over fifty metres (at {at:0} m), the ground at most {off:0.00} m off its level");
+            Assert.That(off, Is.LessThan(0.5f), "the ground lies where the line does");
+            Assert.That(steepest, Is.LessThan(0.09f), "in 1: a train climbs it");
+        }
+
         [Test]
         public void HeightsStayInTheWorldsRangeAndTheTeethAreMountains()
         {

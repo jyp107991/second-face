@@ -26,6 +26,8 @@ namespace SecondFace.Core.World
             "trailer", "trommel", "forecourt", "tractor", "school_desks", "saw_bench", "pump_set", "sign_down", "windpump_down", "big_dish",
             // (blocks where no brick was ever laid; what still gives light where nobody keeps a lamp; the middle of a deck and of a rich court)
             "blocks", "beacon", "shaft", "mast", "fountain",
+            // (in the place of a named prop's model: PlaceKinds.MadeOf)
+            "recliner", "bike", "crane_arm", "pumps",
         };
 
         private sealed partial class Maker
@@ -42,6 +44,10 @@ namespace SecondFace.Core.World
                     case "tent": Tent(); break;
                     case "cot": Cot(); break;
                     case "blanket": Blanket(); break;
+                    case "recliner": Recliner(); break;
+                    case "bike": Bike(); break;
+                    case "crane_arm": CraneArm(); break;
+                    case "pumps": PumpSet(true); break;
                     case "porch_door": Porch(0); break;
                     case "porch_bench": Porch(1); break;
                     case "porch_store": Porch(2); break;

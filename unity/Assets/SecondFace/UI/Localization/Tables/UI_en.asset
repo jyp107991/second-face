@@ -4683,6 +4683,58 @@ MonoBehaviour:
     m_Localized: "Brightest"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358674
+    m_Localized: "No opinion of you yet, good or bad."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358675
+    m_Localized: "Yes"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358676
+    m_Localized: "Action points {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358677
+    m_Localized: "Initiative {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358678
+    m_Localized: "Can carry {0} kg"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358679
+    m_Localized: "Health {0}"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358680
+    m_Localized: "Damage stopped {0} a hit"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358681
+    m_Localized: "Damage stopped {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358682
+    m_Localized: "Radiation resisted {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358683
+    m_Localized: "Poison resisted {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358684
+    m_Localized: "Clear sight {0} m"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358685
+    m_Localized: "Hit chance at range {0}%"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358686
+    m_Localized: "Melee damage {0}"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

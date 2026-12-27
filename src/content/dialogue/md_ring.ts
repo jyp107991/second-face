@@ -527,7 +527,7 @@ export const d_dr_emil: DialogueDef = {
   start: [{ if: { flag: 'dr_emil_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old man at a bench in a scrap shed, a welding mask pushed up on his head, with a hand that shakes until the arc strikes and then does not. "Emil. I built every buggy in the Ring, or built it twice." He looks at you, then at your hands, for longer. "Ten a heat for the Mule. Crash her and you owe me twenty-five before she runs again. Fifteen and I tune her for you, or you can use my bench if your hands know a bench."',
+      text: 'An old man at a bench in a scrap shed, a welding mask by his elbow, with a hand that shakes until the arc strikes and then does not. "Emil. I built every buggy in the Ring, or built it twice." He looks at you, then at your hands, for longer. "Ten a heat for the Mule. Crash her and you owe me twenty-five before she runs again. Fifteen and I tune her for you, or you can use my bench if your hands know a bench."',
       again: [{ if: { flag: 'dr_buggy_hurt' }, text: '"Twenty-five," Emil says, looking at what you brought back. "And a day."' }, { text: '"Hands," Emil says, by way of hello, and goes back to his bench.' }],
       effects: [{ set: 'dr_emil_met' }, { learn: 'dr_emil_seen' }],
       options: emilOptions(''),
@@ -779,8 +779,8 @@ export const d_dr_haeun: DialogueDef = {
       options: [bye],
     },
     line: {
-      text: 'Ha-eun, in the line outside the Wall, with a charred corner of the sewn ledger showing at her coat. "Eighty-nine," she says. "Two on the ninth floor, an old man and his son, who would not leave the stairs. I had their names. I have them still." She doesn\'t look at you. "They\'ll be counted somewhere now, then. That\'s something."',
-      again: 'Ha-eun, in the line, the charred ledger under her coat.',
+      text: 'Ha-eun, in the line outside the Wall, with a charred corner of the sewn ledger showing at her vest. "Eighty-nine," she says. "Two on the ninth floor, an old man and his son, who would not leave the stairs. I had their names. I have them still." She doesn\'t look at you. "They\'ll be counted somewhere now, then. That\'s something."',
+      again: 'Ha-eun, in the line, the charred ledger under her vest.',
       interject: [
         { companion: ASH, text: 'Ash kneels by her in the dust of the line and asks the two names, and says them, both, aloud, the way the Choir says names. Then he gets up and does not look at you for the rest of the day.', effects: [A(ASH, -10)] },
         { companion: TAMSIN, text: '"Eighty-nine," Tamsin says. She knows what you took. "You let them count that."', effects: [A(TAMSIN, -10)] },

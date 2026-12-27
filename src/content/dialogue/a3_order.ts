@@ -237,6 +237,7 @@ const recallNodes: Record<string, NodeDef> = {
   },
   y_more: { text: `"They'll send a sheet," she says. "There's always a sheet. Somebody has to be found to carry it, and it won't be me."`, again: `"There's always a sheet," says the older warden.`, options: [{ text: '(Go on.)', exit: true }] },
   stop: {
+    comes: true,
     text: [
       { if: NINE_KEEPER_SELF, text: STOP_TEXT('She reads the keeper\'s line twice. "The keeper of Unit 9 is Unit 9." She looks from the sheet to the cracked lens and back. Nobody has written her a line for this.') },
       { if: NINE_KEEPER_PLAYER, text: STOP_TEXT('She reads the keeper\'s line, and then your face, the way the gate\'s lens does. "The keeper of Unit 9 is a citizen. You." She holds the sheet out a little: not to give it to you, to show you that it is real. "Keeper. Will you present the unit?"') },

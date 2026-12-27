@@ -189,7 +189,7 @@ export const d_ar_foreman: DialogueDef = {
   id: 'd_ar_foreman', owner: 'npc_ar_06', start: [{ if: { knows: 'ar_faulk_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man in a stone-dust apron with a tally stick behind his ear and a beard gone grey at the corners of the mouth. "Faulk. Works." He does not offer his hand; it is full of a chisel. "Every stone numbered, every stone back where it was. Don\'t stand on my planks."',
+      text: 'A broad man, grey with stone dust, with a tally stick behind his ear and a beard gone grey at the corners of the mouth. "Faulk. Works." He does not offer his hand; it is full of a chisel. "Every stone numbered, every stone back where it was. Don\'t stand on my planks."',
       effects: [{ learn: 'ar_faulk_met' }],
       options: [
         { id: 'faulk.when', text: 'When do the steps open?', next: 'when', once: true },
@@ -310,7 +310,7 @@ export const d_ar_copyist: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'An old woman with ink in every crease of her writing hand, who does not look up. Her hair is white and cropped close, her cardigan was Precinct grey before the war of attrition with the elbows, and her lips move over a line that is somewhere else. "Held," she tells it, "the dead do not open doors to a third knock. You knocked twice. Sit, if you\'re sitting." She finishes the line before she looks at you. "Comfort Asamoah. Copyist to the Court. Late."',
+      text: 'An old woman with ink in every crease of her writing hand, who does not look up. Her hair is white and tied back, her cardigan was Precinct grey before the war of attrition with the elbows, and her lips move over a line that is somewhere else. "Held," she tells it, "the dead do not open doors to a third knock. You knocked twice. Sit, if you\'re sitting." She finishes the line before she looks at you. "Comfort Asamoah. Copyist to the Court. Late."',
       effects: [{ learn: 'ca_comfort_met' }, { learn: 'ca_comfort_name' }, { quest: 'q_ca_squatter', start: true }],
       passives: [{ attr: 'senses', dc: 6, text: 'A citizen\'s card in a cracked sleeve is pinned over the desk, face to the wall, the way you hang a picture of someone you have stopped speaking to.', effects: [{ learn: 'ca_comfort_card' }] }],
       options: COPY_TOPICS(''),
@@ -366,8 +366,8 @@ export const d_ar_copyist: DialogueDef = {
     },
     ...COMFORT_WORD_NODES,
     line: {
-      text: 'Outside the Wall, in the line, with the book under her coat and her back very straight. "Property," she says. "Held." She does not say it to blame you. She says it the way she says everything, so it will be remembered right. "They let me keep the book. Nobody thought it was worth anything."',
-      again: 'In the line outside the Wall, the book under her coat, and a ruling in the margins of someone\'s notice.',
+      text: 'Outside the Wall, in the line, with the book under her arm and her back very straight. "Property," she says. "Held." She does not say it to blame you. She says it the way she says everything, so it will be remembered right. "They let me keep the book. Nobody thought it was worth anything."',
+      again: 'In the line outside the Wall, the book under her arm, and a ruling in the margins of someone\'s notice.',
       options: [{ id: 'copy.return.line', text: '(Give the book back.)', if: { item: 'k_ca_copybook' }, effects: [{ take: 'k_ca_copybook' }, { set: 'ca_book_returned' }], next: 'returned' }, bye],
     },
   },
@@ -396,7 +396,7 @@ export const d_ar_keeper: DialogueDef = {
   id: 'd_ar_keeper', owner: 'npc_ar_03', start: [{ if: { knows: 'ar_keeper_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A small woman behind the catalogue counter with grey hair dragged back into a braid that has given up, reading glasses pushed up into it, and ink on the side of her right hand from forty years of the same habit. "Keeper Marwood. The catalogue." She does not look up from the index. "Everything written in this city is written once and kept here. Kept is not the same as read. That is what I am for."',
+      text: 'A small woman behind the catalogue counter with grey hair to her collar that no comb has won against, reading glasses low on her nose, and ink on the side of her right hand from forty years of the same habit. "Keeper Marwood. The catalogue." She does not look up from the index. "Everything written in this city is written once and kept here. Kept is not the same as read. That is what I am for."',
       effects: [{ learn: 'ar_keeper_met' }],
       options: KEEPER_TOPICS(''),
     },
@@ -405,11 +405,11 @@ export const d_ar_keeper: DialogueDef = {
       again: 'She finds a line in the index with one finger, and waits.',
       options: KEEPER_TOPICS('.again'),
     },
-    slips: { text: '"A slip." She taps a buff card in a tray. "Readers with a slip go up the stair; readers without one go home. Slips are issued to clerk grade, to next of kin for a person\'s or a reserve\'s file, and to officers of the Court." She looks at you over the glasses she is not wearing. "And to the designate, I am told, without one. The lens at the stair does that. I don\'t."', effects: [{ learn: 'ar_slips_known' }], options: [bye] },
+    slips: { text: '"A slip." She taps a buff card in a tray. "Readers with a slip go up the stair; readers without one go home. Slips are issued to clerk grade, to next of kin for a person\'s or a reserve\'s file, and to officers of the Court." She looks at you over the glasses. "And to the designate, I am told, without one. The lens at the stair does that. I don\'t."', effects: [{ learn: 'ar_slips_known' }], options: [bye] },
     reserve: { text: 'She writes the slip herself, slowly, and initials it. "Reserve 9. Drawer nine, landing ninety-one. Read it, copy it if you must, put it back as you found it." She holds the slip a moment longer than she needs to before she lets it go. "Nobody from a reserve has ever asked me for its file. I always thought somebody should."', effects: [{ xp: 40 }], options: [bye] },
     reserve_no: { text: '"Next of kin of a reserve that has never sent anyone to be counted." She is not unkind about it. "The catalogue doesn\'t know you, and I can\'t write a slip for a stranger on a feeling. Bring me something the record can read. Or someone."', again: '"Something the record can read," she says again, without looking up. "Or someone."', options: [bye] },
     stranger: {
-      text: 'Her pen stops. She takes the glasses out of her braid and puts them on, which she has not done for you before, and looks at you through them. "I gave him a slip." Very quietly. "He asked properly. He asked for the docket on ninety-one, and the renders, and I thought — a record should be read. That is what a record is for." She takes the glasses off. "He read it. Then he took it. Those are different things. The audit does not think so."',
+      text: 'Her pen stops. She pushes the glasses up her nose, which she has not done for you before, and looks at you through them. "I gave him a slip." Very quietly. "He asked properly. He asked for the docket on ninety-one, and the renders, and I thought — a record should be read. That is what a record is for." She takes the glasses off. "He read it. Then he took it. Those are different things. The audit does not think so."',
       effects: [{ learn: 'ar_keeper_confessed' }],
       options: [
         { id: 'keeper.stranger.slip', text: 'Then give me one. I\'ll read it, and put it back.', if: NO_SLIP, effects: [...SLIP('keeper'), { xp: 40 }], next: 'stranger_slip' },

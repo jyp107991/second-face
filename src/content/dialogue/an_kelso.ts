@@ -564,7 +564,7 @@ export const d_re_an_pickers: DialogueDef = {
   id: 'd_re_an_pickers', owner: 'npc_an_w2', start: [{ node: 'meet' }],
   nodes: {
     meet: {
-      text: 'A picker hauling a laden sled by a harness across his chest, two more behind him with their goggles up and their scarves at their throats. He stops when he sees you, and counts you, and relaxes. "Spindle\'s that way," he says. "Names on the board?"',
+      text: 'A picker hauling a laden sled by a harness across his chest, two more behind him with their scarves at their throats. He stops when he sees you, and counts you, and relaxes. "Spindle\'s that way," he says. "Names on the board?"',
       again: 'The pickers and their sled.',
       options: [
         { id: 'pickers.news', text: 'What\'s it like out there?', if: { not: { seen: 'pickers.news' } }, next: 'news' },

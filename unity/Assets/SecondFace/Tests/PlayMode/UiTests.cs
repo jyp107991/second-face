@@ -169,11 +169,11 @@ namespace SecondFace.Tests
             Assert.That(specimen.Content.worldBound.xMin, Is.GreaterThanOrEqualTo(_ui.Insets.x), "the page's text clears the cutout");
             Assert.That(objective.worldBound.xMax, Is.LessThanOrEqualTo(w), "the HUD stays on screen");
             Assert.That(notebook.worldBound.yMax, Is.LessThanOrEqualTo(h - _ui.Insets.w), "the HUD clears the gesture bar");
-            Assert.That(FontOf(specimen.Body), Is.EqualTo("Barlow-Regular"));
-            Assert.That(FontOf(specimen.Book), Is.EqualTo("Literata-Regular"));
-            Assert.That(FontOf(specimen.Note), Is.EqualTo("Literata-Italic"));
-            Assert.That(FontOf(specimen.Title), Is.EqualTo("Literata-SemiBold"));
-            Assert.That(FontOf(specimen.Ask), Is.EqualTo("Barlow-SemiBold"));
+            Assert.That(FontOf(specimen.Body), Is.EqualTo("ChakraPetch-Regular"));
+            Assert.That(FontOf(specimen.Book), Is.EqualTo("ChakraPetch-Medium"));
+            Assert.That(FontOf(specimen.Note), Is.EqualTo("ChakraPetch-MediumItalic"));
+            Assert.That(FontOf(specimen.Title), Is.EqualTo("ChakraPetch-Bold"));
+            Assert.That(FontOf(specimen.Ask), Is.EqualTo("ChakraPetch-SemiBold"));
             Assert.That(specimen.Ask.layout.height, Is.GreaterThanOrEqualTo(80f), "a touch target is at least 80 units (about 7 mm)");
             Assert.That(_ui.CoversPanel(specimen.Ask.worldBound.center), Is.True, "a finger on a button is the interface's");
             Assert.That(_ui.CoversPanel(notebook.worldBound.center), Is.True, "a finger on the HUD is the interface's");
@@ -302,6 +302,41 @@ namespace SecondFace.Tests
             Object.Destroy(face);
         }
 
+        /// <summary>A long line at the top (what a rank gives, told in parts) has a wide place of its own, clear of all that stands about it at both
+        /// shapes of screen, and no taller than a sixth of it at the text size the game starts with; a short one goes back between the objective and the compass.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator ALongLineHasRoom()
+        {
+            foreach (var width in new[] { 1600, 1280 })
+            {
+                _ui = Offscreen(width, 720, out _rt);
+                _ui.Root.Insert(0, World());
+                var hud = new Hud(_ui);
+                hud.Actions(() => { }, () => { }, () => { }, () => { }, () => { });
+                hud.Menu(() => { });
+                hud.Watched(true, 0.5);
+                hud.Show(new HudState { Place = "Shale", Day = 2, Clock = "14:20", Quest = "Water rights", Objective = "Ask at the water tower who weighs the ration" });
+                var parts = SecondFace.Core.World.Reading.Cut("The Weighers: you are made Second Hand. Barter +5. The barges and the carts carry you free. The lockers at the scale house and on the bridge are open to you, and so is the yard behind them.", 130);
+                Assert.That(parts.Count, Is.EqualTo(2), "told in two parts");
+                foreach (var part in parts)
+                {
+                    hud.Note(part);
+                    for (var i = 0; i < 4; i++) yield return null;
+                    Assert.That(hud.LongNote, Is.True, part);
+                    var at = hud.Root.Q("hud-note").worldBound;
+                    foreach (var e in new[] { hud.Objective, hud.Compass, hud.MenuButton, hud.Eye }) Assert.That(at.Overlaps(e.worldBound), Is.False, $"{width}: clear of {e.name} ({at} and {e.worldBound})");
+                    Assert.That(at.height, Is.LessThan(_ui.Root.layout.height / 6f), $"{width}: {part}");
+                }
+                Save(_rt, $"ui_hud_long_line_{width}");
+                hud.Note("Saved.");
+                for (var i = 0; i < 4; i++) yield return null;
+                Assert.That(hud.LongNote, Is.False);
+                Assert.That(hud.Root.Q("hud-note").worldBound.yMin, Is.LessThan(hud.Compass.worldBound.yMax), "a short one at the top again");
+                Object.Destroy(_ui.gameObject); _rt.Release(); Object.Destroy(_rt); _ui = null; _rt = null;
+                yield return null;
+            }
+        }
+
         /// <summary>What somebody says in passing stands over them, inside the screen and clear of the cards about it, and not at all when
         /// that is too far from them.</summary>
         [UnityTest, Timeout(1800000)]
@@ -373,7 +408,8 @@ namespace SecondFace.Tests
                 var tip = new TipCard(_ui);
                 var longest = SecondFace.Core.World.Tips.All.Select(t => t.Id).OrderByDescending(t => Strings.Get("tip." + t).Length).First();
                 tip.Show(longest, false);
-                hud.Note(Strings.Get("travel.laden"), 60000);
+                hud.Note(Strings.Get("travel.busy"), 60000);
+                Assert.That(hud.LongNote, Is.False, "a short one: a tip waits while a long one stands (Bootstrap)");
                 for (var i = 0; i < 4; i++) yield return null;
                 var note = hud.Root.Q<Label>(className: "sf-hud__note").worldBound;
                 Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(card.Root.worldBound.xMax), $"{width}: the tip beside the card");
@@ -1610,7 +1646,7 @@ namespace SecondFace.Tests
                 var rule = new VisualElement();
                 rule.AddToClassList("sf-rule");
                 Content.Add(rule);
-                Content.Add(Body = Text("sf-body", "Barlow for the interface, Literata for the notebook."));
+                Content.Add(Body = Text("sf-body", "One face, its corners cut square, for all that is read."));
                 Content.Add(Text("sf-fine", "0123456789 · “quotes” ‘single’ — dash … ellipsis → ½ ± · éàüßøłžő"));
                 var row = new VisualElement();
                 row.AddToClassList("sf-row");

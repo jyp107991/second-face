@@ -333,7 +333,7 @@ namespace SecondFace.Game.UI
             var works = S.Chrome.TryGetValue(c.Slot, out var p) && p != null && p.Condition >= Chrome.Working;
             Title(c.Name, Strings.Get("surgery.slot." + c.Slot) + (works ? "" : " · " + Strings.Get("surgery.not_working")));
             Para(c.Desc);
-            foreach (var (what, amount) in Core.World.Surgery.Gives(c)) Item($"{what} {amount}");
+            foreach (var line in Core.World.Surgery.Gives(c, Strings.Get)) Item(line);
             foreach (var (name, cost, does) in BionicView.OfPiece(c, Strings.Get, S)) Item((cost != null ? $"{name} ({cost})" : name) + ": " + does);
         }
 

@@ -23,9 +23,11 @@ namespace SecondFace.Core.World
             public readonly bool Rail;
             /// <summary>It lies on the water (its waterline at its own zero).</summary>
             public readonly bool Afloat;
-            public Model(string path, float x0, float z0, float x1, float z1, float height, float scale = 1f, bool rail = false, bool afloat = false)
+            /// <summary>What the dressing makes in its place (<see cref="DressKit"/>'s name for it), where the file shows another thing of its size.</summary>
+            public readonly string As;
+            public Model(string path, float x0, float z0, float x1, float z1, float height, float scale = 1f, bool rail = false, bool afloat = false, string made = null)
             {
-                Path = path; X0 = x0; Z0 = z0; X1 = x1; Z1 = z1; Height = height; Scale = scale; Rail = rail; Afloat = afloat;
+                Path = path; X0 = x0; Z0 = z0; X1 = x1; Z1 = z1; Height = height; Scale = scale; Rail = rail; Afloat = afloat; As = made;
             }
         }
 
@@ -98,6 +100,11 @@ namespace SecondFace.Core.World
             ["escalator"] = new(Regions + "escalator.fbx", -2.63f, -1.02f, 2.63f, 1.02f, 3.7f),
             ["crane"] = new(Regions + "crane.fbx", -1.85f, -1.85f, 1.85f, 1.9f, 0f),   // (a portal: people walk under it, between its legs)
             ["lift"] = new(Regions + "lift.fbx", -1.15f, -0.33f, 1.15f, 0.5f, 3.01f),
+            ["recliner"] = new(Furnish + "bed.fbx", -1.01f, -0.5f, 1.04f, 0.5f, 0.75f, made: "recliner"),
+            ["well"] = new(Frontier + "well.fbx", -1.2f, -1.18f, 1.65f, 1.18f, 2.76f),
+            ["bike"] = new(Furnish + "machine.fbx", -1.06f, -0.5f, 1.06f, 0.3f, 1.12f, made: "bike"),
+            ["crane_arm"] = new(Furnish + "machine.fbx", -1.92f, -0.72f, 1.8f, 0.72f, 2.86f, made: "crane_arm"),
+            ["pumps"] = new(Furnish + "machine.fbx", -1.35f, -0.6f, 1.71f, 0.5f, 2.02f, scale: 1.7f, made: "pumps"),
         };
 
         /// <summary>A named prop that stands for something its kind has no word for.</summary>
@@ -116,7 +123,13 @@ namespace SecondFace.Core.World
             // the machines
             ["an_perch"] = "perch", ["an_hangar_kite"] = "kite", ["an_lt"] = "server_rack", ["a3_vault_core"] = "server_rack",
             ["cr_lift"] = "lift", ["cr_service_lift"] = "lift", ["ar_lift"] = "lift",
+            // indoors
+            ["hc_keeperchair"] = "recliner", ["ds_kai"] = "cot", ["hc_trunk"] = "server_rack",
+            // what a thing's name says it is, where its map had no word for it but a machine, a tank, a screen or a sign
+            ["windpump"] = "windpump", ["or_well"] = "well", ["bike_a"] = "bike", ["bike_b"] = "bike", ["sp_crane"] = "crane_arm", ["pump_1"] = "pumps", ["pump_2"] = "pumps", ["mk_escalator"] = "escalator", ["hs_cage"] = "mine_cage", ["hs_six_cage"] = "mine_cage",
         };
+
+        private static Model Named(string own) => Own.TryGetValue(own, out var m) ? m : Props[own];
 
         /// <summary>A kind that stands for something else all over one map.</summary>
         private static readonly Dictionary<(string Map, string Kind), string> ByMap = new()
@@ -129,10 +142,13 @@ namespace SecondFace.Core.World
         /// <summary>The model a map's prop is built as (null: none is known for its kind).</summary>
         public static Model For(string map, string kind, string id)
         {
-            if (id != null && ById.TryGetValue(id, out var own)) return Own[own];
+            if (id != null && ById.TryGetValue(id, out var own)) return Named(own);
             if (kind != null && map != null && ByMap.TryGetValue((map, kind), out own)) return Own[own];
             return kind != null && Props.TryGetValue(kind, out var m) ? m : null;
         }
+
+        /// <summary>What the dressing makes in a named prop's place (null: it is drawn as its file is).</summary>
+        public static string MadeOf(string id) => id != null && ById.TryGetValue(id, out var own) ? Named(own).As : null;
 
         /// <summary>The floors a legend may name.</summary>
         public static readonly HashSet<string> Floors = new() { "sand", "dirt", "rubble", "concrete", "asphalt", "metal", "grate", "tile", "wood", "water" };

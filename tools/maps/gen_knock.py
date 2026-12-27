@@ -329,11 +329,11 @@ A3_TRIGGERS = [
      'text': 'Inside the yellow line, where the door swung out over the concrete, the white arc it scraped has been scrubbed clean, and in the middle of it somebody has chalked a name and keeps it chalked: TAMSIN. Beside it, every morning, a cup of water, full, as if it were hatch day.',
      'effects': [{'learn': 'a3k_tam_line'}]},
     {'id': 'a3_hale_after', 'x': 1, 'y': 1, 'w': 54, 'h': 44, 'once': False, 'if': {'all': [HALE_FIGHTING, HALE_DOWN]},
-     'text': 'Brannick Hale lies on the guild\'s ground east of the stand, his hat on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks, and goes back in. Down the lane Knock is at its doors, and nobody says anything at all.',
+     'text': 'Brannick Hale lies on the guild\'s ground east of the stand, his gloves on the saddle where he put them. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks, and goes back in. Down the lane Knock is at its doors, and nobody says anything at all.',
      'effects': [{'set': 'a3_hale', 'value': 'dead'}, {'rep': {'faction': 'tollmen', 'respect': -5, 'fear': 5}}, {'xp': 60},
                  {'decision': {'id': 'a3_hale', 'text': 'At Knock I killed Brannick Hale, the outrider who burned the post-house, on the guild\'s own ground.'}}]},
     {'id': 'a3_hale_spared', 'x': 1, 'y': 1, 'w': 54, 'h': 44, 'once': False, 'if': {'all': [HALE_FIGHTING, HALE_BEATEN]},
-     'text': 'Brannick Hale\'s revolver is lying on the guild\'s ground east of the stand, and Brannick Hale is not. He is a long way up the toll road already, on foot, with one arm held in the other and no hat. The hat is on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks up the road after him, and goes back in.',
+     'text': 'Brannick Hale\'s revolver is lying on the guild\'s ground east of the stand, and Brannick Hale is not. He is a long way up the toll road already, on foot, with one arm held in the other and no gloves. The gloves are on the saddle where he put them. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks up the road after him, and goes back in.',
      'effects': [{'set': 'a3_hale', 'value': 'gone'}, {'rep': {'faction': 'tollmen', 'respect': -5, 'fear': 5}}, {'xp': 60},
                  {'decision': {'id': 'a3_hale', 'text': 'At Knock I beat Brannick Hale, the outrider who burned the post-house, on the guild\'s own ground, and he left it on foot.'}}]},
 ]

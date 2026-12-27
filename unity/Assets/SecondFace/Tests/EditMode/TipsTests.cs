@@ -101,7 +101,7 @@ namespace SecondFace.Tests
             {
                 "Open Motion Project by ACCAD/The Ohio State University is licensed under a Creative Commons Attribution 3.0 Unported License",
                 "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.",
-                "Rocketbox", "FairFace", "ComplexAce", "Olaf Delgado-Friedrichs", "grinsegold", "Barlow", "Literata",
+                "Rocketbox", "FairFace", "ComplexAce", "Olaf Delgado-Friedrichs", "grinsegold", "Chakra Petch", "Big Shoulders Stencil",
             }) Assert.That(page, Does.Contain(must));
         }
 

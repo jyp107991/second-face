@@ -30,7 +30,9 @@ namespace SecondFace.Game.World
         private float Reach() => _data == null ? 0f : Mathf.Max(Mathf.Abs(_data.position.x), Mathf.Abs(_data.position.z)) + Size;
         private void Move(Vector3 d)
         {
-            if (_data == null || d == Vector3.zero) return;
+            if (d == Vector3.zero) return;
+            if (_next != null) _next.position += d; // (a build under way lies in its data's own space: it lands where the world is by then)
+            if (_data == null) return;
             if (_instance.valid) _instance.Remove();
             _data.position += d;
             _instance = NavMesh.AddNavMeshData(_data);
@@ -62,7 +64,8 @@ namespace SecondFace.Game.World
         public int Builds { get; private set; }
         public Bounds Area { get; private set; }
 
-        private NavMeshData _data;
+        // (the mesh walked on, and the one being built, which takes its place whole when it is done: V152)
+        private NavMeshData _data, _next;
         private NavMeshDataInstance _instance;
         private AsyncOperation _build;
         private Bounds _pending;
@@ -84,7 +87,8 @@ namespace SecondFace.Game.World
         /// <summary>The meshes made for the last builds go with it (a build still running is called off first: it reads them).</summary>
         private void OnDestroy()
         {
-            if (_data != null) NavMeshBuilder.Cancel(_data);
+            if (_next != null) { NavMeshBuilder.Cancel(_next); Destroy(_next); }
+            if (_data != null) Destroy(_data);
             foreach (var m in _cut) if (m != null) Destroy(m);
             foreach (var m in _cutBefore) if (m != null) Destroy(m);
         }
@@ -95,7 +99,7 @@ namespace SecondFace.Game.World
             if (_build != null)
             {
                 if (!_build.isDone) return;
-                _build = null; Area = _pending; Ready = true; Builds++;
+                _build = null; Swap(); Area = _pending; Ready = true; Builds++;
                 Changed?.Invoke();
                 if (_rebuildAfter && Target != null) { _rebuildAfter = false; Rebuild(Target.position); return; }
             }
@@ -109,6 +113,21 @@ namespace SecondFace.Game.World
                 return;
             }
             Rebuild(p);
+        }
+
+        /// <summary>The mesh just built takes the old one's place, within the frame. Every build has data of its own (V152): made anew in place,
+        /// the engine's height mesh came out of some builds giving the ground's height for a spot on a deck above it, and everyone up there
+        /// stood 44.8 m lower in the next frame. Taking the same data off and putting it back did not mend that; data made afresh did, in ten
+        /// builds of ten, with everybody still on their way (<c>NavLevelsTests.TheFourWaysToMakeItAnew</c>, run 52187452506).</summary>
+        private void Swap()
+        {
+            if (_next == null) return;
+            if (_instance.valid) _instance.Remove();
+            var old = _data;
+            _data = _next; _next = null;
+            _instance = NavMesh.AddNavMeshData(_data);
+            Far = Reach();
+            if (old != null) Destroy(old);
         }
 
         /// <summary>What can change the build round a box (R3, ruled 2026-12-03 22:5xZ): the streamer's built chunks and the live places
@@ -160,17 +179,14 @@ namespace SecondFace.Game.World
             settings.overrideVoxelSize = true;
             settings.voxelSize = Voxel;
             settings.agentClimb = Climb;
-            if (_data == null)
-            {
-                _data = new NavMeshData(settings.agentTypeID);
-                _instance = NavMesh.AddNavMeshData(_data);
-            }
+            // (asked for again while one is under way: that one is called off, its data go)
+            if (_next != null) { NavMeshBuilder.Cancel(_next); Destroy(_next); }
+            _next = new NavMeshData(settings.agentTypeID) { position = _data != null ? _data.position : Vector3.zero };
             _pending = new Bounds(new Vector3(centre.x, centre.y, centre.z), new Vector3(Size, Height, Size));
             _seen = Seen(_pending); _lastBuild = Time.unscaledTime;
             // (the bounds in the data's own space, as NavMeshSurface gives them; the sources stay in the world's: once a rebase has moved
             // the data, world bounds built the walker's surroundings that far off, MRC §19.3)
-            Far = Reach();
-            var local = new Bounds(_pending.center - _data.position, _pending.size);
+            var local = new Bounds(_pending.center - _next.position, _pending.size);
             // (the loose things first, while each piece still says what it belongs to; then a mesh the player cannot read as its box, as PlaceNav.Collect does)
             var sources = PlaceNav.WorldSources(_pending);
             LooseThings.AddTo(sources);
@@ -180,7 +196,7 @@ namespace SecondFace.Game.World
             (_cutBefore, _cut) = (_cut, _cutBefore); _cut.Clear();
             HoledGround.AddTo(sources, _pending, _cut);
             DeepWater.AddTo(sources, _pending);
-            _build = NavMeshBuilder.UpdateNavMeshDataAsync(_data, settings, sources, local);
+            _build = NavMeshBuilder.UpdateNavMeshDataAsync(_next, settings, sources, local);
         }
     }
 }

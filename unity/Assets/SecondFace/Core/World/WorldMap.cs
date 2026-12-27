@@ -177,6 +177,11 @@ namespace SecondFace.Core.World
         [JsonProperty("kind")] public string Kind;
         [JsonProperty("width")] public float Width;
         [JsonProperty("points")] public List<float[]> Points = new();
+        /// <summary>The way's own height at each point, metres above the sea (null: it follows the ground there). Only the railway's
+        /// last leg has them (tools/unity/railway.py): a line cannot climb as the land does.</summary>
+        [JsonProperty("levels")] public List<float?> Levels;
+        /// <summary>The level at a point of the way, or NaN where it follows the ground.</summary>
+        public float LevelAt(int i) => Levels != null && i < Levels.Count && Levels[i] is { } l ? l : float.NaN;
     }
 
     /// <summary>

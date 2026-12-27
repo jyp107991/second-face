@@ -7,6 +7,7 @@ using SecondFace.Core.Dialogue;
 using SecondFace.Core.State;
 using SecondFace.Game.Play;
 using SecondFace.Game.UI;
+using SecondFace.Game.World;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.TestTools;
@@ -127,7 +128,24 @@ namespace SecondFace.Tests
             for (var i = 0; i < 3; i++) yield return null;
             Assert.That(Vector3.Distance(cam.transform.position, open), Is.GreaterThan(1f), "the view moved off the wall");
             Assert.That(cam.transform.forward.y, Is.LessThan(-0.5f), "still overhead");
+            // a thing before one of them alone (the point between them is seen past it): it moves off that too
+            Object.DestroyImmediate(wall); shots.Cut(ConversationCamera.Shot.TwoShot); for (var i = 0; i < 90; i++) yield return null;
+            open = cam.transform.position; var their = ConversationCamera.Head(other);
+            var post = Made(GameObject.CreatePrimitive(PrimitiveType.Cube));
+            post.transform.localScale = new Vector3(0.3f, 0.3f, 0.3f); post.transform.position = Vector3.Lerp(their, open, 0.15f);
+            Physics.SyncTransforms(); Assert.That(Physics.Linecast(open, shots.Subject, out var hit) && hit.collider.gameObject == post, Is.False, "the thing leaves the point between them seen");
+            shots.Cut(ConversationCamera.Shot.TwoShot); for (var i = 0; i < 90; i++) yield return null;
+            Assert.That(Physics.Linecast(cam.transform.position, their, out hit) && hit.collider.gameObject == post, Is.False, "the other's face is seen past what stood before it");
+            // they walk to where something stands before them: the view eases to one that sees them, once they stand
+            var way = cam.transform.position - shots.Subject; player.position += new Vector3(4f, 0f, 0f); other.position += new Vector3(4f, 0f, 0f);
+            post.transform.localScale = new Vector3(1f, 1f, 1f); post.transform.position = ConversationCamera.Head(other) + way * 0.25f;
+            var until = Time.unscaledTime + 4f; while (Time.unscaledTime < until) yield return null;
+            Physics.SyncTransforms();
+            foreach (var who in new[] { player, other }) Assert.That(Physics.Linecast(cam.transform.position, ConversationCamera.Head(who), out hit) && hit.collider.gameObject == post, Is.False, $"{who.name} is seen where they walked to");
+            // what is built before either opens (PlaceReveal), and no longer once the talk is over
+            Assert.That(PlaceReveal.Two.HasValue, Is.True, "the see-through is round both while they talk");
             shots.End();
+            Assert.That(PlaceReveal.Two.HasValue, Is.False, "and round the player alone again after it");
             panel.Close();
             Object.Destroy(ui.gameObject);
             uiRt.Release();

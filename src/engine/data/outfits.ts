@@ -96,10 +96,12 @@ export const FACTION_LOOK: Record<string, FactionLook> = {
   pale: { palette: [0xe8e2d8, 0xcfc8ba, 0xf4f1ea, 0xbdb5a5], marker: { gear: 'armband', color: 0xe8e2d8, chance: 0.7 }, styles: { rag: 2, faith: 1 } },
   rustmouths: { palette: [0xa0522d, 0xc46a2a, 0x2a2a2a, 0x7a5a3a, 0xb8862b], marker: { gear: 'armband', color: 0xa0522d, chance: 0.7 }, styles: { work: 3, raider: 1 } },
   the_shift: { palette: [0xd2691e, 0x2f4a73, 0x8a6a3a, 0xc9a227, 0x3a3a3a], marker: { gear: 'armband', color: 0xd2691e, chance: 0.7 }, styles: { work: 4 } },
-  concern: { palette: [0xf2f2f0, 0x1b1b1f, 0x2a2a30, 0xd8d8d8], styles: { corp: 4 }, grime: [0, 0.04] },
+  // (written as the greys, in clean grey: V154)
+  concern: { palette: [0xf2f2f0, 0x6f7277, 0x2a2a30, 0x9a9da1], styles: { corp: 4 }, grime: [0, 0.04] },
   wheel: { palette: [0x8a3a2a, 0xc98a3a, 0x3a5a6a, 0x6a4a7a, 0xb8a060], marker: { gear: 'poncho', color: 0x8a3a2a, chance: 0.6 }, styles: { nomad: 4 } },
   menders: { styles: { medical: 3 } },
-  cistern9: { palette: [0x35506e, 0x3f5a78, 0x8a8f94, 0x2b3a4a, 0xc9a227], styles: { vault: 5 }, grime: [0.02, 0.15] },
+  // (their coveralls are all the same grey, patched in the same grey: V154)
+  cistern9: { palette: [0x80868b, 0x70767b, 0x8a8f94, 0x4a5056, 0x9b9484], styles: { vault: 5 }, grime: [0.02, 0.15] },
 };
 
 function FAITH_PALETTE(): readonly number[] { return [0xe9e2cf, 0xd8cfb8, 0xb9c8d6, 0xf4f2ec]; }

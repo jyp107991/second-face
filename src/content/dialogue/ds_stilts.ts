@@ -60,7 +60,7 @@ export const d_ds_oona: DialogueDef = {
   start: [{ if: F('ds_oona_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old woman at a chart table on the Greta\'s car deck, a book in front of her as thick as a brick with a pen tied to it on a string. Her hair is cut short with shears, white as the gulls on the stilts. "Oona Brack. I keep the Book." She lays two fingers on it. "Every boat in Gull Stilts is written in here, and every boat\'s law, and every soul the water took. You came in on the road. You\'ll have seen the Ebb Steps." She lets that sit. "Lua Tanoa\'s boy went out on the ebb this morning. She\'s called the court on the Rigs. Page nine: a life for a life, or a boat for a life. The court sits when somebody stands up with what the water knows. Grief isn\'t evidence; I\'m sorry for it, but it isn\'t."',
+      text: 'An old woman at a chart table on the Greta\'s car deck, a book in front of her as thick as a brick with a pen tied to it on a string. Her hair is tied back with net twine, white as the gulls on the stilts. "Oona Brack. I keep the Book." She lays two fingers on it. "Every boat in Gull Stilts is written in here, and every boat\'s law, and every soul the water took. You came in on the road. You\'ll have seen the Ebb Steps." She lets that sit. "Lua Tanoa\'s boy went out on the ebb this morning. She\'s called the court on the Rigs. Page nine: a life for a life, or a boat for a life. The court sits when somebody stands up with what the water knows. Grief isn\'t evidence; I\'m sorry for it, but it isn\'t."',
       again: 'Oona waits, a finger keeping her page.',
       effects: [{ set: 'ds_oona_met' }, { learn: 'ds_oona' }, { learn: 'ds_claim_called' }],
       interject: [

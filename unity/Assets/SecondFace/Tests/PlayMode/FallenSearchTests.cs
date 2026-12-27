@@ -114,8 +114,19 @@ namespace SecondFace.Tests
             Assert.That(bundle, Is.Not.Null, "a bundle where the body was");
             // walked to, stooped to, opened, all taken in one
             PartyTests.Quiet(walk);
+            // (their back to it: they come round as they would to a person, never in one frame, V138)
+            var body = walk.Walker; var back = body.transform.position - bundle.transform.position; back.y = 0f;
+            if (back.sqrMagnitude > 0.01f) body.transform.rotation = Quaternion.LookRotation(back, Vector3.up);
+            var way = body.transform.forward; var fastest = 0f; var limit = Mathf.Max(300f, body.Agent.angularSpeed) * 1.25f;
             bundle.GetComponent<Interactable>().Choose("take");
-            yield return Until(() => walk.Loot is { IsOpen: true }, 60f);
+            yield return Until(() =>
+            {
+                if (Time.deltaTime > 0f) fastest = Mathf.Max(fastest, Vector3.Angle(way, body.transform.forward) / Time.deltaTime);
+                way = body.transform.forward;
+                return walk.Loot is { IsOpen: true };
+            }, 60f);
+            Debug.Log($"FallenSearchTests: the fastest turn {fastest:0} degrees a second of {limit:0}");
+            Assert.That(fastest, Is.LessThan(limit), "the body turned faster than feet can follow");
             Assert.That(walk.Loot is { IsOpen: true }, Is.True, "the bundle opens");
             Assert.That(walk.Loot.Theirs.Count, Is.EqualTo(left0));
             walk.Loot.TakeAll(); walk.Loot.Close();

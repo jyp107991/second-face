@@ -284,15 +284,18 @@ namespace SecondFace.Tests
         public IEnumerator ARingOfManyVerbsHasNoButtonOnAnother()
         {
             UiTests.Content();
-            var ids = new[] { "attack", "aim_head", "aim_legs", "aim_body", "burst", "suppress", "read", "link", "break", "charge", "shove", "grab", "parley", "demand" };
+            var rings = new[] { new[] { "attack", "aim_head", "aim_legs", "aim_body", "burst", "suppress", "read", "link", "break", "charge", "shove", "grab", "parley", "demand" },
+                // (the longest names the table has)
+                new[] { "disarm", "aim_weapon", "overcharge", "plant", "overwatch", "deadeye", "take_prisoner", "swap", "cover_fire", "fan", "demand", "suppress" } };
             foreach (var (width, text) in Shapes)
+            foreach (var ids in rings)
             {
                 Up(width, text);
                 var verbs = ids.Select(i => Bionics.Of(i) != null ? new RadialVerb(i, true, "62% · 3 AP\nDrift +5") : new RadialVerb(i, true, "4 AP")).ToList();
                 var radial = _ui.Open(new RadialMenu(new Vector2(width / 2f, 300f), "Rust Dog", verbs, _ => { }));
                 yield return new WaitForSecondsRealtime(0.4f);
                 yield return Frames(3);
-                UiTests.Save(_rt, $"ui_radial_many_{width}_{text}");
+                UiTests.Save(_rt, $"ui_radial_{(ids == rings[0] ? "many" : "long")}_{width}_{text}");
                 var all = _ui.Root.worldBound; var ins = _ui.Insets;
                 for (var i = 0; i < ids.Length; i++)
                 {
@@ -304,6 +307,8 @@ namespace SecondFace.Tests
                     var words = radial.VerbButton(ids[i]).Query<Label>().ToList();
                     foreach (var l in words) Assert.That(l.worldBound.xMin >= b.xMin - 4f && l.worldBound.xMax <= b.xMax + 4f && l.worldBound.yMin >= b.yMin - 1f && l.worldBound.yMax <= b.yMax + 1f, Is.True, $"{width} {text} {ids[i]}: \"{l.text}\" {l.worldBound} in {b}");
                     Assert.That(Cut(radial.VerbButton(ids[i])), Is.Empty, $"{width} {text} {ids[i]}");
+                    foreach (var l in words) foreach (var word in l.text.Split(' ', '\n'))
+                        Assert.That(l.MeasureTextSize(word, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x, Is.LessThanOrEqualTo(RadialMenu.Across + 0.5f), $"{width} {text} {ids[i]}: \"{word}\" is not broken in two");
                 }
                 radial.Close();
                 yield return Frames(2);

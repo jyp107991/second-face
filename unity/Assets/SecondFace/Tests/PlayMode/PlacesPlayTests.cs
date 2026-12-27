@@ -130,7 +130,7 @@ namespace SecondFace.Tests
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(path.Replace('\\', '/')); if (mat == null) { wrong.Add($"{path} is no material"); continue; }
                 foreach (var slot in slots) { var tex = mat.GetTexture(slot); if (tex == null) wrong.Add($"{mat.name} has no {slot}"); else if (slot is "_NoiseMap" or "_Sheet") Debug.Log($"PlacesPlayTests: {mat.name} {slot}: {tex.name}, {tex.GetType().Name} {tex.width} x {tex.height}, {tex.mipmapCount} mips, {tex.graphicsFormat}"); }
             }
-            foreach (var name in new[] { "SecondFace/Terrain/Lit", "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City", "SecondFace/Dress", "SecondFace/Dress Marks", "SecondFace/Dress Light", "SecondFace/Shade" })
+            foreach (var name in new[] { "SecondFace/Terrain/Lit", "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City", "SecondFace/Dress", "SecondFace/Dress Marks", "SecondFace/Dress Light", "SecondFace/Shade", "SecondFace/Crown" })
             {
                 var shader = Shader.Find(name);
                 if (shader == null) { wrong.Add($"{name} is missing"); continue; }
@@ -399,8 +399,8 @@ namespace SecondFace.Tests
             return not;
         }
 
-        /// <summary>Rock stands higher than a person: it is on a surface that opens round who walks behind it (PlaceReveal), or they are lost
-        /// from sight there (V106). What else stands that high and that wide on another surface is said in the log.</summary>
+        /// <summary>Rock stands higher than a person, and so does an engine, a tram, a vault's door: it is on a surface that opens round who walks
+        /// behind it (PlaceReveal), or they are lost from sight there (V106, V136). What else stands that high and that wide on another surface is said in the log.</summary>
         private static List<string> Closed(Transform map, string mapId)
         {
             var not = new List<string>(); var others = new Dictionary<string, int>();
@@ -408,8 +408,9 @@ namespace SecondFace.Tests
             {
                 if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || r.sharedMaterial == null || r.bounds.size.y < 2.5f || Mathf.Max(r.bounds.size.x, r.bounds.size.z) < 2.5f) continue;
                 var shader = r.sharedMaterial.shader.name;
-                if (shader is "SecondFace/Weathered" or "SecondFace/City" or "SecondFace/Dress") continue;
-                if (r.name == "rock" || r.name.StartsWith("rock_")) not.Add($"{r.name} ({r.bounds.size.y:0.0} m high) is on {shader}, which never opens round the player");
+                if (shader is "SecondFace/Weathered" or "SecondFace/City" or "SecondFace/Dress" or "SecondFace/Crown") continue;
+                // (a tree's trunk is a hand's breadth or two; what is drawn by the dressing leaves a renderer that draws nothing)
+                if (r.name == "rock" || r.name.StartsWith("rock_") || (shader == "Universal Render Pipeline/Lit" && !r.sharedMaterial.name.StartsWith("bark"))) not.Add($"{r.name} ({r.bounds.size.y:0.0} m high) is on {shader}, which never opens round the player");
                 else { var key = $"{r.sharedMaterial.name} on {shader}"; others[key] = others.TryGetValue(key, out var n) ? n + 1 : 1; }
             }
             if (others.Count > 0) Debug.Log($"PlacesPlayTests: {mapId}: high and wide, and never opens: " + string.Join(", ", others.OrderByDescending(o => o.Value).Select(o => $"{o.Key} x{o.Value}")));
@@ -1161,7 +1162,7 @@ namespace SecondFace.Tests
             {
                 Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); yield return null;
                 var open = Red(); Assert.That(open, Is.GreaterThan(40), "the person seen with nothing before them");
-                foreach (var name in new[] { "SecondFace/Weathered", "SecondFace/City" })
+                foreach (var name in new[] { "SecondFace/Weathered", "SecondFace/City", "SecondFace/Crown" })
                 {
                     // a wall five metres high, a step before them: over them from where the camera stands
                     var wall = Block(name, Shader.Find(name), far + new Vector3(0f, 2.5f, -1.4f), new Vector3(12f, 5f, 1f), null);
@@ -1175,8 +1176,28 @@ namespace SecondFace.Tests
                     if (seen < open * 0.8f) bad.Add($"{name}: {seen} of {open} seen through it");
                     Object.Destroy(wall); yield return null;
                 }
+                // in a fight everybody in it is seen, not the player alone, and a finger goes where the eye does: one who stands four metres aside, the player's place empty (V153)
+                foreach (var name in new[] { "SecondFace/Weathered", "SecondFace/City" })
+                {
+                    var wall = Block(name, Shader.Find(name), far + new Vector3(0f, 2.5f, -1.4f), new Vector3(20f, 5f, 1f), null);
+                    var aside = far + Vector3.right * 4f; person.transform.position = aside + Vector3.up * 1.4f;
+                    var it = person.TryGetComponent<Interactable>(out var had) ? had : person.AddComponent<Interactable>();
+                    Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); yield return null; Physics.SyncTransforms();
+                    var bare = 0; wall.GetComponent<Renderer>().forceRenderingOff = true; bare = Red(); wall.GetComponent<Renderer>().forceRenderingOff = false;
+                    var finger = (Vector2)cam.WorldToScreenPoint(person.transform.position);
+                    PlaceReveal.Apply(far, cam.transform.position); yield return null;
+                    var alone = Red(); var none = Interactable.Under(cam, finger);
+                    PlaceReveal.Fighters(new[] { (far, 0f), (aside, 0f) }); PlaceReveal.Apply(far, cam.transform.position);
+                    var seen = Red(); var got = Interactable.Under(cam, finger);
+                    yield return null; yield return null; PlaceReveal.Apply(far, cam.transform.position); var after = Red();
+                    says.Add($"{name}, a fighter aside: {bare} with no wall, {alone} by the player's opening, {seen} by their own, {after} once the fight is over; the finger {(none == null ? "stopped" : "through")}, then {(got == it ? "on them" : "stopped")}");
+                    if (bare < 40) bad.Add($"{name}: the one aside is out of the picture: the test is no test");
+                    if (alone > bare / 10 || after > bare / 10 || none != null) bad.Add($"{name}: seen or tapped without an opening of their own");
+                    if (seen < bare * 0.8f || got != it) bad.Add($"{name}: a fighter behind it is not seen or not tapped");
+                    Object.Destroy(wall); yield return null;
+                }
             }
-            finally { Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); foreach (var o in made) if (o != null) Object.Destroy(o); }
+            finally { Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); Shader.SetGlobalFloat("_SF_RevealCount", 0f); foreach (var o in made) if (o != null) Object.Destroy(o); }
             Debug.Log("PlacesPlayTests: the see-through: " + string.Join("; ", says));
             Assert.That(bad, Is.Empty, string.Join("; ", says));
         }

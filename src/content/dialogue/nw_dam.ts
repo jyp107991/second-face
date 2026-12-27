@@ -135,7 +135,7 @@ export const d_nw_rhiannon: DialogueDef = {
   start: [{ if: { flag: 'nw_rhiannon_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A young woman with red hair under an oilskin hood, out of breath, as if she had come up the lock\'s stair two at a time, with a key on a cord round her neck. "Rhiannon. Wexford. The lock\'s mine; the dam\'s Gran\'s." She grins. "The lock runs on the card, like everything. Six up, noon down. If you\'re for a barge, they tie up below."',
+      text: 'A young woman with wet red hair, out of breath, as if she had come up the lock\'s stair two at a time, with a key on a cord round her neck. "Rhiannon. Wexford. The lock\'s mine; the dam\'s Gran\'s." She grins. "The lock runs on the card, like everything. Six up, noon down. If you\'re for a barge, they tie up below."',
       again: 'Rhiannon, the key on its cord.',
       effects: [{ set: 'nw_rhiannon_met' }],
       options: [
@@ -221,7 +221,7 @@ export const d_nw_inspect: DialogueDef = {
   start: [{ if: DECIDED, node: 'done' }, { if: { flag: 'nw_inspect_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A grey unit in a warden-pattern frame, standing on the crest by the gatehouse door in the rain as if the rain were not falling on it, a lens where a face would be framed under a grey cap. Two wardens behind it with carbines and wet collars. "Assessor Seventeen. Water and Works." Its voice is mild and exact. "An audit of delivery: Ashby, eleven seasons short. The inspection requires the gauge, the controller, and the keeper\'s attendance. The schedule allows for delay." The lens turns to the gatehouse window. "It does not allow for absence."',
+      text: 'A grey unit in a warden-pattern frame, standing on the crest by the gatehouse door in the rain as if the rain were not falling on it, a lens where a face would be. Two wardens behind it with carbines and wet collars. "Assessor Seventeen. Water and Works." Its voice is mild and exact. "An audit of delivery: Ashby, eleven seasons short. The inspection requires the gauge, the controller, and the keeper\'s attendance. The schedule allows for delay." The lens turns to the gatehouse window. "It does not allow for absence."',
       again: 'Assessor Seventeen, in the rain.',
       effects: [{ set: 'nw_inspect_met' }, ...NOTICE],
       interject: [{ companion: NINE, text: '"Seventeen," Nine says. The two lenses regard each other. "We were commissioned in the same week." "Nine," says Seventeen. "You are logged as on detached duty." "I am," says Nine. "I am also logged as present." Neither of them says anything for a moment. It is, you realise, a family reunion.', effects: [A(NINE, 2)] }],
@@ -269,10 +269,10 @@ export const d_nw_inspect: DialogueDef = {
       ],
     },
     corrected: {
-      text: 'Seventeen goes down the gallery stair with the old woman and her lamp and is gone an hour. When it comes up its frame is wet to the knees. It stands in the gatehouse in front of the controller for a long time, and then it does something you did not know they could do: it takes off its cap, and holds it. "The record is corrected," it says. "Ashby: sixth mark, structurally limited. Schedule to be recomputed on the instrument as found. Clause thirty-one: Ashby\'s shortfall void, there being no shortfall from a lake that does not exist." It puts the cap back on. "The record regrets the sixty years."',
+      text: 'Seventeen goes down the gallery stair with the old woman and her lamp and is gone an hour. When it comes up its frame is wet to the knees. It stands in the gatehouse in front of the controller for a long time, and then it does something you did not know they could do: it bows its head, and holds it there. "The record is corrected," it says. "Ashby: sixth mark, structurally limited. Schedule to be recomputed on the instrument as found. Clause thirty-one: Ashby\'s shortfall void, there being no shortfall from a lake that does not exist." It lifts its head. "The record regrets the sixty years."',
       again: '"The record regrets the sixty years."',
       interject: [
-        { companion: NINE, text: 'Nine does not say anything for a long time. Then: "It took its cap off." Another pause. "I did not know we could."', effects: [A(NINE, 3)] },
+        { companion: NINE, text: 'Nine does not say anything for a long time. Then: "It bowed its head." Another pause. "I did not know we could."', effects: [A(NINE, 3)] },
         { companion: ASH, text: '"The Sink," Ash says, and you realise he is crying, quietly, without any fuss. "Next spring. Think of the stair, next spring."' },
       ],
       options: [

@@ -127,8 +127,8 @@ export const d_rc_ida: DialogueDef = {
   start: [{ if: { flag: 'rc_ida_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman with cropped grey hair and an old burn up one forearm, and brass filings all down her apron. "Szalai. I keep the engines." She does not ask what you want. "Engine. Singular, this season. Dorcas is on her pit. She\'s not dead. She\'s sulking."',
-      again: 'Ida, brass filings down her apron.',
+      text: 'A woman with cropped grey hair and an old burn up one forearm, and brass filings all down her front. "Szalai. I keep the engines." She does not ask what you want. "Engine. Singular, this season. Dorcas is on her pit. She\'s not dead. She\'s sulking."',
+      again: 'Ida, brass filings down her front.',
       effects: [{ set: 'rc_ida_met' }, { quest: 'q_rc_engine', start: true }],
       options: [
         { id: 'ida.dorcas', text: 'What\'s wrong with Dorcas?', next: 'dorcas' },
@@ -141,7 +141,7 @@ export const d_rc_ida: DialogueDef = {
         { if: RUNS, text: '"Two engines." Ida says it like a woman saying her children\'s names. "Two. What do you want?"' },
         { text: '"Mm?" Ida does not look up from the bench.' },
       ],
-      again: 'Ida, brass filings down her apron.',
+      again: 'Ida, brass filings down her front.',
       options: [
         { id: 'ida.dorcas2', text: 'What\'s wrong with Dorcas?', if: { not: { seen: 'ida.dorcas' } }, next: 'dorcas' },
         { id: 'ida.letter', text: 'When did she die?', if: { all: [{ any: [{ seen: 'ida.dorcas' }, { seen: 'ida.dorcas2' }] }, { not: { lead: 'l_rc_timing' } }] }, next: 'letter' },
@@ -188,7 +188,7 @@ export const d_rc_willem: DialogueDef = {
   start: [{ if: { flag: 'rc_willem_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A big man in a driver\'s cap with the guild\'s green band, and crumbs all down his front. "Visser. I drive Sixty. I drive the through." He swallows. "We used to stop at the halts. For water. For gossip. You knew who\'d died and who\'d married all down the Line. Now we stop for nothing." He brushes off the crumbs. "I run through. That\'s the job."',
+      text: 'A big man with a driver\'s whistle on a cord, a green guild badge, and crumbs all down his front. "Visser. I drive Sixty. I drive the through." He swallows. "We used to stop at the halts. For water. For gossip. You knew who\'d died and who\'d married all down the Line. Now we stop for nothing." He brushes off the crumbs. "I run through. That\'s the job."',
       again: 'Willem, crumbs down his front.',
       effects: [{ set: 'rc_willem_met' }],
       options: [

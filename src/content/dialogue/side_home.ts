@@ -26,16 +26,16 @@ const d_sq_lorna: DialogueDef = {
   start: [{ if: E('pump'), node: 'at_pump' }, { if: E('shale'), node: 'at_shale' }, { if: E('stops'), node: 'at_stops' }, { if: F('sq_lorna_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `There are people along the stone troughs in a row, two by two, with their bundles, all facing the same way. It takes you a moment to see what is odd about it: they have left an aisle. A woman in a peaked cap is coming down it with a ticket machine strapped to her chest. "Any more, please," she says. "Thirty-eight. Thirty-nine." Nobody has a ticket. She punches the air beside each of them, very gently, and the machine says ting, and she moves on. "Forty," says the woman in the cap. She looks along the row, and under it, and then behind her, down the whole white length of the pan. "Forty," she says again.`,
-      again: `"Forty," says the woman in the cap.`,
+      text: `There are people along the stone troughs in a row, two by two, with their bundles, all facing the same way. It takes you a moment to see what is odd about it: they have left an aisle. A woman with a big brass badge on her chest is coming down it with a ticket machine on a strap. "Any more, please," she says. "Thirty-eight. Thirty-nine." Nobody has a ticket. She punches the air beside each of them, very gently, and the machine says ting, and she moves on. "Forty," says the woman with the badge. She looks along the row, and under it, and then behind her, down the whole white length of the pan. "Forty," she says again.`,
+      again: `"Forty," says the woman with the badge.`,
       effects: [{ set: 'sq_lorna_met' }],
       options: [offer('lorna.short', 'Are you one short?', 'short', FORTY), offer('lorna.where', 'Where are they all going?', 'where', FORTY), back('again', '(Let her finish.)')],
     },
     again: {
       text: [
-        { if: ALL(Q(FORTY), KN('sq_counted')), text: `"Move down inside, please," says Lorna Greaves. She has a paper ticket pinned to the front of her own coat, with a hole in it. "Forty-one," she says, and her face goes when she says it, every time, like a blind going up. "That's all very well, though. It's still not a stop."` },
+        { if: ALL(Q(FORTY), KN('sq_counted')), text: `"Move down inside, please," says Lorna Greaves. She has a paper ticket pinned to the front of her own vest, with a hole in it. "Forty-one," she says, and her face goes when she says it, every time, like a blind going up. "That's all very well, though. It's still not a stop."` },
         { if: Q(FORTY), text: `Lorna Greaves is walking up and down the aisle. No one has asked her to. "Hold tight," she says to somebody, out of habit; and he does.` },
-        { text: `"Any more, please," says the woman in the cap.` },
+        { text: `"Any more, please," says the woman with the badge.` },
       ],
       options: [
         offer('lorna.short2', 'Are you one short?', 'short', FORTY),
@@ -43,14 +43,14 @@ const d_sq_lorna: DialogueDef = {
         ask('lorna.count', '(Walk down the row with her, counting.)', 'count', ALL(Q(FORTY), NOT(KN('sq_counted')))),
         { id: 'lorna.her', text: `You haven't counted the conductor.`, if: ALL(Q(FORTY), KN('sq_count_done'), KN('sq_hollo_steps'), NOT(KN('sq_counted'))), next: 'counted' },
         ask('lorna.lorry', 'What do you think would have happened to them?', 'lorry', Q(FORTY)),
-        ask('lorna.cap', 'Whose cap is that?', 'cap', Q(FORTY)),
+        ask('lorna.cap', 'Whose badge is that?', 'cap', Q(FORTY)),
         { id: 'lorna.shale', text: `Shale will have you. There are three people there who've said so out loud.`, if: ALL(Q(FORTY), THREE_VOICES), next: 'to_shale' },
         { id: 'lorna.stops', text: `There's a board in Shale with forty cards on it. They needn't all get off at the same place.`, if: ALL(Q(FORTY), KN('sq_cards')), next: 'to_stops' },
         bye,
       ],
     },
     short: {
-      text: `"Every night," she says. She has lowered her voice so that the row won't hear. "There were forty-one of us on it when we went through the buffers. I'd counted them on, at Carrick, and I'm never out; I did the Clover car for twenty-six years. And I count them off of an evening, and it's forty." She takes off the cap and puts it on again. "I went back. Two days, by myself. I was calling in the ditches. And I don't know who it was I was calling, that's what I can't — because I say to them, 'Who's not here?' And they all look round at each other. And they're all here."`,
+      text: `"Every night," she says. She has lowered her voice so that the row won't hear. "There were forty-one of us on it when we went through the buffers. I'd counted them on, at Carrick, and I'm never out; I did the Clover car for twenty-six years. And I count them off of an evening, and it's forty." She unpins the badge and pins it on again. "I went back. Two days, by myself. I was calling in the ditches. And I don't know who it was I was calling, that's what I can't — because I say to them, 'Who's not here?' And they all look round at each other. And they're all here."`,
       again: `"And they're all here."`,
       interject: [
         { companion: ILYA, text: `"How many nights," says Ilya. "Twenty-two." He looks along the row: you see him do it, left to right, the lips just moving. "I was short," Ilya says. "I knew who, though." He thinks about whether that is better. "No," he says.`, effects: [A(ILYA, 7)] },
@@ -81,7 +81,7 @@ const d_sq_lorna: DialogueDef = {
       options: [{ text: '(Hold tight.)', exit: true }],
     },
     count: {
-      text: `You go down the one side of the aisle, and she goes down the other. A man with big ears. Two brothers with one pair of gloves between them. A woman who has carried a birdcage from Carrick, and there is a bird in it. A baby; "He counts," says Lorna, "he's just little." You make it forty. You do it again from the far end, and you make it forty; and there she is, waiting by the last pole, in her cap, with her hand on the strap, to hear what you'll say.`,
+      text: `You go down the one side of the aisle, and she goes down the other. A man with big ears. Two brothers with one pair of gloves between them. A woman who has carried a birdcage from Carrick, and there is a bird in it. A baby; "He counts," says Lorna, "he's just little." You make it forty. You do it again from the far end, and you make it forty; and there she is, waiting by the last pole, with her badge on and her hand on the strap, to hear what you'll say.`,
       again: `You make it forty.`,
       effects: [{ learn: 'sq_count_done' }],
       passives: [{ attr: 'wits', dc: 6, label: 'the last pole', text: `Forty, from either end. And she was standing at both of them.`, effects: [{ learn: 'sq_hollo_steps' }] }],
@@ -112,7 +112,7 @@ const d_sq_lorna: DialogueDef = {
       options: [back()],
     },
     cap: {
-      text: `"My mother's." She takes it off to show you: CLOVER 2, in brass, worn nearly flat. "She had the car before me. Thirty years. She used to say, there's them that pay, and there's them that can't, and there's them that are running; and you look at their feet, and you punch all three the same." She turns it round by the peak. "She never wrote one of them down. I used to think that was a disgrace. They took it out of her pay."`,
+      text: `"My mother's." She unpins it to show you: CLOVER 2, in brass, worn nearly flat. "She had the car before me. Thirty years. She used to say, there's them that pay, and there's them that can't, and there's them that are running; and you look at their feet, and you punch all three the same." She turns it over by the pin. "She never wrote one of them down. I used to think that was a disgrace. They took it out of her pay."`,
       again: `"You punch all three the same."`,
       effects: [{ learn: 'sq_lorna_cap' }],
       options: [
@@ -120,7 +120,7 @@ const d_sq_lorna: DialogueDef = {
         back(),
       ],
     },
-    fare: { text: `You tell her: a green car, a brass rail, a wet night forty years ago, and a man with paint on his hands who was running. She listens to it with her lips pressed together. "She said there was a painter," says Lorna Greaves. "She said, he got off at the very end and he said, 'Which way's the sea?' And she sent him the wrong way. On purpose. She said that he looked like someone who'd be followed." She puts the cap on, with both hands, and gets it perfectly straight. "He's never still alive," she says.`, again: `"He's never still alive."`, effects: [{ learn: 'sq_fare_told' }], options: [back()] },
+    fare: { text: `You tell her: a green car, a brass rail, a wet night forty years ago, and a man with paint on his hands who was running. She listens to it with her lips pressed together. "She said there was a painter," says Lorna Greaves. "She said, he got off at the very end and he said, 'Which way's the sea?' And she sent him the wrong way. On purpose. She said that he looked like someone who'd be followed." She pins the badge on, with both hands, and gets it perfectly straight. "He's never still alive," she says.`, again: `"He's never still alive."`, effects: [{ learn: 'sq_fare_told' }], options: [back()] },
     to_shale: {
       text: `"Said it out loud?" She makes you tell her who. She makes you tell her exactly what they said, and what their faces were like when they said it. All down the row the bundles have begun to creak. "They'd have us all," says Lorna Greaves. "And Mr Hollo." She has got as far as her whistle; and there she stops, with it halfway to her mouth. "It's a proper place? It's got a name up?" On a post, you tell her, by the road. You can read it from a good way off.`,
       again: `"It's got a name up?"`,
@@ -155,7 +155,7 @@ const d_sq_lorna: DialogueDef = {
     },
     paid: { text: `"One single, from the quays." She has it in her pocket. It is a brass bit forty years out of date; you could not buy a button with it. "He'd kept it. He said that he'd had it in his hand the whole of the way, and he'd got off before he remembered." She shows you, and shuts her hand. "I'm to put it in with her takings," Lorna says. "I shall have to go all the way back to Carrick. I think I'll leave it till it's convenient."`, again: `"I think I'll leave it till it's convenient."`, options: [back('at_shale', 'Mind how you go.')] },
     at_stops: {
-      text: `"Tollhouse, Ninebridge, and all stops to the Wall," Lorna Greaves is saying, at the place where the guild's wagons draw up. The drivers have got used to it. One of them has rigged her a bell. "I've had eleven letters," she says to you. "From eleven different places. Ruth reads them out to me when we get in, and I do the count." She taps her cap. "It's a very long tram, is all," says Lorna Greaves. "It's got people on it from here to the sea."`,
+      text: `"Tollhouse, Ninebridge, and all stops to the Wall," Lorna Greaves is saying, at the place where the guild's wagons draw up. The drivers have got used to it. One of them has rigged her a bell. "I've had eleven letters," she says to you. "From eleven different places. Ruth reads them out to me when we get in, and I do the count." She taps her badge. "It's a very long tram, is all," says Lorna Greaves. "It's got people on it from here to the sea."`,
       again: `"It's a very long tram, is all."`,
       options: [bye],
     },
@@ -313,7 +313,7 @@ const d_sq_change: DialogueDef = {
     },
     shale_call: {
       text: [
-        { if: KN('sq_v_hollis'), text: `"Shale," calls Lorna Greaves. Her voice cracks, and she gets hold of it. "This is Shale. All change, please. All change." And nobody moves. They have been so good for so long at staying together; they stand there with their bundles, looking at the ground. It is dreadful. And then somebody says, "Pup, get out of the road"; and Hollis Crane gets up from his bench, seventy years old, and as sober as a stone, and comes the entire width of that street, by himself, with one hand held out in front of him. He stops at the woman in the cap. "One single," says Hollis. "From the quays. I'm sorry that it's late." And she looks at what is in his hand, and gives him a ticket; and there is a noise all down the row, like a breath let go, and a woman with a birdcage walks up to the nearest open door, and says, "Is there a corner?"` },
+        { if: KN('sq_v_hollis'), text: `"Shale," calls Lorna Greaves. Her voice cracks, and she gets hold of it. "This is Shale. All change, please. All change." And nobody moves. They have been so good for so long at staying together; they stand there with their bundles, looking at the ground. It is dreadful. And then somebody says, "Pup, get out of the road"; and Hollis Crane gets up from his bench, seventy years old, and as sober as a stone, and comes the entire width of that street, by himself, with one hand held out in front of him. He stops at the woman with the badge. "One single," says Hollis. "From the quays. I'm sorry that it's late." And she looks at what is in his hand, and gives him a ticket; and there is a noise all down the row, like a breath let go, and a woman with a birdcage walks up to the nearest open door, and says, "Is there a corner?"` },
         { text: `"Shale," calls Lorna Greaves. Her voice cracks, and she gets hold of it. "This is Shale. All change, please. All change." And nobody moves. They have been so good for so long at staying together; they stand there with their bundles, looking at the ground. It is dreadful. And then Nell Durrow comes down off the porch of the bar, very red, with a dishcloth over her shoulder, and walks up to the first two that she gets to. "Do you like stairs?" she says. "I've got one up and one down." They look at each other. "Down," says the man with the ears. "It's me knees." And there is a noise all along the row, like a breath let go, and a woman with a birdcage walks up to the nearest open door, and says, "Is there a corner?"` },
       ],
       again: `"This is Shale. All change, please."`,

@@ -192,7 +192,7 @@ export const d_nw_pryce: DialogueDef = {
   start: [{ if: { flag: 'nw_pryce_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in a good coat with the guild\'s green on its cuff and ink on the finger he counts with. "Factor Pryce. The guild\'s river." He does not offer you the hand. "Moorings, tows, the winch, freight. The river is a contract like any other. What can the guild do for you?"',
+      text: 'A man in a good vest with the guild\'s green at the seams and ink on the finger he counts with. "Factor Pryce. The guild\'s river." He does not offer you the hand. "Moorings, tows, the winch, freight. The river is a contract like any other. What can the guild do for you?"',
       again: 'Pryce, at his sums.',
       effects: [{ set: 'nw_pryce_met' }],
       options: [

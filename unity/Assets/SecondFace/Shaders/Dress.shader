@@ -24,7 +24,7 @@ Shader "SecondFace/Dress"
         float4 _SF_CutMin, _SF_CutMax;
         float _SF_CutHeight;
         float _SF_Night;
-        float4 _SF_RevealAt, _SF_RevealFrom;
+        #include "SeeThrough.hlsl"
         CBUFFER_START(UnityPerMaterial)
             half _Cut, _Cull;
         CBUFFER_END
@@ -48,16 +48,7 @@ Shader "SecondFace/Dress"
             if (_SF_CutMax.w > 0.5 && p.y > _SF_CutHeight + 0.5 && p.y < _SF_CutMax.y + 4.0
                 && p.x > _SF_CutMin.x - 0.4 && p.x < _SF_CutMax.x + 0.4 && p.z > _SF_CutMin.z - 0.4 && p.z < _SF_CutMax.z + 0.4)
                 clip(-1);
-            if (_SF_RevealAt.w <= 0.0 || p.y < _SF_RevealAt.y + 0.1) return;
-            float3 toPlayer = _SF_RevealAt.xyz - _SF_RevealFrom.xyz;
-            float span = length(toPlayer);
-            if (span < 0.5) return;
-            float3 dir = toPlayer / span, d = p - _SF_RevealFrom.xyz;
-            float along = dot(d, dir);
-            if (along <= 0.0 || along > span - 0.4) return;
-            float radius = _SF_RevealAt.w * lerp(0.45, 1.0, saturate(along / span));
-            float fade = 1.0 - smoothstep(radius * 0.65, radius, length(d - dir * along));
-            if (fade > frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))))) clip(-1);
+            SeeThrough(p, positionCS, 0.1, 0.4, 1.0);
         }
 
         // Whether a leaf, a blade or a cord is here. A smaller copy of the picture has its holes averaged in, so what is thin falls under the cut and

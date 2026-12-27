@@ -1,0 +1,102 @@
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using SecondFace.Core.Npc;
+using UnityEngine;
+
+namespace SecondFace.Game.Play
+{
+    /// <summary>
+    /// The glasses or goggles somebody of the cast is written with (Core <see cref="EyewearOf"/>), on the bone of their head. The shapes are made for each head
+    /// offline (tools/unity/people/eyewear.py, Resources/Eyewear.bytes) from between its eyes; where that is on the body, and how large it stands, is read from the
+    /// bones of its eyes and its nose.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class Eyewear : MonoBehaviour
+    {
+        /// <summary>The object's name begins so (a name of a layer: whoever looks for the person's own body passes it by).</summary>
+        public const string Named = "layer_eyewear_";
+
+        private static readonly int GrimeId = Shader.PropertyToID("_Grime"), WearId = Shader.PropertyToID("_Wear");
+        /// <summary>The library's skeleton at rest (m): between the eyes' bones and half of what is between them, the nose's bone from there, and the middle of the
+        /// eyes themselves, which the shapes are made from.</summary>
+        private const float HalfEyes = 0.0300f, NoseDown = 0.02776f, NoseAhead = 0.03901f, EyesUp = 0.0005f, EyesAhead = 0.0091f;
+
+        private static Dictionary<string, Mesh> _made;
+        private static Material _stuff;
+
+        /// <summary>What is worn; null while nothing is.</summary>
+        public MeshRenderer Worn { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void Fresh() { _made = null; _stuff = null; }
+
+        /// <summary>Puts on what this character is written with; null when that is nothing, or the body is not one it was made for.</summary>
+        /// <param name="rb">The library's body that stands for them.</param>
+        public static Eyewear Put(GameObject body, string npc, string rb)
+        {
+            if (body == null || npc == null || !EyewearOf.All.TryGetValue(npc, out var kind)) return null;
+            if (body.TryGetComponent<Eyewear>(out var on)) return on.Worn != null ? on : null;
+            on = body.AddComponent<Eyewear>();   // (tried once for a body, whatever comes of it)
+            if (rb == null || !Read() || !_made.TryGetValue(rb + ":" + kind, out var mesh)) { Debug.LogWarning($"Eyewear: no {kind} for {npc} in the body {rb}"); return null; }
+            Transform head = null, left = null, right = null, nose = null;
+            foreach (var t in body.GetComponentsInChildren<Transform>(true))
+                switch (t.name) { case "Bip01 Head": head = t; break; case "Bip01 LEye": left = t; break; case "Bip01 REye": right = t; break; case "Bip01 MNose": nose = t; break; }
+            if (head == null || left == null || right == null || nose == null) { Debug.LogWarning($"Eyewear: {npc} has no bones of a face"); return null; }
+            on.Wear(mesh, kind, head, left.position, right.position, nose.position);
+            return on;
+        }
+
+        private void Wear(Mesh mesh, string kind, Transform head, Vector3 left, Vector3 right, Vector3 nose)
+        {
+            var mid = (left + right) * 0.5f;
+            var size = Vector3.Distance(left, right) / (2f * HalfEyes);
+            var side = (right - left).normalized;
+            var down = Vector3.ProjectOnPlane(nose - mid, side).normalized;   // (from the eyes to the nose: ahead and down)
+            var over = Vector3.Cross(down, side);
+            var a = Mathf.Atan2(NoseDown, NoseAhead);
+            var ahead = down * Mathf.Cos(a) + over * Mathf.Sin(a);
+            var up = over * Mathf.Cos(a) - down * Mathf.Sin(a);
+            var go = new GameObject(Named + kind) { layer = gameObject.layer };
+            var t = go.transform;
+            t.SetParent(head, false);
+            t.SetPositionAndRotation(mid + (up * EyesUp + ahead * EyesAhead) * size, Quaternion.LookRotation(ahead, up));
+            var s = head.lossyScale; t.localScale = new Vector3(size / s.x, size / s.y, size / s.z);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            Worn = go.AddComponent<MeshRenderer>();
+            Worn.sharedMaterial = _stuff;
+            var block = new MaterialPropertyBlock();
+            block.SetFloat(GrimeId, kind == EyewearOf.Goggles ? 0.3f : 0.1f); block.SetFloat(WearId, kind == EyewearOf.Goggles ? 0.5f : 0.2f);
+            Worn.SetPropertyBlock(block);
+        }
+
+        private static bool Read()
+        {
+            if (_made != null && _stuff != null) return true;
+            var data = Resources.Load<TextAsset>("Eyewear"); var shader = Resources.Load<Shader>("MachineSkin");
+            if (data == null || shader == null) return false;
+            _stuff = new Material(shader) { name = "eyewear" };
+            _made = new Dictionary<string, Mesh>();
+            using var gz = new GZipStream(new MemoryStream(data.bytes), CompressionMode.Decompress);
+            using var r = new BinaryReader(gz);
+            if (new string(r.ReadChars(4)) != "EYE1") throw new InvalidDataException("not the cast's eyewear");
+            for (var left = r.ReadInt32(); left > 0; left--)
+            {
+                var id = new string(r.ReadChars(r.ReadByte())); int nv = r.ReadInt32(), nt = r.ReadInt32();
+                var at = new Vector3[nv]; var normal = new Vector3[nv]; var colour = new Color32[nv]; var stuff = new Vector3[nv];
+                for (var i = 0; i < nv; i++) at[i] = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+                for (var i = 0; i < nv; i++) normal[i] = new Vector3(r.ReadSByte(), r.ReadSByte(), r.ReadSByte()).normalized;
+                for (var i = 0; i < nv; i++) colour[i] = new Color32(r.ReadByte(), r.ReadByte(), r.ReadByte(), r.ReadByte());
+                for (var i = 0; i < nv; i++) stuff[i] = new Vector3(r.ReadByte(), r.ReadByte(), r.ReadByte()) / 255f;
+                var corners = new int[nt];
+                for (var i = 0; i < nt; i++) corners[i] = r.ReadUInt16();
+                var mesh = new Mesh { name = Named + id };
+                mesh.vertices = at; mesh.normals = normal; mesh.colors32 = colour; mesh.SetUVs(0, stuff);
+                mesh.SetUVs(1, System.Array.ConvertAll(at, p => p + Vector3.up * 1.6f));   // (how high on a person it is: the shader's dirt is heaviest at the feet)
+                mesh.triangles = corners; mesh.RecalculateBounds(); mesh.UploadMeshData(true);
+                _made[id] = mesh;
+            }
+            return true;
+        }
+    }
+}

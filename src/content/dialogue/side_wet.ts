@@ -345,7 +345,7 @@ const d_sq_halvard: DialogueDef = {
       options: [bye],
     },
     after_told: {
-      text: `The mill is dark and cold. Halvard Nygaard is standing by his saw with his coat on. "They were right to bury it," he says. "I'd have liked to carry some." He thinks. "They'd have let me, I think, if I'd asked. I didn't like to ask." After a while he says, "Mrs Aune's step wants mending," as if to himself, and looks at the tools on the wall.`,
+      text: `The mill is dark and cold. Halvard Nygaard is standing by his saw with his hands in his armpits. "They were right to bury it," he says. "I'd have liked to carry some." He thinks. "They'd have let me, I think, if I'd asked. I didn't like to ask." After a while he says, "Mrs Aune's step wants mending," as if to himself, and looks at the tools on the wall.`,
       again: `"Mrs Aune's step wants mending."`,
       options: [ask('halvard.step', 'Then mend it.', 'step'), bye],
     },

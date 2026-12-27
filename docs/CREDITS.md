@@ -76,11 +76,12 @@ Used modified (refit to the game's bodies, re-dyed, weathered, resampled texture
   looped, resampled to 30 fps, Male1/Male2 re-solved onto a T-pose skeleton, retargeted), by
   `tools/unity/motion/accad2fbx.py`.
 - **Kits**: built from scratch by `tools/unity/kits/*.py` in Blender (GPL program; its output is ours).
-- **Typefaces** (`unity/Assets/SecondFace/UI/Fonts/`, licences beside them): **Barlow** by Jeremy Tribby (The Barlow
-  Project Authors, https://github.com/jpt/barlow) for the interface, and **Literata** by TypeTogether for Google (The
-  Literata Project Authors, https://github.com/googlefonts/literata) for the notebook, both under the SIL Open Font
-  License 1.1, from the google/fonts repository. Literata is used as static instances cut from its variable font
-  with fontTools (12 pt Regular and Italic, 36 pt SemiBold).
+- **Typefaces** (`unity/Assets/SecondFace/UI/Fonts/`, licences beside them): **Chakra Petch** by Cadson Demak (The
+  Chakra Petch Project Authors, https://github.com/m4rc1e/Chakra-Petch) for all that is read, and **Big Shoulders
+  Stencil** by Patric King (The Big Shoulders Project Authors, https://github.com/xotypeco/big_shoulders) for the
+  game's name and the places', both under the SIL Open Font License 1.1, from the google/fonts repository
+  (2026-12-27). Big Shoulders Stencil is used as a static instance cut from its variable font with fontTools
+  (ExtraBold, 72 pt).
 
 ### What lies about in the places (2026-12-22; Core `DressKit`, `PlaceDress`)
 

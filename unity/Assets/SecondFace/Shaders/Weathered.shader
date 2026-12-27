@@ -22,6 +22,7 @@ Shader "SecondFace/Weathered"
         _Dust ("Dust colour", Color) = (0.78, 0.68, 0.52, 1)
         _DustAmount ("Dust on top faces", Range(0, 1)) = 0.45
         _Variation ("Patch variation", Range(0, 1)) = 0.3
+        _Whole ("Not cut with the building it stands in", Float) = 0
     }
     SubShader
     {
@@ -34,12 +35,12 @@ Shader "SecondFace/Weathered"
         TEXTURE2D(_MaskMap);
         float4 _SF_CutMin, _SF_CutMax;
         float _SF_CutHeight;
-        float4 _SF_RevealAt, _SF_RevealFrom;
+        #include "SeeThrough.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _Grime, _Dust;
             float _GrimeHeight;
-            half _GrimeAmount, _Streaks, _DustAmount, _Variation;
+            half _GrimeAmount, _Streaks, _DustAmount, _Variation, _Whole;
         CBUFFER_END
 
         struct Attributes
@@ -65,10 +66,10 @@ Shader "SecondFace/Weathered"
             return lerp(lerp(Hash(i), Hash(i + float2(1, 0)), u.x), lerp(Hash(i + float2(0, 1)), Hash(i + float2(1, 1)), u.x), u.y);
         }
 
-        // the open building: nothing above the cut inside its box
+        // the open building: nothing above the cut inside its box (but what stands in it whole, an engine in its shed)
         void Cutaway(float3 p)
         {
-            if (_SF_CutMax.w > 0.5 && p.y > _SF_CutHeight && p.y < _SF_CutMax.y + 4.0
+            if (_Whole < 0.5 && _SF_CutMax.w > 0.5 && p.y > _SF_CutHeight && p.y < _SF_CutMax.y + 4.0
                 && p.x > _SF_CutMin.x - 0.4 && p.x < _SF_CutMax.x + 0.4 && p.z > _SF_CutMin.z - 0.4 && p.z < _SF_CutMax.z + 0.4)
                 clip(-1);
         }
@@ -77,18 +78,7 @@ Shader "SecondFace/Weathered"
         // or a shed's far side would stand before them as a dark wall
         void Reveal(float3 p, float4 positionCS, bool front)
         {
-            if (_SF_RevealAt.w <= 0.0 || p.y < _SF_RevealAt.y - 0.5) return;
-            float3 toPlayer = _SF_RevealAt.xyz - _SF_RevealFrom.xyz;
-            float span = length(toPlayer);
-            if (span < 0.5) return;
-            float3 dir = toPlayer / span, d = p - _SF_RevealFrom.xyz;
-            float along = dot(d, dir);
-            if (along <= 0.0 || along > span - 0.6) return;
-            float off = length(d - dir * along);
-            float radius = _SF_RevealAt.w * lerp(0.45, 1.0, saturate(along / span)) * (front ? 1.0 : 1.8);
-            float fade = 1.0 - smoothstep(radius * 0.65, radius, off);
-            float dither = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
-            if (fade > dither) clip(-1);
+            SeeThrough(p, positionCS, -0.5, 0.6, front ? 1.0 : 1.8);
         }
         ENDHLSL
 

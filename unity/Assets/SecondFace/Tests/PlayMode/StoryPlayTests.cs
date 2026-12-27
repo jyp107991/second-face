@@ -65,6 +65,10 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(9000000)] public IEnumerator Second3() => Play(2, 2);
         [UnityTest, Timeout(9000000)] public IEnumerator Second4() => Play(3, 2);
 
+        /// <summary>The story's stay on the city's upper level, by itself (a quarter of an hour of the second stretch): on two runs the player stood on
+        /// the street forty-four metres under the one they talked to there (V151).</summary>
+        [UnityTest, Timeout(3600000), Category("Heavy")] public IEnumerator TheUpperCity() => Play(1, 1, "md_crown");
+
         /// <summary>A game loaded where the player's enemies stand about them, its fight on at once, over and over: every body has a place (in
         /// a story played so, one of them had none from the fight's first frame on, and its legs were solved for nothing in every frame after).</summary>
         [UnityTest, Timeout(3600000)]
@@ -176,7 +180,7 @@ namespace SecondFace.Tests
         private static IEnumerator Until(Func<bool> so, float seconds, int frames = 0) { var t = Now; var f = Time.frameCount; while ((Now - t < seconds || Time.frameCount - f < frames) && !so()) yield return null; }
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
-        private IEnumerator Play(int which, int story = 1)
+        private IEnumerator Play(int which, int story = 1, string only = null)
         {
             LogAssert.ignoreFailingMessages = true;   // (what the game says goes wrong is counted, and the story goes on)
             _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = _fingers = _missed = 0; _watched = null;   // (one object plays them all)
@@ -185,12 +189,19 @@ namespace SecondFace.Tests
             _name = (story == 1 ? "" : story + "_") + _plan.Stretches[which].Name; _t0 = Time.realtimeSinceStartup; _left = Left(); var stood = _stood;
             if (_left < 10f) { Assert.Inconclusive($"no time left in this job for stretch {_name}: to be played in another"); yield break; }
             var from = _plan.Stretches[which].From; var to = which + 1 < _plan.Stretches.Count ? _plan.Stretches[which + 1].From : _plan.Deeds.Count;
+            if (only != null)
+            {
+                // (a part of it: the first run of deeds in one map)
+                while (from < to && _plan.Deeds[from].Map != only) from++;
+                var end = from; while (end < to && _plan.Deeds[end].Map == only) end++;
+                Assert.That(end, Is.GreaterThan(from), $"deeds in {only}"); to = end; _name += "_" + only;
+            }
             Application.logMessageReceived += Logged;
             _at = "the app";
             yield return Boot();
             _core = _plan.Until(from, _layout); _core.Mirror = true; StoryWalk.Arm(_core.G); _given.Clear(); _early.Clear(); _from = from;
             foreach (var b in _core.Broken) Row(true, "plan", b, "", "");
-            if (ByNight(story, which)) yield return Night();
+            if (only == null && ByNight(story, which)) yield return Night();
             yield return Resume("the stretch's beginning");
             yield return Shot("begins");
             var n = from;
@@ -287,6 +298,17 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>Whether the two of a talk are turned to each other: the player with their back to whoever speaks is a fault (it was so on half the
+        /// talks, and only somebody looking at the pictures saw it, V139); the other is only noted, for one may lie, sit or work at something.</summary>
+        private void Turned()
+        {
+            if (Walk.Walker == null || Walk.SpokenTo == null) return;
+            float Off(Transform a, Transform b) { var d = b.position - a.position; d.y = 0f; return d.sqrMagnitude > 0.04f ? Vector3.Angle(a.forward, d) : 0f; }
+            var me = Walk.Walker.transform; var other = Walk.SpokenTo;
+            if (Off(me, other) > 60f) Row(true, "turned", other.name, "the player looks at who speaks", $"{Off(me, other):0} degrees away from them");
+            if (Off(other, me) > 60f) Row(false, "turned", other.name, "they look at the player", $"{Off(other, me):0} degrees away");
+        }
+
         /// <summary>Runs a part of the play to its end, or until it has taken too long or thrown: false then, and the story goes on
         /// from where it should be.</summary>
         private IEnumerator Guarded(IEnumerator part, string what, float limit = Longest)
@@ -345,8 +367,50 @@ namespace SecondFace.Tests
             yield return Until(() => _boot.Stage != null && _boot.Stage.Raised && _boot.Stage.World != null && _boot.Stage.World.Ready, 600f);
             Assert.That(_boot.Stage.Raised, Is.True, "the world");
             _layout = _boot.Stage.World.Layout;
+            _boot.gameObject.AddComponent<Levels>().Of = this;
             // (autosaves draw a picture each: the story's own save is made whatever this says)
             _boot.Session.Change(s => { s.Difficulty = "story"; s.CombatSpeed = 2f; s.CombatSkip = true; s.Tips = false; s.Autosave = false; });
+        }
+
+        /// <summary>Watches the player's height, frame by frame: from one level to another on the spot (off a deck onto the street under it) is a
+        /// fault, whatever else it goes with is said; a setting down somewhere else is only noted.</summary>
+        [DefaultExecutionOrder(20000)]
+        private sealed class Levels : MonoBehaviour
+        {
+            public StoryPlayTests Of;
+            private Walker _who; private Vector3 _was; private int _rebases, _builds, _said;
+            /// <summary>The last frames before a fall: when the ground was made anew or the world moved, and how high the player stood.</summary>
+            private readonly Queue<string> _trail = new();
+            private readonly Dictionary<Townsperson, Vector3> _them = new();
+            private void LateUpdate()
+            {
+                var walk = Of?.Walk; var who = walk != null ? walk.Walker : null; if (who == null) { _who = null; return; }
+                var at = who.transform.position; var builds = walk.Nav != null ? walk.Nav.Builds : -1;
+                _trail.Enqueue($"{Time.frameCount}: {Time.unscaledDeltaTime:0.00} s, {builds} builds{(walk.Nav != null && !walk.Nav.Settled ? " and one on" : "")}, {WorldOrigin.Rebases} moves{(WorldOrigin.Pending ? " and one on" : "")}, {at.y:0.0} m, next {(who.Agent != null && who.Agent.enabled ? who.Agent.nextPosition.y : 0f):0.0}, last {(_who != null ? _was.y : 0f):0.0}");
+                while (_trail.Count > 8) _trail.Dequeue();
+                // (and whoever stands about: they fell with the player, 2026-12-27)
+                if (walk.People != null && _said < 40)
+                {
+                    foreach (var p in walk.People.StandingPeople)
+                    {
+                        if (p == null) continue;
+                        var now = p.transform.position;
+                        if (_them.TryGetValue(p, out var then) && WorldOrigin.Rebases == _rebases && Mathf.Abs(now.y - then.y) > 2f && Flat(now, then) < 1.5f && _said++ < 40)
+                            Of.Row(true, "level", $"{Here.Map(walk.Game)}, {p.Id}, frame {Time.frameCount}", $"{then.y:0.0} m up", $"{now.y:0.0} m, {Flat(now, then):0.0} m off; {string.Join(" | ", _trail)}");
+                        _them[p] = now;
+                    }
+                }
+                if (who == _who && WorldOrigin.Rebases == _rebases && Mathf.Abs(at.y - _was.y) > 2f && _said < 40)
+                {
+                    _said++;
+                    var fell = Flat(at, _was) < 1.5f; var ag = who.Agent; var talk = walk.Conversation is { IsOpen: true } ? "in a talk" : "no talk";
+                    var mesh = NavMesh.SamplePosition(_was, out var there, 1f, NavMesh.AllAreas) ? $"{Mathf.Abs(there.position.y - _was.y):0.00} m" : "none within 1 m";
+                    var stand = ag == null ? "none" : !ag.enabled ? "off" : !ag.isOnNavMesh ? "off the mesh" : ag.hasPath ? "on a way" : "standing";
+                    Of.Row(fell, "level", $"{Here.Map(walk.Game)}, frame {Time.frameCount} of {Time.unscaledDeltaTime:0.00} s", $"{WorldOrigin.ToWorld(_was).y:0.0} m up",
+                        $"{WorldOrigin.ToWorld(at).y:0.0} m, {Flat(at, _was):0.0} m off; the mesh built {builds} times ({builds - _builds} since the frame before), {mesh} at the old height; the agent {stand}, the walker {(who.enabled ? "on" : "off")}, {talk}; {string.Join(" | ", _trail)}");
+                }
+                _who = who; _was = at; _rebases = WorldOrigin.Rebases; _builds = builds;
+            }
         }
 
         /// <summary>The story as it stands saved as the game saves, and loaded as it loads.</summary>
@@ -1109,7 +1173,7 @@ namespace SecondFace.Tests
                 yield return Until(() => !panel.IsOpen || !panel.Held && panel.View != null, 40f);
                 if (!panel.IsOpen) break;
                 panel.Finish();
-                if (!shown || Walk.Telling && pages % 4 == 0) { shown = true; if (!road) { yield return Shot($"{Number}_{(Walk.Telling ? "page" + pages : "talk")}"); if (!Walk.Telling && panel.IsOpen) Seen("a talk", 0.54f, true, Walk.Walker != null ? Walk.Walker.transform : null, Walk.SpokenTo); } if (!panel.IsOpen) break; }
+                if (!shown || Walk.Telling && pages % 4 == 0) { shown = true; if (!road) { yield return Shot($"{Number}_{(Walk.Telling ? "page" + pages : "talk")}"); if (!Walk.Telling && panel.IsOpen) { Seen("a talk", 0.54f, true, Walk.Walker != null ? Walk.Walker.transform : null, Walk.SpokenTo); Turned(); } } if (!panel.IsOpen) break; }
                 var v = panel.View;
                 var open = v.Options.Where(o => !o.Locked && !(o.CheckLabel != "" && !o.CheckMet && o.Seen)).ToList();
                 if (open.Count == 0) open = v.Options.Where(o => !o.Locked).ToList();

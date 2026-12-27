@@ -83,14 +83,11 @@ namespace SecondFace.EditorTools
             if (d == null) { Debug.LogWarning($"MaterialLibrary: no card texture card_{name}.png"); return null; }
             Directory.CreateDirectory(Dir);
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-            var fresh = m == null;
-            if (fresh) m = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "card_" + name };
+            var fresh = m == null; var shader = Shader.Find("SecondFace/Crown");   // (it opens round who walks under it, as a wall does)
+            if (shader == null) { Debug.LogError("MaterialLibrary: no shader SecondFace/Crown"); return null; }
+            if (fresh) m = new Material(shader) { name = "card_" + name }; else if (m.shader != shader) m.shader = shader;
             m.SetTexture("_BaseMap", d);
-            m.SetColor("_BaseColor", Color.white);
-            m.SetFloat("_Smoothness", 0.2f); m.SetFloat("_Metallic", 0f);
-            m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", 0.45f); m.EnableKeyword("_ALPHATEST_ON");
-            m.SetFloat("_Cull", 0f);   // double-sided cards
-            m.SetFloat("_ReceiveShadows", 1f);
+            m.SetFloat("_Smoothness", 0.2f); m.SetFloat("_Cutoff", 0.45f);
             if (fresh) AssetDatabase.CreateAsset(m, path); else EditorUtility.SetDirty(m);
             return m;
         }

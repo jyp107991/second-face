@@ -56,7 +56,7 @@ namespace SecondFace.Game.Play
             Array.Sort(Hits, 0, n, Nearer);
             for (var i = 0; i < n; i++)
             {
-                if (Unseen(Hits[i].collider) || Hits[i].collider.TryGetComponent<SecondFace.Game.World.Underfoot>(out _) || (ignore != null && Hits[i].collider.transform.IsChildOf(ignore))) continue;
+                if (Unseen(Hits[i]) || Hits[i].collider.TryGetComponent<SecondFace.Game.World.Underfoot>(out _) || (ignore != null && Hits[i].collider.transform.IsChildOf(ignore))) continue;
                 var it = Of(Hits[i].collider);
                 if (it != null && it.isActiveAndEnabled) return it;
                 if (!Hits[i].collider.isTrigger) return null;   // something solid stands in front
@@ -101,8 +101,10 @@ namespace SecondFace.Game.Play
             return body != null ? body.Of : null;
         }
 
-        /// <summary>The ground over somebody who is under it: it is not drawn then, and a finger goes through it as the eye does.</summary>
-        public static bool Unseen(Collider c) => SecondFace.Game.World.WorldView.Underground && SecondFace.Game.World.RoadLaid.Open(c);
+        /// <summary>The ground over somebody who is under it: it is not drawn then, and a finger goes through it as the eye does.
+        /// So it does through a lifted roof and through a wall dissolved before somebody (<see cref="SecondFace.Game.World.PlaceReveal.Gone"/>).</summary>
+        public static bool Unseen(in RaycastHit h) => SecondFace.Game.World.WorldView.Underground && SecondFace.Game.World.RoadLaid.Open(h.collider)
+            || !h.collider.isTrigger && SecondFace.Game.World.PlaceReveal.Gone(h.collider, h.point);
 
         /// <summary>The solid thing a finger comes to first at a point of the screen, seen things only.</summary>
         public static bool Ground(Ray ray, out RaycastHit first, float range = 2000f)
@@ -111,7 +113,7 @@ namespace SecondFace.Game.Play
             var n = Physics.RaycastNonAlloc(ray, Hits, range, SecondFace.Game.World.PlaceCovers.Seen, QueryTriggerInteraction.Ignore);
             var found = false;
             for (var i = 0; i < n; i++)
-                if (!Unseen(Hits[i].collider) && (!found || Hits[i].distance < first.distance)) { first = Hits[i]; found = true; }
+                if (!Unseen(Hits[i]) && (!found || Hits[i].distance < first.distance)) { first = Hits[i]; found = true; }
             return found;
         }
 

@@ -65,6 +65,8 @@ export interface NodeDef {
   /** A travelling companion's word on this node (Unity runtime, U7): the first whose companion is with the player and whose
    * condition holds; its effects apply once in the whole game. */
   interject?: { companion: string; if?: Cond; text: Text; effects?: Effect[] }[];
+  /** The words say that whoever speaks comes up to the player: where a talk opens here by itself, they do (Unity runtime). */
+  comes?: boolean;
   options: OptionDef[];
 }
 

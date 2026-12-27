@@ -4952,7 +4952,7 @@ export const c9_mouth: MapDef = {
           }
         ]
       },
-      text: "Brannick Hale lies on the guild's ground east of the stand, his hat on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks, and goes back in. Down the lane Knock is at its doors, and nobody says anything at all.",
+      text: "Brannick Hale lies on the guild's ground east of the stand, his gloves on the saddle where he put them. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks, and goes back in. Down the lane Knock is at its doors, and nobody says anything at all.",
       effects: [
         {
           set: "a3_hale",
@@ -5011,7 +5011,7 @@ export const c9_mouth: MapDef = {
           }
         ]
       },
-      text: "Brannick Hale's revolver is lying on the guild's ground east of the stand, and Brannick Hale is not. He is a long way up the toll road already, on foot, with one arm held in the other and no hat. The hat is on the saddle where he put it. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks up the road after him, and goes back in.",
+      text: "Brannick Hale's revolver is lying on the guild's ground east of the stand, and Brannick Hale is not. He is a long way up the toll road already, on foot, with one arm held in the other and no gloves. The gloves are on the saddle where he put them. The handlers have their leads wrapped twice round their fists and have not moved. Orme comes out from behind her counter and looks up the road after him, and goes back in.",
       effects: [
         {
           set: "a3_hale",

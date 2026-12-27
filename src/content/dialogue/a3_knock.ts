@@ -816,7 +816,7 @@ export const d_a3_lowe: DialogueDef = {
     // his sergeant, if he is dead
     r_intro: {
       speaker: REYES,
-      text: 'Sergeant Paloma Reyes at the column\'s table, which is the tail of a wagon, in a captain\'s coat still being taken in at the shoulders, with Lowe\'s cap on the table beside the order like a second stone. She squares up to you. "Designate. The order executes on your attendance. Nothing moves until you\'re at the door." She touches the cap. "That was his reading. It\'s mine."',
+      text: 'Sergeant Paloma Reyes at the column\'s table, which is the tail of a wagon, in a captain\'s vest still being taken in at the shoulders, with Lowe\'s cap on the table beside the order like a second stone. She squares up to you. "Designate. The order executes on your attendance. Nothing moves until you\'re at the door." She touches the cap. "That was his reading. It\'s mine."',
       again: '"Nothing moves until you\'re at the door," Reyes says.',
       effects: [{ set: 'a3_lowe_heard' }, { learn: 'a3_lowe_clause' }],
       options: [REYES_BACK],
@@ -872,7 +872,7 @@ export const d_a3_warden: DialogueDef = {
   start: [{ node: 'hello' }],
   nodes: {
     hello: {
-      text: '"Morning." Warden Garrick Kress, the oldest of the four, touches two fingers to his cap. "Captain\'s at the table, if it\'s him you want. Nobody is to be frightened. It\'s in the order, line six." He seems to find this as strange as you do.',
+      text: '"Morning." Warden Garrick Kress, the oldest of the four, touches two fingers to his brow. "Captain\'s at the table, if it\'s him you want. Nobody is to be frightened. It\'s in the order, line six." He seems to find this as strange as you do.',
       again: '"Morning," Kress says. "Still nobody frightened."',
       options: [
         { id: 'kress.before', text: 'Have you done this before?', once: true, next: 'before' },

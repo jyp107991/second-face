@@ -63,7 +63,7 @@ export const d_hs_kes: DialogueDef = {
   nodes: {
     // ---------------------------------------------------------------- meeting her
     intro: {
-      text: 'A young woman with a cable running from the back of her neck into a box on her hip, goggles pushed up into short coils of hair, a miner\'s jacket cut down to fit. She doesn\'t look up from the box. "You read my board." Then she does look up, and grins. "Obviously you did. You\'re lit up like the gardens. Every lens on the slope turns when you walk past it." She unplugs the cable with a click. "Kes. I keep the pay office\'s eyes working. Mostly."',
+      text: 'A young woman with a cable running from the back of her neck into a box on her hip, goggles pushed up into her black hair, a miner\'s jacket cut down to fit. She doesn\'t look up from the box. "You read my board." Then she does look up, and grins. "Obviously you did. You\'re lit up like the gardens. Every lens on the slope turns when you walk past it." She unplugs the cable with a click. "Kes. I keep the pay office\'s eyes working. Mostly."',
       again: 'Kes, the cable coiled at her hip.',
       effects: [{ set: 'kes_met' }, { learn: 'kes_met' }],
       options: [

@@ -431,7 +431,7 @@ const REGISTER_BACK = (how: 'bought' | 'word' | 'lifted', text: string): Effect[
 ];
 export const MARWOOD_BACK_NODES: Record<string, NodeDef> = {
   mb_ask: {
-    text: 'Her pen stops. She takes the glasses out of her braid and does not put them on; she holds them, which is worse. "Catalogue number eleven forty-one, oh nine. The Court of Accounts, rulings, R0 to R30, one hand." She does not need the terminal. "It is in the acquisitions drawer behind my knees, rebound; the spine was going. The Court reads its register from here now, as it should. Where the city can read it." She looks at you over the glasses she is not wearing. "You sold it to me. I remember the price. I remember your face when you took it."',
+    text: 'Her pen stops. She takes the glasses off and does not put them down; she holds them, which is worse. "Catalogue number eleven forty-one, oh nine. The Court of Accounts, rulings, R0 to R30, one hand." She does not need the terminal. "It is in the acquisitions drawer behind my knees, rebound; the spine was going. The Court reads its register from here now, as it should. Where the city can read it." She looks at you over the glasses. "You sold it to me. I remember the price. I remember your face when you took it."',
     again: '"Eleven forty-one, oh nine," Keeper Marwood says. "Behind my knees."',
     options: [
       { id: 'mb.why', text: 'Why does it matter where it sits, if the Court reads it either way?', if: NOT(SEEN('mb.why')), next: 'mb_why' },
@@ -451,7 +451,7 @@ export const MARWOOD_BACK_NODES: Record<string, NodeDef> = {
     ],
   },
   mb_why: {
-    text: '"Because of what is written in it next." She puts the glasses back into the braid. "In the catalogue, a ruling is a record: kept, numbered, read by whoever has a slip. In the Court\'s own register it is a precedent: the next case is read against it, and the case after that, and somebody can stand at the rail and change what the city does by what was said there last time. The city keeps records. The Court keeps its word." A pause. "Comfort used to say that. I used to think it was sentimental."',
+    text: '"Because of what is written in it next." She puts the glasses back on. "In the catalogue, a ruling is a record: kept, numbered, read by whoever has a slip. In the Court\'s own register it is a precedent: the next case is read against it, and the case after that, and somebody can stand at the rail and change what the city does by what was said there last time. The city keeps records. The Court keeps its word." A pause. "Comfort used to say that. I used to think it was sentimental."',
     again: '"The Court keeps its word," Marwood says. "Comfort\'s line."',
     interject: [{ companion: NINE, text: '"A precedent is a record the next record must answer to," Nine says. "There are very few of them. I can count them on one ledger."' }],
     options: [{ text: '(Back.)', next: 'mb_ask' }],
@@ -468,7 +468,7 @@ export const MARWOOD_BACK_NODES: Record<string, NodeDef> = {
     options: [leave('(Carry it across the close to the Court.)')],
   },
   mb_word_no: {
-    text: '"Her word, from your mouth." Not unkindly. "You sold it to me with your hands. I have the hands\' word in the acquisitions book, in ink." She puts the glasses back into her braid. "Bring me two hundred, and the catalogue will forget it ever had it. That much I can do."',
+    text: '"Her word, from your mouth." Not unkindly. "You sold it to me with your hands. I have the hands\' word in the acquisitions book, in ink." She pushes the glasses back up her nose. "Bring me two hundred, and the catalogue will forget it ever had it. That much I can do."',
     again: '"Two hundred," Keeper Marwood says. "That much I can do."',
     options: [{ text: '(Back.)', next: 'mb_ask' }],
   },
@@ -495,7 +495,7 @@ export const d_a3_acquisitions: DialogueDef = {
       options: [leave('(Leave it.)')],
     },
     night: {
-      text: 'The catalogue after hours: one green lamp on the terminal, the porter asleep sitting up at his desk by the stair, and Keeper Marwood asleep at her own counter with her cheek on the index and her glasses still in her braid. The drawer marked ACQUISITIONS is behind her knees. Its lock is a good one. It is not a new one.',
+      text: 'The catalogue after hours: one green lamp on the terminal, the porter asleep sitting up at his desk by the stair, and Keeper Marwood asleep at her own counter with her cheek on the index and her glasses still in her hair. The drawer marked ACQUISITIONS is behind her knees. Its lock is a good one. It is not a new one.',
       again: 'Keeper Marwood asleep on the index; the drawer behind her knees.',
       options: [
         {

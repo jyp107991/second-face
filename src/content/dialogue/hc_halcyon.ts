@@ -587,7 +587,7 @@ export const d_hc_yaw: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A broad man in a canvas apron with leaves in his collar, though none have fallen; he takes them off the trees with a long hooked pole before they are ready, and sweeps them before they know. Grey in his beard, earth in the creases of his hands. "Keeper," "…" he says, and looks at your boots. "Kojo. If you\'re the Board\'s, the beds are mine and the paths are yours. If you\'re not, you\'re standing on a bed."',
+      text: 'A broad man with leaves in his collar, though none have fallen; he takes them off the trees with a long hooked pole before they are ready, and sweeps them before they know. Grey in his beard, earth in the creases of his hands. "Keeper," "…" he says, and looks at your boots. "Kojo. If you\'re the Board\'s, the beds are mine and the paths are yours. If you\'re not, you\'re standing on a bed."',
       again: 'Kojo, picking a leaf out of his collar.',
       effects: [{ set: 'hc_yaw_met' }, { quest: 'q_hc_garden', start: true }],
       options: [
@@ -672,7 +672,7 @@ export const d_hc_yaw: DialogueDef = {
       options: [{ text: '(Another way.)', next: 'down' }, { text: '(Leave him.)', exit: true }],
     },
     tunnel: {
-      text: '"How many?" You tell him. He does a sum on his fingers that is not about seed. "The hatch at five. They come down the service stair in the sheds\' clothes, and I put them in the line going out instead of in. The greys look at faces going in. Nobody\'s ever counted the ones coming out at dawn, because nobody\'s ever gone out at dawn." He takes his apron off and folds it. "I\'ll be reviewed for it. I\'m fifty-seven. Let them."',
+      text: '"How many?" You tell him. He does a sum on his fingers that is not about seed. "The hatch at five. They come down the service stair in the sheds\' clothes, and I put them in the line going out instead of in. The greys look at faces going in. Nobody\'s ever counted the ones coming out at dawn, because nobody\'s ever gone out at dawn." He leans the pole against a tree, with care, and leaves it there. "I\'ll be reviewed for it. I\'m fifty-seven. Let them."',
       again: '"The hatch at five."',
       effects: [{ set: 'hc_yaw_tunnel' }],
       options: [back()],
@@ -687,7 +687,7 @@ export const d_hc_yaw: DialogueDef = {
       again: 'Kojo, looking at his leaves.',
       options: [bye],
     },
-    review: { speaker: 'narrator', text: 'Another man in Kojo\'s apron is sweeping leaves that have already fallen. He has not learned the trick yet.', again: 'A new keeper.', options: [leave] },
+    review: { speaker: 'narrator', text: 'Another man with Kojo\'s broom is sweeping leaves that have already fallen. He has not learned the trick yet.', again: 'A new keeper.', options: [leave] },
   },
 };
 

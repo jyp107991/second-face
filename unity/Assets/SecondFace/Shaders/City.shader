@@ -12,7 +12,7 @@
 // Interiors (PlaceInteriors): inside the box _SF_CutMin.._SF_CutMax, grown by 1.3 m (CityKit.CutMargin: a balcony, an
 // awning, a sign go with their building), everything above _SF_CutHeight is cut away; the inner faces the cut opens are a
 // dark cap. Elsewhere back faces are not drawn (a camera inside a megablock sees through it).
-// The see-through (PlaceReveal): between the camera (_SF_RevealFrom) and the player (_SF_RevealAt.xyz, their chest),
+// The see-through (PlaceReveal, SeeThrough.hlsl): between the camera (_SF_RevealFrom) and the player (_SF_RevealAt.xyz, their chest),
 // within a radius of the line that narrows towards the camera (_SF_RevealAt.w; 0: off), everything above the player's
 // waist dissolves in a screen-space dither, so a building or a tower between never hides them. Shadows are cast whole.
 Shader "SecondFace/City"
@@ -53,7 +53,7 @@ Shader "SecondFace/City"
         float _SF_CutHeight;
         float _SF_Night;
         float _SF_CityDark;
-        float4 _SF_RevealAt, _SF_RevealFrom;
+        #include "SeeThrough.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _Grime, _Dust;
@@ -99,30 +99,11 @@ Shader "SecondFace/City"
             if (InCut(p) && p.y > _SF_CutHeight && p.y < _SF_CutMax.y + 4.0) clip(-1);
         }
 
-        // the see-through between the camera and the player
-        void Reveal(float3 p, float4 positionCS)
-        {
-            if (_SF_RevealAt.w <= 0.0) return;
-            float3 toPlayer = _SF_RevealAt.xyz - _SF_RevealFrom.xyz;
-            float span = length(toPlayer);
-            if (span < 0.5) return;
-            float3 dir = toPlayer / span;
-            float3 d = p - _SF_RevealFrom.xyz;
-            float along = dot(d, dir);
-            if (along <= 0.0 || along > span - 0.6) return;
-            if (p.y < _SF_RevealAt.y - 0.5) return;
-            float off = length(d - dir * along);
-            float radius = _SF_RevealAt.w * lerp(0.45, 1.0, saturate(along / span));
-            float fade = 1.0 - smoothstep(radius * 0.65, radius, off);
-            float dither = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
-            if (fade > dither) clip(-1);
-        }
-
         // what every pass cuts: the open building, the see-through, back faces outside the cutaway
         void Cut(float3 p, float4 positionCS, bool front)
         {
             Cutaway(p);
-            Reveal(p, positionCS);
+            SeeThrough(p, positionCS, -0.5, 0.6, 1.0);
             if (!front && !InCut(p)) clip(-1);
         }
         ENDHLSL

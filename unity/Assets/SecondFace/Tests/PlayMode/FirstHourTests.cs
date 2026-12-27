@@ -315,7 +315,13 @@ namespace SecondFace.Tests
                     var before = G.LocationId; _boot.TravelTo(before, to);
                     var t = Now; yield return Wait(1f);
                     while (Now - t < 400f && !Walk.Placed) yield return null;
-                    if (G.LocationId == before) Row("does not set out", s.Where, _boot.Hud.NoteText);
+                    if (G.LocationId == before)
+                    {
+                        Row("does not set out", s.Where, _boot.Hud.NoteText);
+                        // (told "not now" with somebody on their way to them, a player tries again when that is over; the test asked once, and had
+                        // nothing left to do, 2026-12-27)
+                        if (_tried.Add($"again {_tried.Count(x => x.StartsWith("again "))}") && _tried.Count(x => x.StartsWith("again ")) <= 3) { _tried.Remove("way:" + to); _seconds += 10; yield return Wait(8f); }
+                    }
                     else { yield return Wait(2f); yield return Shot("arrives"); }
                     continue;
                 }

@@ -98,7 +98,7 @@ export const STILTS = place('ds_stilts', {
       bye: [`More like wind.`, `Uncommon. Definitely.`],
     },
     { // a man of twenty-three, at the Ebb Steps, who taught Kai to swim
-      open: `"I'm not going in," says the young man. He's got his shirt off, and his feet are wet, and he's shivering. "I come down here and I get as far as that. I was the best swimmer on the Stilts. I taught all the kids. I taught *Kai*."`,
+      open: `"I'm not going in," says the young man. He's wet to the knees, and he's shivering. "I come down here and I get as far as that. I was the best swimmer on the Stilts. I taught all the kids. I taught *Kai*."`,
       after: `He is looking at the water, in under the Gut, at the third pile along. "What?" he says.`,
       back: `"I got up to my knees," he says. "It let me." He doesn't seem to know what to do about it.`,
       asks: [

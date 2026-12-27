@@ -753,10 +753,11 @@ namespace SecondFace.Game
             var talk = Walkabout.Conversation != null && Walkabout.Conversation.IsOpen ? Walkabout.Conversation : null;
             var fight = Walkabout.Combat != null && Walkabout.Combat.Active;
             var open = UI.Top != null;
+            var line = _hud.LongNote && !open && !fight && talk == null;   // (a long line stands where a tip on the walk would)
             if (_tip != null && _tip.Showing != null)
             {
-                if (UI.Top == _tipOver && fight == _tipFight) return;
-                // (a page opened or closed, or a fight began: it is of what went before, and in the way; told again if there was no time to read it)
+                if (UI.Top == _tipOver && fight == _tipFight && !line) return;
+                // (a page opened or closed, a fight began or a long line came to where it stands: it is of what went before, and in the way; told again if there was no time to read it)
                 if (Time.unscaledTime - _tipAt < SecondFace.Core.World.Tips.Read) { var cut = _tip.Showing; Session.Change(s => s.TipsTold.Remove(cut)); }
                 _tip.Hide();
                 return;
@@ -766,7 +767,7 @@ namespace SecondFace.Game
             var facts = new SecondFace.Core.World.TipFacts
             {
                 Game = Walkabout.Game, Walked = _walked, Turned = _turned, Sneaking = Walkabout.Walker.Sneaking,
-                Free = !open && !fight && !Walkabout.Busy && _hud.Place.Showing == null,
+                Free = !open && !fight && !Walkabout.Busy && _hud.Place.Showing == null && !line,
                 Check = talk != null && talk.Checks,
                 Turn = fight && !open && Walkabout.Combat.PlayersTurn,
             };

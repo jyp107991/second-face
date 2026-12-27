@@ -72,6 +72,31 @@ namespace SecondFace.Tests
             Assert.That(unknown, Is.Empty);
         }
 
+        /// <summary>What a thing is called on a map is what is drawn there: a well is a well and not a tank, a motorbike not a cabinet.
+        /// (A sign by a thing speaks for it.)</summary>
+        [Test]
+        public void ANamedThingIsDrawnAsWhatItIsCalled()
+        {
+            var called = new Dictionary<string, string>
+            {
+                ["windpump"] = "windpump", ["well"] = "well hand_pump", ["cage"] = "mine_cage", ["escalator"] = "escalator", ["bikes"] = "bike", ["cot"] = "cot", ["engine"] = "engine", ["tram"] = "tram",
+                ["handcar"] = "handcar", ["handcars"] = "handcar", ["barge"] = "barge", ["skiff"] = "skiff", ["launch"] = "launch", ["digger"] = "digger", ["winch"] = "winch", ["crane"] = "crane",
+                ["crane-arm"] = "crane_arm", ["kite"] = "kite", ["perch"] = "perch", ["saw"] = "saw_bench", ["pumps"] = "pumps hand_pump", ["truck"] = "car_wreck", ["car"] = "cable_car railcar stock_car lift",
+            };
+            // (a gauge in a pipe, not a well to draw from)
+            var other = new HashSet<string> { "nw_dm_well" };
+            var wrong = new List<string>(); var n = 0;
+            foreach (var map in Story())
+                foreach (var p in map.Props ?? new())
+                {
+                    if (p.Id == null || p.Kind == "sign" && PlaceKinds.For(map.Id, p.Kind, p.Id) == PlaceKinds.Props["sign"] || other.Contains(p.Id) || map.Talk == null || !map.Talk.TryGetValue(p.Id, out var talk) || talk.Name == null) continue;
+                    if (!called.TryGetValue(talk.Name.ToLowerInvariant().Split(' ').Last(), out var drawn)) continue;
+                    n++; var model = PlaceKinds.For(map.Id, p.Kind, p.Id); var name = model?.As ?? System.IO.Path.GetFileNameWithoutExtension(model?.Path ?? "");
+                    if (!drawn.Split(' ').Contains(name)) wrong.Add($"{map.Id} {p.Id}: \"{talk.Name}\" is drawn as {name}");
+                }
+            Assert.That(wrong, Is.Empty); Assert.That(n, Is.GreaterThan(20), "things with a name that says what they are");
+        }
+
         [Test]
         public void EverythingOnEveryMapCanBeWalkedTo()
         {

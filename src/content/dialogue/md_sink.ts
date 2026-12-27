@@ -428,7 +428,7 @@ export const d_sk_dray: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A woman with skin the colour of the water and hair the colour of bone, and a chair behind her she has not bothered with, who looks at your hands before your face. "You came past three of mine. Brave, or deaf." She does not come any nearer. "Saskia Lehto. The Pale. Show me your hands." You show her. "No chrome. Good. Keep it that way down here, or don\'t come down here."',
+      text: 'A woman with skin the colour of the water and hair the colour of tar, and a chair behind her she has not bothered with, who looks at your hands before your face. "You came past three of mine. Brave, or deaf." She does not come any nearer. "Saskia Lehto. The Pale. Show me your hands." You show her. "No chrome. Good. Keep it that way down here, or don\'t come down here."',
       effects: [{ set: 'dray_met' }, { learn: 'dray_seen' }, { learn: 'pale_seen' }],
       options: [
         { id: 'dray.pumps', text: 'The pumps. Spring. You want them.', if: { knows: 'sk_schedule_known' }, next: 'pumps', once: true },
@@ -451,7 +451,7 @@ export const d_sk_dray: DialogueDef = {
     caught: {
       text: [
         { if: { flag: 'dray_met' }, text: 'Saskia Lehto is on the walk in front of you with her kin behind her, and you did not hear any of them come. She does not ask for your hands. She looks at the tin. "Ice drips," she says. "There\'s a line of it from my store to you." She holds out a hand, flat, and waits.' },
-        { text: 'A woman with skin the colour of the water and hair the colour of bone is on the walk in front of you with her kin behind her, and you did not hear any of them come. "Saskia Lehto. The Pale. That\'s my store." She looks at the tin. "Ice drips," she says. "There\'s a line of it from my door to you." She holds out a hand, flat, and waits.' },
+        { text: 'A woman with skin the colour of the water and hair the colour of tar is on the walk in front of you with her kin behind her, and you did not hear any of them come. "Saskia Lehto. The Pale. That\'s my store." She looks at the tin. "Ice drips," she says. "There\'s a line of it from my door to you." She holds out a hand, flat, and waits.' },
       ],
       again: 'The flat hand, and the tin, and the ice going onto the boards a drop at a time.',
       effects: [{ set: 'dray_met' }, { learn: 'dray_seen' }, { learn: 'pale_seen' }],

@@ -77,6 +77,46 @@ namespace SecondFace.Tests
             finally { Extras.Playing = null; }
         }
 
+        /// <summary>Whoever a place opens a talk through is up for it at any hour while it can still open, at the post of their day's end; once it has been
+        /// had they sleep as before (V155: a gate's sergeant slept in the booth while her words came up over the empty yard).</summary>
+        [Test]
+        public void NobodySleepsThroughATalkThePlaceOpens()
+        {
+            var slept = 0; var free = 0; var bad = new List<string>();
+            try
+            {
+                foreach (var id in KeptUp.All.OrderBy(x => x, StringComparer.Ordinal))
+                    foreach (var map in Registry.Maps.Values.Where(m => m.Npcs != null && m.Npcs.Any(p => p.Def == id)))
+                    {
+                        var p = map.Npcs.First(x => x.Def == id); var def = Registry.Npcs[id]; var g = new GameState();
+                        Extras.Playing = null;
+                        var beds = Enumerable.Range(0, 24).Where(h => Routine.Now(p, def, h)?.Activity == "sleep").ToList();
+                        if (beds.Count == 0) continue;
+                        Extras.Playing = () => g;
+                        if (KeptUp.Is(id, g))
+                        {
+                            slept++;
+                            foreach (var h in beds)
+                            {
+                                var e = Routine.Now(p, def, h);
+                                if (Routine.Hidden(e)) bad.Add($"{id} on {map.Id}: out of sight at {h}");
+                                else if (!Routine.Of(p, def).Contains(e)) bad.Add($"{id} on {map.Id}: an entry of nobody's day at {h}");
+                                else if (!ReferenceEquals(e, Routine.Now(p, def, h))) bad.Add($"{id} on {map.Id}: another entry each time at {h}");
+                            }
+                        }
+                        // every talk that opens but once has been had
+                        foreach (var m in Registry.Maps.Values) foreach (var t in m.Triggers ?? new List<TriggerDef>()) g.Flags[$"trg.{m.Id}.{t.Id}"] = true;
+                        if (KeptUp.Is(id, g)) continue;   // (one that opens again and again)
+                        free++;
+                        foreach (var h in beds) if (Routine.Now(p, def, h)?.Activity != "sleep") bad.Add($"{id} on {map.Id}: still up at {h} with nothing left to say");
+                    }
+            }
+            finally { Extras.Playing = null; }
+            Assert.That(bad, Is.Empty, string.Join("; ", bad));
+            Assert.That(slept, Is.GreaterThan(0), "somebody a place speaks through at the very start would have slept");
+            Assert.That(free, Is.GreaterThan(0), "somebody has said what they had to say");
+        }
+
         /// <summary>Who fell in a fight lies there until nobody is looking: the player far off or elsewhere, and in a place where people live by
         /// the next morning (in sight only when the clock has jumped over it); at most twelve, the oldest out of sight going first.</summary>
         [Test]

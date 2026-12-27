@@ -176,8 +176,8 @@ namespace SecondFace.Core.World
             }
 
             /// <summary>A pump on its plinth: the motor, the snail of its casing, a flanged pipe up out of it and down into the ground, two
-            /// wheels nobody has turned.</summary>
-            private void PumpSet()
+            /// wheels nobody has turned; one that is <paramref name="kept"/> has no weeds round it.</summary>
+            private void PumpSet(bool kept = false)
             {
                 var paint = Shade(Pick(C(0x3f7a8a), C(0x4f7a4a), C(0x7f8a8c)), R(0.9f, 1.05f)); var pipe = Shade(paint, 0.82f); Box(0, 0.14f, 0, 2.7f, 0.28f, 1f, Skin.Concrete, C(0xaaa498), 0.96f);
                 Push(-0.62f, 0.72f, 0, Turn.Roll(-90)); Lathe(0, -0.52f, 0, new[] { (0.2f, 0f), (0.33f, 0.05f), (0.33f, 0.88f), (0.24f, 0.98f), (0.24f, 1.04f) }, 14, Skin.Paint, paint); for (var k = 0; k < 6; k++) Lathe(0, -0.42f + k * 0.13f, 0, new[] { (0.37f, 0f), (0.37f, 0.03f) }, 14, Skin.Paint, Shade(paint, 0.9f)); Pop(); foreach (var x in new[] { -0.95f, -0.35f }) Box(x, 0.38f, 0, 0.12f, 0.24f, 0.55f, Skin.Steel, Iron); Box(-0.62f, 1.1f, 0.05f, 0.3f, 0.16f, 0.24f, Skin.Steel, Iron);
@@ -185,7 +185,7 @@ namespace SecondFace.Core.World
                 void Flange(float x, float y, float z, Turn t) { Push(x, y, z, t); Lathe(0, -0.035f, 0, new[] { (0.2f, 0f), (0.2f, 0.07f) }, 11, Skin.Rust, Own); Pop(); }
                 Tube(new[] { (0.55f, 1.05f, -0.2f), (0.55f, 1.42f, -0.2f), (0.62f, 1.55f, -0.2f), (0.8f, 1.6f, -0.2f), (1.22f, 1.6f, -0.2f), (1.4f, 1.54f, -0.2f), (1.46f, 1.4f, -0.2f), (1.46f, 0.02f, -0.2f) }, 0.13f, 9, Skin.Paint, pipe); Tube(new[] { (0.7f, 0.72f, 0f), (1.05f, 0.72f, 0.12f), (1.2f, 0.6f, 0.3f), (1.22f, 0.02f, 0.34f) }, 0.12f, 9, Skin.Paint, pipe); Flange(0.55f, 1.12f, -0.2f, Turn.None); Flange(1.0f, 1.6f, -0.2f, Turn.Roll(90)); Flange(1.46f, 0.85f, -0.2f, Turn.None);
                 void Wheel(float x, float y, float z, Turn t) { Push(x, y, z, t); Lathe(0, 0, 0, new[] { (0.22f, 0f), (0.25f, 0.02f), (0.22f, 0.04f), (0.19f, 0.02f) }, 12, Skin.Paint, C(0xb0402f), false); foreach (var a in new[] { 0f, 60f, 120f }) { Push(0, 0.02f, 0, Turn.Yaw(a)); Box(0, 0, 0, 0.42f, 0.02f, 0.03f, Skin.Paint, C(0x8a3426)); Pop(); } Pole(0, -0.24f, 0, 0, 0.03f, 0, 0.02f, Skin.Steel, Iron, 4); Pop(); }
-                Wheel(1.0f, 1.98f, -0.2f, Turn.None); Wheel(1.46f, 1.1f, -0.56f, Turn.Pitch(-90)); for (var k = 0; k < 6; k++) Weed(R(-1.3f, 1.5f), (Half() ? -1 : 1) * R(0.55f, 0.7f));
+                Wheel(1.0f, 1.98f, -0.2f, Turn.None); Wheel(1.46f, 1.1f, -0.56f, Turn.Pitch(-90)); if (!kept) for (var k = 0; k < 6; k++) Weed(R(-1.3f, 1.5f), (Half() ? -1 : 1) * R(0.55f, 0.7f));
                 Blot(Mark.Puddle, 1.2f, -0.5f, 1.4f, 1f, C(0x4a4038), 0.5f); Blot(Mark.Oil, -0.5f, -0.6f, 1.6f, 0.9f, C(0x1c1815), 0.55f); Under(0, 0, 2.7f, 1f, 0.6f); Solid(0, 0.14f, 0, 2.7f, 0.26f, 0.96f, 0, true); Solid(-0.62f, 0.66f, 0, 1f, 0.78f, 0.46f, 0, true); Solid(0.55f, 0.62f, 0, 0.3f, 0.86f, 0.6f, 0, true); Solid(1.46f, 0.74f, -0.2f, 0.18f, 1.44f, 0.18f, 0, true); Solid(1f, 1.59f, -0.2f, 0.7f, 0.16f, 0.16f, 0, false);
             }
 

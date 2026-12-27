@@ -66,6 +66,8 @@ namespace SecondFace.Core.Dialogue
         [JsonProperty("passives")] public List<PassiveDef> Passives;
         /// <summary>Companions' words on this node (U7): the first whose companion is present and whose condition holds.</summary>
         [JsonProperty("interject")] public List<InterjectDef> Interject;
+        /// <summary>The words say that whoever speaks comes up to the player: where a talk opens here by itself, they do.</summary>
+        [JsonProperty("comes")] public bool Comes;
         [JsonProperty("options")] public List<OptionDef> Options = new();
     }
 

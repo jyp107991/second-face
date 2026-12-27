@@ -321,7 +321,7 @@ namespace SecondFace.Game.UI
                     desc.AddToClassList("sf-surgery__desc");
                     text.Add(desc);
                 }
-                var gives = string.Join(" · ", Surgery.Gives(o.Def).Select(g => $"{g.What} {g.Amount}"));
+                var gives = string.Join(" · ", Surgery.Gives(o.Def, Strings.Get));
                 var needs = o.Def.Upkeep != null ? Strings.Get("surgery.needs", ItemName(o.Def.Upkeep.Item), o.Def.Upkeep.EveryDays) : null;
                 var effect = string.Join(" · ", new[] { gives, needs }.Where(x => !string.IsNullOrEmpty(x)));
                 var eff = new Label(effect);

@@ -141,10 +141,18 @@ namespace SecondFace.Tests
             // a conversation from the content: Maud's morning
             var it = maud.GetComponent<Interactable>();
             Assert.That(it, Is.Not.Null);
+            // (from too near, their back to her: they step back to a word's distance and turn to her, V139)
+            var beside = square - maud.transform.position; beside.y = 0f;
+            if (NavMesh.SamplePosition(maud.transform.position + beside.normalized * 0.9f, out var by, 0.6f, NavMesh.AllAreas)) walk.Walker.Agent.Warp(by.position);
+            walk.Walker.transform.rotation = Quaternion.LookRotation(beside, Vector3.up);
             walk.StartCoroutine(walk.Respond(it, "talk"));
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 20f && (walk.Conversation == null || !walk.Conversation.IsOpen)) yield return null;
             Assert.That(walk.Conversation != null && walk.Conversation.IsOpen, Is.True, "Maud talks");
+            Assert.That(walk.SpokenTo, Is.EqualTo(it.transform));
+            var toHer = maud.transform.position - walk.Walker.transform.position; toHer.y = 0f;
+            Assert.That(Vector3.Angle(walk.Walker.transform.forward, toHer), Is.LessThan(Walkabout.Nearly + 1f), "the player looks at her");
+            Assert.That(Vector3.Angle(maud.transform.forward, -toHer), Is.LessThan(20f), "and she at them"); Assert.That(toHer.magnitude, Is.InRange(0.9f, 2.3f));
             yield return Wait(1.5f);
             yield return ScreenshotTests.CaptureWithUi("knock_maud", 1920, 1080);
             yield return Wait(1.2f);

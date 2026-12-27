@@ -63,7 +63,7 @@ namespace SecondFace.Game.World
         /// <summary>One of the story's things as it stands in the place.</summary>
         private struct Stood { public DressKit.Model Model; public Vector3 At, Size; public float Yaw; }
         /// <summary>The kits' models read once for all places.</summary>
-        private static readonly Dictionary<Mesh, DressKit.Model> Models = new();
+        private static readonly Dictionary<(Mesh, string), DressKit.Model> Models = new();
         private Task<List<SunMesh.Part>> _casts;
 
         /// <summary>Everything about the focus stands (a picture may be taken).</summary>
@@ -131,7 +131,7 @@ namespace SecondFace.Game.World
         private static DressKit.Model Read(Kit kit)
         {
             if (kit.Mesh == null) return null;
-            if (Models.TryGetValue(kit.Mesh, out var known)) return known;
+            if (Models.TryGetValue((kit.Mesh, kit.Name), out var known)) return known;
             var v = kit.Mesh.vertices; var n = kit.Mesh.normals; var uv = kit.Mesh.uv; var slots = kit.Slots.Split(' ');
             var to = new List<DressKit.Vert>(v.Length); var ix = new List<int>();
             for (var s = 0; s < Mathf.Min(kit.Mesh.subMeshCount, slots.Length); s++)
@@ -147,7 +147,7 @@ namespace SecondFace.Game.World
                     ix.Add(o);
                 }
             }
-            return Models[kit.Mesh] = new DressKit.Model { Name = kit.Name, Slots = slots, V = to.ToArray(), I = ix.ToArray() };
+            return Models[(kit.Mesh, kit.Name)] = new DressKit.Model { Name = kit.Name, Slots = slots, V = to.ToArray(), I = ix.ToArray() };
         }
 
         /// <summary>What the sun sees of the dressing: its boxes and the story's things in their own shapes, a mesh a cell (as the rest of the

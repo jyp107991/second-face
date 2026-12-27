@@ -494,15 +494,15 @@ export const d_a3_hollow: DialogueDef = {
     y_mast: { text: `"There's a crown of rods in the gully on the west side, in the crack. City men let it down there on ropes, before my mother's time. And the box at the head is where it thinks." Tally shrugs. "I'd have wanted sixty Tolls for the rest of it. There isn't any rest of it. That's what I know."`, again: `"Crown in the gully. Box at the head," says Tally.`, effects: [{ learn: 'a3_crown_told' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     hub: {
       text: [
-        { if: NOT(F('sg_tally_met')), text: `"Tally. We're the Hollow, which is three people and a word." She pushes the hood back and looks at you properly. ${TAIL}` },
-        { if: F('sg_wren'), text: `"Calloway's friend." Tally pushes the hood back. ${TAIL}` },
+        { if: NOT(F('sg_tally_met')), text: `"Tally. We're the Hollow, which is three people and a word." She straightens up and looks at you properly. ${TAIL}` },
+        { if: F('sg_wren'), text: `"Calloway's friend." Tally straightens up. ${TAIL}` },
         { if: F('sg_sneaked'), text: `"Gully," Tally says, before you are near enough to say anything. "Brick still counts the stones you moved." ${TAIL}` },
-        { if: F('sg_talked'), text: `"You said the voice was your problem." Tally pushes the hood back. "Was it?" ${TAIL}` },
-        { if: F('sg_traded'), text: `"Board-trader." Tally pushes the hood back. ${TAIL}` },
+        { if: F('sg_talked'), text: `"You said the voice was your problem." Tally straightens up. "Was it?" ${TAIL}` },
+        { if: F('sg_traded'), text: `"Board-trader." Tally straightens up. ${TAIL}` },
         { if: F('sg_paid'), text: `"Fifteen-Tolls." It is a name, the way she says it. ${TAIL}` },
         { text: `"Still copper," Tally says. ${TAIL}` },
       ],
-      again: '"Still here," Tally says, the zip gun across her knees and the hood pushed back.',
+      again: '"Still here," Tally says, the zip gun across her knees.',
       effects: [MAST_QUEST, { set: 'a3_hollow_heard' }, { set: 'sg_tally_met' }],
       interject: [
         { companion: WREN, if: F('sg_wren'), text: 'Wren nods to Tally, and Tally nods back, and that is a whole conversation between them.' },

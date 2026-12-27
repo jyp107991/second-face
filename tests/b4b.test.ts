@@ -827,7 +827,7 @@ describe('Garden Heist', () => {
     talk('d_hc_yaw', b.g, b.q, ['The jars. How do we get them down?', '(Down the tunnel']);
     expect(b.g.flags).toMatchObject({ hc_garden: 'caught', hc_yaw: 'review' });
     expect(status(b.g, 'q_hc_garden')).toBe('failed');
-    expect(view('d_hc_yaw', b.g, b.q).text).toContain('apron');
+    expect(view('d_hc_yaw', b.g, b.q).text).toContain('broom');
     const c = jars();
     talk('d_hc_voight', c.g, c.q, ['That\'s all.']);
     talk('d_hc_voight', c.g, c.q, ['(Show him the keeper\'s jars.)', '(Sell.)']);

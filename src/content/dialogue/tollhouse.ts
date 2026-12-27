@@ -22,6 +22,7 @@ export const d_th_gate: DialogueDef = {
   start: [{ if: { flag: 'th_passed' }, node: 'stamped' }, { if: { all: [{ flag: 'rd_raid_agreed' }, { not: { flag: 'th_raided' } }] }, node: 'raid_intro' }, { if: NIGHT, node: 'night' }, { node: 'intro' }],
   nodes: {
     intro: {
+      comes: true,
       text: 'The sergeant comes out from behind the sandbags with a shotgun held the easy way, pointed at the ground. "Tollhouse 9. Rates are posted. Bearer, twenty; goods by the measure; animals, we\'ll look. Pass, contract, or coin — pick one and we\'ll both have a nice day. Contracts are the clerk\'s; ask at the booth."',
       again: 'The sergeant hasn\'t moved from the sandbags. "Rates are still posted. Pass, contract, or coin."',
       passives: [

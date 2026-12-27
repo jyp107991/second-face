@@ -191,19 +191,18 @@ namespace SecondFace.Core.World
             return w;
         }
 
-        /// <summary>What a piece's modifiers give, as (target, amount) lines for the screen: an add or a multiplier. (What its abilities do is
+        /// <summary>What a piece's modifiers give, a line each in the game's words and units ("Clear sight +4 m"). (What its abilities do is
         /// said by <see cref="Combat.BionicView.OfPiece"/>, from the rules' own numbers.)</summary>
-        public static List<(string What, string Amount)> Gives(ChromeDef def)
+        public static List<string> Gives(ChromeDef def, Combat.Words say)
         {
-            var list = new List<(string, string)>();
+            var list = new List<string>();
             foreach (var m in def.Mods ?? new List<Modifier>())
             {
-                var target = m.Target ?? "";
-                var colon = target.IndexOf(':');
-                if (colon >= 0) target = target.Substring(colon + 1);
-                target = target.Replace('_', ' ');
-                if (m.Add is double add) list.Add((target, (add > 0 ? "+" : "") + add.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
-                else if (m.Mul is double mul) list.Add((target, "×" + mul.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
+                var target = m.Target ?? ""; var by = System.Globalization.CultureInfo.InvariantCulture;
+                var amount = m.Add is double add ? (add > 0 ? "+" : "") + add.ToString("0.##", by) : m.Mul is double mul ? "×" + mul.ToString("0.##", by) : null;
+                if (amount == null) continue;
+                var colon = target.IndexOf(':'); var kind = colon < 0 ? "" : target.Substring(0, colon); var name = target.Substring(colon + 1);
+                list.Add(kind is "skill" or "attr" ? say(kind + "." + name) + " " + amount : say("gives." + name, amount));
             }
             return list;
         }

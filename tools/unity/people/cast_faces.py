@@ -49,10 +49,15 @@ def one(b): return ONE.get(b, b)
 # beside it, the words were changed to the face.)
 FULL = 'Gardener_Male_01 Male_Adult_04 Male_Adult_05 cap_DM01s cap_PM02m rel_MA15s'; CHIN = 'Police_Male_07 Wood_Male_01 cap_MA17k cap_Police_Male_01n rel_MA19k'
 BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = 'Business_Female_02 Construction_Female_01 Female_Adult_01 Female_Adult_04 Female_Adult_13 Female_Adult_17'
-LOOKS = {'beard': (FULL, CHIN), 'moustache': (CHIN + ' Medical_Male_03', FULL), 'shaved': (BALD, ''), 'red': ('Male_Adult_11 Female_Adult_15', 'Female_Adult_12'), 'dark': ('!' + FAIR, '')}
+LOOKS = {'beard': (FULL, CHIN), 'moustache': (CHIN + ' Medical_Male_03', FULL), 'shaved': (BALD, ''), 'red': ('Male_Adult_11 Female_Adult_15', 'Female_Adult_12'), 'dark': ('!' + FAIR, ''),
+         # how the women wear it (drawn from their own meshes, from the side and from behind, 2026-12-27: five spoken of with their hair cut short had a tail, a mane or a bob, four with a braid wore it loose or short)
+         'cropped': ('Construction_Female_01 Female_Adult_13', 'Business_Female_03'), 'braid': ('!Business_Female_02 Business_Female_03 Construction_Female_01 Female_Adult_03 Female_Adult_05 Female_Adult_08 Female_Adult_13 Female_Adult_14 Female_Adult_15', ''),
+         'fair braid': ('Female_Adult_01', 'Female_Adult_04 Female_Adult_17')}
 SAID = dict(npc_ar_06='beard', npc_dk_10='beard', npc_ds_05='beard', npc_ds_09='beard', npc_hc_07='beard', npc_hs_08='beard', npc_lr_04='beard', npc_nb_11='beard', npc_nw_06='beard',
             npc_rc_14='beard', npc_sk_08='beard', npc_tm_w1='beard', npc_dk_13='moustache', npc_mk_04='moustache', npc_nw_14='moustache', npc_rc_07='moustache', npc_hc_13='shaved', npc_hs_13='shaved',
-            npc_nw_02='red', npc_hc_02='dark', npc_nw_11='dark')
+            npc_nw_02='red', npc_hc_02='dark', npc_nw_11='dark', npc_rc_16='cropped', npc_hs_15='braid',
+            npc_nw_05='braid', npc_or_02='braid', npc_rc_02='braid', npc_rc_g4='braid', npc_tm_01='braid', npc_nw_07='fair braid',
+            npc_c9_02='beard', npc_c9_r3='beard', npc_md_01='beard', npc_of_01='beard')   # (these are spoken of in others' talks)
 UNSAID = 15.0                                     # a face that is not as the words beside it say (half of it for one that nearly is)
 def unsaid(i, b):
     if i not in SAID: return 0.0

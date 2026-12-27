@@ -693,9 +693,14 @@ namespace SecondFace.Game.Play
             var off = at - Walker.transform.position;
             off.y = 0f;
             if (off.magnitude > Reach) { Said?.Invoke(Strings.Get("loot.cannot_reach")); yield break; }
-            var face = at - Walker.transform.position;
-            face.y = 0f;
-            if (face.sqrMagnitude > 0.01f) Walker.transform.rotation = Quaternion.LookRotation(face, Vector3.up);
+            // round to it as to a person (the feet step round with the body: turned in one frame, it left them crossed and behind it, seen under every
+            // thing looked at on the story's pictures, V138), and to the thing as soon as it is nearly before them; a chair's sit turns them itself
+            if (verb != "sit")
+            {
+                StartCoroutine(Round(at, era, mine));
+                for (var t0 = Time.time; Walker != null && Away(at) > Nearly && Time.time - t0 < 1.5f && era == _era && mine == _errand && !CalledOff(bound);) yield return null;
+                if (Walker == null || thing == null || era != _era || mine != _errand || CalledOff(bound) || Talking) yield break;
+            }
             if (verb == "sit")
             {
                 // the hips over the seat, a hand's breadth forward of its middle, facing out of the chair; on the floor the
@@ -953,7 +958,7 @@ namespace SecondFace.Game.Play
                     break;
                 case Ranks.Event:
                     var news = Ranks.Line((string)data?["faction"], (string)data?["rank"], (string)data?["how"], Strings.Get);
-                    if (news != null) { _news.Enqueue(news); if (!_telling) StartCoroutine(TellNews()); }
+                    if (news != null) { foreach (var part in Reading.Cut(news, NewsPart)) _news.Enqueue(part); if (!_telling) StartCoroutine(TellNews()); }
                     break;
                 case Company.Full: StartCoroutine(WhoWaits()); break;
                 case Containers.BlowEvent: StartCoroutine(AfterTalk(() => { ClockToGame(); _blow?.Invoke(); })); break;
@@ -987,6 +992,7 @@ namespace SecondFace.Game.Play
                 {
                     yield return null;
                     if (!Placed || Paused || Busy || _provoking > 0 || (Combat != null && Combat.Active) || Conversation is { IsOpen: true } || UIService.Instance is { Top: not null }) continue;
+                    // (what a rank gives is told a sentence or two at a time: whole, it was up to 270 letters over the world)
                     var line = _news.Dequeue();
                     var ms = (long)(Reading.Seconds(line) * 1000);
                     Told?.Invoke(line, ms);
@@ -996,6 +1002,7 @@ namespace SecondFace.Game.Play
             finally { _telling = false; _news.Clear(); }
         }
         private readonly System.Collections.Generic.Queue<string> _news = new();
+        private const int NewsPart = 130;
         private bool _telling;
 
         /// <summary>More travel with the player than they can keep together: once whatever is being said or fought is over, they are
@@ -1065,20 +1072,73 @@ namespace SecondFace.Game.Play
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return null;
             _speaking = null;
+            var comes = def.Nodes != null && runner.Node != null && def.Nodes.TryGetValue(runner.Node, out var opens) && opens.Comes;
+            Townsperson near = null;
             var panel = new DialoguePanel(runner, id => SpeakerName(id, def, name), id => Telling ? null : FaceOf(id));
             if (!Telling)
             {
                 // (whoever speaks first, when they stand near: a word a place or a quest brings is a conversation like any other)
                 var id = runner.View()?.Speaker;
-                var by = string.IsNullOrEmpty(id) || Walker == null ? null : Standing(id) is { } p ? p.transform : Party?.Of(id) is { } f ? f.transform : null;
-                Closer(panel, by != null && (by.position - Walker.transform.position).sqrMagnitude < 12f * 12f ? by : null);
+                var stands = string.IsNullOrEmpty(id) || Walker == null ? null : Standing(id);
+                var by = stands != null ? stands.transform : string.IsNullOrEmpty(id) || Walker == null ? null : Party?.Of(id) is { } f ? f.transform : null;
+                if (by != null && (by.position - Walker.transform.position).sqrMagnitude >= 12f * 12f) by = null;
+                Closer(panel, by);
+                // (and it is them the player speaks with, as with anyone tapped: who keeps out of a talk asks whose it is)
+                if (by != null && stands != null && !Combat.Hostile(Game, stands) && stands.TryGetComponent<Interactable>(out var it)) { near = stands; _speaking = it; }
             }
             TimeFollows(panel);
+            // (the way they were going ends here: tapped on past a gate, they walked on under the page)
+            if (!Telling && Walker != null && Walker.Goal != null && !(Combat != null && Combat.Active)) Walker.GoTo(Walker.transform.position);
             Conversation = ui.Open(panel);
+            if (near != null) StartCoroutine(Attends(near, panel, comes));
             if (Road != null) Road.Opened(tree);
             if (Telling) Closing.Page(panel);
             if (tree == OldPrint.Tree) StartCoroutine(OldPrint.Show(this, panel));
             return panel;
+        }
+
+        /// <summary>
+        /// A word a place or a quest brings, from somebody who stands near: they stop what they are at, the two look at and turn to each other, and one
+        /// who is said to come up (<see cref="NodeDef.Comes"/>) does, while the page is read. (The page opened and nobody moved: at a gate the talk
+        /// went on across nine metres, the speaker going about her round, 2026-12-27.)
+        /// </summary>
+        private IEnumerator Attends(Townsperson p, DialoguePanel panel, bool comes)
+        {
+            const float word = 1.8f, most = 9f;
+            var era = _era; var person = p.transform; var it = p.GetComponent<Interactable>();
+            bool On() => era == _era && p != null && Walker != null && Conversation == panel && panel.IsOpen;
+            float Off() { var d = person.position - Walker.transform.position; d.y = 0f; return d.magnitude; }
+            p.Held = true;
+            Gaze Eyes(Component of) => of != null ? of.GetComponentInChildren<Gaze>() : null;
+            Transform HeadOf(Component of) { var a = of.GetComponentInChildren<Animator>(); return a != null && a.isHuman ? a.GetBoneTransform(HumanBodyBones.Head) : of.transform; }
+            Gaze theirs = Eyes(p), mine = Eyes(Walker); Transform their = HeadOf(p), my = HeadOf(Walker);
+            if (theirs != null) theirs.Target = my;
+            if (mine != null) mine.Target = their;
+            if (comes && Off() > word + 0.6f && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh)
+            {
+                var away = person.position - Walker.transform.position; away.y = 0f;
+                var to = Walker.transform.position + away.normalized * word; var way = new UnityEngine.AI.NavMeshPath();
+                if (UnityEngine.AI.NavMesh.SamplePosition(to, out var hit, 0.5f, UnityEngine.AI.NavMesh.AllAreas) && p.Agent.CalculatePath(hit.position, way) && way.status == UnityEngine.AI.NavMeshPathStatus.PathComplete)
+                {
+                    p.Agent.SetPath(way);
+                    for (var t0 = Time.time; On() && Time.time - t0 < most && p.Agent.enabled && p.Agent.isOnNavMesh && p.Agent.hasPath && Off() > word + 0.3f;) yield return null;
+                    if (p != null) p.Held = true;   // (there: the way stops)
+                }
+            }
+            for (var t0 = Time.time; On() && Walker.Goal != null && Time.time - t0 < 1f;) yield return null;
+            if (On())
+            {
+                StartCoroutine(Round(person.position, era, _errand));
+                yield return Face(person, Walker.transform.position);
+            }
+            while (On()) yield return null;
+            // (what the talk asked for with them, a table or a fight, opens as it closes)
+            for (var i = 0; i < 2; i++) yield return null;
+            while (era == _era && p != null && it != null && With(it)) yield return null;
+            if (theirs != null && theirs.Target == my) theirs.Target = null;
+            if (mine != null && mine.Target == their) mine.Target = null;
+            // (unless they are spoken with again by now, by a tap or by the next word)
+            if (p != null && !(Talking && _speaking == it) && _answering != it) p.Held = false;
         }
 
         /// <summary>The face a page shows beside what is said: whoever says it, when they stand here; of an ordinary person's words, which are
@@ -1556,6 +1616,7 @@ namespace SecondFace.Game.Play
         {
             if (!comes && _called > 0) yield break;
             var mine = ++_errand;
+            _answering = who;
             // their routine waits while they deal with the walker
             var townsperson = who != null ? who.GetComponent<Townsperson>() : null;
             var era = _era;
@@ -1566,10 +1627,13 @@ namespace SecondFace.Game.Play
             }
             _responding++; if (comes) _called++;
             try { yield return Responding(who, verb, mine, comes); }
-            finally { _responding--; if (comes) _called--; if (mine == _betweenFor) Between(null); }
+            finally { _responding--; if (comes) _called--; if (_answering == who) _answering = null; if (mine == _betweenFor) Between(null); }
             if (townsperson != null) townsperson.Held = false;
             if (era == _era) Settle();
         }
+
+        /// <summary>Whom the player last asked, or who last came to them, until that errand is over.</summary>
+        private Interactable _answering;
 
         /// <summary>The ground between the walker and who they talk with is theirs: the place's people go round it, not through (V62).
         /// Narrow enough to touch neither; nothing is cut out of the walkable ground. And who is spoken with holds their ground: two of the
@@ -1671,7 +1735,12 @@ namespace SecondFace.Game.Play
                 {
                     yield return Up(person, era, mine, comes);
                     if (Walker == null || person == null || era != _era || !comes && mine != _errand) yield break;
+                    // each round to the other, both at once (to 2026-12-27 only the other turned: whoever was come upon from close by was spoken to over
+                    // the player's shoulder, their back to them, on half the talks of the story's pictures, V139)
+                    StartCoroutine(Round(person.position, era, _errand));
                     yield return Face(person, Walker.transform.position);
+                    for (var t0 = Time.time; Walker != null && person != null && Away(person.position) > Nearly && Time.time - t0 < 1f && era == _era && Walker.Goal == null && !Walker.Steering;) yield return null;
+                    if (Walker == null || person == null || era != _era) yield break;
                 }
                 finally { WorldOrigin.Release(hold); }
                 // (the place has opened another word meanwhile: the player's own errand gives way, somebody's of the story waits)
@@ -1712,6 +1781,29 @@ namespace SecondFace.Game.Play
             (_with == who && ((Trade != null && Trade.IsOpen) || (Table != null && Table.IsOpen))) || _provoking > 0 || (Combat != null && Combat.Active);
         /// <summary>Who the trade or the table open now is with.</summary>
         private Interactable _with;
+
+        /// <summary>Near enough to facing a thing to begin on it, the last of the turn going on meanwhile (degrees).</summary>
+        public const float Nearly = 30f;
+
+        /// <summary>How far round from the walker's own way a point lies (degrees).</summary>
+        private float Away(Vector3 at)
+        {
+            var to = at - Walker.transform.position; to.y = 0f;
+            return to.sqrMagnitude > 0.01f ? Vector3.Angle(Walker.transform.forward, to) : 0f;
+        }
+
+        /// <summary>The walker turns to a thing or a person at the pace of <see cref="Face"/>, for as long as nothing else moves them: a walk, a seat, another errand.</summary>
+        private IEnumerator Round(Vector3 at, int era, int mine)
+        {
+            // (a sequence in flight that keeps Unity points across frames: the floating origin waits for it, §19.1)
+            var hold = WorldOrigin.Hold("a turn to a thing", 30f);
+            try
+            {
+                var turn = FaceBody(Walker.transform, at);
+                while (Walker != null && era == _era && mine == _errand && Walker.Goal == null && !Walker.Steering && !Walker.Seated && turn.MoveNext()) yield return null;
+            }
+            finally { WorldOrigin.Release(hold); }
+        }
 
         /// <summary>Turns a person to face a point (the conversation turn), over a time that grows with the turn (half a
         /// second for a glance round, 1.3 s for about-face) so their feet step round (FootPlant). The motion and posture gate

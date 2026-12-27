@@ -161,7 +161,7 @@ export const d_mk_broker: DialogueDef = {
   start: [{ if: { flag: 'broker_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A hood at a hatch, and a voice that comes out of a chrome box beside it, flat and pleasant and nobody\'s. "Half-Price. The board\'s the board; take what\'s on it or don\'t. Jobs pay through the hatch when they\'re done. Half pays half, which is more than the guild and less than it should be." A glove lies on the counter, not moving, and you cannot tell whether there is a hand in it.',
+      text: 'Somebody at a hatch, well back from the light, and a voice that comes out of a chrome box beside it, flat and pleasant and nobody\'s. "Half-Price. The board\'s the board; take what\'s on it or don\'t. Jobs pay through the hatch when they\'re done. Half pays half, which is more than the guild and less than it should be." A hand lies on the counter, not moving, as if it had been left there.',
       effects: [{ set: 'broker_met' }, { learn: 'broker_seen' }],
       passives: [
         { attr: 'senses', dc: 8, text: 'The hand on the counter is small. The hand that took the last coin, when you came in, was not. Same glove.', effects: [{ learn: 'broker_two_hands' }, { lead: 'l_broker_two' }] },
@@ -186,7 +186,7 @@ export const d_mk_broker: DialogueDef = {
       ],
     },
     board: { text: '"Couriers, mostly. A case, a letter, a box. Something off a block. The dangerous ones go on when the dangerous people are in town." The hand turns over, once. "Read it yourself. I\'m only the hatch."', effects: [{ learn: 'broker_board_heard' }], options: [bye] },
-    who: { text: '"A hatch and a box." The voice does not change. "People bring the board work and I bring the board people. The hood is because the city keeps faces and I\'d rather it didn\'t keep mine." A pause that is not the box\'s. "Either of them."', interject: [{ companion: ASH, text: '"Rather it didn\'t keep mine," Ash repeats, on the way out, and touches the grey scarf at his collar. "That one would do well in Openfield, friend."' }], effects: [{ learn: 'broker_either' }], options: [bye] },
+    who: { text: '"A hatch and a box." The voice does not change. "People bring the board work and I bring the board people. I stand back here because the city keeps faces and I\'d rather it didn\'t keep mine." A pause that is not the box\'s. "Either of them."', interject: [{ companion: ASH, text: '"Rather it didn\'t keep mine," Ash repeats, on the way out, and touches the grey scarf at his collar. "That one would do well in Openfield, friend."' }], effects: [{ learn: 'broker_either' }], options: [bye] },
     pay: {
       text: 'The hand turns over.',
       options: [
@@ -201,7 +201,7 @@ export const d_mk_broker: DialogueDef = {
     },
     paid: { text: 'Coin on the counter, counted by a hand you did not see move. "Half pays half." The board has something else on it by the time you turn round.', options: [bye] },
     paid_letter: { text: '"He refused it." It is not a question. "He always refuses. The point is that he knows who asked." Twenty on the counter. "That\'s the job."', options: [bye] },
-    tap_ok: { text: 'The hand goes still in a different way. "The lamp wire." The box says it flat; the hood says it some other way. "Sixty. And you cut nothing, and you tell the boy nothing, and the kiosk goes on being a toy." Sixty on the counter before you have said yes.', options: [{ id: 'tap.yes', text: '(Take it.)', effects: [{ give: 'tolls', count: 60 }, { set: 'mk_kiosk_outcome', value: 'sold' }, { xp: 60 }, { learn: 'broker_has_tap' }], exit: true }, { text: 'Not for sale after all.', exit: true }] },
+    tap_ok: { text: 'The hand goes still in a different way. "The lamp wire." The box says it flat; the hand says it some other way. "Sixty. And you cut nothing, and you tell the boy nothing, and the kiosk goes on being a toy." Sixty on the counter before you have said yes.', options: [{ id: 'tap.yes', text: '(Take it.)', effects: [{ give: 'tolls', count: 60 }, { set: 'mk_kiosk_outcome', value: 'sold' }, { xp: 60 }, { learn: 'broker_has_tap' }], exit: true }, { text: 'Not for sale after all.', exit: true }] },
     tap_no: { text: '"A toy that talks." The hand does not move. "I don\'t buy toys."', options: [bye] },
   },
 };
@@ -240,7 +240,7 @@ export const d_gig_letter_read: DialogueDef = {
 
 export const d_mk_wen: DialogueDef = {
   id: 'd_mk_wen', owner: 'npc_mk_02', start: [{ node: 'intro' }],
-  nodes: { intro: { text: '"Bowl\'s two. Sit." A small old woman with soup down her apron and the eyes of the best-informed queue in Meridian. "Everyone eats here. Everyone talks. I hear it all and sell none of it, which is the secret of the noodles."', again: '"Two," Auntie Wen says, and has the ladle in before you nod.', options: [{ text: 'A bowl.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'wen.talk', text: 'What\'s everyone saying?', next: 'talk', once: true }, bye] }, talk: { text: '"That the Crown\'s dressing for its Masque. That the Sink\'s pumps will be turned to the Precinct the first week of spring, as per. That a girl in Bridgeward talks in a radio\'s voice and is right. That the Broker\'s hatch has two hands." She ladles. "That\'s today. Tomorrow\'s two Tolls."', effects: [{ learn: 'wen_news' }, { learn: 'saints_heard' }, { lead: 'l_broker_two' }], options: [bye] } },
+  nodes: { intro: { text: '"Bowl\'s two. Sit." A small old woman with soup down her front and the eyes of the best-informed queue in Meridian. "Everyone eats here. Everyone talks. I hear it all and sell none of it, which is the secret of the noodles."', again: '"Two," Auntie Wen says, and has the ladle in before you nod.', options: [{ text: 'A bowl.', effects: [{ event: 'barter' }], exit: true, repeat: true }, { id: 'wen.talk', text: 'What\'s everyone saying?', next: 'talk', once: true }, bye] }, talk: { text: '"That the Crown\'s dressing for its Masque. That the Sink\'s pumps will be turned to the Precinct the first week of spring, as per. That a girl in Bridgeward talks in a radio\'s voice and is right. That the Broker\'s hatch has two hands." She ladles. "That\'s today. Tomorrow\'s two Tolls."', effects: [{ learn: 'wen_news' }, { learn: 'saints_heard' }, { lead: 'l_broker_two' }], options: [bye] } },
 };
 
 export const d_mk_kuhn: DialogueDef = {

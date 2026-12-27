@@ -81,7 +81,7 @@ export const LOWE_CAR_NODES: Record<string, NodeDef> = {
 export const REYES_CAR_START = { if: ALL(HOME_OPEN, RIDE_COLUMN, LOWE_DEAD, NOT({ dead: REYES })), node: 'a3_car' };
 export const REYES_CAR_NODES: Record<string, NodeDef> = {
   a3_car: {
-    text: '"Designate." Sergeant Reyes is in a captain\'s coat that is still being taken in at the shoulders, at the gate where she has always stood. "Captain Lowe\'s car for Reserve 9 is in the gate road. Mine, now. It goes when you\'re in it." She looks at the line, not at you. "He\'d have said he\'d rather carry you than meet you. I\'d rather that too."',
+    text: '"Designate." Sergeant Reyes is in a captain\'s vest that is still being taken in at the shoulders, at the gate where she has always stood. "Captain Lowe\'s car for Reserve 9 is in the gate road. Mine, now. It goes when you\'re in it." She looks at the line, not at you. "He\'d have said he\'d rather carry you than meet you. I\'d rather that too."',
     again: '"The car\'s in the gate road. It goes when you\'re in it."',
     options: [
       { id: 'reyes.a3.car', text: 'Take me home, Sergeant.', effects: [OPEN('d_a3_column', 'Sergeant Paloma Reyes')], exit: true },

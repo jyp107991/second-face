@@ -378,8 +378,8 @@ namespace SecondFace.Tests
         /// <summary>
         /// Seated, a person's arms stay out of their body as a standing person's do (BootTests.ArmsStayOutOfTheBody: at most
         /// 1.2 cm in, by the arm clearance's own reading of the drawn body): the walker as the game makes them (Walker.Create,
-        /// on the navigation mesh) on two of the cast's bodies, sat down by Walker.Sit in each of the base layer's sits (the
-        /// controller's states tagged "sit": a chair, a stool, the ground) and held there; seated, the walker's foot plant and arm
+        /// on the navigation mesh, with the seats' turns the game gives them at its start) on two of the cast's bodies, sat down by
+        /// Walker.Sit as the game sits them (Walkabout: a woman in the chair's sit, a man in the stool's, both on the ground) and held there; seated, the walker's foot plant and arm
         /// clearance are off (the hands rest on the lap), so this reads the sits as they play.
         /// </summary>
         [UnityTest, Timeout(600000)]
@@ -392,6 +392,11 @@ namespace SecondFace.Tests
             RocketboxCatalog cat = null; RuntimeAnimatorController controller = null;
 #endif
             if (cat == null || controller == null) { Assert.Ignore("the cast's catalogue or the locomotion controller are not built"); yield break; }
+            SecondFace.Game.Fighting.CombatSet turns = null;
+#if UNITY_EDITOR
+            turns = AssetDatabase.LoadAssetAtPath<SecondFace.Game.Fighting.CombatSet>("Assets/SecondFace/Combat/CombatSet.asset");
+#endif
+            Assert.That(turns != null, Is.True, "the fight's set, which holds the seats' turns");
             var sits = new List<string>();
 #if UNITY_EDITOR
             foreach (var c in controller.layers[0].stateMachine.states) if (c.state.tag == "sit") sits.Add(c.state.name);
@@ -420,11 +425,14 @@ namespace SecondFace.Tests
                     var walker = SecondFace.Game.Play.Walker.Create(prefab, controller, hit.position, 0f, p?.Male ?? id.Contains("Male"));
                     Made(walker.gameObject);
                     RbDress.Apply(walker.gameObject, SecondFace.Core.Npc.RbPeople.DyesFor(p, "walker_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                    // (Bootstrap gives the game's people the table. Without it, to 2026-12-27, this test read the arms on thighs that stood up to 57° from where the game has them)
+                    var turn = walker.Animator.GetComponent<SeatTurn>(); Assert.That(turn, Is.Not.Null, $"{id}: the walker's body turns its sits"); turn.Set = turns;
                     var clear = walker.Animator.GetComponent<ArmClearance>();
                     yield return Seconds(0.5f);
                     Assert.That(clear != null && clear.Ready, Is.True, $"{id}: the arm clearance reads the body");
                     foreach (var sit in sits)
                     {
+                        if (sit == (Pace.Female(walker.Animator) ? "sit_stool" : "sit")) continue;
                         walker.Sit(sit, walker.transform.position, 0f);
                         yield return Seconds(1.2f);
                         var deepest = 0f; var where = "";

@@ -219,7 +219,7 @@ const LINE_DOOR: Part[] = [
 ];
 const LINE_LEAD: Part[] = LEAD_P(
   'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Captain Lowe a pace in front of them with no cap on and the order folded in his breast pocket.',
-  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Sergeant Reyes a pace in front of them in a captain\'s coat that still does not fit her, Lowe\'s cap folded into the belt.',
+  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Sergeant Reyes a pace in front of them in a captain\'s vest that still does not fit her, Lowe\'s cap folded into the belt.',
   'At the top of the apron, at the yellow line, the column waits in its grey: three wardens with their rifles slung, and Warden Kress a pace in front of them, who has never in thirty years been the one in front.',
 );
 const LINE_LINNET: Part[] = [{ if: LINNET_COLUMN, t: 'Cadet Ferrow stands at the end of the line, very straight, and does not look at Maud, and Maud does not look at her.' }, { t: '' }];
@@ -909,7 +909,7 @@ const NODES: Record<string, NodeDef> = {
         { t: 'You sign. Orme takes the folder back from you and blots the line, and tears the guild\'s copy off along its perforation, and gives the captain the Precinct\'s.' },
       ],
       [
-        { if: HALE_WALKS, t: 'Brannick Hale walks them. He comes down the lane from the horses with his hat on and stands at the yellow line and does not look at Maud, and when the column has brought them out he walks at the head of them up the guild\'s road, as he has walked people up it before; it was his job, and nobody has told him it isn\'t.' },
+        { if: HALE_WALKS, t: 'Brannick Hale walks them. He comes down the lane from the horses with his gloves in his belt and stands at the yellow line and does not look at Maud, and when the column has brought them out he walks at the head of them up the guild\'s road, as he has walked people up it before; it was his job, and nobody has told him it isn\'t.' },
         { if: F('a3_hounds_in'), t: 'The handlers walk them, one at the front and one at the back, with the grey things on their short leads pacing beside the line so that nobody walks off. Nobody walks off.' },
         { t: 'There is nobody at Knock to walk them, so the guild\'s coach takes the first twelve and Orme writes to Ninebridge for the rest, and the rest wait at the stand under the column\'s guard for four days, sitting on the ground in their issued grey, and Knock brings them water, because it is the only thing Knock knows how to do.' },
       ],

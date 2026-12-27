@@ -65,7 +65,7 @@ namespace SecondFace.Game.UI
             "rads" => s.Value > 0 ? "+" + N(s.Value) : N(s.Value),
             "stealth" => "−" + N(s.Value),
             "effect" => s.Value > 0 ? $"{s.Kind} · {Strings.Get("stat.min", N(s.Value))}" : s.Kind,
-            "mend" => "✓",
+            "mend" => Strings.Get("stat.yes"),   // (a tick stood here, which no typeface of ours has)
             "weight" => Strings.Get("stat.kg", N(s.Value)),
             "range" => Strings.Get("you.metres", N(s.Value)),
             "value" => Tolls((int)Math.Round(s.Value)),

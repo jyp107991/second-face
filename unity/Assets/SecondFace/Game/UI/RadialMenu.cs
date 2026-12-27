@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -94,18 +95,22 @@ namespace SecondFace.Game.UI
                 if (v.Label != null) label.text = v.Label;
                 else Strings.Bind(label, "verb." + v.Id);
                 b.Add(label);
-                var id = v.Id;
+                var id = v.Id; Label price = null; var sized = false;
                 b.RegisterCallback<FocusInEvent>(_ => Focused?.Invoke(id));
                 b.RegisterCallback<PointerEnterEvent>(_ => Focused?.Invoke(id));
                 if (!string.IsNullOrEmpty(v.Note))
                 {
                     var note = new Label(v.Note) { name = "note-" + v.Id, pickingMode = PickingMode.Ignore };
                     note.AddToClassList("sf-radial__verb-note");
-                    b.Add(note);
+                    b.Add(note); price = note;
                 }
                 // (what the words leave of the button is the icon's: a name of two lines or the larger text takes from it, and one with
                 // no room for a mark to be read goes without)
-                label.RegisterCallback<GeometryChangedEvent>(_ => Fit(b, icon, label));
+                label.RegisterCallback<GeometryChangedEvent>(_ =>
+                {
+                    if (!sized) { var to = SizeFor(label, price); if (to > 0f) { sized = true; if (to < label.resolvedStyle.fontSize) label.style.fontSize = to; } }
+                    Fit(b, icon, label);
+                });
                 _ring.Add(b);
                 _buttons[v.Id] = b;
             }
@@ -122,6 +127,49 @@ namespace SecondFace.Game.UI
                 hub.style.top = Out - hub.resolvedStyle.height * 0.5f;
             });
             return root;
+        }
+
+        /// <summary>The smallest a name is written, and the room a line of it has across the button.</summary>
+        public const float LeastText = 16f, Across = 112f;
+
+        /// <summary>
+        /// The size a verb's name is written in: its own, or the largest below it at which no word is broken and every line stands
+        /// inside the round button with the price under it (at the largest text a word was cut in two and another stood out of its button).
+        /// Zero while the text cannot be measured yet.
+        /// </summary>
+        private static float SizeFor(Label label, Label price)
+        {
+            var own = label.resolvedStyle.fontSize;
+            if (!(own > 0f) || string.IsNullOrEmpty(label.text)) return 0f;
+            Vector2 Of(Label l, string text) => l.MeasureTextSize(text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined);
+            var words = label.text.Split(' ').Select(w => Of(label, w).x / own).ToArray();
+            var one = Of(label, "x"); var pair = Of(label, "x x").x; var space = (pair - 2f * one.x) / own; var line = one.y / own;
+            if (!(line > 0f) || !(words.Max() > 0f)) return 0f;
+            var under = price == null ? 0f : Of(price, price.text).y;
+            for (var size = own; size > LeastText; size -= 1f) if (Stands(words, space, line, size, under)) return size;
+            return Mathf.Min(own, LeastText);
+        }
+
+        /// <summary>Do these words (their widths, the space's and the line's height for a text of size one) stand in the round button at a size, over a price so high?</summary>
+        public static bool Stands(IReadOnlyList<float> words, float space, float line, float size, float under)
+        {
+            var lines = new List<float>();
+            foreach (var w in words)
+            {
+                if (w * size > Across) return false;
+                if (lines.Count > 0 && (lines[^1] + space + w) * size <= Across) lines[^1] += space + w; else lines.Add(w);
+            }
+            var high = lines.Count * line * size + under; const float r = Button * 0.5f;
+            if (high > Button - 4f) return false;
+            var y = -high * 0.5f;
+            foreach (var w in lines)
+            {
+                // (from the capitals' top to the foot of the letters)
+                var far = Mathf.Max(Mathf.Abs(y + 0.3f * size), Mathf.Abs(y + 1.02f * size));
+                if (far >= r || w * size * 0.5f > Mathf.Sqrt(r * r - far * far) + 2f) return false;
+                y += line * size;
+            }
+            return true;
         }
 
         private static void Fit(VisualElement button, VisualElement icon, VisualElement label)

@@ -32,7 +32,7 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
-        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck" };
+        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck", "recliner", "bike", "crane_arm", "pumps" };
         /// <summary>Those a place has all of one paint.</summary>
         private static readonly HashSet<string> Alike = new() { "lamp_post", "fence_post", "fence_wire", "locker", "pipe_straight", "railing" };
 
@@ -134,6 +134,105 @@ namespace SecondFace.Core.World
                 }, 1.05f, W * 1.35f, Skin.Burlap, (u, v) => (int)(u * 6.99f) is 1 or 5 ? c : b);
                 Lump(L / 2 - 0.24f, H + 0.05f, R(-0.04f, 0.04f), 0.14f, 0.07f, 0.24f, R(-8, 8), Skin.Canvas, C(0xc4b89c), 8, 3);
                 Under(0, 0, L, W, 0.6f); Solid(0, H * 0.55f, 0, L * 0.96f, H * 1.05f, W * 0.94f);
+            }
+
+            /// <summary>A reclining chair of a clinic along x, the head at +x: a steel foot and column, a padded seat, back and leg rest
+            /// in old vinyl, taped where it split, a head rest, arms, its cables off to one side.</summary>
+            private void Recliner()
+            {
+                var vinyl = Pick(C(0x6f8a80), C(0x8a9a90), C(0x7f7464)); var pad = Shade(vinyl, 0.84f); var frame = Shade(Iron, R(1f, 1.2f)); var tape = Shade(Pale, 0.85f);
+                Box(0.02f, 0.03f, 0, 1f, 0.06f, 0.56f, Skin.Steel, frame); Cyl(0.02f, 0.05f, 0, 0.13f, 0.32f, 10, Skin.Steel, Shade(Iron, 0.85f)); Box(0.04f, 0.385f, 0, 0.72f, 0.05f, 0.4f, Skin.Steel, frame);
+                Box(0.03f, 0.47f, 0, 0.6f, 0.13f, 0.56f, Skin.Canvas, vinyl, 0.95f, bottom: true); Box(-0.08f, 0.537f, 0.02f, 0.05f, 0.008f, 0.5f, Skin.Plain, tape);
+                Push(-0.6f, 0.37f, 0, Turn.Roll(17)); Box(0, 0, 0, 0.68f, 0.1f, 0.48f, Skin.Canvas, Shade(vinyl, 0.95f), 0.95f, bottom: true); Box(-0.36f, 0.05f, 0, 0.05f, 0.16f, 0.46f, Skin.Steel, frame); Pop();
+                Push(0.59f, 0.76f, 0, Turn.Roll(46));
+                Box(0, 0, 0, 0.78f, 0.11f, 0.54f, Skin.Canvas, vinyl, 0.95f); Box(-0.02f, -0.07f, 0, 0.7f, 0.03f, 0.42f, Skin.Steel, frame, 1, false, true); Box(0.14f, 0.057f, -0.06f, 0.05f, 0.008f, 0.4f, Skin.Plain, tape);
+                Box(0.45f, 0.04f, 0, 0.2f, 0.12f, 0.28f, Skin.Canvas, pad, 0.9f, bottom: true); Pop();
+                foreach (var s in new[] { -1, 1 }) { Box(0.14f, 0.52f, s * 0.32f, 0.05f, 0.26f, 0.035f, Skin.Steel, frame); Box(0.06f, 0.665f, s * 0.33f, 0.52f, 0.05f, 0.09f, Skin.Canvas, pad, 0.9f, bottom: true); }
+                Tube(new[] { (0.3f, 0.34f, 0.18f), (0.36f, 0.12f, 0.34f), (0.42f, 0.02f, 0.46f), (0.56f, 0.02f, 0.49f) }, 0.014f, 5, Skin.Plain, Dark);
+                Under(0, 0, 1.7f, 0.66f, 0.6f); Solid(0, 0.36f, 0, 1.86f, 0.7f, 0.76f); Solid(0.68f, 0.82f, 0, 0.68f, 0.7f, 0.6f);
+            }
+
+            /// <summary>A rider's motorbike on its stand, along x, the front at +x: fat tyres, a bare engine, a fuel can chained on each
+            /// side, a bedroll behind the seat; some with a rifle's scabbard.</summary>
+            private void Bike()
+            {
+                var paint = Shade(Pick(C(0x8a4a30), C(0x4f6070), C(0x6a6a4c)), R(0.85f, 1.05f)); var metal = C(0x6f7072); var leather = C(0x4a3a2c); var gun = Half();
+                Push(0, 0.012f, 0, Turn.Pitch(-6));
+                foreach (var x in new[] { -0.7f, 0.7f })
+                {
+                    Tyre(x, 0.335f, 0, Turn.Pitch(90));
+                    Push(x, 0.335f, 0, Turn.Pitch(90)); Cyl(0, -0.02f, 0, 0.2f, 0.04f, 10, Skin.Steel, Shade(metal, 0.8f)); Cyl(0, -0.09f, 0, 0.05f, 0.18f, 6, Skin.Steel, Iron); Pop();
+                }
+                // the frame, the engine in it, its pipe
+                Tube(new[] { (0.46f, 0.9f, 0f), (0.26f, 0.3f, 0f), (-0.24f, 0.28f, 0f), (-0.32f, 0.72f, 0f), (0.46f, 0.88f, 0f) }, 0.024f, 5, Skin.Steel, Dark);
+                Box(0.02f, 0.4f, 0, 0.42f, 0.26f, 0.28f, Skin.Steel, metal, 0.9f); Push(0.1f, 0.6f, 0, Turn.Roll(-12)); Box(0, 0, 0, 0.17f, 0.22f, 0.2f, Skin.Steel, Shade(metal, 0.85f)); Pop();
+                foreach (var s in new[] { -1, 1 })
+                {
+                    Pole(-0.24f, 0.34f, s * 0.12f, -0.7f, 0.335f, s * 0.12f, 0.022f, Skin.Steel, Dark); Pole(-0.66f, 0.36f, s * 0.13f, -0.42f, 0.76f, s * 0.11f, 0.024f, Skin.Steel, Iron);
+                    Pole(0.7f, 0.335f, s * 0.12f, 0.47f, 1f, s * 0.09f, 0.024f, Skin.Steel, metal);
+                    Tube(new[] { (0.46f, 1f, s * 0.04f), (0.46f, 1.06f, s * 0.18f), (0.36f, 1.04f, s * 0.36f) }, 0.015f, 4, Skin.Steel, Dark); Pole(0.4f, 1.05f, s * 0.27f, 0.36f, 1.04f, s * 0.37f, 0.022f, Skin.Plain, Dark);
+                    // a can of fuel, chained
+                    Push(-0.56f, 0.6f, s * 0.24f); Box(0, 0, 0, 0.32f, 0.36f, 0.14f, Skin.Paint, Shade(Pick(C(0xa03a2a), C(0x4f5f3a)), 0.9f), 0.94f); Pop();
+                    Tube(new[] { (-0.73f, 0.66f, s * 0.29f), (-0.56f, 0.6f, s * 0.325f), (-0.38f, 0.66f, s * 0.29f) }, 0.009f, 3, Skin.Steel, Shade(metal, 1.15f));
+                }
+                Tube(new[] { (0.14f, 0.56f, 0.12f), (0.26f, 0.4f, 0.19f), (0f, 0.25f, 0.2f), (-0.42f, 0.27f, 0.21f) }, 0.032f, 5, Skin.Rust, C(0x8a7a6a));
+                // the tank with a half-moon on each side, the seat, a lamp, a guard over the front wheel
+                Lump(0.17f, 0.85f, 0, 0.27f, 0.13f, 0.16f, 0, Skin.Paint, paint, 10, 5, 0.02f);
+                foreach (var s in new[] { -1, 1 })
+                {
+                    Push(0.17f, 0.85f, s * 0.152f, Turn.Pitch(s * 90)); Cyl(0, 0, 0, 0.065f, 0.014f, 12, Skin.Plain, Pale); Cyl(0.028f, 0, 0, 0.054f, 0.018f, 12, Skin.Paint, paint); Pop();
+                }
+                Box(-0.32f, 0.82f, 0, 0.58f, 0.09f, 0.24f, Skin.Canvas, leather, 0.88f, bottom: true); Push(0.56f, 0.92f, 0, Turn.Roll(-90)); Lathe(0, 0, 0, new[] { (0.05f, 0f), (0.09f, 0.07f), (0.092f, 0.1f) }, 10, Skin.Steel, Dark, true, 0.01f, Pale); Pop();
+                Push(0.7f, 0.7f, 0, Turn.Roll(-4)); Box(0, 0, 0, 0.42f, 0.02f, 0.17f, Skin.Paint, Shade(paint, 0.85f), 1, false, true); Pop();
+                // a bedroll strapped across behind
+                Push(-0.66f, 0.92f, 0, Turn.Pitch(90)); Cyl(0, -0.29f, 0, 0.095f, 0.58f, 9, Skin.Burlap, Cloth()); foreach (var q in new[] { -0.16f, 0.16f }) Cyl(0, q - 0.015f, 0, 0.1f, 0.03f, 9, Skin.Canvas, leather, false); Pop();
+                if (gun)
+                {
+                    Push(0.2f, 0.62f, 0.25f, Turn.Roll(24)); Box(0, 0, 0, 0.74f, 0.11f, 0.05f, Skin.Canvas, leather, 0.9f, bottom: true); Box(0.45f, 0.01f, 0, 0.2f, 0.09f, 0.035f, Skin.Planks, C(0x6a4a30), 0.85f, bottom: true); Pop();
+                }
+                Pop();
+                // the stand's leg is on the side it leans to; what it has dripped, what the tyres brought
+                Pole(-0.08f, 0.3f, -0.12f, -0.12f, 0.01f, -0.36f, 0.016f, Skin.Steel, Iron); Box(-0.12f, 0.012f, -0.37f, 0.09f, 0.016f, 0.06f, Skin.Steel, Iron);
+                Blot(Mark.Oil, 0.05f, -0.05f, 0.6f, 0.45f, C(0x1e1812), 0.55f); Under(0, 0, 1.9f, 0.5f, 0.6f);
+                Solid(0, 0.5f, -0.05f, 2.02f, 0.96f, 0.72f, 0, true); Solid(0.4f, 0.95f, -0.1f, 0.36f, 0.3f, 0.8f, 0, false);
+            }
+
+            /// <summary>The arm of a crane that was bigger, half raised along x on a frame of rail: the foot of its lattice at −x, held up by
+            /// two legs under its middle, a rope from its head to a stake, a lamp hung at its foot, a block of concrete to hold it.</summary>
+            private void CraneArm()
+            {
+                var paint = Shade(Pick(C(0xc8952c), C(0xb0642c)), R(0.85f, 1f)); var rail = C(0x7a5c48); const float Slope = 32f, Long = 3.5f, Half0 = 0.19f, Half1 = 0.1f;
+                foreach (var s in new[] { -1, 1 }) Box(-0.1f, 0.17f, s * 0.55f, 3.5f, 0.13f, 0.09f, Skin.Rust, rail);
+                foreach (var x in new[] { -1.65f, -0.75f, 0.15f, 1.05f }) Box(x, 0.055f, 0, 0.2f, 0.11f, 1.4f, Skin.Timber, Shade(Wood(), 0.75f));
+                // what it turns on, and what holds it down
+                foreach (var s in new[] { -1, 1 }) Box(-1.4f, 0.6f, s * 0.3f, 0.3f, 0.74f, 0.07f, Skin.Rust, rail, 0.7f);
+                Push(-1.4f, 0.86f, 0, Turn.Pitch(90)); Cyl(0, -0.37f, 0, 0.055f, 0.74f, 8, Skin.Steel, Iron); Pop(); Box(-1.72f, 0.42f, 0, 0.34f, 0.5f, 0.8f, Skin.Concrete, Shade(C(0xaaa598), 0.95f), 0.94f);
+                // the arm: four chords that draw together, laced one way on each side
+                Push(-1.4f, 0.86f, 0, Turn.Roll(Slope));
+                float At(float x) => Half0 + (Half1 - Half0) * x / Long;
+                foreach (var a in new[] { -1, 1 }) foreach (var b in new[] { -1, 1 }) Pole(0, a * Half0, b * Half0, Long, a * Half1, b * Half1, 0.03f, Skin.Paint, paint, 4);
+                const int Bays = 9;
+                for (var k = 0; k < Bays; k++)
+                {
+                    float x0 = Long * k / Bays, x1 = Long * (k + 1) / Bays; var up = k % 2 == 0 ? 1 : -1;
+                    foreach (var s in new[] { -1, 1 })
+                    {
+                        Pole(x0, -up * At(x0), s * At(x0), x1, up * At(x1), s * At(x1), 0.013f, Skin.Paint, Shade(paint, 0.85f), 3);
+                        Pole(x0, s * At(x0), -up * At(x0), x1, s * At(x1), up * At(x1), 0.013f, Skin.Paint, Shade(paint, 0.85f), 3);
+                    }
+                }
+                Push(Long, 0, 0, Turn.Pitch(90)); Cyl(0, -0.05f, 0, 0.14f, 0.1f, 12, Skin.Steel, Iron); Pop();
+                Pop();
+                float c = (float)Math.Cos(Slope * Math.PI / 180), n = (float)Math.Sin(Slope * Math.PI / 180), hx = -1.4f + Long * c, hy = 0.86f + Long * n, mx = -1.4f + 1.9f * c, my = 0.86f + 1.9f * n - 0.2f;
+                // the legs under its middle, each of its own length of timber, a tie between them
+                foreach (var s in new[] { -1, 1 }) Pole(mx + 0.05f, 0.24f, s * 0.55f, mx, my, s * 0.1f, 0.05f, Skin.Timber, Wood(), 5);
+                Pole(mx + 0.04f, 0.62f, -0.44f, mx + 0.04f, 0.62f, 0.44f, 0.03f, Skin.Timber, Wood(), 4);
+                // the rope, slack, to its stake; the hook that hangs from the head; the lamp
+                Tube(new[] { (hx, hy + 0.13f, 0f), (hx + 0.12f, hy * 0.5f, 0.3f), (hx + 0.16f, 0.06f, 0.62f) }, 0.014f, 4, Skin.Burlap, Pale); Box(hx + 0.16f, 0.1f, 0.64f, 0.06f, 0.24f, 0.06f, Skin.Planks, Wood());
+                Pole(hx + 0.08f, hy, 0, hx + 0.08f, 1.75f, 0, 0.012f, Skin.Steel, Iron, 3); Box(hx + 0.08f, 1.68f, 0, 0.1f, 0.16f, 0.07f, Skin.Paint, C(0xa03028));
+                Box(-1.4f, 1.2f, 0.34f, 0.025f, 0.5f, 0.025f, Skin.Steel, Iron); Glow(-1.4f, 1.5f, 0.34f, 0.1f, Lights[1], 2f); Lamp(-1.3f, 0.34f, 3.4f, Lights[1], 0.8f, 1.6f);
+                Blot(Mark.Oil, -1.2f, 0.1f, 0.9f, 0.8f, C(0x1c1815), 0.55f); Under(-0.1f, 0, 3.4f, 1.2f, 0.6f);
+                Solid(-1.35f, 0.65f, 0, 1.1f, 1.3f, 1.2f, 0, true); Solid(0.2f, 0.75f, 0, 2.1f, 1.5f, 1.2f, 0, true); Solid(1.62f, 0.7f, 0.42f, 0.34f, 1.4f, 0.66f, 0, true); Solid(1f, 2.1f, 0, 1.8f, 1.1f, 0.4f, 0, false);
             }
 
             /// <summary>Somebody's bed on the ground, or a pitch to sit at, along x: a woven mat, a blanket on it in its bands, one corner thrown

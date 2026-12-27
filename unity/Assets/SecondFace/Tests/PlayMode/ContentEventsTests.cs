@@ -373,6 +373,56 @@ namespace SecondFace.Tests
         }
 
         /// <summary>Whoever crosses the square goes round two people who are talking, not between them (V62).</summary>
+        /// <summary>A talk a place or a quest opens is a talk between two people: whoever speaks first stops, the two turn to each other, one who is said
+        /// to come up does, the player walks on no further, and after it their day goes on (V143: at a gate it went on across nine metres).</summary>
+        [UnityTest, Timeout(1200000)]
+        public IEnumerator WhoeverAPlaceHasSpeakTurnsToThePlayer()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return BootTests.TownSettled(() => walk.Townsfolk, "the town's people");
+            yield return Quiet(walk);
+            var me = walk.Walker.transform;
+            foreach (var comes in new[] { false, true })
+            {
+                var who = Nearest(walk); Assert.That(who, Is.Not.Null, "somebody stands near");
+                // the player stands five metres or so from them, in their sight, with their back to them, about to walk on
+                var spot = Vector3.zero; var found = false;
+                for (var k = 0; k < 24 && !found; k++)
+                {
+                    var at = who.transform.position + Quaternion.Euler(0f, 15f * k, 0f) * Vector3.forward * 5.5f;
+                    found = UnityEngine.AI.NavMesh.SamplePosition(at, out var h, 0.6f, UnityEngine.AI.NavMesh.AllAreas) && !UnityEngine.AI.NavMesh.Raycast(who.transform.position, h.position, out _, UnityEngine.AI.NavMesh.AllAreas);
+                    if (found) spot = h.position;
+                }
+                if (!found) Assert.Inconclusive("no open ground round them here");
+                walk.Walker.Agent.Warp(spot);
+                var away = spot - who.transform.position; away.y = 0f; me.rotation = Quaternion.LookRotation(away, Vector3.up);
+                yield return null;
+                walk.Walker.GoTo(who.transform.position + Quaternion.Euler(0f, 80f, 0f) * away);
+                for (var i = 0; i < 5; i++) yield return null;
+                var tree = Tree("t_ev_near_" + comes, "A word with you.", "[]");
+                Registry.Dialogues[tree].Nodes["n"].Speaker = who.Def.Id; Registry.Dialogues[tree].Nodes["n"].Comes = comes;
+                var from = Flat(me.position, who.transform.position); var stood = who.transform.position;
+                var panel = walk.OpenTree(tree, "Test"); Assert.That(panel, Is.Not.Null, "it opens");
+                Assert.That(walk.SpokenTo, Is.EqualTo(who.transform), "it is them the player speaks with");
+                var set = me.position; var t0 = Time.time;
+                while (Time.time - t0 < (comes ? 12f : 3f)) yield return null;
+                var to = who.transform.position - me.position; to.y = 0f;
+                var said = $"{who.Def.Id}, {(comes ? "coming up" : "from where they stand")}: {from:0.0} m apart as it opened, {to.magnitude:0.0} after; the player {Vector3.Angle(me.forward, to):0} degrees off them and they {Vector3.Angle(who.transform.forward, -to):0} off the player; the player went {Flat(set, me.position):0.00} m on";
+                Debug.Log("[near] " + said);
+                Assert.That(Vector3.Angle(who.transform.forward, -to), Is.LessThan(20f), said);
+                Assert.That(Vector3.Angle(me.forward, to), Is.LessThan(20f), said);
+                Assert.That(Flat(set, me.position), Is.LessThan(0.6f), said);
+                if (comes) Assert.That(to.magnitude, Is.InRange(1.2f, 2.6f), said);
+                else Assert.That(Flat(stood, who.transform.position), Is.LessThan(0.6f), said);
+                panel.Finish(); panel.Choose(tree + ".go");
+                for (var i = 0; i < 20 && who.Held; i++) yield return null;
+                Assert.That(who.Held, Is.False, "their day goes on after it");
+                Assert.That(walk.SpokenTo == null, Is.True);
+            }
+        }
+
         [UnityTest, Timeout(1200000)]
         public IEnumerator NobodyWalksBetweenTwoWhoTalk()
         {

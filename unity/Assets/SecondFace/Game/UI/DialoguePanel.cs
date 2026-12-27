@@ -205,7 +205,9 @@ namespace SecondFace.Game.UI
             foreach (var note in _runner.Notes) Passive(null, Note(note));
             _runner.Notes.Clear();
             if (_view.Regard is { } r)
-                Passive(Strings.Get("dialogue.regard"), Strings.Get("dialogue.regard_stands", Mathf.RoundToInt((float)r.Trust), Mathf.RoundToInt((float)r.Affection))
+                // (of somebody just met, words: two noughts say nothing)
+                Passive(Strings.Get("dialogue.regard"), (Mathf.RoundToInt((float)r.Trust) == 0 && Mathf.RoundToInt((float)r.Affection) == 0 ? Strings.Get("dialogue.regard_none")
+                        : Strings.Get("dialogue.regard_stands", Mathf.RoundToInt((float)r.Trust), Mathf.RoundToInt((float)r.Affection)))
                     + (r.Against != 0 ? " " + Strings.Get("dialogue.regard_against") : "") + (r.For != 0 ? " " + Strings.Get("dialogue.regard_for") : ""));
             foreach (var p in _view.Passives) Passive(p.Label, p.Text);
             foreach (var ij in _view.Interjections)
