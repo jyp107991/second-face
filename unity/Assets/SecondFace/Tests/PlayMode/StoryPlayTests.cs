@@ -258,6 +258,35 @@ namespace SecondFace.Tests
         }
         private string Number => _at.Split(' ')[0].PadLeft(3, '0');
 
+        /// <summary>Whether those a picture is of can be seen in it: inside the part of the screen left free (<paramref name="free"/>, of its
+        /// width), drawn, and with nothing solid before both their head and their chest. (Two talkers stood behind a railway car and two
+        /// fighters were nowhere under their own health, and only somebody looking at the pictures saw it, 2026-12-27.)</summary>
+        private void Seen(string what, float free, bool all, params Transform[] who)
+        {
+            var cam = Walk.Stage != null ? Walk.Stage.Camera : null;
+            if (cam == null) return;
+            foreach (var t in who)
+            {
+                if (t == null) continue;
+                var skins = t.GetComponentsInChildren<SkinnedMeshRenderer>();
+                if (skins.Length == 0) continue;   // (a thing, or somebody not dressed yet)
+                var head = ConversationCamera.Head(t); var chest = Vector3.Lerp(t.position, head, 0.75f);
+                var at = cam.WorldToViewportPoint(chest);
+                string Before(Vector3 to)
+                {
+                    var from = cam.transform.position; string first = null; var near = float.MaxValue;
+                    foreach (var h in Physics.RaycastAll(from, (to - from).normalized, Vector3.Distance(from, to) - 0.25f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore))
+                        if (h.distance < near && h.collider.GetComponentInParent<Animator>() == null) { near = h.distance; first = h.collider.name; }
+                    return first;
+                }
+                string said = null;
+                if (at.z <= 0f || at.x < 0f || at.x > free || at.y < 0f || at.y > 1f) said = all ? $"at {at.x:0.00}, {at.y:0.00} of the screen" : null;
+                else if (!skins.Any(s => s.enabled && !s.forceRenderingOff && s.isVisible)) said = $"not drawn ({skins.Count(s => s.enabled)} of {skins.Length} on)";
+                else if (Before(head) is { } a && Before(chest) is { } b) said = a == b ? $"behind {a}" : $"behind {a} and {b}";
+                if (said != null) Row(false, "seen", t.name, what, said + $", the feet at {t.position.y - Walk.Stage.Ground(t.position, t.position.y):0.00} m over the land");
+            }
+        }
+
         /// <summary>Runs a part of the play to its end, or until it has taken too long or thrown: false then, and the story goes on
         /// from where it should be.</summary>
         private IEnumerator Guarded(IEnumerator part, string what, float limit = Longest)
@@ -1080,7 +1109,7 @@ namespace SecondFace.Tests
                 yield return Until(() => !panel.IsOpen || !panel.Held && panel.View != null, 40f);
                 if (!panel.IsOpen) break;
                 panel.Finish();
-                if (!shown || Walk.Telling && pages % 4 == 0) { shown = true; if (!road) yield return Shot($"{Number}_{(Walk.Telling ? "page" + pages : "talk")}"); if (!panel.IsOpen) break; }
+                if (!shown || Walk.Telling && pages % 4 == 0) { shown = true; if (!road) { yield return Shot($"{Number}_{(Walk.Telling ? "page" + pages : "talk")}"); if (!Walk.Telling && panel.IsOpen) Seen("a talk", 0.54f, true, Walk.Walker != null ? Walk.Walker.transform : null, Walk.SpokenTo); } if (!panel.IsOpen) break; }
                 var v = panel.View;
                 var open = v.Options.Where(o => !o.Locked && !(o.CheckLabel != "" && !o.CheckMet && o.Seen)).ToList();
                 if (open.Count == 0) open = v.Options.Where(o => !o.Locked).ToList();
@@ -1157,7 +1186,7 @@ namespace SecondFace.Tests
                     }
                     else if (u.Alive) { if (Now - t > 150f) { u.C.Sheet.Hp = 0; forced = true; } else u.C.Sheet.Hp = Math.Min(u.C.Sheet.Hp, 1); }
                 foreach (var id in c.Enemies) if (!them.Contains(id)) them.Add(id);
-                if (!shot && c.HudUp) { shot = true; yield return Shot($"{Number}_fight"); }
+                if (!shot && c.HudUp) { shot = true; yield return Shot($"{Number}_fight"); Seen("a fight", 1f, false, c.Battle.Units.Where(u => u.InFight).Select(c.BodyOf).ToArray()); }
                 if (turning && Now - turn > 60f) { turning = false; Row(false, "fight", string.Join(" ", them), "the player's turn ends", "not in a minute"); }
                 if (!turning && c.PlayersTurn) { turning = true; turn = Now; Walk.StartCoroutine(Turn()); }
                 yield return null;

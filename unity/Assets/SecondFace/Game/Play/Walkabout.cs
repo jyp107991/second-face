@@ -1149,6 +1149,8 @@ namespace SecondFace.Game.Play
         public const float TitleSeconds = 5f;
 
         private bool Talking => Conversation != null && Conversation.IsOpen;
+        /// <summary>Who the player is speaking with now (null: nobody, or a page nobody stands behind).</summary>
+        public Transform SpokenTo => Talking && _speaking != null ? _speaking.transform : null;
 
         private IEnumerator Titles()
         {
