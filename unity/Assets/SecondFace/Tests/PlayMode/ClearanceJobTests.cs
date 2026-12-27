@@ -32,9 +32,15 @@ namespace SecondFace.Tests
         // in 4 of the town's 4,350 pair-frames and in 52 of a fight's 3,750, and together again at the end. The bounds here were written before any count by them.
         // The first count by them, run 52159613801: nothing to be seen in a fight (0.24 degrees and 1.1 mm at most), yet 752 of its 3,750 pair-frames past the last digits' bounds, where 2 in 100
         // may be. Each twin goes on from its own last frame, so a choice one step made may be carried on by the ones after it, and that count cannot tell how many steps differ from how long one is carried on. So the
-        // rare bound is asked where it means a step: in a pass in which both twins begin every frame from the same memory; what may be seen, and that they meet again, of twins left to themselves.)
-        /// <summary>What an eye could catch (degrees, m); how many of the pairs' frames may lie past the two bounds above, and past these; how long that may last (frames).</summary>
-        private const float SeenDeg = 0.5f, SeenM = 0.002f, Rare = 0.02f, RareSeen = 0.002f; private const int Short = 6;
+        // rare bound is asked where it means a step: in a pass in which both twins begin every frame from the same memory; what may be seen, and that they meet again, of twins left to themselves.
+        // The first count by that, run 52162483372: 122 of the town's 4,350 pair-frames and 334 of a fight's 3,750 (0.07 degrees and 0.25 mm at most there), where 2 in 100 may be. So it was not memory alone:
+        // a step's own last digits do it. How often they may is nothing to be guessed at, and 2 in 100 was a guess. It is measured instead: the managed step against itself, the second twin's upper arms
+        // turned beforehand by what a float's last digits are worth here (Nudge), from the same memory every frame. If the job parts from the managed step more than twice as often as that one parts
+        // from itself, it is not rounding, and the job is wrong. Twice, since the job rounds anew in its sums as well as in what it is given. Written 2026-12-27 before any count of the nudged twins.)
+        /// <summary>What an eye could catch (degrees, m); how many of the pairs' frames may lie past these; how long that may last (frames); how many may lie past the two bounds above whatever the nudged twins do.</summary>
+        private const float SeenDeg = 0.5f, SeenM = 0.002f, RareSeen = 0.002f, Always = 0.005f; private const int Short = 6;
+        /// <summary>A millionth of a radian (degrees): six tenths of a thousandth of a millimetre at the hand, the last digit of a float six metres from the origin, where these twins stand; a 170th of <see cref="Deg"/>.</summary>
+        private const float Nudge = 5.73e-5f;
         private static readonly string[] Bodies = { "Female_Adult_01", "Business_Female_02", "Male_Adult_08", "Construction_Male_03" };
         /// <summary>A body without its skin (as the players and the base bodies are): the torso's sections' step (SectionsJob).</summary>
         private const string NoSkin = "Female_Adult_09";
@@ -223,6 +229,23 @@ namespace SecondFace.Tests
             private void LateUpdate() { if (On) foreach (var p in Pairs) { Compare(p, W, Trace); if (Levels) Level(p); } }
         }
 
+        /// <summary>The second twin's upper arms turned by <see cref="Nudge"/>, after everything that poses them and before the clearance reads them.</summary>
+        [DefaultExecutionOrder(8)]
+        private sealed class Nudger : MonoBehaviour
+        {
+            public List<Pair> Pairs; public bool On;
+            private void LateUpdate()
+            {
+                if (!On) return;
+                foreach (var p in Pairs)
+                    foreach (var hb in new[] { HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm })
+                    {
+                        var t = p.B.GetBoneTransform(hb);
+                        if (t != null) t.rotation = Quaternion.AngleAxis(Nudge, hb == HumanBodyBones.LeftUpperArm ? Vector3.forward : Vector3.right) * t.rotation;
+                    }
+            }
+        }
+
         private IEnumerator Make(List<Pair> pairs)
         {
 #if UNITY_EDITOR
@@ -398,19 +421,23 @@ namespace SecondFace.Tests
                 var host = new GameObject("clearance twins' watcher"); _made.Add(host);
                 var watch = host.AddComponent<Watcher>();
                 watch.Pairs = pairs;
+                var nudger = host.AddComponent<Nudger>(); nudger.Pairs = pairs;
+                var floor = new Dictionary<string, int>();   // (by sequence: in how many of the pairs' frames the managed step parts from itself, nudged)
                 yield return Frames(30);
                 var report = new List<string>(); var wrong = new List<string>();
-                foreach (var (control, trace) in new[] { (true, false), (false, false), (false, true) })   // (the third from the same memory every frame, and with the traces)
+                // (the last two from the same memory every frame, and with the traces: the managed step against itself nudged, then against the job)
+                foreach (var (control, trace) in new[] { (true, false), (false, false), (true, true), (false, true) })
                 {
                     foreach (var p in pairs) { p.Apart = false; p.HasPrev = false; }   // (a pass's twins counted from level)
                     foreach (var p in pairs) { p.CA.ForceManaged = true; p.CB.ForceManaged = control; p.CA.TraceStages = trace; p.CB.TraceStages = trace; }
                     foreach (var (what, seq) in new (string, System.Func<List<Pair>, IEnumerator>)[] { ("town", Town), ("fight", Fight), ("town past the skin's range", Far) })
                     {
                         var w = new Worst();
-                        watch.W = w; watch.Trace = trace; watch.Levels = trace; watch.On = true;
+                        var nudged = control && trace;
+                        watch.W = w; watch.Trace = trace; watch.Levels = trace; watch.On = true; nudger.On = nudged;
                         long skin0 = ArmClearance.JobSkinSteps, sec0 = ArmClearance.JobSectionSteps;
                         yield return seq(pairs);
-                        watch.On = false;
+                        watch.On = false; nudger.On = false;
                         foreach (var p in pairs)
                         {
                             if (p.Apart) w.EndApart++;
@@ -422,7 +449,7 @@ namespace SecondFace.Tests
                                 w.EndM = Mathf.Max(w.EndM, ((a.position - p.A.transform.position) - (b.position - p.B.transform.position)).magnitude);
                             }
                         }
-                        var label = $"{(control ? "control (both managed)" : "managed against the job")}, {(trace ? "each step from the same memory, traces on" : "each from its own memory")}, {what}";
+                        var label = $"{(nudged ? "both managed, one nudged" : control ? "control (both managed)" : "managed against the job")}, {(trace ? "each step from the same memory, traces on" : "each from its own memory")}, {what}";
                         long skinN = ArmClearance.JobSkinSteps - skin0, secN = ArmClearance.JobSectionSteps - sec0;
                         report.Add(w.Note(label) + $"; the job's steps: {skinN} on the skin, {secN} on the sections");
                         // (each way taken where it should be: near the camera whoever has a skin on it and the no-skin twin on the sections, far off everyone on the sections. w.Frames counts every
@@ -432,11 +459,13 @@ namespace SecondFace.Tests
                             wrong.Add($"{label}: the job's ways not as Step forks: {skinN} skin steps, {secN} sections steps over {w.Frames} frames of which {bare} without a skin");
                         foreach (var line in PartedLog) report.Add("  " + line);
                         PartedLog.Clear(); FirstParted.Clear();
+                        // (the yardstick: told, not judged)
+                        if (nudged) { floor[what] = w.Over + w.Told; continue; }
                         // (the same way twice is the same to the last digit, and so is the way without a choice, on the sections)
                         var exact = control || what == "town past the skin's range";
                         if ((!control && w.Fallbacks > 0) || w.EndApart > 0 || w.EndDeg > Deg || w.EndM > M
                             || (exact ? w.Deg > Deg || w.M > M || w.Flips > 0 || w.Diag > 1f || w.Trace > 1f || w.IdxDiff > 0
-                                : w.Seen > RareSeen * w.Frames || w.Longest > Short || !w.AsCalm || (trace && w.Over + w.Told > Rare * w.Frames))) wrong.Add(w.Note(label));
+                                : w.Seen > RareSeen * w.Frames || w.Longest > Short || !w.AsCalm || (trace && w.Over + w.Told > Mathf.Max(Always * w.Frames, 2f * floor[what])))) wrong.Add(w.Note(label) + (trace ? $" (the managed step nudged parts from itself in {floor[what]})" : ""));
                     }
                 }
                 Debug.Log("ClearanceJobTests: " + string.Join("\n", report));
