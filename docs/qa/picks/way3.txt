@@ -25,4 +25,7 @@ THE RECORD, ITS FIRST HALF (WayWatch1, run 52017748654; written 2026-12-26 22:54
 ITS SECOND HALF (WayWatch2, run 52017944027; 23:00Z): all 79 now, 82,950 frames of each arm. A: 2,140 jumps in 112 stances, the furthest 40.0 cm. WM: 6 jumps in 5 stances, the furthest 7.1 cm: what the text above says can still happen, where what
  is left of last frame's turn stands in the body and a new way is chosen.
 
-SENT AGAIN, 02:25Z 2026-12-27, before any number of theirs was read: WayWatch1 and 2, WayGate1, 4, 5 and 7. They had started from a Library main saved at 01:37Z, where the fifteen women of batch 4 have their old shoes (a first slim file did not reach the import: V95), or would have; stopped at 02:22Z. WayGate2, 3 and 6 hold none of the fifteen and stand.
+SENT AGAIN, 02:25Z 2026-12-27, before any number of theirs was read: WayWatch1 and 2, WayGate1, 4, 5 and 7. Stopped at 02:22Z by mistake: a build of
+garments had taken fifteen women's old shoes from a Library main had saved, and it was thought these runs had too. They had not: a test
+run imports every person again whatever Library it starts from (read afterwards in the logs of three of the stopped runs: 79 of 79,
+the fifteen among them). They did not finish, so each is run once more, whole. WayGate2, 3 and 6 were not stopped and stand.
