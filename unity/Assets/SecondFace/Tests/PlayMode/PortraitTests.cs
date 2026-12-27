@@ -103,6 +103,30 @@ namespace SecondFace.Tests
             Assert.That(last.width, Is.EqualTo(Portraits.Size));
         }
 
+        /// <summary>Somebody whose body is not there yet has no picture drawn of them, and has one once it is (a fighter's card stayed blank for
+        /// the whole fight, 2026-12-27).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator NobodyIsDrawnBeforeTheyAreDressed()
+        {
+            Bootstrap boot = null;
+            yield return KnockTests.NewGame(b => boot = b);
+            yield return Wait(2f);
+            var who = boot.Walkabout.People.StandingPeople.First(p => p.Def != null && p.GetComponentInChildren<Animator>() != null);
+            var stand = new GameObject("not dressed yet");
+            try
+            {
+                Assert.That(FacePictures.Of(stand), Is.Null, "nothing to draw yet");
+                Assert.That(stand.TryGetComponent<FacePictures>(out _), Is.False, "and nothing kept of it");
+                var body = Object.Instantiate(who.GetComponentInChildren<Animator>().gameObject, stand.transform);
+                body.transform.localPosition = Vector3.zero;
+                var rt = FacePictures.Of(stand);
+                Assert.That(rt, Is.Not.Null, "dressed: a picture");
+                for (var from = Time.frameCount; !Portraits.Ready(rt) && Time.frameCount - from < 5;) yield return null;
+                Assert.That(Portraits.Ready(rt), Is.True, "and drawn");
+            }
+            finally { Object.Destroy(stand); }
+        }
+
         /// <summary>A hand held over the brow, or a head bowed, does not lead the portrait off the face (the first hour's townspeople,
         /// 2026-12-22: the ground over their heads).</summary>
         [UnityTest, Timeout(600000)]

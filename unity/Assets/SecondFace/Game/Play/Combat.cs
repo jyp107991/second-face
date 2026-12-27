@@ -896,6 +896,7 @@ namespace SecondFace.Game.Play
                 }
                 if (asked) continue;
                 var body = _bodies.TryGetValue(u, out var b) ? b : null;
+                if (body != null && body.GetComponentInChildren<Animator>() == null) continue;   // (not dressed yet: asked again, the others meanwhile)
                 _portraits[u] = body != null ? FacePictures.Of(body.gameObject) : null;
                 asked = true;
             }

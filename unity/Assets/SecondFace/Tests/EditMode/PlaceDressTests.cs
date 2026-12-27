@@ -477,6 +477,7 @@ namespace SecondFace.Tests
             {
                 var (dress, plan, _) = Made[cell.Map]; var made = new DressKit.Made(); foreach (var t in dress.Things) if (PlaceDress.FitOf(t.Kind, t.Seed).Lamps > 0) DressKit.Make(t, made);
                 hung += dress.Things.Count(t => t.Kind.StartsWith("hung_"));
+                foreach (var t in dress.Things.Where(t => t.Kind is "weeds" or "weeds_line" or "shrub" or "vines")) wrong.Add($"{cell.Map}: {t.Kind} grows under the ground at {t.X:0.0}, {t.Z:0.0}");
                 foreach (var m in plan.Markers.Where(m => m.Kind is "npc" or "talk" or "spawn"))
                 {
                     posts++; var near = made.Pools.Select(p => (float)Math.Sqrt((p.X - m.X) * (p.X - m.X) + (p.Z - m.Z) * (p.Z - m.Z))).DefaultIfEmpty(99f).Min();

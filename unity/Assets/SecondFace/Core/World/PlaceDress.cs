@@ -677,6 +677,7 @@ namespace SecondFace.Core.World
                 if (!free) return false;
             }
             if (dry) return true;
+            if (_hangs && kind is "weeds" or "weeds_line" or "shrub" or "vines") return true;   // (nothing grows wild in a room under the ground: grass stood on a vault's planks, 2026-12-27)
             Things.Add(new DressKit.Thing { Kind = kind, Seed = look, X = x, Y = floor, Z = z, Yaw = yaw, Scale = 1, Colours = colours });
             _tris[cell] = used + f.Triangles; Triangles += f.Triangles;
             if (!roof && (!f.Flat || !over)) Turned(x, z, yaw, f.X0, f.Z0, f.X1, f.Z1, k => { if (_used[k] == 0) _used[k] = 1; return true; });

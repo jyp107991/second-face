@@ -12,9 +12,13 @@ namespace SecondFace.Game.Play
     [DisallowMultipleComponent]
     public sealed class FacePictures : MonoBehaviour
     {
+        /// <summary>Their picture, drawn in the next frame's step and kept by their body. Whoever is not dressed yet has none to draw (it was
+        /// drawn of nobody and kept so: a fighter's card stood blank in the turn order for the whole fight, 2026-12-27): as they were last
+        /// seen, or null, and asked again later.</summary>
         public static RenderTexture Of(GameObject person)
         {
             if (person == null) return null;
+            if (person.GetComponentInChildren<Animator>() == null) return Last(person);
             if (!person.TryGetComponent<FacePictures>(out var its))
             {
                 its = person.AddComponent<FacePictures>();
