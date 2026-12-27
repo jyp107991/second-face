@@ -32,3 +32,11 @@ PART 6 (run 52097175044, read 11:05Z, ten men): as part 2: 4 cells fail in eithe
 PART 3 (run 52096793291, read 11:07Z, one woman and nine men): 2 of 2 women's cells close, nothing opens in 1,910 cells an arm (failing 6 -> 4), nobody lifts both feet, nobody takes a step more. 26 of the 50 so far; parts 5, 7 and 8 are running.
 PART 5 (run 52096987424, read 11:09Z, six women and four men): 12 of 12 women's cells close, nothing opens in 1,910 cells an arm (failing 44 -> 32), nobody lifts both feet, nobody takes a step more. 38 of the 50 so far; parts 7 and 8 are running.
 PART 7 (run 52097358535, read 11:10Z, three women and seven men): 6 of 6 women's cells close, nothing opens in 1,910 cells an arm (failing 18 -> 12). 44 of the 50 so far; part 8 is running.
+PART 8 (run 52097548409, nine people, three of them women): 6 of 6 close, nothing opens.
+
+READ WHOLE 11:12Z 2026-12-27, all eight parts, 79 people, 15,089 cells an arm (failing 156 in A, 106 in P):
+ 1. HOLDS: 50 of the women's 50 cells close (40 asked); no F3w cell opens on anybody.
+ 2. HOLDS: no other cell opens (4 allowed).
+ 3. HOLDS: nobody lifts both feet at once, nobody takes a step more.
+ 4. HELD on the pictures (10:22Z, above).
+P GOES INTO BATCH 6. With the pistol and the two-handed club all 25 women now set the right foot out first; every man, and the women with the other three weapons, go first with the foot they went with before.
