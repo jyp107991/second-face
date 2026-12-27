@@ -21,31 +21,24 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
 `inputs[what]=tests|build|all`, `inputs[filter]=...` (docs/PORT.md). Push every step the hour it is made.
 
-**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 3** (2026-12-27): red, 1,365 failing cells of 71,961. Two numbers
-are in that one:
-- **In the 55,845 cells the verdict before judged: 569, where it had 961** (406 closed, 14 opened); everyday states 189, where it had 213.
-- **796 in 16,116 cells of fights the gate had never read** (cover with every weapon and coming up from it, throws with every weapon, the guard after
-  one, lowering a long gun). They were always in the game; each group has its cause and what mends it in `docs/qa/new_states.md`.
+**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 4** (2026-12-27): red, **876 failing cells of 71,961, where batch 3 had
+1,365**; everyday states 7, where it had 189. What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part
+of the batch read against its line, in `docs/qa/batch4_rules.md`. Six counts came out worse and have their rows in `motion_waivers.json`; **each has to be
+back at its old value by the second verdict after this one, or that batch does not land.** Two of the six need a mend nobody has yet: one man's upper arm
+in his vest in a throw (C1 combat:throw_more) and getting up from a fall (C1 combat:rise, V85, which goes by chance).
 
-The whole cast is measured in eight parts side by side now (`land=cast`, about an hour and a half) and a part cut off before it measured is measured
-again, never counted.
+The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**Next: batch 4** (`wip/flat-shoes`, by `docs/qa/batch4_rules.md` there): flat work shoes for the fifteen women on heels, the men's recorded punches,
-planted feet, the upright hold of the club, the long gun lowered clear of the trunk, people standing true while time stands still, and garments that hide
-what lies under them (V94, V95: `LayersHideTests` passed). On the fight states of all 79 its people and code read 678 failing cells where main has 1,176. Two keys of
-the ratchet will be worse and need a waiver by name, written in its rules before the verdict. Its data is built again for one clip (the men's one-two, its root applied: c0b7a6c3).
-To join it, each by rules written before it was run (`docs/qa/picks/` on its own branch), or else the batch after:
-- everyday contacts on clothes (cloth pick 6, `wip/pick-cloth6`; most of the 189): its pictures hold, its counts are being measured on both trees; it needs a skins build if it holds;
-- the step out of a throw (feet pick 13, `wip/pick-feet13`): being measured;
-- arms while getting up (get-up pick 5, `wip/pick-getup4`): a record first, being measured.
-Out, by their own rules: elbows of a held weapon (elbow pick 2); hands that jump in a held stance (way pick 3: 1,951 jumps to none and 33 contacts closed for 6, but three people open in one state where two may);
-the long gun's ready turned onto its actor in its first form (rifle pick 16: 40 of 40 facing cells close on the first twenty people, four others open).
-**The long gun's lowering comes first now** (V97, `docs/qa/picks/lower1.txt` on `wip/pick-lower1`): both arms jump by up to 40 degrees in a frame, which no measure reads; it holds 52 failing contacts and spoilt the last two trials. A record
-with one suspect left out at a time is being measured; then a form with its rules, then the hands (as way pick 4) and the ready again.
-Women leaving cover got no new form (feet pick 16 failed its rules): what is left there are two to seven frames as a foot lands or lifts.
-Batch 4 has to bring F2 combat:throw back to none: its waiver ends with that verdict. **Then the measure batch** (`wip/measure-steps`): three limits put
-right by published practice (the owner, 2026-12-26: "apply best practice"; `docs/qa/motion_calibration.md` §15), by itself, the old count written beside
-the new. **Then** the long gun's ready turned onto its actor (rifle pick 16, `wip/pick-rifle16`: 158 cells) and what is left, listed afresh.
+**Next: the measure batch, batch 5** (`wip/batch5`, by `docs/qa/batch5_rules.md` there): three limits put right by published practice (the owner, 2026-12-26:
+"apply best practice"; `docs/qa/motion_calibration.md` §15) and N, the foot a throw leaves someone standing on keeping its heading. By itself, the old count
+written beside the new. It has to pay F4 combat:after_throw and combat:cover_up, and F3w combat:cover if it can.
+**Then the long gun's lowering** (V97; `docs/qa/picks/lower2.txt` on `wip/pick-lower2`): the gun carried down in both hands, being measured on everybody, and with it
+the hands that jump in a held stance (V75, `way4.txt`); **then** its ready turned onto its aim (158 cells; `rifle17.txt` on `wip/pick-rifle17`), sent only if the
+lowering holds. A record of where women's feet land after a throw is being made (`after1.txt` on `wip/after-throw`). The garments' new edges (V98,
+`wip/hems`) wait for the clothes' next build.
+Out by their own rules: the held club of the men's cut (H), the lowering left early (L), the wide first step out of a throw (feet pick 13), elbows of a held
+weapon (elbow pick 2), women leaving cover (feet pick 16), the long gun's ready in its first form (rifle pick 16), getting up with the arms told of the ground
+(get-up pick 6, by one fall of 160).
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
