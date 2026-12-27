@@ -31,3 +31,11 @@ RULE 4, JUDGED ON THE PICTURES OF RUN 52048562107 (2026-12-27 03:32Z, before any
 further from the chest, no wing; crouched, KB and T are alike; both hands stay on the haft in every picture looked at. No jerk: from one picture to the next KB changes at most 0.9 of a grey level more than
 T (one step, a woman leaving cover: 11.2 against 10.3), elsewhere at most 0.3.
 Seen besides, not the elbow's: in the first picture alone the rifleman's shirt sleeve shows through his jacket at the crook of the elbow (cloth through cloth, V94, being mended on wip/under).
+
+READ 2026-12-27 04:14Z, all four parts, 79 people, 38,269 cells: failing 678 -> 641, 38 closed, 1 opened.
+ 1. FAILS: of the women's C1 cells with the club 16 of 34 closed, 17 are needed. (The rifle's: 14 of 15, enough.)
+ 2. holds: one cell opened (Male_Adult_01 getting up, C1 0.52 against 0.5), no A1, no A2.
+ 3. holds: 1,231 frames faster than 1,077 degrees a second with KB, 1,357 with T; the plane moved 15 degrees and more in one frame 41 times, 1,501 with T.
+ 4. holds (above).
+ 5. not read: its two runs were stopped when rule 1 failed, since nothing they could say changes the outcome.
+KB IS OUT. The line stays where it was written, one cell short or not, and the rifle's half is not taken alone: no rule for that was written before the numbers were known.
