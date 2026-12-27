@@ -26,3 +26,8 @@ jacket, vest and shirt lie smooth on the hips where they bulged over baton and p
 for their own body is a tucked shirt where the mates' body has a jacket's thick rib modelled at the hem (V98 too). RULE 4 HOLDS. Rule 1's second half (LayersHideTests, run 52103312950) and rules 2 and 3 (EveryPersonPart3, run 52103700072) are running.
 
 RULE 1, SECOND HALF, READ (12:11Z 2026-12-27; LayersHideTests, run 52103312950 on wip/tools with the new clothes): passes, its limits as they are. RULE 1 HOLDS. Rules 2 and 3 (EveryPersonPart3, run 52103700072) are running.
+
+RULES 2 AND 3 READ (13:00Z 2026-12-27; EveryPersonPart3, run 52103700072 on wip/tools 4e07df02, its ten people whole, beside batch 5's verdict of the same ten, 8,925 cells):
+ 2. A4 of Construction_Male_03 in idle1 passes: his hand rests 0.35 to 1.41 cm from the thigh where it stood 1.59 to 6.25 (6.0 allowed); in every other state he rests in, 0.13 to 1.18. HOLDS.
+ 3. Nothing opens, of any kind; closed besides his A4 are Construction_Male_06's three everyday contacts (idle1, slope, talk: C1 0.6 to 0.7 cm, now none). 49 cells failing in this ten before, 45 now. HOLDS.
+ALL FOUR RULES HOLD: T GOES INTO BATCH 6.
