@@ -40,6 +40,28 @@ namespace SecondFace.Game.World
             return volume;
         }
 
+        /// <summary>The volume of the player's own brightness, over every other (a memory's cold grade too).</summary>
+        public const string BrightName = "Brightness";
+        /// <summary>How far a step of brightness bends the middle tones (one is raised to the power 1 / (1 + this a step)): what shows at 30 of 255 comes out
+        /// near 50 with one and near 70 with two, reckoned through the look's own tone curve; white stays white.</summary>
+        public const float BrightStep = 0.18f;
+        private static Volume _bright;
+
+        /// <summary>The picture darker or brighter than it was made, by so many steps (Core <c>Settings.Brightness</c>; 0: as made, and nothing is added). It is worked into the
+        /// grading's own table, so it costs nothing. The words and pages lie over the picture and stay as they are.</summary>
+        public static void Bright(int steps)
+        {
+            if (_bright == null)
+            {
+                if (steps == 0) return;
+                var go = new GameObject(BrightName); if (Application.isPlaying) Object.DontDestroyOnLoad(go);
+                _bright = go.AddComponent<Volume>(); _bright.isGlobal = true; _bright.priority = 100f;
+                var profile = ScriptableObject.CreateInstance<VolumeProfile>(); profile.name = BrightName; profile.Add<LiftGammaGain>(); _bright.sharedProfile = profile;
+            }
+            _bright.enabled = steps != 0;
+            if (_bright.sharedProfile.TryGet<LiftGammaGain>(out var tones)) tones.gamma.Override(new Vector4(1f, 1f, 1f, BrightStep * steps));
+        }
+
         private static int _glow = 2;
 
         /// <summary>The brightest things glow, or do not (the grade of the look, <see cref="QualityService"/>): on the volume's own copy

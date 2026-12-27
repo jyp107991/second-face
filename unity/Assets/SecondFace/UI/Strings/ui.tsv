@@ -85,6 +85,11 @@ settings.volume_ambience	The world around you
 settings.volume_effects	Steps, blows and shots
 settings.volume_off	Off
 settings.look	The look and the battery
+settings.brightness	How bright the picture is
+settings.brightness_0	Darker
+settings.brightness_1	As made
+settings.brightness_2	Brighter
+settings.brightness_3	Brightest
 settings.graphics	How much of it
 settings.graphics_auto	As the phone carries
 settings.graphics_low	Less

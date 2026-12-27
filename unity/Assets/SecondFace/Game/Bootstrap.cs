@@ -585,6 +585,7 @@ namespace SecondFace.Game
             UI?.Present(System.Array.IndexOf(Settings.TextScales, s.TextScale), s.HighContrast, s.ClearColours);
             CombatOverlay.Colours = SecondFace.Core.Combat.FightColours.Of(s.ClearColours);
             DialoguePanel.HeardWhole = s.SkipSeen;
+            Look.Bright(s.Brightness);
             if (QualityService.Instance != null && (_graphics != s.Graphics || _frames != s.Frames)) { _graphics = s.Graphics; _frames = s.Frames; QualityService.Instance.Apply(s); }
             var rig = Walkabout != null ? Walkabout.Rig : null;
             if (rig != null) { rig.TurnSpeed = s.TurnSpeed; rig.InvertTurn = s.InvertTurn; }

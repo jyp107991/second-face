@@ -56,6 +56,10 @@ namespace SecondFace.Core.Save
         [JsonProperty("graphics")] public string Graphics = "auto";
         [JsonProperty("frames")] public int Frames;
 
+        /// <summary>How bright the picture is: a step darker than it was made, as made (0), one brighter, two. For a screen in the sun, or an old one.</summary>
+        [JsonProperty("brightness")] public int Brightness;
+        public static readonly int[] Brightnesses = { -1, 0, 1, 2 };
+
         /// <summary>Enemy hit and damage modifiers by difficulty.</summary>
         public static (int HitMod, double DmgMul) DifficultyMods(string d) =>
             d == "story" ? (-15, 0.6) : d == "hard" ? (8, 1.25) : (0, 1.0);
@@ -78,6 +82,7 @@ namespace SecondFace.Core.Save
             if (Array.IndexOf(Difficulties, s.Difficulty) < 0) s.Difficulty = d.Difficulty;
             if (Array.IndexOf(World.Quality.Choices, s.Graphics) < 0) s.Graphics = d.Graphics;
             if (Array.IndexOf(World.Quality.Frames, s.Frames) < 0) s.Frames = d.Frames;
+            if (Array.IndexOf(Brightnesses, s.Brightness) < 0) s.Brightness = d.Brightness;
             return s;
         }
 

@@ -4647,6 +4647,26 @@ MonoBehaviour:
     m_Key: create.own_face
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358669
+    m_Key: settings.brightness
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358670
+    m_Key: settings.brightness_0
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358671
+    m_Key: settings.brightness_1
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358672
+    m_Key: settings.brightness_2
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358673
+    m_Key: settings.brightness_3
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

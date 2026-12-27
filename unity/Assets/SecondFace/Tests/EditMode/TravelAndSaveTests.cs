@@ -160,7 +160,8 @@ namespace SecondFace.Tests
             Assert.That(Settings.Parse(null).ToJson(), Is.EqualTo(d.ToJson()));
             Assert.That(Settings.Parse("not json").ToJson(), Is.EqualTo(d.ToJson()));
             Assert.That(Settings.Parse("[1,2]").ToJson(), Is.EqualTo(d.ToJson()));
-            var s = Settings.Parse("{\"textScale\": 1.2, \"turnSpeed\": 9, \"difficulty\": \"nightmare\", \"combatSpeed\": 1.4, \"volume\": 7, \"musicVolume\": -1, \"effectsVolume\": 0.55, \"future\": true}");
+            var s = Settings.Parse("{\"textScale\": 1.2, \"turnSpeed\": 9, \"difficulty\": \"nightmare\", \"combatSpeed\": 1.4, \"volume\": 7, \"musicVolume\": -1, \"effectsVolume\": 0.55, \"brightness\": 7, \"future\": true}");
+            Assert.That(s.Brightness, Is.EqualTo(0), "as made"); Assert.That(Settings.Parse("{\"brightness\": 2}").Brightness, Is.EqualTo(2), "a step that is offered stays");
             Assert.That(s.TextScale, Is.EqualTo(1.15f), "the nearest offered size");
             Assert.That(s.TurnSpeed, Is.EqualTo(2f), "clamped");
             Assert.That(s.Difficulty, Is.EqualTo("normal"));

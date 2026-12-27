@@ -4663,6 +4663,26 @@ MonoBehaviour:
     m_Localized: "Their own face"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358669
+    m_Localized: "How bright the picture is"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358670
+    m_Localized: "Darker"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358671
+    m_Localized: "As made"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358672
+    m_Localized: "Brighter"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358673
+    m_Localized: "Brightest"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
