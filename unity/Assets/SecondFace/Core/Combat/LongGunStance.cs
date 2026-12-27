@@ -60,6 +60,10 @@ namespace SecondFace.Core.Combat
         public static double HitFade(MotionState s, double gap) => Math.Max(s.Fade, Math.Min(HitRise(s), Math.Abs(gap) / BackToReady));
 
         private static double Smooth(double x) { x = Math.Max(0.0, Math.Min(1.0, x)); return x * x * (3.0 - 2.0 * x); }
+        /// <summary>How far a long gun has come from the aim's line to the ready's at the normalized time <paramref name="t"/> of the lowering, as its actor
+        /// brings it down (rifle_lower_cmu, 2.067 s: still on the target until 0.7 s, a sixth of the way at 0.8, half at 0.9). He lets it fall ten degrees past
+        /// the ready and catches it; ours comes to rest there, by 1.1 s.</summary>
+        public static double Fall(double t) => Smooth((t * 2.067 - 0.7) / 0.4);
         private static double Through(MotionState s, double t) => Smooth((t - s.From) / Math.Max(1e-6, s.Cut - s.From));
 
         /// <summary>The turn and the hip line's in a state at its normalized time <paramref name="t"/>: the aim's in the aim, the ready's in the

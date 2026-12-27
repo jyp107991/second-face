@@ -27,7 +27,7 @@ namespace SecondFace.Tests
         private sealed class Runner : MonoBehaviour { }
         private const float Jump = 0.03f;   // a hand that goes further than this in a sixtieth of a second, over the root, in a held stance (1.8 m/s)
 
-        [UnityTearDown] public IEnumerator TearDown() { Time.captureDeltaTime = 0f; ArmClearance.PickWay = 0; yield return null; }
+        [UnityTearDown] public IEnumerator TearDown() { Time.captureDeltaTime = 0f; ArmClearance.PickWay = 0; Fighter.PickLower = false; yield return null; }
 
         [UnityTest, Timeout(18000000)] public IEnumerator WayWatch1() => Watch(1);
         [UnityTest, Timeout(18000000)] public IEnumerator WayWatch2() => Watch(2);
@@ -64,7 +64,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(7200000)] public IEnumerator WayCostFightW() => CostFight(new[] { 1, 0, 0, 1 }, 240, 60);
         private static IEnumerator CostFight(int[] turns, int most, int settled)
         {
-            LogAssert.ignoreFailingMessages = true;
+            LogAssert.ignoreFailingMessages = true; Fighter.PickLower = true;   // (way pick 4: both arms on lower pick 2's R)
             Bootstrap boot = null;
             yield return PartyTests.Boot(b => boot = b);
             var walk = boot.Walkabout; var g = walk.Game; var town = walk.People.Town("shale");
@@ -105,7 +105,7 @@ namespace SecondFace.Tests
 
         private static IEnumerator Watch(int part)
         {
-            LogAssert.ignoreFailingMessages = true;
+            LogAssert.ignoreFailingMessages = true; Fighter.PickLower = true;   // (way pick 4)
             var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
             Assert.That(assets != null && assets.Rocketbox != null && assets.Combat != null, Is.True, "the library's people and the fight's set");
             if (Registry.Items.Count == 0)

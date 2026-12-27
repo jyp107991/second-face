@@ -61,7 +61,7 @@ namespace SecondFace.Game.People
         internal struct HeldReq
         {
             public int On, Mode, HasPole, Crouched;
-            public float W;
+            public float W, Aims;   // (Aims: how much of a long gun's aim there still is in a ready's hold, while the gun is lowered)
             public float3 Wrist, Pole, WeaponPos, GripOff, CentreScaled;
             public float4 Rot, WeaponRot, PalmInWeapon, InvFrame;
         }
@@ -327,8 +327,8 @@ namespace SecondFace.Game.People
             }
 
             /// <summary>The clear air a held arm's search asks for: <see cref="ArmClearance.AimAir"/> as far as a long gun's aim is held (its raise, aim,
-            /// shot, burst and lower: the aim hold's own weight), the moving arm's margin in every other hold.</summary>
-            private float HeldAir => CM.Lerp(S.SkinMargin + S.MoveMargin, S.AimAir, Held[2].On != 0 ? CM.Clamp01(Held[2].W) : 0f);
+            /// shot, burst and lower: the aim hold's own weight, and on the way down what is left of it), the moving arm's margin in every other hold.</summary>
+            private float HeldAir => CM.Lerp(S.SkinMargin + S.MoveMargin, S.AimAir, Held[2].On != 0 ? CM.Clamp01(Held[2].W) : Held[0].On != 0 ? CM.Clamp01(Held[0].Aims) : 0f);
 
             /// <summary>((a') item 1, ruled 2026-12-19) How far the arm stands past the clearance's margin in the body as posed now (m;
             /// <= 0 clear), read over the arm the gate's C1 reads (MotionProbe: the hand, the forearm and the upper arm's part by the

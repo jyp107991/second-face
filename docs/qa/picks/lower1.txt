@@ -1,0 +1,37 @@
+LOWER PICK 1 (V97): the arms as the long gun comes down. Written 2026-12-27, before anything was run.
+
+WHAT IS WRONG. On batch 4's own people (elbow pick 2's arm T, the 16 people whose every frame was written down) both upper arms jump while the long gun
+is lowered: the left one by up to 40 degrees and the right one by up to 22 from one frame to the next (12 of 16 people jump by 15 and more on the left),
+often down and back up again within three frames (one woman's left arm, 0.68 to 0.75 s after the order: 78, 49, 49, 48, 83 degrees from hanging). No measure of the gate reads
+it: the state "lower" is judged on clipping and sinking alone (V92). The 52 cells it fails for clipping are the same arm, in the side of the chest.
+The captured take (CMU 79_96) has none of it: its left upper arm stands 60 to 67 degrees from hanging for 0.7 s and falls once, to 14, in 0.2 s.
+
+WHERE IT CAN COME FROM. Both arms jump in the same frames, so it is not the off elbow's plane alone (elbow pick 2's kept plane, KB, has the same jumps to the
+degree). What both follow is the gun, which the aim's hold carries by a weight: the gun's angle off its line (AimHold), cut to what the off arm reaches
+(Mounted: a bisection of a reach that need not rise evenly with the weight, so that a hair's change of the pose can take the answer from all to nothing).
+
+THE RECORD (LowerOneWhy1, LowerOneWhy2: every fourth person of the cast, 20 people, batch 4's code and people; every frame of the raise, the aim and the
+lowering). One suspect left out at a time:
+  A   as it is
+  N   the aim's hold by the gun's angle alone (no Mounted)
+  X   no aim's hold on the way up and down (the arms the take's, the off hand on the gun)
+  O   the elbow on its natural plane only (no search round the line from shoulder to wrist)
+  P   the off elbow's plane eased from the take's own to the ready hold's, by the hold's weight and through the lowering (today it changes over in one frame)
+  E   the hold taken on once and let go once, over 0.15 s at the fastest, whatever Mounted says from frame to frame
+  EP  E and P together
+Nothing is judged by it. It names the cause: the arms without the suspect lose the jumps or they do not. A form goes on trial only after it, with rules
+written here before that trial is run.
+
+SEEN, 05:26Z 2026-12-27, before the record is read (rifle pick 16's pictures of batch 4 as it is, run 52057628750, a woman and a man, every tenth of a second): the gun does not come down to the ready, it goes past it. Aimed until 3.3 s, it is near the
+ ready's line at 3.4, points steeply at the ground at 3.6 and is back up at the ready at 3.8 (in both, the man's further). So beside the flicker from frame to frame there is a dip and a spring back of a fifth of a second each: the
+ recording lowers the gun until it hangs, and the ready it goes over into carries it at the chest. Whatever form is tried for the flicker is looked at for this too.
+ The recording itself (CMU 79_96, 63 keys at 30 a second; the line from the right hand to the left against the level): 16 degrees up at the start, 7 at key 12, the hands rise a fifth of the trunk's height to key 21, then the gun falls from +13 to -46
+ degrees in ten keys (21 to 31) and hangs there. The ready holds it at -34. The state ends at 0.55 of the clip, key 35: past the ready's line and into the hang, and then comes back. The rise before the fall is the actor's, and is played too.
+
+READ, 05:58Z 2026-12-27 (runs LowerOneWhy1 and 2, 20 people, every frame of the raise, the aim and the lowering). Frames in which an upper arm turns by more than 15 degrees, left and right:
+  A 79 / 35,  N 79 / 35,  X 80 / 35,  O 81 / 35,  P 76 / 35,  E 79 / 35,  EP 76 / 35.
+No suspect is the cause. All of them are in the lowering, none in the raise, and none is in the pose before the hands are put on the gun. What the lines show instead: the game takes its aim off the target in the order that lowers the gun,
+so the aim's hold is gone within the first tenth of a second and the arms are the recording's. Its hands mimed a gun: the off arm is drawn out straight (177.8 degrees) and its hand ends 4 to 11 cm short of the grip. The gun arm is held by
+nothing, so the rule that keeps free arms out of bodies has it: it is pushed out of the chest by some 15 degrees in one frame and some 5 in the next, and the gun, and the other hand on it, follow. That is V75, the hands that jump between two
+answers nearly as good; way pick 3's WM, which cures V75, takes the lowering's frames over 15 degrees from 47 / 19 to 2 / 0 on the 11 people whose traces have both. What WM leaves is the off arm out of its reach, the arm
+in the side of the chest (the gate's cells) and the dip past the ready and back. The form for those is lower pick 2 (lower2.txt).
