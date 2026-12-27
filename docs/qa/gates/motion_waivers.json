@@ -5,16 +5,8 @@
       "key": "A4",
       "before": 0,
       "after": 1,
-      "cause": "known before the verdict (docs/qa/batch4_rules.md, docs/qa/picks/cloth6.txt): Construction_Male_03 at ease, 6.25 degrees where 6.0 may be. The clothes' rule at rest (L) keeps his arm out of his vest, where it lay at 2.31",
-      "fix": "his vest at the upper arm, with the garments' next build: the arm clear of it within the limit, before the second verdict from now",
-      "since": "2026-12-27T07:25:49Z"
-    },
-    {
-      "key": "C1 combat:rise",
-      "before": 1,
-      "after": 3,
-      "cause": "getting up from a fall (docs/qa/v1.md V85): an arm goes from where the fall left it to the recorded getting up without knowing of the body or the ground, and no two falls end alike, so who fails changes from verdict to verdict (4, 1 and 3 people in the last three; none of this verdict's three failed in the one before). Nothing in this batch touches it",
-      "fix": "V85, the getting up itself: six picks tried (docs/qa/picks/getup1 to getup6), none good enough yet; a mend is needed before the second verdict from now, for chance alone will not hold it at one",
+      "cause": "Construction_Male_03 at ease (idle1): his hand hangs 6.25 cm off his thigh where 6.0 may be. The clothes' rule at rest (L) keeps his forearm out of his belt, in which it lay 1.3 cm deep before, with his hand 2.31 cm off. (Batch 4's row blamed his vest at the upper arm; the gate's own lines name the belt, 0.93 m up)",
+      "fix": "the belt 8 mm off the skin over the sides of the hips instead of 11 (docs/qa/picks/hems.txt rule 4), with the garments' next build, in batch 6",
       "since": "2026-12-27T07:25:49Z"
     },
     {
@@ -29,24 +21,8 @@
       "key": "F3w combat:cover",
       "before": 0,
       "after": 3,
-      "cause": "J, a landed foot stands a quarter of a second before it steps again: two women's first foot down into cover lands narrower than the least stance and stays so that long (Female_Adult_12 cover:melee and cover:unarmed, Female_Adult_17 cover:melee in the batch's preview)",
-      "fix": "a foot that has landed narrower than the least stance may step on at once: the first item after the measure batch (docs/qa/batch5_rules.md line 4)",
-      "since": "2026-12-27T07:25:49Z"
-    },
-    {
-      "key": "F4 combat:after_throw",
-      "before": 120,
-      "after": 156,
-      "cause": "not foretold (docs/qa/batch4_rules.md said no third key would come out worse): the guard the men's recorded one-two brings stands differently from the made one, so the two steps back into it after a bare-handed throw are longer (a foot at 2.5 m/s at its fastest where it was 0.3, the same times) and one more frame of a step's edge is counted as a standing foot's slide; these men passed on main at 2 frames in 100 or just under. The mend for a foot after a throw (N), read in this batch's preview, had held them and was taken out before the verdict",
-      "fix": "N with the measure batch, next (docs/qa/batch5_rules.md line 3): with N this batch's own people had 39 of these cells by today's limits, main has 120",
-      "since": "2026-12-27T07:25:49Z"
-    },
-    {
-      "key": "F4 combat:cover_up",
-      "before": 91,
-      "after": 141,
-      "cause": "the men's recorded one-two (this batch), whose feet step as people's do where the made one's stood: in the first frames after a foot lands and the last before it lifts the shoe still rolls at more than 10 cm/s, and today's reading counts those as a standing foot's slide (54 men's cells in cover_up:unarmed, 18 women's before and after)",
-      "fix": "the measure batch, next (docs/qa/motion_calibration.md 15, Mariani et al. 2013: a step's own edges are no slide; docs/qa/batch5_rules.md line 4)",
+      "cause": "the woman's way down into a crouch turns each foot 22 degrees on its heel just after the game sets it down; the game holds a standing foot by its ball and brings it round slowly, so the heels come in towards each other by about 2 cm while she sinks (docs/qa/picks/swivel1.txt). (Batch 4's row blamed the quarter of a second a landed foot stands, J; the record without J is narrower still)",
+      "fix": "a foot is set down the way it is about to stand (swivel pick 1, registered 2026-12-27), in batch 6",
       "since": "2026-12-27T07:25:49Z"
     }
   ],
