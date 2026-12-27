@@ -93,7 +93,7 @@ namespace SecondFace.Tests
 
         private static int Standing(List<NavMeshAgent> people) => people.Count(a => a.isOnNavMesh && Mathf.Abs(a.transform.position.y - Deck) < 0.5f);
 
-        /// <summary>The engine by itself: a mesh of these sources updated in place, as <see cref="WorldNav"/> does it. A record only.</summary>
+        /// <summary>The engine by itself: a mesh of these sources updated in place, as <see cref="WorldNav"/> did it until V152. A record only.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator TheEngineItselfWhenItsMeshIsMadeAnew()
         {
