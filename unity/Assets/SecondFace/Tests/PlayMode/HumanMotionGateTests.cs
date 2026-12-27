@@ -889,22 +889,22 @@ namespace SecondFace.Tests
             v.Unit.Watch = null; yield return Wait(3f);
         }
 
-        // ---------------------------------------------------------------- TEMP swivel pick 3 (docs/qa/picks/swivel3.txt; never to land)
-        // the whole fight, the women, over lower pick 4 and the hands' calming: KM without and KMS with a foot set down as the take's swivel leaves it; every frame of the ways into and out of cover written down
+        // ---------------------------------------------------------------- TEMP feet pick 19 (docs/qa/picks/feet19.txt; never to land)
+        // the whole fight, the women, over lower pick 5 and the hands' calming: EM without and EML with a landed foot lying as it landed on the way down into a crouch; every frame of the ways into and out of cover written down
         private static bool FightAlone; private static List<AnimatedUnitView> _throwViews;
-        private static void SwivelArm(string arm) { LowerArm(arm.StartsWith("KM") ? "KM" : "A"); Fighter.PickSwivel = arm == "KMS"; }
-        private static IEnumerator SwivelGate(HumanMotionGateTests on, int part)
+        private static void LiesArm(string arm) { LowerArm(arm.StartsWith("EM") ? "EM" : "A"); Fighter.PickLies = arm == "EML"; }
+        private static IEnumerator FeetNineteen(HumanMotionGateTests on, int part)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(Female).OrderBy(s => s).Skip((part - 1) * 9).Take(9).ToArray();
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv); float Yaw(Transform t, Transform f) { if (t == null) return 0f; var d = t.position - f.position; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
-            const string pick = "swivel3"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            const string pick = "feet19"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,lx,lz,rx,rz,root_yaw,pelvis_yaw,hip_x,hip_z,how_l,stood_l,to_lx,to_lz,how_r,stood_r,to_rx,to_rz,head_l,head_r" };
-            foreach (var arm in new[] { "KM", "KMS" })
+            foreach (var arm in new[] { "EM", "EML" })
             {
-                var measured = new int[1]; var failed = new List<string>(); SwivelArm(arm); FightAlone = true;
+                var measured = new int[1]; var failed = new List<string>(); LiesArm(arm); FightAlone = true;
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
                 var bones = new Dictionary<AnimatedUnitView, (Transform L, Transform R, Transform Hips, MotionProbe Probe, Transform Tl, Transform Tr)>();
                 every.Do = () =>
@@ -926,23 +926,22 @@ namespace SecondFace.Tests
                 };
                 var inner = Fixed(on.Gate(ids, $"motion_gate_{pick}_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
-                finally { SwivelArm("A"); FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                finally { LiesArm("A"); FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
-                Debug.Log($"TEMP swivel pick 3: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                Debug.Log($"TEMP feet pick 19: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP swivel pick 3: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 19: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate1() => SwivelGate(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate2() => SwivelGate(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate3() => SwivelGate(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetNineteen1() => FeetNineteen(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetNineteen2() => FeetNineteen(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetNineteen3() => FeetNineteen(this, 3);
         [UnityTest, Timeout(3600000)]
-        public IEnumerator SwivelSeen() => Fixed(Seen("swivel3", new[] { "KM", "KMS" }.Select(m => (m, (System.Action)(() => SwivelArm(m)))).ToArray(),
+        public IEnumerator FeetNineteenSeen() => Fixed(Seen("feet19", new[] { "EM", "EML" }.Select(m => (m, (System.Action)(() => LiesArm(m)))).ToArray(),
             new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol") }.Select(w =>
-                ("cover_" + w.Item2, who, w.Item1, 3f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => IntoCover(v, r))))).ToArray()));
-        private static IEnumerator IntoCover(AnimatedUnitView v, Runner r) { yield return Wait(0.2f); v.OnStance("crouch"); yield return Wait(3f); }
+                ("cover_" + w.Item2, who, w.Item1, 5.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => DownAndUp(v, 3f))))).ToArray()));
 
         // ---------------------------------------------------------------- TEMP way pick 3 (docs/qa/picks/way3.txt; never to land)
         // the whole gate, every state, in the verdict's own tens and order, a ten a part: A as the arms' rule is, WM with last frame's turn worth as much less as the arm has moved since

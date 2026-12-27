@@ -223,7 +223,7 @@ namespace SecondFace.Game.Fighting
         private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay, Pitch; public Vector3 Was; public bool HaveWas;
             public bool Hurry, Carry, HaveBall, HeelFirst, Leave, HaveTo; public Vector3 CarryTo, BallOff, To; public float CarryT0, CarryT1;
             public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear;
-            public float Head, Head0, HeadClip, HeadDrawn; public bool HaveHead, HeadPinned, HeadStepped, Keep; public float Stood; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
+            public float Head, Head0, HeadClip, HeadDrawn, HeadRoot; public bool HaveHead, HeadPinned, HeadStepped, Keep; public float Stood; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
         /// <summary>TEMP (the trials' records): each foot, 0 free, 1 held, 2 stepping, 3 carried; how long it has stood; where it is held, and where its step goes.</summary>
         public (int How, float Stood, Vector3 Pin, Vector3 To) FootNow(bool left) { var f = left ? _fl : _fr; return (f.Carry ? 3 : f.Stepping ? 2 : f.Pinned ? 1 : 0, f.Stood, f.Pin, f.Carry ? f.CarryTo : f.To); }
@@ -2201,6 +2201,7 @@ namespace SecondFace.Game.Fighting
         private Quaternion Heading(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading, float share, float dt, float ahead)
         {
             var clip = ClipHeading(foot, heel, ball, out var flat);
+            if (!f.HaveHead || f.Stepping || f.Carry) f.HeadRoot = transform.eulerAngles.y;   // (L: how the body stood as the foot came down)
             if (!f.HaveHead || _drawnAgain) { f.Head = f.HeadClip = f.HeadDrawn = clip; f.HeadPinned = f.Pinned; f.HeadStepped = false; f.HaveHead = true; }
             var moving = f.Stepping || f.Carry;
             if (moving)
@@ -2212,8 +2213,8 @@ namespace SecondFace.Game.Fighting
             else if (f.Pinned)
             {
                 if (!f.HeadPinned) f.Head = f.HeadDrawn;   // (as drawn the frame before, as its pin)
-                else if (!f.HeadStepped && !fading && f.Stood >= StandLeast) f.Head += Mathf.DeltaAngle(f.HeadClip, clip);
-                f.Head += Mathf.Clamp(Mathf.DeltaAngle(f.Head, clip), -HeadCreep * dt, HeadCreep * dt);
+                else if (!Lies(f) && !f.HeadStepped && !fading && f.Stood >= StandLeast) f.Head += Mathf.DeltaAngle(f.HeadClip, clip);
+                if (!Lies(f)) f.Head += Mathf.Clamp(Mathf.DeltaAngle(f.Head, clip), -HeadCreep * dt, HeadCreep * dt);
             }
             f.HeadPinned = f.Pinned; f.HeadStepped = moving; f.HeadClip = clip;
             if (flat <= 0f) f.Head = clip;
@@ -2240,6 +2241,12 @@ namespace SecondFace.Game.Fighting
             return (float)FootSwivels.Ahead(s.ClipFor(Female), left, at.normalizedTime, at.normalizedTime + (down + StandLeast) / Mathf.Max(1e-3f, at.length));
         }
 
+        /// <summary>(L, feet pick 19, 2026-12-27: docs/qa/picks/feet19.txt) A woman on her way down into a crouch, and down in it: a foot that has landed lies as it landed until its next step. Her take turns both
+        /// feet 22 degrees on the heel just after the game has set them down; the game holds a foot by its ball, turned it there on the floor, and the heels came in by 4 cm. A body that has turned on the
+        /// spot since takes its feet along as before. TEMP switch.</summary>
+        public static bool PickLies;
+        private bool Lies(in Foot f) => PickLies && Female && Current is ("cover_down" or "cover_hold" or "cover_hold_long") && Mathf.Abs(Mathf.DeltaAngle(f.HeadRoot, transform.eulerAngles.y)) < 1f;
+
         /// <summary>(J) Every step and carry turns its foot in the air, by its travel, from the heading it stood at (<see cref="Heading"/>), and lands it there.</summary>
         private static void KeepsHeading(ref Foot f)
         {
@@ -2249,11 +2256,11 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>(mend 1b; J) Whether a foot still keeps its own heading: from its step or carry (<see cref="KeepsHeading"/>), or from a carry whose order the
         /// loaded foot's rule changed, until it has stood its time and crept onto the clip's once the crossfade is over, or is let go and eased.</summary>
-        private static bool Kept(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading)
+        private bool Kept(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading)
         {
             if (!f.Keep) return false;
             if (foot == null || (!f.Pinned && f.W <= 0f)) f.Keep = false;
-            else if (f.Pinned && f.HaveHead && !fading && !f.Stepping && !f.Carry && f.Stood >= StandLeast
+            else if (!Lies(f) && f.Pinned && f.HaveHead && !fading && !f.Stepping && !f.Carry && f.Stood >= StandLeast
                 && Mathf.Abs(Mathf.DeltaAngle(f.Head, ClipHeading(foot, heel, ball, out _))) < 0.05f) f.Keep = false;
             return f.Keep;
         }
