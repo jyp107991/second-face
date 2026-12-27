@@ -21,4 +21,7 @@ Rules, pick 1's own, none looser:
 All hold: KB goes into the batch after. One of 1 to 4 fails: it is out. Only 5 fails: a cheaper search is written and only the cost and the cells' identity are read again.
 No line is changed after its result is known. A third form would need a cause this one does not have.
 
-SENT AGAIN, 02:25Z 2026-12-27, before any number of theirs was read: ElbowTwo2, 3, 4 and ElbowSeen. They had started from a Library main saved at 01:37Z, where the fifteen women of batch 4 have their old shoes (a first slim file did not reach the import: V95), or would have; stopped at 02:22Z. ElbowTwo1 started from no such Library and stands.
+SENT AGAIN, 02:25Z 2026-12-27, before any number of theirs was read: ElbowTwo2, 3, 4 and ElbowSeen. Stopped at 02:22Z by mistake: a build of
+garments had taken fifteen women's old shoes from a Library main had saved, and it was thought these runs had too. They had not: a test
+run imports every person again whatever Library it starts from (read afterwards in the logs of three of the stopped runs: 79 of 79,
+the fifteen among them). They did not finish, so each is run once more, whole. ElbowTwo1 was not stopped and stands.
