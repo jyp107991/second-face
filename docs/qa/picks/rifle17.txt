@@ -1,0 +1,21 @@
+RIFLE PICK 17: THE READY TURNED ONTO ITS ACTOR ONCE BOTH FEET STAND (T), OVER THE LONG GUN LOWERED IN BOTH HANDS (registered 2026-12-27, before any run)
+
+Pick 16's T closed all 158 facing cells of the ready and stayed out by its rule 2, from two causes, both named there. This form takes both away:
+ a. The turn waits for the feet. Out of a state that stands on other feet (a throw, a crouch, a slip) none of the ready's turn has come until both feet have been set down in its places
+    (Fighter.TurnAfterTheFeet: both held, neither stepping nor carried, each within StepReach of the take's own place, the crossfade over); then it comes at the actor's own rate
+    (LongGunStance.BackToReady, 54 degrees a second: 0.2 s for the ready's 10.9). The feet are planned as they are without the turn, so the order of the steps is A's. At the latest it
+    comes 1.5 s after the state was left, whatever the feet do.
+ b. Both arms of the trial lower the gun in both hands (lower2.txt, form R). SO THIS TRIAL IS SENT ONLY WHEN LOWER PICK 2 HAS BEEN READ WHOLE AND R HOLDS ALL ITS FIVE RULES; if R fails,
+    this pick waits for the lowering's next form and is not read against anything else.
+
+Tree: wip/pick-lower2 with wip/pick-rifle16 merged (so batch 4, and the limits decided 2026-12-26 for both arms: no cell closes here by the change of a limit).
+Arms: the fight's long gun states alone, all 79 people in the verdict's tens: R as the tree lowers the gun, without the turn; T the same with LongGunStance.ReadyTurned.
+
+Rules, T against R (pick 16's, to the letter):
+ 1. At least 95 in 100 of the FY1 and FY2 cells failing in ready:rifle close.
+ 2. It opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 3. It closes at least fifty times what it opens of the others, each named with its cause.
+ 4. Four scenes seen (every 0.1 s, the game's camera, before and after): Female_Adult_07 down into the crouch and up, Medical_Female_01 lowering, Business_Female_01 and Male_Adult_08
+    after a throw. Nothing jumps, no foot is dragged round, the turn comes as a person turns.
+Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish.
+All hold: T goes into the batch after the lowering's. Any fails: T stays out in this form.

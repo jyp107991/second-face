@@ -1,0 +1,16 @@
+SWIVEL PICK 3: A FOOT IS SET DOWN THE WAY IT IS ABOUT TO STAND, OVER THE HANDS' CALMING. Written 12:39Z 2026-12-27, before any run of it.
+
+S as in swivel1.txt, not a letter changed. Swivel pick 2 (swivel2.txt) was never run: it was to be tried on people with WM and lower pick 3's G, and G is out. Its text says that S is then not tried on G and that the narrow stance's mend is
+sought elsewhere. Said openly: it was looked for and none found that holds what S holds (a held foot turned about its heel sweeps its ball at some 12 cm a second, which F4 forbids), and nothing in what S does, nor in what WM does for it,
+touches how a long gun is lowered. So S has still not been judged over WM, and is, once, here.
+KM  lower pick 4's tree with K and WM.   KMS  the same with S. Both in one launch.
+Read: the 25 women, the whole fight, every weapon, by batch 5's limits (SwivelGate1 to 3); pictures (SwivelSeen).
+Sent with lower pick 4's parts, READ only when all five of its rules and both of way pick 6's hold. If one of those fails, this is not a result for S, and S is out for good all the same: it is not registered a fourth time.
+
+RULES, KMS against KM, pick 1's five word for word (KMS where it says S, KM where it says A):
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no narrower there than in KM (2nd percentile, each weapon).
+ 2. The extra step: of the ways into cover where a foot goes up again within two seconds of both having landed, at least 3 in 4 are gone.
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people.
+ 4. Every other measure: at most 3 cells open. (Falls count, as they did.)
+ 5. The pictures of three women, bare hands and pistol: she comes down on two feet pointing out, no foot turns on the floor or stands twisted against its shin.
+All hold: S goes into batch 6 with K and WM. One fails: S is out for good. Read once. Reader: read_swivel3.py.

@@ -607,7 +607,7 @@ namespace SecondFace.Game.Fighting
         {
             deg = 0f;
             if (s == null || !Set.HipsOf(s.ClipFor(Female), _skel, t, out var l, out var r)) return false;
-            LongGunStance.Of(s, Female, _thighsOnSpine, AimHips(), t, out var yaw, out var line);
+            LongGunStance.Of(s, Female, _thighsOnSpine, AimHips(), t, out var yaw, out var line, _turnIn);
             deg = Mathf.Atan2(-(r.z - l.z), r.x - l.x) * Mathf.Rad2Deg + (float)(yaw + line) * Smooth(_gunW);
             return true;
         }
@@ -1476,6 +1476,7 @@ namespace SecondFace.Game.Fighting
             var w = Smooth(_fullW);
             var late = Smooth(_standW) - w;   // (the hips and the trunk behind, or ahead of, the layer: a walk's start and end)
             if (w <= 0.001f && late <= 0.001f) return;
+            TurnAfterTheFeet(Time.deltaTime);
             TurnOf(_a.GetCurrentAnimatorStateInfo(_full), out var hips, out var tl, out var tr, out var shift);
             StanceOf(_a.GetCurrentAnimatorStateInfo(_full), out var yaw, out var line);
             var own = Mathf.Abs(late) > 0.001f ? OwnHips(_a.GetCurrentAnimatorStateInfo(_full)) : 0f;
@@ -1562,12 +1563,30 @@ namespace SecondFace.Game.Fighting
         }
         private CombatSet _aimHipsOf; private double _aimHips;
 
+        /// <summary>The share of the ready's own turn that has come. Out of a state that stands on other feet (a throw, a kneel, a slip) the body
+        /// comes round when both feet have been set down in the ready's places, not over a foot still to be moved: turned at once, it
+        /// changed which foot stepped first out of a throw and stood 16 of the 25 women 1-2 cm too narrow between the two steps (docs/qa/picks/rifle17.txt).
+        /// At the actor's own rate then (<see cref="LongGunStance.BackToReady"/>); at the latest <see cref="FeetLate"/> after the state it left.</summary>
+        private void TurnAfterTheFeet(float dt)
+        {
+            if (!LongGunStance.ReadyTurned || _gunW <= 0f || _drawnAgain || _fullW <= 0.02f) { _turnIn = 1f; _turnWait = -1f; return; }
+            if (Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var name) && CombatMotion.State(name) is MotionState s && !LongGunStance.OnTheReadysFeet(s)) { _turnIn = 0f; _turnWait = Now; return; }
+            if (_turnWait >= 0f)
+            {
+                if (_feetCame < Time.frameCount - 1 && Now - _turnWait < FeetLate) return;
+                _turnWait = -1f;
+            }
+            _turnIn = Mathf.MoveTowards(_turnIn, 1f, (float)(LongGunStance.BackToReady / LongGunStance.Ready) * dt * Rate);
+        }
+        private const float FeetLate = 1.5f;   // s
+        private float _turnIn = 1f, _turnWait = -1f; private int _feetCame = -9;
+
         /// <summary>The turn behind a long gun in a state now (<see cref="LongGunStance.Of"/>), by the share of the gun in hand.</summary>
         private void StanceOf(AnimatorStateInfo info, out float yaw, out float line)
         {
             yaw = line = 0f;
             if (_gunW <= 0f || !Names.TryGetValue(info.shortNameHash, out var name)) return;
-            LongGunStance.Of(CombatMotion.State(name), Female, _thighsOnSpine, AimHips(), info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out var y, out var h);
+            LongGunStance.Of(CombatMotion.State(name), Female, _thighsOnSpine, AimHips(), info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out var y, out var h, _turnIn);
             var g = Smooth(_gunW); yaw = (float)y * g; line = (float)h * g;
         }
 
@@ -1586,7 +1605,7 @@ namespace SecondFace.Game.Fighting
         private void Stood(MotionState s, float t, ref Vector3 left, ref Vector3 right)
         {
             if (_gunW <= 0f || s == null) return;
-            LongGunStance.Of(s, Female, _thighsOnSpine, AimHips(), t, out var yaw, out var line);
+            LongGunStance.Of(s, Female, _thighsOnSpine, AimHips(), t, out var yaw, out var line, _turnIn);
             var mid = (left + right) * 0.5f; var h = Quaternion.AngleAxis((float)(yaw + line) * Smooth(_gunW), Vector3.up);
             left = mid + h * (left - mid); right = mid + h * (right - mid);
         }
@@ -1781,6 +1800,9 @@ namespace SecondFace.Game.Fighting
             _fl.Leave = leaveL; _fr.Leave = leaveR;
             // (K1 a) the unloaded foot steps first: the loaded one waits while the unloaded one is due to step (P1b: or leaves)
             bool Due(Foot f, Transform t) => f.Pinned && !f.Stepping && !f.Carry && Flat(t.position - f.Pin).magnitude > Replant * k;
+            // (both feet stand where the state has them, none with a step still to make: TurnAfterTheFeet)
+            bool Came(Foot f, Transform t) => f.Pinned && !f.Stepping && !f.Carry && Flat(t.position - f.Pin).magnitude <= StepReach * k;
+            if (!_a.IsInTransition(_full) && Came(_fl, _footL) && Came(_fr, _footR)) _feetCame = Time.frameCount;
             var waitL = _loadedL && (Due(_fr, _footR) || leaveR); var waitR = !_loadedL && (Due(_fl, _footL) || leaveL);
             // (R4, ruled 2026-12-19) a foot the take's own record lifts within a step's time (StepTime at this Rate): never stepped by Place
             var ahead = StepTime / Mathf.Max(1e-3f, Rate);
@@ -1804,8 +1826,8 @@ namespace SecondFace.Game.Fighting
             // its ball's hold and a step's shape
             var share = _fullWant > 0.5f ? 1f : w; var fading = _full >= 0 && _a.IsInTransition(_full);
             KeepsHeading(ref _fl); KeepsHeading(ref _fr);   // (J)
-            if (Kept(ref _fl, _footL, _heelL, _ballL, fading)) { var h = Heading(ref _fl, _footL, _heelL, _ballL, fading, share, dt); rotL = h * rotL; toeL = h * toeL; }
-            if (Kept(ref _fr, _footR, _heelR, _ballR, fading)) { var h = Heading(ref _fr, _footR, _heelR, _ballR, fading, share, dt); rotR = h * rotR; toeR = h * toeR; }
+            if (Kept(ref _fl, _footL, _heelL, _ballL, fading)) { var h = Heading(ref _fl, _footL, _heelL, _ballL, fading, share, dt, SwivelAhead(_fl, true)); rotL = h * rotL; toeL = h * toeL; }
+            if (Kept(ref _fr, _footR, _heelR, _ballR, fading)) { var h = Heading(ref _fr, _footR, _heelR, _ballR, fading, share, dt, SwivelAhead(_fr, false)); rotR = h * rotR; toeR = h * toeR; }
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
             Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL, _soles?.FootL, _soles?.ToesL);
             Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR, _soles?.FootR, _soles?.ToesR);
@@ -2173,7 +2195,7 @@ namespace SecondFace.Game.Fighting
         /// two stances is no turn of the foot, and swept the far side of the ball it stands on at 32-35 cm/s (the men's left foot, 39 degrees
         /// into the ready while the right stepped: the way up out of cover, F4). It eases to the clip's at <see cref="HeadCreep"/>; a step or a
         /// carry turns it in the air, by its own travel.</summary>
-        private Quaternion Heading(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading, float share, float dt)
+        private Quaternion Heading(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading, float share, float dt, float ahead)
         {
             var clip = ClipHeading(foot, heel, ball, out var flat);
             if (!f.HaveHead || _drawnAgain) { f.Head = f.HeadClip = f.HeadDrawn = clip; f.HeadPinned = f.Pinned; f.HeadStepped = false; f.HaveHead = true; }
@@ -2182,7 +2204,7 @@ namespace SecondFace.Game.Fighting
             {
                 if (!f.HeadStepped) f.Head0 = f.Head;
                 var u = f.Carry ? Mathf.InverseLerp(f.CarryT0, f.CarryT1, Now) : Mathf.Clamp01(f.T);
-                f.Head = f.Head0 + Mathf.DeltaAngle(f.Head0, clip) * Travel(u);
+                f.Head = f.Head0 + Mathf.DeltaAngle(f.Head0, clip + ahead) * Travel(u);
             }
             else if (f.Pinned)
             {
@@ -2202,6 +2224,18 @@ namespace SecondFace.Game.Fighting
         /// comes down: even at a run it stands for some quarter of a second.
         /// </summary>
         private const float StandLeast = 0.25f;
+
+        /// <summary>(swivel pick 1, 2026-12-27: docs/qa/picks/swivel1.txt) How far the take is about to turn a foot on its heel between now and the moment the foot, once down, may turn with it
+        /// (<see cref="StandLeast"/> after it lands): it is set down so (<see cref="FootSwivels"/>). TEMP switch.</summary>
+        public static bool PickSwivel;
+        private float SwivelAhead(in Foot f, bool left)
+        {
+            if (!PickSwivel || _full < 0 || !(f.Carry || f.Stepping)) return 0f;
+            var at = _a.IsInTransition(_full) ? _a.GetNextAnimatorStateInfo(_full) : _a.GetCurrentAnimatorStateInfo(_full);
+            if (at.loop || !Names.TryGetValue(at.shortNameHash, out var name) || CombatMotion.State(name) is not { } s) return 0f;
+            var down = f.Carry ? Mathf.Max(0f, f.CarryT1 - Now) : (1f - Mathf.Clamp01(f.T)) * StepTime / Mathf.Max(1e-3f, Rate);
+            return (float)FootSwivels.Ahead(s.ClipFor(Female), left, at.normalizedTime, at.normalizedTime + (down + StandLeast) / Mathf.Max(1e-3f, at.length));
+        }
 
         /// <summary>(J) Every step and carry turns its foot in the air, by its travel, from the heading it stood at (<see cref="Heading"/>), and lands it there.</summary>
         private static void KeepsHeading(ref Foot f)
@@ -2728,6 +2762,9 @@ namespace SecondFace.Game.Fighting
         private float _offReqW; private Vector3? _offReqPole;
         /// <summary>TEMP lower pick 3 (docs/qa/picks/lower3.txt): G, a long gun is lowered in both hands and goes round with the shoulders.</summary>
         public static bool PickLower;
+        /// <summary>TEMP lower pick 4 (docs/qa/picks/lower4.txt): K, G and the gun arm's elbow goes down with the gun, not before it.</summary>
+        public static bool PickElbow;
+        private Vector3 _elbowHeld;   // (where the gun arm's elbow stood off its shoulder as the lowering began, before the shoulders' own turn since)
         // (how far a lowered gun has come from the aim's hold to the ready's; 1 in every other state. The aim's hold at the last frame's end; the lowering going on)
         private float _fall = 1f, _aimHeld; private bool _lowering;
         // (which way the line of the shoulders points, degrees about up: as the lowering began, last frame, and how far it has turned since)
@@ -2777,6 +2814,7 @@ namespace SecondFace.Game.Fighting
                 var line = _right.Upper.position - _left.Upper.position; var now = Mathf.Atan2(line.x, line.z) * Mathf.Rad2Deg;
                 if (lowers && !_lowering) _rideFrom = _lastShoulders;
                 _ride = _fall < 1f ? Mathf.DeltaAngle(_rideFrom, now) : 0f; _lastShoulders = now;
+                if (lowers && !_lowering) _elbowHeld = Quaternion.AngleAxis(-_ride, Vector3.up) * (_right.Lower.position - _right.Upper.position);
             }
             _lowering = lowers;
             _holdW = Mathf.MoveTowards(_holdW, lowers ? 1f : holds ? Want(HandsIk.Hold) : 0f, step);
@@ -2953,7 +2991,11 @@ namespace SecondFace.Game.Fighting
                 // (on its way down: from the aim's hold, the butt in the shoulder and the muzzle on the target and round with the shoulders, to this one, by as much as the actor has let it
                 // fall; never further from the off shoulder than the ready keeps it, the more so the nearer it is)
                 var line0 = Quaternion.AngleAxis(_ride, Vector3.up) * OnTheTarget().Turn; var aimed = Pocket() - line0 * _w.Butt;
-                grip = Vector3.Lerp(aimed, grip, _fall); weapon = Quaternion.Slerp(line0, weapon, _fall); pole = Vector3.Lerp(_right.Lower.position, pole, _fall);
+                grip = Vector3.Lerp(aimed, grip, _fall); weapon = Quaternion.Slerp(line0, weapon, _fall);
+                // (the elbow goes with the gun: held where the aim had it, round with the shoulders, until the gun comes down. The recording's drops from the first tenths of a second on;
+                // our gun stays in the shoulder until 0.7 s, and the elbow gone before it folded the arm into the chest of 47 of the 79: docs/qa/picks/lowrec1.txt)
+                var elbow = PickElbow ? _right.Upper.position + Quaternion.AngleAxis(_ride, Vector3.up) * _elbowHeld : _right.Lower.position;
+                pole = Vector3.Lerp(elbow, pole, _fall);
                 var (wrist, _) = _left.BoneFor(grip + weapon * _w.GripOff, Hand.PalmOn(weapon, CombatMotion.OffGrip(Held.Model)));
                 var gap = _left.Upper.position - wrist; var over = gap.magnitude - Mathf.Lerp(1f, 0.95f, _fall) * _left.Arm;
                 if (over > 0f) grip += gap.normalized * (over * Mathf.Clamp01(_fall * 10f));

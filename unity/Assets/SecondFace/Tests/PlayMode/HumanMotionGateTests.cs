@@ -816,12 +816,12 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
-        // ---------------------------------------------------------------- TEMP lower pick 3 and way pick 5 (docs/qa/picks/lower3.txt, way5.txt; never to land)
-        // a ten a part, in the verdict's own tens and order. Ar and Gr: the long gun's part of the fight alone, as it is and lowered in both hands, round with the shoulders, every frame of the raise, the aim and the
-        // lowering written down; G and GM: the whole gate with the gun lowered so, without and with the arm's way taken from where the arm was
+        // ---------------------------------------------------------------- TEMP lower pick 4 and way pick 6 (docs/qa/picks/lower4.txt, way6.txt; never to land)
+        // a ten a part, in the verdict's own tens and order. Ar and Kr: the long gun's part of the fight alone, as it is and lowered in both hands, its elbow with it, every frame of the raise, the aim and the
+        // lowering written down; K and KM: the whole gate with the gun lowered so, without and with the arm's way taken from where the arm was
         private static bool RifleAlone; private static List<AnimatedUnitView> _rifleViews;
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
-        private static void LowerArm(string arm) { Fighter.PickLower = arm.StartsWith("G"); ArmClearance.PickWay = arm == "GM" ? 3 : 0; }
+        private static void LowerArm(string arm) { Fighter.PickLower = Fighter.PickElbow = arm.StartsWith("K"); ArmClearance.PickWay = arm == "KM" ? 3 : 0; }
         private sealed class ArmsNow { public Transform[] L, R; public Vector3 WasL, WasR; public int Frame = -9; public float Lowered = -9f; }
         private static IEnumerator LowerGate(HumanMotionGateTests on, int part)
         {
@@ -832,7 +832,7 @@ namespace SecondFace.Tests
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,t,state,at,step_l,step_r,elbow_l,elbow_r,off_cm,gun_pitch,standoff_cm" };
-            foreach (var arm in new[] { "Ar", "Gr", "G", "GM" })
+            foreach (var arm in new[] { "Ar", "Kr", "K", "KM" })
             {
                 var measured = new int[1]; var failed = new List<string>(); LowerArm(arm); RifleAlone = arm.EndsWith("r");
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
@@ -858,13 +858,13 @@ namespace SecondFace.Tests
                             F(Vector3.Angle(b.R[0].position - b.R[1].position, b.R[2].position - b.R[1].position)), F(f.OffError * 100f), F(Mathf.Asin(Mathf.Clamp(f.Weapon.forward.y, -1f, 1f)) * Mathf.Rad2Deg), F(f.StandOff * 100f)));
                     }
                 };
-                var inner = Fixed(on.Gate(ids, $"motion_gate_lower3_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                var inner = Fixed(on.Gate(ids, $"motion_gate_lower4_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { LowerArm("A"); RifleAlone = false; _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
-                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"lower3_{part}_frames.csv"), lines);
-                Debug.Log($"TEMP lower pick 3: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"lower4_{part}_frames.csv"), lines);
+                Debug.Log($"TEMP lower pick 4: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP lower pick 3: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+            Assert.That(all, Is.GreaterThan(0), "TEMP lower pick 4: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
 #else
             yield break;
 #endif
@@ -878,7 +878,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator LowerGate7() => LowerGate(this, 7);
         [UnityTest, Timeout(18000000)] public IEnumerator LowerGate8() => LowerGate(this, 8);
         [UnityTest, Timeout(3600000)]
-        public IEnumerator LowerSeen() => Fixed(Seen("lower3", new[] { "A", "G" }.Select(m => (m, (System.Action)(() => LowerArm(m)))).ToArray(),
+        public IEnumerator LowerSeen() => Fixed(Seen("lower4", new[] { "A", "K" }.Select(m => (m, (System.Action)(() => LowerArm(m)))).ToArray(),
             new[] { "Female_Adult_01", "Female_Adult_12", "Construction_Male_03", "cap_Military_Male_03n", "Business_Male_01" }.Select(who =>
                 ("lower", who, "w_carbine556", 5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => AimAndLower(v, r)))).ToArray()));
         /// <summary>The long gun held on its target, then let down into the ready, as the gate plays it.</summary>
@@ -887,6 +887,61 @@ namespace SecondFace.Tests
             v.Unit.Watch = new Watch(); v.OnHold(Watch.Overwatch); r.StartCoroutine(v.OnAim(v.Body.position + v.Body.forward * 9f)); yield return Wait(2f);
             v.Unit.Watch = null; yield return Wait(3f);
         }
+
+        // ---------------------------------------------------------------- TEMP swivel pick 3 (docs/qa/picks/swivel3.txt; never to land)
+        // the whole fight, the women, over lower pick 4 and the hands' calming: KM without and KMS with a foot set down as the take's swivel leaves it; every frame of the ways into and out of cover written down
+        private static bool FightAlone; private static List<AnimatedUnitView> _throwViews;
+        private static void SwivelArm(string arm) { LowerArm(arm.StartsWith("KM") ? "KM" : "A"); Fighter.PickSwivel = arm == "KMS"; }
+        private static IEnumerator SwivelGate(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(Female).OrderBy(s => s).Skip((part - 1) * 9).Take(9).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv); float Yaw(Transform t, Transform f) { if (t == null) return 0f; var d = t.position - f.position; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+            const string pick = "swivel3"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,lx,lz,rx,rz,root_yaw,pelvis_yaw,hip_x,hip_z,how_l,stood_l,to_lx,to_lz,how_r,stood_r,to_rx,to_rz,head_l,head_r" };
+            foreach (var arm in new[] { "KM", "KMS" })
+            {
+                var measured = new int[1]; var failed = new List<string>(); SwivelArm(arm); FightAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform L, Transform R, Transform Hips, MotionProbe Probe, Transform Tl, Transform Tr)>();
+                every.Do = () =>
+                {
+                    if (_throwViews == null) return;
+                    foreach (var v in _throwViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (a.GetBoneTransform(HumanBodyBones.LeftFoot), a.GetBoneTransform(HumanBodyBones.RightFoot), a.GetBoneTransform(HumanBodyBones.Hips), v.Body.GetComponentInChildren<MotionProbe>(), a.GetBoneTransform(HumanBodyBones.LeftToes), a.GetBoneTransform(HumanBodyBones.RightToes));
+                        }
+                        if (b.Probe == null || !(b.Probe.State ?? "").StartsWith("combat:cover")) continue;
+                        Vector3 l = b.L.position, r = b.R.position, h = b.Hips.position, root = v.Body.forward, p = b.Probe.PelvisFront(); var fl = v.Fighter.FootNow(true); var fr = v.Fighter.FootNow(false);
+                        lines.Add(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), b.Probe.State ?? "-", v.Fighter.Current, F(l.x), F(l.z), F(r.x), F(r.z), F(Mathf.Atan2(root.x, root.z) * Mathf.Rad2Deg), F(Mathf.Atan2(p.x, p.z) * Mathf.Rad2Deg),
+                            F(h.x), F(h.z), fl.How.ToString(inv), F(fl.Stood), F(fl.To.x), F(fl.To.z), fr.How.ToString(inv), F(fr.Stood), F(fr.To.x), F(fr.To.z), F(Yaw(b.Tl, b.L)), F(Yaw(b.Tr, b.R))));
+                    }
+                };
+                var inner = Fixed(on.Gate(ids, $"motion_gate_{pick}_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { SwivelArm("A"); FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
+                Debug.Log($"TEMP swivel pick 3: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP swivel pick 3: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate1() => SwivelGate(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate2() => SwivelGate(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate3() => SwivelGate(this, 3);
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator SwivelSeen() => Fixed(Seen("swivel3", new[] { "KM", "KMS" }.Select(m => (m, (System.Action)(() => SwivelArm(m)))).ToArray(),
+            new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol") }.Select(w =>
+                ("cover_" + w.Item2, who, w.Item1, 3f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => IntoCover(v, r))))).ToArray()));
+        private static IEnumerator IntoCover(AnimatedUnitView v, Runner r) { yield return Wait(0.2f); v.OnStance("crouch"); yield return Wait(3f); }
 
         // ---------------------------------------------------------------- TEMP way pick 3 (docs/qa/picks/way3.txt; never to land)
         // the whole gate, every state, in the verdict's own tens and order, a ten a part: A as the arms' rule is, WM with last frame's turn worth as much less as the arm has moved since
@@ -1042,6 +1097,58 @@ namespace SecondFace.Tests
         // (since 2026-12-26 every other measure's failing cells by the reading before that day too, told apart by their measure)
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP rifle pick 19 (docs/qa/picks/rifle19.txt; never to land)
+        // the long gun's states, on batch 5's own people. Both arms with the gun lowered as lower pick 4 has it and the hands calmed (way pick 6): R so alone; T the ready turned onto its actor once both feet stand (LongGunStance.ReadyTurned). Rules: docs/qa/picks/rifle19.txt
+        private const string RifleBase = "KM";
+        private static IEnumerator RifleNineteen(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var all = 0;
+            for (var k = (part - 1) * 2; k < part * 2; k++)   // (the verdict's tens)
+            foreach (var arm in new[] { "R", "T" })
+            {
+                var these = ids.Skip(k * 10).Take(10).ToArray(); if (these.Length == 0) continue;
+                var measured = new int[1]; var failed = new List<string>();
+                LowerArm(RifleBase); LongGunStance.ReadyTurned = arm == "T"; FightAlone = RifleAlone = true;
+                var inner = Fixed(on.Gate(these, $"motion_gate_rifle19_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = RifleAlone = LongGunStance.ReadyTurned = false; LowerArm("A"); }
+                all += measured[0];
+                Debug.Log($"TEMP rifle pick 19: ten {k}, arm {arm}: {these.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP rifle pick 19: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleNineteen1() => RifleNineteen(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleNineteen2() => RifleNineteen(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleNineteen3() => RifleNineteen(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleNineteen4() => RifleNineteen(this, 4);
+        private static IEnumerator RaiseAndLower(AnimatedUnitView v, Runner r, float held)
+        {
+            v.Unit.Watch = new Watch(); v.OnHold(Watch.Overwatch); r.StartCoroutine(v.OnAim(v.Body.position + new Vector3(0f, 0f, 8f)));
+            yield return Wait(held); v.Unit.Watch = null;
+        }
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator RifleNineteenSeen() => Fixed(Seen("rifle19", new (string, System.Action)[] { ("R", () => { LowerArm(RifleBase); LongGunStance.ReadyTurned = false; }), ("T", () => { LowerArm(RifleBase); LongGunStance.ReadyTurned = true; }) },
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("down", "Female_Adult_07", "w_carbine556", 6f, (v, r) => DownAndUp(v, 3f)), ("lower", "Medical_Female_01", "w_carbine556", 5f, (v, r) => AimAndLower(v, r)),
+                ("throw", "Business_Female_01", "w_carbine556", 6f, (v, r) => Thrown(v)), ("throw", "Male_Adult_08", "w_carbine556", 6f, (v, r) => Thrown(v)) }));
+
+        private static IEnumerator DownAndUp(AnimatedUnitView v, float held) { v.OnStance("crouch"); yield return Wait(held); v.OnStance("stand"); }
+
+
+
+        private static IEnumerator Thrown(AnimatedUnitView v)
+        {
+            var arc = new List<Vector3>(); PlaceholderUnitView.ArcPoints(Vector3.up * 1.5f, Vector3.forward * 8f, arc);
+            yield return v.OnThrow(arc, "w_frag");
+        }
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -1138,7 +1245,7 @@ namespace SecondFace.Tests
                 }
             }
 
-            if (RifleAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP lower pick 2
+            if (RifleAlone || FightAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP lower pick 2
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1669,7 +1776,7 @@ namespace SecondFace.Tests
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
-                if (RifleAlone) _rifleViews = views;   // TEMP lower pick 2
+                if (FightAlone) _throwViews = views; if (RifleAlone) _rifleViews = views;   // TEMP lower pick 2
                 yield return Wait(1.2f);
                 yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", 3f, null);
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);
