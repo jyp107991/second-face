@@ -21,3 +21,6 @@ CORRECTED 09:53Z 2026-12-27, after the first build and before any run (run 52089
    bodies cannot be read so, a few triangles short; on those the build changed nothing), it gives the build's twelve people and none else, and with the rule as it is meant seven: Female_Adult_15, 02, 08, 03 and 12 (23 to 798
    points of the jacket), Business_Female_02 (3) and Female_Adult_14 (1). So five women, not six. The three rules and the ten people looked at stay as they are.
  - Seen beside it, not mended here: today's garments are cut from the tools and the stethoscopes too (belt and trousers on two men, jacket, vest, gaiter and cape on three people): a finding of its own (V104 when v1.md is next written).
+
+BUILT 10:41Z 2026-12-27 (run 52095421187 on wip/pick-hair2 eae672ef) and taken in: garments change on the seven people named above and on nobody else (Female_Adult_15's jacket 2,350 points -> 1,428, 08's 1,803 -> 1,381, 02's 1,792 -> 1,436, 03's 2,255 ->
+2,001, 12's 1,442 -> 1,377; Business_Female_02 13 points, Female_Adult_14 8); what the arms rest on changes on the first five. Every other person's data is the same to the byte.
