@@ -29,3 +29,8 @@ BH against B, club pick 6's rules word for word with B where EM stood ("the hold
 11. The pictures, looked at before any count: the shoulder stands forward without a point or a fold of the shirt torn; into the blow and out of it no step in the shoulder that B has not.
 1 to 5 hold: B goes into the batch after batch 6. 6 to 11 too: H goes with it. One of 1 to 5 fails: both are out in this form. One of 6 to 11 fails: H is out for good. No limit and no thickness is changed for either. Each part is measured once; again only if it did not finish. Read once.
 Reader: read_club7.py <folder with the four parts>.
+
+THE PICTURES (rules 5 and 11), judged 20:20Z 2026-12-27, before any count was read (run 52163116799; Male_Adult_05, Business_Male_07, Medical_Female_03, Female_Adult_12; the blow twenty times a second and going down and up ten times a second, EM, B and BH one by one, and EM against B and B against BH point by point).
+ 5. B: HOLDS. It differs from EM in two or three pictures of the 71 and nowhere else: as the blow begins (21 and 22) and, on the women, as it ends (42). There the off elbow is on its way out to the side, where the next picture has it, and in EM it still hangs; it does not go through the chest nor stand up beside the head. Going down and up again no picture differs.
+11. BH: HOLDS. The off shoulder stands a little further forward in the hold; no point, no torn fold, and at both ends of the blow no step that B has not.
+What twenty pictures a second cannot show is a snap within one frame: that is rule 1's to count.
