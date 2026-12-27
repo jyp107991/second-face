@@ -24,6 +24,7 @@ namespace SecondFace.Tests
             Assert.That(GateClock.Arms(Launch("-testFilter", "HumanMotionGateTests.PeopleStandAndMoveLikePeople")), Is.True);
             Assert.That(GateClock.Arms(Launch("-testFilter=SecondFace.Tests.HumanMotionGateTests.PeopleStandAndMoveLikePeople")), Is.True);
             Assert.That(GateClock.Arms(Launch("-testFilter", "SecondFace.Tests.HumanMotionGateTests.PeopleStandAndMoveLikePeople;SecondFace.Tests.HumanMotionGateTests.EveryPersonStandsAndMovesLikePeople")), Is.True);
+            Assert.That(GateClock.Arms(Launch("-testFilter", "SecondFace.Tests.HumanMotionGateTests.EveryPersonPart8")), Is.True);
             // CI's run (every test but the heavy ones) and a run of everything: no filter
             Assert.That(GateClock.Arms(Launch("-testCategory", "!Heavy")), Is.False);
             Assert.That(GateClock.Arms(Launch()), Is.False);
