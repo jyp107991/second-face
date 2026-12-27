@@ -895,7 +895,7 @@ namespace SecondFace.Tests
         // face, what each foot is doing. A: as it is; J0: without the quarter of a second a landed foot stands. Nothing is judged by it.
         private static bool ThrowAlone, FightAlone; private static List<AnimatedUnitView> _throwViews;
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
-        // swivel pick 1 (docs/qa/picks/swivel1.txt): the whole fight, A as it is, S a foot set down as the take's swivel leaves it; every frame of the ways into and out of cover written down
+        // feet pick 18 (docs/qa/picks/feet18.txt): the whole fight, A as it is, E a woman's standing foot keeps its heading as she comes up out of a crouch; every frame of the ways into and out of cover written down
         private static IEnumerator AfterThrow(HumanMotionGateTests on, int part, bool swivel = false)
         {
 #if UNITY_EDITOR
@@ -903,11 +903,11 @@ namespace SecondFace.Tests
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(Female).OrderBy(s => s).Skip((part - 1) * 9).Take(9).ToArray();
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv); float Yaw(Transform t, Transform f) { if (t == null) return 0f; var d = t.position - f.position; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
-            var pick = swivel ? "swivel" : "afterthrow"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var pick = swivel ? "upkeeps" : "afterthrow"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,lx,lz,rx,rz,root_yaw,pelvis_yaw,hip_x,hip_z,how_l,stood_l,to_lx,to_lz,how_r,stood_r,to_rx,to_rz,head_l,head_r" };
-            foreach (var arm in swivel ? new[] { "A", "S" } : new[] { "A", "J0" })
+            foreach (var arm in swivel ? new[] { "A", "E" } : new[] { "A", "J0" })
             {
-                var measured = new int[1]; var failed = new List<string>(); Fighter.PickNoStand = arm == "J0"; Fighter.PickSwivel = arm == "S"; ThrowAlone = !swivel; FightAlone = swivel;
+                var measured = new int[1]; var failed = new List<string>(); Fighter.PickNoStand = arm == "J0"; Fighter.PickUpKeeps = arm == "E"; ThrowAlone = !swivel; FightAlone = swivel;
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
                 var bones = new Dictionary<AnimatedUnitView, (Transform L, Transform R, Transform Hips, MotionProbe Probe, Transform Tl, Transform Tr)>();
                 every.Do = () =>
@@ -929,7 +929,7 @@ namespace SecondFace.Tests
                 };
                 var inner = Fixed(on.Gate(ids, $"motion_gate_{pick}_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
-                finally { Fighter.PickNoStand = false; Fighter.PickSwivel = false; ThrowAlone = FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                finally { Fighter.PickNoStand = false; Fighter.PickUpKeeps = false; ThrowAlone = FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
                 Debug.Log($"TEMP after-throw record: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
@@ -938,13 +938,14 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate1() => AfterThrow(this, 1, true);
-        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate2() => AfterThrow(this, 2, true);
-        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate3() => AfterThrow(this, 3, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator UpKeeps1() => AfterThrow(this, 1, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator UpKeeps2() => AfterThrow(this, 2, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator UpKeeps3() => AfterThrow(this, 3, true);
         [UnityTest, Timeout(3600000)]
-        public IEnumerator SwivelSeen() => Fixed(Seen("swivel1", new[] { "A", "S" }.Select(m => (m, (System.Action)(() => Fighter.PickSwivel = m == "S"))).ToArray(),
-            new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol") }.Select(w =>
-                ("cover_" + w.Item2, who, w.Item1, 3f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => IntoCover(v, r))))).ToArray()));
+        public IEnumerator UpKeepsSeen() => Fixed(Seen("feet18", new[] { "A", "E" }.Select(m => (m, (System.Action)(() => Fighter.PickUpKeeps = m == "E"))).ToArray(),
+            new[] { "Medical_Female_01", "Female_Adult_11", "Business_Female_03" }.SelectMany(who => new[] { ("w_sledge", "club2"), ("w_pistol9", "pistol"), ("w_machete", "melee") }.Select(w =>
+                ("up_" + w.Item2, who, w.Item1, 5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => UpAgain(v))))).ToArray()));
+        private static IEnumerator UpAgain(AnimatedUnitView v) { v.OnStance("crouch"); yield return Wait(2f); v.OnStance("stand"); }
         private static IEnumerator IntoCover(AnimatedUnitView v, Runner r) { yield return Wait(0.2f); v.OnStance("crouch"); yield return Wait(3f); }
         [UnityTest, Timeout(18000000)] public IEnumerator AfterThrow1() => AfterThrow(this, 1);
         [UnityTest, Timeout(18000000)] public IEnumerator AfterThrow2() => AfterThrow(this, 2);

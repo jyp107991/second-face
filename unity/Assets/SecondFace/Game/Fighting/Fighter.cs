@@ -285,7 +285,8 @@ namespace SecondFace.Game.Fighting
         // (P1b) when a foot was first predicted to leave its reach (Now; -1: none) and whether its step has been taken since
         private float _leaveSince = -1f; private bool _leaveDone;
         // (K1 b (2)) the full layer's crossfade the feet were last carried for
-        private int _carriedFor;
+        private int _carriedFor, _upFor;
+        public static bool PickUpKeeps;   // TEMP feet pick 18
         private Vector3 _drawnAnkL, _drawnAnkR, _drawnBallL, _drawnBallR;   // (the ball: Hold)
         private int _drawnAt = -1;
 
@@ -2558,13 +2559,24 @@ namespace SecondFace.Game.Fighting
         /// reach (with both so left, the one left further out of it); with neither, the farther as before.</summary>
         private void Carries(float k)
         {
-            if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; return; }
+            if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; _upFor = 0; return; }
             if (Passing) return;   // (W) (asked again next frame, of the state the play goes to)
             var next = _a.GetNextAnimatorStateInfo(_full);
             if (next.fullPathHash == _carriedFor) return;
             if (!Names.TryGetValue(next.shortNameHash, out var name)) { _carriedFor = next.fullPathHash; return; }
             var s = CombatMotion.State(name);
             if (s == null || !Pins(s.Gate) || Set == null || _skel == null) { _carriedFor = next.fullPathHash; return; }
+            // (feet pick 18, 2026-12-27: docs/qa/picks/feet18.txt) a woman coming up out of a crouch: the foot she stands on keeps its heading from the crossfade's first frame, whatever the other does
+            // then, and turns in the air with its next step. The crossfade turned it 28 degrees on the floor in a quarter of a second, over the edge of its ball (cover-up record 1)
+            if (PickUpKeeps && Female && _upFor != next.fullPathHash)
+            {
+                _upFor = next.fullPathHash;
+                if (s.Gate != "crouch" && Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var came) && CombatMotion.State(came)?.Gate == "crouch")
+                {
+                    if (_fl.Pinned && !_fl.Keep) { _fl.Keep = true; _fl.HaveHead = false; }
+                    if (_fr.Pinned && !_fr.Keep) { _fr.Keep = true; _fr.HaveHead = false; }
+                }
+            }
             // (item 1) decided on the first frame both feet are down and held (never both off the ground, K1 b (1)); until then asked again
             var ground = _fl.Pinned && !_fl.Stepping && _fr.Pinned && !_fr.Stepping;
             if (!ground) return;

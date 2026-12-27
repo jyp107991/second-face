@@ -1,0 +1,21 @@
+FEET PICK 18: A WOMAN COMES UP OUT OF COVER ON FEET THAT DO NOT TURN ON THE FLOOR. Written 10:33Z 2026-12-27, before any run of it.
+
+What it is for: F4 in combat:cover_up, 44 cells of 15 women on main (pistol 15, club 14, long gun 7, blade 4, bare hands 4).
+Cover-up record 1 (wip/cover-up 314f7c8d, run 52092309633, all 25 women, every frame; its reader finds the gate's own 36 cells, 36 of 36): the right foot stands turned out 28 to 33 degrees in the crouch and nearly straight in the ready with
+a pistol, a club or a long gun, on the same spot to within 6 cm. So it takes no step, and the crossfade of a quarter of a second turns it there on the floor, 110 degrees a second, about one point of its ball. Where the point of the ball the
+gate reads is another one, up to 15 cm from it (28 cm/s at that turn), that one sweeps the floor at 10 to 28 cm/s; where it is the same it reads nought. In 18 of the 25 the foot then lifts and steps 5 cm anyway, 0.3 s later (pistol).
+
+E   A woman coming up out of a crouch: from the first frame of the crossfade each foot that is down keeps the heading it stands at, whatever the other does, and turns in the air with its next step; without one it eases round at 10 degrees a
+    second once the crossfade is over. (`Fighter.Carries`, `PickUpKeeps`.) It is what the men have on main (D, feet pick 11), decided on the first frame. Nothing on the way down.
+A   main as it stands (batch 5). Both in one launch.
+
+WHAT HAS BEEN TRIED OF IT BEFORE, said openly: D on the women failed its first line (21 of 46; it was decided too late, feet11.txt). E, decided on the first frame, was in ESR, ESRU and ESRU again (feet picks 14 to 16), never by itself:
+always with another way down (S), other hips (R) and most often a built way up (U). Those are out for good and none of them is here. In the last of them the pistol, the club and the long gun closed 36 of 37 on the way up.
+
+Read: the 25 women, the whole fight, every weapon, by batch 5's limits (UpKeeps1 to 3); pictures (UpKeepsSeen: three women, club, pistol and blade).
+RULES, E against A (feet pick 11's lines 1, 3, 4 and 5, for the way up):
+ 1. Of the F4 cells failing in cover_up at least 3 in 4 close.
+ 2. In F1, F2, F3w, F4, K1 and Kb no more than one cell opens for every eight that close, and in no one state and measure on more than 2 people.
+ 3. No more than 5 cells of all the other measures open.
+ 4. Seen: she comes up in one movement, no foot turns on the floor, each foot steps at most once, none jumps, none stands turned more than a quarter turn from the other or twisted against its shin.
+All hold: E goes into batch 6. One fails: E is out for the women, by itself as in company. Read once. Reader: read_feet18.py.
