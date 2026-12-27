@@ -501,8 +501,47 @@ calibration's own scripts on the same captures (local copies; the loaders' folde
   ≤ 0.12) are sourced (`docs/PEOPLE_MOTION.md` §2.1) and §4 found F1, F2 and F5 not calibratable on a skeleton; the fights borrow
   standing's F1 and F4. Nothing to re-derive.
 
+## 15. A blow's elbow and a step's landing, from fourteen more fighters (2026-12-26; applied, the owner: "apply best practice")
+
+**Who.** Szczesna A, Blaszczyszyn M, Pawlyta M (2021), Optical motion capture dataset of selected techniques in beginner and advanced
+Kyokushin karate athletes, Sci Data 8, doi 10.1038/s41597-021-00801-5; data figshare 10.6084/m9.figshare.12315629.v1 (Karate.zip, file
+24601187, **CC0**), published 2021-01-11, fetched 2026-12-26 by `tools/qa/calibration/karate_fetch.py`: 56 takes of 14 people (B0367 to B0380), the
+first session's techniques E01 and E02, both blows of the hand (read off the motion: the hand passes 5 to 9 m/s, the ankle no more than 4).
+**Transformations.** The marker files' own joint centres and foot markers, 200 Hz, gaps bridged straight, read at 60 frames a second, millimetres to
+metres. **Measures.** The gate's own, by `tools/qa/calibration/karate.py`; every number below is in `motion_calibration_karate.json`.
+
+| Working arm, p2 … p98 (min … max) | A2 elbow bend ° | their own p98 over today's 140.5 | A1 upper arm ° | over today's 88.5 |
+|---|---|---|---|---|
+| §7's strike (a hand over 2 m/s, both feet down), 4,775 frames | 42.3 … 155.4 (19.2 … 161.0) | 12 of 14 | 27.8 … 90.4 (12.6 … 124.9) | 6 of 14 |
+| the whole blow, half a second each side of the hand's peak, 10,434 frames | 105.9 … 155.2 (64.6 … 161.3) | 12 of 14 | 23.6 … 88.8 (14.2 … 101.6) | 7 of 14 |
+| §7's guard, 4,907 frames | 119.6 … 148.4 (111.3 … 157.9) | 9 of 14 | 21.2 … 63.2 (14.3 … 71.1) | 0 of 14 |
+
+**The elbow, applied:** a blow's A2 **100.4 … 149.3 (41.1 … 161.3)**, until now 83.9 … 140.5 (41.1 … 145.7). 100.4 and 149.3 are the p2 and p98 of
+these people pooled with §8's over the same moments, as first read on 2026-12-23 and put to the owner; that pooled reading's other captures are not on
+hand, so it is not reproduced here. It is the stricter of the two readings: these fourteen alone give 155 by either row. The cap below stays; the
+cap above is their largest single frame. **Not applied:** the arm's height, A1. Its p98 here is within 2° of today's 88.5, on either side of it by the frames
+taken, so it stays, and a blow of the game that lifts the arm past it is the game's to mend. The guard's own A2 (≤ 146.9) stays too.
+
+**A step's landing.** F4 was written for a foot that stands (`docs/PEOPLE_MOTION.md` §2.1: mean ≤ 3 cm/s, at most 2 in 100 frames over 10). A state of a
+fight that holds one real step breaks it on the step's own ends, because a foot that has touched down is still coming to rest. These people's steps (the foot leaves the
+floor and comes down over 8 cm away, then stands for a third of a second or more), counted in frames of a sixtieth still over 10 cm/s while planted by the calibration's rule:
+
+| | n | p10 | p25 | p50 | p75 | p90 | p98 | cm gone in them, p50 / p90 / p98 |
+|---|---|---|---|---|---|---|---|---|
+| landing | 123 | 3 | 4 | **5** | 7 | 9 | 18 | 4.0 / 6.3 / 17.0 |
+| before lifting | 103 | 1 | 2 | **3** | 5 | 7 | 12 | 1.9 / 3.9 / 8.4 |
+
+Gait research reads the stance the same way: foot-flat is a phase of its own between the landing and the heel's rise, not the whole time of contact (Mariani et al. 2013).
+**Applied:** in a fight's states F4 leaves out the first 5 frames after such a step lands and the last 3 before one lifts: the medians, so half of the real steps would
+still have frames counted. F4's limit does not move, nor does it anywhere outside a fight. A foot that slides on after those frames, one that only
+flickers off the floor and one dragged along it are read as before.
+
+**What these numbers are not.** One dataset, one style (Kyokushin), blows of the hand alone, sex not used; the joint centres are the marker model's, not a game skeleton's.
+
 ## 10. Sources
 
+- Mariani B, Rouhani H, Crevoisier X, Aminian K (2013) Quantitative estimation of foot-flat and stance phase of gait using foot-worn
+  inertial sensors. Gait Posture 37:229-234.
 - Winter DA (1992) Foot trajectory in human gait: a precise and multifactorial motor control task. Phys Ther 72:45-56
   (minimum toe clearance 1.29 cm). https://consensus.app/papers/details/w:233e28a0-4591-4a8b-9b7e-0ceb2f9be716/
 - Moosabhoy MA, Gard SA (2006) Methodology for determining the sensitivity of swing leg toe clearance and leg length to
