@@ -39,3 +39,9 @@ THE PICTURES, judged 21:45Z 2026-12-27 before any count was read (run 5217360646
  The raise and the aim: N and NT move as R does. The gun's spring up at the start of the raise (raise pick 1's matter) is in all three alike. The lowering: N's gun comes to rest a little further out, the trigger forearm lying over the front of the vest instead of along it (most on Medical_Male_02); both hands stay on
  it, both elbows stay bent. NT the same, he turned a few degrees so that the magazine stands clear of the thigh. After a throw: N as R; NT turns onto its actor within 0.2 to 0.3 s once the last foot is down (Medical_Male_02 pictures 46 to 49, Medical_Female_03 41 to 43), body and gun together, no foot moving for it.
  From one picture to the next N and NT change no more than R does in the raise and the lowering (R at most 6.6 grey levels in the lowering, N 6.9, NT 7.0, on Medical_Male_02).
+
+THE COUNTS, read once 22:31Z 2026-12-27 (runs 52173807575, 52174007203, 52174201140, 52174399556; all 79, 11,218 cells an arm; 180 fail in R, 163 in N, 5 in NT): ALL SEVEN RULES HOLD.
+ 1. N closes 17 of R's 20 contacts and opens nothing. 2. No other cell opens. 3. Nobody's gun ends at the stop (the furthest Medical_Male_02 at 9.7 cm; twelve past the old stop of 5). 4. The pictures: above.
+ 5. NT closes 158 of the 158 facing cells of the ready. 6. It opens nothing. 7. It closes 175 and opens none.
+ What stays: Medical_Female_03 cover_up 1.36 cm, Medical_Male_02 lower 1.45 (from 1.59), Male_Adult_07 lower 0.70: single contacts on the way up out of cover and as the gun comes down, which no distance in the ready reaches; and two cells of other measures that R has too.
+ N and T go in together, into batch 6 (final form: tools of the scratch folder, checked against this tree's diff; no switch and no record left in it).
