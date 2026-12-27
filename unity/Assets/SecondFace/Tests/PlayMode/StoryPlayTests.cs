@@ -543,7 +543,8 @@ namespace SecondFace.Tests
             Compare(what);
             if (Here.Map(G) != Here.Map(_core.G))
             {
-                Row(true, "map", what, Here.Map(_core.G), Here.Map(G));
+                // (a city's districts lie side by side with no door between them: a fight by the edge of one can end in the next)
+                Row(!(_heard.Any(h => h.Kind == Beat.Fight) && SideBySide(Here.Map(_core.G), Here.Map(G))), "map", what, Here.Map(_core.G), Here.Map(G));
                 Align();
                 Walk.Move(new GotoOrder { Location = Here.Map(_core.G) });
                 yield return Guarded(Down(), what + ": put on " + Here.Map(_core.G), 420f);
@@ -551,6 +552,14 @@ namespace SecondFace.Tests
                 yield return Guarded(Quiet(), what + ": quiet");
             }
             Align();
+        }
+
+        /// <summary>The ground of the one map touches the other's (a step across is in the next; not a room's or a storey's).</summary>
+        private bool SideBySide(string one, string other)
+        {
+            Core.World.PlaceInfo On(string map) => _layout?.Places.Values.FirstOrDefault(p => p.Map == map && p.Centre != null && p.Size != null);
+            if (string.IsNullOrEmpty(one) || string.IsNullOrEmpty(other) || On(one) is not { } a || On(other) is not { } b) return false;
+            return Mathf.Abs(a.Centre[0] - b.Centre[0]) <= (a.Size[0] + b.Size[0]) / 2 + 1f && Mathf.Abs(a.Centre[1] - b.Centre[1]) <= (a.Size[1] + b.Size[1]) / 2 + 1f;
         }
 
         /// <summary>A trigger walked into on the way is trodden in the story too; what was heard and did not come of it.</summary>
