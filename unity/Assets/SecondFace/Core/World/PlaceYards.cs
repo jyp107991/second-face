@@ -119,7 +119,6 @@ namespace SecondFace.Core.World
                 foreach (var k in Kinds) { roll -= weight?.Invoke(k.Kind) ?? 1.0; if (roll <= 0) { kind = k; break; } }
                 if (!Fits(x, z, kind.Radius)) continue;
                 if (picked.Any(v => Sq(v.X - x, v.Z - z) < (v.Radius + kind.Radius + 1.5f) * (v.Radius + kind.Radius + 1.5f))) continue;
-                if (Parts(walk, taken, x, z, kind.Radius, points)) continue;
                 // facing the nearest lane (people sit and work facing the way)
                 var best = float.MaxValue; var yaw = 0f;
                 foreach (var l in lanes)
