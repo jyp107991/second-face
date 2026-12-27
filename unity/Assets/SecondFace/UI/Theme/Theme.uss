@@ -2083,7 +2083,7 @@
 .sf-surgery__acts .sf-surgery__act { margin-left: 8px; }
 .sf-surgery__offer {
     flex-direction: row;
-    align-items: center;
+    align-items: flex-start;   /* (the price and its button stand by the piece's name: in the middle of a long text they lay below the page's foot) */
     flex-shrink: 0;
     padding: 10px 0;
     border-bottom-width: 1px;

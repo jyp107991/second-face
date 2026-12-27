@@ -180,7 +180,7 @@ export const d_an_hester: DialogueDef = {
   start: [{ if: { knows: 'an_hester_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A tall woman in a re-dyed army jacket with a weigher\'s pencil behind her ear, her grey hair cropped to the skull, her forearms tight with old burn scars, reading your boots before your face. "New." Not a question. "I\'m Hester. I weigh. If you go on the glass you put your name on the board first, and you come back and I tick it, and I buy what you bring at a fair weight. If you don\'t come back I don\'t come looking. Nobody does."',
+      text: 'A tall woman in a re-dyed army jacket with a weigher\'s pencil behind her ear, her grey hair cut blunt at the nape, her forearms tight with old burn scars, reading your boots before your face. "New." Not a question. "I\'m Hester. I weigh. If you go on the glass you put your name on the board first, and you come back and I tick it, and I buy what you bring at a fair weight. If you don\'t come back I don\'t come looking. Nobody does."',
       again: 'Hester, the pencil behind her ear.',
       effects: [{ learn: 'an_hester_met' }, { learn: 'loc_spindle' }],
       interject: [

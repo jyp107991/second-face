@@ -498,7 +498,7 @@ const LOOKED: Cond = KNOWS('a3_faces_looked');
 const NAMED: Cond = KNOWS('a3_faces_named');
 const FOR_MAUD: Cond = ALL(KNOWS('a3_maud_wish'), NOT(KNOWS('a3_faces_for_maud')));
 const FACES_MAUD: OptionDef = { id: 'f.maud', text: 'Maud Ferrow has sat at your hatch every morning for forty years and never seen one of you. I said I\'d look, for her.', if: FOR_MAUD, once: true, next: 'f_maud' };
-const INES_FIRST = 'They part for somebody coming from the back, the way a room parts for the one it waits on. Ines Halloran: sixty-six, smaller than her voice and older, a grey braid down her back that has been done the same way every morning for fifty years.';
+const INES_FIRST = 'They part for somebody coming from the back, the way a room parts for the one it waits on. Ines Halloran: sixty-six, smaller than her voice and older, grey hair cut off at the collar the way it has been cut every spring for fifty years.';
 
 export const d_a3_faces: DialogueDef = {
   id: 'd_a3_faces', owner: 'narrator',
@@ -1035,8 +1035,8 @@ export const d_a3_teague: DialogueDef = {
     ...INSIDE_AFTER.teague.nodes,
     t_first: {
       text: [
-        { if: IN_HOW('door'), text: 'Elder Rosalind Teague at her table in the commons, seventy-two, her white hair cropped short with the kitchen scissors, a cup of something that is not tea in front of her. She does not come round it. "Ninety years," she says. "Ninety years and it\'s you that opens it. The face on their card." She drinks. "Sit down. I won\'t bite; I haven\'t the teeth."' },
-        { text: 'Elder Rosalind Teague at her table in the commons, seventy-two, her white hair cropped short with the kitchen scissors, a cup of something that is not tea in front of her. She does not come round it. "So you\'re the face," she says. "The one on their card." She drinks. "Sit down. I won\'t bite; I haven\'t the teeth."' },
+        { if: IN_HOW('door'), text: 'Elder Rosalind Teague at her table in the commons, seventy-two, her white hair pulled back in a knot, a cup of something that is not tea in front of her. She does not come round it. "Ninety years," she says. "Ninety years and it\'s you that opens it. The face on their card." She drinks. "Sit down. I won\'t bite; I haven\'t the teeth."' },
+        { text: 'Elder Rosalind Teague at her table in the commons, seventy-two, her white hair pulled back in a knot, a cup of something that is not tea in front of her. She does not come round it. "So you\'re the face," she says. "The one on their card." She drinks. "Sit down. I won\'t bite; I haven\'t the teeth."' },
       ],
       again: 'Teague, at her table, not coming round it.',
       effects: [{ set: 'a3_teague_met' }],
