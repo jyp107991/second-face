@@ -1003,7 +1003,11 @@ namespace SecondFace.Tests
 
         // ---------------------------------------------------------------- TEMP club pick 7 (docs/qa/picks/club7.txt; never to land)
         // the states of the two weapons held in both hands, everybody: EM as batch 6 has it; B the off elbow glides into the ready hold and out of it; BH that and club pick 6's shoulder
-        private static void BendArm(string arm) { LowerArm(arm == "A" ? "A" : "EM"); CombatMotion.PickWomanCrouch = false; Fighter.PickCollar = arm == "BH"; Fighter.PickBend = arm[0] == 'B' || arm == "ERB"; Fighter.PickRaise = arm is "ER" or "ERB"; }
+        private static void BendArm(string arm)
+        {
+            RifleArm(arm[0] == 'N' ? "NT" : "EM"); LowerArm(arm == "A" ? "A" : "EM"); CombatMotion.PickWomanCrouch = false; Fighter.PickCollar = arm == "BH"; Fighter.PickBend = arm[0] == 'B' || arm is "ERB" or "NTRB";
+            Fighter.PickRaise = arm is "ER" or "ERB" or "NTR" or "NTRB"; Fighter.PickStart = arm is "NTR" or "NTRB";
+        }
         private static IEnumerator ClubSeven(HumanMotionGateTests on, int part, string pick = "club7", params string[] arms)
         {
 #if UNITY_EDITOR
@@ -1058,6 +1062,15 @@ namespace SecondFace.Tests
                 ("down", who, who.Contains("Adult") ? "w_carbine556" : "w_sledge", 7f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => DownAndUp(v, 3f))),
                 ("blow", who, "w_sledge", 3.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ABlow(v))) }).ToArray()));
         private static bool BothHands;
+        // ---- TEMP raise pick 2 (docs/qa/picks/raise2.txt; never to land): NT as batch 6 has it, the long gun's stance and turn with it; NTR a long gun is brought up in both hands from where its take is told to begin; NTRB that and the off elbow's glide
+        [UnityTest, Timeout(18000000)] public IEnumerator RaiseTwo1() => ClubSeven(this, 1, "raise2", "NT", "NTR", "NTRB");
+        [UnityTest, Timeout(18000000)] public IEnumerator RaiseTwo2() => ClubSeven(this, 2, "raise2", "NT", "NTR", "NTRB");
+        [UnityTest, Timeout(18000000)] public IEnumerator RaiseTwo3() => ClubSeven(this, 3, "raise2", "NT", "NTR", "NTRB");
+        [UnityTest, Timeout(18000000)] public IEnumerator RaiseTwo4() => ClubSeven(this, 4, "raise2", "NT", "NTR", "NTRB");
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator RaiseTwoSeen() => Fixed(Seen("raise2", new[] { "NT", "NTR", "NTRB" }.Select(m => (m, (System.Action)(() => BendArm(m)))).ToArray(),
+            new[] { "Male_Adult_11", "Female_Adult_08", "Medical_Male_02" }.Select(who => ("lower", who, "w_carbine556", 6f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => AimAndLower(v, r))))
+                .Concat(new[] { "Female_Adult_12", "Male_Adult_05" }.Select(who => ("blow", who, "w_sledge", 3.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ABlow(v))))).ToArray()));
         // ---- TEMP raise pick 1 (docs/qa/picks/raise1.txt; never to land): EM as batch 6 has it; ER a long gun is brought up in both hands; ERB that and the off elbow's glide into every hold and out of it (club pick 7's B)
         [UnityTest, Timeout(18000000)] public IEnumerator RaiseOne1() => ClubSeven(this, 1, "raise1", "EM", "ER", "ERB");
         [UnityTest, Timeout(18000000)] public IEnumerator RaiseOne2() => ClubSeven(this, 2, "raise1", "EM", "ER", "ERB");
@@ -1237,7 +1250,7 @@ namespace SecondFace.Tests
                     runner.StartCoroutine(scene.Plays(view, runner));
                     for (var frame = 0; frame <= Frames(scene.Seconds); frame++)
                     {
-                        if (frame % (pick == "club7" && scene.Name == "blow" ? 3 : 6) == 0)
+                        if (frame % (pick == "raise2" && frame < 90 ? 2 : pick == "club7" && scene.Name == "blow" ? 3 : 6) == 0)   // (raise2: thirty a second as the gun comes up and in the blow; ten did not show raise pick 1's jump)
                         {
                             // (drawn at once, before the animator's next pass: the bones as the last frame left them. In a frame with the time stopped the feet's rules do not run, and what
                             // was pictured until 2026-12-26 had the recording's own feet, and the hips over them)

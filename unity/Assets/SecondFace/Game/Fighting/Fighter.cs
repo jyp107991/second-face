@@ -595,7 +595,10 @@ namespace SecondFace.Game.Fighting
             if (!restart && Is(state) && s.Loop) { Bring(layer, f); return true; }
             var length = Set != null ? Set.Length(state, Female) : 1f;
             var same = layer == _full && SameState(s);
-            _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.From) * length);
+            // (the engine counts the offset in the state's own played time, which its speed and the fight's pace shorten: handed the take's seconds, a raise played at 1.5 began at 0.63 of its
+            // take and not at 0.42, a third of its way gone in one frame; raise pick 1)
+            var pace = PickStart ? Mathf.Max(0.01f, s.Speed * (Rate > 0.01f ? Rate : 1f)) : 1f;
+            _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.From) * length / pace);
             Bring(layer, f);
             if (layer == _full)
             {
@@ -2802,6 +2805,8 @@ namespace SecondFace.Game.Fighting
         private float _fall = 1f, _aimHeld; private bool _lowering, _raising;
         /// <summary>TEMP raise pick 1 (docs/qa/picks/raise1.txt): a long gun is brought up onto its target in both hands, as it is lowered.</summary>
         public static bool PickRaise;
+        /// <summary>TEMP raise pick 2 (docs/qa/picks/raise2.txt): a state that begins within its take begins where it is told to.</summary>
+        public static bool PickStart;
         /// <summary>TEMP (raise pick 1): how far off its line from the shoulder's pocket to the target the gun points (degrees; under 0: nothing to aim at).</summary>
         public float AimOffNow => _weapon != null && _w != null && _w.HasButt && _haveAim ? Vector3.Angle(_weapon.transform.forward, _aimAt - Pocket()) : -1f;
         // (which way the line of the shoulders points, degrees about up: as the lowering began, last frame, and how far it has turned since)
