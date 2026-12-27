@@ -65,6 +65,10 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(9000000)] public IEnumerator Second3() => Play(2, 2);
         [UnityTest, Timeout(9000000)] public IEnumerator Second4() => Play(3, 2);
 
+        /// <summary>The story's stay on the city's upper level, by itself (a quarter of an hour of the second stretch): on two runs the player stood on
+        /// the street forty-four metres under the one they talked to there (V151).</summary>
+        [UnityTest, Timeout(3600000), Category("Heavy")] public IEnumerator TheUpperCity() => Play(1, 1, "md_crown");
+
         /// <summary>A game loaded where the player's enemies stand about them, its fight on at once, over and over: every body has a place (in
         /// a story played so, one of them had none from the fight's first frame on, and its legs were solved for nothing in every frame after).</summary>
         [UnityTest, Timeout(3600000)]
@@ -176,7 +180,7 @@ namespace SecondFace.Tests
         private static IEnumerator Until(Func<bool> so, float seconds, int frames = 0) { var t = Now; var f = Time.frameCount; while ((Now - t < seconds || Time.frameCount - f < frames) && !so()) yield return null; }
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return Vector3.Distance(a, b); }
 
-        private IEnumerator Play(int which, int story = 1)
+        private IEnumerator Play(int which, int story = 1, string only = null)
         {
             LogAssert.ignoreFailingMessages = true;   // (what the game says goes wrong is counted, and the story goes on)
             _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = _fingers = _missed = 0; _watched = null;   // (one object plays them all)
@@ -185,12 +189,19 @@ namespace SecondFace.Tests
             _name = (story == 1 ? "" : story + "_") + _plan.Stretches[which].Name; _t0 = Time.realtimeSinceStartup; _left = Left(); var stood = _stood;
             if (_left < 10f) { Assert.Inconclusive($"no time left in this job for stretch {_name}: to be played in another"); yield break; }
             var from = _plan.Stretches[which].From; var to = which + 1 < _plan.Stretches.Count ? _plan.Stretches[which + 1].From : _plan.Deeds.Count;
+            if (only != null)
+            {
+                // (a part of it: the first run of deeds in one map)
+                while (from < to && _plan.Deeds[from].Map != only) from++;
+                var end = from; while (end < to && _plan.Deeds[end].Map == only) end++;
+                Assert.That(end, Is.GreaterThan(from), $"deeds in {only}"); to = end; _name += "_" + only;
+            }
             Application.logMessageReceived += Logged;
             _at = "the app";
             yield return Boot();
             _core = _plan.Until(from, _layout); _core.Mirror = true; StoryWalk.Arm(_core.G); _given.Clear(); _early.Clear(); _from = from;
             foreach (var b in _core.Broken) Row(true, "plan", b, "", "");
-            if (ByNight(story, which)) yield return Night();
+            if (only == null && ByNight(story, which)) yield return Night();
             yield return Resume("the stretch's beginning");
             yield return Shot("begins");
             var n = from;
@@ -356,8 +367,33 @@ namespace SecondFace.Tests
             yield return Until(() => _boot.Stage != null && _boot.Stage.Raised && _boot.Stage.World != null && _boot.Stage.World.Ready, 600f);
             Assert.That(_boot.Stage.Raised, Is.True, "the world");
             _layout = _boot.Stage.World.Layout;
+            _boot.gameObject.AddComponent<Levels>().Of = this;
             // (autosaves draw a picture each: the story's own save is made whatever this says)
             _boot.Session.Change(s => { s.Difficulty = "story"; s.CombatSpeed = 2f; s.CombatSkip = true; s.Tips = false; s.Autosave = false; });
+        }
+
+        /// <summary>Watches the player's height, frame by frame: from one level to another on the spot (off a deck onto the street under it) is a
+        /// fault, whatever else it goes with is said; a setting down somewhere else is only noted.</summary>
+        [DefaultExecutionOrder(20000)]
+        private sealed class Levels : MonoBehaviour
+        {
+            public StoryPlayTests Of;
+            private Walker _who; private Vector3 _was; private int _rebases, _builds, _said;
+            private void LateUpdate()
+            {
+                var walk = Of?.Walk; var who = walk != null ? walk.Walker : null; if (who == null) { _who = null; return; }
+                var at = who.transform.position; var builds = walk.Nav != null ? walk.Nav.Builds : -1;
+                if (who == _who && WorldOrigin.Rebases == _rebases && Mathf.Abs(at.y - _was.y) > 2f && _said < 40)
+                {
+                    _said++;
+                    var fell = Flat(at, _was) < 1.5f; var ag = who.Agent; var talk = walk.Conversation is { IsOpen: true } ? "in a talk" : "no talk";
+                    var mesh = NavMesh.SamplePosition(_was, out var there, 1f, NavMesh.AllAreas) ? $"{Mathf.Abs(there.position.y - _was.y):0.00} m" : "none within 1 m";
+                    var stand = ag == null ? "none" : !ag.enabled ? "off" : !ag.isOnNavMesh ? "off the mesh" : ag.hasPath ? "on a way" : "standing";
+                    Of.Row(fell, "level", $"{Here.Map(walk.Game)}, frame {Time.frameCount} of {Time.unscaledDeltaTime:0.00} s", $"{WorldOrigin.ToWorld(_was).y:0.0} m up",
+                        $"{WorldOrigin.ToWorld(at).y:0.0} m, {Flat(at, _was):0.0} m off; the mesh built {builds} times ({builds - _builds} since the frame before), {mesh} at the old height; the agent {stand}, the walker {(who.enabled ? "on" : "off")}, {talk}");
+                }
+                _who = who; _was = at; _rebases = WorldOrigin.Rebases; _builds = builds;
+            }
         }
 
         /// <summary>The story as it stands saved as the game saves, and loaded as it loads.</summary>
