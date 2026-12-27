@@ -1,0 +1,18 @@
+CLUB PICK 8: ON THE TWO-HANDED CLUB AN ELBOW GOES ON FROM THE PLANE IT HAD (V75, V146). Written 20:13Z 2026-12-27, before any run of it.
+
+What is wrong and why: going down into the crouch with the two-handed club the off upper arm of women flickers: it turns by 15 to 32 degrees from one frame to the next, to and fro, up to 19 times on one woman (more than two steps over 12 degrees on 10 of the 25, on no man; club pick 6's EM frames).
+An arm that holds a weapon has its hand where the weapon is, and only the elbow is free to go round the line from shoulder to hand. The clearance looks for its plane afresh every frame, 5 degrees to one side, 5 to the other, and so on to 30; where none stands clear it takes the least deep one.
+There the two ends of the search are nearly as good as one another, and a hair decides, now for the one, now for the other. (On the long gun this was found with lower pick 5; its elbow goes on from last frame's plane since lower pick 6, by at most 300 degrees a second. The same on the club was tried there and left the elbow behind, in the body.)
+ N    both elbows on the club go on from the plane they had last frame: clear there, they stay and go back to the natural plane as slowly as any push is let go of; not clear, they are at once in the nearest clear plane, or, where there is none, in the least deep one if it is better by more than 3 mm
+      (WayKeep, the free arms' own measure of "better"), else they go there at 90 degrees a second. No lag, so nothing is left behind; no choice by a hair, so nothing flickers.
+Not touched: the long gun, the pistol, free arms; how the hold comes and goes (club7.txt's B: another cause, on trial by itself).
+Arms: EM  as batch 6 has it.   N. One launch, all 79, every state the gate plays with the club (ClubEight1 to 4), by batch 5's limits; both arms' shoulders, elbows, planes and depths written down 60 times a second; pictures of four people (ClubEightSeen: three women who flicker, one man; down and up, and a blow; every third frame).
+
+RULES, N against EM:
+ 1. In the crouch with the club (cover and cover_up), the hold whole: either upper arm turns by more than 15 degrees in a frame on no more than a quarter of EM's frames, and nobody does so more than twice in a state; over all the club's states not more often than in EM. The same reading must find 50 such frames in EM.
+ 2. C1 closes at least as many cells as it opens, and none opens on more than 2 people in a state.
+ 3. All other measures: at most 3 cells open in all, none of WG1 or WG2.
+ 4. The off hand is within 2 cm of its grip, or no further than in EM, on everybody.
+ 5. The pictures, judged before any count is printed: on the way down, in the crouch and on the way up the elbows do not flicker; none goes through the chest or a thigh or up beside the head; nothing else differs that a player would see.
+All hold: N goes into the next batch that takes hashed files. One fails: it is out in this form. Read once.
+Reader: docs/qa/picks/read_club8.py <folder with the four parts>. Tried on club pick 6's parts, renamed: it finds the flicker in EM and gives that trial's own C1 numbers back.

@@ -327,7 +327,9 @@ namespace SecondFace.Game.People
                             var half = (want + no) * 0.5f;
                             if (Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, half, ref tried) <= 0f) want = half; else no = half;
                         }
-                        deg = CM.MoveTowards(was, want, (clear || deep - least > S.WayKeep ? S.HeldRate : S.Release) * dt); deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, deg, ref tried); found = deep <= 0f;
+                        // (TEMP club pick 8, docs/qa/picks/club8.txt: with the two-handed club it is there at once. An elbow that followed at a pace was left behind, in the body)
+                        var worth = clear || deep - least > S.WayKeep;
+                        deg = S.HeldKeep == 2 && worth ? want : CM.MoveTowards(was, want, (worth ? S.HeldRate : S.Release) * dt); deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, deg, ref tried); found = deep <= 0f;
                     }
                 }
                 else for (var k = 0; k < 13; k++)
