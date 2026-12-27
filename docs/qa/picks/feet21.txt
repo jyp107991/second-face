@@ -27,3 +27,15 @@ cut out large from the start of the way down to a second after standing). HOLDS.
 
 NOT READ over lower pick 5 (written 17:34Z 2026-12-27, before any count of it was opened): E is out by its rule 7 (lower5.txt: the elbow's memory, on every held arm, opened three contacts with the two-handed club). By the lines above that is no result, and the parts measured over E stay unread.
 Lower pick 6's F takes E's place: the same memory on a long gun's holds alone (lower6.txt on wip/pick-lower5). FeetNineteen1 to 3 and FeetTwenty1 to 3 are sent again over it, every rule above word for word; read once, and only when lower pick 6's eight rules hold. The pictures (rule 6) stand: they are of the feet and the hips, and F changes elbows.
+
+READ ONCE, WHOLE, over lower pick 6's F, whose eight rules hold. Written 19:03Z 2026-12-27. LU IS OUT IN THIS FORM (rules 2 and 4).
+EML is the same in both launches: 12,025 cells, none passes in one and fails in the other. Failing cells EM 99, EMLU 90.
+ 1. HOLDS: F3w in cover 3 -> 0; the middle woman 21.3 -> 22.5 (club), 21.2 -> 22.8 (blade), 21.8 -> 22.5 (pistol), 21.3 -> 22.8 cm (bare hands).
+ 2. FAILS: the extra step on the way down 50 of 100 -> 50 of 100 (16 gone, 16 new).
+ 3. HOLDS: feet and knees close 7, open 2 (Kb).
+ 4. FAILS: 6 others open where 5 may be: C1 strike2:club2 of Female_Adult_02, 03, 08 and Medical_Female_01, C1 strike:melee and throw_more:club2 of Female_Adult_15. 11 close.
+ 5. HOLDS: the stop is found in EML in 125 of 125 (longest 0.37 s), in EMLU in none; the hips at most 0.99 m/s.
+ 6. Held (above).
+The cause of rule 2, from the same record: Fighter.Place measures how far a held foot has fallen behind at its ANKLE. Her take turns the foot some 24 degrees on its heel after it has landed; a foot that keeps its landed heading (L) is then more than 2.5 cm (Replant) behind the take's ankle
+though its ball stands where it stood, and is set down once more, 3.2 cm on, 0.65 to 0.77 s after both had landed, the left foot in all 50. L kept the foot's heading and not its place. Feet pick 22 (wip/pick-feet22) keeps both.
+U is not out by a rule of its own (rule 5 and the pictures hold). It takes a quarter to a third off the way up, so everything the gate measures after it falls on other moments; whether the four club contacts are only that has not been shown. U waits for the club's blow, whose cells they are.
