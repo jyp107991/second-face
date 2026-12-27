@@ -223,7 +223,7 @@ namespace SecondFace.Game.Play
             View(o, place, who.Count, along);
             List<(float X, float Z)> About() => folk.Where(p => p != null).Select(p => p.transform.position - at).Where(d => d.x * d.x + d.z * d.z < 64f && Mathf.Abs(d.y) < 2f).Select(d => (d.x, d.z)).ToList();
             var others = About();
-            var stands = walkable != null ? (System.Func<float, float, bool>)((x, z) => Walks(at, x, z)) : Drawn(o, place, marker);
+            var stands = walkable != null ? (System.Func<float, float, bool>)((x, z) => Walks(at, x, z)) : Free(Drawn(o, place, marker), (x, z) => On(at + new Vector3(x, 0f, z)));
             var whole = w.Nav == null || (walkable != null && w.Nav.Settled);
             var set = Epilogue.Arrange(who.Count, _yaw + 180f, stands, Epilogue.Seed(o), others);
             // (off the walked ground by less than their own half-width they stand on its edge, else on the floor where they are)
@@ -409,6 +409,19 @@ namespace SecondFace.Game.Play
             if (place == null || (marker == null && !Own(o, place)) || !Registry.Maps.TryGetValue(o.Place, out var map) || !SpotOf(map, o.Spot, out var x, out var z)) return null;
             return Epilogue.Ground(PlacePlan.Build(map), x, z);
         }
+
+        /// <summary>The drawing's rule, and nothing solid where a body would stand: the drawing knows the walls and nothing of what the
+        /// place is furnished with, which stands there long before the ground about it is walked (somebody came up 76 cm off it, 2026-12-27).</summary>
+        private static System.Func<float, float, bool> Free(System.Func<float, float, bool> drawn, System.Func<float, float, Vector3> on) => (x, z) =>
+        {
+            if (drawn != null && !drawn(x, z)) return false;
+            // (from knee height, a kerb or a step is stood on, to the head)
+            var p = on(x, z); const float r = PlaceNav.AgentRadius;
+            var n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (0.35f + r), p + Vector3.up * (1.7f - r), r, _met, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            for (var i = 0; i < n; i++) if (!RoadLaid.Open(_met[i]) && _met[i].GetComponentInParent<Animator>() == null) return false;
+            return true;
+        };
+        private static readonly Collider[] _met = new Collider[32];
 
         // ---- the bodies -------------------------------------------------------------------------------------------------------
 
