@@ -1,0 +1,31 @@
+PARRY PICK 1: A MAN'S ONE-HANDED PARRY WITH THE OFF ARM IN HIS GUARD (registered 2026-12-26 18:26Z, before any run)
+
+What fails: with the elbow in a blow held to fourteen more real fighters (motion_calibration.md 15: 100.4 to 149.3 degrees), A2 fails in strike:melee_block on all 54 men (its p2 is 97.5 to 97.7), and
+only there. The limit stays; the parry is what is mended.
+
+The cause, read from the recordings: the measure reads the more bent of the two elbows. The recorded block (ACCAD Male2 E16) is of a man who stands with both elbows opener than any of the fourteen: his off arm, which
+does nothing in a block, is bent 97 to 104 degrees all through, against 106 in the blade guard the parry starts from and goes back to (melee_guard_m_built, the same man). His other two blocks are no better (E14, E15:
+92 to 128 and 92 to 114). So in the game the off arm drops out of the guard for the length of the parry and comes back.
+
+P  (melee_block_e16_built) The same recorded block with the left arm, collar to hand, as the blade guard holds it, key for key (tools/unity/motion/off_arm_guard.py; the two clips are of one skeleton, their rests the
+   same to 0.0001). The parrying arm, the trunk, the head and the legs are the recording's, untouched. A man who parries with a blade keeps the free hand up. By the recordings alone the more bent elbow is then
+   105.7 to 106.4 degrees.
+
+All 54 men, the whole gate, in two parts (MenPickK1, MenPickK2), against the comparison arm already measured (the same code and people without P: wip/pick-fists3a 61318847, runs fists3a 1 and 2).
+
+Rules:
+ 1. A2 in strike:melee_block closes on at least 9 men in 10.
+ 2. No other cell of strike:melee_block opens on anybody.
+ 3. No more than 5 cells open in all the rest.
+ 4. Three men seen parrying twice from the game's camera (every 0.1 s, the parry as it was and P): the blade's arm goes the way it went, the off hand stays up and touches neither the blade nor the body, no jerk
+    where the parry begins or ends.
+All four hold: P goes into batch 4 (a generate run builds its tables). One fails: it is out, and the parry stays the named failure it is.
+
+THE PICTURES (run 51995271591, three men parrying twice, 40 pictures each of A and P; read 2026-12-26 19:45Z, before any of the numbers).
+Rule 4 HOLDS. The blade's arm goes the way it went. The off hand stays up before the shoulder where it dropped and hung away from him before; it touches neither the blade nor the body in any of the pictures of the
+block itself, looked at enlarged. From one picture to the next no more changes in P than in A (at most 10.7, 12.0 and 9.7 against 10.7, 12.3 and 9.7).
+
+THE NUMBERS (runs 51994856158 and 51995066777, all 54 men, 49,896 cells; against fists3a 1 and 2; read 2026-12-26 21:12Z).
+Rule 1 HOLDS: A2 in strike:melee_block closes on 54 of 54. Rule 2 HOLDS: no other cell of strike:melee_block opens. Rule 3 HOLDS: 1 cell opens in the rest (Male_Adult_09 rise:unarmed_b C1); 5 others close there.
+904 failing before, 846 after. The more bent elbow is 105 degrees at the 2nd percentile and 118 at the 98th over all the men, inside the limits decided on 2026-12-26 (100.4 to 149.3) and those before them (83.9 to 140.5).
+ALL FOUR RULES HOLD: P goes into batch 4.

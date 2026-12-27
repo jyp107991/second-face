@@ -16,25 +16,36 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 5. Render QA scripts (Playwright, node) are in the session scratchpad and may be gone — recreate from
    `tools/qa/` (committed copies, see §4) when needed.
 
-## 1a. NOW (2026-12-26): two lanes to v1 — read this first
+## 1a. NOW (2026-12-27): two lanes to v1 — read this first
 **The machine was replaced on 2026-12-26.** Whatever had not been pushed is gone: Unity with its licence, Blender, the helpers' folders, the
 lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
 `inputs[what]=tests|build|all`, `inputs[filter]=...` (docs/PORT.md). Push every step the hour it is made.
 
-**Lane 1, the people (the motion gate).** `main` holds the official verdict of 2026-12-26: red, 961 failing cells of 55,845; 669 by the reading the
-verdict before used (720 before this batch, 1,172 before batch 2, 3,351 on 11-28). This was **the measure batch**: the owner's answers of 12-21 to how
-things are read (clothes count as body; a knee bending backwards is a fault; the rifle's line is read to the palm that supports it; bare arms' first
-limits left out until they are derived again), and the women's new recorded throw. A measure that changed starts from a baseline of its own and only
-falls from there. **By the reading before, everyday states are at 0; with clothes counted as body 213 everyday cells fail** (an arm that sinks more than
-half a centimetre into a sleeve, a coat or a bag): real faults nothing had read, to be listed by person and garment and mended.
-**Next: batch 3** on `wip/batch3`: the rifle's hits and throw, its aim's air, hold and stand-off, an arm of a hold on its way kept out of the body (picks
-11 to 13 read: these close 161 cells and open none; the ready's turn is out and waits for the crouch's feet), both sexes' two-handed club blows, the
-men's four ways up, the women's ready with the club, planted feet read by the whole sole, a pose of no numbers, dead limbs, portraits, company's
-gestures, townspeople who keep off one another; and the states the gate had never judged (cover with every weapon, coming up from it, more throws, the
-guard after one, lowering a long gun), counted apart from a baseline of their own: the total will rise by them. Before its verdict: `land=generate` on
-that branch (its skin stamps are stale), main merged in, `remeasured` emptied. **Then batch 4** on `wip/flat-shoes`, by docs/qa/batch4_rules.md there.
-**Then** the men's bare-hand blows (108 cells): the recorded punch closes them all; the longer guard it stands in costs one more step in four short
-states, and a step's own first and last frames are read as a slide (docs/qa/picks on `wip/pick-fists2`).
+**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 3** (2026-12-27): red, 1,365 failing cells of 71,961. Two numbers
+are in that one:
+- **In the 55,845 cells the verdict before judged: 569, where it had 961** (406 closed, 14 opened); everyday states 189, where it had 213.
+- **796 in 16,116 cells of fights the gate had never read** (cover with every weapon and coming up from it, throws with every weapon, the guard after
+  one, lowering a long gun). They were always in the game; each group has its cause and what mends it in `docs/qa/new_states.md`.
+
+The whole cast is measured in eight parts side by side now (`land=cast`, about an hour and a half) and a part cut off before it measured is measured
+again, never counted.
+
+**Next: batch 4** (`wip/flat-shoes`, by `docs/qa/batch4_rules.md` there): flat work shoes for the fifteen women on heels, the men's recorded punches,
+planted feet, the upright hold of the club, the long gun lowered clear of the trunk, people standing true while time stands still, and garments that hide
+what lies under them (V94, V95: `LayersHideTests` passed). On the fight states of all 79 its people and code read 678 failing cells where main has 1,176. Two keys of
+the ratchet will be worse and need a waiver by name, written in its rules before the verdict. Its data is built again for one clip (the men's one-two, its root applied: c0b7a6c3).
+To join it, each by rules written before it was run (`docs/qa/picks/` on its own branch), or else the batch after:
+- everyday contacts on clothes (cloth pick 6, `wip/pick-cloth6`; most of the 189): its pictures hold, its counts are being measured on both trees; it needs a skins build if it holds;
+- the step out of a throw (feet pick 13, `wip/pick-feet13`): being measured;
+- arms while getting up (get-up pick 5, `wip/pick-getup4`): a record first, being measured.
+Out, by their own rules: elbows of a held weapon (elbow pick 2); hands that jump in a held stance (way pick 3: 1,951 jumps to none and 33 contacts closed for 6, but three people open in one state where two may);
+the long gun's ready turned onto its actor in its first form (rifle pick 16: 40 of 40 facing cells close on the first twenty people, four others open).
+**The long gun's lowering comes first now** (V97, `docs/qa/picks/lower1.txt` on `wip/pick-lower1`): both arms jump by up to 40 degrees in a frame, which no measure reads; it holds 52 failing contacts and spoilt the last two trials. A record
+with one suspect left out at a time is being measured; then a form with its rules, then the hands (as way pick 4) and the ready again.
+Women leaving cover got no new form (feet pick 16 failed its rules): what is left there are two to seven frames as a foot lands or lifts.
+Batch 4 has to bring F2 combat:throw back to none: its waiver ends with that verdict. **Then the measure batch** (`wip/measure-steps`): three limits put
+right by published practice (the owner, 2026-12-26: "apply best practice"; `docs/qa/motion_calibration.md` §15), by itself, the old count written beside
+the new. **Then** the long gun's ready turned onto its actor (rifle pick 16, `wip/pick-rifle16`: 158 cells) and what is left, listed afresh.
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into

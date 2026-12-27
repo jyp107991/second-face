@@ -952,7 +952,10 @@ namespace SecondFace.Game.People
             if (cloth > 0f && near >= 0) g += cloth * _skin.Off(near) * Mathf.Max(0f, Vector3.Dot(_skin.N[near], n));
             var s = -Vector3.Dot(_skin.N[i], n);
             if (sleeve > 0f) g += _skin.Off(i) * (s >= 0f ? sleeve * s : s);
-            return g;
+            // Clothes worn against the body give nothing: a vest and a jacket's sleeve gave 0.5 to 1 cm together, which was no fault while the gate
+            // read skin on skin; since the owner's answer of 2026-12-21 clothes count as body, and what is drawn is the sleeve standing in the vest
+            // (189 everyday cells of 30 people, 2026-12-27). Loose cloth gives as it did (docs/qa/picks/cloth6.txt).
+            return _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? g : Mathf.Min(g, 0f);
         }
         /// <summary>At rest, how far the upper arm above its third by the elbow may press into the chest's side before it is turned out (m).</summary>
         public float UpperGive = 0.025f;

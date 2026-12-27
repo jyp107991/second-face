@@ -478,6 +478,10 @@ namespace SecondFace.Tests
                 && System.Math.Abs(h.Grip.X - b.Grip.X) < 1e-9 && System.Math.Abs(h.Grip.Y - b.Grip.Y) < 1e-9 && System.Math.Abs(h.Grip.Z - b.Grip.Z) < 1e-9;
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, false, CombatMotion.ClubHipsCrouchF), CombatMotion.ClubCrouchedM), "a man at the crouch's height");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95), CombatMotion.ClubReady), "a man standing");
+            // (upright, his is the swordsman's, who stood so: his own is made for the lean of his ready, club pick 3)
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95, CombatMotion.ClubLeanUpright), CombatMotion.ClubReadyF), "a man standing upright");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95, 45), CombatMotion.ClubReady), "a man leaning further than his ready");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, false, CombatMotion.ClubHipsCrouchF, CombatMotion.ClubLeanUpright), CombatMotion.ClubCrouchedM), "a man at the crouch's height, upright");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, true, 0.2), CombatMotion.ClubReady), "a woman crouched");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, true, 0.95), CombatMotion.ClubReadyF), "a woman standing");
             var last = double.PositiveInfinity;

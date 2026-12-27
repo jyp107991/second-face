@@ -902,7 +902,7 @@ namespace SecondFace.Tests
         private static WorldAssets _riseAssets;
         private static void GetUpArm(string arm)
         {
-            Ragdoll.PickBlend = arm == "A" ? 0 : arm.Contains("V") ? 2 : 1; CombatMotion.PickMirror = arm.EndsWith("M"); OverGround.PickTrunk = arm[0] is 'U' or 'V'; ArmClearance.PickWay = arm.Contains("W") ? 2 : 0; OverGround.PickFirst = arm.Contains("B");
+            Ragdoll.PickBlend = arm == "A" ? 0 : arm.Contains("V") ? 2 : 1; CombatMotion.PickMirror = arm.EndsWith("M"); OverGround.PickTrunk = arm[0] is 'U' or 'V'; ArmClearance.PickWay = arm.Contains("W") ? 2 : 0; OverGround.PickFirst = arm.Contains("B"); OverGround.PickTold = arm.Contains("G");
 #if UNITY_EDITOR
             // (every arm on the copy of the table with the mirrored getting up in it: only SM ever asks for it)
             if (_riseAssets != null) return;
@@ -965,6 +965,10 @@ namespace SecondFace.Tests
         private static string[] _riseForms = { "UW", "VW", "VWM" }; private static string _riseName = "getup4why";
         // TEMP get-up pick 5's record (docs/qa/picks/getup5.txt): the same twenty people and falls, over the ground before the arms' clearance as well as after it (B)
         private static IEnumerator GetUpFiveWhy(HumanMotionGateTests on, int part) { _riseForms = new[] { "VW", "VB", "VWB" }; _riseName = "getup5why"; return GetUpFourWhy(on, part); }
+        // TEMP get-up pick 6's record (docs/qa/picks/getup6.txt): the same twenty people and falls, the arms' clearance told of the ground (G), without and with the pass over the ground before it (B)
+        private static IEnumerator GetUpSixWhy(HumanMotionGateTests on, int part) { _riseForms = new[] { "A", "VWG", "VWBG" }; _riseName = "getup6why"; return GetUpFourWhy(on, part); }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSixWhy1() => GetUpSixWhy(this, 1);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSixWhy2() => GetUpSixWhy(this, 2);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpFiveWhy1() => GetUpFiveWhy(this, 1);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpFiveWhy2() => GetUpFiveWhy(this, 2);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpFourWhy1() => GetUpFourWhy(this, 1);

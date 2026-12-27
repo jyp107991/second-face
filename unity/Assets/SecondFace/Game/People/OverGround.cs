@@ -25,6 +25,9 @@ namespace SecondFace.Game.People
         public static bool PickTrunk;
         /// <summary>TEMP get-up pick 5: over the ground before the arms' clearance too.</summary>
         public static bool PickFirst;
+        /// <summary>TEMP get-up pick 6 (docs/qa/picks/getup6.txt): the arms' clearance is told of the ground (<see cref="ArmClearance.Ground"/>).</summary>
+        public static bool PickTold;
+        public Vector3 GroundAt => _at; public Vector3 GroundUp => _up;
         /// <summary>The furthest an elbow, a hand or a finger was lifted after the arms' clearance since the body began to rise (m).</summary>
         public float LiftedAfter { get; private set; }
         private bool _movedFirst;
@@ -51,6 +54,7 @@ namespace SecondFace.Game.People
                 _neck = _a.GetBoneTransform(HumanBodyBones.Neck); _skull = _a.GetBoneTransform(HumanBodyBones.Head);
             }
             _at = at; _up = up.y > 0.7f ? up.normalized : Vector3.up; _since = 0f; enabled = true; _movedFirst = false; LiftedAfter = 0f;
+            if (PickTold && TryGetComponent<ArmClearance>(out var told)) told.Ground = this;
             if (PickFirst && GetComponent<OverGroundFirst>() == null) gameObject.AddComponent<OverGroundFirst>().Of = this;
         }
 

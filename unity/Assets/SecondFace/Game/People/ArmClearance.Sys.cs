@@ -296,6 +296,7 @@ namespace SecondFace.Game.People
                 Moving = _hasSpeed && _animator.GetFloat(SpeedId) > 0.1f ? 1 : 0,
                 Halted = _plant != null && _plant.Halted ? 1 : 0,
                 NoController = _animator.runtimeAnimatorController == null ? 1 : 0,
+                Ground = Ground != null && Ground.enabled && OverGround.PickTold ? 1 : 0, GroundAt = Ground != null ? F(Ground.GroundAt) : float3.zero, GroundUp = Ground != null ? F(Ground.GroundUp) : new float3(0f, 1f, 0f),
                 SitOrPick = state0.IsTag("sit") || state0.IsName("pickup") || state0.IsName("sneak") ? 1 : 0,
             };
             for (var i = 0; i < d.Bones.Length; i++)
@@ -377,6 +378,8 @@ namespace SecondFace.Game.People
         /// <summary>TEMP way pick 1 (docs/qa/picks/way1.txt): how a free arm in a move keeps to the way out of the body it took: 0 as it is (chosen anew every frame); 1 (M) the side once taken stays until the other
         /// leaves the arm <see cref="PickWayKeep"/> (m) less deep; 2 (W) every frame goes on from last frame's answer.</summary>
         public static int PickWay; public static float PickWayKeep = 0.003f;
+        /// <summary>TEMP get-up pick 6: the ground of a body getting up, while it does (<see cref="OverGround.Begin"/>).</summary>
+        internal OverGround Ground;
         private int _wayL, _wayR; private float4 _warmL, _warmR;
         /// <summary>(get-up pick 4) The body is where it was put, not where it moved to: what the arms were turned by last frame is forgotten.</summary>
         public void Forget() { _angleL = _angleR = 0f; _wayL = _wayR = 0; _warmL = _warmR = default; }
