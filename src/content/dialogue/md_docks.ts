@@ -400,7 +400,7 @@ export const d_dk_connie: DialogueDef = {
   start: [{ if: F('dk_black', 'broken'), node: 'broken' }, { if: F('dk_connie_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: '"You walked round the tarp instead of over it. Most strangers don\'t." A woman with a crane driver\'s gloves through her belt and grey in the roots of her cornrows, who has just looked at the tally board and looks as if she will again. "Constance. Connie, on the line. That\'s Dmytro Lysenko under there: hooker-on, night gang, Gang Nine, eleven years on Six and never a box down. The guild\'s board says he unlatched the spreader wrong. Gang Nine\'s stood down until the Harbour Master hears it, no tally, and his widow gets no funeral. Eight families." She looks at you. "You look like somebody who asks questions. Ask them. We can\'t; we\'d lose our place on the line."',
+      text: '"You walked round the tarp instead of over it. Most strangers don\'t." A woman with a crane driver\'s gloves in one hand and grey in the roots of her cornrows, who has just looked at the tally board and looks as if she will again. "Constance. Connie, on the line. That\'s Dmytro Lysenko under there: hooker-on, night gang, Gang Nine, eleven years on Six and never a box down. The guild\'s board says he unlatched the spreader wrong. Gang Nine\'s stood down until the Harbour Master hears it, no tally, and his widow gets no funeral. Eight families." She looks at you. "You look like somebody who asks questions. Ask them. We can\'t; we\'d lose our place on the line."',
       again: 'Connie, watching Gang Nine\'s names with the chalk through them.',
       effects: [{ set: 'dk_connie_met' }, { quest: 'q_dk_crane', start: true }],
       interject: [{ companion: WREN, text: 'Wren looks along the white line, at the gang-masters, at the Bond\'s lights. "Same as the halts," she says to you. "The ones who carry it don\'t get paid when it doesn\'t arrive."' }],
@@ -415,7 +415,7 @@ export const d_dk_connie: DialogueDef = {
         { if: CRANE('black'), text: '"Dawn," Connie says. "On the line. They\'ll send to the Ring for men; they always do. We\'ll be here."' },
         { text: 'Connie, watching Gang Nine\'s names with the chalk through them.' },
       ],
-      again: 'Connie, gloves through her belt.',
+      again: 'Connie, the gloves in one hand.',
       options: [
         ...CONNIE_TOPICS('2'),
         { id: 'dk.connie.truth', text: 'It was Dmytro. He turned the cutout himself, for the Bond.', if: ALL(CRANE_OPEN, TRUTH), once: true, next: 'truth' },

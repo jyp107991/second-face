@@ -339,7 +339,7 @@ export const A3_WAY_NODES: Record<string, NodeDef> = {
   },
   a3w_door_warn: {
     speaker: 'narrator',
-    text: 'Behind the plate: a crank socket, a hand pump, a sight glass with a finger of brown oil in the bottom of it, and a valve stencilled CYCLE. You bleed the line the way you would bleed a windpump\'s, and pump, and the oil climbs the glass. / You know what it will do when you throw that valve. Ninety-year-old rams against a seam welded by hand: the weld will go. The door will open, not for you but for everybody. Maud on her stool will see it. The column at the end of the lane will see it, and the order in its captain\'s coat says attendance at the door, and you will be standing in the door. Whatever the people inside were going to decide about it among themselves, they will be deciding it with the city on the step.',
+    text: 'Behind the plate: a crank socket, a hand pump, a sight glass with a finger of brown oil in the bottom of it, and a valve stencilled CYCLE. You bleed the line the way you would bleed a windpump\'s, and pump, and the oil climbs the glass. / You know what it will do when you throw that valve. Ninety-year-old rams against a seam welded by hand: the weld will go. The door will open, not for you but for everybody. Maud on her stool will see it. The column at the end of the lane will see it, and the order in its captain\'s hand says attendance at the door, and you will be standing in the door. Whatever the people inside were going to decide about it among themselves, they will be deciding it with the city on the step.',
     again: 'The oil up the sight glass. The valve.',
     options: [
       { id: 'a3w.door.throw', text: '(Throw the valve.)', next: 'a3w_door_open' },

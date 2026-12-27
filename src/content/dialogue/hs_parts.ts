@@ -371,8 +371,8 @@ export const d_hs_ama: DialogueDef = {
   start: [{ if: { flag: 'hs_scrip', eq: 'cut' }, node: 'cut' }, { if: { flag: 'hs_ama_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman on the platform beside the changer\'s booth, with a tea tin\'s shape in her coat and an ear out for two children asleep behind her bags. "Two years," she says, not to you exactly. "A hundred scrip. The Line to Meridian is twenty-five a head, Tolls, and there are three of us." She takes the tin out and opens it to show you: tens, tied with string. "He changes at six. That\'s sixteen." She closes it. "Meridian has schools. That\'s all I know about Meridian."',
-      again: 'Ama, a hand over the tin in her coat, listening for the children.',
+      text: 'A woman on the platform beside the changer\'s booth, with a tea tin\'s shape in her vest and an ear out for two children asleep behind her bags. "Two years," she says, not to you exactly. "A hundred scrip. The Line to Meridian is twenty-five a head, Tolls, and there are three of us." She takes the tin out and opens it to show you: tens, tied with string. "He changes at six. That\'s sixteen." She closes it. "Meridian has schools. That\'s all I know about Meridian."',
+      again: 'Ama, a hand over the tin in her vest, listening for the children.',
       effects: [{ set: 'hs_ama_met' }, { learn: 'hs_ama_story' }, { quest: 'q_hs_scrip', start: true }],
       interject: [{ companion: ODILE, text: '"Six to one," Odile says, mostly to herself. She is looking at the booth\'s board the way she looks at a sheet. "My dear, I priced that spread on a slate at Ninebridge in the year the bridge had eight spans."', effects: [{ learn: 'odile_spread' }] }],
       options: [
@@ -382,14 +382,14 @@ export const d_hs_ama: DialogueDef = {
     },
     again: {
       text: '"Anything?" Ama says. The children are awake now and watching you.',
-      again: 'Ama waits, a hand over the tin in her coat.',
+      again: 'Ama waits, a hand over the tin in her vest.',
       options: [
         { id: 'ama.pay2', text: '(Give her the difference. 59 Tolls.)', if: { all: [TOLLS(59), SCRIP_OPEN] }, effects: [{ take: 'tolls', count: 59 }, ...SCRIP('paid', 'pocket', 'I paid the difference on Ama Owusu\'s fares myself. Her family went down the Line.', [K(2), { xp: 60 }])], next: 'paid' },
         bye,
       ],
     },
     paid: { text: 'She looks at the Tolls for a long time before she takes them. "I\'ll pay it back," she says, which you both know she won\'t be able to. "Seven o\'clock." She wakes the children.', again: 'Ama and the children, waiting for seven.', options: [bye] },
-    cut: { text: 'Ama, on the platform, a tea tin\'s shape in her coat. "Sixteen," she says. "I\'ll save for another year." She doesn\'t look at the booth, or at you.', again: '"Another year."', options: [bye] },
+    cut: { text: 'Ama, on the platform, a tea tin\'s shape in her vest. "Sixteen," she says. "I\'ll save for another year." She doesn\'t look at the booth, or at you.', again: '"Another year."', options: [bye] },
   },
 };
 
@@ -488,7 +488,7 @@ export const d_hs_mercy: DialogueDef = {
   start: [{ if: { flag: 'hs_mercy_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman behind Provision\'s counter in a company apron, who looks as tired as the people she sells to. "Provision. Prices on the board." She glances at your hands. "Outsiders pay in Tolls, at the outsider\'s price. Don\'t look at me like that. I pay the same board."',
+      text: 'A woman behind Provision\'s counter in a company vest, who looks as tired as the people she sells to. "Provision. Prices on the board." She glances at your hands. "Outsiders pay in Tolls, at the outsider\'s price. Don\'t look at me like that. I pay the same board."',
       again: 'Mercy, behind the counter.',
       effects: [{ set: 'hs_mercy_met' }],
       options: [{ id: 'mercy.trade', text: 'Let\'s see what you have.', effects: [{ event: 'barter' }], exit: true, repeat: true }, bye],

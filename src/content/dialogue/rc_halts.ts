@@ -193,7 +193,7 @@ export const d_rc_socorro: DialogueDef = {
   start: [{ if: { flag: 'rc_stock', eq: 'sold' }, node: 'sold' }, { if: { flag: 'rc_socorro_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman with flour on one cuff and ink on the other, who folds a cloth over half a loaf in her apron pocket when she sees you. "West Halt. I keep it." She does not offer you any of the loaf. "Water\'s a Toll a cup, when the tank is working. It\'s not working."',
+      text: 'A woman with flour on one cuff and ink on the other, who folds a cloth over half a loaf in her pocket when she sees you. "West Halt. I keep it." She does not offer you any of the loaf. "Water\'s a Toll a cup, when the tank is working. It\'s not working."',
       again: 'Socorro, one hand over the pocket with the loaf in it.',
       effects: [{ set: 'rc_socorro_met' }],
       passives: [{ skill: 'barter', dc: 35, text: 'That is a lot of bread for one keeper. The ledger on the table has a column for flour, and the flour has trebled since spring.', effects: [{ learn: 'rc_bread_noticed' }] }],

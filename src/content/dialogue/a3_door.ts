@@ -219,7 +219,7 @@ const LINE_DOOR: Part[] = [
 ];
 const LINE_LEAD: Part[] = LEAD_P(
   'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Captain Lowe a pace in front of them with no cap on and the order folded in his breast pocket.',
-  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Sergeant Reyes a pace in front of them in a captain\'s coat that still does not fit her, Lowe\'s cap folded into the belt.',
+  'At the top of the apron, at the yellow line, the column waits in its grey: four wardens with their rifles slung, and Sergeant Reyes a pace in front of them in a captain\'s vest that still does not fit her, Lowe\'s cap folded into the belt.',
   'At the top of the apron, at the yellow line, the column waits in its grey: three wardens with their rifles slung, and Warden Kress a pace in front of them, who has never in thirty years been the one in front.',
 );
 const LINE_LINNET: Part[] = [{ if: LINNET_COLUMN, t: 'Cadet Ferrow stands at the end of the line, very straight, and does not look at Maud, and Maud does not look at her.' }, { t: '' }];

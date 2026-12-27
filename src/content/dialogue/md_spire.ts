@@ -189,7 +189,7 @@ export const d_ar_foreman: DialogueDef = {
   id: 'd_ar_foreman', owner: 'npc_ar_06', start: [{ if: { knows: 'ar_faulk_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man in a stone-dust apron with a tally stick behind his ear and a beard gone grey at the corners of the mouth. "Faulk. Works." He does not offer his hand; it is full of a chisel. "Every stone numbered, every stone back where it was. Don\'t stand on my planks."',
+      text: 'A broad man, grey with stone dust, with a tally stick behind his ear and a beard gone grey at the corners of the mouth. "Faulk. Works." He does not offer his hand; it is full of a chisel. "Every stone numbered, every stone back where it was. Don\'t stand on my planks."',
       effects: [{ learn: 'ar_faulk_met' }],
       options: [
         { id: 'faulk.when', text: 'When do the steps open?', next: 'when', once: true },
@@ -366,8 +366,8 @@ export const d_ar_copyist: DialogueDef = {
     },
     ...COMFORT_WORD_NODES,
     line: {
-      text: 'Outside the Wall, in the line, with the book under her coat and her back very straight. "Property," she says. "Held." She does not say it to blame you. She says it the way she says everything, so it will be remembered right. "They let me keep the book. Nobody thought it was worth anything."',
-      again: 'In the line outside the Wall, the book under her coat, and a ruling in the margins of someone\'s notice.',
+      text: 'Outside the Wall, in the line, with the book under her arm and her back very straight. "Property," she says. "Held." She does not say it to blame you. She says it the way she says everything, so it will be remembered right. "They let me keep the book. Nobody thought it was worth anything."',
+      again: 'In the line outside the Wall, the book under her arm, and a ruling in the margins of someone\'s notice.',
       options: [{ id: 'copy.return.line', text: '(Give the book back.)', if: { item: 'k_ca_copybook' }, effects: [{ take: 'k_ca_copybook' }, { set: 'ca_book_returned' }], next: 'returned' }, bye],
     },
   },

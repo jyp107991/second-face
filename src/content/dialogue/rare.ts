@@ -178,7 +178,7 @@ const d_rr_post: DialogueDef = {
   start: [{ node: 'post' }],
   nodes: {
     post: {
-      text: 'A man in a cap with a badge on it is standing by a gatepost. There is no gate, and no house behind it, only a square of floor with the wind going over it. He has a leather bag, quite flat, and he is holding one letter. "Fourteen, Marlow Rise," he says. "You wouldn\'t be the occupier?"',
+      text: 'A man with a badge pinned to his chest is standing by a gatepost. There is no gate, and no house behind it, only a square of floor with the wind going over it. He has a leather bag, quite flat, and he is holding one letter. "Fourteen, Marlow Rise," he says. "You wouldn\'t be the occupier?"',
       again: 'Hollin Pask, and the letter.',
       options: [
         { id: 'rr.post.who', text: 'Who are you?', next: 'who' },
@@ -204,8 +204,8 @@ const d_rr_post: DialogueDef = {
         { id: 'rr.post.open', text: 'Open it. You\'ve earned that much.', next: 'open' },
       ],
     },
-    signed: { text: 'He looks at you for some time. He knows. But he has a stub of pencil and a book with one line left in it, and he holds them out, and you sign. He puts the letter into your hand, and touches his cap, and turns round and looks at the road as if somebody had just that moment made it longer. The letter is a final demand for eleven pounds forty.', again: 'A final demand.', options: [on] },
-    hearth: { text: 'You find him the hearth, by its scorched bricks, and he lays the letter on it, square, and chooses the stone himself. Then he takes his cap off and stands there, and you see how much of him was the cap. "Two hundred and six," he says.', again: 'The letter, under its stone.', options: [on] },
+    signed: { text: 'He looks at you for some time. He knows. But he has a stub of pencil and a book with one line left in it, and he holds them out, and you sign. He puts the letter into your hand, and touches his badge, and turns round and looks at the road as if somebody had just that moment made it longer. The letter is a final demand for eleven pounds forty.', again: 'A final demand.', options: [on] },
+    hearth: { text: 'You find him the hearth, by its scorched bricks, and he lays the letter on it, square, and chooses the stone himself. Then he takes the badge off and stands there, and you see how much of him was the badge. "Two hundred and six," he says.', again: 'The letter, under its stone.', options: [on] },
     round: { text: '"There isn\'t any post," he says. "No," you say. "There\'s a postman." Hollin Pask puts the letter down on the floor of fourteen, Marlow Rise, with a stone on it, and does up his bag, and unbuckles it again, and looks inside, as if it were a different kind of empty from what it was before.', again: 'Hollin, and the empty bag.', options: [on] },
     round_no: { text: '"To carry what?" says Hollin Pask. It is a fair question and you have nothing ready.', again: '"To carry what?"', options: [
       { id: 'rr.post.hearth2', text: 'Put it on the hearth, and a stone on it. That\'s delivered.', effects: [{ set: 'rr_post', value: 'hearth' }, { xp: 20 }], next: 'hearth' },

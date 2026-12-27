@@ -551,7 +551,7 @@ const ROLL_CALL = [
   ROLL('ln_came_pack', 'Kennel Seven', 'Out of the east at dusk, a pack: thirty hounds off the March at a steady run that does not tire, grey plates under the glass dust, and they lie down in rows behind the guild\'s wagons like a sown field.'),
   ROLL('ln_came_vasha', 'Vasha Kade', 'Vasha Kade rides in with the guild\'s riders at the head of a dozen of her own, sitting her bike like a judge, and looks across the green at the store the way she looks at everything: as if it were already written.'),
   ROLL('ln_came_fuel', 'The shore\'s oil', 'Guild trucks, running on Hum\'s oil off the shore, grind up the lane in low gear with empty beds for the store.'),
-  ROLL('ln_came_deputy', 'Unit nine', 'Assessor Nine stands in the wardens\' line at the well, its cap square, and when the order is read it makes each line lawful as it goes, and the wardens stand straighter for it.'),
+  ROLL('ln_came_deputy', 'Unit nine', 'Assessor Nine stands in the wardens\' line at the well, very straight, and when the order is read it makes each line lawful as it goes, and the wardens stand straighter for it.'),
   ROLL('ln_came_designate', 'The designate\'s warrant', 'The wardens\' line knows whose hand is on the order. They stand differently for it: like men who will be thanked.'),
   ROLL('ln_came_wardens_kennel', 'The city\'s kennel', 'Behind the wardens\' line, the kennel boards the city seized off a barge, and what they speak to: three hounds in the city\'s grey paint, sitting.'),
 ];

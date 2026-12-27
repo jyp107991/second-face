@@ -180,7 +180,7 @@ export const d_an_hester: DialogueDef = {
   start: [{ if: { knows: 'an_hester_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A tall woman in a re-dyed army jacket with a weigher\'s pencil behind her ear, her grey hair cut blunt at the nape, her forearms tight with old burn scars, reading your boots before your face. "New." Not a question. "I\'m Hester. I weigh. If you go on the glass you put your name on the board first, and you come back and I tick it, and I buy what you bring at a fair weight. If you don\'t come back I don\'t come looking. Nobody does."',
+      text: 'A tall woman in a re-dyed army shirt with a weigher\'s pencil behind her ear, her grey hair cut blunt at the nape, her forearms tight with old burn scars, reading your boots before your face. "New." Not a question. "I\'m Hester. I weigh. If you go on the glass you put your name on the board first, and you come back and I tick it, and I buy what you bring at a fair weight. If you don\'t come back I don\'t come looking. Nobody does."',
       again: 'Hester, the pencil behind her ear.',
       effects: [{ learn: 'an_hester_met' }, { learn: 'loc_spindle' }],
       interject: [
@@ -377,8 +377,8 @@ export const d_an_delphine: DialogueDef = {
   start: [{ if: { knows: 'an_delphine_met' }, node: 'hub' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman in a canvas apron in a scrap shack that smells of vinegar and iodine, a squeeze bottle in the apron\'s pocket. "Arcand. Doctor, near enough." She does not ask your name. "Show me your hands. Show me your eyes. Iodine before you go out, flush after you come back if you were long in the craters, and don\'t look at the glass at noon. That\'s all the medicine there is, out here."',
-      again: 'Delphine, the squeeze bottle in her apron.',
+      text: 'A woman in a canvas cape in a scrap shack that smells of vinegar and iodine, a squeeze bottle on her belt. "Arcand. Doctor, near enough." She does not ask your name. "Show me your hands. Show me your eyes. Iodine before you go out, flush after you come back if you were long in the craters, and don\'t look at the glass at noon. That\'s all the medicine there is, out here."',
+      again: 'Delphine, the squeeze bottle on her belt.',
       effects: [{ learn: 'an_delphine_met' }],
       options: [{ id: 'delph.go', text: 'Thanks.', next: 'hub' }],
     },

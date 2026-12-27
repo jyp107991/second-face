@@ -341,7 +341,7 @@ export const d_cr_tillie: DialogueDef = {
   start: [{ if: { at: 'md_lantern' }, node: 'row' }, { if: { flag: 'cr_tillie' }, node: 'after' }, { if: { knows: 'cr_tillie_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A girl at the salon window in a dress that cost a Stacks flat, looking at the canal, which from here is a bright thread. "Ottilie. Tillie." She does not turn. "You came up the car. I watched you come up. I watch everyone come up; it\'s the only thing that moves."',
+      text: 'A girl at the salon window in clothes that cost a Stacks flat, looking at the canal, which from here is a bright thread. "Ottilie. Tillie." She does not turn. "You came up the car. I watched you come up. I watch everyone come up; it\'s the only thing that moves."',
       effects: [{ learn: 'cr_tillie_met' }, { learn: 'tillie_seen' }],
       options: [
         { id: 'tillie.broker', text: 'The Broker sent me. The service lift, at four.', if: { quest: 'q_cr_kidnap' }, next: 'broker' },
@@ -354,8 +354,8 @@ export const d_cr_tillie: DialogueDef = {
     price: { text: '"Then sell me." She turns back to the window. "Everyone up here does. I thought somebody from down there might not." The canal, a bright thread.', options: [bye] },
     together: { text: 'She looks at you as if you had said something in a language she had been taught as a child and forgotten. "Beside me." A breath. "She\'s in the chair. She\'s always in the chair." She does not move yet; but she has stopped looking at the window.', options: [bye] },
     why: { text: '"Because the Chair is sealed with a marriage, and the marriage is me and Osric, and Osric is kind, and I would rather be rubbish in a lift than kind for sixty years under glass." She says it like a thing rehearsed in front of a window. "The Broker takes you down. That\'s what the hatch does. It takes things down."', effects: [{ learn: 'cr_tillie_why' }], options: [bye] },
-    after: { text: [{ if: { flag: 'cr_tillie', eq: 'stays' }, text: 'She is at the window, but the dress is a different dress, plainer, and when she sees you she almost smiles. "Off. She said off. She\'s never said a thing like it." The canal. "I might go down anyway. But I\'d go down with a house. That\'s different, apparently."' }, { if: { flag: 'cr_tillie', eq: 'sold' }, text: 'The window is empty. A girl in the house\'s livery says Miss Ottilie is in her room, and will be in her room, and that is all a girl in livery is paid to say.' }, { text: 'The window.' }], options: [bye] },
-    row: { text: 'A girl in the Velvet in a Row dress that fits her badly and that she will not take off, her lipstick gone on the rim of something that costs two. "Tillie." She does not say the rest of the name any more. "It hurts. You can taste things. Fenwick was right; I never thought I\'d say that." She looks at the door, where the Row is. "Mother knows where I am. Mother knows everything. She hasn\'t sent anyone. That\'s the kindest thing she\'s ever done."', again: 'Tillie, at the Velvet, in the Row dress she will not take off. "Still tasting things," she says.', effects: [{ learn: 'cr_tillie_row' }], options: [bye] },
+    after: { text: [{ if: { flag: 'cr_tillie', eq: 'stays' }, text: 'She is at the window, but the clothes are different clothes, plainer, and when she sees you she almost smiles. "Off. She said off. She\'s never said a thing like it." The canal. "I might go down anyway. But I\'d go down with a house. That\'s different, apparently."' }, { if: { flag: 'cr_tillie', eq: 'sold' }, text: 'The window is empty. A girl in the house\'s livery says Miss Ottilie is in her room, and will be in her room, and that is all a girl in livery is paid to say.' }, { text: 'The window.' }], options: [bye] },
+    row: { text: 'A girl in the Velvet in a Row jacket that fits her badly and that she will not take off, her lipstick gone on the rim of something that costs two. "Tillie." She does not say the rest of the name any more. "It hurts. You can taste things. Fenwick was right; I never thought I\'d say that." She looks at the door, where the Row is. "Mother knows where I am. Mother knows everything. She hasn\'t sent anyone. That\'s the kindest thing she\'s ever done."', again: 'Tillie, at the Velvet, in the Row jacket she will not take off. "Still tasting things," she says.', effects: [{ learn: 'cr_tillie_row' }], options: [bye] },
   },
 };
 
@@ -364,7 +364,7 @@ export const d_cr_mabe: DialogueDef = {
   start: [{ if: { flag: 'cr_duel' }, node: 'after' }, { if: { flag: 'mabe_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A big man in the corner of the salon in a coat that fits and shoes that do not, with a machete under the coat that nobody has asked him about. "Cutter Chidi. Lantern Row." He says it the way people up here say a house. "Honora pays by the bout. I\'ve never been paid by anybody who said *bout*."',
+      text: 'A big man in the corner of the salon in a shirt that fits and boots that do not, with a machete under the table that nobody has asked him about. "Cutter Chidi. Lantern Row." He says it the way people up here say a house. "Honora pays by the bout. I\'ve never been paid by anybody who said *bout*."',
       effects: [{ set: 'mabe_met' }, { learn: 'mabe_seen' }],
       options: [
         { id: 'mabe.duel', text: 'I stand for Vane. Draw.', if: { all: [{ knows: 'cr_celestine_champion' }, { not: { flag: 'cr_duel' } }, QUIET, OPEN] }, next: 'draw' },

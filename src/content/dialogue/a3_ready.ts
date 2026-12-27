@@ -160,7 +160,7 @@ const ACT_NODES: Record<string, NodeDef> = {
     options: [BACK],
   },
   r_kress: {
-    text: 'You send to the lane post. Warden Kress comes up from it with his cap in his hand: the senior warden, who led the column only because there was nobody left above him to lead it, and went back to the ranks the day after. He hears the whole of it standing at attention, which on a man of fifty looks like it costs him. "Line six," he says at the end. "Residents are not to be frightened. I\'ll see to it, designate. I don\'t know who else will." He goes back down to the post, and you hear him at it for a long time afterwards, saying it to the young ones in the voice of a man reading it off a wall.',
+    text: 'You send to the lane post. Warden Kress comes up from it with his rifle slung: the senior warden, who led the column only because there was nobody left above him to lead it, and went back to the ranks the day after. He hears the whole of it standing at attention, which on a man of fifty looks like it costs him. "Line six," he says at the end. "Residents are not to be frightened. I\'ll see to it, designate. I don\'t know who else will." He goes back down to the post, and you hear him at it for a long time afterwards, saying it to the young ones in the voice of a man reading it off a wall.',
     again: 'Kress, at the lane post, saying line six.',
     options: [BACK],
   },

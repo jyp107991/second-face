@@ -394,7 +394,7 @@ export const d_tm_tova: DialogueDef = {
   start: [{ if: { flag: 'tm_tova_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A thin woman in an apron in a tin shack, with stone dust on her forearms and something small and sharp stuck in her apron strings. Behind her on a shelf a big glass jar with things in it you look at and then look away from. "Lindqvist. I cut." She tests the edge on her thumbnail. "Everybody who comes over the col has the Concern in them somewhere. An arm, a port, a lattice down the spine. I take it out. After that nobody up the hill can hear them."',
+      text: 'A thin woman in a tin shack, with stone dust on her forearms and something small and sharp stuck through her scarf. Behind her on a shelf a big glass jar with things in it you look at and then look away from. "Lindqvist. I cut." She tests the edge on her thumbnail. "Everybody who comes over the col has the Concern in them somewhere. An arm, a port, a lattice down the spine. I take it out. After that nobody up the hill can hear them."',
       again: 'Tova, wiping stone dust off her forearms.',
       effects: [{ set: 'tm_tova_met' }],
       interject: [{ companion: KES, text: 'Kes\'s hand has gone to the back of her neck. "Can you take mine?" she says, too lightly. Tova looks at her for a long moment. "Not on this table. Yours goes into the spine. I\'d kill you." She goes back to the stone. "There are people who could. Not me."', effects: [A(KES, 1)] }],
@@ -458,7 +458,7 @@ export const d_tm_gaspard: DialogueDef = {
   start: [{ if: { flag: 'tm_gaspard_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A broad man in a scorched leather apron with furnace clay to the elbows, a burn up one arm and a face that has stood too near fire for twenty years. He pours a mould and it hisses. "Okoro. The furnace, the store, the face." He wipes his hands. "Tin\'s the only honest metal. You can eat off it, solder with it, and nobody\'s ever been leashed by a tin bar."',
+      text: 'A broad man in a scorched vest with furnace clay to the elbows, a burn up one arm and a face that has stood too near fire for twenty years. He pours a mould and it hisses. "Okoro. The furnace, the store, the face." He wipes his hands. "Tin\'s the only honest metal. You can eat off it, solder with it, and nobody\'s ever been leashed by a tin bar."',
       again: 'Gaspard, wiping clay off his forearms.',
       effects: [{ set: 'tm_gaspard_met' }],
       options: [

@@ -663,9 +663,9 @@ export const q_cr_kidnap: QuestDef = {
       objectives: [{ id: 'decide', text: 'Take her down, sell her back, or stand beside her', at: { map: 'md_crown' }, done: { flag: 'cr_tillie' } }],
       next: [{ if: { flag: 'cr_tillie', eq: 'row' }, stage: 'row' }, { if: { flag: 'cr_tillie', eq: 'sold' }, stage: 'sold' }, { if: { flag: 'cr_tillie', eq: 'stays' }, stage: 'stays' }],
     },
-    row: { journal: 'She went down the service lift in a kitchen coat and is at the Velvet in a Row dress that fits her badly, tasting things. Her mother knows where she is and has sent nobody, which is the kindest thing she has ever done. The hatch owes me two hundred.', end: 'done' },
+    row: { journal: 'She went down the service lift in a kitchen coat and is at the Velvet in a Row jacket that fits her badly, tasting things. Her mother knows where she is and has sent nobody, which is the kindest thing she has ever done. The hatch owes me two hundred.', end: 'done' },
     sold: { journal: 'Her mother paid three hundred for the lift and the hour. The window in the salon is empty; Miss Ottilie is in her room, and will be. The hatch pays for results, and will not pay for this one.', end: 'done' },
-    stays: { journal: 'Her mother said off. The marriage, the seal on the Chair, the sixty years under glass. Ottilie Ashby-Crane is still at the window, but she is sitting, and the dress is plainer, and she might go down anyway, with a house behind her, which is different.', end: 'done' },
+    stays: { journal: 'Her mother said off. The marriage, the seal on the Chair, the sixty years under glass. Ottilie Ashby-Crane is still at the window, but she is sitting, and the clothes are plainer, and she might go down anyway, with a house behind her, which is different.', end: 'done' },
   },
 };
 

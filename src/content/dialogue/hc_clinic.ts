@@ -210,7 +210,7 @@ export const d_hc_wardboard: DialogueDef = {
       options: [{ text: '(Leave the empty ward.)', exit: true }],
     },
     gone_tunnel: {
-      text: 'At five, down the service stair into the sheds in the gardeners\' own clothes, into the line going out instead of in, past two of the greys who have looked at faces going in every morning for years and have never once counted the faces coming out. Kojo stands at the hatch with his apron off. At the bottom of the road the gardeners\' line takes them by the arms and walks them down to the Skirts in the first light, slowly, at the pace of the slowest.',
+      text: 'At five, down the service stair into the sheds in the gardeners\' own clothes, into the line going out instead of in, past two of the greys who have looked at faces going in every morning for years and have never once counted the faces coming out. Kojo stands at the hatch without his pole. At the bottom of the road the gardeners\' line takes them by the arms and walks them down to the Skirts in the first light, slowly, at the pace of the slowest.',
       again: 'The tunnel, at dawn, going the wrong way.',
       options: [{ text: '(Leave the empty ward.)', exit: true }],
     },

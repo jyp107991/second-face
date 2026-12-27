@@ -707,7 +707,7 @@ export const d_a3_hands: DialogueDef = {
   ],
   nodes: {
     door: {
-      text: '"Afternoon." The older of the two guild hands at the sheriff\'s door touches his hat. He wears a guild coat faded to the colour of the road and looks at his shotgun, against the wall, the way a man looks at a broom. "Esko Harth, post nine-south, and that\'s Tamar Quaid. We\'re witnesses. When the sheriff makes her mark, we see the office kept." The woman with him says nothing. She is counting the militia on the street, and from her face she has counted them before. "Nobody\'s going anywhere," Harth says. "That\'s the job."',
+      text: '"Afternoon." The older of the two guild hands at the sheriff\'s door touches two fingers to his brow. He wears a guild scarf faded to the colour of the road and looks at his shotgun, against the wall, the way a man looks at a broom. "Esko Harth, post nine-south, and that\'s Tamar Quaid. We\'re witnesses. When the sheriff makes her mark, we see the office kept." The woman with him says nothing. She is counting the militia on the street, and from her face she has counted them before. "Nobody\'s going anywhere," Harth says. "That\'s the job."',
       again: '"Still witnesses," Harth says. "Still nobody going anywhere."',
       effects: BUYOUT_DUE,
       options: [
@@ -771,7 +771,7 @@ export const d_a3_hands: DialogueDef = {
     hostile: { text: 'The guild\'s hands are past talking.', again: 'Past talking.', options: [{ text: '(Nothing.)', exit: true }] },
     office: {
       text: [
-        { if: F('a3_shale', 'company'), text: '"The office is kept," Harth says from behind the sheriff\'s desk, his hat on it. "As per. You want something filed, it goes through the post." He does not seem to enjoy saying it, or not to.' },
+        { if: F('a3_shale', 'company'), text: '"The office is kept," Harth says from behind the sheriff\'s desk, his elbows on it. "As per. You want something filed, it goes through the post." He does not seem to enjoy saying it, or not to.' },
         { text: 'Nobody is keeping the door.' },
       ],
       again: '"Through the post," Harth says.',

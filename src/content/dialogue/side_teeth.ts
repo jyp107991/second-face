@@ -207,12 +207,12 @@ const d_sq_emrys: DialogueDef = {
   start: [{ if: F('tm_rope'), node: 'after' }, { if: Q(ROPE, 'load'), node: 'asked' }, { node: 'hi' }],
   nodes: {
     hi: {
-      text: `The eldest of the face crew has wet trousers to the thigh and is wringing out his cap. "Emrys Vance," he says. "Thirty years under. I've come up those ladders twice this week with a pick down my trousers." He puts the cap back on wet. "She's a good hand. I'd not hear a word said. But there's nothing wrong with that rope, and I'm fifty-eight."`,
+      text: `The eldest of the face crew has wet trousers to the thigh and is wringing out his cap. "Emrys Vance," he says. "Thirty years under. I've come up those ladders twice this week with a pick down my trousers." He puts the cap through his belt, wet. "She's a good hand. I'd not hear a word said. But there's nothing wrong with that rope, and I'm fifty-eight."`,
       again: `"And I'm fifty-eight," says Emrys.`,
       options: [leave],
     },
     asked: {
-      text: `He has his cap off. He has not taken his eyes off the flat place in the rope. "Fifteen winters it sat like that," says Emrys Vance. "And it goes in one spring." It is not quite a question. He looks at his boots, and he looks at the others. They look at theirs.`,
+      text: `He has his cap in his hands. He has not taken his eyes off the flat place in the rope. "Fifteen winters it sat like that," says Emrys Vance. "And it goes in one spring." It is not quite a question. He looks at his boots, and he looks at the others. They look at theirs.`,
       again: `"And it goes in one spring."`,
       options: [
         {

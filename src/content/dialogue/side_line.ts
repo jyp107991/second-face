@@ -34,7 +34,7 @@ const d_sq_perrine: DialogueDef = {
   start: [{ if: F('rc_shares'), node: 'after' }, { if: ALL(Q(SH), KN('sq_sh_sum')), node: 'table' }, { if: F('sq_perrine_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `An old woman in a guard's coat with the braid picked off stands behind a card table on Yard Nine's platform, and on the table is a biscuit tin with two padlocks. She has the air of a person who is about to be robbed and has decided to be civil about it. "Shares?" she says. "A Toll a week from harvest, and at midwinter you have it all back and a quarter on top. Eleven winters, never missed." Then she looks at you properly, boots upwards, and lowers her voice. "You're not Line. Sit down. Can you count?"`,
+      text: `An old woman in a guard's vest with the braid picked off stands behind a card table on Yard Nine's platform, and on the table is a biscuit tin with two padlocks. She has the air of a person who is about to be robbed and has decided to be civil about it. "Shares?" she says. "A Toll a week from harvest, and at midwinter you have it all back and a quarter on top. Eleven winters, never missed." Then she looks at you properly, boots upwards, and lowers her voice. "You're not Line. Sit down. Can you count?"`,
       again: `"Can you count?" says the old woman.`,
       effects: [{ set: 'sq_perrine_met' }],
       options: [ask('perrine.count', 'I can count.', 'thief'), ask('perrine.shares', 'What are the Shares?', 'shares')],
@@ -212,7 +212,7 @@ const d_sq_perrine: DialogueDef = {
     },
     after: {
       text: [
-        { if: S('left'), text: `There are two card tables now, and a girl at the second one. The board behind them says SHARES — ALL WELCOME. "Three hundred and forty!" says Perrine. She looks wonderfully well. She has a new coat on. Somebody gave it to her. She takes your arm and holds it a little too tight. "You did count it," she says. "You did say."` },
+        { if: S('left'), text: `There are two card tables now, and a girl at the second one. The board behind them says SHARES — ALL WELCOME. "Three hundred and forty!" says Perrine. She looks wonderfully well. She has new boots on. Somebody gave them to her. She takes your arm and holds it a little too tight. "You did count it," she says. "You did say."` },
         { if: S('run'), text: `Perrine Vauclair has a row of clothes pegs down her front like medals, and other people's sheets behind her, and the biscuit tin at her feet for the rest of the pegs. "I got off," she says. "I'd nothing to give them, so I thought I'd better stop and do something. Gerrit found me the end house." She shakes out a shirt. "They don't speak to me, much. Kofi said good morning on Tuesday." She thinks about the good morning. "It's a start," says Perrine.` },
         { if: S('guild'), text: `There is a guild clerk at the card table now, with a green cloth on it. Perrine has a stool beside him, because people come to her and not to him. "I just say hello to them," she tells you. "And then he gives them the slip. They like to see a face they know." She has stopped wearing the keys.` },
         { if: S('filled'), text: `"No quarter!" says a card pinned to the front of the table, in a hand like knitting. "WHAT YOU PUT IN IS WHAT YOU GET OUT. SEE GERRIT ABOUT THE KEY." Perrine moves the tin so that you can see all four locks. "A hundred and ninety," she says. "I lost sixteen, that only came for the quarter. I was sorry about it for a day." She slides you a cup of tea. "Then I slept."` },

@@ -532,7 +532,7 @@ const SLIDE_WET: SlideSpec = {
     {
       id: 'waiting', ...CREST, light: 'day', weather: 'rain', people: [...KEEPERS, alive(SEVENTEEN)],
       text: cat(
-        'Assessor Seventeen waited in the gatehouse at Ashby all year with its cap on its knee, ready to begin the inspection whenever someone let it. The schedule allows for delay. The block stayed wedged in the gauge well, the controller read FULL, and the Water stayed at the sixth mark while the Sink made up the difference.',
+        'Assessor Seventeen waited in the gatehouse at Ashby all year with its hands on its knees, ready to begin the inspection whenever someone let it. The schedule allows for delay. The block stayed wedged in the gauge well, the controller read FULL, and the Water stayed at the sixth mark while the Sink made up the difference.',
         NO_CARD,
       ),
     },
