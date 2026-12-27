@@ -21,3 +21,7 @@ MT against R, rifle pick 20's three counts to the letter:
  7. It closes at least fifty times what it opens of the others, each named with its cause.
 All seven hold: M and T go in together. 1 to 4 alone: M goes in, T waits. Any of 1 to 4 fails: both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Fewer than 79 people read is not a result.
 Reader: read_rifle21.py <folder holding rifle21_1 .. rifle21_4>.
+
+THE PICTURES (rule 4), judged 19:25Z 2026-12-27 before any count was opened (run 52156679179; four sequences of 61 pictures, R, M and MT side by side, and close up where M or MT changes most from one picture to the next beyond R: 34 to 41 as the gun comes down, 41 to 56 after the throw):
+with M the gun stands a little further off the vest of cap_PM02m and Medical_Male_02 and the stock no longer lies on it; the elbow of the gun arm stays bent, both hands are on the gun in every picture, and it goes out and comes back smoothly. MT turns the same picture a few degrees. After the throw all three take the gun up in one jump between pictures 43 and 44: that is today's (V114, its own trial), not M's.
+RULE 4 HOLDS.
