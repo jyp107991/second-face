@@ -17,6 +17,13 @@ namespace SecondFace.Game.World
         [Serializable] public struct Sheet { public string Floor; public Vector4 Area; public float Top; }
         [HideInInspector] public Sheet[] Sheets = Array.Empty<Sheet>();
 
+        /// <summary>A blanket with goods laid out on it (Core <see cref="CityKit.City.Spread"/>): its middle, its size (y nothing) and its turn.</summary>
+        [Serializable] public struct Blanket { public Vector3 At, Size; public float Yaw; }
+        /// <summary>What is laid out on the floor and walked round (<see cref="LooseThings"/>).</summary>
+        [HideInInspector] public Blanket[] Spread = Array.Empty<Blanket>();
+        public static Blanket[] Kept(CityKit.City city) =>
+            city == null ? Array.Empty<Blanket>() : city.Spread.Select(b => new Blanket { At = new Vector3(b.X, b.Y, b.Z), Size = new Vector3(b.W, 0f, b.D), Yaw = b.Yaw }).ToArray();
+
         public const string Named = "floor ";
         /// <summary>How thick a box is (m): a body thrown down does not go through it between two frames.</summary>
         private const float Thick = 0.4f;

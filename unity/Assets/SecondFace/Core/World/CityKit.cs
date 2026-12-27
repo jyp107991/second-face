@@ -198,6 +198,8 @@ namespace SecondFace.Core.World
             public readonly List<Tower> Towers = new();
             public readonly List<Pool> Pools = new();
             public readonly List<Prop> Props = new();
+            /// <summary>The blankets with goods laid out on them (their middle on the floor, how wide and deep, their turn in degrees): walked round.</summary>
+            public readonly List<(float X, float Y, float Z, float W, float D, float Yaw)> Spread = new();
             public List<PlaceYards.Vignette> Yards = new();
             /// <summary>The map's props the kit makes itself afloat (a boat), and the height others are put at (a wreck half
             /// under the water), by their index in the plan's items.</summary>
@@ -1654,7 +1656,9 @@ namespace SecondFace.Core.World
                 }
                 if (H(269, salt) < 0.22f)
                 {
-                    Free("canvas", x, y + 0.02f, z, w - 0.3f, 0.03f, deep - 0.4f, (H(270, salt) - 0.5f) * 8f, cloth, 0.5f);
+                    var turned = (H(270, salt) - 0.5f) * 8f;
+                    Free("canvas", x, y + 0.02f, z, w - 0.3f, 0.03f, deep - 0.4f, turned, cloth, 0.5f);
+                    _c.Spread.Add((x, y, z, w - 0.3f, deep - 0.4f, turned));
                     Goods(y + 0.035f, z, deep - 1f);
                     return;
                 }

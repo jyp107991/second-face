@@ -182,6 +182,7 @@ namespace SecondFace.Game.World
                 mesh.SetUVs(0, _ruv);
                 mesh.SetColors(_rc);
                 mesh.SetTriangles(s.Triangles, 0);
+                (go.TryGetComponent<RoadLaid>(out var laid) ? laid : go.AddComponent<RoadLaid>()).Triangles = s.Triangles;
                 mesh.RecalculateNormals();
                 mesh.RecalculateTangents();
                 mesh.RecalculateBounds();
@@ -261,6 +262,27 @@ namespace SecondFace.Game.World
                     solid[j, i] = !hole;
                 }
             td.SetHoles(0, 0, solid);
+            foreach (Transform child in t.transform)
+                if (child.TryGetComponent<RoadLaid>(out var road) && road.Triangles != null && child.GetComponent<MeshRenderer>().enabled) CutRoad(child.GetComponent<MeshFilter>().sharedMesh, road.Triangles, x0, z0, rects);
+        }
+
+        /// <summary>A road ends where the ground is cut away: its last metres into a place went on over the place's water, a strip of mud in the
+        /// air that people walked on (V93, 2026-12-27). A piece with a corner over a hole goes, whole; with none it is as it was laid.</summary>
+        private static void CutRoad(Mesh mesh, System.Collections.Generic.List<int> laid, float x0, float z0, System.Collections.Generic.IReadOnlyList<Rect> rects)
+        {
+            const int piece = 18;   // (three strips side by side, two triangles each: RoadStrips.Lay)
+            mesh.GetVertices(_rv); var kept = new System.Collections.Generic.List<int>(laid.Count);
+            for (var i = 0; i + piece <= laid.Count; i += piece)
+            {
+                var over = false;
+                for (var q = i; q < i + piece && !over; q++)
+                {
+                    var p = new Vector2(x0 + _rv[laid[q]].x, z0 + _rv[laid[q]].z);
+                    for (var k = 0; k < rects.Count && !over; k++) over = rects[k].Contains(p);
+                }
+                if (!over) for (var q = i; q < i + piece; q++) kept.Add(laid[q]);
+            }
+            if (kept.Count != mesh.GetIndexCount(0)) mesh.SetTriangles(kept, 0);
         }
 
         /// <summary>How far the terrain draws its small scatter, metres: the top of the game camera's frame is ~90–140 m
