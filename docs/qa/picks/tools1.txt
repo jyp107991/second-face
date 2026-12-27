@@ -16,3 +16,7 @@ RULES, against batch 5's verdict (run 52075540887):
  4. Pictures of the two men beside a mate without a rig, three outfits, four sides, near by and from the game's camera, as today and with T: no hole in body or clothes, nothing of the rig left, the clothes lie on their hips as on the mate's.
  All hold: T goes into batch 6. One fails: it is out in this form. No limit and no thickness is changed for it.
 TODAY'S FORM SEEN 11:14Z 2026-12-27 (run 52097736310, wip/pick-tools0; the two men beside three mates without a rig, vest, jacket and gaiter, four sides, near by): the rig stands out on both men, a baton down the right thigh, pouches at both hips and at the back; the jacket and the vest end over it at the waist with no hem of their own to be seen, where the mates' hang down over the hips to a hem. Seen before any picture or count with T.
+
+THE BUILD (run 52101168123 on wip/pick-tools f7f1e568, taken in 11:42Z 2026-12-27): it changes the clothes and skin files of Construction_Male_03 and Construction_Male_06 and nobody else's (SkinStamps.json is renewed for all).
+Their garments keep the body's own triangles only: belt 944 -> 186 triangles on both, trousers 1,735 -> 575 and 1,732 -> 572, vest 2,371 -> 1,108 and 2,539 -> 1,276, bomber 3,061 -> 1,798 and 3,377 -> 2,114.
+The first half of rule 1 HOLDS; its second half (LayersHideTests), and rules 2 to 4, are to be read.
