@@ -437,10 +437,10 @@ namespace SecondFace.Game.People
         public void HoldClear() { for (var i = 0; i < _held.Length; i++) _held[i] = default; _heldFrame = Time.frameCount; }
         /// <summary>(3a) An arm held by IK this frame (slot: the main hand 0-2, the off hand 3-4, in the order they apply): the wrist
         /// and the hand bone's rotation (Limbs.cs Hand.BoneFor), its weight, the elbow's pole (null: the pose's own plane).</summary>
-        public void HoldArm(int slot, float w, Vector3 wrist, Quaternion rot, Vector3? pole, bool crouched)
+        public void HoldArm(int slot, float w, Vector3 wrist, Quaternion rot, Vector3? pole, bool crouched, float aims = 0f)
         {
             if (slot < 0 || slot >= _held.Length || w <= 1e-4f) return;
-            _held[slot] = new HeldReq { On = 1, Mode = 0, W = w, Wrist = F3(wrist), Rot = Q4(rot), HasPole = pole.HasValue ? 1 : 0, Pole = F3(pole ?? Vector3.zero), Crouched = crouched ? 1 : 0 };
+            _held[slot] = new HeldReq { On = 1, Mode = 0, W = w, Aims = aims, Wrist = F3(wrist), Rot = Q4(rot), HasPole = pole.HasValue ? 1 : 0, Pole = F3(pole ?? Vector3.zero), Crouched = crouched ? 1 : 0 };
         }
         /// <summary>(3a) The off hand on the main hand's weapon this frame (Fighter.OffHand): the weapon's pose under the main hand's
         /// bone, the grip's point on it, the palm's frame on the weapon, the off hand's frame inverse and its palm's centre off the
