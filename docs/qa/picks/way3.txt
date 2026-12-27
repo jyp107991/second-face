@@ -38,3 +38,6 @@ RULE 5, JUDGED 2026-12-27 04:33Z on the pictures of run 52053899967, before the 
  In the crouch Female_Adult_02's right arm (A) crosses to the outside of her knee between two pictures and her left forearm lies in her skirt; with WM both hands come down before her thighs and stay there. Business_Female_02's
  right hand (A) goes over to the other side of her leg late in the hold; with WM it stays. On guard with a pistol her off hand starts forward three times in 4 s (A) and does not with WM. The soldier's crouch and the two blows are the
  same in both arms to the eye. No arm stands off the body in WM that does not in A.
+
+RULE 6, READ 2026-12-27 04:34Z, runs 52054094257 (A first) and 52054269948 (WM first), 240 turns each, a person's first 60 frames left out: A 2.006 ms a person a frame over 4,289 person-frames, WM 1.965 ms over 4,297: 2.1 % less
+ (by launch 2.246 against 2.182 and 1.770 against 1.746). HOLDS. The two dearest turns are the same two (5 and 59) in both launches, whichever arm they fell to: the machine's or the fight's, not the form's.
