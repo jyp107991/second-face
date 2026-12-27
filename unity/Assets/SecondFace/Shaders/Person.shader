@@ -27,6 +27,7 @@ Shader "SecondFace/Person"
         _DyeOn ("Dyes on", Float) = 0
         _PaintedHair ("The dye mask's red tells where hair is painted on this skin (a head)", Float) = 0
         [NoScaleOffset] _CoverMask ("Covered base vertices (128 x 128, by an outer garment)", 2D) = "black" {}
+        [HideInInspector] _CoverRows ("Rows of the cover mask, read by the vertex's own number (0: by the base vertex)", Float) = 0
         _Recolour ("Recolour (a: how much)", Color) = (0, 0, 0, 0)
         _RecolourLum ("The texture's mean luminance", Float) = 0.2
         [Toggle] _RecolourIris ("Only the iris", Float) = 0
@@ -57,7 +58,7 @@ Shader "SecondFace/Person"
             half _DyeOn, _PaintedHair;
             half _BumpScale, _Smoothness, _Cutoff, _Grime, _Wear, _RecolourLum, _RecolourIris, _Dyed, _HairSheen, _Grey, _EyeYears;
             half4 _EyeWhite;
-            float _Inflate;
+            float _Inflate, _CoverRows;
         CBUFFER_END
 
         struct Attributes
@@ -65,6 +66,7 @@ Shader "SecondFace/Person"
             // the vertex's nearest MakeHuman base vertex as (i % 128, i / 128) in uv1 (mh_build): an outer garment's
             // cover mask hides this one under it (a waistband under a sweater, a boot's shaft under a trouser leg)
             float2 baseIndex : TEXCOORD1;
+            uint id : SV_VertexID;
             float4 positionOS : POSITION;
             float3 normalOS : NORMAL;
             float4 tangentOS : TANGENT;
@@ -81,7 +83,12 @@ Shader "SecondFace/Person"
         TEXTURE2D(_CoverMask); SAMPLER(sampler_cover_point_clamp);
         // 1 where an outer garment covers this vertex's body vertex (sampled per vertex, so a covered edge fades over
         // half a triangle, as the skin's hidden mask does)
-        half Covered(float2 baseIndex) { return SAMPLE_TEXTURE2D_LOD(_CoverMask, sampler_cover_point_clamp, (floor(baseIndex + 0.5) + 0.5) / 128.0, 0).r; }
+        // (a Rocketbox person's by the vertex's own number: RbLayerSet.Cover, what they wear holds a copy of all it hides)
+        half Covered(Attributes v)
+        {
+            float2 at = _CoverRows > 0.5 ? float2(v.id % 128u, v.id / 128u) : floor(v.baseIndex + 0.5);
+            return SAMPLE_TEXTURE2D_LOD(_CoverMask, sampler_cover_point_clamp, (at + 0.5) / float2(128.0, _CoverRows > 0.5 ? _CoverRows : 128.0), 0).r;
+        }
 
         // The library lays each lock of hair twice, back to back, both drawn (a few are single), and the inner copy's first row keeps the scalp's own
         // normals: turned over with the rest of that copy, the row was lit from inside the head, a hard near-black strip along the top of a fringe
@@ -152,7 +159,7 @@ Shader "SecondFace/Person"
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 o.positionOS = pos;
                 o.fog = ComputeFogFactor(p.positionCS.z);
-                o.cover = Covered(v.baseIndex);
+                o.cover = Covered(v);
                 o.height = v.color.r;
                 return o;
             }
@@ -390,7 +397,7 @@ Shader "SecondFace/Person"
                 #endif
                 o.positionCS = cs;
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
-                o.cover = Covered(v.baseIndex);
+                o.cover = Covered(v);
                 return o;
             }
 
@@ -419,7 +426,7 @@ Shader "SecondFace/Person"
                 Varyings o;
                 o.positionCS = TransformObjectToHClip(Inflated(v));
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
-                o.cover = Covered(v.baseIndex);
+                o.cover = Covered(v);
                 return o;
             }
 
@@ -450,7 +457,7 @@ Shader "SecondFace/Person"
                 o.positionCS = TransformWorldToHClip(o.positionWS);
                 o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
                 o.normalWS = TransformObjectToWorldNormal(v.normalOS);
-                o.cover = Covered(v.baseIndex);
+                o.cover = Covered(v);
                 return o;
             }
 

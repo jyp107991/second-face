@@ -25,6 +25,7 @@ namespace SecondFace.EditorTools
             Sign(args);
             EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
             EditorUserBuildSettings.buildAppBundle = Of(args, "androidExportType") == "androidAppBundle";
+            BodySlim.ImportAll();
             var options = new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),

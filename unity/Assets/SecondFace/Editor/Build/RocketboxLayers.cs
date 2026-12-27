@@ -62,14 +62,16 @@ namespace SecondFace.EditorTools
             new() { Id = "boots", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.004f, Tile = 0.2f,
                 Keep = (v, j) => v.F == Fam.Foot || (v.F == Fam.Shin && v.P.y <= j.Ankle + 0.2f),
                 ThickAt = (v, j) => v.N.y < -0.35f ? 0f : v.F == Fam.Foot ? (v.P.y < 0.03f ? 0.003f : 0.004f) : Mathf.Lerp(0.006f, 0.012f, Mathf.InverseLerp(j.Ankle + 0.02f, j.Ankle + 0.08f, v.P.y)) },
-            // a neck gaiter worn down: the neck and a bib on the upper chest and back
+            // a neck gaiter worn down: the neck and a bib on the upper chest and back, its end 2 cm under the vest's neckline (at 2 cm
+            // below the chest's top it ended 1 cm over it, and the shirt was a bright line between them on all 79: V94, 2026-12-27)
             new() { Id = "gaiter", Cloth = RbLayerSet.Fabric.Knit, Colour = RbLayerSet.Dye.Accent, Thick = 0.008f,
                 Keep = (v, j) => (v.F == Fam.Neck && v.P.y <= j.NeckTop - 0.03f)
-                                 || ((v.F is Fam.Torso or Fam.Shoulder) && Mathf.Abs(v.P.x) <= 0.11f && (v.P.z > 0f ? v.P.y >= j.ChestTop - 0.02f : v.P.y >= j.Neck - 0.03f)) },
-            // a work jacket: torso to the waist, sleeves to the wrist, a stand collar
+                                 || ((v.F is Fam.Torso or Fam.Shoulder) && Mathf.Abs(v.P.x) <= 0.11f && (v.P.z > 0f ? v.P.y >= j.ChestTop - 0.05f : v.P.y >= j.Neck - 0.03f)) },
+            // a work jacket: torso to the waist, sleeves to the wrist, a stand collar; its hem as low as the vest's, over the trousers'
+            // top (at 4 cm below the waist it ended above it, and the shirt was a line all round on all 79: V94, 2026-12-27)
             new() { Id = "bomber", Cloth = RbLayerSet.Fabric.Twill, Colour = RbLayerSet.Dye.Shell, Thick = 0.009f, ThinSides = true,
                 ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.009f, Mathf.Min(0.009f, BodySkin.SideThick), BodySkin.SideShare(v.N.x)) : 0.009f,
-                Keep = (v, j) => ((v.F is Fam.Torso or Fam.Shoulder) && v.P.y >= j.Waist - 0.04f) || v.F == Fam.UpperArm
+                Keep = (v, j) => ((v.F is Fam.Torso or Fam.Shoulder) && v.P.y >= j.Waist - 0.06f) || v.F == Fam.UpperArm
                                  || (v.F == Fam.Forearm && Vector3.Distance(v.P, v.Side < 0 ? j.WristL : j.WristR) > 0.025f) || (v.F == Fam.Neck && v.P.y <= j.Neck + 0.04f) },
             // a harness vest: torso and shoulders, sleeveless, a round neck at the front, to the waist
             // (1 cm off the body, under the belt worn over it: at 1.3 cm the belt's 1.1 lay under it, G2; the belt made thicker
@@ -268,7 +270,7 @@ namespace SecondFace.EditorTools
                 w.Write(bp.Length);
                 foreach (var m in bp) for (var k = 0; k < 16; k++) w.Write(m[k]);
                 w.Write(Defs.Length);
-                var report = new List<string>();
+                var report = new List<string>(); var covers = new List<byte[]>(); var sources = new List<int[]>();
                 foreach (var def in Defs)
                 {
                     var keep = new bool[pos.Length];
@@ -313,9 +315,14 @@ namespace SecondFace.EditorTools
                             kept.Add(b); kept.Add(ca); kept.Add(ba);
                         }
                     }
-                    WriteLayer(w, def, kept, xPos.ToArray(), xNor.ToArray(), xBw.ToArray(), xV.ToArray(), j, meshScale, xL?.ToArray(), xR?.ToArray(), out var nv, out var yMin, out var yMax);
+                    WriteLayer(w, def, kept, xPos.ToArray(), xNor.ToArray(), xBw.ToArray(), xV.ToArray(), j, meshScale, xL?.ToArray(), xR?.ToArray(), out var nv, out var yMin, out var yMax, out var src);
+                    covers.Add(Cover(def, V, j, keep, tris, pos)); sources.Add(src);
                     report.Add($"{def.Id} {nv}");
                 }
+                // what each hides (after all that older readers read): of every point of the body its Cover, and of every point of the
+                // layer the body's point it is a copy of (0xFFFF: one its border was cut at)
+                w.Write("UND1".ToCharArray()); w.Write(pos.Length);
+                for (var l = 0; l < Defs.Length; l++) { w.Write(covers[l]); w.Write(sources[l].Length); foreach (var i in sources[l]) w.Write((ushort)(i < pos.Length ? i : 0xFFFF)); }
                 Debug.Log($"RocketboxLayers: {id}: {string.Join(", ", report)}; bare legs {bareLegs}, bare arms {bareArms}");
             }
             var outPath = $"{dir}/{id}_layers.bytes";
@@ -979,8 +986,28 @@ namespace SecondFace.EditorTools
             return r;
         }
 
+        /// <summary>How a layer covers each of the body's points: its distance off the body there in fifths of a millimetre (1 at least
+        /// where it is kept, 0 where not), and the top bit where every triangle round the point is kept whole, so that the layer has a
+        /// copy of all of them and the body's own need not be drawn (<see cref="RbLayerSet.Cover"/>). Points of one place (a seam) are one.</summary>
+        private static byte[] Cover(Def def, V[] v, Joints j, bool[] keep, List<int> tris, Vector3[] pos)
+        {
+            (int, int, int) At(int i) => (Mathf.RoundToInt(pos[i].x * 1e4f), Mathf.RoundToInt(pos[i].y * 1e4f), Mathf.RoundToInt(pos[i].z * 1e4f));
+            var open = new HashSet<(int, int, int)>(); var used = new bool[pos.Length];
+            for (var t = 0; t + 2 < tris.Count; t += 3)
+            {
+                int a = tris[t], b = tris[t + 1], c = tris[t + 2]; used[a] = used[b] = used[c] = true;
+                if (keep[a] && keep[b] && keep[c]) continue;
+                open.Add(At(a)); open.Add(At(b)); open.Add(At(c));
+            }
+            var r = new byte[pos.Length];
+            for (var i = 0; i < r.Length; i++)
+                if (used[i] && keep[i])
+                    r[i] = (byte)(Mathf.Clamp(Mathf.RoundToInt((def.ThickAt != null ? def.ThickAt(v[i], j) : def.Thick) / 0.0002f), 1, 127) | (open.Contains(At(i)) ? 0 : RbLayerSet.Whole));
+            return r;
+        }
+
         private static void WriteLayer(BinaryWriter w, Def def, List<int> kept, Vector3[] pos, Vector3[] nor, BoneWeight[] bw, V[] V, Joints j, float meshScale,
-            Vector3[] flL, Vector3[] flR, out int count, out float yMin, out float yMax)
+            Vector3[] flL, Vector3[] flR, out int count, out float yMin, out float yMax, out int[] from)
         {
             // the layer's own vertices: each kept body vertex offset outward (in the mesh's own units), and a hem: every open
             // edge (by position: a UV seam is not an edge of the garment) turned back down to the body
@@ -995,13 +1022,21 @@ namespace SecondFace.EditorTools
                 var q = v.P / tile;
                 return a.x >= a.y && a.x >= a.z ? new Vector2(q.z, q.y) : a.y >= a.z ? new Vector2(q.x, q.z) : new Vector2(q.x, q.y);
             }
+            // the points of one place go out together, along the mean of their normals and by the mean of their thicknesses: each along its own,
+            // the garment split at every hard edge of the body (a tab, a flap, a seam with two shadings) by up to a centimetre, and what is worn
+            // under it showed there, or, once that was hidden, the ground (V94, LayersHideTests 2026-12-27: 252 points of holes on 30 people)
+            float ThickOf(int i) => def.ThickAt != null ? def.ThickAt(V[i], j) : def.Thick;
+            var way = new Dictionary<(int, int, int), (Vector3 Sum, float Thick, int Count)>();
+            (int, int, int) At(int i) => (Mathf.RoundToInt(pos[i].x * 1e4f), Mathf.RoundToInt(pos[i].y * 1e4f), Mathf.RoundToInt(pos[i].z * 1e4f));
+            foreach (var i in new HashSet<int>(kept)) { way.TryGetValue(At(i), out var x); way[At(i)] = (x.Sum + nor[i].normalized, x.Thick + ThickOf(i), x.Count + 1); }
             int Out(int i)
             {
                 if (map.TryGetValue(i, out var k)) return k;
-                var thick = def.ThickAt != null ? def.ThickAt(V[i], j) : def.Thick;
+                var (sum, thicks, many) = way[At(i)]; var together = sum.magnitude > 0.3f * many;   // (a sheet's two faces look apart: each keeps its own way)
+                var thick = together ? thicks / many : ThickOf(i);
                 outermost = Mathf.Max(outermost, thick);
                 k = P.Count;
-                P.Add(pos[i] + nor[i].normalized * (thick / meshScale)); N.Add(nor[i]); U.Add(Uv(V[i], def.Tile)); W.Add(bw[i]); src.Add(i);
+                P.Add(pos[i] + (together ? sum : nor[i]).normalized * (thick / meshScale)); N.Add(nor[i]); U.Add(Uv(V[i], def.Tile)); W.Add(bw[i]); src.Add(i);
                 map[i] = k;
                 lo = Mathf.Min(lo, V[i].P.y); hi = Mathf.Max(hi, V[i].P.y);
                 return k;
@@ -1033,7 +1068,7 @@ namespace SecondFace.EditorTools
                 T.Add(oa); T.Add(ib); T.Add(ob);
                 T.Add(oa); T.Add(ia); T.Add(ib);
             }
-            count = P.Count;
+            count = P.Count; from = src.ToArray();
             yMin = lo; yMax = hi;
             // (its thickness as built: the outermost offset of any of its vertices, what G1 holds it to)
             w.Write(def.Id); w.Write((byte)def.Cloth); w.Write((byte)def.Colour); w.Write(count > 0 ? outermost : def.Thick);

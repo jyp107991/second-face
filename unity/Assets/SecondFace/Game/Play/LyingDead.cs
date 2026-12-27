@@ -211,6 +211,7 @@ namespace SecondFace.Game.Play
             // (the fighter first: letting go, it gives back what it had stopped)
             if (o.Animator.TryGetComponent<Fighter>(out var f)) f.enabled = false;
             foreach (var m in o.Body.GetComponentsInChildren<MonoBehaviour>(true)) if (m != null) m.enabled = false;
+            Standstill.Forget(o.Animator);
             o.Animator.enabled = false;
             foreach (var r in o.Renderers) if (r is SkinnedMeshRenderer s) Keep(s);
             o.Still = true; o.Rested = o.Quiet >= Rest;

@@ -1,0 +1,45 @@
+FEET PICK 11: NOBODY'S STANDING FOOT TURNS ON THE FLOOR GOING DOWN INTO A CROUCH OR COMING UP OUT OF ONE (registered 2026-12-26 19:48Z, before any run)
+
+What fails: F4 in cover, cover_up and the rifle's crouch. On batch 3's people (run 51910150996, the limits as they were): cover_up 83 cells on the women and 8 on the men, cover 70 and 48 (43 of the men's with a blade), crouch:rifle 12 and 1.
+
+The cause, seen in a record of both feet frame by frame (DownWatch, run 51995877296; four women, bare-handed, pistol, rifle; read by scratch scripts):
+ 1. Going down, the foot that stands turns on its ball by 19 to 23 degrees in the 8 or 9 frames of the crossfade from the guard into the crouch (115 to 167 degrees a second; the edge of its sole goes 12 to 17 cm/s, its middle not at all),
+    and it steps 11 frames later all the same.
+ 2. Coming up, in the 15 frames of the crossfade from the rise into the guard, the foot that stands turns 30 to 40 degrees (up to 180 a second, the edge 11 to 19 cm/s), while the other is carried; it steps 3 to 5 frames after.
+ 3. What the women's take does itself on the way down (feet pick 10: she turns both feet on the floor for its first 0.67 s) comes on top in the recording as it is.
+The middle of the sole stands still in both, which is why a first reading of the record by the middle found nothing: the gate reads the lowest point of the skin, and that is at the sole's edge.
+It is what a throw did (feet pick 9, N): the crossfade's blend of two stances is no turn of a foot.
+
+D    A foot on the ground keeps its heading through the crossfade into a crouch and out of one, until it steps; it turns in the air with that step (Fighter.Heading, as N). Everybody.
+DSR  D, and for the women alone feet pick 10's S (cover_down is entered at key 20 of 107, when the take has turned both feet) with the hips as high as the knees need to fold no further than 147 degrees (KneeRoom: S held more of the
+     settled crouch in the gate's 3.5 s, whose fold passed 148 on 8 of 25 women).
+A2   The same as A, for the cells that differ from run to run: those are left out.
+
+On batch 3's own people with the decided limits in the measures, the fight alone, every weapon. The 25 women in three parts: A, D, DSR, A2. The 54 men in four parts: A, D, A2.
+
+Rules, each against A:
+ 1. D, everybody: of the F4 cells failing in cover_up (every weapon) at least 3 in 4 close.
+ 2. Of the F4 cells failing in cover (every weapon) and crouch:rifle at least 3 in 4 close: DSR on the women, D on the men.
+ 3. In F1, F2, F3w, F4, K1 and Kb a form opens no more than one cell for every eight it closes, and in no one state and measure on more than 2 people (the women and the men each by themselves).
+ 4. No more than 5 cells of all the other measures open (each by themselves).
+ 5. Four people seen going down and coming up (every 0.1 s, the game's camera, time running; a man with a blade, three women): one movement, each foot steps at most once each way, no foot jumps, no foot stands turned more than a quarter turn from the other.
+DSR for the women and D for the men if all hold. If only rule 2 fails for the women, or DSR fails 3, 4 or 5 where D holds them: D for everybody. If D fails 1, 3, 4 or 5 on the women it is out for them, on the men for them.
+For batch 4. No line is changed after its result is known.
+
+THE PICTURES (run 51999853174, four people going down and coming up: Female_Adult_01 with a blade, Female_Adult_15 bare-handed, Business_Female_03 with a rifle, Male_Adult_05 with a blade; 71 pictures each of A, D and DSR, 0.1 s apart;
+read 2026-12-26 20:20Z, before the numbers). Rule 5 HOLDS for D and for DSR.
+ Down: in A and in D the women stand up straight first and go down after 0.7 s; in DSR they go straight down, low within 0.6 s, and stay there: one movement. The man is the same in A and D but for the first two pictures.
+ Up: in A the foot that stays turns on the floor while the other steps back (pictures 49 to 51); in D and DSR it stands as it stood, and is set down in the new stance by its own step at 52 to 54. Some 60 degrees between the two feet for
+ three pictures. Each foot steps once each way; none jumps.
+ Not this pick's: Female_Adult_15's right hand changes from one side of her knee to the other while she crouches, in all three (V75, way pick 1).
+
+THE WOMEN, all 25, read on 2026-12-26 21:01Z (runs 52000432860, 52000047031, 51999651111):
+ rule 1: of the F4 cells failing in cover_up D closes 21 of 46: FAILS (3 in 4 needed; one more cell, which A and its repeat differ on, is left out).
+ rule 2: of the F4 cells failing in cover and crouch:rifle DSR closes 63 of 63 (D alone 1). Rule 3: 87 closed, none opened. Rule 4: 5 opened, the most allowed. All three hold for DSR.
+D, AND WITH IT DSR, IS OUT ON THE WOMEN by rule 1.
+What it missed: 25 cells of twelve women, all with a pistol, a club or a rifle, none with a blade or bare hands. In 22 of them D reads the same as A to the last figure: it never acted. D is decided where the feet's carries are
+decided (`Fighter.Carries`), which waits until both feet are on the ground; with those three stances the left foot sets off for its step on the very frame the crossfade out of the way up begins (seen in the frames of all four women
+recorded for pick 10, run down1), so nothing was decided until it had landed 16 frames later, when the crossfade was over and had turned the standing foot 40 degrees on the floor.
+That is not the whole of it. (Corrected: the first version of this paragraph, 21:00Z, gave the turn as the cause of all of them, from one woman's frames; the counts say otherwise.) The gate reads the lowest point of the ball of the
+foot, and how fast a turn sweeps that depends on the shoe. On Business_Female_04 and rel_FA10k the turn shows (15 of 255 frames over the limit, none faster than 15 cm/s). On Female_Adult_11, 13 and 15 and on Medical_Female_01 five
+frames of 245 are over it, up to 25 cm/s, one frame too many: the edges of a step, not a turn. No rule about a standing foot's heading will close those.

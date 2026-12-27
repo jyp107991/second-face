@@ -1,0 +1,30 @@
+FEET PICK 12: THE FIRST FOOT OUT OF A THROW LANDS WIDE (registered 2026-12-26 19:32Z, before any run of it)
+
+What is left after feet pick 9's N: F3w (the feet's distance across the body, no less than 21.2 cm in 98 frames of 100 on guard) after a throw with a pistol or a club in the hands, all 25 women, 50 cells.
+The cause, from the record (AfterThrowWatch) and pick 9's numbers: a throw leaves her feet one behind the other, 11-16 cm apart across the body. The first foot goes to its own place in the guard, 15-20 cm from the one that
+still stands (15 with N, which leaves the standing foot as it is; 20 without it, because that foot is turned on the floor), and she stands so until the other has stepped too, some ten frames.
+
+N   feet pick 9's: the standing foot keeps its heading until it steps.
+NO  with it the first foot to step out of a throw lands no nearer the standing one, across the body, than 23.5 cm (or than the guard itself is wide, if that is less), at most 8 cm outside its own place there, and
+    stays so much wider until it next steps. Someone who catches their balance sets the first foot down wide. Everybody and every weapon; it changes nothing where the first foot is wide enough already.
+
+Read: the fight alone, every weapon, everybody (women 2 parts, men 3), N and NO in the same launch.
+Rules, NO against N:
+ 1. At least 3 in 4 of the women's after_throw F3w cells failing in N close.
+ 2. Feet and knees (F1, F2, F3w, F4, K1, Kb): at most 1 opens for every 8 that close, and at most 2 people in any one state and measure.
+ 3. Others: at most 5 open.
+ 4. Three women seen (bare hands, pistol, club; every 0.1 s, the game's camera; A, N, NO): she steps out and stands as someone on guard does; no foot shuffles, none lands and steps again at once.
+All hold, and N holds its own rules on everybody: both into batch 4. One fails: O is out in this form; N stands or falls by its own. No line is changed after its result is known.
+
+THE PICTURES (run 51998057183, three women throwing bare-handed, with a pistol and with a club, 61 pictures each of A, N and NO; read 2026-12-26 20:06Z, before the numbers). Rule 4 HOLDS.
+ With the pistol and the club: in NO the first foot (her left) lands about half a foot's width further out than in N at picture 38, the other steps at 39 to 40, and she stands so from then on: two steps, one each, nothing moves again.
+ Bare-handed she already goes into a wide stance in A; N and NO are the same there. In A the foot that stands has turned on the floor by picture 38; in N and NO it has not.
+
+THE WOMEN READ, all 25, on 2026-12-26 20:38Z (runs 51997644970, 51997849072): 12025 cells, failing 301 -> 255
+ 1. after_throw F3w closed 50 of 50: holds
+ 2. feet and knees: 52 closed, 3 opened, all three in throw_more:unarmed F2 (Female_Adult_11, 13, 15: 6.9 -> 7.2, 7.2, 7.3 against 7.1): 3 people in one state and measure, where 2 are allowed: FAILS
+ 3. others opened 4 (C1, one each in cover_up:club2, cover_up:melee, cover_up:pistol, rise:unarmed): holds
+O IS OUT by rule 2, on these people as they are here. The men's runs are cancelled: nothing they say could change that.
+What the three cells are: the heel's height at the top of a second throw, which on these three women stands within 2 mm of the line in every weapon, in N as in NO (7.0 to 7.4), and falls on one side or the other with which frame of
+42 is caught: with a blade in the hands NO closes two of the same three women's cells (7.20 -> 7.05, 7.17 -> 7.02). They are three of the five women whose high heels stand past that line in batch 3 (waiver F2 combat:throw); batch 4
+gives them flat shoes (S). So this trial read O on shoes the batch it was meant for takes off. It is not read again here, and its line is not moved.
