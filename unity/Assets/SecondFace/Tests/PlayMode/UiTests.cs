@@ -1123,7 +1123,7 @@ namespace SecondFace.Tests
             Press(screen.Content.Q<Button>("group-nose"));
             Assert.That(screen.Content.Query<Slider>().ToList().Count, Is.EqualTo(Sculpt.Sliders.Count(x => x.Group == "nose")));
             var face = new Dictionary<string, float>(screen.Creation.Look.Face);
-            Press(screen.Content.Q<Button>("c-another_face"));
+            Press(screen.Content.Q<Button>("another-face"));
             Assert.That(Sculpt.Distance(face, screen.Creation.Look.Face), Is.GreaterThanOrEqualTo(Faces.RedrawDistance), "another face, a different one");
             for (var i = 0; i < 3; i++) yield return null;
             screen.DrawFigure();
