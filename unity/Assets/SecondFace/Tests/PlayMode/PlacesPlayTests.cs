@@ -537,6 +537,33 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(14400000), Category("Heavy")]
         public IEnumerator FloorsByALowStep() => Floors(0.4f, "floors_step40");
 
+        /// <summary>TEMP (never to land): one place alone, and what lies between two spots of a map that do not join.</summary>
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator OnePlacesFloors() { _only = "lm_shore_01"; yield return Floors(0f, "floors_one"); _only = null; }
+        private static string _only;
+
+        private static void Between(Vector3 origin, Vector3 a, Vector3 b, Rect of, Dictionary<(int, int), (string Floor, float Off, float X, float Z, Vector3 Walk, string Hit)> grid)
+        {
+            var log = new System.Text.StringBuilder("BETWEEN heights walked, cm\n");
+            for (var z = Mathf.Floor(of.yMax) - 0.5f; z > of.yMin; z -= 1f)
+            {
+                log.Append(FormattableString.Invariant($"{z,6:0.0} "));
+                for (var x = Mathf.Floor(of.xMin) + 0.5f; x < of.xMax; x += 1f) log.Append(grid.TryGetValue((Mathf.RoundToInt(x - 0.5f), Mathf.RoundToInt(z - 0.5f)), out var g) ? FormattableString.Invariant($"{(g.Walk.y - origin.y) * 100,5:0}") : "    .");
+                log.Append('\n');
+            }
+            foreach (var (from, to) in new[] { (a, b), (b, a) })
+            {
+                if (!NavMesh.SamplePosition(origin + from, out var p, 2f, NavMesh.AllAreas) || !NavMesh.SamplePosition(origin + to, out var q, 2f, NavMesh.AllAreas)) { log.Append("BETWEEN no ground at an end\n"); continue; }
+                var ok = DeepWater.Way(p.position, q.position, out var end, out var asked); NavMesh.FindClosestEdge(end, out var edge, NavMesh.AllAreas);
+                log.Append(FormattableString.Invariant($"BETWEEN way {from} to {to}: {ok}, asked {asked}, ends at {end - origin}, edge {edge.distance:0.00} m off facing {edge.normal}\n"));
+                foreach (var c in Physics.OverlapSphere(end + Vector3.up * 0.3f, 1.2f, ~0, QueryTriggerInteraction.Collide)) log.Append(FormattableString.Invariant($"BETWEEN   {c.transform.parent?.name}/{c.name} {c.GetType().Name} layer {c.gameObject.layer} {c.bounds.min - origin} to {c.bounds.max - origin}\n"));
+                foreach (var m in Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None).Where(m => Vector3.Distance(m.transform.position, end) < 4f)) log.Append(FormattableString.Invariant($"BETWEEN   obstacle {m.name} {m.transform.position - origin} {m.size}\n"));
+            }
+            Debug.Log(log.ToString());
+            var cam = new GameObject("Between").AddComponent<Camera>(); cam.fieldOfView = 40f; cam.transform.rotation = Quaternion.Euler(60f, 0f, 0f); cam.transform.position = origin + new Vector3(of.center.x, 0f, of.center.y) - cam.transform.forward * 16f; Shot(cam, "between");
+            Object.Destroy(cam.gameObject);
+        }
+
         private IEnumerator Floors(float climb, string file)
         {
 #if UNITY_EDITOR
@@ -557,7 +584,7 @@ namespace SecondFace.Tests
             var wrong = new List<string>(); var csv = Path.Combine(ScreenshotTests.OutDir(), file + ".csv"); File.WriteAllText(csv, "place,map,floor,points,nothing,off,worst_cm,at_x,at_z,middle_cm,out_of_reach\n");
             var each = Path.Combine(ScreenshotTests.OutDir(), file + "_points.csv"); File.WriteAllText(each, "map,floor,x,z,walked_cm,off_cm,hit,reached,drawn\n");
             var cut = Path.Combine(ScreenshotTests.OutDir(), file + "_ways.csv"); File.WriteAllText(cut, "map,spots,together,alone,by_a_path\n");
-            foreach (var id in PlaceWorks.Ids)
+            foreach (var id in PlaceWorks.Ids.Where(i => _only == null || i == _only))
             {
                 // (the world centred on the place, as it is on whoever walks there)
                 WorldOrigin.Rebase(WorldOrigin.ShiftFor(world.PlaceCentre(id))); yield return null;
@@ -618,6 +645,11 @@ namespace SecondFace.Tests
                             }
                     }
                     if (reached.Count == 0) wrong.Add($"{mapId}: nothing can be walked to from its ways in");
+                    if (_only != null && mapId == info.Map)
+                    {
+                        var (ax, az) = plan.Centre(2, 31); var (bx, bz) = plan.Centre(21, 31);
+                        Between(origin, new Vector3(ax, 0f, az), new Vector3(bx, 0f, bz), new Rect(-24f, -42f, 24f, 16f), grid);
+                    }
                     File.AppendAllText(cut, Together(mapId, plan, map, grid.ToDictionary(g => g.Key, g => (g.Value.X, g.Value.Z, g.Value.Walk))));
                     var away = new Dictionary<string, int>(); var lines = new System.Text.StringBuilder(); var told = new Dictionary<string, int>(); var drawn = new DrawnAt(place.transform);
                     foreach (var (at2, g) in grid.OrderBy(q => q.Key))
