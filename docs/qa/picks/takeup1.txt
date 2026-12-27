@@ -16,3 +16,9 @@ RULES, KMU against KM:
  4. All other measures: at most 3 cells open in all.
  5. The pictures, looked at before any count: the weapon comes up as a person takes it up; it does not go through the body, a thigh or the face, no elbow flips, the off hand meets it and does not chase it.
 All hold: U goes into the next batch. One fails: it is out in this form. Read once. Reader: read_takeup1.py.
+
+RULE 5 (pictures), JUDGED 15:50Z 2026-12-27 before any count (TakeUpSeen, run 52130172668; four people, 61 pictures an arm, a tenth of a second apart): FAILS.
+What is right: the weapon comes up in one calm reach over five or six pictures where today it hangs and then is there; no elbow flips, the off hand meets the weapon as it arrives, nothing passes the face.
+What is not: on the woman with the long gun the butt's edge lies in the front of her jacket in one picture (29), and on the woman with the club its knob lies half in her right thigh in one (30). The man with the gun and the man with the club are clear in every picture.
+(Today's form does the same to the jacket in one picture, 35; the rule does not ask whether it is worse than today, it asks that it does not happen.) The hand goes straight from the thigh to the chest, close along the body; a person swings a long thing up in front.
+U IS OUT IN THIS FORM. Rules 1 to 4 can no longer let it in; the two parts still running are a record of the hands' ways and nothing more.
