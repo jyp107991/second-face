@@ -899,7 +899,10 @@ namespace SecondFace.Tests
             walk.Walker.Agent.Warp(plaza.position);
             boot.Stage.Clock.SetHour(12);
             var w0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - w0 < 12f) yield return null;
+            // (they come in two a frame, nearest first; run by itself, this test is the first to load their bodies, and at 12 s three of eleven stood there, 2026-12-27)
+            int About() => town.People.Count(p => p.Id.StartsWith("x_"));
+            while (Time.realtimeSinceStartup - w0 < 12f || About() < 8 && Time.realtimeSinceStartup - w0 < 90f) yield return null;
+            Debug.Log($"BootTests: {About()} extras about {Time.realtimeSinceStartup - w0:0} s after noon was set");
             var residents = walk.People.ResidentsOf("shale");
             var extras = residents.Where(r => r.Id.StartsWith("x_")).ToList();
             var standing = town.People.Where(p => p.Id.StartsWith("x_")).ToList();
