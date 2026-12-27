@@ -115,9 +115,14 @@ namespace SecondFace.Tests
             var wrong = new List<string>();
 #if UNITY_EDITOR
             // the terrain, the roads, a place's ground, the marks on it, then all that stands there (from 2000 on)
-            var order = new[] { "SecondFace/Terrain/Lit", "SecondFace/Road", "SecondFace/Ground", "SecondFace/Dress Marks" }.Select(n => Shader.Find(n)).ToArray();
-            if (order.Any(q => q == null) || order.Zip(order.Skip(1), (a, b) => a.renderQueue < b.renderQueue).Any(q => !q) || order[^1].renderQueue >= 2000)
-                wrong.Add("the ground is not drawn between the terrain and what stands on it: " + string.Join(", ", order.Select(q => q == null ? "missing" : $"{q.name} {q.renderQueue}")));
+            // (read as they load and judged once every place is drawn: on 2026-12-27 the terrain's said 2000 as it loaded, its file says 1900, and the pictures of the run had the ground in its order)
+            string Order(out bool sound)
+            {
+                var order = new[] { "SecondFace/Terrain/Lit", "SecondFace/Road", "SecondFace/Ground", "SecondFace/Dress Marks" }.Select(n => Shader.Find(n)).ToArray();
+                sound = order.All(q => q != null) && order.Zip(order.Skip(1), (a, b) => a.renderQueue < b.renderQueue).All(q => q) && order[^1].renderQueue < 2000;
+                return string.Join(", ", order.Select(q => q == null ? "missing" : $"{q.name} {q.renderQueue} (supported {q.isSupported}, {q.passCount} passes)"));
+            }
+            Debug.Log($"PlacesPlayTests: the ground's order as it loads: {Order(out _)}");
             // a texture that did not load is silent: the shader draws its grey stand-in (the noise of every ground, the sheet of every mark)
             foreach (var (path, slots) in Directory.GetFiles("Assets/SecondFace/Terrain", "Ground_*.mat").Select(f => (f, new[] { "_BaseMap", "_BumpMap", "_MaskMap", "_NoiseMap" }))
                          .Concat(Directory.Exists("Assets/SecondFace/Materials/Dress") ? Directory.GetFiles("Assets/SecondFace/Materials/Dress", "DressMarks*.mat").Select(f => (f, new[] { "_Sheet" })) : Enumerable.Empty<(string, string[])>()))
@@ -125,7 +130,7 @@ namespace SecondFace.Tests
                 var mat = AssetDatabase.LoadAssetAtPath<Material>(path.Replace('\\', '/')); if (mat == null) { wrong.Add($"{path} is no material"); continue; }
                 foreach (var slot in slots) { var tex = mat.GetTexture(slot); if (tex == null) wrong.Add($"{mat.name} has no {slot}"); else if (slot is "_NoiseMap" or "_Sheet") Debug.Log($"PlacesPlayTests: {mat.name} {slot}: {tex.name}, {tex.GetType().Name} {tex.width} x {tex.height}, {tex.mipmapCount} mips, {tex.graphicsFormat}"); }
             }
-            foreach (var name in new[] { "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City", "SecondFace/Dress", "SecondFace/Dress Marks", "SecondFace/Dress Light", "SecondFace/Shade" })
+            foreach (var name in new[] { "SecondFace/Terrain/Lit", "SecondFace/Ground", "SecondFace/Road", "SecondFace/Weathered", "SecondFace/City", "SecondFace/Dress", "SecondFace/Dress Marks", "SecondFace/Dress Light", "SecondFace/Shade" })
             {
                 var shader = Shader.Find(name);
                 if (shader == null) { wrong.Add($"{name} is missing"); continue; }
@@ -293,6 +298,10 @@ namespace SecondFace.Tests
             }
             Debug.Log($"PlacesPlayTests: over the budget of a view: {(over.Count == 0 ? "none" : string.Join("; ", over))}");
             Debug.Log($"PlacesPlayTests: {ids.Count} places measured into {csv}; wrong: {(wrong.Count == 0 ? "nothing" : string.Join("; ", wrong))}");
+#if UNITY_EDITOR
+            var drawn = Order(out var inOrder); Debug.Log($"PlacesPlayTests: the ground's order once every place is drawn: {drawn}");
+            if (!inOrder) wrong.Add("the ground is not drawn between the terrain and what stands on it: " + drawn);
+#endif
             Assert.That(wrong, Is.Empty);
         }
 
@@ -542,7 +551,7 @@ namespace SecondFace.Tests
                 {
                     if (h.Area.width < 4f || h.Area.height < 4f) continue;
                     var over = place.transform.position + new Vector3(h.Area.center.x, 0f, h.Area.center.y);
-                    if (Physics.RaycastAll(over + Vector3.up * 3f, Vector3.down, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore).Any(q => q.collider is TerrainCollider)) { shut++; one = h.Area.center; }
+                    if (Physics.RaycastAll(over + Vector3.up * 3f, Vector3.down, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore).Any(q => q.collider.TryGetComponent<Terrain>(out _))) { shut++; one = h.Area.center; }
                 }
                 if (shut > 0) wrong.Add($"{id}: the ground lies whole over {shut} of its waters and ways down, one at {one.x:0}, {one.y:0}");
                 var maps = new List<(string Map, Vector3 At)> { (info.Map, Vector3.zero) }; maps.AddRange(PlaceCells.Of(id).Select(c => (c.Map, new Vector3(c.X, c.Y, c.Z))));
