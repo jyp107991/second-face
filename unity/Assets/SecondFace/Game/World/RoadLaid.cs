@@ -14,12 +14,16 @@ namespace SecondFace.Game.World
         /// <summary>Open ground: the land, or a road laid on it.</summary>
         public static bool Open(Collider c) => c.TryGetComponent<Terrain>(out _) || c.TryGetComponent<RoadLaid>(out _);
 
-        /// <summary>Made solid as the mesh is now (again after every change to it: a collider keeps the shape it was given).</summary>
+        /// <summary>Made solid as the mesh is now (again after every change to it: a collider keeps the shape it was given). Each time by a
+        /// collider of its own: the land's pieces are used again for other land, and a road laid on one that had carried a road before was not
+        /// solid at all when its old collider was handed the new mesh (half of the 42 stretches walked, 2026-12-27).</summary>
         public void Solid(Mesh mesh)
         {
-            if (_solid == null && !TryGetComponent(out _solid)) _solid = gameObject.AddComponent<MeshCollider>();
-            _solid.sharedMesh = null;
-            if (mesh.GetIndexCount(0) > 0) _solid.sharedMesh = mesh;
+            if (_solid != null || TryGetComponent(out _solid)) DestroyImmediate(_solid);
+            _solid = null;
+            if (mesh.GetIndexCount(0) == 0) return;
+            _solid = gameObject.AddComponent<MeshCollider>();
+            if (_solid.sharedMesh != mesh) _solid.sharedMesh = mesh;
         }
 
         /// <summary>Drawn and solid, or neither.</summary>
