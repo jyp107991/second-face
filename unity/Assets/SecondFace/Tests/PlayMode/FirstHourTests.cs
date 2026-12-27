@@ -108,7 +108,7 @@ namespace SecondFace.Tests
                 if (Walk.Table is { IsOpen: true } table) { yield return Shot("table"); _seconds += 20; table.Close(); since = Now; continue; }
                 if (Walk.Camping is { IsOpen: true } camp) { yield return Shot("camp"); _seconds += 10; camp.Close(); since = Now; continue; }
                 yield return Cards();
-                if (Walk.Busy || !Walk.Ready || _boot.UI.Top != null) since = Now;
+                if (Walk.Busy || !Walk.Ready || !Walk.Placed || _boot.UI.Top != null) since = Now;   // (nor while they are being set down somewhere: the cover is still up and the place not yet seen)
                 yield return null;
             }
         }
@@ -135,7 +135,8 @@ namespace SecondFace.Tests
             foreach (var f in UnityEngine.Object.FindObjectsByType<SecondFace.Game.People.FootPlant>(FindObjectsSortMode.None))
             {
                 if (Flat(f.transform.position, Walk.Walker.transform.position) > 5f) continue;
-                Row("feet", tree, FormattableString.Invariant($"{f.Sink * 100:0.0} cm"));
+                var foot = f.transform.position; var found = Physics.Raycast(foot + Vector3.up * 0.45f, Vector3.down, out var under, 1.125f, f.Ground, QueryTriggerInteraction.Ignore);
+                Row("feet", tree, FormattableString.Invariant($"{f.Sink * 100:0.0} cm; stands {(found ? (foot.y - under.point.y) * 100 : float.NaN):0.0} cm over {(found ? under.collider.name : "nothing")}"));
                 if (f.Sink < -0.1f) _sunk.Add($"{tree}: {f.Sink * 100:0} cm");
             }
         }

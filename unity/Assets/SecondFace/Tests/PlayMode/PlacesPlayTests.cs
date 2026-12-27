@@ -687,6 +687,107 @@ namespace SecondFace.Tests
             return FormattableString.Invariant($"{mapId},{spots.Count},{spots.Count - alone.Count},{string.Join("; ", alone)},{ways}\n");
         }
 
+        /// <summary>The country between the places, which <see cref="EveryFloorIsSolid"/> never walked (V115): on stretches of every kind of way and the land beside them, how far what a person
+        /// walks on (the NavMesh) lies from what a foot finds under it and from the road as it is drawn. The first hour's people at a talk by the road had their hips drawn down by the whole
+        /// 15 cm a foot may ask for.</summary>
+        [UnityTest, Timeout(7200000), Category("Heavy")]
+        public IEnumerator TheOpenCountryIsSolid()
+        {
+#if UNITY_EDITOR
+            var layers = AssetDatabase.LoadAssetAtPath<BiomeLayerSet>("Assets/SecondFace/Terrain/BiomeLayers.asset"); var places = AssetDatabase.LoadAssetAtPath<PlaceSet>("Assets/SecondFace/World/PlaceSet.asset");
+            var catalog = AssetDatabase.LoadAssetAtPath<ScatterCatalog>("Assets/SecondFace/World/ScatterCatalog.asset"); var details = AssetDatabase.LoadAssetAtPath<DetailSet>("Assets/SecondFace/World/DetailSet.asset");
+#else
+            BiomeLayerSet layers = null; PlaceSet places = null; ScatterCatalog catalog = null; DetailSet details = null;
+#endif
+            var world = new GameObject("World").AddComponent<WorldService>();
+            yield return world.Load();
+            Assert.That(world.Ready, Is.True, world.Error);
+            yield return ContentLoaded();
+            var streamer = new GameObject("Streamer").AddComponent<WorldStreamer>();
+            streamer.World = world; streamer.Layers = layers; streamer.Catalog = catalog; streamer.Details = details; streamer.Places = places;
+            yield return streamer.Prewarm();
+            var nav = new GameObject("WorldNav").AddComponent<WorldNav>(); var middle = new GameObject("NavCentre").transform;
+            // spots: six to a kind of way, evenly along all of that kind laid end to end, well outside every place
+            var spots = new List<(string Kind, float X, float Z, SecondFace.Core.World.WayInfo Way)>();
+            foreach (var kind in world.Layout.Roads.Concat(world.Layout.Rails).Where(w => w.Points.Count > 1).GroupBy(w => w.Kind).OrderBy(g => g.Key, StringComparer.Ordinal))
+            {
+                var on = new List<(float X, float Z, SecondFace.Core.World.WayInfo W)>();
+                foreach (var w in kind)
+                    for (var i = 0; i + 1 < w.Points.Count; i++)
+                    {
+                        float ax = w.Points[i][0], az = w.Points[i][1], bx = w.Points[i + 1][0], bz = w.Points[i + 1][1]; var n = Mathf.Max(1, Mathf.CeilToInt(Mathf.Sqrt((bx - ax) * (bx - ax) + (bz - az) * (bz - az)) / 20f));
+                        for (var k = 0; k < n; k++)
+                        {
+                            float x = ax + (bx - ax) * k / n, z = az + (bz - az) * k / n;
+                            if (world.Layout.Places.Values.All(q => Mathf.Max(Mathf.Abs(x - q.Centre[0]) - q.Size[0] / 2, Mathf.Abs(z - q.Centre[1]) - q.Size[1] / 2) > 60f)) on.Add((x, z, w));
+                        }
+                    }
+                for (var k = 0; k < 6 && on.Count > 0; k++) { var o = on[(int)((k + 0.5f) / 6f * on.Count)]; spots.Add((kind.Key, o.X, o.Z, o.W)); }
+            }
+            Assert.That(spots.Count, Is.GreaterThan(5), "ways to walk");
+            const int Lent = 31;   // (a layer nothing of the game's is on: the roads as drawn, made solid for the measuring alone)
+            var rows = new List<string> { "spot,kind,floor,points,nothing,off,median_cm,worst_cm,drawn_median_cm,drawn_worst_cm" }; var each = new List<string> { "spot,kind,floor,x,z,walked,solid_cm,hit,land_cm,drawn_cm" }; var wrong = new List<string>();
+            for (var s = 0; s < spots.Count; s++)
+            {
+                var (kind, wx, wz, way) = spots[s];
+                WorldOrigin.Rebase(WorldOrigin.ShiftFor(WorldOrigin.ToUnity(wx, 0, wz))); yield return null;
+                var centre = WorldOrigin.ToUnity(wx, 0, wz); world.Focus = centre; var t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 240f && !(Ground(streamer, centre, null) && streamer.Spawner != null && streamer.Spawner.Idle)) yield return null;
+                for (var i = 0; i < 3; i++) yield return null;
+                Physics.SyncTransforms();
+                if (!Physics.Raycast(new Vector3(centre.x, 3000f, centre.z), Vector3.down, out var land, 6000f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) { wrong.Add($"spot {s} ({kind}): no ground"); continue; }
+                centre.y = land.point.y; middle.position = centre;
+                var before = nav.Builds; t0 = Time.realtimeSinceStartup;
+                if (nav.Target == null) nav.Target = middle; else nav.Rebuild(centre);
+                while (nav.Builds == before && Time.realtimeSinceStartup - t0 < 180f) yield return null;
+                var lent = new List<GameObject>();
+                foreach (var laid in UnityEngine.Object.FindObjectsByType<RoadLaid>(FindObjectsSortMode.None))
+                {
+                    if (!laid.TryGetComponent<MeshRenderer>(out var r) || !r.enabled || !r.bounds.Intersects(new Bounds(centre, Vector3.one * 60f))) continue;
+                    var go = new GameObject("lent") { layer = Lent }; go.transform.SetPositionAndRotation(laid.transform.position, laid.transform.rotation); go.AddComponent<MeshCollider>().sharedMesh = laid.GetComponent<MeshFilter>().sharedMesh; lent.Add(go);
+                }
+                Physics.SyncTransforms();
+                var by = new Dictionary<string, List<(float Off, float Drawn)>>();
+                for (var x = -20f; x <= 20f; x += 1f)
+                    for (var z = -20f; z <= 20f; z += 1f)
+                    {
+                        if (!Physics.Raycast(new Vector3(centre.x + x, centre.y + 60f, centre.z + z), Vector3.down, out var top, 120f, Physics.DefaultRaycastLayers & ~(1 << Lent), QueryTriggerInteraction.Ignore)) continue;
+                        if (!NavMesh.SamplePosition(top.point, out var walk, 1.5f, NavMesh.AllAreas) || new Vector2(walk.position.x - top.point.x, walk.position.z - top.point.z).sqrMagnitude > 0.0025f) continue;
+                        var from = walk.position + Vector3.up * 0.45f; var at = WorldOrigin.ToWorld(walk.position);
+                        var solid = Physics.Raycast(from, Vector3.down, out var hit, 1.125f, Physics.DefaultRaycastLayers & ~(1 << Lent), QueryTriggerInteraction.Ignore) ? walk.position.y - hit.point.y : float.NaN;
+                        var ground = Physics.RaycastAll(from, Vector3.down, 3f, Physics.DefaultRaycastLayers & ~(1 << Lent), QueryTriggerInteraction.Ignore).Where(q => q.collider.TryGetComponent<Terrain>(out _)).Select(q => walk.position.y - q.point.y).DefaultIfEmpty(float.NaN).First();
+                        var drawn = Physics.Raycast(from, Vector3.down, out var road, 1.125f, 1 << Lent, QueryTriggerInteraction.Ignore) ? walk.position.y - road.point.y : float.NaN;
+                        var floor = float.IsNaN(drawn) ? "land" : Off(way, at.x, at.z) <= way.Width / 2 ? "way" : "edge";
+                        if (!by.TryGetValue(floor, out var l)) by[floor] = l = new List<(float Off, float Drawn)>();
+                        l.Add((solid, drawn));
+                        each.Add(FormattableString.Invariant($"{s},{kind},{floor},{at.x:0.0},{at.z:0.0},{walk.position.y:0.000},{solid * 100:0.0},{(float.IsNaN(solid) ? "" : hit.collider.name)},{ground * 100:0.0},{drawn * 100:0.0}"));
+                    }
+                foreach (var go in lent) UnityEngine.Object.Destroy(go);
+                foreach (var (floor, l) in by.OrderBy(q => q.Key, StringComparer.Ordinal))
+                {
+                    var off = l.Where(q => !float.IsNaN(q.Off)).Select(q => q.Off).OrderBy(q => q).ToList(); var dr = l.Where(q => !float.IsNaN(q.Drawn)).Select(q => q.Drawn).OrderBy(q => q).ToList();
+                    float Mid(List<float> v) => v.Count > 0 ? v[v.Count / 2] * 100f : float.NaN; float Worst(List<float> v) => v.Count > 0 ? (Mathf.Abs(v[0]) > Mathf.Abs(v[^1]) ? v[0] : v[^1]) * 100f : float.NaN;
+                    var most = floor == "land" ? Most("out none") : 0.02f; int none = l.Count - off.Count, bad = off.Count(q => Mathf.Abs(q) > most);
+                    rows.Add(FormattableString.Invariant($"{s},{kind},{floor},{l.Count},{none},{bad},{Mid(off):0.0},{Worst(off):0.0},{Mid(dr):0.0},{Worst(dr):0.0}"));
+                    if (none + bad > l.Count / 50) wrong.Add($"spot {s} ({kind}), {floor}: of {l.Count} metres walked {none} have nothing underfoot and {bad} lie off by more than {most * 100:0} cm (the middle {Mid(off):0.0}, the worst {Worst(off):0.0} cm)");
+                }
+                File.WriteAllLines(Path.Combine(ScreenshotTests.OutDir(), "country.csv"), rows); File.WriteAllLines(Path.Combine(ScreenshotTests.OutDir(), "country_points.csv"), each);
+            }
+            Assert.That(each.Count, Is.GreaterThan(2000), "metres walked");
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+
+            static float Off(SecondFace.Core.World.WayInfo w, float x, float z)
+            {
+                var best = float.MaxValue;
+                for (var i = 0; i + 1 < w.Points.Count; i++)
+                {
+                    float ax = w.Points[i][0], az = w.Points[i][1], dx = w.Points[i + 1][0] - ax, dz = w.Points[i + 1][1] - az; var l = dx * dx + dz * dz; var u = l > 0f ? Mathf.Clamp01(((x - ax) * dx + (z - az) * dz) / l) : 0f;
+                    best = Mathf.Min(best, Mathf.Sqrt((ax + dx * u - x) * (ax + dx * u - x) + (az + dz * u - z) * (az + dz * u - z)));
+                }
+                return best;
+            }
+        }
+
         /// <summary>How far a floor may lie from where it is walked (m): a room's not at all, the open ground's and a pool's as far as its unevenness, and
         /// so what lies uneven on a room's floor (a heap of rubble, logs: solid just as they are drawn, the walk's own heights some centimetres off).</summary>
         private static float Most(string floor, string hit = "floor") => floor.StartsWith("in ", StringComparison.Ordinal) && floor != "in water" && (hit.Length == 0 || hit.StartsWith("floor", StringComparison.Ordinal) || hit.StartsWith("chunk", StringComparison.Ordinal)) ? 0.01f : 0.12f;
