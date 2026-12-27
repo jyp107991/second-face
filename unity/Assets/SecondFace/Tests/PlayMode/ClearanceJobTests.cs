@@ -400,9 +400,11 @@ namespace SecondFace.Tests
                         var label = $"{(control ? "control (both managed)" : "managed against the job")}, traces {(trace ? "on" : "off")}, {what}";
                         long skinN = ArmClearance.JobSkinSteps - skin0, secN = ArmClearance.JobSectionSteps - sec0;
                         report.Add(w.Note(label) + $"; the job's steps: {skinN} on the skin, {secN} on the sections");
-                        // (each way taken where it should be: the no-skin twin on the sections throughout, everyone far off)
-                        if (!control && (secN < w.Frames || (what != "town past the skin's range" && skinN == 0) || (what == "town past the skin's range" && skinN > 0)))
-                            wrong.Add($"{label}: the job's ways not as Step forks: {skinN} skin steps, {secN} sections steps over {w.Frames} frames");
+                        // (each way taken where it should be: near the camera whoever has a skin on it and the no-skin twin on the sections, far off everyone on the sections. w.Frames counts every
+                        // pair's frames; until 2026-12-27 it was asked of the sections whole, near the camera too, which only the no-skin pair's fifth of it could ever have been)
+                        var bare = what == "town past the skin's range" ? w.Frames : w.Frames / pairs.Count * pairs.Count(p => !p.CB.SkinReady);
+                        if (!control && (secN < bare || skinN < w.Frames - bare || (bare == w.Frames && skinN > 0)))
+                            wrong.Add($"{label}: the job's ways not as Step forks: {skinN} skin steps, {secN} sections steps over {w.Frames} frames of which {bare} without a skin");
                         foreach (var line in PartedLog) report.Add("  " + line);
                         PartedLog.Clear(); FirstParted.Clear();
                         if ((!control && w.Fallbacks > 0) || w.Deg > Deg || w.M > M || w.Diag > 1f || w.Trace > 1f || w.IdxDiff > 0) wrong.Add(w.Note(label));
