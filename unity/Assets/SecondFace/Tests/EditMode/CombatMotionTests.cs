@@ -469,8 +469,7 @@ namespace SecondFace.Tests
             }
         }
 
-        /// <summary>A man's two-handed club goes up out of his crouched hold as his hips rise and ends in the common one; a woman's ends in hers, from the common
-        /// one; no other weapon's hold follows the hips. (One hold for both had the club's hands at a crouching man's knees, 2026-12-26.)</summary>
+        /// <summary>A two-handed club goes up out of the crouched hold as the hips rise; a man's ends in the common one, a woman's in hers; no other weapon's hold follows the hips. (One hold for both had the club's hands at a crouching man's knees, 2026-12-26.)</summary>
         [Test]
         public void TheClubsHoldFollowsTheHips()
         {
@@ -482,7 +481,7 @@ namespace SecondFace.Tests
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95, CombatMotion.ClubLeanUpright), CombatMotion.ClubReadyF), "a man standing upright");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, false, 0.95, 45), CombatMotion.ClubReady), "a man leaning further than his ready");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, false, CombatMotion.ClubHipsCrouchF, CombatMotion.ClubLeanUpright), CombatMotion.ClubCrouchedM), "a man at the crouch's height, upright");
-            Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, true, 0.2), CombatMotion.ClubReady), "a woman crouched");
+            Assert.That(Same(CombatMotion.Hold(Arms.Club2, true, true, 0.2), CombatMotion.ClubCrouchedM), "a woman crouched");
             Assert.That(Same(CombatMotion.Hold(Arms.Club2, false, true, 0.95), CombatMotion.ClubReadyF), "a woman standing");
             var last = double.PositiveInfinity;
             for (var hips = 0.3; hips <= 0.95; hips += 0.05) { var y = CombatMotion.Hold(Arms.Club2, true, false, hips).Value.Grip.Y; Assert.That(y, Is.LessThanOrEqualTo(last + 1e-9), $"hips at {hips:0.00}"); last = y; }
