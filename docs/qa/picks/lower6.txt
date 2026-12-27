@@ -20,3 +20,13 @@ Rules. 1, 2, 3, 4 and 6 are lower pick 5's word for word, on this trial's Er aga
  8. The hands' calming over F (way pick 7's two rules, both held over E and, as way pick 6, over K): EM against what F alone is made of, E's cells with a long gun and K's with anything else: C1 closes at least as many cells as it opens, no more than 2 people open in one state, no more than 5
     cells of all the other measures open (the falls aside, as in 7).
 Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish. All eight hold: F goes into batch 6, with WM. One of 1 to 7 fails: F is out in this form. 8 fails: WM is out for good. No line is changed after its result is known. Reader: read_lower6.py.
+
+READ 18:35Z 2026-12-27, once, all eight parts (runs 52146012319 to 52147645309), 79 people in every arm, 11,218 cells in the long gun's part and 71,961 in the whole gate. ALL EIGHT RULES HOLD: F GOES INTO BATCH 6, WITH WM.
+ 1. Arms over 15 degrees in a frame while lowering: 451 frames in Ar, none in F; over 10 degrees 755 and 1. The most is 11.2 (Ar 144.5).
+ 2. Nobody's gun dips further than in their own ready (Ar: 31 degrees).
+ 3. The off hand is never past its limit; the nearest to it is 2 cm inside (Ar: 18.4 cm past).
+ 4. Of Ar's 67 clipping cells of the lowering 62 close; over the long gun's states 67 close and none opens.
+ 5. No arm's step differs from E's by anything (0.0 degrees on all): E's pictures stand.
+ 6. While aiming: over 15 degrees 23 frames in Ar, none in F; over 10 degrees 43 and none; the most is 7.6.
+ 7. Against KM: 300 cells fail there, 299 here. C1 closes 0 and opens 0; the others close 3 and open 0. (The falls are not in these; they are the odd two in the totals.)
+ 8. WM over F: 321 cells fail without, 299 with. C1 closes 26 and opens 3, at most 2 people in a state (one in dodge:club2_block, two in strike:melee); the others open none.
