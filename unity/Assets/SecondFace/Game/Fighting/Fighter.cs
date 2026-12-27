@@ -286,6 +286,8 @@ namespace SecondFace.Game.Fighting
         private float _leaveSince = -1f; private bool _leaveDone;
         // (K1 b (2)) the full layer's crossfade the feet were last carried for
         private int _carriedFor;
+        // (E, feet pick 18) the crossfade out of a crouch a woman's feet were last held for
+        private int _upFor;
         private Vector3 _drawnAnkL, _drawnAnkR, _drawnBallL, _drawnBallR;   // (the ball: Hold)
         private int _drawnAt = -1;
 
@@ -2542,13 +2544,24 @@ namespace SecondFace.Game.Fighting
         /// reach (with both so left, the one left further out of it); with neither, the farther as before.</summary>
         private void Carries(float k)
         {
-            if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; return; }
+            if (_full < 0 || !_a.IsInTransition(_full)) { _carriedFor = 0; _upFor = 0; return; }
             if (Passing) return;   // (W) (asked again next frame, of the state the play goes to)
             var next = _a.GetNextAnimatorStateInfo(_full);
             if (next.fullPathHash == _carriedFor) return;
             if (!Names.TryGetValue(next.shortNameHash, out var name)) { _carriedFor = next.fullPathHash; return; }
             var s = CombatMotion.State(name);
             if (s == null || !Pins(s.Gate) || Set == null || _skel == null) { _carriedFor = next.fullPathHash; return; }
+            // (E, feet pick 18, 2026-12-27: docs/qa/picks/feet18.txt) a woman coming up out of a crouch: the foot she stands on keeps its heading from the crossfade's first frame, whatever the other does
+            // then, and turns in the air with its next step. The crossfade turned it 28 degrees on the floor in a quarter of a second, over the edge of its ball (cover-up record 1)
+            if (Female && _upFor != next.fullPathHash)
+            {
+                _upFor = next.fullPathHash;
+                if (s.Gate != "crouch" && Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var came) && CombatMotion.State(came)?.Gate == "crouch")
+                {
+                    if (_fl.Pinned && !_fl.Keep) { _fl.Keep = true; _fl.HaveHead = false; }
+                    if (_fr.Pinned && !_fr.Keep) { _fr.Keep = true; _fr.HaveHead = false; }
+                }
+            }
             // (item 1) decided on the first frame both feet are down and held (never both off the ground, K1 b (1)); until then asked again
             var ground = _fl.Pinned && !_fl.Stepping && _fr.Pinned && !_fr.Stepping;
             if (!ground) return;
@@ -2594,6 +2607,9 @@ namespace SecondFace.Game.Fighting
             if (leftFirst != takes) { leftFirst = takes; _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
             // the state the crossfade leaves
             var leaves = Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var gone) ? CombatMotion.State(gone)?.Gate : null;
+            // (P, feet pick 17, 2026-12-27: docs/qa/picks/feet17.txt) out of a throw the first step widens the stance: nobody steps back from one with the feet side by side
+            if (leaves == "throw" && dL > hold && dR > hold && WidensFirst(!leftFirst, toL, toR, hold)
+                && Out(leftFirst, root.TransformPoint(leftFirst ? pl : pr).y, root.TransformPoint(leftFirst ? hl : hr)) <= 0f && StaysDown(s.ClipFor(Female), next, leftFirst, Mathf.Max(left, StepTime))) leftFirst = !leftFirst;
             // (N, feet pick 9, 2026-12-26: docs/qa/picks/feet9.txt) nor does the foot a throw leaves someone standing on: its heading is 45 degrees and more from the guard's, and the crossfade back
             // turned it there on the floor in a quarter of a second, its heel sweeping at 50-60 cm/s, before it stepped. It stays as it stands, and turns in the air with its step
             if (leaves == "throw") { _fl.Keep = _fr.Keep = true; _fl.HaveHead = _fr.HaveHead = false; }
@@ -2604,6 +2620,23 @@ namespace SecondFace.Game.Fighting
             if (liftL) Carry(ref _fl, toL, Now + Mathf.Max(left, StepTime), BallOff(_footL, _ballL));
             if (liftR) Carry(ref _fr, toR, Now + Mathf.Max(left, StepTime), BallOff(_footR, _ballR));
         }
+
+        /// <summary>
+        /// (P, feet pick 17) Whether going first with the other foot than the one chosen (<paramref name="left"/>: with the left) widens a stance the chosen one leaves as narrow as it is: each foot's place across the body, the
+        /// one still standing on its pin, the other where it lands. By the farther foot first, a woman's left came back beside her right after a throw with a pistol or a two-handed club, 16 cm from it, and stood there a
+        /// quarter of a second before the right went out to its place (record 1: 25 of 25 women; with the other three weapons the right goes first and she stands 32 cm wide after the first step).
+        /// </summary>
+        private bool WidensFirst(bool left, Vector3 toL, Vector3 toR, float hold)
+        {
+            var side = Flat(_a.transform.right).normalized; float Across(Vector3 l, Vector3 r) => Mathf.Abs(Vector3.Dot(l - r, side));
+            var now = Across(_fl.Pin, _fr.Pin); var withLeft = Across(toL, _fr.Pin); var withRight = Across(_fl.Pin, toR);
+            float chosen = left ? withRight : withLeft, other = left ? withLeft : withRight;
+            return chosen <= now + hold && other > chosen + hold;
+        }
+
+        /// <summary>(P) How far beyond its leg's reach, its heel raised as far as <see cref="Roll"/> allows, the foot left standing would be with its hip joint where the incoming pose has it (m; 0: in reach).</summary>
+        private float Out(bool left, float ankle, Vector3 hip) => left
+            ? Over(_fl, _upL, _loL, _footL, _heelL, _ballL, ankle, hip - _upL.position) : Over(_fr, _upR, _loR, _footR, _heelR, _ballR, ankle, hip - _upR.position);
 
         /// <summary>Whether a clip's own record keeps a foot down from now for <paramref name="secs"/> seconds (<see cref="DownOver"/>; a clip with
         /// no record counts as down).</summary>
