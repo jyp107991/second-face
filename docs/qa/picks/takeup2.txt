@@ -20,3 +20,6 @@ RULES, in this order:
  6. All other measures: at most 3 cells open in all.
 All hold: O at that amount goes into the next batch. One fails: O is out in this form. Read once.
 Reader: docs/qa/picks/read_takeup2.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 6).
+
+NOT READ over lower pick 5 (written 17:34Z 2026-12-27, before any count of it was opened): E is out by its rule 7 (lower5.txt: the elbow's memory, on every held arm, opened three contacts with the two-handed club). By the lines above that is no result, and the parts measured over E stay unread.
+Lower pick 6's F takes E's place: the same memory on a long gun's holds alone (lower6.txt on wip/pick-lower5). TakeTwo1 to 4 and its pictures are sent again over it, every rule above word for word; read once, and no result if F or WM is out.
