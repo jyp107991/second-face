@@ -21,3 +21,6 @@ READ SO FAR (10:07Z 2026-12-27; parts 2 to 8 sent after it, as written above):
  the gun goes round with the shoulders and settles once, no dip, no elbow through the body or swinging out. Rule 5 holds.
  Part 1 (LowerGate1, run 52086194026, the first ten): rule 1: no upper arm over 15 degrees in a frame (Ar 51 frames), none over 10 (Ar 80), the most 5.9 (Ar 47.8); rule 2: nobody dips (Ar up to 31.1 degrees);
  rule 3: the off hand is on its grip in every frame (Ar up to 16.0 cm off); rule 4, of these ten: 4 of the lowering's 7 clipping cells close, none opens anywhere.
+ Part 2 (LowerGate2, run 52092506493, read 11:18Z, ten men): rule 1: none over 15 degrees in a frame (Ar 100 frames), none over 10 (Ar 149), the most 8.2 (Ar 73.2); rule 2: nobody dips (Ar up to 28.9); rule 3: the off hand on its
+ grip in every frame (Ar up to 20.4 cm off); rule 4, of these ten: 2 of the lowering's 10 clipping cells close, none opens anywhere. With part 1: 6 of 17, where half must over all 79. What stays is the gun arm against the vest at 1.2 m,
+ 1.4 to 5.1 cm, nearly all on men whose gun the ready already holds the full 5 cm off the body (six of the ten here, nobody in part 1). Way pick 5 with it: 11 cells close, 2 open.
