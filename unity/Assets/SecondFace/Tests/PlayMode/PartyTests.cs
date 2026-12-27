@@ -211,6 +211,60 @@ namespace SecondFace.Tests
 
         private static int HudShown(Bootstrap boot) => boot.Hud.Party.Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex);
 
+        /// <summary>A companion who stands where the player's talk is, or whose place is there, goes behind the player and stays out of it
+        /// (one stepped through the woman the player spoke with, 2026-12-27).</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator ACompanionKeepsOutOfATalk()
+        {
+            using var heard = new StoryErrors();
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            var g = walk.Game;
+            Logic.Apply(Logic.Fx($"[{{ 'join': '{Companion}' }}, {{ 'set': '{Joined}' }}]"), g, walk.Quests);
+            walk.Settle();
+            Townsperson follower = null, other = null;
+            bool Stands(Townsperson p) => p != null && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh && p.Animator != null && p.gameObject.activeInHierarchy;
+            Interactable Talks(Townsperson p) => p.TryGetComponent<Interactable>(out var it) && it.Verbs.Contains("talk") ? it : null;
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && !(Stands(follower) && other != null))
+            {
+                Quiet(walk);
+                follower = walk.Party.Of(Companion);
+                other = walk.People.StandingPeople.Where(p => Stands(p) && p != follower && p.Def?.Dialogue != null && Registry.Npcs.ContainsKey(p.Def.Id) && Talks(p) != null)
+                    .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).FirstOrDefault();
+                yield return null;
+            }
+            Assert.That(Stands(follower), Is.True, "the companion stands in the world"); Assert.That(other, Is.Not.Null, "somebody to talk to");
+            // the player before them, and the companion on the other's toes
+            var at = other.transform.position + other.transform.forward * 1.5f;
+            Assert.That(NavMesh.SamplePosition(at, out var hit, 1.5f, NavMesh.AllAreas), Is.True);
+            walk.Walker.Agent.Warp(hit.position);
+            other.Held = true;
+            Assert.That(follower.Agent.Warp(other.transform.position + other.transform.right * 0.5f), Is.True);
+            yield return null;
+            walk.StartCoroutine(walk.Respond(Talks(other), "talk"));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !(walk.Conversation != null && walk.Conversation.IsOpen)) yield return null;
+            Assert.That(walk.Conversation != null && walk.Conversation.IsOpen, Is.True, "the talk is open");
+            Assert.That(walk.SpokenTo, Is.EqualTo(other.transform));
+            // (who speaks only talks, and the companion keeps still: no stretch over the two of them)
+            yield return null; yield return null;
+            Assert.That(follower.Ambient.Only, Is.Not.Null.And.Empty, "the companion begins no gesture"); Assert.That(other.Ambient.Only, Is.EqualTo(SecondFace.Game.People.Ambient.Talk));
+            Assert.That(other.Ambient.Company, Is.True, "who speaks has somebody to speak to");
+            bool In() => PartyFollowers.InTheWay(follower.transform.position, walk.Walker.transform.position, other.transform.position);
+            var game = Time.time;
+            while (Time.time - game < 12f && (In() || follower.Agent.hasPath)) yield return null;
+            Debug.Log($"PartyTests: the talk has its ground {Time.time - game:0.0} s after it opened, the companion {Flat(follower.transform.position, walk.Walker.transform.position):0.00} m from the player and {Flat(follower.transform.position, other.transform.position):0.00} m from the other");
+            Assert.That(In(), Is.False, "the companion is out of it");
+            yield return ScreenshotTests.CaptureWithUi("party_talk", 1600, 900);
+            for (game = Time.time; Time.time - game < 3f;) { Assert.That(In(), Is.False, "and stays out"); yield return null; }
+            walk.Conversation.Close();
+            yield return Wait(1f);
+            Assert.That(walk.SpokenTo, Is.Null);
+            Assert.That(follower.Ambient.Only, Is.Null, "and both are their own again"); Assert.That(other.Ambient.Only, Is.Null);
+        }
+
         [UnityTest, Timeout(1800000)]
         public IEnumerator TheCompanyFollowsFightsWaitsAndLeaves()
         {

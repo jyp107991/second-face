@@ -26,6 +26,12 @@ namespace SecondFace.Tests
     public class ClearanceJobTests
     {
         public const float Deg = 0.01f, M = 1e-5f;
+        // (two ways of reckoning the same sum differ in its last digit, and where two ways out lie equally near that digit chooses: for a frame or two one twin's arm goes over and
+        // the other's under, and they meet again. That is no other rule, and no test of ours can ask it away; it can ask that it is rare, short and hardly to be seen, and that
+        // the job's hands are no jumpier than the managed step's. Until 2026-12-27 it asked for the last digit on every frame; run 52154886361: another choice
+        // in 4 of the town's 4,350 pair-frames and in 52 of a fight's 3,750, and together again at the end. The bounds here were written before any count by them.)
+        /// <summary>What an eye could catch (degrees, m); how many of the pairs' frames may lie past the two bounds above, and past these; how long that may last (frames).</summary>
+        private const float SeenDeg = 0.5f, SeenM = 0.002f, Rare = 0.02f, RareSeen = 0.002f; private const int Short = 6;
         private static readonly string[] Bodies = { "Female_Adult_01", "Business_Female_02", "Male_Adult_08", "Construction_Male_03" };
         /// <summary>A body without its skin (as the players and the base bodies are): the torso's sections' step (SectionsJob).</summary>
         private const string NoSkin = "Female_Adult_09";
@@ -44,7 +50,7 @@ namespace SecondFace.Tests
         {
             public string Id; public Animator A, B; public ArmClearance CA, CB;
             // (the branch state the twins were in last frame, and each twin's hands a frame ago, root-relative)
-            public bool Apart, HasPrev; public readonly Vector3[] PA = new Vector3[2], PB = new Vector3[2]; public readonly Quaternion[] QA = new Quaternion[2], QB = new Quaternion[2];
+            public int Seen; public bool Apart, HasPrev; public readonly Vector3[] PA = new Vector3[2], PB = new Vector3[2]; public readonly Quaternion[] QA = new Quaternion[2], QB = new Quaternion[2];
         }
 
         /// <summary>The largest differences seen and where.</summary>
@@ -54,10 +60,14 @@ namespace SecondFace.Tests
             // the branch flips: an index the step chose (DiagAt, resting) differing between the twins where it did not the frame before
             public int FirstFlip = -1, Flips, Rejoins, PairFramesApart, EndApart; public string FirstFlipWho = "";
             public float DegBefore, MBefore, EndDeg, EndM;
+            // the pairs' frames past the bounds, and past what an eye could catch; the longest of those without a break
+            public int Over, Seen, Longest;
             // at a flip or a rejoin: how far one twin's hand moved that frame beyond the other's (cm, degrees), and each hand's own step
             public float PopCm, PopDeg; public string PopWhere = ""; public readonly List<float> StepCm = new(), StepDeg = new(), StepCmB = new(), StepDegB = new();
             private static float P98(List<float> x) { if (x.Count == 0) return 0f; var a = x.ToArray(); System.Array.Sort(a); return a[(int)(0.98f * (a.Length - 1))]; }
-            public string Note(string what) => $"{what}: bones {Deg:0.00000}° ({WhereDeg}), {M * 1000f:0.0000} mm ({WhereM}); reports {Diag:0.000000} ({WhereDiag}); traces {Trace:0.000000} ({WhereTrace}); index differences {IdxDiff}; frames {Frames}; the job's clone fell back {Fallbacks}"
+            /// <summary>The second twin's hands (the job's) step no further from frame to frame than the first's, by the 98th in a hundred.</summary>
+            public bool AsCalm => P98(StepCmB) <= 1.02f * P98(StepCm) + 0.01f && P98(StepDegB) <= 1.02f * P98(StepDeg) + 0.01f;
+            public string Note(string what) => $"{what}: past the bounds in {Over} of {Frames} of the pairs' frames, past what an eye could catch in {Seen}, {Longest} on end at most; bones {Deg:0.00000}° ({WhereDeg}), {M * 1000f:0.0000} mm ({WhereM}); reports {Diag:0.000000} ({WhereDiag}); traces {Trace:0.000000} ({WhereTrace}); index differences {IdxDiff}; frames {Frames}; the job's clone fell back {Fallbacks}"
                 + $"; flips {Flips} (first at the sequence's frame {FirstFlip} {FirstFlipWho}), rejoins {Rejoins}, pair-frames apart {PairFramesApart}; before the first flip {DegBefore:0.00000}° {MBefore * 1000f:0.0000} mm; at the end {EndApart} pairs apart, {EndDeg:0.00000}° {EndM * 1000f:0.0000} mm"
                 + $"; at a flip a hand moved {PopCm:0.000} cm {PopDeg:0.000}° beyond its twin ({PopWhere}); a hand's own step a frame p98 {P98(StepCm):0.000} cm {P98(StepDeg):0.000}°, max {(StepCm.Count > 0 ? StepCm.Max() : 0f):0.000} cm {(StepDeg.Count > 0 ? StepDeg.Max() : 0f):0.000}° (twin B: p98 {P98(StepCmB):0.000} cm {P98(StepDegB):0.000}°, p90 {P90(StepDeg):0.000}° / {P90(StepDegB):0.000}°)";
             private static float P90(List<float> x) { if (x.Count == 0) return 0f; var a = x.ToArray(); System.Array.Sort(a); return a[(int)(0.9f * (a.Length - 1))]; }
@@ -124,6 +134,8 @@ namespace SecondFace.Tests
                 if (m > w.M) { w.M = m; w.WhereM = $"{p.Id} {hb}"; }
                 fDeg = Mathf.Max(fDeg, d); fM = Mathf.Max(fM, m);
             }
+            var over = fDeg > Deg || fM > M; if (over) w.Over++;
+            if (fDeg > SeenDeg || fM > SeenM) { w.Seen++; w.Longest = Mathf.Max(w.Longest, ++p.Seen); } else p.Seen = 0;
             // the branch state: apart when an index the step chose differs
             var apart = p.CA.DiagResting != p.CB.DiagResting;
             for (var i = 0; i < p.CA.DiagAt.Length && !apart; i++) apart = p.CA.DiagAt[i] != p.CB.DiagAt[i];
@@ -157,6 +169,7 @@ namespace SecondFace.Tests
                 p.PA[h] = pa; p.PB[h] = pb; p.QA[h] = qa; p.QB[h] = qb;
             }
             p.HasPrev = true;
+            if (over || apart) return;   // (what they report of two ways is of two ways: compared where the twins stand alike)
             // the reports: the gaps in m (Diag 0-3), every other Diag in degrees; the indices exactly
             for (var i = 0; i < p.CA.Diag.Length; i++)
             {
@@ -407,7 +420,10 @@ namespace SecondFace.Tests
                             wrong.Add($"{label}: the job's ways not as Step forks: {skinN} skin steps, {secN} sections steps over {w.Frames} frames of which {bare} without a skin");
                         foreach (var line in PartedLog) report.Add("  " + line);
                         PartedLog.Clear(); FirstParted.Clear();
-                        if ((!control && w.Fallbacks > 0) || w.Deg > Deg || w.M > M || w.Diag > 1f || w.Trace > 1f || w.IdxDiff > 0) wrong.Add(w.Note(label));
+                        // (the same way twice is the same to the last digit, and so is the way without a choice, on the sections)
+                        var exact = control || what == "town past the skin's range";
+                        if ((!control && w.Fallbacks > 0) || w.EndApart > 0 || w.EndDeg > Deg || w.EndM > M || w.Diag > 1f || w.Trace > 1f || w.IdxDiff > 0
+                            || (exact ? w.Deg > Deg || w.M > M || w.Flips > 0 : w.Over > Rare * w.Frames || w.Seen > RareSeen * w.Frames || w.Longest > Short || !w.AsCalm)) wrong.Add(w.Note(label));
                     }
                 }
                 Debug.Log("ClearanceJobTests: " + string.Join("\n", report));

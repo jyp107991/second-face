@@ -166,7 +166,7 @@ namespace SecondFace.Tests
             // (in the game those nobody sees are not animated: here all are, seen or not)
             foreach (var p in walk.People.StandingPeople) if (p.Ambient != null) { p.Ambient.MinGap = 2f; p.Ambient.MaxGap = 5f; if (p.Animator != null) p.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
             var layer = one.Animator.GetLayerIndex(SecondFace.Game.People.Ambient.GestureLayer);
-            var last = new Dictionary<Townsperson, int>(); var faults = new List<string>(); int talks = 0, others = 0;
+            var last = new Dictionary<Townsperson, int>(); var faults = new List<string>(); int talks = 0, others = 0; var rare = new Dictionary<Townsperson, int>();
             var g0 = Time.time; var t0 = Time.realtimeSinceStartup;
             while (Time.time - g0 < 60f && Time.realtimeSinceStartup - t0 < 1200f)
             {
@@ -179,6 +179,8 @@ namespace SecondFace.Tests
                     var was = last.TryGetValue(p, out var h) ? h : 0; last[p] = next.shortNameHash;
                     if (was == next.shortNameHash || next.IsName("none")) continue;
                     if (next.IsName("drink")) faults.Add($"{p.Id} drinks from an empty hand");
+                    // (nobody stretches or yawns twice within a minute)
+                    if (SecondFace.Game.People.Ambient.Rare.Any(s => next.IsName(s))) { rare[p] = rare.TryGetValue(p, out var r) ? r + 1 : 1; if (rare[p] > 1) faults.Add($"{p.Id} {p.Ambient.Last}s for the {rare[p]}. time"); }
                     var social = SecondFace.Game.People.Ambient.Social.Any(s => next.IsName(s));
                     if (!social) { others++; continue; }
                     var by = walk.People.StandingPeople.Where(q => q != p && !q.Inside).Select(q => Flat(q.transform.position, p.transform.position)).DefaultIfEmpty(99f).Min();
