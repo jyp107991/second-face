@@ -47,6 +47,7 @@ namespace SecondFace.EditorTools
         {
             var only = System.Environment.GetEnvironmentVariable("PEOPLE_SKINS");
             if (!string.IsNullOrEmpty(only)) { Debug.LogError($"DerivedAssets.BuildSkins: PEOPLE_SKINS is set ({only}): every body is built here; unset it"); return; }
+            BodySlim.ImportAll();
             RocketboxPeopleBuild.BuildSkins();
         }
 
