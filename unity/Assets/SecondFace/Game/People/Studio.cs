@@ -56,6 +56,16 @@ namespace SecondFace.Game.People
             _rim.transform.rotation = Quaternion.LookRotation(forward + Vector3.down * 0.3f);
         }
 
+        /// <summary>A small picture drawn at twice its size and averaged down, four samples to a pixel: the pipeline's own smoothing of edges is off, and
+        /// at a portrait's size a spectacle rim, a strand of hair or a collar came out in steps (2026-12-27).</summary>
+        public static void Fine(RenderTexture rt)
+        {
+            var twice = RenderTexture.GetTemporary(rt.width * 2, rt.height * 2, 24, RenderTextureFormat.ARGB32);
+            twice.filterMode = FilterMode.Bilinear;
+            try { Render(twice); Graphics.Blit(twice, rt); }
+            finally { RenderTexture.ReleaseTemporary(twice); }
+        }
+
         /// <summary>Draws what the studio camera sees into a texture under the studio's light alone.</summary>
         public static void Render(RenderTexture rt)
         {
