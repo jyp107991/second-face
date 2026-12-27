@@ -429,8 +429,20 @@ namespace SecondFace.Tests
             Assert.That(c.PlayersTurn, Is.True, "the player's turn");
             const float s = Walker.JogSpeed, half = 0.5f; const int steps = 1000;
             BattleUnit mover = null; Transform body = null; UnityEngine.AI.NavMeshAgent ag = null; var mid = Vector3.zero; var dir = Vector3.forward;
-            foreach (var u in c.Battle.Units.Where(u => u.Alive).OrderBy(u => u.Hostile ? 1 : 0).ToList())
+            // (whoever stands most by themselves: a body that is not on the move is a hole in the walked surface, and one beside the mover's metre may push it off its step. The reading of
+            // 2026-12-27 lost three steps of a thousand with a townsperson 1.09 m off; whether that was it is what this tells)
+            float Alone(BattleUnit u)
             {
+                var b = c.BodyOf(u); if (b == null) return -1f;
+                var near = 9f;
+                foreach (var x in Object.FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None)) if (x.transform != b) near = Mathf.Min(near, F(x.transform.position - b.position).magnitude);
+                foreach (var x in Object.FindObjectsByType<UnityEngine.AI.NavMeshObstacle>(FindObjectsSortMode.None)) if (x.transform != b && !x.transform.IsChildOf(b) && x.isActiveAndEnabled) near = Mathf.Min(near, F(x.transform.position - b.position).magnitude);
+                return near;
+            }
+            var alone = 0f;
+            foreach (var u in c.Battle.Units.Where(u => u.Alive).OrderByDescending(Alone).ToList())
+            {
+                alone = Alone(u);
                 var bd = c.BodyOf(u); var a = bd != null ? bd.GetComponent<UnityEngine.AI.NavMeshAgent>() : null;
                 if (a == null || !a.isActiveAndEnabled || !a.isOnNavMesh) continue;
                 yield return Free(c, u);
@@ -493,7 +505,7 @@ namespace SecondFace.Tests
                 }
                 var max = errs.Count > 0 ? errs.Max(x => System.Math.Abs(x)) : 0.0; var mean = errs.Count > 0 ? errs.Average() : 0.0;
                 var sd = errs.Count > 1 ? System.Math.Sqrt(errs.Sum(x => (x - mean) * (x - mean)) / (errs.Count - 1)) : 0.0;
-                var said = $"{errs.Count} steps of {mover.C.Id} at {s} m/s (frames {dtMin * 1000f:0.0}-{dtMax * 1000f:0.0} ms), its place within {far:0.00} m of Unity's origin along x and z: "
+                var said = $"{errs.Count} steps of {mover.C.Id} ({alone:0.0} m from the nearest other body) at {s} m/s (frames {dtMin * 1000f:0.0}-{dtMax * 1000f:0.0} ms), its place within {far:0.00} m of Unity's origin along x and z: "
                     + $"the step's error against s x dt max {max * 1e6:0.00} µm (the speed's {vMax:0.000000} m/s), mean {mean * 1e6:0.000} µm, sd {sd * 1e6:0.00} µm; at the Move itself max {chainMax * 1e6:0.00} µm; {clamps} step(s) clamped";
                 if (lost.Count > 0) said += "; the first past the scatter: " + string.Join("; ", lost);
                 Debug.Log("FightMoveTests H1: " + said);
