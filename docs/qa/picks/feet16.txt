@@ -29,7 +29,7 @@ READ ONCE, 2026-12-27 03:05Z (all six parts and both picture runs whole; read_fe
  3. feet and knees: 60 close, 25 open (7 allowed), 14 people in cover:unarmed F4 (2 allowed)           FAILS
  4. others: 7 open (5 allowed), all C1                                                                 FAILS
  5. four women's pictures and their hips' height: one push of 0.7 s, no stop on the way               holds
-WHAT IT SAYS. Pistol, club and long gun close wholly (36 of 36 but one); bare hands and the blade not at all, where all of them closed on
+WHAT IT SAYS. Pistol, club and long gun close all but one (36 of 37); bare hands and the blade not at all, where all of them closed on
 batch 3's people (pick 15). The frames that fail are 2 to 7 of about 208, at 14 to 81 cm/s: a foot coming down or lifting off. The step edges as
 decided on 2026-12-26 (motion_calibration.md 15.2) leave such frames out. So the slides into and out of cover are listed afresh from
 the measure batch's verdict, and nothing new is shaped for them before that.
