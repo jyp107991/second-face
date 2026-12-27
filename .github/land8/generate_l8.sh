@@ -68,11 +68,6 @@ say "processor: $(grep -m1 'model name' /proc/cpuinfo | sed 's/.*: //'), $(nproc
 [ -z "$(git status --porcelain -uall)" ] || { say "STOP: git status is not empty at the start"; exit 1; }
 [ ! -e "$TRS/stance_capture.json" ] || { say "STOP: a capture is there before the capture"; exit 1; }
 rec s0
-# TEMP (wip/pick-cloth4b): with .github/land8/ONLY.txt holding "skins": the bodies' layers, skin points and soles alone, for a tree whose clips have not changed
-if [ "$(cat "$G/ONLY.txt" 2>/dev/null)" = skins ]; then
-  ul s run SecondFace.EditorTools.DerivedAssets.BuildSkins; ul k run SecondFace.EditorTools.DerivedAssets.Check
-  fin; say "generate_l8 end: every step ran (the skins alone)"; exit 0
-fi
 # (a base whose slim changed is imported with it; every body's prefab, layers, skin points and soles are built again; its flanks stay as committed unless PEOPLE_FLANKS names it)
 ul bs run SecondFace.EditorTools.BodySlim.Rebuild
 ul c run SecondFace.EditorTools.MotionImportPostprocessor.ConfigureAll

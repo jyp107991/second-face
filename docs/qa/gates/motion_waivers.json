@@ -2,98 +2,11 @@
   "about": "The motion gate's waivers (the owner's waiver policy, 2026-11-18; CLAUDE.md §2; docs/PEOPLE_MOTION.md §1.9). A batch commits on a whole-cast verdict of its own tree when its failing cells fall, overall and within the everyday states, and every key worse than the verdict it replaces is listed here: key (as the verdict keys it, aliases folded: '<measure>' or '<measure> combat:<set>'), before (its count in the verdict it replaces), after (no less than its count now), cause (or \"unknown\"), fix (the item that brings it back), since (the date of the verdict it was waived on). A waived key ratchets from its new value and must be back at or below its pre-waiver value within two batches, or the next batch is blocked. tools/qa/gate_ratchet.mjs judges it; npm run check enforces it.",
   "waivers": [
     {
-      "key": "F2 combat:yield",
-      "before": 0,
-      "after": 2,
-      "cause": "the yield's entry step: the step into the yield (its touchdown and step order, traced on 2026-12-20, coord_1127.md 00:02Z and 00:22Z: a foot set down on its ball, the heel up, before it bears weight); 2 cells on the landing verdict (2026-12-22T12:09:23Z), first seen again in l6a's first pick on Business_Female_03 (max 4.12 against the cap 4.0); on this tree it is traced by lane m3feet, not yet removed",
-      "fix": "lane m3feet, item 1 (main, 2026-12-22): the yield's entry step fixed at its source and landed on its own batch. Renewed with the owner's approval of 2026-12-22 (coord_1127.md 2026-12-22T07:34Z, OWNER APPROVED) for two verdicts from 2026-12-22T12:09:23Z: back at or under its pre-waiver 0 by the second verdict after it, or that batch is blocked",
-      "since": "2026-12-22T12:09:23Z"
-    },
-    {
-      "key": "C1 combat:rise",
-      "before": 4,
-      "after": 4,
-      "cause": "unknown: the unarmed rise, 4 people (two of them new, two of the verdict before's gone), a peak frame each, max 1.6-3.9 cm against the cap 1.5, with the fight's clips turned back onto their actors (this batch)",
-      "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
-      "since": "2026-12-26T09:22:02Z",
-      "discharged": {
-        "on": "2026-12-26T09:22:02Z",
-        "old": 2,
-        "before": 2
-      }
-    },
-    {
-      "key": "C1 combat:throw",
-      "before": 4,
-      "after": 4,
-      "cause": "unknown: the rifle's throw, 53 people (6 new, 1 gone), mostly a peak frame, max 1.6-3.5 cm against the cap 1.5, with the fight's clips turned back onto their actors (this batch)",
-      "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
-      "since": "2026-12-26T09:22:02Z",
-      "discharged": {
-        "on": "2026-12-26T09:22:02Z",
-        "old": 2,
-        "before": 48
-      }
-    },
-    {
-      "key": "H3 combat:aim",
-      "before": 0,
-      "after": 9,
-      "cause": "unknown: one gear-held man's rifle aim (cap_Police_Male_03n), p98 16.5 against 16.3, with the fight's clips turned back onto their actors (this batch)",
-      "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
-      "since": "2026-11-28T00:54:41Z"
-    },
-    {
-      "key": "F4 combat:yield",
-      "before": 61,
-      "after": 79,
-      "cause": "the unarmed yield's feet, every person now (most a mean of 3.04-3.05 against 3.00; Female_Adult_12 and 14 8.8): the crossfade into yield_enter, the planted feet's first two frames, the pins' own entry, not the turn's blend (docs/COMBAT_ROOT_CAUSE.md 19)",
-      "fix": "Y1 rev 4: the yield's matched pair (its enter and hold, women and men), the first item after landing (main, 2026-12-21 19:09Z and 21:39Z)",
-      "since": "2026-11-28T00:54:41Z"
-    },
-    {
-      "key": "H3 combat:throw",
-      "before": 0,
-      "after": 25,
-      "cause": "unknown: worse on the landing verdict (2026-12-22T12:09:23Z), 0 -> 25; not traced (drafted by LAND4; main confirms or replaces this cause before the commit)",
-      "fix": "docs/COMBAT_ROOT_CAUSE.md 20: the fight's remaining groups by count, each traced to its cause in order (the clip bare on its own actor, then the retarget, the runtime, the prop, the state machine) and removed there, after the next batch's trunk convention",
-      "since": "2026-12-22T12:09:23Z"
-    },
-    {
-      "key": "C1 combat:crouch",
-      "before": 0,
-      "after": 3,
-      "cause": "the held crouch with a rifle: the arm clearance settles on a way out that leaves the forearm in the thigh of some women, depending on how the arm came in (read in the pistol's crouch too, feet pick 2026-12-22); the foot model of this batch changes the crouch's knees and hips a little and brings two more women into it",
-      "fix": "one fix at its source in the clearance: m3feet's crouch dump records the way out per frame (seated-arms pick), then batch 3",
-      "since": "2026-12-22T17:36:53Z"
-    },
-    {
-      "key": "C1 combat:hit",
-      "before": 31,
-      "after": 31,
-      "cause": "hit:rifle, men: the legs of the hit changed with this batch (K1 p98 29 -> 15 deg, Kb 43.05 -> 41.9, F2 1.2 -> 0.5) and the arm angles H2/H3 did not, so the arm clearance's way out is chosen anew from a slightly different entry pose and five men's rifle arm settles on the other side: two open (Business_Male_01 0.00 -> 0.68 cm, Male_Adult_13 0.00 -> 1.50), one closes (Medical_Male_03 0.76 -> 0.08), two who failed already are deeper (Construction_Male_07 0.52 -> 1.70, Construction_Male_08 1.17 -> 1.75), and the other 24 failing people are unchanged to 0.003 cm; the exact input of the choice is not traced (main, 2026-12-22, person by person on run_l6w/tr_left against run_l7e/tr_left)",
-      "fix": "m2rifle's captured hit clip, and the clearance's choice of side held in a still pose (both on batch 3's list)",
-      "since": "2026-12-26T09:22:02Z",
-      "discharged": {
-        "on": "2026-12-26T09:22:02Z",
-        "old": 15,
-        "before": 27
-      }
-    },
-    {
-      "key": "Kb combat:crouch",
-      "before": 1,
-      "after": 6,
-      "cause": "crouch:rifle, five women of the 40: main's women already sit within about 1 degree of the 148 degree limit (p98 146.8-148.3); the batch lowers most of them a little, but on Business_Female_01, _03, Female_Adult_02 and _05 the highest frame rises by 2.4-2.9 degrees (to 150.1-150.9), and Female_Adult_08 passes 148 by 0.1; a short extra fold of the kneeling leg, by the new foot model, on the women whose arm also goes into the thigh in two cases (C1 combat:crouch)",
-      "fix": "the crouch's fold at its source, with C1 combat:crouch: m3feet's crouch dump, batch 3",
-      "since": "2026-12-22T17:36:53Z"
-    },
-    {
       "key": "F2 combat:throw",
       "before": 0,
       "after": 3,
-      "cause": "the women's new recorded throw (t3, with this batch: it closes the 25 women of H3 and the nine of F3w): as she lets go her heel is up over its ball a hair more than the recorded throwers' (p98 7.32, 7.36, 7.42 cm against 7.1, the largest single frame 7.65 against 11.3), on three of the 34 women; forecast by the pick of 2026-12-24 and ruled before the verdict",
-      "fix": "the clip's own heel at the release, lowered at its source (the held foot's sole rule once named here opened as many feet as it closed on 2026-12-26 and is out); due within two verdicts",
+      "cause": "the women's new recorded throw on high heels: every woman past the line (Female_Adult_11, 13, 15; in the throws newly read also rel_FA06k and Medical_Female_02) is one of the fifteen whose base wears heels, so the heel stands higher over its ball at the same turn of the foot (p98 7.2 to 7.4 cm against 7.1); nobody in flat shoes is past it",
+      "fix": "batch 4's flat work shoes (wip/flat-shoes, part S): due within two verdicts of 2026-12-26T09:22:02Z, which is batch 4's",
       "since": "2026-12-26T09:22:02Z"
     }
   ],

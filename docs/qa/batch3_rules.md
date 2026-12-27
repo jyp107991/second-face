@@ -33,3 +33,8 @@ What it has to do is the waiver policy's: the failing cells fall overall and at 
 
 Found with it: that rehearsal was stopped by its test's own limit of four hours with nine people to go, and still wrote a verdict that called itself the whole cast's, for a part cut off before it measured anything counted as measured. No verdict that was
 ever committed is touched (main's counts 55,845 cells, the sum of its eight parts). Such a part is measured again now, and the whole cast is measured in parts side by side (docs/PEOPLE_MOTION.md §1.9).
+
+Found on 2026-12-26, before the verdict: the build that made the clothes again had also measured everybody's sides and soles again (`_flank.bytes`, the prefabs), which nothing in this batch asks for. Today's code does not give the committed
+sides back, and why is not known (docs/qa/v1.md V91); of the 2.7 to 5.1 degrees by which five men's arms hung further out in the rehearsal, the greater part came from that and at most 1.7 from the clothes' rule. For 28 people the
+build also takes another point of a flat sole for the ball of the foot. The batch keeps everybody's sides and prefabs as committed; the build measures only a person who has none, or who is named to it (`PEOPLE_FLANKS`). The app and
+main's verdict were never touched by it. Cloth pick 3 stays out all the same, by its rule as written: the clothes' rule has a trial of its own on the bodies as committed (cloth pick 4).

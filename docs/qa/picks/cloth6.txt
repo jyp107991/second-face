@@ -18,3 +18,9 @@ RULE 4, JUDGED 2026-12-27 04:26Z on the pictures of runs 52053736461 (wip/under)
  Five people are the same in both to the pixel's grey level (none differs by more than 40 of 255). Four moved: Construction_Male_05, Female_Adult_15, Male_Adult_07 and cap_Police_Male_05n, all looked at whole and
  their shoulders and armpits enlarged. The arms hang as before, the last man's a few millimetres further out. Nothing tears, no hole, no loose piece. The spot of red jacket in the armpit of Male_Adult_07's cape is in
  wip/under's own pictures, about as large.
+
+RULES 1 TO 3, READ 2026-12-27 05:45Z on all 79 people (AtEase1 and AtEase2 on wip/under and on this tree, 33,692 everyday cells a tree, each part once). 199 cells fail without L and 7 with it.
+ 1. 193 of the 199 contacts close, 97 in 100 (80 asked). HOLDS. Left: three of Construction_Male_06, one each of Construction_Male_05, Male_Adult_03 and Female_Adult_02.
+ 2. One cell opens: A4 of Construction_Male_03 in idle1, 2.31 to 6.25 where 6.0 may be. HOLDS (6 allowed, 2 people in a state).
+ 3. The furthest an arm hangs further out is 1.74 degrees (Male_Adult_09, standing idle; 158 read, 2.5 allowed). HOLDS.
+ALL FOUR HOLD: L GOES INTO BATCH 4.
