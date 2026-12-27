@@ -364,6 +364,7 @@ namespace SecondFace.Game.People
             CopyOutputsOut(d);
             // (3a) the held arms the batch solved (the torso sections' step solves none)
             HeldSolvedFrame = Time.frameCount; HeldSolvedR = d.OutI[IHeld] != 0; HeldSolvedL = d.OutI[IHeld + 1] != 0;
+            if (!HeldSolvedR) _heldAtR = 0; if (!HeldSolvedL) _heldAtL = 0;   // (let go of: the next hold is a new one)
             for (var i = 0; i < 8; i++) HeldOut[i] = d.OutF[OHeld + i];
             if (HeldSolvedL || HeldSolvedR) ClearanceSystem.HeldNow++;
             if (d.Skin != null) _skin.FromNative(d.Skin);
@@ -377,6 +378,9 @@ namespace SecondFace.Game.People
         /// <summary>TEMP way pick 1 (docs/qa/picks/way1.txt): how a free arm in a move keeps to the way out of the body it took: 0 as it is (chosen anew every frame); 1 (M) the side once taken stays until the other
         /// leaves the arm <see cref="PickWayKeep"/> (m) less deep; 2 (W) every frame goes on from last frame's answer.</summary>
         public static int PickWay; public static float PickWayKeep = 0.003f;
+        /// <summary>TEMP lower pick 5 (docs/qa/picks/lower5.txt): a held arm's elbow goes on from the plane it had last frame, by no more than <see cref="PickHeldRate"/> degrees a second (a step of the search in a sixtieth).</summary>
+        public static bool PickHeld; public const float PickHeldRate = 300f;
+        private int _heldAtL, _heldAtR; private float _heldPlaneL, _heldPlaneR;
         private int _wayL, _wayR; private float4 _warmL, _warmR; private float3 _clipUpL, _clipUpR, _clipHandL, _clipHandR;
 
         private Settings SettingsNow() => new()
@@ -390,7 +394,7 @@ namespace SecondFace.Game.People
             ElbowRest = ElbowRest, UpperAim = UpperAim, PoleIn = PoleIn, UpperMax = UpperMax, RestFrontMax = RestFrontMax, FrontRate = FrontRate,
             ClothGive = ClothGive, SleeveGive = SleeveGive, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
-            ElbowMargin = ElbowMargin, RestCap = RestCap, Way = PickWay, WayKeep = PickWayKeep,
+            ElbowMargin = ElbowMargin, RestCap = RestCap, Way = PickWay, WayKeep = PickWayKeep, HeldKeep = PickHeld ? 1 : 0, HeldRate = PickHeldRate,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
             KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
         };
@@ -403,7 +407,10 @@ namespace SecondFace.Game.People
             AngleL = _angleL, AngleR = _angleR, AxisL = F(_axisL), AxisR = F(_axisR), NeedDepth = _needDepth, FirstDepth = _firstDepth, PushFwd = _pushFwd,
             CarryL = _carryL, CarryR = _carryR, ElbowTurnedL = _elbowTurnedL ? 1 : 0, ElbowTurnedR = _elbowTurnedR ? 1 : 0, GapArm = _gapArm, GapBody = _gapBody,
             NeedAt = _needAt, NeedFirst = _needFirst, PushMode = _pushMode, DiagResting = DiagResting ? 1 : 0,
-            RestL = _restL, RestR = _restR, RestAxisL = F(_restAxisL), RestAxisR = F(_restAxisR), WayL = _wayL, WayR = _wayR, WarmL = _warmL, WarmR = _warmR, ClipUpL = _clipUpL, ClipUpR = _clipUpR, ClipHandL = _clipHandL, ClipHandR = _clipHandR,
+            RestL = _restL, RestR = _restR, RestAxisL = F(_restAxisL), RestAxisR = F(_restAxisR),
+            // (a frame in which the batch did not solve the arm: the hold is taken up anew)
+            HeldAtL = HeldSolvedFrame == Time.frameCount - 1 ? _heldAtL : 0, HeldAtR = HeldSolvedFrame == Time.frameCount - 1 ? _heldAtR : 0, HeldPlaneL = _heldPlaneL, HeldPlaneR = _heldPlaneR,
+            WayL = _wayL, WayR = _wayR, WarmL = _warmL, WarmR = _warmR, ClipUpL = _clipUpL, ClipUpR = _clipUpR, ClipHandL = _clipHandL, ClipHandR = _clipHandR,
         };
 
         private void FromState(State s)
@@ -414,7 +421,7 @@ namespace SecondFace.Game.People
             _angleL = s.AngleL; _angleR = s.AngleR; _axisL = (Vector3)s.AxisL; _axisR = (Vector3)s.AxisR; _needDepth = s.NeedDepth; _firstDepth = s.FirstDepth; _pushFwd = s.PushFwd;
             _carryL = s.CarryL; _carryR = s.CarryR; _elbowTurnedL = s.ElbowTurnedL != 0; _elbowTurnedR = s.ElbowTurnedR != 0; _gapArm = s.GapArm; _gapBody = s.GapBody;
             _needAt = s.NeedAt; _needFirst = s.NeedFirst; _pushMode = s.PushMode; DiagResting = s.DiagResting != 0;
-            _restL = s.RestL; _restR = s.RestR; _restAxisL = (Vector3)s.RestAxisL; _restAxisR = (Vector3)s.RestAxisR; _wayL = s.WayL; _wayR = s.WayR; _warmL = s.WarmL; _warmR = s.WarmR; _clipUpL = s.ClipUpL; _clipUpR = s.ClipUpR; _clipHandL = s.ClipHandL; _clipHandR = s.ClipHandR;
+            _restL = s.RestL; _restR = s.RestR; _restAxisL = (Vector3)s.RestAxisL; _restAxisR = (Vector3)s.RestAxisR; _heldAtL = s.HeldAtL; _heldAtR = s.HeldAtR; _heldPlaneL = s.HeldPlaneL; _heldPlaneR = s.HeldPlaneR; _wayL = s.WayL; _wayR = s.WayR; _warmL = s.WarmL; _warmR = s.WarmR; _clipUpL = s.ClipUpL; _clipUpR = s.ClipUpR; _clipHandL = s.ClipHandL; _clipHandR = s.ClipHandR;
         }
 
         // the reports and traces: what the job does not write this frame stays as it was (as the managed step leaves it)

@@ -6,3 +6,7 @@ Read again, on K without and KM with WM, all 79, every state (LowerGate1 to 8), 
  3. The gate: C1 closes at least as many cells as it opens, and no more than 2 people open in one state.
  4. The gate: no more than 5 cells of all the other measures open.
 Both hold, and lower pick 4's five too: WM goes into batch 6 with K. If K fails, WM waits. One of these fails: WM is out for good. No line is changed after its result is known. Reader: read_lower4.py, its last line.
+
+READ WHOLE, 15:18Z 2026-12-27 (LowerGate1 to 8, all 79, 71,961 cells): BOTH RULES HOLD, AND WM WAITS, K being out by its first rule (lower4.txt).
+ 3. Holds: C1 closes 27 cells and opens 3 (strike:melee on two people, dodge:club2_block on one).
+ 4. Holds: no cell of any other measure opens.

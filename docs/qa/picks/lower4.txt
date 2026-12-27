@@ -24,3 +24,13 @@ READ, rule 5, 13:48Z 2026-12-27 (run 52114894591, before any number of LowerGate
 from the lowering's first to 1.3 s, hands and elbows at full size. With K the gun comes off the shoulder and round into the ready in one movement and is there about a second after it began; as it is, it is pointed at the ground
 before the feet by 1.2 s and only lifted into the ready about two seconds after. Both hands are on the gun in every picture; the gun arm's elbow sinks from the aim's height to the side, neither out nor through the body.
 The butt passes close by the upper arm at 0.7 to 0.8 s and is drawn in front of it on all five.
+
+READ WHOLE, 15:18Z 2026-12-27 (LowerGate1 to 8, runs on 8aacdbdf; all 79; reader read_lower4.py): RULE 1 FAILS, K IS OUT IN THIS FORM.
+ 1. FAILS. Frames over 15 degrees: 451 as it is, 3 with K, and none may be. All three are one man's gun arm (Male_Adult_07: 32.7, 36.6 and 48.5 degrees in a frame, 0.2 and 0.3 s of the way in, his gun still at his shoulder). Over 10: 755 and 8.
+ 2. Holds: on nobody does the gun go further down than the ready (31 degrees as it is).
+ 3. Holds: the off hand never leaves its grip (up to 20.4 cm as it is).
+ 4. Holds: of 67 people whose arm the lowering put in the chest 63 are cured; 63 cells close, none opens in 11,218.
+ 5. Held on the pictures; he was not among the five.
+The cause, looked for afterwards in the same record (15:27Z): not K. The elbow of a held arm is looked for afresh every frame, the nearest clear plane to the natural one, out to the one side and the other by turns. Where the body's bulge
+lies across the natural plane the nearest clear one is now on this side of it and now on that. He does it while he only takes aim, once in every breath: 28.8 degrees and 24.4 back; and with him 12 others by 10 to 40 degrees, 43 frames in 20,777,
+in the game as it is. The replay before this trial had him as the furthest of all, 10.9 degrees, and he was let go because that is under 15.

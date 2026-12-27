@@ -1,0 +1,14 @@
+RIFLE PICK 20: THE READY TURNED ONTO ITS ACTOR ONCE BOTH FEET STAND (T), OVER THE LONG GUN WHOSE ELBOW GOES ON FROM WHERE IT WAS. Written 15:27Z 2026-12-27, before any run of it.
+
+Rifle pick 19's turn, word for word, never read since lower pick 4 is out, over the lowering's fifth form (E, lower5.txt) and the hands' calming (WM, way7.txt).
+Sent with lower pick 5's parts, READ only when all seven of its rules and both of way pick 7's hold. If one of those fails, this is not a result, and T waits again.
+
+Arms: the long gun's states alone, all 79 in the verdict's tens: R as this tree is with E and WM, T the same with LongGunStance.ReadyTurned.
+Rules, T against R (rifle pick 16's, 17's and 18's, to the letter):
+ 1. At least 95 in 100 of the FY1 and FY2 cells failing in ready:rifle close.
+ 2. It opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 3. It closes at least fifty times what it opens of the others, each named with its cause.
+ 4. Four scenes seen (every 0.1 s, the game's camera, before and after, hands and feet looked at close up before any count is read): Female_Adult_07 down into the crouch and up, Medical_Female_01 lowering, Business_Female_01 and
+    Male_Adult_08 after a throw. Nothing jumps, no foot is dragged round, both hands stay on the gun, the turn comes as a person turns.
+Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish.
+All hold: T goes into the batch after the lowering's, or into the same one if that has not been measured yet. Any fails: T stays out in this form. Reader: read_rifle20.py.

@@ -1,0 +1,7 @@
+WAY PICK 7: WM again, over the lowering's fifth form. Written 15:27Z 2026-12-27, before any run of it.
+
+WM as in way3.txt, not a letter changed. Way pick 6's two rules both held on all 79 (27 cells of C1 close, 3 open, none of any other measure), but over lower pick 4's K, which is out by one man's three frames, and way6.txt says that WM then waits.
+Read again, on E without and EM with WM, all 79, every state (LowerGate1 to 8 of lower pick 5), way pick 6's rules word for word:
+ 3. The gate: C1 closes at least as many cells as it opens, and no more than 2 people open in one state.
+ 4. The gate: no more than 5 cells of all the other measures open.
+Both hold, and lower pick 5's seven too: WM goes into batch 6 with E. If E fails, WM waits. One of these fails: WM is out for good. No line is changed after its result is known. Reader: read_lower5.py.
