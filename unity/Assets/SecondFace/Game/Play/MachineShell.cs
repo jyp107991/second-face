@@ -77,6 +77,8 @@ namespace SecondFace.Game.Play
                 if (!r.name.StartsWith(Named, System.StringComparison.Ordinal)) r.forceRenderingOff = true;
         }
 
+        private static Vector3 Laid(Vector3 p) => new(p.x, -p.z, p.y);
+
         private static bool Read()
         {
             if (_pieces != null && _stuff != null) return true;
@@ -108,7 +110,9 @@ namespace SecondFace.Game.Play
                 var corners = new int[nt];
                 for (var i = 0; i < nt; i++) corners[i] = r.ReadUInt16();
                 var mesh = new Mesh { name = Named + id };
-                mesh.vertices = at; mesh.normals = normal; mesh.colors32 = colour; mesh.SetUVs(0, stuff);
+                // (it is written as a person stands, up the second and ahead the third; the body's own mesh, whose bones it hangs on, has up the third and
+                // back the second: put on as written, it lay two metres off, face down, 2026-12-27)
+                mesh.vertices = System.Array.ConvertAll(at, Laid); mesh.normals = System.Array.ConvertAll(normal, Laid); mesh.colors32 = colour; mesh.SetUVs(0, stuff);
                 mesh.SetUVs(1, at);   // (where it is on the body at rest: the dirt and the rust stay in their place as it moves)
                 mesh.boneWeights = weights; mesh.bindposes = bind; mesh.triangles = corners;
                 mesh.RecalculateBounds();
