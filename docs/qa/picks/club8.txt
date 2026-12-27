@@ -16,3 +16,10 @@ RULES, N against EM:
  5. The pictures, judged before any count is printed: on the way down, in the crouch and on the way up the elbows do not flicker; none goes through the chest or a thigh or up beside the head; nothing else differs that a player would see.
 All hold: N goes into the next batch that takes hashed files. One fails: it is out in this form. Read once.
 Reader: docs/qa/picks/read_club8.py <folder with the four parts>. Tried on club pick 6's parts, renamed: it finds the flicker in EM and gives that trial's own C1 numbers back.
+
+THE PICTURES (run 52167010001, 1,696 pictures), judged 20:52Z 2026-12-27, no count printed. RULE 5 FAILS: N IS OUT IN THIS FORM.
+ Every picture of the three women from the way down to the way up laid side by side (48 each), the man's way up and all four blows at the moments where the arms' pictures differ.
+ Female_Adult_02: today her off elbow swings in for one picture (28 and 57); with N it does not. Medical_Female_03: both arms alike. The man and the blows: nothing differs that a player would see. No elbow goes through the chest or beside the head.
+ Female_Adult_11: with N her off elbow still swings in and out again: in at picture 33, out at 34, in at 35 and 36, out at 37, in at 39 and 40; and once more, sitting still, in at 61 and 62 and out at 63 (a picture is a twentieth of a second). Today she does it at least as often. "The elbows do not flicker" does not hold on her.
+ What it looks like: a clear elbow is let go of towards its natural plane, which is not clear; there it is sent to the nearest clear plane, now on the one side of it and now on the other. It should not be let go of into the body at all, and should keep its side. To be checked in the frames of the parts before a next form is written.
+ The parts (ClubEight1 to 4) are still running. They are read for the cause only; N does not go into any batch whatever they say.
