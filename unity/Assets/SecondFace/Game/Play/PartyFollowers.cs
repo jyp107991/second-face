@@ -421,15 +421,37 @@ namespace SecondFace.Game.Play
         {
             var a = m.Person.Agent;
             var fp = m.Person.transform.position;
-            if (Flat(lp, fp) < Near - 0.2f && !a.hasPath) Go(m, SlotPoint(i, lp, _heading), Walker.WalkSpeed);
-            else if (!a.hasPath || a.remainingDistance <= a.stoppingDistance + 0.05f) Idle(m, lp);
+            // (in a talk they stand behind the player as the player faces whoever they speak with, and out of that person's way too: their
+            // place is told from where the player last went, and it could be the very ground the other stands on; seen on 2026-12-27)
+            var heading = _heading;
+            if (Walkabout.SpokenTo is { } other && other != m.Person.transform)
+            {
+                var op = other.position; var to = op - lp; to.y = 0f;
+                if (to.sqrMagnitude > 0.09f) heading = to.normalized;
+                var bound = a.hasPath && !float.IsNaN(m.Asked.x) ? m.Asked : fp;
+                if (InTheWay(bound, lp, op) && SlotPoint(i, lp, heading) is var slot && !InTheWay(slot, lp, op)) { Go(m, slot, Walker.WalkSpeed, 0.3f); return; }
+            }
+            if (Flat(lp, fp) < Near - 0.2f && !a.hasPath) Go(m, SlotPoint(i, lp, heading), Walker.WalkSpeed);
+            else if (!a.hasPath || a.remainingDistance <= a.stoppingDistance + 0.05f) Idle(m, lp, heading);
+        }
+
+        /// <summary>Whether somebody at <paramref name="at"/> is in the way of two who talk: on top of either, or between them.</summary>
+        public static bool InTheWay(Vector3 at, Vector3 one, Vector3 other)
+        {
+            if (Flat(at, one) < Near - 0.2f || Flat(at, other) < Near - 0.2f) return true;
+            var way = other - one; way.y = 0f;
+            var from = at - one; from.y = 0f;
+            var along = way.sqrMagnitude > 1e-4f ? Mathf.Clamp01(Vector3.Dot(from, way) / way.sqrMagnitude) : 0f;
+            return (from - way * along).magnitude < 0.7f;
         }
 
         /// <summary>Standing still: once they have stopped, turned (the conversation turn's pace, <see cref="Walkabout.Face"/>)
         /// to look the way the player is going.</summary>
-        private void Idle(Member m, Vector3 lp)
+        private void Idle(Member m, Vector3 lp) => Idle(m, lp, _heading);
+
+        private void Idle(Member m, Vector3 lp, Vector3 heading)
         {
-            if (Stand(m.Person.Agent, m.Person.transform, lp, _heading, Time.time, ref m.StillSince, ref m.Turned, out var look)) m.Turn = StartCoroutine(Turning(m, look));
+            if (Stand(m.Person.Agent, m.Person.transform, lp, heading, Time.time, ref m.StillSince, ref m.Turned, out var look)) m.Turn = StartCoroutine(Turning(m, look));
         }
 
         /// <summary>A follower standing still (the motion gate runs this same step): their way ended, and half a second after
