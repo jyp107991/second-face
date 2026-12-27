@@ -1,0 +1,22 @@
+FEET PICK 23: THE LANDED FOOT THAT LIES AND STAYS (LS) TOGETHER WITH THE WAY UP OUT OF COVER (U). Written 19:33Z 2026-12-27, before any run of it.
+
+What it is for: F3w combat:cover, 3 cells of two women, waived since batch 5 and due with the next verdict; and the stop half-way up out of cover (V89).
+Where it comes from. LU (feet pick 21) held its rules 1, 3, 5 and 6 and failed 2 and 4. Rule 2: an extra step of the left foot on 50 of 100 ways down, whose cause is known since (feet22.txt) and which S takes away: the foot that lies keeps its place as well as its heading. LS without U (feet pick 22) is out by its
+pictures: the feet set out from other places, so with today's way up the steps come in another order. A form that changes how she crouches has to bring its own way up, and U is the one whose pictures held.
+Rule 4 failed by one: 6 other cells opened where 5 may be, 4 of them the club blow's contacts. The gate reads contacts 8 times a second, a blow's lasts less, and U takes a fifth to a quarter off the way up, so everything after it falls on other moments of the reading. Whether that is all it was could not be shown.
+
+EM      lower pick 6's tree: the settled parts of batch 6 with the lowering's F and the hands' calming WM, and today's way up.
+EMLSU   the same with L and S (feet22.txt, word for word) and U (feet20.txt, word for word). Both in one launch.
+WHAT IS READ DIFFERENTLY, in both arms alike and said before any run: while a blow or a throw is on (combat:strike, strike2, throw, throw_more) the contacts are read on EVERY frame instead of every eighth of a second (MotionProbe.BlowsWhole, TEMP). It finds more than the gate does, never less, in both; no limit is changed. What opens then is
+opened by the form and not by the moment of the reading.
+Read: the 25 women, the whole fight, every weapon (FeetTwentyThree1 to 3); pictures (FeetTwentyThreeSeen: three women with bare hands, pistol, blade and long gun: down, three seconds, up).
+
+RULES, EMLSU against EM (feet pick 21's six, word for word):
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no more than half a centimetre narrower there than in EM (2nd percentile, each weapon).
+ 2. The extra step on the way down: at least 3 in 4 are gone, and no more than a quarter as many are there as in EM.
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people.
+ 4. Every other measure: at most 5 cells open, the falls (rise:unarmed) left out.
+ 5. One push on the way up: from the moment her hips have risen 2 cm until they have made nine tenths of their way up they are never slower than 10 cm/s for longer than 0.1 s, in any of the 25 women with any of the five weapons, and never faster than 1.5 m/s. (The same reading must find the stop in EM in at least 100 of the 125.)
+ 6. The pictures, EMLSU, judged and written down before any count: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way; coming up is one movement; no foot jumps; no foot stands turned more than a quarter turn from the other; the hands stay on what they hold.
+All six: L, S and U go into batch 6. One fails: out in this form. No limit is changed. Read once; a part again only if it did not finish. Reader: read_feet23.py, tried on feet picks 19's and 20's parts renamed (it gives feet pick 21's numbers).
+What follows if it holds, said now: the gate itself reads contacts 8 times a second, so its next verdict may count some club blows' contacts that this one missed and miss others. If C1 combat:strike2 stands higher there it is a worse key and gets its waiver row with this cause, and the club's blow stays the item that mends it.
