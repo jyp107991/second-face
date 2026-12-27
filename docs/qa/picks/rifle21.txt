@@ -1,0 +1,23 @@
+RIFLE PICK 21: THE GUN AS FAR OUT AHEAD AS THE BODY BEHIND IT NEEDS (M), AND THE READY TURNED ONTO ITS ACTOR WITH IT (MT). Written 19:02Z 2026-12-27, before any run of it.
+
+What it is for. The turned ready (T, rifle pick 20) closed 158 of 158 facing cells and is out by one man's two contacts: Medical_Male_02's trigger arm, 0.7 cm under his vest at 1.23 m in hit:rifle and after_throw:rifle.
+The cause, from lower pick 6's record of all 79 (standoff_cm): a long gun goes out ahead of a body in its way until the arm stands clear, at 5 cm a second and at most 5 cm (batch 3: "the most any of the 79 needs is 4.5 cm"). Since the
+vests, straps and wraps count as drawn and the gun is lowered in both hands, that is not so: 13 of the 79 stand at the 5 cm stop, still not clear, Medical_Male_02 among them. Of the twenty contact cells the long gun's states still fail (rifle pick 20's arm
+R) nineteen are theirs (seven people), one is a caped man's (Male_Adult_07, 3.1 cm: not this rule's).
+
+M    The stop is 10 cm, reached in a second as the 5 were. Everything else as it is: the gun goes out only while no plane of the elbow stands clear, and stays where it stood clear, so a body that needs 2 cm still takes 2. (Fighter.PickStandOff.)
+MT   M with the ready turned onto its actor once both feet stand (LongGunStance.ReadyTurned), rifle pick 20's T.
+R    this tree without either: lower pick 6's lowering and the hands' calming, as they are in batch 6.
+Read: all 79 in the verdict's tens, the long gun's states alone (RifleTwentyOne1 to 4), the three arms in one launch; how far out each gun came to stand (rifle21_<part>_out.csv); pictures (RifleTwentyOneSeen).
+
+RULES. M against R:
+ 1. At least half of the C1 cells failing in R close, and M opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 2. Of all other measures it opens at most two cells.
+ 3. Nobody's gun ends at the new stop (9.9 cm or more): a body still not clear there is not mended by distance.
+ 4. The pictures, judged before any count is read: cap_PM02m, Medical_Male_02 and rel_MA15s raising, aiming and lowering, Medical_Male_02 after a throw. The gun goes out as a person holds it clear of their kit: no elbow locks, both hands stay on it, nothing jumps.
+MT against R, rifle pick 20's three counts to the letter:
+ 5. At least 95 in 100 of the FY1 and FY2 cells failing in ready:rifle close.
+ 6. It opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 7. It closes at least fifty times what it opens of the others, each named with its cause.
+All seven hold: M and T go in together. 1 to 4 alone: M goes in, T waits. Any of 1 to 4 fails: both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Fewer than 79 people read is not a result.
+Reader: read_rifle21.py <folder holding rifle21_1 .. rifle21_4>.

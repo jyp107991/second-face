@@ -3019,7 +3019,10 @@ namespace SecondFace.Game.Fighting
         /// most: the most any of the 79 needs is 4.5 cm.</summary>
         private readonly float[] _standOff = new float[2];
         private Transform _neckBone;   // (ReadyHold: the trunk's lean)
-        private const float StandOffMost = 0.05f, StandOffRate = 0.05f;
+        /// <summary>(rifle pick 21, 2026-12-27: docs/qa/picks/rifle21.txt) How far a long gun may go out ahead of a body in its way. TEMP switch.</summary>
+        public static bool PickStandOff;
+        private static float StandOffMost => PickStandOff ? 0.1f : 0.05f;
+        private static float StandOffRate => StandOffMost;   // (a second to its most, as before)
         public float StandOff => _standOff[Crouched ? 1 : 0];
 
         // (the hold laid last frame, whose weapon it was: CombatMotion.HoldTowards goes on from it)
