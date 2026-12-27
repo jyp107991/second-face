@@ -1,0 +1,22 @@
+TAKE-UP PICK 2: THE WEAPON IS TAKEN UP IN FRONT OF THE BODY AFTER A THROW (V114). Written 15:53Z 2026-12-27, before any run of it.
+
+What is wrong and why: takeup1.txt. Its form U mended the jump (by its pictures: one calm reach where today both hands arrive in a tenth of a second) and is out: on its straight way from the thigh to the chest the butt went into the front of a jacket and a club's
+knob into a thigh, one picture each. This is a new form, made after seeing that, and says so.
+ O   U with its way out in front: laid on by the hold's weight w, the main hand stands 4w(1 - w) of an amount further forward than the straight way: nothing as it sets off, all of it half-way, nothing in the ready. The amount is not known beforehand: 5, 10 and 15 cm
+     are played side by side and rule 1 says which. The off hand follows the weapon as before.
+ New here: the weapon itself is read against the body as it is drawn, clothes and all, on every frame (points all over its surface 1.5 cm apart; BodySkin.DeepestOf). No measure of the gate reads that; this one is the trial's own and no limit is changed by it.
+Arms: EM  lower pick 5's tree with E and WM, today's take-up.   O05, O10, O15  the same with O at that amount. All in one launch, all 79, a throw and what follows it with the long gun and the two-handed club (TakeTwo1 to 4), by batch 5's limits; pictures of the four
+people of pick 1 (TakeTwoSeen).
+If lower pick 5's E or way pick 7's WM is out, this is no result for a tree without them.
+
+RULES, in this order:
+ 1. WHICH. The least amount at which, from the draw to half a second into the ready, nobody's weapon lies deeper in the body or its clothes than 1 cm, or than the ready they come to holds it itself if that is deeper (the stock in the jacket's front is a fault of the
+    ready's own, listed apart). If none of the three does it, O is out.
+ The other rules for that one against EM; the reader does not print them before the pictures are judged and written down:
+ 2. The pictures: the weapon comes up as a person takes it up; it does not go through the body, a thigh or the face; no elbow flips; the off hand meets it and does not chase it.
+ 3. From the draw to half a second into the ready neither hand goes faster than 3 metres a second against the body on anybody, over a thirtieth of a second.
+ 4. In the ready's first frame the off hand is within 2 cm of its grip on everybody.
+ 5. C1 closes at least as many cells as it opens, and none opens on more than 2 people in a state.
+ 6. All other measures: at most 3 cells open in all.
+All hold: O at that amount goes into the next batch. One fails: O is out in this form. Read once.
+Reader: docs/qa/picks/read_takeup2.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 6).

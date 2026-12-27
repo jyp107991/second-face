@@ -2763,6 +2763,12 @@ namespace SecondFace.Game.Fighting
         /// main hand as it ends up).</summary>
         private readonly HeldArm[] _req = new HeldArm[4];
         private float _offReqW; private Vector3? _offReqPole;
+        /// <summary>TEMP take-up pick 2 (docs/qa/picks/takeup2.txt): U, and how far out in front of the body its way goes, half-way up (m).</summary>
+        public static bool PickTakeUp; public static float PickTakeOut;
+        private const float TakeUpAfter = 0.1f, OffHandAfter = 0.1f, TakeUpTime = 0.6f;   // s: from the draw to the main hand's setting off, from that to the off hand's, and what either takes
+        private float _taking;   // (s since the weapon came back into the hand in a throw)
+        private float Taken(float after) => Smooth(Mathf.Clamp01((_taking - after) / TakeUpTime));
+
         /// <summary>TEMP lower pick 3 (docs/qa/picks/lower3.txt): G, a long gun is lowered in both hands and goes round with the shoulders.</summary>
         public static bool PickLower;
         /// <summary>TEMP lower pick 4 (docs/qa/picks/lower4.txt): K, G and the gun arm's elbow goes down with the gun, not before it.</summary>
@@ -2822,6 +2828,11 @@ namespace SecondFace.Game.Fighting
             _lowering = lowers;
             _holdW = Mathf.MoveTowards(_holdW, lowers ? 1f : holds ? Want(HandsIk.Hold) : 0f, step);
             _offW = Mathf.MoveTowards(_offW, weapon && (_w.HasOff || Held.Arms == Arms.Pistol) ? Mathf.Max(Want(HandsIk.OffHand), holds ? Want(HandsIk.Hold) : 0f) : 0f, step);
+            // (a long gun or a two-handed club back in the hand after a throw is taken up into the ready while the thrower comes back onto their feet. The recording's hands know nothing of it and hang on
+            // for its last second; the hold began when it was over and brought both hands half a metre in 0.15 s, at 6 metres a second: docs/qa/picks/takeup2.txt)
+            var takes = PickTakeUp && holds && full != null && full.Gate == "throw";
+            _taking = takes ? _taking + dt * Rate : 0f;
+            if (takes) { _holdW = Taken(TakeUpAfter); _offW = Taken(TakeUpAfter + OffHandAfter); }
             _pistolW = Mathf.MoveTowards(_pistolW, weapon && _haveAim ? Want(HandsIk.PistolAim) : 0f, step);
             _arcW = Mathf.MoveTowards(_arcW, weapon && Current == "melee_slash" ? Smooth(_fullW) : 0f, step);
             _fixW = Mathf.MoveTowards(_fixW, weapon && (_haveAim || PickLower && Current == "rifle_aim") && Held.Arms == Arms.Rifle && full != null && full.Gate == "aim" ? Smooth(_fullW) : 0f, step);
@@ -2830,13 +2841,16 @@ namespace SecondFace.Game.Fighting
             for (var i = 0; i < _req.Length; i++) _req[i] = default;
             _offReqW = 0f; _offReqPole = null;
             if (_holdW > 0f) ReadyHold(_holdW, full != null && full.Gate == "crouch");
+            // (taken up in front of the body and not along it: straight from the thigh to the chest, the stock went through a jacket's front and a club's knob through a thigh. Laid on by the hold's
+            // weight w, the hand stands 4w(1 - w) of it out: nothing as it sets off, all of it half-way, nothing in the ready)
+            if (takes && PickTakeOut > 0f && _req[0].On) _req[0].Centre += Front * (4f * PickTakeOut * (1f - _holdW));
             if (_pistolW > 0f) PistolAim(_pistolW);
             if (_fixW > 0f && !lowers) AimHold(_fixW);
             _aimHeld = _req[2].On ? _aimHoldW : 0f;
             if (_offW > 0f && _pistolW < 0.99f && _weapon != null && _w != null && _left != null)
             {
                 _offReqW = _offW * (1f - _pistolW);
-                if (_holdW > 0.5f && _left.Ready) _offReqPole = OffPole();
+                if ((_holdW > 0.5f || takes) && _left.Ready) _offReqPole = OffPole();
             }
             if (_clear != null)
             {
