@@ -707,6 +707,10 @@ namespace SecondFace.Core.World
             /// <summary>Half the way between the rails; the top of a rail over the ground.</summary>
             public const float Gauge = 0.72f, RailTop = 0.24f;
 
+            /// <summary>The top of the stones between the sleepers (2 cm under the sleepers' own tops, as a bed is packed: until 2026-12-27 they lay
+            /// 12 cm under, and a foot between two sleepers sank that far, V93), half the way across them, and how far out their shoulder runs.</summary>
+            public const float BedTop = 0.14f, BedHalf = 1.42f, BedShoulder = 0.3f;
+
             private void Lay(Track t)
             {
                 var len = t.Length; var ax = t.AlongX;
@@ -719,15 +723,37 @@ namespace SecondFace.Core.World
                     foreach (var side in new[] { -Gauge, Gauge })
                         Box("rust", x0 + dx * mid + dz * side, RailTop - 0.07f, z0 + dz * mid + dx * side, ax ? e - s - 0.02f : 0.08f, 0.14f, ax ? 0.08f : e - s - 0.02f, White, 0.4f);
                 }
+                float bedFrom = -1f, bedTo = 0f;
+                void Bed()
+                {
+                    if (bedFrom < 0f) return;
+                    // (in lengths of 12 m, as the rails: a piece belongs to the cell its middle lies in)
+                    for (var s = bedFrom; s < bedTo - 0.05f; s += 12f)
+                    {
+                        float l = Math.Min(12f, bedTo - s), at = s + l / 2; const float thick = 0.1f;
+                        Box("gravel", x0 + dx * at, BedTop - 0.1f, z0 + dz * at, ax ? l : BedHalf * 2f, 0.2f, ax ? BedHalf * 2f : l, White, 0.5f);
+                        // its shoulders, down into the ground
+                        var fall = BedTop + 0.02f; var steep = (float)Math.Atan2(fall, BedShoulder); var wide = (float)Math.Sqrt(fall * fall + BedShoulder * BedShoulder);
+                        foreach (var side in new[] { -1f, 1f })
+                        {
+                            var off = side * (BedHalf + BedShoulder / 2 - (float)Math.Sin(steep) * thick / 2);
+                            Box("gravel", x0 + dx * at + dz * off, BedTop - fall / 2 - (float)Math.Cos(steep) * thick / 2, z0 + dz * at + dx * off, l, thick, wide, White, 0.5f, ax ? 0f : 90f, side * steep * 180f / (float)Math.PI);
+                        }
+                    }
+                    bedFrom = -1f;
+                }
                 for (var s = 0.35f; s < len; s += 0.7f)
                 {
                     float x = x0 + dx * s, z = z0 + dz * s;
                     var (i, j) = TileAt(x, z);
                     var k = In(i, j) ? j * _n + i : -1;
-                    if (k < 0 || _built[k] || _floor[k] is "asphalt" or "concrete" or "wood") continue;
+                    if (k < 0 || _built[k] || _floor[k] is "asphalt" or "concrete" or "wood") { Bed(); continue; }
+                    if (bedFrom < 0f) bedFrom = s - 0.35f;
+                    bedTo = Math.Min(len, s + 0.35f);
                     var skew = (H(331, (int)(x * 7), (int)(z * 7)) - 0.5f) * 5f;
                     Box("planks", x, 0.085f, z, ax ? 0.24f : 2.5f, 0.15f, ax ? 2.5f : 0.24f, White * (0.8f + 0.3f * H(332, (int)(x * 7), (int)(z * 7))), 0.8f, skew);
                 }
+                Bed();
             }
 
             private Track On(float x, float z, float within)

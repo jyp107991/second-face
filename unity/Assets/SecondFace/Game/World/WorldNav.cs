@@ -53,6 +53,11 @@ namespace SecondFace.Game.World
         public const float SeenMargin = 8f;
         private float _lastBuild;
         public float Size = 160f, Height = 120f, Margin = 40f, Voxel = 0.15f;
+        /// <summary>The highest step a person takes in their stride (m): a wooden floor stands 0.30 over the street, a chair's seat, a crate or a
+        /// bench 0.40 and more. Unity's own 0.75 stood here untouched until 2026-12-27, and people were walked up over all of those: of 4,362
+        /// metres in 55 maps where the walk lay off the floor, some four in five were the edges of such things (V93). (The build counts it in
+        /// whole half voxels of 0.075: 0.4 is five of them.)</summary>
+        public float Climb = 0.4f;
 
         public bool Ready { get; private set; }
         public int Builds { get; private set; }
@@ -147,6 +152,7 @@ namespace SecondFace.Game.World
             var settings = PlaceNav.Settings();
             settings.overrideVoxelSize = true;
             settings.voxelSize = Voxel;
+            settings.agentClimb = Climb;
             if (_data == null)
             {
                 _data = new NavMeshData(settings.agentTypeID);
