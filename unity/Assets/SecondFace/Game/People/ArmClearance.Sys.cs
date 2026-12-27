@@ -383,7 +383,7 @@ namespace SecondFace.Game.People
             UpperForward = UpperForward, BackMax = BackMax, BackRate = BackRate, BendMin = BendMin, BendMax = BendMax, HandHang = HandHang, HandTaper = HandTaper,
             SetMax = SetMax, HandInMax = HandInMax, HandInGap = HandInGap, BendFloor = BendFloor, HangMax = HangMax, PoleOut = PoleOut, FlexMore = FlexMore,
             ElbowRest = ElbowRest, UpperAim = UpperAim, PoleIn = PoleIn, UpperMax = UpperMax, RestFrontMax = RestFrontMax, FrontRate = FrontRate,
-            ClothGive = ClothGive, SleeveGive = SleeveGive, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
+            ClothGive = ClothGive, SleeveGive = SleeveGive, GiveMost = GiveMost, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
             ElbowMargin = ElbowMargin, RestCap = RestCap,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,

@@ -38,7 +38,7 @@ namespace SecondFace.EditorTools
         private sealed class Joints
         {
             public float Hips, Waist, Chest, ChestTop, Neck, NeckTop, Knee, Ankle;
-            public Vector3 ShoulderL, ShoulderR, WristL, WristR, HandL, HandR, KneeL, KneeR, AnkleL, AnkleR;
+            public Vector3 ShoulderL, ShoulderR, ElbowL, ElbowR, WristL, WristR, HandL, HandR, KneeL, KneeR, AnkleL, AnkleR;
         }
 
         private sealed class Def
@@ -51,6 +51,16 @@ namespace SecondFace.EditorTools
             public Func<V, Joints, float> ThickAt;   // optional per-vertex thickness (boots: thin at the foot, a shaft over the trousers)
             public bool ThinSides;   // thinner at the torso's sides, as BodySkin.SideThick (its side panels under the arms)
             public float Tile = 0.3f;
+        }
+
+        /// <summary>The strip of a cape on the arm's inner side, 45 degrees to either side of the way to the body and from 3 cm below the shoulder's
+        /// joint: left out, for a cape hangs over the arm and is open there. Cut right round the arm it stood up to 3.6 cm in the part over the chest
+        /// whenever the arm hung (C1, Female_Adult_15, 26 everyday cells, 2026-12-26).</summary>
+        private static bool CapeInner(V v, Joints j)
+        {
+            var left = v.P.x < 0f; var shoulder = left ? j.ShoulderL : j.ShoulderR; var along = ((left ? j.ElbowL : j.ElbowR) - shoulder).normalized;
+            var r = v.P - shoulder; var down = Vector3.Dot(r, along); var off = r - along * down;
+            return down > 0.03f && Vector3.Dot(off, Vector3.ProjectOnPlane(left ? Vector3.right : Vector3.left, along).normalized) > 0.7f * off.magnitude;
         }
 
         private static readonly Def[] Defs =
@@ -86,9 +96,12 @@ namespace SecondFace.EditorTools
                 Keep = (v, j) => (v.F is Fam.Torso or Fam.Shoulder) && v.P.y >= j.Waist - 0.06f
                                  && ((Mathf.Abs(Mathf.Abs(v.P.x) - 0.095f) < 0.02f && v.P.y >= j.Chest - 0.06f) || Mathf.Abs(v.P.y - (j.Waist + 0.0f)) < 0.025f) },
             // a shoulder cape: the shoulders, the upper chest, the back to below the shoulder blades, the top of the arms
-            new() { Id = "cape", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Accent, Thick = 0.019f,
+            // (thin at the torso's sides as every garment over the trunk is, 1.5 mm outside the others: at its full 1.9 cm under the arm it held a
+            // hanging arm off, Female_Adult_02, 2026-12-26)
+            new() { Id = "cape", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Accent, Thick = 0.019f, ThinSides = true,
+                ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.019f, BodySkin.SideThick + 0.0015f, BodySkin.SideShare(v.N.x)) : 0.019f,
                 Keep = (v, j) => v.F == Fam.Shoulder || ((v.F is Fam.Torso) && (v.P.y >= j.ChestTop - 0.06f || (v.P.z < -0.02f && v.P.y >= j.Chest - 0.08f)))
-                                 || (v.F == Fam.UpperArm && Vector3.Distance(v.P, v.P.x < 0 ? j.ShoulderL : j.ShoulderR) < 0.13f) || (v.F == Fam.Neck && v.P.y <= j.Neck + 0.02f) },
+                                 || (v.F == Fam.UpperArm && Vector3.Distance(v.P, v.P.x < 0 ? j.ShoulderL : j.ShoulderR) < 0.13f && !CapeInner(v, j)) || (v.F == Fam.Neck && v.P.y <= j.Neck + 0.02f) },
             // a belt at the hips, over the trousers (6 mm) and its own 5 mm of leather (at 1.7 cm off the skin it stood the
             // resting hand and the arm out where they hang past it, A1/A4, 2026-11-06)
             new() { Id = "belt", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.011f, Tile = 0.2f,
@@ -196,6 +209,7 @@ namespace SecondFace.EditorTools
                 Neck = Local(B(HumanBodyBones.Neck).position).y,
                 NeckTop = Local(B(HumanBodyBones.Head).position).y,
                 ShoulderL = Local(B(HumanBodyBones.LeftUpperArm).position), ShoulderR = Local(B(HumanBodyBones.RightUpperArm).position),
+                ElbowL = Local(B(HumanBodyBones.LeftLowerArm).position), ElbowR = Local(B(HumanBodyBones.RightLowerArm).position),
                 WristL = Local(B(HumanBodyBones.LeftHand).position), WristR = Local(B(HumanBodyBones.RightHand).position),
                 KneeL = Local(B(HumanBodyBones.LeftLowerLeg).position), KneeR = Local(B(HumanBodyBones.RightLowerLeg).position),
                 AnkleL = Local(B(HumanBodyBones.LeftFoot).position), AnkleR = Local(B(HumanBodyBones.RightFoot).position),

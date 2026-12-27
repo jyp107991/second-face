@@ -1,0 +1,52 @@
+CLOTH PICK 4: WHAT HOLDS FIVE MEN'S ARMS OUT AT EASE, ONCE NOTHING OF THE CLOTHES IS GIVEN (written 2026-12-26 22:32Z, before any run of it; a record first, nothing judged by it)
+
+Cloth pick 3 (cloth3.txt): with nothing of the clothes given to an arm at rest (C0) 198 of 213 everyday contacts close, and five men's arms hang 2.7 to 5.1 degrees further out than before; its rule allowed 2.5, so it is out of batch 3.
+What is known: the arm rule turns those arms out to its own bound (17 degrees of 17) or near it. cap_Police_Male_05n (run 51973624198, the frames over 17.5 degrees): his left upper arm on one place of his side, 28 cm over the pelvis and 18 cm out, in 546 of 801 frames.
+THE RECORD (FiveMenAtEase): the five men, the everyday states, every tenth frame: the point of the arm and the point of the body that hold each other off, and how thick the clothes lie on each. A place that is gear or a sleeve's fold is a fault of that body and is
+mended there, as the soldier's pouch was; a place that is the man himself is not.
+
+CLOTH PICK 3'S PICTURES BESIDE MAIN'S (its rule 4's open question; before: run 52016306371 on main; after: run ease3 on wip/pick-cloth3b; three people at ease from four sides, one picture a side read closely for two of them; written 2026-12-26 22:38Z)
+ cap_Police_Male_01n  the green of his inner shirt at the left armpit: in main's pictures too, in the same place. An old fault, V90, not cloth pick 3's.
+                      The two straps of his harness end square on the shoulder, and a loose dark piece stands up behind it. In main's they run over the shoulder. NEW, and a fault.
+ Female_Adult_15      the blue of her shirt through a hole in the cape at the shoulder blade and under the arm: not in main's. NEW: it is the opening G cuts for the arm, seen from behind.
+                      Her hood is gone and her collar and hair show instead: the hood is in main's.
+ All the new ones came with G (the garments' new cut), read off the garments' own files: without G both people's are main's byte for byte (wip/batch3, ca4ec756).
+SO G DOES NOT COME BACK AS IT WAS. Before it is built again: its cut about the neck leaves gear (straps, belts) and a hood alone; the cape's opening lies under the arm, where nobody sees it from behind; and the pictures of every person whose
+ garments it changes are laid beside main's before any number of it is read.
+
+WHAT WAITS BEHIND THE FIVE MEN (the whole-cast verdict of batch 3 with cloth pick 3 in it, run 51992488879 on 23b0deeb, whole: 79 people, 71,961 cells; read 2026-12-26 22:47Z; it lands nothing, by cloth pick 3's rule 3)
+ In the states main judges 400 cells fail where main has 961; at peace 8 where main has 213; not one key of the ratchet is worse than main's. Over all states, the newly judged ones too: 1,194 (the first rehearsal, without the clothes: 1,473).
+ The same five men's arms hang further out than in that rehearsal, by the same amounts: 5.1, 4.1, 3.6, 3.2 and 2.8 degrees.
+ It is not landed for the ratchet's sake. The rule was written before the number, and the cut breaks straps, a hood and a cape in plain sight. What it says is that C0 is right for 74 people and that the five are one question.
+ The eight left at peace: Construction_Male_06 (idle1, turn, talk), Construction_Male_07 (idle1), Female_Adult_04 (look90, after:argue, after:wave), Male_Adult_03 (idle1), 0.52 to 0.65 cm where 0.5 is allowed.
+
+THE RECORD IS ANSWERED BY RUNS ALREADY MADE, AND FiveMenAtEase IS NOT RUN (2026-12-26 23:07Z; the numbers are in cloth3.txt)
+ The five men's arms were not held out by the clothes' rule but, for the most part, by the build that came with the garments' cut: it had measured again how much every body gives at its sides, which nobody had asked for. On
+ the bodies as committed the clothes' rule alone turns those five arms out by 0.0 to 1.7 degrees (2.5 allowed). The three men past the limit of a hanging arm in cloth pick 2, and the four bodies slimmed for it in cloth pick 3
+ (S4), were read on the rebuilt bodies too. From batch 3 (1a50c052) on the sides stay as committed.
+
+THE FORM (written 23:13Z, before its people are built or anything of it is run; branch wip/pick-cloth4b, from batch 3)
+ C0     nothing of the clothes is given between an arm at rest and the body (ArmClearance.GiveMost 0), on the bodies as committed. S4 is not in it.
+ CAPE   what is left of G, for the shoulder cape alone. (1) It is thin where the trunk faces sideways, as every other garment over the trunk has been all along: at its full 1.9 cm under the arm it held Female_Adult_02's arm
+        2.61 degrees further out, which is all that put C0 out in cloth pick 1. Nothing is cut there, so nothing shows through from behind. (2) The strip on the arm's inner side, 45 degrees to either side of the way to the
+        body and from 3 cm below the shoulder's joint, is left out: a cape hangs over the arm. Necklines, straps, belts, hoods, jackets and vests are main's.
+        Offline, on four wearers' own files with the arm hanging 10 degrees out: Female_Adult_02's arm in the trunk's cape 1.3 cm to nothing; the arm's own cape in the trunk's, points over 0.5 cm in, 42 to 5 on
+        Female_Adult_15 and 40 to 2 on Female_Adult_02, as G had it (5 and 2), with 40 and 36 points cut where G cut 58 and 56.
+ N is batch 3's own.
+READ AGAINST batch 3's own whole-cast verdict (the same tree without C0 and CAPE), the everyday states, all 79 people in the gate's own places (AtEase1, AtEase2). The rules are cloth pick 1's, the fourth made stricter:
+ 1. at least 80 in 100 of its everyday C1 cells close;
+ 2. no other measure of any everyday state opens for more than 2 people, and not more than 6 everyday cells open in all;
+ 3. nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle, in either idle);
+ 4. pictures from four sides, beside batch 3's, of everybody of the 79 who wears a cape in the gate and of cap_Police_Male_05n: the arms hang; no hole, tear or loose piece that batch 3's do not show; the cape still reads as one.
+ All four hold: it goes into batch 4, or the batch after if batch 4 is landing by then. One fails: it is out, and no other number of it is tried.
+ Known beforehand, from cloth pick 1 (C0 on these bodies, without N and CAPE): 181 of 225 closed, 3 opened, one person past 2.5 degrees.
+
+CLOTH PICK 4 IS OUT, BY RULE 4 (written 2026-12-27 01:44Z, from the pictures, with AtEase1 and AtEase2 still running and no number of them read)
+ Pictures: run 52036862348 (this form), run 52037044266 (batch 3's people, same test). Nine people from four sides, laid side by side.
+ The arms hang, and the cape reads as one on all nine. Three tears are new, none of them in batch 3's:
+   Construction_Male_05  a streak of his shirt through the cape's back, under the shoulder blade
+   Female_Adult_07       a thin dark slit where the collar meets the shoulder
+   Male_Adult_07         the same
+ (The red at Male_Adult_07's armpit is in batch 3's too. Male_Adult_16's own sleeve shows under the cape's, where the strip is left out: an opening, not a tear.)
+ The cause: the cape is thinner at the sides, so it lies nearer the shirt, and the shirt comes through it where the cloth is laid double. That is V94's fault, which wip/under mends by not drawing what a garment covers.
+ No other number of this form is tried. The two runs are read when they end, as a record.
