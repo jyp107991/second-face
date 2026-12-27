@@ -1,0 +1,14 @@
+HAIR PICK 2 (V103): no garment is cut from hair, on today's garments. Written 09:11Z 2026-12-27, before any build or run of it by itself.
+
+Why again. Hair pick 1 (docs/qa/picks/hair1.txt on wip/hair-cloth) was the same mend over the garments' new hems. The hems are out (hems.txt, rule 3), so its tree is not run; its garments built once, which shows only that it compiles.
+Its rule 3 also named the wrong ten: none of the seven women is in the third.
+
+What is new. As there: the head's texture tells neck from hair. The neck is the one patch of the head's material that holds the throat; whatever else of that material lies under the jaw is hair, and no garment is cut from it.
+Read on all 79 bodies with today's rules: ten have such points in reach of a garment, six a great deal (Female_Adult_15, 14, 08, 03, 02, 12: 38 to 760 points of the jacket), four only two or three.
+
+Its rules, against batch 5's verdict (run 52075540887):
+ 1. LayersHideTests passes with its limits as they are.
+ 2. Pictures at the talk's distance and from the game's camera, four sides, with gaiter and vest, gaiter and jacket, gaiter alone, of the six, Business_Female_02, Sports_Female_02, Male_Adult_09 and Medical_Female_02: the hair is hair from
+    the crown to its ends, no cloth on it; no opening at the neck through which the inside or the background shows; where cloth comes through the hair it is a strand's width, not a patch.
+ 3. The whole gate on the fourth ten (EveryPersonPart4: 02, 03, 08) and the fifth (EveryPersonPart5: 12, 14, 15), the two together: no more than 3 cells open, none of A1, A4, G1, G2.
+ One fails: it comes out. No thickness and no limit is changed for it.
