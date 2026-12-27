@@ -34,3 +34,8 @@ NT against R, pick 21's three lines to the letter:
  7. It closes at least fifty times what it opens of the others, each named with its cause.
 All seven hold: N and T go in together, into batch 6 if it is still open, else into the next. 1 to 4 alone: N goes in, T waits. Any of 1 to 4 fails: both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Fewer than 79 people read is not a result.
 Reader: read_rifle22.py <folder holding rifle22_1 .. rifle22_4> (tried on pick 21's parts renamed).
+
+THE PICTURES, judged 21:45Z 2026-12-27 before any count was read (run 52173606466, 915 pictures, ten a second; whole pictures first, then the raise, the lowering and the take-up after the throw close up): RULE 4 HOLDS.
+ The raise and the aim: N and NT move as R does. The gun's spring up at the start of the raise (raise pick 1's matter) is in all three alike. The lowering: N's gun comes to rest a little further out, the trigger forearm lying over the front of the vest instead of along it (most on Medical_Male_02); both hands stay on
+ it, both elbows stay bent. NT the same, he turned a few degrees so that the magazine stands clear of the thigh. After a throw: N as R; NT turns onto its actor within 0.2 to 0.3 s once the last foot is down (Medical_Male_02 pictures 46 to 49, Medical_Female_03 41 to 43), body and gun together, no foot moving for it.
+ From one picture to the next N and NT change no more than R does in the raise and the lowering (R at most 6.6 grey levels in the lowering, N 6.9, NT 7.0, on Medical_Male_02).
