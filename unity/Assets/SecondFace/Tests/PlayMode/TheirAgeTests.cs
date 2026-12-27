@@ -40,13 +40,21 @@ namespace SecondFace.Tests
                 .Select(g => (Place: g.Key, Map: g.First().Id, Doubles: g.SelectMany(m => m.Npcs).Select(n => n.Def).Where(n => n != null && Body(n) != null).Distinct().GroupBy(n => Body(n)).Sum(b => b.Count() - 1)))
                 .Where(x => x.Doubles > 0).OrderByDescending(x => x.Doubles).ToList();
             Assert.That(places, Is.Not.Empty, "places with two of one body in their rooms");
+            // (the game's own first setting down ended: a move asked before it was lost under it)
+            bool Down() => walk.Placed && walk.Ready;
+            yield return Until(() => Down() && walk.Walker != null && walk.People != null, 300f);
+            Assert.That(Down() && walk.Walker != null, Is.True, "the game begun");
+            IEnumerator Quiet() { for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; } }
+            yield return Quiet();
             var pairs = 0; var others = new List<string>();
             foreach (var (place, map, _) in places)
             {
                 Assert.That(walk.Move(new Core.World.GotoOrder { Location = map }), Is.True, map);
-                yield return Until(() => walk.Placed && walk.People.ResidentsOf(place).Count(r => r.Rb != null) > 0, 300f);
+                yield return null;
+                yield return Until(() => Down() && walk.People.ResidentsOf(place).Any(r => r.Rb != null), 300f);
+                yield return Quiet();
                 var named = walk.People.ResidentsOf(place).Where(r => r.Rb != null && Body(r.Def.Id) != null).ToList();
-                Assert.That(named, Is.Not.Empty, place);
+                Assert.That(named, Is.Not.Empty, $"{place}: on {Core.World.Here.Map(walk.Game)}, set down {walk.Placed}, ready {walk.Ready}, {walk.People.ResidentsOf(place).Count} of its people, standing: {string.Join(" ", boot.Stage.Streamer.PlaceSpawner.Standing().Select(t => t.Id))}");
                 foreach (var r in named) if (r.Rb.Id != Body(r.Def.Id)) others.Add($"{r.Def.Id} of {place} is {r.Rb.Id}, not {Body(r.Def.Id)}");
                 pairs += named.GroupBy(r => r.Def.Id).Select(g => g.First()).GroupBy(r => r.Rb.Id).Sum(b => b.Count() - 1);
             }
