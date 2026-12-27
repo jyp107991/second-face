@@ -2959,7 +2959,8 @@ namespace SecondFace.Game.Fighting
             // goes out ahead of the shoulders until one does. The hold knew the arm's length and not the body it stands before: the gun arm's
             // forearm lay 0.5-3.1 cm in the front of the clothes of 13 of the 79 in every ready. Kept: a body is no thinner the next time)
             var low = crouched || Crouched ? 1 : 0;
-            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
+            if (PickLearn && Held.Arms == Arms.Rifle) { if (low == 0 && w > 0.99f && _fall >= 1f) LearnTheReady(); }
+            else if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
                 && _clear.HeldOut[2] < 0.5f && _clear.HeldOut[3] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
             if (SweepStandOff >= 0f && low == 0) _standOff[low] = SweepStandOff;
             if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
@@ -3024,6 +3025,24 @@ namespace SecondFace.Game.Fighting
         public static bool PickStandOff;
         /// <summary>(rifle pick 22's record: docs/qa/picks/rifle22.txt) The gun held this far out (m) on everybody; under 0: as the game has it. TEMP switch.</summary>
         public static float SweepStandOff = -1f;
+        /// <summary>(rifle pick 22, 2026-12-27: docs/qa/picks/rifle22.txt) The distance is the ready's own: learned the first time the body comes into it, and after that only
+        /// while it stands whole in it; the gun slows as the arm comes clear. TEMP switch.</summary>
+        public static bool PickLearn;
+        private bool _standKnown; private float _readyFor; private int _readyFrame = -9;
+        private const float StandSettles = 0.25f;   // s the ready has stood whole, nothing of another state left in it
+        /// <summary>TEMP (rifle pick 22's record): is another state still fading out, the full body's weight, does the body know its distance.</summary>
+        public (bool Fading, float Full, bool Known) StandNow => (_a != null && _full >= 0 && _a.IsInTransition(_full), _fullW, _standKnown);
+        private void LearnTheReady()
+        {
+            if (CombatMotion.State(Current)?.Gate != "ready" || _clear == null || !_clear.HeldSolvedR || Time.frameCount - _clear.HeldSolvedFrame > 1) return;
+            // (a state fading into the ready has its arms on the gun before its trunk is the ready's: what the arm needs there is not what it needs in the ready. One woman's gun
+            // went on from 4.6 cm to the stop so, and most women's a centimetre or two past their need)
+            var whole = _fullW > 0.99f && !_a.IsInTransition(_full) && _turnIn >= 1f;
+            _readyFor = whole ? (_readyFrame >= Time.frameCount - 1 ? _readyFor : 0f) + Time.deltaTime : 0f; _readyFrame = Time.frameCount;
+            var past = _clear.HeldOut[2] < 0.5f ? _clear.HeldOut[3] : 0f;   // (cm)
+            if (past > 0f) { if (!_standKnown || _readyFor >= StandSettles) _standOff[0] = Mathf.MoveTowards(_standOff[0], StandOffMost, Mathf.Clamp(past * 0.3f, 0.01f, StandOffRate) * Time.deltaTime); }
+            else if (_readyFor >= StandSettles) _standKnown = true;
+        }
         private static float StandOffMost => PickStandOff ? 0.1f : 0.05f;
         private static float StandOffRate => StandOffMost;   // (a second to its most, as before)
         public float StandOff => _standOff[Crouched ? 1 : 0];

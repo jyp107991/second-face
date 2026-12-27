@@ -1101,7 +1101,7 @@ namespace SecondFace.Tests
         // ---------------------------------------------------------------- TEMP rifle pick 21 (docs/qa/picks/rifle21.txt; never to land)
         // the long gun's states over lower pick 6 and the hands' calming. R so alone; M the gun let go as far out ahead of a body in its way as the body needs (Fighter.PickStandOff); MT the same with the ready turned onto its actor (LongGunStance.ReadyTurned)
         private const string RifleBase = "EM";
-        private static void RifleArm(string arm) { LowerArm(RifleBase); Fighter.PickStandOff = arm[0] == 'M'; LongGunStance.ReadyTurned = arm == "MT"; }
+        private static void RifleArm(string arm) { LowerArm(RifleBase); Fighter.PickStandOff = arm[0] is 'M' or 'N'; Fighter.PickLearn = arm[0] == 'N'; LongGunStance.ReadyTurned = arm is "MT" or "NT"; }
         private static IEnumerator RifleTwentyOne(HumanMotionGateTests on, int part)
         {
 #if UNITY_EDITOR
@@ -1137,6 +1137,47 @@ namespace SecondFace.Tests
                 Debug.Log($"TEMP rifle pick 21: ten {k}, arm {arm}: {these.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
             Assert.That(all, Is.GreaterThan(0), "TEMP rifle pick 21: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(3 * 9));
+#else
+            yield break;
+#endif
+        }
+        // ---------------------------------------------------------------- TEMP rifle pick 22's second record: when the distance is learned (never to land)
+        // ten people over every state the gate plays with the long gun, M as pick 21 had it and N, NT as pick 22 has them: every frame the distance changes, and one in thirty
+        private static readonly string[] Learners = { "Business_Female_01", "Construction_Male_03", "Female_Adult_05", "Female_Adult_07", "Female_Adult_15", "Medical_Female_03", "Medical_Male_02", "cap_DM01s", "cap_PM02m", "rel_MA15s" };
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator RifleLearnRecord()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var lines = new List<string> { "arm,person,frame,t,now,fading,full,known,standoff_cm,clear,excess_cm,off_cm" }; var seen = new HashSet<string>();
+            foreach (var arm in new[] { "M", "N", "NT" })
+            {
+                var began = -1f; var failed = new List<string>(); var last = new Dictionary<string, float>();
+                RifleArm(arm); FightAlone = RifleAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                every.Do = () =>
+                {
+                    if (_rifleViews == null) return;
+                    if (began < 0f) began = Time.time;
+                    foreach (var v in _rifleViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null || v.Fighter.Weapon == null) continue;
+                        var c = v.Body.GetComponentInChildren<ArmClearance>(); if (c == null) continue;
+                        var at = v.Fighter.StandOff * 100f; var was = last.TryGetValue(v.Body.name, out var l) ? l : -1f; last[v.Body.name] = at;
+                        if (Mathf.Approximately(at, was) && Time.frameCount % 30 != 0) continue;
+                        var s = v.Fighter.StandNow; var o = c.HeldOut; seen.Add(arm + v.Body.name);
+                        lines.Add(string.Join(",", arm, v.Body.name, Time.frameCount, F(Time.time - began), v.Fighter.Current, s.Fading ? 1 : 0, F(s.Full), s.Known ? 1 : 0, F(at), F(o[2]), F(o[3]), F(v.Fighter.OffError * 100f)));
+                    }
+                };
+                var inner = Fixed(Gate(Learners, $"motion_gate_rifle22l_0_{arm}", captures: false, failures: failed, assert: false));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = RifleAlone = false; RifleArm("R"); LowerArm("A"); _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                File.WriteAllLines(Path.Combine(dir, "rifle22_learn.csv"), lines);
+                Debug.Log($"TEMP rifle pick 22's second record: arm {arm}: {lines.Count - 1} lines so far");
+            }
+            Assert.That(seen.Count, Is.EqualTo(3 * Learners.Length), "everybody read in the three arms");
 #else
             yield break;
 #endif
