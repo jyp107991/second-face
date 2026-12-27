@@ -33,3 +33,8 @@ READ SO FAR (10:07Z 2026-12-27; parts 2 to 8 sent after it, as written above):
 G IS OUT IN THIS FORM (11:30Z 2026-12-27). Rule 4 can no longer hold: parts 4 and 8 have 19 people, one such cell each at most, so the best that is left is 34 of 72, and half must close. They are read all the same when they end, for the record.
 What G does mend, on every one of the 60 people read: the arms' jumps, the dip of the gun and the off hand torn from its grip are gone, and nothing opens. What it does not: the gun arm passes the chest too near. By its own text WM waits
 again, and swivel pick 2 and rifle pick 18 are not sent. The next form is to be drawn from the arm's own way on all 79 (docs/qa/picks/lowrec1.txt on wip/low-record) and has its rules written before it runs.
+ Part 8 (LowerGate8, run 52093691206, read 11:35Z, nine): rules 1 to 3 hold (the most 6.6); rule 4: 3 of 8 close, none opens. Part 4 (LowerGate4, run 52092907331, read 11:36Z, eight women and two men): rules 1 to 3 hold (the most 5.7);
+ rule 4: 3 of 6 close, 1 opens (Female_Adult_07 in the lowering).
+
+THE WHOLE, all 79 people, 79 lowerings: rule 1 HOLDS (no upper arm over 10 degrees in a frame, the most 8.2; Ar's most 80), rule 2 HOLDS (nobody dips), rule 3 HOLDS (the off hand on its grip in every frame), rule 5 HOLDS (the pictures);
+rule 4 FAILS: 21 of the lowering's 67 clipping cells close where 34 must, 1 opens. ONE FAILS: G IS OUT IN THIS FORM, as said at 11:30Z.
