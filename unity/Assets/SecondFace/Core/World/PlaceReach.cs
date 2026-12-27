@@ -16,6 +16,9 @@ namespace SecondFace.Core.World
         public const float Cell = 0.25f, Radius = 0.3f, Height = 1.8f;
         /// <summary>What a person steps up onto (the agent's climb, a little under it).</summary>
         public const float Climb = 0.7f;
+        /// <summary>How high a loose thing may stand and still be walked over (m: a blanket, a pipe along the ground); what is higher is walked
+        /// round, a cot and a heap of rubble with it (the walkable mesh's rule too, Game LooseThings).</summary>
+        public const float Over = 0.22f;
         /// <summary>How near a person must get to use a thing (its middle: a table is a metre across), and to stand on a point.</summary>
         public const float UseWithin = 2.0f, StandWithin = 0.75f;
 
@@ -60,14 +63,14 @@ namespace SecondFace.Core.World
                 if (model == null || model.Afloat) continue;
                 var s = model.Scale * it.Scale;
                 var (x, z, yaw) = at != null && at.TryGetValue(k, out var moved) ? moved : (it.X, it.Z, it.Yaw);
-                Turned(x, z, model.X0 * s, model.Z0 * s, model.X1 * s, model.Z1 * s, yaw, model.Height * s <= Climb ? Low : Thing);
+                Turned(x, z, model.X0 * s, model.Z0 * s, model.X1 * s, model.Z1 * s, yaw, model.Height * s <= Over ? Low : Thing);
             }
             foreach (var e in extras ?? Enumerable.Empty<RegionKit.Extra>())
             {
                 // (a tree by its trunk, a bush not at all)
                 if (e.Library != null) { Turned(e.X, e.Z, -0.3f, -0.3f, 0.3f, 0.3f, 0, e.Library is "pine" or "fir" or "broadleaf" ? Thing : Low); continue; }
                 var model = PlaceKinds.Own[e.Own];
-                if (!model.Afloat) Turned(e.X, e.Z, model.X0, model.Z0, model.X1, model.Z1, e.Yaw, model.Height * e.Scale > Climb ? Thing : Low);
+                if (!model.Afloat) Turned(e.X, e.Z, model.X0, model.Z0, model.X1, model.Z1, e.Yaw, model.Height * e.Scale > Over ? Thing : Low);
             }
             if (pieces != null)
                 foreach (var p in pieces)

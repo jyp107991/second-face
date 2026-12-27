@@ -53,11 +53,10 @@ namespace SecondFace.Game.World
         public const float SeenMargin = 8f;
         private float _lastBuild;
         public float Size = 160f, Height = 120f, Margin = 40f, Voxel = 0.15f;
-        /// <summary>The highest step a person takes in their stride (m): a wooden floor stands 0.30 over the street, a chair's seat, a crate or a
-        /// bench 0.40 and more. Unity's own 0.75 stood here untouched until 2026-12-27, and people were walked up over all of those: of 4,362
-        /// metres in 55 maps where the walk lay off the floor, some four in five were the edges of such things (V93). (The build counts it in
-        /// whole half voxels of 0.075: 0.4 is five of them.)</summary>
-        public float Climb = 0.4f;
+        /// <summary>The highest step a person takes (m; the engine's own). A lower one was tried against the walks that lay off the floor (V93, 0.40
+        /// and 0.32 m, 2026-12-27): it cut the waded water off from its quays, 0.65 m down, in six maps, and left the things lower than itself. What
+        /// was wrong were the things, not the step: they are walked round now (<see cref="LooseThings"/>).</summary>
+        public float Climb = 0.75f;
 
         public bool Ready { get; private set; }
         public int Builds { get; private set; }
@@ -80,6 +79,14 @@ namespace SecondFace.Game.World
             PlaceNav.Disabled = false;
             Far = 0f;
             if (_instance.valid) _instance.Remove();
+        }
+
+        /// <summary>The meshes made for the last builds go with it (a build still running is called off first: it reads them).</summary>
+        private void OnDestroy()
+        {
+            if (_data != null) NavMeshBuilder.Cancel(_data);
+            foreach (var m in _cut) if (m != null) Destroy(m);
+            foreach (var m in _cutBefore) if (m != null) Destroy(m);
         }
 
         private void Update()
@@ -164,7 +171,10 @@ namespace SecondFace.Game.World
             // the data, world bounds built the walker's surroundings that far off, MRC §19.3)
             Far = Reach();
             var local = new Bounds(_pending.center - _data.position, _pending.size);
-            var sources = PlaceNav.Collect(_pending);
+            // (the loose things first, while each piece still says what it belongs to; then a mesh the player cannot read as its box, as PlaceNav.Collect does)
+            var sources = PlaceNav.WorldSources(_pending);
+            LooseThings.AddTo(sources);
+            LooseThings.UnreadAsBoxes(sources);
             // (the meshes made for a build stay until two later: the engine may still be reading the last one's)
             foreach (var m in _cutBefore) if (m != null) Destroy(m);
             (_cutBefore, _cut) = (_cut, _cutBefore); _cut.Clear();
