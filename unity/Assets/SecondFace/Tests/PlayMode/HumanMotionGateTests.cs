@@ -943,6 +943,61 @@ namespace SecondFace.Tests
                 ("cover_" + w.Item2, who, w.Item1, 3f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => IntoCover(v, r))))).ToArray()));
         private static IEnumerator IntoCover(AnimatedUnitView v, Runner r) { yield return Wait(0.2f); v.OnStance("crouch"); yield return Wait(3f); }
 
+        // ---------------------------------------------------------------- TEMP take-up pick 1 (docs/qa/picks/takeup1.txt; never to land)
+        // the throws with a long gun and with a two-handed club, everybody, over lower pick 4 and the hands' calming: KM as it is, KMU with the weapon taken up in the throw's last second
+        private static bool TakeAlone;
+        private static void TakeArm(string arm) { LowerArm(arm == "A" ? "A" : "KM"); Fighter.PickTakeUp = arm == "KMU"; }
+        private static IEnumerator TakeUp(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((part - 1) * 40).Take(40).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
+            const string pick = "takeup1"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,at,in_hand,off_error,rh_x,rh_y,rh_z,lh_x,lh_y,lh_z,re_x,re_y,re_z,le_x,le_y,le_z" };
+            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "KM", "KMU" })
+            {
+                var some = ids.Skip(ten).Take(10).ToArray();
+                var measured = new int[1]; var failed = new List<string>(); TakeArm(arm); FightAlone = TakeAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform[] B, MotionProbe Probe, Transform Root)>();
+                every.Do = () =>
+                {
+                    if (_throwViews == null) return;
+                    foreach (var v in _throwViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (new[] { HumanBodyBones.RightHand, HumanBodyBones.LeftHand, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftLowerArm }.Select(x => a.GetBoneTransform(x)).ToArray(), v.Body.GetComponentInChildren<MotionProbe>(), a.transform);
+                        }
+                        var state = b.Probe != null ? b.Probe.State : null; if (string.IsNullOrEmpty(state) || !state.Contains("throw")) continue;
+                        var now = v.Fighter.Current ?? ""; var turn = Quaternion.Inverse(b.Root.rotation); var line = new System.Text.StringBuilder();
+                        line.Append(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), state, now, now.Length > 0 ? F(v.Fighter.Progress(now)) : "", v.Fighter.InHand ? "1" : "0", F(v.Fighter.OffError)));
+                        foreach (var x in b.B) { var p = turn * (x.position - b.Root.position); line.Append(',').Append(F(p.x)).Append(',').Append(F(p.y)).Append(',').Append(F(p.z)); }
+                        lines.Add(line.ToString());
+                    }
+                };
+                var inner = Fixed(on.Gate(some, $"motion_gate_{pick}_{part}{(char)('a' + ten / 10)}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { TakeArm("A"); FightAlone = TakeAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
+                Debug.Log($"TEMP take-up pick 1: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP take-up pick 1: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeUp1() => TakeUp(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeUp2() => TakeUp(this, 2);
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator TakeUpSeen() => Fixed(Seen("takeup1", new[] { "KM", "KMU" }.Select(m => (m, (System.Action)(() => TakeArm(m)))).ToArray(),
+            new[] { ("Business_Female_01", "w_carbine556", "gun"), ("Male_Adult_08", "w_carbine556", "gun"), ("Female_Adult_12", "w_sledge", "club"), ("Business_Male_07", "w_sledge", "club") }.Select(w =>
+                (w.Item3, w.Item1, w.Item2, 6f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => Thrown(v)))).ToArray()));
+
         // ---------------------------------------------------------------- TEMP club pick 5 (docs/qa/picks/club5.txt; never to land)
         // the two-handed club's states alone, everybody, over lower pick 4 and the hands' calming: KM as it is; W a woman crouches with the club at a man's height; WC the off shoulder goes with its arm besides
         private static void ClubArm(string arm) { LowerArm(arm == "A" ? "A" : "KM"); CombatMotion.PickWomanCrouch = arm.StartsWith("W"); Fighter.PickCollar = arm == "WC"; }
@@ -1887,7 +1942,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => (!RifleAlone || w.Item2 == "rifle") && (!ClubAlone || w.Item2 == "club2")))
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => (!RifleAlone || w.Item2 == "rifle") && (!ClubAlone || w.Item2 == "club2") && !TakeAlone))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
@@ -1974,12 +2029,13 @@ namespace SecondFace.Tests
                 yield return Wait(0.5f);
             }
             // (batch 3) after everything the gate played before, so that nothing it judged is moved: cover and the throw with every other weapon
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => (!RifleAlone || w.Item2 == "rifle") && (!ClubAlone || w.Item2 == "club2")))
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => (!RifleAlone || w.Item2 == "rifle") && (!ClubAlone || w.Item2 == "club2") && (!TakeAlone || w.Item2 is "rifle" or "club2")))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                if (TakeAlone) _throwViews = views;
                 yield return Wait(1.2f);
-                if (arms != "rifle")
+                if (arms != "rifle" && !TakeAlone)
                 {
                     yield return Measure($"combat:cover:{arms}", 3.5f, v => Then(() => v.OnStance("crouch"), 0.1f));
                     record($"combat:cover_up:{arms}", MotionProbe.K.Stand);

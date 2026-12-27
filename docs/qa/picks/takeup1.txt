@@ -1,0 +1,18 @@
+TAKE-UP PICK 1: AFTER A THROW THE WEAPON IS TAKEN UP INTO THE READY AS THE THROWER COMES BACK ONTO THEIR FEET. Written 14:44Z 2026-12-27, before any run of it.
+
+What is seen (rifle pick 19's pictures, both arms; V114): after a throw the long gun hangs in one hand, and in the next picture, a tenth of a second on, both hands hold it before the chest. No measure of the gate reads a hand's speed.
+Measured on club record 2's frames (all 79, two-handed club): the weapon is back in the hand at 0.71 of the men's throw and 0.72 of the women's, hangs there while the recording plays out (1.1 and 0.9 s), and then the main hand goes half a metre in 0.15 s:
+6.2 metres a second in the middle person, 6.7 at most, on every one of the 79; a punch's speed. Cause: the ready's hold comes in over 0.15 s when the ready does, and the recorded thrower had nothing to take up.
+ U   the hold comes in during the throw itself: the main hand sets off 0.1 s after the weapon is back in it, the off hand 0.1 s after that, each over 0.6 s, slow at both ends; so it is done before the ready begins. Long gun and two-handed club alone; the legs,
+     the throw and its length are not touched, nor any limit.
+Arms: KM  lower pick 4's tree with K and WM.   KMU  the same with U. Both in one launch.
+Read: all 79, a throw and what follows it, with the long gun and the two-handed club (TakeUp1 and 2), by batch 5's limits; pictures of four people (TakeUpSeen).
+If way pick 6 fails and WM is out, this is no result for a tree without it. If K is out it stands: no lowering is in it.
+
+RULES, KMU against KM:
+ 1. From the draw to half a second into the ready neither hand goes faster than 3 metres a second against the body on anybody (a brisk reach; the ordinary one peaks at 1 to 1.5), read over a thirtieth of a second.
+ 2. In the ready's first frame both hands are on the weapon: the off hand within 2 cm of its grip on everybody.
+ 3. C1 closes at least as many cells as it opens over the four states, and none opens on more than 2 people.
+ 4. All other measures: at most 3 cells open in all.
+ 5. The pictures, looked at before any count: the weapon comes up as a person takes it up; it does not go through the body, a thigh or the face, no elbow flips, the off hand meets it and does not chase it.
+All hold: U goes into the next batch. One fails: it is out in this form. Read once. Reader: read_takeup1.py.
