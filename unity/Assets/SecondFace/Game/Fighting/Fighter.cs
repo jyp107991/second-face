@@ -2590,7 +2590,7 @@ namespace SecondFace.Game.Fighting
         /// <summary>(feet pick 25) With it, the feet going when and in the order they go anyway. TEMP switch.</summary>
         public static bool PickOrder;
         /// <summary>(D, feet pick 25, 2026-12-27: docs/qa/picks/feet25.txt) Down in a crouch a woman folds no deeper than the woman recorded did. The game lays a foot flat on its ground, its ankle a little higher than the
-        /// take's, and left the hips where the take has them: the knee folded up to 2 degrees past the recorded one, over what a real knee does on seven of the 25 women. The hips give instead. TEMP switch.</summary>
+        /// take's, and left the hips where the take has them: the knee folded up to 2 degrees past the recorded one, over what a real knee does on six of the 25 women. The hips give instead. TEMP switch.</summary>
         public static bool PickFolds;
         private float _fold;
         /// <summary>(TEMP) How far the hips stand over the take's for it, m.</summary>

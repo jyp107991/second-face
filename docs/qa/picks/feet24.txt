@@ -30,7 +30,7 @@ RULE 6 HOLDS.
 THE COUNTS, read once 21:36Z 2026-12-27, all five parts whole (52169411861, 52169617399, 52169818583, 52170017232, 52170216423): 12,025 cells an arm on the 25 women, failing 101 -> 118.
  1. F3w in cover 2 -> 0, the middle woman 21.2 to 21.7 cm wide in EM, 22.3 to 22.4 in EMLZU: HOLDS.
  2. The extra step on 49 of 100 ways into cover -> 0; a foot up at the bottom 0 -> 0: HOLDS.
- 3. Feet and knees: 6 closed, 31 opened: Kb 6 with the blade, 6 bare, 4 with the club, 4 with the pistol, 4 with the long gun (seven women, 148.0 to 148.7 where 148 is the limit); F4 5 with the club and 2 with the pistol: FAILS.
+ 3. Feet and knees: 6 closed, 31 opened: Kb 6 with the blade, 6 bare, 4 with the club, 4 with the pistol, 4 with the long gun (six women, 148.0 to 148.7 where 148 is the limit); F4 5 with the club and 2 with the pistol: FAILS.
  4. Others: 1 opened (Female_Adult_02 cover_up:melee C1 0.53 cm), 8 closed: HOLDS.
  5. One push up: EMLZU's longest stop 0.00 s in 125 of 125 (EM stops in all 125): HOLDS.
 RULE 3 FAILS: EMLZU IS OUT IN THIS FORM.
