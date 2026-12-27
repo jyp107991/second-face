@@ -943,6 +943,73 @@ namespace SecondFace.Tests
             new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol") }.Select(w =>
                 ("cover_" + w.Item2, who, w.Item1, 5.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => DownAndUp(v, 3f))))).ToArray()));
 
+        // ---------------------------------------------------------------- TEMP feet pick 20 (docs/qa/picks/feet20.txt; never to land)
+        // the women's way up out of cover from the crouch they hold (rise_f2_built in CombatMotion's table on this tree; the fight's set is built with it before play), beside today's (its states named _old), both over feet pick 19's EML; every frame of the ways into and out of cover
+        // written down, the hips' height too
+        public sealed class RisePickSetup : IPrebuildSetup
+        {
+            public void Setup()
+            {
+#if UNITY_EDITOR
+                if (!EditorApplication.ExecuteMenuItem("Second Face/TEMP rise pick")) Debug.LogError("TEMP feet pick 20: the menu step did not run");
+#endif
+            }
+        }
+        private static void UpArm(string arm) { LiesArm(arm.TrimEnd('U')); CombatMotion.PickOldRise = !arm.EndsWith("U"); }
+        private static void Built()
+        {
+            var f = Path.Combine(Path.GetDirectoryName(Application.dataPath), "test-results/rise_pick_build.txt"); Assert.That(File.Exists(f) ? File.ReadAllText(f) : "no report", Does.StartWith("OK"), "TEMP feet pick 20: the build before play");
+        }
+        private static IEnumerator FeetTwenty(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(Female).OrderBy(s => s).Skip((part - 1) * 9).Take(9).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv); float Yaw(Transform t, Transform f) { if (t == null) return 0f; var d = t.position - f.position; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+            const string pick = "feet20"; Built(); var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,lx,lz,rx,rz,root_yaw,pelvis_yaw,hip_x,hip_y,hip_z,how_l,stood_l,to_lx,to_lz,how_r,stood_r,to_rx,to_rz,head_l,head_r" };
+            foreach (var arm in new[] { "EML", "EMLU" })
+            {
+                var measured = new int[1]; var failed = new List<string>(); UpArm(arm); FightAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform L, Transform R, Transform Hips, MotionProbe Probe, Transform Tl, Transform Tr)>();
+                every.Do = () =>
+                {
+                    if (_throwViews == null) return;
+                    foreach (var v in _throwViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (a.GetBoneTransform(HumanBodyBones.LeftFoot), a.GetBoneTransform(HumanBodyBones.RightFoot), a.GetBoneTransform(HumanBodyBones.Hips), v.Body.GetComponentInChildren<MotionProbe>(), a.GetBoneTransform(HumanBodyBones.LeftToes), a.GetBoneTransform(HumanBodyBones.RightToes));
+                        }
+                        if (b.Probe == null || !(b.Probe.State ?? "").StartsWith("combat:cover")) continue;
+                        Vector3 l = b.L.position, r = b.R.position, h = b.Hips.position, root = v.Body.forward, p = b.Probe.PelvisFront(); var fl = v.Fighter.FootNow(true); var fr = v.Fighter.FootNow(false);
+                        lines.Add(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), b.Probe.State ?? "-", v.Fighter.Current, F(l.x), F(l.z), F(r.x), F(r.z), F(Mathf.Atan2(root.x, root.z) * Mathf.Rad2Deg), F(Mathf.Atan2(p.x, p.z) * Mathf.Rad2Deg),
+                            F(h.x), F(h.y - v.Body.position.y), F(h.z), fl.How.ToString(inv), F(fl.Stood), F(fl.To.x), F(fl.To.z), fr.How.ToString(inv), F(fr.Stood), F(fr.To.x), F(fr.To.z), F(Yaw(b.Tl, b.L)), F(Yaw(b.Tr, b.R))));
+                    }
+                };
+                var inner = Fixed(on.Gate(ids, $"motion_gate_{pick}_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { LiesArm("A"); CombatMotion.PickOldRise = false; FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
+                Debug.Log($"TEMP feet pick 20: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 20: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetTwenty1() => FeetTwenty(this, 1);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetTwenty2() => FeetTwenty(this, 2);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetTwenty3() => FeetTwenty(this, 3);
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(RisePickSetup))]
+        public IEnumerator FeetTwentySeen() => Fixed(Seen("feet20", new[] { "EML", "EMLU" }.Select(m => (m, (System.Action)(() => { Built(); UpArm(m); }))).ToArray(),
+            new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ("w_carbine556", "rifle") }.Select(w =>
+                ("cover_" + w.Item2, who, w.Item1, 5.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => DownAndUp(v, 3f))))).ToArray()));
+
         // ---------------------------------------------------------------- TEMP way pick 3 (docs/qa/picks/way3.txt; never to land)
         // the whole gate, every state, in the verdict's own tens and order, a ten a part: A as the arms' rule is, WM with last frame's turn worth as much less as the arm has moved since
         private static void WayArm(string arm) => ArmClearance.PickWay = arm == "WM" ? 3 : arm == "W" ? 2 : 0;
