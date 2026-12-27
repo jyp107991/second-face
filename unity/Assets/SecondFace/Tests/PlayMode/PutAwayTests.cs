@@ -87,12 +87,19 @@ namespace SecondFace.Tests
             while (Now - t0 < 900f && walk.Combat.Active)
             {
                 walk.Game.Pc.Sheet.Hp = Mathf.Min(1, walk.Game.Pc.Sheet.Hp);   // (one more blow is the last)
-                // (nor can the town win it for them: on some dice its people had the raiders giving up before anyone struck the player)
+                // (nor can the town win it for them: on some dice its people had the raiders giving up before anyone struck the player; on others one volley felled a raider from their full
+                // health and the rest lost heart and ran, so they stand more than a volley and keep their heart)
                 foreach (var u in walk.Combat.Battle.Units)
-                    if (u.C.Sheet != walk.Game.Pc.Sheet && u.Alive) u.C.Sheet.Hp = u.Hostile ? SecondFace.Core.Stats.Sheet.Derived(u.C.Sheet).MaxHp : Mathf.Min(1, u.C.Sheet.Hp);
+                {
+                    if (u.C.Sheet == walk.Game.Pc.Sheet || !u.Alive) continue;
+                    if (u.Hostile) { u.C.Sheet.Hp = 10 * SecondFace.Core.Stats.Sheet.Derived(u.C.Sheet).MaxHp; u.C.Morale = 100; }
+                    else u.C.Sheet.Hp = Mathf.Min(1, u.C.Sheet.Hp);
+                }
                 if (walk.Combat.PlayersTurn) { var end = boot.UI.Root.Q<Button>("combat-end_turn"); if (end != null && end.enabledInHierarchy) BootTests.Press(end); }
                 yield return null;
             }
+            Assert.That(walk.Combat.Active, Is.False, "the fight came to its end in time");
+            Assert.That(walk.Game.Pc.Sheet.Hp, Is.LessThanOrEqualTo(0), "and the player lost it");
             t0 = Now;
             while (Now - t0 < 30f && !(boot.UI.Top is FellScreen)) yield return null;
             Assert.That(boot.UI.Top, Is.TypeOf<FellScreen>(), "what a lost fight leaves to choose");
