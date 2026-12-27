@@ -225,6 +225,9 @@ namespace SecondFace.Game.Fighting
             public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear;
             public float Head, Head0, HeadClip, HeadDrawn; public bool HaveHead, HeadPinned, HeadStepped, Keep; public float Stood; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
+        /// <summary>TEMP (the trials' records): each foot, 0 free, 1 held, 2 stepping, 3 carried; how long it has stood; where it is held, and where its step goes.</summary>
+        public (int How, float Stood, Vector3 Pin, Vector3 To) FootNow(bool left) { var f = left ? _fl : _fr; return (f.Carry ? 3 : f.Stepping ? 2 : f.Pinned ? 1 : 0, f.Stood, f.Pin, f.Carry ? f.CarryTo : f.To); }
+
         /// <summary>(W, 2026-12-26) The full layer is on its way back to a stance the body will not come to: a play has been let go this frame that the Animator takes
         /// at its next update (<see cref="Flush"/> comes before the feet), or one still waits for the play this is the way back from. A man who slips a blow and
         /// gives up: his hands-up stands where the slip left his feet, but the slip's own way back to the guard begins (0.97 of the clip) in the very frame the
