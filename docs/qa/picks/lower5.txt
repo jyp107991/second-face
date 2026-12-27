@@ -22,3 +22,7 @@ And two for what is new in it:
  7. Everything else: E's whole gate against K's own (lower pick 4's parts, the same tree but for the memory): C1 closes at least as many cells as it opens, no more than 2 people open in one state, no more than 5 cells of all the other measures open.
     (Ar is in both runs and must fail the same cells in both; if it does not, the two cannot be set against each other: rule 7 is not read, and K's whole gate is measured again beside E's.)
 All seven hold: E goes into batch 6, with way pick 7's WM if that holds too. One fails: out in this form. No line is changed after its result is known. Reader: read_lower5.py.
+
+RULE 5, JUDGED 15:59Z 2026-12-27 on the pictures of run 52132088531 (LowerSeen: two women, four men, a picture every tenth of a second in A and E; pictures 19 to 45 of 51, the arms enlarged from 19 to 32), before any count of any part was read. HOLDS.
+ The gun leaves the shoulder, the body turns out of the aim with it and it settles in the ready in one go; from there on it stands still. In A it points down beside the knee for a second and comes up again with a jump; that is gone on all six.
+ Both hands are on the gun in every picture. The trigger elbow comes in to the side along one path, no picture out of line, and lies on the vest or jacket, not in it, as far as this camera shows; the man of K's three frames (Male_Adult_07) like the rest.
