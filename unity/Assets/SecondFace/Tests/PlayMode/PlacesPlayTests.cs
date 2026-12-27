@@ -690,7 +690,8 @@ namespace SecondFace.Tests
         /// <summary>The country between the places, which <see cref="EveryFloorIsSolid"/> never walked (V115): on stretches of every kind of way and the land beside them, how far what a person
         /// walks on (the NavMesh) lies from what a foot finds under it and from the road as it is drawn. The first hour's people at a talk by the road had their hips drawn down by the whole
         /// 15 cm a foot may ask for: a road was walked on where it is drawn and solid only where the land lies, 5 to 18 cm under it (2026-12-27). So what is solid must be what is drawn, to a
-        /// centimetre, and the walk's own unevenness no more than the places' open ground is allowed (<see cref="Most"/>), which the hips take up.</summary>
+        /// centimetre: the road, or the land where a bump of it stands out of the road's edge. The walk's own unevenness is no more than the places' open ground is allowed
+        /// (<see cref="Most"/>), and on ground steeper than one in four no more than the hips take up (15 cm: a mountain's track climbs one in three, V132).</summary>
         [UnityTest, Timeout(7200000), Category("Heavy")]
         public IEnumerator TheOpenCountryIsSolid()
         {
@@ -748,7 +749,7 @@ namespace SecondFace.Tests
                     var go = new GameObject("lent") { layer = Lent }; go.transform.SetPositionAndRotation(laid.transform.position, laid.transform.rotation); go.AddComponent<MeshCollider>().sharedMesh = laid.GetComponent<MeshFilter>().sharedMesh; lent.Add(go);
                 }
                 Physics.SyncTransforms();
-                var by = new Dictionary<string, List<(float Off, float Drawn)>>();
+                var by = new Dictionary<string, List<(float Off, float Drawn, bool Steep)>>();
                 for (var x = -20f; x <= 20f; x += 1f)
                     for (var z = -20f; z <= 20f; z += 1f)
                     {
@@ -759,8 +760,8 @@ namespace SecondFace.Tests
                         var ground = Physics.RaycastAll(from, Vector3.down, 3f, Physics.DefaultRaycastLayers & ~(1 << Lent), QueryTriggerInteraction.Ignore).Where(q => q.collider.TryGetComponent<Terrain>(out _)).Select(q => walk.position.y - q.point.y).DefaultIfEmpty(float.NaN).First();
                         var drawn = Physics.Raycast(from, Vector3.down, out var road, 1.125f, 1 << Lent, QueryTriggerInteraction.Ignore) ? walk.position.y - road.point.y : float.NaN;
                         var floor = float.IsNaN(drawn) ? "land" : Off(way, at.x, at.z) <= way.Width / 2 ? "way" : "edge";
-                        if (!by.TryGetValue(floor, out var l)) by[floor] = l = new List<(float Off, float Drawn)>();
-                        l.Add((solid, drawn));
+                        if (!by.TryGetValue(floor, out var l)) by[floor] = l = new List<(float Off, float Drawn, bool Steep)>();
+                        l.Add((solid, float.IsNaN(drawn) || float.IsNaN(ground) ? drawn : Mathf.Min(drawn, ground), top.normal.y < 0.97f));   // (what is seen: the higher of the two)
                         each.Add(FormattableString.Invariant($"{s},{kind},{floor},{at.x:0.0},{at.z:0.0},{walk.position.y:0.000},{solid * 100:0.0},{(float.IsNaN(solid) ? "" : hit.collider.name)},{ground * 100:0.0},{drawn * 100:0.0}"));
                     }
                 foreach (var go in lent) UnityEngine.Object.Destroy(go);
@@ -768,7 +769,7 @@ namespace SecondFace.Tests
                 {
                     var off = l.Where(q => !float.IsNaN(q.Off)).Select(q => q.Off).OrderBy(q => q).ToList(); var dr = l.Where(q => !float.IsNaN(q.Drawn)).Select(q => q.Drawn).OrderBy(q => q).ToList();
                     float Mid(List<float> v) => v.Count > 0 ? v[v.Count / 2] * 100f : float.NaN; float Worst(List<float> v) => v.Count > 0 ? (Mathf.Abs(v[0]) > Mathf.Abs(v[^1]) ? v[0] : v[^1]) * 100f : float.NaN;
-                    var most = Most("out none"); var apart = l.Count(q => !float.IsNaN(q.Off) && !float.IsNaN(q.Drawn) && Mathf.Abs(q.Off - q.Drawn) > 0.01f); int none = l.Count - off.Count, bad = off.Count(q => Mathf.Abs(q) > most);
+                    var most = Most("out none"); var apart = l.Count(q => !float.IsNaN(q.Off) && !float.IsNaN(q.Drawn) && Mathf.Abs(q.Off - q.Drawn) > 0.01f); int none = l.Count - off.Count, bad = l.Count(q => !float.IsNaN(q.Off) && Mathf.Abs(q.Off) > (q.Steep ? Mathf.Max(most, 0.15f) : most));
                     rows.Add(FormattableString.Invariant($"{s},{kind},{floor},{l.Count},{none},{bad},{Mid(off):0.0},{Worst(off):0.0},{Mid(dr):0.0},{Worst(dr):0.0},{apart}"));
                     if (none + bad > l.Count / 50) wrong.Add($"spot {s} ({kind}), {floor}: of {l.Count} metres walked {none} have nothing underfoot and {bad} lie off by more than {most * 100:0} cm (the middle {Mid(off):0.0}, the worst {Worst(off):0.0} cm)");
                     if (apart > l.Count / 50) wrong.Add($"spot {s} ({kind}), {floor}: of {l.Count} metres walked {apart} are solid more than 1 cm from where the road is drawn");
