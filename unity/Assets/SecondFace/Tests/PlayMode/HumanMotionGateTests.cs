@@ -816,6 +816,63 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
+        // ---------------------------------------------------------------- TEMP club record 1 (docs/qa/picks/clubcut1.txt; never to land)
+        // the two-handed club's blows as the gate plays them, everybody, every frame of them written down as drawn: the trunk, both arms, how the clearance left the off arm. Nothing is judged by it.
+        private static bool ClubAlone; private static List<AnimatedUnitView> _clubViews;
+        [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        private static readonly HumanBodyBones[] ClubBones = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.LeftShoulder, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm,
+            HumanBodyBones.LeftHand, HumanBodyBones.RightShoulder, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg };
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator ClubCut1()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var everybody = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray(); var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir); var rows = 0; var all = 0;
+            using var log = new StreamWriter(Path.Combine(dir, "clubcut1_frames.csv"));
+            log.WriteLine("person,state,now,frame,t,planes,plane,clear,excess_cm," + string.Join(",", ClubBones.SelectMany(b => new[] { $"{b}_x", $"{b}_y", $"{b}_z", $"{b}_qx", $"{b}_qy", $"{b}_qz", $"{b}_qw" })));
+            for (var at = 0; at < everybody.Length; at += 10)
+            {
+                var ids = everybody.Skip(at).Take(10).ToArray(); var measured = new int[1]; var failed = new List<string>(); ClubAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform[] B, MotionProbe Probe, ArmClearance Arms, Transform Root)>(); var line = new System.Text.StringBuilder();
+                every.Do = () =>
+                {
+                    if (_clubViews == null) return;
+                    foreach (var v in _clubViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (ClubBones.Select(x => a.GetBoneTransform(x)).ToArray(), v.Body.GetComponentInChildren<MotionProbe>(), a.GetComponent<ArmClearance>(), a.transform);
+                        }
+                        if (b.Probe == null || !(b.Probe.State ?? "").StartsWith("combat:strike2")) continue;
+                        var h = b.Arms != null ? b.Arms.HeldOut : null; var toRoot = Quaternion.Inverse(b.Root.rotation); line.Clear();
+                        line.Append(v.Body.name).Append(',').Append(b.Probe.State).Append(',').Append(v.Fighter.Current).Append(',').Append(Time.frameCount).Append(',').Append(Time.time.ToString("0.0000", inv));
+                        for (var i = 4; i < 8; i++) line.Append(',').Append(h != null ? h[i].ToString("0.00", inv) : "");
+                        foreach (var x in b.B)
+                        {
+                            if (x == null) { line.Append(",,,,,,,"); continue; }
+                            var p = toRoot * (x.position - b.Root.position); var q = toRoot * x.rotation;
+                            line.Append(',').Append(p.x.ToString("0.0000", inv)).Append(',').Append(p.y.ToString("0.0000", inv)).Append(',').Append(p.z.ToString("0.0000", inv))
+                                .Append(',').Append(q.x.ToString("0.0000", inv)).Append(',').Append(q.y.ToString("0.0000", inv)).Append(',').Append(q.z.ToString("0.0000", inv)).Append(',').Append(q.w.ToString("0.0000", inv));
+                        }
+                        log.WriteLine(line.ToString()); rows++;
+                    }
+                };
+                var inner = Fixed(Gate(ids, $"motion_gate_clubcut1_{at / 10}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { ClubAlone = false; _clubViews = null; if (every != null) Object.Destroy(every.gameObject); log.Flush(); }
+                all += measured[0]; Debug.Log($"TEMP club record 1: {ids.Length} people from {at}, {measured[0]} measures, {failed.Count} past their limits, {rows} rows");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP club record 1: nothing was measured"); Assert.That(rows, Is.GreaterThan(5000));
+#else
+            yield break;
+#endif
+        }
+
         /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
         /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
@@ -918,6 +975,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (ClubAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP club record 1
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1443,10 +1501,11 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !ClubAlone || w.Item2 == "club2"))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                if (ClubAlone) _clubViews = views;   // TEMP club record 1
                 yield return Wait(1.2f);
                 yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", 3f, null);
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);
@@ -1529,7 +1588,7 @@ namespace SecondFace.Tests
                 yield return Wait(0.5f);
             }
             // (batch 3) after everything the gate played before, so that nothing it judged is moved: cover and the throw with every other weapon
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !ClubAlone || w.Item2 == "club2"))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
