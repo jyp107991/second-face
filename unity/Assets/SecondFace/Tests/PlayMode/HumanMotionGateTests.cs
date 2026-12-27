@@ -1182,6 +1182,51 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
+        // ---------------------------------------------------------------- TEMP club pick 9's record (docs/qa/picks/club9.txt; never to land)
+        // the two-handed club held still, the hold slid 10 cm one way in five seconds on all 79, and what the arms' clearance says of both arms on every frame: standing, and crouched in cover
+        private static bool ClubStands, ClubLow;
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubStandRecord1() => ClubStand(false, ("O", new Vector3(-1f, 0f, 0f)), ("U", Vector3.up), ("D", Vector3.down));
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubStandRecord2() => ClubStand(true, ("O", new Vector3(-1f, 0f, 0f)), ("U", Vector3.up), ("F", Vector3.forward));
+        private IEnumerator ClubStand(bool low, params (string Name, Vector3 Way)[] ways)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var lines = new List<string> { "way,person,t,now,moved_cm,planesR,planeR,clearR,excessR,planesL,planeL,clearL,excessL,off_cm" }; var seen = new HashSet<string>();
+            foreach (var (name, way) in ways)
+                for (var k = 0; k * 10 < ids.Length; k++)
+                {
+                    var these = ids.Skip(k * 10).Take(10).ToArray(); var began = -1f; var failed = new List<string>(); var at = 0f;
+                    LowerArm(RifleBase); FightAlone = ReadyAlone = ClubStands = true; ClubLow = low; Fighter.SweepClub = Vector3.zero;
+                    var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                    every.Do = () =>
+                    {
+                        if (_rifleViews == null || _rifleViews.Count < these.Length) return;
+                        if (began < 0f) began = Time.time;
+                        var t = Time.time - began; var was = at; at = Mathf.Clamp01((t - (low ? 3.5f : 1.5f)) / 5f) * 0.1f; Fighter.SweepClub = way * at;   // (what is written below is of the frame before this setting)
+                        foreach (var v in _rifleViews)
+                        {
+                            if (v == null || v.Body == null || v.Fighter == null || v.Fighter.Weapon == null) continue;
+                            var c = v.Body.GetComponentInChildren<ArmClearance>(); if (c == null || Time.frameCount - c.HeldSolvedFrame > 1) continue;
+                            var o = c.HeldOut; seen.Add(name + v.Body.name);
+                            lines.Add(string.Join(",", name, v.Body.name, F(t), v.Fighter.Current, F(was * 100f), F(o[0]), F(o[1]), F(o[2]), F(o[3]), F(o[4]), F(o[5]), F(o[6]), F(o[7]), F(v.Fighter.OffError * 100f)));
+                        }
+                    };
+                    var inner = Fixed(Gate(these, $"motion_gate_club9r_{k}_{name}", captures: false, failures: failed, assert: false));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { FightAlone = ReadyAlone = ClubStands = ClubLow = false; Fighter.SweepClub = Vector3.zero; LowerArm("A"); _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                    File.WriteAllLines(Path.Combine(dir, $"club9_record_{(low ? "low" : "up")}.csv"), lines);
+                    Debug.Log($"TEMP club pick 9's record: way {name}, ten {k}: {lines.Count - 1} lines so far");
+                }
+            Assert.That(seen.Count, Is.EqualTo(ways.Length * ids.Length), "everybody read every way");
+#else
+            yield break;
+#endif
+        }
+
         // ---------------------------------------------------------------- TEMP rifle pick 22's record (docs/qa/picks/rifle22.txt; never to land)
         // the long gun's ready alone, the gun slid from where the hold has it to 10 cm out ahead in five seconds on all 79, and what the arms' clearance says on every frame: S as the ready is, ST turned onto its actor
         private static bool ReadyAlone;
@@ -1882,12 +1927,13 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !RifleAlone || w.Item2 == "rifle"))
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => (!RifleAlone || w.Item2 == "rifle") && (!ClubStands || w.Item2 == "club2")))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
-                if (FightAlone) _throwViews = views; if (RifleAlone) _rifleViews = views;   // TEMP lower pick 2
+                if (FightAlone) _throwViews = views; if (RifleAlone || ClubStands) _rifleViews = views;   // TEMP lower pick 2
                 yield return Wait(1.2f);
+                if (ClubStands && ClubLow) { foreach (var v in views) v?.OnStance("crouch"); yield return Wait(2f); }   // TEMP club pick 9's record
                 yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", ReadyAlone ? 7f : 3f, null);
                 if (ReadyAlone) { foreach (var v in views) v?.OnEnd(); yield return Wait(0.5f); yield break; }   // TEMP rifle pick 22's record
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);

@@ -1,0 +1,9 @@
+CLUB PICK 9'S RECORD: WHICH WAY OUT THE TWO-HANDED CLUB'S HOLD HAS, FOR EACH BODY. Written 21:12Z 2026-12-27, before the run. No form yet and no rule.
+
+Club pick 7 took the off shoulder's form out for good and club pick 8 the elbow's; both left the hold where it is. Over batch 6's lowering and calming 43 contact cells of the club lie in its holds, none of them the elbow's plane (new_states.md): the off upper arm in the vest of five women in the ready
+and after a throw, in the vest's front of women and of men coming up from cover, against the thighs in cover. A long gun that touches goes out ahead of the body until the arm is clear (rifle pick 22); the club has nothing of the kind.
+A person in a thick vest does the same: they hold the thing a little elsewhere. Where, is to be read off a record and not guessed.
+ClubStandRecord1 (standing) and 2 (crouched in cover): all 79, the club held still, the hold slid 10 cm one way in five seconds: O toward the off side, U up; standing also D down (ahead there is no room: the arms are at 0.95 of their reach), crouched also F ahead.
+On every frame club9_record_up.csv and club9_record_low.csv have, for the main arm (R) and the off arm (L), the planes tried, the plane taken, whether it stood clear and how far past the clearance's margin it still was.
+To be read from it: for each body and way the least distance at which both arms stand clear, or the least depth there is; which bodies clear today no longer are; whether one way serves standing and crouched alike.
+What the reading cannot tell: about 1 in 100 of these depths is false (6 cm on an arm that does not move; deep1.txt); a body's reading counts as clear only where it stays so for a quarter of a second.

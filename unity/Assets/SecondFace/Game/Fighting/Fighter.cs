@@ -3004,6 +3004,7 @@ namespace SecondFace.Game.Fighting
                 && _clear.HeldOut[2] < 0.5f && _clear.HeldOut[3] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
             if (SweepStandOff >= 0f && low == 0) _standOff[low] = SweepStandOff;
             if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
+            if (SweepClub != Vector3.zero && Held.Arms == Arms.Club2) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X + SweepClub.x / _right.Reach, hold.Grip.Y + SweepClub.y / _right.Reach, hold.Grip.Z + SweepClub.z / _right.Reach));
             // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
             // seen to below)
             if (low == 0 && _takeStay > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
@@ -3068,6 +3069,8 @@ namespace SecondFace.Game.Fighting
         public static bool PickStandOff;
         /// <summary>(rifle pick 22's record: docs/qa/picks/rifle22.txt) The gun held this far out (m) on everybody; under 0: as the game has it. TEMP switch.</summary>
         public static float SweepStandOff = -1f;
+        /// <summary>(club pick 9's record: docs/qa/picks/club9.txt) The two-handed club's hold moved by this much in the shoulders' frame (m: +x the main side, y up, z ahead) on everybody. TEMP switch.</summary>
+        public static Vector3 SweepClub;
         /// <summary>(rifle pick 22, 2026-12-27: docs/qa/picks/rifle22.txt) The distance is the ready's own: learned the first time the body comes into it, and after that only
         /// while it stands whole in it; the gun slows as the arm comes clear. TEMP switch.</summary>
         public static bool PickLearn;
