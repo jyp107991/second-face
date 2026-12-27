@@ -19,3 +19,9 @@ Reader: docs/qa/picks/read_cape7.py <folder with the two parts>.
 
 RULE 4, THE PICTURES: JUDGED 17:10Z 2026-12-27, before CapeEase1 or CapeEase2 was opened (run 52136957849, CapeSeen: the eight who wear a cape, four sides, A beside G). HOLDS.
  Every arm hangs as it did; on Construction_Male_05 and Female_Adult_02, cut out large, the sleeve lies a few millimetres further from the trunk and nothing else can be told apart. No cape stands off a shoulder, none tears.
+
+READ 20:25Z 2026-12-27, once (runs 52137168970 and 52137379335; all 79, 33,692 cells an arm; 3 fail in A, 2 in G).
+ 1. HOLDS: Construction_Male_05 1.03 -> 0.20 cm and Female_Adult_02 0.77 -> 0.42 cm.
+ 2. FAILS: one everyday cell opens, Female_Adult_07's idle1 C1: 0.54 cm where 0.5 may be (0.05 today). In today's game the same point of her cape is 0.54 cm deep too, in one reading of 51; with the smaller give it is so in several.
+ 3. HOLDS: the furthest arm out is 1.38 degrees (Female_Adult_02), 2.5 may be.
+G IS OUT. No other number is tried, as written above. The two contacts stay as they are (everyday, listed in docs/qa/new_states.md).
