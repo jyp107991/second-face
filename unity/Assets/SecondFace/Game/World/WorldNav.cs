@@ -62,6 +62,7 @@ namespace SecondFace.Game.World
         private NavMeshDataInstance _instance;
         private AsyncOperation _build;
         private Bounds _pending;
+        private System.Collections.Generic.List<Mesh> _cut = new(), _cutBefore = new();
 
         private void OnEnable()
         {
@@ -158,6 +159,10 @@ namespace SecondFace.Game.World
             Far = Reach();
             var local = new Bounds(_pending.center - _data.position, _pending.size);
             var sources = PlaceNav.Collect(_pending);
+            // (the meshes made for a build stay until two later: the engine may still be reading the last one's)
+            foreach (var m in _cutBefore) if (m != null) Destroy(m);
+            (_cutBefore, _cut) = (_cut, _cutBefore); _cut.Clear();
+            HoledGround.AddTo(sources, _pending, _cut);
             DeepWater.AddTo(sources, _pending);
             _build = NavMeshBuilder.UpdateNavMeshDataAsync(_data, settings, sources, local);
         }
