@@ -955,8 +955,10 @@ namespace SecondFace.Game.People
             // Clothes worn against the body give nothing: a vest and a jacket's sleeve gave 0.5 to 1 cm together, which was no fault while the gate
             // read skin on skin; since the owner's answer of 2026-12-21 clothes count as body, and what is drawn is the sleeve standing in the vest
             // (189 everyday cells of 30 people, 2026-12-27). Loose cloth gives as it did (docs/qa/picks/cloth6.txt).
-            return _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? g : Mathf.Min(g, 0f);
+            return Mathf.Min(g, _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? PickLoose : 0f);
         }
+        /// <summary>TEMP cape pick 7 (docs/qa/picks/cape7.txt; never to land): the most a loose cape may be pressed in by an arm at rest (m).</summary>
+        public static float PickLoose = float.MaxValue;
         /// <summary>At rest, how far the upper arm above its third by the elbow may press into the chest's side before it is turned out (m).</summary>
         public float UpperGive = 0.025f;
         private int _needFirst = -1;

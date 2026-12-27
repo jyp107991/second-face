@@ -1,0 +1,18 @@
+CAPE PICK 7: AN ARM AT REST PRESSES A LOOSE CAPE IN BY 4 MM AT MOST. Written 15:42Z 2026-12-27, before any run of it.
+
+What it is for: two of the everyday contacts left (idle1, C1): Construction_Male_05's upper arm 1.03 cm and Female_Adult_02's 0.77 cm in their shoulder capes, where 0.5 may be.
+The cause: worn clothes give nothing to an arm at rest; a loose cape gives half of its thickness (cloth pick 6), 9.5 mm of 19, and the arm lies in it by just that. The gate reads what is drawn.
+Why it was left: with nothing given at all one woman's arm (Female_Adult_02) hung further out by 2.61 degrees, where 2.5 may be (cloth pick 1). With 4 mm given she should come to about 1.5.
+The other contacts at ease: Construction_Male_06's three are closed by the tool rig (tools pick 1, in batch 6); Male_Adult_03's 0.56 cm in his belt is not this and stays.
+
+A   today (the rehearsal of batch 6, fa002ff6: what its people are if every open trial of it holds; the everyday states are touched by WM alone of those).
+G   the give of loose cloth at rest is at most 4 mm. 4 because the gate's line is 5 and what is drawn can lie a little deeper than the give (the man's 10.3 mm where 9.5 are given). No other value is tried.
+Both in one launch, the everyday states alone, all 79 in the gate's own places (CapeEase1, CapeEase2); pictures of everybody of the 79 who wears a cape, four sides, both ways (CapeSeen).
+
+RULES (G against A):
+ 1. Both contacts named above close.
+ 2. No everyday cell opens, of any measure, on anybody.
+ 3. Nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle, in either idle).
+ 4. The pictures, judged before any count: the arms hang, no cape is held off the shoulder like a wing, nothing tears.
+All four: G goes into the batch after batch 6 (if WM is out of batch 6 it is measured again over what is there). One fails: it is out, and no other number of it is tried. Read once.
+Reader: docs/qa/picks/read_cape7.py <folder with the two parts>.
