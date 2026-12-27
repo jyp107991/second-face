@@ -74,14 +74,22 @@ strike:melee_block closed on all 54 by the limits the measure batch brings, 1 ce
 Read on 2026-12-26 and in: **D for the men, a standing foot keeps its heading going down into a crouch and coming up out of one** (`Fighter.Feet`; docs/qa/picks/feet11.txt: held on all 54 men, 11 F4 cells closed of
 11, none of the feet's or knees' opened, 2 others; out on the women). Its line here: of the men's F4 cells failing in `cover` and `crouch:rifle` in batch 3's verdict at least 3 in 4 close.
 
+Written on 2026-12-27, before any of it was measured on the gate: **U, what is worn hides what lies under it** (`RbLayerSet.Cover`, `RocketboxLayers`, Cloth.shader; wip/under, V94). A garment is a copy of the body
+pushed out, and the shirt under it came through where the two bent differently. The body's points under a garment are not drawn now, garments whose edges meet are cut on one line, and the points of one place go out
+together (they split at hard edges). By the offline count over the 79 people, two outfits, four sides: body cloth through garments 6,798 to 3,703 cm2, gaps between garments 13,833 to 3,043 cm2, no hole.
+ - It joins if `LayersHideTests.WhatIsWornHidesWhatIsUnderIt` passes (points opened and holes together no more than one in fifty of those cured) and its pictures, looked at, show nothing worse than before.
+ - Its line in the verdict: the everyday states fail in no more cells than in batch 3's verdict (189), and no G1, G2 or A4 cell opens on anybody in any state. The garments' surfaces moved, so single contacts
+   may close and open; the everyday runs on its own tree (AtEase1, AtEase2 on wip/under, the base of cloth pick 6) say which before the verdict is begun.
+ - The import's mend that came with it (V95: a body's first slim file reaches its import whatever Library the editor starts from) goes into this batch either way.
+
 Out on trial, each by rules written before its runs, to join when it holds (docs/qa/picks/ on the branch named):
 | pick | what | cells it is for | branch |
 |---|---|---|---|
-| feet 14 and 15 | the women's way down entered when both feet have turned, the hips as high as the knees need (closed 63 of 63 in pick 11); and the standing foot's heading kept from the crossfade's first frame; and a way up that starts from the crouch she holds (feet pick 15: today's shoots her hips up 25 cm in a fifth of a second). Pick 15 is out by its rule 4 (7 contacts opened, 5 allowed); pick 16, the last of it: contacts read on every frame, on this batch's own women | cover, cover_up, crouch:rifle F4, the women | wip/pick-feet15, docs/qa/picks/feet16.txt |
+| feet 14 to 16 | OUT, all of them (pick 16, the last, failed its rules 1, 3 and 4 on 2026-12-27). What is left in cover and coming up from it are two to seven frames as a foot lands or lifts, listed again once the measure batch leaves a step's edges out | cover, cover_up, crouch:rifle F4, the women | none |
 | feet 13, O | the first foot out of a throw lands wide (pick 12 closed all 50 cells and missed its rule 2 on three women's high heels; read once more, by the same rules, on this batch's flat shoes) | after_throw F3w, the women | this one, once its people are built |
 | way 3, WM | W (picks 1 and 2) is OUT: 6 cells of other measures opened, 5 may. WM: last frame's turn counts for as much as the arm has stayed where it was | V75 (a hand that jumps up to 40 cm), and C1 where the arms are free | wip/pick-way3; tried on this batch's own people |
 | get-up 5 | a body gets up over the ground, trunk and all, its arms going with the trunk, lifted over the ground before the arm rule takes them out of the body (picks 2 to 4 are out: lifted after it alone, they went back in) | rise C1, V85 | wip/pick-getup4, docs/qa/picks/getup5.txt |
-| elbow 1, K | OUT by its rule 2 (5 opened for 14 closed on 20 people); a second form may follow with rules of its own | C1 with the two-handed club (the women) and the rifle's sleeves | wip/pick-elbow1 |
+| elbow 2, KB | K (pick 1) is OUT by its rule 2 (5 opened for 14 closed on 20 people). KB: a held elbow's plane is kept from frame to frame and swings no faster than a real one, an aim's left as it was; its pictures hold | C1 with the two-handed club (the women) and the rifle's sleeves | wip/pick-elbow1, docs/qa/picks/elbow2.txt |
 
 **The order of the batches, set on 2026-12-26: batch 3, then this one, then the measure batch of the three limits (`wip/measure-steps`).** The waiver F2 combat:throw (three women's heels in a throw, since main's verdict of
 2026-12-26T09:22Z) falls due at the second verdict after it. Batch 3's is the first; this batch's flat shoes are what mends it, so this batch's has to be the second. With the measure batch between them that one would be blocked by it.
