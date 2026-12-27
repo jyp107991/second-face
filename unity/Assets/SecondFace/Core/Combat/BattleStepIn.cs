@@ -49,6 +49,8 @@ namespace SecondFace.Core.Combat
             ["bat/2"] = (1.36, 1.24), ["crowbar/2"] = (1.13, 1.00),
             // (a man's captured one-two steps in: its cross, the one hit, is 1.26 m ahead at the beat; read off the clip laid over the game's own arcs, 2026-12-27)
             ["fists"] = (1.26, 0.59),
+            // (a hold, a disarm: the hands take hold where they reach on their own, no punch thrown)
+            ["grip"] = (0.76, 0.59),
         };
 
         /// <summary>Every step taken or asked for by a blow, in order (tests, the log).</summary>
@@ -58,7 +60,7 @@ namespace SecondFace.Core.Combat
         {
             var (_, inst) = CombatRules.WeaponOf(u.C);
             var held = CombatMotion.For(inst != null && Inventory.Items.Has(inst.Def) ? Inventory.Items.Def(inst.Def) : null, u.C.Id);
-            var key = hands ? "fists" : held.Arms == Arms.Club2 ? held.Model + "/2" : held.Arms == Arms.Melee ? held.Model : "fists";
+            var key = hands ? "grip" : held.Arms == Arms.Club2 ? held.Model + "/2" : held.Arms == Arms.Melee ? held.Model : "fists";
             var r = BlowReach.TryGetValue(key ?? "fists", out var known) ? known : BlowReach["fists"];
             return u.Female ? r.Woman : r.Man;
         }
