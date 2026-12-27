@@ -127,6 +127,8 @@ namespace SecondFace.Game.Play
         /// a trigger that waited on the same word fired just then, closed the page that had this moment opened and began it again, with its
         /// first page counted as read; a way out underfoot could be taken by one who was to be somewhere else.)</summary>
         private int _coming;
+        /// <summary>What was just said has asked for another conversation, which opens with the next frame.</summary>
+        public bool Coming => _coming > 0;
         /// <summary>The closing pages' pictures (null until the first is asked for).</summary>
         public ClosingPages Closing { get; private set; }
         /// <summary>The story's closing pages are being read: the walk is laid by, and the clock and the game's own moment with it.</summary>

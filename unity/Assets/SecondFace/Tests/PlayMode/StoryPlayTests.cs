@@ -1068,7 +1068,8 @@ namespace SecondFace.Tests
             if (!road)
             {
                 _heard.Add(heard);
-                if (_ahead.Find(a => a.Tree == tree) is { } meant) { lines.AddRange(meant.Said); _ahead.Remove(meant); _onward++; }
+                // (the ending is read to its last page: the plan skips from the second or third)
+                if (_ahead.Find(a => a.Tree == tree) is { } meant) { if (tree != Epilogue.Tree) lines.AddRange(meant.Said); _ahead.Remove(meant); _onward++; }
                 // (it comes sooner than the story has it, met on the way: with the answers it is to be given then)
                 else if (Later(tree) is { } later) lines.AddRange(later.Said);
             }

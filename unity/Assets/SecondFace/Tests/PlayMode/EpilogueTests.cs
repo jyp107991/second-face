@@ -250,6 +250,28 @@ namespace SecondFace.Tests
             Assert.That(boot.Stage.Clock.Minutes, Is.EqualTo(minutes).Within(3.0), "at the hour they had");
         }
 
+        /// <summary>A frame that stands still just as a page is turned (a phone called away, a slow load) loses none of them.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator AHitchAsAPageIsTurnedLosesNoPage()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var w = boot.Walkabout; var g = w.Game; var pages = Registry.Dialogues[Epilogue.Tree];
+            g.SetFlag(Epilogue.Ended, "plan");
+            Assert.That(w.OpenTree(Epilogue.Tree, "Afterwards"), Is.Not.Null);
+            for (var n = 1; n <= 3; n++)
+            {
+                yield return Up(boot, $"page {n}");
+                var page = w.Conversation;
+                Choose(w, o => !o.Text.Contains("Skip"));
+                var due = Epilogue.SlideOf(pages.Nodes[Epilogue.Next(pages, g)]).Slide;
+                System.Threading.Thread.Sleep(2500);
+                yield return Until(() => w.Conversation != page && Talking(w), 10f);
+                for (var i = 0; i < 3; i++) yield return null;
+                Assert.That(w.Closing.Order.Slide, Is.EqualTo(due), $"after page {n}: the next, and none lost");
+            }
+        }
+
         [UnityTest, Timeout(1800000)]
         public IEnumerator AGameClosedOnAPageGoesOnWithTheNext()
         {

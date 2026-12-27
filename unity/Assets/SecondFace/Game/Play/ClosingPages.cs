@@ -327,7 +327,9 @@ namespace SecondFace.Game.Play
             }
             // nor the pages left lying open at none (a page closed without being turned): the next, or after a few tries the end
             var open = Walkabout.Conversation != null && Walkabout.Conversation.IsOpen;
-            _quiet = open || _over || Making ? 0f : _quiet + Time.unscaledDeltaTime;
+            // (not while the next is on its way, nor by the length of one frame that stood still: opened here as well, the turn itself
+            // then closed it for the one after, and a page was lost unseen; the story's second route, 8 pages of 15, 2026-12-27)
+            _quiet = open || _over || Making || Walkabout.Coming ? 0f : _quiet + Mathf.Min(Time.unscaledDeltaTime, 0.25f);
             if (_quiet < 2f) return;
             _quiet = 0f;
             if (_again++ < 3) Walkabout.OpenTree(Epilogue.Tree, "");
