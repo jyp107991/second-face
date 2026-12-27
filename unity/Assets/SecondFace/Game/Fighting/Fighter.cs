@@ -2837,7 +2837,7 @@ namespace SecondFace.Game.Fighting
             if (_offW > 0f && _pistolW < 0.99f && _weapon != null && _w != null && _left != null)
             {
                 _offReqW = _offW * (1f - _pistolW);
-                if (_holdW > 0.5f && _left.Ready) _offReqPole = OffPole();
+                if (PickBend) _offReqPole = OffBend(); else if (_holdW > 0.5f && _left.Ready) _offReqPole = OffPole();   // TEMP club pick 7
             }
             if (_clear != null)
             {
@@ -2965,8 +2965,39 @@ namespace SecondFace.Game.Fighting
             var palm = Hand.PalmOn(held, CombatMotion.OffGrip(Held.Model));
             // in the ready hold the elbow bends down and out (the stopgap's own arm is straight: its bend says nothing)
             Vector3? pole = null;
-            if (hold > 0.5f && _left.Ready) pole = OffPole();
+            if (PickBend) pole = _offReqPole; else if (hold > 0.5f && _left.Ready) pole = OffPole();   // TEMP club pick 7
             _left.Reach_(centre, palm, w, pole);
+        }
+
+        // ---- TEMP club pick 7 (docs/qa/picks/club7.txt): B, the off elbow glides between the way the move bends it and the ready hold's
+        public static bool PickBend;
+        /// <summary>How far the ready hold of both hands is in (0 to 1; the tests read it).</summary>
+        public float HoldNow => _holdW;
+        private float _bendTurn; private int _bendFrame = -9;
+        /// <summary>The share of the hold in which the hand itself is on its way to or from the weapon's place, the elbow's bend still the move's own; over the rest of it the bend goes round.</summary>
+        private const float BendFrom = 1f / 3f;
+
+        /// <summary>Where the off elbow points while the ready hold comes in or goes (null: as the move bends it): round the line from its shoulder to the grip, from the move's own bend to the
+        /// hold's (<see cref="OffPole"/>), by the hold's share. Until now it was the one below half of the hold and the other above it, and the elbow snapped from one to the other in a
+        /// single frame, at both ends of every blow.</summary>
+        private Vector3? OffBend()
+        {
+            if (!_left.Ready || _holdW <= BendFrom) return null;
+            var want = OffPole();
+            if (_holdW >= 1f) return want;
+            // (the line: to where the grip will be, by the main hand's own target and share of the way there; the weapon is in the hand as the clip has it)
+            var a = _left.Upper.position; var grip = OffPoint();
+            if (_req[0].On && _right.Ready)
+            {
+                var (at, turn) = InMain(); var (pos, rot) = _right.BoneFor(_req[0].Centre, _req[0].Palm);
+                grip = Vector3.Lerp(grip, pos + rot * Vector3.Scale(at, _right.Bone.lossyScale) + rot * turn * (_w.HasOff ? _w.GripOff : Hand.V(CombatMotion.PistolSupportAt)), _req[0].W);
+            }
+            var line = grip - a; var own = _left.Lower.position - a; var ready = want - a;
+            var now = Vector3.SignedAngle(Vector3.ProjectOnPlane(own, line), Vector3.ProjectOnPlane(ready, line), line);
+            // (once on its way it goes on the way it began, though the other way round should become the shorter)
+            _bendTurn = _bendFrame == Time.frameCount - 1 ? _bendTurn + Mathf.DeltaAngle(_bendTurn, now) : now; _bendFrame = Time.frameCount;
+            var share = (_holdW - BendFrom) / (1f - BendFrom);
+            return a + Vector3.Lerp(Quaternion.AngleAxis(_bendTurn * share, line) * own, Quaternion.AngleAxis(-_bendTurn * (1f - share), line) * ready, share);
         }
 
         /// <summary>Where the off elbow points in the ready hold: down and out; while the gun comes down, on its way there from where the aim had it.</summary>
