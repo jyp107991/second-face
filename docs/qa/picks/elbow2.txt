@@ -39,3 +39,8 @@ READ 2026-12-27 04:14Z, all four parts, 79 people, 38,269 cells: failing 678 -> 
  4. holds (above).
  5. not read: its two runs were stopped when rule 1 failed, since nothing they could say changes the outcome.
 KB IS OUT. The line stays where it was written, one cell short or not, and the rifle's half is not taken alone: no rule for that was written before the numbers were known.
+
+WHAT KB LEFT OF THE WOMEN'S CLUB (record, 18 cells on seven women; the limb by the deepest vertex the gate names, its bone the one that vertex hangs on most):
+ the left upper arm, or the sleeve over it, in the side of the chest at 1.05 to 1.28 m: ready 2, after_throw 3, strike2 5, and one of cover_up;
+ the forearm, the hand or the sleeve's end in a thigh or a trouser when low, at 0.36 to 0.46 m: cover 3, cover_up 2; and the forearm or the sleeve's end in a vest at 0.72 to 0.78 m: cover_up 2.
+An elbow turned about the line from shoulder to wrist hardly moves an upper arm that lies along the chest: the cause is where the hold itself puts the arm, not the plane. The cells stay with club pick 4's: a woman's own hold.
