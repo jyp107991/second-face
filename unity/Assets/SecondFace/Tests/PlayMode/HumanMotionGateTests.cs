@@ -1003,6 +1003,58 @@ namespace SecondFace.Tests
 
         // ---------------------------------------------------------------- TEMP club pick 8 (docs/qa/picks/club8.txt; never to land)
         // the club's states, everybody: EM as batch 6 has it; N both elbows on the club go on from the plane they had
+        // TEMP deep record (docs/qa/picks/deep1.txt, 2026-12-27): where an arm's point is read more than 2.5 cm in the body, frame by frame, and by what: the nearest face, the rays or the skin points
+        private static readonly string[][] DeepPeople =
+        {
+            new[] { "Female_Adult_11", "Female_Adult_15", "Female_Adult_13", "Female_Adult_17", "Female_Adult_14", "Male_Adult_05", "Male_Adult_04", "cap_Fire_Male_07n", "Male_Adult_02", "Gardener_Male_01" },
+            new[] { "Business_Female_02", "Medical_Female_03", "Construction_Female_01", "Sports_Female_02", "Female_Adult_01", "rel_MA15s", "Medical_Male_02", "Business_Male_07", "Male_Adult_10", "Construction_Male_03" },
+        };
+        private static IEnumerator DeepRecord(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var lines = new List<string> { "person,frame,t,state,now,arm,point,part,depth_cm,x,y,z,reached,bare_cm,layered_cm,face_in,ray_in" }; var said = new List<string>(); var asked = new SortedDictionary<string, int>(System.StringComparer.Ordinal);
+            var measured = new int[1]; var failed = new List<string>(); KeptArm("EM"); FightAlone = true; var clears = new Dictionary<AnimatedUnitView, (ArmClearance Clear, MotionProbe Probe)>(); var last = new Dictionary<string, int>();
+            var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+            every.Do = () =>
+            {
+                if (_throwViews == null) return;
+                foreach (var v in _throwViews)
+                {
+                    if (v == null || v.Body == null || v.Fighter == null) continue;
+                    if (!clears.TryGetValue(v, out var c)) clears[v] = c = (v.Body.GetComponentInChildren<ArmClearance>(), v.Body.GetComponentInChildren<MotionProbe>());
+                    var state = c.Probe != null ? c.Probe.State : null; var skin = c.Clear != null ? c.Clear.Skin : null;
+                    if (string.IsNullOrEmpty(state) || skin == null || !skin.Ready) continue;
+                    asked[state] = (asked.TryGetValue(state, out var was) ? was : 0) + 1; skin.Pose();
+                    foreach (var first in new[] { BodySkin.Part.UpperArmL, BodySkin.Part.UpperArmR })
+                    {
+                        int from = skin.Begin(first), to = skin.End(first + 2), at = -1; var most = 0.025f;
+                        skin.DepthRange(from, to);
+                        for (var i = from; i < to; i++) if (skin.Got(i, out var d, out _) && d > most) { most = d; at = i; }
+                        if (at < 0) continue;
+                        var p = skin.P[at]; var r = Quaternion.Inverse(v.Body.rotation) * (p - v.Body.position); var reached = skin.DrawnRead(p, out var bare, out var layered, out var face, out var ray);
+                        var side = first == BodySkin.Part.UpperArmL ? "L" : "R";
+                        lines.Add(string.Join(",", v.Body.name, Time.frameCount.ToString(inv), F(Time.time), state, v.Fighter.Current ?? "", side, at.ToString(inv), skin.PartOf(at).ToString(), F(most * 100f), F(r.x), F(r.y), F(r.z),
+                            reached ? "1" : "0", F(bare * 100f), F(layered * 100f), face ? "1" : "0", ray ? "1" : "0"));
+                        var key = v.Body.name + side + at.ToString(inv) + state;
+                        if (last.TryGetValue(key, out var seen) && Time.frameCount - seen < 60) continue;
+                        last[key] = Time.frameCount; said.Add($"{v.Body.name} {side} {Time.time.ToString("0.00", inv)} {state} {v.Fighter.Current}: point {at}, {most * 100f:0.0} cm; {skin.ExplainDepth(p, v.Body.position, v.Body.rotation)}");
+                    }
+                }
+            };
+            var inner = Fixed(on.Gate(DeepPeople[part - 1], $"motion_gate_deep1_{part}", captures: false, failures: failed, assert: false, measured: measured));
+            try { while (inner.MoveNext()) yield return inner.Current; }
+            finally { KeptArm("A"); FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); File.WriteAllLines(Path.Combine(dir, $"deep1_{part}.csv"), lines); File.WriteAllLines(Path.Combine(dir, $"deep1_{part}_why.txt"), said); File.WriteAllLines(Path.Combine(dir, $"deep1_{part}_asked.csv"), asked.Select(k => $"{k.Key},{k.Value.ToString(inv)}")); }
+            Debug.Log($"TEMP deep record: part {part}, {lines.Count - 1} readings over 2.5 cm");
+            Assert.That(asked.Count, Is.GreaterThan(5), "TEMP deep record: too few states were read");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator DeepRecord1() => DeepRecord(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator DeepRecord2() => DeepRecord(this, 2);
         private static void KeptArm(string arm) { LowerArm(arm == "A" ? "A" : "EM"); CombatMotion.PickWomanCrouch = false; Fighter.PickCollar = false; ArmClearance.PickHeldClub = arm == "N"; }
         private static IEnumerator ClubEight(HumanMotionGateTests on, int part)
         {
