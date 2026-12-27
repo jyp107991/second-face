@@ -1,0 +1,7 @@
+RIFLE PICK 22'S RECORD: WHAT THE GUN'S DISTANCE GAINS EACH BODY. Written 20:04Z 2026-12-27, before the run. No form yet and no rule.
+
+Rifle pick 21 (M, MT) is out by one line of seven: two guns go out to the new 10 cm stop and are no clearer for it. The game lets a gun out while no bend of the elbow stands clear; it never asks whether the last centimetre gained anything.
+The form to come: the gun goes out only while going out helps. What "helps" is, and how far to look ahead, is to be read off a record and not guessed.
+RifleStandRecord: all 79, the long gun's ready alone, the gun slid from the hold's own place to 10 cm further out in five seconds, over the lowering and the hands' calming as they are in batch 6; S with the ready as it is, ST with the ready turned onto its actor (T).
+On every frame rifle22_record.csv has the distance, the planes tried, the plane taken, whether it stood clear and how far past the clearance's margin the arm still was (excess_cm, ArmClearance.HeldOut).
+To be read from it: for each body the least distance that stands clear, or, where none does, the least distance within 1 mm of the least excess; how noisy the excess is while the body breathes; how long a stretch without gain can come before a gain.

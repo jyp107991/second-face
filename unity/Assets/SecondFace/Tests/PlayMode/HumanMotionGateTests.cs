@@ -1141,6 +1141,49 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
+        // ---------------------------------------------------------------- TEMP rifle pick 22's record (docs/qa/picks/rifle22.txt; never to land)
+        // the long gun's ready alone, the gun slid from where the hold has it to 10 cm out ahead in five seconds on all 79, and what the arms' clearance says on every frame: S as the ready is, ST turned onto its actor
+        private static bool ReadyAlone;
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator RifleStandRecord()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var lines = new List<string> { "arm,person,t,now,standoff_cm,planes,plane,cleared,excess_cm,off_cm" }; var seen = new HashSet<string>();
+            foreach (var arm in new[] { "S", "ST" })
+                for (var k = 0; k * 10 < ids.Length; k++)
+                {
+                    var these = ids.Skip(k * 10).Take(10).ToArray(); var began = -1f; var failed = new List<string>();
+                    LowerArm(RifleBase); LongGunStance.ReadyTurned = arm == "ST"; FightAlone = RifleAlone = ReadyAlone = true; Fighter.SweepStandOff = 0f;
+                    var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                    every.Do = () =>
+                    {
+                        if (_rifleViews == null || _rifleViews.Count < these.Length) return;
+                        if (began < 0f) began = Time.time;
+                        var t = Time.time - began; Fighter.SweepStandOff = Mathf.Clamp01((t - 1.5f) / 5f) * 0.1f;   // (what is written below is of the frame before this setting, as is the gun's own StandOff)
+                        foreach (var v in _rifleViews)
+                        {
+                            if (v == null || v.Body == null || v.Fighter == null || v.Fighter.Weapon == null) continue;
+                            var c = v.Body.GetComponentInChildren<ArmClearance>(); if (c == null || !c.HeldSolvedR || Time.frameCount - c.HeldSolvedFrame > 1) continue;
+                            var o = c.HeldOut; seen.Add(arm + v.Body.name);
+                            lines.Add(string.Join(",", arm, v.Body.name, F(t), v.Fighter.Current, F(v.Fighter.StandOff * 100f), F(o[0]), F(o[1]), F(o[2]), F(o[3]), F(v.Fighter.OffError * 100f)));
+                        }
+                    };
+                    var inner = Fixed(Gate(these, $"motion_gate_rifle22r_{k}_{arm}", captures: false, failures: failed, assert: false));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { FightAlone = RifleAlone = ReadyAlone = false; Fighter.SweepStandOff = -1f; RifleArm("R"); LowerArm("A"); _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                    File.WriteAllLines(Path.Combine(dir, "rifle22_record.csv"), lines);
+                    Debug.Log($"TEMP rifle pick 22's record: arm {arm}, ten {k}: {lines.Count - 1} lines so far");
+                }
+            Assert.That(seen.Count, Is.EqualTo(2 * ids.Length), "everybody read in both arms");
+#else
+            yield break;
+#endif
+        }
         [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyOne1() => RifleTwentyOne(this, 1);
         [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyOne2() => RifleTwentyOne(this, 2);
         [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyOne3() => RifleTwentyOne(this, 3);
@@ -1795,7 +1838,8 @@ namespace SecondFace.Tests
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
                 if (FightAlone) _throwViews = views; if (RifleAlone) _rifleViews = views;   // TEMP lower pick 2
                 yield return Wait(1.2f);
-                yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", 3f, null);
+                yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", ReadyAlone ? 7f : 3f, null);
+                if (ReadyAlone) { foreach (var v in views) v?.OnEnd(); yield return Wait(0.5f); yield break; }   // TEMP rifle pick 22's record
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);
                 if (arms is "rifle" or "pistol")
                 {

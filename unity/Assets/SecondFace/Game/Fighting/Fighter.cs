@@ -2961,6 +2961,7 @@ namespace SecondFace.Game.Fighting
             var low = crouched || Crouched ? 1 : 0;
             if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
                 && _clear.HeldOut[2] < 0.5f && _clear.HeldOut[3] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
+            if (SweepStandOff >= 0f && low == 0) _standOff[low] = SweepStandOff;
             if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
@@ -3021,6 +3022,8 @@ namespace SecondFace.Game.Fighting
         private Transform _neckBone;   // (ReadyHold: the trunk's lean)
         /// <summary>(rifle pick 21, 2026-12-27: docs/qa/picks/rifle21.txt) How far a long gun may go out ahead of a body in its way. TEMP switch.</summary>
         public static bool PickStandOff;
+        /// <summary>(rifle pick 22's record: docs/qa/picks/rifle22.txt) The gun held this far out (m) on everybody; under 0: as the game has it. TEMP switch.</summary>
+        public static float SweepStandOff = -1f;
         private static float StandOffMost => PickStandOff ? 0.1f : 0.05f;
         private static float StandOffRate => StandOffMost;   // (a second to its most, as before)
         public float StandOff => _standOff[Crouched ? 1 : 0];
