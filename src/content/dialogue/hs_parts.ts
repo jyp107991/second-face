@@ -542,7 +542,7 @@ export const d_hs_baek: DialogueDef = {
   start: [{ if: { flag: 'hs_baek_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A man in the middle of the dry pond with his shirt off and his knuckles taped, and on his right arm, from the elbow down, a company limb in grey composite with a lamp-tag number on it. He sees you look. "No chrome in the Pond. The Pond\'s rule." He holds the arm up. "This one they switch off for me, when I\'m behind with the pay office. Saves me the trouble." He grins with a split lip. "Twenty on yourself, forty-five back if you win."',
+      text: 'A man in the middle of the dry pond with his sleeves shoved up and his knuckles taped, and on his right arm, from the elbow down, a company limb in grey composite with a lamp-tag number on it. He sees you look. "No chrome in the Pond. The Pond\'s rule." He holds the arm up. "This one they switch off for me, when I\'m behind with the pay office. Saves me the trouble." He grins with a split lip. "Twenty on yourself, forty-five back if you win."',
       again: 'Baek, in the middle of the pond.',
       effects: [{ set: 'hs_baek_met' }, { learn: 'hs_arm_numbed' }, { lead: 'l_hs_numbed' }],
       options: [{ id: 'baek.fight', text: '(Fight. 20 Tolls on yourself.)', if: TOLLS(20), effects: [{ take: 'tolls', count: 20 }, { event: 'fight', data: PIT }], exit: true, repeat: true }, { id: 'baek.arm', text: 'They switch your arm off?', next: 'arm' }, bye],
