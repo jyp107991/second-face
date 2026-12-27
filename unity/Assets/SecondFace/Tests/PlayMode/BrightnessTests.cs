@@ -21,6 +21,9 @@ namespace SecondFace.Tests
             var read = new float[4, 2];
             try
             {
+                // (a camera's first frames come before its grading is up: the darkest step, read first, came out as the picture as made, 2026-12-27)
+                Look.Bright(SecondFace.Core.Save.Settings.Brightnesses[0]); cam.backgroundColor = Color.gray;
+                for (var i = 0; i < 40; i++) yield return null;
                 for (var k = 0; k < 4; k++)
                 {
                     Look.Bright(SecondFace.Core.Save.Settings.Brightnesses[k]);

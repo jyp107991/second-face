@@ -555,13 +555,15 @@ namespace SecondFace.Tests
                 var after = PlaceWorks.Walk(Registry.Maps[id], out _, Region(id), _layout, dress.Solids);
                 foreach (var b in PlaceCover.Of(plan, bare, city, country, null, dress.Boxes()))
                 {
-                    boxes++; var worst = 0; (float X, float Z) at = default; var c = (float)Math.Cos(b.Yaw * Math.PI / 180); var n = (float)Math.Sin(b.Yaw * Math.PI / 180);
+                    boxes++; var worst = 0; var deep = 0f; (float X, float Z) at = default; var c = (float)Math.Cos(b.Yaw * Math.PI / 180); var n = (float)Math.Sin(b.Yaw * Math.PI / 180);
                     for (var u = -b.Sx / 2; u <= b.Sx / 2; u += 0.1f) for (var v = -b.Sz / 2; v <= b.Sz / 2; v += 0.1f)
                     {
-                        float x = b.X + u * c + v * n, z = b.Z - u * n + v * c; if (after.Zone(x, z) != 0) { worst++; at = (x, z); }
+                        float x = b.X + u * c + v * n, z = b.Z - u * n + v * c; if (after.Zone(x, z) == 0) continue;
+                        var d = Math.Min(b.Sx / 2 - Math.Abs(u), b.Sz / 2 - Math.Abs(v)); worst++; if (worst == 1 || d > deep) { deep = d; at = (x, z); }
                     }
-                    // (the walk is kept in quarter metres: a corner may reach into a square whose middle is clear)
-                    if (worst > 8) wrong.Add($"{id}: a box {b.Sx:0.00} by {b.Sz:0.00}, {b.Y - b.Sy / 2:0.0}-{b.Y + b.Sy / 2:0.0} m, at {b.X:0.0}, {b.Z:0.0}: {worst} points of it are walked, as {at.X:0.0}, {at.Z:0.0}");
+                    // (the walk is kept in quarter metres: a corner may reach into a square whose middle is clear. Boxes of three sizes (6.4 by 2.24, 2 by 1, 0.4 by 0.4 m) laid
+                    // down in 20,000 ways each leave at most nine points so at their four corners, and none deeper in than a tenth of a metre)
+                    if (worst > 9 || deep > 0.125f) wrong.Add($"{id}: a box {b.Sx:0.00} by {b.Sz:0.00}, {b.Y - b.Sy / 2:0.0}-{b.Y + b.Sy / 2:0.0} m, at {b.X:0.0}, {b.Z:0.0}: {worst} points of it are walked, {deep:0.00} m in, as {at.X:0.0}, {at.Z:0.0}");
                 }
             }
             TestContext.WriteLine($"{boxes} boxes that stop a shot, {wrong.Count} in the walk\n" + string.Join("\n", wrong.Take(60)));

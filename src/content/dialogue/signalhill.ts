@@ -20,6 +20,7 @@ export const d_sg_camp: DialogueDef = {
   start: [{ if: { flag: 'sg_fight' }, node: 'hostile' }, { if: { flag: 'sg_alert' }, node: 'alert' }, { node: 'intro' }],
   nodes: {
     intro: {
+      comes: true,
       text: 'Three of them come off the terrace at once: a big one with a pipe, a kid with something in each hand, and a woman with a zip gun and a hood who does the talking. "Track\'s closed. Hill\'s ours — the copper\'s ours. Whatever you\'re here for, it\'s on the other side of us."',
       again: 'The three of them are still between you and the hill. "Still closed," the woman says. "Still ours."',
       passives: [

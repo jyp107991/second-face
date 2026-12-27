@@ -1070,20 +1070,73 @@ namespace SecondFace.Game.Play
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return null;
             _speaking = null;
+            var comes = def.Nodes != null && runner.Node != null && def.Nodes.TryGetValue(runner.Node, out var opens) && opens.Comes;
+            Townsperson near = null;
             var panel = new DialoguePanel(runner, id => SpeakerName(id, def, name), id => Telling ? null : FaceOf(id));
             if (!Telling)
             {
                 // (whoever speaks first, when they stand near: a word a place or a quest brings is a conversation like any other)
                 var id = runner.View()?.Speaker;
-                var by = string.IsNullOrEmpty(id) || Walker == null ? null : Standing(id) is { } p ? p.transform : Party?.Of(id) is { } f ? f.transform : null;
-                Closer(panel, by != null && (by.position - Walker.transform.position).sqrMagnitude < 12f * 12f ? by : null);
+                var stands = string.IsNullOrEmpty(id) || Walker == null ? null : Standing(id);
+                var by = stands != null ? stands.transform : string.IsNullOrEmpty(id) || Walker == null ? null : Party?.Of(id) is { } f ? f.transform : null;
+                if (by != null && (by.position - Walker.transform.position).sqrMagnitude >= 12f * 12f) by = null;
+                Closer(panel, by);
+                // (and it is them the player speaks with, as with anyone tapped: who keeps out of a talk asks whose it is)
+                if (by != null && stands != null && !Combat.Hostile(Game, stands) && stands.TryGetComponent<Interactable>(out var it)) { near = stands; _speaking = it; }
             }
             TimeFollows(panel);
+            // (the way they were going ends here: tapped on past a gate, they walked on under the page)
+            if (!Telling && Walker != null && Walker.Goal != null && !(Combat != null && Combat.Active)) Walker.GoTo(Walker.transform.position);
             Conversation = ui.Open(panel);
+            if (near != null) StartCoroutine(Attends(near, panel, comes));
             if (Road != null) Road.Opened(tree);
             if (Telling) Closing.Page(panel);
             if (tree == OldPrint.Tree) StartCoroutine(OldPrint.Show(this, panel));
             return panel;
+        }
+
+        /// <summary>
+        /// A word a place or a quest brings, from somebody who stands near: they stop what they are at, the two look at and turn to each other, and one
+        /// who is said to come up (<see cref="NodeDef.Comes"/>) does, while the page is read. (The page opened and nobody moved: at a gate the talk
+        /// went on across nine metres, the speaker going about her round, 2026-12-27.)
+        /// </summary>
+        private IEnumerator Attends(Townsperson p, DialoguePanel panel, bool comes)
+        {
+            const float word = 1.8f, most = 9f;
+            var era = _era; var person = p.transform; var it = p.GetComponent<Interactable>();
+            bool On() => era == _era && p != null && Walker != null && Conversation == panel && panel.IsOpen;
+            float Off() { var d = person.position - Walker.transform.position; d.y = 0f; return d.magnitude; }
+            p.Held = true;
+            Gaze Eyes(Component of) => of != null ? of.GetComponentInChildren<Gaze>() : null;
+            Transform HeadOf(Component of) { var a = of.GetComponentInChildren<Animator>(); return a != null && a.isHuman ? a.GetBoneTransform(HumanBodyBones.Head) : of.transform; }
+            Gaze theirs = Eyes(p), mine = Eyes(Walker); Transform their = HeadOf(p), my = HeadOf(Walker);
+            if (theirs != null) theirs.Target = my;
+            if (mine != null) mine.Target = their;
+            if (comes && Off() > word + 0.6f && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh)
+            {
+                var away = person.position - Walker.transform.position; away.y = 0f;
+                var to = Walker.transform.position + away.normalized * word; var way = new UnityEngine.AI.NavMeshPath();
+                if (UnityEngine.AI.NavMesh.SamplePosition(to, out var hit, 0.5f, UnityEngine.AI.NavMesh.AllAreas) && p.Agent.CalculatePath(hit.position, way) && way.status == UnityEngine.AI.NavMeshPathStatus.PathComplete)
+                {
+                    p.Agent.SetPath(way);
+                    for (var t0 = Time.time; On() && Time.time - t0 < most && p.Agent.enabled && p.Agent.isOnNavMesh && p.Agent.hasPath && Off() > word + 0.3f;) yield return null;
+                    if (p != null) p.Held = true;   // (there: the way stops)
+                }
+            }
+            for (var t0 = Time.time; On() && Walker.Goal != null && Time.time - t0 < 1f;) yield return null;
+            if (On())
+            {
+                StartCoroutine(Round(person.position, era, _errand));
+                yield return Face(person, Walker.transform.position);
+            }
+            while (On()) yield return null;
+            // (what the talk asked for with them, a table or a fight, opens as it closes)
+            for (var i = 0; i < 2; i++) yield return null;
+            while (era == _era && p != null && it != null && With(it)) yield return null;
+            if (theirs != null && theirs.Target == my) theirs.Target = null;
+            if (mine != null && mine.Target == their) mine.Target = null;
+            // (unless they are spoken with again by now, by a tap or by the next word)
+            if (p != null && !(Talking && _speaking == it) && _answering != it) p.Held = false;
         }
 
         /// <summary>The face a page shows beside what is said: whoever says it, when they stand here; of an ordinary person's words, which are
@@ -1561,6 +1614,7 @@ namespace SecondFace.Game.Play
         {
             if (!comes && _called > 0) yield break;
             var mine = ++_errand;
+            _answering = who;
             // their routine waits while they deal with the walker
             var townsperson = who != null ? who.GetComponent<Townsperson>() : null;
             var era = _era;
@@ -1571,10 +1625,13 @@ namespace SecondFace.Game.Play
             }
             _responding++; if (comes) _called++;
             try { yield return Responding(who, verb, mine, comes); }
-            finally { _responding--; if (comes) _called--; if (mine == _betweenFor) Between(null); }
+            finally { _responding--; if (comes) _called--; if (_answering == who) _answering = null; if (mine == _betweenFor) Between(null); }
             if (townsperson != null) townsperson.Held = false;
             if (era == _era) Settle();
         }
+
+        /// <summary>Whom the player last asked, or who last came to them, until that errand is over.</summary>
+        private Interactable _answering;
 
         /// <summary>The ground between the walker and who they talk with is theirs: the place's people go round it, not through (V62).
         /// Narrow enough to touch neither; nothing is cut out of the walkable ground. And who is spoken with holds their ground: two of the

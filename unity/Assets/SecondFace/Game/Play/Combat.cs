@@ -772,7 +772,9 @@ namespace SecondFace.Game.Play
             if (_hud == null || _battle == null) return;
             var cur = _battle.Current;
             var mine = cur != null && cur == _acting;
-            var status = !mine ? Strings.Get("combat.their_turn", cur?.C.Name ?? "")
+            // (before the first turn it is nobody's: "'s turn." stood there with no name, 2026-12-27)
+            var status = cur == null ? null
+                : !mine ? Strings.Get("combat.their_turn", cur.C.Name)
                 : cur == _player ? Strings.Get("combat.ap", cur.C.Ap, CombatRules.MaxAp(cur.C))
                 : $"{cur.C.Name} · {Strings.Get("combat.ap", cur.C.Ap, CombatRules.MaxAp(cur.C))}";
             // (whose turn it is stands over the lines: the line that says the same is not read twice)
