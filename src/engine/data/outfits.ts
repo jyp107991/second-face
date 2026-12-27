@@ -40,7 +40,8 @@ interface RoleDef {
 // Reach can dye or salvage: indigo and sun-faded blues, madder and rust reds, ochre and mustard, olive and moss, copper
 // teal, plum, bleached bone, charcoal; salvage that keeps its colour (faded safety orange, hi-vis yellow, hospital teal,
 // signal red); and the megacity's synthetics (magenta, cyan, acid green, electric violet, amber). The acid green is the
-// megacity's street alone: on raiders and tinkers of the frontier whole sleeves of it shone (2026-12-27). Grime and wear fade
+// megacity's street alone: on raiders and tinkers of the frontier whole sleeves of it shone (2026-12-27); the technicians, most of them
+// frontier people, wear its cyan and violet faded, for the same reason. Grime and wear fade
 // them on the body; nothing is grey by default.
 const EARTH = [0x8a3b1e, 0x2f4a73, 0xb8862b, 0x5c6b2f, 0x7a2e2e, 0x2f6f6a, 0xc46a2a, 0xc9bda4, 0x2c2a28, 0x5a2d4f, 0x6f8fb0, 0x4a6a3a] as const;
 const WORK = [0xc9a227, 0xc46a2a, 0x2f4a73, 0x5c6b2f, 0x8a3b1e, 0x3b4d5c, 0x6f8fb0, 0x2c2a28, 0xb8862b] as const;
@@ -50,7 +51,7 @@ const RAIDER = [0x1d1b19, 0x8a1c1c, 0xb8ab90, 0x8a3b1e, 0x4a4a3a, 0x5a2a1e, 0x6f
 const STREET = [0xd23a8c, 0x2fb9c4, 0x7fb81f, 0x6a3ad6, 0x15161c, 0xf2c94c, 0xe2572b, 0x2a2a30, 0x8a2a5a, 0x2a6a70] as const;
 const GILDED = [0xefe6d2, 0xc9a24a, 0x1f5b4a, 0x6e1f2e, 0x101014, 0x2a2350, 0xf4f1ea, 0x8a1c3c, 0x3f7fbf, 0xb04a8a] as const;
 const CORP = [0x2a2d33, 0xe8e8ea, 0x4a5563, 0x1b2a3a, 0x15171a, 0x2fb9c4, 0xd9a441] as const;
-const TECH = [0x2a2d33, 0x2fb9c4, 0xe2572b, 0x3b4d5c, 0x7f8f45, 0xe8e8ea, 0x6a3ad6, 0x15171a] as const;
+const TECH = [0x2a2d33, 0x2f8088, 0xe2572b, 0x3b4d5c, 0x7f8f45, 0xe8e8ea, 0x4f4580, 0x15171a] as const;
 const FAITH = [0xe9e2cf, 0xb9c8d6, 0xd8cfb8, 0xf4f2ec, 0x9fb3c2, 0xc9b27a] as const;
 const MEDIC = [0xe8e8e2, 0x3a8a86, 0x8fb8a8, 0x6d8f86, 0xd9dcd6, 0x9fb3c2] as const;
 const WATER = [0x3a5560, 0x2c4048, 0xc46a2a, 0x5c6c64, 0xb8862b, 0x2f4a73, 0x6f8fb0] as const;
@@ -88,10 +89,10 @@ export const FACTION_LOOK: Record<string, FactionLook> = {
   shale_militia: { marker: { gear: 'armband', color: 0x2f5f9a, chance: 0.9 }, styles: { work: 1, military: 1 } },
   tollmen: { palette: [0x1f5b4a, 0x3f6b4a, 0x2a2e30, 0xc9a24a, 0x7a2e2e, 0x2f4a73], styles: { formal: 2, work: 1, corp: 1 }, grime: [0.1, 0.35] },
   choir: { palette: FAITH_PALETTE(), marker: { gear: 'armband', color: 0xe9e2cf, chance: 0.5 }, styles: { faith: 4 } },
-  wardens: { palette: [0x2b3a4a, 0x3d4247, 0x9aa0a6, 0x2a2e33, 0x2fb9c4], marker: { gear: 'armband', color: 0x9aa0a6, chance: 0.8 }, styles: { military: 4, corp: 2 }, grime: [0.05, 0.25] },
+  wardens: { palette: [0x2b3a4a, 0x3d4247, 0x9aa0a6, 0x2a2e33, 0x2f8088], marker: { gear: 'armband', color: 0x9aa0a6, chance: 0.8 }, styles: { military: 4, corp: 2 }, grime: [0.05, 0.25] },
   tenured: { styles: { rich: 4 }, grime: [0, 0.02] },
   gilt: { palette: [0xc9a24a, 0xd23a8c, 0x15161c, 0x2fb9c4, 0xe8d8a0], marker: { gear: 'armband', color: 0xc9a24a, chance: 0.6 }, styles: { street: 3, rich: 2 } },
-  saints: { palette: [0xd8d8d8, 0x5a5a5a, 0x6a3ad6, 0x15161c, 0xb9c8d6], marker: { gear: 'armband', color: 0x8a8a8a, chance: 0.5 }, styles: { rag: 2, street: 1 } },
+  saints: { palette: [0xd8d8d8, 0x5a5a5a, 0x4f4580, 0x15161c, 0xb9c8d6], marker: { gear: 'armband', color: 0x8a8a8a, chance: 0.5 }, styles: { rag: 2, street: 1 } },
   pale: { palette: [0xe8e2d8, 0xcfc8ba, 0xf4f1ea, 0xbdb5a5], marker: { gear: 'armband', color: 0xe8e2d8, chance: 0.7 }, styles: { rag: 2, faith: 1 } },
   rustmouths: { palette: [0xa0522d, 0xc46a2a, 0x2a2a2a, 0x7a5a3a, 0xb8862b], marker: { gear: 'armband', color: 0xa0522d, chance: 0.7 }, styles: { work: 3, raider: 1 } },
   the_shift: { palette: [0xd2691e, 0x2f4a73, 0x8a6a3a, 0xc9a227, 0x3a3a3a], marker: { gear: 'armband', color: 0xd2691e, chance: 0.7 }, styles: { work: 4 } },
