@@ -1,0 +1,14 @@
+BELT PICK 1 (A4, Construction_Male_03): the belt 8 mm over the sides of the hips instead of 11, by itself. Written 09:11Z 2026-12-27, before any build or run of it by itself.
+
+Why again. The same belt was tried in one tree with the garments' new hems (docs/qa/picks/hems.txt on wip/hair-cloth, rule 4) and that rule failed: four A1 cells of three men opened as they aim a rifle.
+That trial could not tell the two changes apart, and it left out the man the belt is for: his ten is the third, not one of the two that were run. Both were mistakes in how I set it up.
+So the belt is out of that tree as its rule says, and is measured here alone, on main's garments.
+
+What is new. A belt draws the trousers in; ours lay on them as if they were loose (6 mm of cloth, 5 of leather). Over the sides it is 8 mm off the skin, two proud of the trousers; front and back stay 11.
+Why it may help: in idle1 his hand hangs 6.25 cm from his thigh where 6.0 may be; the gate's own lines name his forearms against his belt, 0.93 m up (batch 3's verdict).
+
+Its rules, against batch 5's verdict (run 52075540887):
+ 1. LayersHideTests passes with its limits as they are.
+ 2. The whole gate on the third ten (EveryPersonPart3, his) and the seventh (EveryPersonPart7, where three of the four A1 cells opened): A4 of Construction_Male_03 passes in idle1.
+ 3. In the two tens no A1, A4, G1 or G2 cell opens, and no more than 3 cells of any kind.
+ One fails: the belt stays 11 mm all round, and his hand waits for another mend. No thickness and no limit is changed for it.

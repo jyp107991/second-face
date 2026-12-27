@@ -60,7 +60,7 @@ namespace SecondFace.Game.People
         private sealed class Set
         {
             public string[] Layers;
-            public bool[] ThinSides;
+            public float[] Sides;   // how thick each layer is at the sides (m; 0: as everywhere)
             public readonly int[] Start = new int[Parts + 1];
             public byte[] B0, B1, Flags, Side;
             public float[] W;
@@ -236,8 +236,8 @@ namespace SecondFace.Game.People
                 var v4 = magic == "RBS4" || v6;   // every bone that moves a point
                 var v3 = magic == "RBS3" || v4;   // the flank correctives
                 var nl = r.ReadInt32();
-                s.Layers = new string[nl]; s.ThinSides = new bool[nl];
-                for (var k = 0; k < nl; k++) { s.Layers[k] = r.ReadString(); if (v2) s.ThinSides[k] = r.ReadByte() != 0; }
+                s.Layers = new string[nl]; s.Sides = new float[nl];
+                for (var k = 0; k < nl; k++) { s.Layers[k] = r.ReadString(); if (v2) { var b = r.ReadByte(); s.Sides[k] = b == 0 ? 0f : b == 1 ? SideThick : b * 0.0001f; } }   // (1: SideThick; else tenths of a millimetre)
                 var counts = new int[Parts];
                 for (var p = 0; p < Parts; p++) counts[p] = r.ReadInt32();
                 var n = 0;
@@ -327,7 +327,7 @@ namespace SecondFace.Game.People
                 for (var k = 0; m != 0; k++, m >>= 1)
                     if ((m & 1) != 0)
                     {
-                        var o = _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k];
+                        var o = _set.Sides[k] > 0f ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], _set.Sides[k]), side) : thick[k];
                         if (o > off) { off = o; loose = _set.Layers[k] == LooseLayer; }
                     }
                 _off[i] = off; _loose[i] = loose;
@@ -342,7 +342,7 @@ namespace SecondFace.Game.People
                     var off = 0f;
                     var side = _set.DSide[i] / 255f;
                     for (var k = 0; m != 0; k++, m >>= 1)
-                        if ((m & 1) != 0) off = Mathf.Max(off, _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k]);
+                        if ((m & 1) != 0) off = Mathf.Max(off, _set.Sides[k] > 0f ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], _set.Sides[k]), side) : thick[k]);
                     _dOffM[i] = off;
                 }
                 _dOffDirty = true;
