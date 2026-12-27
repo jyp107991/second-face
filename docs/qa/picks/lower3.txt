@@ -15,3 +15,9 @@ Rules, lower pick 2's five, word for word, G's lines where R's stood:
     (Judged this time with the hands looked at close up, every picture from 0.3 to 0.9 s.)
 Part 1 and the pictures go first: rules 1 to 3 say "nobody", so one person who breaks one of them in part 1 puts the form out and the other seven parts are not sent.
 All hold: G goes into batch 6, with way pick 5's WM if that holds too. One fails: out in this form. No line is changed after its result is known. Reader: read_lower3.py.
+
+READ SO FAR (10:07Z 2026-12-27; parts 2 to 8 sent after it, as written above):
+ Pictures (LowerSeen, run 52085997053; five people, looked at with the hands close up in every picture from 0.4 to 1.0 s after the aim is let go, before any number was read): the front hand stays on the same spot of the gun as in the aim,
+ the gun goes round with the shoulders and settles once, no dip, no elbow through the body or swinging out. Rule 5 holds.
+ Part 1 (LowerGate1, run 52086194026, the first ten): rule 1: no upper arm over 15 degrees in a frame (Ar 51 frames), none over 10 (Ar 80), the most 5.9 (Ar 47.8); rule 2: nobody dips (Ar up to 31.1 degrees);
+ rule 3: the off hand is on its grip in every frame (Ar up to 16.0 cm off); rule 4, of these ten: 4 of the lowering's 7 clipping cells close, none opens anywhere.
