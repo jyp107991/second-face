@@ -47,8 +47,11 @@ namespace SecondFace.Tests
             Assert.That(boot.Title, Is.Not.Null, "the title");
             for (var i = 0; i < 2; i++) yield return null;
             BootTests.Press(boot.Title.NewButton);
+            // (given a moment: on one boot of six in a row the page was not there in the press's own frame, run 52144491331)
+            t0 = Time.realtimeSinceStartup;
+            while (!(boot.UI.Top is CreationScreen) && Time.realtimeSinceStartup - t0 < 5f) yield return null;
             var creation = boot.UI.Top as CreationScreen;
-            Assert.That(creation, Is.Not.Null, "character creation");
+            Assert.That(creation, Is.Not.Null, $"character creation opens on the title's new game (on top: {boot.UI.Top?.GetType().Name ?? "nothing"}, the world's assets {(boot.World != null ? "in" : "missing")})");
             for (var i = 0; i < 3; i++) yield return null;
             BootTests.Press(creation.Content.Q<UnityEngine.UIElements.Button>("origin-" + SecondFace.Core.Stats.Creation.Origins()[2].Id));
             creation.Content.Q<UnityEngine.UIElements.TextField>("name").value = "Wren Ashby";
