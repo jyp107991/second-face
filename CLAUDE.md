@@ -82,6 +82,9 @@ The owner wants to play unspoiled.
 - **Installable app, not a web page** (owner, pass 6, 2026-10-27): the release is an installable app that runs full
   screen (no browser bar) in landscape. Performance is a first-class goal: wherever the game can run faster without
   losing aesthetic or experience, it must, in line with modern mobile best practice.
+- **Typefaces that belong to this world** (owner, 2026-12-27: "font doesn't suit post apocalyptic cyberpunk"): no book
+  serif and no road-sign grotesque; a squared face with cut corners for all that is read (Chakra Petch), a sprayed
+  stencil for the big names alone (Big Shoulders Stencil), both readable at a phone's size (`docs/DESIGN_UNITY.md`).
 - **Unity port** (owner decision, 2026-10-28): the game is ported to **Unity 6 LTS (6000.3) with URP**, Android
   first (APK built by CI; iOS when a Mac and Apple account exist). The plan and conventions are in `docs/PORT.md`
   and override the content roadmap until the port reaches parity. The TS/three.js game in `src/` is frozen as the

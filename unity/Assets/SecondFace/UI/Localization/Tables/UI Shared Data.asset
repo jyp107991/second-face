@@ -4667,6 +4667,10 @@ MonoBehaviour:
     m_Key: settings.brightness_3
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358674
+    m_Key: stat.yes
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

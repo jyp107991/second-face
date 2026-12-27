@@ -682,9 +682,9 @@ touches is a wall to the world). Safe area: `Screen.safeArea` (or `SafeAreaOverr
 panel units, applied as padding to every `.sf-safe` element on open and on change. The theme is
 `UI/Theme/SecondFace.tss` (Unity's default runtime theme, then `Theme.uss`: palette as USS variables, `.sf-page`,
 `.sf-plate`, `.sf-title/.sf-heading/.sf-label/.sf-body/.sf-book/.sf-note/.sf-fine`, `.sf-button` with `--quiet` and
-`--plate`, `.sf-modal`, `.sf-card`). Typefaces: Barlow Regular and SemiBold (interface), Literata 12 pt Regular and
-Italic and 36 pt SemiBold (notebook; static instances cut from the variable font with fontTools), OFL, in
-`UI/Fonts/`; `UIBuild` makes each a static SDF16 atlas of the Latin set (335–350 glyphs, 1024², not CPU-readable,
+`--plate`, `.sf-modal`, `.sf-card`). Typefaces (since 2026-12-27): Chakra Petch Regular and SemiBold (interface),
+Medium, MediumItalic and Bold (what is read at length, its headings), Big Shoulders Stencil ExtraBold (the big names; a
+static instance cut from the variable font with fontTools), OFL, in `UI/Fonts/`; `UIBuild` makes each a static SDF16 atlas of the Latin set (335–350 glyphs, 1024², not CPU-readable,
 kept in the build) with a dynamic SDFAA fallback per family (emptied on build). The start card is now a UI Toolkit
 `TitleCard` (IMGUI only when no UI assets are wired). `UiTests` draws a specimen, a modal question and an opaque page
 into a 1600×720 texture with a left cutout and a gesture bar (`docs/evidence/unity/p5/ui_foundation.jpg`,
@@ -725,7 +725,7 @@ the player's own body (`Interactable.Under` skips the walker). Captures
 `DialogueRunner`: a paper page on the right 46 % (min 560 units; safe-padded on every side but the left,
 `UIService.SafeNoLeftClass`), the scene beside it. Head: the speaker's portrait (a `People.Portraits` RT, or the name's
 initial) and name. A `ScrollView` (touch-scrolled, no bars) holds the log (each past line and the choice taken, in
-pencil), the line (Literata 28; written out at 90 characters a second the first time, whole when heard before; a tap
+pencil), the line (28 px; written out at 90 characters a second the first time, whole when heard before; a tap
 on the page finishes it, and the passives and choices appear after it), the passives (label and italic text on a slate
 rule) and the choices (numbered rows of 72+ units; a check shown up front as a pill, sage when met, rust outline when
 not; chosen-before dimmed; locked ones dimmed where the content shows them; exits in italic). The page opens at the
@@ -766,7 +766,7 @@ journal newest first; finished and failed ones closed after), `Tracked` (pinned 
 with each conclusion first and the leads it rests on, the people met (newest), the post and the letters sent, the
 decisions (newest); wording is left to the screen. `Game.UI.NotebookScreen` (opaque): a book on a dark desk, the
 sections as tabs along the top and a close button, the entries on the left page (a tracked mark, the status, place and
-day in pencil; closed ones dimmed), the chosen one on the right (Literata title, a track/stop-tracking button for an open
+day in pencil; closed ones dimmed), the chosen one on the right (its title, a track/stop-tracking button for an open
 quest, objectives with open and filled rings, the journal); an empty section says so; `At(section, entry)` opens it
 there. The words are `notebook.*` in the UI table. The walkabout: conversations run with a `QuestEngine` on the
 walkabout's game as their host (so the content's quests start and move, `Update` after each node); the HUD's notebook
@@ -786,7 +786,7 @@ layout, known places, here, the player and their heading, a trip planner, an opt
 desk, scaled and moved by transform (no relayout) with one-finger drag (a pointer is captured only once it moves 10
 units, so a tap still reaches a place), two-finger pinch about the fingers, the wheel; zoom 1-6, the margin allowed a
 quarter of the view in; it opens at zoom 2.2 on the player and follows them through layout changes until moved. Only
-known places are marked (a dot and a Literata name with a paper halo, counter-scaled to keep their size), the player
+known places are marked (a dot and a name with a paper halo, counter-scaled to keep their size), the player
 as an arrow along their heading. A tap on a place opens its card: name, region, and the quickest journey there
 (`Travel.PlanTrip`) as hours or days on foot or by a line you can ride, or "no known way"; a travel button where a way
 exists and the model offers travel. Back closes the card, then the map. The walkabout knows its town and the places its

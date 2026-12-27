@@ -169,11 +169,11 @@ namespace SecondFace.Tests
             Assert.That(specimen.Content.worldBound.xMin, Is.GreaterThanOrEqualTo(_ui.Insets.x), "the page's text clears the cutout");
             Assert.That(objective.worldBound.xMax, Is.LessThanOrEqualTo(w), "the HUD stays on screen");
             Assert.That(notebook.worldBound.yMax, Is.LessThanOrEqualTo(h - _ui.Insets.w), "the HUD clears the gesture bar");
-            Assert.That(FontOf(specimen.Body), Is.EqualTo("Barlow-Regular"));
-            Assert.That(FontOf(specimen.Book), Is.EqualTo("Literata-Regular"));
-            Assert.That(FontOf(specimen.Note), Is.EqualTo("Literata-Italic"));
-            Assert.That(FontOf(specimen.Title), Is.EqualTo("Literata-SemiBold"));
-            Assert.That(FontOf(specimen.Ask), Is.EqualTo("Barlow-SemiBold"));
+            Assert.That(FontOf(specimen.Body), Is.EqualTo("ChakraPetch-Regular"));
+            Assert.That(FontOf(specimen.Book), Is.EqualTo("ChakraPetch-Medium"));
+            Assert.That(FontOf(specimen.Note), Is.EqualTo("ChakraPetch-MediumItalic"));
+            Assert.That(FontOf(specimen.Title), Is.EqualTo("ChakraPetch-Bold"));
+            Assert.That(FontOf(specimen.Ask), Is.EqualTo("ChakraPetch-SemiBold"));
             Assert.That(specimen.Ask.layout.height, Is.GreaterThanOrEqualTo(80f), "a touch target is at least 80 units (about 7 mm)");
             Assert.That(_ui.CoversPanel(specimen.Ask.worldBound.center), Is.True, "a finger on a button is the interface's");
             Assert.That(_ui.CoversPanel(notebook.worldBound.center), Is.True, "a finger on the HUD is the interface's");
@@ -1610,7 +1610,7 @@ namespace SecondFace.Tests
                 var rule = new VisualElement();
                 rule.AddToClassList("sf-rule");
                 Content.Add(rule);
-                Content.Add(Body = Text("sf-body", "Barlow for the interface, Literata for the notebook."));
+                Content.Add(Body = Text("sf-body", "One face, its corners cut square, for all that is read."));
                 Content.Add(Text("sf-fine", "0123456789 · “quotes” ‘single’ — dash … ellipsis → ½ ± · éàüßøłžő"));
                 var row = new VisualElement();
                 row.AddToClassList("sf-row");
