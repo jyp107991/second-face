@@ -15,3 +15,9 @@ Its rules, against batch 5's verdict (run 52075540887):
 
 BUILT 2026-12-27 (run 52088030315, wip/pick-belt1 472ce156) and taken in: against main's data only the belt's own points differ, on the 78 people who have one, none by more than 3 mm; every other garment is the same to the byte, and so is
 what each hides of the body (the belt: the same points, thinner cover). In each of the 79 skin files one byte differs, the belt's thickness at the sides (8.0 mm).
+
+READ 10:37Z 2026-12-27 (runs 52090393506, 52090577259, 52090772262):
+ 1. LayersHideTests passes. Holds.
+ 2. A4 of Construction_Male_03 in idle1: 6.25 cm -> 6.17 where 6.0 may be. FAILS.
+ 3. The third ten opens nothing (49 cells fail with either belt), the seventh one cell (Medical_Male_01, turn, C1 0.35 -> 0.68). Holds.
+THE BELT STAYS 11 MM ALL ROUND, as written above. His hand waits for another mend, and its waiver falls due with batch 6.
