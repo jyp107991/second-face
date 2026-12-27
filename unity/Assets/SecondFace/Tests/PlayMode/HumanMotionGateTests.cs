@@ -843,7 +843,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(3600000)]
         public IEnumerator FeetThirteenSeen() => Fixed(Seen("feet13", new[] { "B", "BO" }.Select(m => (m, (System.Action)(() => FeetThirteenArm(m)))).ToArray(),
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
-                ("throw", "Business_Female_02", null, 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_12", "w_pistol9", 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_01", "w_sledge", 6f, (v, r) => Thrown(v)) }));
+                ("throw", "Business_Female_02", null, 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_05", "w_pistol9", 6f, (v, r) => Thrown(v)), ("throw", "Medical_Female_02", "w_sledge", 6f, (v, r) => Thrown(v)) }));
 
         // ---------------------------------------------------------------- TEMP the picks' pictures (never to land)
         /// <summary>What a pick does to the eye: each scene once an arm, a picture every tenth of a second from the game's camera at its closest (its middle, enlarged): unity/Screenshots/
