@@ -16,7 +16,7 @@ Written 19:45Z 2026-12-27, before anything of this batch was measured whole. The
 | hair (hair2) | no garment is cut from hair (V103) | seven women, twenty people read | nothing: it is a picture's fault |
 | N and T (rifle22) | the long gun stands as far ahead of a body as its own trunk and kit need, and the ready is turned onto its actor once both feet stand; all seven rules hold. Put in at 22:31Z, before anything was measured whole | all 79 | FY1 and FY2 `ready:rifle`: 158; C1: 17 |
 | L, Z, O, D, U, T (feet26) | **only if feet pick 26 holds** (feet pick 23's S and the forms of feet picks 24 and 25 are out): a woman's feet land where she will stand once she is down, in the order they step today, turn in the air straight to the heading they land with, and lie as they landed; no knee folds past its limit on the way; her own way up | 25 women | F3w `cover`: 3 |
-| no measure reads them | companions catch up, keep out of a talk and stretch now and then (V111, V128, V141); everybody with a name is the same person everywhere (V122); the clearance's twin test asks what must hold (V75); a fighter whose turn begins waits for the ground to close under them (V151) | their own tests | nothing |
+| no measure reads them | companions catch up, keep out of a talk and stretch now and then (V111, V128, V141); everybody with a name is the same person everywhere (V122); the clearance's twin test asks what must hold (V75); a fighter whose turn begins waits for the ground to close under them (V151); people wear the colours and the scarves they are written in (V154; the gate's own people have no name and no group: their dress stays as it was) | their own tests | nothing |
 
 **It lands if**
 
