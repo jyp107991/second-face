@@ -24,3 +24,5 @@ CORRECTED 09:53Z 2026-12-27, after the first build and before any run (run 52089
 
 BUILT 10:41Z 2026-12-27 (run 52095421187 on wip/pick-hair2 eae672ef) and taken in: garments change on the seven people named above and on nobody else (Female_Adult_15's jacket 2,350 points -> 1,428, 08's 1,803 -> 1,381, 02's 1,792 -> 1,436, 03's 2,255 ->
 2,001, 12's 1,442 -> 1,377; Business_Female_02 13 points, Female_Adult_14 8); what the arms rest on changes on the first five. Every other person's data is the same to the byte.
+
+RULE 1 HOLDS (11:22Z 2026-12-27, run 52098675815): LayersHideTests passes with its limits as they are (body cloth through cloth 44,349 points before, 42,219 after; 3,189 cured, 4 opened, 44 of holes).
