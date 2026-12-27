@@ -239,7 +239,20 @@ namespace SecondFace.Tests
             L("K1", -Inf, 82f, -Inf, 89f), L("Kb", -Inf, 90.5f, -Inf, 97.1f), L("H1", -41.9f, 16.8f, -53.3f, 22.9f), L("H2", -Inf, 56.8f, -Inf, 65.9f),
             L("H3", -Inf, 22.1f, -Inf, 25.7f), L("F2", -Inf, 13.2f, -Inf, 14.7f), L("F3w", 16.4f, 83.2f, 1.3f, 90.5f),
         };
-        private static readonly Lim[] StrikeArms = { L("A1", -Inf, 88.5f, -Inf, 112f), L("A2", 83.9f, 140.5f, 41.1f, 145.7f) };
+        private static readonly Lim[] StrikeArms = { L("A1", -Inf, 88.5f, -Inf, 112f), L("A2", 100.4f, 149.3f, 41.1f, 161.3f) };
+        /// <summary>The working elbow in a blow as it was until 2026-12-26 (five actors; docs/qa/motion_calibration.md §15 has the fourteen karate fighters
+        /// that moved it, 12 of them past its 140.5): never judged, its failing cells written beside the verdict (oldReadings).</summary>
+        private static readonly Lim StrikeElbowWas = L("A2", 83.9f, 140.5f, 41.1f, 145.7f);
+        /// <summary>A set's limits of a measure as another state's crossfade may borrow them (<see cref="MotionProbe.ByWhatIsShown"/>): the p2 and p98 alone, only of
+        /// the sets measured on fighters; the long gun's aim elbow moves with each body, so none is lent.</summary>
+        internal static (float Lo, float Hi)? BandOf(string set, string measure)
+        {
+            if (!(set is "guard" or "ready" or "strike" or "strike2" or "dodge" or "aim" or "aim_pistol" or "crouch" or "throw" or "hit")) return null;
+            if (measure == "A2" && set is "aim") return null;
+            var lim = CombatLimits(set).FirstOrDefault(l => l.M == measure);
+            return lim == null ? ((float, float)?)null : (lim.Lo, lim.Hi);
+        }
+
         /// <summary>The long-gun aim from three actors (docs/qa/motion_calibration.md §8, combat set v4, 2026-11-17: CMU 79_96, 80_03
         /// and 100STYLE's Swat_ID, the third bending both knees as real shooters do; the head from 79_96 and 100STYLE). It
         /// replaced §7's provisional two-actor column (K1 ≤ 2.2, both actors standing straight) on 2026-11-18.</summary>
@@ -852,6 +865,7 @@ namespace SecondFace.Tests
         /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
         /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
+        // (since 2026-12-26 every other measure's failing cells by the reading before that day too, told apart by their measure)
         private static readonly List<string> OldC1Fails = new();
 
         // ---------------------------------------------------------------- TEMP get-up pick 3 (2026-12-26, branch wip/pick-getup2; never to land)
@@ -885,7 +899,7 @@ namespace SecondFace.Tests
                 for (var i = 0; i < RiseLimbs.Length; i++) { var k = Vector3.Distance(s.A.GetBoneTransform(RiseLimbs[i].A).position, s.A.GetBoneTransform(RiseLimbs[i].B).position) / rest[i]; shortest = Mathf.Min(shortest, k); longest = Mathf.Max(longest, k); }
             }
             var played = v.Fighter.Current; _riseLay.TryGetValue(s.Id, out var lay);
-            if (rec != null) rec.Left = 1f;   // (a second more: what the feet's planting and the rest do as they come back)
+            if (rec != null) rec.Left = RiseRec.Legs ? 15f : 1f;   // (a second more: what the feet's planting and the rest do as they come back)
             // (and on to the end of the getting up: the take itself)
             var after = 9f; var afterAt = ""; var fastAfter = 0f; var fastAfterAt = "";
             for (var t = 0f; t < 14f && v.Rising; t += Time.deltaTime)
@@ -899,12 +913,13 @@ namespace SecondFace.Tests
                     if (was != null && Time.deltaTime > 0f) { var f = Vector3.Distance(p, was[i]) / Time.deltaTime; if (f > fastAfter) { fastAfter = f; fastAfterAt = RiseEnds[i].ToString(); } was[i] = p; }
                 }
             }
+            if (rec != null && RiseRec.Legs) rec.Left = 0f;
             _riseLog?.Add(System.FormattableString.Invariant($"{_riseArm},{s.Id},{state},{played},{n},{low * 100f:0.0},{lowAt},{shortest:0.000},{longest:0.000},{fast:0.00},{fastAt},{lay.Item1:0.00},{lay.Item2:0.00},{after * 100f:0.0},{afterAt},{fastAfter:0.00},{fastAfterAt},{trunk * 100f:0.0},{trunkAt},{(s.A.TryGetComponent<OverGround>(out var og) ? og.LiftedAfter * 100f : 0f):0.0}"));
         }
         private static WorldAssets _riseAssets;
         private static void GetUpArm(string arm)
         {
-            Ragdoll.PickBlend = arm == "A" ? 0 : arm.Contains("V") ? 2 : 1; CombatMotion.PickMirror = arm.EndsWith("M"); OverGround.PickTrunk = arm[0] is 'U' or 'V'; ArmClearance.PickWay = arm.Contains("W") ? 2 : 0; OverGround.PickFirst = arm.Contains("B"); OverGround.PickTold = arm.Contains("G");
+            StanceWidth.PickStands = arm == "AS"; Ragdoll.PickBlend = arm[0] == 'A' ? 0 : arm.Contains("V") ? 2 : 1; CombatMotion.PickMirror = arm.EndsWith("M"); OverGround.PickTrunk = arm[0] is 'U' or 'V'; ArmClearance.PickWay = arm.Contains("W") ? 2 : 0; OverGround.PickFirst = arm.Contains("B"); OverGround.PickTold = arm.Contains("G");
 #if UNITY_EDITOR
             // (every arm on the copy of the table with the mirrored getting up in it: only SM ever asks for it)
             if (_riseAssets != null) return;
@@ -981,6 +996,38 @@ namespace SecondFace.Tests
         }
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSevenWhy1() => GetUpSevenWhy(this, 1);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSevenWhy2() => GetUpSevenWhy(this, 2);
+        // TEMP get-up pick 7 (docs/qa/picks/getup7form.txt): the same twenty people and falls, as it is and with the stance's width kept to a leg that stands (AS), the legs written down through the whole getting up
+        private static IEnumerator StandsWhy(HumanMotionGateTests on, int part)
+        {
+            _riseForms = new[] { "A", "AS" }; _riseName = "getup7form"; RiseRec.Legs = true;
+            var to = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", $"getup7form_{part}_frames.csv")); Directory.CreateDirectory(Path.GetDirectoryName(to));
+            using var log = new StreamWriter(to); log.WriteLine(RiseRec.Head); RiseRec.Log = log;
+            var inner = GetUpFourWhy(on, part);
+            try { while (inner.MoveNext()) yield return inner.Current; } finally { RiseRec.Log = null; RiseRec.Legs = false; }
+            Assert.That(RiseRec.Rows, Is.GreaterThan(1000), "TEMP get-up pick 7: nothing was written");
+        }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpStands1() => StandsWhy(this, 1);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpStands2() => StandsWhy(this, 2);
+        // (and the whole gate on the verdict's first ten, as it is and so)
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator StandsGate()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset"); var all = 0;
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Take(10).ToArray();
+            foreach (var arm in new[] { "A", "AS" })
+            {
+                var measured = new int[1]; var failed = new List<string>(); StanceWidth.PickStands = arm == "AS";
+                var inner = Fixed(Gate(ids, $"motion_gate_stands_1_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; } finally { StanceWidth.PickStands = false; }
+                all += measured[0]; Debug.Log($"TEMP get-up pick 7: arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP get-up pick 7: nothing was measured");
+#else
+            yield break;
+#endif
+        }
         // TEMP get-up pick 6's trial (docs/qa/picks/getup6.txt): everybody, a quarter of the cast a part, eight falls each, as it is and with the form the record chose; and what the arms' clearance took meanwhile
         private static IEnumerator GetUpSix(HumanMotionGateTests on, int part)
         {
@@ -1510,7 +1557,9 @@ namespace SecondFace.Tests
                                 lim = new Lim { M = lim0.M, Lo = lim0.Lo + dA, Hi = lim0.Hi + dA, CapLo = lim0.CapLo + dA, CapHi = lim0.CapHi + dA, MeanMax = lim0.MeanMax, Over = lim0.Over, OverFrac = lim0.OverFrac };
                             else aimOut = true;
                         }
-                        if (!measures.TryGetValue(lim.M, out var vals) || vals.Count == 0)
+                        // (a foot in a fight that never stands: no frame is left once its steps' are out, so it is judged on all of them)
+                        if (measures.TryGetValue(lim.M, out var vals) && vals.Count == 0 && lim.M == "F4" && measures.TryGetValue("F4.was", out var allSlid)) vals = allSlid;
+                        if (vals == null || vals.Count == 0)
                         {
                             // a crouch never held (low, still, both feet down) is not a crouch: its held limits fail, never pass for
                             // want of samples (the owner's window, 2026-12-16, as calibrated)
@@ -1528,6 +1577,13 @@ namespace SecondFace.Tests
                             }
                             continue;
                         }
+                        // (the reading before 2026-12-26: a step's own frames in F4, every frame by the state's name alone, the blow's elbow to its old limit)
+                        var was0 = vals; var limWas = lim0.M == "A2" && StrikeArms.Contains(lim0) ? StrikeElbowWas : lim;
+                        if (lim.M == "F4" && measures.TryGetValue("F4.was", out var slid) && slid.Count > 0) was0 = slid;
+                        if (s.Probe.ShownBeside.TryGetValue(state, out var beside) && beside.TryGetValue(lim.M, out var sets))
+                            vals = MotionProbe.ByWhatIsShown(vals, sets, set => BandOf(set, lim0.M), lim.Lo, lim.Hi);
+                        var whyWas = Judge(limWas, was0, out _, out _, out _, out _, out _, out _, out _);
+                        if (lim.M != "C1" && whyWas.Count > 0) OldC1Fails.Add($"{s.Probe.Person} {state} {lim.M}: {string.Join("; ", whyWas)}");
                         var why = Judge(lim, vals, out var p2, out var p50, out var p98, out var min, out var max, out var mean, out var over);
                         if (aimOut) why.Add($"the arm cannot hold a grip {AimPaperD:0.0} cm from its shoulder (the paper's): its band not moved");
                         table.Add(new Dictionary<string, object>
@@ -1535,6 +1591,7 @@ namespace SecondFace.Tests
                             ["person"] = s.Probe.Person, ["state"] = state, ["measure"] = lim.M, ["n"] = vals.Count, ["p2"] = p2, ["p50"] = p50,
                             ["p98"] = p98, ["min"] = min, ["max"] = max, ["mean"] = mean, ["over"] = over, ["pass"] = why.Count == 0, ["why"] = string.Join("; ", why),
                         });
+                        if (vals.Count != was0.Count || string.Join("; ", whyWas) != string.Join("; ", why)) { table[^1]["was_n"] = was0.Count; table[^1]["was_why"] = string.Join("; ", whyWas); }
                         if (lim.M == "GH") table[^1]["note"] = MotionProbe.GuardHeldNote;
                         if (why.Count > 0) fails.Add($"{s.Probe.Person} {state} {lim.M}: {string.Join("; ", why)}");
                         if (MotionProbe.ThrownGuard(state) && measures.TryGetValue(lim.M + ".first", out var firsts))
@@ -1919,6 +1976,7 @@ namespace SecondFace.Tests
             try { if (File.Exists(path)) lastGreen = Newtonsoft.Json.Linq.JObject.Parse(File.ReadAllText(path)).Value<string>("lastGreen"); } catch (System.Exception) { }
             var now = System.DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ");
             var green = fails.Count == 0;
+            static Dictionary<string, int> Keys(IEnumerable<string> of) => of.Select(MeasureKey).GroupBy(m => m).OrderBy(g => g.Key, System.StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count());
             var verdict = new Dictionary<string, object>
             {
                 ["date"] = now, ["set"] = report, ["people"] = InputsHash("people"), ["measures"] = InputsHash("measures"),
@@ -1937,7 +1995,10 @@ namespace SecondFace.Tests
                 // byMeasure: never judged as a cell; the ratchet holds the open waivers on its keys to it (tools/qa/gate_ratchet.mjs)
                 ["oldReadings"] = new Dictionary<string, object>
                 {
-                    ["C1"] = (oldC1 ?? new List<string>()).Select(MeasureKey).GroupBy(m => m).OrderBy(g => g.Key, System.StringComparer.Ordinal).ToDictionary(g => g.Key, g => g.Count()),
+                    ["C1"] = Keys((oldC1 ?? new List<string>()).Where(f => MeasureKey(f).Split(' ')[0] == "C1")),
+                    // (2026-12-26: a step's frames in a fight, the frames between two moves and the blow's elbow read as they were until then:
+                    // every failing key but C1's, which this did not touch)
+                    ["2026-12-26"] = Keys((oldC1 ?? new List<string>()).Where(f => MeasureKey(f).Split(' ')[0] != "C1")),
                 },
             };
             File.WriteAllText(path, JsonConvert.SerializeObject(verdict, Formatting.Indented));
@@ -2002,6 +2063,7 @@ namespace SecondFace.Tests
             if (!probe.Samples.TryGetValue(state, out var m)) probe.Samples[state] = m = new Dictionary<string, List<float>>();
             if (!m.TryGetValue(measure, out var l)) m[measure] = l = new List<float>();
             l.Add(value);
+            probe.NoteShown(state, measure, l);
         }
 
         /// <summary>Each measure's worst person and state, and every failure.</summary>

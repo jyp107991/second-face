@@ -2,12 +2,28 @@
   "about": "The motion gate's waivers (the owner's waiver policy, 2026-11-18; CLAUDE.md §2; docs/PEOPLE_MOTION.md §1.9). A batch commits on a whole-cast verdict of its own tree when its failing cells fall, overall and within the everyday states, and every key worse than the verdict it replaces is listed here: key (as the verdict keys it, aliases folded: '<measure>' or '<measure> combat:<set>'), before (its count in the verdict it replaces), after (no less than its count now), cause (or \"unknown\"), fix (the item that brings it back), since (the date of the verdict it was waived on). A waived key ratchets from its new value and must be back at or below its pre-waiver value within two batches, or the next batch is blocked. tools/qa/gate_ratchet.mjs judges it; npm run check enforces it.",
   "waivers": [
     {
-      "key": "F2 combat:throw",
+      "key": "A4",
+      "before": 0,
+      "after": 1,
+      "cause": "Construction_Male_03 at ease (idle1): his hand hangs 6.25 cm off his thigh where 6.0 may be. The clothes' rule at rest (L) keeps his forearm out of his belt, in which it lay 1.3 cm deep before, with his hand 2.31 cm off. (Batch 4's row blamed his vest at the upper arm; the gate's own lines name the belt, 0.93 m up)",
+      "fix": "the belt 8 mm off the skin over the sides of the hips instead of 11 (docs/qa/picks/hems.txt rule 4), with the garments' next build, in batch 6",
+      "since": "2026-12-27T07:25:49Z"
+    },
+    {
+      "key": "C1 combat:throw_more",
+      "before": 1,
+      "after": 2,
+      "cause": "one of the ten cells named in docs/qa/batch4_rules.md for the men's recorded one-two (docs/qa/picks/fists3.txt): cap_Fire_Male_07n throw_more:unarmed, 0.55 cm where 0.5 may be. His left upper arm brushes his vest by about a centimetre at one instant of every throw, on main too (at most 0.95 to 1.17 cm there with a pistol, a blade or bare hands); contact is read on one frame in seven, 37 in this state, and here two of them fall on that instant",
+      "fix": "the left upper arm against the vest in a throw, for this man: named in the small contacts listed afresh after this batch, to be closed before the second verdict from now",
+      "since": "2026-12-27T07:25:49Z"
+    },
+    {
+      "key": "F3w combat:cover",
       "before": 0,
       "after": 3,
-      "cause": "the women's new recorded throw on high heels: every woman past the line (Female_Adult_11, 13, 15; in the throws newly read also rel_FA06k and Medical_Female_02) is one of the fifteen whose base wears heels, so the heel stands higher over its ball at the same turn of the foot (p98 7.2 to 7.4 cm against 7.1); nobody in flat shoes is past it",
-      "fix": "batch 4's flat work shoes (wip/flat-shoes, part S): due within two verdicts of 2026-12-26T09:22:02Z, which is batch 4's",
-      "since": "2026-12-26T09:22:02Z"
+      "cause": "the woman's way down into a crouch turns each foot 22 degrees on its heel just after the game sets it down; the game holds a standing foot by its ball and brings it round slowly, so the heels come in towards each other by about 2 cm while she sinks (docs/qa/picks/swivel1.txt). (Batch 4's row blamed the quarter of a second a landed foot stands, J; the record without J is narrower still)",
+      "fix": "a foot is set down the way it is about to stand (swivel pick 1, registered 2026-12-27), in batch 6",
+      "since": "2026-12-27T07:25:49Z"
     }
   ],
   "failing_tests": [

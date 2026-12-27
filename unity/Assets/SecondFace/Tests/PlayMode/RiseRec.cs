@@ -15,7 +15,10 @@ namespace SecondFace.Tests
         private static readonly HumanBodyBones[] Joints = { HumanBodyBones.Hips, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand,
             HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot };
         internal const int Stages = 6;
-        internal static string Head => "arm,person,state,frame,t,blending,turned_l,turned_r," + string.Join(",", Enumerable.Range(0, Stages).SelectMany(k => Joints.SelectMany(j => new[] { $"{k}_{j}_x", $"{k}_{j}_y", $"{k}_{j}_z" })));
+        /// <summary>(get-up pick 7) Only the hips and the legs, as the animator wrote them, after the first two rules and as drawn, through the whole getting up.</summary>
+        internal static bool Legs;
+        private static bool Kept(int stage, int joint) => !Legs || (stage is 0 or 1 or 5 && (joint == 0 || joint >= 7));
+        internal static string Head => "arm,person,state,frame,t,blending,turned_l,turned_r," + string.Join(",", Enumerable.Range(0, Stages).SelectMany(k => Joints.Where((_, i) => Kept(k, i)).SelectMany(j => new[] { $"{k}_{j}_x", $"{k}_{j}_y", $"{k}_{j}_z" })));
 
         private Transform[] _t; private readonly int[] _mm = new int[Stages * 39]; private Ragdoll _rag; private ArmClearance _arms; private Transform _root;
         private string _who; private int _n; private Vector3 _from; private float _since; internal float Left; private readonly StringBuilder _line = new();
@@ -47,7 +50,7 @@ namespace SecondFace.Tests
             var c = CultureInfo.InvariantCulture; _line.Clear();
             _line.Append(_who).Append(',').Append(_n).Append(',').Append(_since.ToString("0.0000", c)).Append(',').Append(_rag != null && _rag.Blending ? 1 : 0)
                 .Append(',').Append((_arms != null ? _arms.PushDeg[0] : 0f).ToString("0.0", c)).Append(',').Append((_arms != null ? _arms.PushDeg[1] : 0f).ToString("0.0", c));
-            foreach (var m in _mm) _line.Append(',').Append(m);
+            for (var i = 0; i < _mm.Length; i++) if (Kept(i / 39, i % 39 / 3)) _line.Append(',').Append(_mm[i]);
             Log.WriteLine(_line.ToString()); Rows++; _n++; _since += Time.deltaTime; Left -= Time.deltaTime;
         }
     }

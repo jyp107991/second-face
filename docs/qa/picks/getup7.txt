@@ -10,3 +10,12 @@ What is written down: the same twenty people and falls, A and VWG, both hands, e
 wrote them, after the feet's planting, after the going over, after the arms' clearance, after the pass over the ground, as drawn.
 Read from it: at which of the six points the hand's and the knee's jumps come in; for the arm lain on, where it lies against the trunk as the fall ends and where the take has it.
 Then a form at that source, with its rules, or the statement that there is none.
+
+READ 09:21Z 2026-12-27 (runs of 164067ee, 160 falls an arm; the replay: the stance rule computed again from the recorded legs):
+THE KNEE. Its jump is the stance's width (StanceWidth), nobody else's. In all 19 of A's falls that jump, all in the take that gets up from the front, all 1.68 s in, the rule's weight comes in from nought to one within three frames
+(0.11, 0.52, 0.89 of the take's own curve) while the right leg still lies along the body, its foot as high as its hip. The foot is then nearly on the axis the rule turns the leg about, and the two turns that reach the width are
+as near as each other (61 and 80 degrees). It took the one in its first frame and the other in the two after it, in all 19. Replayed, one of the two turns lands within 3 cm of the drawn foot in all 87 frames of the 29 falls whose knee
+moves by over 3 cm in a frame there. The everyday planting of the feet, first suspected, is held off in a fight and does nothing here; the columns turned_l and turned_r are the arms' clearance's, not the stance's, and were misread as such for an hour.
+THE HAND. Falls with a hand over 9 m/s as drawn, by the step it comes in at: A right 21 (the arms' clearance 17, the going over 4), left 48 (37 and 11), all in the first 0.67 s; VWG right 18, left 2. It is the arms' clearance on a body
+that is still being taken from where it lay, as pick 6 said; no new form follows from it here (way pick 5's WM starts from where the arm was and may calm it: to be read when WM is judged).
+A form for the knee: getup7form.txt.

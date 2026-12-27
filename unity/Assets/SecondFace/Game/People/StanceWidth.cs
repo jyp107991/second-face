@@ -79,15 +79,29 @@ namespace SecondFace.Game.People
             if (!Drawn.Written(_a)) return;   // (L4, as FootPlant: bones the Animator did not write this frame are not turned again)
             var on = _a.GetFloat(OnId);
             if (on < 0.01f) return;
-            Turned = Apply(_upL, _upR, _footL, _footR, _a.humanScale, on, _a.GetFloat(LeftId), _a.GetFloat(RightId), _a.GetFloat(WeightId));
+            Turned = Apply(_upL, _upR, _footL, _footR, _a.humanScale, on, _a.GetFloat(LeftId), _a.GetFloat(RightId), _a.GetFloat(WeightId), PickStands);
         }
+        /// <summary>TEMP get-up pick 7's switch (docs/qa/picks/getup7form.txt).</summary>
+        public static bool PickStands;
+
+        /// <summary>
+        /// (get-up pick 7) How far a leg stands under its hip: nothing while it lies within 15 degrees of level, whole from 25. The width is a standing person's: a leg lying along the body has its foot nearly
+        /// on the axis it would be turned about, the two turns that reach the width are then as near as each other (61 and 80 degrees), and the rule took the one in a frame and the other in the next: the knee went at
+        /// 10 m/s as a person got up from their front (record 7: 19 falls of 160, all at the same moment). No recording but the six that get up has a leg flatter than 25 degrees where the rule has weight.
+        /// </summary>
+        public static float Stands(Vector3 hip, Vector3 foot)
+        {
+            var v = hip - foot;
+            return Mathf.Clamp01((v.y / Mathf.Max(1e-4f, v.magnitude) - LiesAt) / (StandsAt - LiesAt));
+        }
+        private const float LiesAt = 0.2588f, StandsAt = 0.4226f;   // (the sines of 15 and 25 degrees)
 
         /// <summary>The rule on one body's legs as the Animator's stance values have it (<paramref name="on"/>, <paramref name="left"/>,
         /// <paramref name="right"/>, <paramref name="weight"/>: "StanceOn", "StanceL", "StanceR", "StanceW" as blended), for a body of
         /// <paramref name="humanScale"/>; returns each leg's turn (degrees, left, right). The one place the rule is computed: each frame here,
         /// and in the editor where the fight's plans are baked from the clip (CombatAnimatorBuild.BakeTurnAt: the ankles the fight's feet
         /// carry and step a foot to are where this puts the clip's feet, B107 q107b).</summary>
-        public static Vector2 Apply(Transform upL, Transform upR, Transform footL, Transform footR, float humanScale, float on, float left, float right, float weight)
+        public static Vector2 Apply(Transform upL, Transform upR, Transform footL, Transform footR, float humanScale, float on, float left, float right, float weight, bool stands = false)
         {
             if (on < 0.01f) return Vector2.zero;
             var w = Mathf.Clamp01(weight / on);
@@ -98,7 +112,8 @@ namespace SecondFace.Game.People
             if (m < 1e-4f) return Vector2.zero;
             e /= m;
             var mid = 0.5f * (hL + hR);
-            return new Vector2(Turn(upL, footL, hL, mid, e, humanScale * left / on, w), Turn(upR, footR, hR, mid, e, humanScale * right / on, w));
+            var wl = stands ? w * Stands(hL, footL.position) : w; var wr = stands ? w * Stands(hR, footR.position) : w;
+            return new Vector2(Turn(upL, footL, hL, mid, e, humanScale * left / on, wl), Turn(upR, footR, hR, mid, e, humanScale * right / on, wr));
         }
 
         /// <summary>One leg: the hip-ankle vector turned about the hip's fore-aft axis (in the plane of the level hip line and up)
