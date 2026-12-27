@@ -47,7 +47,8 @@ namespace SecondFace.Core.Combat
             ["knife"] = (0.82, 0.67), ["hatchet"] = (0.87, 0.73), ["crowbar"] = (1.10, 0.94), ["machete"] = (1.30, 1.14),
             // (two-handed: the bat, and the crowbar that stands in for the spear: the captured cut of 2026-12-26, read by StepInPlayTests the same day)
             ["bat/2"] = (1.36, 1.24), ["crowbar/2"] = (1.13, 1.00),
-            ["fists"] = (0.76, 0.59),
+            // (a man's captured one-two steps in: its cross, the one hit, is 1.26 m ahead at the beat; read off the clip laid over the game's own arcs, 2026-12-27)
+            ["fists"] = (1.26, 0.59),
         };
 
         /// <summary>Every step taken or asked for by a blow, in order (tests, the log).</summary>

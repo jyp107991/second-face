@@ -215,8 +215,11 @@ namespace SecondFace.Tests
                 if (f.Weapon != null && f.InHand && f.WeaponData != null && f.WeaponData.Tip.sqrMagnitude > 1e-6f) { var p = f.Weapon.position + f.Weapon.rotation * f.WeaponData.Tip; skin = ToSkin(p); return p; }
                 Vector3 Knuckles(Hand h) => h.Bone.position + (h.Bone.position - h.Lower.position).normalized * 0.095f;
                 Vector3 l = Knuckles(f.Left), g = Knuckles(f.Right); float dl = ToSkin(l), dg = ToSkin(g);
-                skin = Mathf.Min(dl, dg);
-                return dl < dg ? l : g;
+                // (the fist that strikes is the one further out toward the target: by the nearer skin a cross at its full length, past a body stood too close, was read as the other hand, drawn back)
+                var way = Flat(tb.position - WorldOrigin.ToUnity(play.FromX, 0f, play.FromZ));
+                var left = Vector3.Dot(l, way) > Vector3.Dot(g, way);
+                skin = left ? dl : dg;
+                return left ? l : g;
             }
             var eyes = new GameObject("StepInEyes").AddComponent<EachFrame>();
             eyes.Tick = () =>
@@ -252,8 +255,9 @@ namespace SecondFace.Tests
                 beaten = true;
                 r.AtBeat = skin; r.ToBeat = Time.time - t0;
                 r.Ahead = Vector3.Dot(d, to); r.Aside = Vector3.Dot(d, Vector3.Cross(Vector3.up, to)); r.Height = at.y - body.position.y;
-                r.FacingOff = Vector3.SignedAngle(Flat(body.forward), Flat(tb.position - body.position), Vector3.up);
-                r.PointOff = Vector3.SignedAngle(Flat(tb.position - body.position), Flat(at - body.position), Vector3.up);
+                // (from where the striker stood as the blow began, whence the logic turned them: a clip that steps in has carried the body on by the beat)
+                r.FacingOff = Vector3.SignedAngle(Flat(body.forward), to, Vector3.up);
+                r.PointOff = Vector3.SignedAngle(to, d, Vector3.up);
                 Time.timeScale = 0f;
             };
             b.PlayResolved += Ordered; c.MoveBegun += Began; c.MoveEnded += Over;
