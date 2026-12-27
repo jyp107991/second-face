@@ -47,6 +47,9 @@ namespace SecondFace.Game.Play
         public const float JogFrom = 3.5f, WalkWithin = 1f;
         /// <summary>A follower whose way to the player has been blocked this long (s) is placed beside them.</summary>
         public const float StuckFor = 4f;
+        /// <summary>A follower with no walkable ground within reach of where they stand this long (s), while the player has some under
+        /// them, is placed beside them.</summary>
+        public const float LostFor = 2f;
         /// <summary>A waiting companion stands in the world within <see cref="WaitNear"/> m of the player, and goes beyond
         /// <see cref="WaitLeave"/> m (their spot stays in the game), as the townsfolk do.</summary>
         public const float WaitNear = 120f, WaitLeave = 140f;
@@ -70,7 +73,7 @@ namespace SecondFace.Game.Play
             public Mode Mode;
             public Vector3 Asked = new(float.NaN, 0f, 0f);
             public bool Jogging, Turned;
-            public float StillSince = -1f, StuckSince = -1f, LeftAt;
+            public float StillSince = -1f, StuckSince = -1f, LostSince = -1f, LeftAt;
             public Coroutine Turn;
         }
 
@@ -275,7 +278,9 @@ namespace SecondFace.Game.Play
             {
                 if (!_members.TryGetValue(id, out var m) || m.Mode != Mode.Following || m.Person == null) continue;
                 var i = slot++;
-                if (m.Person.Held || Down(m) || !Ready(m)) continue;
+                if (m.Person.Held || Down(m)) continue;
+                if (!Ready(m)) { if (!hold) Lost(m, i, lead.transform.position); continue; }
+                m.LostSince = -1f;
                 if (hold) StandBy(m, i, lead.transform.position);
                 else Follow(m, i, lead, moving, v.magnitude);
             }
@@ -293,6 +298,35 @@ namespace SecondFace.Game.Play
             var w = Walkabout;
             return w.Paused || Talking() || (w.Trade != null && w.Trade.IsOpen) || (w.Camping != null && w.Camping.IsOpen)
                    || (w.Combat != null && (w.Combat.Active || w.Combat.HudUp));
+        }
+
+        /// <summary>Following, with no walkable ground within reach of where they stand: set down beside the player before the place's mesh was
+        /// in, at the land's height where the place's floor is another, or left where the mesh no longer goes. Nothing asked how far off such a
+        /// one was, and they stood there for good, a district away, and fought from there (2026-12-27).</summary>
+        private void Lost(Member m, int i, Vector3 lp)
+        {
+            var a = m.Person.Agent;
+            if (a == null || !m.Person.gameObject.activeInHierarchy || Combat.Holds(a) || !NavMesh.SamplePosition(lp, out _, 1f, NavMesh.AllAreas)) { m.LostSince = -1f; return; }
+            if (m.LostSince < 0f) { m.LostSince = Time.time; return; }
+            if (Time.time - m.LostSince < LostFor) return;
+            m.LostSince = -1f;
+            Place(m, Arrival(i, lp, !_indoors));
+        }
+
+        /// <summary>A fight begins: a follower too far behind to walk up (<see cref="CatchUpBeyond"/>), or with no walkable ground under them, is
+        /// beside the player for it (from there they would stand it out, or walk half of it).</summary>
+        public void Gather()
+        {
+            if (_game == null || Walkabout == null || Walkabout.Walker == null) return;
+            var lp = Walkabout.Walker.transform.position; var slot = 0;
+            foreach (var id in _game.World.Party)
+            {
+                if (!_members.TryGetValue(id, out var m) || m.Mode != Mode.Following || m.Person == null || !m.Person.gameObject.activeInHierarchy) continue;
+                var i = slot++;
+                if (m.Person.Held || Down(m) || (Ready(m) && Flat(m.Person.transform.position, lp) <= CatchUpBeyond)) continue;
+                Place(m, Beside(i, lp));
+                Ready(m);
+            }
         }
 
         private bool Talking() => Walkabout.Conversation != null && Walkabout.Conversation.IsOpen;

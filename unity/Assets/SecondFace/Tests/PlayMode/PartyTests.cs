@@ -277,6 +277,16 @@ namespace SecondFace.Tests
             Assert.That(watch.Fastest, Is.LessThanOrEqualTo(watch.Top * (1f + 0.000771f)), $"never past their top speed: {watch.Fastest:0.0000} m/s against {watch.Top:0.00} (the agent's own overshoot allowed: 0.000771)");
             Assert.That(watch.Pace, Is.GreaterThan(1f), "their legs went at the pace (the locomotion's Speed)");
 
+            // ---- off the walkable ground (as one set down before a place's mesh was in, at another height than its floor): they come back ----
+            void Off() { follower.Agent.enabled = false; follower.transform.position = walk.Walker.transform.position + new Vector3(3f, 25f, 0f); }
+            Off();
+            yield return null;
+            Assert.That(NavMesh.SamplePosition(follower.transform.position, out _, 4f, NavMesh.AllAreas), Is.False, "nothing to walk on within their reach");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && !(follower.Agent.enabled && follower.Agent.isOnNavMesh && Flat(follower.transform.position, walk.Walker.transform.position) < 6f)) { Quiet(walk); yield return null; }
+            Assert.That(follower.Agent.enabled && follower.Agent.isOnNavMesh, Is.True, "on the ground again");
+            Assert.That(Vector3.Distance(follower.transform.position, walk.Walker.transform.position), Is.LessThan(7f), "and with the player");
+
             // ---- a fight: they are among the player's side; down, they get up, never dead ----
             foreach (var id in new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" }) g.Npcs[id] = new NpcSave { Hp = 1 };
             g.SetFlag("tribute_day", true);
@@ -292,6 +302,7 @@ namespace SecondFace.Tests
             var near = raider.transform.position + (walk.Walker.transform.position - raider.transform.position).normalized * 9f;
             if (NavMesh.SamplePosition(near, out var nh, 4f, NavMesh.AllAreas)) yield return WalkTo(walk, nh.position, follower, new Watch(), 60f);
             yield return Settled(walk, follower, new Watch());
+            Off();   // (and a fight that begins while they are off it has them beside the player)
             g.SetFlag("tribute_fight", true);
             walk.Settle();
             t0 = Time.realtimeSinceStartup;
@@ -303,6 +314,8 @@ namespace SecondFace.Tests
             }
             Assert.That(walk.Combat.Active, Is.True, "the fight began");
             Assert.That(walk.Combat.CompanionsFighting, Does.Contain(Companion), "the companion fights");
+            Assert.That(NavMesh.SamplePosition(follower.transform.position, out _, 2f, NavMesh.AllAreas), Is.True, "on the ground, not where they were");
+            Assert.That(Vector3.Distance(follower.transform.position, walk.Walker.transform.position), Is.LessThan(30f), "by the player");
             Assert.That(walk.Combat.Allies, Does.Contain(Companion).And.Contain("pc"), "on the player's side");
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 600f && walk.Combat.Active)
