@@ -20,3 +20,10 @@ RULES, EMLZDUT against EM (feet pick 25's six, word for word):
     turned more than a quarter turn from the other; the hands stay on what they hold; she does not stand as if about to fall forward or back while the feet are down and her body still comes after them.
 Said besides, no rule: how much deeper than the take's own the drawn knee goes at the bottom in both arms, and how far the hips come up for it.
 All six: L, Z, O, D, U and T go into batch 6. One fails: out in this form. No limit is changed. Read once; a part again only if it did not finish. Reader: read_feet26.py, tried on feet pick 25's parts renamed (it gives back their result).
+
+THE PICTURES (rule 6), judged 23:35Z 2026-12-27, before any count (run 52185244295, 1,344 pictures, ten a second: three women, bare hands, pistol, blade, long gun):
+  IT HOLDS. Down: the right foot steps once, then the left once, each lands flat and stays as it landed; none turns on the floor, none stands turned from the other by more than about an eighth of a turn.
+  Into the held crouch (every picture from 1.2 s to the way up, close up): no foot goes up. The skirted woman's front toes go out of sight at 1.4 and 1.5 s and come back at 1.6: her knee and hem move over them, the tip is on the
+  same spot before and after, and today's way down has the same sway with the toes in view. Up: one movement in all twelve, no stop half-way, no fold forward (today's has both in all twelve); each foot steps once.
+  The hands stay on the pistol, the blade and the long gun. Nobody stands as if about to fall. The front knee goes further out over the toes than today's at the bottom: said besides, it is no rule.
+  What pictures ten a second cannot show: a turn or a slide of a few degrees or millimetres in the last frames before a foot lands. Rule 3 reads that.
