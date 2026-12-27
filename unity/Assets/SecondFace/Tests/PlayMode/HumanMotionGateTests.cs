@@ -833,7 +833,7 @@ namespace SecondFace.Tests
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,t,state,at,step_l,step_r,elbow_l,elbow_r,off_cm,gun_pitch,standoff_cm" };
-            foreach (var arm in new[] { "Ar", "Er", "E", "EM" })
+            foreach (var arm in new[] { "Er", "EM" })   // (lower pick 6: E with the memory on the long gun alone)
             {
                 var measured = new int[1]; var failed = new List<string>(); LowerArm(arm); RifleAlone = arm.EndsWith("r");
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
@@ -859,10 +859,10 @@ namespace SecondFace.Tests
                             F(Vector3.Angle(b.R[0].position - b.R[1].position, b.R[2].position - b.R[1].position)), F(f.OffError * 100f), F(Mathf.Asin(Mathf.Clamp(f.Weapon.forward.y, -1f, 1f)) * Mathf.Rad2Deg), F(f.StandOff * 100f)));
                     }
                 };
-                var inner = Fixed(on.Gate(ids, $"motion_gate_lower5_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                var inner = Fixed(on.Gate(ids, $"motion_gate_lower6_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { LowerArm("A"); RifleAlone = false; _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
-                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"lower5_{part}_frames.csv"), lines);
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"lower6_{part}_frames.csv"), lines);
                 Debug.Log($"TEMP lower pick 5: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
             Assert.That(all, Is.GreaterThan(0), "TEMP lower pick 5: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));

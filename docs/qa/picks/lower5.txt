@@ -26,3 +26,15 @@ All seven hold: E goes into batch 6, with way pick 7's WM if that holds too. One
 RULE 5, JUDGED 15:59Z 2026-12-27 on the pictures of run 52132088531 (LowerSeen: two women, four men, a picture every tenth of a second in A and E; pictures 19 to 45 of 51, the arms enlarged from 19 to 32), before any count of any part was read. HOLDS.
  The gun leaves the shoulder, the body turns out of the aim with it and it settles in the ready in one go; from there on it stands still. In A it points down beside the knee for a second and comes up again with a jump; that is gone on all six.
  Both hands are on the gun in every picture. The trigger elbow comes in to the side along one path, no picture out of line, and lies on the vest or jacket, not in it, as far as this camera shows; the man of K's three frames (Male_Adult_07) like the rest.
+
+READ 17:33Z 2026-12-27, all eight parts (runs 52132506210, 52132712807, 52132917894, 52133131228, 52133334352, 52133537552, 52133743056, 52133943512), once. SIX RULES HOLD, RULE 7 FAILS: E IS OUT IN THIS FORM.
+ 1. holds: from the lowering's first frame to half a second into the ready no frame over 15 degrees (Ar 451), one over 10 (Ar 755), the most 11.2 (Male_Adult_07).
+ 2. holds: nobody's gun points further down on the way than at the end (Ar: up to 31.1 degrees).
+ 3. holds: the off hand is never past its limit (Ar: by up to 18.4 cm).
+ 4. holds: of the long gun's 248 failing cells 67 close and none opens; of the lowering's clipping 62 of 67.
+ 5. held (above).
+ 6. holds: in the aim no frame over 10 degrees on anybody (Ar 43 over 10, 23 over 15), the most 7.6.
+ 7. FAILS: against K's own gate C1 closes 2 cells and opens 5 (as many closed as opened were asked for). Three of the five are with the two-handed club: Business_Female_01 out of cover 0 to 1.86 cm, Female_Adult_11 into cover 0.43 to 1.56,
+    Police_Male_06 after a throw 0 to 2.04. Two, and one of the closed, are falls. Of the other measures 3 close (A1 in the aim, the elbow's jumps) and none opens.
+ Why: the memory was given to every held arm, whatever the weapon, and the fault it mends was only ever found on the long gun. In every state with a long gun it opens nothing against K. With the club the hands go fast, the clear plane goes with them, and an elbow that may
+ follow by 300 degrees a second is left behind, in the body.
