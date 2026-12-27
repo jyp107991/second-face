@@ -14,12 +14,13 @@ Written 19:45Z 2026-12-27, before anything of this batch was measured whole. The
 | H (seat4), as its plain half NM | the arms' clearance stays on, on a chair and on a stool (V127): hands and forearms are kept out of the body there too. H's other half, letting a hanging hand down onto a thigh, never had anything to do (all 158 rows the same with and without it) and is left out. Put in at 20:53Z, before anything was measured whole | all 79 | nothing: the gate seats nobody |
 | tools (tools1) | two builders' rig of tools is no part of their skin | ten people | 4 (one is A4's) |
 | hair (hair2) | no garment is cut from hair (V103) | seven women, twenty people read | nothing: it is a picture's fault |
-| L, Z, U (feet24) | **only if feet pick 24 holds** (feet pick 23's S is out): a woman's feet land where she will stand once she is down, and lie as they landed; her own way up | 25 women | F3w `cover`: 3 |
-| no measure reads them | companions catch up, keep out of a talk and stretch now and then (V111, V128, V141); everybody with a name is the same person everywhere (V122); the clearance's twin test asks what must hold (V75) | their own tests | nothing |
+| N and T (rifle22) | the long gun stands as far ahead of a body as its own trunk and kit need, and the ready is turned onto its actor once both feet stand; all seven rules hold. Put in at 22:31Z, before anything was measured whole | all 79 | FY1 and FY2 `ready:rifle`: 158; C1: 17 |
+| L, Z, D, U (feet25) | **only if feet pick 25 holds** (feet pick 23's S and feet pick 24's form are out): a woman's feet land where she will stand once she is down, in the order they step today, and lie as they landed; no knee folds past its limit on the way; her own way up | 25 women | F3w `cover`: 3 |
+| no measure reads them | companions catch up, keep out of a talk and stretch now and then (V111, V128, V141); everybody with a name is the same person everywhere (V122); the clearance's twin test asks what must hold (V75); a fighter whose turn begins waits for the ground to close under them (V151) | their own tests | nothing |
 
 **It lands if**
 
-1. **The count falls as the parts said it would.** Their trials leave 299 with F and WM on the tree that held P and E; less the rig's 4 and `cover`'s 3 that is 292, and the falls go up and down by a few. At more than 310 something nobody named is at work: it is found first.
+1. **The count falls as the parts said it would.** Their trials leave 299 with F and WM on the tree that held P and E; less the rig's 4 and `cover`'s 3 that is 292, less the 175 that N and T close it is 117, and the falls go up and down by a few. At more than 135 something nobody named is at work: it is found first. (Before N and T were in, this line said 292 and 310: the same margin.)
 2. **Everyday falls from 7 to 3** (Construction_Male_06's three and A4 close); no everyday cell opens.
 3. **The three waivers are paid**, or it does not land: A4 at 0, C1 `combat:throw_more` at 1 or less, F3w `combat:cover` at 0.
 4. The waiver policy as for any batch: every key that comes out worse is listed with its cause. The trials name the ones to look for: C1 `combat:strike2` and `throw_more` where a blow's contact is read on one frame in seven (V92, feet21.txt), C1 `dodge` and `strike` by WM's three.

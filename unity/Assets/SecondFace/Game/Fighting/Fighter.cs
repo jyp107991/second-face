@@ -610,7 +610,7 @@ namespace SecondFace.Game.Fighting
         /// play's: its own.</summary>
         private float HitFade(MotionState s, float at)
         {
-            if ((LongGunStance.ReadyTurned ? _gunW <= 0f : !LongGunStance.Holds(Held.Arms)) || _fullW < 0.5f || LongGunStance.HitRise(s) <= 0.0 || Set == null || !HipLine(s, at, out var to)) return s.Fade;
+            if (_gunW <= 0f || _fullW < 0.5f || LongGunStance.HitRise(s) <= 0.0 || Set == null || !HipLine(s, at, out var to)) return s.Fade;
             var info = _a.GetCurrentAnimatorStateInfo(_full);
             if (!HipLine(info, out var now)) return s.Fade;
             if (_a.IsInTransition(_full) && HipLine(_a.GetNextAnimatorStateInfo(_full), out var next))
@@ -630,7 +630,7 @@ namespace SecondFace.Game.Fighting
         {
             deg = 0f;
             if (s == null || !Set.HipsOf(s.ClipFor(Female), _skel, t, out var l, out var r)) return false;
-            LongGunStance.Of(s, Female, _thighsOnSpine, AimHips(), t, out var yaw, out var line);
+            LongGunStance.Of(s, Female, _thighsOnSpine, AimHips(), t, out var yaw, out var line, _turnIn);
             deg = Mathf.Atan2(-(r.z - l.z), r.x - l.x) * Mathf.Rad2Deg + (float)(yaw + line) * Smooth(_gunW);
             return true;
         }
@@ -926,7 +926,7 @@ namespace SecondFace.Game.Fighting
             var gun = LongGunStance.Holds(Held.Arms) ? 1f : 0f;
             _gunW = _drawnAgain || (_fullW <= 0.02f && _standW <= 0.02f) ? gun : Mathf.MoveTowards(_gunW, gun, dt / 0.35f);
             // (LongGunStance.TwoSteps: from a walk's start or end until the trunk has come round; a cull puts it there at once)
-            if (_drawnAgain || _gunW <= 0f || !LongGunStance.ReadyTurned || Mathf.Approximately(_standW, _fullWant)) _standSlow = false;
+            if (_drawnAgain || _gunW <= 0f || Mathf.Approximately(_standW, _fullWant)) _standSlow = false;
             _standW = _standSlow ? Mathf.MoveTowards(_standW, _fullWant, dt * Rate / (float)LongGunStance.TwoSteps) : _fullW;
             _a.SetLayerWeight(_full, Smooth(_fullW));
             _a.SetLayerWeight(_armsLayer, Smooth(_armsW));
@@ -1499,6 +1499,7 @@ namespace SecondFace.Game.Fighting
             var w = Smooth(_fullW);
             var late = Smooth(_standW) - w;   // (the hips and the trunk behind, or ahead of, the layer: a walk's start and end)
             if (w <= 0.001f && late <= 0.001f) return;
+            TurnAfterTheFeet(Time.deltaTime);
             TurnOf(_a.GetCurrentAnimatorStateInfo(_full), out var hips, out var tl, out var tr, out var shift);
             StanceOf(_a.GetCurrentAnimatorStateInfo(_full), out var yaw, out var line);
             var own = Mathf.Abs(late) > 0.001f ? OwnHips(_a.GetCurrentAnimatorStateInfo(_full)) : 0f;
@@ -1585,12 +1586,30 @@ namespace SecondFace.Game.Fighting
         }
         private CombatSet _aimHipsOf; private double _aimHips;
 
+        /// <summary>The share of the ready's own turn that has come. Out of a state that stands on other feet (a throw, a kneel, a slip) the body
+        /// comes round when both feet have been set down in the ready's places, not over a foot still to be moved: turned at once, it
+        /// changed which foot stepped first out of a throw and stood 16 of the 25 women 1-2 cm too narrow between the two steps (docs/qa/picks/rifle17.txt).
+        /// At the actor's own rate then (<see cref="LongGunStance.BackToReady"/>); at the latest <see cref="FeetLate"/> after the state it left.</summary>
+        private void TurnAfterTheFeet(float dt)
+        {
+            if (_gunW <= 0f || _drawnAgain || _fullW <= 0.02f) { _turnIn = 1f; _turnWait = -1f; return; }
+            if (Names.TryGetValue(_a.GetCurrentAnimatorStateInfo(_full).shortNameHash, out var name) && CombatMotion.State(name) is MotionState s && !LongGunStance.OnTheReadysFeet(s)) { _turnIn = 0f; _turnWait = Now; return; }
+            if (_turnWait >= 0f)
+            {
+                if (_feetCame < Time.frameCount - 1 && Now - _turnWait < FeetLate) return;
+                _turnWait = -1f;
+            }
+            _turnIn = Mathf.MoveTowards(_turnIn, 1f, (float)(LongGunStance.BackToReady / LongGunStance.Ready) * dt * Rate);
+        }
+        private const float FeetLate = 1.5f;   // s
+        private float _turnIn = 1f, _turnWait = -1f; private int _feetCame = -9;
+
         /// <summary>The turn behind a long gun in a state now (<see cref="LongGunStance.Of"/>), by the share of the gun in hand.</summary>
         private void StanceOf(AnimatorStateInfo info, out float yaw, out float line)
         {
             yaw = line = 0f;
             if (_gunW <= 0f || !Names.TryGetValue(info.shortNameHash, out var name)) return;
-            LongGunStance.Of(CombatMotion.State(name), Female, _thighsOnSpine, AimHips(), info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out var y, out var h);
+            LongGunStance.Of(CombatMotion.State(name), Female, _thighsOnSpine, AimHips(), info.loop ? info.normalizedTime - Mathf.Floor(info.normalizedTime) : Mathf.Clamp01(info.normalizedTime), out var y, out var h, _turnIn);
             var g = Smooth(_gunW); yaw = (float)y * g; line = (float)h * g;
         }
 
@@ -1609,7 +1628,7 @@ namespace SecondFace.Game.Fighting
         private void Stood(MotionState s, float t, ref Vector3 left, ref Vector3 right)
         {
             if (_gunW <= 0f || s == null) return;
-            LongGunStance.Of(s, Female, _thighsOnSpine, AimHips(), t, out var yaw, out var line);
+            LongGunStance.Of(s, Female, _thighsOnSpine, AimHips(), t, out var yaw, out var line, _turnIn);
             var mid = (left + right) * 0.5f; var h = Quaternion.AngleAxis((float)(yaw + line) * Smooth(_gunW), Vector3.up);
             left = mid + h * (left - mid); right = mid + h * (right - mid);
         }
@@ -1804,6 +1823,9 @@ namespace SecondFace.Game.Fighting
             _fl.Leave = leaveL; _fr.Leave = leaveR;
             // (K1 a) the unloaded foot steps first: the loaded one waits while the unloaded one is due to step (P1b: or leaves)
             bool Due(Foot f, Transform t) => f.Pinned && !f.Stepping && !f.Carry && Flat(t.position - f.Pin).magnitude > Replant * k;
+            // (both feet stand where the state has them, none with a step still to make: TurnAfterTheFeet)
+            bool Came(Foot f, Transform t) => f.Pinned && !f.Stepping && !f.Carry && Flat(t.position - f.Pin).magnitude <= StepReach * k;
+            if (!_a.IsInTransition(_full) && Came(_fl, _footL) && Came(_fr, _footR)) _feetCame = Time.frameCount;
             var waitL = _loadedL && (Due(_fr, _footR) || leaveR); var waitR = !_loadedL && (Due(_fl, _footL) || leaveL);
             // (R4, ruled 2026-12-19) a foot the take's own record lifts within a step's time (StepTime at this Rate): never stepped by Place
             var ahead = StepTime / Mathf.Max(1e-3f, Rate);
@@ -2958,8 +2980,7 @@ namespace SecondFace.Game.Fighting
             // goes out ahead of the shoulders until one does. The hold knew the arm's length and not the body it stands before: the gun arm's
             // forearm lay 0.5-3.1 cm in the front of the clothes of 13 of the 79 in every ready. Kept: a body is no thinner the next time)
             var low = crouched || Crouched ? 1 : 0;
-            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && !_takes && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
-                && _clear.HeldOut[2] < 0.5f && _clear.HeldOut[3] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
+            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && !_takes) LearnTheReady();
             if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
             // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
             // seen to below)
@@ -3016,11 +3037,25 @@ namespace SecondFace.Game.Fighting
             return (pocket - turn * _w.Butt, turn);
         }
 
-        /// <summary>How much further ahead of the shoulders the long gun's ready stands for this body's trunk and clothes (m; standing, crouched), at
-        /// most: the most any of the 79 needs is 4.5 cm.</summary>
+        /// <summary>How much further ahead of the shoulders the long gun's ready stands for this body's trunk and clothes (m; standing, crouched). The most any of the 79 needs is
+        /// 9.7 cm (docs/qa/picks/rifle22.txt).</summary>
         private readonly float[] _standOff = new float[2];
         private Transform _neckBone;   // (ReadyHold: the trunk's lean)
-        private const float StandOffMost = 0.05f, StandOffRate = 0.05f;
+        private const float StandOffMost = 0.1f, StandSettles = 0.25f;   // m; s the ready has stood whole, nothing of another state left in it
+        private bool _standKnown; private float _readyFor; private int _readyFrame = -9;
+        /// <summary>The distance is the ready's own: learned the first time the body comes into it, and after that only while it stands whole in it. The gun slows as the arm comes
+        /// clear, and so stops where it is.</summary>
+        private void LearnTheReady()
+        {
+            if (CombatMotion.State(Current)?.Gate != "ready" || _clear == null || !_clear.HeldSolvedR || Time.frameCount - _clear.HeldSolvedFrame > 1) return;
+            // (a state fading into the ready has its arms on the gun before its trunk is the ready's: what the arm needs there is not what it needs in the ready. One woman's gun
+            // went on from 4.6 cm to the stop so, and most women's a centimetre or two past their need)
+            var whole = _fullW > 0.99f && !_a.IsInTransition(_full) && _turnIn >= 1f;
+            _readyFor = whole ? (_readyFrame >= Time.frameCount - 1 ? _readyFor : 0f) + Time.deltaTime : 0f; _readyFrame = Time.frameCount;
+            var past = _clear.HeldOut[2] < 0.5f ? _clear.HeldOut[3] : 0f;   // (cm)
+            if (past > 0f) { if (!_standKnown || _readyFor >= StandSettles) _standOff[0] = Mathf.MoveTowards(_standOff[0], StandOffMost, Mathf.Clamp(past * 0.3f, 0.01f, StandOffMost) * Time.deltaTime); }
+            else if (_readyFor >= StandSettles) _standKnown = true;
+        }
         public float StandOff => _standOff[Crouched ? 1 : 0];
 
         // (the hold laid last frame, whose weapon it was: CombatMotion.HoldTowards goes on from it)
