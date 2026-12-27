@@ -26,3 +26,16 @@ going down each foot steps once, in the first half second, right then left, and 
 crouch: from 2.3 to 3.2 s the feet's part of the picture changes as little as EM's (at most 72 points in a thousand from one picture to the next, 79 in EM), and nothing in it but the arms and the hem moves. Coming up is one movement in all twelve, where EM comes up, bows again and stands half bent for a second. In the guard each foot then steps out once, as in EM.
 The hands stay on what they hold. The feet stand less than a quarter turn from each other. Under the skirt of Business_Female_03 the feet are hidden from 1.3 s on except with the long gun; with it they stand still.
 RULE 6 HOLDS.
+
+THE COUNTS, read once 21:36Z 2026-12-27, all five parts whole (52169411861, 52169617399, 52169818583, 52170017232, 52170216423): 12,025 cells an arm on the 25 women, failing 101 -> 118.
+ 1. F3w in cover 2 -> 0, the middle woman 21.2 to 21.7 cm wide in EM, 22.3 to 22.4 in EMLZU: HOLDS.
+ 2. The extra step on 49 of 100 ways into cover -> 0; a foot up at the bottom 0 -> 0: HOLDS.
+ 3. Feet and knees: 6 closed, 31 opened: Kb 6 with the blade, 6 bare, 4 with the club, 4 with the pistol, 4 with the long gun (seven women, 148.0 to 148.7 where 148 is the limit); F4 5 with the club and 2 with the pistol: FAILS.
+ 4. Others: 1 opened (Female_Adult_02 cover_up:melee C1 0.53 cm), 8 closed: HOLDS.
+ 5. One push up: EMLZU's longest stop 0.00 s in 125 of 125 (EM stops in all 125): HOLDS.
+RULE 3 FAILS: EMLZU IS OUT IN THIS FORM.
+Why. (a) The knee: her take's own knee at the bottom bends 146.7 degrees on every skeleton (hip to ankle 0.237 of a 0.826 m leg, 0.227 of 0.795). The game lays the foot flat on its ground and lets the hips stay where the take has them: the ankle comes up under them and the
+knee folds up to 2 degrees deeper than the recorded woman's. Today the right foot stands 4 cm further ahead of the hips while she settles, which hid it.
+(b) The slide: measured against the place where she will stand, the right foot was past a step's reach on the crossfade's first frame and STEPPED there and then; today it is carried over the crossfade (Carries), and the rule that keeps the other foot's heading meanwhile is Carries' own. The left foot turned on the floor, 1.1 to 1.5
+degrees a frame, and the two feet's landings fell otherwise. The frames in question are few: 2 in 100 may be over 10 cm/s, and EM stands just under it.
+What comes next (feet pick 25): the feet go when and in the order they go today, only where they land changes; and she folds no deeper than the woman recorded did.
