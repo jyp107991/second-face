@@ -29,17 +29,15 @@ Three rows are left in `motion_waivers.json` (A4, C1 combat:throw_more, F3w comb
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
 **Next, batch 6 (`wip/batch6`), out of what holds its own rules** (each part's text in `docs/qa/picks/` on that branch):
-- in it: the first step out of a throw widens the stance (`feet17.txt`: 50 cells); a woman coming up out of cover keeps each standing foot where it points (`feet18.txt`: 39 cells); no garment
-  is cut from hair (V103, `hair2.txt`); two builders' rig of tools is out of their mesh (`tools1.txt`: 4 cells, pays A4's row). Its clothes are to be built together once
-  (`wip/pick-skins6`, a branch for the build alone, never to land), checked garment by garment and taken in;
-- the long gun's lowering (V97, 69 cells): the form that takes the gun down in both hands with the shoulders (`lower3.txt`) mends the jumps, the dip and the off hand but closed 21 of 67 contacts where
-  34 had to: out in that form. The record of all 79 people (`lowrec1.txt`) shows why: the recording's elbow drops from the first tenths of a second on, while our gun stays in the shoulder until 0.7 s. The next
-  form (`lower4.txt` on `wip/pick-lower4`) is being measured on everybody, with the hands that keep their way over it (`way6.txt`; pays C1 combat:throw_more) and the foot that turns in the air to where the
-  recording will have it (`swivel3.txt`; pays F3w combat:cover).
-**Then** the long gun's ready turned onto its aim (158 cells; `rifle19.txt`, sent along, read only if the lowering holds), then the two-handed club (93 cells: a record of everybody is being taken, `clubrec2.txt`).
-Out by their own rules: the held club of the men's cut (H), the lowering left early (L), the lowering held on the target (R), the wide first step out of a throw (feet pick 13), elbows of a held
-weapon (elbow pick 2), women leaving cover (feet pick 16), the garments' thinner belt and ragged edges (hems, belt pick 1), the long gun's ready in its first form (rifle pick 16), getting up with the arms told of the ground
-(get-up pick 6, by one fall of 160) and with the stance left alone while a leg lies (get-up pick 7).
+- in it, in final form: the first step out of a throw widens the stance (`feet17.txt`: 50 cells); a woman coming up out of cover keeps each standing foot where it points (`feet18.txt`: 39); no garment is cut from hair
+  (V103, `hair2.txt`); two builders' rig of tools is out of their mesh (`tools1.txt`: 4, pays A4's row), its clothes built once and stamped; the long gun's lowering with a held elbow that goes on from where it was (`lower6.txt`) and
+  the hands that keep their way (`way7.txt`, pays C1 combat:throw_more); companions that catch up, stand clear of a talk and make a gesture now and then (V111, V128, V141); everybody with a name the same person everywhere (V122);
+- **what it still waits for: F3w combat:cover**, 3 readings of two women whose heels come in after they have crouched. A landed foot that lies as it landed closes them; alone it brought an extra step (`feet19.txt`, `feet21.txt`), with its
+  place kept too the steps up came in another order (`feet22.txt`). On trial together with her own way up out of cover (V89): `feet23.txt` on `wip/pick-feet23`. Its final form stands ready on `wip/batch6-up` (never to land unless feet pick 23 holds; it needs the fight's data build);
+- then its whole-cast verdict (`land=cast`), its waivers and texts, and the landing.
+**On trial for the batch after it:** the long gun held clear of a body in its way, and its ready turned onto the aim (`rifle21.txt`, 158 cells hang on the turn); taking up a weapon (V114, `takeup3.txt`); the cape's ease over the upper arm (`cape7.txt`); seated hands that lie
+on the person's own thighs (`seat3.txt`). **The two-handed club (93 cells)** needs another recording: the blow waits for the take's own marker file (CMU 02_07, their server answers 503), the holds for a woman's own capture.
+Out by their own rules, not to be tried again as they were: every form whose text ends in OUT in `docs/qa/picks/`.
 
 **Lane 2, the game (`wip/next4`; `wip/v1-int` before it).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main wip/next4` before a merge: none does), with main's batch 5
@@ -69,7 +67,7 @@ merged in. It is merged into `main` when its Unity tests pass on GitHub. In it:
   key, a store bundle on demand, the old bodies left out of the app (`RetiredBodies`).
 
 **The story plays through in Unity** (`StoryPlayTests`, two plans in ten stretches): each has been played, what differed is mended; all ten are to pass on one commit
-(being run on `wip/next4`, 2026-12-27: the fourth passes with no difference; the first found somebody who never came to talk because another talk was open, V110, mended).
+(2026-12-27: both ways through the story reach the credits; what the stretches' pictures showed is mended, V118 to V143. All ten are to be played once more on the commit that goes into `main`, with batch 6 in it and every page of the endings read).
 
 **Quality** is kept in `docs/qa/v1.md`: each thing found, how bad, and where its mend stands. The code review of every changed file is done (12-27) and worked in.
 
