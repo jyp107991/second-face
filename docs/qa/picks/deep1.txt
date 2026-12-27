@@ -1,0 +1,22 @@
+DEEP RECORD 1 (2026-12-27; branch wip/deep-record, never to land). A record, no trial: it changes nothing and no gate count is read from it.
+
+Why: in club pick 8's frames (part 3) the held off arm of Female_Adult_11 stands still in the crouch (its elbow moves by less than 1 mm a frame, its plane is the same) while the search's own depth reading goes from 0.9 to 6.2 cm for six frames
+and back to 1.2; on Female_Adult_15, who wears the cape (1.9 cm), from 1.5 to between 7.4 and 8.9. The gate, reading eight times a second, saw nothing deeper than 0.9 cm on the first of them in the same state. The false readings stand just past the
+reach within which the drawn body is asked (6 cm, and 6 + 1.9 under the cape), so they look like a point that is outside, with the nearest drawn triangle almost 6 cm off, and is called inside. The search takes the least deep plane, so one false reading
+sends the elbow to another plane, or keeps it where it is worst.
+
+What it writes: every frame, both arms, of twenty people in every fight state of the gate: the deepest point read more than 2.5 cm in, where it is, how far the nearest drawn triangle is, and what the nearest face, the rays and the skin points each say.
+
+To be read from it: (a) how many readings over 5 cm there are and in which states; (b) whether one of the three says "out" on all of them and on none of the true ones; (c) whether the readings between 2.5 and 5 cm are of the same kind.
+A mend, if one is found, gets rules of its own before it runs.
+
+THE RECORD, read 22:08Z 2026-12-27 (runs 52174613230 and 52174816144; twenty people, every fight state, 219,060 person-frames, 3,859 readings over 2.5 cm).
+ (a) 867 readings over 5 cm. 607 of them have no drawn triangle within reach (6 cm) and stand on the skin points' vote alone; with the 6 under 5 cm that is 613 frames. 481 of the 613 are in the yield, 100 in the crouch with the club, 11 on the way up out of cover, 21 in the club's blow (Medical_Male_02 and cap_Fire_Male_07n). In the yield the points lie 4 to 88 cm over the ground, half of them under 15: people still down or getting up, with none of the fight's moves playing.
+ (b) Not one of the three says so by itself, since neither the face nor the rays are asked where no triangle is near. "Nothing drawn near" is the mark: in the crouch with the club every deep reading that is there at once and gone at once has it (Female_Adult_11, a hand 5 to 6 cm behind the planes of the thighs' tops and over 6 cm from any cloth;
+     Female_Adult_15, 7 to 10 cm), and of the readings that all three agree on none in a held stance comes or goes so.
+ (c) The readings between 2.5 and 5 cm are of the other kind: 2,986 of 2,992 against drawn cloth, inside by the rays; they grow and go as the arm moves, or stay as long as the stance does (Medical_Female_03's off upper arm, 4.1 to 4.4 cm in her vest in the club's ready and after a throw). Those are real contacts.
+ How much hangs on it: club pick 8's EM frames, all 79, have 38 jumps of the off arm's depth to or from more than 2 cm past the margin while the elbow moves less than 1 cm. 4 are these two women's in the crouch. The other 34 are all in the frame in which the club's hold sets in, after the dodge or after a throw: the hold's own matter (club pick 7's B), not a false reading.
+ So the false readings move an arm on two women in one state. The mend is right and small.
+
+THE FORM, G: where no drawn triangle is within reach and the vote has the point inside, the rays are asked; if they have it outside, it is outside (BodySkin's DrawnJob, for the game's step and its fast copy alike; BodySkin.PickOpen). If they have it inside the vote's answer stands. It touches nothing else and closes no cell of the gate that is known.
+It gets no launch of its own: it is measured as an arm of the club's next trial, with rules written there before the run. (DeepOne1 to 4 and DeepOneSeen on this branch would measure it alone; not sent.)
