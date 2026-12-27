@@ -31,12 +31,18 @@ The whole cast is measured in eight parts side by side now (`land=cast`, about a
 again, never counted.
 
 **Next: batch 4** (`wip/flat-shoes`, by `docs/qa/batch4_rules.md` there): flat work shoes for the fifteen women on heels, the men's recorded punches,
-planted feet, the upright hold of the club, the long gun lowered clear of the trunk, people standing true while time stands still. Its data is built;
-what is still on trial for it, each by rules written before it was run: the cape and the clothes' rule at rest (cloth pick 4, most of the 189), women
-leaving cover (feet pick 16), the step after a throw (feet pick 13), hands (way pick 3), elbows (elbow pick 2). It has to bring F2 combat:throw back to
-none: its waiver ends with that verdict. **Then the measure batch** (`wip/measure-steps`): three limits put right by published practice (the owner,
-2026-12-26: "apply best practice"; `docs/qa/motion_calibration.md` §15), by itself, the old count written beside the new. **Then** the rifle's turn
-(rifle pick 16) and what is left.
+planted feet, the upright hold of the club, the long gun lowered clear of the trunk, people standing true while time stands still. Its data is built.
+To join it, each by rules written before it was run (`docs/qa/picks/` on its own branch), or else the batch after:
+- **garments that hide what lies under them** (`wip/under`, V94, V95; test `LayersHideTests`): merged with its data once that test passes, without the
+  parts marked TEMP (`.github/land8/ONLY.txt`, the trial tests);
+- everyday contacts on clothes (cloth pick 6, `wip/pick-cloth6`; most of the 189; the reshaped cape and its other forms are out for good);
+- hands that jump in a held stance (way pick 3, `wip/pick-way3`: 1,951 jumps to none on all 79; its contacts, pictures and cost still to be read);
+- elbows of a held weapon (elbow pick 2, `wip/pick-elbow1`: its pictures hold; its counts and cost still to be read);
+- the step out of a throw (feet pick 13, `wip/pick-feet13`), arms while getting up (get-up pick 5, `wip/pick-getup4`: a record first).
+Women leaving cover got no new form (feet pick 16 failed its rules): what is left there are two to seven frames as a foot lands or lifts.
+Batch 4 has to bring F2 combat:throw back to none: its waiver ends with that verdict. **Then the measure batch** (`wip/measure-steps`): three limits put
+right by published practice (the owner, 2026-12-26: "apply best practice"; `docs/qa/motion_calibration.md` §15), by itself, the old count written beside
+the new. **Then** the long gun's ready turned onto its actor (rifle pick 16, `wip/pick-rifle16`: 158 cells) and what is left, listed afresh.
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
