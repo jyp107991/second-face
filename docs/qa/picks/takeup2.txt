@@ -23,3 +23,9 @@ Reader: docs/qa/picks/read_takeup2.py <folder with the four parts> (rule 1), the
 
 NOT READ over lower pick 5 (written 17:34Z 2026-12-27, before any count of it was opened): E is out by its rule 7 (lower5.txt: the elbow's memory, on every held arm, opened three contacts with the two-handed club). By the lines above that is no result, and the parts measured over E stay unread.
 Lower pick 6's F takes E's place: the same memory on a long gun's holds alone (lower6.txt on wip/pick-lower5). TakeTwo1 to 4 and its pictures are sent again over it, every rule above word for word; read once, and no result if F or WM is out.
+
+THE READER MENDED, 19:21Z 2026-12-27, before it had printed any result: on the four parts it stopped with "no draw, no ready or no depth". The frames log goes on after a ready while the next weapon or person is put up (no weapon in the hand, no depth), and with the long gun the club's own appearing would have been taken for the draw. It now takes the draw within the throw and ends the ready where the ready ends, as rule 1's words say. Only names of states and counts of frames were looked at to find it. No rule is changed.
+(The men's throw with a long gun is called throw_long, not throw: the reader takes both.)
+
+READ ONCE, 19:21Z 2026-12-27 (runs 52152066269, 52152282787, 52152488573, 52152681591; 79 people, two weapons, four arms): rule 1: the weapon lies deeper than it may in 57 of 158 with 5 cm, with 10 and with 15 alike (EM 79). None of the three does it: O IS OUT IN THIS FORM. Rules 2 to 6 are not read.
+Why, from the same frames: all 57 are the long gun's, none the club's. The way up in front does what it is for (today the butt is in the body to 1.1 s after the draw, middle of 79; with O to 0.2 to 0.3 s), but the gun is put into the lowered hand at the draw with its butt already in the hip, up to 7.1 cm, before the hold's weight has begun, so no amount laid on by that weight can reach it.

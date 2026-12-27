@@ -11,11 +11,12 @@ for f in sorted(set(glob.glob(D+'/**/takeup2_[1-4]_frames.csv',recursive=True)))
 who={a:{k[0] for k in cells[a]} for a in ARMS}; n={a:len([k for k in fr if k[0]==a]) for a in ARMS}
 if any(len(who[a])!=79 or n[a]!=158 for a in ARMS): sys.exit(f"not whole: people {[len(w) for w in who.values()]}, person and weapon {n}: no reading")
 def read(rows):   # from the draw to half a second into the ready: the weapon's depth, the hands' fastest; the depth held after that; the off hand's error in the ready's first frame
-    rows.sort(key=lambda r:int(r['frame'])); draw=[i for i,(a,b) in enumerate(zip(rows,rows[1:]),1) if a['in_hand']=='0' and b['in_hand']=='1']
+    rows.sort(key=lambda r:int(r['frame'])); draw=[i for i,(a,b) in enumerate(zip(rows,rows[1:]),1) if a['in_hand']=='0' and b['in_hand']=='1' and b['now'].startswith('throw')]
     if not draw: return None
     i=draw[-1]; idle=[k for k in range(i,len(rows)) if rows[k]['now'].endswith('_idle')]
     if not idle: return None
-    k0=idle[0]; end=float(rows[k0]['t'])+.5; w=[r for r in rows[i:] if float(r['t'])<=end]; late=[r for r in rows[i:] if float(r['t'])>end]; v={}
+    k0=idle[0]; rows=rows[:next((k for k in range(k0,len(rows)) if rows[k]['now']!=rows[k0]['now']),len(rows))]   # (the ready ends where it ends: after it the next weapon or person is put up)
+    end=float(rows[k0]['t'])+.5; w=[r for r in rows[i:] if float(r['t'])<=end]; late=[r for r in rows[i:] if float(r['t'])>end]; v={}
     if len(late)<5 or any(float(r['deep_cm'])<0 for r in w+late): return None
     for h in('rh','lh'):
         best=0.
