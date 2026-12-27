@@ -7,7 +7,7 @@ namespace SecondFace.Game.World
     /// <summary>
     /// The ground as it is where a place cuts it away (<see cref="PlaceHole"/>: a pool, a channel, a tunnel's mouth). The engine's NavMesh takes a
     /// terrain whole, its holes too, while what is solid has them: people walked at the bank's height over open water, 45 cm above what is
-    /// drawn and 64 above the bed under it (V93, PlacesPlayTests.EveryFloorIsSolid, 2026-12-27: 4,900 of 5,300 metres of water in the places). So
+    /// drawn and 64 above the bed under it (V93, PlacesPlayTests.EveryFloorIsSolid, 2026-12-27: 3,803 of 4,174 metres of open water in nine maps). So
     /// a terrain with holes in the mesh's box goes in as a mesh of its own cells without them, and the floor of a pool that is waded, which
     /// the water hides and nobody drew, as the box it is stood on.
     /// </summary>
