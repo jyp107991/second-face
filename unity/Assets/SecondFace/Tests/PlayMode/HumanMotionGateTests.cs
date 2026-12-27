@@ -1010,6 +1010,62 @@ namespace SecondFace.Tests
             new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ("w_carbine556", "rifle") }.Select(w =>
                 ("cover_" + w.Item2, who, w.Item1, 5.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => DownAndUp(v, 3f))))).ToArray()));
 
+        // ---------------------------------------------------------------- TEMP feet pick 23 (docs/qa/picks/feet23.txt; never to land)
+        // EM the settled tree, EMLSU with a landed foot that lies and stays on the way down and the women's own way up; both in one launch, the blows' and throws' contacts read on every frame in both
+        private static void StayArm(string arm)
+        {
+            LowerArm(arm.StartsWith("EM") ? "EM" : "A"); Fighter.PickLies = Fighter.PickStays = arm == "EMLSU"; CombatMotion.PickOldRise = arm == "EM"; MotionProbe.BlowsWhole = arm.StartsWith("EM");
+        }
+        private static IEnumerator FeetTwentyThree(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(Female).OrderBy(s => s).Skip((part - 1) * 9).Take(9).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv); float Yaw(Transform t, Transform f) { if (t == null) return 0f; var d = t.position - f.position; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+            const string pick = "feet23"; Built(); var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,lx,lz,rx,rz,root_yaw,pelvis_yaw,hip_x,hip_y,hip_z,how_l,stood_l,to_lx,to_lz,how_r,stood_r,to_rx,to_rz,head_l,head_r" };
+            foreach (var arm in new[] { "EM", "EMLSU" })
+            {
+                var measured = new int[1]; var failed = new List<string>(); StayArm(arm); FightAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform L, Transform R, Transform Hips, MotionProbe Probe, Transform Tl, Transform Tr)>();
+                every.Do = () =>
+                {
+                    if (_throwViews == null) return;
+                    foreach (var v in _throwViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (a.GetBoneTransform(HumanBodyBones.LeftFoot), a.GetBoneTransform(HumanBodyBones.RightFoot), a.GetBoneTransform(HumanBodyBones.Hips), v.Body.GetComponentInChildren<MotionProbe>(), a.GetBoneTransform(HumanBodyBones.LeftToes), a.GetBoneTransform(HumanBodyBones.RightToes));
+                        }
+                        if (b.Probe == null || !(b.Probe.State ?? "").StartsWith("combat:cover")) continue;
+                        Vector3 l = b.L.position, r = b.R.position, h = b.Hips.position, root = v.Body.forward, p = b.Probe.PelvisFront(); var fl = v.Fighter.FootNow(true); var fr = v.Fighter.FootNow(false);
+                        lines.Add(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), b.Probe.State ?? "-", v.Fighter.Current, F(l.x), F(l.z), F(r.x), F(r.z), F(Mathf.Atan2(root.x, root.z) * Mathf.Rad2Deg), F(Mathf.Atan2(p.x, p.z) * Mathf.Rad2Deg),
+                            F(h.x), F(h.y - v.Body.position.y), F(h.z), fl.How.ToString(inv), F(fl.Stood), F(fl.To.x), F(fl.To.z), fr.How.ToString(inv), F(fr.Stood), F(fr.To.x), F(fr.To.z), F(Yaw(b.Tl, b.L)), F(Yaw(b.Tr, b.R))));
+                    }
+                };
+                var inner = Fixed(on.Gate(ids, $"motion_gate_{pick}_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { StayArm("A"); CombatMotion.PickOldRise = false; FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
+                Debug.Log($"TEMP feet pick 23: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 23: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetTwentyThree1() => FeetTwentyThree(this, 1);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetTwentyThree2() => FeetTwentyThree(this, 2);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(RisePickSetup))] public IEnumerator FeetTwentyThree3() => FeetTwentyThree(this, 3);
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(RisePickSetup))]
+        public IEnumerator FeetTwentyThreeSeen() => Fixed(Seen("feet23", new[] { "EM", "EMLSU" }.Select(m => (m, (System.Action)(() => { Built(); StayArm(m); }))).ToArray(),
+            new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ("w_carbine556", "rifle") }.Select(w =>
+                ("cover_" + w.Item2, who, w.Item1, 5.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => DownAndUp(v, 3f))))).ToArray()));
+
         // ---------------------------------------------------------------- TEMP way pick 3 (docs/qa/picks/way3.txt; never to land)
         // the whole gate, every state, in the verdict's own tens and order, a ten a part: A as the arms' rule is, WM with last frame's turn worth as much less as the arm has moved since
         private static void WayArm(string arm) => ArmClearance.PickWay = arm == "WM" ? 3 : arm == "W" ? 2 : 0;

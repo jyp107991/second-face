@@ -26,6 +26,9 @@ namespace SecondFace.Tests
         /// <summary>The ground the soles are measured against (rays hit only these).</summary>
         public Collider[] Ground = new Collider[0];
         public float BakeHz = 8f;
+        /// <summary>TEMP (feet pick 23): a fight's blows and throws are read on every frame, so that no contact of theirs falls between two readings.</summary>
+        public static bool BlowsWhole;
+        private float Hz => BlowsWhole && State != null && (State.StartsWith("combat:strike") || State.StartsWith("combat:throw")) ? 1000f : BakeHz;
 
         /// <summary>state → measure → values (degrees, centimetres, cm/s, or a ratio).</summary>
         public readonly Dictionary<string, Dictionary<string, List<float>>> Samples = new();
@@ -1404,11 +1407,11 @@ namespace SecondFace.Tests
                 // the mesh, a few times a second
                 // (by frames when the gate's frames are fixed: by Time.time the frames baked shifted from run to run with the
                 // editor's start, docs/PEOPLE_MOTION.md §1.9, 2026-11-07)
-                var every = Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(1f / (BakeHz * Time.captureDeltaTime))) : 0;
+                var every = Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(1f / (Hz * Time.captureDeltaTime))) : 0;
                 if (every > 0 ? (++_bakeCount >= every || k == K.Walk) : (Time.time >= _nextBake || k == K.Walk))
                 {
                     _bakeCount = 0;
-                    _nextBake = Time.time + 1f / BakeHz;
+                    _nextBake = Time.time + 1f / Hz;
                     MeshMeasures(k);
                 }
                 if (k != K.Walk && !string.IsNullOrEmpty(State)) SoleSamples(fps);   // Q1: F1 and F2 of the planted frames
