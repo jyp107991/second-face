@@ -1,0 +1,21 @@
+TAKE-UP PICK 4: THE LONG GUN ALONE, AND A LITTLE AHEAD OF THE READY UNTIL THE READY COMES IN (V114). Written 20:10Z 2026-12-27, before any run of it, after pick 3 was read whole.
+
+What is wrong and why: takeup3.txt. Its form is out as a whole: the two-handed club's off hand still snaps (65 hands past 3 m/s) and opens 19 contacts. With the long gun it did what it was for on all 79 (nobody's gun in the body on the way where 79 of 79 are today, by up to 7.5 cm;
+no hand past 2.7 m/s where today's go up to 6.1) and opened two cells, both of one woman, Medical_Female_01, by 0.63 and 0.86 cm: the take-up is done a quarter of a second before the throw is, and the ready's place, in the frame of shoulders the throw still has turned, lies in her vest until they come round.
+And four women's guns stood 1.1 to 1.4 cm further out than today in the whole ready after it: the rule that moves a gun out for good where no elbow plane stands clear learned it in that same quarter second, in a pose that is not the ready.
+ L53  B05 for the long gun alone (5 cm out in front half-way, on the back for the first half second), and besides: it comes to a place 3 cm ahead of the ready's, stays there as long as the throw lasts, and goes into the ready's own place in the ready's first quarter second;
+      the off arm's reach is seen to as in the ready (PlaceHold); while it is taken up nothing is learned for the ready. The two-handed club is taken up as it is today, and waits for its elbow (club7.txt).
+Where the 3 cm are from: more than three times the deepest of the two contacts (0.86 cm), and less than the 5 cm the ready itself may stand out. One amount, tried once.
+Arms: EM  today's take-up.   L53. One launch, all 79, a throw and what follows it with the long gun (TakeFour1 to 4), by batch 5's limits; pictures of four people (TakeFourSeen: the two of picks 1 to 3, the woman whose vest was touched, and a broad man in a vest).
+
+RULES, L53 against EM:
+ 1. From the moment the gun is drawn in the hand to half a second into the ready nobody's lies deeper in the body or its clothes than 1 cm, or than the ready they come to holds it itself if that is deeper.
+The reader does not print the others before the pictures are judged and written down:
+ 2. The pictures: the gun comes up as a person takes it up; it does not go through the body, a thigh or the face; no elbow flips; the off hand meets it and does not chase it; it leaves the back once and does not flicker; it does not visibly go out and come back again as the ready comes in.
+ 3. From the draw to half a second into the ready neither hand goes faster than 3 metres a second against the body on anybody, over a thirtieth of a second.
+ 4. In the ready's first frame the off hand is within 2 cm of its grip on everybody.
+ 5. C1 closes at least as many cells as it opens, and none opens on more than 2 people in a state.
+ 6. All other measures: at most 3 cells open in all.
+ 7. A second into the ready the main hand is within 1 cm of where today's is, on everybody.
+All hold: L53 goes into the next batch that takes hashed files. One fails: it is out in this form. Read once.
+Reader: docs/qa/picks/read_takeup4.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 7). Tried on pick 3's long gun rows, renamed: it gives that trial's own numbers back (0 of 79 too deep, 2.7 m/s, two cells opened) and finds the four women by rule 7.

@@ -2788,6 +2788,9 @@ namespace SecondFace.Game.Fighting
         private float _offReqW; private Vector3? _offReqPole;
         /// <summary>TEMP take-up pick 2 (docs/qa/picks/takeup2.txt): U, and how far out in front of the body its way goes, half-way up (m).</summary>
         public static bool PickTakeUp; public static float PickTakeOut;
+        /// <summary>TEMP take-up pick 4 (docs/qa/picks/takeup4.txt): the long gun alone is taken up, and it stands this far ahead of the ready's own place (m) until the ready comes in.</summary>
+        public static float PickTakeStay; private float _takeStay; private bool _takes;
+        private const float StayLets = 0.25f;   // s, for all of it, from the ready's first frame
         private const float TakeUpAfter = 0.1f, OffHandAfter = 0.1f, TakeUpTime = 0.6f;   // s: from the draw to the main hand's setting off, from that to the off hand's, and what either takes
         private float _taking;   // (s since the weapon came back into the hand in a throw)
         private float Taken(float after) => Smooth(Mathf.Clamp01((_taking - after) / TakeUpTime));
@@ -2853,7 +2856,8 @@ namespace SecondFace.Game.Fighting
             _offW = Mathf.MoveTowards(_offW, weapon && (_w.HasOff || Held.Arms == Arms.Pistol) ? Mathf.Max(Want(HandsIk.OffHand), holds ? Want(HandsIk.Hold) : 0f) : 0f, step);
             // (a long gun or a two-handed club back in the hand after a throw is taken up into the ready while the thrower comes back onto their feet. The recording's hands know nothing of it and hang on
             // for its last second; the hold began when it was over and brought both hands half a metre in 0.15 s, at 6 metres a second: docs/qa/picks/takeup2.txt)
-            var takes = PickTakeUp && holds && full != null && full.Gate == "throw";
+            var takes = PickTakeUp && holds && full != null && full.Gate == "throw" && (PickTakeStay <= 0f || Held.Arms == Arms.Rifle);
+            _takes = takes; _takeStay = takes ? PickTakeStay : Mathf.MoveTowards(_takeStay, 0f, PickTakeStay / StayLets * dt * Rate);
             _taking = takes ? _taking + dt * Rate : 0f;
             KeepOnBack(PickOnBack && takes && Held.Arms == Arms.Rifle && _taking < OnBackFor);
             if (takes) { _holdW = Taken(TakeUpAfter); _offW = Taken(TakeUpAfter + OffHandAfter); }
@@ -2997,9 +3001,11 @@ namespace SecondFace.Game.Fighting
             // goes out ahead of the shoulders until one does. The hold knew the arm's length and not the body it stands before: the gun arm's
             // forearm lay 0.5-3.1 cm in the front of the clothes of 13 of the 79 in every ready. Kept: a body is no thinner the next time)
             var low = crouched || Crouched ? 1 : 0;
-            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
+            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && !(_takes && PickTakeStay > 0f) && _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1
                 && _clear.HeldOut[2] < 0.5f && _clear.HeldOut[3] > 0f) _standOff[low] = Mathf.MoveTowards(_standOff[low], StandOffMost, StandOffRate * Time.deltaTime);
             if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
+            // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is seen to below)
+            if (low == 0 && _takeStay > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
             var lags = Held.Arms == Arms.Rifle;
