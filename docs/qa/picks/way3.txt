@@ -24,3 +24,5 @@ THE RECORD, ITS FIRST HALF (WayWatch1, run 52017748654; written 2026-12-26 22:54
  read anew on batch 4's own people (runs way3t_1, way3t_2), with the gate (way3_g1 to way3_g8), by read_way3.py.
 ITS SECOND HALF (WayWatch2, run 52017944027; 23:00Z): all 79 now, 82,950 frames of each arm. A: 2,140 jumps in 112 stances, the furthest 40.0 cm. WM: 6 jumps in 5 stances, the furthest 7.1 cm: what the text above says can still happen, where what
  is left of last frame's turn stands in the body and a new way is chosen.
+
+SENT AGAIN, 02:25Z 2026-12-27, before any number of theirs was read: WayWatch1 and 2, WayGate1, 4, 5 and 7. They had started from a Library main saved at 01:37Z, where the fifteen women of batch 4 have their old shoes (a first slim file did not reach the import: V95), or would have; stopped at 02:22Z. WayGate2, 3 and 6 hold none of the fifteen and stand.
