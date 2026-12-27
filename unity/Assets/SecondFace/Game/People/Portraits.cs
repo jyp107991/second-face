@@ -54,7 +54,7 @@ namespace SecondFace.Game.People
             if (person == null) return null;
             var id = (person.GetInstanceID(), key ?? "");
             if (Cache.TryGetValue(id, out var rt) && rt != null && rt.IsCreated()) return rt;
-            rt = new RenderTexture(size, size, 24, RenderTextureFormat.ARGB32) { name = $"portrait {person.name} {key}" };
+            rt = new RenderTexture(size, size, 0, RenderTextureFormat.ARGB32) { name = $"portrait {person.name} {key}" };
             rt.Create();
             var was = RenderTexture.active; RenderTexture.active = rt; GL.Clear(true, true, Backdrop); RenderTexture.active = was;
             Cache[id] = rt;
@@ -257,7 +257,7 @@ namespace SecondFace.Game.People
             var age = sculpt != null ? sculpt.Aged : 0f;
             if (sculpt != null && aged) { sculpt.Aged = 1f; sculpt.Apply(); }
 
-            try { Studio.Render(rt); }
+            try { Studio.Fine(rt); }
             finally
             {
                 if (sculpt != null && aged) { sculpt.Aged = age; sculpt.Apply(); }

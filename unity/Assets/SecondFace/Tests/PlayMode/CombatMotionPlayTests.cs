@@ -863,12 +863,13 @@ namespace SecondFace.Tests
             yield return WalkedAndStopped(f);
             var hips = f.Animator.GetBoneTransform(HumanBodyBones.Hips); var lost = Fighter.LostPoses;
             f.Play(CombatMotion.Idle(Arms.Pistol));
-            var into = false;
-            for (var n = 0; n < 60; n++)
+            var into = false; float took = -1f, went = 0f;
+            // (by the clock as well: 60 frames of 4 ms are over before a crossfade of 0.25 s is)
+            for (var n = 0; n < 60 || went < 1f; n++)
             {
-                yield return null;
+                yield return null; went += Time.deltaTime;
                 var a = f.Animator; var now = a.GetCurrentAnimatorStateInfo(0); var next = a.GetNextAnimatorStateInfo(0); var p = hips.position;
-                into |= now.shortNameHash == stand;
+                into |= now.shortNameHash == stand; if (into && took < 0f) { took = went; Debug.Log($"The base came over {went:0.000} s and {n + 1} frames after the order"); }
                 if (float.IsNaN(now.normalizedTime) || a.IsInTransition(0) && float.IsNaN(next.normalizedTime)) bad.Add($"frame {n}: the base's state at no number");
                 if (float.IsNaN(p.x + p.y + p.z)) bad.Add($"frame {n}: the hips at no number");
             }
