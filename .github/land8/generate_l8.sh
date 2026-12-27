@@ -68,7 +68,7 @@ say "processor: $(grep -m1 'model name' /proc/cpuinfo | sed 's/.*: //'), $(nproc
 [ -z "$(git status --porcelain -uall)" ] || { say "STOP: git status is not empty at the start"; exit 1; }
 [ ! -e "$TRS/stance_capture.json" ] || { say "STOP: a capture is there before the capture"; exit 1; }
 rec s0
-# (the women's flat soles: the bases with a slim beside their FBX imported with it, their skin points, soles, layers and flanks built again)
+# (a base whose slim changed is imported with it; every body's prefab, layers, skin points and soles are built again; its flanks stay as committed unless PEOPLE_FLANKS names it)
 ul bs run SecondFace.EditorTools.BodySlim.Rebuild
 ul c run SecondFace.EditorTools.MotionImportPostprocessor.ConfigureAll
 # (the stance blocks are of a clip's own playback: only a clip new to the tree, its sidecar seeded, needs them; a batch of bodies has none, and
