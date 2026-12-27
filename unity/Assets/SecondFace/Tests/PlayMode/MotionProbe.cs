@@ -364,6 +364,18 @@ namespace SecondFace.Tests
             return edge;
         }
 
+        // ---------------------------------------------------------------- TEMP cover-up record 1 (never to land)
+        internal static System.IO.StreamWriter FeetLog; internal static int FeetRows; private SecondFace.Game.Fighting.Fighter _feetOf; private Transform[] _feetBones;
+        private void FeetRow(int side, float hh, float hv, float bh, float bv, float low, Vector3 ankle)
+        {
+            if (FeetLog == null || State == null || !State.StartsWith("combat:cover") || _a == null) return;
+            if (_feetOf == null) _feetOf = _a.GetComponent<SecondFace.Game.Fighting.Fighter>(); if (_feetOf == null) return;
+            _feetBones ??= new[] { _a.GetBoneTransform(HumanBodyBones.LeftFoot), _a.GetBoneTransform(HumanBodyBones.LeftToes), _a.GetBoneTransform(HumanBodyBones.RightFoot), _a.GetBoneTransform(HumanBodyBones.RightToes), _a.GetBoneTransform(HumanBodyBones.Hips) };
+            var f = _feetOf.FootNow(side == 0); var h = _feetBones[4].position; var d = _feetBones[side * 2 + 1] != null ? _feetBones[side * 2 + 1].position - _feetBones[side * 2].position : Vector3.forward;
+            FeetLog.WriteLine(System.FormattableString.Invariant($"{Person},{State},{_feetOf.Current},{Shown()},{Time.time:0.0000},{side},{hh * 100f:0.00},{hv:0.0},{bh * 100f:0.00},{bv:0.0},{low * 100f:0.00},{ankle.x:0.0000},{ankle.z:0.0000},{f.How},{f.Stood:0.000},{f.To.x:0.0000},{f.To.z:0.0000},{f.Pin.x:0.0000},{f.Pin.z:0.0000},{h.x:0.0000},{h.y:0.0000},{h.z:0.0000},{Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg:0.0}"));
+            FeetRows++;
+        }
+
         // ---------------------------------------------------------------- the frames between two moves
         /// <summary>The measures of a pose a crossfade passes through (the body's own carriage). Contact, the soles, the slide and the hands on the weapon
         /// (C1, F1, F2, F4, WG1, WG2) hold in every frame whatever is shown.</summary>
@@ -1333,7 +1345,7 @@ namespace SecondFace.Tests
                         // (walking skate is measured on the soles themselves: MeshMeasures). Q1: the foot's lower sole point on its skin
                         // (Q4) and its ankle, for the calibration's stance
                         var an = side == 0 ? ankleL : ankleR;
-                        if (k != K.Walk) { _f4Now.Add(new Foot(heel.y - gh, vh, ball.y - gb, vb, side, SkinLow(side, root.y), an.x, an.z)); _f4Count[side]++; _f4Added[side] = true; }
+                        if (k != K.Walk) { _f4Now.Add(new Foot(heel.y - gh, vh, ball.y - gb, vb, side, SkinLow(side, root.y), an.x, an.z)); _f4Count[side]++; _f4Added[side] = true; FeetRow(side, heel.y - gh, vh, ball.y - gb, vb, SkinLow(side, root.y), an); }
                     }
                     if (k != K.Walk && _f4Now.Count > 0 && !string.IsNullOrEmpty(State))
                     {

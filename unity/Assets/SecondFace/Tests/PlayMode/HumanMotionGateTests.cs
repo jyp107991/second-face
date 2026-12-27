@@ -816,6 +816,33 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
+        // ---------------------------------------------------------------- TEMP cover-up record 1 (docs/qa/picks/coverup1.txt; never to land)
+        // the women's ways into and out of cover with every weapon but the long gun, as the gate plays them: what the gate reads of each foot, in every frame, and what the fighter was doing with it
+        private static bool CoverAlone;
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator CoverUp1()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var women = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(Female).OrderBy(s => s).ToArray();
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir); var all = 0;
+            using var log = new StreamWriter(Path.Combine(dir, "coverup1_feet.csv"));
+            log.WriteLine("person,state,now,next,t,side,heel_h,heel_v,ball_h,ball_v,low,ankle_x,ankle_z,how,stood,to_x,to_z,pin_x,pin_z,hips_x,hips_y,hips_z,foot_yaw");
+            for (var at = 0; at < women.Length; at += 9)
+            {
+                var ids = women.Skip(at).Take(9).ToArray(); var measured = new int[1]; var failed = new List<string>(); CoverAlone = true; MotionProbe.FeetLog = log;
+                var inner = Fixed(Gate(ids, $"motion_gate_coverup1_{at / 9}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { CoverAlone = false; MotionProbe.FeetLog = null; log.Flush(); }
+                all += measured[0]; Debug.Log($"TEMP cover-up record 1: {ids.Length} women from {at}, {measured[0]} measures, {failed.Count} past their limits, {MotionProbe.FeetRows} rows");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP cover-up record 1: nothing was measured"); Assert.That(MotionProbe.FeetRows, Is.GreaterThan(5000));
+#else
+            yield break;
+#endif
+        }
+
         /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
         /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
@@ -918,6 +945,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (CoverAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP cover-up record 1
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1174,6 +1202,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP cover-up record 1
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1443,7 +1472,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(_ => !CoverAlone))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));

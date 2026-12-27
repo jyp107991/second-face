@@ -2201,6 +2201,8 @@ namespace SecondFace.Game.Fighting
         /// </summary>
         private const float StandLeast = 0.25f;
 
+        // TEMP cover-up record 1 (never to land)
+        public (int How, float Stood, Vector3 Pin, Vector3 To) FootNow(bool left) { var f = left ? _fl : _fr; return (f.Carry ? 3 : f.Stepping ? 2 : f.Pinned ? 1 : 0, f.Stood, f.Pin, f.Carry ? f.CarryTo : f.To); }
         /// <summary>(J) Every step and carry turns its foot in the air, by its travel, from the heading it stood at (<see cref="Heading"/>), and lands it there.</summary>
         private static void KeepsHeading(ref Foot f)
         {
