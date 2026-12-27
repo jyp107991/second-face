@@ -15,3 +15,9 @@ RULES, P against A, batch 5's people, code and limits:
  4. Seen: she (and he) comes out of the throw stepping out to a stance, the standing foot flat or rolling onto its ball, not dragged, no knee knocking inwards.
 Part 1 and 4 and the pictures go first (part 4 holds eight women); if rule 1 cannot be reached or rule 4 fails, the others are not sent.
 All hold: P goes into batch 6. One fails: out in this form. Read once. Reader: read_feet17.py.
+
+READER CORRECTED 10:22Z 2026-12-27, after part 1 came in and before part 4 or the pictures were seen. The rules are as they were. As first written the reader said rule 3 failed on part 1: 7 people-and-weapons with both feet up at once,
+the same 7 with A as with P, in the same frames. They lie 2.5 to 5.6 s after the throw, when the scene is over: the recorder keeps a state's name until the next one is named, and its frames ran on into the end of the fight (six men letting
+themselves down out of the guard) and the drawing of the next weapon (a woman). P does nothing there, and the trial is of the stance after the throw. The reader now stops where the fighter first leaves that stance (2.50 to 3.32 s after the
+throw on everybody), and tells beside it what it leaves out, for A and P.
+What it left out is a finding of its own, today's game with or without P: going down out of the guard, and drawing a weapon, some people have both feet off their places at once for 0.15 to 0.27 s (due list).

@@ -13,6 +13,13 @@ for f in sorted(set(glob.glob(D+'/**/widens_*_frames.csv',recursive=True))):
     if m and int(m[1]) in parts:
         for r in csv.DictReader(open(f)):
             if ':after_throw:' in r['state'] or r['state'].startswith('combat:after_throw'): F[r['arm'],r['person'],r['state']].append(r)
+# (corrected 2026-12-27 after part 1: the recorder keeps a state's name until the next one is named, so the frames ran on past the stance after the throw into the end of the fight and the drawing of the next weapon,
+# which are no states of this trial. Read is the stance after the throw alone: until the fighter first leaves it.)
+past={'A':set(),'P':set()}
+for k,v in F.items():
+    e=next((i for i,r in enumerate(v) if r['now']!=v[0]['now']),len(v))
+    if any(r['how_l'] in '23' and r['how_r'] in '23' for r in v[e:]): past[k[0]].add(k[1:])
+    del v[e:]
 A,P=C['A'],C['P']
 if have!={(k,a) for k in parts for a in 'AP'} or set(A)!=set(P) or (len(parts)==8 and len({k[0] for k in A})!=79): sys.exit(f'not whole: {sorted(have)}, {len(A)} and {len(P)} cells: no reading')
 ok=lambda x:'holds' if x else 'FAILS'
@@ -44,3 +51,4 @@ for (a,w,s),v in F.items():
 was=sum(1 for (a,w,s),v in F.items() if a=='A' and any(r['how_l'] in '23' and r['how_r'] in '23' for r in v))
 print('3. both feet up at once with P',len(both),'(A',was,') ; more steps than A',len(more),more[:5],ok(not both and len(more)<=4))
 print('told: the foot that goes first, A->P',{' '.join(k):dict(v) for k,v in sorted(first.items())})
+print('told: both feet up at once after the stance has ended (the fight\'s end, the next weapon drawn): P',len(past['P']),'A',len(past['A']),'the same people and weapons' if past['A']==past['P'] else 'NOT the same')
