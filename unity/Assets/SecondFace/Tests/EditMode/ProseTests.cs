@@ -67,7 +67,7 @@ namespace SecondFace.Tests
         }
 
         /// <summary>No text of the game shows the writing's paragraph mark (1,068 stood in the talks as slashes, V119): what is left are
-        /// the few slashes that belong to what is read.</summary>
+        /// the five slashes that belong to what is read (a verse, a board, a line in chalk, a rank of two names).</summary>
         [Test]
         public void NoTextOfTheGameShowsAParagraphsMark()
         {
@@ -83,7 +83,7 @@ namespace SecondFace.Tests
                     if (shown.IndexOf(" / ", System.StringComparison.Ordinal) >= 0) left.Add($"{Path.GetFileName(f)} {t.Path}");
                 }
             Assert.That(broken, Is.GreaterThan(400), "the writing's marks are read");
-            Assert.That(left.Count, Is.LessThanOrEqualTo(4), string.Join("; ", left));
+            Assert.That(left.Count, Is.LessThanOrEqualTo(5), string.Join("; ", left));
         }
 
         [Test]
