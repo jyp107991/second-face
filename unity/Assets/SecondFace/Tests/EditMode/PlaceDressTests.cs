@@ -754,6 +754,26 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>A named prop that is made here in place of its file's model is one the kit makes, and no larger than what is walked round.</summary>
+        [Test]
+        public void WhatIsMadeInANamedPropsPlaceFitsIt()
+        {
+            var wrong = new List<string>(); var n = 0;
+            foreach (var map in Registry.Maps.Values)
+                foreach (var p in map.Props ?? new())
+                {
+                    if (PlaceKinds.MadeOf(p.Id) is not { } made) continue;
+                    n++; var model = PlaceKinds.For(map.Id, p.Kind, p.Id);
+                    if (!DressKit.Kinds.Contains(made)) { wrong.Add($"{p.Id}: the kit makes no {made}"); continue; }
+                    for (var look = 0; look < PlaceDress.Looks; look++)
+                    {
+                        var m = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = made, Seed = look, Scale = 1 }, m);
+                        if (m.V.Any(v => v.X < model.X0 - 0.05f || v.X > model.X1 + 0.05f || v.Z < model.Z0 - 0.05f || v.Z > model.Z1 + 0.05f)) { wrong.Add($"{made}, look {look}, reaches out of its place"); break; }
+                    }
+                }
+            Assert.That(wrong, Is.Empty); Assert.That(n, Is.GreaterThan(0), "props made here by their name");
+        }
+
         [Test]
         public void AKitsModelIsPutInAsItStands()
         {
@@ -770,7 +790,7 @@ namespace SecondFace.Tests
             Assert.That(made.V.Average(q => q.X), Is.EqualTo(10f).Within(0.01f)); Assert.That(made.V.Average(q => q.Z), Is.EqualTo(19f).Within(0.01f), "+x turns to −z");
             Assert.That(made.V.Max(q => q.Y), Is.EqualTo(1.8f).Within(0.01f)); Assert.That(made.V.All(q => q.Ny > 0.99f), Is.True);
             Assert.That(made.V.Select(q => (int)q.Slice).Distinct(), Is.EquivalentTo(new[] { (int)DressKit.Skin.Planks, (int)DressKit.Skin.Tin }));
-            foreach (var remade in new[] { "tent", "cot", "blanket", "car_wreck" })
+            foreach (var remade in new[] { "tent", "cot", "blanket", "car_wreck", "recliner" })
             {
                 var one = new DressKit.Made(); DressKit.Stand(new DressKit.Model { Name = remade, Slots = m.Slots, V = m.V, I = m.I }, 0, 0, 0, 0, 1, 1, 1, 0, one);
                 Assert.That(one.Triangles, Is.InRange(100, remade == "car_wreck" ? 2600 : 1500), remade);

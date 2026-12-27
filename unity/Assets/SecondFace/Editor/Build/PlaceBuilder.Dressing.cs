@@ -71,7 +71,7 @@ namespace SecondFace.EditorTools
         private static void Give(Transform parent)
         {
             if (!parent.TryGetComponent<PlaceDressing>(out var on)) return;
-            var kits = new List<PlaceDressing.Kit>(); var given = new List<MeshRenderer>(); var of = new List<byte>(); var known = new Dictionary<Mesh, int>();
+            var kits = new List<PlaceDressing.Kit>(); var given = new List<MeshRenderer>(); var of = new List<byte>(); var known = new Dictionary<(Mesh, string), int>();
             var apart = new HashSet<Transform>(parent.GetComponentsInChildren<PlaceBuilding>(true).SelectMany(b => new[] { b.Roof, b.Fittings }).Where(t => t != null));
             foreach (var r in parent.GetComponentsInChildren<MeshRenderer>(true))
             {
@@ -83,16 +83,25 @@ namespace SecondFace.EditorTools
                 if (!loose || Vector3.Angle(turn * Vector3.up, Vector3.up) > 0.5f || scale.x <= 0 || scale.y <= 0 || scale.z <= 0) continue;
                 var slots = front ? new[] { "planks" } : r.sharedMaterials.Select(m => m == null ? "" : m.name.StartsWith("mat_") ? m.name.Substring(4) : m.name).ToArray(); var b = f.sharedMesh.bounds;
                 if (slots.Length < f.sharedMesh.subMeshCount || !DressKit.Takes(slots, Mathf.Max(b.size.x * scale.x, b.size.z * scale.z), b.max.y * scale.y)) continue;
-                if (!known.TryGetValue(f.sharedMesh, out var k))
+                // (a named prop may be another thing than its file shows: made by that name in its place)
+                var name = front ? r.name : Named(r.transform, parent) ?? Path.GetFileNameWithoutExtension(path);
+                if (!known.TryGetValue((f.sharedMesh, name), out var k))
                 {
                     if (kits.Count == 255) continue;
-                    known[f.sharedMesh] = k = kits.Count;
-                    kits.Add(new PlaceDressing.Kit { Name = front ? r.name : Path.GetFileNameWithoutExtension(path), Slots = string.Join(" ", slots), Mesh = f.sharedMesh });
+                    known[(f.sharedMesh, name)] = k = kits.Count;
+                    kits.Add(new PlaceDressing.Kit { Name = name, Slots = string.Join(" ", slots), Mesh = f.sharedMesh });
                 }
                 given.Add(r); of.Add((byte)k);
                 r.sharedMaterials = new[] { on.Shade }; r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
             on.Kits = kits.ToArray(); on.Given = given.ToArray(); on.GivenKits = of.ToArray();
+        }
+
+        /// <summary>What is made in the place of the named prop a renderer belongs to (Core <see cref="PlaceKinds.MadeOf"/>), if anything is.</summary>
+        private static string Named(Transform t, Transform parent)
+        {
+            for (; t != null && t != parent; t = t.parent) if (PlaceKinds.MadeOf(t.name) is { } made) return made;
+            return null;
         }
 
         private static (Material, Material, Material, Material, Material, Material) DressMaterials()

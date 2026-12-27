@@ -32,7 +32,7 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
-        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck" };
+        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck", "recliner" };
         /// <summary>Those a place has all of one paint.</summary>
         private static readonly HashSet<string> Alike = new() { "lamp_post", "fence_post", "fence_wire", "locker", "pipe_straight", "railing" };
 
@@ -134,6 +134,22 @@ namespace SecondFace.Core.World
                 }, 1.05f, W * 1.35f, Skin.Burlap, (u, v) => (int)(u * 6.99f) is 1 or 5 ? c : b);
                 Lump(L / 2 - 0.24f, H + 0.05f, R(-0.04f, 0.04f), 0.14f, 0.07f, 0.24f, R(-8, 8), Skin.Canvas, C(0xc4b89c), 8, 3);
                 Under(0, 0, L, W, 0.6f); Solid(0, H * 0.55f, 0, L * 0.96f, H * 1.05f, W * 0.94f);
+            }
+
+            /// <summary>A reclining chair of a clinic along x, the head at +x: a steel foot and column, a padded seat, back and leg rest
+            /// in old vinyl, taped where it split, a head rest, arms, its cables off to one side.</summary>
+            private void Recliner()
+            {
+                var vinyl = Pick(C(0x6f8a80), C(0x8a9a90), C(0x7f7464)); var pad = Shade(vinyl, 0.84f); var frame = Shade(Iron, R(1f, 1.2f)); var tape = Shade(Pale, 0.85f);
+                Box(0.02f, 0.03f, 0, 1f, 0.06f, 0.56f, Skin.Steel, frame); Cyl(0.02f, 0.05f, 0, 0.13f, 0.32f, 10, Skin.Steel, Shade(Iron, 0.85f)); Box(0.04f, 0.385f, 0, 0.72f, 0.05f, 0.4f, Skin.Steel, frame);
+                Box(0.03f, 0.47f, 0, 0.6f, 0.13f, 0.56f, Skin.Canvas, vinyl, 0.95f, bottom: true); Box(-0.08f, 0.537f, 0.02f, 0.05f, 0.008f, 0.5f, Skin.Plain, tape);
+                Push(-0.6f, 0.37f, 0, Turn.Roll(17)); Box(0, 0, 0, 0.68f, 0.1f, 0.48f, Skin.Canvas, Shade(vinyl, 0.95f), 0.95f, bottom: true); Box(-0.36f, 0.05f, 0, 0.05f, 0.16f, 0.46f, Skin.Steel, frame); Pop();
+                Push(0.59f, 0.76f, 0, Turn.Roll(46));
+                Box(0, 0, 0, 0.78f, 0.11f, 0.54f, Skin.Canvas, vinyl, 0.95f); Box(-0.02f, -0.07f, 0, 0.7f, 0.03f, 0.42f, Skin.Steel, frame, 1, false, true); Box(0.14f, 0.057f, -0.06f, 0.05f, 0.008f, 0.4f, Skin.Plain, tape);
+                Box(0.45f, 0.04f, 0, 0.2f, 0.12f, 0.28f, Skin.Canvas, pad, 0.9f, bottom: true); Pop();
+                foreach (var s in new[] { -1, 1 }) { Box(0.14f, 0.52f, s * 0.32f, 0.05f, 0.26f, 0.035f, Skin.Steel, frame); Box(0.06f, 0.665f, s * 0.33f, 0.52f, 0.05f, 0.09f, Skin.Canvas, pad, 0.9f, bottom: true); }
+                Tube(new[] { (0.3f, 0.34f, 0.18f), (0.36f, 0.12f, 0.34f), (0.42f, 0.02f, 0.46f), (0.56f, 0.02f, 0.49f) }, 0.014f, 5, Skin.Plain, Dark);
+                Under(0, 0, 1.7f, 0.66f, 0.6f); Solid(0, 0.36f, 0, 1.86f, 0.7f, 0.76f); Solid(0.68f, 0.82f, 0, 0.68f, 0.7f, 0.6f);
             }
 
             /// <summary>Somebody's bed on the ground, or a pitch to sit at, along x: a woven mat, a blanket on it in its bands, one corner thrown
