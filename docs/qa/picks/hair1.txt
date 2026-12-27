@@ -1,0 +1,19 @@
+HAIR PICK 1 (V103): no garment is cut from hair. Written 2026-12-27, before any build or run of it.
+
+What was wrong. A garment (RocketboxLayers) is a copy of the body's own triangles pushed out, "never the hair's". The builder told hair by the name of its material, and long
+hair is not always on a material of its own: the bulk of it is drawn on the head's, beside the neck's skin, and follows the trunk's bones. So a scarf, vest or jacket was cut
+from the hair on the shoulders and back too: cloth painted over a woman's hair, seen in the pictures of the hems (Female_Adult_15). Read on all 79 bodies: 15 have some such
+points in reach of a garment, seven of them a great deal (Female_Adult_02, 03, 08, 14, 15, Business_Female_02, and 12 a strand over the shoulder). It is so on main as well.
+(docs/qa/picks/hems.txt says "the game's builder leaves hair out": that was wrong for this hair.)
+
+What is new. The head's texture tells them apart: the neck is the one patch of it that holds the throat (142 to 278 points, no further than 16 cm from the neck's axis on any
+body); whatever else of the head's material lies under the jaw hangs over the neck, and no garment is cut from it. Neck or body lies behind it everywhere, so nothing is opened.
+Everybody else's garments stay as they are.
+
+Its rules, on a garments' build of its own over the hems' (wip/hems c5b158b7):
+ 1. LayersHideTests passes with its limits as they are.
+ 2. Pictures at the talk's distance and from the game's camera, four sides, with gaiter and vest, gaiter and jacket, gaiter alone, of ten people (the seven, Sports_Female_02,
+    Male_Adult_09, Medical_Female_02): the hair is hair from the crown to its ends, no cloth on it; no opening at the neck through which the inside or the background shows;
+    where cloth comes through the hair it is a strand's width, not a patch.
+ 3. The whole gate on the ten that holds five of the seven (the third) against batch 4's: no more than 3 cells open, none of G1, G2, A4 (the hems' own change is in it).
+ What misses comes out; no thickness and no limit is changed for it.

@@ -68,6 +68,30 @@ namespace SecondFace.EditorTools
         private static bool OfTheNeck(V v, Joints j) =>
             v.F != Fam.Head || new Vector2(v.P.x, v.P.z - Mathf.LerpUnclamped(j.NeckZ, j.HeadZ, (v.P.y - j.Neck) / (j.NeckTop - j.Neck))).magnitude < 0.10f;
 
+        /// <summary>Which points are hair that hangs under the jaw, over the neck, the shoulders or the back. It is drawn on the head's own
+        /// material beside the neck's skin and follows the trunk's bones, so no rule of place tells it from the neck; the head's texture does:
+        /// the neck is the one patch of it (points joined without a seam) that holds the throat, and whatever else of the head's material lies
+        /// under the jaw hangs over it. A garment cut from it was cloth on a woman's hair (V103; six women, 2026-12-27; read on all 79
+        /// bodies: the throat's patch goes no further than 16 cm from the neck's axis, and neck or body lies behind the rest).</summary>
+        private static bool[] HangingHair(List<int> tris, bool[] inBody, V[] v, Joints j)
+        {
+            var low = new bool[v.Length]; var patch = new int[v.Length];
+            foreach (var i in tris) low[i] = !inBody[i] && v[i].P.y < j.NeckTop + 0.02f;
+            for (var i = 0; i < patch.Length; i++) patch[i] = i;
+            int Of(int i) { while (patch[i] != i) i = patch[i] = patch[patch[i]]; return i; }
+            void Join(int a, int b) { if (low[a] && low[b]) patch[Of(a)] = Of(b); }
+            for (var t = 0; t + 2 < tris.Count; t += 3) { Join(tris[t], tris[t + 1]); Join(tris[t + 1], tris[t + 2]); Join(tris[t + 2], tris[t]); }
+            var throat = new Dictionary<int, int>();   // each patch's points at the front of the throat
+            for (var i = 0; i < low.Length; i++)
+                if (low[i] && v[i].P.z > j.NeckZ && Mathf.Abs(v[i].P.x) < 0.03f && v[i].P.y > j.Neck - 0.02f && v[i].P.y < j.NeckTop
+                    && new Vector2(v[i].P.x, v[i].P.z - j.NeckZ).magnitude < 0.085f) { throat.TryGetValue(Of(i), out var n); throat[Of(i)] = n + 1; }
+            var hair = new bool[v.Length];
+            if (throat.Count == 0) return hair;
+            var neck = throat.OrderByDescending(x => x.Value).First().Key;
+            for (var i = 0; i < hair.Length; i++) hair[i] = low[i] && Of(i) != neck;
+            return hair;
+        }
+
         /// <summary>How far a point lies inside a garment's opening round the neck (m, by its half width), a scoop with its lowest points at the
         /// heights front and back.</summary>
         private static float Scoop(V v, Joints j, float wide, float front, float back)
@@ -293,6 +317,8 @@ namespace SecondFace.EditorTools
                 if (name.Contains("opacity") || name.Contains("hair") || name.Contains("lash") || name.Contains("eye")) continue;
                 tris.AddRange(mesh.GetTriangles(sub));
             }
+            var hair = HangingHair(tris, inBody, V, j);
+            for (var t = tris.Count - 3; t >= 0; t -= 3) if (hair[tris[t]] || hair[tris[t + 1]] || hair[tris[t + 2]]) tris.RemoveRange(t, 3);
             var meshScale = Mathf.Max(1e-4f, smr.transform.lossyScale.y);
             var invRoot = Quaternion.Inverse(root.rotation);
 
@@ -312,7 +338,7 @@ namespace SecondFace.EditorTools
                 foreach (var def in Defs)
                 {
                     var keep = new bool[pos.Length];
-                    for (var i = 0; i < pos.Length; i++) keep[i] = def.Keep(V[i], j);
+                    for (var i = 0; i < pos.Length; i++) keep[i] = !hair[i] && def.Keep(V[i], j);
                     keeps.Add(keep);
                     var kept = new List<int>();
                     // the border: a triangle the layer's line crosses is cut along it (each crossing edge halved against the layer's
