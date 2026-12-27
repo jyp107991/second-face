@@ -162,6 +162,8 @@ namespace SecondFace.Tests
             walk.People.enabled = false;
             foreach (var f in Object.FindObjectsByType<Townsfolk>(FindObjectsSortMode.None)) f.enabled = false;
             foreach (var p in new[] { one, two }) { p.Entry = null; p.Ambient.Pool = null; }   // (and neither has anything to do)
+            // (who notices the player turns their head to the player, and he stands in their sight: nobody watches for the test)
+            if (walk.Watch != null) { walk.Watch.enabled = false; walk.Watch.Calm(); }
             two.Agent.Warp(beside); two.Agent.ResetPath(); two.transform.rotation = one.transform.rotation;
             // (in the game those nobody sees are not animated: here all are, seen or not)
             foreach (var p in walk.People.StandingPeople) if (p.Ambient != null) { p.Ambient.MinGap = 2f; p.Ambient.MaxGap = 5f; if (p.Animator != null) p.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate; }
@@ -192,7 +194,9 @@ namespace SecondFace.Tests
             var to = two.transform.position - one.transform.position; to.y = 0f;
             Assert.That(Vector3.Angle(one.transform.forward, to), Is.LessThan(30f), "the first faces the second");
             Assert.That(Vector3.Angle(two.transform.forward, -to), Is.LessThan(30f), "and the second the first");
-            Assert.That(one.Animator.GetComponent<SecondFace.Game.People.Gaze>().Target, Is.SameAs(two.Animator.GetBoneTransform(HumanBodyBones.Head)), "and looks at them");
+            var seen = one.Animator.GetComponent<SecondFace.Game.People.Gaze>().Target; var whom = seen != null ? seen.GetComponentInParent<Townsperson>() : null;
+            var whose = whom != null ? whom.Id : seen != null ? seen.root.name : "nobody";
+            Assert.That(seen == two.Animator.GetBoneTransform(HumanBodyBones.Head), Is.True, $"and looks at them ({one.Id} at {two.Id}: looks at {whose})");
             Assert.That(talks, Is.GreaterThan(0), "and they talk");
         }
 
