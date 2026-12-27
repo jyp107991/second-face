@@ -943,6 +943,66 @@ namespace SecondFace.Tests
                 ("cover_" + w.Item2, who, w.Item1, 3f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => IntoCover(v, r))))).ToArray()));
         private static IEnumerator IntoCover(AnimatedUnitView v, Runner r) { yield return Wait(0.2f); v.OnStance("crouch"); yield return Wait(3f); }
 
+        // ---------------------------------------------------------------- TEMP club record 2 (docs/qa/picks/clubrec2.txt; never to land)
+        // the two-handed club in everybody's hands, on lower pick 4's tree with its K and WM: every state the gate plays with it, as drawn: the trunk, both arms, both legs, the club, how the clearance left either arm. Nothing is judged by it.
+        private static bool ClubAlone;
+        private static readonly HumanBodyBones[] ClubBones = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.LeftShoulder, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm,
+            HumanBodyBones.LeftHand, HumanBodyBones.RightShoulder, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg, HumanBodyBones.LeftLowerLeg,
+            HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot };
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator ClubRecord2()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var everybody = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray(); var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir); var rows = 0; var all = 0;
+            using var log = new StreamWriter(Path.Combine(dir, "clubrec2_frames.csv"));
+            log.WriteLine("person,state,now,frame,t,at,crouched,planesR,planeR,clearR,excessR_cm,planesL,planeL,clearL,excessL_cm," + string.Join(",", ClubBones.Select(b => b.ToString()).Append("Club").SelectMany(b => new[] { $"{b}_x", $"{b}_y", $"{b}_z", $"{b}_qx", $"{b}_qy", $"{b}_qz", $"{b}_qw" })));
+            for (var at = 0; at < everybody.Length; at += 10)
+            {
+                var ids = everybody.Skip(at).Take(10).ToArray(); var measured = new int[1]; var failed = new List<string>(); LowerArm("KM"); FightAlone = ClubAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform[] B, MotionProbe Probe, ArmClearance Arms, Transform Root)>(); var line = new System.Text.StringBuilder();
+                every.Do = () =>
+                {
+                    if (_throwViews == null) return;
+                    foreach (var v in _throwViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null || v.Fighter.Weapon == null) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (ClubBones.Select(x => a.GetBoneTransform(x)).ToArray(), v.Body.GetComponentInChildren<MotionProbe>(), a.GetComponent<ArmClearance>(), a.transform);
+                        }
+                        var state = b.Probe != null ? b.Probe.State : null; if (string.IsNullOrEmpty(state) || !state.Contains(":club2")) continue;
+                        // (what is held still is written ten times a second, what moves in every second frame of sixty)
+                        if (Time.frameCount % (state.StartsWith("combat:ready") ? 6 : 2) != 0) continue;
+                        var now = v.Fighter.Current ?? ""; var h = b.Arms != null ? b.Arms.HeldOut : null; var toRoot = Quaternion.Inverse(b.Root.rotation); line.Clear();
+                        line.Append(v.Body.name).Append(',').Append(state).Append(',').Append(now).Append(',').Append(Time.frameCount).Append(',').Append(Time.time.ToString("0.0000", inv))
+                            .Append(',').Append(now.Length > 0 ? v.Fighter.Progress(now).ToString("0.0000", inv) : "").Append(',').Append(v.Fighter.Crouched ? 1 : 0);
+                        for (var i = 0; i < 8; i++) line.Append(',').Append(h != null ? h[i].ToString("0.00", inv) : "");
+                        foreach (var x in b.B.Append(v.Fighter.Weapon))
+                        {
+                            if (x == null) { line.Append(",,,,,,,"); continue; }
+                            var p = toRoot * (x.position - b.Root.position); var q = toRoot * x.rotation;
+                            line.Append(',').Append(p.x.ToString("0.0000", inv)).Append(',').Append(p.y.ToString("0.0000", inv)).Append(',').Append(p.z.ToString("0.0000", inv))
+                                .Append(',').Append(q.x.ToString("0.0000", inv)).Append(',').Append(q.y.ToString("0.0000", inv)).Append(',').Append(q.z.ToString("0.0000", inv)).Append(',').Append(q.w.ToString("0.0000", inv));
+                        }
+                        log.WriteLine(line.ToString()); rows++;
+                    }
+                };
+                var inner = Fixed(Gate(ids, $"motion_gate_clubrec2_{at / 10}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { LowerArm("A"); FightAlone = ClubAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); log.Flush(); }
+                all += measured[0]; Debug.Log($"TEMP club record 2: {ids.Length} people from {at}, {measured[0]} measures, {failed.Count} past their limits, {rows} rows");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP club record 2: nothing was measured"); Assert.That(rows, Is.GreaterThan(3000));
+#else
+            yield break;
+#endif
+        }
+
         // ---------------------------------------------------------------- TEMP way pick 3 (docs/qa/picks/way3.txt; never to land)
         // the whole gate, every state, in the verdict's own tens and order, a ten a part: A as the arms' rule is, WM with last frame's turn worth as much less as the arm has moved since
         private static void WayArm(string arm) => ArmClearance.PickWay = arm == "WM" ? 3 : arm == "W" ? 2 : 0;
@@ -1772,7 +1832,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !RifleAlone || w.Item2 == "rifle"))
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => (!RifleAlone || w.Item2 == "rifle") && (!ClubAlone || w.Item2 == "club2")))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
@@ -1859,7 +1919,7 @@ namespace SecondFace.Tests
                 yield return Wait(0.5f);
             }
             // (batch 3) after everything the gate played before, so that nothing it judged is moved: cover and the throw with every other weapon
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !RifleAlone || w.Item2 == "rifle"))
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => (!RifleAlone || w.Item2 == "rifle") && (!ClubAlone || w.Item2 == "club2")))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
