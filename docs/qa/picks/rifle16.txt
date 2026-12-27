@@ -1,0 +1,20 @@
+RIFLE PICK 16: THE READY TURNED ONTO ITS ACTOR (T), ON BATCH 4's OWN PEOPLE, BY THE LIMITS DECIDED 2026-12-26 (registered 2026-12-27, before any run)
+
+Pick 15 (rifle15.txt on wip/pick-rifle15) closed 181 cells with T, the ready's own 158 (FY1 and FY2 on all 79) among them, opened two, and T stayed out by its rule 2:
+ a. Female_Adult_07, after_throw:rifle, F4: one step more on her way back to the turned ready.
+ b. Medical_Female_01, lower:rifle, C1: the upper arm 1.0 cm in the vest for a moment as the gun goes down.
+Its text says T is to be tried again as a new pick, by the same rules with rule 2 unchanged, on batch 4 with both mends of those kinds in it: the step's landing and lifting left out of
+a standing foot's slide (decided for everybody, docs/qa/motion_calibration.md 15), and the long gun's lowering left sooner (L, batch4_rules.md). This is that tree: batch 4 (152a113a)
+with wip/measure-steps (eba509f9) merged. Both arms are read by the same limits, so no cell closes here by the change of a limit.
+
+Arms: the fight's long gun states alone, all 79 people in the verdict's tens: A as the tree is; T with LongGunStance.ReadyTurned. A cell is (person, state, measure).
+There is no second A: in pick 15 A and A2 agreed in every cell.
+
+Rules, T against A (pick 15's, to the letter):
+ 1. At least 95 in 100 of the FY1 and FY2 cells failing in ready:rifle close.
+ 2. It opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 3. It closes at least fifty times what it opens of the others, each named with its cause.
+ 4. Three people seen (every 0.1 s, the game's camera, before and after): the two of pick 15's opened cells (Female_Adult_07 down into the crouch and up, Medical_Female_01 raising and
+    lowering) and a man raising and lowering. Nothing jumps, no foot is dragged round, the turn comes as a person turns.
+Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish.
+All hold: T goes into the batch after the measure batch. Any fails: T stays out. No other lines afterwards.
