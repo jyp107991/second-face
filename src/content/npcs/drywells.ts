@@ -30,7 +30,7 @@ export const DRYWELLS_NPCS: NpcDef[] = [
     barks: ['The valve\'s mine to turn. Grandmother says when, I say how far.', 'Cistern 4. Say it to anyone in Shale and watch them not know it.'],
   },
   {
-    id: 'npc_dw_05', name: 'Wick Marr', look: { seed: 6105, frame: 'narrow', age: 16, ancestry: 'latin_american', over: { hair: { style: 'cut_messy', color: 0x1a1410 } } }, role: 'settler',
+    id: 'npc_dw_05', name: 'Wick Marr', look: { seed: 6105, frame: 'broad', age: 16, ancestry: 'latin_american', over: { hair: { style: 'cut_messy', color: 0x1a1410 } } }, role: 'settler',
     level: 1, ...DW, courage: 30, dialogue: 'd_dw_wick', attrs: { reflex: 7, senses: 7 }, skills: { stealth: 30 }, tolls: 1,
     schedule: [{ from: 6, to: 21, spot: 'tower', activity: 'patrol' }, { from: 21, to: 6, spot: 'cot_c', activity: 'sleep' }],
     barks: ['I can hear the clock in the pumps. Luz says that\'s not a thing.', 'I\'ve never seen Shale. I\'ve seen its water go past under the floor.'],

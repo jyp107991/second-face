@@ -38,7 +38,7 @@ export const CROWN_NPCS: NpcDef[] = [
     barks: ['The window. You can see the canal from the window.', 'Osric is kind. That is the worst of it.', 'I paid. Did they tell you I paid?'],
   },
   {
-    id: 'npc_cr_05', name: 'Halden', look: { seed: 9705, frame: 'narrow', age: 54, ancestry: 'east_asian', over: { hair: { style: 'short04', color: 0x808080 }, weathering: 0.15 } }, role: 'corp',
+    id: 'npc_cr_05', name: 'Halden', look: { seed: 9705, frame: 'broad', age: 54, ancestry: 'east_asian', over: { hair: { style: 'short04', color: 0x808080 }, weathering: 0.15 } }, role: 'corp',
     level: 4, ...CR, courage: 30, dialogue: 'd_cr_halden', attrs: { wits: 10, senses: 9 }, skills: { science: 60, speech: 45 }, tolls: 300,
     schedule: stand('halden'),
     barks: ['Sit. The light is good at this hour; the machine does not care.', 'Everyone wants to see what they become. Nobody wants to look at it afterwards.', 'No grain. That is how you tell. Real light has grain in it.'],
@@ -62,13 +62,13 @@ export const CROWN_NPCS: NpcDef[] = [
     barks: ['Face to the lens. The lens decides; I only say it aloud.', 'Chit, pass, or standing. The help goes round the back.', 'Nobody forces the Crown. It has been tried. The lens remembers them.'],
   },
   {
-    id: 'npc_cr_09', name: 'Nan Brisk', look: { seed: 9709, frame: 'broad', age: 50, ancestry: 'north_european', over: { hair: { style: 'bob02', color: 0x8a7a68 }, weathering: 0.35 } }, role: 'labourer',
+    id: 'npc_cr_09', name: 'Nan Brisk', look: { seed: 9709, frame: 'narrow', age: 50, ancestry: 'north_european', over: { hair: { style: 'bob02', color: 0x8a7a68 }, weathering: 0.35 } }, role: 'labourer',
     level: 3, ...CR, courage: 45, dialogue: 'd_cr_brisk', attrs: { grit: 8, wits: 7 }, skills: { speech: 40, barter: 40 }, tolls: 70,
     schedule: stand('brisk'),
     barks: ['Forty covers. Move.', 'The back stair\'s mine. Nobody goes up it I haven\'t fed.', 'They don\'t look at the help. That\'s the help\'s one advantage.'],
   },
   {
-    id: 'npc_cr_10', name: 'Osric Vane', look: { seed: 9710, frame: 'narrow', age: 24, ancestry: 'north_european', over: { hair: { style: 'short04', color: 0xe8e0c8 }, weathering: 0.02 } }, role: 'gilded',
+    id: 'npc_cr_10', name: 'Osric Vane', look: { seed: 9710, frame: 'broad', age: 24, ancestry: 'north_european', over: { hair: { style: 'short04', color: 0xe8e0c8 }, weathering: 0.02 } }, role: 'gilded',
     level: 2, ...CR, courage: 25, dialogue: 'd_cr_osric', faction: 'tenured', attrs: { wits: 8, presence: 6 }, skills: { speech: 45 }, tolls: 200,
     schedule: stand('osric'),
     barks: ['Mother sold the Chair before she had it. I was in the room.', 'Tillie looks at the window. I look at the lift.', 'Everyone up here is being filed, and smiling for it.'],

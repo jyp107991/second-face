@@ -16,7 +16,7 @@ export const SUMP_NPCS: NpcDef[] = [
     barks: ['The tunnel\'s ours. We dug it.', 'Scrip on the fourth day. The guild\'s never late with scrip. Only with everything else.', 'Hesk Tanner can have the east rim and the wind.'],
   },
   {
-    id: 'npc_sp_02', name: 'Hesk Tanner', look: { seed: 8102, frame: 'narrow', age: 39, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0x6a5a40 }, weathering: 0.8 } }, role: 'raider',
+    id: 'npc_sp_02', name: 'Hesk Tanner', look: { seed: 8102, frame: 'broad', age: 39, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0x6a5a40 }, weathering: 0.8 } }, role: 'raider',
     level: 6, ...SP, team: 'tanner', hostileIf: { flag: 'sp_fight_tanner' }, courage: 70, dialogue: 'd_sp_hesk', attrs: { reflex: 7, grit: 7, wits: 7, presence: 6 }, skills: { melee: 40, firearms: 40, stealth: 35, barter: 30 }, tolls: 50,
     equip: ['w_smg9', 'r_scrap'], inventory: [['a_9mm', 16], ['c_jerky', 2]],
     schedule: [{ from: 6, to: 20, spot: 'tanner_table', activity: 'work' }, { from: 20, to: 23, spot: 'east_fire', activity: 'drink' }, sleep('tanner_cot', 23, 6)],

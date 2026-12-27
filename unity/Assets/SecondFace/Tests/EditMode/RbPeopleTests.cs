@@ -1,5 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
+using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using SecondFace.Core.Content;
 using SecondFace.Core.Npc;
@@ -100,6 +102,36 @@ namespace SecondFace.Tests
                 var p = RbPeople.Named(d, Routine.Male(d.Look));
                 if (p != null) Assert.That(p.Age + Ageing.YearsOn(d.Look.Age, p), Is.GreaterThanOrEqualTo(d.Look.Age.Value - Ageing.Least), d.Id);
             }
+        }
+
+        /// <summary>Whom their own talk calls "she" is drawn as a woman, and whom it calls "he" as a man. (The game takes the sex from the build the
+        /// content gives, broad or narrow, and thirty-seven people were built against their own words. Seen on a stretch's pictures, 2026-12-27.) Read from "... " she says, in the words of whoever speaks:
+        /// two at least, and three times those of the other kind (somebody else in the scene may say a thing too). Three are machines and have none.</summary>
+        [Test]
+        public void EverybodyIsOfTheSexTheirOwnTalkGivesThem()
+        {
+            var said = new Regex("[\"\u201d]\\s+(she|he)\\s+(says|said|asks|adds|tells|calls|sighs|grins|shrugs|nods|waits|looks)\\b", RegexOptions.IgnoreCase);
+            var words = new Dictionary<string, (int She, int He)>();
+            foreach (var tree in Registry.Dialogues.Values)
+                foreach (var node in tree.Nodes.Values)
+                {
+                    var who = node.Speaker ?? tree.Owner;
+                    if (who == null || !Registry.Npcs.ContainsKey(who)) continue;
+                    foreach (var text in new[] { node.Text, node.Again }.Where(x => x != null).SelectMany(x => x is JContainer c ? c.DescendantsAndSelf() : new[] { x }).OfType<JValue>())
+                        foreach (Match m in said.Matches(text.ToString()))
+                        {
+                            words.TryGetValue(who, out var n);
+                            words[who] = m.Groups[1].Value.ToLowerInvariant() == "she" ? (n.She + 1, n.He) : (n.She, n.He + 1);
+                        }
+                }
+            var machines = new HashSet<string> { "npc_md_nine", "npc_ar_01", "npc_nw_04" };
+            var wrong = words.Where(w => !machines.Contains(w.Key)).Where(w =>
+            {
+                var male = Routine.Male(Registry.Npcs[w.Key].Look); var (with, against) = male ? (w.Value.He, w.Value.She) : (w.Value.She, w.Value.He);
+                return against >= 2 && with * 3 <= against;
+            }).Select(w => $"{w.Key} ({w.Value.She} she, {w.Value.He} he)").ToList();
+            Assert.That(words.Count, Is.GreaterThan(300), "people whose talk says which they are");
+            Assert.That(wrong, Is.Empty, "drawn as the other sex: " + string.Join("; ", wrong));
         }
 
         /// <summary>The cast's table (tools/unity/people/cast_faces.py) has everybody grown who stands in a place, each with a body there is, of their

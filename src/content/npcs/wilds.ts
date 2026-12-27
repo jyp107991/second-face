@@ -47,7 +47,7 @@ export const WILDS_NPCS: NpcDef[] = [
   },
   // A man walking the wrong way at night with his hand on the air.
   {
-    id: 'npc_w_walker', name: 'A walker', look: { seed: 7107, frame: 'narrow', age: 58, over: { hair: { style: 'none', color: 0x1a1410 }, facialHair: 'none', weathering: 0.9 } }, role: 'drifter',
+    id: 'npc_w_walker', name: 'A walker', look: { seed: 7107, frame: 'broad', age: 58, over: { hair: { style: 'none', color: 0x1a1410 }, facialHair: 'none', weathering: 0.9 } }, role: 'drifter',
     level: 2, ...ROAD, team: 'drifters', courage: 10, dialogue: 'd_re_walker', attrs: { wits: 3 }, skills: {}, tolls: 0,
     inventory: [['c_dirtywater', 1]],
     barks: ['East. It said east.', 'I had a name. It\'s in the book now.'],

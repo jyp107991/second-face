@@ -17,7 +17,7 @@ export const NINEBRIDGE_NPCS: NpcDef[] = [
     barks: ['Not at that price.', 'Everything is for sale. The question is only when.', 'The market is kinder than a plan. A plan cannot be bargained with.'],
   },
   {
-    id: 'npc_nb_02', name: 'Auctioneer Fen', look: { seed: 6102, frame: 'narrow', age: 30, ancestry: 'southeast_asian', over: { hair: { style: 'cut_quiff', color: 0x1a1410 } } }, role: 'trader',
+    id: 'npc_nb_02', name: 'Auctioneer Fen', look: { seed: 6102, frame: 'broad', age: 30, ancestry: 'southeast_asian', over: { hair: { style: 'cut_quiff', color: 0x1a1410 } } }, role: 'trader',
     level: 3, ...NB, team: 'neutral', courage: 35, dialogue: 'd_nb_fen', attrs: { presence: 7, wits: 6 }, skills: { speech: 50, barter: 40 }, tolls: 70,
     equip: ['w_zip38'], inventory: [['a_38', 4], ['c_bitters', 1]],
     schedule: [{ from: 9, to: 18, spot: 'block', activity: 'work' }, { from: 18, to: 23, spot: 'east_fire', activity: 'drink' }, sleep('stall_tent', 23, 9)],

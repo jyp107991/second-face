@@ -99,7 +99,7 @@ export const SIDE_NPCS: NpcDef[] = [
   // ---------------------------------------------------------------- the Sallow, once the road has turned home
   {
     // corporal of the gate, nine weeks unpaid: takes the toll in eggs
-    id: 'npc_sq_15', name: 'Iskra Dane', look: { seed: 6615, frame: 'broad', age: 29, ancestry: 'mediterranean', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x2a1c14 }, weathering: 0.5 } }, role: 'guard',
+    id: 'npc_sq_15', name: 'Iskra Dane', look: { seed: 6615, frame: 'narrow', age: 29, ancestry: 'mediterranean', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x2a1c14 }, weathering: 0.5 } }, role: 'guard',
     level: 6, ...POST, courage: 60, dialogue: 'd_sq_iskra', attrs: { brawn: 6, senses: 6, grit: 7 }, skills: { firearms: 45, melee: 35, speech: 30 }, tolls: 1, equip: ['w_carbine556', 'r_helmet'], inventory: [['a_556', 16]], schedule: [],
     barks: ['Toll\'s a loaf.', 'Or two eggs.', 'Anything hot?'],
   },
@@ -111,19 +111,19 @@ export const SIDE_NPCS: NpcDef[] = [
   },
   {
     // the sergeant's sister's boy
-    id: 'npc_sq_17', name: 'Milo Ferreira', look: { seed: 6617, frame: 'narrow', age: 19, ancestry: 'latin_american', over: { hair: { style: 'cut_messy', color: 0x1e1610 } } }, role: 'guard', minor: true,
+    id: 'npc_sq_17', name: 'Milo Ferreira', look: { seed: 6617, frame: 'broad', age: 19, ancestry: 'latin_american', over: { hair: { style: 'cut_messy', color: 0x1e1610 } } }, role: 'guard', minor: true,
     level: 5, ...POST, courage: 35, dialogue: 'd_sq_wall', attrs: { reflex: 6 }, skills: { firearms: 35 }, tolls: 0, equip: ['w_carbine556', 'r_helmet'], inventory: [['a_556', 16]], schedule: [],
     barks: ['I\'m awake.', 'Any word?', 'Is that geese?'],
   },
   {
-    id: 'npc_sq_18', name: 'Lotte Achterman', look: { seed: 6618, frame: 'broad', age: 34, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x7a6a50 }, weathering: 0.5 } }, role: 'guard', minor: true,
+    id: 'npc_sq_18', name: 'Lotte Achterman', look: { seed: 6618, frame: 'narrow', age: 34, ancestry: 'north_european', over: { hair: { style: 'cut_crop', color: 0x7a6a50 }, weathering: 0.5 } }, role: 'guard', minor: true,
     level: 6, ...POST, courage: 55, attrs: { brawn: 7, grit: 6 }, skills: { firearms: 40, melee: 35 }, tolls: 2, equip: ['w_pump', 'r_helmet'], inventory: [['a_12ga', 10]], schedule: [],
     barks: ['Sixty-three weeks I\'ve been here. And nine for nothing.', 'You can\'t boil a scarf. I\'ve tried.', 'Seventy, he owes me.'],
   },
   // ---------------------------------------------------------------- off the Clover car
   {
     // conductor, twenty-six years: counts them on and counts them off
-    id: 'npc_sq_19', name: 'Lorna Greaves', look: { seed: 6619, frame: 'broad', age: 54, ancestry: 'north_european', over: { hair: { style: 'bob02', color: 0x6a4a34 }, weathering: 0.45 } }, role: 'labourer',
+    id: 'npc_sq_19', name: 'Lorna Greaves', look: { seed: 6619, frame: 'narrow', age: 54, ancestry: 'north_european', over: { hair: { style: 'bob02', color: 0x6a4a34 }, weathering: 0.45 } }, role: 'labourer',
     level: 3, ...CAR, courage: 65, dialogue: 'd_sq_lorna', attrs: { presence: 7, senses: 6, grit: 7 }, skills: { speech: 45, survival: 20 }, tolls: 6, schedule: [],
     barks: ['Move down inside, please.', 'Hold tight.', 'Any more?'],
   },

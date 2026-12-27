@@ -3,7 +3,7 @@ import type { NpcDef } from '../../engine/npc/defs';
 /** The people of the rare encounters (B7): each met once, on one road, if at all. */
 export const RARE_NPCS: NpcDef[] = [
   {
-    id: 'npc_rr_01', name: 'Bettina Marl', look: { seed: 6401, frame: 'broad', age: 41, ancestry: 'north_european', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x6a5238 }, weathering: 0.7 } }, role: 'settler',
+    id: 'npc_rr_01', name: 'Bettina Marl', look: { seed: 6401, frame: 'narrow', age: 41, ancestry: 'north_european', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x6a5238 }, weathering: 0.7 } }, role: 'settler',
     team: 'neutral', level: 2, dialogue: 'd_rr_bell', attrs: { brawn: 7 }, skills: { survival: 35 }, tolls: 6,
     barks: ['Don\'t ask me what it\'s for.'],
   },
@@ -18,7 +18,7 @@ export const RARE_NPCS: NpcDef[] = [
     barks: ['Eleven thousand and six. Eleven thousand and seven.'],
   },
   {
-    id: 'npc_rr_04', name: 'Adaeze Brill', look: { seed: 6404, frame: 'broad', age: 59, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0xa8a49c }, weathering: 0.6 } }, role: 'settler',
+    id: 'npc_rr_04', name: 'Adaeze Brill', look: { seed: 6404, frame: 'narrow', age: 59, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0xa8a49c }, weathering: 0.6 } }, role: 'settler',
     team: 'neutral', level: 2, dialogue: 'd_rr_string', attrs: { presence: 7 }, skills: { speech: 40 }, tolls: 8,
     barks: ['Round. Like a person.'],
   },
@@ -33,7 +33,7 @@ export const RARE_NPCS: NpcDef[] = [
     barks: ['Is my hat on?'],
   },
   {
-    id: 'npc_rr_07', name: 'Winifred Amery', look: { seed: 6407, frame: 'broad', age: 61, ancestry: 'mediterranean', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0xb4b0a8 }, weathering: 0.75 } }, role: 'settler',
+    id: 'npc_rr_07', name: 'Winifred Amery', look: { seed: 6407, frame: 'narrow', age: 61, ancestry: 'mediterranean', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0xb4b0a8 }, weathering: 0.75 } }, role: 'settler',
     team: 'neutral', level: 1, dialogue: 'd_rr_wedding', attrs: { presence: 6 }, skills: { speech: 35 }, tolls: 5,
     barks: ['We thought there\'d be somebody.'],
   },
@@ -88,7 +88,7 @@ export const RARE_NPCS: NpcDef[] = [
     barks: ['You\'ll have to face me.'],
   },
   {
-    id: 'npc_rr_19', name: 'Oyin Fenner', look: { seed: 6419, frame: 'broad', age: 46, ancestry: 'west_african', over: { hair: { style: 'paint_cornrows', color: 0x1a1614 }, weathering: 0.6 } }, role: 'fisher',
+    id: 'npc_rr_19', name: 'Oyin Fenner', look: { seed: 6419, frame: 'narrow', age: 46, ancestry: 'west_african', over: { hair: { style: 'paint_cornrows', color: 0x1a1614 }, weathering: 0.6 } }, role: 'fisher',
     team: 'neutral', level: 2, dialogue: 'd_rr_coffin', attrs: { presence: 7 }, skills: { speech: 40 }, tolls: 4,
     barks: ['It was all of him, by the end.'],
   },
@@ -118,7 +118,7 @@ export const RARE_NPCS: NpcDef[] = [
     barks: ['It\'s peaches.'],
   },
   {
-    id: 'npc_rr_26', name: 'Philippa Snell', look: { seed: 6426, frame: 'broad', age: 53, ancestry: 'north_european', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x8a8278 }, weathering: 0.75 } }, role: 'labourer',
+    id: 'npc_rr_26', name: 'Philippa Snell', look: { seed: 6426, frame: 'narrow', age: 53, ancestry: 'north_european', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x8a8278 }, weathering: 0.75 } }, role: 'labourer',
     team: 'neutral', level: 2, dialogue: 'd_rr_table', attrs: { grit: 7 }, skills: { survival: 50 }, tolls: 4,
     barks: ['It won\'t keep.'],
   },

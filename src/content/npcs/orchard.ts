@@ -26,7 +26,7 @@ export const ORCHARD_NPCS: NpcDef[] = [
   },
   // Over the wall at night: two half-grown Rust Dogs, hungry.
   {
-    id: 'npc_or_04', name: 'Kip', look: { seed: 7304, frame: 'narrow', age: 16, over: { hair: { style: 'cut_messy', color: 0x3a2a1a }, scars: ['chin_nick'] } }, role: 'raider',
+    id: 'npc_or_04', name: 'Kip', look: { seed: 7304, frame: 'broad', age: 16, over: { hair: { style: 'cut_messy', color: 0x3a2a1a }, scars: ['chin_nick'] } }, role: 'raider',
     level: 1, team: 'rustdogs', faction: 'rust_dogs', settlement: 'rustdogs', courage: 25, dialogue: 'd_or_thieves', attrs: { reflex: 7, senses: 6 }, skills: { stealth: 35 }, tolls: 1,
     equip: ['w_shiv'], inventory: [['c_fruit', 2]],
     barks: ['Run.', 'Mote, run.'],

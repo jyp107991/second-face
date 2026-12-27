@@ -40,7 +40,7 @@ export const MARKET_NPCS: NpcDef[] = [
     barks: ['Unlicensed. Everything in Old Market is; that\'s what the wardens count.', 'Guild ammunition, Mender pistols, one rifle I won\'t say where from.', 'Point it at the floor in here.'],
   },
   {
-    id: 'npc_mk_05', name: 'Sato', look: { seed: 9205, frame: 'narrow', age: 42, ancestry: 'east_asian', over: { hair: { style: 'cut_slickback', color: 0x1a1410 } } }, role: 'corp',
+    id: 'npc_mk_05', name: 'Sato', look: { seed: 9205, frame: 'broad', age: 42, ancestry: 'east_asian', over: { hair: { style: 'cut_slickback', color: 0x1a1410 } } }, role: 'corp',
     level: 4, ...MK, courage: 35, dialogue: 'd_mk_sato', attrs: { wits: 9, senses: 7, presence: 5 }, skills: { science: 45, security: 50, barter: 45, stealth: 35 }, tolls: 220,
     merchant: { buys: ['misc', 'tool'], cash: 100, restockDays: 7, markup: 2.0, stock: [['t_picks', 2]] },
     schedule: [{ from: 9, to: 22, spot: 'fixer', activity: 'work' }, sleep('fixer', 22, 9)],
@@ -60,7 +60,7 @@ export const MARKET_NPCS: NpcDef[] = [
     barks: ['Sit. Tea\'s two. Talk\'s free and worth it.', 'The Crown\'s having a Masque. The Sink\'s having a flood. Same week; different notices.', 'There\'s a girl in Bridgeward who says true things in a dead radio\'s voice.'],
   },
   {
-    id: 'npc_mk_08', name: 'Lark', look: { seed: 9208, frame: 'narrow', age: 14, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x120e0b }, weathering: 0.5 } }, role: 'street',
+    id: 'npc_mk_08', name: 'Lark', look: { seed: 9208, frame: 'broad', age: 14, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x120e0b }, weathering: 0.5 } }, role: 'street',
     level: 1, ...MK, courage: 40, dialogue: 'd_mk_lark', attrs: { reflex: 7, wits: 7, senses: 7 }, skills: { stealth: 40, science: 20 }, tolls: 6,
     schedule: [{ from: 7, to: 23, spot: 'kiosk', activity: 'idle' }, sleep('kiosk', 23, 7)],
     barks: ['It talks if you feed it. I feed it.', 'It said my name before I told it. Everyone\'s.', 'Don\'t pull the wire. The wire\'s how it knows.'],
@@ -73,7 +73,7 @@ export const MARKET_NPCS: NpcDef[] = [
     barks: ['Point six. They say point eight and the dial says point six.', 'The Precinct drinks what we don\'t. Say it with me.', 'Forty people in this queue and two wardens. Count.'],
   },
   {
-    id: 'npc_mk_10', name: 'Pinch', look: { seed: 9210, frame: 'narrow', age: 28, ancestry: 'southeast_asian', over: { hair: { style: 'paint_fade', color: 0x1a1410 } } }, role: 'street',
+    id: 'npc_mk_10', name: 'Pinch', look: { seed: 9210, frame: 'broad', age: 28, ancestry: 'southeast_asian', over: { hair: { style: 'paint_fade', color: 0x1a1410 } } }, role: 'street',
     level: 3, ...MK, courage: 35, dialogue: 'd_mk_pinch', attrs: { reflex: 7, wits: 7 }, skills: { barter: 50, stealth: 45, security: 35 }, tolls: 160,
     merchant: { buys: 'all', cash: 160, restockDays: 2, markup: 1.4, stock: [['t_picks', 1], ['j_electronics', 2], ['j_casings', 10]] },
     schedule: [{ from: 10, to: 2, spot: 'fence_sit', activity: 'trade' }, sleep('fence_sit', 2, 10)],

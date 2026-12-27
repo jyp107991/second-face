@@ -55,7 +55,7 @@ export const CORRIDOR_NPCS: NpcDef[] = [
     barks: ['Batista\'s. Food, drink, a berth if you can pay for one.', 'Nobody drinks before the seven o\'clock. Afterwards, everybody.', 'The guard Gorse drank here. Paid every time. Write that on his stone.'],
   },
   { id: 'npc_rc_g1', name: 'Guard', look: { seed: 5121, frame: 'broad', age: 34, ancestry: 'latin_american', over: { hair: { style: 'cut_crew', color: 0x1a1410 } } }, ...guild, level: 5, dialogue: 'd_rc_guard', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], schedule: [{ from: 0, to: 24, spot: 'guard_a', activity: 'work' }], barks: ['Ticket.', 'Stand back from the edge.'] },
-  { id: 'npc_rc_g2', name: 'Guard', look: { seed: 5122, frame: 'narrow', age: 30, ancestry: 'south_asian', over: { hair: { style: 'ponytail01', color: 0x16120e } } }, ...guild, level: 5, dialogue: 'd_rc_guard', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], schedule: [{ from: 0, to: 24, spot: 'guard_b', activity: 'work' }], barks: ['Guild property. Move along.', 'Gorse was a friend of mine.'] },
+  { id: 'npc_rc_g2', name: 'Guard', look: { seed: 5122, frame: 'broad', age: 30, ancestry: 'south_asian', over: { hair: { style: 'ponytail01', color: 0x16120e } } }, ...guild, level: 5, dialogue: 'd_rc_guard', equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 20]], schedule: [{ from: 0, to: 24, spot: 'guard_b', activity: 'work' }], barks: ['Guild property. Move along.', 'Gorse was a friend of mine.'] },
 
   // ---------------------------------------------------------------- West Halt
   {
@@ -168,6 +168,6 @@ export const CORRIDOR_NPCS: NpcDef[] = [
 
   // ---------------------------------------------------------------- the Line's roads
   { id: 'npc_rc_w1', name: 'Track ganger', look: { seed: 5131, frame: 'broad', age: 44, ancestry: 'latin_american', over: { hair: { style: 'cut_crop', color: 0x2b1d14 }, facialHair: 'stubble' } }, role: 'labourer', team: 'neutral', minor: true, level: 2, dialogue: 'd_re_rc_gang', barks: ['Lift on three.', 'Mind your feet.'] },
-  { id: 'npc_rc_w2', name: 'Track ganger', look: { seed: 5132, frame: 'narrow', age: 31, ancestry: 'south_asian', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x16120e } } }, role: 'labourer', team: 'neutral', minor: true, level: 2, dialogue: 'd_re_rc_gang', barks: ['One more rail.', 'Water\'s in the can.'] },
+  { id: 'npc_rc_w2', name: 'Track ganger', look: { seed: 5132, frame: 'broad', age: 31, ancestry: 'south_asian', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x16120e } } }, role: 'labourer', team: 'neutral', minor: true, level: 2, dialogue: 'd_re_rc_gang', barks: ['One more rail.', 'Water\'s in the can.'] },
   { id: 'npc_rc_w3', name: 'Dulcie', look: { seed: 5133, frame: 'narrow', age: 24, ancestry: 'north_european', over: { hair: { style: 'ponytail01', color: 0x8f6c45 }, weathering: 0.7 } }, role: 'drifter', team: 'neutral', level: 2, dialogue: 'd_re_rc_rods', attrs: { reflex: 7 }, skills: { stealth: 40 }, tolls: 1, barks: ['Don\'t look at it. I know what it looks like.', 'Fell off at the bend. Never fall off at the bend.'] },
 ];

@@ -66,7 +66,7 @@ export const A3_NPCS: NpcDef[] = [
     barks: ['The road\'s the guild\'s.', 'The guild remembers Openfield.'],
   },
   {
-    id: 'npc_a3_g10', name: 'Guild Outrider', look: { seed: 9368, frame: 'narrow', age: 29, ancestry: 'latin_american', over: { hair: { style: 'ponytail01', color: 0x2a1e14 }, weathering: 0.45 } }, role: 'guard',
+    id: 'npc_a3_g10', name: 'Guild Outrider', look: { seed: 9368, frame: 'broad', age: 29, ancestry: 'latin_american', over: { hair: { style: 'ponytail01', color: 0x2a1e14 }, weathering: 0.45 } }, role: 'guard',
     level: 6, team: 'tollmen', faction: 'tollmen', courage: 60, hostileIf: { flag: 'a3_riders_fight' }, dialogue: 'd_re_a3_riders', attrs: { reflex: 8, senses: 7 }, skills: { firearms: 55 }, tolls: 20,
     equip: ['w_carbine556', 'r_duster'], inventory: [['a_556', 12]],
     barks: ['Fifty.', 'Mind the road.'],
@@ -93,7 +93,7 @@ export const A3_NPCS: NpcDef[] = [
     barks: ['Twice a year. Every year.', 'Sheriff\'s bench. Comfortable.'],
   },
   {
-    id: 'npc_a3_g14', name: 'Rust Dog (Tack)', look: { seed: 9384, frame: 'narrow', age: 22, ancestry: 'east_asian', over: { hair: { style: 'cut_crop', color: 0x1a1410 }, weathering: 0.5 } }, role: 'raider',
+    id: 'npc_a3_g14', name: 'Rust Dog (Tack)', look: { seed: 9384, frame: 'broad', age: 22, ancestry: 'east_asian', over: { hair: { style: 'cut_crop', color: 0x1a1410 }, weathering: 0.5 } }, role: 'raider',
     level: 3, team: 'rustdogs', faction: 'rust_dogs', settlement: 'rustdogs', courage: 50, dialogue: 'd_a3_dogs', equip: ['w_zip38'], inventory: [['a_38', 6]],
     barks: ['Water\'s the tithe.', 'Nobody has to be shot about it.'],
   },
