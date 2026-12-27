@@ -11,8 +11,10 @@ namespace SecondFace.Game.Play
     /// part of the screen the conversation page leaves free (<see cref="Frame"/>: the left 54 %). It stands aside for that rather than
     /// turn its look, so the ground keeps its lie on the screen. It keeps the game view's turn when that shows the other's face;
     /// otherwise it turns the least it must to stand on the player's side of them. A thing read is framed with the player the same way.
-    /// A wall or roof in the way turns it a little further round, then raises it. It never drops to eye level and never
-    /// cuts between shots: every line keeps the one view. The world keeps running behind; <see cref="End"/> blends back.
+    /// Whatever hides one of the two from it turns it a little further round, then raises it; where every view is hidden somewhere it
+    /// takes the one that hides least. It never drops to eye level and never cuts between shots: every line keeps the one view, and only
+    /// when the two have walked to where it does not see them does it ease to one that does. The world keeps running behind;
+    /// <see cref="End"/> blends back.
     /// </summary>
     // (the cameras last, after every people system and in a set order: the fight's camera tick at 40 (CombatCameraTick) sets the rig's
     // focus, the rig at 41 eases to it, the conversation's camera at 42; Cinemachine's brain moves the camera at 100. A correction,
@@ -21,7 +23,7 @@ namespace SecondFace.Game.Play
     public sealed class ConversationCamera : MonoBehaviour, WorldOrigin.IRebase
     {
         /// <summary>The floating origin's rebase (§19.1): the conversation's framing moves with the world.</summary>
-        public void OnRebase(Vector3 d) { Subject += d; _ph += d; _oh += d; _goalPos += d; }
+        public void OnRebase(Vector3 d) { Subject += d; _ph += d; _oh += d; _goalPos += d; if (PlaceReveal.Two is { } two) PlaceReveal.Two = (two.One + d, two.Other + d); }
 
         /// <summary>Kept for callers: every shot is the one overhead view.</summary>
         public enum Shot { TwoShot, Other, Player }
@@ -57,6 +59,11 @@ namespace SecondFace.Game.Play
         private Vector3 _ph, _oh, _goalPos;
         private Quaternion _goalRot;
         private bool _easing;
+        /// <summary>The two have moved since the view was chosen; they have stood since.</summary>
+        private bool _walked;
+        private float _stood;
+        /// <summary>How long they stand before the view is looked at again (s).</summary>
+        private const float Settles = 0.5f;
 
         /// <summary>Starts the conversation view on a camera (a brain is added if it has none), from the yaw the game view
         /// has now. blend: seconds to blend in and out (0 cuts).</summary>
@@ -114,11 +121,14 @@ namespace SecondFace.Game.Play
             var faces = Other != null && Other != Player && Other.GetComponentInChildren<Animator>() != null;
             var yaw = !faces || Mathf.Abs(off) <= FaceArc ? _startYaw : along + Mathf.Sign(off) * FaceArc - lean;
             var tries = new[] { (yaw, Pitch), (yaw + 30f, Pitch), (yaw - 30f, Pitch), (yaw + 55f, Pitch), (yaw - 55f, Pitch), (yaw, OrbitRig.MaxPitch), (yaw, 70f) };
-            var pick = tries[0];
+            var pick = tries[0]; var least = float.MaxValue;
             foreach (var t in tries)
             {
                 ViewDistance = Fit(ph, oh, t.Item1);
-                if (Clear(Place(t.Item1, t.Item2), Subject)) { pick = t; break; }
+                var hidden = Hidden(Place(t.Item1, t.Item2));
+                if (hidden >= least) continue;
+                pick = t; least = hidden;
+                if (hidden <= 0f) break;
             }
             Yaw = pick.Item1; ViewPitch = pick.Item2;
             ViewDistance = Fit(ph, oh, Yaw);
@@ -128,8 +138,18 @@ namespace SecondFace.Game.Play
             Virtual.Lens = lens;
             _goalPos = pos; _goalRot = Quaternion.Euler(ViewPitch, Yaw, 0f);
             if (!_easing) Virtual.transform.SetPositionAndRotation(_goalPos, _goalRot);
-            _ph = ph; _oh = oh;
+            _ph = ph; _oh = oh; _walked = false;
+            Reveal();
         }
+
+        /// <summary>What is built before either of them dissolves (<see cref="PlaceReveal"/>).</summary>
+        private void Reveal()
+        {
+            if (Player == null) { PlaceReveal.Two = null; return; }
+            PlaceReveal.Two = (Player.position, Other != null ? Other.position : Player.position);
+        }
+
+        private void OnDestroy() { if (EndedAt < 0f) PlaceReveal.Two = null; }
 
         /// <summary>The distance that keeps both heads, with room round them, inside the free part of the screen (play-ch1 T45:
         /// at night the stranger stood half under the page): never nearer than <see cref="Distance"/>, never past <see cref="Farthest"/>.
@@ -153,6 +173,7 @@ namespace SecondFace.Game.Play
         private void LateUpdate()
         {
             if (Virtual == null || Virtual.Priority < 0 || Player == null || Other == null) return;
+            Reveal();
             var ph = Head(Player); var oh = Head(Other);
             if ((ph - _ph).sqrMagnitude > 0.25f * 0.25f || (oh - _oh).sqrMagnitude > 0.25f * 0.25f)
             {
@@ -161,7 +182,13 @@ namespace SecondFace.Game.Play
                 ViewDistance = Fit(ph, oh, Yaw);
                 var pos = Place(Yaw, ViewPitch);
                 _goalPos = pos; _goalRot = Quaternion.Euler(ViewPitch, Yaw, 0f);
-                _ph = ph; _oh = oh;
+                _ph = ph; _oh = oh; _walked = true; _stood = 0f;
+            }
+            // (they have walked, and stand: where the view they were followed with does not see one of them, it eases to one that does)
+            else if (_walked && (_stood += Time.unscaledDeltaTime) >= Settles)
+            {
+                _walked = false;
+                if (Hidden(_goalPos) > 0f) { _easing = true; Cut(Current); }
             }
             if (!_easing) return;
             var k = 1f - Mathf.Exp(-Time.unscaledDeltaTime * 4f);
@@ -200,22 +227,32 @@ namespace SecondFace.Game.Play
             return Quaternion.Euler(pitch, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg - Heading(way, pitch), 0f);
         }
 
-        /// <summary>No solid thing but the two people stands between a camera spot and the subject.</summary>
+        /// <summary>How much of the two a camera spot does not see: one for each head and each chest something solid stands before, ten
+        /// where the spot itself is inside something (0: both are seen). The two were judged by the point between them until 2026-12-27: with
+        /// that clear, either could stand behind a thing.</summary>
+        private float Hidden(Vector3 from)
+        {
+            foreach (var c in Physics.OverlapSphere(from, 0.15f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore))
+                if (!Theirs(c.transform)) return 10f;
+            var n = Clear(from, Subject) ? 0f : 1f;
+            for (var k = 0; k < 2; k++)
+            {
+                var who = k == 0 ? Player : Other;
+                if (who == null || k == 1 && Other == Player) continue;   // (a thing read may have no spot of its own)
+                var head = Head(who);
+                if (!Clear(from, head)) n++;
+                if (who.GetComponentInChildren<Animator>() != null && !Clear(from, Vector3.Lerp(who.position, head, 0.72f))) n++;
+            }
+            return n;
+        }
+
+        private bool Theirs(Transform t) => (Player != null && t.IsChildOf(Player)) || (Other != null && t.IsChildOf(Other));
+
+        /// <summary>No solid thing but the two people stands between a camera spot and a point.</summary>
         private bool Clear(Vector3 from, Vector3 to)
         {
             var hits = Physics.RaycastAll(from, (to - from).normalized, Vector3.Distance(from, to) - 0.25f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore);
-            foreach (var h in hits)
-            {
-                var t = h.collider.transform;
-                if ((Player != null && t.IsChildOf(Player)) || (Other != null && t.IsChildOf(Other))) continue;
-                return false;
-            }
-            foreach (var c in Physics.OverlapSphere(from, 0.15f, PlaceCovers.Seen, QueryTriggerInteraction.Ignore))
-            {
-                var t = c.transform;
-                if ((Player != null && t.IsChildOf(Player)) || (Other != null && t.IsChildOf(Other))) continue;
-                return false;   // the spot itself is inside something
-            }
+            foreach (var h in hits) if (!Theirs(h.collider.transform)) return false;
             return true;
         }
 
@@ -225,7 +262,7 @@ namespace SecondFace.Game.Play
         public void End()
         {
             if (Virtual != null) { Virtual.Priority = -1; Virtual.Prioritize(); }
-            if (EndedAt < 0f) EndedAt = Time.time;
+            if (EndedAt < 0f) { EndedAt = Time.time; PlaceReveal.Two = null; }
             Destroy(gameObject, Blend + 0.1f);
         }
 

@@ -11,7 +11,7 @@ namespace SecondFace.Game.World
     /// front, a tower, a cliff, a warehouse never hides the player from the overhead camera. The radius follows the camera's
     /// distance (<see cref="PerMetre"/>, <see cref="MinRadius"/>–<see cref="MaxRadius"/>); a camera further than
     /// <see cref="MaxCamera"/> (a wide view, photo mode pulled back) sees the city whole. Set just before the main
-    /// camera renders; other cameras (portraits, the scene view) see no hole.
+    /// camera renders; other cameras (portraits, the scene view) see no hole. While two people talk it opens round both (<see cref="Two"/>).
     /// </summary>
     public sealed class PlaceReveal : MonoBehaviour
     {
@@ -20,6 +20,11 @@ namespace SecondFace.Game.World
         private static readonly int At = Shader.PropertyToID("_SF_RevealAt"), From = Shader.PropertyToID("_SF_RevealFrom");
         private static int _live;
         private static PlaceReveal _owner;
+        /// <summary>The two who talk, by their feet: while set, the see-through opens round both of them, not the player alone (the
+        /// conversation's camera sets it every frame and lets it go at its end).</summary>
+        public static (Vector3 One, Vector3 Other)? Two;
+        /// <summary>The widest it opens for two who stand apart.</summary>
+        public const float WidestTwo = 6f;
         private PlaceInteriors _interiors;
 
         private void Awake() => _interiors = GetComponent<PlaceInteriors>();
@@ -48,16 +53,21 @@ namespace SecondFace.Game.World
                 Shader.SetGlobalVector(At, Vector4.zero);
                 return;
             }
-            Apply(world.Focus, camera.transform.position);
+            if (Two is { } two) Apply(two.One, two.Other, camera.transform.position); else Apply(world.Focus, camera.transform.position);
         }
 
         /// <summary>Opens the see-through round a person standing at <paramref name="feet"/> seen from <paramref name="camera"/>
         /// (tests call it directly).</summary>
-        public static void Apply(Vector3 feet, Vector3 camera)
+        public static void Apply(Vector3 feet, Vector3 camera) => Apply(feet, feet, camera);
+
+        /// <summary>Opens it round two people: about the middle between them, wide enough for both.</summary>
+        public static void Apply(Vector3 one, Vector3 other, Vector3 camera)
         {
-            var chest = feet + Vector3.up * Chest;
+            var chest = (one + other) * 0.5f + Vector3.up * Chest;
             var d = Vector3.Distance(camera, chest);
             var r = d > MaxCamera ? 0f : Mathf.Clamp(d * PerMetre, MinRadius, MaxRadius);
+            var half = Vector3.Distance(one, other) * 0.5f;
+            if (r > 0f && half > 0.01f) r = Mathf.Max(r, Mathf.Min(half + MinRadius, WidestTwo));
             Shader.SetGlobalVector(At, new Vector4(chest.x, chest.y, chest.z, r));
             Shader.SetGlobalVector(From, camera);
         }
