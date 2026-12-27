@@ -529,7 +529,7 @@ namespace SecondFace.Tests
             var nav = new GameObject("WorldNav").AddComponent<WorldNav>(); if (climb > 0f) nav.Climb = climb; var middle = new GameObject("NavCentre").transform;
             var wrong = new List<string>(); var csv = Path.Combine(ScreenshotTests.OutDir(), file + ".csv"); File.WriteAllText(csv, "place,map,floor,points,nothing,off,worst_cm,at_x,at_z,middle_cm,out_of_reach\n");
             var each = Path.Combine(ScreenshotTests.OutDir(), file + "_points.csv"); File.WriteAllText(each, "map,floor,x,z,walked_cm,off_cm,hit,reached,drawn\n");
-            var cut = Path.Combine(ScreenshotTests.OutDir(), file + "_ways.csv"); File.WriteAllText(cut, "map,spots,together,alone\n");
+            var cut = Path.Combine(ScreenshotTests.OutDir(), file + "_ways.csv"); File.WriteAllText(cut, "map,spots,together,alone,by_a_path\n");
             foreach (var id in PlaceWorks.Ids)
             {
                 var info = world.Layout.Places[id]; var centre = world.PlaceCentre(id); world.Focus = centre; var t0 = Time.realtimeSinceStartup;
@@ -631,9 +631,17 @@ namespace SecondFace.Tests
                 var (cx, cz) = plan.Centre(tx, ty);
                 spots.Add(($"{name} {tx} {ty}", new HashSet<int>(grid.Where(g => Mathf.Abs(g.Value.X - cx) < 1.6f && Mathf.Abs(g.Value.Z - cz) < 1.6f).Select(g => part[g.Key]))));
             }
-            if (spots.Count == 0) return "";
+            if (spots.Count == 0 || parts == 0) return "";
             var most = Enumerable.Range(1, Mathf.Max(1, parts)).OrderByDescending(p => spots.Count(s => s.In.Contains(p))).First();
-            return FormattableString.Invariant($"{mapId},{spots.Count},{spots.Count(s => s.In.Contains(most))},{string.Join("; ", spots.Where(s => !s.In.Contains(most)).Select(s => s.Name))}\n");
+            // (the metre's grid misses a way round a sign in an alley two metres wide: what it leaves alone is asked of the mesh itself, a whole path from the others)
+            var begin = grid.First(g => part[g.Key] == most).Value.Walk; var by = new NavMeshPath(); var ways = 0; var alone = new List<string>();
+            foreach (var lone in spots.Where(s => !s.In.Contains(most)))
+            {
+                var at = lone.Name.Split(' '); var (cx, cz) = plan.Centre(int.Parse(at[1]), int.Parse(at[2]));
+                var near = grid.Values.Where(g => Mathf.Abs(g.X - cx) < 1.6f && Mathf.Abs(g.Z - cz) < 1.6f).ToList();
+                if (near.Any(g => NavMesh.CalculatePath(begin, g.Walk, NavMesh.AllAreas, by) && by.status == NavMeshPathStatus.PathComplete)) ways++; else alone.Add(lone.Name);
+            }
+            return FormattableString.Invariant($"{mapId},{spots.Count},{spots.Count - alone.Count},{string.Join("; ", alone)},{ways}\n");
         }
 
         /// <summary>How far a floor may lie from where it is walked (m): a room's not at all, the open ground's and a pool's as far as its unevenness, and

@@ -43,6 +43,19 @@ namespace SecondFace.Game.World
             return null;
         }
 
+        /// <summary>A mesh the player cannot read goes in as its bounding box. After <see cref="AddTo"/>: a box no longer says whose it is, and a yard's
+        /// stools and the land's bushes, scanned and not readable, stayed ground while they came in so (V93, 2026-12-27).</summary>
+        public static void UnreadAsBoxes(List<NavMeshBuildSource> sources)
+        {
+            for (var i = 0; i < sources.Count; i++)
+            {
+                var s = sources[i];
+                if (s.shape != NavMeshBuildSourceShape.Mesh || s.sourceObject is not Mesh mesh || mesh.isReadable) continue;
+                var b = mesh.bounds;
+                sources[i] = new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Box, transform = s.transform * Matrix4x4.Translate(b.center), size = b.size, area = s.area };
+            }
+        }
+
         /// <summary>Puts them into a build's sources: each thing's meshes out, its box in as ground nobody walks on.</summary>
         public static void AddTo(List<NavMeshBuildSource> sources)
         {

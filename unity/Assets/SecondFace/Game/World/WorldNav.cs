@@ -171,11 +171,13 @@ namespace SecondFace.Game.World
             // the data, world bounds built the walker's surroundings that far off, MRC §19.3)
             Far = Reach();
             var local = new Bounds(_pending.center - _data.position, _pending.size);
-            var sources = PlaceNav.Collect(_pending);
+            // (the loose things first, while each piece still says what it belongs to; then a mesh the player cannot read as its box, as PlaceNav.Collect does)
+            var sources = PlaceNav.WorldSources(_pending);
+            LooseThings.AddTo(sources);
+            LooseThings.UnreadAsBoxes(sources);
             // (the meshes made for a build stay until two later: the engine may still be reading the last one's)
             foreach (var m in _cutBefore) if (m != null) Destroy(m);
             (_cutBefore, _cut) = (_cut, _cutBefore); _cut.Clear();
-            LooseThings.AddTo(sources);
             HoledGround.AddTo(sources, _pending, _cut);
             DeepWater.AddTo(sources, _pending);
             _build = NavMeshBuilder.UpdateNavMeshDataAsync(_data, settings, sources, local);
