@@ -505,12 +505,10 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(14400000)]
         public IEnumerator EveryFloorIsSolid() => Floors(0f, "floors");
 
-        /// <summary>The same walk with a step as high as Unity's own (0.75 m) and as low as a stair's two (0.32): what each lets people walk over and what
-        /// each cuts off, for the height <see cref="WorldNav.Climb"/> is set by. Records only.</summary>
+        /// <summary>The same walk with a step a person takes in their stride (0.4 m): what it leaves to walk over and what it cuts off, for the height
+        /// <see cref="WorldNav.Climb"/> is set by. A record only.</summary>
         [UnityTest, Timeout(14400000), Category("Heavy")]
-        public IEnumerator FloorsByAHighStep() => Floors(0.75f, "floors_step75");
-        [UnityTest, Timeout(14400000), Category("Heavy")]
-        public IEnumerator FloorsByALowStep() => Floors(0.32f, "floors_step32");
+        public IEnumerator FloorsByALowStep() => Floors(0.4f, "floors_step40");
 
         private IEnumerator Floors(float climb, string file)
         {
@@ -567,7 +565,10 @@ namespace SecondFace.Tests
                     foreach (var (tx, ty) in (map.Spawns ?? new()).Select(s => (s.X, s.Y)).Concat((map.Exits ?? new()).Select(e => (e.X, e.Y))).Concat((map.Npcs ?? new()).Select(n => (n.X, n.Y))))
                     {
                         var (cx, cz) = plan.Centre(tx, ty);
-                        foreach (var (at2, g) in grid) if (Mathf.Abs(g.X - cx) < 1.6f && Mathf.Abs(g.Z - cz) < 1.6f && reached.Add(at2)) next.Enqueue(at2);
+                        // (as the game does it: at the mesh's nearest point; what can be walked to from there, and not the top of a chest beside it)
+                        var tile = plan.TileAt(cx, cz); var inside = tile >= 0 && plan.RoomAt[tile] >= 0 ? plan.Rooms[plan.RoomAt[tile]] : null;
+                        if (!NavMesh.SamplePosition(origin + new Vector3(cx, inside != null ? CityKit.FloorTop(inside) : 0f, cz), out var set, 4f, NavMesh.AllAreas)) continue;
+                        foreach (var (at2, g) in grid) if (Mathf.Abs(g.X - cx) < 1.6f && Mathf.Abs(g.Z - cz) < 1.6f && !NavMesh.Raycast(set.position, g.Walk, out _, NavMesh.AllAreas) && reached.Add(at2)) next.Enqueue(at2);
                     }
                     while (next.Count > 0)
                     {
