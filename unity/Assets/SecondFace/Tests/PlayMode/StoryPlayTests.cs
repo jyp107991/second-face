@@ -976,11 +976,13 @@ namespace SecondFace.Tests
         {
             if (done != null && done() || where() is not { } at) yield break;
             if (!Footing(at, out var hit)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", "none within 4 m"); yield break; }
-            var t = Now; var seen = Now; var sought = Now;
-            while (Now - t < 60f)
+            var t = Now; var seen = Now; var sought = Now; var walked = Time.time;
+            // (a minute, and half a minute of the game's own: a machine that draws a frame in 1.8 s gives the game a tenth of the minute, and the
+            // walker was called stuck while still on their way, 2026-12-27)
+            while (Now - t < 60f || Time.time - walked < 30f && Now - t < 300f)
             {
                 if (done != null && done()) yield break;
-                if (Asks) { var asked = Now; yield return Attend(); t += Now - asked; seen = Now; continue; }
+                if (Asks) { var asked = Now; var then = Time.time; yield return Attend(); t += Now - asked; walked += Time.time - then; seen = Now; continue; }
                 if (!Walk.Placed) yield break;   // (taken somewhere)
                 if (WorldOrigin.Pending) { yield return null; continue; }   // (the world has moved under them, its mesh comes the frame after)
                 if (where() is not { } now) yield break;
@@ -1002,7 +1004,7 @@ namespace SecondFace.Tests
             // (what a walk that ends short needs to be understood by: both heights, the agent's own way, who and what stands round them)
             var me = Walk.Walker.transform.position; var agent = Walk.Walker.Agent; var by = Walk.People == null ? 0 : Walk.People.StandingPeople.Count(p => !p.Inside && Vector3.Distance(p.transform.position, me) < 2f);
             var carved = UnityEngine.Object.FindObjectsByType<NavMeshObstacle>(FindObjectsSortMode.None).Count(o => o.carving && Vector3.Distance(o.transform.position, me) < 4f);
-            Row(true, "reach", $"{Here.Map(G)} {what}", "come to on foot", $"{Flat(me, hit.position):0.0} m short of it after {Now - t:0} s (the way: {path.status}; from {WorldOrigin.ToWorld(me).y:0.0} m up to {WorldOrigin.ToWorld(hit.position).y:0.0}; the walker's own: {(agent.isOnNavMesh ? $"{agent.pathStatus}, {(agent.hasPath ? $"{agent.remainingDistance:0.0} m left" : "none")}, at {agent.velocity.magnitude:0.0} m/s" : "off the ground")}; {by} people within 2 m, {carved} carved within 4)");
+            Row(true, "reach", $"{Here.Map(G)} {what}", "come to on foot", $"{Flat(me, hit.position):0.0} m short of it after {Now - t:0} s, {Time.time - walked:0} of the game's (the way: {path.status}; from {WorldOrigin.ToWorld(me).y:0.0} m up to {WorldOrigin.ToWorld(hit.position).y:0.0}; the walker's own: {(agent.isOnNavMesh ? $"{agent.pathStatus}, {(agent.hasPath ? $"{agent.remainingDistance:0.0} m left" : "none")}, at {agent.velocity.magnitude:0.0} m/s" : "off the ground")}; {by} people within 2 m, {carved} carved within 4)");
         }
 
         // ---- whatever the game puts before the player

@@ -73,7 +73,7 @@ merged in. It is merged into `main` when its Unity tests pass on GitHub. In it:
 
 **Quality** is kept in `docs/qa/v1.md`: each thing found, how bad, and where its mend stands. The code review of every changed file is done (12-27) and worked in.
 
-**Left for v1**: the gate green; `wip/next4` proven in Unity and merged; the profiler pass on a phone; the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
+**Left for v1**: the gate green; `wip/next4` proven in Unity and merged; the profiler pass on a phone (by the time the runner takes for a frame the heaviest maps are `tm_pit`, `md_spire`, `rc_fourways` and `rc_yard`, 1.2 to 1.5 s where the middle one of 45 takes 0.9: look at those first); the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS`); a full play-through by `docs/QA.md`; the tag.
 
 **The built app is played on an emulated phone** (`wip/phone`: `phone/play.sh`, `phone/taps.txt`; Android 35 and 36 on a server; it says
