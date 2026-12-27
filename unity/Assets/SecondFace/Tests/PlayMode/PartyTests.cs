@@ -211,6 +211,55 @@ namespace SecondFace.Tests
 
         private static int HudShown(Bootstrap boot) => boot.Hud.Party.Children().Count(c => c.resolvedStyle.display == DisplayStyle.Flex);
 
+        /// <summary>A companion who stands where the player's talk is, or whose place is there, goes behind the player and stays out of it
+        /// (one stepped through the woman the player spoke with, 2026-12-27).</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator ACompanionKeepsOutOfATalk()
+        {
+            using var heard = new StoryErrors();
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            var g = walk.Game;
+            Logic.Apply(Logic.Fx($"[{{ 'join': '{Companion}' }}, {{ 'set': '{Joined}' }}]"), g, walk.Quests);
+            walk.Settle();
+            Townsperson follower = null, other = null;
+            bool Stands(Townsperson p) => p != null && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh && p.Animator != null && p.gameObject.activeInHierarchy;
+            Interactable Talks(Townsperson p) => p.TryGetComponent<Interactable>(out var it) && it.Verbs.Contains("talk") ? it : null;
+            var t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && !(Stands(follower) && other != null))
+            {
+                Quiet(walk);
+                follower = walk.Party.Of(Companion);
+                other = walk.People.StandingPeople.Where(p => Stands(p) && p != follower && p.Def?.Dialogue != null && Registry.Npcs.ContainsKey(p.Def.Id) && Talks(p) != null)
+                    .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).FirstOrDefault();
+                yield return null;
+            }
+            Assert.That(Stands(follower), Is.True, "the companion stands in the world"); Assert.That(other, Is.Not.Null, "somebody to talk to");
+            // the player before them, and the companion on the other's toes
+            var at = other.transform.position + other.transform.forward * 1.5f;
+            Assert.That(NavMesh.SamplePosition(at, out var hit, 1.5f, NavMesh.AllAreas), Is.True);
+            walk.Walker.Agent.Warp(hit.position);
+            other.Held = true;
+            Assert.That(follower.Agent.Warp(other.transform.position + other.transform.right * 0.5f), Is.True);
+            yield return null;
+            walk.StartCoroutine(walk.Respond(Talks(other), "talk"));
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && !(walk.Conversation != null && walk.Conversation.IsOpen)) yield return null;
+            Assert.That(walk.Conversation != null && walk.Conversation.IsOpen, Is.True, "the talk is open");
+            Assert.That(walk.SpokenTo, Is.EqualTo(other.transform));
+            bool In() => PartyFollowers.InTheWay(follower.transform.position, walk.Walker.transform.position, other.transform.position);
+            var game = Time.time;
+            while (Time.time - game < 12f && (In() || follower.Agent.hasPath)) yield return null;
+            Debug.Log($"PartyTests: the talk has its ground {Time.time - game:0.0} s after it opened, the companion {Flat(follower.transform.position, walk.Walker.transform.position):0.00} m from the player and {Flat(follower.transform.position, other.transform.position):0.00} m from the other");
+            Assert.That(In(), Is.False, "the companion is out of it");
+            yield return ScreenshotTests.CaptureWithUi("party_talk", 1600, 900);
+            for (game = Time.time; Time.time - game < 3f;) { Assert.That(In(), Is.False, "and stays out"); yield return null; }
+            walk.Conversation.Close();
+            yield return Wait(1f);
+            Assert.That(walk.SpokenTo, Is.Null);
+        }
+
         [UnityTest, Timeout(1800000)]
         public IEnumerator TheCompanyFollowsFightsWaitsAndLeaves()
         {
@@ -277,6 +326,16 @@ namespace SecondFace.Tests
             Assert.That(watch.Fastest, Is.LessThanOrEqualTo(watch.Top * (1f + 0.000771f)), $"never past their top speed: {watch.Fastest:0.0000} m/s against {watch.Top:0.00} (the agent's own overshoot allowed: 0.000771)");
             Assert.That(watch.Pace, Is.GreaterThan(1f), "their legs went at the pace (the locomotion's Speed)");
 
+            // ---- off the walkable ground (as one set down before a place's mesh was in, at another height than its floor): they come back ----
+            void Off() { follower.Agent.enabled = false; follower.transform.position = walk.Walker.transform.position + new Vector3(3f, 25f, 0f); }
+            Off();
+            yield return null;
+            Assert.That(NavMesh.SamplePosition(follower.transform.position, out _, 4f, NavMesh.AllAreas), Is.False, "nothing to walk on within their reach");
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 60f && !(follower.Agent.enabled && follower.Agent.isOnNavMesh && Flat(follower.transform.position, walk.Walker.transform.position) < 6f)) { Quiet(walk); yield return null; }
+            Assert.That(follower.Agent.enabled && follower.Agent.isOnNavMesh, Is.True, "on the ground again");
+            Assert.That(Vector3.Distance(follower.transform.position, walk.Walker.transform.position), Is.LessThan(7f), "and with the player");
+
             // ---- a fight: they are among the player's side; down, they get up, never dead ----
             foreach (var id in new[] { "npc_rd_t1", "npc_rd_t2", "npc_rd_t3", "npc_rd_t4" }) g.Npcs[id] = new NpcSave { Hp = 1 };
             g.SetFlag("tribute_day", true);
@@ -292,6 +351,7 @@ namespace SecondFace.Tests
             var near = raider.transform.position + (walk.Walker.transform.position - raider.transform.position).normalized * 9f;
             if (NavMesh.SamplePosition(near, out var nh, 4f, NavMesh.AllAreas)) yield return WalkTo(walk, nh.position, follower, new Watch(), 60f);
             yield return Settled(walk, follower, new Watch());
+            Off();   // (and a fight that begins while they are off it has them beside the player)
             g.SetFlag("tribute_fight", true);
             walk.Settle();
             t0 = Time.realtimeSinceStartup;
@@ -303,6 +363,8 @@ namespace SecondFace.Tests
             }
             Assert.That(walk.Combat.Active, Is.True, "the fight began");
             Assert.That(walk.Combat.CompanionsFighting, Does.Contain(Companion), "the companion fights");
+            Assert.That(NavMesh.SamplePosition(follower.transform.position, out _, 2f, NavMesh.AllAreas), Is.True, "on the ground, not where they were");
+            Assert.That(Vector3.Distance(follower.transform.position, walk.Walker.transform.position), Is.LessThan(30f), "by the player");
             Assert.That(walk.Combat.Allies, Does.Contain(Companion).And.Contain("pc"), "on the player's side");
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 600f && walk.Combat.Active)

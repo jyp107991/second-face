@@ -38,6 +38,10 @@ namespace SecondFace.Game.People
                 PoleOutL, PoleOutR, FlexAddL, FlexAddR, PalmL, PalmR, AngleL, AngleR, NeedDepth, FirstDepth, PushFwd, CarryL, CarryR, RestL, RestR;
             public float3 AxisL, AxisR, RestAxisL, RestAxisR;
             public int ElbowTurnedL, ElbowTurnedR, GapArm, GapBody, NeedAt, NeedFirst, PushMode, DiagResting;
+            /// <summary>A free arm's whole turn off the clip's last frame: degrees, and its axis in the body's own directions (right, up, ahead); none: 0 (<see cref="StepJob.Warm"/>).</summary>
+            public float4 WarmL, WarmR;
+            /// <summary>Where the clip had that arm's elbow and hand last frame, seen from the shoulder, in the body's own directions; none: 0 (<see cref="StepJob.Fade"/>).</summary>
+            public float3 ClipUpL, ClipUpR, ClipHandL, ClipHandR;
         }
 
         /// <summary>What the main thread reads for the job each frame (what a job cannot ask: the animator, the camera, the
@@ -59,7 +63,7 @@ namespace SecondFace.Game.People
         internal struct HeldReq
         {
             public int On, Mode, HasPole, Crouched;
-            public float W;
+            public float W, Aims;   // (Aims: how much of a long gun's aim there still is in a ready's hold, while the gun is lowered)
             public float3 Wrist, Pole, WeaponPos, GripOff, CentreScaled;
             public float4 Rot, WeaponRot, PalmInWeapon, InvFrame;
         }
@@ -325,8 +329,8 @@ namespace SecondFace.Game.People
             }
 
             /// <summary>The clear air a held arm's search asks for: <see cref="ArmClearance.AimAir"/> as far as a long gun's aim is held (its raise, aim,
-            /// shot, burst and lower: the aim hold's own weight), the moving arm's margin in every other hold.</summary>
-            private float HeldAir => CM.Lerp(S.SkinMargin + S.MoveMargin, S.AimAir, Held[2].On != 0 ? CM.Clamp01(Held[2].W) : 0f);
+            /// shot, burst and lower: the aim hold's own weight, and on the way down what is left of it), the moving arm's margin in every other hold.</summary>
+            private float HeldAir => CM.Lerp(S.SkinMargin + S.MoveMargin, S.AimAir, Held[2].On != 0 ? CM.Clamp01(Held[2].W) : Held[0].On != 0 ? CM.Clamp01(Held[0].Aims) : 0f);
 
             /// <summary>((a') item 1, ruled 2026-12-19) How far the arm stands past the clearance's margin in the body as posed now (m;
             /// <= 0 clear), read over the arm the gate's C1 reads (MotionProbe: the hand, the forearm and the upper arm's part by the
@@ -993,13 +997,29 @@ namespace SecondFace.Game.People
                     else Back(upper, lower, from, to, 4);
                     if (S.TraceStages != 0) OutF[OStrideEndDeg + (left ? 0 : 1)] = endO - endN;
                 }
-                else if (S.OutRetry != 0 && _need > 0f && lower >= 0 && St.RestW < 0.01f)
+                else if (S.OutRetry != 0 && lower >= 0 && St.RestW < 0.01f && (_need > 0f || _ang > 0.01f && !Striding()))
                 {
                     int from = Sk.Begin(first), to = Sk.End(first + 2);
                     Keep(upper, lower, from, to, 2);
-                    Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0);
-                    var inN = InDepth(upper, first);
-                    if (inN > S.OutRetryIn)
+                    // (way picks 1 and 3, 2026-12-26) An arm goes on from where it was put last frame: put anew each frame from the clip's pose, two ways round a thigh came out nearly as good and a breath
+                    // chose between them, and a hand went from one side of the knee to the other and back, up to 40 cm between two frames (docs/qa/picks/way1.txt, way3.txt). Chosen anew only where that leaves
+                    // the arm in the body, and taken then only where the new way is clearly better.
+                    var clip0 = Rot(upper); var ax00 = _ax; var inW = 0f; var settled = false; var on = !Striding();
+                    if (on)
+                    {
+                        Fade(upper, lower, handT, left);
+                        Warm(upper, lower, from, to, first, elbowFirst, elbowForearm, left, dt);
+                        inW = InDepth(upper, first);
+                        settled = inW <= S.OutRetryIn || _need <= 0f;
+                        if (!settled) { Keep(upper, lower, from, to, 4); Back(upper, lower, from, to, 2); _ang = 0f; _ax = ax00; }
+                    }
+                    var inN = 0f;
+                    if (!settled)
+                    {
+                        Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0);
+                        inN = InDepth(upper, first);
+                    }
+                    if (!settled && inN > S.OutRetryIn)
                     {
                         Keep(upper, lower, from, to, 3);
                         var angN = _ang; var axN = _ax; var pushedN = _pushed; var nfN = St.NeedFirst; var fdN = St.FirstDepth; var fuN = _forUpper;
@@ -1026,8 +1046,18 @@ namespace SecondFace.Game.People
                         if (S.TraceStages != 0) OutF[OOutRetryCm + (left ? 0 : 1)] = (inN - inO) * 100f;
                         if (CM.SqrMag(sideAx) <= 1e-8f || inO + 0.001f >= inN) { Back(upper, lower, from, to, 3); _ang = angN; _ax = axN; _pushed = pushedN; St.NeedFirst = nfN; St.FirstDepth = fdN; _forUpper = fuN; }
                     }
+                    if (on)
+                    {
+                        if (!settled && InDepth(upper, first) + WayKeep >= inW) Back(upper, lower, from, to, 4);
+                        CM.ToAngleAxis(CM.QMul(Rot(upper), CM.Inverse(clip0)), out var aW, out var xW);
+                        if (aW > 180f) { aW = 360f - aW; xW = CM.Mul(xW, -1f); }
+                        var warm = default(float4);
+                        if (aW <= 0.01f || CM.SqrMag(xW) < 0.5f) _ang = 0f;
+                        else { _ang = aW; _ax = xW; warm = new float4(aW, CM.Dot(xW, I.Right), xW.y, CM.Dot(xW, I.Forward)); }
+                        if (left) St.WarmL = warm; else St.WarmR = warm;
+                    }
                 }
-                else Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0);
+                else { Push(0, upper, lower, handT, first, elbowFirst, elbowForearm, dt, wrist0); if (left) { St.WarmL = default; St.ClipUpL = St.ClipHandL = default; } else { St.WarmR = default; St.ClipUpR = St.ClipHandR = default; } }
                 if (left) { St.AngleL = _ang; St.AxisL = _ax; } else { St.AngleR = _ang; St.AxisR = _ax; }
                 if (S.TraceStages != 0 && lower >= 0)
                 {
@@ -1101,6 +1131,50 @@ namespace SecondFace.Game.People
                 Diag(left ? 5 : 11, _pushed + restDone);
                 if (S.TraceStages != 0) OutF[ORestDeg + (left ? 0 : 1)] = restDone;
                 Stage(first, 3);
+            }
+
+            /// <summary>How much less deep (m) an arm must come to lie another way round the body for it to leave the way it has (way pick 1).</summary>
+            internal const float WayKeep = 0.003f;
+            /// <summary>Last frame's turn was made for the place the arm was in then, so it is worth as much less as the clip's own arm has moved since (degrees, the elbow's or the hand's way round the
+            /// shoulder, the further of the two, in the body's own directions). An arm held still keeps it whole; a blow, which goes that far in a frame or two, begins anew; and the letting go moves a hand
+            /// no further in a frame than its own movement does (way pick 3).</summary>
+            private void Fade(int upper, int lower, int hand, bool left)
+            {
+                var up = InBody(CM.Sub(Pos(lower), Pos(upper))); var ha = hand >= 0 ? InBody(CM.Sub(Pos(hand), Pos(upper))) : up;
+                var up0 = left ? St.ClipUpL : St.ClipUpR; var ha0 = left ? St.ClipHandL : St.ClipHandR;
+                if (CM.SqrMag(up0) > 1e-8f && CM.SqrMag(ha0) > 1e-8f)
+                {
+                    var moved = CM.Max(CM.Angle(up0, up), CM.Angle(ha0, ha));
+                    if (left) St.WarmL.x = CM.Max(0f, St.WarmL.x - moved); else St.WarmR.x = CM.Max(0f, St.WarmR.x - moved);
+                    _ang = CM.Max(0f, _ang - moved);   // (the same turn as the older rule carries it: where none is kept, Warm and Push begin from this one)
+                }
+                if (left) { St.ClipUpL = up; St.ClipHandL = ha; } else { St.ClipUpR = up; St.ClipHandR = ha; }
+            }
+            private float3 InBody(float3 v) => new float3(CM.Dot(v, I.Right), v.y, CM.Dot(v, I.Forward));
+
+            /// <summary>The arm set where it was put last frame (its shoulder's whole turn off the clip's arm, in the body's own directions). In the body there: pushed on from there, by the nearest way out.
+            /// Clear there: let back towards the clip as far as it stays clear.</summary>
+            private void Warm(int upper, int lower, int from, int to, BodySkin.Part first, bool elbowFirst, bool elbowForearm, bool left, float dt)
+            {
+                var kept = left ? St.WarmL : St.WarmR; var a0 = kept.x;
+                var x0 = CM.Norm(CM.Add(CM.Add(CM.Mul(I.Right, kept.y), new float3(0f, kept.z, 0f)), CM.Mul(I.Forward, kept.w)));
+                if (a0 <= 0.01f) { a0 = _ang; x0 = _ax; }
+                if (a0 > 0.01f) TurnArm(upper, first, a0, x0);
+                var r = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
+                if (r.x <= 0.01f)
+                {
+                    if (a0 <= 0.01f) return;
+                    var less = CM.MoveTowards(a0, 0f, Ease(S.Release * dt));
+                    Keep(upper, lower, from, to, 3); Back(upper, lower, from, to, 2);
+                    if (less > 0.01f) TurnArm(upper, first, less, x0);
+                    if (SkinNeed(upper, first, false, elbowFirst, elbowForearm).x > 0.01f) Back(upper, lower, from, to, 3);
+                    return;
+                }
+                for (var pass = 0; pass < 3 && r.x > 0.01f; pass++)
+                {
+                    TurnArm(upper, first, r.x, r.yzw); _pushed += r.x;
+                    r = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
+                }
             }
 
             private float RestPasses(bool outSide, int upper, int lower, BodySkin.Part first, bool left)

@@ -903,10 +903,10 @@ jobs:
           u=/home/runner/unity/6000.3.27f1/Editor/Unity
           [ -x "$u" ] || { echo "no editor: nothing to return"; exit 0; }
           # the seat is entitlement-based: returned through the editor (as game-ci does), the client's --return-ulf only if that fails;
-          # never a failure of the job
-          xvfb-run -a "$u" -quit -batchmode -nographics -returnlicense -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile "$RUNNER_TEMP/licence-return.log" > /dev/null 2>&1; r=$?
+          # never a failure of the job (the shell stops at the first error: each exit is caught, or the fallback never runs; run 52079609589)
+          xvfb-run -a "$u" -quit -batchmode -nographics -returnlicense -username "$UNITY_EMAIL" -password "$UNITY_PASSWORD" -logFile "$RUNNER_TEMP/licence-return.log" > /dev/null 2>&1 && r=0 || r=$?
           if [ "$r" != 0 ] || grep -q -i -E 'fail|error' "$RUNNER_TEMP/licence-return.log"; then
-            [ -x "$c" ] && "$c" --return-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" > "$RUNNER_TEMP/licence-return2.log" 2>&1; echo "editor return exit $r; client fallback exit $?"
+            [ -x "$c" ] && "$c" --return-ulf --username "$UNITY_EMAIL" --password "$UNITY_PASSWORD" > "$RUNNER_TEMP/licence-return2.log" 2>&1 && f=0 || f=$?; echo "editor return exit $r; client fallback exit $f"
           else echo "returned through the editor"; fi
           grep -h -i -E 'return|success|fail|error' "$RUNNER_TEMP"/licence-return*.log 2>/dev/null | grep -v -i -F -e password -e "$UNITY_EMAIL" | head -5 || true
           exit 0

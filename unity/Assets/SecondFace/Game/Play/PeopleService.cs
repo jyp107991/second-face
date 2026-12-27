@@ -201,7 +201,9 @@ namespace SecondFace.Game.Play
         public bool Settling => (_stirred || _queue.Count > 0) && Time.unscaledTime - _stirredAt < 3f;
 
         /// <summary>Each of a place's people given their Rocketbox person (L3): the named first (each the same everywhere,
-        /// <see cref="RbPeople.Named"/>), then the extras, no two of the place the same person; and their dyes.</summary>
+        /// <see cref="RbPeople.Named"/>), then the extras, none of them one of the others'; and their dyes. Two of the named with one body
+        /// can stand in two rooms of one place (the cast's table keeps them out of one map): each keeps it. The second of them was given
+        /// somebody else's, and was another person there than the next time they were met (V122: 19 people in five places).</summary>
         private void AssignPeople(Group town)
         {
             var built = Rocketbox.Ids();
@@ -219,7 +221,7 @@ namespace SecondFace.Game.Play
                 // clothes. The second of them was given another's body, and dyes of their own: blonde by night (played 2026-12-26)
                 if (named && town.Residents.Find(o => o != r && o.Rb != null && o.Def.Id == r.Def.Id) is { } same) { r.Rb = same.Rb; r.Dyes = same.Dyes; continue; }
                 var p = named ? RbPeople.Named(r.Def, r.Male) : null;
-                if (p == null || used.Contains(p.Id) || !built.Contains(p.Id))
+                if (p == null || !built.Contains(p.Id))
                 {
                     var avoid = new HashSet<string>(used);
                     // (nor a body of one of the place's named who may come in later: they would be given another's)

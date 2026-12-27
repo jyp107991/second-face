@@ -492,7 +492,10 @@ namespace SecondFace.Game.Play
             {
                 // the party: every companion following the player, under the player's hand
                 if (Walkabout.Party != null)
+                {
+                    Walkabout.Party.Gather();
                     foreach (var (id, body) in Walkabout.Party.Fighters()) units.Add(CompanionUnit(id, body));
+                }
                 // allies: anyone near whose ally condition holds, and the rank and file of those the player gives orders to
                 var against = hostiles.Select(h => h.Def).ToList();
                 foreach (var p in People.StandingPeople)
