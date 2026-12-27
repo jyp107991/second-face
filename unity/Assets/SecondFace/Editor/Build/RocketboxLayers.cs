@@ -50,6 +50,7 @@ namespace SecondFace.EditorTools
             public float Thick;
             public Func<V, Joints, bool> Keep;
             public Func<V, Joints, float> ThickAt;   // optional per-vertex thickness (boots: thin at the foot, a shaft over the trousers)
+            public float Side;       // as thick as this at the sides (m), when it is neither its own thickness nor BodySkin.SideThick
             public bool ThinSides;   // thinner at the torso's sides, as BodySkin.SideThick (its side panels under the arms)
             public float Tile = 0.3f;
         }
@@ -124,7 +125,9 @@ namespace SecondFace.EditorTools
                                  || (v.F == Fam.UpperArm && Vector3.Distance(v.P, v.P.x < 0 ? j.ShoulderL : j.ShoulderR) < 0.13f) || (v.F == Fam.Neck && v.P.y <= j.Neck + 0.02f) },
             // a belt at the hips, over the trousers (6 mm) and its own 5 mm of leather (at 1.7 cm off the skin it stood the
             // resting hand and the arm out where they hang past it, A1/A4, 2026-11-06)
-            new() { Id = "belt", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.011f, Tile = 0.2f,
+            new() { Id = "belt", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.011f, Tile = 0.2f, Side = 0.008f,
+                // (8 mm over the hips' sides, two proud of the trousers it draws in: at 11 it stood a man's resting hand 6.25 cm off his thigh, A4, 2026-12-27)
+                ThickAt = (v, j) => Mathf.Lerp(0.011f, 0.008f, BodySkin.SideShare(v.N.x)),
                 Keep = (v, j) => v.F == Fam.Torso && Mathf.Abs(v.P.y - (j.Hips + 0.035f)) < 0.028f },
             // arm wraps: the forearm's lower half and the palm, the fingers bare
             new() { Id = "wraps", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Linen, Thick = 0.004f, Tile = 0.15f,
@@ -861,7 +864,7 @@ namespace SecondFace.EditorTools
             {
                 w.Write("RBS6".ToCharArray());
                 w.Write(Defs.Length);
-                foreach (var def in Defs) { w.Write(def.Id); w.Write((byte)(def.ThinSides ? 1 : 0)); }
+                foreach (var def in Defs) { w.Write(def.Id); w.Write((byte)(def.Side > 0f ? Mathf.RoundToInt(def.Side / 0.0001f) : def.ThinSides ? 1 : 0)); }
                 for (var p = 0; p < 9; p++) w.Write(byPart[p].Count);
                 for (var p = 0; p < 9; p++)
                     foreach (var i in byPart[p])

@@ -17,3 +17,10 @@ Its rules, on a garments' build of its own after batch 4:
     gaiter and vest, gaiter and jacket, gaiter alone: no torn edge, no square, nothing floating, no shirt between vest and gaiter.
  3. The whole gate on two tens against the same tree without it: no more than 3 cells open, none of G1, G2, A4.
  What misses comes out; no thickness and no limit is changed for it.
+
+ADDED 2026-12-27 07:49Z, before any build or run of it: THE BELT AT THE SIDES, 8 MM INSTEAD OF 11.
+Why: A4 of Construction_Male_03 in idle1 (6.25 cm between his hand and his thigh where 6.0 may be), waived with batch 4 and due by batch 6's verdict. The waiver blames his vest at the upper arm. That was wrong: the gate's own lines
+(batch 3's verdict) name his left and right forearm against his BELT, 0.93 m up; with the clothes' rule at rest his arm keeps out of it, and his hand hangs that much further out.
+A belt draws the trousers in; ours lies on them as if they were loose (6 mm of cloth and 5 of leather). Over the sides of the hips it is now 8 mm off the skin, two proud of the trousers; front and back stay 11, for the vest under it is 10 there.
+Told apart from the hems: rules 1 to 3 hold for both; and
+ 4. A4 of Construction_Male_03 passes in idle1; no A4 or A1 cell of anybody in the two tens opens. His ten is one of the two. Fails: the belt goes back to 11 all round, the hems stand by their own rules.
