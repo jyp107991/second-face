@@ -24,6 +24,7 @@ namespace SecondFace.Game.People
 
         internal struct Settings
         {
+            public int HeldPlanes;   // TEMP lower pick 1's record: how many of the elbow's planes are tried
             public float RestGap, RestMax, RestRate, Margin;
             public float SkinMargin, MoveMargin, AimAir, RestGive, SkinGap, SkinRange, Release, FlankFull, FlankNone, SwingFull, SwingNone, RestFlex, RestFront,
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
@@ -285,7 +286,7 @@ namespace SecondFace.Game.People
                 Keep(upper, lower, from, to, 2);
                 var h0 = Rot(hand);
                 var best = float.MaxValue; var bestDeg = 0f; var tried = 0; var found = false; var deg = 0f; var deep = 0f;
-                for (var k = 0; k < 13; k++)
+                for (var k = 0; k < S.HeldPlanes; k++)
                 {
                     deg = k == 0 ? 0f : ((k + 1) / 2) * 5f * ((k & 1) == 1 ? 1f : -1f);
                     if (k > 0) { Back(upper, lower, from, to, 2); SetRot(hand, h0); }

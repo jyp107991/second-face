@@ -2714,6 +2714,42 @@ namespace SecondFace.Game.Fighting
         private float _offReqW; private Vector3? _offReqPole;
         private readonly System.Diagnostics.Stopwatch _packWatch = new();
 
+        // ---------------------------------------------------------------- TEMP lower pick 1's record (2026-12-27, branch wip/pick-lower1; never to land)
+        // what the long gun's hold asks of the arms each frame as it is raised and lowered, and one part of it left out at a time. docs/qa/picks/lower1.txt
+        /// <summary>0 as it is; 1 the aim's hold by the gun's angle alone (no Mounted); 2 taken on once and let go once, over 0.15 s.</summary>
+        public static int PickMount;
+        /// <summary>No aim's hold while the gun is on its way; the off elbow's plane eased from the take's own to the hold's, by the hold's weight and through the lowering.</summary>
+        public static bool PickNoAimOnTheWay, PickPole;
+        /// <summary>0 the fix's weight, 1 the raise's or the lower's progress, 2 the gun's angle off its line (deg), 3 the hold's weight by it, 4 after Mounted, 5 as asked,
+        /// 6-10 how far past the arm's reach the off hand's grip lies at none, all, a quarter, half and three quarters of it (m), 11 the hold's weight, 12 the off hand's,
+        /// 13 and 14 the left and the right upper arm from hanging as the take and its clearance leave them (deg), 15 the left elbow's bend so.</summary>
+        public readonly float[] Diag16 = new float[16];
+        private float dtMount, _mountHeld; private string _mountOf;
+        private void DiagHeld(MotionState full, float dt)
+        {
+            dtMount = dt; for (var i = 0; i < 16; i++) Diag16[i] = 0f;
+            Diag16[0] = _fixW; Diag16[1] = full == null ? -1f : Progress(full.Name); Diag16[11] = _holdW; Diag16[12] = _offW;
+            if (!_left.Ready || !_right.Ready) return;
+            Diag16[13] = Vector3.Angle(Vector3.down, _left.Lower.position - _left.Upper.position); Diag16[14] = Vector3.Angle(Vector3.down, _right.Lower.position - _right.Upper.position);
+            Diag16[15] = Vector3.Angle(_left.Upper.position - _left.Lower.position, _left.Bone.position - _left.Lower.position);
+        }
+        private float MountPick(float w, float dt)
+        {
+            if (_mountOf != Current) { if (Current == "rifle_raise") _mountHeld = 0f; else if (_mountOf != "rifle_aim") _mountHeld = w; _mountOf = Current; }
+            if (Current == "rifle_aim") _mountHeld = Mathf.MoveTowards(_mountHeld, w, dt / 0.15f);
+            else if (Current == "rifle_raise") _mountHeld = Mathf.Max(_mountHeld, Mathf.MoveTowards(_mountHeld, w, dt / 0.15f));
+            else _mountHeld = Mathf.Min(_mountHeld, Mathf.MoveTowards(_mountHeld, w, dt / 0.15f));
+            return _mountHeld;
+        }
+        private Vector3? PolePick(MotionState full)
+        {
+            var k = Smooth(_holdW);
+            if (full != null && full.Name == "rifle_lower") k = Mathf.Max(k, Smooth(Mathf.Clamp01(Progress("rifle_lower") / Mathf.Max(1e-3f, (float)full.Cut))));
+            if (k <= 0f) return null;
+            var own = (_left.Lower.position - _left.Upper.position).normalized; var to = (Vector3.down * 0.3f - RightAx * 0.12f).normalized;
+            return _left.Upper.position + Vector3.Slerp(own, to, k) * 0.3f;
+        }
+
         private void Req(int slot, float w, Vector3 centre, Quaternion palm, Vector3? pole)
         {
             if (w > 1e-4f) _req[slot] = new HeldArm { On = true, W = w, Centre = centre, Palm = palm, Pole = pole };
@@ -2750,6 +2786,7 @@ namespace SecondFace.Game.Fighting
             _fistW = Mathf.MoveTowards(_fistW, fists, step);
             for (var i = 0; i < _req.Length; i++) _req[i] = default;
             _offReqW = 0f; _offReqPole = null;
+            DiagHeld(full, dt);   // TEMP lower pick 1's record
             if (_holdW > 0f) ReadyHold(_holdW, full != null && full.Gate == "crouch");
             if (_pistolW > 0f) PistolAim(_pistolW);
             if (_fixW > 0f) AimHold(_fixW);
@@ -2757,6 +2794,7 @@ namespace SecondFace.Game.Fighting
             {
                 _offReqW = _offW * (1f - _pistolW);
                 if (_holdW > 0.5f && _left.Ready) _offReqPole = _left.Upper.position + Vector3.down * 0.3f - RightAx * 0.12f;
+                if (PickPole && _left.Ready) _offReqPole = PolePick(full);   // TEMP lower pick 1's record
             }
             if (_clear != null)
             {
@@ -3008,13 +3046,19 @@ namespace SecondFace.Game.Fighting
             var pocket = Pocket();
             var want = _aimAt - pocket;
             if (want.sqrMagnitude < 0.25f) return;
+            if (PickNoAimOnTheWay && Current != "rifle_aim") return;   // TEMP lower pick 1's record
+            Diag16[2] = Vector3.Angle(t.forward, want);
             if (Current != "rifle_aim") w *= Mathf.Clamp01((2f * AimFixMax - Vector3.Angle(t.forward, want)) / AimFixMax);
+            Diag16[3] = w;
             if (w <= 1e-3f) return;
             var dir = want.normalized;
             var rot = Quaternion.LookRotation(dir, Vector3.ProjectOnPlane(Vector3.up, dir).normalized);
             // (the weapon's origin is its main grip: with the butt in the pocket the grip is the pocket less the butt)
             var centre = pocket - rot * _w.Butt; var palm = Hand.PalmOn(rot, CombatMotion.MainGrip(Held.Model));
-            if (Current != "rifle_aim") w = Mounted(w, centre, palm);
+            if (Current != "rifle_aim" && PickMount != 1) w = Mounted(w, centre, palm);
+            Diag16[4] = w;
+            if (PickMount == 2) w = MountPick(w, dtMount);   // TEMP lower pick 1's record
+            Diag16[5] = w;
             Req(2, w, centre, palm, null);
             _aimHoldW = w;
         }
@@ -3066,7 +3110,7 @@ namespace SecondFace.Game.Fighting
                 var (offWrist, _) = _left.BoneFor(grip, gr * offPalm);
                 return (offWrist - shoulder).magnitude - arm;
             }
-            var allow = Mathf.Max(0f, Over(0f));
+            var allow = Mathf.Max(0f, Over(0f)); Diag16[6] = Over(0f); Diag16[7] = Over(w); Diag16[8] = Over(w * 0.25f); Diag16[9] = Over(w * 0.5f); Diag16[10] = Over(w * 0.75f);   // TEMP lower pick 1's record
             if (Over(w) <= allow) return w;
             float lo = 0f, hi = w;
             for (var i = 0; i < 12; i++) { var mid = 0.5f * (lo + hi); if (Over(mid) <= allow) lo = mid; else hi = mid; }

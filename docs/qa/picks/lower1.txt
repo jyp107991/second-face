@@ -1,0 +1,23 @@
+LOWER PICK 1 (V97): the arms as the long gun comes down. Written 2026-12-27, before anything was run.
+
+WHAT IS WRONG. On batch 4's own people (elbow pick 2's arm T, the 16 people whose every frame was written down) both upper arms jump while the long gun
+is lowered: the left one by up to 40 degrees and the right one by up to 22 from one frame to the next (12 of 16 people jump by 15 and more on the left),
+often down and back up again within three frames (one woman's left arm, 0.68 to 0.75 s after the order: 78, 49, 49, 48, 83 degrees from hanging). No measure of the gate reads
+it: the state "lower" is judged on clipping and sinking alone (V92). The 52 cells it fails for clipping are the same arm, in the side of the chest.
+The captured take (CMU 79_96) has none of it: its left upper arm stands 60 to 67 degrees from hanging for 0.7 s and falls once, to 14, in 0.2 s.
+
+WHERE IT CAN COME FROM. Both arms jump in the same frames, so it is not the off elbow's plane alone (elbow pick 2's kept plane, KB, has the same jumps to the
+degree). What both follow is the gun, which the aim's hold carries by a weight: the gun's angle off its line (AimHold), cut to what the off arm reaches
+(Mounted: a bisection of a reach that need not rise evenly with the weight, so that a hair's change of the pose can take the answer from all to nothing).
+
+THE RECORD (LowerOneWhy1, LowerOneWhy2: every fourth person of the cast, 20 people, batch 4's code and people; every frame of the raise, the aim and the
+lowering). One suspect left out at a time:
+  A   as it is
+  N   the aim's hold by the gun's angle alone (no Mounted)
+  X   no aim's hold on the way up and down (the arms the take's, the off hand on the gun)
+  O   the elbow on its natural plane only (no search round the line from shoulder to wrist)
+  P   the off elbow's plane eased from the take's own to the ready hold's, by the hold's weight and through the lowering (today it changes over in one frame)
+  E   the hold taken on once and let go once, over 0.15 s at the fastest, whatever Mounted says from frame to frame
+  EP  E and P together
+Nothing is judged by it. It names the cause: the arms without the suspect lose the jumps or they do not. A form goes on trial only after it, with rules
+written here before that trial is run.

@@ -385,7 +385,7 @@ namespace SecondFace.Game.People
             ElbowRest = ElbowRest, UpperAim = UpperAim, PoleIn = PoleIn, UpperMax = UpperMax, RestFrontMax = RestFrontMax, FrontRate = FrontRate,
             ClothGive = ClothGive, SleeveGive = SleeveGive, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
-            ElbowMargin = ElbowMargin, RestCap = RestCap,
+            ElbowMargin = ElbowMargin, RestCap = RestCap, HeldPlanes = PickOnePlane ? 1 : 13,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
             KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
         };
@@ -430,6 +430,7 @@ namespace SecondFace.Game.People
         [System.NonSerialized] public int HeldSolvedFrame = -1;
         /// <summary>(3a) This frame, each side (right 0-3, left 4-7): the planes tried, the plane taken (degrees off the natural one),
         /// whether it cleared (1) and its worst excess past the margin (cm).</summary>
+        public static bool PickOnePlane;   // TEMP lower pick 1's record
         [System.NonSerialized] public float[] HeldOut = new float[8];
         private static float3 F3(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
