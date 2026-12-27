@@ -13,7 +13,7 @@ namespace SecondFace.EditorTools
     /// </summary>
     public sealed class RocketboxImportPostprocessor : AssetPostprocessor
     {
-        public override uint GetVersion() => 5;
+        public override uint GetVersion() => 6;   // 6: a body's slim is declared an input of its import even before it has one (and see BodySlim.ImportAll)
 
         private const string Dir = "Assets/ThirdParty/Rocketbox/";
         public const string People = "Assets/SecondFace/People/Rocketbox/";
@@ -72,9 +72,12 @@ namespace SecondFace.EditorTools
             // body's mesh (its heights, the flank correctives, the skin points and the layers) is measured on them
             var slimBody = BodySlim.Body(root);
             var slim = BodySlim.PathFor(assetPath);
+            // the slim is an input of the import whether it is there or not: declared only where there was one, a body imported
+            // before it got its first (a Library saved from another branch) kept the shape it had without it (2026-12-27: fifteen
+            // women's new boots built on their old shoes)
+            context.DependsOnSourceAsset(slim);
             if (slimBody != null && System.IO.File.Exists(slim))
             {
-                context.DependsOnSourceAsset(slim);
                 var (dp, dn) = BodySlim.ReadFor(assetPath, slimBody.sharedMesh.vertexCount);
                 if (dp == null) Debug.LogWarning($"RocketboxImportPostprocessor: {slim} is not for {assetPath}'s body ({slimBody.sharedMesh.vertexCount} vertices)");
                 else BodySlim.Apply(slimBody.sharedMesh, dp, dn);

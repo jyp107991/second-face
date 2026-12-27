@@ -38,6 +38,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _BumpScale: 1
+    - _CoverRows: 0
     - _Cull: 0
     - _Cutoff: 0.01
     - _Dyed: 1

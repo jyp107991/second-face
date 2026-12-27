@@ -76,7 +76,12 @@ namespace SecondFace.EditorTools
 
         /// <summary>For the command line (tools/unity/editor.sh run): every base with a slim beside its FBX imported again with
         /// it, then the people built again (their flank correctives, skin points, layers and prefabs from the slimmed mesh).</summary>
-        public static void Rebuild()
+        public static void Rebuild() { ImportAll(); RocketboxPeopleBuild.Build(); }
+
+        /// <summary>Every base with a slim beside its FBX imported again with it: before the skins and before the app are built,
+        /// so that neither rests on a Library saved from a tree where a base had none (2026-12-27: fifteen women's new boots
+        /// built on their old shoes, run 52041537034).</summary>
+        public static void ImportAll()
         {
             var root = RocketboxImportPostprocessor.People.TrimEnd('/');
             foreach (var dir in Directory.GetDirectories(root).OrderBy(d => d))
@@ -88,7 +93,6 @@ namespace SecondFace.EditorTools
                 AssetDatabase.ImportAsset(fbx, ImportAssetOptions.ForceUpdate);
                 Debug.Log($"BodySlim: {id} imported with its slim");
             }
-            RocketboxPeopleBuild.Build();
         }
 
         /// <summary>SLIM_DUMP ("id,id", or every person) to SLIM_OUT (a folder): each person's meshes in its bind pose as the
