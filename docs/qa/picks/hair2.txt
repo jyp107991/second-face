@@ -26,3 +26,7 @@ BUILT 10:41Z 2026-12-27 (run 52095421187 on wip/pick-hair2 eae672ef) and taken i
 2,001, 12's 1,442 -> 1,377; Business_Female_02 13 points, Female_Adult_14 8); what the arms rest on changes on the first five. Every other person's data is the same to the byte.
 
 RULE 1 HOLDS (11:22Z 2026-12-27, run 52098675815): LayersHideTests passes with its limits as they are (body cloth through cloth 44,349 points before, 42,219 after; 3,189 cured, 4 opened, 44 of holes).
+
+RULE 2 HOLDS (11:30Z 2026-12-27, run 52098864309 on wip/pick-hair2 662ac8fa, looked at before any count of rule 3 was read): on the ten people, in three outfits and from four sides, the hair is hair to its ends, none of it
+is cloth, and at the nape neither the inside nor the background shows. With the gaiter alone skin shows through a row of small openings on the chest under its collar on five women. It is not of this change: in front no triangle was taken
+out of any gaiter (compared triangle by triangle with main), and it stands on Sports_Female_02 and Female_Adult_12 too, whose gaiters are the same to the byte. It belongs to the shirt and gaiter finding (V98).
