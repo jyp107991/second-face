@@ -339,7 +339,12 @@ namespace SecondFace.Tests
         {
             var from = new List<Vector3>(); var list = new List<string>();
             foreach (var s in spawns)
-                if (NavMesh.SamplePosition(s.transform.position, out var a, 1.5f, NavMesh.AllAreas) && Mathf.Abs(a.position.y - s.transform.position.y) < 0.8f) from.Add(a.position);
+                if (NavMesh.SamplePosition(s.transform.position, out var a, 1.5f, NavMesh.AllAreas) && Mathf.Abs(a.position.y - s.transform.position.y) < 0.8f)
+                {
+                    // (every arrival joins the first: what lies about an arrival that is cut off is reached from it, and two maps' lay cut off unseen so, 2026-12-27)
+                    if (from.Count > 0 && !Shut.Contains($"{map} spawn {s.Id}") && !DeepWater.Way(from[0], a.position, out _, out _)) list.Add($"spawn {s.Id} does not join {spawns[0].Id}");
+                    from.Add(a.position);
+                }
                 else list.Add($"spawn {s.Id} is off the NavMesh");
             var path = new NavMeshPath();
             foreach (var m in markers.Where(m => m.Kind != "spawn" && !Shut.Contains($"{map} {m.Kind} {m.Id}")))

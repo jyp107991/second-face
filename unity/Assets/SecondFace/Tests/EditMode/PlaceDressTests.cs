@@ -60,6 +60,58 @@ namespace SecondFace.Tests
             Assert.That(wrong, Is.Empty);
         }
 
+        /// <summary>From every arrival all that it reached on the bare ground is still reached, the other arrivals with it, with everything standing there that the
+        /// builder puts about: the dressing and the yards' scenes together (2026-12-27: a bench with its table shut a sea wall behind whoever came in, and
+        /// nothing saw it: a post was asked for from any arrival, and one lay beyond the bench).</summary>
+        [Test]
+        public void EveryArrivalReachesAllItReachedWithEverythingStandingThere()
+        {
+            var wrong = new List<string>(); int scenes = 0, asked = 0;
+            foreach (var (id, (dress, plan, bare)) in Made)
+            {
+                var map = Registry.Maps[id]; PlaceWorks.Walk(map, out _, out var city, out var country, Region(id), _layout);
+                var yards = PlaceWorks.Yards(map, plan, city, country, PlaceWorks.Ruins(_layout).Any(p => _layout.Places[p].Map == id)); scenes += yards.Count;
+                var points = plan.Markers.Select(m => (m.X, m.Z)).ToList(); var by = new bool[bare.Columns * bare.Rows];
+                foreach (var y in yards)
+                {
+                    if (PlaceYards.Parts(bare, by, y.X, y.Z, y.Radius, points)) wrong.Add($"{id}: a {y.Kind} at {y.X:0.0}, {y.Z:0.0} parts the ground it stands on");
+                    foreach (var k in PlaceYards.Under(bare, y.X, y.Z, y.Radius)) by[k] = true;
+                }
+                var walk = PlaceWorks.Walk(map, out _, Region(id), _layout, dress.Solids); int n = walk.Columns, all = n * walk.Rows;
+                var none = new bool[all]; var taken = new bool[all]; foreach (var y in yards) foreach (var k in PlaceYards.Under(walk, y.X, y.Z, y.Radius)) taken[k] = true;
+                foreach (var s in plan.Markers.Where(m => m.Kind == "spawn"))
+                {
+                    var before = From(bare, none, s); var now = From(walk, taken, s); var dressed = From(walk, none, s);
+                    foreach (var m in plan.Markers.Where(m => m != s && Cells(bare, m).Any(k => before[k])))
+                    {
+                        asked++; if (!Cells(walk, m).Any(k => now[k])) wrong.Add($"{id}: {m.Kind} {m.Id} is not reached from {s.Id}{(Cells(walk, m).Any(k => dressed[k]) ? " for the yards' scenes" : "")}");
+                    }
+                }
+            }
+            Console.WriteLine($"{Made.Count} maps, {scenes} scenes in their yards, {asked} ways from an arrival");
+            Assert.That(scenes, Is.GreaterThan(100)); Assert.That(wrong, Is.Empty);
+
+            List<int> Cells(PlaceReach w, PlacePlan.Marker m)
+            {
+                var (r, hx, hz) = m.Kind switch { "exit" => (0.6f, m.W / 2, m.D / 2), "trigger" => (0.3f, m.W / 2, m.D / 2), "talk" or "container" or "fire" or "seat" => (PlaceReach.UseWithin, 0f, 0f), _ => (PlaceReach.StandWithin, 0f, 0f) };
+                var list = new List<int>();
+                for (var z = m.Z - hz - r; z <= m.Z + hz + r; z += PlaceReach.Cell)
+                    for (var x = m.X - hx - r; x <= m.X + hx + r; x += PlaceReach.Cell)
+                    {
+                        float dx = Math.Max(0, Math.Abs(x - m.X) - hx), dz = Math.Max(0, Math.Abs(z - m.Z) - hz); if (dx * dx + dz * dz > r * r) continue;
+                        var k = w.At(x, z); if (k >= 0 && w.ZoneAt(k) != 0) list.Add(k);
+                    }
+                return list;
+            }
+            bool[] From(PlaceReach w, bool[] shut, PlacePlan.Marker s)
+            {
+                int n = w.Columns, m = w.Rows; var seen = new bool[n * m]; var stack = new Stack<int>(); foreach (var k in Cells(w, s)) Go(k);
+                while (stack.Count > 0) { var k = stack.Pop(); if (k % n > 0) Go(k - 1); if (k % n < n - 1) Go(k + 1); if (k >= n) Go(k - n); if (k < n * (m - 1)) Go(k + n); }
+                return seen;
+                void Go(int k) { if (!seen[k] && !shut[k] && w.ZoneAt(k) != 0) { seen[k] = true; stack.Push(k); } }
+            }
+        }
+
         /// <summary>From wherever a person of the story stands, by day or night, to the nearest door, and between those a fight of the
         /// story has in it, nothing put down makes the way longer by more than a fifth (ruled 2026-12-22; <see cref="PlaceErrands"/>): asked
         /// of the walk as it is built again round everything, with the outlines the NavMesh is given.</summary>

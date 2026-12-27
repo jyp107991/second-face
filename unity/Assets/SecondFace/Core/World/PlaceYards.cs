@@ -35,9 +35,11 @@ namespace SecondFace.Core.World
         /// <summary>One scene for about this much open ground (m²), and never more than <see cref="MaxScenes"/>.</summary>
         public const float AreaPerScene = 70f;
         public const int MaxScenes = 26;
+        /// <summary>The most ground a scene may shut off behind it (m²: a corner nobody has business in).</summary>
+        public const float Pocket = 4f;
 
         /// <summary>The scenes for a place: on open ground off the lanes between its doors, exits, spawns, people's spots
-        /// and the things they use; never on a story prop, a marker or a doorway.</summary>
+        /// and the things they use; never on a story prop, a marker or a doorway, nor where one would part the ground it stands on.</summary>
         public static List<Vignette> For(PlacePlan plan, int seed, Func<string, double> weight = null)
         {
             var points = new List<(float X, float Z)>();
@@ -99,6 +101,7 @@ namespace SecondFace.Core.World
             var want = Math.Min(MaxScenes, (int)(open * PlacePlan.Tile * PlacePlan.Tile / AreaPerScene));
             var rng = new Rng((uint)(seed * 2654435761u + 7));
             var picked = new List<Vignette>();
+            var walk = new PlaceReach(plan, false); var taken = new bool[walk.Columns * walk.Rows];
             // candidates on a jittered grid, taken in a seeded order
             var cands = new List<(float X, float Z)>();
             const float Step = 3.5f;
@@ -116,6 +119,7 @@ namespace SecondFace.Core.World
                 foreach (var k in Kinds) { roll -= weight?.Invoke(k.Kind) ?? 1.0; if (roll <= 0) { kind = k; break; } }
                 if (!Fits(x, z, kind.Radius)) continue;
                 if (picked.Any(v => Sq(v.X - x, v.Z - z) < (v.Radius + kind.Radius + 1.5f) * (v.Radius + kind.Radius + 1.5f))) continue;
+                if (Parts(walk, taken, x, z, kind.Radius, points)) continue;
                 // facing the nearest lane (people sit and work facing the way)
                 var best = float.MaxValue; var yaw = 0f;
                 foreach (var l in lanes)
@@ -125,8 +129,55 @@ namespace SecondFace.Core.World
                 }
                 picked.Add(new Vignette { Kind = kind.Kind, X = x, Z = z, Yaw = yaw, Radius = kind.Radius, Seed = rng.Int(0, (1 << 30) - 1) });
                 blocks.Add((x, z));
+                foreach (var k in Under(walk, x, z, kind.Radius)) taken[k] = true;
             }
             return picked;
+        }
+
+        /// <summary>The walk a scene takes: its own room and a person's half width round it.</summary>
+        public static List<int> Under(PlaceReach walk, float x, float z, float radius)
+        {
+            var list = new List<int>(); var r = radius + PlaceReach.Radius; var c = PlaceReach.Cell;
+            for (var b = z - r; b <= z + r + c; b += c)
+                for (var a = x - r; a <= x + r + c; a += c)
+                {
+                    var k = walk.At(a, b); if (k < 0 || walk.ZoneAt(k) == 0) continue;
+                    var (mx, mz) = walk.Middle(k); if (Sq(mx - x, mz - z) <= r * r && !list.Contains(k)) list.Add(k);
+                }
+            return list;
+        }
+
+        /// <summary>Whether a scene would part the ground it stands on (2026-12-27: a bench with its table stood across a sea wall four metres wide, the one way from
+        /// where the player comes in to all the rest): with its room taken, and that of those <paramref name="taken"/> before it, the walk round it no longer holds
+        /// together, and what is cut off is more than a <see cref="Pocket"/> or holds one of the <paramref name="points"/>.</summary>
+        public static bool Parts(PlaceReach walk, bool[] taken, float x, float z, float radius, IReadOnlyCollection<(float X, float Z)> points)
+        {
+            int n = walk.Columns, m = walk.Rows; var part = new int[n * m]; var stack = new Stack<int>(); var under = new HashSet<int>(Under(walk, x, z, radius).Where(k => !taken[k]));
+            if (under.Count == 0) return false;
+            // (first close by, which settles most of them: all round it still joins there; else over the whole map)
+            return Round(radius + 4f).Count > 1 && Round(float.MaxValue).OrderByDescending(p => p.Count).Skip(1).Any(Lost);
+
+            bool Lost(List<int> cut) => cut.Count * PlaceReach.Cell * PlaceReach.Cell > Pocket || cut.Any(k => { var (a, b) = walk.Middle(k); return points.Any(q => Sq(q.X - a, q.Z - b) < 1f); });
+            List<List<int>> Round(float within)
+            {
+                Array.Clear(part, 0, part.Length); var parts = new List<List<int>>(); List<int> one = null;
+                foreach (var k in under)
+                    for (var side = 0; side < 4; side++)
+                    {
+                        one = new List<int>(); Go(Beside(k, side)); if (one.Count == 0) continue;
+                        parts.Add(one);
+                        while (stack.Count > 0) { var c = stack.Pop(); for (var s = 0; s < 4; s++) Go(Beside(c, s)); }
+                    }
+                return parts;
+
+                void Go(int k)
+                {
+                    if (k < 0 || part[k] != 0 || taken[k] || walk.ZoneAt(k) == 0 || under.Contains(k)) return;
+                    if (within < float.MaxValue) { var (a, b) = walk.Middle(k); if (Math.Abs(a - x) > within || Math.Abs(b - z) > within) return; }
+                    part[k] = 1; one.Add(k); stack.Push(k);
+                }
+            }
+            int Beside(int k, int side) => side == 0 ? (k % n > 0 ? k - 1 : -1) : side == 1 ? (k % n < n - 1 ? k + 1 : -1) : side == 2 ? (k >= n ? k - n : -1) : k < n * (m - 1) ? k + n : -1;
         }
 
         private static float Sq(float a, float b) => a * a + b * b;

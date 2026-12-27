@@ -85,8 +85,12 @@ namespace SecondFace.Game.World
                 if (place != null && place.isActiveAndEnabled)
                     foreach (var b in place.Spread) Round(sources, place.transform.localToWorldMatrix * Matrix4x4.TRS(b.At, Quaternion.Euler(0f, b.Yaw, 0f), Vector3.one), b.Size);
             foreach (var (thing, box) in Boxes)
-                if (box.size.y <= Tall && box.size.y > PlaceReach.Over) Round(sources, Matrix4x4.TRS(thing.position + thing.rotation * box.center, thing.rotation, Vector3.one), box.size);
+                if (box.size.y <= Tall && Stands(thing, box) > PlaceReach.Over) Round(sources, Matrix4x4.TRS(thing.position + thing.rotation * box.center, thing.rotation, Vector3.one), box.size);
         }
+
+        /// <summary>How high a thing stands over what it is put down on: what lies under its foot is in the ground. Pipes let half into the floor stand 19 cm and were
+        /// taken for 38: six in a row shut a room of the first place, the quiet way out of it with it (2026-12-27).</summary>
+        private static float Stands(Transform thing, in Bounds box) => thing.up.y > 0.98f && box.min.y < 0f ? Mathf.Min(box.size.y, box.max.y) : box.size.y;
 
         /// <summary>A box nobody walks on: a person's middle keeps their own half width off it, as off a wall.</summary>
         private static void Round(List<NavMeshBuildSource> sources, Matrix4x4 at, Vector3 size) =>
