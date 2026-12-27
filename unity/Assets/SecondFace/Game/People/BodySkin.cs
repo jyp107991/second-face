@@ -54,6 +54,8 @@ namespace SecondFace.Game.People
         /// the way from the shoulder to the elbow in the avatar's neutral pose. Set per person on the job's copy of the flags (the
         /// points read from the data are shared by everyone with that body), from <see cref="ArmLowInNeutral"/>.</summary>
         public const byte ArmLowFlag = 2;
+        /// <summary>On a worker's copy of the flags alone: loose cloth is outermost there (<see cref="Loose"/>).</summary>
+        public const byte LooseFlag = 4;
 
         private sealed class Set
         {
@@ -132,6 +134,12 @@ namespace SecondFace.Game.People
         }
         /// <summary>How far point <paramref name="i"/> stands out from the bare skin (its layers), m.</summary>
         public float Off(int i) => _off[i];
+
+        /// <summary>Whether what is outermost over point <paramref name="i"/> is loose cloth: a shoulder cape hangs from the shoulders and moves
+        /// aside for an arm, where a vest, a jacket or webbing is worn against the body and an arm lies on it.</summary>
+        public bool Loose(int i) => _loose != null && i >= 0 && i < _loose.Length && _loose[i];
+        private bool[] _loose; private int _wears;
+        private const string LooseLayer = "cape";
         /// <summary>For the gate's report: how far the flank corrective moves point <paramref name="i"/> at full weight (m; 0 none).</summary>
         public float FlankMove(int i) => _set != null && _set.FlankSide != null && i >= 0 && i < _set.FlankSide.Length && _set.FlankSide[i] != 0 ? _set.D0[i].magnitude : 0f;
 
@@ -308,14 +316,21 @@ namespace SecondFace.Game.People
             for (var k = 0; k < _set.Layers.Length && k < 32; k++)
                 if (layers != null && layers.TryGetValue(_set.Layers[k], out var t)) { worn |= 1u << k; thick[k] = t; }
             _worn = worn;
+            if (_loose == null || _loose.Length != n) _loose = new bool[n];
+            _wears++;
             for (var i = 0; i < n; i++)
             {
                 var m = _set.Mask[i] & worn;
                 var off = 0f;
                 var side = _set.Side[i] / 255f;
+                var loose = false;
                 for (var k = 0; m != 0; k++, m >>= 1)
-                    if ((m & 1) != 0) off = Mathf.Max(off, _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k]);
-                _off[i] = off;
+                    if ((m & 1) != 0)
+                    {
+                        var o = _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k];
+                        if (o > off) { off = o; loose = _set.Layers[k] == LooseLayer; }
+                    }
+                _off[i] = off; _loose[i] = loose;
             }
             // (the drawn body's corners stand out by the same rule: the layered surface is the drawn one, out by the clothes)
             if (_set.DN > 0)

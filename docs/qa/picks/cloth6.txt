@@ -1,0 +1,15 @@
+CLOTH PICK 6: WORN CLOTHES GIVE NOTHING, A LOOSE CAPE GIVES AS IT DID (written 2026-12-27 03:27Z, before its people are built and before any run of it)
+
+What is known (cloth picks 1 to 5): with nothing of the clothes given between an arm at rest and the body (C0), 185 of the 189 everyday contacts of batch 3's verdict close, on the bodies as committed. In cloth pick 1, on the cape as it is,
+one arm of the 79 people's hung out by more than the 2.5 degrees allowed: Female_Adult_02's, by 2.61, off the side of her shoulder cape. Everybody else's stays within 1.8. Picks 3 to 5 cut or thinned the cape to make room for that arm,
+and tore something in plain sight each time. The cape is not touched again.
+THE FORM (L). What is worn against the body (vest, jacket, harness, webbing, belts, trousers) gives nothing: an arm lies on it, as C0. A shoulder cape is not worn against the body: it hangs from the shoulders, and an arm that comes to it moves
+it aside. So where loose cloth is outermost, on the arm or on the body, the contact gives what it gives today (half of either side's thickness), and the arm is not held out by it.
+ BodySkin.Loose says which points those are (the cape alone), once each time somebody is dressed; ArmClearance.Give reads it, the worker's copy too. Nothing else changes, no garment is built again, and no number is new.
+What it cannot close: a cape wearer's contact with the cape itself. In batch 3's verdict the people of the 79 who wear one hold few of the 189; how many is read, not guessed.
+READ AGAINST wip/under's own people as they go into batch 4 (the same tree without L), the everyday states, all 79 in the gate's own places (AtEase1, AtEase2 on both trees), each part once. The rules are cloth pick 1's, as in every pick since:
+ 1. at least 80 in 100 of its everyday C1 cells close;
+ 2. no other measure of any everyday state opens for more than 2 people, and not more than 6 everyday cells open in all;
+ 3. nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle, in either idle);
+ 4. pictures from four sides, beside wip/under's, of everybody of the 79 who wears a cape in the gate and of cap_Police_Male_05n: the arms hang; no hole, tear or loose piece that wip/under's do not show.
+All four hold: it goes into batch 4, or the batch after if batch 4 is landing by then. One fails: L is out, and no other number of it is tried.
