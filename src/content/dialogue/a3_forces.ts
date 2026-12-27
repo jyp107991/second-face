@@ -735,15 +735,15 @@ export const d_a3_hale: DialogueDef = {
     },
     job: {
       text: [
-        { if: HOUNDS_IN_PLAY, text: '"Possession." He says it the way the guild writes it. "Factor Orme has a paper on her counter. If somebody signs it, sixty people come out of that door and walk up the toll road to the Weighhouse, and somebody has to walk in front of them who knows the road. The handlers walk the dogs beside them. I walk in front." He turns his hat in his hands. "If nobody signs it, I sit here and feed the horses until the guild says go home."' },
-        { text: '"Possession." He says it the way the guild writes it. "Factor Orme has a paper on her counter. If somebody signs it, sixty people come out of that door and walk up the toll road to the Weighhouse, and somebody has to walk in front of them who knows the road. I know the road." He turns his hat in his hands. "If nobody signs it, I sit here and feed the horses until the guild says go home."' },
+        { if: HOUNDS_IN_PLAY, text: '"Possession." He says it the way the guild writes it. "Factor Orme has a paper on her counter. If somebody signs it, sixty people come out of that door and walk up the toll road to the Weighhouse, and somebody has to walk in front of them who knows the road. The handlers walk the dogs beside them. I walk in front." He turns his gloves over in his hands. "If nobody signs it, I sit here and feed the horses until the guild says go home."' },
+        { text: '"Possession." He says it the way the guild writes it. "Factor Orme has a paper on her counter. If somebody signs it, sixty people come out of that door and walk up the toll road to the Weighhouse, and somebody has to walk in front of them who knows the road. I know the road." He turns his gloves over in his hands. "If nobody signs it, I sit here and feed the horses until the guild says go home."' },
       ],
       again: '"Possession," Hale says.',
       effects: [{ learn: 'a3_hale_job' }],
       options: [HALE_BACK],
     },
     weigh: {
-      text: '"The Concern\'s intake. A shed the size of a hill at the foot of Halcyon, on the Skirts side." He looks at his hands on the hat. "They weigh you. That\'s the name. Height, teeth, lungs, how long you\'ll last under contract. Then a grade, and a work line, and a bench. Most come out the far end of the ten years." He does not say anything for a moment. "The ones who don\'t come out aren\'t written down as dead. They\'re written down as fulfilled. Some of the grades aren\'t for work." He looks at the door. "I\'ve walked people up there four times. I can tell you which ones won\'t come out by how they walk up the road."',
+      text: '"The Concern\'s intake. A shed the size of a hill at the foot of Halcyon, on the Skirts side." He looks at his hands on the gloves. "They weigh you. That\'s the name. Height, teeth, lungs, how long you\'ll last under contract. Then a grade, and a work line, and a bench. Most come out the far end of the ten years." He does not say anything for a moment. "The ones who don\'t come out aren\'t written down as dead. They\'re written down as fulfilled. Some of the grades aren\'t for work." He looks at the door. "I\'ve walked people up there four times. I can tell you which ones won\'t come out by how they walk up the road."',
       again: '"Fulfilled," Hale says.',
       effects: [{ learn: 'a3_weighhouse' }],
       interject: [
@@ -754,8 +754,8 @@ export const d_a3_hale: DialogueDef = {
     },
     house: {
       text: [
-        { if: SCARRED, text: '"The due." He does not flinch from it. "It\'s what the guild does when a place has cost it trouble: you take something they can see from the road, so the next place remembers. I\'ve taken eleven. Yours was the eleventh." He turns his hat in his hands. "The old woman went in after a book. I watched her go in and I got on my horse. I\'ve seen her on that stool with the stick since I rode in, and I haven\'t gone down the lane." A long breath. "I came down this road with Orme because I wanted to stand in front of her and say it, and let her say what she likes. Not to you. To her."' },
-        { text: '"The due." He does not flinch from it. "It\'s what the guild does when a place has cost it trouble: you take something they can see from the road, so the next place remembers. I\'ve taken eleven. Yours was the eleventh." He turns his hat in his hands. "The old woman went in after a book. I watched her go in and I got on my horse. The guild calls that a due." A long breath. "I don\'t know what I call it. I came down this road with Orme because I wanted to stand in front of her and say it, and let her say what she likes. Not to you. To her."' },
+        { if: SCARRED, text: '"The due." He does not flinch from it. "It\'s what the guild does when a place has cost it trouble: you take something they can see from the road, so the next place remembers. I\'ve taken eleven. Yours was the eleventh." He turns his gloves over in his hands. "The old woman went in after a book. I watched her go in and I got on my horse. I\'ve seen her on that stool with the stick since I rode in, and I haven\'t gone down the lane." A long breath. "I came down this road with Orme because I wanted to stand in front of her and say it, and let her say what she likes. Not to you. To her."' },
+        { text: '"The due." He does not flinch from it. "It\'s what the guild does when a place has cost it trouble: you take something they can see from the road, so the next place remembers. I\'ve taken eleven. Yours was the eleventh." He turns his gloves over in his hands. "The old woman went in after a book. I watched her go in and I got on my horse. The guild calls that a due." A long breath. "I don\'t know what I call it. I came down this road with Orme because I wanted to stand in front of her and say it, and let her say what she likes. Not to you. To her."' },
       ],
       again: '"To her," Hale says. "Not to you."',
       effects: [{ learn: 'a3_hale_due' }],
@@ -785,8 +785,8 @@ export const d_a3_hale: DialogueDef = {
     maud: {
       speaker: MAUD,
       text: [
-        { if: SCARRED, text: 'You walk him down the lane past the doors, and Knock comes to them to watch. Maud is on her stool by the hatch. She sees who it is and puts both hands on the stick across her knees. Hale stops in front of her and takes his hat off. / "I lit your house," he says. "I watched you go in after the book, and I got on my horse. The guild calls it a due. I don\'t know what to call it. I\'ve come to be told." / Maud looks at him for a long time. Up on the rise, the rifle has not moved. Then she looks at you. "What do you say, love?"' },
-        { text: 'You walk him down the lane past the doors, and Knock comes to them to watch. Maud is on her stool by the hatch. She sees who it is, and her hand goes to the old burn on her forearm and stays there. Hale stops in front of her and takes his hat off. / "I lit your house," he says. "I watched you go in after the book, and I got on my horse. The guild calls it a due. I don\'t know what to call it. I\'ve come to be told." / Maud looks at him for a long time. Up on the rise, the rifle has not moved. Then she looks at you. "What do you say, love?"' },
+        { if: SCARRED, text: 'You walk him down the lane past the doors, and Knock comes to them to watch. Maud is on her stool by the hatch. She sees who it is and puts both hands on the stick across her knees. Hale stops in front of her with his gloves in his hand. / "I lit your house," he says. "I watched you go in after the book, and I got on my horse. The guild calls it a due. I don\'t know what to call it. I\'ve come to be told." / Maud looks at him for a long time. Up on the rise, the rifle has not moved. Then she looks at you. "What do you say, love?"' },
+        { text: 'You walk him down the lane past the doors, and Knock comes to them to watch. Maud is on her stool by the hatch. She sees who it is, and her hand goes to the old burn on her forearm and stays there. Hale stops in front of her with his gloves in his hand. / "I lit your house," he says. "I watched you go in after the book, and I got on my horse. The guild calls it a due. I don\'t know what to call it. I\'ve come to be told." / Maud looks at him for a long time. Up on the rise, the rifle has not moved. Then she looks at you. "What do you say, love?"' },
       ],
       again: '"What do you say, love?" Maud asks again.',
       effects: [{ time: 20 }],
@@ -801,7 +801,7 @@ export const d_a3_hale: DialogueDef = {
     },
     answered: {
       speaker: MAUD,
-      text: '"You\'ll put my house back up." Maud does not raise her voice; she never has. "Every board. With Dace, who\'s started it, and with your own hands, and you\'ll not take a Toll for it from anybody. And you\'ll not walk anybody up that road. Not mine and not theirs." She nods at the door. "That\'s your due." / Hale stands there with his hat in his hands. Then he unpins the green sash and folds it, the way a man folds something he has worn a long time, and walks back up the lane with it to Orme\'s counter and puts it down beside her folder, and walks down again to where Dace\'s new boards are stacked, and picks up a hammer. On the rise, the rifle comes down.',
+      text: '"You\'ll put my house back up." Maud does not raise her voice; she never has. "Every board. With Dace, who\'s started it, and with your own hands, and you\'ll not take a Toll for it from anybody. And you\'ll not walk anybody up that road. Not mine and not theirs." She nods at the door. "That\'s your due." / Hale stands there with his gloves in his hands. Then he unpins the green sash and folds it, the way a man folds something he has worn a long time, and walks back up the lane with it to Orme\'s counter and puts it down beside her folder, and walks down again to where Dace\'s new boards are stacked, and picks up a hammer. On the rise, the rifle comes down.',
       interject: [{ companion: TAMSIN, text: 'Tamsin sits down on the apron beside Maud\'s stool, close, the way a child sits. Maud\'s hand finds her head without looking.' }],
       options: [{ id: 'hale.answered.go', text: '(Leave them to it.)', exit: true }],
     },
@@ -812,17 +812,17 @@ export const d_a3_hale: DialogueDef = {
     },
     not_for_you: {
       speaker: MAUD,
-      text: '"No." She does not look at you. "Not for you, love, and not for him. I walk on a stick because of that man\'s due, and I\'ll not have him knocking nails into my house where I can hear it." She looks at Hale. "Get off my slope." / He puts his hat back on. He nods to her, once, and to you, and walks back up the lane to the guild\'s horses and takes his own, and rides north up the toll road alone, past the column\'s tents, without the guild\'s leave. On the rise, the rifle follows him all the way to the top of the road, and does not fire.',
+      text: '"No." She does not look at you. "Not for you, love, and not for him. I walk on a stick because of that man\'s due, and I\'ll not have him knocking nails into my house where I can hear it." She looks at Hale. "Get off my slope." / He puts his gloves back in his belt. He nods to her, once, and to you, and walks back up the lane to the guild\'s horses and takes his own, and rides north up the toll road alone, past the column\'s tents, without the guild\'s leave. On the rise, the rifle follows him all the way to the top of the road, and does not fire.',
       options: [{ id: 'hale.nfy.go', text: '(Watch him go.)', exit: true }],
     },
     sent: {
       speaker: MAUD,
-      text: '"Get off my slope." She says it quite gently. Hale puts his hat back on. He nods to her, once, and to you, and walks back up the lane to the guild\'s horses and takes his own, and rides north up the toll road alone, past the column\'s tents, without the guild\'s leave. On the rise, the rifle follows him all the way to the top of the road, and does not fire.',
+      text: '"Get off my slope." She says it quite gently. Hale puts his gloves back in his belt. He nods to her, once, and to you, and walks back up the lane to the guild\'s horses and takes his own, and rides north up the toll road alone, past the column\'s tents, without the guild\'s leave. On the rise, the rifle follows him all the way to the top of the road, and does not fire.',
       options: [{ id: 'hale.sent.go', text: '(Watch him go.)', exit: true }],
     },
     draw: {
-      text: 'Hale sees it in your face before your hand moves. He sets his hat on the saddle, carefully, crown down. "Ah," he says. "I did wonder which of you it would be." Behind him the handlers wrap their leads twice round their fists and step back from it, and do not reach for anything.',
-      again: 'Hale waits, his hat on the saddle.',
+      text: 'Hale sees it in your face before your hand moves. He lays his gloves on the saddle, carefully, one on the other. "Ah," he says. "I did wonder which of you it would be." Behind him the handlers wrap their leads twice round their fists and step back from it, and do not reach for anything.',
+      again: 'Hale waits, his gloves on the saddle.',
       options: [
         { id: 'hale.draw.yes', text: '(Draw.)', effects: HALE_FIGHT, exit: true },
         { id: 'hale.draw.no', text: '(Not like this.)', next: 'hub' },
