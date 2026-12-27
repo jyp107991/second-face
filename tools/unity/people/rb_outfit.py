@@ -351,9 +351,9 @@ sun = np.isin(REG, [0, 2]) * upw ** 2
 noise = gauss(rng.random((N, N)).astype(np.float32), 10.0); noise = (noise - noise.mean()) / (noise.std() + 1e-6)
 wear = np.clip(0.85 * knee + 0.8 * elbow + 0.7 * cuff + 0.9 * hem + 0.6 * seat + 0.45 * sun + 0.06 * noise + 0.06, 0, 1)
 wear = np.where(on, wear, 0).astype(np.float32)
-# patches over a worn knee or elbow (in the accent group), with a stitched edge
+# patches over a worn knee or elbow (in the accent group), with a stitched edge; once installed they are marked by mark_patches.py, for those whose clothes are unworn
 patches = []
-PATCH = np.zeros((N, N), bool); PIECES = []
+PATCH = np.zeros((N, N), bool)
 for nm, src in (('knee', knee), ('elbow', elbow)):
     for side in (1, -1):
         if rng.random() > 0.45: continue
@@ -363,7 +363,7 @@ for nm, src in (('knee', knee), ('elbow', elbow)):
         hw, hh = int(rng.integers(9, 16)), int(rng.integers(8, 14)); ang = math.radians(rng.uniform(-14, 14))
         yy, xx = np.mgrid[0:N, 0:N]; u = (xx - cx) * math.cos(ang) + (yy - cy) * math.sin(ang); v = -(xx - cx) * math.sin(ang) + (yy - cy) * math.cos(ang)
         pm = (np.abs(u) < hw) & (np.abs(v) < hh) & (ISL == ISL[cy, cx]) & (G >= 0)
-        PATCH |= pm; PIECES.append(pm); patches.append(dict(at=nm, side=side, uv=[cx / N, cy / N]))
+        PATCH |= pm; patches.append(dict(at=nm, side=side, uv=[cx / N, cy / N]))
 # 5. the dye masks: the three largest garments by area (most people: top, legs, a second top piece); the rest takes the
 # nearest of those by part; patches take the third
 order = sorted(range(len(groups)), key=lambda i: -groups[i]['area'])
@@ -380,10 +380,7 @@ for i, g in enumerate(groups): g['channel'] = ch_of.get(i, -1)
 MASK = np.zeros((N, N, 4), np.float32)
 for i, c in ch_of.items():
     MASK[..., c][G == i] = 1.0
-under = [int(np.argmax([MASK[..., c][ndimage.binary_dilation(pm, iterations=3) & ~pm].mean() for c in (0, 1)])) for pm in PIECES]
 MASK[PATCH, :3] = 0; MASK[PATCH, 2] = 1.0
-# (the mark mark_patches.py gave the bodies baked before 2026-12-27: the garment's own dye at 0.4 beside the patch's, so the shader can leave it out where clothes are not worn)
-for pm, c in zip(PIECES, under): MASK[..., c][pm] = 0.4
 MASK[..., 3] = np.where(PATCH, 0.25, wear)
 MF = cv2.resize(MASK, (F, F), interpolation=cv2.INTER_LINEAR)
 # patches in the neutral texture: flat cloth with its weave, a darker stitched edge

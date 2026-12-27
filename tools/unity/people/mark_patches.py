@@ -23,7 +23,8 @@ def patches(a):
         ring = nd.binary_dilation(m, iterations=5) & ~nd.binary_dilation(m, iterations=2)
         own = [a[..., k][ring].mean() for k in (0, 1)]
         if max(own) < 20: continue   # (a patch at the edge of its piece of cloth has little of it round it)
-        yield nd.binary_dilation(m, iterations=2), int(np.argmax(own))
+        # (whole cloth all round alone: the garments' builder takes a point for skin where the three dyes come to under 0.15 together, and no mean over a marked point may cross that)
+        yield nd.binary_dilation(m, iterations=2) & (nd.minimum_filter(a[..., :3].sum(-1), 3) >= 230), int(np.argmax(own))
 
 def main():
     write = '--write' in sys.argv[2:]; bodies = marked = 0
