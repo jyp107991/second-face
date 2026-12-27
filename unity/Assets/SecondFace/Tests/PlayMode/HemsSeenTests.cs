@@ -23,6 +23,7 @@ namespace SecondFace.Tests
         {
             new[] { "Female_Adult_02", "Female_Adult_03", "Female_Adult_08", "Female_Adult_12", "Female_Adult_14" },
             new[] { "Female_Adult_15", "Business_Female_02", "Sports_Female_02", "Male_Adult_09", "Medical_Female_02" },
+            new[] { "cap_Military_Male_03n", "Construction_Male_03", "Medical_Female_03", "Medical_Male_02", "Male_Adult_10" },
         };
         private static readonly (string Name, string[] Layers)[] Worn =
         {
