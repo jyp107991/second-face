@@ -39,7 +39,7 @@ namespace SecondFace.Tests
             var places = Registry.Maps.Values.Where(m => m.Npcs != null && walk.PlaceOf(m.Id) is { } p && walk.Built(p)).GroupBy(m => walk.PlaceOf(m.Id))
                 .Select(g => (Place: g.Key, Map: g.First().Id, Doubles: g.SelectMany(m => m.Npcs).Select(n => n.Def).Where(n => n != null && Body(n) != null).Distinct().GroupBy(n => Body(n)).Sum(b => b.Count() - 1)))
                 .Where(x => x.Doubles > 0).OrderByDescending(x => x.Doubles).ToList();
-            // (the thirteen places built first have none; the city, the river and the hill, built on the game's branch, have eighteen)
+            // (the thirteen places built first have none; four of those built on the game's branch have eighteen)
             if (places.Count == 0) Assert.Ignore("no place built here has two of the named with one body in its rooms");
             // (the game's own first setting down ended: a move asked before it was lost under it)
             bool Down() => walk.Placed && walk.Ready;
