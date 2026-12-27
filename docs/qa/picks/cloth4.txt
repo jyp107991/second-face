@@ -40,3 +40,13 @@ READ AGAINST batch 3's own whole-cast verdict (the same tree without C0 and CAPE
  4. pictures from four sides, beside batch 3's, of everybody of the 79 who wears a cape in the gate and of cap_Police_Male_05n: the arms hang; no hole, tear or loose piece that batch 3's do not show; the cape still reads as one.
  All four hold: it goes into batch 4, or the batch after if batch 4 is landing by then. One fails: it is out, and no other number of it is tried.
  Known beforehand, from cloth pick 1 (C0 on these bodies, without N and CAPE): 181 of 225 closed, 3 opened, one person past 2.5 degrees.
+
+CLOTH PICK 4 IS OUT, BY RULE 4 (written 2026-12-27 01:44Z, from the pictures, with AtEase1 and AtEase2 still running and no number of them read)
+ Pictures: run 52036862348 (this form), run 52037044266 (batch 3's people, same test). Nine people from four sides, laid side by side.
+ The arms hang, and the cape reads as one on all nine. Three tears are new, none of them in batch 3's:
+   Construction_Male_05  a streak of his shirt through the cape's back, under the shoulder blade
+   Female_Adult_07       a thin dark slit where the collar meets the shoulder
+   Male_Adult_07         the same
+ (The red at Male_Adult_07's armpit is in batch 3's too. Male_Adult_16's own sleeve shows under the cape's, where the strip is left out: an opening, not a tear.)
+ The cause: the cape is thinner at the sides, so it lies nearer the shirt, and the shirt comes through it where the cloth is laid double. That is V94's fault, which wip/under mends by not drawing what a garment covers.
+ No other number of this form is tried. The two runs are read when they end, as a record.
