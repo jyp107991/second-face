@@ -464,6 +464,48 @@ namespace SecondFace.Tests
             Assert.That(walk.Conversation == null || !walk.Conversation.IsOpen, Is.True, "nothing opened again");
         }
 
+        /// <summary>Somebody is to come and talk while the player is in another conversation, and is not in the place yet: a place brings nobody
+        /// new while one of its people is being talked to, so they stand up only as it closes, however long it was read; then they come.</summary>
+        [UnityTest, Timeout(900000)]
+        public IEnumerator WhoeverIsToComeComesAfterALongTalkToo()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            yield return Quiet(walk);
+            var near = walk.People.StandingPeople
+                .Where(p => p.Def != null && !p.Inside && p.GetComponent<Interactable>() != null && Registry.Dialogues.ContainsKey(p.Placement?.Dialogue ?? p.Def.Dialogue ?? "") && p.Agent != null && p.Agent.enabled)
+                .Where(p => Registry.Maps["shale"].Npcs.Any(n => (n.Id ?? n.Def) == p.Id && n.If == null) && !walk.Game.World.Party.Contains(p.Def.Id))
+                .OrderBy(p => Flat(p.transform.position, walk.Walker.transform.position)).Take(2).ToList();
+            Assert.That(near.Count, Is.EqualTo(2), "two of the town's own stand near");
+            var first = near[0]; var id = near[1].Id; var place = Registry.Maps["shale"].Npcs.First(n => (n.Id ?? n.Def) == id);
+            // the second is made one who is not here yet
+            _restore.Add(() => place.If = null);
+            place.If = new JObject { ["flag"] = "test_has_come" };
+            walk.People.Refresh();
+            var c0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - c0 < 20f && walk.People.Of(id) != null) yield return null;
+            Assert.That(walk.People.Of(id) == null, Is.True, "not in the place");
+            // a talk with the first, and in the middle of it the second is to come
+            walk.StartCoroutine(walk.Respond(first.GetComponent<Interactable>(), "talk"));
+            c0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - c0 < 60f && (walk.Conversation == null || !walk.Conversation.IsOpen)) yield return null;
+            var page = walk.Conversation;
+            Assert.That(page != null && page.IsOpen, Is.True, "talking with the first");
+            walk.Game.Flags["test_has_come"] = true;
+            walk.Fire(new SecondFace.Core.Scene.TriggerDef { Id = "test_comes", Effects = JArray.Parse("[{\"event\":\"talk\",\"data\":{\"npc\":\"" + id + "\"}}]") });
+            yield return Wait(10f);
+            Assert.That(walk.Conversation, Is.SameAs(page), "nobody breaks in on it"); Assert.That(page.IsOpen, Is.True);
+            Assert.That(walk.People.Of(id) == null, Is.True, "and nobody new is stood in the place meanwhile (what this test is about)");
+            page.Close();
+            c0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - c0 < 60f && (walk.Conversation == null || !walk.Conversation.IsOpen || walk.Conversation == page)) yield return null;
+            Assert.That(walk.People.Of(id) != null, Is.True, "the second has come");
+            Assert.That(walk.Conversation != null && walk.Conversation.IsOpen && walk.Conversation != page, Is.True, "and talks");
+            Assert.That(walk.Conversation.Tree, Is.EqualTo(place.Dialogue ?? Registry.Npcs[place.Def].Dialogue), "their own talk");
+            walk.Conversation.Close();
+        }
+
         /// <summary>Someone standing near who keeps the table the content names (the content's own when they stand, else the
         /// nearest person lent its terms for the test, given back after).</summary>
         private IEnumerator Keeper(Walkabout walk, string id, System.Func<SecondFace.Core.Npc.NpcDef, bool> keeps, System.Action<SecondFace.Core.Npc.NpcDef> lend, System.Action<Townsperson> done)

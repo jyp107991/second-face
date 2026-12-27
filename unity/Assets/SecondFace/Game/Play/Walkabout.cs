@@ -1186,7 +1186,9 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>Someone comes to talk: once they stand (the trigger that brings them may have just placed them, and the
-        /// people service stands a few a frame), their conversation opens; a few seconds at most.
+        /// people service stands a few a frame), their conversation opens; a few seconds at most, counted while the player is
+        /// free: nobody new is stood in a place where somebody is being talked to or fights, and a page takes as long as it is read
+        /// (counted through it, whoever was to come just as another talk began never came at all).
         /// <para>Never into a fight (ruled 2026-11-28): a talk asked for while a fight is on, or with one about to start (a word
         /// that comes to blows can ask for the fight and the talk together), waits until the fight is wholly over, then opens
         /// only if it still can: the person still stands, alive, and has not turned on the player. Otherwise it is dropped, the
@@ -1196,24 +1198,28 @@ namespace SecondFace.Game.Play
         {
             if (string.IsNullOrEmpty(id)) yield break;
             var era = _era;
-            var t = Time.unscaledTime;
-            Interactable it = null;
-            while (Time.unscaledTime - t < 8f)
+            Interactable it = null; var free = 0f; var fought = false;
+            do
             {
-                var person = People?.StandingPeople.FirstOrDefault(p => p.Def != null && (p.Def.Id == id || p.Id == id));
-                it = person != null ? person.GetComponent<Interactable>() : null;
-                if (it != null) break;
-                yield return null;
-                if (era != _era) yield break;
+                while (it == null)
+                {
+                    var person = People?.StandingPeople.FirstOrDefault(p => p.Def != null && (p.Def.Id == id || p.Id == id));
+                    it = person != null ? person.GetComponent<Interactable>() : null;
+                    if (it != null) break;
+                    if (free >= 8f) { Debug.LogWarning($"Walkabout: {id} was to come and talk, and is not standing"); yield break; }
+                    yield return null;
+                    if (era != _era) yield break;
+                    // (a frame that took long is no more than a tenth of a second of theirs: they are stood a few a frame)
+                    if (!Busy) free += Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+                }
+                while ((Conversation != null && Conversation.IsOpen) || _called > 0 || _provoking > 0 || (Combat != null && Combat.Active))
+                {
+                    fought |= _provoking > 0 || (Combat != null && Combat.Active);
+                    yield return null;
+                    if (era != _era) yield break;
+                }
             }
-            if (it == null) { Debug.LogWarning($"Walkabout: {id} was to come and talk, and is not standing"); yield break; }
-            var fought = false;
-            while ((Conversation != null && Conversation.IsOpen) || _called > 0 || _provoking > 0 || (Combat != null && Combat.Active))
-            {
-                fought |= _provoking > 0 || (Combat != null && Combat.Active);
-                yield return null;
-                if (era != _era) yield break;
-            }
+            while (it == null && !fought);   // (the place's people were brought anew as the talk before closed: looked for again)
             if (fought)
             {
                 // (looked up again by id: who stands may have changed over the fight)
