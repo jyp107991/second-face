@@ -20,3 +20,9 @@ RULES, EML against EM (the first swivel's five; what differs is said):
  4. Every other measure: at most 3 cells open, the falls (rise:unarmed) left out, where L does nothing and no two are alike. (S failed this line with four, one of them a fall: said openly. S stays out all the same.)
  5. The pictures of three women, bare hands and pistol, down, three seconds in the crouch and up again: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way; judged before any count is read.
 All hold: L goes into batch 6. One fails: L is out in this form. Read once. Reader: read_feet19.py (tried on the first swivel's three parts: it gives back that pick's numbers).
+
+RULE 5, JUDGED 16:25Z 2026-12-27 ON THE PICTURES OF RUN 52134147367, before any count of FeetNineteen1 to 3 was opened: Female_Adult_12, Business_Female_03 and Medical_Female_01, bare hands and pistol, a picture every tenth of a second, the feet cut out large.
+On the way down and in the three seconds of the crouch it holds: with L each foot steps once and lies as it landed, no foot turns on the floor, none stands twisted against its shin.
+On the way up it does NOT hold as it is written ("each foot steps at most once each way"): while Business_Female_03 hangs half-way (V89) her right foot goes up at 3.5 s and again at 4.3 s, her left at 3.8 s and again as she comes to her guard at 4.9 s, pistol and bare hands. EM does the
+same at the same moments: L does nothing there and the fault is today's way up. The line is not loosened for that: L IS OUT AS A FORM OF ITS OWN. It is on trial again only together with the new way up (feet21.txt on wip/pick-feet20). FeetNineteen1 to 3 are not opened before that is read.
+(Feet pick 18's rule 4 looked at again for this: after a crouch of two seconds the women come up in one movement and no foot goes up twice; that judgement stands.)
