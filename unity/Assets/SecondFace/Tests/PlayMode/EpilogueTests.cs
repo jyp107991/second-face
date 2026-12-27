@@ -291,6 +291,7 @@ namespace SecondFace.Tests
                 pages.Add((of.Key, of.OrderByDescending(d => ((d["people"] as JArray)?.Count ?? 0) + (d["pc"] != null ? 1 : 0)).First()));
             }
             Assert.That(pages, Is.Not.Empty);
+            var wrong = new List<string>();
             foreach (var (name, data) in pages)
             {
                 if (Talking(w)) w.Conversation.Close();
@@ -299,10 +300,12 @@ namespace SecondFace.Tests
                 foreach (var p in full["people"] as JArray ?? new JArray()) (p as JObject)?.Remove("if");
                 Assert.That(w.OpenTree(Tree("t_ep_" + name, "slide", full), ""), Is.Not.Null);
                 yield return Up(boot, name);
-                Check(boot, name);
+                // (every place is looked at, whatever is wrong at one)
+                try { Check(boot, name); } catch (AssertionException e) { wrong.Add($"{name}: {e.Message.Trim()}"); }
                 yield return new WaitForSecondsRealtime(0.4f);
                 yield return Capture(boot, "closing_place_" + name);
             }
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
         [UnityTest, Timeout(900000)]

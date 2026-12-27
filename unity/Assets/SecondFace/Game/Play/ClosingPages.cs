@@ -221,9 +221,10 @@ namespace SecondFace.Game.Play
             var folk = w.People != null ? w.People.StandingPeople.Where(p => p != null && p.gameObject.activeInHierarchy).ToList() : new List<Townsperson>();
             foreach (var p in folk.Where(p => p.Def != null && who.Contains(p.Def.Id)).ToList()) { Townsfolk.PutAway(p); folk.Remove(p); }
             View(o, place, who.Count, along);
-            var others = folk.Select(p => p.transform.position - at).Where(d => d.x * d.x + d.z * d.z < 64f && Mathf.Abs(d.y) < 2f).Select(d => (d.x, d.z)).ToList();
+            List<(float X, float Z)> About() => folk.Where(p => p != null).Select(p => p.transform.position - at).Where(d => d.x * d.x + d.z * d.z < 64f && Mathf.Abs(d.y) < 2f).Select(d => (d.x, d.z)).ToList();
+            var others = About();
             var stands = walkable != null ? (System.Func<float, float, bool>)((x, z) => Walks(at, x, z)) : Drawn(o, place, marker);
-            var whole = w.Nav == null || w.Nav.Settled;
+            var whole = w.Nav == null || (walkable != null && w.Nav.Settled);
             var set = Epilogue.Arrange(who.Count, _yaw + 180f, stands, Epilogue.Seed(o), others);
             // (off the walked ground by less than their own half-width they stand on its edge, else on the floor where they are)
             Vector3 On(Vector3 p)
@@ -240,20 +241,28 @@ namespace SecondFace.Game.Play
                 _bodies.Add((who[i], body));
                 if (Left > 1.5f) yield return null;   // (a body a frame: the held picture goes on drifting)
             }
-            // (a machine too slow for the walked ground to be whole when they were set out: its furniture was not cut out of it yet, and one of
-            // eight stood in it, 2026-12-27. Once it is whole they are set out again by the same rule, before anyone sees them)
-            if (!whole && walkable != null)
+            // (a machine too slow for the walked ground to be whole when they were set out, or to be there at all: its furniture was not cut out of it
+            // yet, or they were set out by the map's plan, which knows none, and one of eight stood in it, 2026-12-27. Once it is whole they are
+            // set out again by the same rule, before anyone sees them)
+            if (!whole && who.Count > 0)
             {
+                var planned = walkable == null;
                 while (!w.Nav.Settled && Left > 0.5f) yield return null;
-                var again = w.Nav.Settled ? Epilogue.Arrange(who.Count, _yaw + 180f, stands, Epilogue.Seed(o), others) : set;
-                var moved = 0;
-                if (w.Nav.Settled && again.Count == set.Count && _bodies.Count == set.Count)
-                    for (var i = 0; i < again.Count; i++)
-                    {
-                        if (Flat(new Vector3(again[i].X, 0f, again[i].Z), new Vector3(set[i].X, 0f, set[i].Z)) > 0.01f) moved++;
-                        _bodies[i].Body.transform.SetPositionAndRotation(On(at + new Vector3(again[i].X, 0f, again[i].Z)), Quaternion.Euler(0f, again[i].Yaw, 0f));
-                    }
-                Debug.Log($"ClosingPages: {o.Slide}/{o.Variant} at {o.Place}/{o.Spot} was set out before its ground was whole; {(w.Nav.Settled ? $"set out again, {moved} of {set.Count} elsewhere" : "it is not yet")}");
+                var moved = 0; var again = 0;
+                if (w.Nav.Settled && NavMesh.SamplePosition(at, out var under, 2f, NavMesh.AllAreas))
+                {
+                    if (planned) { at = under.position; walkable = at; _anchor.position = at; stage.World.Focus = at; others = About(); }
+                    var anew = Epilogue.Arrange(who.Count, _yaw + 180f, (x, z) => Walks(at, x, z), Epilogue.Seed(o), others);
+                    again = anew.Count;
+                    if (anew.Count >= set.Count && _bodies.Count == set.Count)
+                        for (var i = 0; i < set.Count; i++)
+                        {
+                            var p = On(at + new Vector3(anew[i].X, 0f, anew[i].Z));
+                            if (Flat(p, _bodies[i].Body.transform.position) > 0.01f) moved++;
+                            _bodies[i].Body.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, anew[i].Yaw, 0f));
+                        }
+                }
+                Debug.Log($"ClosingPages: {o.Slide}/{o.Variant} at {o.Place}/{o.Spot} was set out {(planned ? "by the plan, with no walked ground" : "before its ground was whole")}; {(w.Nav.Settled ? $"room for {again} of {who.Count} on it, {moved} of {set.Count} set down elsewhere" : "it is not yet")}");
             }
             Gazes();
             Fit();
