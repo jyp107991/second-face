@@ -112,3 +112,7 @@ How the lines above are read with this: J's line allows 5 opened cells of the fe
 None of these three women is one of the fifteen with flat
 shoes, so S's line is not touched by them; on the fifteen no cell of the feet or knees opens in the fight states of this reading, and F2 in the throws falls from 17 cells to none (the waiver F2 combat:throw).
 The after_throw:unarmed, cover:unarmed and cover_up:unarmed F4 of the men is the punches'. This is written with those cells known and the verdict not run; nothing here is to be widened after it.
+
+**One clip's root is applied, not baked, since those numbers were read (c0b7a6c3, 2026-12-27).** The men's captured one-two came in with its travel baked. The rule for a clip's root (docs/COMBAT.md: whichever leaves the smaller rest wins,
+with no threshold) chooses applied, 6.9 cm against 7.2, and `CombatMotionTests.RootMotionAgreesWithEachClipsTravel` failed on it; Core had not been run on this branch since the punches came in. The rule is followed, not a tie allowed. fists3
+and the reading above were made with it baked, so the verdict is the first reading of it applied: nothing foretold here covers a cell that only it opens.

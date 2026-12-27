@@ -31,14 +31,17 @@ The whole cast is measured in eight parts side by side now (`land=cast`, about a
 again, never counted.
 
 **Next: batch 4** (`wip/flat-shoes`, by `docs/qa/batch4_rules.md` there): flat work shoes for the fifteen women on heels, the men's recorded punches,
-planted feet, the upright hold of the club, the long gun lowered clear of the trunk, people standing true while time stands still. Its data is built.
+planted feet, the upright hold of the club, the long gun lowered clear of the trunk, people standing true while time stands still, and garments that hide
+what lies under them (V94, V95: `LayersHideTests` passed). On the fight states of all 79 its people and code read 678 failing cells where main has 1,176. Two keys of
+the ratchet will be worse and need a waiver by name, written in its rules before the verdict. Its data is built again for one clip (the men's one-two, its root applied: c0b7a6c3).
 To join it, each by rules written before it was run (`docs/qa/picks/` on its own branch), or else the batch after:
-- **garments that hide what lies under them** (`wip/under`, V94, V95; test `LayersHideTests`): merged with its data once that test passes, without the
-  parts marked TEMP (`.github/land8/ONLY.txt`, the trial tests);
-- everyday contacts on clothes (cloth pick 6, `wip/pick-cloth6`; most of the 189; the reshaped cape and its other forms are out for good);
-- hands that jump in a held stance (way pick 3, `wip/pick-way3`: 1,951 jumps to none on all 79; its contacts, pictures and cost still to be read);
-- elbows of a held weapon (elbow pick 2, `wip/pick-elbow1`: its pictures hold; its counts and cost still to be read);
-- the step out of a throw (feet pick 13, `wip/pick-feet13`), arms while getting up (get-up pick 5, `wip/pick-getup4`: a record first).
+- everyday contacts on clothes (cloth pick 6, `wip/pick-cloth6`; most of the 189): its pictures hold, its counts are being measured on both trees; it needs a skins build if it holds;
+- the step out of a throw (feet pick 13, `wip/pick-feet13`): being measured;
+- arms while getting up (get-up pick 5, `wip/pick-getup4`): a record first, being measured.
+Out, by their own rules: elbows of a held weapon (elbow pick 2); hands that jump in a held stance (way pick 3: 1,951 jumps to none and 33 contacts closed for 6, but three people open in one state where two may);
+the long gun's ready turned onto its actor in its first form (rifle pick 16: 40 of 40 facing cells close on the first twenty people, four others open).
+**The long gun's lowering comes first now** (V97, `docs/qa/picks/lower1.txt` on `wip/pick-lower1`): both arms jump by up to 40 degrees in a frame, which no measure reads; it holds 52 failing contacts and spoilt the last two trials. A record
+with one suspect left out at a time is being measured; then a form with its rules, then the hands (as way pick 4) and the ready again.
 Women leaving cover got no new form (feet pick 16 failed its rules): what is left there are two to seven frames as a foot lands or lifts.
 Batch 4 has to bring F2 combat:throw back to none: its waiver ends with that verdict. **Then the measure batch** (`wip/measure-steps`): three limits put
 right by published practice (the owner, 2026-12-26: "apply best practice"; `docs/qa/motion_calibration.md` §15), by itself, the old count written beside
