@@ -21,22 +21,21 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
 `inputs[what]=tests|build|all`, `inputs[filter]=...` (docs/PORT.md). Push every step the hour it is made.
 
-**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 4** (2026-12-27): red, **876 failing cells of 71,961, where batch 3 had
-1,365**; everyday states 7, where it had 189. What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part
-of the batch read against its line, in `docs/qa/batch4_rules.md`. Six counts came out worse and have their rows in `motion_waivers.json`; **each has to be
-back at its old value by the second verdict after this one, or that batch does not land.** Two of the six need a mend nobody has yet: one man's upper arm
-in his vest in a throw (C1 combat:throw_more) and getting up from a fall (C1 combat:rise, V85, which goes by chance).
+**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 5** (2026-12-27): red, **478 failing cells of 71,961, where batch 4 had
+876** (739 by the limits of before: 261 pass by the three limits the owner had put right by best practice, `docs/qa/motion_calibration.md` §15); everyday states 7, as
+before. What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part read against its line, in `docs/qa/batch5_rules.md`.
+Three rows are left in `motion_waivers.json` (A4, C1 combat:throw_more, F3w combat:cover): **each has to be back at its old value by the next verdict, or that batch does not land.**
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**Next: the measure batch, batch 5** (`wip/batch5`, by `docs/qa/batch5_rules.md` there): three limits put right by published practice (the owner, 2026-12-26:
-"apply best practice"; `docs/qa/motion_calibration.md` §15) and N, the foot a throw leaves someone standing on keeping its heading. By itself, the old count
-written beside the new. It has to pay F4 combat:after_throw and combat:cover_up, and F3w combat:cover if it can.
-**Then the long gun's lowering** (V97; `docs/qa/picks/lower2.txt` on `wip/pick-lower2`): the gun carried down in both hands, being measured on everybody, and with it
-the hands that jump in a held stance (V75, `way4.txt`); **then** its ready turned onto its aim (158 cells; `rifle17.txt` on `wip/pick-rifle17`), sent only if the
-lowering holds. A record of where women's feet land after a throw is being made (`after1.txt` on `wip/after-throw`). The garments' new edges (V98,
-`wip/hems`) wait for the clothes' next build.
-Out by their own rules: the held club of the men's cut (H), the lowering left early (L), the wide first step out of a throw (feet pick 13), elbows of a held
+**Next, batch 6, out of what holds its own rules:**
+- the garments' new edges and the thinner belt (V98, `docs/qa/picks/hems.txt` on `wip/hems`; mends A4), and no garment cut from hair (V103, `hair1.txt` on `wip/hair-cloth`);
+- a foot in the air turning to where the recording will have it (`swivel1.txt` on `wip/pick-swivel1`; mends F3w combat:cover);
+- the long gun's lowering (V97, 69 cells). Its first form, the gun carried down in both hands but held on the target, failed three of its five rules (`lower2.txt`): the body turns away
+  and the front hand cannot follow. Next form: the gun goes round with the shoulders (lower pick 3 on `wip/pick-lower3`), and with it the hands that jump in a held stance (V75);
+- one man's arm in his vest in a throw (C1 combat:throw_more) and women's narrow stance after a throw (F3w, 50 cells: the order of the feet, `after1.txt` on `wip/after-throw`): no form written yet.
+**Then** the long gun's ready turned onto its aim (158 cells), over the lowering that holds.
+Out by their own rules: the held club of the men's cut (H), the lowering left early (L), the lowering held on the target (R), the wide first step out of a throw (feet pick 13), elbows of a held
 weapon (elbow pick 2), women leaving cover (feet pick 16), the long gun's ready in its first form (rifle pick 16), getting up with the arms told of the ground
 (get-up pick 6, by one fall of 160).
 
