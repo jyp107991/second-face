@@ -1,0 +1,17 @@
+FEET PICK 17: OUT OF A THROW THE FIRST STEP WIDENS THE STANCE. Written 09:23Z 2026-12-27, before any run of it.
+
+After-throw record 1 (after1.txt): with a pistol and with a two-handed club all 25 women come back from a throw left foot first, for it has the farther to go, and it lands beside the right one; with the other three weapons the right
+goes first and all pass. The feet as recorded, across the body, middle woman: 16 cm apart before the step; pistol and club, left first 16, right first 32; after both 32. Batch 5's third limit has been read since and took none of these cells: 50 are left.
+P   In the crossfade out of a throw (Fighter.Carries), with both feet due to move: when the foot chosen to go first would leave the stance no wider than it is (to within 2.5 cm, the distance a held foot is let stand off its place) and the
+    other would widen it by more than that, the other goes first. Not if the foot left standing would then be out of its leg's reach with its heel up, by the hips of the pose she goes to, nor if the take's own record lifts it meanwhile.
+    Nothing else is touched: no place, no time, no other crossfade. A person who has thrown and squares up again steps out to a base; nobody closes the feet first and then opens them.
+
+THE TRIAL: all 79, a ten a part in the verdict's own order (Widens1 to 8), cover, the throw and the stance after it with every weapon as the gate plays them, A as it is and P in one launch, every frame of the feet written down; and pictures
+(WidensSeen: two women and a man, pistol and two-handed club).
+RULES, P against A, batch 5's people, code and limits:
+ 1. F3w after the throw: at least 40 of the women's 50 cells close, and no F3w cell opens on anybody.
+ 2. Every other measure of these states (cover, throw_more, after_throw): no more than 4 cells open in all, and none in one state and measure on more than 2 people.
+ 3. The feet: with P nobody lifts both at once, and nobody takes more steps in the two seconds after the throw than with A, but for 4 people-and-weapons at most.
+ 4. Seen: she (and he) comes out of the throw stepping out to a stance, the standing foot flat or rolling onto its ball, not dragged, no knee knocking inwards.
+Part 1 and 4 and the pictures go first (part 4 holds eight women); if rule 1 cannot be reached or rule 4 fails, the others are not sent.
+All hold: P goes into batch 6. One fails: out in this form. Read once. Reader: read_feet17.py.

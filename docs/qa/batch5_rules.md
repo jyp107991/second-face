@@ -26,3 +26,21 @@ The owner's words were "apply best practice" (2026-12-26), after the three quest
 5. The waiver policy as for any batch. Both counts are told: the failing cells by the reading before, and by the decided limits, side by side, and the report says how many cells pass by a changed limit alone.
 
 **What this batch must not be used for:** no part of the game that fails by these limits is judged again by the old ones, and no limit is touched after the verdict.
+
+## The verdict (2026-12-27, run 52075540887 on 5ec40e0e, all 79 people, 71,961 cells)
+
+**478 fail where batch 4's verdict had 876** (398 closed, none opened): everyday 7 as before, fights 471 where they were 869.
+**Both counts: 739 by the limits of before, 478 by the decided ones. 261 cells pass by a changed limit alone.** The other 137 closed by the reading of before as well: 135 by N, and two by chance (below).
+
+| Line | Read | |
+|---|---|---|
+| 1. The limits change no reading outside `after_throw` | 2 cells of the ten measures differ, both C1 `rise:unarmed` (cap_Police_Male_05n 1.62 cm to none, Construction_Male_02 1.17 to none) | **missed; the cause was found first, as the line asks: below** |
+| 2. Everyday fails in exactly the same cells | the same 7 | holds |
+| 3. N: 2 in 5 of `after_throw`'s F4 close by the reading of before; at most 4 people left by the new; nothing opened for more than 2 | 117 of 156; 0 people; nothing opened | holds |
+| 4. The waivers | F4 `cover_up` 44 (91 or less) and F4 `after_throw` 0 (120 or less): paid. F3w `cover` 3, as expected: stays waived, due with the next verdict | holds but for F3w `cover`, the next batch's first item |
+| 5. The waiver policy | no key came out worse | holds |
+
+**Line 1, the cause.** The tree does not differ there; the fall does. The gate knocks each person down and lets the physics take the body (`Ragdoll`), and that does not always repeat. Read to the last digit, every row the gate
+takes from `ready:pistol` to `yield:unarmed`, the last thing before the fall, is the same in both verdicts; the falls of 4 of the 79 are not, two of them by a whole contact, and what is read right after them
+(`ready:club2`) differs a little with them. Neither the limits nor N acts between `yield` and the fall. The game's walk does not repeat to the last digit either (483 of the 3,792 rows read while walking, by 0.02 at most), on code
+nobody touched. So the line asked for more than the gate can give in that one state. The two closed cells are chance and no mend: V85 stays open, and C1 `combat:rise` may come out worse again.

@@ -1,35 +1,32 @@
 # The fight's states the gate reads since batch 3
 
-`cover`, `cover_up`, `throw_more`, `after_throw` and `lower` were always played by the game and never read by the gate. This is what they
-fail by the batch's verdict of 2026-12-27 (run 52027502648 on e36d3933: 79 people, 25 women and 54 men, 71,961 cells, 1,365 failing):
-**796 cells** of these states, and 569 of the cells the verdict before had, where it had 961 (406 closed, 14 opened); everyday 189, where it
-had 213. (The rehearsal of 2026-12-26, run 51910150996, had 853 and 620; what came since is the long gun's way by depth, the crouched hold
-of the club, the crouched forearm over the thigh and the garments' shares.) Not one of the 796 is new in the game.
+`cover`, `cover_up`, `throw_more`, `after_throw` and `lower` were always played by the game and never read by the gate before batch 3. This is
+what they fail by batch 5's verdict of 2026-12-27 (run 52075540887 on 5ec40e0e: 79 people, 25 women and 54 men, 71,961 cells, 478 failing, 739 by
+the limits of before): **233 cells** of these states (629 before), 238 of the fight's states the gate had always judged (240 before) and 7 everyday (7).
 
-| What | Cells | Who | Cause | What mends it |
+| What | Cells (batch 4) | Who | Cause | What mends it |
 |---|---|---|---|---|
-| `after_throw` F4 | 120 | 25 women, 52 men (melee all of them; bare hands women) | Each foot takes one real step back into the stance within the 2.5 s; a step's own first and last frames count as sliding (4 frames of 150 are over the line of 2 %) | The question about step frames, below; women's feet: J, feet pick 6 |
-| `cover` F4 | 118 | 21 women, 41 men | The step into the crouch, as above; the women's feet are set down where they will not stay | Feet pick 5 (K), batch 4; then the same question |
-| `throw_more` H3 | 104 | 25 women, 54 men | The first frames of the throw are still the guard, whose head is tilted as a guard's may be; the throw's limit judges them | The question about the instants between two states |
-| `after_throw` F3w | 102 | 25 women | The throw's last footing, judged by the stance's limit. Read frame by frame on three women with every weapon (2026-12-26): the feet are 15 to 20 cm apart as the throw ends (its own limit allows 13.2, and it passes), stay so for the first 0.05 to 0.4 s, and the first step takes them to 30 to 60 cm, where they stand for the rest. 3 to 25 frames of 150 are under 21.2; 3 are enough to fail | The question about the instants between two states (below). Without it, only a throw that ends on wider feet |
-| `cover_up` F4 | 91 | 25 women | As `cover` F4, on the way up | as there |
-| `cover_up` C1 | 79 | 15 women, 51 men (66 with the two-handed club) | Left upper arm in the trunk as one rises with the club: the hold hangs from the main shoulder alone, and a man turning as he rises has his other shoulder up to 13 cm over it, so the off hand is drawn down along his side (read from club pick 1's frames, 36 men) | Club pick 3: the upright hold (UT), batch 4 |
-| `lower` C1 | 69 | 14 women, 54 men (68 with the long gun) | The left arm goes through the trunk as the gun is let down | Mend L, batch 4 |
-| `cover` C1 | 29 | 8 women, 10 men (17 with the club) | Of the 69 of the rehearsal the men's crouched hold of the club (club pick 1, in this batch) closed most; what is left is the women's one hold for standing and crouching, and ten men past it by less | With the women's crouched hold, not begun |
-| `cover_up` A2 | 52 | 52 men, bare hands | The last half second is the guard already, its elbow (142.3, allowed there) judged by the rise's provisional 140.7 | The question about the instants between two states |
-| `after_throw` C1 | 15 | 5 women, 8 men | Most are the same person's own ready or guard stance, held after the throw, at the same depth as there (club 5, rifle 3, bare hands 6). Two are not: Construction_Male_03 with the pistol, Male_Adult_04 bare-handed | The stances' own mends (the club's hold, the rifle, the guard); the last of the three with his sleeve, below |
-| `throw_more` F2 | 14 | 5 women | Heel 7.2 to 7.8 cm over the ball against 7.1, as in `throw` | With the throw's own three cells |
-| `throw_more` C1 | 1 | 1 man | cap_Fire_Male_07n with the pistol (0.53). The five of cap_Police_Male_04n are gone: his vest's points now move with all the bones they lie on (N) | His arm's way through the throw |
-| `cover` Kb | 2 | 1 woman | Knee folded to 148.4 against 148 | With `crouch` Kb |
+| `lower` C1 | 69 (69) | 14 women, 54 men (68 with the long gun) | The game lets go of the aim as the lowering begins, so both arms are the recording's, which goes through this trunk (V97) | The gun carried down in both hands. Its first form (lower pick 2) failed: the gun stayed on the target while the body turned away. Next: it goes round with the shoulders (lower pick 3) |
+| `after_throw` F3w | 50 (80) | 25 women, with the pistol and the two-handed club | The left foot steps first and lands beside the right for a quarter of a second; with the other weapons the right goes first and passes (`docs/qa/picks/after1.txt`) | The order of the feet, to be tried now |
+| `cover_up` F4 | 44 (141) | 15 women | What the step's edges leave: 2 to 7 frames of a creeping ball of the foot on the way up | Being traced |
+| `cover_up` C1 | 34 (34) | 14 women, 8 men (20 with the club) | The women's hold of the club from the main shoulder alone; small contacts of a forearm with other weapons | The women's club waits for a woman's own capture of the hold; the rest one by one |
+| `cover` C1 | 17 (17) | 7 women, 1 man | The women's one hold of the club for standing and crouching; forearms at a crouching thigh | as above |
+| `after_throw` C1 | 9 (9) | 5 women, 4 men | The same person's own ready, held after the throw (club 6, rifle 3) | The stances' own mends |
+| `cover` F3w | 3 (3) | 2 women | The recording turns each foot 22 degrees on its heel, the game on its ball: the heels come in by 2 cm after the feet have landed | A foot in the air turns to where the recording will have it (swivel pick 1, being measured). Due with the next verdict |
+| `cover` F4 | 3 (66) | 1 woman, 2 men | As `cover_up` | Being traced |
+| `throw_more` C1 | 2 (2) | cap_Fire_Male_07n | His left arm near the elbow, 24 cm from the shoulder, goes 0.6 to 1.2 cm into his vest at the flank | His arm's way through the throw. Due with the next verdict |
+| `cover` Kb | 2 (2) | Business_Female_03 | Knee folded to 148.0 against 148 | By a tenth of a degree: listed, not chased |
+| `after_throw` F4, `throw_more` H3 | 0 (156, 50) | | | Mended: N and the step's edges; the frames between two moves |
 
-**Answered 2026-12-26** (the owner: "apply best practice"): all three are decided on real people and published practice, in a batch of their own after this one (wip/measure-steps;
-`docs/PEOPLE_MOTION.md` §4, `docs/qa/motion_calibration.md` §15). This batch is judged by the measures as they were. As they stood:
+The older fights' 238: the long gun's ready turned off its aim (FY1 and FY2, 79 people each: after the lowering), the second blow with the club (C1 `strike2` 54,
+49 of them men), `ready` C1 10, `strike` C1 4, `reload`, `hit` C1 and `aim` A1 3 each, `rise`, `aim` C1 and `crouch` Kb 1 each. Everyday 7: C1 6 (one woman,
+three men) and A4 of Construction_Male_03 at ease (his forearms lie in his belt and are kept out of it; the belt is thinner in the garments' next build; due with the next verdict).
 
-**Three questions about the measures are the owner's**, and nothing is changed until they are answered: whether a step's lifting off and
+**Three questions about the measures** were put to the owner on 2026-12-26 ("apply best practice") and were decided in `docs/qa/motion_calibration.md` §15; batch 5 put them in (`docs/qa/batch5_rules.md`): whether a step's lifting off and
 landing count as sliding in a state that lasts two or three seconds (about 330 cells here); whose limits judge the instants in which one
 state goes over into the next (about 258: 156 of the head and the elbow, 102 of the women's feet after a throw); and the elbow in a punch (108 cells of the older states).
 
-**The older states' fourteen new cells** (the batch's verdict of 2026-12-27 against main's own, person by person):
+**The older states' fourteen new cells of batch 3** (that batch's verdict of 2026-12-27 against main's own, person by person):
 
 - **Eight are the same movement met on other frames**: C1 `guard:unarmed` 3 (Construction_Male_05, cap_Military_Male_03n, Male_Adult_12),
   `strike:unarmed` 1 (rel_MA15s) and `strike:melee` 4 (cap_Military_Male_03n, Medical_Female_03, Medical_Male_02, Police_Male_06). In these
