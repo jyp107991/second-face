@@ -19,3 +19,14 @@ RULES
  (1 and 2 hold where A shows nothing to mend and nothing opens: seat3's reader called that a failure, which its words do not say.)
 All: Walker.Planting leaves the clearance on for the chair and the stool and SeatHands goes onto the player's figure, in the next batch that takes hashed files. One fails: H is out in this form. No limit is changed. Read once.
 Test: SeatPickTests.EverybodySits. Reader: read_seat4.py <folder with seat.csv>.
+
+THE PICTURES (run 52166411445, 140: 21 people on chair and stool in three arms, seven women on the ground), judged 20:52Z 2026-12-27, the table not yet opened.
+ The legs, with the seats' turns the game gives: right on everybody. The women sit back with one leg over the other, the men sit forward with both feet down; no knee stands up to a chest. What picks 1 to 3 showed was the test's own.
+ Rule 5 HOLDS for NM and for H, and A's pictures show the same: nobody's hand is in the lap or hovers over it, no wrist is broken, no elbow sticks out. NM lets the women's hand beside the raised knee stand a finger's breadth further out. The women's hands lie as on a chair's arms: on a chair that has none they rest on nothing (to be looked at in the game's places).
+ On the ground: the forearms lie along the shins, the hands about them; no arm is seen in a leg.
+
+READ ONCE, 20:53Z 2026-12-27 (seat.csv, 79 people). H HOLDS ALL FIVE RULES, and so does NM.
+ 0. The contacts are the game's, not the test's: on chair and stool 23 of 79 people have an arm more than 1.2 cm in the body (at most 3.9 cm). No hand hangs over a thigh on anybody (158 of 158 are over none).
+ 1. 23 of 23 cured, none opened. 2. Nothing to let down. 3. No wrist further than 1.0 cm on the level. 4. No step further than today's by 1 cm. 5. The pictures, above.
+ H and NM are the same in every row and every column: with the seats' turns on no hand is held over a thigh, and SeatHands never acts. What goes into batch 6 is therefore NM alone (Walker.Planting leaves the clearance on for the chair and the stool); SeatHands.cs stays out, a component that would do nothing.
+ The ground, told only: 61 of 62 cured there too, but 24 of 79 wrists go more than 3 cm on the level (at most 9.5 cm), off the shins they lie on: today's stays, and V127 stays open for the ground alone.
