@@ -1022,13 +1022,21 @@ namespace SecondFace.EditorTools
                 var q = v.P / tile;
                 return a.x >= a.y && a.x >= a.z ? new Vector2(q.z, q.y) : a.y >= a.z ? new Vector2(q.x, q.z) : new Vector2(q.x, q.y);
             }
+            // the points of one place go out together, along the mean of their normals and by the mean of their thicknesses: each along its own,
+            // the garment split at every hard edge of the body (a tab, a flap, a seam with two shadings) by up to a centimetre, and what is worn
+            // under it showed there, or, once that was hidden, the ground (V94, LayersHideTests 2026-12-27: 252 points of holes on 30 people)
+            float ThickOf(int i) => def.ThickAt != null ? def.ThickAt(V[i], j) : def.Thick;
+            var way = new Dictionary<(int, int, int), (Vector3 Sum, float Thick, int Count)>();
+            (int, int, int) At(int i) => (Mathf.RoundToInt(pos[i].x * 1e4f), Mathf.RoundToInt(pos[i].y * 1e4f), Mathf.RoundToInt(pos[i].z * 1e4f));
+            foreach (var i in new HashSet<int>(kept)) { way.TryGetValue(At(i), out var x); way[At(i)] = (x.Sum + nor[i].normalized, x.Thick + ThickOf(i), x.Count + 1); }
             int Out(int i)
             {
                 if (map.TryGetValue(i, out var k)) return k;
-                var thick = def.ThickAt != null ? def.ThickAt(V[i], j) : def.Thick;
+                var (sum, thicks, many) = way[At(i)]; var together = sum.magnitude > 0.3f * many;   // (a sheet's two faces look apart: each keeps its own way)
+                var thick = together ? thicks / many : ThickOf(i);
                 outermost = Mathf.Max(outermost, thick);
                 k = P.Count;
-                P.Add(pos[i] + nor[i].normalized * (thick / meshScale)); N.Add(nor[i]); U.Add(Uv(V[i], def.Tile)); W.Add(bw[i]); src.Add(i);
+                P.Add(pos[i] + (together ? sum : nor[i]).normalized * (thick / meshScale)); N.Add(nor[i]); U.Add(Uv(V[i], def.Tile)); W.Add(bw[i]); src.Add(i);
                 map[i] = k;
                 lo = Mathf.Min(lo, V[i].P.y); hi = Mathf.Max(hi, V[i].P.y);
                 return k;
