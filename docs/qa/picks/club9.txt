@@ -44,3 +44,7 @@ SG against S:
     in twenty more than S's.
 1 to 5 hold: S goes into the batch after batch 6; 6 holds too: G with it. One of 1 to 5 fails: S is out in this form, and G waits for another trial. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
 Reader: read_club9.py <folder holding club9_1 .. club9_4>, tried on club pick 8's parts renamed (it finds its 99 cells, 33 in the holds, and the four jumps).
+
+THE PICTURES (rule 5), judged 23:42Z 2026-12-27, before any count (run 52186468407, 1,644 pictures: into cover and up ten a second, the blow twenty a second; Female_Adult_04, 11, 12 and Medical_Female_03):
+ S HOLDS, and SG looks the same as S. The club stands before the body as today, a hand's breadth or less further to the off side; both hands are on it in every picture, both elbows bent. In the crouch it is where today's is. Up out of cover it goes to its new
+ place with the body's rise. The wind-up and the blow are today's picture for picture; after the blow it comes back in one movement. The body's own stop half-way up belongs to the old way up, in all three arms alike (batch 6 mends it).
