@@ -498,6 +498,67 @@ namespace SecondFace.Tests
             return not;
         }
 
+        /// <summary>What is walked on is solid: in every map of the story, wherever a person can walk, a foot that looks for its ground (as
+        /// <see cref="FootPlant"/> does) finds it where the walk has it. Every metre goes into `floors.csv` by map and floor. Indoors the
+        /// solid floor is the drawn one to a centimetre; nowhere is there nothing underfoot, or something over 12 cm off (the walk's own
+        /// heights lie some centimetres over a slope). Until 2026-12-27 no room's floor was solid, and everybody indoors stood in it.</summary>
+        [UnityTest, Timeout(14400000)]
+        public IEnumerator EveryFloorIsSolid()
+        {
+#if UNITY_EDITOR
+            var layers = AssetDatabase.LoadAssetAtPath<BiomeLayerSet>("Assets/SecondFace/Terrain/BiomeLayers.asset"); var places = AssetDatabase.LoadAssetAtPath<PlaceSet>("Assets/SecondFace/World/PlaceSet.asset");
+            var catalog = AssetDatabase.LoadAssetAtPath<ScatterCatalog>("Assets/SecondFace/World/ScatterCatalog.asset"); var details = AssetDatabase.LoadAssetAtPath<DetailSet>("Assets/SecondFace/World/DetailSet.asset");
+#else
+            BiomeLayerSet layers = null; PlaceSet places = null; ScatterCatalog catalog = null; DetailSet details = null;
+#endif
+            Assert.That(places, Is.Not.Null, "the place set (Second Face/Build places)");
+            var world = new GameObject("World").AddComponent<WorldService>();
+            yield return world.Load();
+            Assert.That(world.Ready, Is.True, world.Error);
+            yield return ContentLoaded();
+            var streamer = new GameObject("Streamer").AddComponent<WorldStreamer>();
+            streamer.World = world; streamer.Layers = layers; streamer.Catalog = catalog; streamer.Details = details; streamer.Places = places;
+            yield return streamer.Prewarm();
+            var nav = new GameObject("WorldNav").AddComponent<WorldNav>(); var middle = new GameObject("NavCentre").transform;
+            var wrong = new List<string>(); var csv = Path.Combine(ScreenshotTests.OutDir(), "floors.csv"); File.WriteAllText(csv, "place,map,floor,points,nothing,off,worst_cm,at_x,at_z,middle_cm\n");
+            foreach (var id in PlaceWorks.Ids)
+            {
+                var info = world.Layout.Places[id]; var centre = world.PlaceCentre(id); world.Focus = centre; var t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 240f && !(Ground(streamer, centre, info.Size) && streamer.PlaceSpawner != null && streamer.PlaceSpawner.IsShown(id) && streamer.Spawner != null && streamer.Spawner.Idle)) yield return null;
+                var place = streamer.PlaceSpawner?.Instance(id); if (place == null) { wrong.Add($"{id}: did not come in"); continue; }
+                var maps = new List<(string Map, Vector3 At)> { (info.Map, Vector3.zero) }; maps.AddRange(PlaceCells.Of(id).Select(c => (c.Map, new Vector3(c.X, c.Y, c.Z))));
+                foreach (var (mapId, at) in maps)
+                {
+                    var origin = place.transform.position + at; world.Focus = origin; for (var i = 0; i < 3; i++) yield return null;
+                    var map = Registry.Maps[mapId]; var (w, d) = PlaceCells.Size(map); nav.Size = Mathf.Max(w, d) + 24f; nav.Margin = 0f; middle.position = origin;
+                    var n0 = Time.realtimeSinceStartup; var before = nav.Builds;
+                    if (nav.Target == null) nav.Target = middle; else nav.Rebuild(origin);
+                    while (nav.Builds == before && Time.realtimeSinceStartup - n0 < 180f) yield return null;
+                    Physics.SyncTransforms();
+                    var plan = PlaceWorks.Plan(map); var by = new Dictionary<string, List<(float Off, float X, float Z)>>();
+                    for (var x = -w / 2 + 0.5f; x < w / 2; x += 1f)
+                        for (var z = -d / 2 + 0.5f; z < d / 2; z += 1f)
+                        {
+                            var k = plan.TileAt(x, z); if (k < 0) continue;
+                            if (!NavMesh.SamplePosition(origin + new Vector3(x, 0.3f, z), out var walk, 1.5f, NavMesh.AllAreas) || new Vector2(walk.position.x - origin.x - x, walk.position.z - origin.z - z).sqrMagnitude > 0.0025f) continue;
+                            var room = plan.RoomAt[k] >= 0 ? plan.Rooms[plan.RoomAt[k]] : null; var floor = room != null ? "in " + (plan.Water[k] > 0 ? "water" : plan.Floors[k] ?? room.Floor) : "out " + (plan.Ground[k] ?? "none");
+                            // (indoors the floor's own height where the walk is on it; a rug or a step on it is the walk's)
+                            var y = walk.position.y; if (room != null && plan.Water[k] == 0 && Mathf.Abs(y - origin.y - CityKit.FloorTop(room)) < 0.09f) y = origin.y + CityKit.FloorTop(room);
+                            var off = Physics.Raycast(new Vector3(walk.position.x, y + 0.45f, walk.position.z), Vector3.down, out var hit, 1.125f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore) ? y - hit.point.y : float.NaN;
+                            if (!by.TryGetValue(floor, out var l)) by[floor] = l = new List<(float, float, float)>(); l.Add((off, x, z));
+                        }
+                    foreach (var (floor, l) in by.OrderBy(b => b.Key, StringComparer.Ordinal))
+                    {
+                        var most = floor.StartsWith("in ", StringComparison.Ordinal) && floor != "in water" ? 0.01f : 0.12f; var none = l.Count(p => float.IsNaN(p.Off)); var found = l.Where(p => !float.IsNaN(p.Off)).OrderByDescending(p => Mathf.Abs(p.Off)).ToList();
+                        var off = found.Count(p => Mathf.Abs(p.Off) > most); var worst = found.Count > 0 ? found[0] : (float.NaN, l[0].X, l[0].Z); var mid = found.Count > 0 ? found.Select(p => p.Off).OrderBy(v => v).ElementAt(found.Count / 2) : float.NaN;
+                        File.AppendAllText(csv, FormattableString.Invariant($"{id},{mapId},{floor},{l.Count},{none},{off},{worst.Item1 * 100:0.0},{worst.Item2:0.0},{worst.Item3:0.0},{mid * 100:0.0}\n"));
+                        if (none + off > l.Count / 100) wrong.Add($"{mapId}, {floor}: of {l.Count} metres walked {none} have nothing underfoot and {off} lie off by more than {most * 100:0} cm (the worst {worst.Item1 * 100:0} cm)");
+                    }
+                }
+            }
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
+        }
+
         /// <summary>The Stacks: down their stair to the ninth floor, up to the roof, and out again. Each way takes the walker
         /// once, the game says which map they are on, the surface goes and comes back with it, and a save made on a floor
         /// begins there; a street the story keeps shut is shut by a gate, and open without it.</summary>

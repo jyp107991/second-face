@@ -23,7 +23,7 @@ namespace SecondFace.EditorTools
         private static (Material Solid, Material Cut, Material Marks, Material MarksOn, Material Light, Material Shade)? _dress;
 
         /// <summary>A map's dressing under its layer of the place, and how worn its ground is; null when nothing is planned.</summary>
-        private static PlaceDress Dressing(Transform parent, MapDef map, PlacePlan plan, string region, bool ruin, WorldLayout layout)
+        private static PlaceDress Dressing(Transform parent, MapDef map, PlacePlan plan, string region, bool ruin, WorldLayout layout, PlaceCells.Cell cell)
         {
             var walk = PlaceWorks.Walk(map, out var p, out var city, out var country, region, layout);
             var dress = PlaceDress.Of(map, p, walk, city, country, ruin);
@@ -36,6 +36,7 @@ namespace SecondFace.EditorTools
             // what of it and of the place itself stops a shot (the kits' own models have their colliders)
             var cover = PlaceCover.Of(p, walk, city, country, PlaceGates.Of(map, p, layout).Where(g => !g.Opens).SelectMany(g => g.Pieces), boxes);
             parent.gameObject.AddComponent<PlaceCovers>().Boxes = PlaceCover.Pack(cover);
+            parent.gameObject.AddComponent<PlaceFloors>().Sheets = PlaceFloors.Kept(PlaceFloor.Of(p, city, country, cell));
             on.Solid = m.Solid; on.CutOut = m.Cut; on.Marks = m.Marks; on.MarksOn = m.MarksOn; on.Light = m.Light; on.Shade = m.Shade;
             on.Holder = Child(parent, "dressing_cells");
             on.Holder.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;

@@ -287,6 +287,34 @@ namespace SecondFace.Tests
             Assert.That(wrong.Take(12), Is.Empty);
         }
 
+        /// <summary>Whoever is indoors, on a deck, or in a map of its own stands on a floor that is there: one sheet under the middle of every
+        /// such tile, at the height it is drawn, and none where there is water.</summary>
+        [Test]
+        public void EveryFloorPeopleStandOnIsSolid()
+        {
+            var wrong = new List<string>(); var says = new List<string>();
+            foreach (var id in Made.Keys)
+            {
+                PlaceWorks.Walk(Registry.Maps[id], out var plan, out var city, out var country, Region(id), _layout); var cell = PlaceCells.For(id);
+                var sheets = PlaceFloor.Of(plan, city, country, cell); var tiles = 0;
+                for (var k = 0; k < plan.RoomAt.Length; k++)
+                {
+                    // (off the middle, where a tile's quarters meet)
+                    var (x, z) = plan.Centre(k % plan.Columns, k / plan.Columns); x += 0.13f; z += 0.17f; var under = sheets.Where(s => x > s.X0 && x < s.X1 && z > s.Z0 && z < s.Z1).ToList();
+                    var room = plan.RoomAt[k] >= 0 ? plan.Rooms[plan.RoomAt[k]] : null; var bridge = room == null && city?.Bridge != null && city.Bridge[k];
+                    var deck = country?.Deck != null && country.Deck[k]; var wet = !bridge && (plan.Water[k] > 0 || country?.Wet != null && country.Wet[k] || room == null && city?.Wet != null && city.Wet[k]);
+                    if (wet) { if (room == null && under.Any(s => s.Floor != "water")) wrong.Add($"{id}: a floor over the water at {x:0}, {z:0}"); continue; }
+                    if (plan.Void[k] || room == null && !deck && !bridge && (cell == null || plan.Ground[k] is null or "water")) continue;
+                    tiles++; var top = room != null ? CityKit.FloorTop(room) : deck ? PlaceFloor.Deck : bridge ? PlaceFloor.Bridge : 0f;
+                    if (under.Count != 1 || Math.Abs(under[0].Top - top) > 0.001f) wrong.Add($"{id}: {under.Count} floors at {x:0}, {z:0}{(under.Count > 0 ? $", the first {under[0].Top:0.00} m up" : "")}, where one lies {top:0.00} m up");
+                }
+                says.Add($"{id}: {sheets.Count} sheets, {tiles} tiles");
+                if (sheets.Count > 400) wrong.Add($"{id}: {sheets.Count} sheets");
+            }
+            TestContext.WriteLine(string.Join("\n", says));
+            Assert.That(wrong.Take(12), Is.Empty, $"{wrong.Count} in all");
+        }
+
         [Test]
         public void WhatStopsAShotIsWhatIsWalkedRoundAndHighAndWide()
         {

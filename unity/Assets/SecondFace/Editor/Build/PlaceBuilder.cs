@@ -193,7 +193,7 @@ namespace SecondFace.EditorTools
         /// <summary>The code a place is built by, hashed: a change to a rule builds every place again.</summary>
         private static string Rules()
         {
-            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceErrands", "PlaceCover", "PlaceRound", "GroundEdge", "PlaceSight", "PlaceDress.Pitches", "PlaceDress.Light", "SunMesh", "DressKit", "DressKit.Hearts", "DressKit.Pitches", "DressKit.Wrecks", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
+            var core = new[] { "PlacePlan", "PlaceKinds", "PlaceCells", "PlaceExits", "PlaceGates", "PlaceWorks", "PlaceYards", "CityKit", "RegionKit", "PlaceReach", "PlaceDress", "PlaceErrands", "PlaceCover", "PlaceFloor", "PlaceRound", "GroundEdge", "PlaceSight", "PlaceDress.Pitches", "PlaceDress.Light", "SunMesh", "DressKit", "DressKit.Hearts", "DressKit.Pitches", "DressKit.Wrecks", "DressKit.Props", "DressKit.Scenes", "DressKit.Things" };
             var files = Directory.GetFiles("Assets/SecondFace/Editor/Build", "PlaceBuilder*.cs").Concat(core.Select(c => $"Assets/SecondFace/Core/World/{c}.cs"));
             return Hash(files.Select(f => f.Replace('\\', '/')).OrderBy(f => f, StringComparer.Ordinal).Select(f => File.Exists(f) ? File.ReadAllText(f).Replace("\r", "") : f).ToArray());
         }
@@ -301,7 +301,7 @@ namespace SecondFace.EditorTools
             var plan = PlaceWorks.Plan(map);
             var prefix = cell != null ? cell.Map + "_" : "";
             var what = $"{(cell != null ? cell.Map + ": " : "")}{plan.Rooms.Count} buildings, {plan.Walls.Count} walls ({plan.Walls.Sum(w => w.Openings.Count)} openings), {plan.Fences.Count} fences, {plan.Items.Count} props, {plan.Lamps.Count} lights";
-            var dress = Dressing(parent, map, plan, info.Region, ruin, layout);
+            var dress = Dressing(parent, map, plan, info.Region, ruin, layout, cell);
             what += $", {dress.Things.Count} things about ({dress.Triangles / 1000} k triangles)";
             if (PlaceWorks.City(map.Id))
             {

@@ -50,6 +50,7 @@ namespace SecondFace.Tests
         private double _seconds;       // the player's
         private float _t0;
         private int _shots, _lost, _defeats, _untappable;
+        private readonly List<string> _sunk = new();
         private string _aim;
 
         private static float Now => Time.realtimeSinceStartup;
@@ -127,6 +128,18 @@ namespace SecondFace.Tests
             if (hud?.Bark is { Showing: { } bark } && _read.Add("bark:" + bark)) { Row("bark", "", bark); if (_read.Count(r => r.StartsWith("bark:", StringComparison.Ordinal)) < 4) yield return Shot("bark"); }
         }
 
+        /// <summary>Whoever stands by at a talk stands on the floor, not in it: a foot that finds its ground lower than the floor it is on draws the
+        /// hips down after it, 15 cm at most (everybody indoors, until 2026-12-27).</summary>
+        private void Feet(string tree)
+        {
+            foreach (var f in UnityEngine.Object.FindObjectsByType<SecondFace.Game.People.FootPlant>(FindObjectsSortMode.None))
+            {
+                if (Flat(f.transform.position, Walk.Walker.transform.position) > 5f) continue;
+                Row("feet", tree, FormattableString.Invariant($"{f.Sink * 100:0.0} cm"));
+                if (f.Sink < -0.1f) _sunk.Add($"{tree}: {f.Sink * 100:0} cm");
+            }
+        }
+
         /// <summary>A conversation read as a curious newcomer reads one: every page to its end, the first answer they have not given,
         /// a check only when they pass it, and the way out when there is nothing new.</summary>
         private IEnumerator Talk(DialoguePanel panel)
@@ -142,7 +155,7 @@ namespace SecondFace.Tests
                 var v = panel.View;
                 _seconds += v.Text.Length / Reading.PerSecond + v.Options.Sum(o => o.Text.Length) / Reading.PerSecond + 1.5;
                 words += v.Text.Split(' ').Length; pages++;
-                if (pages == 1 || panel.More) { if (pages == 1) yield return Wait(ConversationCamera.Blend + 0.2f); yield return Shot(pages == 1 ? "talk" : "talk_long"); }
+                if (pages == 1 || panel.More) { if (pages == 1) yield return Wait(ConversationCamera.Blend + 0.2f); yield return Shot(pages == 1 ? "talk" : "talk_long"); if (pages == 1) Feet(tree); }
                 if (v.Text == last) { if (++same == 3) Row("loop", tree, v.Text); } else same = 0;
                 last = v.Text;
                 var open = v.Options.Where(o => !o.Locked).ToList();
@@ -204,6 +217,10 @@ namespace SecondFace.Tests
             // someone the compass points at
             if (_boot.HudState?.Bearing != null && objective?.At?.Npc is { } npc && Walk.People?.Of(npc) is { } who && who.GetComponent<Interactable>() is { } p && Fresh(p)) return new Lead { It = p, Why = "the compass" };
             if (_boot.HudState?.Bearing != null && objective?.At is { Thing: { } thing } at && Walk.Thing(at.Map, thing) is { } t && Fresh(t)) return new Lead { It = t, Why = "the compass" };
+            // (several it may be: the nearest of those about, whom the needle is on)
+            if (_boot.HudState?.Bearing != null && objective?.At?.Among is { Length: > 0 } some
+                && some.Select(n => Walk.People?.Of(n)).Where(w => w != null).Select(w => w.GetComponent<Interactable>()).Where(i => i != null && Fresh(i))
+                    .OrderBy(i => Flat(i.transform.position, Walk.Walker.transform.position)).FirstOrDefault() is { } one) return new Lead { It = one, Why = "the compass" };
             // something or someone the objective names
             var named = Words(objective?.Text).ToHashSet();
             var best = things.Select(i => (i, n: Words(i.Title).Count(named.Contains))).Where(x => x.n > 0).OrderByDescending(x => x.n).FirstOrDefault();
@@ -325,6 +342,7 @@ namespace SecondFace.Tests
             Debug.Log("FirstHour: " + _rows[^2]);
             Assert.That(stuck, Is.False, "left with nothing to do (test-results/first_hour.csv)");
             Assert.That(_rows.Count(r => r.Contains(",loop,") || r.Contains(",no way on,")), Is.Zero, "conversations that go nowhere (test-results/first_hour.csv)");
+            Assert.That(_sunk, Is.Empty, "people who stand in the floor");
         }
     }
 }
