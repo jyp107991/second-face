@@ -1,0 +1,15 @@
+CLOTH PICK 5: CLOTH PICK 4'S FORM, NO NUMBER OF IT CHANGED, ON GARMENTS THAT HIDE WHAT THEY COVER (written 2026-12-27 01:46Z, before its people are built and before any number of cloth pick 4 is read)
+
+Cloth pick 4 (cloth4.txt) is out by its rule 4: the thinner cape lies nearer the shirt, and the shirt comes through it in three places on three of nine people.
+What is different here is not the form but what it is worn over (branch wip/under, which goes into batch 4 for its own reasons, V94):
+ HIDE   what a garment has a copy of all round is not drawn under it. Read offline on the garments as built, 79 people, two outfits, four sides, at rest: 6,776 cm2 of body cloth showed through garments that cover it.
+ EDGES  the jacket's hem goes down to the vest's own (6 cm below the waist, was 4), and the neck scarf's end lies 2 cm under the vest's neckline (it ended 1 cm above it). Same reading: 9,078 cm2 of shirt between jacket and trousers and
+        979 cm2 between scarf and vest, on all 79.
+ C0 and CAPE are cloth pick 4's, to the letter.
+READ AGAINST wip/under's own people (the same tree without C0 and CAPE), the everyday states, all 79 in the gate's own places (AtEase1, AtEase2 on both trees), each part once. The rules are cloth pick 4's:
+ 1. at least 80 in 100 of its everyday C1 cells close;
+ 2. no other measure of any everyday state opens for more than 2 people, and not more than 6 everyday cells open in all;
+ 3. nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle, in either idle);
+ 4. pictures from four sides, beside wip/under's, of everybody of the 79 who wears a cape in the gate and of cap_Police_Male_05n: the arms hang; no hole, tear or loose piece that wip/under's do not show; the cape still reads as one.
+It is run only if cloth pick 4's own record, when it ends, holds rules 1 to 3: a form that failed those has nothing to come back for.
+All four hold: it goes into batch 4, or the batch after if batch 4 is landing by then. One fails: this cape is out for good, on any garments.
