@@ -14,12 +14,16 @@ using UnityEditor;
 
 namespace SecondFace.Tests
 {
-    /// <summary>TEMP (docs/qa/picks/hems.txt rule 2; never to land): the five people named there in three outfits, their chests from four sides
+    /// <summary>TEMP (docs/qa/picks/hair1.txt rule 2; never to land): the five people named there in three outfits, their chests from four sides
     /// near by and their whole bodies from the game's camera.</summary>
     [Category("Heavy")]
     public class HemsSeenTests
     {
-        private static readonly string[] Five = { "Female_Adult_01", "Female_Adult_15", "Business_Male_07", "Construction_Male_03", "cap_Military_Male_03n" };
+        private static readonly string[][] Fives =
+        {
+            new[] { "Female_Adult_02", "Female_Adult_03", "Female_Adult_08", "Female_Adult_12", "Female_Adult_14" },
+            new[] { "Female_Adult_15", "Business_Female_02", "Sports_Female_02", "Male_Adult_09", "Medical_Female_02" },
+        };
         private static readonly (string Name, string[] Layers)[] Worn =
         {
             ("vest", new[] { "cargo", "boots", "gaiter", "vest", "straps", "belt" }),
@@ -42,7 +46,9 @@ namespace SecondFace.Tests
             RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.58f);
             var cam = new GameObject("cam") { tag = "MainCamera" }.AddComponent<Camera>(); cam.transform.SetParent(root.transform);
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.72f, 0.76f, 0.8f); cam.nearClipPlane = 0.1f; cam.farClipPlane = 60f;
-            var people = Five.Select(id => cat.People.FirstOrDefault(e => e != null && e.Id == id)).ToList();
+            for (var g = 0; g < Fives.Length; g++)
+            {
+            var people = Fives[g].Select(id => cat.People.FirstOrDefault(e => e != null && e.Id == id)).ToList();
             Assert.That(people.All(e => e != null && e.Prefab != null), Is.True, "the five are in the catalogue");
             foreach (var (worn, layers) in Worn)
             {
@@ -60,12 +66,13 @@ namespace SecondFace.Tests
                     for (var i = 0; i < 8; i++) yield return null;
                     // near by: from the belt to over the head, 640 points a metre
                     var near = Quaternion.Euler(20f, 0f, 0f); cam.fieldOfView = 6.2f; cam.transform.SetPositionAndRotation(new Vector3(0f, 1.32f, 0f) - near * Vector3.forward * 12f, near);
-                    yield return ScreenshotTests.Capture($"hems_{worn}_{side}_near", 2560, 832);
+                    yield return ScreenshotTests.Capture($"hair{g}_{worn}_{side}_near", 2560, 832);
                     var far = Quaternion.Euler(48f, 0f, 0f); cam.fieldOfView = 9f; cam.transform.SetPositionAndRotation(new Vector3(0f, 0.95f, 0f) - far * Vector3.forward * 12f, far);
-                    yield return ScreenshotTests.Capture($"hems_{worn}_{side}_game", 2560, 1140);
+                    yield return ScreenshotTests.Capture($"hair{g}_{worn}_{side}_game", 2560, 1140);
                 }
                 foreach (var go in made) Object.Destroy(go);
                 yield return null;
+            }
             }
             Object.Destroy(root);
 #else
