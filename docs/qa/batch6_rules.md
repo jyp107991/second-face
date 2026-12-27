@@ -1,0 +1,26 @@
+# Gate batch 6: what holds its own rules in both hands, on both feet
+
+Written 19:45Z 2026-12-27, before anything of this batch was measured whole. The tree is main (batch 5, 52be88a4) with the parts below. Batch 5's verdict (478 of 71,961) is the baseline throughout. No limit and no measure is changed in it.
+
+**What is in it** (each part's rules and readings: `docs/qa/picks/`)
+
+| Part | What it changes | Read on | What it should close |
+|---|---|---|---|
+| P (feet17) | the first step out of a throw is the one that widens a woman's stance | all 79 | F3w `after_throw`: 50 |
+| E (feet18) | a woman coming up out of a crouch keeps each standing foot where it points | 25 women | F4 `cover_up`: 39 of 44 |
+| F (lower6) | the long gun comes down in both hands with the shoulders; the elbow goes on from where it was | all 79 | C1 `lower` and the long gun's other states: 67 |
+| WM (way6, way7, lower6) | a free arm goes on from last frame's way round the body, its turn fading as the arm moves | all 79 | C1: 26 closed, 3 opened |
+| tools (tools1) | two builders' rig of tools is no part of their skin | ten people | 4 (one is A4's) |
+| hair (hair2) | no garment is cut from hair (V103) | seven women, twenty people read | nothing: it is a picture's fault |
+| L, S, U (feet23) | **only if feet pick 23 holds:** a woman's landed foot lies and stays on her way down; her own way up | 25 women | F3w `cover`: 3 |
+| no measure reads them | companions catch up, keep out of a talk and stretch now and then (V111, V128, V141); everybody with a name is the same person everywhere (V122); the clearance's twin test asks what must hold (V75) | their own tests | nothing |
+
+**It lands if**
+
+1. **The count falls as the parts said it would.** Their trials leave 299 with F and WM on the tree that held P and E; less the rig's 4 and `cover`'s 3 that is 292, and the falls go up and down by a few. At more than 310 something nobody named is at work: it is found first.
+2. **Everyday falls from 7 to 3** (Construction_Male_06's three and A4 close); no everyday cell opens.
+3. **The three waivers are paid**, or it does not land: A4 at 0, C1 `combat:throw_more` at 1 or less, F3w `combat:cover` at 0.
+4. The waiver policy as for any batch: every key that comes out worse is listed with its cause. The trials name the ones to look for: C1 `combat:strike2` and `throw_more` where a blow's contact is read on one frame in seven (V92, feet21.txt), C1 `dodge` and `strike` by WM's three.
+5. The tests of its own parts, the build and the rules' tests are green; what stays red is what is listed in `motion_waivers.json`.
+
+**What this batch must not be used for:** no part that is out by its own rules comes in with it, and no line above is changed after the verdict.
