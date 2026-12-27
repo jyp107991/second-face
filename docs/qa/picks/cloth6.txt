@@ -13,3 +13,8 @@ READ AGAINST wip/under's own people as they go into batch 4 (the same tree witho
  3. nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle, in either idle);
  4. pictures from four sides, beside wip/under's, of everybody of the 79 who wears a cape in the gate and of cap_Police_Male_05n: the arms hang; no hole, tear or loose piece that wip/under's do not show.
 All four hold: it goes into batch 4, or the batch after if batch 4 is landing by then. One fails: L is out, and no other number of it is tried.
+
+RULE 4, JUDGED 2026-12-27 04:26Z on the pictures of runs 52053736461 (wip/under) and 52053577071 (L), before any count of either tree was read: nine people from four sides, 36 pictures a tree. HOLDS.
+ Five people are the same in both to the pixel's grey level (none differs by more than 40 of 255). Four moved: Construction_Male_05, Female_Adult_15, Male_Adult_07 and cap_Police_Male_05n, all looked at whole and
+ their shoulders and armpits enlarged. The arms hang as before, the last man's a few millimetres further out. Nothing tears, no hole, no loose piece. The spot of red jacket in the armpit of Male_Adult_07's cape is in
+ wip/under's own pictures, about as large.
