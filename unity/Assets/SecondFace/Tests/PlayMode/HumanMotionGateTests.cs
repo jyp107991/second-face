@@ -889,20 +889,20 @@ namespace SecondFace.Tests
             v.Unit.Watch = null; yield return Wait(3f);
         }
 
-        // ---------------------------------------------------------------- TEMP feet pick 19 (docs/qa/picks/feet19.txt; never to land)
-        // the whole fight, the women, over lower pick 5 and the hands' calming: EM without and EML with a landed foot lying as it landed on the way down into a crouch; every frame of the ways into and out of cover written down
+        // ---------------------------------------------------------------- TEMP feet pick 22 (docs/qa/picks/feet22.txt; never to land)
+        // the whole fight, the women, over lower pick 6 and the hands' calming: EM without and EMLS with a landed foot lying as it landed, heading and place, on the way down into a crouch; every frame of the ways into and out of cover written down
         private static bool FightAlone; private static List<AnimatedUnitView> _throwViews;
-        private static void LiesArm(string arm) { LowerArm(arm.StartsWith("EM") ? "EM" : "A"); Fighter.PickLies = arm == "EML"; }
-        private static IEnumerator FeetNineteen(HumanMotionGateTests on, int part)
+        private static void LiesArm(string arm) { LowerArm(arm.StartsWith("EM") ? "EM" : "A"); Fighter.PickLies = Fighter.PickStays = arm == "EMLS"; }
+        private static IEnumerator FeetTwentyTwo(HumanMotionGateTests on, int part)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(Female).OrderBy(s => s).Skip((part - 1) * 9).Take(9).ToArray();
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv); float Yaw(Transform t, Transform f) { if (t == null) return 0f; var d = t.position - f.position; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
-            const string pick = "feet19"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            const string pick = "feet22"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,lx,lz,rx,rz,root_yaw,pelvis_yaw,hip_x,hip_z,how_l,stood_l,to_lx,to_lz,how_r,stood_r,to_rx,to_rz,head_l,head_r" };
-            foreach (var arm in new[] { "EM", "EML" })
+            foreach (var arm in new[] { "EM", "EMLS" })
             {
                 var measured = new int[1]; var failed = new List<string>(); LiesArm(arm); FightAlone = true;
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
@@ -928,19 +928,19 @@ namespace SecondFace.Tests
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { LiesArm("A"); FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
-                Debug.Log($"TEMP feet pick 19: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                Debug.Log($"TEMP feet pick 22: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 19: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 22: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator FeetNineteen1() => FeetNineteen(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator FeetNineteen2() => FeetNineteen(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator FeetNineteen3() => FeetNineteen(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentyTwo1() => FeetTwentyTwo(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentyTwo2() => FeetTwentyTwo(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentyTwo3() => FeetTwentyTwo(this, 3);
         [UnityTest, Timeout(3600000)]
-        public IEnumerator FeetNineteenSeen() => Fixed(Seen("feet19", new[] { "EM", "EML" }.Select(m => (m, (System.Action)(() => LiesArm(m)))).ToArray(),
-            new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol") }.Select(w =>
+        public IEnumerator FeetTwentyTwoSeen() => Fixed(Seen("feet22", new[] { "EM", "EMLS" }.Select(m => (m, (System.Action)(() => LiesArm(m)))).ToArray(),
+            new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol"), ("w_machete", "melee") }.Select(w =>
                 ("cover_" + w.Item2, who, w.Item1, 5.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => DownAndUp(v, 3f))))).ToArray()));
 
         // ---------------------------------------------------------------- TEMP way pick 3 (docs/qa/picks/way3.txt; never to land)

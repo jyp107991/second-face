@@ -2077,6 +2077,8 @@ namespace SecondFace.Game.Fighting
                 var drift = Flat(a) - f.Pin;
                 var far = drift.magnitude;
                 var reach = StepReach * k;
+                // (feet pick 22) a foot that lies as it landed has not fallen behind because the take turned its ankle about the heel: it stays, and is set down again only past a step's reach
+                var stays = PickStays && Lies(f);
                 // (J) a foot that has just come down bears the weight before it goes up again
                 var fresh = f.Stood < StandLeast && !leave && !past;
                 // (K1 b (1)) never both feet off the ground: a foot past its reach while the other steps hurries that step down, and steps
@@ -2103,10 +2105,10 @@ namespace SecondFace.Game.Fighting
                 // it go when its record lifts it. A step begun then was in flight when the record lifted the foot (a stepping foot is not let
                 // go), held it through the take's own move and let it go at the step's end, 7-10 cm behind the take's foot: a crouch's kneel
                 // drew the foot back at 125-194 cm/s on the release's ease (crouch:rifle F4, the men)
-                else if (!loaded && (far > Replant * k || leave) && !fresh && !o.Stepping && !otherLifted && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b); item 4)
+                else if (!loaded && (far > (stays ? reach : Replant * k) || leave) && !fresh && !o.Stepping && !otherLifted && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (P1b (b); item 4)
                 else if (loaded && far > reach && !fresh && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f, haveTo ? to : Flat(a), ballOff, haveTo);   // (item 4)
                 // the clip's own planted foot creeping or swaying: followed, never faster than a planted foot is allowed (F4)
-                else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; f.BallAt += c; }
+                else if (!stays) { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; f.BallAt += c; }
             }
             f.LiftH = f.LiftB = 0f; var air = -1f;
             if (f.Carry)
@@ -2245,6 +2247,9 @@ namespace SecondFace.Game.Fighting
         /// feet 22 degrees on the heel just after the game has set them down; the game holds a foot by its ball, turned it there on the floor, and the heels came in by 4 cm. A body that has turned on the
         /// spot since takes its feet along as before. TEMP switch.</summary>
         public static bool PickLies;
+        /// <summary>(feet pick 22, 2026-12-27: docs/qa/picks/feet22.txt) That foot keeps its place too: neither set down again nor crept after the take's ankle until it is a step's reach
+        /// (<see cref="StepReach"/>) behind. TEMP switch, with <see cref="PickLies"/>.</summary>
+        public static bool PickStays;
         private bool Lies(in Foot f) => PickLies && Female && Current is ("cover_down" or "cover_hold" or "cover_hold_long") && Mathf.Abs(Mathf.DeltaAngle(f.HeadRoot, transform.eulerAngles.y)) < 1f;
 
         /// <summary>(J) Every step and carry turns its foot in the air, by its travel, from the heading it stood at (<see cref="Heading"/>), and lands it there.</summary>

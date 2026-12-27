@@ -1,0 +1,21 @@
+FEET PICK 22: ON HER WAY DOWN INTO A CROUCH A WOMAN'S LANDED FOOT LIES AS IT LANDED AND STAYS WHERE IT LANDED. Written 19:04Z 2026-12-27, before any run of it.
+
+What it is for: F3w combat:cover, 3 cells of two women, waived since batch 5 and due with the next verdict, without which batch 6 does not land. L alone (feet pick 19) closes them and leaves the extra step; the cause of that step is now known.
+The cause (feet pick 21's record, every frame): Fighter.Place measures how far a held foot has fallen behind at its ankle. Her take turns each foot some 24 degrees on its heel just after it has landed. The foot that keeps its heading stands where it stood, but the take's ankle has gone more
+than 2.5 cm (Replant) on, and the left foot goes up once more, 3.2 cm, 0.65 to 0.77 s after both had landed, on 50 of 100 ways down.
+
+LS   L (feet pick 19, word for word), and that foot keeps its place as well as its heading: while it lies so it is neither set down again nor crept after the take's ankle until it is a step's reach behind (StepReach, 7 cm at a 0.935 m hip height). When it no longer lies (the way up begins, or
+     her body has turned on the spot by a degree) every rule is as before. Women alone, as L. (Fighter.PickStays with PickLies.)
+EM   lower pick 6's tree: the settled parts of batch 6 with the lowering's F and the hands' calming WM. EMLS the same with LS. Both in one launch.
+Read: the 25 women, the whole fight, every weapon (FeetTwentyTwo1 to 3); pictures (FeetTwentyTwoSeen: three women, bare hands, pistol and blade).
+
+RULES, EMLS against EM:
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no more than half a centimetre narrower there than in EM (2nd percentile, each weapon). (Pick 19's.)
+ 2. The extra step on the way down: at least 3 in 4 are gone, and no more than a quarter as many are there as in EM. (Pick 19's, as its reader has it.)
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people. (Pick 19's.)
+ 4. Every other measure: at most 3 cells open, the falls (rise:unarmed) left out. (Pick 19's.)
+ 5. On the way up at most 5 of the 250 feet (25 women, five weapons) go up more often than in EM. (Known beforehand from pick 19's parts, tried with this reader: with L alone it was 1, the one foot that goes up once in EM and twice, as the other 249, with L.)
+ 6. The pictures, judged before any count is read: on the way down and in three seconds of the crouch each foot steps at most once, no foot turns on the floor or stands twisted against its shin, none lies away from its leg; on the way up nothing is seen that EM does not do at the same moment.
+What differs from pick 19, said openly: its line on the pictures was "each foot steps at most once EACH WAY". L failed it on the way up, where L does nothing: today's way up lifts each foot twice on 124 of its 125 ways (one foot once), in EM as in EML (the hang half-way, V89, open, S2). That
+line is not bent for L, which stays out. LS is a new form and is measured for what it does: the way down whole, and on the way up that it makes nothing worse, by count and not by eye. The cure of the way up (U) waits for the club's blow (feet21.txt) and V89 stays open until it is in.
+All six: LS goes into batch 6. One fails: LS is out in this form. No limit is changed. Read once; a part again only if it did not finish. Reader: read_feet22.py.
