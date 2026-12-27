@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using SecondFace.Core.Content;
 using SecondFace.Core.Npc;
 
 namespace SecondFace.Tests
@@ -23,6 +24,34 @@ namespace SecondFace.Tests
             Assert.That(Ageing.Grey(60), Is.InRange(0.05, 0.25)); Assert.That(Ageing.Grey(65), Is.InRange(0.3, 0.55));
             Assert.That(Ageing.Grey(70), Is.InRange(0.6, 0.9)); Assert.That(Ageing.Grey(75), Is.InRange(0.95, 1)); Assert.That(Ageing.Grey(90), Is.EqualTo(1));
             for (var a = 56; a < 90; a++) Assert.That(Ageing.Grey(a), Is.GreaterThanOrEqualTo(Ageing.Grey(a - 1)));
+        }
+
+        /// <summary>Whoever of the cast is written with grey hair at 55 or over has it, by half at the least, and nobody is grey before that whatever
+        /// is written; nobody has less grey than their age gives.</summary>
+        [Test]
+        public void WhoeverIsWrittenGreyIsGreyFrom55()
+        {
+            ContentFixture.Db();
+            var (grey, young) = (0, 0);
+            foreach (var d in Registry.Npcs.Values.Where(d => d.Look?.Age is not null))
+            {
+                var (age, white) = (d.Look.Age.Value, Ageing.White(d.Look));
+                var colour = d.Look.Over?["hair"]?["color"];
+                var written = colour is { Type: Newtonsoft.Json.Linq.JTokenType.Integer } && Bodies.IsGrey((int)colour);
+                if (age < Bodies.GreyFrom) { Assert.That(white, Is.EqualTo(0), d.Id); if (written) young++; continue; }
+                Assert.That(white, Is.GreaterThanOrEqualTo(Ageing.Grey(age)).And.LessThanOrEqualTo(1), d.Id);
+                if (!written) { Assert.That(white, Is.EqualTo(Ageing.Grey(age)), d.Id); continue; }
+                grey++;
+                Assert.That(white, Is.GreaterThan(0.45), d.Id);
+            }
+            Assert.That(grey, Is.GreaterThan(50)); Assert.That(young, Is.GreaterThan(0));   // (both kinds are there to be told apart)
+            for (var from = 20; from <= 60; from += 10)
+                foreach (var white in new[] { 0.0, 0.3, 0.7, 1.0 })
+                {
+                    var more = Ageing.Whitened(from, white);
+                    Assert.That(more, Is.InRange(0f, 1f));
+                    if (white >= Ageing.Grey(from)) Assert.That(Ageing.Grey(from) + (1 - Ageing.Grey(from)) * more, Is.EqualTo(white).Within(1e-5), "what the photograph has and what is given make the share asked for");
+                }
         }
 
         [Test]

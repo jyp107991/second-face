@@ -10,7 +10,7 @@ namespace SecondFace.Game.Play
     /// Everyone looks as old as they are (CLAUDE.md §2, pass 8). The people are the library's, and the library is young: one woman of
     /// it is past forty and nobody past sixty, so of the 56 named women of fifty and more 49 wore a face under forty
     /// (2026-12-23). Whoever is older than the face that stands for them wears it with the years between on it, as the player does in
-    /// the pictures of later (<see cref="AgedFace"/>: their own photograph, lined, the hair grey from fifty-five by their age).
+    /// the pictures of later (<see cref="AgedFace"/>: their own photograph, lined, the hair grey from fifty-five by their age, or as grey as they are written).
     /// Whoever is written with a scar wears it the same way (43 named people were, and none of it was to be seen).
     /// Only those within <see cref="Near"/> m, one more at a time, and in small textures, for a head seen from the game's camera is some
     /// fifty pixels high: under a megabyte a person. Their picture on a page and a camera brought close get finer ones.
@@ -54,14 +54,15 @@ namespace SecondFace.Game.Play
             if (Machines.Is(p.Def?.Id)) { MachineShell.Put(p.gameObject, p.Def.Id); return; }   // (at any distance: nobody watches a man become a machine)
             var years = Ageing.YearsOn(p.Def?.Look?.Age, face);
             var scar = Bodies.ScarOf(p.Def?.Look?.Over);
-            if (years == 0 && scar == null) return;
+            var white = (float)Ageing.White(p.Def?.Look);
+            if (years == 0 && scar == null && white <= 0f) return;
             var to = p.transform.position - from; to.y = 0f;
             var far = to.magnitude;
             if (!p.TryGetComponent<AgedFace>(out var aged))
             {
                 if (far > Near || room <= 0) return;
                 room--;
-                Put(p.gameObject, face, years, scar, Far);
+                Put(p.gameObject, face, years, scar, white, Far);
                 return;
             }
             if (far > Away) { Destroy(aged); return; }
@@ -89,25 +90,25 @@ namespace SecondFace.Game.Play
             if (Machines.Is(p.Def?.Id)) { MachineShell.Put(body, p.Def.Id); return; }
             var face = _here.FaceOf(p);
             var years = Ageing.YearsOn(p.Def?.Look?.Age, face);
-            if (!body.TryGetComponent<AgedFace>(out var aged)) aged = Put(body, face, years, Bodies.ScarOf(p.Def?.Look?.Over), Close);
+            if (!body.TryGetComponent<AgedFace>(out var aged)) aged = Put(body, face, years, Bodies.ScarOf(p.Def?.Look?.Over), (float)Ageing.White(p.Def?.Look), Close);
             if (aged == null) return;
             aged.Redraw(Close);
             _here._pictured[aged] = Time.frameCount + 10;
         }
 
-        /// <summary>Puts a person's years and their scar on the body that stands for them (null when they are no older than its face and have none).</summary>
+        /// <summary>Puts a person's years and their scar on the body that stands for them (null when they are no older than its face, have none and are not grey).</summary>
         public static AgedFace Put(GameObject body, NpcDef who, RbPerson face, int smaller)
         {
             if (Machines.Is(who?.Id)) { MachineShell.Put(body, who.Id); return null; }
-            return Put(body, face, Ageing.YearsOn(who?.Look?.Age, face), Bodies.ScarOf(who?.Look?.Over), smaller);
+            return Put(body, face, Ageing.YearsOn(who?.Look?.Age, face), Bodies.ScarOf(who?.Look?.Over), (float)Ageing.White(who?.Look), smaller);
         }
 
-        private static AgedFace Put(GameObject body, RbPerson face, int years, string scar, int smaller)
+        private static AgedFace Put(GameObject body, RbPerson face, int years, string scar, float white, int smaller)
         {
-            if (face == null || years == 0 && scar == null) return null;
+            if (face == null || years == 0 && scar == null && white <= 0f) return null;
             // (the shape goes with the years where the head has the sculptor's shapes)
             if (years > 0 && face.Face && body.GetComponentInChildren<People.FaceSculpt>() == null) body.AddComponent<People.FaceSculpt>();
-            return AgedFace.Put(body, new PlayerLook { Rb = face.Id, Body = face.Male ? "m" : "f", Scar = scar }, years, smaller);
+            return AgedFace.Put(body, new PlayerLook { Rb = face.Id, Body = face.Male ? "m" : "f", Scar = scar }, years, smaller, white);
         }
     }
 }

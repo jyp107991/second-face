@@ -22,9 +22,24 @@ namespace SecondFace.Core.Npc
         /// <summary>The share of the hair, the brows and the beard that is white at an age: 0 before 55, 1 from 77.</summary>
         public static double Grey(double age) => Bodies.GreyRamp(age, GreyYears);
 
+        /// <summary>The share of a named person's hair that is white: by their age, and at least as much as the grey they are written with
+        /// (<see cref="Bodies.GreyOf"/>), never before <see cref="Bodies.GreyFrom"/>. By age alone the "grey-braided" woman of sixty-one was
+        /// red-brown, and with her most of the 70 people of 55 and over who are written grey (played 2026-12-27).</summary>
+        public static double White(LookDef look)
+        {
+            if (look?.Age is not { } age || age < Bodies.GreyFrom) return 0;
+            var grey = Grey(age);
+            if (look.Over?["hair"] is Newtonsoft.Json.Linq.JObject hair && hair["color"] is { Type: Newtonsoft.Json.Linq.JTokenType.Integer } written && Bodies.IsGrey((int)written))
+                grey = Math.Max(grey, Bodies.GreyOf((int)written));
+            return grey;
+        }
+
         /// <summary>The share of what is still coloured at one age that is white at a later one (a face photographed at 60 has its
         /// grey already in the photograph).</summary>
         public static double Greyed(double from, double to) => to <= from ? 0 : (Grey(to) - Grey(from)) / Math.Max(1e-3, 1 - Grey(from));
+
+        /// <summary>The same for a share of white that is given: what is still coloured in the photograph of a face of this age that has to go white.</summary>
+        public static float Whitened(double from, double white) => (float)Math.Clamp((white - Grey(from)) / Math.Max(1e-3, 1 - Grey(from)), 0, 1);
 
         /// <summary>The years by which a people's skin lines later than a north European's, with whom the maps were made. Women
         /// asked in four countries reported marked lines at 40-59 (white), 50-69 (Asian) and 60-79 (Black) (Alexis et al. 2019,
