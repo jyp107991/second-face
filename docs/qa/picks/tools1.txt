@@ -1,0 +1,17 @@
+TOOLS PICK 1 (V104; A4, Construction_Male_03): two builders' rig of tools is left out of their mesh. Written 10:43Z 2026-12-27, before any build or run of it.
+
+What it is for: the waiver on A4 in idle1 (Construction_Male_03, 6.25 cm where 6.0 may be), due with batch 6's verdict. A thinner belt (belt1.txt) did not mend it: 6.17.
+What is there: Construction_Male_03 and 06 carry a rig of tools on their hips as a part of their own mesh (1,646 points, from 0.61 to 1.02 m up, up to 24 cm out on the right and 12 in front). The garments' builder takes everything but hair and
+eyes for the body, so the trousers, the belt and the jacket are cut over the rig as well (belt 839 points where their mates have 322 to 424). The gate's own lines for the worst moment: his right forearm rests on the belt over the rig (1.1 cm off
+it), and the thigh's point his hand is measured against, 6152, is one of the rig's.
+The body goes on under the rig: no open edge within 3 cm of it on either man.
+
+T   The import leaves the rig out (BodySlim.Off, LeaveOut; named in the two men's own slim files): no triangles, its points drawn together inside the trunk, every point's number kept. Their garments, skin points and drawn body are built again
+    from what is left. Nobody else's import, garments or skin changes. The three medics with a stethoscope are not touched (V104 stays open for them).
+
+RULES, against batch 5's verdict (run 52075540887):
+ 1. The build changes these two people's files and nobody else's, and LayersHideTests passes with its limits as they are.
+ 2. The whole gate on the third ten (EveryPersonPart3, both men are in it): A4 of Construction_Male_03 passes in idle1.
+ 3. In that ten no A1, A4, G1 or G2 cell opens, and no more than 3 cells of any kind.
+ 4. Pictures of the two men beside a mate without a rig, three outfits, four sides, near by and from the game's camera, as today and with T: no hole in body or clothes, nothing of the rig left, the clothes lie on their hips as on the mate's.
+ All hold: T goes into batch 6. One fails: it is out in this form. No limit and no thickness is changed for it.
