@@ -379,10 +379,27 @@ namespace SecondFace.Tests
         {
             public StoryPlayTests Of;
             private Walker _who; private Vector3 _was; private int _rebases, _builds, _said;
+            /// <summary>The last frames before a fall: when the ground was made anew or the world moved, and how high the player stood.</summary>
+            private readonly Queue<string> _trail = new();
+            private readonly Dictionary<Townsperson, Vector3> _them = new();
             private void LateUpdate()
             {
                 var walk = Of?.Walk; var who = walk != null ? walk.Walker : null; if (who == null) { _who = null; return; }
                 var at = who.transform.position; var builds = walk.Nav != null ? walk.Nav.Builds : -1;
+                _trail.Enqueue($"{Time.frameCount}: {Time.unscaledDeltaTime:0.00} s, {builds} builds{(walk.Nav != null && !walk.Nav.Settled ? " and one on" : "")}, {WorldOrigin.Rebases} moves{(WorldOrigin.Pending ? " and one on" : "")}, {at.y:0.0} m, next {(who.Agent != null && who.Agent.enabled ? who.Agent.nextPosition.y : 0f):0.0}, last {(_who != null ? _was.y : 0f):0.0}");
+                while (_trail.Count > 8) _trail.Dequeue();
+                // (and whoever stands about: they fell with the player, 2026-12-27)
+                if (walk.People != null && _said < 40)
+                {
+                    foreach (var p in walk.People.StandingPeople)
+                    {
+                        if (p == null) continue;
+                        var now = p.transform.position;
+                        if (_them.TryGetValue(p, out var then) && WorldOrigin.Rebases == _rebases && Mathf.Abs(now.y - then.y) > 2f && Flat(now, then) < 1.5f && _said++ < 40)
+                            Of.Row(true, "level", $"{Here.Map(walk.Game)}, {p.Id}, frame {Time.frameCount}", $"{then.y:0.0} m up", $"{now.y:0.0} m, {Flat(now, then):0.0} m off; {string.Join(" | ", _trail)}");
+                        _them[p] = now;
+                    }
+                }
                 if (who == _who && WorldOrigin.Rebases == _rebases && Mathf.Abs(at.y - _was.y) > 2f && _said < 40)
                 {
                     _said++;
@@ -390,7 +407,7 @@ namespace SecondFace.Tests
                     var mesh = NavMesh.SamplePosition(_was, out var there, 1f, NavMesh.AllAreas) ? $"{Mathf.Abs(there.position.y - _was.y):0.00} m" : "none within 1 m";
                     var stand = ag == null ? "none" : !ag.enabled ? "off" : !ag.isOnNavMesh ? "off the mesh" : ag.hasPath ? "on a way" : "standing";
                     Of.Row(fell, "level", $"{Here.Map(walk.Game)}, frame {Time.frameCount} of {Time.unscaledDeltaTime:0.00} s", $"{WorldOrigin.ToWorld(_was).y:0.0} m up",
-                        $"{WorldOrigin.ToWorld(at).y:0.0} m, {Flat(at, _was):0.0} m off; the mesh built {builds} times ({builds - _builds} since the frame before), {mesh} at the old height; the agent {stand}, the walker {(who.enabled ? "on" : "off")}, {talk}");
+                        $"{WorldOrigin.ToWorld(at).y:0.0} m, {Flat(at, _was):0.0} m off; the mesh built {builds} times ({builds - _builds} since the frame before), {mesh} at the old height; the agent {stand}, the walker {(who.enabled ? "on" : "off")}, {talk}; {string.Join(" | ", _trail)}");
                 }
                 _who = who; _was = at; _rebases = WorldOrigin.Rebases; _builds = builds;
             }
