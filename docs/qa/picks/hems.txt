@@ -36,6 +36,6 @@ RULES 3 AND 4, READ 09:11Z 2026-12-27 on the second and seventh tens (runs 52081
  up (2.2, one frame). None of G1, G2, A4.
  Rule 4 FAILS: four A1 cells open. Its first half was never read: Construction_Male_03 is in the third ten, not in one of these two. The rule said he was; that was wrong.
  So the hems and the belt are OUT in this form, and neither goes into batch 6.
- The cause is not known. It is not more cloth in the arm's way: the vest has less round the shoulder than before (3 to 34 points gone there) and gains only at the breastbone (4 to 83 points). An arm's angle moved by more than half a degree in 63 of 686
+ The cause is not known. It is not more cloth in the arm's way: the vest has less round the shoulder than before (0 to 34 points gone there on the ten bodies read) and gains only at the breastbone (4 to 83 points) and two points of one sleeve. An arm's angle moved by more than half a degree in 63 of 686
  states with an arm read in them, by up to 12. The gate keeps its frame by frame trace for the first person of a ten only, so nothing here shows by what way.
  What follows: the belt alone on main's garments (docs/qa/picks/belt1.txt, wip/belt); the hems only after the arms' way is calmed (way pick 5), registered afresh with a trace of the arms that move; the shirt's collar with them.
