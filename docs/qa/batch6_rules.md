@@ -11,6 +11,7 @@ Written 19:45Z 2026-12-27, before anything of this batch was measured whole. The
 | F (lower6) | the long gun comes down in both hands with the shoulders; the elbow goes on from where it was | all 79 | C1 `lower` and the long gun's other states: 67 |
 | WM (way6, way7, lower6) | a free arm goes on from last frame's way round the body, its turn fading as the arm moves | all 79 | C1: 26 closed, 3 opened |
 | L53 (takeup4) | a long gun is taken up in both hands while its thrower comes back onto their feet, and hangs in no hip on the way (V114); put in at 20:50Z, before anything was measured whole | all 79 | nothing: no measure reads a hand's speed or the weapon against the body |
+| H (seat4), as its plain half NM | the arms' clearance stays on, on a chair and on a stool (V127): hands and forearms are kept out of the body there too. H's other half, letting a hanging hand down onto a thigh, never had anything to do (all 158 rows the same with and without it) and is left out. Put in at 20:53Z, before anything was measured whole | all 79 | nothing: the gate seats nobody |
 | tools (tools1) | two builders' rig of tools is no part of their skin | ten people | 4 (one is A4's) |
 | hair (hair2) | no garment is cut from hair (V103) | seven women, twenty people read | nothing: it is a picture's fault |
 | L, Z, U (feet24) | **only if feet pick 24 holds** (feet pick 23's S is out): a woman's feet land where she will stand once she is down, and lie as they landed; her own way up | 25 women | F3w `cover`: 3 |

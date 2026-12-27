@@ -174,7 +174,7 @@ namespace SecondFace.Game.Play
             _steering = false;
             if (!Seated) _standAt = transform.position;
             Seated = true;
-            Planting(false);
+            Planting(false, state != "sit_ground");
             Agent.updatePosition = false;
             Agent.updateRotation = false;
             Animator.CrossFadeInFixedTime(state, SitTime * 0.8f, 0);
@@ -193,18 +193,20 @@ namespace SecondFace.Game.Play
             if (Agent.isOnNavMesh) Agent.Warp(_standAt);
             Agent.updatePosition = true;
             Agent.updateRotation = true;
-            Planting(true);
+            Planting(true, true);
         }
 
         /// <summary>Foot planting on or off: a seated body rests its feet where the capture put them (the humanoid IK is
-        /// full-body: feet held to the floor in a sit pull the hips up off the seat).</summary>
-        private void Planting(bool on)
+        /// full-body: feet held to the floor in a sit pull the hips up off the seat). The arms' clearance stays on, on a chair and
+        /// on a stool (V127, seat pick 4: docs/qa/picks/seat4.txt): with it off a hand or a forearm lay 1.2-3.9 cm in the body on
+        /// 23 of 79 people, with it on nobody's, and no wrist goes further than 1 cm along the lap. On the ground it is off: there
+        /// it cures as much, but takes wrists up to 9.5 cm away from the shins they rest on.</summary>
+        private void Planting(bool on, bool arms)
         {
             var plant = Animator != null ? Animator.GetComponent<SecondFace.Game.People.FootPlant>() : null;
             if (plant != null) plant.enabled = on;
-            // seated, the hands rest on the lap: the torso's clearance would push them off it
             var clear = Animator != null ? Animator.GetComponent<SecondFace.Game.People.ArmClearance>() : null;
-            if (clear != null) clear.enabled = on;
+            if (clear != null) clear.enabled = arms;
         }
 
         private void Move(Vector3 to, Quaternion facing)
