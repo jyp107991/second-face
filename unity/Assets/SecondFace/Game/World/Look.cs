@@ -45,7 +45,7 @@ namespace SecondFace.Game.World
         /// <summary>How far a step of brightness bends the middle tones (one is raised to the power 1 / (1 + this a step)): what shows at 30 of 255 comes out
         /// near 50 with one and near 70 with two, reckoned through the look's own tone curve; white stays white.</summary>
         public const float BrightStep = 0.18f;
-        /// <summary>The step darker is less than half of one brighter: a whole one took a night's ground (13 of 255) down to nothing while the look's table held the light in 255 steps (2026-12-27; to be read again now that it has room for the dark, docs/qa/v1.md V134, V147).</summary>
+        /// <summary>The step darker is less than half of one brighter: the dark has little room below it. As it is, a night's ground comes to 7 of 255 where it is 11 as made (2026-12-27, docs/qa/v1.md V134).</summary>
         public const float DarkStep = 0.08f;
         private static Volume _bright;
 
