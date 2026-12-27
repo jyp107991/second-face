@@ -30,12 +30,13 @@ The whole cast is measured in eight parts side by side (`land=cast`, a little ov
 
 **Next, batch 6 (`wip/batch6`), out of what holds its own rules** (each part's text in `docs/qa/picks/` on that branch):
 - in it: the first step out of a throw widens the stance (`feet17.txt`: 50 cells); a woman coming up out of cover keeps each standing foot where it points (`feet18.txt`: 39 cells); no garment
-  is cut from hair (V103, `hair2.txt`);
-- on trial: two builders' rig of tools out of their mesh (`tools1.txt` on `wip/tools`; pays A4's row);
+  is cut from hair (V103, `hair2.txt`); two builders' rig of tools is out of their mesh (`tools1.txt`: 4 cells, pays A4's row). Its clothes are to be built together once
+  (`wip/pick-skins6`, a branch for the build alone, never to land), checked garment by garment and taken in;
 - the long gun's lowering (V97, 69 cells): the form that takes the gun down in both hands with the shoulders (`lower3.txt`) mends the jumps, the dip and the off hand but closed 21 of 67 contacts where
-  34 had to: out in that form. A record of all 79 people is being taken (`lowrec1.txt` on `wip/low-record`) and the next form is drawn from it. Over it stand the hands that keep their way
-  (`way5.txt`; pays C1 combat:throw_more) and the foot that turns in the air to where the recording will have it (`swivel2.txt`; pays F3w combat:cover).
-**Then** the long gun's ready turned onto its aim (158 cells), over the lowering that holds.
+  34 had to: out in that form. The record of all 79 people (`lowrec1.txt`) shows why: the recording's elbow drops from the first tenths of a second on, while our gun stays in the shoulder until 0.7 s. The next
+  form (`lower4.txt` on `wip/pick-lower4`) is being measured on everybody, with the hands that keep their way over it (`way6.txt`; pays C1 combat:throw_more) and the foot that turns in the air to where the
+  recording will have it (`swivel3.txt`; pays F3w combat:cover).
+**Then** the long gun's ready turned onto its aim (158 cells; `rifle19.txt`, sent along, read only if the lowering holds), then the two-handed club (93 cells: a record of everybody is being taken, `clubrec2.txt`).
 Out by their own rules: the held club of the men's cut (H), the lowering left early (L), the lowering held on the target (R), the wide first step out of a throw (feet pick 13), elbows of a held
 weapon (elbow pick 2), women leaving cover (feet pick 16), the garments' thinner belt and ragged edges (hems, belt pick 1), the long gun's ready in its first form (rifle pick 16), getting up with the arms told of the ground
 (get-up pick 6, by one fall of 160) and with the stance left alone while a leg lies (get-up pick 7).
@@ -68,7 +69,7 @@ merged in. It is merged into `main` when its Unity tests pass on GitHub. In it:
   key, a store bundle on demand, the old bodies left out of the app (`RetiredBodies`).
 
 **The story plays through in Unity** (`StoryPlayTests`, two plans in ten stretches): each has been played, what differed is mended; all ten are to pass on one commit
-(being run on `wip/next4`, 2026-12-27).
+(being run on `wip/next4`, 2026-12-27: the fourth passes with no difference; the first found somebody who never came to talk because another talk was open, V110, mended).
 
 **Quality** is kept in `docs/qa/v1.md`: each thing found, how bad, and where its mend stands. The code review of every changed file is done (12-27) and worked in.
 
