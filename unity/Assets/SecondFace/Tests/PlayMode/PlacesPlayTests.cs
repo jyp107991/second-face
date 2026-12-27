@@ -542,7 +542,7 @@ namespace SecondFace.Tests
                 {
                     if (h.Area.width < 4f || h.Area.height < 4f) continue;
                     var over = place.transform.position + new Vector3(h.Area.center.x, 0f, h.Area.center.y);
-                    if (Physics.RaycastAll(over + Vector3.up * 3f, Vector3.down, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore).Any(q => q.collider is TerrainCollider)) { shut++; one = h.Area.center; }
+                    if (Physics.RaycastAll(over + Vector3.up * 3f, Vector3.down, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore).Any(q => q.collider.TryGetComponent<Terrain>(out _))) { shut++; one = h.Area.center; }
                 }
                 if (shut > 0) wrong.Add($"{id}: the ground lies whole over {shut} of its waters and ways down, one at {one.x:0}, {one.y:0}");
                 var maps = new List<(string Map, Vector3 At)> { (info.Map, Vector3.zero) }; maps.AddRange(PlaceCells.Of(id).Select(c => (c.Map, new Vector3(c.X, c.Y, c.Z))));
