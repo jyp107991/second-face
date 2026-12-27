@@ -124,8 +124,7 @@ namespace SecondFace.Tests
                             words[who] = m.Groups[1].Value.ToLowerInvariant() == "she" ? (n.She + 1, n.He) : (n.She, n.He + 1);
                         }
                 }
-            var machines = new HashSet<string> { "npc_md_nine", "npc_ar_01", "npc_nw_04" };
-            var wrong = words.Where(w => !machines.Contains(w.Key)).Where(w =>
+            var wrong = words.Where(w => !Machines.Is(w.Key)).Where(w =>
             {
                 var male = Routine.Male(Registry.Npcs[w.Key].Look); var (with, against) = male ? (w.Value.He, w.Value.She) : (w.Value.She, w.Value.He);
                 return against >= 2 && with * 3 <= against;
@@ -151,6 +150,7 @@ namespace SecondFace.Tests
                     if ((d.Look?.Age ?? 35.0) < 16) continue;
                     if (!RbCastData.Face.TryGetValue(id, out var face) || RbPeople.Of(face) is not { } body || body.Male != Routine.Male(d.Look)) { none.Add(id); continue; }
                     Assert.That(RbPeople.Named(d, Routine.Male(d.Look)).Id, Is.EqualTo(face), id);
+                    if (Machines.Is(id)) continue;   // (no face of theirs is seen)
                     if (by.TryGetValue(face, out var other)) Assert.Fail($"{id} and {other} of {map.Id} are both {face}");
                     by[face] = id;
                     // (nor two bodies with one face: the library's 79 have 53)
@@ -162,6 +162,19 @@ namespace SecondFace.Tests
             foreach (var e in Registry.RoadEncounters.Values.Where(e => e.Npcs != null))
                 none.AddRange(e.Npcs.Select(n => n.Def).Where(n => n != null && Registry.Npcs.TryGetValue(n, out var d) && (d.Look?.Age ?? 35.0) >= 16 && !RbCastData.Face.ContainsKey(n)));
             Assert.That(none, Is.Empty, "no face in the table for them (run tools/unity/people/cast_faces.py)");
+        }
+
+        /// <summary>The machines of the cast stand in the one body their plating is made for, whatever the content says of their build (V125).</summary>
+        [Test]
+        public void EveryMachineStandsInTheBodyItsPlatingIsMadeFor()
+        {
+            Assert.That(RbPeople.Of(Machines.Body), Is.Not.Null);
+            foreach (var (id, make) in Machines.All)
+            {
+                Assert.That(Registry.Npcs.TryGetValue(id, out var d), Is.True, id);
+                Assert.That(RbPeople.Named(d, Routine.Male(d.Look))?.Id, Is.EqualTo(Machines.Body), id);
+                Assert.That(make.Wear, Is.InRange(0.0, 1.0), id); Assert.That(make.Grime, Is.InRange(0.0, 1.0), id);
+            }
         }
 
         /// <summary>Somebody of the crowd carries a name of the people they look to be of, one nobody of the story has and nobody beside them.</summary>

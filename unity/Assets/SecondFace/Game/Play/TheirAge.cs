@@ -14,6 +14,7 @@ namespace SecondFace.Game.Play
     /// Whoever is written with a scar wears it the same way (43 named people were, and none of it was to be seen).
     /// Only those within <see cref="Near"/> m, one more at a time, and in small textures, for a head seen from the game's camera is some
     /// fifty pixels high: under a megabyte a person. Their picture on a page and a camera brought close get finer ones.
+    /// The few who are machines (<see cref="Machines"/>) have no years: here they are given their plating (<see cref="MachineShell"/>).
     /// </summary>
     public sealed class TheirAge : MonoBehaviour
     {
@@ -50,6 +51,7 @@ namespace SecondFace.Game.Play
 
         private void See(Townsperson p, RbPerson face, Vector3 from, ref int room)
         {
+            if (Machines.Is(p.Def?.Id)) { MachineShell.Put(p.gameObject, p.Def.Id); return; }   // (at any distance: nobody watches a man become a machine)
             var years = Ageing.YearsOn(p.Def?.Look?.Age, face);
             var scar = Bodies.ScarOf(p.Def?.Look?.Over);
             if (years == 0 && scar == null) return;
@@ -84,6 +86,7 @@ namespace SecondFace.Game.Play
         public static void ForPicture(GameObject body)
         {
             if (_here == null || _here.Walkabout == null || _here.Walkabout.People?.Rocketbox == null || body == null || !body.TryGetComponent<Townsperson>(out var p)) return;
+            if (Machines.Is(p.Def?.Id)) { MachineShell.Put(body, p.Def.Id); return; }
             var face = _here.FaceOf(p);
             var years = Ageing.YearsOn(p.Def?.Look?.Age, face);
             if (!body.TryGetComponent<AgedFace>(out var aged)) aged = Put(body, face, years, Bodies.ScarOf(p.Def?.Look?.Over), Close);
@@ -93,7 +96,11 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>Puts a person's years and their scar on the body that stands for them (null when they are no older than its face and have none).</summary>
-        public static AgedFace Put(GameObject body, NpcDef who, RbPerson face, int smaller) => Put(body, face, Ageing.YearsOn(who?.Look?.Age, face), Bodies.ScarOf(who?.Look?.Over), smaller);
+        public static AgedFace Put(GameObject body, NpcDef who, RbPerson face, int smaller)
+        {
+            if (Machines.Is(who?.Id)) { MachineShell.Put(body, who.Id); return null; }
+            return Put(body, face, Ageing.YearsOn(who?.Look?.Age, face), Bodies.ScarOf(who?.Look?.Over), smaller);
+        }
 
         private static AgedFace Put(GameObject body, RbPerson face, int years, string scar, int smaller)
         {
