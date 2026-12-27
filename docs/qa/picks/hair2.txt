@@ -12,3 +12,6 @@ Its rules, against batch 5's verdict (run 52075540887):
     the crown to its ends, no cloth on it; no opening at the neck through which the inside or the background shows; where cloth comes through the hair it is a strand's width, not a patch.
  3. The whole gate on the fourth ten (EveryPersonPart4: 02, 03, 08) and the fifth (EveryPersonPart5: 12, 14, 15), the two together: no more than 3 cells open, none of A1, A4, G1, G2.
  One fails: it comes out. No thickness and no limit is changed for it.
+
+BUILT 10:41Z 2026-12-27 (run 52095421187 on wip/pick-hair2 eae672ef) and taken in: garments change on the seven people named above and on nobody else (Female_Adult_15's jacket 2,350 points -> 1,428, 08's 1,803 -> 1,381, 02's 1,792 -> 1,436, 03's 2,255 ->
+2,001, 12's 1,442 -> 1,377; Business_Female_02 13 points, Female_Adult_14 8); what the arms rest on changes on the first five. Every other person's data is the same to the byte.
