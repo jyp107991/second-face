@@ -967,6 +967,38 @@ namespace SecondFace.Tests
         private static IEnumerator GetUpFiveWhy(HumanMotionGateTests on, int part) { _riseForms = new[] { "VW", "VB", "VWB" }; _riseName = "getup5why"; return GetUpFourWhy(on, part); }
         // TEMP get-up pick 6's record (docs/qa/picks/getup6.txt): the same twenty people and falls, the arms' clearance told of the ground (G), without and with the pass over the ground before it (B)
         private static IEnumerator GetUpSixWhy(HumanMotionGateTests on, int part) { _riseForms = new[] { "A", "VWG", "VWBG" }; _riseName = "getup6why"; return GetUpFourWhy(on, part); }
+        // TEMP get-up pick 6's trial (docs/qa/picks/getup6.txt): everybody, a quarter of the cast a part, eight falls each, as it is and with the form the record chose; and what the arms' clearance took meanwhile
+        private static IEnumerator GetUpSix(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var mine = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where((_, i) => i % 4 == part - 1).ToArray();
+            var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            _riseLog = new List<string> { "arm,person,state,played,frames,lowest_cm,lowest_at,shortest_limb,longest_limb,fastest_ms,fastest_at,front_up,right_up,after_cm,after_at,after_ms,after_ms_at,trunk_cm,trunk_at,lifted_after_cm" };
+            for (int at = 0, k = 0; at < mine.Length; at += 10, k++)
+            foreach (var arm in new[] { "A", "VWG" })
+            {
+                var ids = mine.Skip(at).Take(10).ToArray(); var measured = new int[1]; var failed = new List<string>();
+                GetUpArm(arm); RiseAlone = true; _riseArm = arm;
+                double main = ClearanceSystem.MainMs, jobs = ClearanceSystem.JobsMs; var frames = ClearanceSystem.PersonFrames;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_getup6_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { GetUpArm("A"); RiseAlone = false; }
+                var n = System.Math.Max(1, ClearanceSystem.PersonFrames - frames);
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"getup6_{part}.csv"), _riseLog);
+                Debug.Log(System.FormattableString.Invariant($"TEMP get-up pick 6: part {part}.{k}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits; the arms {(ClearanceSystem.MainMs - main) / n:0.0000} ms a person a frame on the main thread, {(ClearanceSystem.JobsMs - jobs) / n:0.0000} on the workers, {n} person frames"));
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP get-up pick 6: nothing was measured");
+            var lay = _riseLog.Skip(1).Where(l => l.Split(',')[3].Length == 0).ToArray(); Assert.That(lay, Is.Empty, "TEMP get-up pick 6: falls nobody got up from");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSix1() => GetUpSix(this, 1);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSix2() => GetUpSix(this, 2);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSix3() => GetUpSix(this, 3);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSix4() => GetUpSix(this, 4);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSixWhy1() => GetUpSixWhy(this, 1);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSixWhy2() => GetUpSixWhy(this, 2);
         [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpFiveWhy1() => GetUpFiveWhy(this, 1);
@@ -1055,7 +1087,10 @@ namespace SecondFace.Tests
         private static IEnumerator FallAndRise(AnimatedUnitView v, Vector3 from) { v.OnFall(v.Body.position + from); yield return Wait(2.5f); v.OnRise(); for (var t = 0f; t < 20f && v.Rising; t += Time.deltaTime) yield return null; }
         [UnityTest, Timeout(3600000), PrebuildSetup(typeof(LeftSideSetup))]
         public IEnumerator GetUpThreeSeen() { SeenFrom = 2f; try { var all = GetUpThreeAll(); while (all.MoveNext()) yield return all.Current; } finally { SeenFrom = 1f; GetUpArm("A"); } }
-        private IEnumerator GetUpThreeAll() => Fixed(Seen("getup3", new[] { "A", "U", "UM" }.Select(m => (m, (System.Action)(() => GetUpArm(m)))).ToArray(),
+        private static (string, string[]) _riseSeen = ("getup3", new[] { "A", "U", "UM" });
+        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(LeftSideSetup))]
+        public IEnumerator GetUpSixSeen() { _riseSeen = ("getup6", new[] { "A", "VWG" }); return GetUpThreeSeen(); }
+        private IEnumerator GetUpThreeAll() => Fixed(Seen(_riseSeen.Item1, _riseSeen.Item2.Select(m => (m, (System.Action)(() => GetUpArm(m)))).ToArray(),
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("ahead", "Male_Adult_05", null, 6f, (v, r) => FallAndRise(v, Vector3.forward * 8f)), ("behind", "Female_Adult_11", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
                 ("behind", "Business_Female_02", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)), ("behind", "Male_Adult_04", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
