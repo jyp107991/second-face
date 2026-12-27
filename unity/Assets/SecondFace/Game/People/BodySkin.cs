@@ -735,6 +735,8 @@ namespace SecondFace.Game.People
         /// <summary>The drawn reading answers for an asked point the vote reads deeper than this outside the body (m), and finds a
         /// triangle within <see cref="DrawnReach"/> of it (m).</summary>
         public const float DrawnBand = 0.025f, DrawnReach = 0.06f;
+        /// <summary>(deep pick 1, 2026-12-27: docs/qa/picks/deep1.txt) A point the vote has inside and no drawn triangle is near is asked of the rays. TEMP switch.</summary>
+        public static bool PickOpen;
         private bool DrawnOn => _set != null && _set.DN > 0 && _set.DT > 0;
         /// <summary>For reports: drawn readings asked, found within reach, inside, inside by the face and refused by the rays;
         /// the time the drawn body's posing and its readings have taken (ms) and how often it was posed.</summary>
@@ -878,7 +880,7 @@ namespace SecondFace.Game.People
             {
                 V = _dV, Lo = _hLo, Hi = _hHi, Q = _dq, Tri = _dTri, Flip = _dFlip, Left = _hLeft, Right = _hRight, Start = _hStart, Cnt = _hCount,
                 Order = _hOrder, Weld = _dWeld, FanStart = _dFanStart, Fan = _dFan, Off = _dOff, VoteIn = _dqV, Layered = _dqL, Bare = _dqB, Normal = _dqN, Found = _dqF,
-                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0,
+                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Open = PickOpen ? 1 : 0,
             }.Run();
         }
 
@@ -1027,11 +1029,11 @@ namespace SecondFace.Game.People
             public NativeArray<float> Layered, Bare;
             public NativeArray<float3> Normal;
             /// <summary>Bits: 1 a triangle within reach, 2 inside by the nearest feature's face, 4 inside by the rays (asked when
-            /// the face says inside, or always with <see cref="AlwaysRays"/>).</summary>
+            /// the face says inside, or always with <see cref="AlwaysRays"/>), 8 inside by the vote, 16 none within reach, inside by the vote and outside by the rays (deep pick 1).</summary>
             public NativeArray<int> Found;
             public float3 Hips, Right3;
             public float Reach;
-            public int Count, AlwaysRays;
+            public int Count, AlwaysRays, Open;
 
             private static float Box2(float3 p, float3 lo, float3 hi)
             {
@@ -1207,7 +1209,14 @@ namespace SecondFace.Game.People
                         if (dl < dr) { if (dr < best) stack.Add(Right[n]); if (dl < best) stack.Add(Left[n]); }
                         else { if (dl < best) stack.Add(Left[n]); if (dr < best) stack.Add(Right[n]); }
                     }
-                    if (bt < 0) { Found[k] = 0; Layered[k] = Bare[k] = 0f; Normal[k] = float3.zero; continue; }
+                    if (bt < 0)
+                    {
+                        // (deep pick 1, docs/qa/picks/deep1.txt: nothing drawn within reach and the skin points' vote has the point inside. Either it stands that deep in the body or, as a hand between or
+                        // under crouched thighs does, out in the open behind the planes of points it is far from: the gate's rays tell the one from the other)
+                        var open = Open != 0 && VoteIn[k] != 0 && !Rays(p);
+                        Found[k] = open ? 1 | 8 | 16 : 0; Layered[k] = Bare[k] = open ? -Reach : 0f; Normal[k] = float3.zero;
+                        continue;
+                    }
                     var dist = math.sqrt(best);
                     var pn = PseudoNormal(bt, br);
                     var faceIn = dist > 0f && math.dot(p - bq, pn) < 0f;

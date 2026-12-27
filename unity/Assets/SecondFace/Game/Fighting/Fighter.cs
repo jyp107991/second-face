@@ -3085,6 +3085,13 @@ namespace SecondFace.Game.Fighting
             if (SweepStandOff >= 0f && low == 0) _standOff[low] = SweepStandOff;
             if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
             if (SweepClub != Vector3.zero && Held.Arms == Arms.Club2) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X + SweepClub.x / _right.Reach, hold.Grip.Y + SweepClub.y / _right.Reach, hold.Grip.Z + SweepClub.z / _right.Reach));
+            // (club pick 9, docs/qa/picks/club9.txt) The same for the club, for each body its own, and to the off side: ahead there is no room, the arms are nearly out. The standing hold's alone, so it comes and goes with that, by how high the hips are
+            if (PickAside && Held.Arms == Arms.Club2)
+            {
+                if (w > 0.99f) LearnTheClub();
+                var up = Mathf.Clamp01((float)((hips - CombatMotion.ClubHipsCrouchF) / (CombatMotion.ClubHipsReadyF - CombatMotion.ClubHipsCrouchF)));
+                hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X - _clubOut * up / _right.Reach, hold.Grip.Y, hold.Grip.Z));
+            }
             // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
             // seen to below)
             if (low == 0 && _takeStay > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
@@ -3168,6 +3175,20 @@ namespace SecondFace.Game.Fighting
             var past = _clear.HeldOut[2] < 0.5f ? _clear.HeldOut[3] : 0f;   // (cm)
             if (past > 0f) { if (!_standKnown || _readyFor >= StandSettles) _standOff[0] = Mathf.MoveTowards(_standOff[0], StandOffMost, Mathf.Clamp(past * 0.3f, 0.01f, StandOffRate) * Time.deltaTime); }
             else if (_readyFor >= StandSettles) _standKnown = true;
+        }
+        /// <summary>(club pick 9, 2026-12-27: docs/qa/picks/club9.txt) How far to the off side the two-handed club's ready stands, for this body's trunk and clothes (m).
+        /// Learned while the ready stands whole, as fast as the long gun's; what clears by it stays. At the most 6 cm: further out the other arm begins to touch. TEMP switch.</summary>
+        public static bool PickAside;
+        private float _clubOut, _clubFor; private int _clubFrame = -9;
+        private const float ClubOutMost = 0.06f;
+        public float ClubOut => _clubOut;
+        private void LearnTheClub()
+        {
+            if (CombatMotion.State(Current)?.Gate != "ready" || _clear == null || !_clear.HeldSolvedR || !_clear.HeldSolvedL || Time.frameCount - _clear.HeldSolvedFrame > 1) return;
+            var whole = _fullW > 0.99f && !_a.IsInTransition(_full);
+            _clubFor = whole ? (_clubFrame >= Time.frameCount - 1 ? _clubFor : 0f) + Time.deltaTime : 0f; _clubFrame = Time.frameCount;
+            var o = _clear.HeldOut; var past = Mathf.Max(o[2] < 0.5f ? o[3] : 0f, o[6] < 0.5f ? o[7] : 0f);   // (cm, the main arm's or the off arm's)
+            if (past > 0f && _clubFor >= StandSettles) _clubOut = Mathf.MoveTowards(_clubOut, ClubOutMost, Mathf.Clamp(past * 0.3f, 0.01f, 0.1f) * Time.deltaTime);
         }
         private static float StandOffMost => PickStandOff ? 0.1f : 0.05f;
         private static float StandOffRate => StandOffMost;   // (a second to its most, as before)

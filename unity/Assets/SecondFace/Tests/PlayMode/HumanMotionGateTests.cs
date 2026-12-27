@@ -1068,6 +1068,65 @@ namespace SecondFace.Tests
             new[] { "Male_Adult_11", "Female_Adult_08", "Medical_Male_02" }.Select(who => ("lower", who, "w_carbine556", 6f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => AimAndLower(v, r))))
                 .Concat(new[] { "Female_Adult_12", "Male_Adult_05" }.Select(who => ("blow", who, "w_sledge", 3.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ABlow(v))))).ToArray()));
 
+        // ---------------------------------------------------------------- TEMP club pick 9 (docs/qa/picks/club9.txt; never to land)
+        // the club's states, everybody: K the batch it would join (ClubBase); S the standing hold a little to the off side for whom it touches; SG that and the arm's mend (deep pick 1)
+        private static void AsideArm(string arm) { BendArm(arm == "A" ? "A" : ClubBase); Fighter.PickAside = arm[0] == 'S'; BodySkin.PickOpen = arm == "SG"; }
+        private const string ClubBase = "ERB";
+        private static IEnumerator ClubNine(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((part - 1) * 20).Take(20).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
+            const string pick = "club9"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,hold,off_error,sh_x,sh_y,sh_z,el_x,el_y,el_z,msh_x,msh_y,msh_z,mel_x,mel_y,mel_z,plane,clear,excess_cm,mplane,mclear,mexcess_cm,out_cm" };
+            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "K", "S", "SG" })
+            {
+                var some = ids.Skip(ten).Take(10).ToArray();
+                var measured = new int[1]; var failed = new List<string>(); AsideArm(arm); FightAlone = ClubAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform Up, Transform Low, Transform Chest, MotionProbe Probe, Transform MUp, Transform MLow, ArmClearance Clear)>();
+                every.Do = () =>
+                {
+                    if (_throwViews == null) return;
+                    foreach (var v in _throwViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null || v.Fighter.Weapon == null) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (a.GetBoneTransform(HumanBodyBones.LeftUpperArm), a.GetBoneTransform(HumanBodyBones.LeftLowerArm), a.GetBoneTransform(HumanBodyBones.UpperChest) ?? a.GetBoneTransform(HumanBodyBones.Chest), v.Body.GetComponentInChildren<MotionProbe>(), a.GetBoneTransform(HumanBodyBones.RightUpperArm), a.GetBoneTransform(HumanBodyBones.RightLowerArm), v.Body.GetComponentInChildren<ArmClearance>());
+                        }
+                        var state = b.Probe != null ? b.Probe.State : null; if (string.IsNullOrEmpty(state) || !state.Contains(":club2")) continue;
+                        // (the off shoulder and elbow in the upper chest's own frame: what a jerk of the shoulder would show in)
+                        var turn = Quaternion.Inverse(b.Chest.rotation); var s = turn * (b.Up.position - b.Chest.position); var e = turn * (b.Low.position - b.Chest.position); var ms = turn * (b.MUp.position - b.Chest.position); var me = turn * (b.MLow.position - b.Chest.position); var h = b.Clear != null ? b.Clear.HeldOut : null;
+                        lines.Add(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), state, v.Fighter.Current ?? "", F(v.Fighter.HoldNow), F(v.Fighter.OffError), F(s.x), F(s.y), F(s.z), F(e.x), F(e.y), F(e.z), F(ms.x), F(ms.y), F(ms.z), F(me.x), F(me.y), F(me.z),
+                            h == null ? ",,,,," : string.Join(",", F(h[5]), F(h[6]), F(h[7]), F(h[1]), F(h[2]), F(h[3])), F(v.Fighter.ClubOut * 100f)));
+                    }
+                };
+                var inner = Fixed(on.Gate(some, $"motion_gate_{pick}_{part}{(ten == 0 ? "a" : "b")}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { AsideArm("A"); FightAlone = ClubAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
+                Debug.Log($"TEMP club pick 9: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP club pick 9: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubNine1() => ClubNine(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubNine2() => ClubNine(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubNine3() => ClubNine(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubNine4() => ClubNine(this, 4);
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator ClubNineSeen() => Fixed(Seen("club9", new[] { "K", "S", "SG" }.Select(m => (m, (System.Action)(() => AsideArm(m)))).ToArray(),
+            new[] { "Female_Adult_04", "Female_Adult_12", "Medical_Female_03", "Female_Adult_11" }.SelectMany(who => new[] {
+                ("down", who, "w_sledge", 9f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ReadyDownAndUp(v))),
+                ("blow", who, "w_sledge", 4.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ABlow(v))) }).ToArray()));
+        private static IEnumerator ReadyDownAndUp(AnimatedUnitView v) { yield return Wait(1.5f); v.OnStance("crouch"); yield return Wait(5f); v.OnStance("stand"); }
+
         // ---------------------------------------------------------------- TEMP club record 2 (docs/qa/picks/clubrec2.txt; never to land)
         // the two-handed club in everybody's hands, on lower pick 4's tree with its K and WM: every state the gate plays with it, as drawn: the trunk, both arms, both legs, the club, how the clearance left either arm. Nothing is judged by it.
         private static bool ClubAlone;
