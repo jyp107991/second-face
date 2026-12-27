@@ -1555,7 +1555,7 @@ namespace SecondFace.Game.People
                 }
                 if (on)
                 {
-                    if (!settled && InDepth(upper, first) + StepJob.WayKeep >= inW) Back(upper, lower, from, to, 4);
+                    if (!settled && InDepth(upper, first) + K.WayKeep >= inW) Back(upper, lower, from, to, 4);
                     (upper.rotation * Quaternion.Inverse(clip0)).ToAngleAxis(out var aW, out var xW);
                     if (aW > 180f) { aW = 360f - aW; xW = -xW; }
                     var warm = Vector4.zero;
