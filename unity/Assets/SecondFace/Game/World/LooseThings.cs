@@ -80,16 +80,20 @@ namespace SecondFace.Game.World
             for (var k = 0; k < sources.Count; k++)
                 if (Of[k] == null || Boxes[Of[k]].size.y > Tall) sources[kept++] = sources[k];
             sources.RemoveRange(kept, sources.Count - kept);
+            // goods laid out on a blanket (a part of the place's one mesh, a foot high: people walked over them, 2026-12-27)
+            foreach (var place in PlaceFloors.Live)
+                if (place != null && place.isActiveAndEnabled)
+                    foreach (var b in place.Spread) Round(sources, place.transform.localToWorldMatrix * Matrix4x4.TRS(b.At, Quaternion.Euler(0f, b.Yaw, 0f), Vector3.one), b.Size);
             foreach (var (thing, box) in Boxes)
-            {
-                if (box.size.y > Tall || box.size.y <= PlaceReach.Over) continue;
-                sources.Add(new NavMeshBuildSource
-                {
-                    shape = NavMeshBuildSourceShape.ModifierBox, area = DeepWater.NotWalkable, transform = Matrix4x4.TRS(thing.position + thing.rotation * box.center, thing.rotation, Vector3.one),
-                    // (a person's middle keeps their own half width off it, as off a wall)
-                    size = box.size + new Vector3(2 * PlaceNav.AgentRadius, 2 * Past, 2 * PlaceNav.AgentRadius),
-                });
-            }
+                if (box.size.y <= Tall && box.size.y > PlaceReach.Over) Round(sources, Matrix4x4.TRS(thing.position + thing.rotation * box.center, thing.rotation, Vector3.one), box.size);
         }
+
+        /// <summary>A box nobody walks on: a person's middle keeps their own half width off it, as off a wall.</summary>
+        private static void Round(List<NavMeshBuildSource> sources, Matrix4x4 at, Vector3 size) =>
+            sources.Add(new NavMeshBuildSource
+            {
+                shape = NavMeshBuildSourceShape.ModifierBox, area = DeepWater.NotWalkable, transform = at,
+                size = size + new Vector3(2 * PlaceNav.AgentRadius, 2 * Past, 2 * PlaceNav.AgentRadius),
+            });
     }
 }

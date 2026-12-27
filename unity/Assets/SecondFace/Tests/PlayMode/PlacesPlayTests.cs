@@ -532,9 +532,19 @@ namespace SecondFace.Tests
             var cut = Path.Combine(ScreenshotTests.OutDir(), file + "_ways.csv"); File.WriteAllText(cut, "map,spots,together,alone,by_a_path\n");
             foreach (var id in PlaceWorks.Ids)
             {
+                // (the world centred on the place, as it is on whoever walks there)
+                WorldOrigin.Rebase(WorldOrigin.ShiftFor(world.PlaceCentre(id))); yield return null;
                 var info = world.Layout.Places[id]; var centre = world.PlaceCentre(id); world.Focus = centre; var t0 = Time.realtimeSinceStartup;
                 while (Time.realtimeSinceStartup - t0 < 240f && !(Ground(streamer, centre, info.Size) && streamer.PlaceSpawner != null && streamer.PlaceSpawner.IsShown(id) && streamer.Spawner != null && streamer.Spawner.Idle)) yield return null;
                 var place = streamer.PlaceSpawner?.Instance(id); if (place == null) { wrong.Add($"{id}: did not come in"); continue; }
+                Physics.SyncTransforms(); var shut = 0; Vector3 one = default;
+                foreach (var h in place.GetComponentsInChildren<PlaceHole>())
+                {
+                    if (h.Area.width < 4f || h.Area.height < 4f) continue;
+                    var over = place.transform.position + new Vector3(h.Area.center.x, 0f, h.Area.center.y);
+                    if (Physics.RaycastAll(over + Vector3.up * 3f, Vector3.down, 6f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore).Any(q => q.collider is TerrainCollider)) { shut++; one = h.Area.center; }
+                }
+                if (shut > 0) wrong.Add($"{id}: the ground lies whole over {shut} of its waters and ways down, one at {one.x:0}, {one.y:0}");
                 var maps = new List<(string Map, Vector3 At)> { (info.Map, Vector3.zero) }; maps.AddRange(PlaceCells.Of(id).Select(c => (c.Map, new Vector3(c.X, c.Y, c.Z))));
                 foreach (var (mapId, at) in maps)
                 {
@@ -633,13 +643,14 @@ namespace SecondFace.Tests
             }
             if (spots.Count == 0 || parts == 0) return "";
             var most = Enumerable.Range(1, Mathf.Max(1, parts)).OrderByDescending(p => spots.Count(s => s.In.Contains(p))).First();
-            // (the metre's grid misses a way round a sign in an alley two metres wide: what it leaves alone is asked of the mesh itself, a whole path from the others)
-            var begin = grid.First(g => part[g.Key] == most).Value.Walk; var by = new NavMeshPath(); var ways = 0; var alone = new List<string>();
+            // (the metre's grid misses a way round a sign in an alley two metres wide: what it leaves alone is asked of the mesh itself, a whole way from the others, as the
+            // game asks for one: the engine's own search gives up part of the way over a long broken stretch)
+            var begin = grid.First(g => part[g.Key] == most).Value.Walk; var ways = 0; var alone = new List<string>();
             foreach (var lone in spots.Where(s => !s.In.Contains(most)))
             {
                 var at = lone.Name.Split(' '); var (cx, cz) = plan.Centre(int.Parse(at[1]), int.Parse(at[2]));
                 var near = grid.Values.Where(g => Mathf.Abs(g.X - cx) < 1.6f && Mathf.Abs(g.Z - cz) < 1.6f).ToList();
-                if (near.Any(g => NavMesh.CalculatePath(begin, g.Walk, NavMesh.AllAreas, by) && by.status == NavMeshPathStatus.PathComplete)) ways++; else alone.Add(lone.Name);
+                if (near.Any(g => DeepWater.Way(begin, g.Walk, out _, out _))) ways++; else alone.Add(lone.Name);
             }
             return FormattableString.Invariant($"{mapId},{spots.Count},{spots.Count - alone.Count},{string.Join("; ", alone)},{ways}\n");
         }

@@ -117,7 +117,9 @@ namespace SecondFace.Game.World
             if (place.TryGetComponent<PlaceInteriors>(out var interiors)) interiors.World = World;
             if (Streamer == null) return;
             var holes = new List<Rect>();
-            var o = place.transform.position;
+            // (the world's own metres, as the ground is cut in: in the engine's, once the world was re-centred on the player no place's water or
+            // way down was cut at all, 2026-12-27)
+            var o = WorldOrigin.ToWorld(place.transform.position);
             foreach (var h in place.GetComponentsInChildren<PlaceHole>(true))
                 holes.Add(new Rect(h.Area.x + o.x, h.Area.y + o.z, h.Area.width, h.Area.height));
             if (holes.Count > 0) Streamer.SetHoles(place.name.Replace("(Clone)", ""), holes);
