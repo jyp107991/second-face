@@ -96,3 +96,19 @@ Out on trial, each by rules written before its runs, to join when it holds (docs
 2026-12-26T09:22Z) falls due at the second verdict after it. Batch 3's is the first; this batch's flat shoes are what mends it, so this batch's has to be the second. With the measure batch between them that one would be blocked by it.
 So this batch is read by the limits as they stand on main. The men's captured punches hold on all 54 by those too (A2 p98 125.7 against 140.5 where the punches before gave 142.3 to 143.7; A1 82.6 against 88.5), as they do by the
 new ones. The parry (parry pick 1) goes in if its rules hold, though it closes nothing here: the measure batch opens its cells. The long gun's ready (rifle pick 16) needs the measure batch and waits for the one after.
+
+**What this batch makes worse, written on 2026-12-27 before its verdict is run.** Read off elbow pick 2's arm T (this batch's own people and code, all 79, the fight states; runs elbow2_1 to 4) against batch 3's verdict:
+of 38,269 cells 1,176 fail there and 678 here; 617 close and 119 open. Two of the ratchet's keys come out worse and need a waiver each, or the batch does not land:
+
+1. **F4 combat:cover_up, 91 to about 141.** The sentence above, that the men's captured punches hold on all 54 by main's present limits too, was read on the elbow and the upper arm only and is wrong for the feet. By the limits of
+   today the punches' guard opens F4 for 54 men in cover_up:unarmed, 48 in cover:unarmed and 4 in after_throw:unarmed: 5 to 12 frames of a foot landing or lifting where 5 to 7 may be, or a mean of 3.0 to 4.6 cm/s against 3. fists2 had
+   said so of the first form (27 of 27 men), and fists3 passed by the limit as decided on 2026-12-26 (a step's landing and lifting are the step's own: 0 and 2 men), which comes with the measure batch, the one after this.
+   The punches stay, for they also close A1 and A2 of strike:unarmed for all 54, and F4 combat:cover falls all the same (118 to 66). The waiver: cause, a step's edges counted as a standing foot's slide; fix item, the measure batch
+   (`wip/measure-steps`). It is the first verdict after this one; if the key is still over 91 at the second, that batch is blocked, as the policy says.
+2. **F3w combat:cover, 0 to 3** (Female_Adult_12 bare-handed and with a blade, Female_Adult_17 with a blade: 18.4 to 18.9 cm in their narrowest 2 % of frames, 18.9 asked). The cause is J, not the shoes: feet pick 4's arm J, on these women
+   in their heels, read the same to the hundredth (18.40 cm over 109 frames). A foot that lands short of the stance waits its quarter of a second there before it steps on. Fix item: a foot landed narrower than the least stance may step on at once.
+
+How the lines above are read with this: J's line allows 5 opened cells of the feet and knees that no other line counts. It has 4: the three F3w above and F4 cover_up:club2 on Sports_Female_02 (14.01 cm/s at p98 in feet pick 6's arm WJ and here).
+Female_Adult_12 and 17 are two of the fifteen with flat shoes, and S's line says that no F3w cell opens on those; word for word it would fail on J's three. They are counted against J, since J alone gives them in the old shoes; any other cell
+of the feet or knees that opens on the fifteen is the shoes', and S comes out for it. The after_throw:unarmed, cover:unarmed and cover_up:unarmed F4 of the men is the punches'. This is written with those cells known and the verdict not run; nothing here is
+to be widened after it.
