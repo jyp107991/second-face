@@ -268,7 +268,7 @@ namespace SecondFace.EditorTools
                 w.Write(bp.Length);
                 foreach (var m in bp) for (var k = 0; k < 16; k++) w.Write(m[k]);
                 w.Write(Defs.Length);
-                var report = new List<string>();
+                var report = new List<string>(); var covers = new List<byte[]>(); var sources = new List<int[]>();
                 foreach (var def in Defs)
                 {
                     var keep = new bool[pos.Length];
@@ -313,9 +313,14 @@ namespace SecondFace.EditorTools
                             kept.Add(b); kept.Add(ca); kept.Add(ba);
                         }
                     }
-                    WriteLayer(w, def, kept, xPos.ToArray(), xNor.ToArray(), xBw.ToArray(), xV.ToArray(), j, meshScale, xL?.ToArray(), xR?.ToArray(), out var nv, out var yMin, out var yMax);
+                    WriteLayer(w, def, kept, xPos.ToArray(), xNor.ToArray(), xBw.ToArray(), xV.ToArray(), j, meshScale, xL?.ToArray(), xR?.ToArray(), out var nv, out var yMin, out var yMax, out var src);
+                    covers.Add(Cover(def, V, j, keep, tris, pos)); sources.Add(src);
                     report.Add($"{def.Id} {nv}");
                 }
+                // what each hides (after all that older readers read): of every point of the body its Cover, and of every point of the
+                // layer the body's point it is a copy of (0xFFFF: one its border was cut at)
+                w.Write("UND1".ToCharArray()); w.Write(pos.Length);
+                for (var l = 0; l < Defs.Length; l++) { w.Write(covers[l]); w.Write(sources[l].Length); foreach (var i in sources[l]) w.Write((ushort)(i < pos.Length ? i : 0xFFFF)); }
                 Debug.Log($"RocketboxLayers: {id}: {string.Join(", ", report)}; bare legs {bareLegs}, bare arms {bareArms}");
             }
             var outPath = $"{dir}/{id}_layers.bytes";
@@ -979,8 +984,28 @@ namespace SecondFace.EditorTools
             return r;
         }
 
+        /// <summary>How a layer covers each of the body's points: its distance off the body there in fifths of a millimetre (1 at least
+        /// where it is kept, 0 where not), and the top bit where every triangle round the point is kept whole, so that the layer has a
+        /// copy of all of them and the body's own need not be drawn (<see cref="RbLayerSet.Cover"/>). Points of one place (a seam) are one.</summary>
+        private static byte[] Cover(Def def, V[] v, Joints j, bool[] keep, List<int> tris, Vector3[] pos)
+        {
+            (int, int, int) At(int i) => (Mathf.RoundToInt(pos[i].x * 1e4f), Mathf.RoundToInt(pos[i].y * 1e4f), Mathf.RoundToInt(pos[i].z * 1e4f));
+            var open = new HashSet<(int, int, int)>(); var used = new bool[pos.Length];
+            for (var t = 0; t + 2 < tris.Count; t += 3)
+            {
+                int a = tris[t], b = tris[t + 1], c = tris[t + 2]; used[a] = used[b] = used[c] = true;
+                if (keep[a] && keep[b] && keep[c]) continue;
+                open.Add(At(a)); open.Add(At(b)); open.Add(At(c));
+            }
+            var r = new byte[pos.Length];
+            for (var i = 0; i < r.Length; i++)
+                if (used[i] && keep[i])
+                    r[i] = (byte)(Mathf.Clamp(Mathf.RoundToInt((def.ThickAt != null ? def.ThickAt(v[i], j) : def.Thick) / 0.0002f), 1, 127) | (open.Contains(At(i)) ? 0 : RbLayerSet.Whole));
+            return r;
+        }
+
         private static void WriteLayer(BinaryWriter w, Def def, List<int> kept, Vector3[] pos, Vector3[] nor, BoneWeight[] bw, V[] V, Joints j, float meshScale,
-            Vector3[] flL, Vector3[] flR, out int count, out float yMin, out float yMax)
+            Vector3[] flL, Vector3[] flR, out int count, out float yMin, out float yMax, out int[] from)
         {
             // the layer's own vertices: each kept body vertex offset outward (in the mesh's own units), and a hem: every open
             // edge (by position: a UV seam is not an edge of the garment) turned back down to the body
@@ -1033,7 +1058,7 @@ namespace SecondFace.EditorTools
                 T.Add(oa); T.Add(ib); T.Add(ob);
                 T.Add(oa); T.Add(ia); T.Add(ib);
             }
-            count = P.Count;
+            count = P.Count; from = src.ToArray();
             yMin = lo; yMax = hi;
             // (its thickness as built: the outermost offset of any of its vertices, what G1 holds it to)
             w.Write(def.Id); w.Write((byte)def.Cloth); w.Write((byte)def.Colour); w.Write(count > 0 ? outermost : def.Thick);
