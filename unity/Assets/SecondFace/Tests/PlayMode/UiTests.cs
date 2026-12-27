@@ -408,7 +408,8 @@ namespace SecondFace.Tests
                 var tip = new TipCard(_ui);
                 var longest = SecondFace.Core.World.Tips.All.Select(t => t.Id).OrderByDescending(t => Strings.Get("tip." + t).Length).First();
                 tip.Show(longest, false);
-                hud.Note(Strings.Get("travel.laden"), 60000);
+                hud.Note(Strings.Get("travel.busy"), 60000);
+                Assert.That(hud.LongNote, Is.False, "a short one: a tip waits while a long one stands (Bootstrap)");
                 for (var i = 0; i < 4; i++) yield return null;
                 var note = hud.Root.Q<Label>(className: "sf-hud__note").worldBound;
                 Assert.That(tip.Root.worldBound.xMin, Is.GreaterThan(card.Root.worldBound.xMax), $"{width}: the tip beside the card");
