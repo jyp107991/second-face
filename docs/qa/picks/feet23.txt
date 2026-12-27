@@ -32,7 +32,7 @@ READ ONCE, WHOLE (parts 52160842077, 52161040359, 52161239917). Written 20:41Z 2
  1. FAILS: the two waived women close (3 -> 0), one other opens (Construction_Female_01, bare hands: 22.1 -> 18.8 cm where 18.9 is the least). The middle woman stands wider with every weapon.
  2. HOLDS: the extra step on 50 of 100 ways down -> 0.
  3. FAILS: close 7, open 212: the knee (Kb) on all 25 women coming up with every weapon, and on 18 to 21 of 25 going down with four of five.
- 4. FAILS: 47 others open, 46 of them the arms on the body in the crouch (C1). Nothing opens in a blow or a throw, read on every frame.
+ 4. FAILS: 47 others open, all of them the arms on the body in the crouch or on its way up (C1). Nothing opens in a blow or a throw, read on every frame.
  5. HOLDS: one push up in all 125 (EM stops in all 125).
 THE CAUSE IS S, AND ONLY S. With L, and with L and U (feet picks 19 and 21, the same reading), the hips end at 32.0 cm in the crouch as in EM and the middle knee's worst is 147.2 going down and 146.4 coming up; with S the hips end at 31.2 cm (least 30.6 against 31.9) and the middle knee's worst is 148.9 and 151.5, past the 148 of the crouch.
 A foot is set down where her take has it as the crossfade ends (CarryTo). By the time she is down the take's ankle stands somewhere else: with bare hands and the blade the left foot goes 1.1 cm aside and 2.8 cm back in its extra step, on every woman alike; with the other weapons it creeps there. S leaves it where it
