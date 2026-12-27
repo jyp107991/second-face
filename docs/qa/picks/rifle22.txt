@@ -15,3 +15,22 @@ THE RECORD, read 20:33Z 2026-12-27 (run 52164346563, all 79 people in both arms,
 THE FORM, N: the distance is the ready's own. It is learned the first time the body comes into the ready, and after that only while the ready stands whole (no other state fading, its own turn come, for a quarter of a second); out of any other state nothing is learned. And
  the gun slows as the arm comes clear (ten centimetres a second while the arm is more than 3 mm past the margin, one at the last), so it stops where the arm is clear and not up to 3 mm on. The stop stays 10 cm. NT: N with the ready turned onto its actor. (Fighter.PickLearn.)
 Before any rule: a second record, RifleLearnRecord: ten people over every state the gate plays with the long gun, M, N and NT, every frame on which the distance changes. Read from it: in which frames M learns past the ready's need, and whether N does. No count of the gate is read from it.
+
+THE SECOND RECORD, read 21:05Z 2026-12-27 (run 52167839589; ten people, every state the gate plays with the long gun, M, N and NT).
+ N ends where the ready needs it and goes on nowhere else: Business_Female_01 1.5 cm (M 3.3), Female_Adult_05 0.2 (1.8), Female_Adult_07 2.0 (4.0), Female_Adult_15 1.4 (4.2), Medical_Female_03 4.7 (10.0), Construction_Male_03 0.8 (1.8), Medical_Male_02 9.7 (10.0), cap_PM02m 8.0 (8.2);
+ cap_DM01s 6.8 and rel_MA15s 6.7 as with M. NT the same within 2 mm. What M grew past the need it grew while another state was still fading out, and as the gun came down.
+
+RIFLE PICK 22, N AND NT: RULES, written 21:05Z 2026-12-27, before any run of them. They are measured over batch 6 as it is now: the long gun's lowering (F), the hands' calming (WM) and the take-up after a throw (L53, 41d7c440), during which nothing is learned.
+R    this tree without either.   N    the form above (stop 10 cm).   NT   N with the ready turned onto its actor once both feet stand.
+Read: all 79 in the verdict's tens, the long gun's states alone (RifleTwentyTwo1 to 4), the three arms in one launch; how far out each gun came to stand (rifle22_<part>_out.csv); pictures (RifleTwentyTwoSeen).
+N against R, pick 21's four lines to the letter:
+ 1. At least half of the C1 cells failing in R close, and N opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 2. Of all other measures it opens at most two cells.
+ 3. Nobody's gun ends at the stop (9.9 cm or more), in N or in NT.
+ 4. The pictures, judged before any count is read: cap_PM02m, Medical_Male_02 and rel_MA15s raising, aiming and lowering, Medical_Male_02 and Medical_Female_03 after a throw. The gun goes out as a person holds it clear of their kit: no elbow locks, both hands stay on it, nothing jumps that does not jump in R.
+NT against R, pick 21's three lines to the letter:
+ 5. At least 95 in 100 of the FY1 and FY2 cells failing in ready:rifle close.
+ 6. It opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 7. It closes at least fifty times what it opens of the others, each named with its cause.
+All seven hold: N and T go in together, into batch 6 if it is still open, else into the next. 1 to 4 alone: N goes in, T waits. Any of 1 to 4 fails: both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Fewer than 79 people read is not a result.
+Reader: read_rifle22.py <folder holding rifle22_1 .. rifle22_4> (tried on pick 21's parts renamed).

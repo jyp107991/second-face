@@ -1102,7 +1102,7 @@ namespace SecondFace.Tests
         // the long gun's states over lower pick 6 and the hands' calming. R so alone; M the gun let go as far out ahead of a body in its way as the body needs (Fighter.PickStandOff); MT the same with the ready turned onto its actor (LongGunStance.ReadyTurned)
         private const string RifleBase = "EM";
         private static void RifleArm(string arm) { LowerArm(RifleBase); Fighter.PickStandOff = arm[0] is 'M' or 'N'; Fighter.PickLearn = arm[0] == 'N'; LongGunStance.ReadyTurned = arm is "MT" or "NT"; }
-        private static IEnumerator RifleTwentyOne(HumanMotionGateTests on, int part)
+        private static IEnumerator RifleTwentyOne(HumanMotionGateTests on, int part, string pick = "rifle21", params string[] arms)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
@@ -1112,7 +1112,7 @@ namespace SecondFace.Tests
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,standoff_cm,seconds_growing,off_cm_ready" };
             for (var k = (part - 1) * 2; k < part * 2; k++)   // (the verdict's tens)
-            foreach (var arm in new[] { "R", "M", "MT" })
+            foreach (var arm in arms.Length > 0 ? arms : new[] { "R", "M", "MT" })
             {
                 var these = ids.Skip(k * 10).Take(10).ToArray(); if (these.Length == 0) continue;
                 var measured = new int[1]; var failed = new List<string>(); var most = new Dictionary<string, float[]>();
@@ -1129,12 +1129,12 @@ namespace SecondFace.Tests
                         m[0] = Mathf.Max(m[0], out1);
                     }
                 };
-                var inner = Fixed(on.Gate(these, $"motion_gate_rifle21_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                var inner = Fixed(on.Gate(these, $"motion_gate_{pick}_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { FightAlone = RifleAlone = false; RifleArm("R"); LowerArm("A"); _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
                 foreach (var (p, m) in most) lines.Add(string.Join(",", arm, p, F(m[0]), F(m[1]), F(m[2])));
-                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"rifle21_{part}_out.csv"), lines);
-                Debug.Log($"TEMP rifle pick 21: ten {k}, arm {arm}: {these.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_out.csv"), lines);
+                Debug.Log($"TEMP {pick}: ten {k}, arm {arm}: {these.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
             Assert.That(all, Is.GreaterThan(0), "TEMP rifle pick 21: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(3 * 9));
 #else
@@ -1229,6 +1229,10 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyOne2() => RifleTwentyOne(this, 2);
         [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyOne3() => RifleTwentyOne(this, 3);
         [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyOne4() => RifleTwentyOne(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyTwo1() => RifleTwentyOne(this, 1, "rifle22", "R", "N", "NT");
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyTwo2() => RifleTwentyOne(this, 2, "rifle22", "R", "N", "NT");
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyTwo3() => RifleTwentyOne(this, 3, "rifle22", "R", "N", "NT");
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleTwentyTwo4() => RifleTwentyOne(this, 4, "rifle22", "R", "N", "NT");
         private static IEnumerator RaiseAndLower(AnimatedUnitView v, Runner r, float held)
         {
             v.Unit.Watch = new Watch(); v.OnHold(Watch.Overwatch); r.StartCoroutine(v.OnAim(v.Body.position + new Vector3(0f, 0f, 8f)));
@@ -1239,6 +1243,11 @@ namespace SecondFace.Tests
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
                 ("lower", "cap_PM02m", "w_carbine556", 6f, (v, r) => AimAndLower(v, r)), ("lower", "Medical_Male_02", "w_carbine556", 6f, (v, r) => AimAndLower(v, r)),
                 ("lower", "rel_MA15s", "w_carbine556", 6f, (v, r) => AimAndLower(v, r)), ("throw", "Medical_Male_02", "w_carbine556", 6f, (v, r) => Thrown(v)) }));
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator RifleTwentyTwoSeen() => Fixed(Seen("rifle22", new[] { "R", "N", "NT" }.Select(m => (m, (System.Action)(() => RifleArm(m)))).ToArray(),
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("lower", "cap_PM02m", "w_carbine556", 6f, (v, r) => AimAndLower(v, r)), ("lower", "Medical_Male_02", "w_carbine556", 6f, (v, r) => AimAndLower(v, r)),
+                ("lower", "rel_MA15s", "w_carbine556", 6f, (v, r) => AimAndLower(v, r)), ("throw", "Medical_Male_02", "w_carbine556", 6f, (v, r) => Thrown(v)), ("throw", "Medical_Female_03", "w_carbine556", 6f, (v, r) => Thrown(v)) }));
 
         private static IEnumerator DownAndUp(AnimatedUnitView v, float held) { v.OnStance("crouch"); yield return Wait(held); v.OnStance("stand"); }
 
