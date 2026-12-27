@@ -478,7 +478,7 @@ namespace SecondFace.Game.Play
             }
             Debug.LogWarning("Walkabout: nobody can stand where the game was saved, nor near it; set down at the place's own spawn");
             Game.Spot = null;
-            Moving?.Invoke(Registry.Maps.TryGetValue(Game.LocationId ?? "", out var map) && !string.IsNullOrEmpty(map.Name) ? map.Name : "");
+            Moving?.Invoke(Core.World.Here.Name(Game.LocationId));
             StartCoroutine(Place());
         }
 
@@ -1256,8 +1256,13 @@ namespace SecondFace.Game.Play
             var fought = false;
             while (_provoking > 0 || (Combat != null && Combat.Active)) { fought = true; yield return null; if (era != _era) yield break; }
             if (fought) while (Conversation != null && Conversation.IsOpen) { yield return null; if (era != _era) yield break; }
-            // (the closing pages lay the walk by: not while a move is still setting the player down)
-            while (tree == Epilogue.Tree && !Placed) { yield return null; if (era != _era) yield break; }
+            // (not while a move is still setting the player down: what is told at the far end of a move asked for with it is told there. The
+            // page stood open before a grey nothing until the place was up, V121)
+            if (!Placed)
+            {
+                _coming++;
+                try { while (!Placed) { yield return null; if (era != _era) yield break; } } finally { _coming--; }
+            }
             if (open() == null && fought) Debug.Log($"Walkabout: the tree {tree} dropped: the fight overtook it (it has nothing to say now)");
         }
 

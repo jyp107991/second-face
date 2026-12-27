@@ -25,6 +25,17 @@ namespace SecondFace.Core.World
             return place.StartsWith(site, StringComparison.Ordinal) ? place.Substring(site.Length) : place;
         }
 
+        /// <summary>A place's name as the player knows it: its map's own (Knock, not the shelter under it), else the world map's; with
+        /// <paramref name="road"/> the world map's first, as a sign on the road has it. A city's district has its map's name alone (its id
+        /// stood on the screen, V120).</summary>
+        public static string Name(string place, bool road = false)
+        {
+            if (string.IsNullOrEmpty(place)) return "";
+            var map = Registry.Maps != null && Registry.Maps.TryGetValue(MapOf(place) ?? place, out var m) && !string.IsNullOrEmpty(m.Name) ? m.Name : null;
+            var world = Registry.WorldMap?.Locations != null && Registry.WorldMap.Locations.TryGetValue(place, out var l) && !string.IsNullOrEmpty(l?.Name) ? l.Name : null;
+            return (road ? world ?? map : map ?? world) ?? place;
+        }
+
         /// <summary>The player has come to a place, or into one of its maps.</summary>
         public static bool Enter(GameState g, string place, string map)
         {

@@ -681,11 +681,24 @@ namespace SecondFace.Tests
             yield return Quiet(walk);
 
             // goto: to a map that is another place's own (the overpass is the Rust Dogs' place)
-            var far = Say(walk, Tree("t_ev_goto2", "Further.", "[{\"event\":\"goto\",\"data\":{\"location\":\"overpass\",\"spawn\":\"from_shale\"}}]"));
+            // with a talk asked for beside it, as the story asks: it opens at the far end, once the player stands there (V121)
+            Tree("t_ev_there", "There.", "[]");
+            var far = Say(walk, Tree("t_ev_goto2", "Further.", "[{\"event\":\"goto\",\"data\":{\"location\":\"overpass\",\"spawn\":\"from_shale\"}},{\"event\":\"dialogue\",\"data\":{\"tree\":\"t_ev_there\",\"name\":\"The far end\"}}]"));
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 5f && walk.LastMove.Map.Id != "overpass") yield return null;
             Assert.That(walk.LastMove.Place, Is.EqualTo("rustdogs"));
             yield return null;
+            while (Time.realtimeSinceStartup - t0 < 300f && !walk.Placed)
+            {
+                Assert.That(walk.Conversation != null && walk.Conversation.IsOpen, Is.False, "nothing is told before the player is there");
+                Assert.That(walk.Busy, Is.True, "nor can anything else be begun");
+                yield return null;
+            }
+            Assert.That(walk.Placed, Is.True, "set down");
+            var t1 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t1 < 10f && (walk.Conversation == null || !walk.Conversation.IsOpen)) yield return null;
+            Assert.That(walk.Conversation != null && walk.Conversation.IsOpen && walk.Conversation.View.Text == "There.", Is.True, "the talk opens there");
+            yield return Quiet(walk);
             while (Time.realtimeSinceStartup - t0 < 300f && (!walk.Placed || !walk.Ready)) yield return null;
             Assert.That(walk.Placed && walk.Ready, Is.True, "set down at the overpass");
             var spawn = boot.Stage.Marker("rustdogs", "spawn", "from_shale");

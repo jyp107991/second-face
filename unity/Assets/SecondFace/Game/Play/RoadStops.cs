@@ -167,8 +167,7 @@ namespace SecondFace.Game.Play
 
         /// <summary>A place's name as the player knows it.</summary>
         public static string PlaceName(string id) =>
-            id == null ? "" : Registry.WorldMap.Locations.TryGetValue(id, out var l) && !string.IsNullOrEmpty(l.Name) ? l.Name
-                : Registry.Maps.TryGetValue(id, out var m) && !string.IsNullOrEmpty(m.Name) ? m.Name : id;
+            Here.Name(id, road: true);
 
         private static string Hours(double h) => h < 1 ? Strings.Get("map.under_hour") : Strings.Get("map.hours", Mathf.RoundToInt((float)h));
     }

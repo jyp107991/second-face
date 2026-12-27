@@ -33,6 +33,22 @@ namespace SecondFace.Tests
             Assert.That(Here.Enter(g, "halcyon", "hc_terrace"), Is.True); Assert.That(g.MapId, Is.Null); Assert.That(Here.Enter(g, "halcyon", null), Is.False);
         }
 
+        /// <summary>Every place has a name to show, a city's districts too (their ids stood on the screen, V120).</summary>
+        [Test]
+        public void EveryPlaceIsCalledByAName()
+        {
+            foreach (var place in Registry.WorldMap.Locations.Keys.Concat(Registry.Maps.Keys).Concat(Registry.Maps.Keys.Where(m => m.StartsWith("md_")).Select(m => "site_" + m)))
+                foreach (var road in new[] { false, true })
+                {
+                    var name = Here.Name(place, road);
+                    Assert.That(name, Is.Not.Empty.And.Not.EqualTo(place), place);
+                    Assert.That(name, Does.Not.Contain("_"), place);
+                }
+            Assert.That(Here.Name("site_md_docks"), Is.EqualTo(Registry.Maps["md_docks"].Name));
+            Assert.That(Here.Name("cistern9"), Is.EqualTo(Registry.Maps["c9_mouth"].Name), "the place by the map it stands on");
+            Assert.That(Here.Name(null), Is.Empty);
+        }
+
         /// <summary>Every place a condition or a world event names is one the player can stand in, by the names the open world gives.</summary>
         [Test]
         public void EveryPlaceTheContentNamesCanBeStoodIn()

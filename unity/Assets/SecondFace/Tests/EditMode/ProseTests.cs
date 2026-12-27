@@ -56,6 +56,37 @@ namespace SecondFace.Tests
         }
 
         [Test]
+        public void ASlashBetweenTwoSentencesIsANewParagraph()
+        {
+            Assert.That(Prose.Rich("It goes home. / In the morning it is back."), Is.EqualTo("It goes home.\n\nIn the morning it is back."));
+            Assert.That(Prose.Rich("\"Home,\" she says. \"*Now*.\" / \"No.\" / *All* of it."), Is.EqualTo("\"Home,\" she says. \"<i>Now</i>.\"\n\n\"No.\"\n\n<i>All</i> of it."));
+            foreach (var kept in new[] { "WEST RIM / EAST RIM.", "It says 05 / 02.", "I had a hole, / And I a hole within.", "either / or", "The end. /", "/ The end." })
+                Assert.That(Prose.Rich(kept), Is.EqualTo(kept), "a slash of its own");
+            const string said = "One. / Two.";
+            for (var n = 0; n <= said.Length; n++) Assert.That(Prose.Rich(said, n), Does.Not.Contain("/"), $"{n} characters in");
+        }
+
+        /// <summary>No text of the game shows the writing's paragraph mark (1,068 stood in the talks as slashes, V119): what is left are
+        /// the few slashes that belong to what is read.</summary>
+        [Test]
+        public void NoTextOfTheGameShowsAParagraphsMark()
+        {
+            var left = new List<string>();
+            var broken = 0;
+            foreach (var f in Directory.GetFiles(ContentFixture.ContentDir(), "*.json"))
+                foreach (var t in JToken.Parse(File.ReadAllText(f)) is JContainer c ? c.DescendantsAndSelf().OfType<JValue>().Where(v => v.Type == JTokenType.String) : Enumerable.Empty<JValue>())
+                {
+                    var s = (string)t;
+                    if (s.IndexOf(" / ", System.StringComparison.Ordinal) < 0) continue;
+                    var shown = Prose.Rich(s);
+                    if (shown.IndexOf("\n\n", System.StringComparison.Ordinal) >= 0) broken++;
+                    if (shown.IndexOf(" / ", System.StringComparison.Ordinal) >= 0) left.Add($"{Path.GetFileName(f)} {t.Path}");
+                }
+            Assert.That(broken, Is.GreaterThan(400), "the writing's marks are read");
+            Assert.That(left.Count, Is.LessThanOrEqualTo(4), string.Join("; ", left));
+        }
+
+        [Test]
         public void NobodyTradesInTheStorysThings()
         {
             var story = Registry.Items.Values.Where(i => i.Category is "key" or "note").ToList();

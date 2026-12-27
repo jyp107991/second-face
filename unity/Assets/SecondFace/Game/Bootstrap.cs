@@ -652,13 +652,7 @@ namespace SecondFace.Game
 
         /// <summary>A location's name as the player knows it: its map's own name (Knock, not the shelter under it), else the
         /// world map's.</summary>
-        private string PlaceName(string location)
-        {
-            if (string.IsNullOrEmpty(location)) return "";
-            var loc = Registry.WorldMap != null && Registry.WorldMap.Locations.TryGetValue(location, out var l) ? l : null;
-            var map = loc?.Map ?? location;
-            return Content?.Entry("maps", map)?["name"]?.ToString() ?? loc?.Name ?? location;
-        }
+        private static string PlaceName(string location) => SecondFace.Core.World.Here.Name(location);
         private float _hudNext;
 
         /// <summary>The HUD over the walkabout (P5.3b): the compass turns with the camera, the clock is the world's.</summary>
