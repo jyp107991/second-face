@@ -45,6 +45,8 @@ namespace SecondFace.Game.World
         /// <summary>How far a step of brightness bends the middle tones (one is raised to the power 1 / (1 + this a step)): what shows at 30 of 255 comes out
         /// near 50 with one and near 70 with two, reckoned through the look's own tone curve; white stays white.</summary>
         public const float BrightStep = 0.18f;
+        /// <summary>The step darker is less than half of one brighter: a whole one took a night's ground (13 of 255) down to nothing (2026-12-27).</summary>
+        public const float DarkStep = 0.08f;
         private static Volume _bright;
 
         /// <summary>The picture darker or brighter than it was made, by so many steps (Core <c>Settings.Brightness</c>; 0: as made, and nothing is added). It is worked into the
@@ -59,7 +61,7 @@ namespace SecondFace.Game.World
                 var profile = ScriptableObject.CreateInstance<VolumeProfile>(); profile.name = BrightName; profile.Add<LiftGammaGain>(); _bright.sharedProfile = profile;
             }
             _bright.enabled = steps != 0;
-            if (_bright.sharedProfile.TryGet<LiftGammaGain>(out var tones)) tones.gamma.Override(new Vector4(1f, 1f, 1f, BrightStep * steps));
+            if (_bright.sharedProfile.TryGet<LiftGammaGain>(out var tones)) tones.gamma.Override(new Vector4(1f, 1f, 1f, (steps < 0 ? DarkStep : BrightStep) * steps));
         }
 
         private static int _glow = 2;

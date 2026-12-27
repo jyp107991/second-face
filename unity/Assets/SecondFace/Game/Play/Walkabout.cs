@@ -693,9 +693,14 @@ namespace SecondFace.Game.Play
             var off = at - Walker.transform.position;
             off.y = 0f;
             if (off.magnitude > Reach) { Said?.Invoke(Strings.Get("loot.cannot_reach")); yield break; }
-            var face = at - Walker.transform.position;
-            face.y = 0f;
-            if (face.sqrMagnitude > 0.01f) Walker.transform.rotation = Quaternion.LookRotation(face, Vector3.up);
+            // round to it as to a person (the feet step round with the body: turned in one frame, it left them crossed and behind it, seen under every
+            // thing looked at on the story's pictures, V138), and to the thing as soon as it is nearly before them; a chair's sit turns them itself
+            if (verb != "sit")
+            {
+                StartCoroutine(Round(at, era, mine));
+                for (var t0 = Time.time; Walker != null && Away(at) > Nearly && Time.time - t0 < 1.5f && era == _era && mine == _errand && !CalledOff(bound);) yield return null;
+                if (Walker == null || thing == null || era != _era || mine != _errand || CalledOff(bound) || Talking) yield break;
+            }
             if (verb == "sit")
             {
                 // the hips over the seat, a hand's breadth forward of its middle, facing out of the chair; on the floor the
@@ -1671,7 +1676,12 @@ namespace SecondFace.Game.Play
                 {
                     yield return Up(person, era, mine, comes);
                     if (Walker == null || person == null || era != _era || !comes && mine != _errand) yield break;
+                    // each round to the other, both at once (to 2026-12-27 only the other turned: whoever was come upon from close by was spoken to over
+                    // the player's shoulder, their back to them, on half the talks of the story's pictures, V139)
+                    StartCoroutine(Round(person.position, era, _errand));
                     yield return Face(person, Walker.transform.position);
+                    for (var t0 = Time.time; Walker != null && person != null && Away(person.position) > Nearly && Time.time - t0 < 1f && era == _era && Walker.Goal == null && !Walker.Steering;) yield return null;
+                    if (Walker == null || person == null || era != _era) yield break;
                 }
                 finally { WorldOrigin.Release(hold); }
                 // (the place has opened another word meanwhile: the player's own errand gives way, somebody's of the story waits)
@@ -1712,6 +1722,29 @@ namespace SecondFace.Game.Play
             (_with == who && ((Trade != null && Trade.IsOpen) || (Table != null && Table.IsOpen))) || _provoking > 0 || (Combat != null && Combat.Active);
         /// <summary>Who the trade or the table open now is with.</summary>
         private Interactable _with;
+
+        /// <summary>Near enough to facing a thing to begin on it, the last of the turn going on meanwhile (degrees).</summary>
+        public const float Nearly = 30f;
+
+        /// <summary>How far round from the walker's own way a point lies (degrees).</summary>
+        private float Away(Vector3 at)
+        {
+            var to = at - Walker.transform.position; to.y = 0f;
+            return to.sqrMagnitude > 0.01f ? Vector3.Angle(Walker.transform.forward, to) : 0f;
+        }
+
+        /// <summary>The walker turns to a thing or a person at the pace of <see cref="Face"/>, for as long as nothing else moves them: a walk, a seat, another errand.</summary>
+        private IEnumerator Round(Vector3 at, int era, int mine)
+        {
+            // (a sequence in flight that keeps Unity points across frames: the floating origin waits for it, §19.1)
+            var hold = WorldOrigin.Hold("a turn to a thing", 30f);
+            try
+            {
+                var turn = FaceBody(Walker.transform, at);
+                while (Walker != null && era == _era && mine == _errand && Walker.Goal == null && !Walker.Steering && !Walker.Seated && turn.MoveNext()) yield return null;
+            }
+            finally { WorldOrigin.Release(hold); }
+        }
 
         /// <summary>Turns a person to face a point (the conversation turn), over a time that grows with the turn (half a
         /// second for a glance round, 1.3 s for about-face) so their feet step round (FootPlant). The motion and posture gate

@@ -124,24 +124,22 @@ namespace SecondFace.Tests
             var cam = Camera.main;
             Assert.That(cam, Is.Not.Null, "no main camera");
             cam.transform.rotation = cam.transform.rotation.normalized;
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
-            var request = new RenderPipeline.StandardRequest { destination = rt };
-            if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
-            else { var prev = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = prev; }
-            var world = Read(rt);
-            var a = world.GetPixels32(); var b = over.GetPixels32();
+            // (with room above white, as the game's own frame has: into eight bits every lamp at night was a grey-green disc in a yellow ring in a red one,
+            // in the story's pictures to 2026-12-27, which the game never showed)
+            var px = PlacesPlayTests.PixelsOf(cam, width, height); var b = over.GetPixels32(); var a = new Color32[px.Length];
             for (var i = 0; i < a.Length; i++)
             {
-                var k = b[i].a / 255f;
-                a[i] = new Color32((byte)Mathf.Min(255, b[i].r + a[i].r * (1f - k)), (byte)Mathf.Min(255, b[i].g + a[i].g * (1f - k)), (byte)Mathf.Min(255, b[i].b + a[i].b * (1f - k)), 255);
+                Color32 w = px[i]; var k = 1f - b[i].a / 255f;
+                a[i] = new Color32((byte)Mathf.Min(255, b[i].r + w.r * k), (byte)Mathf.Min(255, b[i].g + w.g * k), (byte)Mathf.Min(255, b[i].b + w.b * k), 255);
             }
+            var world = new Texture2D(width, height, TextureFormat.RGB24, false);
             world.SetPixels32(a);
             world.Apply();
             var path = Path.Combine(OutDir(), name + ".png");
             File.WriteAllBytes(path, world.EncodeToPNG());
             Debug.Log("screenshot: " + path);
             Object.Destroy(world); Object.Destroy(over);
-            rt.Release(); Object.Destroy(rt); prt.Release(); Object.Destroy(prt);
+            prt.Release(); Object.Destroy(prt);
         }
 
         private static Texture2D Read(RenderTexture rt)
@@ -164,28 +162,12 @@ namespace SecondFace.Tests
             yield return null;
             var cam = Camera.main;
             Assert.That(cam, Is.Not.Null, "no main camera");
-            cam.transform.rotation = cam.transform.rotation.normalized;   // URP culling asserts on a drifted quaternion
-            var rt = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32);
-            var request = new RenderPipeline.StandardRequest { destination = rt };
-            if (RenderPipeline.SupportsRenderRequest(cam, request)) RenderPipeline.SubmitRenderRequest(cam, request);
-            else
-            {
-                var prev = cam.targetTexture;
-                cam.targetTexture = rt;
-                cam.Render();
-                cam.targetTexture = prev;
-            }
+            var px = PlacesPlayTests.PixelsOf(cam, width, height);
             var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
-            var active = RenderTexture.active;
-            RenderTexture.active = rt;
-            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-            tex.Apply();
-            RenderTexture.active = active;
+            tex.SetPixels(px); tex.Apply();
             var path = Path.Combine(OutDir(), name + ".png");
             File.WriteAllBytes(path, tex.EncodeToPNG());
             Object.Destroy(tex);
-            rt.Release();
-            Object.Destroy(rt);
             Debug.Log($"screenshot: {path}");
             Assert.That(File.Exists(path), Is.True);
         }

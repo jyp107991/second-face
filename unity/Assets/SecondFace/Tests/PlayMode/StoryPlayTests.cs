@@ -287,6 +287,17 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>Whether the two of a talk are turned to each other: the player with their back to whoever speaks is a fault (it was so on half the
+        /// talks, and only somebody looking at the pictures saw it, V139); the other is only noted, for one may lie, sit or work at something.</summary>
+        private void Turned()
+        {
+            if (Walk.Walker == null || Walk.SpokenTo == null) return;
+            float Off(Transform a, Transform b) { var d = b.position - a.position; d.y = 0f; return d.sqrMagnitude > 0.04f ? Vector3.Angle(a.forward, d) : 0f; }
+            var me = Walk.Walker.transform; var other = Walk.SpokenTo;
+            if (Off(me, other) > 60f) Row(true, "turned", other.name, "the player looks at who speaks", $"{Off(me, other):0} degrees away from them");
+            if (Off(other, me) > 60f) Row(false, "turned", other.name, "they look at the player", $"{Off(other, me):0} degrees away");
+        }
+
         /// <summary>Runs a part of the play to its end, or until it has taken too long or thrown: false then, and the story goes on
         /// from where it should be.</summary>
         private IEnumerator Guarded(IEnumerator part, string what, float limit = Longest)
@@ -1109,7 +1120,7 @@ namespace SecondFace.Tests
                 yield return Until(() => !panel.IsOpen || !panel.Held && panel.View != null, 40f);
                 if (!panel.IsOpen) break;
                 panel.Finish();
-                if (!shown || Walk.Telling && pages % 4 == 0) { shown = true; if (!road) { yield return Shot($"{Number}_{(Walk.Telling ? "page" + pages : "talk")}"); if (!Walk.Telling && panel.IsOpen) Seen("a talk", 0.54f, true, Walk.Walker != null ? Walk.Walker.transform : null, Walk.SpokenTo); } if (!panel.IsOpen) break; }
+                if (!shown || Walk.Telling && pages % 4 == 0) { shown = true; if (!road) { yield return Shot($"{Number}_{(Walk.Telling ? "page" + pages : "talk")}"); if (!Walk.Telling && panel.IsOpen) { Seen("a talk", 0.54f, true, Walk.Walker != null ? Walk.Walker.transform : null, Walk.SpokenTo); Turned(); } } if (!panel.IsOpen) break; }
                 var v = panel.View;
                 var open = v.Options.Where(o => !o.Locked && !(o.CheckLabel != "" && !o.CheckMet && o.Seen)).ToList();
                 if (open.Count == 0) open = v.Options.Where(o => !o.Locked).ToList();
