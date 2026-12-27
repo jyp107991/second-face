@@ -17,3 +17,10 @@ RULES, EMLU against EM:
  6. The pictures of FeetTwentySeen, EMLU, three women with four weapons, down, three seconds in the crouch and up again, judged and written down before any count: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way; coming up is one
     movement; no foot jumps; no foot stands turned more than a quarter turn from the other; the hands stay on what they hold.
 All six: L and U go into batch 6 together. One fails: both are out in this form and the three cells of F3w in cover need another mend before batch 6 can land. Read once. Reader: read_feet21.py <FeetNineteen's folder> <FeetTwenty's folder>.
+
+RULE 6, THE PICTURES: JUDGED 17:09Z 2026-12-27, before any count of FeetNineteen1 to 3 or FeetTwenty1 to 3 was opened (run 52137584642, FeetTwentySeen, arm EMLU: Business_Female_03, Female_Adult_12 and Medical_Female_01 with bare hands, a blade, a pistol and a long gun, 56 pictures each, 0.1 s apart; the feet
+cut out large from the start of the way down to a second after standing). HOLDS.
+ Down: with bare hands and the blade the far foot steps in once and stands; with the pistol and the long gun the near foot steps, then the far one, once each. From the landing on neither foot moves or turns: the pictures at 1.4, 2.4 and 3.4 s show the same two soles.
+ In the crouch: the feet stand about half a right angle from one another in all twelve, less than the quarter turn allowed; the knees go out over the toes.
+ Up: she rises without a stop over about 0.8 s on both planted feet (none goes up in place, which is what L alone failed for), then steps out into her guard: near foot, then far foot, once each (pistol: far, then near); with the long gun Female_Adult_12's far foot stays where it was. In the last second nothing moves.
+ Hands: both stay on the long gun the whole way, one on the pistol, the blade and nothing let go of.
