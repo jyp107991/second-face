@@ -867,6 +867,7 @@ namespace SecondFace.Tests
         /// <summary>What the gate does not measure of it, over the frames of the blend: the lowest joint over the floor, the limb the furthest from its length, the fastest joint.</summary>
         private static IEnumerator RiseWatch(Subject s, AnimatedUnitView v, string state)
         {
+            RiseRec rec = null; if (RiseRec.Log != null) { rec = RiseRec.Of(s.A); rec.Begin($"{_riseArm},{s.Id},{state}"); }
             var rag = s.A.GetComponent<Ragdoll>(); var rest = RiseLimbs.Select(l => Vector3.Distance(s.A.GetBoneTransform(l.A).position, s.A.GetBoneTransform(l.B).position)).ToArray();
             for (var t = 0f; t < 3f && !(rag != null && rag.Blending); t += Time.deltaTime) yield return null;
             var low = 9f; var lowAt = ""; var trunk = 9f; var trunkAt = ""; float shortest = 1f, longest = 1f, fast = 0f; var fastAt = ""; Vector3[] was = null; var n = 0;
@@ -884,6 +885,7 @@ namespace SecondFace.Tests
                 for (var i = 0; i < RiseLimbs.Length; i++) { var k = Vector3.Distance(s.A.GetBoneTransform(RiseLimbs[i].A).position, s.A.GetBoneTransform(RiseLimbs[i].B).position) / rest[i]; shortest = Mathf.Min(shortest, k); longest = Mathf.Max(longest, k); }
             }
             var played = v.Fighter.Current; _riseLay.TryGetValue(s.Id, out var lay);
+            if (rec != null) rec.Left = 1f;   // (a second more: what the feet's planting and the rest do as they come back)
             // (and on to the end of the getting up: the take itself)
             var after = 9f; var afterAt = ""; var fastAfter = 0f; var fastAfterAt = "";
             for (var t = 0f; t < 14f && v.Rising; t += Time.deltaTime)
@@ -967,6 +969,18 @@ namespace SecondFace.Tests
         private static IEnumerator GetUpFiveWhy(HumanMotionGateTests on, int part) { _riseForms = new[] { "VW", "VB", "VWB" }; _riseName = "getup5why"; return GetUpFourWhy(on, part); }
         // TEMP get-up pick 6's record (docs/qa/picks/getup6.txt): the same twenty people and falls, the arms' clearance told of the ground (G), without and with the pass over the ground before it (B)
         private static IEnumerator GetUpSixWhy(HumanMotionGateTests on, int part) { _riseForms = new[] { "A", "VWG", "VWBG" }; _riseName = "getup6why"; return GetUpFourWhy(on, part); }
+        // TEMP get-up record 7 (docs/qa/picks/getup7.txt): the same twenty people and falls, as it is and as pick 6 left it, every joint of the arms and legs at six points of every frame
+        private static IEnumerator GetUpSevenWhy(HumanMotionGateTests on, int part)
+        {
+            _riseForms = new[] { "A", "VWG" }; _riseName = "getup7why";
+            var to = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", $"getup7why_{part}_frames.csv")); Directory.CreateDirectory(Path.GetDirectoryName(to));
+            using var log = new StreamWriter(to); log.WriteLine(RiseRec.Head); RiseRec.Log = log;
+            var inner = GetUpFourWhy(on, part);
+            try { while (inner.MoveNext()) yield return inner.Current; } finally { RiseRec.Log = null; }
+            Assert.That(RiseRec.Rows, Is.GreaterThan(1000), "TEMP get-up record 7: nothing was written");
+        }
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSevenWhy1() => GetUpSevenWhy(this, 1);
+        [UnityTest, Timeout(18000000), PrebuildSetup(typeof(LeftSideSetup))] public IEnumerator GetUpSevenWhy2() => GetUpSevenWhy(this, 2);
         // TEMP get-up pick 6's trial (docs/qa/picks/getup6.txt): everybody, a quarter of the cast a part, eight falls each, as it is and with the form the record chose; and what the arms' clearance took meanwhile
         private static IEnumerator GetUpSix(HumanMotionGateTests on, int part)
         {
