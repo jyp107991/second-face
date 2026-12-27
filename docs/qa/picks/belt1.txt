@@ -12,3 +12,6 @@ Its rules, against batch 5's verdict (run 52075540887):
  2. The whole gate on the third ten (EveryPersonPart3, his) and the seventh (EveryPersonPart7, where three of the four A1 cells opened): A4 of Construction_Male_03 passes in idle1.
  3. In the two tens no A1, A4, G1 or G2 cell opens, and no more than 3 cells of any kind.
  One fails: the belt stays 11 mm all round, and his hand waits for another mend. No thickness and no limit is changed for it.
+
+BUILT 2026-12-27 (run 52088030315, wip/pick-belt1 472ce156) and taken in: against main's data only the belt's own points differ, on the 78 people who have one, none by more than 3 mm; every other garment is the same to the byte, and so is
+what each hides of the body (the belt: the same points, thinner cover). In each of the 79 skin files one byte differs, the belt's thickness at the sides (8.0 mm).
