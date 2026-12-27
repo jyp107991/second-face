@@ -30,3 +30,7 @@ RULE 1 HOLDS (11:22Z 2026-12-27, run 52098675815): LayersHideTests passes with i
 RULE 2 HOLDS (11:30Z 2026-12-27, run 52098864309 on wip/pick-hair2 662ac8fa, looked at before any count of rule 3 was read): on the ten people, in three outfits and from four sides, the hair is hair to its ends, none of it
 is cloth, and at the nape neither the inside nor the background shows. With the gaiter alone skin shows through a row of small openings on the chest under its collar on five women. It is not of this change: in front no triangle was taken
 out of any gaiter (compared triangle by triangle with main), and it stands on Sports_Female_02 and Female_Adult_12 too, whose gaiters are the same to the byte. It belongs to the shirt and gaiter finding (V98).
+
+RULE 3 READ (11:52Z 2026-12-27; EveryPersonPart4, run 52099059027; EveryPersonPart5, run 52099442187; against batch 5's verdict run 52075540887): the fourth ten 9,520 cells, 71 fail as before; the fifth ten 9,350 cells, 82 fail as before;
+none opens and none closes. Of the readings of clothes and arms only five of Female_Adult_15 move at all, within their limits: the cuts lie at the nape, where no arm comes. RULE 3 HOLDS.
+ALL THREE HOLD: IT GOES INTO BATCH 6.
