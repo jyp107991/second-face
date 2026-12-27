@@ -19,3 +19,6 @@ RULES, H against EM. "The holds" are the club's states but the blow and the dodg
 All hold: it goes into the batch after batch 6 (or into batch 6 if that has not been measured by then and WM is in it). One fails: it is out in this form. No limit and no thickness is changed for it. The second blow's cells are counted and told: their own mend waits for the take's markers. Each part is
 measured once; again only if it did not finish. Read once.
 Reader: read_club6.py.
+
+NOT READ over lower pick 5 (written 17:34Z 2026-12-27, before any count or picture of it was opened): the line above that whether E holds does not matter here was wrong. E's memory was on every held arm, the club's too, and E is out by its rule 7, for three contacts with this very club (lower5.txt).
+Lower pick 6's F takes its place: the memory on a long gun's holds alone (lower6.txt on wip/pick-lower5), so that no state of the club has it. The runs over E were stopped. ClubSix1 to 4 and its pictures are sent again over F, every rule above word for word; read once. Whether F holds does not matter to it now; if way pick 7's WM is out it is no result.
