@@ -15,8 +15,8 @@ Why, as far as the recording tells: the arm is straight. From 0.65 s on the hand
 elbow of a straight arm moves nothing. And the archive's skeleton gives the shoulder no motion of its own: over the whole blow the left collar bone turns by 1.8 degrees (collar.note: "no girdle channel"), so what a man does with the shoulder in such a
 reach was solved as a longer reach of the arm. Our collar.py adds the published rhythm for the arm's height only, not for the arm across the chest.
 What real people do there: in 56 takes of 14 karate fighters (karate.py's source) the collar bone comes 0.12 degrees forward for each degree the arm goes across (each person left out in turn: 0.12 to 0.13); their own middles, past the arm hanging ahead, are 6
-degrees for an arm 90 to 105 degrees round and 12 for 105 to 125 (three people). One of them ever has a straight arm past the middle of the body: 9 degrees. A published model (Goncalves, Quental and Folgado, extended abstract, Instituto Superior Tecnico,
-model M0) has the same direction and size.
+degrees for an arm 90 to 105 degrees round and 12 for 105 to 125 (three people). One of them ever has a straight arm past the middle of the body: 9 degrees. A published model (G. Goncalves, "A three-dimensional regression model of the shoulder
+rhythm ...", extended abstract, Instituto Superior Tecnico, fetched 2026-12-27, table 4, model M0) has the same direction: 0.20 degrees of protraction for each degree round, besides terms for the arm's height and its own turn.
 Replayed offline on all 79 bodies as posed by this record (the posed trunk is 0.1 mm true at the collar bone's root; the depth is 2.8 cm in the middle and 5.2 at the 90th percentile on ten people where the record says 2.7 and 5.1, but 4.2 and 8.0 on all the
 men, so what follows is counted by the record's own depth less what the replay gains), hands kept on the club, the best elbow taken. Cells of the 54 that would close: the shoulder 6 degrees forward 8, 9 degrees 9; the chest 6 degrees further round 11;
 both 6 degrees 21; the chest 8 and the shoulder 6, 23. No arm runs out of its length by it.
