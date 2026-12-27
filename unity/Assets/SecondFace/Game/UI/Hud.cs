@@ -200,14 +200,21 @@ namespace SecondFace.Game.UI
         /// <summary>Whether a member's portrait carries the mark (something to choose; tests read it).</summary>
         public bool Marked(int member) => _members[member].Mark.style.display == DisplayStyle.Flex;
 
-        /// <summary>A line for a moment at the top (a quicksave made, a load failed).</summary>
-        public void Note(string text) => Note(text, 2400);
+        /// <summary>A line for a moment at the top (a quicksave made, a load failed), for as long as it takes to find and read.</summary>
+        public void Note(string text) => Note(text, (long)(1000 * Math.Max(2.4, SecondFace.Core.World.Reading.Found + (text?.Length ?? 0) / SecondFace.Core.World.Reading.PerSecond)));
+
+        /// <summary>A line with more letters than this has no room between the objective and the compass (V145: a rank's news stood there in eight short
+        /// lines): it takes the wide place under the compass, where the tips come, and they wait for it.</summary>
+        public const int NoteLong = 60;
+        /// <summary>Whether such a line is on the screen.</summary>
+        public bool LongNote => NoteText != null && _note.ClassListContains("sf-hud__note--long");
 
         /// <summary>A line at the top for as long as it takes to read. While a page or a conversation hides the HUD its time does not run:
         /// what was said behind it is there when it closes (2026-12-23: a refusal given to the open map was over before anyone could see it).</summary>
         public void Note(string text, long ms)
         {
             _note.text = text;
+            _note.EnableInClassList("sf-hud__note--long", text is { Length: > NoteLong });
             _note.style.display = DisplayStyle.Flex;
             _noteLeft = ms / 1000f; _noteAt = Time.unscaledTime;
             if (_noteOff == null) _noteOff = _note.schedule.Execute(CountNote).Every(100); else _noteOff.Resume();

@@ -1425,6 +1425,8 @@
     -unity-text-align: middle-center;
 }
 
+/* a long one under the compass, beside the eye and the menu's button (the tips' place: they wait for it) */
+.sf-hud__note--long { top: 84px; left: 56%; right: 96px; padding: 12px 20px; -unity-text-align: middle-left; }
 .sf-hud--fight .sf-hud__note { top: 156px; left: 30%; right: 30%; }
 
 /* ---- a one-time tip (TipCard.cs, P12): a plate at the top, off the page while people talk ---- */

@@ -302,6 +302,41 @@ namespace SecondFace.Tests
             Object.Destroy(face);
         }
 
+        /// <summary>A long line at the top (what a rank gives, told in parts) has a wide place of its own, clear of all that stands about it at both
+        /// shapes of screen, and no taller than a sixth of it at the text size the game starts with; a short one goes back between the objective and the compass.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator ALongLineHasRoom()
+        {
+            foreach (var width in new[] { 1600, 1280 })
+            {
+                _ui = Offscreen(width, 720, out _rt);
+                _ui.Root.Insert(0, World());
+                var hud = new Hud(_ui);
+                hud.Actions(() => { }, () => { }, () => { }, () => { }, () => { });
+                hud.Menu(() => { });
+                hud.Watched(true, 0.5);
+                hud.Show(new HudState { Place = "Shale", Day = 2, Clock = "14:20", Quest = "Water rights", Objective = "Ask at the water tower who weighs the ration" });
+                var parts = SecondFace.Core.World.Reading.Cut("The Weighers: you are made Second Hand. Barter +5. The barges and the carts carry you free. The lockers at the scale house and on the bridge are open to you, and so is the yard behind them.", 130);
+                Assert.That(parts.Count, Is.EqualTo(2), "told in two parts");
+                foreach (var part in parts)
+                {
+                    hud.Note(part);
+                    for (var i = 0; i < 4; i++) yield return null;
+                    Assert.That(hud.LongNote, Is.True, part);
+                    var at = hud.Root.Q("hud-note").worldBound;
+                    foreach (var e in new[] { hud.Objective, hud.Compass, hud.MenuButton, hud.Eye }) Assert.That(at.Overlaps(e.worldBound), Is.False, $"{width}: clear of {e.name} ({at} and {e.worldBound})");
+                    Assert.That(at.height, Is.LessThan(_ui.Root.layout.height / 6f), $"{width}: {part}");
+                }
+                Save(_rt, $"ui_hud_long_line_{width}");
+                hud.Note("Saved.");
+                for (var i = 0; i < 4; i++) yield return null;
+                Assert.That(hud.LongNote, Is.False);
+                Assert.That(hud.Root.Q("hud-note").worldBound.yMin, Is.LessThan(hud.Compass.worldBound.yMax), "a short one at the top again");
+                Object.Destroy(_ui.gameObject); _rt.Release(); Object.Destroy(_rt); _ui = null; _rt = null;
+                yield return null;
+            }
+        }
+
         /// <summary>What somebody says in passing stands over them, inside the screen and clear of the cards about it, and not at all when
         /// that is too far from them.</summary>
         [UnityTest, Timeout(1800000)]

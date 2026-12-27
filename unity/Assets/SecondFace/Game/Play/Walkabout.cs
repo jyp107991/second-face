@@ -958,7 +958,7 @@ namespace SecondFace.Game.Play
                     break;
                 case Ranks.Event:
                     var news = Ranks.Line((string)data?["faction"], (string)data?["rank"], (string)data?["how"], Strings.Get);
-                    if (news != null) { _news.Enqueue(news); if (!_telling) StartCoroutine(TellNews()); }
+                    if (news != null) { foreach (var part in Reading.Cut(news, NewsPart)) _news.Enqueue(part); if (!_telling) StartCoroutine(TellNews()); }
                     break;
                 case Company.Full: StartCoroutine(WhoWaits()); break;
                 case Containers.BlowEvent: StartCoroutine(AfterTalk(() => { ClockToGame(); _blow?.Invoke(); })); break;
@@ -992,6 +992,7 @@ namespace SecondFace.Game.Play
                 {
                     yield return null;
                     if (!Placed || Paused || Busy || _provoking > 0 || (Combat != null && Combat.Active) || Conversation is { IsOpen: true } || UIService.Instance is { Top: not null }) continue;
+                    // (what a rank gives is told a sentence or two at a time: whole, it was up to 270 letters over the world)
                     var line = _news.Dequeue();
                     var ms = (long)(Reading.Seconds(line) * 1000);
                     Told?.Invoke(line, ms);
@@ -1001,6 +1002,7 @@ namespace SecondFace.Game.Play
             finally { _telling = false; _news.Clear(); }
         }
         private readonly System.Collections.Generic.Queue<string> _news = new();
+        private const int NewsPart = 130;
         private bool _telling;
 
         /// <summary>More travel with the player than they can keep together: once whatever is being said or fought is over, they are

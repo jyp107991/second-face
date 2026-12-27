@@ -21,10 +21,11 @@ namespace SecondFace.Tests
             var read = new float[4, 2];
             try
             {
-                // (a camera's first frames come before its grading is up: the darkest step, read first, came out as the picture as made, 2026-12-27)
+                // (a camera's first frames come before its grading is up: the darkest step, read first, twice came out as the picture as made, the second time after 40 frames,
+                // which pass in no time with nothing to draw, 2026-12-27: so it waits by the clock and reads the darkest last)
                 Look.Bright(SecondFace.Core.Save.Settings.Brightnesses[0]); cam.backgroundColor = Color.gray;
-                for (var i = 0; i < 40; i++) yield return null;
-                for (var k = 0; k < 4; k++)
+                for (var until = Time.realtimeSinceStartup + 4f; Time.realtimeSinceStartup < until;) yield return null;
+                foreach (var k in new[] { 1, 2, 3, 0 })
                 {
                     Look.Bright(SecondFace.Core.Save.Settings.Brightnesses[k]);
                     for (var c = 0; c < 2; c++)
