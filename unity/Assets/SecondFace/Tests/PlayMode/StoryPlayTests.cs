@@ -262,9 +262,12 @@ namespace SecondFace.Tests
         private IEnumerator Guarded(IEnumerator part, string what, float limit = Longest)
         {
             _failed = false;
-            var t = Now; var fought = Fighting; var stack = new Stack<IEnumerator>(); stack.Push(part);
+            var t = Now; var fought = Fighting; var stack = new Stack<IEnumerator>(); stack.Push(part); var onward = _onward;
             while (stack.Count > 0)
             {
+                // (each talk the story has next has its own time: the ending is two dozen of them, one opening the next, and the ninth was up when
+                // the four minutes were, 2026-12-27; the story's list is finite, so what goes round in circles still runs out of time)
+                if (_onward != onward) { onward = _onward; t = Now; fought = Fighting; }
                 object next = null; Exception wrong = null; var more = false;
                 try { more = stack.Peek().MoveNext(); if (more) next = stack.Peek().Current; }
                 catch (Exception e) { wrong = e; }
@@ -281,6 +284,8 @@ namespace SecondFace.Tests
             }
         }
         private bool _failed;
+        /// <summary>How many of the talks the story had next have opened.</summary>
+        private int _onward;
 
         /// <summary>The time spent in fights so far (s; the one on now with it): they have a limit of their own.</summary>
         private float Fighting => _fights + (_fightAt is { } at ? Now - at : 0f);
@@ -1061,7 +1066,7 @@ namespace SecondFace.Tests
             if (!road)
             {
                 _heard.Add(heard);
-                if (_ahead.Find(a => a.Tree == tree) is { } meant) { lines.AddRange(meant.Said); _ahead.Remove(meant); }
+                if (_ahead.Find(a => a.Tree == tree) is { } meant) { lines.AddRange(meant.Said); _ahead.Remove(meant); _onward++; }
                 // (it comes sooner than the story has it, met on the way: with the answers it is to be given then)
                 else if (Later(tree) is { } later) lines.AddRange(later.Said);
             }
