@@ -34,7 +34,11 @@ namespace SecondFace.EditorTools
             var entries = new List<RocketboxCatalog.Entry>();
             _cloths = null;
             // the flank correctives first: measured on each person as imported, written beside the FBX, and the FBX
-            // imported again with them where they changed (RocketboxImportPostprocessor adds them to the body's mesh)
+            // imported again with them where they changed (RocketboxImportPostprocessor adds them to the body's mesh).
+            // Only for a person without them, or named in PEOPLE_FLANKS ("id,id" or "all"): how much a body gives at its side
+            // decides how its arms hang, so it changes when somebody means it to. Measured again by the way, with the garments'
+            // new cut, all 79 came out other than the gate had them and five men's arms hung up to 4 degrees further out (2026-12-26).
+            var flanks = (System.Environment.GetEnvironmentVariable("PEOPLE_FLANKS") ?? "").Split(',').Select(x => x.Trim()).Where(x => x.Length > 0).ToHashSet();
             if (Directory.Exists(root) && shader != null)
             {
                 var again = new List<string>();
@@ -42,6 +46,7 @@ namespace SecondFace.EditorTools
                 {
                     var id = Path.GetFileName(dir);
                     var fbx = $"{root}/{id}/{id}.fbx";
+                    if (File.Exists(BodyCorrectives.PathFor(fbx)) && !flanks.Contains("all") && !flanks.Contains(id)) continue;
                     var model = AssetDatabase.LoadAssetAtPath<GameObject>(fbx);
                     if (model == null) continue;
                     var flank = BodyCorrectives.PathFor(fbx);
