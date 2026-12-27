@@ -20,3 +20,7 @@ TODAY'S FORM SEEN 11:14Z 2026-12-27 (run 52097736310, wip/pick-tools0; the two m
 THE BUILD (run 52101168123 on wip/pick-tools f7f1e568, taken in 11:42Z 2026-12-27): it changes the clothes and skin files of Construction_Male_03 and Construction_Male_06 and nobody else's (SkinStamps.json is renewed for all).
 Their garments keep the body's own triangles only: belt 944 -> 186 triangles on both, trousers 1,735 -> 575 and 1,732 -> 572, vest 2,371 -> 1,108 and 2,539 -> 1,276, bomber 3,061 -> 1,798 and 3,377 -> 2,114.
 The first half of rule 1 HOLDS; its second half (LayersHideTests), and rules 2 to 4, are to be read.
+
+RULE 4 READ (12:03Z 2026-12-27; run 52103501424 on wip/pick-tools 9c806688 against run 52097736310; the same five men, three outfits, four sides, near by and from the game's camera, laid beside today's and enlarged at the hips): nothing of the rig is left on either man, no hole in body or clothes,
+jacket, vest and shirt lie smooth on the hips where they bulged over baton and pouches. Two things seen that are not the rig's and stand as they were: the belt shows through the vest in two small shards at the front (the mates have the same shards: V98), and a jacket on these two ends flat on the trousers, with the rig as without it,
+for their own body is a tucked shirt where the mates' body has a jacket's thick rib modelled at the hem (V98 too). RULE 4 HOLDS. Rule 1's second half (LayersHideTests, run 52103312950) and rules 2 and 3 (EveryPersonPart3, run 52103700072) are running.
