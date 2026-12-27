@@ -24,3 +24,5 @@ READ SO FAR (10:07Z 2026-12-27; parts 2 to 8 sent after it, as written above):
  Part 2 (LowerGate2, run 52092506493, read 11:18Z, ten men): rule 1: none over 15 degrees in a frame (Ar 100 frames), none over 10 (Ar 149), the most 8.2 (Ar 73.2); rule 2: nobody dips (Ar up to 28.9); rule 3: the off hand on its
  grip in every frame (Ar up to 20.4 cm off); rule 4, of these ten: 2 of the lowering's 10 clipping cells close, none opens anywhere. With part 1: 6 of 17, where half must over all 79. What stays is the gun arm against the vest at 1.2 m,
  1.4 to 5.1 cm, nearly all on men whose gun the ready already holds the full 5 cm off the body (six of the ten here, nobody in part 1). Way pick 5 with it: 11 cells close, 2 open.
+ Part 5 (LowerGate5, run 52093110478, read 11:21Z, six women and four men): rules 1 to 3 hold (the most 5.9 degrees in a frame, Ar 35.2; no dip, Ar 25.0; the off hand on its grip, Ar 15.4 cm off); rule 4, of these ten: 2 of the lowering's 7 close,
+ none opens; the five left are 0.5 to 1.8 cm deep. So far 8 of 24. Way pick 5: 7 cells close, none opens.
