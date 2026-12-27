@@ -90,7 +90,14 @@ together (they split at hard edges). By the offline count over the 79 people, tw
    IT JOINED on 2026-12-27 (bc36d4d6): run 52052735476, 3,234 points cured, 5 opened, 45 of holes (64 may be); eleven people looked at from the front and the back in one outfit or the other, nothing worse.
  - Its line in the verdict: the everyday states fail in no more cells than in batch 3's verdict (189), and no G1, G2 or A4 cell opens on anybody in any state. The garments' surfaces moved, so single contacts
    may close and open; the everyday runs on its own tree (AtEase1, AtEase2 on wip/under, the base of cloth pick 6) say which before the verdict is begun.
+ - Read on its own tree, 05:45Z on 2026-12-27 (AtEase1 and AtEase2 on wip/under, the second of them run 52053411426; all 79 people): 199 cells fail where batch 3's verdict had 189. Eleven contacts open, all on one man (Construction_Male_03, 0.5 to 1 cm), one
+   closes, and nothing of any other measure opens. By itself it would miss the count above; L, below, closes all eleven. No G1, G2 or A4 cell is opened by it.
  - The import's mend that came with it (V95: a body's first slim file reaches its import whatever Library the editor starts from) goes into this batch either way.
+
+Read on 2026-12-27 05:45Z and in: **L, clothes worn against the body give nothing to an arm at rest, a loose cape gives as it did** (`BodySkin.Loose`, `ArmClearance.Give`; docs/qa/picks/cloth6.txt: all four of its rules hold on the 79:
+193 of 199 everyday contacts close, one cell opens, nobody's arm hangs further out by more than 1.74 degrees where 2.5 are allowed, the pictures show nothing worse). It is read only of an arm at rest, so no fight state is meant to change by it.
+ - Its line in the verdict: of the 189 everyday C1 cells failing in batch 3's verdict at least 4 in 5 close; no more than 6 everyday cells open in all, and no other measure for more than 2 people in a state.
+ - One of those is known: A4 of Construction_Male_03 in idle1, 6.25 where 6.0 may be (his arm no longer lies in his vest). It is L's and counts on L's line. U's line, "no A4 cell opens", is read without it: on U's own tree that cell passes, at 2.31.
 
 Out on trial, each by rules written before its runs, to join when it holds (docs/qa/picks/ on the branch named):
 | pick | what | cells it is for | branch |
