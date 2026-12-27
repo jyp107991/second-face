@@ -25,3 +25,6 @@ What: the gaiter goes over the shirt's own collar as well, up to 4.5 cm over its
 The rules above are asked of the garments with both mends in, and
  4. Pictures of a third five (cap_Military_Male_03n, Construction_Male_03, Medical_Female_03, Medical_Male_02, Male_Adult_10) with the ten: no strip of the shirt between gaiter and neck on any of the fifteen, no gaiter up on the jaw or
     torn where collar and skin meet. Fails: the collar's mend comes out, and the hems with it unless another is found.
+
+NOT RUN, 09:11Z 2026-12-27: the hems it stands on failed their rule 3 (hems.txt). The mend itself goes on by itself, on main's garments: docs/qa/picks/hair2.txt (wip/hair2). The first build (run 52084879974) shows that it compiles; the second, with the
+collar's mend, was cancelled before it began. Rule 3 above names the wrong ten: Female_Adult_02, 03 and 08 are in the fourth, 12, 14 and 15 in the fifth, none in the third.
