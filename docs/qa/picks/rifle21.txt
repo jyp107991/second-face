@@ -25,3 +25,13 @@ Reader: read_rifle21.py <folder holding rifle21_1 .. rifle21_4>.
 THE PICTURES (rule 4), judged 19:25Z 2026-12-27 before any count was opened (run 52156679179; four sequences of 61 pictures, R, M and MT side by side, and close up where M or MT changes most from one picture to the next beyond R: 34 to 41 as the gun comes down, 41 to 56 after the throw):
 with M the gun stands a little further off the vest of cap_PM02m and Medical_Male_02 and the stock no longer lies on it; the elbow of the gun arm stays bent, both hands are on the gun in every picture, and it goes out and comes back smoothly. MT turns the same picture a few degrees. After the throw all three take the gun up in one jump between pictures 43 and 44: that is today's (V114, its own trial), not M's.
 RULE 4 HOLDS.
+
+THE FOUR PARTS, read once, 20:02Z 2026-12-27 (runs 52157764637, 52157975145, 52158380980, 52158788941; each part measured once, all 79 people in all three arms). Failing cells in the long gun's states: R 180, M 163, MT 5.
+ 1. M closes 17 of R's 20 contacts and opens nothing: HOLDS. Left: Medical_Female_03 cover_up 1.36 cm (the same in R), Medical_Male_02 lower 1.59 -> 1.44, Male_Adult_07 lower 0.70 (the caped man).
+ 2. Nothing else opens: HOLDS.
+ 3. FAILS: two guns end at the new stop (10.0 cm): Medical_Male_02 and Medical_Female_03. Twelve more stand between 5 and 8.3 cm, clear.
+ 4. HOLDS (above).
+ 5. 158 of the ready's 158 facing cells close: HOLDS. 6. Nothing opens: HOLDS. 7. MT closes 175 and opens none: HOLDS.
+RULE 3 FAILS: M AND MT ARE BOTH OUT IN THIS FORM. The line said why before the run: a body still not clear at the stop is not mended by distance, and a gun held 10 cm further out for nothing is not how a person holds it.
+What touches on those two is high on the arm, under the vest's edge (1.23 to 1.28 m on him), which the gun's distance does not reach. The mend is of the form, not of the line: the gun goes out only while going out helps (the clearance says each frame how far past its margin the arm still is).
+Next: a record of that figure against the distance on all 79, then rifle pick 22 with rules of its own.
