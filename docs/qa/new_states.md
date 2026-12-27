@@ -22,6 +22,9 @@ of the club, the crouched forearm over the thigh and the garments' shares.) Not 
 | `throw_more` C1 | 1 | 1 man | cap_Fire_Male_07n with the pistol (0.53). The five of cap_Police_Male_04n are gone: his vest's points now move with all the bones they lie on (N) | His arm's way through the throw |
 | `cover` Kb | 2 | 1 woman | Knee folded to 148.4 against 148 | With `crouch` Kb |
 
+**Answered 2026-12-26** (the owner: "apply best practice"): all three are decided on real people and published practice, in a batch of their own after this one (wip/measure-steps;
+`docs/PEOPLE_MOTION.md` §4, `docs/qa/motion_calibration.md` §15). This batch is judged by the measures as they were. As they stood:
+
 **Three questions about the measures are the owner's**, and nothing is changed until they are answered: whether a step's lifting off and
 landing count as sliding in a state that lasts two or three seconds (about 330 cells here); whose limits judge the instants in which one
 state goes over into the next (about 258: 156 of the head and the elbow, 102 of the women's feet after a throw); and the elbow in a punch (108 cells of the older states).
