@@ -26,3 +26,5 @@ On the way down and in the three seconds of the crouch it holds: with L each foo
 On the way up it does NOT hold as it is written ("each foot steps at most once each way"): while Business_Female_03 hangs half-way (V89) her right foot goes up at 3.5 s and again at 4.3 s, her left at 3.8 s and again as she comes to her guard at 4.9 s, pistol and bare hands. EM does the
 same at the same moments: L does nothing there and the fault is today's way up. The line is not loosened for that: L IS OUT AS A FORM OF ITS OWN. It is on trial again only together with the new way up (feet21.txt on wip/pick-feet20). FeetNineteen1 to 3 are not opened before that is read.
 (Feet pick 18's rule 4 looked at again for this: after a crouch of two seconds the women come up in one movement and no foot goes up twice; that judgement stands.)
+
+READ 19:03Z 2026-12-27 with feet pick 21 (feet21.txt on wip/pick-feet20), over lower pick 6's F: L closes the three cells of F3w in cover and leaves the extra step on the way down at 50 of 100 (rule 2 would have failed too): the cause and the next form are in feet22.txt.
