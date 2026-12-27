@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using SecondFace.Game.Fighting;
 using SecondFace.Game.People;
 using SecondFace.Game.Play;
 using UnityEngine;
@@ -15,7 +16,7 @@ using UnityEditor;
 
 namespace SecondFace.Tests
 {
-    /// <summary>TEMP (seat pick 3, docs/qa/picks/seat3.txt; pick branch only): everybody of the cast in the three sits, first as the game has them (A: the
+    /// <summary>TEMP (seat pick 4, docs/qa/picks/seat4.txt; pick branch only): everybody of the cast in the two sits the game gives them (a woman the chair's, a man the stool's, Walkabout; both the ground's), with the seat's own turns (SeatTurn: the game's table, which seat picks 1 to 3 never gave them), first as the game has them (A: the
     /// arms' clearance off while seated), then with it on (NM), then on and the hands let down onto the thighs they hang over (H, SeatHands), over the same frames of the same sit. seat.csv: a line a
     /// person, sit and arm; seat_frames.csv: the wrists and elbows, every frame, of whoever steps further. The deepest and the highest hanging, pictured each way.</summary>
     public class SeatPickTests : IPrebuildSetup
@@ -38,7 +39,8 @@ namespace SecondFace.Tests
 #if UNITY_EDITOR
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var controller = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>("Assets/SecondFace/People/Locomotion.controller");
-            Assert.That(cat != null && controller != null, Is.True, "the cast and the locomotion are built");
+            var set = AssetDatabase.LoadAssetAtPath<CombatSet>("Assets/SecondFace/Combat/CombatSet.asset");
+            Assert.That(cat != null && controller != null && set != null, Is.True, "the cast, the locomotion and the fight's set are built");
             yield return BootTests.Clear();
             foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) c.enabled = false;
             var root = new GameObject("seat pick");
@@ -67,15 +69,19 @@ namespace SecondFace.Tests
                         w.Animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
                         RbDress.Apply(w.gameObject, SecondFace.Core.Npc.RbPeople.DyesFor(p, "walker_" + ids[k], p?.Roles?.FirstOrDefault() ?? "settler", null));
                         group.Add((ids[k], w, w.Animator.GetComponent<ArmClearance>())); var sh = w.Animator.gameObject.AddComponent<SeatHands>(); sh.enabled = false; lay.Add(sh);
+                        var turn = w.Animator.GetComponent<SeatTurn>(); Assert.That(turn, Is.Not.Null, ids[k] + ": the walker's body turns its sits"); turn.Set = set;   // (Bootstrap gives the game's people it, CombatViews.Install)
                     }
                     // (the whole ten before the camera: the clearance reads the drawn skin of whoever is near it)
                     cam.transform.position = new Vector3(0f, 9f, 16f); cam.transform.LookAt(new Vector3(0f, 0.5f, 0f)); cam.fieldOfView = 60f;
                     yield return Frames(40);
                     foreach (var g in group) Assert.That(g.C != null && g.C.Ready, Is.True, g.Id + ": the clearance reads the body");
-                    foreach (var sit in sits)
+                    foreach (var round in new[] { "seat", "ground" })
                     {
-                        foreach (var g in group) g.W.Sit(sit, g.W.transform.position, 0f);
+                        // (Walkabout: a chair's sit is a woman's capture, a man takes the stool's)
+                        var sit = group.Select(g => round == "ground" ? "sit_ground" : Pace.Female(g.W.Animator) ? "sit" : "sit_stool").ToArray();
+                        for (var k = 0; k < group.Count; k++) group[k].W.Sit(sit[k], group[k].W.transform.position, 0f);
                         yield return Frames(75);
+                        for (var k = 0; k < group.Count; k++) { var turn = group[k].W.Animator.GetComponent<SeatTurn>(); Assert.That(turn.TurnAngle > 0.001f || turn.TurnShift.magnitude > 1e-5f, Is.True, group[k].Id + " " + sit[k] + ": the seat's turn is on"); }
                         // (both arms from the sit's own beginning, frame for frame: read one after the other the clip had moved on between them, and the hands' own gestures were what the first run
                         // measured, 65 cm for everybody on the ground, 2026-12-26)
                         Again(group, sit); yield return Frames(45);
@@ -93,11 +99,11 @@ namespace SecondFace.Tests
                             cam.transform.position = new Vector3(0f, 9f, 16f); cam.transform.LookAt(new Vector3(0f, 0.5f, 0f)); cam.fieldOfView = 60f;
                             for (var k = 0; k < group.Count; k++)
                             {
-                                _lines.Add(string.Format(CultureInfo.InvariantCulture, "{0},{1},{12},{2:0.00},{3:0.00},{4},{5},{6:0.0},{7:0.0},{8:0.0},{9:0.0},{10:0.00},{11:0.00},{13:0.0},{14:0.0},{15:0.0},{16:0.0},{17:0.0},{18:0.0}", group[k].Id, sit, a[k].Deep * 100f, n[k].Deep * 100f,
+                                _lines.Add(string.Format(CultureInfo.InvariantCulture, "{0},{1},{12},{2:0.00},{3:0.00},{4},{5},{6:0.0},{7:0.0},{8:0.0},{9:0.0},{10:0.00},{11:0.00},{13:0.0},{14:0.0},{15:0.0},{16:0.0},{17:0.0},{18:0.0}", group[k].Id, sit[k], a[k].Deep * 100f, n[k].Deep * 100f,
                                     a[k].Where.Replace(',', ';'), n[k].Where.Replace(',', ';'), Gone(a[k], n[k], 0), Gone(a[k], n[k], 1), Gone(a[k], n[k], 2), Gone(a[k], n[k], 3), a[k].Fast * 100f, n[k].Fast * 100f, arm,
                                     a[k].Hang(0), a[k].Hang(1), n[k].Hang(0), n[k].Hang(1), Level(a[k], n[k], 0), Level(a[k], n[k], 1)));
                                 // (whose joints step further than today, frame by frame, both ways)
-                                if (n[k].Fast > a[k].Fast + 0.01f) { Trace(group[k].Id, sit, "A", a[k]); Trace(group[k].Id, sit, arm, n[k]); }
+                                if (n[k].Fast > a[k].Fast + 0.01f) { Trace(group[k].Id, sit[k], "A", a[k]); Trace(group[k].Id, sit[k], arm, n[k]); }
                             }
                         }
                         foreach (var h in lay) h.enabled = false;
@@ -113,7 +119,7 @@ namespace SecondFace.Tests
             }
             finally { Time.captureDeltaTime = was; mesh.Remove(); Object.Destroy(root); }
             Debug.Log($"[seat] {_lines.Count - 1} lines");
-            Assert.That(_lines.Count - 1, Is.EqualTo(ids.Count * sits.Count * 2), "a line for everybody in every sit, each way");
+            Assert.That(_lines.Count - 1, Is.EqualTo(ids.Count * 2 * 2), "a line for everybody in every sit, each way");
 #else
             yield break;
 #endif
@@ -151,13 +157,14 @@ namespace SecondFace.Tests
             return over * 2 > asked ? least * 100f : (float?)null;
         }
 
-        private static void Again(List<(string Id, Walker W, ArmClearance C)> group, string sit)
+        private static void Again(List<(string Id, Walker W, ArmClearance C)> group, string[] sit)
         {
-            foreach (var g in group)
+            for (var k = 0; k < group.Count; k++)
             {
+                var g = group[k];
                 if (g.W.Animator.TryGetComponent<Ambient>(out var idle)) idle.enabled = false;   // (its gestures come by a clock of their own)
                 for (var l = 1; l < g.W.Animator.layerCount; l++) if (g.W.Animator.GetLayerName(l) == Ambient.GestureLayer) g.W.Animator.SetLayerWeight(l, 0f);
-                g.W.Animator.Play(sit, 0, 0f);
+                g.W.Animator.Play(sit[k], 0, 0f);
             }
         }
 
@@ -182,12 +189,14 @@ namespace SecondFace.Tests
             }
         }
 
-        /// <summary>Whoever's arm was more than 2 cm in, from the front above and from the side, at both arms.</summary>
-        private static void Pictures(Camera cam, List<(string Id, Walker W, ArmClearance C)> group, string sit, List<Reading> a, string arm)
+        /// <summary>Whoever's arm was more than 1.2 cm in, whose hand hung highest, and the seven women whose legs stood wrong without the seat's turns; from the front above and from the side.</summary>
+        private static readonly string[] Seven = { "Business_Female_03", "Female_Adult_02", "Female_Adult_15", "Medical_Female_03", "Sports_Female_02", "rel_FA06k", "rel_FA10k" };
+        private static void Pictures(Camera cam, List<(string Id, Walker W, ArmClearance C)> group, string[] sit, List<Reading> a, string arm)
         {
-            var ground = sit == "sit_ground"; float High(int k) => Mathf.Max(a[k].Hang(0), a[k].Hang(1));
+            var ground = sit[0] == "sit_ground"; float High(int k) => Mathf.Max(a[k].Hang(0), a[k].Hang(1));
             var worst = Enumerable.Range(0, group.Count).Where(k => a[k].Deep > 0.012f).OrderByDescending(k => a[k].Deep).Take(ground ? 0 : 2)
-                .Concat(Enumerable.Range(0, group.Count).Where(k => !ground && High(k) > 1.5f).OrderByDescending(High).Take(3)).Distinct();
+                .Concat(Enumerable.Range(0, group.Count).Where(k => !ground && High(k) > 1.5f).OrderByDescending(High).Take(3))
+                .Concat(Enumerable.Range(0, group.Count).Where(k => (!ground || arm == "A") && System.Array.IndexOf(Seven, group[k].Id) >= 0)).Distinct();
             foreach (var k in worst)
             {
                 var hips = group[k].W.Animator.GetBoneTransform(HumanBodyBones.Hips).position; var t = group[k].W.transform;
@@ -195,7 +204,7 @@ namespace SecondFace.Tests
                 foreach (var (side, view) in new[] { ("front", new Vector3(0.6f, 1.6f, 2.6f)), ("side", new Vector3(-2.6f, 1.2f, 1.2f)) })
                 {
                     cam.transform.position = hips + t.rotation * view; cam.transform.LookAt(hips + Vector3.up * 0.15f);
-                    PlacesPlayTests.Shot(cam, $"seat_{group[k].Id}_{sit}_{side}_{arm}", 640, 640);
+                    PlacesPlayTests.Shot(cam, $"seat_{group[k].Id}_{sit[k]}_{side}_{arm}", 640, 640);
                 }
             }
         }
