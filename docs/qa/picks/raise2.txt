@@ -20,3 +20,10 @@ RULES. NTRB against NT (raise pick 1's seven, word for word, but for what is sai
  [Of 1 and 2: the raise is every frame from the last before it to its last one, the step into its first frame counted. Read first, as a check of the trial and no rule: a raise lasts 55 to 59 frames in NTR and NTRB and 33 to 37 in NT; else the start is not mended and the parts say nothing.]
 All seven hold: both go into the batch after batch 6. Any of 1 to 7 fails for NTRB, but 2 to 7 hold for NTR alone (its pictures without the club's): NTR goes in and the glide is out. Else both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
 Reader: read_raise2.py <folder holding raise2_1 .. raise2_4>, tried on raise pick 1's parts renamed (it finds there the jump the other left out).
+
+RULE 7, THE PICTURES (run 52187644813, 1,215 pictures; looked at 23:53Z 2026-12-27, before any count was read). HOLDS for NTR and for NTRB.
+ The raise, three people, every picture of it, thirty a second: today's gun springs up level by the fifth picture with the off hand off it, sinks again and is taken hold of afterwards. NTR's turns over in one movement from the low ready into the
+ aim, the off hand under the fore-end in every picture, the stock going up in front of the chest into the shoulder and staying below the chin; the off elbow swings out and in again over about ten pictures and locks in none. NTRB's raise is the same picture for picture.
+ The club's blow, two people, every picture on the way in and on the way out: NTRB differs from NT on the man in two pictures going in and one coming out, on the woman in two and one. There the off elbow is part of the way out where today's is
+ still in and jumps by the next picture. It passes through no chest and stands beside no head but where the club itself is over it, which is the blow's own and the same in NT.
+ What they cannot show: a jump inside a thirtieth of a second. Rules 1 and 2 count that.
