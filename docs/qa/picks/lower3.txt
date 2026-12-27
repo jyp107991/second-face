@@ -1,0 +1,40 @@
+LOWER PICK 3 (V97): the long gun is lowered in both hands and goes round with the shoulders. Written 09:00Z 2026-12-27, before any run of it.
+
+G   Lower pick 2's R with one thing added, the one its failure was traced to: while the gun comes down its line on the target turns about up by as much as the line of the shoulders has turned since the lowering began, so that the butt stays in
+    the pocket and the grip before the off hand. The recorded man does so (lower2.txt, the cause). One to one: his gun turns more than his shoulders, by a half more, but the ready it comes to is ours and made for the body, and the way
+    there from "round with the shoulders" is the fall's own, unchanged. No number is new.
+    Replayed on the recording's own shoulders with a man's and a woman's widths and arms before it was written (the same replay gives R's 10 to 18 cm): the off hand 0.0 cm off its grip all the way, the gun arm's elbow 67 to 80 degrees.
+
+THE TRIAL: batch 5's people and code, all 79, the long gun's whole part of the fight (LowerGate1 to 8: Ar as it is, Gr with G), every frame of the raise, the aim, the lowering and the first second of the ready written down.
+Rules, lower pick 2's five, word for word, G's lines where R's stood:
+ 1. No flicker. From the lowering's first frame to half a second into the ready no upper arm turns by more than 15 degrees in a frame (60 a second), and the frames over 10 are at most a tenth of Ar's.
+ 2. No dip. On nobody does the gun point more than 3 degrees further down, from the lowering's first frame on, than it does at the end of the ready's first second.
+ 3. The hands stay on it. In the lowering the off hand is never further than 2 cm from its grip, or than it was in that person's own aim just before, whichever is more.
+ 4. The gate: of Ar's cells the lowering fails for clipping at least half close; over all the long gun's states no more than 2 people open in one state, and no more than 5 cells open in all.
+ 5. Seen: two women and three men (one stocky, one in a vest) aiming and letting the gun down, every tenth of a second from the game's camera: one movement down into the ready, both hands on the gun, no elbow swinging out or through the body.
+    (Judged this time with the hands looked at close up, every picture from 0.3 to 0.9 s.)
+Part 1 and the pictures go first: rules 1 to 3 say "nobody", so one person who breaks one of them in part 1 puts the form out and the other seven parts are not sent.
+All hold: G goes into batch 6, with way pick 5's WM if that holds too. One fails: out in this form. No line is changed after its result is known. Reader: read_lower3.py.
+
+READ SO FAR (10:07Z 2026-12-27; parts 2 to 8 sent after it, as written above):
+ Pictures (LowerSeen, run 52085997053; five people, looked at with the hands close up in every picture from 0.4 to 1.0 s after the aim is let go, before any number was read): the front hand stays on the same spot of the gun as in the aim,
+ the gun goes round with the shoulders and settles once, no dip, no elbow through the body or swinging out. Rule 5 holds.
+ Part 1 (LowerGate1, run 52086194026, the first ten): rule 1: no upper arm over 15 degrees in a frame (Ar 51 frames), none over 10 (Ar 80), the most 5.9 (Ar 47.8); rule 2: nobody dips (Ar up to 31.1 degrees);
+ rule 3: the off hand is on its grip in every frame (Ar up to 16.0 cm off); rule 4, of these ten: 4 of the lowering's 7 clipping cells close, none opens anywhere.
+ Part 2 (LowerGate2, run 52092506493, read 11:18Z, ten men): rule 1: none over 15 degrees in a frame (Ar 100 frames), none over 10 (Ar 149), the most 8.2 (Ar 73.2); rule 2: nobody dips (Ar up to 28.9); rule 3: the off hand on its
+ grip in every frame (Ar up to 20.4 cm off); rule 4, of these ten: 2 of the lowering's 10 clipping cells close, none opens anywhere. With part 1: 6 of 17, where half must over all 79. What stays is the gun arm against the vest at 1.2 m,
+ 1.4 to 5.1 cm, nearly all on men whose gun the ready already holds the full 5 cm off the body (six of the ten here, nobody in part 1). Way pick 5 with it: 11 cells close, 2 open.
+ Part 5 (LowerGate5, run 52093110478, read 11:21Z, six women and four men): rules 1 to 3 hold (the most 5.9 degrees in a frame, Ar 35.2; no dip, Ar 25.0; the off hand on its grip, Ar 15.4 cm off); rule 4, of these ten: 2 of the lowering's 7 close,
+ none opens; the five left are 0.5 to 1.8 cm deep. So far 8 of 24. Way pick 5: 7 cells close, none opens.
+ Part 6 (LowerGate6, run 52093306006, read 11:22Z, ten men): rules 1 to 3 hold; rule 4, of these ten: 4 of the lowering's 10 close, none opens; the six left are 0.6 to 4.7 cm deep. So far 12 of 34. Way pick 5: none closes, none opens.
+ Part 3 (LowerGate3, run 52092704355, read 11:25Z, ten): rules 1 to 3 hold (the most 5.9 degrees in a frame); rule 4, of these ten: 1 of the lowering's 10 closes, none opens. So far 13 of 44. Way pick 5: none closes, 1 opens.
+ Part 7 (LowerGate7, run 52093500491, read 11:30Z, ten): rules 1 to 3 hold (the most 6.4); rule 4, of these ten: 2 of the lowering's 9 close, none opens. So far 15 of 53. Way pick 5: 1 closes, none opens; so far 19 close and 3 open, both its rules hold.
+
+G IS OUT IN THIS FORM (11:30Z 2026-12-27). Rule 4 can no longer hold: parts 4 and 8 have 19 people, one such cell each at most, so the best that is left is 34 of 72, and half must close. They are read all the same when they end, for the record.
+What G does mend, on every one of the 60 people read: the arms' jumps, the dip of the gun and the off hand torn from its grip are gone, and nothing opens. What it does not: the gun arm passes the chest too near. By its own text WM waits
+again, and swivel pick 2 and rifle pick 18 are not sent. The next form is to be drawn from the arm's own way on all 79 (docs/qa/picks/lowrec1.txt on wip/low-record) and has its rules written before it runs.
+ Part 8 (LowerGate8, run 52093691206, read 11:35Z, nine): rules 1 to 3 hold (the most 6.6); rule 4: 3 of 8 close, none opens. Part 4 (LowerGate4, run 52092907331, read 11:36Z, eight women and two men): rules 1 to 3 hold (the most 5.7);
+ rule 4: 3 of 6 close, 1 opens (Female_Adult_07 in the lowering).
+
+THE WHOLE, all 79 people, 79 lowerings: rule 1 HOLDS (no upper arm over 10 degrees in a frame, the most 8.2; Ar's most 80), rule 2 HOLDS (nobody dips), rule 3 HOLDS (the off hand on its grip in every frame), rule 5 HOLDS (the pictures);
+rule 4 FAILS: 21 of the lowering's 67 clipping cells close where 34 must, 1 opens. ONE FAILS: G IS OUT IN THIS FORM, as said at 11:30Z.

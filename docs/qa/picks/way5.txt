@@ -1,0 +1,11 @@
+WAY PICK 5: way pick 4's WM again, over a lowering that is sound. Written 09:00Z 2026-12-27, before any run of it.
+
+WM as in way3.txt, not a letter changed. Way pick 4's six rules all held, but on people who lowered the gun by lower pick 2's R, which is out, and way4.txt says that WM then waits. Here it is tried over lower pick 3's G (lower3.txt).
+What way pick 4 read on states in which nobody lowers a gun stands, since neither R nor G is at work in them: rules 1 and 2 (seven held stances: 1,951 jumps to none), 5 (the crouch, the guard, the club's blows) and 6 (the cost).
+Read again, on G without and GM with WM, all 79, every state (LowerGate1 to 8), batch 5's people, code and limits:
+ 3. The gate: C1 closes at least as many cells as it opens, and no more than 2 people open in one state.
+ 4. The gate: no more than 5 cells of all the other measures open.
+Both hold, and lower pick 3's five too: WM goes into batch 6 with G. If G fails, WM waits. One of these fails: WM is out for good. No line is changed after its result is known. Reader: read_lower3.py, its last line.
+
+READ WHOLE (11:36Z 2026-12-27, LowerGate1 to 8, all 79 people, 71,961 cells an arm): C1 closes 28 cells and opens 3 (dodge:club2_block of cap_Fire_Male_07n; strike:melee of cap_Pilot_Male_03n and cap_Police_Male_05n), two people at most in one
+state; no cell of any other measure opens. RULES 3 AND 4 HOLD. But the lowering it was tried over, lower pick 3's G, is out by its own fourth rule, and by the line above WM WAITS AGAIN. It is registered afresh with the next form of the lowering.

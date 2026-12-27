@@ -2730,6 +2730,7 @@ namespace SecondFace.Game.Fighting
         private float _fall = 1f, _aimHeld; private bool _lowering;
         // (which way the line of the shoulders points, degrees about up: as the lowering began, last frame, and how far it has turned since)
         private float _rideFrom, _lastShoulders, _ride;
+        private Vector3 _elbowHeld;   // (where the gun arm's elbow stood off its shoulder as the lowering began, before the shoulders' own turn since)
         private readonly System.Diagnostics.Stopwatch _packWatch = new();
 
         private void Req(int slot, float w, Vector3 centre, Quaternion palm, Vector3? pole)
@@ -2775,6 +2776,7 @@ namespace SecondFace.Game.Fighting
                 var line = _right.Upper.position - _left.Upper.position; var now = Mathf.Atan2(line.x, line.z) * Mathf.Rad2Deg;
                 if (lowers && !_lowering) _rideFrom = _lastShoulders;
                 _ride = _fall < 1f ? Mathf.DeltaAngle(_rideFrom, now) : 0f; _lastShoulders = now;
+                if (lowers && !_lowering) _elbowHeld = Quaternion.AngleAxis(-_ride, Vector3.up) * (_right.Lower.position - _right.Upper.position);
             }
             _lowering = lowers;
             _holdW = Mathf.MoveTowards(_holdW, lowers ? 1f : holds ? Want(HandsIk.Hold) : 0f, step);
@@ -2797,7 +2799,7 @@ namespace SecondFace.Game.Fighting
             }
             if (_clear != null)
             {
-                _clear.HoldClear();
+                _clear.HoldClear(weapon && Held.Arms == Arms.Rifle);
                 var crouch = (full != null && full.Gate == "crouch") || Crouched;
                 for (var i = 0; i < _req.Length; i++)
                 {
@@ -2951,7 +2953,10 @@ namespace SecondFace.Game.Fighting
                 // (on its way down: from the aim's hold, the butt in the shoulder and the muzzle on the target and round with the shoulders, to this one, by as much as the actor has let it
                 // fall; never further from the off shoulder than the ready keeps it, the more so the nearer it is)
                 var line0 = Quaternion.AngleAxis(_ride, Vector3.up) * OnTheTarget().Turn; var aimed = Pocket() - line0 * _w.Butt;
-                grip = Vector3.Lerp(aimed, grip, _fall); weapon = Quaternion.Slerp(line0, weapon, _fall); pole = Vector3.Lerp(_right.Lower.position, pole, _fall);
+                grip = Vector3.Lerp(aimed, grip, _fall); weapon = Quaternion.Slerp(line0, weapon, _fall);
+                // (the elbow goes with the gun: held where the aim had it, round with the shoulders, until the gun comes down. The recording's drops from the first tenths of a second on;
+                // our gun stays in the shoulder until 0.7 s, and the elbow gone before it folded the arm into the chest of 47 of the 79: docs/qa/picks/lowrec1.txt)
+                pole = Vector3.Lerp(_right.Upper.position + Quaternion.AngleAxis(_ride, Vector3.up) * _elbowHeld, pole, _fall);
                 var (wrist, _) = _left.BoneFor(grip + weapon * _w.GripOff, Hand.PalmOn(weapon, CombatMotion.OffGrip(Held.Model)));
                 var gap = _left.Upper.position - wrist; var over = gap.magnitude - Mathf.Lerp(1f, 0.95f, _fall) * _left.Arm;
                 if (over > 0f) grip += gap.normalized * (over * Mathf.Clamp01(_fall * 10f));

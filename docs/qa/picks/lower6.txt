@@ -1,0 +1,32 @@
+LOWER PICK 6 (V97, V116): lower pick 5's form with the elbow's memory on the long gun alone. Written 17:33Z 2026-12-27, before any run of it.
+
+F   Lower pick 5's E, not a letter changed, but for whom it holds: a held arm's elbow goes on from the plane it had only while the weapon in the hands is a long gun (Fighter.HeldTargets, ArmClearance.HoldClear). Whatever else is held has its clear plane looked for as today, which is
+    lower pick 4's K.
+    Why: lower5.txt, rule 7. The jumping elbow K's reading found is the long gun's, in the aim and in the lowering; there the memory opens nothing. The three contacts it opened are the two-handed club's.
+    So in every state F is code that has been measured on all 79 already: with a long gun E (lower pick 5), with anything else K (lower pick 4). The trial is there to prove it, not to find out.
+
+THE TRIAL: LowerGate1 to 8, all 79, lower pick 4's tree and people: Er, the long gun's whole part of the fight with F, every frame of the raise, the aim and the lowering written down; EM, the whole gate with F and way pick 7's WM on top. (The arms keep their names; the E in them is F from here on.)
+Ar is lower pick 5's (it was the same to the cell in both launches).
+Rules. 1, 2, 3, 4 and 6 are lower pick 5's word for word, on this trial's Er against that Ar:
+ 1. From the lowering's first frame to half a second into the ready no upper arm turns by more than 15 degrees in a frame (60 a second), and the frames over 10 are at most a tenth of Ar's.
+ 2. On nobody does the gun point more than 3 degrees further down, from the lowering's first frame on, than it does at the end of the ready's first second.
+ 3. In the lowering the off hand is never further than 2 cm from its grip, or than it was in that person's own aim just before, whichever is more.
+ 4. Of Ar's cells the lowering fails for clipping at least half close; over all the long gun's states no more than 2 people open in one state, and no more than 5 cells open in all.
+ 5. The pictures judged for E (lower5.txt) are F's too if F is E there: no upper arm's step in any frame of the raise, the aim and the lowering is more than 1 degree from E's own (lower pick 5's frames). If one is, the pictures are taken again and judged before anything goes into the batch.
+ 6. While the gun is on its target no upper arm turns by more than 15 degrees in a frame on anybody, and the frames over 10 are at most a tenth of Ar's (43 of 20,777).
+ 7. Everything else: EM's whole gate against lower pick 4's KM (K with the same WM): C1 closes at least as many cells as it opens, no more than 2 people open in one state, no more than 5 cells of all the other measures open.
+    (The falls, combat:rise, are told apart and not counted here: a fall is the engine's bodies tumbling and comes out otherwise from one launch to the next with nothing changed.
+     That is feet pick 21's line, and it is written here because it was missing in lower pick 5's, where it would not have changed the reading: without the falls it was 1 closed and 3 opened.)
+ 8. The hands' calming over F (way pick 7's two rules, both held over E and, as way pick 6, over K): EM against what F alone is made of, E's cells with a long gun and K's with anything else: C1 closes at least as many cells as it opens, no more than 2 people open in one state, no more than 5
+    cells of all the other measures open (the falls aside, as in 7).
+Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish. All eight hold: F goes into batch 6, with WM. One of 1 to 7 fails: F is out in this form. 8 fails: WM is out for good. No line is changed after its result is known. Reader: read_lower6.py.
+
+READ 18:35Z 2026-12-27, once, all eight parts (runs 52146012319 to 52147645309), 79 people in every arm, 11,218 cells in the long gun's part and 71,961 in the whole gate. ALL EIGHT RULES HOLD: F GOES INTO BATCH 6, WITH WM.
+ 1. Arms over 15 degrees in a frame while lowering: 451 frames in Ar, none in F; over 10 degrees 755 and 1. The most is 11.2 (Ar 144.5).
+ 2. Nobody's gun dips further than in their own ready (Ar: 31 degrees).
+ 3. The off hand is never past its limit; the nearest to it is 2 cm inside (Ar: 18.4 cm past).
+ 4. Of Ar's 67 clipping cells of the lowering 62 close; over the long gun's states 67 close and none opens.
+ 5. No arm's step differs from E's by anything (0.0 degrees on all): E's pictures stand.
+ 6. While aiming: over 15 degrees 23 frames in Ar, none in F; over 10 degrees 43 and none; the most is 7.6.
+ 7. Against KM: 300 cells fail there, 299 here. C1 closes 0 and opens 0; the others close 3 and open 0. (The falls are not in these; they are the odd two in the totals.)
+ 8. WM over F: 321 cells fail without, 299 with. C1 closes 26 and opens 3, at most 2 people in a state (one in dodge:club2_block, two in strike:melee); the others open none.
