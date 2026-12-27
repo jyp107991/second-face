@@ -52,6 +52,7 @@ namespace SecondFace.Game.Play
         private void See(Townsperson p, RbPerson face, Vector3 from, ref int room)
         {
             if (Machines.Is(p.Def?.Id)) { MachineShell.Put(p.gameObject, p.Def.Id); return; }   // (at any distance: nobody watches a man become a machine)
+            Eyewear.Put(p.gameObject, p.Def?.Id, face?.Id);
             var years = Ageing.YearsOn(p.Def?.Look?.Age, face);
             var scar = Bodies.ScarOf(p.Def?.Look?.Over);
             var white = (float)Ageing.White(p.Def?.Look);
@@ -89,6 +90,7 @@ namespace SecondFace.Game.Play
             if (_here == null || _here.Walkabout == null || _here.Walkabout.People?.Rocketbox == null || body == null || !body.TryGetComponent<Townsperson>(out var p)) return;
             if (Machines.Is(p.Def?.Id)) { MachineShell.Put(body, p.Def.Id); return; }
             var face = _here.FaceOf(p);
+            Eyewear.Put(body, p.Def?.Id, face?.Id);
             var years = Ageing.YearsOn(p.Def?.Look?.Age, face);
             if (!body.TryGetComponent<AgedFace>(out var aged)) aged = Put(body, face, years, Bodies.ScarOf(p.Def?.Look?.Over), (float)Ageing.White(p.Def?.Look), Close);
             if (aged == null) return;
@@ -100,6 +102,7 @@ namespace SecondFace.Game.Play
         public static AgedFace Put(GameObject body, NpcDef who, RbPerson face, int smaller)
         {
             if (Machines.Is(who?.Id)) { MachineShell.Put(body, who.Id); return null; }
+            Eyewear.Put(body, who?.Id, face?.Id);
             return Put(body, face, Ageing.YearsOn(who?.Look?.Age, face), Bodies.ScarOf(who?.Look?.Over), (float)Ageing.White(who?.Look), smaller);
         }
 

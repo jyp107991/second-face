@@ -96,12 +96,13 @@ namespace SecondFace.Tests
 #endif
         }
 
-        /// <summary>The whole of them, turned a little, from 35 degrees over the level (the lowest the game's camera comes) or as asked, in the studio's light.</summary>
-        internal static void Figure(GameObject person, RenderTexture to, float yaw = -25f, float pitch = 35f, float far = 6f, float wide = 19f)
+        /// <summary>The whole of them, turned a little, from 35 degrees over the level (the lowest the game's camera comes) or as asked (or their head alone: <paramref name="high"/> the
+        /// height looked at, m), in the studio's light.</summary>
+        internal static void Figure(GameObject person, RenderTexture to, float yaw = -25f, float pitch = 35f, float far = 6f, float wide = 19f, float high = 0.88f)
         {
             var forward = person.transform.forward; var eyes = Portraits.BetweenTheEyes(person);
             if (eyes is { } e) { var look = Vector3.ProjectOnPlane(e - person.transform.position, Vector3.up); if (Vector3.Dot(look, forward) < 0f) forward = -forward; }
-            var middle = person.transform.position + Vector3.up * 0.88f; var from = Quaternion.AngleAxis(yaw, Vector3.up) * forward;
+            var middle = person.transform.position + Vector3.up * high; var from = Quaternion.AngleAxis(yaw, Vector3.up) * forward;
             var camera = Studio.Camera; camera.transform.position = middle + (from * Mathf.Cos(pitch * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(pitch * Mathf.Deg2Rad)) * far; camera.transform.LookAt(middle);
             camera.fieldOfView = wide; camera.backgroundColor = Portraits.Backdrop; Studio.Light(forward);
             var shown = Portraits.Shown(person); var layers = shown.Select(r => r.gameObject.layer).ToArray();

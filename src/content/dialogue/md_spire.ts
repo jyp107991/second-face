@@ -396,7 +396,7 @@ export const d_ar_keeper: DialogueDef = {
   id: 'd_ar_keeper', owner: 'npc_ar_03', start: [{ if: { knows: 'ar_keeper_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A small woman behind the catalogue counter with grey hair to her collar that no comb has won against, reading glasses pushed up into it, and ink on the side of her right hand from forty years of the same habit. "Keeper Marwood. The catalogue." She does not look up from the index. "Everything written in this city is written once and kept here. Kept is not the same as read. That is what I am for."',
+      text: 'A small woman behind the catalogue counter with grey hair to her collar that no comb has won against, reading glasses low on her nose, and ink on the side of her right hand from forty years of the same habit. "Keeper Marwood. The catalogue." She does not look up from the index. "Everything written in this city is written once and kept here. Kept is not the same as read. That is what I am for."',
       effects: [{ learn: 'ar_keeper_met' }],
       options: KEEPER_TOPICS(''),
     },
@@ -405,11 +405,11 @@ export const d_ar_keeper: DialogueDef = {
       again: 'She finds a line in the index with one finger, and waits.',
       options: KEEPER_TOPICS('.again'),
     },
-    slips: { text: '"A slip." She taps a buff card in a tray. "Readers with a slip go up the stair; readers without one go home. Slips are issued to clerk grade, to next of kin for a person\'s or a reserve\'s file, and to officers of the Court." She looks at you over the glasses she is not wearing. "And to the designate, I am told, without one. The lens at the stair does that. I don\'t."', effects: [{ learn: 'ar_slips_known' }], options: [bye] },
+    slips: { text: '"A slip." She taps a buff card in a tray. "Readers with a slip go up the stair; readers without one go home. Slips are issued to clerk grade, to next of kin for a person\'s or a reserve\'s file, and to officers of the Court." She looks at you over the glasses. "And to the designate, I am told, without one. The lens at the stair does that. I don\'t."', effects: [{ learn: 'ar_slips_known' }], options: [bye] },
     reserve: { text: 'She writes the slip herself, slowly, and initials it. "Reserve 9. Drawer nine, landing ninety-one. Read it, copy it if you must, put it back as you found it." She holds the slip a moment longer than she needs to before she lets it go. "Nobody from a reserve has ever asked me for its file. I always thought somebody should."', effects: [{ xp: 40 }], options: [bye] },
     reserve_no: { text: '"Next of kin of a reserve that has never sent anyone to be counted." She is not unkind about it. "The catalogue doesn\'t know you, and I can\'t write a slip for a stranger on a feeling. Bring me something the record can read. Or someone."', again: '"Something the record can read," she says again, without looking up. "Or someone."', options: [bye] },
     stranger: {
-      text: 'Her pen stops. She takes the glasses out of her hair and puts them on, which she has not done for you before, and looks at you through them. "I gave him a slip." Very quietly. "He asked properly. He asked for the docket on ninety-one, and the renders, and I thought — a record should be read. That is what a record is for." She takes the glasses off. "He read it. Then he took it. Those are different things. The audit does not think so."',
+      text: 'Her pen stops. She pushes the glasses up her nose, which she has not done for you before, and looks at you through them. "I gave him a slip." Very quietly. "He asked properly. He asked for the docket on ninety-one, and the renders, and I thought — a record should be read. That is what a record is for." She takes the glasses off. "He read it. Then he took it. Those are different things. The audit does not think so."',
       effects: [{ learn: 'ar_keeper_confessed' }],
       options: [
         { id: 'keeper.stranger.slip', text: 'Then give me one. I\'ll read it, and put it back.', if: NO_SLIP, effects: [...SLIP('keeper'), { xp: 40 }], next: 'stranger_slip' },
