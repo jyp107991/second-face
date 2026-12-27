@@ -17,7 +17,7 @@ ways = collections.defaultdict(list)
 for rows in frames.values():
     was = {}
     for r in rows:
-        if not r['state'].startswith('combat:cover:'): continue   # (the way up as the gate plays it with each weapon; up to shoot is a state of its own)
+        if not r['state'].startswith('combat:cover_up:'): continue   # (the gate records the way up under this name with every weapon; corrected before any run: 'combat:cover:' is the way down)
         k = (r['arm'], r['person'], r['state']); f = int(r['frame']); up = r['now'].startswith('cover_rise')
         p = was.get(k)
         if up and (p is None or f - p[0] > 3 or not p[1]): ways[k].append([])

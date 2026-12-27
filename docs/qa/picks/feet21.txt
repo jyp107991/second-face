@@ -1,0 +1,19 @@
+FEET PICK 21: THE LANDED FOOT THAT LIES (L) TOGETHER WITH THE WAY UP OUT OF COVER (U). Written 16:23Z 2026-12-27, after the pictures of L alone (feet pick 19, its rule 5) and before any count of FeetNineteen1 to 3 was opened or any picture or count of FeetTwenty existed.
+
+Why: L alone is out by its rule 5 as it was written: "each foot steps at most once each way". On the way down and in the crouch it holds. On the way up out of a crouch held three seconds, Business_Female_03's feet each go up more than once in the second she hangs half-way (V89), with the
+pistol and with bare hands, in EM as in EML: L does nothing there, the fault is today's way up. The line is not loosened for that. It has to be met by what goes into the game, so L goes in only with a way up that meets it, and U is the one on trial.
+
+LU   L and U together: FeetTwenty's arm EMLU. It is judged against EM, the tree without either: FeetNineteen's arm.
+Read from the two trials' parts, each run once: EM and EML of FeetNineteen1 to 3, EML and EMLU of FeetTwenty1 to 3. The arm both launches hold, EML, must pass and fail in the same cells in both, the falls (rise:unarmed) aside; else nothing is compared across them and EM and EMLU are
+measured in one launch. Feet pick 20 is not read by itself any more: it stood on L alone.
+Read only when lower pick 5's seven rules and way pick 7's two hold, as before.
+
+RULES, EMLU against EM:
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no more than half a centimetre narrower there than in EM (2nd percentile, each weapon). (Feet pick 19's.)
+ 2. The extra step on the way down: at least 3 in 4 are gone. (Feet pick 19's.)
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people. (Both picks'.)
+ 4. Every other measure: at most 5 cells open, the falls left out. (Feet pick 20's, for both changes together; the two picks apart had 3 and 5.)
+ 5. One push on the way up. (Feet pick 20's rule 1 word for word, with its check that the same reading finds the stop in EML in at least 100 of the 125.)
+ 6. The pictures of FeetTwentySeen, EMLU, three women with four weapons, down, three seconds in the crouch and up again, judged and written down before any count: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way; coming up is one
+    movement; no foot jumps; no foot stands turned more than a quarter turn from the other; the hands stay on what they hold.
+All six: L and U go into batch 6 together. One fails: both are out in this form and the three cells of F3w in cover need another mend before batch 6 can land. Read once. Reader: read_feet21.py <FeetNineteen's folder> <FeetTwenty's folder>.
