@@ -374,6 +374,7 @@ namespace SecondFace.Game.People
             FlankShapes(wl, wr);
         }
 
+        private float _planeL, _planeR, _planeAtL = -1f, _planeAtR = -1f; private float3 _handWasL, _handWasR;   // (a held elbow's plane as last drawn: State.PlaneL and the others)
         private float4 _warmL, _warmR; private float3 _clipUpL, _clipUpR, _clipHandL, _clipHandR;   // (an arm goes on from last frame: State.WarmL, ClipUpL and the others)
         private Settings SettingsNow() => new()
         {
@@ -386,7 +387,7 @@ namespace SecondFace.Game.People
             ElbowRest = ElbowRest, UpperAim = UpperAim, PoleIn = PoleIn, UpperMax = UpperMax, RestFrontMax = RestFrontMax, FrontRate = FrontRate,
             ClothGive = ClothGive, SleeveGive = SleeveGive, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
-            ElbowMargin = ElbowMargin, RestCap = RestCap,
+            ElbowMargin = ElbowMargin, RestCap = RestCap, HeldBlow = HeldBlow ? 1 : 0,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
             KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
         };
@@ -399,7 +400,8 @@ namespace SecondFace.Game.People
             AngleL = _angleL, AngleR = _angleR, AxisL = F(_axisL), AxisR = F(_axisR), NeedDepth = _needDepth, FirstDepth = _firstDepth, PushFwd = _pushFwd,
             CarryL = _carryL, CarryR = _carryR, ElbowTurnedL = _elbowTurnedL ? 1 : 0, ElbowTurnedR = _elbowTurnedR ? 1 : 0, GapArm = _gapArm, GapBody = _gapBody,
             NeedAt = _needAt, NeedFirst = _needFirst, PushMode = _pushMode, DiagResting = DiagResting ? 1 : 0,
-            RestL = _restL, RestR = _restR, RestAxisL = F(_restAxisL), RestAxisR = F(_restAxisR), WarmL = _warmL, WarmR = _warmR, ClipUpL = _clipUpL, ClipUpR = _clipUpR, ClipHandL = _clipHandL, ClipHandR = _clipHandR,
+            RestL = _restL, RestR = _restR, RestAxisL = F(_restAxisL), RestAxisR = F(_restAxisR), PlaneL = _planeL, PlaneR = _planeR, PlaneAtL = _planeAtL, PlaneAtR = _planeAtR, HandWasL = _handWasL, HandWasR = _handWasR,
+            WarmL = _warmL, WarmR = _warmR, ClipUpL = _clipUpL, ClipUpR = _clipUpR, ClipHandL = _clipHandL, ClipHandR = _clipHandR,
         };
 
         private void FromState(State s)
@@ -410,7 +412,7 @@ namespace SecondFace.Game.People
             _angleL = s.AngleL; _angleR = s.AngleR; _axisL = (Vector3)s.AxisL; _axisR = (Vector3)s.AxisR; _needDepth = s.NeedDepth; _firstDepth = s.FirstDepth; _pushFwd = s.PushFwd;
             _carryL = s.CarryL; _carryR = s.CarryR; _elbowTurnedL = s.ElbowTurnedL != 0; _elbowTurnedR = s.ElbowTurnedR != 0; _gapArm = s.GapArm; _gapBody = s.GapBody;
             _needAt = s.NeedAt; _needFirst = s.NeedFirst; _pushMode = s.PushMode; DiagResting = s.DiagResting != 0;
-            _restL = s.RestL; _restR = s.RestR; _restAxisL = (Vector3)s.RestAxisL; _restAxisR = (Vector3)s.RestAxisR; _warmL = s.WarmL; _warmR = s.WarmR; _clipUpL = s.ClipUpL; _clipUpR = s.ClipUpR; _clipHandL = s.ClipHandL; _clipHandR = s.ClipHandR;
+            _restL = s.RestL; _restR = s.RestR; _restAxisL = (Vector3)s.RestAxisL; _restAxisR = (Vector3)s.RestAxisR; _warmL = s.WarmL; _warmR = s.WarmR; _planeL = s.PlaneL; _planeR = s.PlaneR; _planeAtL = s.PlaneAtL; _planeAtR = s.PlaneAtR; _handWasL = s.HandWasL; _handWasR = s.HandWasR; _clipUpL = s.ClipUpL; _clipUpR = s.ClipUpR; _clipHandL = s.ClipHandL; _clipHandR = s.ClipHandR;
         }
 
         // the reports and traces: what the job does not write this frame stays as it was (as the managed step leaves it)
@@ -434,6 +436,9 @@ namespace SecondFace.Game.People
         [System.NonSerialized] public float[] HeldOut = new float[8];
         private static float3 F3(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
+        /// <summary>This frame's holds are a blow's (told by the fighter with them): the held elbow is looked for no further than 30 degrees from its natural plane then, for how the elbow is carried is
+        /// what a blow is.</summary>
+        [System.NonSerialized] public bool HeldBlow;
         /// <summary>(3a) This frame's held arms start (none): call before <see cref="HoldArm"/>.</summary>
         public void HoldClear() { for (var i = 0; i < _held.Length; i++) _held[i] = default; _heldFrame = Time.frameCount; }
         /// <summary>(3a) An arm held by IK this frame (slot: the main hand 0-2, the off hand 3-4, in the order they apply): the wrist

@@ -29,13 +29,15 @@ namespace SecondFace.Game.People
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
-            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages;
+            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldBlow;
         }
 
         internal struct State
         {
             public float Clock, MovedAt, RestW, FlexVar, FrontVar, AdaptL, AdaptR, WantGapL, WantGapR, FrontL, FrontR, AbdL, AbdR, BackL, BackR,
                 PoleOutL, PoleOutR, FlexAddL, FlexAddR, PalmL, PalmR, AngleL, AngleR, NeedDepth, FirstDepth, PushFwd, CarryL, CarryR, RestL, RestR;
+            /// <summary>A held elbow's plane as last drawn (degrees off its natural one), when (the step's clock), and where the hand was asked for then (<see cref="StepJob.KeptPlane"/>).</summary>
+            public float PlaneL, PlaneR, PlaneAtL, PlaneAtR; public float3 HandWasL, HandWasR;
             public float3 AxisL, AxisR, RestAxisL, RestAxisR;
             public int ElbowTurnedL, ElbowTurnedR, GapArm, GapBody, NeedAt, NeedFirst, PushMode, DiagResting;
             /// <summary>A free arm's whole turn off the clip's last frame: degrees, and its axis in the body's own directions (right, up, ahead); none: 0 (<see cref="StepJob.Warm"/>).</summary>
@@ -266,8 +268,8 @@ namespace SecondFace.Game.People
 
             /// <summary>One side's held requests in the order the fight applies them (Limbs.cs Hand.Reach_ each: TwoBone.Solve from the
             /// shoulder to the wrist, blended from the pose by the weight, the hand turned to its grip); the last one's elbow on the
-            /// natural plane (its pole's, else the pose's) first, then turned about the shoulder-wrist line by 5, -5, 10 .. -30 degrees,
-            /// the first plane whose arm clears the body as posed now (Deep) taken, else the least deep one (counted).
+            /// natural plane (its pole's, else the pose's), turned about the shoulder-wrist line until the arm clears the body as posed now (Deep): in an aim by 5, -5, 10 .. -30 degrees, the
+            /// first clear plane taken, else the least deep one (counted); in every other hold from the plane it was drawn in last (<see cref="KeptPlane"/>).
             /// <paramref name="cleared"/>: the clip's arm was cleared this frame (the hold under its full weight).</summary>
             private void SolveSide(BodySkin.Part first, int a, int b, int side, bool cleared)
             {
@@ -289,7 +291,10 @@ namespace SecondFace.Game.People
                 Keep(upper, lower, from, to, 2);
                 var h0 = Rot(hand);
                 var best = float.MaxValue; var bestDeg = 0f; var tried = 0; var found = false; var deg = 0f; var deep = 0f;
-                for (var k = 0; k < 13; k++)
+                // an aim's elbow is looked for anew each frame, as it always was; any other hold's plane is kept from frame to frame (elbow pick 2, 2026-12-27)
+                var aimed = Held[2].On != 0 && Held[2].W > 1e-4f; var fast = HandFast(side, wrist);
+                if (!aimed) deg = KeptPlane(first, upper, lower, hand, wrist, rot, q, side, fast, from, to, h0, out found, out deep, out tried);
+                else for (var k = 0; k < 13; k++)
                 {
                     deg = k == 0 ? 0f : ((k + 1) / 2) * 5f * ((k & 1) == 1 ? 1f : -1f);
                     if (k > 0) { Back(upper, lower, from, to, 2); SetRot(hand, h0); }
@@ -301,9 +306,12 @@ namespace SecondFace.Game.People
                 }
                 if (!found)
                 {
-                    Back(upper, lower, from, to, 2); SetRot(hand, h0);
-                    ReachArm(first, upper, lower, hand, wrist, rot, q, bestDeg);
-                    deg = bestDeg; deep = best;
+                    if (aimed)
+                    {
+                        Back(upper, lower, from, to, 2); SetRot(hand, h0);
+                        ReachArm(first, upper, lower, hand, wrist, rot, q, bestDeg);
+                        deg = bestDeg; deep = best;
+                    }
                     // (a hold on its way, 2026-12-26) A hold coming on or going off is a blend of two poses, each clear of the body; the way between them
                     // need not be, and no plane of the elbow clears it: a woman taking her long gun back after a throw had her elbow 1.5-2.5 cm in her
                     // side for two to four frames (docs/COMBAT_ROOT_CAUSE.md 29). Until the hand is on its grip the arm gives way as any other does,
@@ -321,11 +329,78 @@ namespace SecondFace.Game.People
                         }
                     }
                 }
+                if (aimed)
+                {
+                    // an aim's elbow is where it was before this rule; come to from the plane kept until then no faster than an elbow swings, and from there on the aim's own
+                    var was = side == 0 ? St.PlaneR : St.PlaneL;
+                    if (I.Again == 0 && St.Clock - (side == 0 ? St.PlaneAtR : St.PlaneAtL) <= 0.1f && CM.Abs(was - deg) > (fast ? PlaneFast : PlaneRate) * I.Dt)
+                    {
+                        deg = KeepPlane(side, CM.MoveTowards(was, deg, (fast ? PlaneFast : PlaneRate) * I.Dt));
+                        Back(upper, lower, from, to, 2); SetRot(hand, h0); ReachArm(first, upper, lower, hand, wrist, rot, q, deg);
+                    }
+                    else if (side == 0) St.PlaneAtR = -1f; else St.PlaneAtL = -1f;
+                }
                 var o = OHeld + side * 4;
                 OutF[o] = tried; OutF[o + 1] = deg; OutF[o + 2] = found ? 1f : 0f; OutF[o + 3] = deep * 100f;
                 OutI[IHeld + side] = 1;
                 // (no push of the clip's arm carried over a full hold; under it the clip's arm was cleared this frame, its push carried as any arm's)
                 if (!cleared) { if (side == 0) St.AngleR = 0f; else St.AngleL = 0f; }
+            }
+
+            /// <summary>(elbow pick 2, docs/qa/picks/elbow2.txt) How far a held elbow is looked for from its natural plane (degrees): in a blow no further than before, for how the elbow is carried is what a blow is; an aim is left
+            /// alone. How fast it swings about the line from shoulder to wrist (degrees a second) while the hand moves at up to 2 m/s, how fast while it moves faster, and how fast it goes back towards the
+            /// natural plane once it may: the 98th percentiles of fourteen karate fighters at 0.5 to 2 m/s (442), over 2 (728) and under 0.5 (123) (tools/qa/calibration/swivel.py). The air it
+            /// wants beyond a clear plane's before it goes back (m).</summary>
+            private const float PlaneMost = 75f, PlaneBlow = 30f, PlaneRate = 440f, PlaneFast = 728f, PlaneBack = 120f, PlaneEase = 0.003f;
+            /// <summary>Whether the held hand goes faster than 2 m/s, from where it was asked for a frame ago.</summary>
+            private bool HandFast(int side, float3 wrist)
+            {
+                var was = side == 0 ? St.HandWasR : St.HandWasL; if (side == 0) St.HandWasR = wrist; else St.HandWasL = wrist;
+                return I.Again == 0 && I.Dt > 1e-5f && CM.Mag(CM.Sub(wrist, was)) > 2f * I.Dt;
+            }
+
+            /// <summary>The plane a held elbow is drawn in, the arm left posed on it. It stays in the plane it was drawn in last while that is clear, goes back towards the natural one when there is
+            /// room, and else sets off for the nearest clear plane to where it is (none clear: the least deep, its own for choice), no faster than an elbow swings. Looked for afresh every
+            /// frame from the natural plane, it went to one side of the arm's line and the other from one frame to the next.</summary>
+            private float KeptPlane(BodySkin.Part first, int upper, int lower, int hand, float3 wrist, float4 rot, in HeldReq q, int side, bool fast, int from, int to, float4 h0, out bool found, out float deep, out int tried)
+            {
+                var most = S.HeldBlow != 0 ? PlaneBlow : PlaneMost; tried = 0;
+                var p = side == 0 ? St.PlaneR : St.PlaneL; var fresh = I.Again != 0 || St.Clock - (side == 0 ? St.PlaneAtR : St.PlaneAtL) > 0.1f;
+                if (fresh) p = 0f;
+                float d;
+                // back towards the natural plane, where there is room for it
+                if (p != 0f)
+                {
+                    d = CM.MoveTowards(p, 0f, PlaneBack * I.Dt);
+                    deep = InPlane(first, upper, lower, hand, wrist, rot, q, d, from, to, h0, ref tried);
+                    if (deep <= -PlaneEase) { found = true; return KeepPlane(side, d); }
+                }
+                // where it is; else the nearest clear plane to that, to either side of it
+                d = CM.Clamp(p, -most, most);
+                deep = InPlane(first, upper, lower, hand, wrist, rot, q, d, from, to, h0, ref tried);
+                var want = d; var least = deep - PlaneEase;
+                if (deep > 0f)
+                    for (var k = 1; k <= 60; k++)
+                    {
+                        var o = d + ((k + 1) / 2) * 5f * ((k & 1) == 1 ? 1f : -1f);
+                        if (CM.Abs(o) > most + 0.01f) continue;
+                        var x = InPlane(first, upper, lower, hand, wrist, rot, q, o, from, to, h0, ref tried);
+                        if (x < least) { least = x; want = o; }
+                        if (x <= 0f) { want = o; break; }
+                    }
+                // there no faster than an elbow swings (a hold just taken: at once, for its weight is still nothing)
+                var now = fresh ? want : CM.MoveTowards(p, want, (fast ? PlaneFast : PlaneRate) * I.Dt);
+                if (tried > 1 || now != d) deep = InPlane(first, upper, lower, hand, wrist, rot, q, now, from, to, h0, ref tried);
+                found = deep <= 0f;
+                return KeepPlane(side, now);
+            }
+            private float KeepPlane(int side, float d) { if (side == 0) { St.PlaneR = d; St.PlaneAtR = St.Clock; } else { St.PlaneL = d; St.PlaneAtL = St.Clock; } return d; }
+            /// <summary>The arm posed in a plane (from the pose it was kept in), and how deep it stands there.</summary>
+            private float InPlane(BodySkin.Part first, int upper, int lower, int hand, float3 wrist, float4 rot, in HeldReq q, float d, int from, int to, float4 h0, ref int tried)
+            {
+                if (tried > 0) { Back(upper, lower, from, to, 2); SetRot(hand, h0); }
+                ReachArm(first, upper, lower, hand, wrist, rot, q, d); tried++;
+                return Deep(first, q.Crouched != 0, q.W < 0.9999f);
             }
 
             /// <summary>The clear air a held arm's search asks for: <see cref="ArmClearance.AimAir"/> as far as a long gun's aim is held (its raise, aim,
