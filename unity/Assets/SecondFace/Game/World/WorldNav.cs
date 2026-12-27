@@ -82,6 +82,14 @@ namespace SecondFace.Game.World
             if (_instance.valid) _instance.Remove();
         }
 
+        /// <summary>The meshes made for the last builds go with it (a build still running is called off first: it reads them).</summary>
+        private void OnDestroy()
+        {
+            if (_data != null) NavMeshBuilder.Cancel(_data);
+            foreach (var m in _cut) if (m != null) Destroy(m);
+            foreach (var m in _cutBefore) if (m != null) Destroy(m);
+        }
+
         private void Update()
         {
             if (Target == null) return;
