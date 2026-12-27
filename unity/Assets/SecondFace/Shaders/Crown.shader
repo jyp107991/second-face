@@ -20,7 +20,7 @@ Shader "SecondFace/Crown"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
-        float4 _SF_RevealAt, _SF_RevealFrom;
+        #include "SeeThrough.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half _Cutoff, _Smoothness;
@@ -37,18 +37,7 @@ Shader "SecondFace/Crown"
         // the see-through between the camera and the player (as SecondFace/Weathered's)
         void Reveal(float3 p, float4 positionCS)
         {
-            if (_SF_RevealAt.w <= 0.0 || p.y < _SF_RevealAt.y - 0.5) return;
-            float3 toPlayer = _SF_RevealAt.xyz - _SF_RevealFrom.xyz;
-            float span = length(toPlayer);
-            if (span < 0.5) return;
-            float3 dir = toPlayer / span, d = p - _SF_RevealFrom.xyz;
-            float along = dot(d, dir);
-            if (along <= 0.0 || along > span - 0.6) return;
-            float off = length(d - dir * along);
-            float radius = _SF_RevealAt.w * lerp(0.45, 1.0, saturate(along / span));
-            float fade = 1.0 - smoothstep(radius * 0.65, radius, off);
-            float dither = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
-            if (fade > dither) clip(-1);
+            SeeThrough(p, positionCS, -0.5, 0.6, 1.0);
         }
         ENDHLSL
 

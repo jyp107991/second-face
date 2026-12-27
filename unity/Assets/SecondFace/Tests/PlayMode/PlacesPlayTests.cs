@@ -1176,8 +1176,28 @@ namespace SecondFace.Tests
                     if (seen < open * 0.8f) bad.Add($"{name}: {seen} of {open} seen through it");
                     Object.Destroy(wall); yield return null;
                 }
+                // in a fight everybody in it is seen, not the player alone, and a finger goes where the eye does: one who stands four metres aside, the player's place empty (V153)
+                foreach (var name in new[] { "SecondFace/Weathered", "SecondFace/City" })
+                {
+                    var wall = Block(name, Shader.Find(name), far + new Vector3(0f, 2.5f, -1.4f), new Vector3(20f, 5f, 1f), null);
+                    var aside = far + Vector3.right * 4f; person.transform.position = aside + Vector3.up * 1.4f;
+                    var it = person.TryGetComponent<Interactable>(out var had) ? had : person.AddComponent<Interactable>();
+                    Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); yield return null; Physics.SyncTransforms();
+                    var bare = 0; wall.GetComponent<Renderer>().forceRenderingOff = true; bare = Red(); wall.GetComponent<Renderer>().forceRenderingOff = false;
+                    var finger = (Vector2)cam.WorldToScreenPoint(person.transform.position);
+                    PlaceReveal.Apply(far, cam.transform.position); yield return null;
+                    var alone = Red(); var none = Interactable.Under(cam, finger);
+                    PlaceReveal.Fighters(new[] { (far, 0f), (aside, 0f) }); PlaceReveal.Apply(far, cam.transform.position);
+                    var seen = Red(); var got = Interactable.Under(cam, finger);
+                    yield return null; yield return null; PlaceReveal.Apply(far, cam.transform.position); var after = Red();
+                    says.Add($"{name}, a fighter aside: {bare} with no wall, {alone} by the player's opening, {seen} by their own, {after} once the fight is over; the finger {(none == null ? "stopped" : "through")}, then {(got == it ? "on them" : "stopped")}");
+                    if (bare < 40) bad.Add($"{name}: the one aside is out of the picture: the test is no test");
+                    if (alone > bare / 10 || after > bare / 10 || none != null) bad.Add($"{name}: seen or tapped without an opening of their own");
+                    if (seen < bare * 0.8f || got != it) bad.Add($"{name}: a fighter behind it is not seen or not tapped");
+                    Object.Destroy(wall); yield return null;
+                }
             }
-            finally { Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); foreach (var o in made) if (o != null) Object.Destroy(o); }
+            finally { Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); Shader.SetGlobalFloat("_SF_RevealCount", 0f); foreach (var o in made) if (o != null) Object.Destroy(o); }
             Debug.Log("PlacesPlayTests: the see-through: " + string.Join("; ", says));
             Assert.That(bad, Is.Empty, string.Join("; ", says));
         }

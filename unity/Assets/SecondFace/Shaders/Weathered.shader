@@ -35,7 +35,7 @@ Shader "SecondFace/Weathered"
         TEXTURE2D(_MaskMap);
         float4 _SF_CutMin, _SF_CutMax;
         float _SF_CutHeight;
-        float4 _SF_RevealAt, _SF_RevealFrom;
+        #include "SeeThrough.hlsl"
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _Grime, _Dust;
@@ -78,18 +78,7 @@ Shader "SecondFace/Weathered"
         // or a shed's far side would stand before them as a dark wall
         void Reveal(float3 p, float4 positionCS, bool front)
         {
-            if (_SF_RevealAt.w <= 0.0 || p.y < _SF_RevealAt.y - 0.5) return;
-            float3 toPlayer = _SF_RevealAt.xyz - _SF_RevealFrom.xyz;
-            float span = length(toPlayer);
-            if (span < 0.5) return;
-            float3 dir = toPlayer / span, d = p - _SF_RevealFrom.xyz;
-            float along = dot(d, dir);
-            if (along <= 0.0 || along > span - 0.6) return;
-            float off = length(d - dir * along);
-            float radius = _SF_RevealAt.w * lerp(0.45, 1.0, saturate(along / span)) * (front ? 1.0 : 1.8);
-            float fade = 1.0 - smoothstep(radius * 0.65, radius, off);
-            float dither = frac(52.9829189 * frac(dot(positionCS.xy, float2(0.06711056, 0.00583715))));
-            if (fade > dither) clip(-1);
+            SeeThrough(p, positionCS, -0.5, 0.6, front ? 1.0 : 1.8);
         }
         ENDHLSL
 

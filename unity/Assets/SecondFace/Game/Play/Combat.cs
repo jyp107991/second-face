@@ -865,7 +865,25 @@ namespace SecondFace.Game.Play
         /// <summary>The turn order and the bars over heads, every frame of a fight (people move; the camera turns); their
         /// marks (cover, flank, sight of the preview, held shots, intents, a throw's catch) when anything has changed.</summary>
         /// <summary>The fight camera's tick, from <see cref="CombatCameraTick"/> at 40 (with the cameras, after the people).</summary>
-        internal void TickCamera() { if (_camera != null && Active) _camera.Tick(); }
+        internal void TickCamera() { if (_camera != null && Active) _camera.Tick(); if (Active) SeeThem(); }
+
+        private readonly List<(Vector3 Feet, float Wide)> _seen = new(); private float _planning;
+        /// <summary>What is built over or before the fighters opens round each of them (PlaceReveal), and wider round one's own whose turn it is.</summary>
+        private void SeeThem()
+        {
+            _seen.Clear();
+            _planning = Mathf.MoveTowards(_planning, PlayersTurn ? PlaceReveal.Planning : 0f, Time.deltaTime * 8f);
+            // (the one whose turn it is first: there may be more of them than openings)
+            if (_battle.Current is { } now) Add(now);
+            foreach (var u in _battle.Units) if (u != _battle.Current) Add(u);
+            PlaceReveal.Fighters(_seen);
+
+            void Add(BattleUnit u)
+            {
+                if (!(u.InFight || u.Surrendered) || (u.Hidden && u.Hostile) || BodyOf(u) is not { } body || body == null) return;
+                _seen.Add((body.position, u == _acting ? _planning : 0f));
+            }
+        }
 
         private void LateUpdate()
         {
