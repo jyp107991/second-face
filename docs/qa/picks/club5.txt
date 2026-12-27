@@ -26,3 +26,11 @@ RULE 6, JUDGED 2026-12-27 15:41Z on the pictures of run 52129103631 (ClubFiveSee
  it is not before the face. Neither arm bends the wrong way.
  The men coming up (WC): the off shoulder lies a little further forward from the third to the fourth and a half second. No point, no fold torn in the shirt or the vest, no step in it from one picture to the next (the largest changes between two pictures are KM's own, at the same moments).
  The women in WC differ from W by the shoulder alone, and nothing stands out there either.
+
+READ 15:58Z 2026-12-27 (runs 52129326368, 52129544871, 52129757371, 52129970502; 79 people, 6,162 cells an arm; failing 99 in KM, 92 in W, 96 in WC). BOTH ARE OUT.
+ W   W1 FAILS: of the 9 women who touch in cover 4 are cured, 5 were needed. Everything else holds: it closes 7 cells of C1 and opens none, no other measure moves, the off hand stays, the arm turns more calmly (over 15 degrees in 678 frames, then 621). It missed its line by one
+     woman; the line was drawn before and stays. (Of the five left two are 0.02 and 0.06 cm over the half centimetre; the other three lie 1.4 to 1.8 cm in.)
+ C   falls with W, and by itself: rule 2, it opens 20 cells and closes 16, all 20 in the second blow (women 6, then 21); rule 5, over 15 degrees in 1,363 frames where 621 were, 672 of the 742 more in the blow and on the way back from it. In the holds it does what it was made for:
+     men up out of cover 7, then 3; and nothing opens there. The shoulder is brought in by the arm as last drawn, and in a blow the arm is somewhere else by the next frame.
+What it teaches: a joint led by last frame's arm is right for a hold and wrong for a blow. Neither is registered again as it is.
+The reader failed on its rule 4 at first (the frames name the body in the scene, "gate_" before the person); mended, no line of a rule touched, W1 had been printed before it.

@@ -7,7 +7,7 @@ for f in sorted(set(glob.glob(D+'/**/motion_gate_club5_[1-4][ab]_*.json',recursi
         for r in j:
             if 'measure' in r and ':club2' in r['state']: cells[m[1]][r['person'],r['state'],r['measure']]=r
 for f in sorted(set(glob.glob(D+'/**/club5_[1-4]_frames.csv',recursive=True))):
-    for r in csv.DictReader(open(f)): fr[r['arm'],r['person']].append(r)
+    for r in csv.DictReader(open(f)): fr[r['arm'],r['person'].removeprefix('gate_')].append(r)   # (the frames name the body in the scene: gate_<person>)
 arms=('KM','W','WC'); who={a:{k[0] for k in cells[a]} for a in arms}; seen={a:{p for x,p in fr if x==a} for a in arms}
 if any(len(who[a])!=79 or len(seen[a])!=79 for a in arms): sys.exit(f"not whole: people {[len(who[a]) for a in arms]}, frames of {[len(seen[a]) for a in arms]}: no reading")
 bad=lambda r: not r['pass']; woman=lambda p: 'Female' in p or p.startswith('rel_F')
