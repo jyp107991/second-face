@@ -30,6 +30,7 @@ Shader "Hidden/SecondFace/Aged Face"
         float4 _Tint;                   // the colour the lines take
         float _Skin, _White, _HairLum;  // how much of the lines; the share gone white; the hair's own middle luminance (linear)
         float _Lod;                     // the photograph's mip that is as small as what is drawn
+        float4 _MainTex_TexelSize;
 
         float3 Lines(float2 uv)
         {
@@ -67,6 +68,24 @@ Shader "Hidden/SecondFace/Aged Face"
             float3 t = max(float3(0.24, 0.21, 0.178) * clamp(pow(r, 0.55), 0.3, 1.3), lum * float3(1.03, 1.0, 0.93));
             return _White > 0 ? lerp(c, t, w * hair) : c;
         }
+
+        float Bright(float2 uv, float lod) { return dot(tex2Dlod(_MainTex, float4(uv, 0, lod)).rgb, float3(0.2126, 0.7152, 0.0722)); }
+
+        // On the head itself the hair's edge, a brow and a short beard are part skin in the photograph, which whitened as a pale strand
+        // stands round the face as a grey rim (on a dark face most): there only the hair's share of the point goes white, told by how far
+        // it lies between the person's own skin and their hair. Not in full hair, by what is round the point; nor on a head of
+        // fair hair, which is hardly darker than the skin (their mask alone tells it).
+        float3 WhitenedOnSkin(float3 c, float2 uv, float hair)
+        {
+            float3 full = Whitened(c, hair);
+            float coarse = max(_Lod, log2(max(_MainTex_TexelSize.z, 64.0) / 64.0)), h = max(_HairLum, 0.004);   // the photograph 64 across
+            float x = Bright(float2(0.427, 0.652), coarse), y = Bright(float2(0.573, 0.652), coarse), z = Bright(float2(0.5, 0.78), coarse);
+            float skin = max(min(x, y), min(max(x, y), z)), lum = dot(c, float3(0.2126, 0.7152, 0.0722)), apart = max(skin - h, 0.001);   // (the middle of two cheeks and the brow)
+            float share = saturate((skin - lum) / apart);
+            float edge = smoothstep(0.45, 0.7, 1.0 - h / max(skin, 0.004)) * smoothstep(1.0, 2.2, lum / h) * (1.0 - smoothstep(0.72, 0.92, saturate((skin - Bright(uv, coarse)) / apart)));
+            float3 part = c + share * hair * _White * (float3(0.24, 0.21, 0.178) - c * (h / max(lum, 0.0001)));
+            return _White > 0 ? lerp(full, part, edge) : c;
+        }
         ENDCG
 
         Pass
@@ -81,7 +100,7 @@ Shader "Hidden/SecondFace/Aged Face"
                 float hair = tex2Dlod(_Hair, float4(i.uv, 0, 0)).r;
                 c.rgb = Marked(c.rgb, i.uv, hair);
                 c.rgb *= exp(Lines(i.uv).r * _Tint.rgb * (1.0 - hair));
-                return float4(Whitened(c.rgb, hair), c.a);
+                return float4(WhitenedOnSkin(c.rgb, i.uv, hair), c.a);
             }
             ENDCG
         }
