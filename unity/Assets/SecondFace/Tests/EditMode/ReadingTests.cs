@@ -41,6 +41,9 @@ namespace SecondFace.Tests
                     Assert.That(Bare(string.Concat(parts)), Is.EqualTo(Bare(t.Text)), $"{m.Id}.{t.Id}: every word of it");
                 }
             Assert.That(Reading.Cut("One. Two.\n\nThree."), Is.EqualTo(new[] { "One. Two.", "Three." }), "a short one stays whole, a paragraph is a part");
+            Assert.That(Reading.Cut("A hangar with its door blown in, a tower with glass in it, and a long grey field beyond", 50),
+                Is.EqualTo(new[] { "A hangar with its door blown in,", "a tower with glass in it, and a long grey field beyond" }), "a sentence too long for one breaks at a comma");
+            Assert.That(Reading.Cut("a hangar with its door blown in and a tower with glass", 30)[0], Is.EqualTo("a hangar with its door blown"), "with none, between two words");
             Assert.That(Reading.Cut(""), Is.Empty);
         }
 

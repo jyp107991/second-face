@@ -15,8 +15,8 @@ namespace SecondFace.Core.World
 
         public static double Seconds(string text) => Math.Max(Least, Found + (text?.Length ?? 0) / PerSecond);
 
-        /// <summary>A text in pieces of at most <paramref name="most"/> characters, cut where a sentence ends (or, with none that
-        /// fits, between two words). A last piece of a few words goes with the one before it.</summary>
+        /// <summary>A text in pieces of at most <paramref name="most"/> characters, cut where a sentence ends (with none that
+        /// fits, where a part of one does, at its comma; else between two words). A last piece of a few words goes with the one before it.</summary>
         public static List<string> Cut(string text, int most = Card)
         {
             var list = new List<string>();
@@ -27,6 +27,7 @@ namespace SecondFace.Core.World
                 while (rest.Length > most + most / 6)
                 {
                     var at = SentenceEnd(rest, most);
+                    if (at <= most / 4) at = PartEnd(rest, most);
                     if (at <= most / 4) at = rest.LastIndexOf(' ', Math.Min(most, rest.Length - 1));
                     if (at <= 0) at = most;
                     list.Add(rest.Substring(0, at).Trim());
@@ -35,6 +36,15 @@ namespace SecondFace.Core.World
                 if (rest.Length > 0) list.Add(rest);
             }
             return list;
+        }
+
+        /// <summary>Just past the last comma, semicolon or colon within <paramref name="most"/> characters (0: there is none). A sentence as long as a
+        /// card was broken in the middle of a phrase: "... a control tower with" (played 2026-12-27).</summary>
+        private static int PartEnd(string s, int most)
+        {
+            for (var i = Math.Min(most, s.Length - 1) - 1; i > 0; i--)
+                if ((s[i] == ',' || s[i] == ';' || s[i] == ':') && char.IsWhiteSpace(s[i + 1])) return i + 1;
+            return 0;
         }
 
         /// <summary>Just past the last sentence that ends within <paramref name="most"/> characters (0: none does).</summary>
