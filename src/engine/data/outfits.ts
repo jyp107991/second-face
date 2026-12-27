@@ -40,7 +40,8 @@ interface RoleDef {
 // Reach can dye or salvage: indigo and sun-faded blues, madder and rust reds, ochre and mustard, olive and moss, copper
 // teal, plum, bleached bone, charcoal; salvage that keeps its colour (faded safety orange, hi-vis yellow, hospital teal,
 // signal red); and the megacity's synthetics (magenta, cyan, acid green, electric violet, amber). The acid green is the
-// megacity's street alone: on raiders and tinkers of the frontier whole sleeves of it shone (2026-12-27). Grime and wear fade
+// megacity's street alone: on raiders and tinkers of the frontier whole sleeves of it shone (2026-12-27); the technicians, most of them
+// frontier people, wear its cyan and violet faded, for the same reason. Grime and wear fade
 // them on the body; nothing is grey by default.
 const EARTH = [0x8a3b1e, 0x2f4a73, 0xb8862b, 0x5c6b2f, 0x7a2e2e, 0x2f6f6a, 0xc46a2a, 0xc9bda4, 0x2c2a28, 0x5a2d4f, 0x6f8fb0, 0x4a6a3a] as const;
 const WORK = [0xc9a227, 0xc46a2a, 0x2f4a73, 0x5c6b2f, 0x8a3b1e, 0x3b4d5c, 0x6f8fb0, 0x2c2a28, 0xb8862b] as const;
@@ -50,7 +51,7 @@ const RAIDER = [0x1d1b19, 0x8a1c1c, 0xb8ab90, 0x8a3b1e, 0x4a4a3a, 0x5a2a1e, 0x6f
 const STREET = [0xd23a8c, 0x2fb9c4, 0x7fb81f, 0x6a3ad6, 0x15161c, 0xf2c94c, 0xe2572b, 0x2a2a30, 0x8a2a5a, 0x2a6a70] as const;
 const GILDED = [0xefe6d2, 0xc9a24a, 0x1f5b4a, 0x6e1f2e, 0x101014, 0x2a2350, 0xf4f1ea, 0x8a1c3c, 0x3f7fbf, 0xb04a8a] as const;
 const CORP = [0x2a2d33, 0xe8e8ea, 0x4a5563, 0x1b2a3a, 0x15171a, 0x2fb9c4, 0xd9a441] as const;
-const TECH = [0x2a2d33, 0x2fb9c4, 0xe2572b, 0x3b4d5c, 0x7f8f45, 0xe8e8ea, 0x6a3ad6, 0x15171a] as const;
+const TECH = [0x2a2d33, 0x2f8088, 0xe2572b, 0x3b4d5c, 0x7f8f45, 0xe8e8ea, 0x4f4580, 0x15171a] as const;
 const FAITH = [0xe9e2cf, 0xb9c8d6, 0xd8cfb8, 0xf4f2ec, 0x9fb3c2, 0xc9b27a] as const;
 const MEDIC = [0xe8e8e2, 0x3a8a86, 0x8fb8a8, 0x6d8f86, 0xd9dcd6, 0x9fb3c2] as const;
 const WATER = [0x3a5560, 0x2c4048, 0xc46a2a, 0x5c6c64, 0xb8862b, 0x2f4a73, 0x6f8fb0] as const;
