@@ -179,10 +179,20 @@ Shader "SecondFace/Person"
                 {
                     half4 mask = SAMPLE_TEXTURE2D(_DyeMask, sampler_DyeMask, i.uv);
                     half wsum = mask.r + mask.g + mask.b;
-                    half3 dye = (mask.r * _Dye0.rgb + mask.g * _Dye1.rgb + mask.b * _Dye2.rgb) / max(wsum, 0.001h);
                     half grey = dot(tex.rgb, half3(0.2126h, 0.7152h, 0.0722h)) / 0.184h;
+                    // (V109) who wears their clothes unworn, the megacity's rich alone (their wear comes in as 0.04 at the most, anybody else's as 0.06 at the least),
+                    // has no faded knees and no patch over them: a patch is marked by its garment's dye at 0.4 beside its own (tools/unity/people/mark_patches.py),
+                    // and is drawn in that dye, in the light of the cloth about it; for everybody else the mark is taken off again
+                    half fresh = saturate(3.0h - 50.0h * _Wear);
+                    half patch = saturate((wsum - 1.0h) * 2.5h);
+                    half under = mask.r + mask.g;
+                    half3 own = (mask.r * _Dye0.rgb + mask.g * _Dye1.rgb) / max(under, 0.001h);
+                    half a = under + (fresh - 0.4h) * patch, b = mask.b - fresh * patch;
+                    half3 dye = (a * own + b * _Dye2.rgb) / max(a + b, 0.001h);
+                    grey = lerp(grey, dot(SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, i.uv, 5.0).rgb, half3(0.2126h, 0.7152h, 0.0722h)) / 0.184h, patch * fresh);
                     half3 dyed = dye * grey;
-                    dyed = dyed * (1.0h - 0.45h * mask.a) + 0.45h * mask.a * grey * 0.32h;
+                    half worn = 0.45h * mask.a * (1.0h - fresh);
+                    dyed = dyed * (1.0h - worn) + worn * grey * 0.32h;
                     albedo.rgb = lerp(albedo.rgb, dyed, saturate(wsum));
                 }
                 clip(albedo.a - _Cutoff);

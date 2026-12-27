@@ -193,5 +193,19 @@ namespace SecondFace.Tests
             foreach (var rich in new[] { "gilded", "corp" })
                 Assert.That(RbPeople.DyesFor(RbPeople.All[0], "rich", rich, null).Layers, Is.Empty, rich);
         }
+
+        /// <summary>The megacity's rich alone wear their clothes unworn (V109): Person.shader leaves out the faded knees and the patches up to a wear of 0.04 as it is given it
+        /// (RbDress.Apply gives it 0.4 of the person's), and draws them whole from 0.06. Every trade must lie on its own side of that.</summary>
+        [Test]
+        public void OnlyTheRichWearTheirClothesUnworn()
+        {
+            foreach (var role in Outfits.Roles)
+                for (var k = 0; k < 200; k++)
+                {
+                    var wear = RbPeople.DyesFor(RbPeople.All[k % RbPeople.All.Count], $"{role}_{k}", role, null).Wear * 0.4;
+                    if (role == "gilded" || role == "corp") Assert.That(wear, Is.LessThanOrEqualTo(0.0401), $"{role} #{k}");
+                    else Assert.That(wear, Is.GreaterThanOrEqualTo(0.0599), $"{role} #{k}");
+                }
+        }
     }
 }
