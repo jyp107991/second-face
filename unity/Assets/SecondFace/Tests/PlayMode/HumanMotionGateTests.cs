@@ -1071,7 +1071,7 @@ namespace SecondFace.Tests
         // ---------------------------------------------------------------- TEMP club pick 9 (docs/qa/picks/club9.txt; never to land)
         // the club's states, everybody: K the batch it would join (ClubBase); S the standing hold a little to the off side for whom it touches; SG that and the arm's mend (deep pick 1)
         private static void AsideArm(string arm) { BendArm(arm == "A" ? "A" : ClubBase); Fighter.PickAside = arm[0] == 'S'; BodySkin.PickOpen = arm == "SG"; }
-        private const string ClubBase = "ERB";
+        private const string ClubBase = "EM";
         private static IEnumerator ClubNine(HumanMotionGateTests on, int part)
         {
 #if UNITY_EDITOR

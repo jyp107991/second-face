@@ -25,7 +25,7 @@ THE CROUCHED RECORD, read 22:25Z 2026-12-27 (run 52175219653, all 79, 152,391 ro
 THE TRIAL, CLUB PICK 9. Written 22:46Z 2026-12-27, before any run of it (branch wip/pick-club9, on raise pick 1's tree).
  Left out of what the record above proposes: the way ahead in the crouch. The gate reads the crouch for 3.5 s from the word to go down, and a woman comes into the held crouch at its very end (3.3 s down), so no count could show what it does there; and what it would mend is 0.3 to 2.6 cm under a crouched woman's forearm. It stays a line of
  the due list. Changed: the most standing is 6 cm and not 5: within 6 nobody who is clear today is lost (four are beyond it), and Female_Adult_01 needs 6.3.
-K    the batch it would join: batch 6's holds with what holds of raise pick 1 (ClubBase in the test).
+K    the batch it would join: batch 6's holds with what holds of raise pick 1 (ClubBase in the test). Raise pick 1, read 2026-12-27: neither of its forms holds, so K is batch 6's holds as they are (EM). Set before any run of this trial.
 S    K, and the club's ready stands to the off side of its place by what this body's trunk and clothes need: learned while the ready stands whole (a quarter of a second in it), as fast as the long gun's (1 to 10 cm a second, slower as the arm comes clear), at the most 6 cm; it stays. It belongs to the standing hold and comes and goes with that by how
      high the hips are, so on the way up out of cover the arms come to where they will be clear. (Fighter.PickAside.)
 SG   S and the arm's mend G (deep1.txt: a point far from anything drawn is asked of the rays before it is called inside; BodySkin.PickOpen).
