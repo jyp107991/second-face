@@ -26,3 +26,15 @@ THE PICTURES (run 52175608426, 1,344 pictures, ten a second), judged 22:13Z 2026
  Up: one movement, from picture 35 to 43, both hands on the long gun; then each foot goes out to its stance once (43 and 46 to 47 from the bare hands and the blade; 43 to 45 and 46 to 48 with the long gun, 43 to 44 and 46 to 48 with the pistol). Today she springs half-way up in one picture (34 to 35), sinks again and comes up a second time.
  No foot turns on the floor, stands twisted against its shin or more than a quarter turn from the other; none jumps. She bends down over her feet and is nowhere about to fall.
  Seen besides, no rule asks it: Business_Female_03's right hand goes out sideways between pictures 18 and 19, as it does today between 13 and 14 (the arms' own matter: her hand is let go beside the thigh). What pictures cannot show: a few degrees of knee, half a centimetre of stance. The parts count those.
+
+READ 22:47Z 2026-12-27, once, on the five parts (runs 52176005541, 52175809933, 52176401521, 52176798740, 52176208302; 25 women, 12,025 cells an arm, failing 101 in EM, 91 in EMLZDU).
+ 1. HOLDS: F3w in cover 2 -> 0; the middle woman 21.2 to 21.7 cm -> 22.4 with every weapon.
+ 2. HOLDS: the extra step in 49 of 100 ways into cover -> 0. (b) no foot up at the bottom in either arm.
+ 3. FAILS: feet and knees close 9 and open 6, but the 6 are F4 in two states, three women in each (cover with the pistol, cover with the club: Business_Female_02, Construction_Female_01, Medical_Female_03) where two may be.
+ 4. HOLDS: 1 opens (Female_Adult_02 cover_up:melee, C1), 8 close; in the falls 1 opens and 1 closes.
+ 5. HOLDS: the stop found in EM in 125 of 125 ways up, in none of EMLZDU's; fastest 0.99 m/s; nine tenths of the way up in 0.58 s where 1.23.
+ Besides: the drawn knee past the take's by at most 0.70 degrees (1.71 in EM), the deepest 147.2 (149.7); the hips up by at most 1.61 cm.
+ EMLZDU IS OUT IN THIS FORM.
+WHY IT SLIDES. Of the 25 women the most have 9 frames over 10 cm/s with the pistol, 8 with the club, where 8 of 399 fail and today's most is 7. With those two weapons, and with no other, her left foot swings 19 degrees out and back in the air (the most
+22.7) and turns 8.5 degrees in the three frames in which it comes down: the game turns a foot in the air after the take's own foot, frame by frame, and the take turns that foot on its heel just then. The turn sweeps the ball it lands on over the floor. It does
+so today as well, but today that step is 10 cm long, and the first frames of a step over 8 cm are a landing (F4's step edges); hers is 6.5 cm now that it goes where she will stand, and no step edge.

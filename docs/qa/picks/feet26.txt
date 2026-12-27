@@ -1,0 +1,22 @@
+FEET PICK 26: FEET PICK 25 WITH THE FOOT TURNED STRAIGHT IN THE AIR (T). Written 22:59Z 2026-12-27, before any run of it.
+What it is for: F3w combat:cover, waived since batch 5 and due with the next verdict; and the stop half-way up out of cover (V89).
+Where it comes from. EMLZDU (feet pick 25) holds five of its six rules and is out by rule 3: a planted foot slides in 8 or 9 frames of 399 on three women with the pistol and three with the club, as the left foot lands (feet25.txt, WHY IT SLIDES).
+T    On her way down into a crouch a foot in the air turns straight to the heading it lands with: the heading the take has now, and what the take still turns that foot by until it lands (FootSwivels.Ahead, to the landing and no further). Where a foot lands,
+     when, and how it lies there are as in pick 25; only its way through the air is another. (Fighter.PickTurns, SwivelAhead.)
+     Not swivel pick 1's S, which set a foot down as the take has it a quarter of a second LATER, so another way than today; that stays out.
+L, Z, O, D, U   as in feet pick 25. Women alone; the way down into cover and the crouch held there.
+Reckoned on pick 25's frames: turned straight to where it lies, a foot turns 0.0 to 0.4 degrees in any of the last three frames before it lands, where it turns up to 3.8 (left, pistol and club) and 5.1 (right, bare hands). How many sliding frames that leaves is not
+reckoned: the replay tried on the record did not give back the gate's own counts woman by woman, so it says nothing. This time the trial writes down each foot's heel and ball as F4 reads them, frame by frame.
+EM   lower pick 6's tree with today's way down and up. EMLZDUT the same with all six. Both in one launch.
+Read as in picks 23 to 25, in both arms alike: while a blow or a throw is on, the contacts are read on every frame (MotionProbe.BlowsWhole, TEMP). The 25 women, the whole fight, every weapon (FeetTwentySix1 to 5, five women each); pictures (FeetTwentySixSeen:
+three women with bare hands, pistol, blade and long gun: down, three seconds, up).
+RULES, EMLZDUT against EM (feet pick 25's six, word for word):
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no more than half a centimetre narrower there than in EM (2nd percentile, each weapon).
+ 2. The extra step on the way down: at least 3 in 4 are gone, and no more than a quarter as many are there as in EM. (b) No foot goes up later than two seconds after both have landed, until she comes up, on more ways than in EM.
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people.
+ 4. Every other measure: at most 5 cells open, the falls (rise:unarmed) left out.
+ 5. One push on the way up: from the moment her hips have risen 2 cm until they have made nine tenths of their way up they are never slower than 10 cm/s for longer than 0.1 s, in any of the 25 women with any of the five weapons, and never faster than 1.5 m/s. (The same reading must find the stop in EM in at least 100 of the 125.)
+ 6. The pictures, EMLZDUT, judged and written down before any count: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way, and none goes up as she passes into the held crouch (every picture from 2.5 s to the way up looked at close up); coming up is one movement; no foot jumps; no foot stands
+    turned more than a quarter turn from the other; the hands stay on what they hold; she does not stand as if about to fall forward or back while the feet are down and her body still comes after them.
+Said besides, no rule: how much deeper than the take's own the drawn knee goes at the bottom in both arms, and how far the hips come up for it.
+All six: L, Z, O, D, U and T go into batch 6. One fails: out in this form. No limit is changed. Read once; a part again only if it did not finish. Reader: read_feet26.py, tried on feet pick 25's parts renamed (it gives back their result).

@@ -2243,13 +2243,17 @@ namespace SecondFace.Game.Fighting
         /// <summary>(swivel pick 1, 2026-12-27: docs/qa/picks/swivel1.txt) How far the take is about to turn a foot on its heel between now and the moment the foot, once down, may turn with it
         /// (<see cref="StandLeast"/> after it lands): it is set down so (<see cref="FootSwivels"/>). TEMP switch.</summary>
         public static bool PickSwivel;
+        /// <summary>(T, feet pick 26, 2026-12-27: docs/qa/picks/feet26.txt) How far the take is about to turn a foot between now and the moment it lands: on her way down into a crouch a foot in the air turns straight to the
+        /// heading it lands with. Turned after the take's own foot from frame to frame it went 19 degrees out and back in the air (a take that turns its foot on the heel just then) and was still turning at 170 degrees a second
+        /// as its ball met the floor. Where it lands, and how it lies there, is as before. TEMP switch.</summary>
+        public static bool PickTurns;
         private float SwivelAhead(in Foot f, bool left)
         {
-            if (!PickSwivel || _full < 0 || !(f.Carry || f.Stepping)) return 0f;
+            if (!(PickSwivel || PickTurns) || _full < 0 || !(f.Carry || f.Stepping)) return 0f;
             var at = _a.IsInTransition(_full) ? _a.GetNextAnimatorStateInfo(_full) : _a.GetCurrentAnimatorStateInfo(_full);
             if (at.loop || !Names.TryGetValue(at.shortNameHash, out var name) || CombatMotion.State(name) is not { } s) return 0f;
             var down = f.Carry ? Mathf.Max(0f, f.CarryT1 - Now) : (1f - Mathf.Clamp01(f.T)) * StepTime / Mathf.Max(1e-3f, Rate);
-            return (float)FootSwivels.Ahead(s.ClipFor(Female), left, at.normalizedTime, at.normalizedTime + (down + StandLeast) / Mathf.Max(1e-3f, at.length));
+            return (float)FootSwivels.Ahead(s.ClipFor(Female), left, at.normalizedTime, at.normalizedTime + (down + (PickSwivel ? StandLeast : 0f)) / Mathf.Max(1e-3f, at.length));
         }
 
         /// <summary>(L, feet pick 19, 2026-12-27: docs/qa/picks/feet19.txt) A woman on her way down into a crouch, and down in it: a foot that has landed lies as it landed until its next step. Her take turns both

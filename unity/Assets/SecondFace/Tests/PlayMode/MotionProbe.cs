@@ -28,6 +28,8 @@ namespace SecondFace.Tests
         public float BakeHz = 8f;
         /// <summary>TEMP (feet pick 23): a fight's blows and throws are read on every frame, so that no contact of theirs falls between two readings.</summary>
         public static bool BlowsWhole;
+        /// <summary>(TEMP, feet pick 26) A foot as F4 has just read it: heel's and ball's height (m) and speed (cm/s), its lower sole point (m). Null: not read.</summary>
+        public Foot? FootRead(int side) { for (var i = _f4Now.Count - 1; i >= 0 && i > _f4Now.Count - 3; i--) if (_f4Now[i].Side == side) return _f4Now[i]; return null; }
         private float Hz => BlowsWhole && State != null && (State.StartsWith("combat:strike") || State.StartsWith("combat:throw")) ? 1000f : BakeHz;
 
         /// <summary>state → measure → values (degrees, centimetres, cm/s, or a ratio).</summary>
