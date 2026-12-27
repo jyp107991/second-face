@@ -1802,8 +1802,8 @@ namespace SecondFace.Game.Fighting
             // its ball's hold and a step's shape
             var share = _fullWant > 0.5f ? 1f : w; var fading = _full >= 0 && _a.IsInTransition(_full);
             KeepsHeading(ref _fl); KeepsHeading(ref _fr);   // (J)
-            if (Kept(ref _fl, _footL, _heelL, _ballL, fading)) { var h = Heading(ref _fl, _footL, _heelL, _ballL, fading, share, dt); rotL = h * rotL; toeL = h * toeL; }
-            if (Kept(ref _fr, _footR, _heelR, _ballR, fading)) { var h = Heading(ref _fr, _footR, _heelR, _ballR, fading, share, dt); rotR = h * rotR; toeR = h * toeR; }
+            if (Kept(ref _fl, _footL, _heelL, _ballL, fading)) { var h = Heading(ref _fl, _footL, _heelL, _ballL, fading, share, dt, SwivelAhead(_fl, true)); rotL = h * rotL; toeL = h * toeL; }
+            if (Kept(ref _fr, _footR, _heelR, _ballR, fading)) { var h = Heading(ref _fr, _footR, _heelR, _ballR, fading, share, dt, SwivelAhead(_fr, false)); rotR = h * rotR; toeR = h * toeR; }
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
             Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL, _soles?.FootL, _soles?.ToesL);
             Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR, _soles?.FootR, _soles?.ToesR);
@@ -2171,7 +2171,7 @@ namespace SecondFace.Game.Fighting
         /// two stances is no turn of the foot, and swept the far side of the ball it stands on at 32-35 cm/s (the men's left foot, 39 degrees
         /// into the ready while the right stepped: the way up out of cover, F4). It eases to the clip's at <see cref="HeadCreep"/>; a step or a
         /// carry turns it in the air, by its own travel.</summary>
-        private Quaternion Heading(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading, float share, float dt)
+        private Quaternion Heading(ref Foot f, Transform foot, Vector3 heel, Vector3 ball, bool fading, float share, float dt, float ahead)
         {
             var clip = ClipHeading(foot, heel, ball, out var flat);
             if (!f.HaveHead || _drawnAgain) { f.Head = f.HeadClip = f.HeadDrawn = clip; f.HeadPinned = f.Pinned; f.HeadStepped = false; f.HaveHead = true; }
@@ -2180,7 +2180,7 @@ namespace SecondFace.Game.Fighting
             {
                 if (!f.HeadStepped) f.Head0 = f.Head;
                 var u = f.Carry ? Mathf.InverseLerp(f.CarryT0, f.CarryT1, Now) : Mathf.Clamp01(f.T);
-                f.Head = f.Head0 + Mathf.DeltaAngle(f.Head0, clip) * Travel(u);
+                f.Head = f.Head0 + Mathf.DeltaAngle(f.Head0, clip + ahead) * Travel(u);
             }
             else if (f.Pinned)
             {
@@ -2200,6 +2200,18 @@ namespace SecondFace.Game.Fighting
         /// comes down: even at a run it stands for some quarter of a second.
         /// </summary>
         private const float StandLeast = 0.25f;
+
+        /// <summary>(swivel pick 1, 2026-12-27: docs/qa/picks/swivel1.txt) How far the take is about to turn a foot on its heel between now and the moment the foot, once down, may turn with it
+        /// (<see cref="StandLeast"/> after it lands): it is set down so (<see cref="FootSwivels"/>). TEMP switch.</summary>
+        public static bool PickSwivel;
+        private float SwivelAhead(in Foot f, bool left)
+        {
+            if (!PickSwivel || _full < 0 || !(f.Carry || f.Stepping)) return 0f;
+            var at = _a.IsInTransition(_full) ? _a.GetNextAnimatorStateInfo(_full) : _a.GetCurrentAnimatorStateInfo(_full);
+            if (at.loop || !Names.TryGetValue(at.shortNameHash, out var name) || CombatMotion.State(name) is not { } s) return 0f;
+            var down = f.Carry ? Mathf.Max(0f, f.CarryT1 - Now) : (1f - Mathf.Clamp01(f.T)) * StepTime / Mathf.Max(1e-3f, Rate);
+            return (float)FootSwivels.Ahead(s.ClipFor(Female), left, at.normalizedTime, at.normalizedTime + (down + StandLeast) / Mathf.Max(1e-3f, at.length));
+        }
 
         /// <summary>(J) Every step and carry turns its foot in the air, by its travel, from the heading it stood at (<see cref="Heading"/>), and lands it there.</summary>
         private static void KeepsHeading(ref Foot f)

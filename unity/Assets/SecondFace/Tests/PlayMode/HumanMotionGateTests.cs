@@ -888,6 +888,61 @@ namespace SecondFace.Tests
             v.Unit.Watch = null; yield return Wait(3f);
         }
 
+        // ---------------------------------------------------------------- TEMP swivel pick 2 (docs/qa/picks/swivel2.txt; never to land)
+        // the whole fight, the women, over lower pick 3 and the hands' calming: GM without and GMS with a foot set down as the take's swivel leaves it; every frame of the ways into and out of cover written down
+        private static bool FightAlone; private static List<AnimatedUnitView> _throwViews;
+        private static void SwivelArm(string arm) { LowerArm(arm.StartsWith("GM") ? "GM" : "A"); Fighter.PickSwivel = arm == "GMS"; }
+        private static IEnumerator SwivelGate(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(Female).OrderBy(s => s).Skip((part - 1) * 9).Take(9).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv); float Yaw(Transform t, Transform f) { if (t == null) return 0f; var d = t.position - f.position; return Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; }
+            const string pick = "swivel2"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,lx,lz,rx,rz,root_yaw,pelvis_yaw,hip_x,hip_z,how_l,stood_l,to_lx,to_lz,how_r,stood_r,to_rx,to_rz,head_l,head_r" };
+            foreach (var arm in new[] { "GM", "GMS" })
+            {
+                var measured = new int[1]; var failed = new List<string>(); SwivelArm(arm); FightAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform L, Transform R, Transform Hips, MotionProbe Probe, Transform Tl, Transform Tr)>();
+                every.Do = () =>
+                {
+                    if (_throwViews == null) return;
+                    foreach (var v in _throwViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (a.GetBoneTransform(HumanBodyBones.LeftFoot), a.GetBoneTransform(HumanBodyBones.RightFoot), a.GetBoneTransform(HumanBodyBones.Hips), v.Body.GetComponentInChildren<MotionProbe>(), a.GetBoneTransform(HumanBodyBones.LeftToes), a.GetBoneTransform(HumanBodyBones.RightToes));
+                        }
+                        if (b.Probe == null || !(b.Probe.State ?? "").StartsWith("combat:cover")) continue;
+                        Vector3 l = b.L.position, r = b.R.position, h = b.Hips.position, root = v.Body.forward, p = b.Probe.PelvisFront(); var fl = v.Fighter.FootNow(true); var fr = v.Fighter.FootNow(false);
+                        lines.Add(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), b.Probe.State ?? "-", v.Fighter.Current, F(l.x), F(l.z), F(r.x), F(r.z), F(Mathf.Atan2(root.x, root.z) * Mathf.Rad2Deg), F(Mathf.Atan2(p.x, p.z) * Mathf.Rad2Deg),
+                            F(h.x), F(h.z), fl.How.ToString(inv), F(fl.Stood), F(fl.To.x), F(fl.To.z), fr.How.ToString(inv), F(fr.Stood), F(fr.To.x), F(fr.To.z), F(Yaw(b.Tl, b.L)), F(Yaw(b.Tr, b.R))));
+                    }
+                };
+                var inner = Fixed(on.Gate(ids, $"motion_gate_{pick}_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { SwivelArm("A"); FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
+                Debug.Log($"TEMP swivel pick 2: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP swivel pick 2: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate1() => SwivelGate(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate2() => SwivelGate(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator SwivelGate3() => SwivelGate(this, 3);
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator SwivelSeen() => Fixed(Seen("swivel2", new[] { "GM", "GMS" }.Select(m => (m, (System.Action)(() => SwivelArm(m)))).ToArray(),
+            new[] { "Female_Adult_12", "Business_Female_03", "Medical_Female_01" }.SelectMany(who => new[] { ((string)null, "unarmed"), ("w_pistol9", "pistol") }.Select(w =>
+                ("cover_" + w.Item2, who, w.Item1, 3f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => IntoCover(v, r))))).ToArray()));
+        private static IEnumerator IntoCover(AnimatedUnitView v, Runner r) { yield return Wait(0.2f); v.OnStance("crouch"); yield return Wait(3f); }
+
         // ---------------------------------------------------------------- TEMP way pick 3 (docs/qa/picks/way3.txt; never to land)
         // the whole gate, every state, in the verdict's own tens and order, a ten a part: A as the arms' rule is, WM with last frame's turn worth as much less as the arm has moved since
         private static void WayArm(string arm) => ArmClearance.PickWay = arm == "WM" ? 3 : arm == "W" ? 2 : 0;
@@ -1138,7 +1193,7 @@ namespace SecondFace.Tests
                 }
             }
 
-            if (RifleAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP lower pick 2
+            if (RifleAlone || FightAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP lower pick 2
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1669,7 +1724,7 @@ namespace SecondFace.Tests
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
-                if (RifleAlone) _rifleViews = views;   // TEMP lower pick 2
+                if (FightAlone) _throwViews = views; if (RifleAlone) _rifleViews = views;   // TEMP lower pick 2
                 yield return Wait(1.2f);
                 yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", 3f, null);
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);

@@ -1,0 +1,36 @@
+SWIVEL PICK 1: A FOOT IS SET DOWN THE WAY IT IS ABOUT TO STAND (written 2026-12-27, before any run of it)
+
+What it is for: F3w combat:cover, waived with batch 4 (3 where none was) and due back by batch 6's verdict; batch5_rules.md line 4 names it the next batch's first item.
+The cause written there was wrong. It said: a foot lands narrow and has to stand there a quarter of a second (J). After-throw record 1 holds the same ways into cover, with J (A) and without it (J0): without it they are narrower (22 of 25
+women have narrow frames with bare hands or a blade, 2 with it), and in the frames that fail both feet have stood for 0.8 to 1.5 s and neither steps.
+What happens: the woman's way down into a crouch (crouch_down_f_accad, captured) turns each foot 22 degrees on its HEEL, toes out: the right one in keys 4 to 8, the left one in keys 15 to 20 (30 a second); her heels move 0.6 cm, the balls
+of her feet 3 to 4. In the game the left foot comes down at key 15, pointing as the take has it then, does not turn for J's quarter of a second, and is then brought round at 10 degrees a second about its ball, for the ball is what the game holds.
+So its heel comes in by 2 cm while she sinks (Female_Adult_12: 22.6 cm between the ankles, then 18.4), until the foot is far enough from its place to step once more. 17 of the 25 women take that extra step.
+Of all 301 takes this one is by far the clearest swivel on the heel, and the only one found that comes as feet are set down.
+
+S   While a foot is in the air (a step or a carry) it turns towards the heading the take will have when the foot may turn again (its landing and J's 0.25 s), not the one it has now (`FootSwivels.Ahead`, `Fighter.Heading`).
+    Nothing else changes: where it lands, when, J, the ball's hold. The table holds that one take, both feet.
+A   batch 5's tree as it stands. Both in one launch, `Fighter.PickSwivel`.
+Read: the 25 women, the whole fight, every weapon, by batch 5's limits (SwivelGate1 to 3); pictures (SwivelSeen). The men's way down is another take and has no row: nothing of theirs can change.
+
+RULES, S against A:
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no narrower there than in A (2nd percentile, each weapon).
+ 2. The extra step: of the ways into cover where a foot goes up again within two seconds of both having landed, at least 3 in 4 are gone.
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people.
+ 4. Every other measure: at most 3 cells open.
+ 5. The pictures of three women, bare hands and pistol: she comes down on two feet pointing out, no foot turns on the floor or stands twisted against its shin.
+All hold: S goes into batch 6. One fails: S is out in this form, and the waiver's mend is sought elsewhere. Read once.
+
+RULE 5, JUDGED 09:01Z 2026-12-27 on the pictures of run 52082140763, before any count of the gate's three parts was read: Female_Adult_12, Medical_Female_01 and Business_Female_03, bare hands and pistol, every picture from the last
+step to the floor (the 5th to the 13th, then every third) looked at close up on the feet, both arms side by side. With S each foot is already turned out as it comes down and stays as it lies while she sinks; without it the left foot lies some
+20 degrees straighter and goes on turning. No foot turns on the floor, none stands twisted against its shin. HOLDS.
+
+RULES 1 TO 4, READ 09:14Z 2026-12-27 on the three parts (runs 52082332156, 52082513522, 52082689981; 25 women, 12,025 cells an arm; failing 224 in A, 222 in S):
+ 1. HOLDS: F3w in cover 3 -> 0; the middle woman 21.2 to 21.8 cm -> 22.6 with every weapon.
+ 2. HOLDS: the extra step in 50 of 100 ways into cover -> 2.
+ 3. HOLDS: 3 cells close, 2 open (Kb in cover, one woman with a blade and one with bare hands).
+ 4. FAILS: 4 other cells open where 3 may (5 close). All are C1: Female_Adult_05 cover:unarmed (0.8 cm), Female_Adult_11 cover:unarmed (0.8) and cover_up:melee (3.6), Female_Adult_08 rise:unarmed (2.1, one frame).
+ S IS OUT IN THIS FORM. The fourth is a fall, where S does nothing and no two falls are the same; the rule did not leave falls out, so it counts.
+What opened: in the three in cover a point in the middle of a FOREARM (10 cm from the elbow) goes into the thigh under it as she sinks; the thigh stands otherwise when the foot does. That is not the foot's fault but the arms' way, which lets a forearm hop
+between two ways over a thigh (V75). The hands' calming (WM) was made for it: on lower pick 2's tree it closed 10 of the 17 contacts in cover and 10 of the 34 on the way up, Female_Adult_11's among them.
+So S is tried once more only over that (docs/qa/picks/swivel2.txt on wip/pick-swivel2), and only if WM itself holds; the same rules, none looser.

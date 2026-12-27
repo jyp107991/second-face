@@ -1,0 +1,14 @@
+SWIVEL PICK 2: A FOOT IS SET DOWN THE WAY IT IS ABOUT TO STAND, OVER THE HANDS' CALMING. Written 09:15Z 2026-12-27, before any run of it.
+
+S as in swivel1.txt, not a letter changed. Pick 1 failed its rule 4 by one cell (4 open where 3 may): three of the four are forearms that go into a thigh in cover. That is the arms' way over a thigh (V75), and WM (way3.txt, way5.txt) is its mend.
+So S is tried once more on people who have WM and lower pick 3's G. It is sent only when both of those hold their own rules; if either fails, S is not tried on it and the narrow stance's mend is sought elsewhere.
+GM  lower pick 3's tree with G and WM.   GMS  the same with S. Both in one launch.
+Read: the 25 women, the whole fight, every weapon, by batch 5's limits (SwivelGate1 to 3); pictures (SwivelSeen).
+
+RULES, GMS against GM, pick 1's five word for word (GMS where it says S, GM where it says A):
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no narrower there than in GM (2nd percentile, each weapon).
+ 2. The extra step: of the ways into cover where a foot goes up again within two seconds of both having landed, at least 3 in 4 are gone.
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people.
+ 4. Every other measure: at most 3 cells open. (Falls count, as they did.)
+ 5. The pictures of three women, bare hands and pistol: she comes down on two feet pointing out, no foot turns on the floor or stands twisted against its shin.
+All hold: S goes into batch 6 with G and WM. One fails: S is out for good. Read once. Reader: read_swivel2.py.
