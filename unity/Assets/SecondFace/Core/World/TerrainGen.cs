@@ -86,6 +86,9 @@ namespace SecondFace.Core.World
         public const int Resolution = 257;
         public const float Step = WorldGrid.Chunk / (Resolution - 1);
         public const float RoadShoulder = 20f, WaterRamp = 8f, PadFalloff = 24f;   // a 20 m shoulder keeps a cut through 5 m dunes under the rock slope (12 m painted every dune cut as cliff)
+        /// <summary>A way with a level of its own (<see cref="WayInfo.Levels"/>) stands on a bank or in a cutting: its shoulder is this many
+        /// times as wide as that is high, so the side stands at some 35°, and never wider than <see cref="BankMost"/> m.</summary>
+        public const float BankRun = 2.2f, BankMost = 40f;
         private static readonly float TalusDrop = (float)Math.Tan(38 * Math.PI / 180) * Step;
 
         private readonly ControlMap _control;
@@ -141,9 +144,12 @@ namespace SecondFace.Core.World
             /// <summary>A river's segment: the river, and the arc length where the segment starts.</summary>
             public readonly RiverProfile River;
             public readonly float S0;
-            public Seg(float ax, float az, float bx, float bz, float half, RiverProfile river = null, float s0 = 0)
+            /// <summary>The way's own levels at the two ends (NaN: it follows the ground).</summary>
+            public readonly float La, Lb;
+            public bool Levelled => !float.IsNaN(La) && !float.IsNaN(Lb);
+            public Seg(float ax, float az, float bx, float bz, float half, RiverProfile river = null, float s0 = 0, float la = float.NaN, float lb = float.NaN)
             {
-                Ax = ax; Az = az; Bx = bx; Bz = bz; Half = half; River = river; S0 = s0;
+                Ax = ax; Az = az; Bx = bx; Bz = bz; Half = half; River = river; S0 = s0; La = la; Lb = lb;
             }
         }
 
@@ -155,11 +161,11 @@ namespace SecondFace.Core.World
                 !(Math.Max(ax, bx) + reach < x0 || Math.Min(ax, bx) - reach > x0 + size || Math.Max(az, bz) + reach < z0 || Math.Min(az, bz) - reach > z0 + size);
             void Add(WayInfo w)
             {
-                var reach = w.Width / 2 + RoadShoulder;
+                var reach = w.Width / 2 + (w.Levels != null ? BankMost : RoadShoulder);
                 for (var i = 0; i + 1 < w.Points.Count; i++)
                 {
                     float ax = w.Points[i][0], az = w.Points[i][1], bx = w.Points[i + 1][0], bz = w.Points[i + 1][1];
-                    if (Reaches(ax, az, bx, bz, reach)) list.Add(new Seg(ax, az, bx, bz, w.Width / 2));
+                    if (Reaches(ax, az, bx, bz, reach)) list.Add(new Seg(ax, az, bx, bz, w.Width / 2, la: w.LevelAt(i), lb: w.LevelAt(i + 1)));
                 }
             }
             foreach (var w in _layout.Roads) Add(w);
@@ -180,6 +186,8 @@ namespace SecondFace.Core.World
             // the nearest river segment (one shape across a bend, not one per segment)
             float riverD = float.MaxValue, riverS = 0;
             RiverProfile river = null; var way = 0f;
+            // and the nearest stretch of a way with levels of its own: one bank along it, not one for every point
+            float lineD = float.MaxValue, lineT = 0; Seg line = default;
             foreach (var s in segs)
             {
                 float vx = s.Bx - s.Ax, vz = s.Bz - s.Az, l2 = vx * vx + vz * vz;
@@ -193,6 +201,11 @@ namespace SecondFace.Core.World
                 else
                 {
                     way = Math.Max(way, 1f - Smooth((d - s.Half - 1f) / FordBank));
+                    if (s.Levelled)
+                    {
+                        if (d < lineD) { lineD = d; line = s; lineT = t; }
+                        continue;
+                    }
                     var w = 1f - Smooth((d - s.Half) / RoadShoulder);
                     if (w > 0)
                     {
@@ -203,6 +216,12 @@ namespace SecondFace.Core.World
                         h += (hc - h) * w;
                     }
                 }
+            }
+            if (lineD < line.Half + BankMost)
+            {
+                var level = line.La + (line.Lb - line.La) * lineT;
+                var bank = Math.Clamp(Math.Abs(level - Natural(line.Ax + (line.Bx - line.Ax) * lineT, line.Az + (line.Bz - line.Az) * lineT)) * BankRun, RoadShoulder, BankMost);
+                h += (level - h) * (1f - Smooth((lineD - line.Half) / bank));
             }
             var calm = 1f;
             if (river != null)
