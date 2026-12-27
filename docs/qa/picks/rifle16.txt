@@ -1,0 +1,32 @@
+RIFLE PICK 16: THE READY TURNED ONTO ITS ACTOR (T), ON BATCH 4's OWN PEOPLE, BY THE LIMITS DECIDED 2026-12-26 (registered 2026-12-27, before any run)
+
+Pick 15 (rifle15.txt on wip/pick-rifle15) closed 181 cells with T, the ready's own 158 (FY1 and FY2 on all 79) among them, opened two, and T stayed out by its rule 2:
+ a. Female_Adult_07, after_throw:rifle, F4: one step more on her way back to the turned ready.
+ b. Medical_Female_01, lower:rifle, C1: the upper arm 1.0 cm in the vest for a moment as the gun goes down.
+Its text says T is to be tried again as a new pick, by the same rules with rule 2 unchanged, on batch 4 with both mends of those kinds in it: the step's landing and lifting left out of
+a standing foot's slide (decided for everybody, docs/qa/motion_calibration.md 15), and the long gun's lowering left sooner (L, batch4_rules.md). This is that tree: batch 4 (152a113a)
+with wip/measure-steps (eba509f9) merged. Both arms are read by the same limits, so no cell closes here by the change of a limit.
+
+Arms: the fight's long gun states alone, all 79 people in the verdict's tens: A as the tree is; T with LongGunStance.ReadyTurned. A cell is (person, state, measure).
+There is no second A: in pick 15 A and A2 agreed in every cell.
+
+Rules, T against A (pick 15's, to the letter):
+ 1. At least 95 in 100 of the FY1 and FY2 cells failing in ready:rifle close.
+ 2. It opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 3. It closes at least fifty times what it opens of the others, each named with its cause.
+ 4. Three people seen (every 0.1 s, the game's camera, before and after): the two of pick 15's opened cells (Female_Adult_07 down into the crouch and up, Medical_Female_01 raising and
+    lowering) and a man raising and lowering. Nothing jumps, no foot is dragged round, the turn comes as a person turns.
+Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish.
+All hold: T goes into the batch after the measure batch. Any fails: T stays out. No other lines afterwards.
+
+PART 1 READ (2026-12-27, run 52054797727, 20 people): failing 60 -> 23. Rule 1's cells: 40 of 40 close. RULE 2 IS BROKEN on these 20 alone: T opens F3w in after_throw:rifle on
+Business_Female_01, Business_Female_03 and Business_Female_04, and C1 in lower:rifle on cap_MA17k (1.3 cm). T STAYS OUT in this form, whatever the other parts say; they are read for the
+full list of what it opens, nothing else. What a next form would need first: the narrow first step after a throw mended (feet pick 13), and the lowering's own fault (V97, found
+2026-12-27: both arms jump from frame to frame as the gun comes down, so that which people touch their chest there is as good as chance; docs/qa/picks/lower1.txt on wip/pick-lower1).
+
+READ WHOLE (2026-12-27, runs of parts 1 to 4, all 79 people, 11,218 cells an arm): failing 238 -> 90. T closes 167 (FY1 79 and FY2 79 of ready:rifle, 9 of C1) and opens 19.
+ Rule 1 holds: 158 of 158. RULE 2 FAILS: F3w in after_throw:rifle on 16 of the 25 women (p2 from 21.2-21.9 cm to 19.8-19.9, the limit is 21.2) and C1 in lower:rifle on 3 men
+ (cap_MA17k 0.37 to 3.31 cm, Male_Adult_16 0 to 0.86, rel_MA21pk 0.37 to 1.55). Rule 3 holds (nothing else opens). T IS OUT IN THIS FORM.
+ The women's cause, read on the eight people the runs trace (one a ten): after the throw A steps the right foot first and the left at 0.35 to 0.52 s. Turned, both women traced who opened
+ (Business_Female_01, Female_Adult_11) step the LEFT first and the right second; the woman traced who did not open (Construction_Female_01) and the five men keep A's order. The feet are
+ planned by the hip joints of the pose they go to, so the turn changed which foot was out of its leg's reach first. The men's cause is the lowering's own (V97, lower2.txt).

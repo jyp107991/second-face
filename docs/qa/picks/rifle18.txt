@@ -1,0 +1,17 @@
+RIFLE PICK 18: THE READY TURNED ONTO ITS ACTOR ONCE BOTH FEET STAND (T), OVER THE LONG GUN THAT COMES DOWN ROUND WITH THE SHOULDERS (registered 10:07Z 2026-12-27, before any run)
+
+Rifle pick 17 (rifle17.txt) was written over the lowering's second form, which failed three of its five rules (lower2.txt), so by its own text it was never sent. This is the same turn, word for word (a. of rifle17.txt: it waits until both
+feet stand, then comes at the actor's own rate), over the lowering's third form (G, lower3.txt) and the hands' calming (WM, way5.txt), on main's batch 5.
+SENT ONLY WHEN LOWER PICK 3 HAS BEEN READ WHOLE AND ALL ITS FIVE RULES HOLD. If way pick 5 fails, both arms are G without WM (RifleBase in HumanMotionGateTests, set before anything is sent). If G fails, this pick waits again.
+
+Why it is worth it: ready:rifle's FY1 and FY2 are 158 of the 478 cells left (79 people each): the body stands 10.9 degrees off where the recorded man's stands while he waits with a long gun.
+
+Arms: the long gun's states alone, all 79 in the verdict's tens: R as this tree is, T the same with LongGunStance.ReadyTurned.
+Rules, T against R (rifle pick 16's and 17's, to the letter):
+ 1. At least 95 in 100 of the FY1 and FY2 cells failing in ready:rifle close.
+ 2. It opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 3. It closes at least fifty times what it opens of the others, each named with its cause.
+ 4. Four scenes seen (every 0.1 s, the game's camera, before and after, hands and feet looked at close up before any count is read): Female_Adult_07 down into the crouch and up, Medical_Female_01 lowering, Business_Female_01 and
+    Male_Adult_08 after a throw. Nothing jumps, no foot is dragged round, both hands stay on the gun, the turn comes as a person turns.
+Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish.
+All hold: T goes into the batch after the lowering's. Any fails: T stays out in this form. Reader: read_rifle18.py.

@@ -1042,6 +1042,59 @@ namespace SecondFace.Tests
         // (since 2026-12-26 every other measure's failing cells by the reading before that day too, told apart by their measure)
         private static readonly List<string> OldC1Fails = new();
 
+        private static bool FightAlone;   // TEMP rifle pick 18: the fight's part of the gate alone
+        // ---------------------------------------------------------------- TEMP rifle pick 18 (2026-12-27, branch wip/pick-rifle18; never to land)
+        // the long gun's states, on batch 5's own people. Both arms with the gun lowered as lower pick 3 has it and the hands calmed (way pick 5): R so alone; T the ready turned onto its actor once both feet stand (LongGunStance.ReadyTurned). Rules: docs/qa/picks/rifle18.txt
+        private const string RifleBase = "GM";   // ("G" if way pick 5 fails: set before anything is sent)
+        private static IEnumerator RifleEighteen(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var all = 0;
+            for (var k = (part - 1) * 2; k < part * 2; k++)   // (the verdict's tens)
+            foreach (var arm in new[] { "R", "T" })
+            {
+                var these = ids.Skip(k * 10).Take(10).ToArray(); if (these.Length == 0) continue;
+                var measured = new int[1]; var failed = new List<string>();
+                LowerArm(RifleBase); LongGunStance.ReadyTurned = arm == "T"; FightAlone = RifleAlone = true;
+                var inner = Fixed(on.Gate(these, $"motion_gate_rifle18_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = RifleAlone = LongGunStance.ReadyTurned = false; LowerArm("A"); }
+                all += measured[0];
+                Debug.Log($"TEMP rifle pick 18: ten {k}, arm {arm}: {these.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP rifle pick 18: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleEighteen1() => RifleEighteen(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleEighteen2() => RifleEighteen(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleEighteen3() => RifleEighteen(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator RifleEighteen4() => RifleEighteen(this, 4);
+        private static IEnumerator RaiseAndLower(AnimatedUnitView v, Runner r, float held)
+        {
+            v.Unit.Watch = new Watch(); v.OnHold(Watch.Overwatch); r.StartCoroutine(v.OnAim(v.Body.position + new Vector3(0f, 0f, 8f)));
+            yield return Wait(held); v.Unit.Watch = null;
+        }
+        [UnityTest, Timeout(3600000)]
+        public IEnumerator RifleEighteenSeen() => Fixed(Seen("rifle18", new (string, System.Action)[] { ("R", () => { LowerArm(RifleBase); LongGunStance.ReadyTurned = false; }), ("T", () => { LowerArm(RifleBase); LongGunStance.ReadyTurned = true; }) },
+            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
+                ("down", "Female_Adult_07", "w_carbine556", 6f, (v, r) => DownAndUp(v, 3f)), ("lower", "Medical_Female_01", "w_carbine556", 5f, (v, r) => AimAndLower(v, r)),
+                ("throw", "Business_Female_01", "w_carbine556", 6f, (v, r) => Thrown(v)), ("throw", "Male_Adult_08", "w_carbine556", 6f, (v, r) => Thrown(v)) }));
+
+        private static IEnumerator DownAndUp(AnimatedUnitView v, float held) { v.OnStance("crouch"); yield return Wait(held); v.OnStance("stand"); }
+
+
+
+        private static IEnumerator Thrown(AnimatedUnitView v)
+        {
+            var arc = new List<Vector3>(); PlaceholderUnitView.ArcPoints(Vector3.up * 1.5f, Vector3.forward * 8f, arc);
+            yield return v.OnThrow(arc, "w_frag");
+        }
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -1138,7 +1191,7 @@ namespace SecondFace.Tests
                 }
             }
 
-            if (RifleAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP lower pick 2
+            if (RifleAlone || FightAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP lower pick 2
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
