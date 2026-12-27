@@ -816,6 +816,57 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
+        // ---------------------------------------------------------------- TEMP the after-throw record (never to land)
+        // the women's cover, throw and the stance after it with every weapon as the gate plays them, every frame written down: where the ankles stand, which way the root and the pelvis
+        // face, what each foot is doing. A: as it is; J0: without the quarter of a second a landed foot stands. Nothing is judged by it.
+        private static bool ThrowAlone; private static List<AnimatedUnitView> _throwViews;
+        [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        private static IEnumerator AfterThrow(HumanMotionGateTests on, int part)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(Female).OrderBy(s => s).Skip((part - 1) * 9).Take(9).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,lx,lz,rx,rz,root_yaw,pelvis_yaw,hip_x,hip_z,how_l,stood_l,to_lx,to_lz,how_r,stood_r,to_rx,to_rz" };
+            foreach (var arm in new[] { "A", "J0" })
+            {
+                var measured = new int[1]; var failed = new List<string>(); Fighter.PickNoStand = arm == "J0"; ThrowAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bones = new Dictionary<AnimatedUnitView, (Transform L, Transform R, Transform Hips, MotionProbe Probe)>();
+                every.Do = () =>
+                {
+                    if (_throwViews == null) return;
+                    foreach (var v in _throwViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null) continue;
+                        if (!bones.TryGetValue(v, out var b))
+                        {
+                            var a = v.Body.GetComponentInChildren<Animator>();
+                            bones[v] = b = (a.GetBoneTransform(HumanBodyBones.LeftFoot), a.GetBoneTransform(HumanBodyBones.RightFoot), a.GetBoneTransform(HumanBodyBones.Hips), v.Body.GetComponentInChildren<MotionProbe>());
+                        }
+                        if (b.Probe == null) continue;
+                        Vector3 l = b.L.position, r = b.R.position, h = b.Hips.position, root = v.Body.forward, p = b.Probe.PelvisFront(); var fl = v.Fighter.FootNow(true); var fr = v.Fighter.FootNow(false);
+                        lines.Add(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), b.Probe.State ?? "-", v.Fighter.Current, F(l.x), F(l.z), F(r.x), F(r.z), F(Mathf.Atan2(root.x, root.z) * Mathf.Rad2Deg), F(Mathf.Atan2(p.x, p.z) * Mathf.Rad2Deg),
+                            F(h.x), F(h.z), fl.How.ToString(inv), F(fl.Stood), F(fl.To.x), F(fl.To.z), fr.How.ToString(inv), F(fr.Stood), F(fr.To.x), F(fr.To.z)));
+                    }
+                };
+                var inner = Fixed(on.Gate(ids, $"motion_gate_afterthrow_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { Fighter.PickNoStand = false; ThrowAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"afterthrow_{part}_frames.csv"), lines);
+                Debug.Log($"TEMP after-throw record: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP after-throw record: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator AfterThrow1() => AfterThrow(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator AfterThrow2() => AfterThrow(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator AfterThrow3() => AfterThrow(this, 3);
+
         /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
         /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
@@ -918,6 +969,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (ThrowAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP after-throw record
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1174,6 +1226,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP after-throw record
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1443,7 +1496,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(_ => !ThrowAlone))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
@@ -1533,6 +1586,7 @@ namespace SecondFace.Tests
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                _throwViews = views;   // TEMP after-throw record
                 yield return Wait(1.2f);
                 if (arms != "rifle")
                 {

@@ -2199,7 +2199,11 @@ namespace SecondFace.Game.Fighting
         /// (J, 2026-12-26) How long a foot that has landed bears the weight before it steps again or turns with the take (s). Nobody's foot goes up again as it
         /// comes down: even at a run it stands for some quarter of a second.
         /// </summary>
-        private const float StandLeast = 0.25f;
+        private const float StandLeastIs = 0.25f;
+        /// <summary>TEMP after-throw record (never to land): J left out.</summary>
+        public static bool PickNoStand; private static float StandLeast => PickNoStand ? 0f : StandLeastIs;
+        /// <summary>TEMP after-throw record: each foot, 0 free, 1 held, 2 stepping, 3 carried; how long it has stood; where it is held, and where its step goes.</summary>
+        public (int How, float Stood, Vector3 Pin, Vector3 To) FootNow(bool left) { var f = left ? _fl : _fr; return (f.Carry ? 3 : f.Stepping ? 2 : f.Pinned ? 1 : 0, f.Stood, f.Pin, f.Carry ? f.CarryTo : f.To); }
 
         /// <summary>(J) Every step and carry turns its foot in the air, by its travel, from the heading it stood at (<see cref="Heading"/>), and lands it there.</summary>
         private static void KeepsHeading(ref Foot f)
