@@ -1,0 +1,39 @@
+SEAT PICK: THE ARMS OF PEOPLE WHO SIT (registered 2026-12-26, before any run)
+
+What is seen. Seated, the player's figure has a hand, a forearm or an upper arm in the body: 3.4, 3.1, 1.5 and 2.8 cm on the two people
+PeopleMotionTests.SeatedArmsStayOutOfTheBody reads (limit 1.2).
+The cause supposed. Walker.Planting(false) takes the arms' clearance off while the player sits: "seated, the hands rest on the lap: the torso's clearance
+would push them off it". That was the clearance by a round trunk. It now reads the drawn skin, the thighs' too, and moves an arm no further than the skin.
+(A trial of the same kind on 2026-12-22 missed its line on 4 of 54 readings of men; what it read is lost with the machine it was on. So this one is read
+afresh, over everybody, and says by how much.)
+
+Arms: A, today: off in a seat. N: on. Everybody of the cast (79) in the three sits (chair, ground, stool), in the same sit, one after the other.
+Test SeatPickTests.EverybodySits; seat.csv: how deep an arm is, where, how far the wrists and elbows go, their fastest step in a frame; pictures of the worst.
+
+Rules.
+ 1. Of the readings over 1.2 cm in A, at least 90 % come to 1.2 cm or less in N; and none at or under 1.2 cm in A goes over it in N.
+ 2. The hands stay where the person laid them: a wrist goes no further than 2 cm more than the arm was deep, in 95 % of the readings, and never more than 8 cm.
+ 3. Nothing jumps: the fastest step of a wrist or an elbow in a frame is at most 1 cm more than in A, in every reading.
+ 4. The pictures show a person sitting at ease: nobody's hand hovers over the lap, no elbow sticks out.
+All four: N goes into batch 4 (Walker.Planting leaves the clearance alone). Missing 1 only, with every reading deeper than 1.2 cm at least halved: N goes in and
+what is left is listed as a debt with its cause. Else it stays out.
+
+AMENDMENT 1 (2026-12-26 08:10Z, after run 51916320621 and before the next)
+That run cannot be judged. A and N were read one after the other, at different moments of the sit's clip, whose hands move of themselves: on the ground every wrist had
+"gone" 64.8 cm, on the stool 11.1, the same for all 79. Its pictures show two moments of one gesture. What it does show: 77 of 237 readings are over 1.2 cm today
+(61 of them on the ground), up to 4.65.
+Now both arms begin the clip afresh and are read over the same frames of it, idle gestures off. The rules stand as they were written.
+
+READ (run 51919343896, 79 people, 237 readings): N STAYS OUT.
+ 1. holds: 93 of the 94 readings over 1.2 cm come under it (one man's upper arm on the ground, 3.59 to 3.26), none opens.
+ 2. FAILS: a wrist goes over 2 cm further than its arm was deep in 5 of 237 (97.9 % within), but one goes 8.9 cm, past the 8.
+ 3. FAILS: in 36 readings a wrist or an elbow steps more than 1 cm further in a frame than today, up to 19 cm.
+ 4. FAILS on the ground: the hand that lay on the raised knee is pushed off it and hangs open in the air beside it (Construction_Female_01, Business_Female_02). On the chair and
+    the stool the pictures hold: the hand lies on the thigh in place of in it.
+By seat: chair 11 deep, 11 cured, 2 steps over (the most 1.33 cm); stool 23, 23, none; ground 60, 59, 34 steps over and all 5 of the wrists that go too far.
+WHAT IT SAYS. On the ground 49 of the 60 are the upper arm or the forearm (the reading names the arm's part, not what it is in). In the pictures the person leans forward over their own
+ raised knee with a hand on it, and what frees the arm takes the hand from what it rests on. SUPPOSED, not measured: the sit was recorded on a slimmer body than most of these, so that
+ the place to mend it is the clip (the hand kept on the knee, the arm set out or the trunk a little more upright), not the run time. To be traced first: which part of the body, on whom.
+ The chair and the stool alone would be a rule of their own, made after seeing these numbers. It is not taken from this run: if it is wanted, it is registered and
+ read afresh, with the two steps on the chair traced first.
+Debt: people who sit have an arm or a hand up to 5.2 cm in the body (94 of 237 readings over 1.2 cm). No measure of the gate reads people who sit.
