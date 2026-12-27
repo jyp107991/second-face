@@ -264,7 +264,7 @@ export const d_c9_tamsin: DialogueDef = {
   nodes: {
     // ---- out: Mags's bar in Shale, the first time they see each other's faces
     meet: {
-      text: 'A woman of twenty-four in Cistern grey, the sleeves cut off at the shoulder, stands at the end of Mags\'s bar as if the floor might tip. Copper hair hacked short. A chipped front tooth. She knows you by your walk before you are close enough to know her. "Don\'t," she says. "Don\'t say anything yet. I want to do this one first." She looks at your face for a long time, the way you would read a page you had only ever heard read aloud. "Your nose is worse than in the picture."',
+      text: 'A woman of twenty-four in Cistern grey, the sleeves cut off at the shoulder, stands at the end of Mags\'s bar as if the floor might tip. Black hair hacked short. A chipped front tooth. She knows you by your walk before you are close enough to know her. "Don\'t," she says. "Don\'t say anything yet. I want to do this one first." She looks at your face for a long time, the way you would read a page you had only ever heard read aloud. "Your nose is worse than in the picture."',
       again: 'She is still looking at your face, as if it might be taken back.',
       effects: [{ set: 'tam_met' }, { set: 'tam_out' }, { learn: 'tam_seen' }],
       options: [

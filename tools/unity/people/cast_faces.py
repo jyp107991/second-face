@@ -43,6 +43,21 @@ ONE = {b: g.split()[0] for g in ONE for b in g.split()}
 # one head under another photograph (another beard, another skin): brothers rather than one man, weighed by half
 HALF = [('Business_Male_05', 'cap_MA17k'), ('Construction_Male_05', 'cap_Police_Male_01n'), ('cap_Military_Male_03n', 'cap_Police_Male_04n')]
 def one(b): return ONE.get(b, b)
+# what the story's own words say of a head, beside the portrait that shows it (read one by one, 2026-12-27: eleven men spoken of with a beard or a moustache
+# were clean-shaven, two with a shaved head had a full one, three red heads were black, fair and brown). Looked at on the photographs; nobody of the library's
+# women has a shaved head or true red hair: the most coppery brown stands for it, a dark red-brown half. (Where no such face could be given without a double
+# beside it, the words were changed to the face.)
+FULL = 'Gardener_Male_01 Male_Adult_04 Male_Adult_05 cap_DM01s cap_PM02m rel_MA15s'; CHIN = 'Police_Male_07 Wood_Male_01 cap_MA17k cap_Police_Male_01n rel_MA19k'
+BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = 'Business_Female_02 Construction_Female_01 Female_Adult_01 Female_Adult_04 Female_Adult_13 Female_Adult_17'
+LOOKS = {'beard': (FULL, CHIN), 'moustache': (CHIN + ' Medical_Male_03', FULL), 'shaved': (BALD, ''), 'red': ('Male_Adult_11 Female_Adult_15', 'Female_Adult_12'), 'dark': ('!' + FAIR, '')}
+SAID = dict(npc_ar_06='beard', npc_dk_10='beard', npc_ds_05='beard', npc_ds_09='beard', npc_hc_07='beard', npc_hs_08='beard', npc_lr_04='beard', npc_nb_11='beard', npc_nw_06='beard',
+            npc_rc_14='beard', npc_sk_08='beard', npc_tm_w1='beard', npc_dk_13='moustache', npc_mk_04='moustache', npc_nw_14='moustache', npc_rc_07='moustache', npc_hc_13='shaved', npc_hs_13='shaved',
+            npc_nw_02='red', npc_hc_02='dark', npc_nw_11='dark')
+UNSAID = 15.0                                     # a face that is not as the words beside it say (half of it for one that nearly is)
+def unsaid(i, b):
+    if i not in SAID: return 0.0
+    full, half = LOOKS[SAID[i]]; has = (b in full.split()) if full[0] != '!' else b not in full[1:].split()
+    return 0.0 if has else UNSAID / 2 if b in half.split() else UNSAID
 LIKE = {(x, y): .5 for a, b in HALF for x, y in ((a, b), (b, a))}
 def alike(a, b): return 1.0 if a == b else .9 if one(a) == one(b) else LIKE.get((one(a), one(b)), 0.0)   # (one face twice: rather in other clothes)
 
@@ -116,7 +131,7 @@ def main():
             fits = role is None or role in p['roles']
             if not fits and p['style'] in ('formal', 'medic'): continue          # never office or hospital wear out of its trade
             old = p['age'] - age - 8
-            o[p['id']] = (0 if fits else BARE if role in ('gilded', 'corp') else 5) - 4 * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 + (WAY_OLD if p['age'] - age > OLDER else 0) - (KEEP if held.get(i) == p['id'] else 0)
+            o[p['id']] = (0 if fits else BARE if role in ('gilded', 'corp') else 5) - 4 * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 + (WAY_OLD if p['age'] - age > OLDER else 0) + unsaid(i, p['id']) - (KEEP if held.get(i) == p['id'] else 0)
         b = min(o.values()); return {k: v - b for k, v in o.items()}
     base = {i: loss(i) for i in who}; bodies = sorted(p['id'] for p in lib)
     def pair(a, b):
@@ -147,6 +162,9 @@ def main():
     best = {i: held[i] for i in who if held.get(i) in base[i]}
     for i in order:
         if i in best and any(best.get(o) == best[i] and w >= SAME for o, w in P[i].items()): del best[i]
+    if '--check' not in sys.argv:
+        for i in order:                                                           # nor does whoever is spoken of otherwise than they look
+            if i in best and unsaid(i, best[i]) and min(unsaid(i, b) for b in base[i]) < unsaid(i, best[i]): del best[i]
     # one of the rich in clothes that are not gives them up where a rich person's body is free whose face nobody beside them has (and is not far too old)
     trade = {p['id']: p['roles'] for p in lib}; years = {p['id']: p['age'] for p in lib}
     for i in order:

@@ -138,7 +138,7 @@ const CAR_LEAD: Part[] = LEAD_P(
   ' Warden Kress is at the tailboard with the order\'s corner showing at his collar, and looks at you as if you might be able to tell him what it says. "Designate."',
 );
 const CAR_TAM: Part[] = [
-  { if: TAM_AT_BUFFER, t: ' Close in against the car\'s back wheel a woman with copper hair hacked short is talking through the slats in a low voice. She sees your boots, and does not look up.' },
+  { if: TAM_AT_BUFFER, t: ' Close in against the car\'s back wheel a woman with black hair hacked short is talking through the slats in a low voice. She sees your boots, and does not look up.' },
   { t: '' },
 ];
 const CAR_LIN: Part[] = [

@@ -83,7 +83,7 @@ export const CORRIDOR_NPCS: NpcDef[] = [
   },
   {
     // West Halt's line-keeper and pilotman; runs the handcar
-    id: 'npc_rc_10', name: 'Eamon Fahy', look: { seed: 5110, frame: 'broad', age: 39, ancestry: 'north_european', over: { hair: { style: 'short04', color: 0x7a3418 }, facialHair: 'stubble', weathering: 0.6 } }, role: 'labourer',
+    id: 'npc_rc_10', name: 'Eamon Fahy', look: { seed: 5110, frame: 'broad', age: 39, ancestry: 'north_european', over: { hair: { style: 'short04', color: 0x3a2a20 }, facialHair: 'stubble', weathering: 0.6 } }, role: 'labourer',
     level: 3, ...HW, courage: 55, dialogue: 'd_rc_eamon', attrs: { brawn: 8, grit: 7 }, skills: { mechanics: 45, survival: 35, melee: 30 }, tolls: 6,
     schedule: [{ from: 6, to: 21, spot: 'eamon', activity: 'work' }, { from: 21, to: 23, spot: 'eamon_tower', activity: 'idle' }, sleep('eamon_sleep', 23, 6)],
     barks: ['Every bolt on forty miles of track, I know by its first name.', 'Pump and look ahead. That\'s handcars.', 'Pilotman. Used to be a job. Used to be paid.'],

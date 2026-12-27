@@ -20,7 +20,7 @@ export const CH1_CISTERN: NpcDef[] = [
     barks: ['Wash your hands before you come in here.', 'Seventy percent. I can make seventy percent last. Not for ever.'],
   },
   {
-    id: 'npc_c9_03', name: 'Tamsin Roe', look: { seed: 1103, frame: 'narrow', age: 24, over: { hair: { style: 'cut_pixie', color: 0x7a3418 }, freckles: 0.5 } },
+    id: 'npc_c9_03', name: 'Tamsin Roe', look: { seed: 1103, frame: 'narrow', age: 24, over: { hair: { style: 'cut_pixie', color: 0x1f1814 }, freckles: 0.5 } },
     outfit: C9_SUIT_F, level: 2, ...C9, courage: 80, dialogue: 'd_c9_tamsin', attrs: { reflex: 6, brawn: 5 }, skills: { melee: 20 },
     schedule: [{ from: 6, to: 12, spot: 'hydro', activity: 'work' }, { from: 12, to: 14, spot: 'commons_c', activity: 'idle' }, { from: 14, to: 20, spot: 'hydro', activity: 'work' }, { from: 20, to: 22, spot: 'commons_c', activity: 'idle' }, sleep('bunk_tamsin')],
     barks: ['Rust it, the pump\'s sticking again.', 'Did you see him? Before?', 'The fridge says variance is unchanged. The fridge can bite me.'],

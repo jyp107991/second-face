@@ -199,7 +199,7 @@ export const d_hc_chair: DialogueDef = {
   start: [{ if: RETIRED, node: 'bench' }, { if: { flag: 'hc_ball' }, node: 'room' }, { if: { not: { flag: 'hc_soto_met' } }, node: 'early' }, { node: 'hall' }],
   nodes: {
     early: {
-      text: 'A tall man by the lectern in a coat of grey so fine it seems to have no weave, white hair cut close, an old man\'s handsome face kept at fifty-eight. He takes your hand in both of his. "How kind of you to come. Director Soto keeps my diary; she will receive you first. We were here before, and we shall be here after." He smiles, and pats your hand. "How kind of you to come."',
+      text: 'A tall man by the lectern in a coat of grey so fine it seems to have no weave, his head shaved clean, an old man\'s handsome face kept at fifty-eight. He takes your hand in both of his. "How kind of you to come. Director Soto keeps my diary; she will receive you first. We were here before, and we shall be here after." He smiles, and pats your hand. "How kind of you to come."',
       again: '"How kind of you to come."',
       passives: [
         { skill: 'medicine', dc: 45, text: 'He said it twice, word for word, with the same pat on the hand. Not a habit. A loop. His eyes are perfectly attentive and there is nobody quite behind them.', effects: [{ learn: 'hc_chair_drift' }] },
@@ -222,7 +222,7 @@ export const d_hc_chair: DialogueDef = {
     },
     ball: {
       text: [
-        { if: { flag: 'hc_nils', eq: 'dead' }, text: 'Somebody puts a glass in your hand. The Chair turns from the lectern and he is not the man in the gallery\'s portraits: he is younger tonight, pink under the white hair, breathing deep and easy as if his chest had been given back to him, and it has. "How kind of you to come," he says. "I was renewed this evening. One always feels it the first night. Like coming in from the snow." Across the hall the Board raises its glasses to him, and to you.' },
+        { if: { flag: 'hc_nils', eq: 'dead' }, text: 'Somebody puts a glass in your hand. The Chair turns from the lectern and he is not the man in the gallery\'s portraits: he is younger tonight, pink to the crown of his head, breathing deep and easy as if his chest had been given back to him, and it has. "How kind of you to come," he says. "I was renewed this evening. One always feels it the first night. Like coming in from the snow." Across the hall the Board raises its glasses to him, and to you.' },
         { text: 'Somebody puts a glass in your hand. The Chair turns from the lectern, an old man\'s handsome face kept at fifty-eight, and takes your free hand in both of his. "How kind of you to come. The ball is yours; we waited for you. We were here before, and we shall be here after." Across the hall the Board raises its glasses to him, and to you.' },
       ],
       again: 'The Chair, at the lectern, with his glass.',

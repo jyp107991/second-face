@@ -146,7 +146,7 @@ export const d_a3_maud: DialogueDef = {
       again: '"There you are," Maud says again, as if she has to keep checking.',
       effects: [{ set: 'a3_maud_home' }, TRUST(MAUD, 10), { memory: { npc: MAUD, tag: 'a3_came_home', valence: 20, strength: 90 } }],
       interject: [
-        { companion: TAMSIN, text: 'Maud looks past you at the woman with the copper hair hacked short and the Cistern\'s coveralls cut off at the shoulder. "And you\'re the one with the riddles," she says. Tamsin, for once in her life, has nothing to say at all.', effects: [A(TAMSIN, 3)] },
+        { companion: TAMSIN, text: 'Maud looks past you at the woman with the black hair hacked short and the Cistern\'s coveralls cut off at the shoulder. "And you\'re the one with the riddles," she says. Tamsin, for once in her life, has nothing to say at all.', effects: [A(TAMSIN, 3)] },
         { companion: WREN, text: 'Maud looks Wren up and down, the burned hand, the stance. "You\'ll want feeding," she says. It is not a question, and Wren, startled, does not argue.' },
       ],
       options: [{ id: 'maud.a3.hold', text: '(Hold on to her.)', next: 'hub' }],

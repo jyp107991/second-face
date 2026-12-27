@@ -838,7 +838,7 @@ export const d_a3_handlers: DialogueDef = {
   start: [{ if: NOT(KNOWS('a3_handlers_met')), node: 'first' }, { node: 'hub' }],
   nodes: {
     first: {
-      text: 'The guild\'s two hound handlers, on the flat east of the stand with their leads wrapped twice round their gauntlets: Ansgar Wilmot, bearded and grey-eyed, and Ebun Nkemelu, younger, her cornrows tied back under a cap. On the end of each lead, a good way back in the shade, something low and grey that does not move and does not sleep. "Don\'t look her in the lens," Ansgar says. "She doesn\'t like it. I don\'t like it."',
+      text: 'The guild\'s two hound handlers, on the flat east of the stand with their leads wrapped twice round their gauntlets: Ansgar Wilmot, broad and grey-eyed, and Ebun Nkemelu, younger, her cornrows tied back under a cap. On the end of each lead, a good way back in the shade, something low and grey that does not move and does not sleep. "Don\'t look her in the lens," Ansgar says. "She doesn\'t like it. I don\'t like it."',
       again: 'The handlers, and the grey things on the leads.',
       effects: [{ learn: 'a3_handlers_met' }],
       interject: [{ companion: KES, text: 'Kes has stopped walking. Her hand is at the back of her neck, over the port. "Those answer the same box I do," she says, very low. "Don\'t let them near me."' }],
@@ -855,7 +855,7 @@ export const d_a3_handlers: DialogueDef = {
       ],
     },
     what: {
-      text: '"Border hounds. Pre-Scald." Ansgar scratches his beard with the back of a gauntlet. "They come out of the ground warm, in cradles, under netting, like they were put down yesterday. The guild bought the boards that wake them. Don\'t ask what off." / "They don\'t eat," Ebun says. "They don\'t sleep. They count. That one\'s counted you three times since you came over."',
+      text: '"Border hounds. Pre-Scald." Ansgar scratches his jaw with the back of a gauntlet. "They come out of the ground warm, in cradles, under netting, like they were put down yesterday. The guild bought the boards that wake them. Don\'t ask what off." / "They don\'t eat," Ebun says. "They don\'t sleep. They count. That one\'s counted you three times since you came over."',
       again: '"They count," Ebun says.',
       options: [{ text: '(Go on.)', next: 'hub' }],
     },

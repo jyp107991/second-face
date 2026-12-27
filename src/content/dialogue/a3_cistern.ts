@@ -441,7 +441,7 @@ function tamNodes(after: OptionDef): Record<string, NodeDef> {
   return {
     tamin_meet: {
       speaker: TAMSIN,
-      text: 'Somebody is pushing through them from the back, saying "Move, Wes. Move," and they let her through, because they always have. A woman of twenty-four in Cistern grey with the sleeves cut off at the shoulder. Copper hair hacked short with somebody\'s kitchen scissors. A chipped front tooth. She stops an arm\'s length from you and puts her hand up, flat, palm out, the way her fingertips used to come through the holes, and does not touch you. / "Don\'t," she says. "Don\'t say anything yet. I want to do this one first." / She looks at your face for a long time, the way you would read a page you had only ever heard read aloud. "Your nose is worse than your voice."',
+      text: 'Somebody is pushing through them from the back, saying "Move, Wes. Move," and they let her through, because they always have. A woman of twenty-four in Cistern grey with the sleeves cut off at the shoulder. Black hair hacked short with somebody\'s kitchen scissors. A chipped front tooth. She stops an arm\'s length from you and puts her hand up, flat, palm out, the way her fingertips used to come through the holes, and does not touch you. / "Don\'t," she says. "Don\'t say anything yet. I want to do this one first." / She looks at your face for a long time, the way you would read a page you had only ever heard read aloud. "Your nose is worse than your voice."',
       again: 'Tamsin, an arm\'s length away, looking at your face as if it might be taken back.',
       effects: [{ set: 'tam_met' }, { learn: 'tam_seen' }],
       options: [

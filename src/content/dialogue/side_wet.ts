@@ -434,7 +434,7 @@ const d_sq_keren: DialogueDef = {
       again: `"I'd have made the bread."`,
       effects: [{ learn: 'sq_keren_told' }, { trust: { npc: 'npc_sq_03', by: 20 } }],
       interject: [
-        { companion: ILYA, text: `Ilya takes his hat off his shaved head and stands there holding it. "He took his boots off," he says. It seems to matter to him more than the rest. "You don't, if you fall."`, effects: [A(ILYA, 3)] },
+        { companion: ILYA, text: `Ilya bows his head and stands there. "He took his boots off," he says. It seems to matter to him more than the rest. "You don't, if you fall."`, effects: [A(ILYA, 3)] },
         { companion: TAMSIN, text: `"You told her," Tamsin says afterwards, and bumps you with her shoulder, hard. "Before the ones in the office. Good. Good."`, effects: [A(TAMSIN, 5)] },
       ],
       options: [{ text: '(Leave her with him.)', exit: true }],

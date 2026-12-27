@@ -728,7 +728,7 @@ export const d_hs_tomas: DialogueDef = {
   start: [{ if: { flag: 'hs_tomas_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old man with a grey plait down his back, up off an oil drum beside the winding engine, his hand on its housing as if it were a horse. "Orrin. Thirty years on this winch." He pats it. "She doesn\'t move without me, and I don\'t move her without the Shift. The greys know it. That\'s why they sit on the gate and not on me."',
+      text: 'An old man with a grey beard, up off an oil drum beside the winding engine, his hand on its housing as if it were a horse. "Orrin. Thirty years on this winch." He pats it. "She doesn\'t move without me, and I don\'t move her without the Shift. The greys know it. That\'s why they sit on the gate and not on me."',
       again: 'Orrin, with his hand on the winch.',
       effects: [{ set: 'hs_tomas_met' }],
       options: [{ id: 'tomas.talk', text: 'Maren says the roof talked before it went.', next: 'talk' }, bye],

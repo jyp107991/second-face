@@ -236,7 +236,7 @@ export const d_rc_eamon: DialogueDef = {
   start: [{ if: { all: [{ hour: { from: 21, to: 23 } }, { knows: 'rc_tower_cough' }, { not: { flag: 'rc_stock' } }] }, node: 'bread' }, { if: { flag: 'rc_eamon_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A red-haired man with his sleeves rolled and grease all down his back, the way it gets on somebody who lies under handcars. "Eamon. Length." He puts out a hand, sees the state of it, and takes it back. "Every bolt on forty miles of track, I know by its first name."',
+      text: 'A dark-haired man with his sleeves rolled and grease all down his back, the way it gets on somebody who lies under handcars. "Eamon. Length." He puts out a hand, sees the state of it, and takes it back. "Every bolt on forty miles of track, I know by its first name."',
       again: 'Eamon, grease to the elbow.',
       effects: [{ set: 'rc_eamon_met' }],
       options: [{ id: 'eamon.job', text: 'What does a line-keeper do?', next: 'job' }, bye],

@@ -52,7 +52,7 @@ export const A3_KNOCK_NPCS: NpcDef[] = [
   },
   // the guild's hound handlers
   {
-    id: 'npc_a3_g11', name: 'Ansgar Wilmot', look: { seed: 9395, frame: 'broad', age: 44, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0x6a5a48 }, facialHair: 'full_beard', weathering: 0.65 } }, ...HANDLERS,
+    id: 'npc_a3_g11', name: 'Ansgar Wilmot', look: { seed: 9395, frame: 'broad', age: 44, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0x6a5a48 }, facialHair: 'stubble', weathering: 0.65 } }, ...HANDLERS,
     level: 6, attrs: { grit: 7, senses: 7 }, skills: { firearms: 45, survival: 45 }, equip: ['w_pump', 'r_duster'], inventory: [['a_12ga', 8]], tolls: 20,
     barks: ['She\'s asleep. They\'re always asleep, till they aren\'t.', 'Don\'t look her in the lens. She doesn\'t like it. I don\'t like it.', 'The guild feeds them. Don\'t ask on what.'],
   },

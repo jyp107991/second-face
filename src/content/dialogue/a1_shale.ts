@@ -55,7 +55,7 @@ export const d_sh_ilya: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A broad man with a shaved head has his back to the yard fence, a long rifle propped on one side of him and a bottle on the other, counting the militia\'s shots under his breath as they miss. "Six. Seven. Right." He looks at you with eyes that are clearer than the rest of him. "You the one drilling them? Right."',
+      text: 'A broad man with thick black hair has his back to the yard fence, a long rifle propped on one side of him and a bottle on the other, counting the militia\'s shots under his breath as they miss. "Six. Seven. Right." He looks at you with eyes that are clearer than the rest of him. "You the one drilling them? Right."',
       interject: [{ companion: WREN, text: '"Strand." Wren has stopped well back from the fence. "He put a round through my water can at four hundred paces, the summer I scouted the east road. I was holding it."' }],
       effects: [{ set: 'ilya_met' }, { learn: 'ilya_seen' }, { lead: 'l_ilya' }],
       passives: [

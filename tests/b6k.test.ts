@@ -427,7 +427,7 @@ describe('B6k: Tamsin after the door, placed in one place only', () => {
     const a = carried('truce', { companions: { tamsin: 'waiting', nine: 'never' } }, base);
     expect(cond(TAM_AT_BUFFER, a.g)).toBe(true);
     expect(tamsins(a.g)).toEqual(['npc_c9_03_buffer']);
-    expect(talk(P, a.g, a.q).view()!.text).toContain('a woman with copper hair hacked short is talking through the slats');
+    expect(talk(P, a.g, a.q).view()!.text).toContain('a woman with black hair hacked short is talking through the slats');
     expect(talk('d_a3_tam_after', a.g, a.q).view()!.text).toContain('Get them off this car');
     a.g.flags.dk_stand_owed = true;
     const r = go(atCar(a), a, [STAND, GO]);

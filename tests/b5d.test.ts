@@ -111,8 +111,8 @@ describe('B5d: the Ashlands as places', () => {
 
   it('the cast: one family shares a surname; women narrow and men broad; grey only from fifty-five; Black people\'s hair afro-textured', () => {
     expect(FAMILIES.Kwarteng).toEqual(['npc_an_01', 'npc_an_02']);
-    const women = ['npc_an_01', 'npc_an_04', 'npc_an_06', 'npc_an_w1', 'npc_an_g2'];
-    const men = ['npc_an_02', 'npc_an_03', 'npc_an_05', 'npc_an_07', 'npc_an_w2', 'npc_an_g1'];
+    const women = ['npc_an_01', 'npc_an_04', 'npc_an_06', 'npc_an_w1'];
+    const men = ['npc_an_02', 'npc_an_03', 'npc_an_05', 'npc_an_07', 'npc_an_w2', 'npc_an_g1', 'npc_an_g2'];
     for (const w of women) expect(NPCS[w].look.frame, w).toBe('narrow');
     for (const m of men) expect(NPCS[m].look.frame, m).toBe('broad');
     const GREY = [0x8a8782, 0xd2d0c8];

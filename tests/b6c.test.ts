@@ -505,7 +505,7 @@ describe('B6c: the trees, the hooks and the people', () => {
   });
 
   it('the road\'s new people: women narrow and men broad, hair true to ancestry, grey only from fifty-five; placed on the roadside maps\' own spots', () => {
-    const women = ['npc_a3_03', 'npc_a3_g10'], men = ['npc_a3_02', 'npc_a3_04', 'npc_a3_g9'];
+    const women = ['npc_a3_03'], men = ['npc_a3_02', 'npc_a3_04', 'npc_a3_g9', 'npc_a3_g10'];
     for (const w of women) expect(NPCS[w].look.frame, w).toBe('narrow');
     for (const m of men) expect(NPCS[m].look.frame, m).toBe('broad');
     const AFRO = ['coily_twa', 'coily_afro', 'coily_afro_big', 'paint_shaved', 'paint_buzz', 'paint_fade', 'paint_coils', 'paint_cornrows', 'none'];
