@@ -2693,10 +2693,12 @@ namespace SecondFace.Game.Fighting
         /// main hand as it ends up).</summary>
         private readonly HeldArm[] _req = new HeldArm[4];
         private float _offReqW; private Vector3? _offReqPole;
-        /// <summary>TEMP lower pick 2 (docs/qa/picks/lower2.txt): R, a long gun is lowered in both hands.</summary>
+        /// <summary>TEMP lower pick 3 (docs/qa/picks/lower3.txt): G, a long gun is lowered in both hands and goes round with the shoulders.</summary>
         public static bool PickLower;
         // (how far a lowered gun has come from the aim's hold to the ready's; 1 in every other state. The aim's hold at the last frame's end; the lowering going on)
         private float _fall = 1f, _aimHeld; private bool _lowering;
+        // (which way the line of the shoulders points, degrees about up: as the lowering began, last frame, and how far it has turned since)
+        private float _rideFrom, _lastShoulders, _ride;
         private readonly System.Diagnostics.Stopwatch _packWatch = new();
 
         private void Req(int slot, float w, Vector3 centre, Quaternion palm, Vector3? pole)
@@ -2735,6 +2737,14 @@ namespace SecondFace.Game.Fighting
                 _fall = Mathf.Max(_fall, (float)LongGunStance.Fall(Progress("rifle_lower")));
             }
             else _fall = Mathf.MoveTowards(_fall, 1f, step);
+            // (the gun goes round with the shoulders as it comes down: the recorded man turns 7 degrees with it by 0.4 s and 42 by 0.7. Held on the target meanwhile it drew
+            // away from the off hand, which stood up to 18 cm off its grip at 0.7 s and was caught up with in two frames; lower pick 2)
+            if (_left != null && _left.Ready && _right != null && _right.Ready)
+            {
+                var line = _right.Upper.position - _left.Upper.position; var now = Mathf.Atan2(line.x, line.z) * Mathf.Rad2Deg;
+                if (lowers && !_lowering) _rideFrom = _lastShoulders;
+                _ride = _fall < 1f ? Mathf.DeltaAngle(_rideFrom, now) : 0f; _lastShoulders = now;
+            }
             _lowering = lowers;
             _holdW = Mathf.MoveTowards(_holdW, lowers ? 1f : holds ? Want(HandsIk.Hold) : 0f, step);
             _offW = Mathf.MoveTowards(_offW, weapon && (_w.HasOff || Held.Arms == Arms.Pistol) ? Mathf.Max(Want(HandsIk.OffHand), holds ? Want(HandsIk.Hold) : 0f) : 0f, step);
@@ -2907,9 +2917,9 @@ namespace SecondFace.Game.Fighting
             var pole = sR + Vector3.down * 0.3f + frame * Vector3.right * 0.15f - fwd * 0.1f;
             if (_fall < 1f)
             {
-                // (on its way down: from the aim's hold, the butt in the shoulder and the muzzle on the target, to this one, by as much as the actor has let it
+                // (on its way down: from the aim's hold, the butt in the shoulder and the muzzle on the target and round with the shoulders, to this one, by as much as the actor has let it
                 // fall; never further from the off shoulder than the ready keeps it, the more so the nearer it is)
-                var (aimed, line0) = OnTheTarget();
+                var line0 = Quaternion.AngleAxis(_ride, Vector3.up) * OnTheTarget().Turn; var aimed = Pocket() - line0 * _w.Butt;
                 grip = Vector3.Lerp(aimed, grip, _fall); weapon = Quaternion.Slerp(line0, weapon, _fall); pole = Vector3.Lerp(_right.Lower.position, pole, _fall);
                 var (wrist, _) = _left.BoneFor(grip + weapon * _w.GripOff, Hand.PalmOn(weapon, CombatMotion.OffGrip(Held.Model)));
                 var gap = _left.Upper.position - wrist; var over = gap.magnitude - Mathf.Lerp(1f, 0.95f, _fall) * _left.Arm;

@@ -22,3 +22,6 @@ nobody lowers one here.)
 RULES 1, 2 AND 6, READ 2026-12-27 07:26Z, before any gate part of this trial was counted. Runs 52071841498 and 52072000856 (all 79 people, seven held stances, R in both arms): R 1,951 jumps of a hand in 98 of 553 stances, the furthest
 40.0 cm; RM none, the furthest a hand goes between two frames is 2.0 cm. Rules 1 and 2 HOLD. Runs 52072163466 and 52072359406 (240 turns each, a person's first 60 frames left out): R 2.153 ms a person a frame over 4,269 person-frames,
 RM 2.188 over 4,305: 1.6 in a hundred more, where a tenth is allowed. Rule 6 HOLDS. Rules 3 and 4 wait for LowerGate1 to 8.
+
+RULES 3 AND 4, READ 2026-12-27 08:56Z, all eight parts, 71,961 cells, R against RM: clipping closes 28 cells and opens 3 (cap_Fire_Male_07n in dodge:club2_block; cap_Pilot_Male_03n and cap_Police_Male_05n in strike:melee), at most 2 people in
+a state; no cell of another measure opens. Both HOLD, so all six do. But R is out in its form (lower2.txt), and this trial's own words are that it then says nothing of WM alone: WM WAITS. Registered afresh as way pick 5, over lower pick 3's G.

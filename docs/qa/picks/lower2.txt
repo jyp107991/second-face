@@ -16,3 +16,14 @@ All hold: R goes into the batch after batch 4, with way pick 4's form if that ho
 
 RULE 5, JUDGED 2026-12-27 06:40Z on the pictures of run 52068078671, before any count was read: two women and three men lower the long gun; with R one movement down into the ready, both hands on the gun, no swing past it; as things
 stand the gun goes past the ready and springs back. HOLDS.
+
+READ 2026-12-27 08:56Z, all eight parts, 79 people (runs of LowerGate1 to 8): R IS OUT IN THIS FORM, by rules 1, 3 and 4.
+ 1. FAILS. As it is, 451 frames turn an upper arm by more than 15 degrees and 755 by more than 10, the most 144.5 (Police_Male_06). With R 4 are over 15, where none may be (cap_Police_Male_03n 36.9 at 0.67 s and 23.4 at 0.72;
+    Female_Adult_07 15.7 and 20.2 at 0.78 and 0.80), and 11 over 10.
+ 2. HOLDS. As it is the gun points up to 31.1 degrees past the ready; with R 0.0.
+ 3. FAILS on all 79. The off hand is 16 to 18 cm from its grip about 0.7 s in (the middle person: 0.0 to 0.4 s, 3.2 at 0.5, 8.4 at 0.6, 11.9 at 0.7, 0.0 from 0.8 on).
+ 4. FAILS. Of the lowering's 67 clipping cells 5 close, where half should; over all the long gun's states 7 open, all women's in the lowering.
+ 5. Was judged to hold, on pictures, before this was read. THAT WAS WRONG: "both hands on the gun" is not so between 0.5 and 0.8 s, and the pictures of those tenths were not looked at close up.
+THE CAUSE. R holds the muzzle on the target until 0.7 s, by the fall of the recorded man's gun. But he also turns it aside, level, with his shoulders: his hands' line has turned 7 degrees at 0.4 s, 17.5 at 0.5, 30 at 0.6, 42 at 0.7, 53 at
+0.8 and 84 at the end (his shoulders 5.5, 12, 19, 27, 34 and 47). With the shoulders going round and the gun held on the target the off shoulder goes away from the grip; then, as the fall begins, the rule that keeps the grip within reach
+pulls the gun 10 to 18 cm in, in two or three frames, and the arms with it. Only the fall had been read from the recording. Next: lower pick 3.

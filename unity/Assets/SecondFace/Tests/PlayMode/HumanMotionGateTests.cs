@@ -816,12 +816,12 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
-        // ---------------------------------------------------------------- TEMP lower pick 2 and way pick 4 (docs/qa/picks/lower2.txt, way4.txt; never to land)
-        // a ten a part, in the verdict's own tens and order. Ar and Rr: the long gun's part of the fight alone, as it is and lowered in both hands, every frame of the raise, the aim and the
-        // lowering written down; R and RM: the whole gate with the gun lowered so, without and with the arm's way taken from where the arm was
+        // ---------------------------------------------------------------- TEMP lower pick 3 and way pick 5 (docs/qa/picks/lower3.txt, way5.txt; never to land)
+        // a ten a part, in the verdict's own tens and order. Ar and Gr: the long gun's part of the fight alone, as it is and lowered in both hands, round with the shoulders, every frame of the raise, the aim and the
+        // lowering written down; G and GM: the whole gate with the gun lowered so, without and with the arm's way taken from where the arm was
         private static bool RifleAlone; private static List<AnimatedUnitView> _rifleViews;
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
-        private static void LowerArm(string arm) { Fighter.PickLower = arm.StartsWith("R"); ArmClearance.PickWay = arm == "RM" ? 3 : 0; }
+        private static void LowerArm(string arm) { Fighter.PickLower = arm.StartsWith("G"); ArmClearance.PickWay = arm == "GM" ? 3 : 0; }
         private sealed class ArmsNow { public Transform[] L, R; public Vector3 WasL, WasR; public int Frame = -9; public float Lowered = -9f; }
         private static IEnumerator LowerGate(HumanMotionGateTests on, int part)
         {
@@ -832,7 +832,7 @@ namespace SecondFace.Tests
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,t,state,at,step_l,step_r,elbow_l,elbow_r,off_cm,gun_pitch,standoff_cm" };
-            foreach (var arm in new[] { "Ar", "Rr", "R", "RM" })
+            foreach (var arm in new[] { "Ar", "Gr", "G", "GM" })
             {
                 var measured = new int[1]; var failed = new List<string>(); LowerArm(arm); RifleAlone = arm.EndsWith("r");
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
@@ -858,13 +858,13 @@ namespace SecondFace.Tests
                             F(Vector3.Angle(b.R[0].position - b.R[1].position, b.R[2].position - b.R[1].position)), F(f.OffError * 100f), F(Mathf.Asin(Mathf.Clamp(f.Weapon.forward.y, -1f, 1f)) * Mathf.Rad2Deg), F(f.StandOff * 100f)));
                     }
                 };
-                var inner = Fixed(on.Gate(ids, $"motion_gate_lower2_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                var inner = Fixed(on.Gate(ids, $"motion_gate_lower3_{part}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { LowerArm("A"); RifleAlone = false; _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
-                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"lower2_{part}_frames.csv"), lines);
-                Debug.Log($"TEMP lower pick 2: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"lower3_{part}_frames.csv"), lines);
+                Debug.Log($"TEMP lower pick 3: part {part}, arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP lower pick 2: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+            Assert.That(all, Is.GreaterThan(0), "TEMP lower pick 3: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
 #else
             yield break;
 #endif
@@ -878,7 +878,7 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator LowerGate7() => LowerGate(this, 7);
         [UnityTest, Timeout(18000000)] public IEnumerator LowerGate8() => LowerGate(this, 8);
         [UnityTest, Timeout(3600000)]
-        public IEnumerator LowerSeen() => Fixed(Seen("lower2", new[] { "A", "R" }.Select(m => (m, (System.Action)(() => LowerArm(m)))).ToArray(),
+        public IEnumerator LowerSeen() => Fixed(Seen("lower3", new[] { "A", "G" }.Select(m => (m, (System.Action)(() => LowerArm(m)))).ToArray(),
             new[] { "Female_Adult_01", "Female_Adult_12", "Construction_Male_03", "cap_Military_Male_03n", "Business_Male_01" }.Select(who =>
                 ("lower", who, "w_carbine556", 5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => AimAndLower(v, r)))).ToArray()));
         /// <summary>The long gun held on its target, then let down into the ready, as the gate plays it.</summary>
