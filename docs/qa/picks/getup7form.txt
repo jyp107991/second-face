@@ -12,3 +12,11 @@ RULES:
  3. Contact: no more of AS's falls fail C1 than of A's.
  4. The whole gate on the ten: no more than 2 cells open outside combat:rise, and none of them F1, F2, F3w or F4.
 All hold: S goes into batch 6. One fails: out in this form, the knee's jump stays listed (V102). Read once. Reader: read_getup7form.py.
+
+READ 10:54Z 2026-12-27 (GetUpStands1, 2 and StandsGate, all three whole: 160 falls of 20 people in each arm, the gate on ten):
+Rule 1 FAILS: the first two rules of the frame still move a leg by over 5 cm in a frame in 120 of AS's falls (A 130); the most is 8.3 cm (A 17.8).
+Rule 2 HOLDS: no knee over 9 m/s after the going over (A 19 falls); the fastest is 4.2 m/s (A 11.0).
+Rule 3 FAILS: 14 of AS's falls fail C1, 12 of A's.
+Rule 4 HOLDS: no cell opens outside combat:rise; 8 of 9,180 have a figure that moved at all.
+TWO RULES FAIL: S IS OUT IN THIS FORM. Today's way up stays for v1 and the knee's jump stays listed (V102). What it teaches: the jump comes from the stance's width given to a leg that lies, and goes with it (rule 2); what is left are
+moves of 5 to 8 cm a frame, and two more falls in which a limb touches the body.
