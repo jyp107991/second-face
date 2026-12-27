@@ -42,7 +42,7 @@ RULE 5, JUDGED 2026-12-27 04:33Z on the pictures of run 52053899967, before the 
 RULE 6, READ 2026-12-27 04:34Z, runs 52054094257 (A first) and 52054269948 (WM first), 240 turns each, a person's first 60 frames left out: A 2.006 ms a person a frame over 4,289 person-frames, WM 1.965 ms over 4,297: 2.1 % less
  (by launch 2.246 against 2.182 and 1.770 against 1.746). HOLDS. The two dearest turns are the same two (5 and 59) in both launches, whichever arm they fell to: the machine's or the fight's, not the form's.
 
-RULES 3 AND 4, READ 2026-12-27 04:56Z on all eight parts (way3_g1 to way3_g8, all 79 people, every state). C1 closes 33 cells and opens 6; no cell of any other measure opens. Rule 4 HOLDS. Rule 3's first half holds, its second FAILS:
+RULES 3 AND 4, READ 2026-12-27 04:55Z on all eight parts (way3_g1 to way3_g8, all 79 people, every state). C1 closes 33 cells and opens 6; no cell of any other measure opens. Rule 4 HOLDS. Rule 3's first half holds, its second FAILS:
  three people open in one state (the long gun's lowering: Business_Male_01, Male_Adult_06, cap_MA17k), where two may. So WM IS OUT on this reading, as written.
  What is known of that state since: both arms jump in it from one frame to the next with or without WM (docs/qa/v1.md V97; by up to 40 degrees on the 16 people read frame by frame), and six people close there as three open. Its cells are read
  about every seventh frame, so which of them catches a jump is partly chance. That is no reason to pass this reading. Once the lowering is mended at its cause (docs/qa/picks/lower1.txt) WM may be registered afresh, as way pick 4,
