@@ -20,3 +20,9 @@ RULES. W is judged against KM, C as WC against W. Each stands or falls by itself
  6. The pictures, looked at before any count: the shoulder stands forward without a point or a fold of the shirt torn, the club is not before a crouched woman's face, and neither arm looks bent the wrong way.
 All hold: it goes into the batch after batch 6 (or into batch 6 if that has not been measured by then and WM is in it). One fails: that mend is out in this form. The second blow's 54 are counted and told, not ruled on: its own mend waits for the take's markers. Read once.
 Reader: read_club5.py.
+
+RULE 6, JUDGED 2026-12-27 15:41Z on the pictures of run 52129103631 (ClubFiveSeen: two women, two men, down into cover, three seconds there and up again, a picture every tenth of a second in each arm), before any count of any arm was read. HOLDS.
+ The women crouched (W): both forearms lie higher and further out over the knees than in KM and the trunk no longer bears on the elbow. The club stands up beside the cheek, on the side away from the camera's middle, its head at the height of the chin, as it does in KM;
+ it is not before the face. Neither arm bends the wrong way.
+ The men coming up (WC): the off shoulder lies a little further forward from the third to the fourth and a half second. No point, no fold torn in the shirt or the vest, no step in it from one picture to the next (the largest changes between two pictures are KM's own, at the same moments).
+ The women in WC differ from W by the shoulder alone, and nothing stands out there either.
