@@ -12,3 +12,9 @@ Rules, T against R (rifle pick 16's, 17's and 18's, to the letter):
     Male_Adult_08 after a throw. Nothing jumps, no foot is dragged round, both hands stay on the gun, the turn comes as a person turns.
 Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish.
 All hold: T goes into the batch after the lowering's, or into the same one if that has not been measured yet. Any fails: T stays out in this form. Reader: read_rifle20.py.
+
+RULE 4, THE PICTURES (run 52132292373, 468 of them), JUDGED 16:09Z 2026-12-27 BEFORE ANY COUNT WAS OPENED: HOLDS.
+Female_Adult_07 down into the crouch and up: the feet stand the same with and without the turn in every picture from 4.3 to 5.4 s; the body comes round a little once she stands, and nothing steps for it.
+Medical_Female_01 lowering: the feet are the same in every picture; the gun comes down to the same place, a little further round at its end.
+Business_Female_01 and Male_Adult_08 after a throw: the two feet are set down first, as without it, and the body comes round after that over some three to four pictures, the feet still.
+Both hands are on the gun from the picture it is held in both, in all four scenes. In both arms alike, so not the turn's: after a throw the gun goes from one hand to both between two pictures (R35 to R36, R43 to R44), which take-up pick 2 is about.
