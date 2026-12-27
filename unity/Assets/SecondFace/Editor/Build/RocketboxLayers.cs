@@ -57,12 +57,12 @@ namespace SecondFace.EditorTools
         /// <summary>Which points are hair that hangs under the jaw, over the neck, the shoulders or the back. It is drawn on the head's own
         /// material beside the neck's skin and follows the trunk's bones, so no rule of place tells it from the neck; the head's texture does:
         /// the neck is the one patch of it (points joined without a seam) that holds the throat, and whatever else of the head's material lies
-        /// under the jaw hangs over it. A garment cut from it was cloth on a woman's hair (V103; six women, 2026-12-27; read on all 79
+        /// under the jaw hangs over it. A garment cut from it was cloth on a woman's hair (V103; five women, 2026-12-27; read on all 79
         /// bodies: the throat's patch goes no further than 16 cm from the neck's axis, and neck or body lies behind the rest).</summary>
-        private static bool[] HangingHair(List<int> tris, bool[] inBody, V[] v, Joints j)
+        private static bool[] HangingHair(List<int> tris, bool[] inHead, V[] v, Joints j)
         {
             var low = new bool[v.Length]; var patch = new int[v.Length];
-            foreach (var i in tris) low[i] = !inBody[i] && v[i].P.y < j.NeckTop + 0.02f;
+            foreach (var i in tris) low[i] = inHead[i] && v[i].P.y < j.NeckTop + 0.02f;
             for (var i = 0; i < patch.Length; i++) patch[i] = i;
             int Of(int i) { while (patch[i] != i) i = patch[i] = patch[patch[i]]; return i; }
             void Join(int a, int b) { if (low[a] && low[b]) patch[Of(a)] = Of(b); }
@@ -273,15 +273,17 @@ namespace SecondFace.EditorTools
             var bareArms = Share(v => v.F == Fam.Forearm) > 0.5f;
 
             // the triangles a layer may use: the body's and the head's (the neck), never the hair's or the lashes'
-            var tris = new List<int>();
+            // (the head's own material is marked by its name: tools, a stethoscope, a helmet and glasses are drawn with one of their own)
+            var tris = new List<int>(); var inHead = new bool[pos.Length];
             for (var sub = 0; sub < mesh.subMeshCount; sub++)
             {
                 var mats = smr.sharedMaterials;
                 var name = sub < mats.Length && mats[sub] != null ? mats[sub].name.ToLowerInvariant() : "";
                 if (name.Contains("opacity") || name.Contains("hair") || name.Contains("lash") || name.Contains("eye")) continue;
-                tris.AddRange(mesh.GetTriangles(sub));
+                var part = mesh.GetTriangles(sub); tris.AddRange(part);
+                if (name.EndsWith("_head")) foreach (var i in part) inHead[i] = !inBody[i];
             }
-            var hair = HangingHair(tris, inBody, V, j);
+            var hair = HangingHair(tris, inHead, V, j);
             for (var t = tris.Count - 3; t >= 0; t -= 3) if (hair[tris[t]] || hair[tris[t + 1]] || hair[tris[t + 2]]) tris.RemoveRange(t, 3);
             var meshScale = Mathf.Max(1e-4f, smr.transform.lossyScale.y);
             var invRoot = Quaternion.Inverse(root.rotation);

@@ -12,3 +12,12 @@ Its rules, against batch 5's verdict (run 52075540887):
     the crown to its ends, no cloth on it; no opening at the neck through which the inside or the background shows; where cloth comes through the hair it is a strand's width, not a patch.
  3. The whole gate on the fourth ten (EveryPersonPart4: 02, 03, 08) and the fifth (EveryPersonPart5: 12, 14, 15), the two together: no more than 3 cells open, none of A1, A4, G1, G2.
  One fails: it comes out. No thickness and no limit is changed for it.
+
+CORRECTED 09:53Z 2026-12-27, after the first build and before any run (run 52089210903 on wip/pick-hair2 6ee27878; its data is not taken in):
+ - The code did not do what this says. It took every point that is not of the BODY's material for the head's, and eleven of the 79 carry a third one (helmets, glasses, tools, a stethoscope). On two men it called the tools at their hips
+   hair and took most of the belt and the trousers' top off them, on three people the stethoscope. Found by comparing every garment of every body with main's before anything was taken in. Now only the material whose name ends in
+   "_head" is read.
+ - The reading "on all 79 bodies" above was wrong for one of them: Female_Adult_14's file has its origin elsewhere, and the offline check laid her materials on the wrong parts. Read again by the order of the mesh's own triangles (seven
+   bodies cannot be read so, a few triangles short; on those the build changed nothing), it gives the build's twelve people and none else, and with the rule as it is meant seven: Female_Adult_15, 02, 08, 03 and 12 (23 to 798
+   points of the jacket), Business_Female_02 (3) and Female_Adult_14 (1). So five women, not six. The three rules and the ten people looked at stay as they are.
+ - Seen beside it, not mended here: today's garments are cut from the tools and the stethoscopes too (belt and trousers on two men, jacket, vest, gaiter and cape on three people): a finding of its own (V104 when v1.md is next written).
