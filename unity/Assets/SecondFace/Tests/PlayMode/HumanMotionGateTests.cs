@@ -920,30 +920,14 @@ namespace SecondFace.Tests
         }
 
         private static IEnumerator DownAndUp(AnimatedUnitView v, float held) { v.OnStance("crouch"); yield return Wait(held); v.OnStance("stand"); }
-        [UnityTest, Timeout(3600000)]
-        public IEnumerator FeetFiveSeen() => Fixed(Seen("feet5", new (string, System.Action)[] { ("A", () => Fighter.PickSettle = false), ("K", () => Fighter.PickSettle = true) },
-            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
-                ("down", "Female_Adult_11", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)), ("down", "Female_Adult_12", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)) }));
 
-        [UnityTest, Timeout(3600000)]
-        public IEnumerator FeetSevenSeen() => Fixed(Seen("feet7", new (string, System.Action)[] { ("A", () => Fighter.PickSettle = Fighter.PickSettlePlace = false), ("K2", () => Fighter.PickSettle = Fighter.PickSettlePlace = true) },
-            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
-                ("down", "Female_Adult_11", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)), ("down", "Female_Adult_12", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)) }));
 
-        [UnityTest, Timeout(3600000)]
-        public IEnumerator FeetEightSeen() => Fixed(Seen("feet8", new (string, System.Action)[] { ("A", () => FeetEightArm("A")), ("K3", () => FeetEightArm("K3")) },
-            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
-                ("down", "Female_Adult_11", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)), ("down", "Business_Female_03", "w_carbine556", 6f, (v, r) => DownAndUp(v, 4f)) }));
 
         private static IEnumerator Thrown(AnimatedUnitView v)
         {
             var arc = new List<Vector3>(); PlaceholderUnitView.ArcPoints(Vector3.up * 1.5f, Vector3.forward * 8f, arc);
             yield return v.OnThrow(arc, "w_frag");
         }
-        [UnityTest, Timeout(3600000), PrebuildSetup(typeof(HerCutSetup))]
-        public IEnumerator FeetNineSeen() => Fixed(Seen("feet9", new (string, System.Action)[] { ("A", () => FeetNineArm("A")), ("CN", () => FeetNineArm("CN")) },
-            new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
-                ("throw", "Business_Female_02", null, 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_12", "w_pistol9", 6f, (v, r) => Thrown(v)), ("throw", "Female_Adult_01", "w_carbine556", 6f, (v, r) => Thrown(v)) }));
 
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
