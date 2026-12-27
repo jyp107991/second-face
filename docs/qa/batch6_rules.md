@@ -10,9 +10,10 @@ Written 19:45Z 2026-12-27, before anything of this batch was measured whole. The
 | E (feet18) | a woman coming up out of a crouch keeps each standing foot where it points | 25 women | F4 `cover_up`: 39 of 44 |
 | F (lower6) | the long gun comes down in both hands with the shoulders; the elbow goes on from where it was | all 79 | C1 `lower` and the long gun's other states: 67 |
 | WM (way6, way7, lower6) | a free arm goes on from last frame's way round the body, its turn fading as the arm moves | all 79 | C1: 26 closed, 3 opened |
+| L53 (takeup4) | a long gun is taken up in both hands while its thrower comes back onto their feet, and hangs in no hip on the way (V114); put in at 20:50Z, before anything was measured whole | all 79 | nothing: no measure reads a hand's speed or the weapon against the body |
 | tools (tools1) | two builders' rig of tools is no part of their skin | ten people | 4 (one is A4's) |
 | hair (hair2) | no garment is cut from hair (V103) | seven women, twenty people read | nothing: it is a picture's fault |
-| L, S, U (feet23) | **only if feet pick 23 holds:** a woman's landed foot lies and stays on her way down; her own way up | 25 women | F3w `cover`: 3 |
+| L, Z, U (feet24) | **only if feet pick 24 holds** (feet pick 23's S is out): a woman's feet land where she will stand once she is down, and lie as they landed; her own way up | 25 women | F3w `cover`: 3 |
 | no measure reads them | companions catch up, keep out of a talk and stretch now and then (V111, V128, V141); everybody with a name is the same person everywhere (V122); the clearance's twin test asks what must hold (V75) | their own tests | nothing |
 
 **It lands if**
