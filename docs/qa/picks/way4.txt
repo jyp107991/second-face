@@ -18,3 +18,7 @@ fourth picture of the crouch and the guard and every fifth of the blows looked a
 without WM; with it both hands come down before her thighs and stay there. Business_Female_02's right hand goes over to the other side of her leg at the end of the hold without WM and stays with it. On guard with a pistol her
 off hand moves less from picture to picture with WM. The soldier and the two blows are the same in both arms. (The two arms of these pictures are as things stand and WM, both without R: R is in the long gun's lowering alone, and
 nobody lowers one here.)
+
+RULES 1, 2 AND 6, READ 2026-12-27 07:26Z, before any gate part of this trial was counted. Runs 52071841498 and 52072000856 (all 79 people, seven held stances, R in both arms): R 1,951 jumps of a hand in 98 of 553 stances, the furthest
+40.0 cm; RM none, the furthest a hand goes between two frames is 2.0 cm. Rules 1 and 2 HOLD. Runs 52072163466 and 52072359406 (240 turns each, a person's first 60 frames left out): R 2.153 ms a person a frame over 4,269 person-frames,
+RM 2.188 over 4,305: 1.6 in a hundred more, where a tenth is allowed. Rule 6 HOLDS. Rules 3 and 4 wait for LowerGate1 to 8.
