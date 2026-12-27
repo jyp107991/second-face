@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 716505834c708839081a568c467d69b5
+guid: 3ad926e8fe60215c04db81c4cd1b82c1
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Barlow
+  - Chakra Petch
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: fe2dcc1e53f59a231819527d63155ea3
+guid: 7dc3f940640c23bdd32d769b28e23c3f
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Barlow
+  - Big Shoulders Stencil
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

@@ -4671,6 +4671,10 @@ MonoBehaviour:
     m_Key: dialogue.regard_none
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358675
+    m_Key: stat.yes
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

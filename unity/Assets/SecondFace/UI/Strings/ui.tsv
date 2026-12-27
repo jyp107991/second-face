@@ -283,6 +283,7 @@ stat.condition	Condition
 stat.weight	Weight
 stat.value	Value
 stat.pct	{0}%
+stat.yes	Yes
 stat.min	{0} min
 stat.kg	{0} kg
 stat.tolls	{0} Tolls

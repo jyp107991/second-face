@@ -240,7 +240,10 @@ Sources are CC0/CC-BY libraries mixed in-project; original music is an owner dec
   without cleanliness, practical hair, lean weathered bodies). Chrome is the future: segmented matte plating, seams,
   a lit accent line; never bolted scrap.
 - **Names** feel found, not "the [noun]": the naming bible below (§8.1, U6).
-- **Type**: two OFL typefaces, a readable grotesque for UI and a book face for the notebook; no cursive.
+- **Type** (owner, 2026-12-27: "font doesn't suit post apocalyptic cyberpunk"): Chakra Petch for all that is read, a
+  squared face with cut corners that stays legible at a phone's size over long talks, and Big Shoulders Stencil, as
+  sprayed through a plate, for the big names alone (the game's, a place's, a chapter's: 66 px and up; a stencil's gaps
+  read as faults at a heading's size). No serif, no cursive.
 
 ### 8.1 The naming bible (U6, 2026-11-16)
 How this world names things, ninety years after the Burn. Names are found, not designed: worn down by use, given by the

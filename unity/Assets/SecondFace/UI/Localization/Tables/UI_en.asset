@@ -4687,6 +4687,10 @@ MonoBehaviour:
     m_Localized: "No opinion of you yet, good or bad."
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358675
+    m_Localized: "Yes"
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []

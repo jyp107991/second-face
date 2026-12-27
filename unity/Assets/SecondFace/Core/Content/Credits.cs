@@ -62,8 +62,8 @@ namespace SecondFace.Core.Content
             } },
             new Section { Key = "type", Lines =
             {
-                L("The Barlow Project Authors", "Barlow", "SIL Open Font License 1.1"),
-                L("The Literata Project Authors", "Literata", "SIL Open Font License 1.1"),
+                L("The Chakra Petch Project Authors", "Chakra Petch", "SIL Open Font License 1.1"),
+                L("The Big Shoulders Project Authors", "Big Shoulders Stencil", "SIL Open Font License 1.1"),
             } },
             new Section { Key = "made", Lines =
             {

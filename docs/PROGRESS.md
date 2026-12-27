@@ -1662,7 +1662,7 @@ gone), lips take their colour from the person's own skin (no more lilac lips on 
 an aged look for the photograph: lines, creases, tired eyes, spots, greying brows and stubble, and greyed hair, blended
 in as the face is aged (`docs/evidence/unity/p4/people_portraits.jpg`).
 **The interface begins (P5.3a, 2026-10-29):** the game's own interface now exists on the phone: a field-notebook look
-(paper, ink, a rust mark), two typefaces (Barlow for the controls, Literata for the notebook), plates of dark glass for
+(paper, ink, a rust mark), two typefaces (since 2026-12-27 Chakra Petch for all that is read and Big Shoulders Stencil for the great titles; Barlow and Literata before), plates of dark glass for
 what sits over the world, buttons sized for a thumb, and everything kept clear of the notch and the gesture bar. Screens
 stack (a question over a page, back closes the top one) and a finger on the interface never moves the camera. The start
 card is drawn with it. Seen in `docs/evidence/unity/p5/ui_foundation.jpg` and `ui_modal.jpg`.

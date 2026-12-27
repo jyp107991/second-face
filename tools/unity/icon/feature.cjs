@@ -1,7 +1,7 @@
 // the store's wide picture (1024 x 500, docs/STORE.md): the icon's two heads over a broken skyline, and the name.
-// node feature.cjs <Literata-SemiBold.ttf> <Barlow-Regular.ttf> <out.png>
+// node feature.cjs <BigShouldersStencil-ExtraBold.ttf> <out.png>
 const { chromium } = require('playwright'), fs = require('fs');
-const [serif, sans, out] = process.argv.slice(2);
+const [stencil, out] = process.argv.slice(2);
 const head = fs.readFileSync(__dirname + '/make.py', 'utf8').match(/^P="([^"]+)"/m)[1];
 let seed = 41; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;   // (the same towers every time)
 const skyline = (base, low, high, wide, fill) => {
@@ -15,7 +15,7 @@ const skyline = (base, low, high, wide, fill) => {
   return `<path d="${d} L 1040 520 Z" fill="${fill}"/>`;
 };
 const font = (name, f) => `@font-face{font-family:${name};src:url(data:font/ttf;base64,${fs.readFileSync(f).toString('base64')})}`;
-const html = `<style>${font('A', serif)}${font('B', sans)}*{margin:0}svg{display:block}</style>
+const html = `<style>${font('A', stencil)}*{margin:0}svg{display:block}</style>
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500"><defs>
 <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2723"/><stop offset="0.62" stop-color="#5a3a1f"/><stop offset="0.86" stop-color="#a8621f"/><stop offset="1" stop-color="#a8621f"/></linearGradient>
 <linearGradient id="o" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d99a3f"/><stop offset="1" stop-color="#a8621f"/></linearGradient>
@@ -27,7 +27,7 @@ ${skyline(430, 20, 190, 34, '#4a3120')}${skyline(462, 14, 130, 52, '#2a1e16')}
 <path transform="translate(96 112) scale(2.5)" d="${head}" fill="url(#p)"/>
 <g clip-path="url(#front)"><path transform="translate(185 95) scale(2.5)" d="${head}" fill="#a8621f" opacity="0.16"/></g>
 <path d="M -10 520 L -10 404 C 220 392 420 398 640 420 C 800 436 920 430 1040 418 L 1040 520 Z" fill="#171412"/>
-<text x="512" y="208" font-family="A" font-size="76" fill="#f4ecdc">The Second</text><text x="512" y="288" font-family="A" font-size="76" fill="#f4ecdc">Face</text>
+<text x="508" y="210" font-family="A" font-size="102" letter-spacing="2" fill="#f4ecdc">THE SECOND</text><text x="508" y="306" font-family="A" font-size="102" letter-spacing="2" fill="#f4ecdc">FACE</text>
 </svg>`;
 (async () => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1024, height: 500 } });

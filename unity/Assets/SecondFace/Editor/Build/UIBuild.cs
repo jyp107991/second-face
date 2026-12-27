@@ -26,6 +26,8 @@ namespace SecondFace.EditorTools
         public const string ThemeUssPath = Dir + "/Theme/Theme.uss";
         /// <summary>The size glyphs are sampled at and the SDF spread round them, atlas pixels.</summary>
         public const int Sampling = 56, Padding = 6;
+        /// <summary>From line to line in what is read at length, of the type's size (the face's own 1.3 is an interface's).</summary>
+        public const float BookLeading = 1.4f;
 
         [MenuItem("Second Face/Build UI assets")]
         public static UIAssets Build() => Build(false);
@@ -35,13 +37,17 @@ namespace SecondFace.EditorTools
 
         public static UIAssets Build(bool rebuildFonts)
         {
-            var barlow = Dynamic("Barlow-Regular", rebuildFonts);
-            var literata = Dynamic("Literata-Regular", rebuildFonts);
-            var interfaceFace = Static("Barlow-Regular", barlow, rebuildFonts);
-            var interfaceStrong = Static("Barlow-SemiBold", barlow, rebuildFonts);
-            var book = Static("Literata-Regular", literata, rebuildFonts);
-            var bookItalic = Static("Literata-Italic", literata, rebuildFonts);
-            var bookHeading = Static("Literata-SemiBold", literata, rebuildFonts);
+            // (owner, 2026-12-27: a book's serif does not suit a cyberpunk wasteland. One face with its corners cut square for all that is read,
+            // and a stencil, as sprayed through a plate, for the few big names; a stencil's gaps read as faults at a heading's size)
+            var other = Dynamic("ChakraPetch-Regular", rebuildFonts);
+            var interfaceFace = Static("ChakraPetch-Regular", other, rebuildFonts);
+            var interfaceStrong = Static("ChakraPetch-SemiBold", other, rebuildFonts);
+            var book = Static("ChakraPetch-Medium", other, rebuildFonts);
+            var bookItalic = Static("ChakraPetch-MediumItalic", other, rebuildFonts);
+            var bookHeading = Static("ChakraPetch-Bold", other, rebuildFonts);
+            var display = Static("BigShouldersStencil-ExtraBold", other, rebuildFonts);
+            Leading(book, BookLeading);
+            Leading(bookItalic, BookLeading);
             Stress(book, bookItalic);   // (a stressed word in the book's type is set in its italic, and in an italic line upright)
             Stress(bookItalic, book);
             AssetDatabase.SaveAssets();
@@ -57,6 +63,7 @@ namespace SecondFace.EditorTools
             a.Book = book;
             a.BookItalic = bookItalic;
             a.BookHeading = bookHeading;
+            a.Display = display;
             a.WorldMap = AssetDatabase.LoadAssetAtPath<Texture2D>(MapBake.SheetPath);
             if (a.WorldMap == null) Debug.LogWarning($"UIBuild: no {MapBake.SheetPath} (Second Face/Bake the world map)");
             if (fresh) AssetDatabase.CreateAsset(a, AssetPath);
@@ -112,6 +119,20 @@ namespace SecondFace.EditorTools
         {
             if (face == null || other == null || face.fontWeightTable == null || face.fontWeightTable.Length < 5 || face.fontWeightTable[4].italicTypeface == other) return;
             face.fontWeightTable[4].italicTypeface = other;
+            EditorUtility.SetDirty(face);
+        }
+
+        /// <summary>Sets a face's lines this far apart (of its size).</summary>
+        private static void Leading(FontAsset face, float of)
+        {
+            if (face == null) return;
+            var so = new SerializedObject(face);
+            var line = so.FindProperty("m_FaceInfo.m_LineHeight");
+            float wanted = face.faceInfo.pointSize * of;
+            if (line == null) { Debug.LogError("UIBuild: a font asset without its line height"); return; }
+            if (Mathf.Approximately(line.floatValue, wanted)) return;
+            line.floatValue = wanted;
+            so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(face);
         }
 

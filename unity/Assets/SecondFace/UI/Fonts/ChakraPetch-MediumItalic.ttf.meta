@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: d166362f3efc5dd9088998c31d8b5356
+guid: 4282879e23acedca52abb9a430ffcdb0
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Literata
+  - Chakra Petch
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
