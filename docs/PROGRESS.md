@@ -28,20 +28,21 @@ Three rows are left in `motion_waivers.json` (A4, C1 combat:throw_more, F3w comb
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**Next, batch 6, out of what holds its own rules:**
-- the garments' new edges and the thinner belt (V98, `docs/qa/picks/hems.txt` on `wip/hems`; mends A4), and no garment cut from hair (V103, `hair1.txt` on `wip/hair-cloth`);
-- a foot in the air turning to where the recording will have it (`swivel1.txt` on `wip/pick-swivel1`; mends F3w combat:cover);
-- the long gun's lowering (V97, 69 cells). Its first form, the gun carried down in both hands but held on the target, failed three of its five rules (`lower2.txt`): the body turns away
-  and the front hand cannot follow. Next form: the gun goes round with the shoulders (lower pick 3 on `wip/pick-lower3`), and with it the hands that jump in a held stance (V75);
-- one man's arm in his vest in a throw (C1 combat:throw_more) and women's narrow stance after a throw (F3w, 50 cells: the order of the feet, `after1.txt` on `wip/after-throw`): no form written yet.
+**Next, batch 6 (`wip/batch6`), out of what holds its own rules** (each part's text in `docs/qa/picks/` on that branch):
+- in it: the first step out of a throw widens the stance (`feet17.txt`: 50 cells); a woman coming up out of cover keeps each standing foot where it points (`feet18.txt`: 39 cells); no garment
+  is cut from hair (V103, `hair2.txt`);
+- on trial: two builders' rig of tools out of their mesh (`tools1.txt` on `wip/tools`; pays A4's row);
+- the long gun's lowering (V97, 69 cells): the form that takes the gun down in both hands with the shoulders (`lower3.txt`) mends the jumps, the dip and the off hand but closed 21 of 67 contacts where
+  34 had to: out in that form. A record of all 79 people is being taken (`lowrec1.txt` on `wip/low-record`) and the next form is drawn from it. Over it stand the hands that keep their way
+  (`way5.txt`; pays C1 combat:throw_more) and the foot that turns in the air to where the recording will have it (`swivel2.txt`; pays F3w combat:cover).
 **Then** the long gun's ready turned onto its aim (158 cells), over the lowering that holds.
 Out by their own rules: the held club of the men's cut (H), the lowering left early (L), the lowering held on the target (R), the wide first step out of a throw (feet pick 13), elbows of a held
-weapon (elbow pick 2), women leaving cover (feet pick 16), the long gun's ready in its first form (rifle pick 16), getting up with the arms told of the ground
-(get-up pick 6, by one fall of 160).
+weapon (elbow pick 2), women leaving cover (feet pick 16), the garments' thinner belt and ragged edges (hems, belt pick 1), the long gun's ready in its first form (rifle pick 16), getting up with the arms told of the ground
+(get-up pick 6, by one fall of 160) and with the stance left alone while a leg lies (get-up pick 7).
 
-**Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
-(`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
-`main` when its Unity tests pass on GitHub. In it:
+**Lane 2, the game (`wip/next4`; `wip/v1-int` before it).** Everything of P10–P13 that touches no file the gate's verdict covers
+(`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main wip/next4` before a merge: none does), with main's batch 5
+merged in. It is merged into `main` when its Unity tests pass on GitHub. In it:
 - **The whole story can be finished** (P10, P11): a bot plays sixteen characters from the opening to the credits by the game's own
   rules (`StoryWalk`, `PacingTests`), the endings are shown (slides, a photograph, credits), about 20 world events that could never happen now do
   (their places were named as maps: Core `Here`). By the pacing table (sixteen simulated players, reading speed and minutes a fight
@@ -53,8 +54,9 @@ weapon (elbow pick 2), women leaving cover (feet pick 16), the long gun's ready 
 - **Every place is built** (P10): 39 places of the story, 16 rooms and halls inside them, 52 ruins (`PlaceBuilder`, `PlaceWorks`,
   `PlaceCells`, `CityKit`, `RegionKit`). The generated prefabs are not committed: the app's build and `PlacesPlayTests` make what changed.
   They are dressed, lit and thinned place by place (`PlaceDress`, `DressKit`; worked groups in place of strewn things, lamps that light the ground
-  round them). Seen on 2026-12-26: 228 views, the middle one 82 draw calls and none over 133 (86 of 272 were over 150), every marker reached,
-  the arrivals and the ruins looked at by day and by night. What stands before the player dissolves in every region (V61). The fallen can be
+  round them). Seen on 2026-12-26: 228 views, the middle one 82 draw calls and none over 133 (86 of 272 were over 150),
+  the arrivals and the ruins looked at by day and by night. Every floor is solid and level with what is seen (V93, V101) and every arrival reaches all it
+  should, with everything standing there (V107, V108: held by Core and by the walk). What stands before the player dissolves in every region (V61). The fallen can be
   searched, deep water is closed, fords are built.
 - **Systems that did nothing until now** (P12): levels can be spent (the character page), all perks, masteries, traits and faction
   ranks act, wounds and chems wear off, companions keep pace. A part of the perks needs files the gate covers and waits for a batch.
@@ -65,12 +67,12 @@ weapon (elbow pick 2), women leaving cover (feet pick 16), the long gun's ready 
   (`Saves`), a record of what went wrong that the player can send (`RunRecord`, `Troubles`), clearer fight colours, an icon, one signing
   key, a store bundle on demand, the old bodies left out of the app (`RetiredBodies`).
 
-**The story plays through in Unity** (`StoryPlayTests`, two plans in ten stretches, each played once by 12-23): five without a difference, the
-others with one to three, mostly the game's clock standing ten minutes behind (mended). All ten are to pass on one commit.
+**The story plays through in Unity** (`StoryPlayTests`, two plans in ten stretches): each has been played, what differed is mended; all ten are to pass on one commit
+(being run on `wip/next4`, 2026-12-27).
 
-**Quality** is kept in `docs/qa/v1.md`: each thing found, how bad, and where its mend stands. Both code reviews of 12-23 are worked in.
+**Quality** is kept in `docs/qa/v1.md`: each thing found, how bad, and where its mend stands. The code review of every changed file is done (12-27) and worked in.
 
-**Left for v1**: the gate green; `wip/v1-int` proven in Unity and merged; the profiler pass on a phone; the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
+**Left for v1**: the gate green; `wip/next4` proven in Unity and merged; the profiler pass on a phone; the owner's signing key (GitHub secrets `ANDROID_KEYSTORE_BASE64`,
 `ANDROID_KEYSTORE_PASS`, `ANDROID_KEYALIAS_NAME`, `ANDROID_KEYALIAS_PASS`); a full play-through by `docs/QA.md`; the tag.
 
 **The built app is played on an emulated phone** (`wip/phone`: `phone/play.sh`, `phone/taps.txt`; Android 35 and 36 on a server; it says
@@ -79,7 +81,7 @@ creation, 1,334 MB (1,994 the day before); by Vulkan (Android 16, the emulator's
 to, 1,171 MB. The emulator's own SwiftShader does not do for Vulkan: it cannot read our compressed pictures, and the app stands at its splash.
 
 **GitHub runs Unity** (`.github/workflows/android.yml`, by dispatch): `what` = tests, build or all; `filter` = Unity test names;
-`development` for the profiler; `package` = apk or store. The core's 848 tests run in `core.yml`.
+`development` for the profiler; `package` = apk or store. The core's 945 tests run in `core.yml`.
 Every job signs in to the one Unity account, and a dozen at once are refused: start few at a time (jobs take turns and try again by themselves).
 
 ## 1. Where the web game stood (one paragraph)
