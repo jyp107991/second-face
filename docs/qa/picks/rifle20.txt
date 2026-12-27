@@ -21,3 +21,10 @@ Both hands are on the gun from the picture it is held in both, in all four scene
 
 NOT READ over lower pick 5 (written 17:34Z 2026-12-27, before any count of it was opened): E is out by its rule 7 (lower5.txt: the elbow's memory, on every held arm, opened three contacts with the two-handed club). By the lines above that is no result, and the parts measured over E stay unread.
 Lower pick 6's F takes E's place: the same memory on a long gun's holds alone (lower6.txt on wip/pick-lower5). RifleTwenty1 to 4 are sent again over it, every rule above word for word; read once, and only when lower pick 6's eight rules hold. (With a long gun F is E's code to the letter; they are measured again all the same, because the line said so.)
+
+READ ONCE, WHOLE, over lower pick 6's F, whose eight rules hold (all 79 people, 11,218 cells in each arm). Written 19:03Z 2026-12-27. T IS OUT IN THIS FORM (rule 2). Failing cells R 180, T 22.
+ 1. HOLDS: 158 of 158 facing cells in ready:rifle close.
+ 2. FAILS: two contacts open, both Medical_Male_02's trigger arm 0.7 cm under his vest at 1.23 m: C1 hit:rifle p98 0.746 and after_throw:rifle 0.744 (0.5 allowed; 0.0 in R).
+ 3. HOLDS: closes 160, opens none of the others.
+ 4. Held (above).
+The cause: his gun stands at the 5 cm stop ahead of his chest and is still not clear, with and without the turn (13 of the 79 stand there; lower6's standoff_cm). Rifle pick 21 (wip/pick-rifle21) lets the gun go as far as the body needs.
