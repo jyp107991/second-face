@@ -65,6 +65,8 @@ export interface RuinsDef {
 
 /** Which props a person walks round. */
 const FLAT = new Set<PropKind>(['debris', 'blanket', 'sign']);
+/** What may lie in a way through. (A heap of rubble is half a metre high and two across: people walk round it.) */
+const UNDERFOOT = new Set<PropKind>(['blanket', 'sign']);
 
 function seedOf(s: string): number { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 
@@ -164,7 +166,7 @@ function attempt(site: RuinSiteDef, plan: RuinPlan, style: RuinStyle, rooms: Rec
     if (i < 1 || j < 1 || i >= W - 1 || j >= H - 1) return false;
     if (inside ? grid[j][i] !== inside : grid[j][i] === 'W') return false;
     const at = `${i},${j}`;
-    if (taken.has(at) || (keep.has(at) && !FLAT.has(q.kind))) return false;
+    if (taken.has(at) || (keep.has(at) && !UNDERFOOT.has(q.kind))) return false;
     taken.add(at);
     props.push({ kind: q.kind, x: i, y: j, ...(q.rot !== undefined ? { rot: q.rot } : {}), ...(id ? { id } : {}) });
     return true;
@@ -211,7 +213,8 @@ function attempt(site: RuinSiteDef, plan: RuinPlan, style: RuinStyle, rooms: Rec
   if (props.some((p) => p.id && !beside(p))) return null;
   if (doors.some(([i, j]) => !seen.has(`${i},${j}`))) return null;
   // where people stand: just inside, further in, in the yard
-  const clear = (i: number, j: number): boolean => seen.has(`${i},${j}`) && !solid.has(`${i},${j}`);
+  const heaps = new Set(props.filter((p) => p.kind === 'debris').map((p) => `${p.x},${p.y}`));
+  const clear = (i: number, j: number): boolean => seen.has(`${i},${j}`) && !solid.has(`${i},${j}`) && !heaps.has(`${i},${j}`);
   const near = (cx: number, cy: number, not: Set<string>): { x: number; y: number } | null => {
     for (let r = 0; r < 12; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) {
       if (Math.max(Math.abs(a), Math.abs(b)) !== r) continue;
