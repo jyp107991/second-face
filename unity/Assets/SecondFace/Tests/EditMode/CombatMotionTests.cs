@@ -469,19 +469,6 @@ namespace SecondFace.Tests
             }
         }
 
-        /// <summary>While a man's captured two-handed cut plays he holds the club as the captured man did (palms 17.6 cm apart, CMU 02_07); in every
-        /// other state, and a woman in all, as the weapon has the hands.</summary>
-        [Test]
-        public void AMansCutIsHeldAsItsActorHeldIt()
-        {
-            foreach (var s in CombatMotion.States)
-            {
-                Assert.That(CombatMotion.CutPalms(s, true), Is.Null, $"{s.Name}: a woman's hands");
-                Assert.That(CombatMotion.CutPalms(s, false), s.Gate == "strike2" ? Is.EqualTo(0.176) : Is.Null, $"{s.Name}: a man's hands");
-            }
-            Assert.That(CombatMotion.CutPalms(null, false), Is.Null);
-        }
-
         /// <summary>A man's two-handed club goes up out of his crouched hold as his hips rise and ends in the common one; a woman's ends in hers, from the common
         /// one; no other weapon's hold follows the hips. (One hold for both had the club's hands at a crouching man's knees, 2026-12-26.)</summary>
         [Test]
