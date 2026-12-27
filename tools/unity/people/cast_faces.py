@@ -30,6 +30,7 @@ WITH, BOTH_WITH = 3.0, 40.0                      # one of them a companion, who 
 OPENING, EARLY = 6, 3.0                          # and both met by this level: every player meets them, in the first hours
 ROAD = 0.5                                       # and one of them met on the road alone, once and in passing
 KEEP = 0.7
+OLDER, WAY_OLD = 20.0, 150.0                      # and a face this many years older than its person: sooner a rich person in plain clothes (a girl of 19 wore a face of 55)
 BARE = 120.0                                     # one of the rich in clothes that are not a rich person's (nothing is worn over theirs, RbLayers.For): only sooner than a double beside them
 ONE = ['Business_Female_04 Medical_Female_02 rel_FA06k rel_FA10k', 'Construction_Female_01 Female_Adult_13', 'Female_Adult_09 Medical_Female_03',
        'Female_Adult_11 Medical_Female_01', 'Business_Male_01 Medical_Male_01', 'Business_Male_02 cap_Police_Male_05n',
@@ -112,7 +113,7 @@ def main():
             fits = role is None or role in p['roles']
             if not fits and p['style'] in ('formal', 'medic'): continue          # never office or hospital wear out of its trade
             old = p['age'] - age - 8
-            o[p['id']] = (0 if fits else BARE if role in ('gilded', 'corp') else 5) - 4 * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 - (KEEP if held.get(i) == p['id'] else 0)
+            o[p['id']] = (0 if fits else BARE if role in ('gilded', 'corp') else 5) - 4 * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 + (WAY_OLD if p['age'] - age > OLDER else 0) - (KEEP if held.get(i) == p['id'] else 0)
         b = min(o.values()); return {k: v - b for k, v in o.items()}
     base = {i: loss(i) for i in who}; bodies = sorted(p['id'] for p in lib)
     def pair(a, b):
@@ -143,11 +144,11 @@ def main():
     best = {i: held[i] for i in who if held.get(i) in base[i]}
     for i in order:
         if i in best and any(best.get(o) == best[i] and w >= SAME for o, w in P[i].items()): del best[i]
-    # one of the rich in clothes that are not gives them up where a rich person's body is free whose face nobody beside them has
-    trade = {p['id']: p['roles'] for p in lib}
+    # one of the rich in clothes that are not gives them up where a rich person's body is free whose face nobody beside them has (and is not far too old)
+    trade = {p['id']: p['roles'] for p in lib}; years = {p['id']: p['age'] for p in lib}
     for i in order:
         r = npcs[i].get('role'); near = [best[o] for o, w in P[i].items() if w >= SAME and o in best]
-        if i in best and r in ('gilded', 'corp') and r not in trade[best[i]] and any(r in trade[b] and all(alike(b, x) < .9 for x in near) for b in base[i]): del best[i]
+        if i in best and r in ('gilded', 'corp') and r not in trade[best[i]] and any(r in trade[b] and years[b] - float((npcs[i].get('look') or {}).get('age') or 35) <= OLDER and all(alike(b, x) < .9 for x in near) for b in base[i]): del best[i]
     new = [i for i in order if i not in best]
     if '--check' in sys.argv:
         twice = len(beside) - len({one(best.get(i, i)) for i in beside})

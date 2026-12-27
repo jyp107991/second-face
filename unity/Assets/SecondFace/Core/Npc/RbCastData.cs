@@ -173,7 +173,7 @@ namespace SecondFace.Core.Npc
             ["npc_hc_11"] = "Sports_Female_02",
             ["npc_hc_12"] = "Male_Adult_03",
             ["npc_hc_13"] = "Male_Adult_05",
-            ["npc_hc_14"] = "Business_Female_02",
+            ["npc_hc_14"] = "Female_Adult_03",
             ["npc_hc_15"] = "Male_Adult_14",
             ["npc_hc_16"] = "Female_Adult_01",
             ["npc_hc_17"] = "Business_Female_04",
