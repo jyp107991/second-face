@@ -46,3 +46,19 @@ RULE 3 FAILS (read 2026-12-26 22:30Z on run 51983730816, the batch's second rehe
  The same three people before the batch are being pictured. It no longer decides anything here; it goes with the next form.
 C0 AND S4 ARE OUT OF BATCH 3, and G and E with them, which go in only together with C0 (docs/qa/batch3_rules.md). N stays, as it was written. The verdict that is running (51992488879) is of the tree with them in and lands nothing.
 All of it stands on wip/pick-cloth3 (ef163c14). A next form has to say what holds the five men's arms out once nothing of the clothes is given, and take that away.
+
+WHAT HELD THE FIVE MEN'S ARMS OUT (found 2026-12-26 23:07Z on runs already made; nothing above is changed by it)
+ The build that made the garments' new cut (8d0ca06d) also measured how much every body gives at its sides again (_flank.bytes), which nobody had asked for: BodySlim.Rebuild calls the people's
+ whole build, and that measured everybody each time. All 79 came out other than the gate had them. The upper arm standing idle, idle0 / idle1, degrees, mean:
+                          as committed   sides measured again    clothes give nothing       clothes give nothing,
+                                         (and the new cut)       on the bodies as committed on the rebuilt bodies
+   cap_Police_Male_05n    13.5 / 14.5    17.4 / 16.8             15.0 / 15.9                18.6 / 17.6
+   cap_Military_Male_03n  13.4 / 13.3    16.7 / 15.0             15.0 / 14.8                17.5 / 15.3
+   Male_Adult_10          13.6 / 13.9    15.8 / 15.1             14.9 / 15.1                17.2 / 16.3
+   Male_Adult_06          11.4 / 11.2    13.8 / 13.6             11.9 / 11.7                14.0 / 14.0
+   Male_Adult_16           9.8 / 10.6    10.3 / 11.9              9.8 / 10.6                10.4 / 13.8
+ So the rebuilt bodies hold these arms out by 0.5 to 3.9 degrees with no change to the clothes' rule, and the clothes' rule alone by 0.0 to 1.7. The two police men who fell in cloth pick 2 fell on rebuilt
+ bodies too, and S4's four bodies were slimmed for it. Which of the build's two changes it is, the sides or the cut, is not separated by these runs: the sides are the likelier (three of the five men
+ have 22 to 42 % less give at the side than before), and cloth pick 4 asks it.
+ From here the sides are measured only for a person without them or named in PEOPLE_FLANKS (RocketboxPeopleBuild.Build). Batch 3 keeps everybody's as they were.
+ Not known yet: why today's code does not give the committed files again.
