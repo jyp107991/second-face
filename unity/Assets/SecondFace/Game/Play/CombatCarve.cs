@@ -150,6 +150,10 @@ namespace SecondFace.Game.Play
         /// frame it changed, and the query sees it the frame after (ruled 2026-12-02 after u32: a bound of time alone, 0.05 s for a skipped
         /// beat, is shorter than an editor's frame, and a phone's hitch would do the same).</summary>
         private const int CarveLatencyFrames = 2;
+        /// <summary>The most frames the one acting waits further for the ground at their place, a carve there given up on (<see cref="Unstood"/>).</summary>
+        private const int GroundFrames = 20;
+        /// <summary>Whether there is mesh to begin an agent on at a place: some within an agent's radius of it, flat (from the middle of a hole it is twice that and more).</summary>
+        private static bool OnGround(Vector3 at) => NavMesh.SamplePosition(at, out var hit, 1f, NavMesh.AllAreas) && Flat(hit.position, at) < PlaceNav.AgentRadius;
 
         /// <summary>A change given up on: both its beat's time (<see cref="_carveBound"/>) and the carve's own latency in frames
         /// (<see cref="CarveLatencyFrames"/>) have passed since it was made.</summary>
@@ -229,13 +233,17 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>The turn's start for the one acting: its carve's clear (and any other change under way) waited for, then its agent on
-        /// and put on its logical place. A body on the ground or getting up keeps its agent off (the get-up gives it back).</summary>
+        /// and put on its logical place. A body on the ground or getting up keeps its agent off (the get-up gives it back). A machine that stutters
+        /// may have the hole still open when its change is given up on (seen in the story's second stretch on a machine without a graphics card: two
+        /// frames in 0.23 s): an agent begun there has no mesh and cannot walk its turn, so it is begun once there is ground.</summary>
         private IEnumerator Unstood(BattleUnit u)
         {
             if (_pending.Count > 0) yield return CarvesSettled();
             var ag = AgentOf(u);
             if (ag == null || !HeldAgents.Contains(ag) || _carves.ContainsKey(u)) yield break;
             if (ViewOf(u) is { Grounded: true }) yield break;
+            for (var i = 0; i < GroundFrames && !OnGround(PlaceOf(u)); i++) yield return null;
+            if (ag == null || !HeldAgents.Contains(ag) || _carves.ContainsKey(u) || ViewOf(u) is { Grounded: true }) yield break;   // (as above: a frame is long enough to be carved again, or to fall)
             HeldAgents.Remove(ag);
             ag.enabled = true;
             if (!ag.Warp(PlaceOf(u))) Debug.LogError($"Combat: {u.C.Id}'s agent not put back on the mesh at its place");
