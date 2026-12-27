@@ -135,3 +135,28 @@ The after_throw:unarmed, cover:unarmed and cover_up:unarmed F4 of the men is the
 **One clip's root is applied, not baked, since those numbers were read (c0b7a6c3, 2026-12-27).** The men's captured one-two came in with its travel baked. The rule for a clip's root (docs/COMBAT.md: whichever leaves the smaller rest wins,
 with no threshold) chooses applied, 6.9 cm against 7.2, and `CombatMotionTests.RootMotionAgreesWithEachClipsTravel` failed on it; Core had not been run on this branch since the punches came in. The rule is followed, not a tie allowed. fists3
 and the reading above were made with it baked, so the verdict is the first reading of it applied: nothing foretold here covers a cell that only it opens.
+
+## The verdict (2026-12-27, run 52066936689 on 01c7b233, all 79 people, 71,961 cells)
+
+**876 fail where batch 3's verdict had 1,365** (655 closed, 166 opened): everyday 7 where it had 189, fights 869 where it had 1,176. Line by line, by `read_b4.py`, written before the verdict:
+
+| Line | Read | |
+|---|---|---|
+| S, the flat shoes: no cell of the feet or knees opens on the fifteen women | 0 | holds |
+| The waiver F2 combat:throw back at none | 0 (3 before) | paid; `throw_more`'s 14 are gone too |
+| UT, the men coming up with the club: 3 in 4 of C1 `cover_up:club2` close, no more than 2 men open in one state | 44 of 51; 1 | holds |
+| The men's punches: `strike:unarmed` A1 fails for at most 4 men | 0 of 54 | holds; four of the ten known cells are open (Male_Adult_04 and Male_Adult_09 cover:unarmed F4, cap_Fire_Male_07n after_throw:club2 and throw_more:unarmed C1) |
+| P, the parry: no cell of `strike:melee_block` opens on a man | 0 | holds |
+| D, the men's standing foot: 3 in 4 of F4 cover and crouch:rifle close | 45 of 45 | holds |
+| J and W: at most 5 cells of the feet and knees that no other line counts | 4 (the four foretold) | holds |
+| U, the garments: everyday at most 189, no G1, G2 or A4 opened but the one known | 7; 0 | holds |
+| The clothes' rule: 4 in 5 of the everyday contacts close, at most 6 everyday cells open, no other measure for more than 2 people in a state | 183 of 189; 1 | holds |
+
+**What came out worse, by the ratchet's keys: six, where two had been foretold.** Each has its row in `motion_waivers.json`:
+
+- F4 combat:cover_up 91 to 141 and F3w combat:cover 0 to 3, as foretold.
+- **F4 combat:after_throw 120 to 156, which this file said would not happen.** The preview had N in it, and N was taken out after; without it the longer steps back into the punches' guard fail for 48 men with bare hands. "What they closed goes back to
+  what it was" was wrong because the guard they go back to is a new one. N comes with the next batch.
+- C1 combat:throw_more 1 to 2 (one of the ten known cells) and A4 0 to 1 (the one man known from the clothes' rule): both named here before the verdict, but not that their keys would come out worse for it.
+- C1 combat:rise 1 to 3: chance. No two falls end alike; the last three verdicts have 4, 1 and 3, and none of these three people failed in the two before.
+

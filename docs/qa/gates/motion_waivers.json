@@ -2,12 +2,52 @@
   "about": "The motion gate's waivers (the owner's waiver policy, 2026-11-18; CLAUDE.md §2; docs/PEOPLE_MOTION.md §1.9). A batch commits on a whole-cast verdict of its own tree when its failing cells fall, overall and within the everyday states, and every key worse than the verdict it replaces is listed here: key (as the verdict keys it, aliases folded: '<measure>' or '<measure> combat:<set>'), before (its count in the verdict it replaces), after (no less than its count now), cause (or \"unknown\"), fix (the item that brings it back), since (the date of the verdict it was waived on). A waived key ratchets from its new value and must be back at or below its pre-waiver value within two batches, or the next batch is blocked. tools/qa/gate_ratchet.mjs judges it; npm run check enforces it.",
   "waivers": [
     {
-      "key": "F2 combat:throw",
+      "key": "A4",
+      "before": 0,
+      "after": 1,
+      "cause": "known before the verdict (docs/qa/batch4_rules.md, docs/qa/picks/cloth6.txt): Construction_Male_03 at ease, 6.25 degrees where 6.0 may be. The clothes' rule at rest (L) keeps his arm out of his vest, where it lay at 2.31",
+      "fix": "his vest at the upper arm, with the garments' next build: the arm clear of it within the limit, before the second verdict from now",
+      "since": "2026-12-27T07:25:49Z"
+    },
+    {
+      "key": "C1 combat:rise",
+      "before": 1,
+      "after": 3,
+      "cause": "getting up from a fall (docs/qa/v1.md V85): an arm goes from where the fall left it to the recorded getting up without knowing of the body or the ground, and no two falls end alike, so who fails changes from verdict to verdict (4, 1 and 3 people in the last three; none of this verdict's three failed in the one before). Nothing in this batch touches it",
+      "fix": "V85, the getting up itself: six picks tried (docs/qa/picks/getup1 to getup6), none good enough yet; a mend is needed before the second verdict from now, for chance alone will not hold it at one",
+      "since": "2026-12-27T07:25:49Z"
+    },
+    {
+      "key": "C1 combat:throw_more",
+      "before": 1,
+      "after": 2,
+      "cause": "one of the ten cells named in docs/qa/batch4_rules.md for the men's recorded one-two (docs/qa/picks/fists3.txt): cap_Fire_Male_07n throw_more:unarmed, 0.55 cm where 0.5 may be. His left upper arm brushes his vest by about a centimetre at one instant of every throw, on main too (at most 0.95 to 1.17 cm there with a pistol, a blade or bare hands); contact is read on one frame in seven, 37 in this state, and here two of them fall on that instant",
+      "fix": "the left upper arm against the vest in a throw, for this man: named in the small contacts listed afresh after this batch, to be closed before the second verdict from now",
+      "since": "2026-12-27T07:25:49Z"
+    },
+    {
+      "key": "F3w combat:cover",
       "before": 0,
       "after": 3,
-      "cause": "the women's new recorded throw on high heels: every woman past the line (Female_Adult_11, 13, 15; in the throws newly read also rel_FA06k and Medical_Female_02) is one of the fifteen whose base wears heels, so the heel stands higher over its ball at the same turn of the foot (p98 7.2 to 7.4 cm against 7.1); nobody in flat shoes is past it",
-      "fix": "batch 4's flat work shoes (wip/flat-shoes, part S): due within two verdicts of 2026-12-26T09:22:02Z, which is batch 4's",
-      "since": "2026-12-26T09:22:02Z"
+      "cause": "J, a landed foot stands a quarter of a second before it steps again: two women's first foot down into cover lands narrower than the least stance and stays so that long (Female_Adult_12 cover:melee and cover:unarmed, Female_Adult_17 cover:melee in the batch's preview)",
+      "fix": "a foot that has landed narrower than the least stance may step on at once: the first item after the measure batch (docs/qa/batch5_rules.md line 4)",
+      "since": "2026-12-27T07:25:49Z"
+    },
+    {
+      "key": "F4 combat:after_throw",
+      "before": 120,
+      "after": 156,
+      "cause": "not foretold (docs/qa/batch4_rules.md said no third key would come out worse): the guard the men's recorded one-two brings stands differently from the made one, so the two steps back into it after a bare-handed throw are longer (a foot at 2.5 m/s at its fastest where it was 0.3, the same times) and one more frame of a step's edge is counted as a standing foot's slide; these men passed on main at 2 frames in 100 or just under. The mend for a foot after a throw (N), read in this batch's preview, had held them and was taken out before the verdict",
+      "fix": "N with the measure batch, next (docs/qa/batch5_rules.md line 3): with N this batch's own people had 39 of these cells by today's limits, main has 120",
+      "since": "2026-12-27T07:25:49Z"
+    },
+    {
+      "key": "F4 combat:cover_up",
+      "before": 91,
+      "after": 141,
+      "cause": "the men's recorded one-two (this batch), whose feet step as people's do where the made one's stood: in the first frames after a foot lands and the last before it lifts the shoe still rolls at more than 10 cm/s, and today's reading counts those as a standing foot's slide (54 men's cells in cover_up:unarmed, 18 women's before and after)",
+      "fix": "the measure batch, next (docs/qa/motion_calibration.md 15, Mariani et al. 2013: a step's own edges are no slide; docs/qa/batch5_rules.md line 4)",
+      "since": "2026-12-27T07:25:49Z"
     }
   ],
   "failing_tests": [
