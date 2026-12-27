@@ -81,6 +81,8 @@ namespace SecondFace.EditorTools
                 var (dp, dn) = BodySlim.ReadFor(assetPath, slimBody.sharedMesh.vertexCount);
                 if (dp == null) Debug.LogWarning($"RocketboxImportPostprocessor: {slim} is not for {assetPath}'s body ({slimBody.sharedMesh.vertexCount} vertices)");
                 else BodySlim.Apply(slimBody.sharedMesh, dp, dn);
+                var off = BodySlim.Off(assetPath);
+                if (off.Length > 0 && BodySlim.LeaveOut(slimBody, off) != off.Length) Debug.LogError($"RocketboxImportPostprocessor: {assetPath} has not all the parts its slim leaves out ({string.Join(", ", off)})");
             }
             // each vertex's height on the body, along the mesh's tallest axis (the 3ds Max export stands the bind pose on
             // its own axes), 0 at the lowest vertex of all the person's meshes, 1 at the highest
