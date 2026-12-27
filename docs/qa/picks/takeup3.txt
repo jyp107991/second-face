@@ -30,3 +30,8 @@ READ ONCE, WHOLE, 19:54Z 2026-12-27 (runs 52159807175, 52160006401, 52160223077,
  5. FAILS: C1 closes none and opens 21, 18 of them with the club while it is taken up.
  6. holds: nothing else opens.
 B05 IS OUT IN THIS FORM, and is not registered again as it is. No limit is changed for it. Weapons that go through the chest and hands that snap at 6 m/s after a throw stay as they are (V114) until another form holds.
+
+WHY THE LONG GUN OPENED TWO CELLS ON MEDICAL_FEMALE_01 (looked up 20:06Z 2026-12-27, for the next form; the result above stands).
+The take-up is done 0.25 s before the recorded throw is: from 29.65 to 29.90 s the gun lies in both hands at the ready's place in the frame of her SHOULDERS, and the throw still has those turned; the grip stands 8 cm further to her right than in the ready (0.12 m against 0.04) and the elbow 7 cm further out,
+and the gun and the arm lie 0.6 to 0.8 cm in the vest. As the ready comes in (29.90 on) the shoulders come round, and by 30.00 s nothing touches. On the others the same moment leaves the gun clear.
+For a fourth form: the long gun alone (the club's take-up is out until its elbow glides, docs/qa/picks/club7.txt); it comes to a place a little ahead of the ready's and goes into the ready's own as the ready comes in, not before.
