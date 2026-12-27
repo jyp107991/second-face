@@ -77,7 +77,8 @@ namespace SecondFace.Tests
                     Graphics.Blit(pages[i], small);
                     if (Copy(small, faces, i % 8 * Face, (4 - i / 8) * Face) < 0.15f) empty.Add($"{s}/{i}: nobody on the page");
                     Figure(made[i], tall);
-                    if (Copy(tall, figures, i % 10 * FigureW, (3 - i / 10) * FigureH) < 0.08f) empty.Add($"{s}/{i}: nobody in the figure's picture");
+                    if (Copy(tall, figures, i % 10 * FigureW, (3 - i / 10) * FigureH) < 0.03f)   // (somebody in browns stands out of the backdrop by a face, two hands and little else: 7 in 100)
+                        empty.Add($"{s}/{i}: nobody in the figure's picture");
                 }
                 RenderTexture.ReleaseTemporary(small); tall.Release(); Object.Destroy(tall);
                 faces.Apply(); figures.Apply();
