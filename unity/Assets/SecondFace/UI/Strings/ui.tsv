@@ -843,6 +843,17 @@ surgery.remove	Take out · {0} T
 surgery.theirs	theirs
 surgery.yours	yours
 surgery.replaces	replaces {0}
+gives.ap	Action points {0}
+gives.initiative	Initiative {0}
+gives.carry	Can carry {0} kg
+gives.maxHp	Health {0}
+gives.dt	Damage stopped {0} a hit
+gives.dr	Damage stopped {0}%
+gives.radResist	Radiation resisted {0}%
+gives.poisonResist	Poison resisted {0}%
+gives.sightRange	Clear sight {0} m
+gives.hit_ranged	Hit chance at range {0}%
+gives.dmg_melee	Melee damage {0}
 surgery.needs	needs {0} every {1} d
 surgery.drift_settles	Your Drift would settle at {0}, not {1}.
 surgery.terms	{0} h on the table · risk {1}% · fee {2} T

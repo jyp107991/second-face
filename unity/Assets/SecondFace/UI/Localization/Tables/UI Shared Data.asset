@@ -4675,6 +4675,50 @@ MonoBehaviour:
     m_Key: stat.yes
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358676
+    m_Key: gives.ap
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358677
+    m_Key: gives.initiative
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358678
+    m_Key: gives.carry
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358679
+    m_Key: gives.maxHp
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358680
+    m_Key: gives.dt
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358681
+    m_Key: gives.dr
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358682
+    m_Key: gives.radResist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358683
+    m_Key: gives.poisonResist
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358684
+    m_Key: gives.sightRange
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358685
+    m_Key: gives.hit_ranged
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358686
+    m_Key: gives.dmg_melee
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

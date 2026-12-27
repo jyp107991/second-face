@@ -1,4 +1,7 @@
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using NUnit.Framework;
 using SecondFace.Core.Content;
 using SecondFace.Core.Inventory;
@@ -17,6 +20,17 @@ namespace SecondFace.Tests
     public class SurgeryTests
     {
         private const string Surgeon = "npc_sh_08";
+
+        private static string Root([CallerFilePath] string here = "") => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(here)!, "..", ".."));
+        private static Dictionary<string, string> _rows;
+
+        /// <summary>The interface's words as the player reads them, from the table itself; a key without words fails.</summary>
+        private static string Said(string key, params object[] args)
+        {
+            _rows ??= File.ReadAllLines(Path.Combine(Root(), "UI", "Strings", "ui.tsv")).Where(l => l.IndexOf('\t') > 0).ToDictionary(l => l.Substring(0, l.IndexOf('\t')), l => l.Substring(l.IndexOf('\t') + 1));
+            Assert.That(_rows.ContainsKey(key), Is.True, "no words for " + key);
+            return string.Format(_rows[key], args);
+        }
 
         [SetUp] public void Load() => ContentFixture.Db();
 
@@ -181,10 +195,11 @@ namespace SecondFace.Tests
         [Test]
         public void WhatAPieceGivesIsReadFromItsModsAndWhatItsAbilitiesDoFromTheRules()
         {
-            var gives = Surgery.Gives(Registry.Chrome["ch_eye_scope"]);
-            Assert.That(gives, Does.Contain(("hit ranged", "+8")));
-            Assert.That(gives, Does.Contain(("sightRange", "+4")));
-            Assert.That(gives.All(g => g.Amount != null), Is.True, "(an ability is not named by its id alone)");
+            var gives = Surgery.Gives(Registry.Chrome["ch_eye_scope"], Said);
+            Assert.That(gives, Does.Contain("Hit chance at range +8%"));
+            Assert.That(gives, Does.Contain("Clear sight +4 m"));
+            foreach (var c in Registry.Chrome.Values)
+                Assert.That(Surgery.Gives(c, Said).Count, Is.EqualTo((c.Mods ?? new List<Modifier>()).Count(m => m.Add != null || m.Mul != null)), c.Id + ": a line for each, in the game's words");
             string Words(string key, params object[] args) => key + (args.Length > 0 ? "(" + string.Join(",", args) + ")" : "");
             foreach (var c in Registry.Chrome.Values.Where(c => c.Abilities != null))
             {
