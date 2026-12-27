@@ -47,6 +47,14 @@ namespace SecondFace.Game.People
         public bool? Company;
         /// <summary>The gestures made to somebody.</summary>
         public static readonly string[] Social = { "talk", "talk_b", "argue", "wave" };
+        /// <summary>The gestures a body makes for itself, seen now and then and not one after the other, and how long a person goes without one
+        /// after it (s). Played like the rest, a woman who stood alone had nothing else to do, and she stretched or yawned for half of all the time
+        /// she stood there (three takes of 6 to 8 s, one begun every 13.5; found on the story's pictures, 2026-12-27).</summary>
+        public static readonly string[] Rare = { "stretch", "stretch_m", "yawn", "yawn_b" };
+        public const float RareFrom = 90f, RareTo = 240f;
+        /// <summary>The only gestures they may begin just now (none at all: empty), over every pool; null: their own. Whoever speaks with the player only
+        /// talks, and whoever stands by at it keeps still (<see cref="SecondFace.Game.Play.Together"/>).</summary>
+        public string[] Only;
         /// <summary>Something to drink in their hand: without it, and with <see cref="Company"/> known, nobody lifts an empty hand to
         /// their mouth.</summary>
         public bool Cup;
@@ -55,7 +63,7 @@ namespace SecondFace.Game.People
         private static readonly int SpeedId = Animator.StringToHash("Speed");
         private Animator _animator;
         private int _layer = -1;
-        private float _next;
+        private float _next, _rareAt;
         private uint _seed;
 
         /// <summary>The last gesture started (tests read it).</summary>
@@ -70,6 +78,7 @@ namespace SecondFace.Game.People
             _animator.SetFloat(IdleId, _seed % (uint)IdlesOf(_animator));
             _animator.Play(0, 0, Random01());
             _next = Time.time + Mathf.Lerp(MinGap * 0.3f, MaxGap, Random01());
+            _rareAt = Time.time + (Hash(name + "r") >> 8) / 16777216f * RareTo;
         }
 
         private void Update()
@@ -83,14 +92,16 @@ namespace SecondFace.Game.People
             if (Time.time < _next) return;
             _next = Time.time + Mathf.Lerp(MinGap, MaxGap, Random01());
             if (_animator.GetFloat(SpeedId) > 0.1f) return;
-            var pool = Pool != null && Pool.Length > 0 ? Pool : Talker && Random01() < 0.7f ? Talk : Idle;
+            var pool = Only ?? (Pool != null && Pool.Length > 0 ? Pool : Talker && Random01() < 0.7f ? Talk : Idle);
             // (with someone: most of what they do is talk, whatever they stand there for)
-            if (Company == true && Random01() < 0.7f) pool = Talk;
+            if (Only == null && Company == true && Random01() < 0.7f) pool = Talk;
             pool = System.Array.FindAll(pool, May);
             // (an activity's gestures all a woman's captures, a man's patrol: his own mix instead)
-            if (pool.Length == 0) pool = System.Array.FindAll(Idle, May);
+            if (pool.Length == 0 && Only == null) pool = System.Array.FindAll(Idle, May);
             if (pool.Length == 0) return;
-            Gesture(pool[(int)(Random01() * pool.Length) % pool.Length]);
+            var one = pool[(int)(Random01() * pool.Length) % pool.Length];
+            Gesture(one);
+            if (Company != null && System.Array.IndexOf(Rare, one) >= 0) _rareAt = Time.time + Mathf.Lerp(RareFrom, RareTo, Random01());
         }
 
         /// <summary>Whether this body plays a gesture of its own accord, as it stands: its sex's captures; made to somebody, only with
@@ -99,6 +110,7 @@ namespace SecondFace.Game.People
         {
             if (!Can(_animator, g)) return false;
             if (Company is not { } with) return true;
+            if (System.Array.IndexOf(Rare, g) >= 0 && Time.time < _rareAt) return false;
             if (g == "drink") return Cup;
             return System.Array.IndexOf(Social, g) < 0 || (with && g != "wave");
         }

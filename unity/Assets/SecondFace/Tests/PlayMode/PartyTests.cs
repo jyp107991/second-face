@@ -248,6 +248,10 @@ namespace SecondFace.Tests
             while (Time.realtimeSinceStartup - t0 < 30f && !(walk.Conversation != null && walk.Conversation.IsOpen)) yield return null;
             Assert.That(walk.Conversation != null && walk.Conversation.IsOpen, Is.True, "the talk is open");
             Assert.That(walk.SpokenTo, Is.EqualTo(other.transform));
+            // (who speaks only talks, and the companion keeps still: no stretch over the two of them)
+            yield return null; yield return null;
+            Assert.That(follower.Ambient.Only, Is.Not.Null.And.Empty, "the companion begins no gesture"); Assert.That(other.Ambient.Only, Is.EqualTo(SecondFace.Game.People.Ambient.Talk));
+            Assert.That(other.Ambient.Company, Is.True, "who speaks has somebody to speak to");
             bool In() => PartyFollowers.InTheWay(follower.transform.position, walk.Walker.transform.position, other.transform.position);
             var game = Time.time;
             while (Time.time - game < 12f && (In() || follower.Agent.hasPath)) yield return null;
@@ -258,6 +262,7 @@ namespace SecondFace.Tests
             walk.Conversation.Close();
             yield return Wait(1f);
             Assert.That(walk.SpokenTo, Is.Null);
+            Assert.That(follower.Ambient.Only, Is.Null, "and both are their own again"); Assert.That(other.Ambient.Only, Is.Null);
         }
 
         [UnityTest, Timeout(1800000)]

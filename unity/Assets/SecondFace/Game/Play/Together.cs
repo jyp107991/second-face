@@ -25,6 +25,8 @@ namespace SecondFace.Game.Play
         private readonly List<Townsperson> _about = new();
         private readonly List<(float D, int A, int B)> _near = new();
         private static readonly int SpeedId = Animator.StringToHash("Speed");
+        private readonly List<Ambient> _told = new();
+        private Transform _other;
         private float _at;
 
         /// <summary>Whom they stand with (null: alone).</summary>
@@ -32,8 +34,10 @@ namespace SecondFace.Game.Play
 
         private void Update()
         {
-            if (Time.time < _at || Walkabout == null || Walkabout.People == null) return;
-            _at = Time.time + Tick;
+            if (Walkabout == null || Walkabout.People == null) return;
+            var other = Walkabout.SpokenTo;
+            if (Time.time < _at && other == _other) return;   // (a talk with the player begun or ended: at once)
+            _at = Time.time + Tick; _other = other;
             Look();
         }
 
@@ -75,7 +79,23 @@ namespace SecondFace.Game.Play
                 if (Vector3.Angle(p.transform.forward, to) > Turns) StartCoroutine(Walkabout.Face(p.transform, q.transform.position));
             }
             foreach (var p in was.Keys) if (p != null && !_about.Contains(p)) { if (p.Ambient != null) p.Ambient.Company = false; Eyes(p, null); }
+            Attend(Walkabout.SpokenTo);
         }
+
+        private static readonly string[] Nothing = { };
+
+        /// <summary>At a talk with the player: whoever speaks makes a talker's gestures and no others, and the player's company keeps still (to 2026-12-27
+        /// a companion stretched with both arms up over the two of them, and whoever spoke yawned between two sentences).</summary>
+        private void Attend(Transform other)
+        {
+            foreach (var a in _told) if (a != null) a.Only = null;
+            _told.Clear();
+            if (other == null) return;
+            if (other.TryGetComponent<Townsperson>(out var who) && who.Ambient != null) { who.Ambient.Company = true; Tell(who.Ambient, Ambient.Talk); }
+            if (Walkabout.Party != null) foreach (var p in Walkabout.Party.Following) if (p != null && p != who && p.Ambient != null) Tell(p.Ambient, Nothing);
+        }
+
+        private void Tell(Ambient a, string[] only) { a.Only = only; _told.Add(a); }
 
         /// <summary>One who may stand with another now: here, near enough to be seen in full, standing, and nobody's (a talk with the
         /// player, a fight). The rest are alone.</summary>
@@ -108,7 +128,7 @@ namespace SecondFace.Game.Play
         private void OnDisable()
         {
             foreach (var p in new List<Townsperson>(_with.Keys)) if (p != null) { if (p.Ambient != null) p.Ambient.Company = null; Eyes(p, null); }
-            _with.Clear(); _looks.Clear();
+            _with.Clear(); _looks.Clear(); Attend(null);
         }
     }
 }
