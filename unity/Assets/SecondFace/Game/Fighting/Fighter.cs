@@ -416,6 +416,7 @@ namespace SecondFace.Game.Fighting
         /// <summary>Takes up what <paramref name="held"/> says: the model in the hand (<paramref name="inHand"/>) or on the body.</summary>
         public void Equip(CombatMotion.Held held, bool inHand)
         {
+            KeepOnBack(false);
             if (_weapon != null) Destroy(_weapon);
             _weapon = null; _w = null; InHand = false;
             Held = held;
@@ -463,10 +464,31 @@ namespace SecondFace.Game.Fighting
         public void Sheathe()
         {
             if (_weapon == null) return;
+            KeepOnBack(false);
             InHand = false;
             if (!_holsters.TryGetValue(Held.Arms, out var h) || h.Bone == null) { _weapon.SetActive(false); return; }
             _weapon.SetActive(true);
             Attach(_weapon.transform, h.Bone, h.Pos, h.Rot);
+        }
+
+        /// <summary>TEMP take-up pick 3 (docs/qa/picks/takeup3.txt): B, a long gun taken up after a throw stays on the back until the hand is up.</summary>
+        public static bool PickOnBack;
+        private const float OnBackFor = 0.5f;   // s, from the draw
+        private Transform _backAt;
+        /// <summary>The weapon belongs to the hand already and is still drawn on the back.</summary>
+        public bool OnBack { get; private set; }
+        private void KeepOnBack(bool on)
+        {
+            if (on == OnBack || _weapon == null) return;
+            if (on)
+            {
+                if (!_holsters.TryGetValue(Held.Arms, out var h) || h.Bone == null) return;
+                if (_backAt == null) _backAt = new GameObject("on the back").transform;
+                Attach(_backAt, h.Bone, h.Pos, h.Rot);
+            }
+            Transform from = on ? _weapon.transform : _backAt, to = on ? _backAt : _weapon.transform;
+            while (from.childCount > 0) from.GetChild(0).SetParent(to, false);
+            OnBack = on;
         }
 
         private static void Attach(Transform t, Transform bone, Vector3 localPos, Quaternion localRot)
@@ -482,6 +504,7 @@ namespace SecondFace.Game.Fighting
         public void Drop()
         {
             if (_weapon == null) return;
+            KeepOnBack(false);
             var go = _weapon;
             _weapon = null; InHand = false;
             go.transform.SetParent(null, true);
@@ -2832,6 +2855,7 @@ namespace SecondFace.Game.Fighting
             // for its last second; the hold began when it was over and brought both hands half a metre in 0.15 s, at 6 metres a second: docs/qa/picks/takeup2.txt)
             var takes = PickTakeUp && holds && full != null && full.Gate == "throw";
             _taking = takes ? _taking + dt * Rate : 0f;
+            KeepOnBack(PickOnBack && takes && Held.Arms == Arms.Rifle && _taking < OnBackFor);
             if (takes) { _holdW = Taken(TakeUpAfter); _offW = Taken(TakeUpAfter + OffHandAfter); }
             _pistolW = Mathf.MoveTowards(_pistolW, weapon && _haveAim ? Want(HandsIk.PistolAim) : 0f, step);
             _arcW = Mathf.MoveTowards(_arcW, weapon && Current == "melee_slash" ? Smooth(_fullW) : 0f, step);

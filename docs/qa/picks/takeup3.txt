@@ -1,0 +1,17 @@
+TAKE-UP PICK 3: THE GUN STAYS ON THE BACK UNTIL THE HAND IS UP (V114). Written 19:23Z 2026-12-27, before any run of it, after pick 2 was read.
+
+What is wrong and why: takeup2.txt. Its way up in front (O) keeps the club clear of everybody, and the long gun too from half a second after the draw on; but at the draw the gun is put into the hand while that hangs at the thigh, its butt up to 7.1 cm in the hip, on 57 of 79 people, whatever the amount.
+ B05  O at 5 cm (the least amount played), and the long gun stays drawn where it was carried, on the back, for the first half second after the draw: the hand sets off empty and has the gun as it comes in front of the chest. The two-handed club is taken up as in O05.
+Known beforehand, from pick 2's own frames: with O05 nobody's gun lies deeper than it may from 0.5 s after the draw on (0 of 158; from 0.4 s 11). That is where the half second is from; rule 1 is then expected to hold, and the trial is about the rest.
+Arms: EM  today's take-up.   B05. One launch, all 79, a throw and what follows it with the long gun and the two-handed club (TakeThree1 to 4), by batch 5's limits; pictures of the four people of picks 1 and 2 (TakeThreeSeen).
+
+RULES, B05 against EM:
+ 1. From the moment the weapon is drawn in the hand to half a second into the ready nobody's lies deeper in the body or its clothes than 1 cm, or than the ready they come to holds it itself if that is deeper.
+The reader does not print the others before the pictures are judged and written down:
+ 2. The pictures: the weapon comes up as a person takes it up; it does not go through the body, a thigh or the face; no elbow flips; the off hand meets it and does not chase it; the gun leaves the back once and does not flicker.
+ 3. From the draw to half a second into the ready neither hand goes faster than 3 metres a second against the body on anybody, over a thirtieth of a second.
+ 4. In the ready's first frame the off hand is within 2 cm of its grip on everybody.
+ 5. C1 closes at least as many cells as it opens, and none opens on more than 2 people in a state.
+ 6. All other measures: at most 3 cells open in all.
+All hold: B05 goes into the next batch. One fails: it is out in this form. Read once.
+Reader: docs/qa/picks/read_takeup3.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 6).

@@ -947,7 +947,7 @@ namespace SecondFace.Tests
         // ---------------------------------------------------------------- TEMP take-up pick 2 (docs/qa/picks/takeup2.txt; never to land)
         // the throws with a long gun and with a two-handed club, everybody, over lower pick 5 and the hands' calming: EM as it is; O05, O10 and O15 with the weapon taken up in the throw's last second, its way 5, 10 or 15 cm out in front of the body
         private static bool TakeAlone;
-        private static void TakeArm(string arm) { LowerArm(arm == "A" ? "A" : "EM"); Fighter.PickTakeUp = arm[0] == 'O'; Fighter.PickTakeOut = arm == "O05" ? 0.05f : arm == "O10" ? 0.10f : arm == "O15" ? 0.15f : 0f; }
+        private static void TakeArm(string arm) { LowerArm(arm == "A" ? "A" : "EM"); Fighter.PickOnBack = arm[0] == 'B'; Fighter.PickTakeUp = arm[0] is 'O' or 'B'; Fighter.PickTakeOut = arm is "O05" or "B05" ? 0.05f : arm == "O10" ? 0.10f : arm == "O15" ? 0.15f : 0f; }
         /// <summary>Points all over a weapon's surface, 1.5 cm apart, in its own space (its meshes are not readable at run time: the editor's reading).</summary>
         private static Vector3[] SurfaceOf(Transform weapon)
         {
@@ -985,9 +985,9 @@ namespace SecondFace.Tests
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((part - 1) * 20).Take(20).ToArray();
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
-            const string pick = "takeup2"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
-            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,at,in_hand,off_error,rh_x,rh_y,rh_z,lh_x,lh_y,lh_z,re_x,re_y,re_z,le_x,le_y,le_z,deep_cm,deep_at" };
-            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "EM", "O05", "O10", "O15" })
+            const string pick = "takeup3"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,at,in_hand,off_error,rh_x,rh_y,rh_z,lh_x,lh_y,lh_z,re_x,re_y,re_z,le_x,le_y,le_z,deep_cm,deep_at,on_back" };
+            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "EM", "B05" })
             {
                 var some = ids.Skip(ten).Take(10).ToArray();
                 var measured = new int[1]; var failed = new List<string>(); TakeArm(arm); FightAlone = TakeAlone = true;
@@ -1009,7 +1009,7 @@ namespace SecondFace.Tests
                         line.Append(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), state, now, now.Length > 0 ? F(v.Fighter.Progress(now)) : "", v.Fighter.InHand ? "1" : "0", F(v.Fighter.OffError)));
                         foreach (var x in b.B) { var p = turn * (x.position - b.Root.position); line.Append(',').Append(F(p.x)).Append(',').Append(F(p.y)).Append(',').Append(F(p.z)); }
                         // (how deep the weapon itself lies in the body as it is drawn, with its clothes: points all over its surface, 1.5 cm apart)
-                        var deep = 0f; var at = -1; var held = v.Fighter.InHand ? v.Fighter.Weapon : null;
+                        var deep = 0f; var at = -1; var held = v.Fighter.InHand && !v.Fighter.OnBack ? v.Fighter.Weapon : null;
                         if (held != null && b.Skin != null)
                         {
                             if (!shapes.TryGetValue(held, out var pts)) shapes[held] = pts = SurfaceOf(held);
@@ -1017,7 +1017,7 @@ namespace SecondFace.Tests
                             deep = b.Skin.DeepestOf(world, n, out at); line.Append(',').Append(F(deep * 100f)).Append(',').Append(at < 0 ? "" : F(pts[at].x) + " " + F(pts[at].y) + " " + F(pts[at].z));
                         }
                         else line.Append(",-1,");
-                        lines.Add(line.ToString());
+                        lines.Add(line.Append(v.Fighter.OnBack ? ",1" : ",0").ToString());
                     }
                 };
                 var inner = Fixed(on.Gate(some, $"motion_gate_{pick}_{part}{(char)('a' + ten / 10)}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
@@ -1031,12 +1031,12 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator TakeTwo1() => TakeTwo(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator TakeTwo2() => TakeTwo(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator TakeTwo3() => TakeTwo(this, 3);
-        [UnityTest, Timeout(18000000)] public IEnumerator TakeTwo4() => TakeTwo(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeThree1() => TakeTwo(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeThree2() => TakeTwo(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeThree3() => TakeTwo(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeThree4() => TakeTwo(this, 4);
         [UnityTest, Timeout(3600000)]
-        public IEnumerator TakeTwoSeen() => Fixed(Seen("takeup2", new[] { "EM", "O05", "O10", "O15" }.Select(m => (m, (System.Action)(() => TakeArm(m)))).ToArray(),
+        public IEnumerator TakeThreeSeen() => Fixed(Seen("takeup3", new[] { "EM", "B05" }.Select(m => (m, (System.Action)(() => TakeArm(m)))).ToArray(),
             new[] { ("Business_Female_01", "w_carbine556", "gun"), ("Male_Adult_08", "w_carbine556", "gun"), ("Female_Adult_12", "w_sledge", "club"), ("Business_Male_07", "w_sledge", "club") }.Select(w =>
                 (w.Item3, w.Item1, w.Item2, 6f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => Thrown(v)))).ToArray()));
 
