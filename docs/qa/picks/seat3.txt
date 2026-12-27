@@ -18,3 +18,10 @@ RULES, H against A, on the chair and the stool:
 What differs from seat pick 2's, said openly: its rule 2 let a wrist go no further than 2 cm more than the arm was deep, which forbids the very thing H does; it is replaced by 2 (that they come to lie) and 3 (that they come straight down).
 All five: on the chair and the stool Walker.Planting leaves the clearance on and SeatHands goes onto the player's figure, in the next batch that takes hashed files. One fails: out in this form. No limit is changed. Read once.
 Test: SeatPickTests.EverybodySits (seat.csv, seat_frames.csv, pictures). Reader: read_seat3.py <folder with seat.csv>.
+
+THE PICTURES (rule 5), judged 20:14Z 2026-12-27, before the table was opened (run 52162052703; 24 seats of 15 people from the front and the side, A beside H, one by one): FAILS.
+ On the chair, and on the stool on eight of the fifteen, the hands lie on the thighs or the knee, none in the lap, no wrist broken, no elbow out.
+ On the stool the hands of Business_Female_03, Female_Adult_02, Female_Adult_15, Medical_Female_03, Sports_Female_02, rel_FA06k and rel_FA10k hover over the lap as they do today, 5 to 15 cm from anything they could lie on.
+H IS OUT IN THIS FORM.
+ What the pictures show besides, and no trial of the hands had seen: those seven do not sit as the others do. The others' thighs lie level on the stool and the hands reach them; the seven's slope down by some 40 degrees, the knees far under the hips, as if half standing. It is the legs that are wrong there and not the hands, and no rule for a hand may mend it.
+ On the chair Female_Adult_02 and Medical_Female_03 have the crossed leg up to the chest where the other six have it on the knee. To be looked for in how the seat is laid on these bodies (the feet's rule, the hips' height), before anything else is tried for the hands (V127).
