@@ -3,7 +3,7 @@ GET-UP PICK 7: THE STANCE'S WIDTH ONLY FOR A LEG THAT STANDS. Written 09:21Z 202
 Record 7 (getup7.txt) found the knee's jump at its source: the rule that sets how far apart the feet stand turns a leg that still lies along the body, by one of two turns as near as each other, and changes its mind between two frames.
 S   The rule's weight on a leg is nothing while the leg lies within 15 degrees of level and whole from 25 (StanceWidth.Stands: the line from the ankle to the hip joint). Nothing else is touched.
     Which recordings it can touch, counted before the angles were chosen (all 155 that carry the rule): outside the six that get up, the least upright leg where the rule has weight stands
-    25.5 degrees over level (the men's way out of cover; the women's 27.3; every other recording over 40). So nothing but getting up changes.
+    25.4 degrees over level (the men's way out of cover; the women's 27.5; every other recording over 40). So nothing but getting up changes.
 
 THE TRIAL: record 7's twenty people and falls (GetUpStands1 and 2), A as it is and AS with S, 160 falls an arm, the legs written down through the whole getting up; and the whole gate on the verdict's first ten, A and AS in one launch (StandsGate).
 RULES:
