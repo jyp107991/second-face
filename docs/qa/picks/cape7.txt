@@ -16,3 +16,6 @@ RULES (G against A):
  4. The pictures, judged before any count: the arms hang, no cape is held off the shoulder like a wing, nothing tears.
 All four: G goes into the batch after batch 6 (if WM is out of batch 6 it is measured again over what is there). One fails: it is out, and no other number of it is tried. Read once.
 Reader: docs/qa/picks/read_cape7.py <folder with the two parts>.
+
+RULE 4, THE PICTURES: JUDGED 17:10Z 2026-12-27, before CapeEase1 or CapeEase2 was opened (run 52136957849, CapeSeen: the eight who wear a cape, four sides, A beside G). HOLDS.
+ Every arm hangs as it did; on Construction_Male_05 and Female_Adult_02, cut out large, the sleeve lies a few millimetres further from the trunk and nothing else can be told apart. No cape stands off a shoulder, none tears.
