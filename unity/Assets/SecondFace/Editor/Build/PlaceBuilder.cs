@@ -716,7 +716,8 @@ namespace SecondFace.EditorTools
             var mesh = FieldMesh(RegionKit.Cliffs(plan, rock, Stable(plan.Id), "rock", Mathf.Clamp(masses.Max(m => m.Height) / 4.4f, 0.5f, 1.4f)), true);
             if (mesh == null) return;
             parent.gameObject.AddComponent<MeshFilter>().sharedMesh = Store(path, mesh, stored);
-            parent.gameObject.AddComponent<MeshRenderer>().sharedMaterial = MaterialLibrary.Get("rock");
+            // (V106: on the library's plain surface the frontier's cliffs never opened round who walks behind them, as the regions' do)
+            parent.gameObject.AddComponent<MeshRenderer>().sharedMaterial = Weathered("rock");
             // where rock meets open ground: a boulder leaning on it, sunk in its foot
             var put = new List<Vector2>(); var n = 0;
             for (var k = 0; k < rock.Length; k++)

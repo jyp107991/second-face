@@ -213,6 +213,7 @@ namespace SecondFace.Tests
                     foreach (var u in unreached) wrong.Add($"{mapId}: {u}");
                     foreach (var u in Unanswered(markers, mapId)) wrong.Add($"{mapId}: {u}");
                     foreach (var u in Unshaded(markers[0].transform.parent.parent)) wrong.Add($"{mapId}: {u}");
+                    foreach (var u in Closed(markers[0].transform.parent.parent, mapId)) wrong.Add($"{mapId}: {u}");
                     // nobody is set down, stands or leaves inside what stops a shot (Core PlaceCover, as it stands here)
                     Physics.SyncTransforms();
                     foreach (var m in markers.Where(m => m.Kind is "npc" or "spot" or "spawn" or "exit"))
@@ -390,6 +391,23 @@ namespace SecondFace.Tests
                 var fast = b.Roof.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name == "roof" || r.name.StartsWith("ceiling_")).ToList(); var own = b.Roof.Find("sun");
                 if (fast.Any(r => r.shadowCastingMode == ShadowCastingMode.Off) && (own == null || own.GetComponentsInChildren<MeshRenderer>(true).Length == 0)) not.Add($"{b.name}'s roof throws no shadow");
             }
+            return not;
+        }
+
+        /// <summary>Rock stands higher than a person: it is on a surface that opens round who walks behind it (PlaceReveal), or they are lost
+        /// from sight there (V106). What else stands that high and that wide on another surface is said in the log.</summary>
+        private static List<string> Closed(Transform map, string mapId)
+        {
+            var not = new List<string>(); var others = new Dictionary<string, int>();
+            foreach (var r in map.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r.shadowCastingMode == ShadowCastingMode.ShadowsOnly || r.sharedMaterial == null || r.bounds.size.y < 2.5f || Mathf.Max(r.bounds.size.x, r.bounds.size.z) < 2.5f) continue;
+                var shader = r.sharedMaterial.shader.name;
+                if (shader is "SecondFace/Weathered" or "SecondFace/City" or "SecondFace/Dress") continue;
+                if (r.name == "rock" || r.name.StartsWith("rock_")) not.Add($"{r.name} ({r.bounds.size.y:0.0} m high) is on {shader}, which never opens round the player");
+                else { var key = $"{r.sharedMaterial.name} on {shader}"; others[key] = others.TryGetValue(key, out var n) ? n + 1 : 1; }
+            }
+            if (others.Count > 0) Debug.Log($"PlacesPlayTests: {mapId}: high and wide, and never opens: " + string.Join(", ", others.OrderByDescending(o => o.Value).Select(o => $"{o.Key} x{o.Value}")));
             return not;
         }
 
