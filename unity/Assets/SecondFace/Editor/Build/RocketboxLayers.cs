@@ -38,7 +38,8 @@ namespace SecondFace.EditorTools
         private sealed class Joints
         {
             public float Hips, Waist, Chest, ChestTop, Neck, NeckTop, Knee, Ankle;
-            public Vector3 ShoulderL, ShoulderR, WristL, WristR, HandL, HandR, KneeL, KneeR, AnkleL, AnkleR;
+            public Vector3 ShoulderL, ShoulderR, WristL, WristR, HandL, HandR, KneeL, KneeR, AnkleL, AnkleR, ElbowL, ElbowR;
+            public float NeckZ, HeadZ;   // the neck's axis, at its foot and at the head's joint
         }
 
         private sealed class Def
@@ -53,6 +54,38 @@ namespace SecondFace.EditorTools
             public float Tile = 0.3f;
         }
 
+        // A garment's edge is a shape round the body, not the line where one bone's share of the skin gives way to the next: that line is ragged,
+        // and a gaiter's edge ran up and down round the throat by one to three centimetres, a vest's armhole by up to four and a half (V98;
+        // docs/qa/picks/hems.txt, read on all 79 bodies on 2026-12-27).
+
+        /// <summary>How far a point lies under a slanting line round the neck (m); front, back: its height over the head's joint at the throat
+        /// (7 cm ahead of the joint) and at the nape (6 cm behind it).</summary>
+        private static float Throat(V v, Joints j, float front, float back) =>
+            j.NeckTop + Mathf.LerpUnclamped(front, back, Mathf.Clamp((j.HeadZ + 0.07f - v.P.z) / 0.13f, -0.5f, 1.5f)) - v.P.y;
+
+        /// <summary>Of the neck and throat, not of hair or anything else that hangs from the head.</summary>
+        private static bool OfTheNeck(V v, Joints j) =>
+            v.F != Fam.Head || new Vector2(v.P.x, v.P.z - Mathf.LerpUnclamped(j.NeckZ, j.HeadZ, (v.P.y - j.Neck) / (j.NeckTop - j.Neck))).magnitude < 0.10f;
+
+        /// <summary>How far a point lies inside a garment's opening round the neck (m, by its half width), a scoop with its lowest points at the
+        /// heights front and back.</summary>
+        private static float Scoop(V v, Joints j, float wide, float front, float back)
+        {
+            var top = j.Neck + 0.03f; var low = v.P.z > j.NeckZ ? front : back;
+            var u = Mathf.Clamp((top - v.P.y) / Mathf.Max(top - low, 0.001f), 0f, 2f);
+            return wide * Mathf.Sqrt(Mathf.Max(0f, 1f - u * u)) - Mathf.Abs(v.P.x);
+        }
+
+        /// <summary>How far a point lies inward of a ring round the arm where it leaves the shoulder, 1.2 cm in from the joint (m); the flank under
+        /// the arm is the trunk's.</summary>
+        private static float Armhole(V v, Joints j)
+        {
+            var left = v.P.x < 0f; var s = left ? j.ShoulderL : j.ShoulderR;
+            var ring = ((left ? j.ElbowL : j.ElbowR) - s).normalized * 0.35f + (left ? Vector3.left : Vector3.right);
+            var inward = -Vector3.Dot(v.P - s, ring.normalized) - 0.012f;
+            return v.F == Fam.Torso && v.P.y < s.y - 0.05f ? Mathf.Max(inward, 0.001f) : inward;
+        }
+
         private static readonly Def[] Defs =
         {
             // work trousers, from the hips to the top of the boot
@@ -65,21 +98,21 @@ namespace SecondFace.EditorTools
             // a neck gaiter worn down: the neck and a bib on the upper chest and back, its end 2 cm under the vest's neckline (at 2 cm
             // below the chest's top it ended 1 cm over it, and the shirt was a bright line between them on all 79: V94, 2026-12-27)
             new() { Id = "gaiter", Cloth = RbLayerSet.Fabric.Knit, Colour = RbLayerSet.Dye.Accent, Thick = 0.008f,
-                Keep = (v, j) => (v.F == Fam.Neck && v.P.y <= j.NeckTop - 0.03f)
-                                 || ((v.F is Fam.Torso or Fam.Shoulder) && Mathf.Abs(v.P.x) <= 0.11f && (v.P.z > 0f ? v.P.y >= j.ChestTop - 0.05f : v.P.y >= j.Neck - 0.03f)) },
+                Keep = (v, j) => (v.F is Fam.Neck or Fam.Head or Fam.Torso or Fam.Shoulder) && OfTheNeck(v, j) && Throat(v, j, -0.042f, -0.012f) >= 0f
+                                 && Scoop(v, j, 0.105f, j.ChestTop - 0.05f, j.Neck - 0.045f) > 0f },
             // a work jacket: torso to the waist, sleeves to the wrist, a stand collar; its hem as low as the vest's, over the trousers'
             // top (at 4 cm below the waist it ended above it, and the shirt was a line all round on all 79: V94, 2026-12-27)
             new() { Id = "bomber", Cloth = RbLayerSet.Fabric.Twill, Colour = RbLayerSet.Dye.Shell, Thick = 0.009f, ThinSides = true,
                 ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.009f, Mathf.Min(0.009f, BodySkin.SideThick), BodySkin.SideShare(v.N.x)) : 0.009f,
-                Keep = (v, j) => ((v.F is Fam.Torso or Fam.Shoulder) && v.P.y >= j.Waist - 0.06f) || v.F == Fam.UpperArm
-                                 || (v.F == Fam.Forearm && Vector3.Distance(v.P, v.Side < 0 ? j.WristL : j.WristR) > 0.025f) || (v.F == Fam.Neck && v.P.y <= j.Neck + 0.04f) },
+                Keep = (v, j) => ((v.F is Fam.Torso or Fam.Shoulder or Fam.Neck or Fam.Head) && OfTheNeck(v, j) && v.P.y >= j.Waist - 0.06f && Throat(v, j, -0.052f, -0.022f) >= 0f)
+                                 || v.F == Fam.UpperArm || (v.F == Fam.Forearm && Vector3.Distance(v.P, v.Side < 0 ? j.WristL : j.WristR) > 0.025f) },
             // a harness vest: torso and shoulders, sleeveless, a round neck at the front, to the waist
             // (1 cm off the body, under the belt worn over it: at 1.3 cm the belt's 1.1 lay under it, G2; the belt made thicker
             // stood the hips' skin out under resting hands instead, A4 1 -> 6 on a man, 2026-11-16)
             new() { Id = "vest", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Shell, Thick = 0.010f, ThinSides = true,
                 ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.010f, Mathf.Min(0.010f, BodySkin.SideThick), BodySkin.SideShare(v.N.x)) : 0.010f,
-                Keep = (v, j) => (v.F is Fam.Torso or Fam.Shoulder) && v.P.y >= j.Waist - 0.06f && !(v.P.y > j.ChestTop - 0.03f && Mathf.Abs(v.P.x) < 0.075f && v.P.z > 0f)
-                                 && Vector3.Distance(v.P, v.P.x < 0 ? j.ShoulderL : j.ShoulderR) > 0.05f },
+                Keep = (v, j) => (v.F is Fam.Torso or Fam.Shoulder or Fam.Neck or Fam.UpperArm) && v.P.y >= j.Waist - 0.06f
+                                 && Scoop(v, j, 0.075f, j.ChestTop - 0.03f, j.Neck - 0.012f) <= 0f && Armhole(v, j) >= 0f },
             // its webbing: two shoulder straps front and back and a band at the waist
             new() { Id = "straps", Cloth = RbLayerSet.Fabric.Webbing, Colour = RbLayerSet.Dye.Dark, Thick = 0.017f, Tile = 0.15f, ThinSides = true,
                 ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.017f, Mathf.Min(0.017f, BodySkin.SideThick), BodySkin.SideShare(v.N.x)) : 0.017f,
@@ -197,6 +230,8 @@ namespace SecondFace.EditorTools
                 NeckTop = Local(B(HumanBodyBones.Head).position).y,
                 ShoulderL = Local(B(HumanBodyBones.LeftUpperArm).position), ShoulderR = Local(B(HumanBodyBones.RightUpperArm).position),
                 WristL = Local(B(HumanBodyBones.LeftHand).position), WristR = Local(B(HumanBodyBones.RightHand).position),
+                ElbowL = Local(B(HumanBodyBones.LeftLowerArm).position), ElbowR = Local(B(HumanBodyBones.RightLowerArm).position),
+                NeckZ = Local(B(HumanBodyBones.Neck).position).z, HeadZ = Local(B(HumanBodyBones.Head).position).z,
                 KneeL = Local(B(HumanBodyBones.LeftLowerLeg).position), KneeR = Local(B(HumanBodyBones.RightLowerLeg).position),
                 AnkleL = Local(B(HumanBodyBones.LeftFoot).position), AnkleR = Local(B(HumanBodyBones.RightFoot).position),
             };

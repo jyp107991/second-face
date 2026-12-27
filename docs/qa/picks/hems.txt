@@ -1,0 +1,19 @@
+HEMS (V98): a garment's edge is a shape round the body. Written 2026-12-27, before any build or run of it.
+
+What was wrong. A layer (RocketboxLayers) is cut cleanly along its rule's own line, but three rules ended a garment where the skin's first bone changes (neck to head,
+shoulder to upper arm). That border follows the skinning and is ragged. The vest's neck was a square window 15 cm wide, and the gaiter's bib a square under it.
+
+What is new. Gaiter: up to a slanting line round the neck (4.2 cm under the head's joint at the throat, 1.2 cm at the nape), down to a scoop 21 cm wide.
+Jacket: its collar 1 cm lower along the same slant. Vest: a scooped neck 15 cm wide (the straps begin there), as deep as before at the front, 4 cm at the back;
+its armholes a ring round the arm 1.2 cm in from the shoulder's joint. The cape is not touched. Thicknesses are not touched.
+
+Read offline (all 79 bodies at rest; how far an edge strays from its own plane, 90 of 100 of its points within, cm; median, 9 in 10 people under):
+  gaiter at the throat 1.08, 1.76 -> 0.40, 1.19   jacket's collar 1.11, 1.65 -> 0.42, 1.31   vest's armhole 1.50, 3.37 -> 0.09, 0.29   the vest's area 6407 -> 6292 cm2
+  (the dump holds the hair with the body; the game's builder leaves hair out, so the long-haired read worse here than they are)
+
+Its rules, on a garments' build of its own after batch 4:
+ 1. LayersHideTests passes with its limits as they are.
+ 2. Pictures at the talk's distance and from the game's camera of Female_Adult_01, Female_Adult_15, Business_Male_07, Construction_Male_03, cap_Military_Male_03n, with
+    gaiter and vest, gaiter and jacket, gaiter alone: no torn edge, no square, nothing floating, no shirt between vest and gaiter.
+ 3. The whole gate on two tens against the same tree without it: no more than 3 cells open, none of G1, G2, A4.
+ What misses comes out; no thickness and no limit is changed for it.
