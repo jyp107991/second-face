@@ -50,3 +50,10 @@ CLOTH PICK 4 IS OUT, BY RULE 4 (written 2026-12-27 01:44Z, from the pictures, wi
  (The red at Male_Adult_07's armpit is in batch 3's too. Male_Adult_16's own sleeve shows under the cape's, where the strip is left out: an opening, not a tear.)
  The cause: the cape is thinner at the sides, so it lies nearer the shirt, and the shirt comes through it where the cloth is laid double. That is V94's fault, which wip/under mends by not drawing what a garment covers.
  No other number of this form is tried. The two runs are read when they end, as a record.
+
+THE RECORD (runs 52031425692 and 52031602453, whole: 79 people, 33,692 everyday cells on both sides; read 2026-12-27 02:14Z, after the form was out by rule 4)
+ 1. C1: 185 of 189 close (98 in 100; 80 needed)                                                   would hold
+ 2. 2 open: Construction_Male_03, A4 idle1 2.31 -> 6.25 (6.0 allowed) and C1 slope 0.43 -> 0.50     would hold
+ 3. the furthest an arm hangs further out: 1.74 degrees, Male_Adult_09 (2.5 allowed)               would hold
+ Everyday cells failing 189 -> 6. It is still out: rule 4 is a rule like the others.
+ Cloth pick 5 (cloth5.txt, wip/pick-cloth5) may run: it asked for rules 1 to 3 to hold here.
