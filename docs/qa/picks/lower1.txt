@@ -21,3 +21,7 @@ lowering). One suspect left out at a time:
   EP  E and P together
 Nothing is judged by it. It names the cause: the arms without the suspect lose the jumps or they do not. A form goes on trial only after it, with rules
 written here before that trial is run.
+
+SEEN, 05:26Z 2026-12-27, before the record is read (rifle pick 16's pictures of batch 4 as it is, run 52057628750, a woman and a man, every tenth of a second): the gun does not come down to the ready, it goes past it. Aimed until 3.3 s, it is near the
+ ready's line at 3.4, points steeply at the ground at 3.6 and is back up at the ready at 3.8 (in both, the man's further). So beside the flicker from frame to frame there is a dip and a spring back of a fifth of a second each: the
+ recording lowers the gun until it hangs, and the ready it goes over into carries it at the chest. Whatever form is tried for the flicker is looked at for this too.
