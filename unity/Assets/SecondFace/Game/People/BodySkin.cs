@@ -335,15 +335,21 @@ namespace SecondFace.Game.People
             // (the drawn body's corners stand out by the same rule: the layered surface is the drawn one, out by the clothes)
             if (_set.DN > 0)
             {
-                if (_dOffM == null || _dOffM.Length != _set.DN) _dOffM = new float[_set.DN];
+                // (and beside it, over the same corners, the thickest that is not loose: its edge is read whole at rest, Rim)
+                var dn = _set.DN;
+                if (_dOffM == null || _dOffM.Length != 2 * dn) _dOffM = new float[2 * dn];
                 for (var i = 0; i < _set.DN; i++)
                 {
                     var m = _set.DMask[i] & worn;
-                    var off = 0f;
+                    float off = 0f, rim = 0f;
                     var side = _set.DSide[i] / 255f;
                     for (var k = 0; m != 0; k++, m >>= 1)
-                        if ((m & 1) != 0) off = Mathf.Max(off, _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k]);
-                    _dOffM[i] = off;
+                        if ((m & 1) != 0)
+                        {
+                            var o = _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k];
+                            off = Mathf.Max(off, o); if (_set.Layers[k] != LooseLayer) rim = Mathf.Max(rim, o);
+                        }
+                    _dOffM[i] = off; _dOffM[dn + i] = rim;
                 }
                 _dOffDirty = true;
             }
@@ -363,11 +369,42 @@ namespace SecondFace.Game.People
             PoseMs += _poseCost.Elapsed.TotalMilliseconds; Poses++;
         }
 
+        /// <summary>A turned arm's points are posed from its bones by the skin's own weights, not turned stiffly with the joint: the skin above an elbow follows both bones, and stayed behind by 1.5 mm when the forearm was
+        /// turned, so that the arm that was cleared was not the one that is drawn (docs/qa/picks/cape8.txt). On while an arm hangs at rest.</summary>
+        [System.NonSerialized] public bool Exact;
+        /// <summary>(Tests.) How far (m) the job left the points of an arm's part from where the bones have them now, at most; call after <see cref="Pose"/>.</summary>
+        public float Apart(Part part)
+        {
+            var native = Native(); var most = 0f;
+            for (var i = Begin(part); i < End(part); i++) { var q = native.P[i]; most = Mathf.Max(most, (new Vector3(q.x, q.y, q.z) - P[i]).magnitude); }
+            return most;
+        }
+
         private void PoseCore()
         {
             foreach (var b in _set.UsedBones) _m[b] = _bones[b].localToWorldMatrix;
             var n = _set.W.Length;
-            for (var i = 0; i < n; i++)
+            for (var i = 0; i < n; i++) PoseAt(i);
+            for (var h = 0; h < Buckets; h++) _head[h] = -1;
+            var body = _set.Start[(int)Part.ThighR + 1];
+            if (_spacing == null || _spacing.Length != body) Spacing(body);
+            for (var i = 0; i < body; i++)
+            {
+                var c = CellOf(P[i]);
+                _cell[i] = c;
+                var h = Hash(c.x, c.y, c.z);
+                _next[i] = _head[h];
+                _head[h] = i;
+            }
+            // (after the filing: mirrored before it, the batch read last frame's cells and an empty table, and found no body
+            // point near any arm's, 2026-11-08)
+            Mirror(body);
+            _pose++;
+        }
+
+        /// <summary>One point where its bones have it.</summary>
+        private void PoseAt(int i)
+        {
             {
                 var w = _set.W[i];
                 var w1 = _set.W1 != null ? _set.W1[i] : 1f - w;
@@ -397,21 +434,6 @@ namespace SecondFace.Game.People
                 P[i] = p + nn * _off[i];
                 N[i] = nn;
             }
-            for (var h = 0; h < Buckets; h++) _head[h] = -1;
-            var body = _set.Start[(int)Part.ThighR + 1];
-            if (_spacing == null || _spacing.Length != body) Spacing(body);
-            for (var i = 0; i < body; i++)
-            {
-                var c = CellOf(P[i]);
-                _cell[i] = c;
-                var h = Hash(c.x, c.y, c.z);
-                _next[i] = _head[h];
-                _head[h] = i;
-            }
-            // (after the filing: mirrored before it, the batch read last frame's cells and an empty table, and found no body
-            // point near any arm's, 2026-11-08)
-            Mirror(body);
-            _pose++;
         }
 
         /// <summary>One point's posing, for a report: its bones, their places, its stored offsets and where it is now.</summary>
@@ -425,6 +447,12 @@ namespace SecondFace.Game.People
         /// <summary>Turns a range of points (one arm's, after its bone is turned) about a pivot.</summary>
         public void Turn(int from, int to, Vector3 pivot, Quaternion q)
         {
+            if (Exact)
+            {
+                foreach (var b in _set.UsedBones) _m[b] = _bones[b].localToWorldMatrix;
+                for (var i = Begin(to == End(Part.HandL) ? Part.UpperArmL : Part.UpperArmR); i < to; i++) PoseAt(i);
+                return;
+            }
             for (var i = from; i < to; i++)
             {
                 P[i] = pivot + q * (P[i] - pivot);
@@ -735,6 +763,11 @@ namespace SecondFace.Game.People
         /// <summary>The drawn reading answers for an asked point the vote reads deeper than this outside the body (m), and finds a
         /// triangle within <see cref="DrawnReach"/> of it (m).</summary>
         public const float DrawnBand = 0.025f, DrawnReach = 0.06f;
+        /// <summary>How far (0 to 1) what is worn is read at its full thickness over the whole of the triangle its edge is cut across (loose
+        /// cloth left out): with an arm's rest, none in motion.
+        /// The drawn garment ends in a wall along that cut; between the triangle's corners its thickness ran down to nothing instead, and a
+        /// belt that has no whole triangle of the body under it read 2 mm deep where the forearm lay 5.6 in it (Male_Adult_03, idle).</summary>
+        [System.NonSerialized] public float Rim;
         private bool DrawnOn => _set != null && _set.DN > 0 && _set.DT > 0;
         /// <summary>For reports: drawn readings asked, found within reach, inside, inside by the face and refused by the rays;
         /// the time the drawn body's posing and its readings have taken (ms) and how often it was posed.</summary>
@@ -840,10 +873,10 @@ namespace SecondFace.Game.People
                 _dFl = new NativeArray<byte>(s.DFlank, Allocator.Persistent); _dFlip = new NativeArray<byte>(s.DFlip, Allocator.Persistent);
                 _dTri = new NativeArray<int3>(s.DTri, Allocator.Persistent);
                 _dM = new NativeArray<float4x4>(s.DBind.Length, Allocator.Persistent);
-                _dOff = new NativeArray<float>(s.DN, Allocator.Persistent);
+                _dOff = new NativeArray<float>(2 * s.DN, Allocator.Persistent);
                 _dOffDirty = true;
             }
-            if (_dOffDirty) { if (_dOffM != null && _dOffM.Length == s.DN) _dOff.CopyFrom(_dOffM); else for (var i = 0; i < s.DN; i++) _dOff[i] = 0f; _dOffDirty = false; }
+            if (_dOffDirty) { if (_dOffM != null && _dOffM.Length == 2 * s.DN) _dOff.CopyFrom(_dOffM); else for (var i = 0; i < 2 * s.DN; i++) _dOff[i] = 0f; _dOffDirty = false; }
             foreach (var b in s.DBones) _dM[b] = _bones[b].localToWorldMatrix * s.DBind[b];
             // the bones the GPU blends a vertex by: the renderer's own quality, else the project's (the editor's tier 4, the
             // phone's Vulkan tier 2)
@@ -878,7 +911,7 @@ namespace SecondFace.Game.People
             {
                 V = _dV, Lo = _hLo, Hi = _hHi, Q = _dq, Tri = _dTri, Flip = _dFlip, Left = _hLeft, Right = _hRight, Start = _hStart, Cnt = _hCount,
                 Order = _hOrder, Weld = _dWeld, FanStart = _dFanStart, Fan = _dFan, Off = _dOff, VoteIn = _dqV, Layered = _dqL, Bare = _dqB, Normal = _dqN, Found = _dqF,
-                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0,
+                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim,
             }.Run();
         }
 
@@ -1022,6 +1055,7 @@ namespace SecondFace.Game.People
             [ReadOnly] public NativeArray<byte> Flip;
             [ReadOnly] public NativeArray<int> Left, Right, Start, Cnt, Order, Weld, FanStart, Fan;
             [ReadOnly] public NativeArray<float> Off;
+            public float Rim;
             /// <summary>Each asked point the vote (the skin points) reads inside.</summary>
             [ReadOnly] public NativeArray<byte> VoteIn;
             public NativeArray<float> Layered, Bare;
@@ -1225,6 +1259,7 @@ namespace SecondFace.Game.People
                     }
                     var c3 = Tri[bt];
                     var off = bb.x * Off[c3.x] + bb.y * Off[c3.y] + bb.z * Off[c3.z];
+                    if (Rim > 0f) { var h = Off.Length >> 1; off = math.lerp(off, math.max(off, math.max(Off[h + c3.x], math.max(Off[h + c3.y], Off[h + c3.z]))), Rim); }
                     var s = inside ? dist : -dist;
                     Bare[k] = s; Layered[k] = s + off; Found[k] = flags;
                     Normal[k] = dist > 1e-5f ? (inside ? (bq - p) / dist : (p - bq) / dist) : pn;

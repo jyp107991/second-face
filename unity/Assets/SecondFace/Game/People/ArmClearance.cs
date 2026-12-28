@@ -40,6 +40,8 @@ namespace SecondFace.Game.People
         /// the whole arm 1.9° out for a forearm 0.3 cm into the thigh, and the first turn 3.8-5.8° for the upper arm by the
         /// elbow 1-2 cm into the flank (A1 20.0-24.4, docs/MOTION_ROOT_CAUSE.md §9). Nothing that stands clear is moved.</summary>
         public float RestGive = 0.0025f;
+        /// <summary>Loose cloth (a shoulder cape) gives a resting arm half of its thickness, and at most this much (m): 9.5 mm of 19 let the arm lie in the cape by just that (docs/qa/picks/cape8.txt).</summary>
+        public float LooseMost = 0.004f;
         private float Margin3 => Mathf.Lerp(SkinMargin + MoveMargin, -RestGive, _restW);
         /// <summary>With the skin: a resting hand hangs this far from the side of the hip or thigh (A4), surface to surface.</summary>
         public float SkinGap = 0.004f;   // (1 cm off the clothes stood resting hands 6.0-6.5 cm from the thigh's skin, A4, 2026-11-06; 0.6 cm left the men's hands over their cargo pockets 6.1-7 cm from it, 2026-11-07)
@@ -348,7 +350,9 @@ namespace SecondFace.Game.People
                 {
                     // at rest the hand is placed where a relaxed hand hangs and the arm reaches it (blended in and out)
                     _restW = Mathf.MoveTowards(_restW, resting ? 1f : 0f, Ease(dt / (resting ? RestIn : RestOut2)));
+                    _skin.Rim = _restW;
                     _skin.Pose();
+                    _skin.Exact = _restW > 0.99f;
                     Mark(1);
                     RestArm(_lu, _ll, _lh, -1, BodySkin.Part.UpperArmL, _restW);
                     RestArm(_ru, _rl, _rh, 1, BodySkin.Part.UpperArmR, _restW);
@@ -402,7 +406,9 @@ namespace SecondFace.Game.People
                 // shoulder, a bent arm's forearm barely moves, C1, 2026-11-08)
                 if (ElbowFirst && _restW < 0.99f) { MoveElbowClear(_ll, BodySkin.Part.UpperArmL); MoveElbowClear(_rl, BodySkin.Part.UpperArmR); }
                 Mark(6);
+                _skin.Exact = false;
                 LateTrace();
+                _skin.Rim = 0f;
                 if (!RestReach) { Diag[4] = _restL; Diag[5] = _fwdL; Diag[10] = _restR; Diag[11] = _fwdR; }
                 Diag[6] = _carryL; Diag[7] = _angleL; Diag[8] = _carryR; Diag[9] = _angleR;
                 if (!RestReach) { Diag[12] = _twistL; Diag[13] = _twistR; }
@@ -955,7 +961,7 @@ namespace SecondFace.Game.People
             // Clothes worn against the body give nothing: a vest and a jacket's sleeve gave 0.5 to 1 cm together, which was no fault while the gate
             // read skin on skin; since the owner's answer of 2026-12-21 clothes count as body, and what is drawn is the sleeve standing in the vest
             // (189 everyday cells of 30 people, 2026-12-27). Loose cloth gives as it did (docs/qa/picks/cloth6.txt).
-            return _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? g : Mathf.Min(g, 0f);
+            return Mathf.Min(g, _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? LooseMost : 0f);
         }
         /// <summary>At rest, how far the upper arm above its third by the elbow may press into the chest's side before it is turned out (m).</summary>
         public float UpperGive = 0.025f;

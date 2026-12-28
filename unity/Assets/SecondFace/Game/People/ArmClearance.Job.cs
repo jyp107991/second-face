@@ -28,7 +28,7 @@ namespace SecondFace.Game.People
             public float SkinMargin, MoveMargin, AimAir, RestGive, SkinGap, SkinRange, Release, FlankFull, FlankNone, SwingFull, SwingNone, RestFlex, RestFront,
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
-                ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
+                ClothGive, SleeveGive, LooseMost, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldKeep;
         }
 
@@ -201,7 +201,9 @@ namespace SecondFace.Game.People
                 Diag(16, 0f); Diag(17, 0f); Diag(18, 0f); Diag(19, 0f);
                 // (Near: within SkinRange of the camera; the system takes only people with the skin and near)
                 St.RestW = CM.MoveTowards(St.RestW, resting ? 1f : 0f, Ease(dt / (resting ? S.RestIn : S.RestOut2)));
+                Sk.Rim = St.RestW;
                 Sk.Pose();
+                Sk.Exact = St.RestW > 0.99f ? 1 : 0;
                 RestArm(-1, BodySkin.Part.UpperArmL, St.RestW);
                 RestArm(1, BodySkin.Part.UpperArmR, St.RestW);
                 Diag(1, HandGap(BodySkin.Part.UpperArmL)); Diag(3, HandGap(BodySkin.Part.UpperArmR));
@@ -227,6 +229,7 @@ namespace SecondFace.Game.People
                 }
                 if (Striding()) { Swing(BodySkin.Part.UpperArmL); Swing(BodySkin.Part.UpperArmR); }
                 if (S.ElbowFirst != 0 && St.RestW < 0.99f) { if (clipL) MoveElbowClear(BodySkin.Part.UpperArmL); if (clipR) MoveElbowClear(BodySkin.Part.UpperArmR); }
+                Sk.Exact = 0;
                 // (3a) the held arms, the main hand first (the off hand's grip follows its weapon as the batch leaves it)
                 if (heldL || heldR)
                 {
@@ -556,7 +559,7 @@ namespace SecondFace.Game.People
                 if (cloth > 0f && near >= 0) g += cloth * Sk.OffAt(near) * CM.Max(0f, CM.Dot(Sk.Nn[near], n));
                 var s = -CM.Dot(Sk.Nn[i], n);
                 if (sleeve > 0f) g += Sk.OffAt(i) * (s >= 0f ? sleeve * s : s);
-                return Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? g : CM.Min(g, 0f);
+                return CM.Min(g, Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? S.LooseMost : 0f);
             }
             private float HandGap(BodySkin.Part first)
             {
