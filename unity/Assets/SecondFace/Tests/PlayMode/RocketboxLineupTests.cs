@@ -138,6 +138,70 @@ namespace SecondFace.Tests
 #endif
         }
 
+        /// <summary>TEMP strips pick 2 and necks pick 1, their third rules (docs/qa/picks/strips2.txt, necks1.txt): the people named there in the
+        /// garments named there, in their idle: four a picture, close from the front, the side and the back, and from the game's camera.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator GarmentsOfTheTrials()
+        {
+#if UNITY_EDITOR
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null, Is.True, "not built");
+            if (Object.FindAnyObjectByType<SecondFace.Game.Bootstrap>() != null) yield return BootTests.Clear();
+            foreach (var other in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { other.enabled = false; other.tag = "Untagged"; }
+            foreach (var other in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) other.enabled = false;
+            var root = new GameObject("garments");
+            var sun = new GameObject("sun").AddComponent<Light>(); sun.transform.SetParent(root.transform);
+            sun.type = LightType.Directional; sun.intensity = 1.4f; sun.shadows = LightShadows.Soft; sun.transform.rotation = Quaternion.Euler(42f, 30f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.55f, 0.58f);
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane); ground.transform.SetParent(root.transform); ground.transform.localScale = new Vector3(4f, 1f, 4f);
+            ground.GetComponent<Renderer>().sharedMaterial.color = new Color(0.6f, 0.56f, 0.5f);
+            var cam = new GameObject("cam") { tag = "MainCamera" }.AddComponent<Camera>(); cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.72f, 0.76f, 0.8f); cam.nearClipPlane = 0.1f; cam.farClipPlane = 60f;
+            var webbed = new[] { "cap_Military_Male_05n", "cap_Military_Male_02n", "rel_MA15s", "Business_Male_07", "Construction_Male_03", "Female_Adult_05", "Business_Female_03", "Medical_Female_01" };
+            var necks = new[] { "Construction_Female_01", "Female_Adult_04", "Female_Adult_08", "Female_Adult_13", "cap_Fire_Male_07n", "Male_Adult_04", "cap_Military_Male_03n", "Business_Male_07" };
+            var sets = new (string Name, string[] Who, string[] Worn, float At)[]
+            {
+                ("webbing", webbed, new[] { "cargo", "boots", "vest", "straps", "belt" }, 1.22f),
+                ("scarf_vest", necks, new[] { "cargo", "boots", "gaiter", "vest" }, 1.5f),
+                ("scarf_jacket", necks, new[] { "cargo", "boots", "gaiter", "bomber" }, 1.5f),
+                ("cape", necks, new[] { "cargo", "boots", "cape" }, 1.5f),
+            };
+            foreach (var set in sets)
+                for (var half = 0; half < 2; half++)
+                {
+                    var made = new System.Collections.Generic.List<GameObject>(); const float Apart = 0.95f;
+                    for (var i = 0; i < 4; i++)
+                    {
+                        var id = set.Who[half * 4 + i]; var prefab = cat.Get(id); Assert.That(prefab != null, Is.True, id);
+                        var go = Object.Instantiate(prefab, root.transform); go.transform.position = new Vector3((i - 1.5f) * Apart, 0f, 0f);
+                        var d = RbPeople.DyesFor(RbPeople.Of(id), "garments_" + id, "guard", null); d.Layers = set.Worn; RbDress.Apply(go, d);
+                        var a = go.GetComponentInChildren<Animator>(); var amb = SecondFace.Game.Play.PeopleService.Animate(a, assets.Locomotion, id, RbPeople.Of(id)?.Male ?? true); amb.MinGap = amb.MaxGap = 1e6f;
+                        a.cullingMode = AnimatorCullingMode.AlwaysAnimate; made.Add(go);
+                    }
+                    foreach (var (view, turn) in new[] { ("front", 180f), ("side", 100f), ("back", 0f) })
+                    {
+                        foreach (var go in made) go.transform.rotation = Quaternion.Euler(0f, turn, 0f);
+                        var t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < 1.5f) yield return null;
+                        // (from far with a narrow lens, so that nobody is seen from beside: 3.8 m across, the height the garments are in)
+                        cam.fieldOfView = 2f * Mathf.Rad2Deg * Mathf.Atan(3.8f * 9f / 16f * 0.5f / 14f); cam.transform.SetPositionAndRotation(new Vector3(0f, set.At, -14f), Quaternion.identity);
+                        yield return ScreenshotTests.Capture($"garments_{set.Name}_{half}_{view}", 2560, 1440);
+                        if (view == "side") continue;
+                        // (the talk's own camera: ConversationCamera's pitch, distance and lens)
+                        cam.fieldOfView = SecondFace.Game.Play.ConversationCamera.FieldOfView; var rot = Quaternion.Euler(SecondFace.Game.Play.ConversationCamera.Pitch, 0f, 0f);
+                        cam.transform.SetPositionAndRotation(new Vector3(0f, 1.2f, 0f) - rot * Vector3.forward * SecondFace.Game.Play.ConversationCamera.Distance, rot);
+                        yield return ScreenshotTests.Capture($"garments_{set.Name}_{half}_game_{view}", 2560, 1440);
+                    }
+                    foreach (var go in made) Object.Destroy(go);
+                    yield return null;
+                }
+            Object.Destroy(root);
+#else
+            Assert.Ignore("editor only");
+            yield break;
+#endif
+        }
+
         [UnityTest, Timeout(1800000), Category("Heavy")]
         public IEnumerator DyedLineup()
         {
