@@ -28,6 +28,10 @@ namespace SecondFace.Tests
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }
         /// <summary>Waits, and has the game's camera draw as it goes: the runner shows no window, and whoever no camera draws is not posed (their animators are
         /// let rest while unseen, as on the phone).</summary>
+        /// <summary>Has its say once every rule of a frame has had its own: what a frame shows is known only then.</summary>
+        [DefaultExecutionOrder(200)]
+        private sealed class Late : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+
         private static void Draw() { if (Camera.main != null) { var rt = CameraPicture.Take(Camera.main, 160, 90); if (rt != null) { rt.Release(); Object.Destroy(rt); } } }
 
         private static IEnumerator Until(System.Func<bool> done, float seconds)
@@ -152,22 +156,26 @@ namespace SecondFace.Tests
             one.Agent.Warp(off);
             var last = one.transform.position; float most = 0f, t0 = Time.realtimeSinceStartup; var walked = 0f; var shown = false; var half = false;
             Transform Foot(bool left) => one.Animator.GetBoneTransform(left ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot);
-            (Vector3 L, Vector3 R)? feet = null; var slid = 0f; var ways = 0;
-            // (V208: on the way down and up the feet stay where they stand)
+            (Vector3 L, Vector3 R)? feet = null; float slid = 0f, early = 0f; int ways = 0, unposed = 0;
+            // (V208: on the way down and up the feet stay where they stand; read when the frame is done. Between frames, where the test's own loop runs, the body
+            // has its new place and still the last pose, and the feet read there are off by the way it went in the frame: kept beside it, in the log)
+            void Mid() { if (feet is { } f && one.Animator.GetComponent<SeatFit>().At is SeatFit.Stage.Down or SeatFit.Stage.Up) early = Mathf.Max(early, Vector3.Distance(f.L, Foot(true).position), Vector3.Distance(f.R, Foot(false).position)); }
             void Feet()
             {
                 var f = one.Animator.GetComponent<SeatFit>();
                 if (f == null || f.At is not (SeatFit.Stage.Down or SeatFit.Stage.Up)) { feet = null; return; }
+                if (!Drawn.Written(one.Animator)) { unposed++; return; }   // (out of sight: no pose of its own this frame)
                 ways++; feet ??= (Foot(true).position, Foot(false).position);
                 slid = Mathf.Max(slid, Vector3.Distance(feet.Value.L, Foot(true).position), Vector3.Distance(feet.Value.R, Foot(false).position));
             }
+            var late = new GameObject("late").AddComponent<Late>(); late.Do = Feet;
             while (Time.realtimeSinceStartup - t0 < 180f && !Seated(one))
             {
                 yield return null; Draw();   // (nobody counts as seen between shots, and who is out of sight takes no new pose)
                 var step = Flat(last, one.transform.position); last = one.transform.position; walked += step;
                 most = Mathf.Max(most, step / Mathf.Max(Time.deltaTime, 1e-3f));
                 if (!shown && Sitters.Sits(one)) { shown = true; PlacesPlayTests.Shot(Camera.main, "sit_sitting_down", 1600, 900); }
-                Feet();
+                Mid();
                 if (!half && one.Animator.TryGetComponent<SeatFit>(out var way) && way.At == SeatFit.Stage.Down && way.In > 0.45f) { half = true; PlacesPlayTests.Shot(Camera.main, "sit_half_way_down", 1600, 900); }
             }
             Debug.Log($"sitters|walked {walked:0.0} m, at most {most:0.0} m/s, seated after {Time.realtimeSinceStartup - t0:0} s");
@@ -179,11 +187,12 @@ namespace SecondFace.Tests
             var up = one.Animator.GetComponent<SeatFit>(); walk.Sitters.StartCoroutine(walk.Sitters.Rise(one)); var risen = false; t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 60f && !(risen && up.At == SeatFit.Stage.None))
             {
-                yield return null; Draw(); Feet();
+                yield return null; Draw(); Mid();
                 if (!risen && up.At == SeatFit.Stage.Up && up.In < 0.55f) { risen = true; PlacesPlayTests.Shot(Camera.main, "sit_half_way_up", 1600, 900); }
             }
             Assert.That(risen && up.At == SeatFit.Stage.None, Is.True, "on their feet, having got up"); PlacesPlayTests.Shot(Camera.main, "sit_got_up", 1600, 900);
-            Debug.Log($"sitters|down and up in {ways} frames, a foot moved {slid * 100f:0.0} cm at most");
+            Object.Destroy(late.gameObject);
+            Debug.Log($"sitters|down and up in {ways} frames, a foot moved {slid * 100f:0.0} cm at most; {unposed} frames without a pose; read between frames {early * 100f:0.0} cm");
             Assert.That(ways, Is.GreaterThan(4), "the ways down and up were seen"); Assert.That(slid, Is.LessThan(0.02f), "the feet stay where they stand");
             yield return Until(() => Seated(one), 60f); Sat("and down again");
 
