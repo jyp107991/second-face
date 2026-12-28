@@ -44,9 +44,10 @@ namespace SecondFace.Tests
         private static readonly string[] Bodies = { "Female_Adult_01", "Business_Female_02", "Male_Adult_08", "Construction_Male_03" };
         /// <summary>A body without its skin (as the players and the base bodies are): the torso's sections' step (SectionsJob).</summary>
         private const string NoSkin = "Female_Adult_09";
-        /// <summary>Two in a shoulder cape over their own clothes: loose cloth has a rule of its own (ArmClearance.Drape), which nobody above ever met (2026-12-28). The first form of the
-        /// cape's edge held the arms of both out past 19 degrees (docs/qa/picks/cape11.txt), so at rest both copies have to bring them back.</summary>
-        private static readonly string[] Caped = { "Construction_Male_05", "cap_Police_Male_03n" };
+        /// <summary>Two in a shoulder cape over the clothes the gate dresses them in: loose cloth has a rule of its own (ArmClearance.Drape), which nobody above ever met (2026-12-28).
+        /// Without that rule the cape's edge holds their upper arms 22.4 and 22.2 degrees out at rest (the middle of the measured idle, cape pick 11's form C), past the 19 where it begins,
+        /// so both copies have to bring them back; the report says how far they hang here.</summary>
+        private static readonly string[] Caped = { "Construction_Male_02", "cap_Police_Male_01n" };
         private readonly List<GameObject> _made = new();
 
         [UnityTearDown]
@@ -276,7 +277,7 @@ namespace SecondFace.Tests
                     var walker = SecondFace.Game.Play.Walker.Create(prefab, controller, at, 0f, p?.Male ?? id.Contains("Male"));
                     walker.gameObject.name = "clearance twin " + id;   // (alike: the same name, the same seeds)
                     _made.Add(walker.gameObject);
-                    var worn = SecondFace.Core.Npc.RbPeople.DyesFor(p, "walker_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null);
+                    var worn = SecondFace.Core.Npc.RbPeople.DyesFor(p, (caped ? "gate_" : "walker_") + id, p?.Roles?.FirstOrDefault() ?? "settler", null);
                     if (caped) worn.Layers = SecondFace.Core.Npc.RbLayers.All.Where(l => l == "cape" || worn.Layers.Contains(l)).ToArray();
                     RbDress.Apply(walker.gameObject, worn);
                     // (still, by hand: no agent to push the twins apart, no walker to set the pace)
