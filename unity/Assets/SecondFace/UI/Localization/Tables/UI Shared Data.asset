@@ -4719,6 +4719,10 @@ MonoBehaviour:
     m_Key: gives.dmg_melee
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358687
+    m_Key: seat.taken
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:

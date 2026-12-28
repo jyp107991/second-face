@@ -4735,6 +4735,10 @@ MonoBehaviour:
     m_Localized: "Melee damage {0}"
     m_Metadata:
       m_Items: []
+  - m_Id: 6961751300358687
+    m_Localized: "Somebody is sitting there."
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
