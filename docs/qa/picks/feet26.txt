@@ -27,3 +27,14 @@ THE PICTURES (rule 6), judged 23:35Z 2026-12-27, before any count (run 521852442
   same spot before and after, and today's way down has the same sway with the toes in view. Up: one movement in all twelve, no stop half-way, no fold forward (today's has both in all twelve); each foot steps once.
   The hands stay on the pistol, the blade and the long gun. Nobody stands as if about to fall. The front knee goes further out over the toes than today's at the bottom: said besides, it is no rule.
   What pictures ten a second cannot show: a turn or a slide of a few degrees or millimetres in the last frames before a foot lands. Rule 3 reads that.
+
+READ 00:06Z 2026-12-28, once, all five parts whole (runs 52185448067, 52185657355, 52185858456, 52186054964, 52186266332; 25 women, 12,025 cells in each arm). ALL SIX RULES HOLD: EMLZDUT GOES INTO BATCH 6. EM fails 101 cells, EMLZDUT 84: 18 close, one opens.
+ 1. holds: nobody's stance in cover is too narrow (2 to 0, both Female_Adult_12's: 18.4 cm and 18.4 to 22.4 and 22.4 where 18.9 is asked); the middle woman stands 22.4 cm wide with every weapon where she stood 21.2 to 21.7; the narrowest of all 22.2.
+ 2. holds: the extra step on the way down is gone in all 49 of the 100 ways that had it, and in none is there a new one. (b) No foot goes up at the bottom, in either arm.
+ 3. holds: 9 close (2 F3w, 3 knees of Business_Female_03, 4 sliding feet of Medical_Female_01 on the way up), none opens.
+ 4. holds: 8 close (all C1: two in cover, six on the way up), none opens. In the falls one closes and one opens (Female_Adult_08, 1.6 cm where 1.5 may be), left out of the rule beforehand.
+ 5. holds: the stop on the way up, found in EM in 125 of 125 (up to 0.37 s), is gone in all 125; the fastest hips 0.99 m/s where they were 1.71; the way up takes 0.58 s in the middle where it took 1.23.
+ 6. held (above).
+ Said besides: sliding frames in cover at most 3 of 399 with the pistol and the club (EM 7; eight fail; feet pick 25 had 8 and 9). The deepest knee is 147.1 degrees where 148 may be (EM 149.7). In the last three frames before it lands a foot turns by 1.0 degree in the
+ middle (EM 3.9); the most is 10.1 (EM 9.8), so on some way a foot still turns late.
+ In final form: tools as in feet26_final.py (no switches), with a test of its table (FootSwivelsTests).
