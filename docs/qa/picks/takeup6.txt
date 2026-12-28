@@ -1,4 +1,4 @@
-TAKE-UP PICK 6: THE TWO-HANDED CLUB TAKEN UP BY ONE HAND, THE OTHER COMING TO IT AS THE BODY STANDS UP (V114). Written 08:20Z 2026-12-28, before any run of it.
+TAKE-UP PICK 6: THE TWO-HANDED CLUB TAKEN UP BY ONE HAND, THE OTHER COMING TO IT AS THE BODY STANDS UP (V114). Written 08:17Z 2026-12-28, before any run of it.
 
 What is wrong: after every throw the club hangs in one hand for a second and then jumps into both as the ready comes in: the main hand goes at up to 7.3 m/s and the off hand at up to 11.1 (takeup5.txt, K).
 Why pick 5's form (both hands on the way up in the throw's last second) was out, from its own frames, followed after the trial was read:
