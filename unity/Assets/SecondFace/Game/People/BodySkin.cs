@@ -156,7 +156,7 @@ namespace SecondFace.Game.People
         /// aside for an arm, where a vest, a jacket or webbing is worn against the body and an arm lies on it.</summary>
         public bool Loose(int i) => _loose != null && i >= 0 && i < _loose.Length && _loose[i];
         private bool[] _loose; private int _wears;
-        internal const string LooseLayer = "cape";
+        public const string LooseLayer = "cape";
         /// <summary>For the gate's report: how far the flank corrective moves point <paramref name="i"/> at full weight (m; 0 none).</summary>
         public float FlankMove(int i) => _set != null && _set.FlankSide != null && i >= 0 && i < _set.FlankSide.Length && _set.FlankSide[i] != 0 ? _set.D0[i].magnitude : 0f;
 
