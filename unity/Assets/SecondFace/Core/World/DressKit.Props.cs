@@ -31,12 +31,14 @@ namespace SecondFace.Core.World
             return width <= 5f && height <= 3.4f;
         }
 
-        /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
-        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck", "recliner", "bike", "crane_arm", "pumps", "inverter",
+        /// <summary>What a page names and describes, each with a shape of its own (DressKit.Named).</summary>
+        public static readonly HashSet<string> Named = new() {
             "book_table", "hatch_shut", "hatch_hand", "hatch_open", "round_door", "white_arch", "gantry", "trunk_cab", "cable_trunk", "hopper", "renderer", "hook_board",
             "drawer_wall", "cold_drawers", "brass_slot", "lectern", "orange_tree", "lens_lamp", "station_clock", "drum_tower", "cable_tower", "cairn_pole", "cairn_small",
             "grave", "open_graves", "survey", "horn_speaker", "valve_wheel", "lever_bank", "gauge_panel", "crank_gen", "snare", "mast_head", "lattice_down", "big_stump",
             "bell_post", "flag_pole", "drain", "buggy", "buggy_long", "car_cloth" };
+        /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
+        private static readonly HashSet<string> Remade = new(Named) { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck", "recliner", "bike", "crane_arm", "pumps", "inverter" };
         /// <summary>Those a place has all of one paint.</summary>
         private static readonly HashSet<string> Alike = new() { "lamp_post", "fence_post", "fence_wire", "locker", "pipe_straight", "railing" };
 

@@ -1007,6 +1007,49 @@ namespace SecondFace.Tests
             static IEnumerable<string> Flags(Newtonsoft.Json.Linq.JToken c) => ((Newtonsoft.Json.Linq.JContainer)c).DescendantsAndSelf().OfType<Newtonsoft.Json.Linq.JProperty>().Where(p => p.Name == "flag").Select(p => (string)p.Value).Distinct();
         }
 
+        /// <summary>What a page describes stands where it is told (V176): every named thing with a shape of its own, on every map, is there and is
+        /// not the kit's object; whoever goes to it finds ground within two steps; an arch and a gantry are walked under. A picture of each,
+        /// from the game's camera, before its front.</summary>
+        [UnityTest, Timeout(9000000), Category("Heavy")]
+        public IEnumerator WhatAPageDescribesStandsThere()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout; var wrong = new List<string>(); var n = 0;
+            IEnumerator Quiet() { for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; } }
+            foreach (var map in Registry.Maps.Values.OrderBy(m => m.Id, StringComparer.Ordinal).ToList())
+            {
+                var its = (map.Props ?? new List<SecondFace.Core.Scene.PropPlacement>()).Where(p => p.Id != null && PlaceKinds.For(map.Id, p.Kind, p.Id) is { As: not null } m && DressKit.Named.Contains(m.As)).ToList();
+                if (its.Count == 0) continue;
+                Assert.That(walk.Move(new GotoOrder { Location = map.Id }), Is.True, map.Id); yield return null;
+                yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 420f);
+                boot.Stage.Clock.SetHour(12); boot.Stage.Sky.Force = WeatherKind.Clear; yield return Quiet();
+                var all = boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<Transform>(true);
+                var given = new HashSet<Renderer>(boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceDressing>(true).Where(d => d.Given != null).SelectMany(d => d.Given));
+                foreach (var p in its)
+                {
+                    var made = PlaceKinds.For(map.Id, p.Kind, p.Id); var thing = all.FirstOrDefault(x => x.name == p.Id);
+                    if (thing == null) { wrong.Add($"{map.Id} {p.Id}: nothing of that name"); continue; }
+                    n++; var at = thing.position; var under = made.Height == 0f;
+                    // the player two steps before its front, or wherever about it there is ground
+                    var stand = new NavMeshHit(); var found = false;
+                    for (var k = 0; k < 12 && !found; k++)
+                    {
+                        var a = (k + 1) / 2 * (k % 2 == 0 ? 30f : -30f); var off = Quaternion.Euler(0f, thing.eulerAngles.y + a, 0f) * Vector3.back * (Mathf.Max(-made.Z0, made.X1) + 1f);
+                        found = NavMesh.SamplePosition(at + off, out stand, 0.8f, NavMesh.AllAreas) && Mathf.Abs(stand.position.y - at.y) < 1.2f;
+                    }
+                    if (!found) wrong.Add($"{map.Id} {p.Id}: no ground about it"); else walk.Walker.Agent.Warp(stand.position);
+                    if (under && !(NavMesh.SamplePosition(at, out var mid, 0.6f, NavMesh.AllAreas) && Mathf.Abs(mid.position.x - at.x) < 0.25f && Mathf.Abs(mid.position.z - at.z) < 0.25f)) wrong.Add($"{map.Id} {p.Id}: nobody walks under it");
+                    if (thing.GetComponentsInChildren<MeshRenderer>().Any(r => r.enabled && r.gameObject.activeInHierarchy && !given.Contains(r))) wrong.Add($"{map.Id} {p.Id}: the kit's object is drawn, not the shape");
+                    walk.Rig.TurnTo(thing.eulerAngles.y + 25f, true); walk.Rig.FocusOn(at + Vector3.up * Mathf.Min(1.2f, made.Height / 2f), Mathf.Clamp(6f + made.Height * 1.6f, OrbitRig.MinDistance, OrbitRig.MaxDistance));
+                    yield return Until(() => false, 1f); yield return Quiet(); yield return Until(() => false, 1.5f); walk.Rig.Snap(); yield return null;
+                    Shot(Camera.main, $"named_{made.As}_{p.Id}", 1280, 720);
+                    walk.Rig.ClearFocus();
+                }
+            }
+            TestContext.WriteLine($"{n} things"); Assert.That(n, Is.GreaterThan(50)); Assert.That(wrong.Take(20), Is.Empty);
+        }
+
         // ---- what stops a shot, in a fight -------------------------------------------------------------------------
 
         /// <summary>In three built places (a frontier town, a timber town, a district of the city), a fight's own answers at a
