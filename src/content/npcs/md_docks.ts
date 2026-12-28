@@ -162,4 +162,30 @@ export const DOCKS_NPCS: NpcDef[] = [
     level: 4, ...hired, minor: true, attrs: { brawn: 6, grit: 6 }, skills: { melee: 40, firearms: 40 }, tolls: 12,
     equip: ['w_zip38'], inventory: [['a_38', 6]], barks: ['Nothing personal. It\'s the guild\'s.'],
   },
+  // the Stand at dawn while the Bond is blacked: the line the hired men come to walk through
+  {
+    id: 'npc_dk_l1', name: 'Quay hand', look: { seed: 9831, frame: 'narrow', age: 34, ancestry: 'latin_american', over: { hair: { style: 'cut_crop', color: 0x1e1612 }, weathering: 0.6 } }, role: 'labourer',
+    level: 3, ...DK, minor: true, courage: 45, dialogue: 'd_dk_online', attrs: { brawn: 6, grit: 6 }, skills: { melee: 25 }, tolls: 4,
+    barks: ['Arms folded. That\'s all it is.'],
+  },
+  {
+    id: 'npc_dk_l2', name: 'Quay hand', look: { seed: 9832, frame: 'broad', age: 52, ancestry: 'north_european', over: { hair: { style: 'paint_shaved', color: 0x5a4a3a }, facialHair: 'short_beard', weathering: 0.75 } }, role: 'labourer',
+    level: 3, ...DK, minor: true, courage: 45, dialogue: 'd_dk_online', attrs: { brawn: 6, grit: 6 }, skills: { melee: 25 }, tolls: 4,
+    barks: ['Thirty years I\'ve stood on this paint to be picked. Not today.'],
+  },
+  {
+    id: 'npc_dk_l3', name: 'Quay hand', look: { seed: 9833, frame: 'broad', age: 29, ancestry: 'mediterranean', over: { hair: { style: 'cut_messy', color: 0x2a1e16 }, facialHair: 'stubble_heavy', weathering: 0.5 } }, role: 'labourer',
+    level: 3, ...DK, minor: true, courage: 45, dialogue: 'd_dk_online', attrs: { brawn: 6, grit: 6 }, skills: { melee: 25 }, tolls: 4,
+    barks: ['Nobody\'s calling. Nobody\'s answering.'],
+  },
+  {
+    id: 'npc_dk_l4', name: 'Quay hand', look: { seed: 9834, frame: 'narrow', age: 45, ancestry: 'mediterranean', over: { hair: { style: 'cut_crop', color: 0x2a2018 }, weathering: 0.7 } }, role: 'labourer',
+    level: 3, ...DK, minor: true, courage: 45, dialogue: 'd_dk_online', attrs: { brawn: 6, grit: 6 }, skills: { melee: 25 }, tolls: 4,
+    barks: ['Six o\'clock and not a hook moving. Listen to that.'],
+  },
+  {
+    id: 'npc_dk_l5', name: 'Quay hand', look: { seed: 9835, frame: 'broad', age: 38, ancestry: 'south_asian', over: { hair: { style: 'cut_crop', color: 0x1a1410 }, facialHair: 'short_beard', weathering: 0.6 } }, role: 'labourer',
+    level: 3, ...DK, minor: true, courage: 45, dialogue: 'd_dk_online', attrs: { brawn: 6, grit: 6 }, skills: { melee: 25 }, tolls: 4,
+    barks: ['They can count us from the Bond. Let them.'],
+  },
 ];

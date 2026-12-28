@@ -79,6 +79,8 @@ namespace SecondFace.Game.UI
         public Label Line => _line;
         /// <summary>A thing speaks (a sign, a hatch): its name without a face.</summary>
         public bool Thing { get; set; }
+        /// <summary>On a thing's page, whether the words it is at are somebody's who is here: their face stands beside them then.</summary>
+        public Func<bool> Someone { get; set; }
         public ScrollView Scroll => _scroll;
 
         protected internal override VisualElement Build()
@@ -193,11 +195,12 @@ namespace SecondFace.Game.UI
             _speaker.text = name;
             _initial.text = Initial(name);
             _head.style.display = !Faced(speaker) && string.IsNullOrEmpty(name) ? DisplayStyle.None : DisplayStyle.Flex;   // (nobody speaks: no empty frame over the words)
-            _face.style.display = Thing ? DisplayStyle.None : DisplayStyle.Flex;
-            _speaker.style.marginLeft = Thing ? 0f : new StyleLength(StyleKeyword.Null);   // (a thing's name stands over its words, not a face's gap in)
+            var thing = Thing && !(Someone?.Invoke() ?? false);
+            _face.style.display = thing ? DisplayStyle.None : DisplayStyle.Flex;
+            _speaker.style.marginLeft = thing ? 0f : new StyleLength(StyleKeyword.Null);   // (a thing's name stands over its words, not a face's gap in)
             // (someone still being dressed as they are spoken to: their letter, then their face when it is there)
             var view = _view;
-            if (!Thing && _initial.text != "" && _initial.style.display == DisplayStyle.Flex)
+            if (!thing && _initial.text != "" && _initial.style.display == DisplayStyle.Flex)
                 _face.schedule.Execute(() => { if (_view == view) Faced(speaker); }).Every(100).Until(() => _view != view || _initial.style.display == DisplayStyle.None);
 
             _passives.Clear();

@@ -316,6 +316,7 @@ export const d_kn_grille: DialogueDef = {
       options: [{ text: 'I\'ll tell her.', next: 'morning' }],
     },
     night: {
+      speaker: 'narrator',
       text: [
         { if: { flag: 'kn_stranger_dead' }, text: 'The Grille is quiet now. Somewhere behind it, people are awake and pretending not to be.' },
         { text: 'You hammer on the Grille with the lamp\'s base until a light comes on far behind the holes.' },

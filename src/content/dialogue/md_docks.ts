@@ -522,6 +522,18 @@ const BROKEN_FX: Effect[] = [
   NEWS('dk_black_broken', 'the dockers\' stoppage at Carrick broke at dawn; hired men from the Ring worked the cranes', -3, 5),
 ];
 
+/** Whoever stands on the line at dawn, tapped before the hired men say their piece. */
+export const d_dk_online: DialogueDef = {
+  id: 'd_dk_online', owner: 'npc_dk_l1', start: [{ node: 'line' }],
+  nodes: {
+    line: {
+      text: '"Find a bit of paint and stand on it." A nod down the line, and a nod across it, at the three with their backs to the Bond. "You don\'t have to say anything. That\'s the whole trick of it. They\'ve been paid to hear us talk."',
+      again: '"Paint," and a nod at the ground.',
+      options: [leave],
+    },
+  },
+};
+
 export const d_dk_breakers: DialogueDef = {
   id: 'd_dk_breakers', owner: 'npc_dk_h1',
   start: [{ node: 'line' }],
@@ -1962,7 +1974,7 @@ export const d_dk_thorne: DialogueDef = {
 export const DOCKS_DIALOGUES: DialogueDef[] = [
   d_md_river_sign, d_dk_road_sign, d_dk_line, d_dk_tide, d_dk_tram, d_dk_cradle,
   d_dk_engine, d_dk_floor_notice, d_dk_bond_sign, d_dk_hulls_notice, d_dk_crane2, d_dk_barge, d_dk_fish, d_dk_fuel, d_dk_act,
-  d_dk_box, d_dk_cab, d_dk_stand, d_dk_breakers, d_dk_connie, d_dk_platt, d_dk_oksana, d_dk_tin, d_dk_weighbridge, d_dk_tomas, d_dk_roux, d_dk_bond_desk, d_dk_dahl,
+  d_dk_box, d_dk_cab, d_dk_stand, d_dk_online, d_dk_breakers, d_dk_connie, d_dk_platt, d_dk_oksana, d_dk_tin, d_dk_weighbridge, d_dk_tomas, d_dk_roux, d_dk_bond_desk, d_dk_dahl,
   d_dk_espe, d_dk_cookshop, d_dk_bunk, d_dk_mirela,
   d_dk_imogen, d_dk_kwabena, d_dk_abena, d_dk_stakes, d_dk_plate, d_dk_crewbooks,
   d_dk_grigor, d_dk_nadia, d_dk_thorne,

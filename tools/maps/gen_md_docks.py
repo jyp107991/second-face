@@ -247,13 +247,15 @@ spots = {
     'kwabena_day': {'x': 10, 'y': 21}, 'abena_day': {'x': 12, 'y': 19}, 'thorne': {'x': 70, 'y': 21},
 }
 
+# dawn while the Bond is blacked: the whole quay on the line, and the guild's hired men before it
+BLACK = ALL(F('dk_crane', 'black'), NOT(F('dk_black')), HOURS(4, 10))
 DAHL, CONNIE, PLATT, OKSANA, ROUX, IMOGEN, KWABENA, ABENA, MIRELA = (f'npc_dk_{n:02d}' for n in range(1, 10))
 npcs = [
     {'def': DAHL, 'x': 74, 'y': 19, 'facing': 2},
-    {'def': CONNIE, 'x': 48, 'y': 37, 'facing': 2},
+    {'def': CONNIE, 'x': 48, 'y': 37, 'facing': 2, 'if': NOT(BLACK)},
     # the night gang-master
-    {'def': PLATT, 'x': 56, 'y': 37, 'facing': 3},
-    {'def': OKSANA, 'x': 44, 'y': 47, 'facing': 2},
+    {'def': PLATT, 'x': 56, 'y': 37, 'facing': 3, 'if': NOT(BLACK)},
+    {'def': OKSANA, 'x': 44, 'y': 47, 'facing': 2, 'if': NOT(BLACK)},
     # at Openfield with the Grand Factor's wagons while the Long Night is on
     {'def': ROUX, 'x': 56, 'y': 20, 'facing': 2, 'if': NOT(ALL(F('ln_called'), NOT(F('ln_done'))))},
     {'def': IMOGEN, 'x': 23, 'y': 25, 'facing': 3, 'if': NOT(F('dk_hulls'))},
@@ -270,9 +272,15 @@ npcs = [
     {'def': 'npc_dk_g1', 'x': 62, 'y': 23, 'facing': 3}, {'def': 'npc_dk_g2', 'x': 44, 'y': 43, 'facing': 1},
     {'def': 'npc_dk_c1', 'x': 52, 'y': 35, 'facing': 2}, {'def': 'npc_dk_c2', 'x': 52, 'y': 24, 'facing': 2},
     # the hired men from the Ring the guild sends for when the Stand blacks the Bond: on the Stand at dawn until it is settled
-    {'def': 'npc_dk_h1', 'x': 44, 'y': 39, 'facing': 0, 'schedule': [], 'if': ALL(F('dk_crane', 'black'), NOT(F('dk_black')), HOURS(4, 10))},
-    {'def': 'npc_dk_h2', 'x': 47, 'y': 39, 'facing': 0, 'schedule': [], 'if': ALL(F('dk_crane', 'black'), NOT(F('dk_black')), HOURS(4, 10))},
-    {'def': 'npc_dk_h3', 'x': 50, 'y': 38, 'facing': 0, 'schedule': [], 'if': ALL(F('dk_crane', 'black'), ANY(NOT(F('dk_black')), F('dk_breakers_fight')), HOURS(4, 10))},
+    # (they face the line, between it and the Bond's gate; the last of them stays for the fight)
+    {'def': 'npc_dk_h1', 'x': 49, 'y': 36, 'facing': 0, 'schedule': [], 'if': BLACK},
+    {'def': 'npc_dk_h2', 'x': 48, 'y': 36, 'facing': 0, 'schedule': [], 'if': BLACK},
+    {'def': 'npc_dk_h3', 'x': 50, 'y': 36, 'facing': 0, 'schedule': [], 'if': ALL(F('dk_crane', 'black'), ANY(NOT(F('dk_black')), F('dk_breakers_fight')), HOURS(4, 10))},
+    # the line they face, on the white paint with their arms folded: Constance in the middle, Oksana at the end; and Platt well behind the three
+    *({'def': f'npc_dk_l{n}', 'x': x, 'y': 38, 'facing': 2, 'schedule': [], 'if': BLACK} for n, x in ((1, 45), (2, 46), (3, 47), (4, 49), (5, 50))),
+    {'def': CONNIE, 'id': 'npc_dk_02_line', 'x': 48, 'y': 38, 'facing': 2, 'schedule': [], 'if': BLACK},
+    {'def': OKSANA, 'id': 'npc_dk_04_line', 'x': 51, 'y': 38, 'facing': 2, 'schedule': [], 'if': BLACK},
+    {'def': PLATT, 'id': 'npc_dk_03_line', 'x': 54, 'y': 34, 'facing': 0, 'schedule': [], 'if': BLACK},
     # a factor the shore put off: sent back to a desk under the Harbour Master (B5b, Oil on the Water)
     {'def': 'npc_ds_04', 'id': 'npc_ds_04_carrick', 'x': 70, 'y': 21, 'facing': 3, 'dialogue': 'd_dk_thorne', 'if': F('ds_thorne', 'fled')},
     # the Long Night (B5d): the city's warden car run straight through on the guild's green, at the buffer, waiting for the van
@@ -414,7 +422,7 @@ md_docks = {
         {'id': 'hulls', 'x': 15, 'y': 28, 'w': 6, 'h': 6, 'if': NOT(F('dk_hulls')), 'text': 'The river stairs go down through the wall onto the bed of a river that stopped ninety years ago. Down there, ships: real ones, long as streets, sitting on the dry bed where the water left them, rust to the rails, with washing on their rails and smoke from their funnels and ladders down their sides. Children on a gangway. Blue stakes driven in among them in a line, new.', 'effects': [{'learn': 'dk_hulls_seen'}, {'quest': 'q_dk_far', 'start': True}]},
         {'id': 'customs', 'x': 61, 'y': 19, 'w': 3, 'h': 5, 'text': 'The Customs House: stone, four storeys of it, the only building on the quay with every window glazed. CUSTOMS on the lintel in letters cut for a thousand years, and under it, painted for ninety: HARBOUR MASTER — BY THE ACT. The steps are worn hollow in the middle. A guild guard sits on them with a shotgun across his knees as if the steps were a chair he had been given.', 'effects': [{'learn': 'dk_customs_seen'}]},
         # the hired men the guild sends for when the Stand blacks the Bond: they wait on the Stand at dawn until it is settled
-        {'id': 'breakers', 'x': 40, 'y': 35, 'w': 18, 'h': 6, 'once': False, 'if': ALL(F('dk_crane', 'black'), NOT(F('dk_black')), HOURS(4, 10)), 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_dk_breakers', 'name': 'The Stand'}}]},
+        {'id': 'breakers', 'x': 45, 'y': 35, 'w': 8, 'h': 6, 'once': False, 'if': BLACK, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_dk_breakers', 'name': 'The Stand'}}]},
         # B6k: the first step onto the platform's end with the relocation car at the buffer opens its scene
         {'id': 'a3_buffer', 'x': 55, 'y': 5, 'w': 11, 'h': 6, 'if': PLATFORM_OPEN, 'effects': [{'quest': 'q_a3_platform', 'start': True}, {'event': 'dialogue', 'data': {'tree': 'd_a3_platform', 'name': 'The buffer'}}]},
     ],

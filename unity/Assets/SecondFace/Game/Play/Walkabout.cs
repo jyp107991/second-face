@@ -98,8 +98,19 @@ namespace SecondFace.Game.Play
         public QuestEngine Quests => _quests ??= new QuestEngine(Registry.Quests, Game, new Host(this));
         private QuestEngine _quests;
 
+        /// <summary>The story moved on: a place's people are brought up to date (who leaves goes, who arrives comes). Not while a fight the
+        /// content asked for is about to begin and somebody it has turned on the player would go: the choice that begins it often settles
+        /// the quarrel in the same breath, and two of three hired men on a quay were gone before the first blow (V179). They go, if they
+        /// are still to go, once it is over (<see cref="Provoke(Townsperson, PitTerms, bool)"/>, <see cref="Settle"/>).</summary>
+        private void Moved()
+        {
+            if (People == null) return;
+            if (_provoking > 0 && People.StandingPeople.Any(p => p.Placement?.If != null && Combat.Hostile(Game, p) && !Core.World.Logic.Test(p.Placement.If, Game))) return;
+            People.Refresh();
+        }
+
         /// <summary>Something was put together in the notebook: what is known now moves the quests on, and may bring somebody or send them off.</summary>
-        public void Concluded() { Quests.Update(); Party?.Sync(); People?.Refresh(); }
+        public void Concluded() { Quests.Update(); Party?.Sync(); Moved(); }
         /// <summary>What the content asks of the world that the walkabout does not do itself (the map; later the fight,
         /// the surgeon's chair, the Dust table): the event's name and data.</summary>
         public event System.Action<string, Newtonsoft.Json.Linq.JToken> Asked;
@@ -147,7 +158,7 @@ namespace SecondFace.Game.Play
             if (Stage != null && Stage.Clock != null && Game.Minutes != before) Stage.Clock.Minutes += Game.Minutes - before;
             Quests.Update();
             if (Party != null) Party.Sync();
-            if (People != null) People.Refresh();
+            Moved();
         }
 
         /// <summary>The last page has closed and the player is on their feet again: what was bought, sold, used, dropped, taken or fitted on
@@ -157,7 +168,7 @@ namespace SecondFace.Game.Play
             if (Game == null || Quests == null || Quests.G != Game || Walker == null || !Placed || Telling || Combat != null && Combat.Active) return;
             Quests.Update();
             if (Party != null) Party.Sync();
-            if (People != null) People.Refresh();
+            Moved();
         }
 
         /// <summary>The story moved on after a conversation or a fight: the quests, the places' people, a fight if anyone
@@ -169,7 +180,7 @@ namespace SecondFace.Game.Play
             if (Telling) return;   // (nobody stands about to be moved on)
             // the party first: one who joined goes on in the body they stood in before the place's people are brought anew
             if (Party != null) Party.Sync();
-            if (People != null) People.Refresh();
+            Moved();
             if (Combat != null) Combat.Check(true);
         }
         /// <summary>The story moved on (a conversation closed, a fight is about to start): a moment to keep (the auto slot).</summary>
@@ -1089,7 +1100,12 @@ namespace SecondFace.Game.Play
                     if (era != _era) yield break;
                     yield return Combat.Provoke(target, pit, () => era == _era);
                 }
-                finally { _provoking--; }
+                finally
+                {
+                    _provoking--;
+                    // (no fight came of it: who was kept for it goes now)
+                    if (era == _era && _provoking == 0 && !(Combat != null && Combat.Active)) Moved();
+                }
             }
             StartCoroutine(Run());
         }
@@ -1119,7 +1135,9 @@ namespace SecondFace.Game.Play
                 var stands = string.IsNullOrEmpty(id) || Walker == null ? null : Standing(id);
                 var by = stands != null ? stands.transform : string.IsNullOrEmpty(id) || Walker == null ? null : Party?.Of(id) is { } f ? f.transform : null;
                 if (by != null && (by.position - Walker.transform.position).sqrMagnitude >= 12f * 12f) by = null;
-                Closer(panel, by);
+                // (a page that begins by telling of somebody who stands near shows them too: of a line of dockers and three hired men the player was seen alone, 2026-12-28, V178)
+                var told = by == null && id == "narrator" && Walker != null && def.Owner != "narrator" && Standing(def.Owner) is { } o && (o.transform.position - Walker.transform.position).sqrMagnitude < 12f * 12f ? o.transform : by;
+                Closer(panel, told);
                 // (and it is them the player speaks with, as with anyone tapped: who keeps out of a talk asks whose it is)
                 if (by != null && stands != null && !Combat.Hostile(Game, stands) && stands.TryGetComponent<Interactable>(out var it)) { near = stands; _speaking = it; }
             }
@@ -1464,7 +1482,7 @@ namespace SecondFace.Game.Play
             if (Game != g) return;
             Quests.Update();
             if (Party != null) Party.Sync();
-            if (People != null) People.Refresh();
+            Moved();
         };
 
         private readonly System.Collections.Generic.Dictionary<string, System.Collections.Generic.Dictionary<string, string>> _owners = new();
@@ -1580,7 +1598,24 @@ namespace SecondFace.Game.Play
             var runner = new DialogueRunner(def, Game, Quests);
             if (runner.Ended) return false;
             _speaking = null;
-            var panel = new DialoguePanel(runner, _ => talk.Name) { Thing = true };
+            // whose words the page is at: a person the line is given to, and of the talk's own lines their owner's while they stand by (a porter at his desk, a surgeon at the
+            // table one tapped: their words stood under the thing's name with no face, 2026-12-28, V178). Null: the thing's own, or the narrator's.
+            bool By(string id) => Standing(id) is { } p && (p.transform.position - thing.transform.position).sqrMagnitude < 12f * 12f;
+            string Whose()
+            {
+                if (runner.Node == null || !def.Nodes.TryGetValue(runner.Node, out var line)) return null;
+                if (line.Speaker != null) return Registry.Npcs.ContainsKey(line.Speaker) ? line.Speaker : null;
+                return !string.IsNullOrEmpty(def.Owner) && Registry.Npcs.ContainsKey(def.Owner) && By(def.Owner) ? def.Owner : null;
+            }
+            bool Seen() => Whose() is { } who && (By(who) || Party?.Of(who) != null);
+            // (whoever else the page names, a companion who speaks up or who made a check, goes by their own name)
+            string Named(string id)
+            {
+                var who = Whose();
+                if (who != null && (id == who || id == def.Owner)) return SpeakerName(who, def, talk.Name);
+                return id == "pc" || !string.IsNullOrEmpty(id) && id != def.Owner && Registry.Npcs.ContainsKey(id) ? SpeakerName(id, def, talk.Name) : talk.Name;
+            }
+            var panel = new DialoguePanel(runner, Named, _ => Seen() ? FaceOf(Whose()) : null) { Thing = true, Someone = Seen };
             Closer(panel, thing.transform);
             TimeFollows(panel);
             Conversation = ui.Open(panel);
@@ -2056,7 +2091,7 @@ namespace SecondFace.Game.Play
             if (!r.Moved) return;
             Quests.Update();
             Party?.Sync();
-            People?.Refresh();
+            Moved();
         }
 
         /// <summary>The player carries more than they can: no jogging and no journeys until something is put down (what Brawn, a
@@ -2116,7 +2151,7 @@ namespace SecondFace.Game.Play
             var changed = Core.World.Here.Enter(Game, p.Id, cell?.Map);
             if (!Game.World.KnownLocations.Contains(p.Id)) { Game.World.KnownLocations.Add(p.Id); changed = true; }
             changed |= cell != null ? Discoveries.Visit(Game, Quests, cell.Map) : Discoveries.Visit(Game, Quests, p.Map, p.Id);
-            if (changed) { Quests.Update(); Party?.Sync(); People?.Refresh(); }
+            if (changed) { Quests.Update(); Party?.Sync(); Moved(); }
         }
 
         /// <summary>Hands the camera to someone else (the measuring tour) or takes it back.</summary>

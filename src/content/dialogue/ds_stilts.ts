@@ -625,7 +625,7 @@ export const d_ds_tideboat: DialogueDef = {
   id: 'd_ds_tideboat', owner: 'npc_ds_08',
   start: [{ if: NIGHT, node: 'night' }, { node: 'boat' }],
   nodes: {
-    night: { text: 'The tide boat, tied up at the jetty for the night, with someone asleep in the bottom of it under a tarp. Not tonight.', options: [leave] },
+    night: { speaker: 'narrator', text: 'The tide boat, tied up at the jetty for the night, with someone asleep in the bottom of it under a tarp. Not tonight.', options: [leave] },
     boat: { text: 'The tide boat at the jetty: flat-bottomed, tarred, an outboard on the transom and a mast laid along the thwarts. Mele is at the tiller. "Where to?"', again: 'Mele waits by the boat.', options: [...RIDES.map((o) => ({ ...o, id: `boat.${o.id}` })), leave] },
   },
 };

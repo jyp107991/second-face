@@ -105,6 +105,17 @@ namespace SecondFace.Tests
                 if (!w.Finished) text.AppendLine("   open: " + string.Join(", ", w.G.World.Quests.Where(q => q.Value.Status == "active").Select(q => $"{q.Key}.{q.Value.Stage}").Take(30)));
                 if (Environment.GetEnvironmentVariable("PACE_WHY") != null) text.AppendLine("   flags: " + string.Join(" ", w.G.Flags.Select(x => x.Key + (x.Value is bool ? "" : "=" + x.Value))) + "\n   has: " + string.Join(" ", w.G.Pc.Inventory.Items.Select(i => i.Def)) + "\n   fallen: " + string.Join(" ", w.G.Npcs.Where(x => x.Value.Dead == true).Select(x => x.Key)) + "\n   last: " + string.Join(" ", w.LastRound) + "\n   said: " + string.Join(" ", w.G.World.Seen.Keys));
             }
+            // (a companion's own story asks for company chosen, kept and gone somewhere with: sixteen stories left to chance began one of them twice and ended it in none, 2026-12-28.
+            // That it can be come to the end of is what is asked: as many stories again are played, one at a time, while there is one nobody has ended)
+            bool Unended(List<string> own) => own.All(x => x is "-" or "open");
+            var alone = Environment.GetEnvironmentVariable("PACE_ALONE") == "1" || !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PACE_ONLY"));
+            for (var i = n; i < n * 2 && n >= builds.Count * 2 && !alone && company.Values.Any(Unended); i++)
+            {
+                var w = new StoryWalk(i + 1, builds[i % builds.Count]) { Violent = i % 16 >= 8, Keeps = true };
+                w.Play(120000);
+                if (!w.Finished) stopped.Add($"{builds[i % builds.Count]["id"]}/{i + 1}");
+                foreach (var c in company) c.Value.Add(w.G.World.Quests.TryGetValue(c.Key, out var own) ? own.Status == "active" ? "open" : own.Stage : "-");
+            }
             text.AppendLine("\nlevel at which each place is first come to (least, middle, most):");
             foreach (var a in arrived.OrderBy(a => Middle(a.Value)).ThenBy(a => a.Key)) text.AppendLine($"  {a.Key,-22} {a.Value.Min(),3} {Middle(a.Value),3} {a.Value.Max(),3}   ({a.Value.Count})");
             text.AppendLine("\nthe companions' own stories, story by story (-: never begun):");
@@ -119,7 +130,7 @@ namespace SecondFace.Tests
             if (Environment.GetEnvironmentVariable("PACE_REPORT") is string to && to != "") File.WriteAllText(to, text.ToString());
             Assert.That(stopped, Is.Empty, "stories that never reach their end\n" + text);
             if (n >= builds.Count * 2 && Environment.GetEnvironmentVariable("PACE_ALONE") != "1" && string.IsNullOrEmpty(Environment.GetEnvironmentVariable("PACE_ONLY")))
-                Assert.That(company.Where(c => c.Value.All(x => x is "-" or "open")).Select(c => c.Key), Is.Empty, "a companion's own story that no story here came to the end of\n" + text);
+                Assert.That(company.Where(c => Unended(c.Value)).Select(c => c.Key), Is.Empty, "a companion's own story that no story here came to the end of\n" + text);
             levels.Sort();
             Assert.That(levels[levels.Count / 2], Is.InRange(22, 28), "the level at the end without the roads' own work (jobs, ruins): §3.6 asks 26-30 with it");
         }

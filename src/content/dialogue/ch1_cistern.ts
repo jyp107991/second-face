@@ -868,6 +868,7 @@ export const d_c9_archive: DialogueDef = {
   start: [{ node: 'intro' }],
   nodes: {
     intro: {
+      speaker: 'narrator',
       text: 'A steel door with a wheel-lock and MOTHER\'s seal painted across the join. ARCHIVE — COUNCIL ONLY. The paint is unbroken.',
       again: 'ARCHIVE — COUNCIL ONLY. The paint is still unbroken.',
       options: [
@@ -876,9 +877,9 @@ export const d_c9_archive: DialogueDef = {
         { text: 'Leave it.', exit: true },
       ],
     },
-    label: { text: 'Beneath the painted seal, stencilled in record shorthand: CONTINUITY RECORDS — RETURN ON RELOCATION. Return to whom, it does not say.', effects: [{ learn: 'archive_label' }, { lead: 'l_archive_label' }], options: [{ text: 'Leave it.', exit: true }] },
-    lock: { text: 'Under the wheel the mechanism is electronic, and nothing you carry speaks to it. Somewhere in the walls, MOTHER notes the attempt.', effects: [{ memory: { npc: 'npc_c9_01', tag: 'player_tried_archive', valence: -10 } }, { learn: 'archive_electronic' }], options: [{ text: 'Leave it.', exit: true }] },
-    lock_fail: { text: 'The wheel won\'t turn, and the seal would tear if you forced it. You let go.', options: [{ text: 'Leave it.', exit: true }] },
+    label: { speaker: 'narrator', text: 'Beneath the painted seal, stencilled in record shorthand: CONTINUITY RECORDS — RETURN ON RELOCATION. Return to whom, it does not say.', effects: [{ learn: 'archive_label' }, { lead: 'l_archive_label' }], options: [{ text: 'Leave it.', exit: true }] },
+    lock: { speaker: 'narrator', text: 'Under the wheel the mechanism is electronic, and nothing you carry speaks to it. Somewhere in the walls, MOTHER notes the attempt.', effects: [{ memory: { npc: 'npc_c9_01', tag: 'player_tried_archive', valence: -10 } }, { learn: 'archive_electronic' }], options: [{ text: 'Leave it.', exit: true }] },
+    lock_fail: { speaker: 'narrator', text: 'The wheel won\'t turn, and the seal would tear if you forced it. You let go.', options: [{ text: 'Leave it.', exit: true }] },
   },
 };
 

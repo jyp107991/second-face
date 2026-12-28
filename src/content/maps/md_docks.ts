@@ -1879,19 +1879,82 @@ export const md_docks: MapDef = {
       def: "npc_dk_02",
       x: 48,
       y: 37,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "dk_crane",
+              eq: "black"
+            },
+            {
+              not: {
+                flag: "dk_black"
+              }
+            },
+            {
+              hour: {
+                from: 4,
+                to: 10
+              }
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_dk_03",
       x: 56,
       y: 37,
-      facing: 3
+      facing: 3,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "dk_crane",
+              eq: "black"
+            },
+            {
+              not: {
+                flag: "dk_black"
+              }
+            },
+            {
+              hour: {
+                from: 4,
+                to: 10
+              }
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_dk_04",
       x: 44,
       y: 47,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          all: [
+            {
+              flag: "dk_crane",
+              eq: "black"
+            },
+            {
+              not: {
+                flag: "dk_black"
+              }
+            },
+            {
+              hour: {
+                from: 4,
+                to: 10
+              }
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_dk_05",
@@ -2034,8 +2097,8 @@ export const md_docks: MapDef = {
     },
     {
       def: "npc_dk_h1",
-      x: 44,
-      y: 39,
+      x: 49,
+      y: 36,
       facing: 0,
       schedule: [],
       if: {
@@ -2060,8 +2123,8 @@ export const md_docks: MapDef = {
     },
     {
       def: "npc_dk_h2",
-      x: 47,
-      y: 39,
+      x: 48,
+      y: 36,
       facing: 0,
       schedule: [],
       if: {
@@ -2087,7 +2150,7 @@ export const md_docks: MapDef = {
     {
       def: "npc_dk_h3",
       x: 50,
-      y: 38,
+      y: 36,
       facing: 0,
       schedule: [],
       if: {
@@ -2107,6 +2170,217 @@ export const md_docks: MapDef = {
                 flag: "dk_breakers_fight"
               }
             ]
+          },
+          {
+            hour: {
+              from: 4,
+              to: 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_dk_l1",
+      x: 45,
+      y: 38,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "dk_crane",
+            eq: "black"
+          },
+          {
+            not: {
+              flag: "dk_black"
+            }
+          },
+          {
+            hour: {
+              from: 4,
+              to: 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_dk_l2",
+      x: 46,
+      y: 38,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "dk_crane",
+            eq: "black"
+          },
+          {
+            not: {
+              flag: "dk_black"
+            }
+          },
+          {
+            hour: {
+              from: 4,
+              to: 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_dk_l3",
+      x: 47,
+      y: 38,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "dk_crane",
+            eq: "black"
+          },
+          {
+            not: {
+              flag: "dk_black"
+            }
+          },
+          {
+            hour: {
+              from: 4,
+              to: 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_dk_l4",
+      x: 49,
+      y: 38,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "dk_crane",
+            eq: "black"
+          },
+          {
+            not: {
+              flag: "dk_black"
+            }
+          },
+          {
+            hour: {
+              from: 4,
+              to: 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_dk_l5",
+      x: 50,
+      y: 38,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "dk_crane",
+            eq: "black"
+          },
+          {
+            not: {
+              flag: "dk_black"
+            }
+          },
+          {
+            hour: {
+              from: 4,
+              to: 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_dk_02",
+      id: "npc_dk_02_line",
+      x: 48,
+      y: 38,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "dk_crane",
+            eq: "black"
+          },
+          {
+            not: {
+              flag: "dk_black"
+            }
+          },
+          {
+            hour: {
+              from: 4,
+              to: 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_dk_04",
+      id: "npc_dk_04_line",
+      x: 51,
+      y: 38,
+      facing: 2,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "dk_crane",
+            eq: "black"
+          },
+          {
+            not: {
+              flag: "dk_black"
+            }
+          },
+          {
+            hour: {
+              from: 4,
+              to: 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      def: "npc_dk_03",
+      id: "npc_dk_03_line",
+      x: 54,
+      y: 34,
+      facing: 0,
+      schedule: [],
+      if: {
+        all: [
+          {
+            flag: "dk_crane",
+            eq: "black"
+          },
+          {
+            not: {
+              flag: "dk_black"
+            }
           },
           {
             hour: {
@@ -3125,9 +3399,9 @@ export const md_docks: MapDef = {
     },
     {
       id: "breakers",
-      x: 40,
+      x: 45,
       y: 35,
-      w: 18,
+      w: 8,
       h: 6,
       once: false,
       if: {

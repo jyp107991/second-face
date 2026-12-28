@@ -498,6 +498,7 @@ export const d_ar_stair: DialogueDef = {
       ],
     },
     night: {
+      speaker: 'narrator',
       text: 'The porter\'s desk has nobody at it, his lamp is turned down to a bead, and from behind the lockers comes the sound of a big man asleep. Behind him the stair goes up into the dark, landing lamps glowing faintly one above another until they stop being lamps and become a rumour. The lens on its post watches the desk, not the stair.',
       again: 'The porter, asleep, behind the lockers. The stair, dark. The lens, watching the wrong thing.',
       options: [
@@ -516,7 +517,7 @@ export const d_ar_stair: DialogueDef = {
     nine_up: { text: 'Nine steps up to the desk. "Unit 9, assessor. A records request under clause 40, on behalf of a citizen of Reserve 9\'s door, for the reserve\'s file." The porter looks at the brass plate on its chest, and at its cracked lens, and stands. "Assessor." He holds out the lamp. Nine does not take it. "I can see in the dark," it says. "I was issued so."', options: [CLIMB] },
     paid_up: { text: 'He looks at the Tolls, and at you, and at the lens, and slides the coins off the desk into a drawer marked LAMP OIL. "I\'m going to trim the wick on the ninth landing," he says, to nobody. "It\'ll take me a while." He goes up ahead of you, slowly, and does not look round.', options: [CLIMB] },
     lift_up: { text: 'You think at the cage and something in the shaft thinks back: a cold relay, a clunk, a tick like a clock that has been waiting. The rust on the gate cracks and the gate folds. The porter stands up. "That\'s been dead since before the Plan," he says. The lift goes up ninety-one landings in the dark, ticking, with you in it.', options: [CLIMB] },
-    sneak_up: { text: 'Past the desk on the outside of your feet, past the lens watching the porter, onto the stair, and up. Ninety-one landings: lamps like beads, paper on every floor, and on the forty-third a tread gone that you step over because something told you it would be.', options: [CLIMB] },
+    sneak_up: { speaker: 'narrator', text: 'Past the desk on the outside of your feet, past the lens watching the porter, onto the stair, and up. Ninety-one landings: lamps like beads, paper on every floor, and on the forty-third a tread gone that you step over because something told you it would be.', options: [CLIMB] },
     woke: { text: 'The third tread groans like a door. The porter\'s head comes up. "Slip," he says, awake all at once, "or the lens." He turns his lamp up full and sets it between you and the stair, and that is the end of that tonight.', again: 'The porter is awake, his lamp turned up full between you and the stair.', options: [{ text: '(Leave it.)', exit: true }] },
     open: {
       text: '"Up?" Hemant says, and turns the lamp up.',

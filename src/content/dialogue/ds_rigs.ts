@@ -288,7 +288,7 @@ export const d_ds_stump: DialogueDef = {
   nodes: {
     crew: { text: 'Stump\'s deep hatch: a square of black water inside the leg-tops, with a winch over it and a stencil: CREW ONLY. Sun-hee looks up from her hood. "Hamid says who goes down Stump. Ask him."', options: [leave] },
     tide: { text: 'Stump\'s hatch, and the water in it moving, sucking at the leg-tops. "Not on this tide," Sun-hee says. "Slack, or never."', options: [leave] },
-    gone: { text: 'Stump\'s hatch, with nobody at the winch. Whoever dives Hum\'s legs now, it is not anyone who knows them.', options: [leave] },
+    gone: { speaker: 'narrator', text: 'Stump\'s hatch, with nobody at the winch. Whoever dives Hum\'s legs now, it is not anyone who knows them.', options: [leave] },
     hatch: {
       text: 'Sun-hee at the winch over Stump\'s black square, with a lamp on a line. "Down the leg-tops to the old pump deck at thirty feet, then the control room at sixty. Boards, cells, and if you\'re lucky a controller nobody\'s pulled. Ten Tolls. You come up when I pull."',
       again: '"Ten Tolls. Up when I pull."',
