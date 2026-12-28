@@ -928,7 +928,9 @@ namespace SecondFace.Tests
             foreach (var s in people)
             {
                 var hip = Pace.Hip(s.A); var set = Pace.ClipsOf(s.A);
-                foreach (var (state, v) in new[] { ("pace:walk", Townsfolk.WalkSpeed), ("pace:walk", Walker.WalkSpeed), ("pace:jog", Walker.JogSpeed) })
+                // (a child is never led, never keeps up with the player and never runs in this game: their own walk is the one pace they have)
+                var paces = Young(s.Id) ? new[] { ("pace:walk", Pace.Own(Townsfolk.WalkSpeed, hip)) } : new[] { ("pace:walk", Townsfolk.WalkSpeed), ("pace:walk", Walker.WalkSpeed), ("pace:jog", Walker.JogSpeed) };
+                foreach (var (state, v) in paces)
                 {
                     var (speed, rate) = Pace.For(v, hip, set, Pace.Female(s.A));
                     var gait = set.FirstOrDefault(c => Mathf.Abs(c.Speed - speed) < 1e-4f).Name;
@@ -1017,12 +1019,13 @@ namespace SecondFace.Tests
             Camera walkCam = null;
             foreach (var (name, v, sneak, accel) in new[] { ("sneak", 0.85f, true, 6f), ("walk", Townsfolk.WalkSpeed, false, 6f), ("walk_player", Walker.WalkSpeed, false, Walker.Acceleration), ("jog", Walker.JogSpeed, false, Walker.Acceleration) })
             {
+                if (name != "walk" && people.All(s => Young(s.Id))) continue;   // (the children: as at the paces)
                 Place(new Vector3(0f, 0f, -30f), 0f);
                 foreach (var s in people) { s.A.SetBool("Sneak", sneak); s.A.SetFloat("Speed", 0f); }
                 yield return Wait(1.2f);
                 Record("walk:" + name, MotionProbe.K.Walk);
-                // each at the game's pace for the state, whoever walks it (the same for both sexes)
-                var vOf = people.Select(s => v).ToArray();
+                // each at the game's pace for the state, whoever walks it (the same for both sexes; a child at a child's)
+                var vOf = people.Select(s => Young(s.Id) ? Pace.Own(v, Pace.Hip(s.A)) : v).ToArray();
                 var speedOf = new float[people.Count]; var travelledOf = new float[people.Count];
                 var lengthOf = vOf.Select(x => Mathf.Min(45f, x * 7f)).ToArray();
                 var frames = 0; var nextFrame = 0f;

@@ -71,8 +71,9 @@ namespace SecondFace.Core.Npc
         /// <summary>Leather and boot tones: worn browns, oxblood, black, sun-bleached tan.</summary>
         public static readonly int[] Leathers = { 0x3b2a1e, 0x4a3324, 0x5c3f2a, 0x2a2420, 0x1e1b19, 0x4d2620, 0x6e5338, 0x3a3226 };
 
-        /// <summary>What a child wears over their own clothes, whatever their people do: handed-down cloth and a scarf, no webbing, no plates.</summary>
-        private static readonly (string Layer, double Chance)[] Young = { ("cargo", 0.35), ("boots", 1.0), ("gaiter", 0.5), ("bomber", 0.35), ("cape", 0.3), ("belt", 0.35), ("wraps", 0.35) };
+        /// <summary>What a child wears over their own clothes, whatever their people do: handed-down cloth and a scarf, no webbing, no plates, and no
+        /// second pair of trousers over their own (they stood 6 mm off narrow hips and held a boy's arms out). A child in shorts wears the long ones all the same (RbLayerSet).</summary>
+        private static readonly (string Layer, double Chance)[] Young = { ("boots", 1.0), ("gaiter", 0.5), ("bomber", 0.35), ("cape", 0.3), ("belt", 0.35), ("wraps", 0.35) };
 
         /// <summary>The layers for a child, each by its chance, one of them over the torso (<see cref="For"/>'s rule).</summary>
         public static string[] ForChild(Rng rng)
