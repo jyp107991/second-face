@@ -10,8 +10,9 @@ What is new (S). RocketboxLayers: a strip is a box in the body's frame at rest (
 kept, whatever its corners do. The belt's box takes the front of the thighs' top too, which the legs' bones move. At the trunk's sides, under the arms, the webbing lies 5.5 mm off the skin where the vest
 under it lies 4 (both were 4: two cloths drawn in one place). No other thickness, width or height is changed.
 BodySkin: the arms are kept clear of what is worn by the drawn body's triangles and what lies over their corners. A strip's edge runs through the middle of triangles, so its corners do not say where
-it lies: now the nearest place on the triangle does, by the same box (1 cm wider for an arm at rest, as the belt's edge was read whole there: rim pick 1). In the same build: the holes that badges left in seven bodies' dye masks
-are closed (V185).
+it lies: now the nearest place on the triangle does, by the same box (1 cm wider for an arm at rest, as the belt's edge was read whole there: rim pick 1). In the same build: the holes that badges left in nine bodies' dye masks
+are closed (V185; seven when this was first written, at 11:16 UTC; the shoulder boards of cap_Pilot_Male_03n and cap_Police_Male_05n were found while its first build ran. That build was
+stopped unread and sent again with them. The rules below are as they were.)
 
 Done again offline on the built vests: no strap has a hole where the vest has none.
 
