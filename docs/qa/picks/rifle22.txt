@@ -1,0 +1,47 @@
+RIFLE PICK 22'S RECORD: WHAT THE GUN'S DISTANCE GAINS EACH BODY. Written 20:04Z 2026-12-27, before the run. No form yet and no rule.
+
+Rifle pick 21 (M, MT) is out by one line of seven: two guns go out to the new 10 cm stop and are no clearer for it. The game lets a gun out while no bend of the elbow stands clear; it never asks whether the last centimetre gained anything.
+The form to come: the gun goes out only while going out helps. What "helps" is, and how far to look ahead, is to be read off a record and not guessed.
+RifleStandRecord: all 79, the long gun's ready alone, the gun slid from the hold's own place to 10 cm further out in five seconds, over the lowering and the hands' calming as they are in batch 6; S with the ready as it is, ST with the ready turned onto its actor (T).
+On every frame rifle22_record.csv has the distance, the planes tried, the plane taken, whether it stood clear and how far past the clearance's margin the arm still was (excess_cm, ArmClearance.HeldOut).
+To be read from it: for each body the least distance that stands clear, or, where none does, the least distance within 1 mm of the least excess; how noisy the excess is while the body breathes; how long a stretch without gain can come before a gain.
+
+THE RECORD, read 20:33Z 2026-12-27 (run 52164346563, all 79 people in both arms, 77,104 frames).
+ In the standing ready every one of the 79 comes clear before 10 cm: 18 from the start, the last one, Medical_Male_02, at 9.7 cm (9.6 turned); Medical_Female_03 at 4.6 (4.4). So neither of the two guns that ended pick 21 at the stop needs the stop in the ready.
+ "Goes out only while going out helps" is NOT the form, against what is written above: rel_MA15s, cap_DM01s, cap_Military_Male_05n and cap_Military_Male_02n get worse for one to two and a half centimetres on the way (1.5 cm past the margin at 3 cm out, 2.6 at 4) before
+ they come clear at 5 to 7. A rule that turns back where nothing is gained would leave those four in their vests.
+ What pick 21 did beside it (rifle21_<part>_out.csv against this record): 25 of M's 79 guns and 47 of MT's ended more than 4 mm past what the ready needs, nearly all of it grown while "rifle_idle" was the state's name, Medical_Female_03 from 4.6 to 10.0.
+ The name is the ready's from the first frame of the crossfade into it, when both hands are on the gun and the trunk is still another state's: what the arm needs there is not what it needs in the ready.
+THE FORM, N: the distance is the ready's own. It is learned the first time the body comes into the ready, and after that only while the ready stands whole (no other state fading, its own turn come, for a quarter of a second); out of any other state nothing is learned. And
+ the gun slows as the arm comes clear (ten centimetres a second while the arm is more than 3 mm past the margin, one at the last), so it stops where the arm is clear and not up to 3 mm on. The stop stays 10 cm. NT: N with the ready turned onto its actor. (Fighter.PickLearn.)
+Before any rule: a second record, RifleLearnRecord: ten people over every state the gate plays with the long gun, M, N and NT, every frame on which the distance changes. Read from it: in which frames M learns past the ready's need, and whether N does. No count of the gate is read from it.
+
+THE SECOND RECORD, read 21:05Z 2026-12-27 (run 52167839589; ten people, every state the gate plays with the long gun, M, N and NT).
+ N ends where the ready needs it and goes on nowhere else: Business_Female_01 1.5 cm (M 3.3), Female_Adult_05 0.2 (1.8), Female_Adult_07 2.0 (4.0), Female_Adult_15 1.4 (4.2), Medical_Female_03 4.7 (10.0), Construction_Male_03 0.8 (1.8), Medical_Male_02 9.7 (10.0), cap_PM02m 8.0 (8.2);
+ cap_DM01s 6.8 and rel_MA15s 6.7 as with M. NT the same within 2 mm. What M grew past the need it grew while another state was still fading out, and as the gun came down.
+
+RIFLE PICK 22, N AND NT: RULES, written 21:05Z 2026-12-27, before any run of them. They are measured over batch 6 as it is now: the long gun's lowering (F), the hands' calming (WM) and the take-up after a throw (L53, 41d7c440), during which nothing is learned.
+R    this tree without either.   N    the form above (stop 10 cm).   NT   N with the ready turned onto its actor once both feet stand.
+Read: all 79 in the verdict's tens, the long gun's states alone (RifleTwentyTwo1 to 4), the three arms in one launch; how far out each gun came to stand (rifle22_<part>_out.csv); pictures (RifleTwentyTwoSeen).
+N against R, pick 21's four lines to the letter:
+ 1. At least half of the C1 cells failing in R close, and N opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 2. Of all other measures it opens at most two cells.
+ 3. Nobody's gun ends at the stop (9.9 cm or more), in N or in NT.
+ 4. The pictures, judged before any count is read: cap_PM02m, Medical_Male_02 and rel_MA15s raising, aiming and lowering, Medical_Male_02 and Medical_Female_03 after a throw. The gun goes out as a person holds it clear of their kit: no elbow locks, both hands stay on it, nothing jumps that does not jump in R.
+NT against R, pick 21's three lines to the letter:
+ 5. At least 95 in 100 of the FY1 and FY2 cells failing in ready:rifle close.
+ 6. It opens nothing of C1, WG1, WG2, F1, F2, F3w, F4, K1, Kb on anybody, in any state.
+ 7. It closes at least fifty times what it opens of the others, each named with its cause.
+All seven hold: N and T go in together, into batch 6 if it is still open, else into the next. 1 to 4 alone: N goes in, T waits. Any of 1 to 4 fails: both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Fewer than 79 people read is not a result.
+Reader: read_rifle22.py <folder holding rifle22_1 .. rifle22_4> (tried on pick 21's parts renamed).
+
+THE PICTURES, judged 21:45Z 2026-12-27 before any count was read (run 52173606466, 915 pictures, ten a second; whole pictures first, then the raise, the lowering and the take-up after the throw close up): RULE 4 HOLDS.
+ The raise and the aim: N and NT move as R does. The gun's spring up at the start of the raise (raise pick 1's matter) is in all three alike. The lowering: N's gun comes to rest a little further out, the trigger forearm lying over the front of the vest instead of along it (most on Medical_Male_02); both hands stay on
+ it, both elbows stay bent. NT the same, he turned a few degrees so that the magazine stands clear of the thigh. After a throw: N as R; NT turns onto its actor within 0.2 to 0.3 s once the last foot is down (Medical_Male_02 pictures 46 to 49, Medical_Female_03 41 to 43), body and gun together, no foot moving for it.
+ From one picture to the next N and NT change no more than R does in the raise and the lowering (R at most 6.6 grey levels in the lowering, N 6.9, NT 7.0, on Medical_Male_02).
+
+THE COUNTS, read once 22:31Z 2026-12-27 (runs 52173807575, 52174007203, 52174201140, 52174399556; all 79, 11,218 cells an arm; 180 fail in R, 163 in N, 5 in NT): ALL SEVEN RULES HOLD.
+ 1. N closes 17 of R's 20 contacts and opens nothing. 2. No other cell opens. 3. Nobody's gun ends at the stop (the furthest Medical_Male_02 at 9.7 cm; twelve past the old stop of 5). 4. The pictures: above.
+ 5. NT closes 158 of the 158 facing cells of the ready. 6. It opens nothing. 7. It closes 175 and opens none.
+ What stays: Medical_Female_03 cover_up 1.36 cm, Medical_Male_02 lower 1.45 (from 1.59), Male_Adult_07 lower 0.70: single contacts on the way up out of cover and as the gun comes down, which no distance in the ready reaches; and two cells of other measures that R has too.
+ N and T go in together, into batch 6 (final form: tools of the scratch folder, checked against this tree's diff; no switch and no record left in it).
