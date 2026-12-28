@@ -218,8 +218,6 @@ namespace SecondFace.Game.People
         {
             public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax;
             public float FlankL, FlankR, Carrying, Rim;
-            /// <summary>1: a turned arm's points are posed from its bones by the skin's own weights, not turned stiffly with the joint (BodySkin.Exact).</summary>
-            public int Exact;
             public float3 Hips, Right3;
             public NativeArray<float3> P0, P1, N0, N1, XP, XNo, XD, D0, D1, P, Nn, Q, QNoj, QN, AskedAt;
             public NativeArray<float> W, W1, XW, Off, Spacing, QDj, QD;
@@ -264,23 +262,7 @@ namespace SecondFace.Game.People
             public void Pose()
             {
                 if (!Ready) return;
-                for (var i = 0; i < N; i++) PoseAt(i);
-                for (var h = 0; h < Buckets; h++) Head[h] = -1;
-                if (Clock[2] == 0) { MeasureSpacing(); Clock[2] = 1; }
-                for (var i = 0; i < Body; i++)
-                {
-                    var c = CellOf(P[i]);
-                    Cell[i] = c;
-                    var h = HashOf(c.x, c.y, c.z);
-                    Next[i] = Head[h];
-                    Head[h] = i;
-                }
-                Clock[0] = PoseNow + 1;
-            }
-
-            /// <summary>One point where its bones have it.</summary>
-            private void PoseAt(int i)
-            {
+                for (var i = 0; i < N; i++)
                 {
                     var w = W[i];
                     var w1 = HasW1 != 0 ? W1[i] : 1f - w;
@@ -309,6 +291,17 @@ namespace SecondFace.Game.People
                     P[i] = CM.Add(p, CM.Mul(nn, Off[i]));
                     Nn[i] = nn;
                 }
+                for (var h = 0; h < Buckets; h++) Head[h] = -1;
+                if (Clock[2] == 0) { MeasureSpacing(); Clock[2] = 1; }
+                for (var i = 0; i < Body; i++)
+                {
+                    var c = CellOf(P[i]);
+                    Cell[i] = c;
+                    var h = HashOf(c.x, c.y, c.z);
+                    Next[i] = Head[h];
+                    Head[h] = i;
+                }
+                Clock[0] = PoseNow + 1;
             }
 
             /// <summary>BodySkin.Spacing: each body point's fourth nearest neighbour's distance (measured once).</summary>
@@ -334,11 +327,6 @@ namespace SecondFace.Game.People
             /// <summary>BodySkin.Turn.</summary>
             public void Turn(int from, int to, float3 pivot, float4 q)
             {
-                if (Exact != 0)
-                {
-                    for (var i = Begin(to == End(Part.HandL) ? Part.UpperArmL : Part.UpperArmR); i < to; i++) PoseAt(i);
-                    return;
-                }
                 for (var i = from; i < to; i++)
                 {
                     P[i] = CM.Add(pivot, CM.Rotate(q, CM.Sub(P[i], pivot)));

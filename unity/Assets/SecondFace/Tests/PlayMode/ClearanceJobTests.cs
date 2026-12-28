@@ -407,20 +407,6 @@ namespace SecondFace.Tests
             Assert.That(people.All(x => x.C.SkinReady), Is.True, "every one of them on the skin");
             Assert.That(fell.Distinct().ToList(), Is.Empty, "no one fell back: " + string.Join("; ", fell.Distinct()));
             Assert.That(delta, Is.Empty, "no fall back counted: " + string.Join("; ", delta));
-            // at rest the arm that is cleared is the one that is drawn: the job's points where the skin's own weights have them now (the skin above the elbow follows both bones and was left behind, 1 to 2 mm)
-            yield return Frames(90);
-            var apart = 0f; var worst = "none"; var read = 0;
-            for (var f = 0; f < 30; f++)
-            {
-                yield return null;   // (after Update and before the next frame's animation: the bones as the last frame left them)
-                foreach (var (a, c) in people.Where(x => x.C.DiagResting))
-                {
-                    c.Skin.Pose(); read++;
-                    for (var part = (int)BodySkin.Part.UpperArmL; part < BodySkin.Parts; part++) { var d = c.Skin.Apart((BodySkin.Part)part); if (d > apart) { apart = d; worst = $"{a.transform.root.name} {(BodySkin.Part)part}"; } }
-                }
-            }
-            Assert.That(read, Is.GreaterThan(60), "they stand at rest");
-            Assert.That(apart * 1000f, Is.LessThan(0.1f), $"the points cleared lie on the drawn skin (mm): {worst}");
         }
 
         [UnityTest, Timeout(1800000)]

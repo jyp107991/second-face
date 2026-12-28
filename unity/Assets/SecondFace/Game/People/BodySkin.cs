@@ -369,42 +369,11 @@ namespace SecondFace.Game.People
             PoseMs += _poseCost.Elapsed.TotalMilliseconds; Poses++;
         }
 
-        /// <summary>A turned arm's points are posed from its bones by the skin's own weights, not turned stiffly with the joint: the skin above an elbow follows both bones, and stayed behind by 1.5 mm when the forearm was
-        /// turned, so that the arm that was cleared was not the one that is drawn (docs/qa/picks/cape8.txt). On while an arm hangs at rest.</summary>
-        [System.NonSerialized] public bool Exact;
-        /// <summary>(Tests.) How far (m) the job left the points of an arm's part from where the bones have them now, at most; call after <see cref="Pose"/>.</summary>
-        public float Apart(Part part)
-        {
-            var native = Native(); var most = 0f;
-            for (var i = Begin(part); i < End(part); i++) { var q = native.P[i]; most = Mathf.Max(most, (new Vector3(q.x, q.y, q.z) - P[i]).magnitude); }
-            return most;
-        }
-
         private void PoseCore()
         {
             foreach (var b in _set.UsedBones) _m[b] = _bones[b].localToWorldMatrix;
             var n = _set.W.Length;
-            for (var i = 0; i < n; i++) PoseAt(i);
-            for (var h = 0; h < Buckets; h++) _head[h] = -1;
-            var body = _set.Start[(int)Part.ThighR + 1];
-            if (_spacing == null || _spacing.Length != body) Spacing(body);
-            for (var i = 0; i < body; i++)
-            {
-                var c = CellOf(P[i]);
-                _cell[i] = c;
-                var h = Hash(c.x, c.y, c.z);
-                _next[i] = _head[h];
-                _head[h] = i;
-            }
-            // (after the filing: mirrored before it, the batch read last frame's cells and an empty table, and found no body
-            // point near any arm's, 2026-11-08)
-            Mirror(body);
-            _pose++;
-        }
-
-        /// <summary>One point where its bones have it.</summary>
-        private void PoseAt(int i)
-        {
+            for (var i = 0; i < n; i++)
             {
                 var w = _set.W[i];
                 var w1 = _set.W1 != null ? _set.W1[i] : 1f - w;
@@ -434,6 +403,21 @@ namespace SecondFace.Game.People
                 P[i] = p + nn * _off[i];
                 N[i] = nn;
             }
+            for (var h = 0; h < Buckets; h++) _head[h] = -1;
+            var body = _set.Start[(int)Part.ThighR + 1];
+            if (_spacing == null || _spacing.Length != body) Spacing(body);
+            for (var i = 0; i < body; i++)
+            {
+                var c = CellOf(P[i]);
+                _cell[i] = c;
+                var h = Hash(c.x, c.y, c.z);
+                _next[i] = _head[h];
+                _head[h] = i;
+            }
+            // (after the filing: mirrored before it, the batch read last frame's cells and an empty table, and found no body
+            // point near any arm's, 2026-11-08)
+            Mirror(body);
+            _pose++;
         }
 
         /// <summary>One point's posing, for a report: its bones, their places, its stored offsets and where it is now.</summary>
@@ -447,12 +431,6 @@ namespace SecondFace.Game.People
         /// <summary>Turns a range of points (one arm's, after its bone is turned) about a pivot.</summary>
         public void Turn(int from, int to, Vector3 pivot, Quaternion q)
         {
-            if (Exact)
-            {
-                foreach (var b in _set.UsedBones) _m[b] = _bones[b].localToWorldMatrix;
-                for (var i = Begin(to == End(Part.HandL) ? Part.UpperArmL : Part.UpperArmR); i < to; i++) PoseAt(i);
-                return;
-            }
             for (var i = from; i < to; i++)
             {
                 P[i] = pivot + q * (P[i] - pivot);
