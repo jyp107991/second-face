@@ -31,3 +31,9 @@ Medical_Female_03 and Sports_Female_02).
 
 RULE 4, ITS FIRST HALF (ClearanceJobTests, run 52369980725, on R's own data, 2026-12-28): both tests pass. At ease 21 of 4,350 pairs of frames are past the bounds, 2 past what an eye could catch (8.7 may be), 1 on end (6 may be); in fights 723 of 3,750 past the bounds and none to the eye; from the same memory 1 to 2 to the eye. Pick 2's points gave 241.
 ITS SECOND HALF: LayersHideTests (run 52373495071, on R's own data) passes with its limits as they are. RULE 4 HOLDS.
+
+READ ONCE, 2026-12-28 20:49Z, all eight parts in (E3_1 to E3_8, each part's one test passed; the A arms are pick 2's), by read_edge3.py:
+ RULE 1. The 16 in their own clothes, everyday: 6,638 cells in both; A fails 13, all Male_Adult_07's C1; R fails none of any measure; 13 closed, none opened. HOLDS.
+ RULE 2. The 16 in the fights: 7,761 cells in both; C1 fails 3 in A and the same 3 in R; of the other measures A fails one (Medical_Male_02's elbow in a burst, 86.5 degrees) and R none. HOLDS.
+ RULE 3. All 79 in wraps at ease: 33,692 cells in both; C1 fails 45 in A and 2 in R, 43 closed, none opened; no other measure fails in either. HOLDS.
+ALL FIVE RULES HOLD: R goes into batch 9 with its clothes data (wip/batch9-next, 8552802d and b8c2025e).
