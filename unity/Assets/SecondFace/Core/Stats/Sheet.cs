@@ -224,8 +224,8 @@ namespace SecondFace.Core.Stats
             if (string.IsNullOrWhiteSpace(s.Name)) errs.Add("Choose a name.");
             if (CreationPointsLeft(s.BaseAttrs, s.CreationPool ?? Rules.AttrCreationPoints) != 0) errs.Add("Distribute all attribute points.");
             foreach (var a in Rules.Attributes) if (s.BaseAttrs[a] < Rules.AttrMin || s.BaseAttrs[a] > Rules.AttrCreationMax) errs.Add($"Attribute out of range: {a}");
-            if (s.Tagged.Count != Rules.TagCount) errs.Add($"Tag exactly {Rules.TagCount} skills.");
-            if (s.Traits.Count > 2) errs.Add("At most two traits.");
+            if (s.Tagged.Count != Rules.TagCount) errs.Add($"Choose {Rules.TagCount} specialties.");
+            if (s.Traits.Count > 2) errs.Add("Choose up to two traits.");
             return errs;
         }
 

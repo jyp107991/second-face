@@ -196,13 +196,13 @@ namespace SecondFace.Core.Inventory
         {
             foreach (var s in deal.Sell)
             {
-                if (s.Index < 0 || s.Index >= player.Items.Count) return new DealResult { Ok = false, Reason = "That item is gone." };
+                if (s.Index < 0 || s.Index >= player.Items.Count) return new DealResult { Ok = false, Reason = "That item is no longer available." };
                 var it = player.Items[s.Index];
-                if (!MerchantBuys(def, it.Def, c)) return new DealResult { Ok = false, Reason = $"They don't deal in {Items.Def(it.Def).Category}." };
+                if (!MerchantBuys(def, it.Def, c)) return new DealResult { Ok = false, Reason = "This trader does not buy that." };
             }
             var t = Totals(player, ms, deal, c, day);
-            if (t.Net > 0 && player.Tolls < t.Net) return new DealResult { Ok = false, Reason = $"You are {t.Net - player.Tolls} Tolls short." };
-            if (t.Net < 0 && ms.Cash < -t.Net) return new DealResult { Ok = false, Reason = $"They only have {ms.Cash} Tolls on hand." };
+            if (t.Net > 0 && player.Tolls < t.Net) return new DealResult { Ok = false, Reason = $"You need {t.Net - player.Tolls} more Tolls." };
+            if (t.Net < 0 && ms.Cash < -t.Net) return new DealResult { Ok = false, Reason = $"The trader only has {ms.Cash} Tolls." };
             var bought = new List<ItemInst>();
             foreach (var b in deal.Buy.OrderByDescending(x => x.Index)) { var it = Inv.TakeAt(ms.Inv, b.Index, b.Qty); if (it != null) bought.Add(it); }
             var soldItems = new List<ItemInst>();

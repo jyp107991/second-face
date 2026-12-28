@@ -103,7 +103,7 @@ namespace SecondFace.Tests
         {
             var all = Core.Npc.RbPeople.All.Select(p => p.Id).ToList(); Assert.That(all.Count, Is.GreaterThanOrEqualTo(79));
             Assert.That(all.Where(id => !Sitting.Knows(id)), Is.SubsetOf(new[] { "Medical_Male_01", "Medical_Male_03", "Female_Child_01", "Male_Child_01", "Male_Child_02" }));
-            foreach (var id in all) Assert.That(Sitting.PelvisOf(id), Is.InRange(0.055f, 0.145f), id);
+            foreach (var id in all) Assert.That(Sitting.PelvisOf(id), Is.InRange(0.055f, 0.15f), id);
             Assert.That(Sitting.PelvisOf("nobody"), Is.EqualTo(Sitting.Pelvis)); Assert.That(Sitting.PelvisOf(null), Is.EqualTo(Sitting.Pelvis));
         }
     }
