@@ -23,3 +23,11 @@ RULE 5, the pictures, judged 13:06Z 2026-12-28 before any count was opened (run 
 How it was looked at: every pair was compared point by point by a script. On the man no picture of any scene differs. On the woman the scenes differ by at most 2,864 of 288,000 points (the blow), all about the two elbows and what the arms carry.
 Looked at by eye, close up, K over D: 54 pairs of hers, nine a scene and eighteen of the way down and up, at and round the greatest differences (down 108 to 124, 140 to 440 and 460 to 480; blow 72 to 142; step back 30 to 120; bare hands 160 to 176, 270, 276, 384, 390; blade 160 to 172, 276, 384 to 390): an elbow lies a little further off the body, no arm stands off, none is bent as an arm is not. The other pictures were not looked at one by one.
 For flicker: how much each picture of hers changes from the one before, over all five scenes: D as K within 0.6 of 100 in every scene; the most any one picture changes over K's own is 511 points.
+
+READ 13:14Z 2026-12-28, once, with read_sleeve2.py (runs 52297498656 and 52297780731 on 7933e5dd; four people, 3,621 cells a form, none in one form alone):
+1. Of her seven failing contacts in fights other than the blow all seven close; none opens on any of the four, in fights or in the everyday states: HOLDS. (Told, not counted: the blow, 3.02 cm, is 2.96.)
+2. No other measure opens or closes: HOLDS.
+3. Steps of an upper arm over 15 degrees a frame 63, K 61, over 20 degrees 10 and 10, of 66,364; everybody's largest is their own in K: HOLDS.
+4. Nobody lies deeper by more than 3 mm: HOLDS.
+5. The pictures: HOLDS (judged before, above).
+ALL FIVE RULES HOLD: D goes into batch 9 in its final form (no switch, no trial code).
