@@ -1,0 +1,19 @@
+CLUB PICK 16: THE WOMEN'S CLUB, HIGHER IN THE CROUCH AND FREE ROUND THE ELBOW; THE MEN'S FREE ROUND THE ELBOW
+Registered 13:29Z 2026-12-28, before any run of it (branch wip/pick-club16, never to land). The gate is red (104 of 71,961 on main; 30 in the joined tree). It stands on batch 9 (wip/batch9: the joined tree and sleeve pick 2's D), so K is not club pick 15's K.
+
+WHY. Club pick 15 asked one form to mend two faults, and none did. Its reading and club record 3 tell them apart:
+- the blow: the off elbow has no clear place within 30 degrees while the club comes back. With 45 degrees, and the blow left as the club lands (club pick 14's S), all five contacts of the blow closed and none opened;
+- the crouch and the way up: a woman's thigh stands under the hands. The hold 6 cm higher closed all six there (record 3, C1 alone, nothing else read), the elbow's way none.
+Both together have never been measured, and nothing but C1 has been read of the higher hold. What is known of the parts is a reason to ask, not an answer.
+
+THE FORMS. K: batch 9 as it stands. The women: U6 and U9: the club 6 and 9 cm higher in the crouch (it comes and goes with how low the hips are, so the standing hold is untouched), the elbow looked for 45 degrees to either side, the blow as club pick 14's S has it. The men: W45: 45 degrees, nothing else. (In pick 15 rules 1 to 4 and the pictures held for it; it was tied to the women's width, and there was none. So it is asked by itself, and measured again.) 60 degrees closed no more than 45 with S and is not asked again. No limit and no measure is touched.
+
+THE RULES, read once, each form against K, over all the club's states.
+1. The women: of K's contacts (C1) at least four fifths close, and at most 1 opens. Everybody counts, Sports_Female_02 too. K must have at least 6, else there is no reading. The men: at least one closes and none opens.
+2. Of every other measure at most 1 opens among the women and none among the men, and none of WG1 or WG2 at all.
+3. The elbow does not fly: steps of an upper arm of more than 15 and of more than 20 degrees a frame are no more than K's by a twentieth or by 3, whichever is more; and nobody's largest step is more than 6 degrees over their own in K.
+4. U6 and U9: the chest on the way back from the blow no faster than K's, at the most and at the median (a twentieth allowed).
+5. Pictures, thirty a second, looked at before any count, of K, U6 and U9: Female_Adult_15, Medical_Female_03, Business_Female_03, Female_Adult_02 and Sports_Female_02, a blow; down into the crouch and up. In the crouch the hands stand no higher than the chin and neither hands nor club cover the face from the front; going down and coming up they do not jump; no elbow stands higher than its shoulder in guard or crouch; no arm looks twisted; the crouch looks no odder than K's. (The men's pictures were judged in club pick 15, on the same code; they are not taken again.)
+Of U6 and U9 the one that holds all its rules and closes more goes in; of equals U6. The men get W45 if its rules 1 to 3 hold. What fails is out in that form.
+
+Runs: ClubSixteenSeen1 and 2 (pictures first), ClubSixteen1 and 2 (the women, three forms), 3 and 4 (the men, two). Reader: docs/qa/picks/read_club16.py <folder with the parts>, written before them.

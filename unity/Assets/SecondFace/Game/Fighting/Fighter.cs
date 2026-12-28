@@ -947,6 +947,8 @@ namespace SecondFace.Game.Fighting
         /// <summary>TEMP club pick 14 (never to land): as its way back begins the blow's take plays on at this share of its speed (1: as built): what it lands on stops it.</summary>
         public static float PickSlow = 1f;
         private bool _slowed;
+        /// <summary>TEMP club pick 16 (docs/qa/picks/club16.txt; never to land): how much higher a woman holds a two-handed club in the crouch (m).</summary>
+        public static float PickCrouchUp;
         /// <summary>TEMP club pick 12: how far the ready's hold has the hands (0 to 1).</summary>
         public float HoldNow => _holdW;
         private void CutsSoon()
@@ -3194,7 +3196,7 @@ namespace SecondFace.Game.Fighting
             {
                 if (w > 0.99f && !_takes && _joins < 0f) LearnTheClub();
                 var up = Mathf.Clamp01((float)((hips - CombatMotion.ClubHipsCrouchF) / (CombatMotion.ClubHipsReadyF - CombatMotion.ClubHipsCrouchF)));
-                hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X - _clubOut * up / _right.Reach, hold.Grip.Y + ClubHigher / _right.Reach, hold.Grip.Z));
+                hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X - _clubOut * up / _right.Reach, hold.Grip.Y + (ClubHigher + (Female ? PickCrouchUp * (1f - up) : 0f)) / _right.Reach, hold.Grip.Z));   // TEMP club pick 16
             }
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)

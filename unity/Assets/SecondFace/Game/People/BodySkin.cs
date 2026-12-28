@@ -104,6 +104,16 @@ namespace SecondFace.Game.People
         private uint _worn;
         // ((a') item 1) this person's upper arms' points the gate's C1 measures (1), read once in the neutral pose (Bind); null: none read
         private byte[] _armLow;
+        // how far down the upper arm each of its points lies there (0 the shoulder, 1 the elbow), and how much further down a metre along its normal goes
+        private float[] _armAt, _armBy;
+        /// <summary>A point of the upper arm that is over the check's line on the skin and under it as it is clothed: a sleeve stands off along the
+        /// skin's normal, and near the elbow that carries it down the arm, into the part the check reads. It counts as low for a held arm and a
+        /// free one, in whatever pose (docs/qa/picks/sleeve2.txt, 2026-12-28: one woman's sleeve went into her side in eight states).</summary>
+        internal bool SleeveLow(int i) => _armLow != null && i < _armLow.Length && _armLow[i] == 0 && ArmLow(i);
+        /// <summary>The same for a worker's copy of the flags.</summary>
+        public const byte SleeveLowFlag = 8;
+        // the clothed point is read 3 mm off the cloth, as the arms' points are held
+        private bool ArmLow(int i) => _armLow == null || (i < _armLow.Length && (_armLow[i] != 0 || (_off[i] > 0f && _armAt[i] + _armBy[i] * (_off[i] + 0.003f) >= 0.65f)));
         /// <summary>Posed by <see cref="Pose"/> (world): each point on the surface (its layers' thickness out) and its normal.</summary>
         public Vector3[] P, N;
 
@@ -196,7 +206,7 @@ namespace SecondFace.Game.People
             hp.GetHumanPose(ref pose);
             for (var i = 0; i < pose.muscles.Length; i++) pose.muscles[i] = 0f;
             hp.SetHumanPose(ref pose);
-            var low = new byte[_set.W.Length];
+            var low = new byte[_set.W.Length]; _armAt = new float[low.Length]; _armBy = new float[low.Length];
             for (var side = 0; side < 2; side++)
             {
                 var part = side == 0 ? Part.UpperArmL : Part.UpperArmR;
@@ -211,6 +221,9 @@ namespace SecondFace.Game.People
                     var xn = _set.XN != null ? _set.XN[i] : 0;
                     for (var x = 0; x < xn && x < 2; x++) p += _bones[_set.XB[i * 2 + x]].localToWorldMatrix.MultiplyPoint3x4(_set.XP[i * 2 + x]) * _set.XW[i * 2 + x];
                     if (Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-8f)) >= 0.65f) low[i] = 1;
+                    var nv = _bones[_set.B0[i]].localToWorldMatrix.MultiplyVector(_set.N0[i]) * w + _bones[_set.B1[i]].localToWorldMatrix.MultiplyVector(_set.N1[i]) * w1;
+                    for (var x = 0; x < xn && x < 2; x++) nv += _bones[_set.XB[i * 2 + x]].localToWorldMatrix.MultiplyVector(_set.XNo[i * 2 + x]) * _set.XW[i * 2 + x];
+                    _armAt[i] = Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-8f); _armBy[i] = Vector3.Dot(nv.normalized, ab) / Mathf.Max(ab.sqrMagnitude, 1e-8f);
                 }
             }
             hp.Dispose();
