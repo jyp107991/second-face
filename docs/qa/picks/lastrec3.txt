@@ -8,7 +8,8 @@ READ (run 52317422806, passed; reader read_lastrec3.py, which replays the gate's
 The four counted frames over 10 cm/s are not four of 126 as written above: they are ONE of 126 and THREE of 50 to 66.
 The one of 126 is the right foot's landing in the sixth frame of the state. Fourteen of the nineteen read have it (126 to 130), the three women one of 132 with the left foot two frames later, two men one of 45. It is counted because the state is cut two frames
 before that foot lifts: a stance needs three frames, so no stance is known before the step, and a landing with none before it is not left out as a step's.
-The three are these two men's alone: the left foot at 50 to 66 cm/s on the floor in the state's first three frames, where others have one frame of 14. When cover is ordered the fists' guard is at 0.60 of its clip, in the middle of a captured shuffle
-of that foot, and the pin goes on following the leaving clip for seven frames (0.65 to 0.74 m/s, 8 cm in all) until the foot sets off on its own step into cover. The other man looked at closely (Male_Adult_08) has the same pin at the same speed,
-but his foot is over 2.5 cm two frames sooner and is dragged at 28 cm/s where theirs is at 62; so theirs has six frames on the floor, of which a step's rule leaves out the last three.
-What would close it at its source: once an order leaves a guard, a foot of the leaving clip that is still down keeps its place until its own step begins. A form for a feet pick of its own; nothing of it was tried here.
+The three are these two men's alone: the left foot's ball at 50 to 66 cm/s on the floor in the state's first three frames, its heel at 93 to 96, where the others have one frame of 14 to 16 or none. The ankle's pin moves 1.2 cm a frame
+meanwhile (0.65 to 0.74 m/s, in these two and in Male_Adult_08 alike), until the foot sets off on its own step in the eighth frame.
+CORRECTED 2026-12-28, the same hour: the first reading of this said that the pin follows the leaving guard's captured shuffle. That was not shown, and the code says otherwise: a held foot's pin is moved by Fighter.Hold, which keeps the ball where
+it stands while the foot turns about it, so a moving pin is the foot's turn into the cover's heading. What is known is only that the fight holds the ball still by its own reckoning while the ball the gate reads slides. Which of the two is off, the
+ball's place on these two bodies or the leg's reach (both feet rise from the third frame on), needs the ball's drawn place beside the one the fight holds: record 4.
