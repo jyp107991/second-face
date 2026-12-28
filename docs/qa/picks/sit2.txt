@@ -1,7 +1,7 @@
 Sit pick 2 (V208): how people sit down, sit and get up, with the hands on their own thighs. Written 2026-12-28 before any run of it.
 
 Sit pick 1's form (sit1.txt) is kept whole; it was out by its pictures alone, never measured: seated, everybody's hands hung in the air, because
-the captures' hands lay on a chair's arms and on knees set wide.
+the captures' hands lay far out to the sides, most likely on a chair's arms (not shown: the capture has the body alone), and on knees set wide.
 
 What is new (SeatFit.Hands, Cloth, Lay): from halfway down each wrist goes to a place over its own thigh, 0.60 of the way from the hip to the
 knee for those who sit with the trunk forward (the men's capture) and 0.44 for those who sit back (the women's), up to 0.07 either way by the
