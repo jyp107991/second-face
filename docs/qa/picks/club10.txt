@@ -38,3 +38,13 @@ Reader: read_club10.py <folder holding the four parts>, tried on club pick 9's p
 THE PICTURES (rule 5; run 52203259836 of 2026-12-28, read before any part was in, 1,365 of the way down and up and 1,365 of the blow; the sheets of all five people, then every picture of the critical moments enlarged: the club leaving the hold and coming back to it, and the held crouch)
 U6: the club stands before the body in both hands as today, a hand's breadth further from the belly on the women; both elbows bent on all five, more clearly so than today on the women's off arm; no shoulder drawn up; nobody's face is hidden in any hold (in the swing itself the club passes the face today too). Down and up it goes in one movement; into the blow and out of it no picture changes more than today's by more than 0.36 of 255. RULE 5 HOLDS FOR U6.
 U3: the same, but for one: in the held crouch Medical_Female_03's forearm shifts to and fro between two places (four pictures of twenty-four change by 0.9 to 1.1 where today's and U6's change by 0.4). That is not one movement. RULE 5 DOES NOT HOLD FOR U3.
+
+THE FOUR PARTS, READ ONCE (runs 52203462968, 52203661706, 52203860563, 52204064989 of 2026-12-28; read 02:14Z, each part's one test passed; 85 of K's 6,162 cells fail)
+ 1. K has 32 contacts outside the blow. U6 closes 23 (the way up 11, the ready 5, after a throw 4, in the crouch 3) and opens none; U3 the same 23. HOLDS for both.
+ 2. No other cell opens. HOLDS for both.
+ 3. The club stands 6.0 cm out at the most (6 people with U6, 12 with U3) and gets there at 1.9 and 1.6 cm a second; the off hand stays on its grip. HOLDS for both.
+ 4. Steps of an upper arm of more than 15 degrees: K 871, U6 650, U3 643. Of more than 20: K 89, U6 100, U3 89, where 93 may be. FAILS FOR U6, holds for U3.
+ U6 IS OUT by rule 4, U3 by rule 5. BOTH ARE OUT IN THIS FORM. Nothing of either goes into batch 7.
+ Where the steps over 20 degrees are (K, U3, U6): the off arm going into the crouch 24, 43, 43, in it 10, 17, 16, on its way up (the rise's clip) 12, 16, 19; the main arm going into the crouch 28, 4, 0.
+ All of the off arm's that were looked at go from one end of the elbow's search to the other (-30 to +30 degrees, or near it) and back: club8.txt's flicker, which today's hold has too. The raised hold does not make it; it brings it to other people (Business_Female_02, Female_Adult_14) and takes it from the main arm.
+ So the elbow's choice comes first (V75's rest on the club), and the raised hold can only be asked again on top of its mend, as a new trial with its own rules.
