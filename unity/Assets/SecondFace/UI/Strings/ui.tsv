@@ -591,6 +591,7 @@ pack.drop	Drop
 pack.drop_all	Drop all
 pack.dropped	{0} left on the ground.
 seat.chair	A chair
+seat.taken	Somebody is sitting there.
 verb.sit	Sit
 beard.stubble_light	Three days
 beard.stubble	A week

@@ -353,6 +353,7 @@ namespace SecondFace.Core.World
             Keep();
             foreach (var p in Posts()) Round(p);
             foreach (var line in bare) for (var k = 1; k < line.Count; k++) Along(line[k - 1], line[k], 0.55f, q => _noSolid[q] = true);
+            foreach (var seat in Sitting.Of(plan)) if (seat.Stool) Stool(seat);
             Hearts();   // (before the ways, which go round them)
             FindWays();
             if (Lit && Themes[_theme].Lamp == null) Lamps();   // (where nobody lives what still burns is what one goes by: before anything stands in its place)
@@ -573,6 +574,18 @@ namespace SecondFace.Core.World
                 Disc(m.X, m.Z, spawn ? 1.9f : 1.3f, k => _noSolid[k] = true);
                 Disc(m.X, m.Z, spawn ? 1.2f : 0.8f, k => _noThing[k] = true);
             }
+        }
+
+        /// <summary>A stool for whoever sits where no chair is near (<see cref="Sitting"/>), on the spot itself, which is kept clear of all else.</summary>
+        private void Stool(Sitting.Seat s)
+        {
+            var k = _walk.At(s.X, s.Z);
+            if (k < 0) return;
+            var look = (int)((uint)(_seed + k * 7919) % 6u);
+            var f = FitOf("stool", look);
+            Things.Add(new DressKit.Thing { Kind = "stool", Seed = look, X = s.X, Y = Floor(k), Z = s.Z, Yaw = s.Yaw, Scale = 1, Colours = At(k).Colours });
+            var cell = CellOf(s.X, s.Z);
+            _tris.TryGetValue(cell, out var used); _tris[cell] = used + f.Triangles; Triangles += f.Triangles;
         }
 
         /// <summary>The ways: from the arrival to the ways out, then to every end in turn from the nearest way there already is, kept

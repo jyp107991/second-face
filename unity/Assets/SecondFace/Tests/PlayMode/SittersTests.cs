@@ -1,0 +1,123 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using NUnit.Framework;
+using SecondFace.Core.Npc;
+using SecondFace.Core.World;
+using SecondFace.Game;
+using SecondFace.Game.People;
+using SecondFace.Game.Play;
+using SecondFace.Game.World;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.TestTools;
+
+namespace SecondFace.Tests
+{
+    /// <summary>The people of a place sit where their hours have them sit (<see cref="Sitters"/>, V197), in the town of the first act as it is played: put there by the
+    /// clock they sit at once; coming from elsewhere they walk to the seat, turn and sit, without a jump; they stay down while their hours last, nobody else takes the
+    /// seat; they are on their feet before a fight, and stand again when their hours send them on. Pictures at the game's own camera.</summary>
+    public class SittersTests
+    {
+        [UnityTearDown]
+        public IEnumerator CleanUp() { yield return BootTests.Clear(); }
+
+        private static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }
+        private static IEnumerator Until(System.Func<bool> done, float seconds) { var t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < seconds && !done()) yield return null; }
+        private static bool Due(Townsperson p) => p != null && !p.Inside && p.gameObject.activeInHierarchy && p.Entry != null && Sitting.Is(p.Entry.Spot) && !Routine.Hidden(p.Entry);
+        private static bool Seated(Townsperson p)
+        {
+            var a = p.Animator; if (a == null || !Sitters.Sits(p)) return false;
+            return a.GetCurrentAnimatorStateInfo(0).IsTag(SeatTurn.Tag) && !a.IsInTransition(0);
+        }
+
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator TheySitWhereTheirHoursHaveThemSit()
+        {
+            Bootstrap boot = null;
+            yield return ContentEventsTests.BootAtShale(b => boot = b);
+            var walk = boot.Walkabout;
+            for (var i = 0; i < 3; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; }
+            Assert.That(walk.Sitters, Is.Not.Null);
+            var seats = Object.FindObjectsByType<PlaceMarker>(FindObjectsSortMode.None).Where(m => m.Kind == "sit").ToList();
+            Assert.That(seats, Is.Not.Empty, "the place was built with its seats");
+            // the hours in which somebody of the town is due at a seat, and nobody
+            var clock = boot.Stage.Clock; var due = new Dictionary<int, List<string>>();
+            for (var h = 6; h < 24; h++)
+                due[h] = walk.People.Residents.Where(r => { var e = Routine.Now(r.Placement, r.Def, h + 0.2); return e != null && Sitting.Is(e.Spot) && !Routine.Hidden(e); }).Select(r => r.Id).ToList();
+            Debug.Log("sitters|seats " + seats.Count + "|due by hour " + string.Join(" ", due.Select(d => $"{d.Key}:{d.Value.Count}")));
+            Assert.That(due.Values.Any(d => d.Count > 0), Is.True, "somebody is due at a seat in some hour of the day");
+            var hour = due.OrderByDescending(d => d.Value.Count).ThenBy(d => d.Key).First().Key;
+            var seat0 = seats[0].transform.position;
+            IEnumerator By(Vector3 at)
+            {
+                Assert.That(NavMesh.SamplePosition(at + (seat0 - at).normalized * 0.01f + Vector3.forward * 2.5f, out var h, 4f, NavMesh.AllAreas), Is.True, "ground near the seat");
+                walk.Walker.Agent.Warp(h.position); walk.Rig.Follow(walk.Walker.transform);
+                walk.Rig.View(Mathf.Atan2(at.x - h.position.x, at.z - h.position.z) * Mathf.Rad2Deg, 50f, 8f);
+                yield return Until(() => false, 2f);
+            }
+            clock.SetHour(hour + 0.2);
+            yield return By(seat0);
+            Townsperson one = null;
+            yield return Until(() => (one = walk.People.StandingPeople.FirstOrDefault(p => Due(p) && Sitters.Sits(p))) != null, 120f);
+            var about = string.Join("; ", walk.People.StandingPeople.Where(Due).Select(p => $"{p.Id} for {p.Entry.Spot}, held {p.Held}, {Flat(p.transform.position, seat0):0.0} m off, on ground {p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh}"));
+            Assert.That(one, Is.Not.Null, $"at {hour}:12 one of those due sits ({about})");
+            yield return Until(() => Seated(one), 10f);
+            var seat = seats.First(m => m.Id == one.Entry.Spot && m.Map == one.Map.Id);
+
+            void Sat(string when)
+            {
+                Assert.That(Seated(one), Is.True, $"{when}: {one.Id} sits");
+                var hips = one.Animator.GetBoneTransform(HumanBodyBones.Hips).position;
+                Debug.Log($"sitters|{when}|{one.Id}|{seat.Id} on {seat.Ref}|hips {Flat(hips, seat.transform.position) * 100f:0} cm from its middle, {(hips.y - one.transform.position.y) * 100f:0} cm up|turned {Quaternion.Angle(one.transform.rotation, seat.transform.rotation):0.0}°");
+                Assert.That(Flat(hips, seat.transform.position), Is.LessThan(0.35f), $"{when}: the hips are over the seat");
+                Assert.That(hips.y - one.transform.position.y, Is.InRange(0.3f, 0.8f), $"{when}: at a seat's height");
+                Assert.That(Quaternion.Angle(one.transform.rotation, seat.transform.rotation), Is.LessThan(5f), $"{when}: facing as the seat does");
+            }
+            yield return By(seat.transform.position); yield return Until(() => Seated(one), 10f);
+            Sat("put there by the clock"); PlacesPlayTests.Shot(Camera.main, "sit_by_the_clock", 1600, 900);
+            Assert.That(walk.Sitters.Taken(seat.transform.position), Is.True, "the seat is taken");
+            var still = one.transform.position; yield return Until(() => false, 5f);
+            Assert.That(Flat(still, one.transform.position), Is.LessThan(0.01f), "and stays"); Sat("five seconds on");
+
+            // from elsewhere they walk to it, and nothing of it is a jump
+            walk.Sitters.UpNow(one);
+            Assert.That(Sitters.Sits(one), Is.False, "up");
+            var off = Vector3.zero; var path = new NavMeshPath();
+            for (var k = 0; k < 24 && off == Vector3.zero; k++)
+            {
+                var q = seat.transform.position + Quaternion.Euler(0f, k * 15f, 0f) * Vector3.forward * (k % 2 == 0 ? 7f : 5.5f);
+                if (NavMesh.SamplePosition(q, out var hit, 1f, NavMesh.AllAreas) && NavMesh.CalculatePath(hit.position, one.transform.position, NavMesh.AllAreas, path) && path.status == NavMeshPathStatus.PathComplete) off = hit.position;
+            }
+            Assert.That(off, Is.Not.EqualTo(Vector3.zero), "somewhere to come from");
+            one.Agent.Warp(off);
+            var last = one.transform.position; float most = 0f, t0 = Time.realtimeSinceStartup; var walked = 0f; var shown = false;
+            while (Time.realtimeSinceStartup - t0 < 180f && !Seated(one))
+            {
+                yield return null;
+                var step = Flat(last, one.transform.position); last = one.transform.position; walked += step;
+                most = Mathf.Max(most, step / Mathf.Max(Time.deltaTime, 1e-3f));
+                if (!shown && Sitters.Sits(one)) { shown = true; PlacesPlayTests.Shot(Camera.main, "sit_sitting_down", 1600, 900); }
+            }
+            Debug.Log($"sitters|walked {walked:0.0} m, at most {most:0.0} m/s, seated after {Time.realtimeSinceStartup - t0:0} s");
+            Sat("after a walk"); PlacesPlayTests.Shot(Camera.main, "sit_after_a_walk", 1600, 900);
+            Assert.That(walked, Is.GreaterThan(3f), "they walked there"); Assert.That(most, Is.LessThan(4f), "at a person's pace, without a jump");
+
+            // before a fight everybody is on their feet, and back once it is over (nobody fights here: only the call is made)
+            walk.Sitters.AllUp();
+            Assert.That(Sitters.Sits(one), Is.False, "on their feet at once");
+            Assert.That(one.Agent.updatePosition && one.Agent.updateRotation, Is.True, "their own legs again");
+            yield return Until(() => Seated(one), 30f); Sat("after the call");
+
+            // sent on by their hours
+            var next = due.Where(d => d.Key != hour && !d.Value.Contains(one.Id)).Select(d => (int?)d.Key).FirstOrDefault();
+            if (next is { } n)
+            {
+                clock.SetHour(n + 0.2);
+                yield return Until(() => !Sitters.Sits(one), 10f);
+                Assert.That(Sitters.Sits(one), Is.False, "their hours have them elsewhere");
+                Assert.That(one.Inside || one.Agent.updatePosition, Is.True, "on their own legs, or gone in");
+            }
+        }
+    }
+}

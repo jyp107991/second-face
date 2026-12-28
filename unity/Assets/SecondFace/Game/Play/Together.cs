@@ -92,14 +92,14 @@ namespace SecondFace.Game.Play
         /// a companion stretched with both arms up over the two of them, and whoever spoke yawned between two sentences).</summary>
         private void Attend(Transform other)
         {
-            foreach (var a in _told) if (a != null) a.Only = null;
+            foreach (var a in _told) if (a != null) a.Only = Sitters.Of(a, null);
             _told.Clear();
             if (other == null) return;
             if (other.TryGetComponent<Townsperson>(out var who) && who.Ambient != null) { who.Ambient.Company = true; Tell(who.Ambient, Speaking); }
             if (Walkabout.Party != null) foreach (var p in Walkabout.Party.Following) if (p != null && p != who && p.Ambient != null) Tell(p.Ambient, Nothing);
         }
 
-        private void Tell(Ambient a, string[] only) { a.Only = only; _told.Add(a); }
+        private void Tell(Ambient a, string[] only) { a.Only = Sitters.Of(a, only); _told.Add(a); }
 
         /// <summary>One who may stand with another now: here, near enough to be seen in full, standing, and nobody's (a talk with the
         /// player, a fight). The rest are alone.</summary>
@@ -113,7 +113,7 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>Nothing in their hands to do: they turn to who is with them.</summary>
-        private static bool Free(Townsperson p) => p.Entry?.Activity is null or "idle" or "drink";
+        private static bool Free(Townsperson p) => p.Entry?.Activity is null or "idle" or "drink" && !Sitters.Sits(p);   // (one who sits keeps the way the seat faces)
 
         private static bool Fits(Townsperson p, Vector3 to) => Free(p) || Vector3.Angle(p.transform.forward, to) <= Front;
 

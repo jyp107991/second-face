@@ -519,6 +519,14 @@ namespace SecondFace.EditorTools
                 pm.Kind = m.Kind; pm.Id = m.Id; pm.Ref = m.Ref; pm.Size = new Vector2(m.W, m.D); pm.Map = plan.Id;
                 if (m.Kind == "spawn") pm.Shut = PlaceSight.Shut(plan, city, m.X, m.Z);
             }
+            // (where whoever sits at a spot of the place does: its front is +z, as the sitter's own)
+            foreach (var s in Sitting.Of(plan))
+            {
+                var go = Child(markers, $"sit_{s.Spot}").gameObject;
+                go.transform.SetLocalPositionAndRotation(new Vector3(s.X, 0, s.Z), Quaternion.Euler(0, s.Yaw, 0));
+                var pm = go.AddComponent<PlaceMarker>();
+                pm.Kind = "sit"; pm.Id = s.Spot; pm.Ref = s.Chair ?? "stool"; pm.Map = plan.Id;
+            }
         }
 
         /// <summary>A kit fitting under its parent: a door ajar turns about its hinge (its left edge); doors stay out of

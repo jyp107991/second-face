@@ -640,7 +640,8 @@ namespace SecondFace.Tests
                 var cover = PlaceCover.Of(plan, bare, city, country, null, dress.Boxes());
                 // (a spot the generator put on a wall's tile counts too: the walk has no zone there, and asking for one let two of them by)
                 foreach (var m in plan.Markers.Where(m => m.Kind is "npc" or "spot" or "spawn" || m.Kind == "exit" && bare.Zone(m.X, m.Z) != 0))
-                    foreach (var c in cover.Where(c => c.Y - c.Sy / 2 < 1.55f && c.Y + c.Sy / 2 > 0.3f && DressKit.Off(c, m.X, m.Z) < 0.06f))
+                    // (a stool of one's own is sat on: Sitting, no higher than a seat)
+                    foreach (var c in cover.Where(c => c.Y - c.Sy / 2 < 1.55f && c.Y + c.Sy / 2 > 0.3f && DressKit.Off(c, m.X, m.Z) < 0.06f && !(m.Kind == "spot" && Sitting.Is(m.Id) && c.Y + c.Sy / 2 < 0.5f)))
                     { wrong.Add($"{id}: {m.Kind} {m.Id} at {m.X:0.0}, {m.Z:0.0} stands in a box {c.Sx:0.0} × {c.Sz:0.0} × {c.Sy:0.0} m"); break; }
             }
             Assert.That(wrong, Is.Empty);

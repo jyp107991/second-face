@@ -72,6 +72,8 @@ namespace SecondFace.Game.Play
         public Chatter Chatter { get; private set; }
         /// <summary>Who of the people about stands with whom.</summary>
         public Together Together { get; private set; }
+        /// <summary>Those of a place who sit (V197).</summary>
+        public Sitters Sitters { get; private set; }
         /// <summary>The container open now (null when none).</summary>
         public LootScreen Loot { get; private set; }
         /// <summary>Things on the ground: the bundles in the world (P6.1).</summary>
@@ -432,6 +434,7 @@ namespace SecondFace.Game.Play
             if (Chatter == null) { Chatter = gameObject.AddComponent<Chatter>(); Chatter.Walkabout = this; }
             if (!TryGetComponent<TheirAge>(out _)) gameObject.AddComponent<TheirAge>().Walkabout = this;
             if (Together == null) { Together = gameObject.AddComponent<Together>(); Together.Walkabout = this; }
+            if (Sitters == null) { Sitters = gameObject.AddComponent<Sitters>(); Sitters.Walkabout = this; Combat.Starting += Sitters.AllUp; }
             if (Triggers == null) { Triggers = gameObject.AddComponent<Triggers>(); Triggers.Walkabout = this; }
             if (Exits == null) { Exits = gameObject.AddComponent<Exits>(); Exits.Walkabout = this; }
             if (Pad == null)
@@ -749,6 +752,7 @@ namespace SecondFace.Game.Play
             away.y = 0f;
             // a chair is sat on from its front (-z at its yaw); anything else is used from the walker's side of it
             var front = thing.transform.rotation * Vector3.back;
+            if (verb == "sit" && Sitters != null && Sitters.Taken(at)) { Said?.Invoke(Strings.Get("seat.taken")); yield break; }
             var spot = verb == "sit" ? at + front * 0.75f : at + (away.sqrMagnitude > 0.01f ? away.normalized : thing.transform.forward) * 1.0f;
             if (verb != "sit") spot = Beside(at, spot);
             var there = Walker.GoTo(spot); var bound = Bound();
@@ -773,6 +777,7 @@ namespace SecondFace.Game.Play
             {
                 // the hips over the seat, a hand's breadth forward of its middle, facing out of the chair; on the floor the
                 // walker stands on (a place's markers lie at its ground; a room's floor is higher)
+                if (Sitters != null && Sitters.Taken(at)) { Said?.Invoke(Strings.Get("seat.taken")); yield break; }   // (somebody was quicker)
                 var seat = at + front * 0.06f;
                 seat.y = Walker.transform.position.y;
                 // (a chair's sit is a woman's capture, CMU 114: a man takes the stool's, CMU 13, until a man's is captured)
@@ -1189,7 +1194,8 @@ namespace SecondFace.Game.Play
             Gaze theirs = Eyes(p), mine = Eyes(Walker); Transform their = HeadOf(p), my = HeadOf(Walker);
             if (theirs != null) theirs.Target = my;
             if (mine != null) mine.Target = their;
-            if (comes && Off() > word + 0.6f && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh)
+            if (comes && Off() > word + 0.6f && Sitters != null) { yield return Sitters.Rise(p); if (p != null) p.Held = true; }
+            if (comes && p != null && Off() > word + 0.6f && p.Agent != null && p.Agent.enabled && p.Agent.isOnNavMesh)
             {
                 var away = person.position - Walker.transform.position; away.y = 0f;
                 var to = Walker.transform.position + away.normalized * word; var way = new UnityEngine.AI.NavMeshPath();
@@ -1204,7 +1210,7 @@ namespace SecondFace.Game.Play
             if (On())
             {
                 StartCoroutine(Round(person.position, era, _errand));
-                yield return Face(person, Walker.transform.position);
+                if (!Sitters.Sits(p)) yield return Face(person, Walker.transform.position);
             }
             while (On()) yield return null;
             // (what the talk asked for with them, a table or a fight, opens as it closes)
@@ -1286,6 +1292,8 @@ namespace SecondFace.Game.Play
         private bool Talking => Conversation != null && Conversation.IsOpen;
         /// <summary>Who the player is speaking with now (null: nobody, or a page nobody stands behind).</summary>
         public Transform SpokenTo => Talking && _speaking != null ? _speaking.transform : null;
+        /// <summary>Whether the walker has to do with somebody just now: on the way to them, speaking with them, or at a trade or a table with them.</summary>
+        public bool DealsWith(Component who) => who != null && (_answering != null && _answering.gameObject == who.gameObject || _speaking != null && Talking && _speaking.gameObject == who.gameObject || _with != null && _with.gameObject == who.gameObject && With(_with));
 
         private IEnumerator Titles()
         {
@@ -1836,7 +1844,7 @@ namespace SecondFace.Game.Play
                     // each round to the other, both at once (to 2026-12-27 only the other turned: whoever was come upon from close by was spoken to over
                     // the player's shoulder, their back to them, on half the talks of the story's pictures, V139)
                     StartCoroutine(Round(person.position, era, _errand));
-                    yield return Face(person, Walker.transform.position);
+                    if (!Sitters.Sits(person)) yield return Face(person, Walker.transform.position);
                     for (var t0 = Time.time; Walker != null && person != null && Away(person.position) > Nearly && Time.time - t0 < 1f && era == _era && Walker.Goal == null && !Walker.Steering;) yield return null;
                     if (Walker == null || person == null || era != _era) yield break;
                 }
