@@ -1,0 +1,23 @@
+Sit pick 5 (V208), branch wip/pick-sit5, over sit pick 4's form. Written 2026-12-28 23:00 UTC, before anything of it ran.
+
+Why: seated, the women of sit pick 4 looked with child (sit4.txt, the closer look). Their capture (CMU 114) sits on a pelvis tipped some 30 degrees forward with the chest some 35 back; real people's pelvis turns back as they sit, by 16.4 degrees
+(SD 8.8, 143 healthy adults of 18 to 30, Sun et al., Global Spine J 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9344504). And on a stool, which has no back, the women sat leaning some 20 degrees back on nothing.
+The form (SeatFit.Settle, before anything else is added to the capture's pose): 1. a woman's pelvis is brought to 16 degrees back of the way it stands (FootPlant.HipsUp: the body's own rest), the spine turned as far the other way, so that the trunk stays where the capture has it;
+2. on a stool nobody's trunk leans further back than the standing talker's 3 degrees forward; a woman's hands lie there halfway between the men's place on the thigh and her own on a chair. The men's capture (21 back) is not touched. No source was found for how far people lean on a stool: chosen.
+With the pelvis turned, the underside hangs otherwise under its bone than Core's table has it (read with the pelvis forward). So first SitFiveDepth reads it for all 79 on both seats. The men's are to come out as the table has them, by 5 mm in the mean (else the reading is wrong, not the
+table); the women's go into the table by the table's own way (the mean of the two seats), before the parts are sent. SitFiveSeen is run at once and looked at for the pose alone; the pictures that count for rule 6 are taken with the new table.
+
+RULES, sit pick 4's own word for word, then two more:
+ 1. Everybody is seated within 5 s and stands again within 5 s of being told to, on both seats.
+ 2. No cell of F1, F2 or F4 fails in round, down, still, look, talk, drink or up.
+ 3. Of the other cells at most 1 in 50 fail; every one is listed with its person, state and number.
+ 4. Still, the pelvis bone is within 1 cm of its height over the seat and within 1.5 cm of the place over the seat the form aims it at (sit1.txt's
+    note); from the first frame of going down to the last of coming up no ankle moves more than 1 cm.
+ 5. At the four seams (going down begins, seated, getting up begins, standing again) no hip, knee, chest, head or hand moves more than
+    3 cm in one frame of a sixtieth of a second (1.8 m/s), and nowhere on the way does the pelvis go faster than 1 m/s.
+ 6. Pictures, looked at before any count: twelve people at eight moments of the way down and up, in a gesture and after it, from the game's own
+    camera. The hands lie on the thighs as a person's do, palm down, no wrist bent as one cannot, no elbow thrown out, no hand in the cloth.
+ 7. A4: no cell fails in still, and at most 1 in 50 of the cells in look.
+ 8. In still, every woman's pelvis is tilted back by 16.4 degrees give or take 8.8 (one SD of the source), on both seats, and on the stool nobody's trunk leans back.
+ 9. Pictures from the side, looked at before any count: no woman's belly stands out further than her chest beside her standing picture where it did not standing, and her back shows no hollow.
+All nine: into batch 10 with the townspeople's part. A cell that fails under rule 3 or 7 still has to be closed before the gate can be green.
