@@ -820,6 +820,68 @@ namespace SecondFace.Tests
         // the two-handed club down into cover and up again on all 79, the hold moved a few centimetres one way for the whole of it, and what the arms' clearance says of both arms on every second frame
         private static bool FightAlone, ClubRises; private static List<AnimatedUnitView> _throwViews; private static float _riseFrom = -1f;
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        [DefaultExecutionOrder(29)] private sealed class AfterArms : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        [DefaultExecutionOrder(31)] private sealed class AfterHands : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        // TEMP last record 2 (docs/qa/picks/lastrec2.txt; never to land): the same people's whole pose in the frames round their contacts, as the clearance leaves it (a), as the hands leave it (h) and as it is drawn (d)
+        [UnityTest, Timeout(18000000)] public IEnumerator LastRecordPose() => LastPose(this);
+        private static IEnumerator LastPose(HumanMotionGateTests on)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var who = new Dictionary<string, string> { ["cap_MA17k"] = "combat:after_throw:club2", ["Male_Adult_07"] = "combat:lower:rifle", ["Medical_Male_02"] = "combat:lower:rifle" };
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.00000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var bones = new List<string> { "person,frame,of,stage,bone,m00,m01,m02,m03,m10,m11,m12,m13,m20,m21,m22,m23" }; var points = new List<string> { "person,frame,of,stage,point,part,depth_cm,nx,ny,nz,x,y,z" };
+            var said = new List<string> { "person,frame,of,c1_cm,under,h0,h1,h2,h3,h4,h5,h6,h7" }; var since = new Dictionary<string, int>();
+            void Take(string stage)
+            {
+                if (_throwViews == null) return;
+                foreach (var v in _throwViews)
+                {
+                    if (v == null || v.Body == null || v.Fighter == null || !who.TryGetValue(v.Body.name.Replace("gate_", ""), out var state)) continue;
+                    var p = v.Body.GetComponentInChildren<MotionProbe>(); var c = v.Body.GetComponentInChildren<ArmClearance>(); if (p == null || c == null || p.State != state) continue;
+                    p.BakeHz = 60f; var skin = c.Skin; if (skin == null || !skin.Ready) continue;
+                    var name = v.Body.name.Replace("gate_", ""); if (stage == "a") since[name] = since.TryGetValue(name, out var n0) ? n0 + 1 : 0;
+                    if (!since.TryGetValue(name, out var n)) continue; if (n > (state.Contains("after_throw") ? 24 : 75)) continue;
+                    var root = p.transform; var head = name + "," + Time.frameCount.ToString(inv) + "," + n.ToString(inv) + ",";
+                    foreach (var b in skin.Body.bones)
+                    {
+                        if (b == null) continue; var m = root.worldToLocalMatrix * b.localToWorldMatrix;
+                        bones.Add(head + stage + "," + b.name + "," + string.Join(",", F(m.m00), F(m.m01), F(m.m02), F(m.m03), F(m.m10), F(m.m11), F(m.m12), F(m.m13), F(m.m20), F(m.m21), F(m.m22), F(m.m23)));
+                    }
+                    skin.Pose();
+                    foreach (var first in new[] { BodySkin.Part.UpperArmL, BodySkin.Part.UpperArmR })
+                        for (var i = skin.Begin(first); i < skin.End(first + 2); i++)
+                            if (skin.Depth(skin.P[i], out var d, out var nn) && d > -0.012f)
+                            {
+                                var q = root.InverseTransformPoint(skin.P[i]); var nl = root.InverseTransformDirection(nn);
+                                points.Add(head + stage + "," + i.ToString(inv) + "," + skin.PartOf(i) + "," + F(d * 100f) + "," + string.Join(",", F(nl.x), F(nl.y), F(nl.z), F(q.x), F(q.y), F(q.z)));
+                            }
+                    if (stage != "d") continue;
+                    var c1 = p.Samples.TryGetValue(p.State, out var sm) && sm.TryGetValue("C1", out var l) && l.Count > 0 ? l[l.Count - 1] : 0f;
+                    said.Add(head + F(c1) + "," + (p.DrawnWhere ?? "none").Replace(",", ";") + "," + string.Join(",", c.HeldOut.Take(8).Select(F)));
+                }
+            }
+            for (var k = 0; k * 10 < ids.Length; k++)
+            {
+                var ten = ids.Skip(k * 10).Take(10).ToArray(); if (!ten.Any(who.ContainsKey)) continue;
+                var measured = new int[1]; var failed = new List<string>(); FightAlone = true;
+                var every = new GameObject("TEMP every frame"); Object.DontDestroyOnLoad(every);
+                every.AddComponent<AfterArms>().Do = () => Take("a"); every.AddComponent<AfterHands>().Do = () => Take("h"); every.AddComponent<EveryFrame>().Do = () => Take("d");
+                var inner = Fixed(on.Gate(ten, $"motion_gate_pose_{k}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every); }
+                File.WriteAllLines(Path.Combine(dir, "last_pose_bones.csv"), bones); File.WriteAllLines(Path.Combine(dir, "last_pose_points.csv"), points); File.WriteAllLines(Path.Combine(dir, "last_pose_said.csv"), said);
+                Debug.Log($"TEMP last pose: ten {k}: {measured[0]} measures, {failed.Count} past their limits, {bones.Count} bones, {points.Count} points");
+            }
+            Assert.That(since.Count, Is.EqualTo(who.Count), "all three seen"); Assert.That(bones.Count, Is.GreaterThan(5000));
+#else
+            yield break;
+#endif
+        }
+
         // TEMP last record (docs/qa/picks/lastrec1.txt; never to land): four people whose contacts have no known cause, in the tens the verdict measures them in; every frame's drawn contact beside what the clearance did about it
         [UnityTest, Timeout(18000000)] public IEnumerator LastRecord() => LastRec(this);
         private static IEnumerator LastRec(HumanMotionGateTests on)

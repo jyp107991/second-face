@@ -1,0 +1,6 @@
+LAST RECORD 2. A record, no trial: no form, no rule; nothing is chosen or judged by it. Written 13:57Z 2026-12-28, before its run.
+
+For cap_MA17k in the first 25 frames of the ready after a throw with the club, and for Male_Adult_07 and Medical_Male_02 in the first 76 frames of the long gun's lowering, in the tens the verdict measures them in: every bone's place at three moments of the frame, as the clearance leaves the arms, as the
+fighter's hands leave them and as drawn, and every arm point within 12 mm of the body or in it at the same three moments.
+It answers for cap_MA17k what moved between the solve and the picture, or that the point was not read; and for the two men it lets a way for the gun that stands off the vest be tried offline on their own bodies before any is registered.
+LastRecordPose -> last_pose_bones.csv, last_pose_points.csv, last_pose_said.csv

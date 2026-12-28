@@ -6,3 +6,9 @@ cap_MA17k after a throw with the club 0.84 cm (left forearm at his side, 1.15 m)
 What is recorded, for these four in the tens the verdict measures them in, in every state with the club and in the lowering of the long gun, in every frame (sixty a second, the contact too): the drawn contact, where it is and on what; how deep the
 clearance's own reading has that very point and its own nearest point, on which part and with how much cloth; the hold's weight and what the held arms' solver answered; what the free arm's steps did; both arms' joints and the chest.
 It answers: does the clearance see the contact, may it act there, and if it does, what stops it. LastRecord -> test-results/last_record.csv
+
+READ 13:57Z 2026-12-28 (run 52298601117, 1 passed, 6,198 lines). All four contacts are there again.
+Medical_Male_02 and Male_Adult_07, the long gun coming down: the clearance sees the contact (its own reading of the point is as deep as the drawn one or deeper) and may act there. It cannot: it tries the elbow in up to 15 planes and none stands clear (its answer is "none
+ clear" in every frame of the contact, 1.0 to 1.9 cm short of its 9 mm of air and more), because the hand is held on the gun and the gun passes too near these two men's vest and cape, with the wraps' cloth on the forearm besides. Medical_Male_02's right forearm touches for 20 frames (1.4 cm at the most), Male_Adult_07's for 10 (0.7).
+cap_Fire_Male_07n, crouching with the club: seen as well, the left arm; the search stands at its bound of 30 degrees and says none clear, up to 3.3 cm short. Club pick 16's W45 asks what 45 degrees do for him.
+cap_MA17k, coming into the ready after a throw: one frame of 271, 0.84 cm, the left forearm. In that frame the clearance's answer is a clear plane with 7 mm of air, and the same reading taken from the pose as drawn has the point 0.84 cm deep. So between the solve and the picture something moved, or the point was not read. Not shown which.
