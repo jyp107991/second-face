@@ -21,3 +21,13 @@ Rules (pick 7's, word for word but for the form's name):
  5. Within two seconds of the ready's first frame the way's distance is back at nothing on everybody, and the ready's own distance (standoff) is within 0.5 cm of A's on everybody.
 Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish. All five hold: B goes into the batch after batch 9. One fails: B is out in this form. No line is changed after its result
 is known. Reader: read_lower8.py.
+
+RESULT (read once, 2026-12-28, when all four parts had ended; runs 52336684349, 52342023339, 52342314430, 52342609044; 79 people, 11,218 cells in each arm, the same cells)
+1. holds: of A's failing C1 cells in combat:lower:rifle, one (Medical_Male_02, 1.52 cm), it closes (0.12 cm); none opens there.
+2. holds: over the long gun's states C1 opens none and closes one; no cell of any other measure opens.
+3. holds: the greatest turn of an upper arm in a frame is 12.6 degrees (Male_Adult_07); nobody's is greater than in A.
+4. holds: no off hand further off its grip than in A by more than the rule's bound, none past 2 cm.
+5. holds: the way out is back at nothing on everybody, and nobody's standoff moved by 0.5 cm.
+The gun goes out on 18 people at all, most on Medical_Male_02 (2.2 cm) and Male_Adult_07 (1.9 cm).
+ALL FIVE HOLD: B goes into the batch after batch 9, without its trial code (PickOut, LowerEight*).
+Not said by this trial: Male_Adult_07's cell, which failed at 0.58 cm in the joined tree's verdict, does not fail in A here; both arms were run on this branch's own tree.
