@@ -822,6 +822,94 @@ namespace SecondFace.Tests
         // (since 2026-12-26 every other measure's failing cells by the reading before that day too, told apart by their measure)
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP cape pick 10 (docs/qa/picks/cape10.txt; never to land)
+        // everyday states alone, the whole cast in the places the verdict gives them, everybody in a cape: today (A), the edge of the cape read whole and at most 4 mm given (L), and a resting arm's points where the skin has them besides (LX)
+        private static bool? Capes;
+        private static IEnumerator CapeOn(HumanMotionGateTests on, int k)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray(); var all = 0;
+            // (tens of the same people in the same order: EveryPerson's)
+                foreach (var arm in new[] { "A", "L", "LX" })
+                {
+                    var ten = ids.Skip(k * 10).Take(10).ToArray(); if (ten.Length == 0) continue;
+                    var measured = new int[1]; var failed = new List<string>(); Capes = true; SetCape(arm);
+                    var inner = Fixed(on.Gate(ten, $"motion_gate_cape10_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { Capes = null; SetCape("A"); }
+                    all += measured[0]; Debug.Log($"TEMP cape pick 10: ten {k} {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                }
+            Assert.That(all, Is.GreaterThan(0), "TEMP cape pick 10: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTen1() => CapeOn(this, 0);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTen2() => CapeOn(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTen3() => CapeOn(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTen4() => CapeOn(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTen5() => CapeOn(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTen6() => CapeOn(this, 5);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTen7() => CapeOn(this, 6);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTen8() => CapeOn(this, 7);
+        private static void SetCape(string arm) { BodySkin.PickLooseRim = arm != "A"; ArmClearance.PickLoose = arm != "A" ? 0.004f : float.MaxValue; ArmClearance.PickExact = arm == "LX"; }
+
+        // rule 5's pictures: everybody of the gate's who wears a cape, and the four a cape touched deepest in cape pick 9, at ease from the game's camera at its closest, from four sides, all three ways. THE GATE IS RED: no picture of it is a pass
+        [UnityTest, Timeout(3600000)] public IEnumerator CapeTenSeen() => Fixed(CapePictures());
+        private static IEnumerator CapePictures()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null, Is.True, "TEMP pictures: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("seen");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            var cam = new GameObject("seen camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false; var taken = 0;
+            RbDyes Of(string id) { var q = RbPeople.Of(id); return RbPeople.DyesFor(q, "gate_" + id, q?.Roles?.FirstOrDefault() ?? "settler", null); }
+            var seen = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where(id => (Of(id).Layers?.Contains("cape") ?? false) || id is "Female_Adult_01" or "Female_Adult_05" or "Female_Adult_14" or "Construction_Male_02").ToArray();
+            Debug.Log($"TEMP cape pick 10's pictures: {seen.Length} people: {string.Join(" ", seen)}");
+            foreach (var arm in new[] { "A", "L", "LX" })
+            foreach (var who in seen)
+            {
+                SetCape(arm);
+                var p = RbPeople.Of(who); var go = Object.Instantiate(cat.Get(who), Vector3.zero, Quaternion.identity, root.transform); go.name = "gate_" + who;
+                var worn = Of(who); if (!worn.Layers.Contains("cape")) worn.Layers = worn.Layers.Append("cape").ToArray(); RbDress.Apply(go, worn);
+                var a = go.GetComponentInChildren<Animator>(); var amb = PeopleService.Animate(a, assets.Locomotion, who, p?.Male ?? false);
+                if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                yield return Wait(3f);
+                for (var side = 0; side < 4; side++)
+                {
+                    var rot = Quaternion.Euler(45f, 215f + 90f * side, 0f);
+                    for (var n = 0; n < 1; n++)
+                    {
+                        cam.transform.SetPositionAndRotation(Vector3.up * 0.9f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
+                        PlacesPlayTests.Shot(cam, $"cape10_{who}_{side}_{arm}", 960, 1200); taken++;
+                        yield return Wait(0.7f);
+                    }
+                }
+                Object.Destroy(go); yield return Wait(0.3f);
+            }
+            SetCape("A"); Object.Destroy(root); Assert.That(taken, Is.EqualTo(12 * seen.Length));
+#else
+            yield break;
+#endif
+        }
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -865,7 +953,9 @@ namespace SecondFace.Tests
                 var go = Object.Instantiate(prefab, home, Quaternion.identity, root.transform);
                 go.name = "gate_" + ids[i];
                 var p = RbPeople.Of(ids[i]);
-                RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null));
+                var worn = RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null);
+                if (Capes is { } caped) worn.Layers = RbLayers.All.Where(l => l == "cape" ? caped : worn.Layers.Contains(l) || (l == "vest" && !caped && !worn.Layers.Any(o => o is "vest" or "bomber" or "gaiter"))).ToArray();   // TEMP cape pick 10
+                RbDress.Apply(go, worn);
                 var a = go.GetComponentInChildren<Animator>();
                 Assert.That(a, Is.Not.Null, ids[i] + "'s animator");
                 var asPlayer = ids.Length > 1 && i == ids.Length - 1 && report == "motion_gate";
@@ -1127,7 +1217,8 @@ namespace SecondFace.Tests
             Stop();
 
             // 8. fighting (§2.7)
-            if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
+            if (Capes != null) { }   // TEMP cape pick 10: the everyday states alone
+            else if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");
 

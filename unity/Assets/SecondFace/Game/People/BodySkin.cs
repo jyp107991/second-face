@@ -377,7 +377,7 @@ namespace SecondFace.Game.People
                         if ((m & 1) != 0)
                         {
                             var o = _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k];
-                            off = Mathf.Max(off, o); if (_set.Layers[k] != LooseLayer) rim = Mathf.Max(rim, o);
+                            off = Mathf.Max(off, o); if (PickLooseRim || _set.Layers[k] != LooseLayer) rim = Mathf.Max(rim, o);
                         }
                     _dOffM[i] = off; _dOffM[dn + i] = rim;
                 }
@@ -399,11 +399,41 @@ namespace SecondFace.Game.People
             PoseMs += _poseCost.Elapsed.TotalMilliseconds; Poses++;
         }
 
+        /// <summary>TEMP cape pick 10: a turned arm's points are posed from its bones by the skin's own weights, not turned stiffly.</summary>
+        [System.NonSerialized] public bool Exact;
+        /// <summary>TEMP cape pick 10: how far (m) the job left the points of an arm's part from where the bones have them now, at most; call after <see cref="Pose"/>.</summary>
+        public float Apart(Part part)
+        {
+            var native = Native(); var most = 0f;
+            for (var i = Begin(part); i < End(part); i++) { var q = native.P[i]; most = Mathf.Max(most, (new Vector3(q.x, q.y, q.z) - P[i]).magnitude); }
+            return most;
+        }
+
         private void PoseCore()
         {
             foreach (var b in _set.UsedBones) _m[b] = _bones[b].localToWorldMatrix;
             var n = _set.W.Length;
-            for (var i = 0; i < n; i++)
+            for (var i = 0; i < n; i++) PoseAt(i);
+            for (var h = 0; h < Buckets; h++) _head[h] = -1;
+            var body = _set.Start[(int)Part.ThighR + 1];
+            if (_spacing == null || _spacing.Length != body) Spacing(body);
+            for (var i = 0; i < body; i++)
+            {
+                var c = CellOf(P[i]);
+                _cell[i] = c;
+                var h = Hash(c.x, c.y, c.z);
+                _next[i] = _head[h];
+                _head[h] = i;
+            }
+            // (after the filing: mirrored before it, the batch read last frame's cells and an empty table, and found no body
+            // point near any arm's, 2026-11-08)
+            Mirror(body);
+            _pose++;
+        }
+
+        /// <summary>One point where its bones have it.</summary>
+        private void PoseAt(int i)
+        {
             {
                 var w = _set.W[i];
                 var w1 = _set.W1 != null ? _set.W1[i] : 1f - w;
@@ -433,21 +463,6 @@ namespace SecondFace.Game.People
                 P[i] = p + nn * _off[i];
                 N[i] = nn;
             }
-            for (var h = 0; h < Buckets; h++) _head[h] = -1;
-            var body = _set.Start[(int)Part.ThighR + 1];
-            if (_spacing == null || _spacing.Length != body) Spacing(body);
-            for (var i = 0; i < body; i++)
-            {
-                var c = CellOf(P[i]);
-                _cell[i] = c;
-                var h = Hash(c.x, c.y, c.z);
-                _next[i] = _head[h];
-                _head[h] = i;
-            }
-            // (after the filing: mirrored before it, the batch read last frame's cells and an empty table, and found no body
-            // point near any arm's, 2026-11-08)
-            Mirror(body);
-            _pose++;
         }
 
         /// <summary>One point's posing, for a report: its bones, their places, its stored offsets and where it is now.</summary>
@@ -461,6 +476,12 @@ namespace SecondFace.Game.People
         /// <summary>Turns a range of points (one arm's, after its bone is turned) about a pivot.</summary>
         public void Turn(int from, int to, Vector3 pivot, Quaternion q)
         {
+            if (Exact)
+            {
+                foreach (var b in _set.UsedBones) _m[b] = _bones[b].localToWorldMatrix;
+                for (var i = Begin(to == End(Part.HandL) ? Part.UpperArmL : Part.UpperArmR); i < to; i++) PoseAt(i);
+                return;
+            }
             for (var i = from; i < to; i++)
             {
                 P[i] = pivot + q * (P[i] - pivot);
@@ -776,6 +797,8 @@ namespace SecondFace.Game.People
         /// The drawn garment ends in a wall along that cut; between the triangle's corners its thickness ran down to nothing instead, and a
         /// belt that has no whole triangle of the body under it read 2 mm deep where the forearm lay 5.6 in it (Male_Adult_03, idle).</summary>
         [System.NonSerialized] public float Rim;
+        /// <summary>TEMP cape pick 10 (never to land as a switch): the edge of loose cloth is read at its full thickness as well. Read as somebody is dressed.</summary>
+        public static bool PickLooseRim;
         /// <summary>How far beside a strip (webbing, a belt) an arm at rest still reads it (m): its points are up to 2 cm apart.</summary>
         public const float StripEdge = 0.01f;
         /// <summary>The drawn body's offsets: each corner's, each corner's of what is not loose, each strip's in front and at the sides.</summary>

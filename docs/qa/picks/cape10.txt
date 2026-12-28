@@ -1,0 +1,26 @@
+CAPE PICK 10: AN ARM AT REST READS A CAPE'S EDGE AT ITS FULL THICKNESS, AND PRESSES IT IN BY 4 mm AT MOST. Written 17:03Z 2026-12-28, before any run of it.
+
+What it is for: the last two everyday cells (idle1, C1): Construction_Male_05's upper arm 1.03 cm and Female_Adult_02's 0.77 cm in their shoulder capes, where 0.5 may be; and what cape pick 9 found: 17 of the 79 bodies are touched by a cape at ease, 14 of them people the gate never dresses in one.
+What went before: with 4 mm given (picks 7 and 8) both cells close, and each time Female_Adult_07's idle1 opened by a hair (0.54, 0.57 cm). No list of whom a cape fits went in (pick 9). No other number is tried here either.
+What is new, from what was already on disk:
+ Where the contact is. Of ease record 2's frames (run 52252876538) the three points of the cape nearest to Female_Adult_07's contact are its cut edge at the flank, under the arm (its lower corner, 14.5 cm out, 113 cm up), two of them on the outside and one of the lining 17 mm under them: she lies by the wall in
+ which the cape ends. Female_Adult_02's contact lies at the same corner of hers.
+ What the clearance takes the cape for there. Cape pick 8, with the arm's points exactly where the skin has them: its own reading of the state is 0.44 cm and the drawn contact 0.57. Rim pick 1 (in the joined tree and batch 9) found why a worn thing's edge is read too thin: its thickness runs down evenly over the triangle it is cut across, and the drawn
+ garment ends in a wall. It mended that for everything but loose cloth, which it left as it was, since the cape's two contacts were put down to its give alone.
+ That the two are the same thing is most likely and not shown; rule 1 tests it.
+
+A   today (batch 9 as it stands, fc818110).
+L   the edge of loose cloth is read at its full thickness as every other garment's is (at rest, none in motion), and loose cloth gives a resting arm at most 4 mm.
+LX  L, and a resting arm's points are posed from its bones by the skin's own weights after every turn (cape pick 8's; stiffly turned, points of hers stood up to 15.5 mm from the skin's).
+Moving, gesturing, fighting and holding: the same to the last bit in all three.
+EVERYBODY WEARS A CAPE over their own clothes in all three (as in pick 9's C), so that what is decided is so for whoever draws one in the game. All 79 in the gate's own places, the everyday states alone (CapeTen1 to 8, a ten each, all three in one launch); pictures (CapeTenSeen) of the eight who wear one in the gate and of the four a cape
+touched deepest in pick 9 (Female_Adult_01, 05, 14, Construction_Male_02), four sides, all three ways.
+
+RULES, for each form against A, read once when all eight parts have ended:
+ 1. The two cells close, and Female_Adult_07's idle1 C1 passes with no frame over 0.5 cm.
+ 2. No everyday cell opens, of any measure, on anybody.
+ 3. Nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle, in either idle).
+ 4. Of the cells of C1 that fail in A with a cape and are not Male_Adult_07's thirteen (his wraps' edge, edge pick 1), at least half close.
+ 5. The pictures, judged before any count: the arms hang, no cape is held off the shoulder like a wing, nothing tears.
+All five: the form goes into the batch after batch 9 (L if it holds, whatever LX does; LX if L does not). One fails: it is out in this form. If edge pick 1's E goes into batch 9 meanwhile, that is a forearm's matter and an upper arm's is not touched by it; the batch's own verdict reads the two together.
+Reader: docs/qa/picks/read_cape10.py <folder with the eight parts>.
