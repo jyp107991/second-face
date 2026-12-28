@@ -75,10 +75,23 @@ namespace SecondFace.Tests
                 .OrderBy(at => Flat(at, here)).First();
             IEnumerator By(Vector3 at)
             {
-                Assert.That(NavMesh.SamplePosition(at + (seat0 - at).normalized * 0.01f + Vector3.forward * 2.5f, out var h, 4f, NavMesh.AllAreas), Is.True, "ground near the seat");
-                walk.Walker.Agent.Warp(h.position); walk.Rig.Follow(walk.Walker.transform);
-                walk.Rig.View(Mathf.Atan2(at.x - h.position.x, at.z - h.position.z) * Mathf.Rad2Deg, 50f, 8f);
+                // (in the seat's own room: a point two and a half metres off may lie behind a wall, and then whoever sits there is not seen, and nobody unseen is posed)
+                Assert.That(NavMesh.SamplePosition(at, out var by, 2f, NavMesh.AllAreas), Is.True, "ground by the seat");
+                Vector3? stand = null; var way = new NavMeshPath();
+                foreach (var far in new[] { 2.5f, 1.8f, 3.5f })
+                    for (var k = 0; k < 12 && stand == null; k++)
+                    {
+                        if (!NavMesh.SamplePosition(at + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * far, out var q, 0.5f, NavMesh.AllAreas) || Flat(q.position, at) < 1.2f) continue;
+                        if (!NavMesh.CalculatePath(q.position, by.position, NavMesh.AllAreas, way) || way.status != NavMeshPathStatus.PathComplete) continue;
+                        var long_ = 0f; for (var c = 1; c < way.corners.Length; c++) long_ += Vector3.Distance(way.corners[c - 1], way.corners[c]);
+                        if (long_ < far + 1.5f) stand = q.position;
+                    }
+                Assert.That(stand, Is.Not.Null, "a place to look at the seat from");
+                var h = stand.Value;
+                walk.Walker.Agent.Warp(h); walk.Rig.Follow(walk.Walker.transform);
+                walk.Rig.View(Mathf.Atan2(at.x - h.x, at.z - h.z) * Mathf.Rad2Deg, 50f, 8f);
                 yield return Until(() => false, 2f);
+                Debug.Log($"sitters|looked at from {Flat(h, at):0.0} m, the seat at {Camera.main.WorldToViewportPoint(at + Vector3.up)} of the picture");
             }
             clock.SetHour(hour + 0.2);
             yield return By(seat0);
@@ -104,6 +117,9 @@ namespace SecondFace.Tests
                 Assert.That(Quaternion.Angle(one.transform.rotation, seat.transform.rotation), Is.LessThan(5f), $"{when}: facing as the seat does");
             }
             yield return By(seat.transform.position); yield return Until(() => Seated(one), 10f);
+            if (!Seated(one))
+                Debug.Log($"sitters|not seated|{one.Id} at {Camera.main.WorldToViewportPoint(one.transform.position + Vector3.up)} of the picture, {Flat(one.transform.position, seat.transform.position):0.00} m from the seat|" +
+                          string.Join(", ", one.GetComponentsInChildren<Renderer>(true).Take(6).Select(x => $"{x.name} on {x.enabled && x.gameObject.activeInHierarchy} seen {x.isVisible} layer {x.gameObject.layer}")));
             Sat("put there by the clock"); PlacesPlayTests.Shot(Camera.main, "sit_by_the_clock", 1600, 900);
             Assert.That(walk.Sitters.Taken(seat.transform.position), Is.True, "the seat is taken");
             var still = one.transform.position; yield return Until(() => false, 5f);
