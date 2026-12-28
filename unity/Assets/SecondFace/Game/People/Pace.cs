@@ -121,6 +121,14 @@ namespace SecondFace.Game.People
         /// <summary>This body's hip height, m (the foot plant measures it; the captured walkers' when it cannot).</summary>
         public static float Hip(Animator a) => a != null && a.TryGetComponent<FootPlant>(out var fp) ? FootPlant.SourceHip / Mathf.Max(0.01f, fp.PaceScale) : FootPlant.SourceHip;
 
+        /// <summary>Below this hip height (m) a body is a child's: the grown people's stand at 0.89 and over, the children's (V175) at 0.75 to 0.76.</summary>
+        public const float ChildHip = 0.82f;
+        /// <summary>The walking pace of a body whose hips stand <paramref name="hip"/> m high where a grown person walks at
+        /// <paramref name="pace"/>: a child's is slower by the square root of the legs' length (walkers of different sizes move alike at the
+        /// same Froude number, v² / g h). At the grown people's 1.25 m/s the girl's only walk was hurried to 1.31 of its own cadence, where
+        /// 1.25 may be (P1, 2026-12-28); at her own 1.12 m/s it plays at 1.19.</summary>
+        public static float Own(float pace, float hip) => hip >= ChildHip ? pace : pace * Mathf.Sqrt(hip / FootPlant.SourceHip);
+
         /// <summary>The "Speed" and "LocoRate" for a body with hips <paramref name="hip"/> m high moving at
         /// <paramref name="speed"/> m/s.</summary>
         public static (float Speed, float Rate) For(float speed, float hip) => For(speed, hip, MenSets[0], false);
