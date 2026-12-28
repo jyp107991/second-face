@@ -57,7 +57,7 @@ namespace SecondFace.Tests
                         // (a named one with conditions of their own counts as there: only what is ruled out by the act is not)
                         var named = (map.Npcs ?? new List<NpcPlacement>()).Where(p => p.Def != null && (last || p.If == null || !p.If.ToString().Contains("a3_open")))
                             .Select(p => p.Def).Distinct().Select(id => Registry.Npcs.TryGetValue(id, out var d) ? d : null).Where(d => d?.Look?.Age < 16).Select(d => (d.Id, Male: Routine.Male(d.Look)));
-                        var crowd = map.Extras == null ? new List<Extra>() : Extras.Of(map);
+                        var crowd = map.Extras == null ? new List<Extras.Extra>() : Extras.Of(map);
                         var all = named.Concat(crowd.Where(x => x.Def.Look.Age < 16).Select(x => (x.Def.Id, x.Male))).ToList();
                         seen += all.Count;
                         if (all.Count(c => !c.Male) > 1 || all.Count(c => c.Male) > 2) wrong.Add($"{map.Id}{(last ? " in the last act" : "")}: {string.Join(", ", all.Select(c => c.Id + (c.Male ? " (boy)" : " (girl)")))}");
