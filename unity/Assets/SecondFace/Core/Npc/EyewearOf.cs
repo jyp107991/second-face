@@ -20,5 +20,11 @@ namespace SecondFace.Core.Npc
             ["npc_hs_01"] = Goggles,
             ["npc_kn_stranger"] = Mask,
         };
+
+        /// <summary>What was theirs until the player was given it, by the flag that says so.</summary>
+        private static readonly IReadOnlyDictionary<string, string> Until = new Dictionary<string, string> { ["npc_kn_stranger"] = "c9_pack_given" };
+
+        /// <summary>Whether they still have it.</summary>
+        public static bool Has(string npc, State.GameState g) => npc != null && All.ContainsKey(npc) && !(g != null && Until.TryGetValue(npc, out var flag) && g.Flags.ContainsKey(flag));
     }
 }

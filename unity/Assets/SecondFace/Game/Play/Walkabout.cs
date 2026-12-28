@@ -687,12 +687,32 @@ namespace SecondFace.Game.Play
         /// <summary>How near a thing must be to be used (metres, on the ground).</summary>
         public const float Reach = 2.5f;
 
-        /// <summary>The spot to stand on by somebody or something, or, where one would stand in a crate or a stool there, the nearest beside it that is as
-        /// near to them and can be walked to (V172).</summary>
+        /// <summary>Whether one who stood there would stand in a thing or in somebody who fell.</summary>
+        private bool InTheWay(Vector3 spot, float body = 0.4f) => PlaceDressing.Underfoot(spot) || Dead != null && Dead.At(spot, body);
+
+        /// <summary>A fight over and a page about to open, the player takes the few steps off whoever fell where they stand (V173); where no clear spot near can
+        /// be walked to, they stay.</summary>
+        public IEnumerator OffTheFallen()
+        {
+            if (Walker == null || Dead == null || !Dead.At(Walker.transform.position)) yield break;
+            const int All = UnityEngine.AI.NavMesh.AllAreas;
+            var era = _era; var from = Walker.transform.position; var way = new UnityEngine.AI.NavMeshPath(); Vector3? clear = null;
+            foreach (var r in new[] { 0.6f, 0.9f, 1.3f, 1.8f })
+                for (var k = 0; k < 12 && clear == null; k++)
+                    if (UnityEngine.AI.NavMesh.SamplePosition(from + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * r, out var to, 0.2f, All) && !InTheWay(to.position, 0.6f)
+                        && UnityEngine.AI.NavMesh.CalculatePath(from, to.position, All, way) && way.status == UnityEngine.AI.NavMeshPathStatus.PathComplete) clear = to.position;
+            if (clear is not { } spot || !Walker.GoTo(spot)) yield break;
+            _coming++;
+            try { for (var t = Time.time; Time.time - t < 3f && era == _era && Walker != null && Walker.Goal != null;) yield return null; }
+            finally { _coming--; }
+        }
+
+        /// <summary>The spot to stand on by somebody or something, or, where one would stand in a crate, a stool or one of the fallen there, the nearest beside it
+        /// that is as near to them and can be walked to (V172).</summary>
         private Vector3 Beside(Vector3 about, Vector3 spot)
         {
             const int All = UnityEngine.AI.NavMesh.AllAreas;
-            if (!UnityEngine.AI.NavMesh.SamplePosition(spot, out var hit, Walker.SampleRadius, All) || !PlaceDressing.Underfoot(hit.position)) return spot;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(spot, out var hit, Walker.SampleRadius, All) || !InTheWay(hit.position)) return spot;
             float Off(Vector3 p) { p -= about; p.y = 0f; return p.magnitude; }
             var off = Off(hit.position); var best = spot; var least = float.MaxValue; var way = new UnityEngine.AI.NavMeshPath();
             foreach (var r in new[] { 0.4f, 0.65f, 0.9f })
@@ -701,7 +721,7 @@ namespace SecondFace.Game.Play
                 {
                     if (!UnityEngine.AI.NavMesh.SamplePosition(hit.position + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * r, out var to, 0.2f, All)) continue;
                     var cost = Mathf.Abs(Off(to.position) - off) + 0.2f * Vector3.Distance(Walker.transform.position, to.position);
-                    if (cost >= least || Off(to.position) > Reach - 0.3f || PlaceDressing.Underfoot(to.position)) continue;
+                    if (cost >= least || Off(to.position) > Reach - 0.3f || InTheWay(to.position)) continue;
                     if (!UnityEngine.AI.NavMesh.CalculatePath(Walker.transform.position, to.position, All, way) || way.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
                     least = cost; best = to.position;
                 }
@@ -720,7 +740,7 @@ namespace SecondFace.Game.Play
             finally { WorldOrigin.Release(hold); }
         }
 
-                public IEnumerator UseBody(Interactable thing, string verb, string placeId, MapDef map)
+        public IEnumerator UseBody(Interactable thing, string verb, string placeId, MapDef map)
         {
             if (Walker == null || thing == null || _called > 0) yield break;
             var era = _era; var mine = ++_errand;
@@ -1380,6 +1400,7 @@ namespace SecondFace.Game.Play
                 _coming++;
                 try { while (!Placed) { yield return null; if (era != _era) yield break; } } finally { _coming--; }
             }
+            if (fought) { yield return OffTheFallen(); if (era != _era) yield break; }
             if (open() == null && fought) Debug.Log($"Walkabout: the tree {tree} dropped: the fight overtook it (it has nothing to say now)");
         }
 

@@ -56,6 +56,17 @@ namespace SecondFace.Tests
             Assert.That(PlacePlan.TileCentre(map, 12, 7), Is.EqualTo(plan.Centre(12, 7)));
         }
 
+        /// <summary>What the player was given, its owner wears no longer (V180).</summary>
+        [Test]
+        public void WhatWasGivenAwayIsWornNoLonger()
+        {
+            var g = new GameState();
+            Assert.That(Core.Npc.EyewearOf.Has("npc_kn_stranger", g), Is.True, "his until then"); Assert.That(Core.Npc.EyewearOf.Has("npc_nb_03", g), Is.True);
+            g.Flags["c9_pack_given"] = true;
+            Assert.That(Core.Npc.EyewearOf.Has("npc_kn_stranger", g), Is.False, "the player has it"); Assert.That(Core.Npc.EyewearOf.Has("npc_nb_03", g), Is.True, "hers for good");
+            Assert.That(Core.Npc.EyewearOf.Has("nobody", g), Is.False); Assert.That(Core.Npc.EyewearOf.Has(null, g), Is.False);
+        }
+
         /// <summary>Who is dead in the game being played keeps no hours, an unnamed one as a named one; and only they.</summary>
         [Test]
         public void TheDeadKeepNoHours()

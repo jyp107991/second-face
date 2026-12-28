@@ -52,7 +52,7 @@ namespace SecondFace.Game.Play
         private void See(Townsperson p, RbPerson face, Vector3 from, ref int room)
         {
             if (Machines.Is(p.Def?.Id)) { MachineShell.Put(p.gameObject, p.Def.Id); return; }   // (at any distance: nobody watches a man become a machine)
-            Eyewear.Put(p.gameObject, p.Def?.Id, face?.Id);
+            if (Eyewear.Put(p.gameObject, p.Def?.Id, face?.Id) is { } worn) worn.Worn.enabled = Core.Npc.EyewearOf.Has(p.Def.Id, Walkabout.Game);   // (what was given away is worn no longer)
             var years = Ageing.YearsOn(p.Def?.Look?.Age, face);
             var scar = Bodies.ScarOf(p.Def?.Look?.Over);
             var white = (float)Ageing.White(p.Def?.Look);

@@ -3501,6 +3501,15 @@ namespace SecondFace.Tests
             Assert.That(body != null, Is.True, "there while the player is");
             Assert.That(Enumerable.Range(0, bones.Length).Max(i => bones[i] == null ? 0f : Quaternion.Angle(was[i], bones[i].localRotation)), Is.LessThan(0.1f), "a body lies still (a bone's turn, °)");
             Assert.That((hips.position - at - WorldOrigin.Since(stamp)).magnitude, Is.LessThan(0.005f), "and where it is (m)");
+            // (a page that opens as the fight ends does not find the player standing in them, V173)
+            if (UnityEngine.AI.NavMesh.SamplePosition(hips.position, out hit, 1f, UnityEngine.AI.NavMesh.AllAreas)) walk.Walker.Agent.Warp(hit.position);
+            yield return null;
+            Assert.That(dead.At(walk.Walker.transform.position), Is.True, "set down in the body");
+            var off = walk.Walker.transform.position; stamp = WorldOrigin.Stamp;
+            yield return walk.OffTheFallen();
+            Assert.That(dead.At(walk.Walker.transform.position), Is.False, "the player stepped off them");
+            Assert.That(FlatTo(walk.Walker.transform.position, off + WorldOrigin.Since(stamp)), Is.LessThan(2.5f), "a few steps, no more (m)");
+            yield return ScreenshotTests.Capture("fight_dead_clear", 1600, 720);
             // one whose death was never shown
             var other = them[1];
             if (other != null && !other.Inside && other.gameObject.activeInHierarchy && !Core.Npc.Deaths.Is(g, other.Id))

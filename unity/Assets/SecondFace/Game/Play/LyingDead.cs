@@ -37,6 +37,7 @@ namespace SecondFace.Game.Play
             public GameObject Body, Mark, Weapon;
             public Animator Animator;
             public Renderer[] Renderers;
+            public Transform[] Joints;
             public double Died;
             public float For, Quiet;
             public bool Still, Rested, Kept;
@@ -79,7 +80,8 @@ namespace SecondFace.Game.Play
         /// (<paramref name="kept"/>, <see cref="Deaths.Goes"/>).</summary>
         public void Lay(string id, GameObject body, Animator animator, string map, bool kept, string who = null)
         {
-            _lying.Add(new One { Id = id, Map = map, Who = who, Body = body, Animator = animator, Renderers = body.GetComponentsInChildren<Renderer>(), Died = Minutes, Kept = kept });
+            _lying.Add(new One { Id = id, Map = map, Who = who, Body = body, Animator = animator, Renderers = body.GetComponentsInChildren<Renderer>(), Died = Minutes, Kept = kept,
+                Joints = animator != null && animator.isHuman ? Along.Select(animator.GetBoneTransform).Where(b => b != null).ToArray() : new Transform[0] });
             body.name = "fallen_" + id;
             body.transform.SetParent(transform, true);
         }
@@ -90,6 +92,26 @@ namespace SecondFace.Game.Play
             foreach (var o in _lying) { if (o.Body != null) Destroy(o.Body); if (o.Mark != null) Destroy(o.Mark); }
             _lying.Clear();
             _minutes = double.NaN;
+        }
+
+        /// <summary>What of a body is looked at when somebody would stand there.</summary>
+        private static readonly HumanBodyBones[] Along =
+        {
+            HumanBodyBones.Head, HumanBodyBones.Chest, HumanBodyBones.Hips, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
+            HumanBodyBones.LeftLowerArm, HumanBodyBones.RightLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightHand,
+        };
+
+        /// <summary>Whether somebody standing at <paramref name="spot"/> would stand in a body: a joint of it within <paramref name="within"/> m on the level (V173).</summary>
+        public bool At(Vector3 spot, float within = 0.4f)
+        {
+            foreach (var o in _lying)
+                foreach (var b in o.Joints)
+                {
+                    if (b == null) continue;
+                    var d = b.position - spot;
+                    if (Mathf.Abs(d.y) < 1.2f && d.x * d.x + d.z * d.z < within * within) return true;
+                }
+            return false;
         }
 
         /// <summary>Whether somebody's body lies here (by the person, not their post).</summary>
