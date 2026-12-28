@@ -349,14 +349,14 @@ namespace SecondFace.Tests
                     var name = r.C.Name; var len = r.Clip.length;
                     var windows = new JArray();
                     var states = CombatMotion.States.Where(s => s.Clip == name || s.ClipF == name).ToList();
-                    foreach (var grp in states.GroupBy(s => s.Loop ? (0f, 1f) : (s.From, s.Cut)))
+                    foreach (var grp in states.GroupBy(s => s.Loop ? (0f, 1f) : (s.From, s.CutFor(s.Clip != name))))
                         windows.Add(Window(r.M.Frames, string.Join("+", grp.Select(s => s.Name)), grp.Key.Item1, grp.Key.Item2, len, r.Loop));
                     if (states.Count == 0) windows.Add(Window(r.M.Frames, "(no state: whole)", 0f, 1f, len, r.Loop));
                     // (item (i)) the copy played the other way: its windows feed Residuals only
                     if (r.Other) { otherMode[name] = windows; r.G.Destroy(); Object.DestroyImmediate(r.Go); Object.DestroyImmediate(r.Clip); continue; }
                     // (ruled 2026-12-03, P4) each state that applies this clip's root: its window's per-frame path
                     if (r.C.XZ == RootXZ.Apply)
-                        foreach (var grp in states.GroupBy(s => s.Loop ? (0f, 1f) : (s.From, s.Cut)))
+                        foreach (var grp in states.GroupBy(s => s.Loop ? (0f, 1f) : (s.From, s.CutFor(s.Clip != name))))
                         {
                             var key = name + "|" + string.Join("+", grp.Select(s => s.Name));
                             var po = PathOf(r.M.Frames, grp.Key.Item1, grp.Key.Item2, len, r.C.Turn, pathWrong, key);

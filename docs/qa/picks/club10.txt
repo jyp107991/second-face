@@ -1,0 +1,50 @@
+CLUB PICK 10'S RECORD: WHERE THE TWO-HANDED CLUB'S HOLD WOULD HAVE TO BE ON THE WAY UP OUT OF COVER, AND IN IT. Written 00:47Z 2026-12-28, before the run. No form yet and no rule.
+
+Where the club stands: batch 6 leaves about 104 failing cells, 85 to 99 of them the club's, by its trials' parts. 54 are the blow's and wait for the recorded man's own shoulder. Club pick 9's stand-off (out by its rule 4, the elbow's snaps, which raise pick 2's glide takes away) closes 13; 25 stay in cover and on the way up out of it.
+Read once more in club pick 9's own frames (arm S), those 25 are three things:
+ - Women coming up: a burst of 0.1 to 0.4 s, 0.45 s after the word, the off arm 3 to 6 cm past the margin, eight of them; the stand-off, which belongs to the ready, has hardly begun to count there.
+ - Men coming up: seven, the off arm 1 to 2.6 cm past the margin over the whole second half of the way up, until the ready is reached, where all of them are clear. The stand-off never learns anything on them. Up there their hold goes over to the upright swordsman's by how far the trunk leans.
+ - The crouch: eight women and a man, both arms over the thighs.
+A stand-off learned in the ready reaches none of the three. Which way each wants is to be read off a record and not guessed.
+ClubRiseRecord1 to 4, on batch 7's tree with the arm's mend G (deep1.txt) on: all 79, the club down into cover and up again word for word as the gate plays it, the whole hold moved by 0; 3 and 6 cm toward the off side (O), up (U), ahead (F); 3 cm toward the main side (M) and down (D); 3 and 3 cm both ways (O3U3, U3F3, O3F3).
+club10_record_<part>.csv has for every second frame the state, how far the hold is in, how high the hips are and how far the trunk leans as the hold reads them, and for either arm the plane taken, whether it stood clear and how far past the margin it was; motion_gate_club10r_* the gate's own reading of the same passage.
+To be read from it: for each of the three passages the way that clears most of those who touch and loses nobody who is clear; whether that way can be told from the hips and the lean alone, or only from the body.
+What it cannot tell: how it looks. That is the pictures' part of a trial.
+
+THE RECORD, read 01:34Z 2026-12-28 (runs 52197487846, 52197688032, 52197897501, 52198099440; all 79, twelve ways, 19,276 rows each). By the gate's own cells of the passage 19 fail with the hold where it is: 14 on the way up (seven women, seven men), 5 in the crouch (four women, a man).
+ Up (U) is the one way that frees arms and binds none: 3 cm close 7 of the 14 and 6 cm close 8, and neither opens a cell anywhere. By the clearance's own reading (more than 0.5 cm past its margin) 3 cm lose nobody in any of the three passages, 6 cm one man's main arm on the way up; in the crouch they free 7 and 8 of the nine main arms and 7 and 10 of
+ the 19 off arms, on the way up 12 and 18 of the 31 off arms, after it 11 and 12 of 17. The standing record (club9.txt) said the same of the ready: up 12 of 16, nobody lost.
+ Toward the off side (O) men come clear on the way up (19 of 20 at 6 cm) and women's arms are bound (14); 6 cm open 30 cells. To the main side, ahead and down open 32, 11 and 12 (3 cm). Up and off together (O3U3) close 7 and open 6.
+ The crouch's five close on no way; one of the 14, Medical_Female_03, on none either.
+ So the way can be told from nothing and need not be: it is up, for everybody, standing and crouched.
+
+THE TRIAL, CLUB PICK 10. Written 01:34Z 2026-12-28, before any run of it (branch wip/pick-club10, on batch 7's tree).
+K    batch 7 as it stands (batch 6 with raise pick 2's glide).
+U6   K, and the two-handed club is held 6 cm higher in all its holds, everybody's, always; and club pick 9's stand-off (S) on top of it: in the ready, for whom that is not enough, to the off side by what this body needs, learned while the ready stands whole, at the most 6 cm; it comes and goes with the standing hold. (Fighter.PickHigh.)
+U3   the same with 3 cm.
+Left out: the arm's mend G (deep1.txt), which belongs to every weapon's states and not to the club's alone, and moved no cell here. It waits. The record above was taken with it on, so its counts for the crouch may come out a little otherwise.
+Read: everybody, every state the gate plays with the club (ClubTen1 to 4, twenty people each), the three arms in one launch; every frame of both arms (club10_<part>_frames.csv); pictures (ClubTenSeen: the ready, into cover and out of it ten a second, and a blow twenty a second, on Female_Adult_01, Female_Adult_12, Medical_Female_03, Male_Adult_05 and Business_Male_07).
+What is expected, from the two records: U6 closes the eight of the way up, four or five of the ready's five and as many after a throw: 16 to 18 of the 29 or so outside the blow. The blow's cells are not reached.
+
+RULES, each of U6 and U3 against K:
+ 1. Of K's contacts outside the blow (the ready, after a throw, the throws, into cover, in it and up out of it) it closes at least 12, and over all the club's states it opens at most 2.
+ 2. All other measures: at most 2 cells open; none of them WG1 or WG2.
+ 3. The club stands off to the side by 6 cm at the most and gets there no faster than 10 cm a second; the off hand is on nobody further from its grip than 2 cm or than in that person's own K, whichever is more.
+ 4. No more flicker: steps of either upper arm of more than 15 and of more than 20 degrees from one frame to the next at most one in twenty more than K's, or three more, whichever is more (K has few of them now).
+ 5. The pictures, looked at before any count: the club held before the body in both hands as a person carries it, no elbow locked, no shoulder drawn up; it hides nobody's face; into the blow and out of it, down and up, it goes in one movement.
+U6 holds all five: it goes into batch 7. If not, and U3 holds them: U3 goes in. Neither: both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
+Reader: read_club10.py <folder holding the four parts>, tried on club pick 9's parts renamed (it finds that trial's 14 closed, 6.0 cm, and 343 steps against 325).
+
+THE PICTURES (rule 5; run 52203259836 of 2026-12-28, read before any part was in, 1,365 of the way down and up and 1,365 of the blow; the sheets of all five people, then every picture of the critical moments enlarged: the club leaving the hold and coming back to it, and the held crouch)
+U6: the club stands before the body in both hands as today, a hand's breadth further from the belly on the women; both elbows bent on all five, more clearly so than today on the women's off arm; no shoulder drawn up; nobody's face is hidden in any hold (in the swing itself the club passes the face today too). Down and up it goes in one movement; into the blow and out of it no picture changes more than today's by more than 0.36 of 255. RULE 5 HOLDS FOR U6.
+U3: the same, but for one: in the held crouch Medical_Female_03's forearm shifts to and fro between two places (four pictures of twenty-four change by 0.9 to 1.1 where today's and U6's change by 0.4). That is not one movement. RULE 5 DOES NOT HOLD FOR U3.
+
+THE FOUR PARTS, READ ONCE (runs 52203462968, 52203661706, 52203860563, 52204064989 of 2026-12-28; read 02:14Z, each part's one test passed; 85 of K's 6,162 cells fail)
+ 1. K has 32 contacts outside the blow. U6 closes 23 (the way up 11, the ready 5, after a throw 4, in the crouch 3) and opens none; U3 the same 23. HOLDS for both.
+ 2. No other cell opens. HOLDS for both.
+ 3. The club stands 6.0 cm out at the most (6 people with U6, 12 with U3) and gets there at 1.9 and 1.6 cm a second; the off hand stays on its grip. HOLDS for both.
+ 4. Steps of an upper arm of more than 15 degrees: K 871, U6 650, U3 643. Of more than 20: K 89, U6 100, U3 89, where 93 may be. FAILS FOR U6, holds for U3.
+ U6 IS OUT by rule 4, U3 by rule 5. BOTH ARE OUT IN THIS FORM. Nothing of either goes into batch 7.
+ Where the steps over 20 degrees are (K, U3, U6): the off arm going into the crouch 24, 43, 43, in it 10, 17, 16, on its way up (the rise's clip) 12, 16, 19; the main arm going into the crouch 28, 4, 0.
+ All of the off arm's that were looked at go from one end of the elbow's search to the other (-30 to +30 degrees, or near it) and back: club8.txt's flicker, which today's hold has too. The raised hold does not make it; it brings it to other people (Business_Female_02, Female_Adult_14) and takes it from the main arm.
+ So the elbow's choice comes first (V75's rest on the club), and the raised hold can only be asked again on top of its mend, as a new trial with its own rules.

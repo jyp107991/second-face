@@ -1570,7 +1570,7 @@ MonoBehaviour:
     Events:
     - impact
     Times:
-    - 0.65625
+    - 0.625
     DownL:
     - 0
     - 1

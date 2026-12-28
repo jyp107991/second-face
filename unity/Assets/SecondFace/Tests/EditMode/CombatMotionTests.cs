@@ -86,6 +86,8 @@ namespace SecondFace.Tests
                     }
                 Assert.That(s.Cut, Is.InRange(0.05f, 1f), s.Name + ": its cut");
                 Assert.That(s.From, Is.LessThan(s.Cut), s.Name + ": entered before it is cut");
+                Assert.That(s.CutFor(false), Is.InRange(s.From + 0.05f, 1f), s.Name + ": a man's cut");
+                Assert.That(s.StopsM, Is.InRange(0.25f, 1f), s.Name + ": what a man's take keeps of its speed on its way back");
             }
             // every beat's state exists for every weapon
             foreach (Arms a in System.Enum.GetValues(typeof(Arms)))
@@ -239,7 +241,7 @@ namespace SecondFace.Tests
                     {
                         Assert.That(fr, Is.InRange(1, frames - 2), $"{s.Name}: {clip} {need} at frame {fr} of {frames}");
                         var t = fr / (double)(frames - 1);
-                        Assert.That(t, Is.GreaterThan(s.From).And.LessThan(s.Cut), $"{s.Name}: {clip}'s {need} ({t:0.00}) falls inside the part played ({s.From}-{s.Cut})");
+                        Assert.That(t, Is.GreaterThan(s.From).And.LessThan(s.CutFor(f)), $"{s.Name}: {clip}'s {need} ({t:0.00}) falls inside the part played ({s.From}-{s.CutFor(f)})");
                     }
                 }
         }

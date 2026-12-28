@@ -106,6 +106,14 @@ namespace SecondFace.Core.Combat
         /// <summary>Where the fight leaves it, crossfading on (normalized; 1: its end). A long cover transition is cut at its
         /// first full stride.</summary>
         public float Cut = 1f;
+        /// <summary>Where a man's play leaves it, when that is not <see cref="Cut"/> (0: it is).</summary>
+        public float CutM;
+        /// <summary>Where a body's play leaves it.</summary>
+        public float CutFor(bool female) => !female && CutM > 0f ? CutM : Cut;
+        /// <summary>The share of its speed at which a man's take plays on under its way back to a stance: a blow that lands on somebody is stopped by them, and the body
+        /// behind it. (1: it plays on as it was; at full speed the recorded man's turn and the way back's add up.)</summary>
+        public float StopsM = 1f;
+        public float StopsFor(bool female) => female ? 1f : StopsM;
         /// <summary>Where it goes at its end: <see cref="CombatMotion.ToIdle"/> (the weapon's idle, or its crouch when
         /// crouched), <see cref="CombatMotion.ToCover"/> (the weapon's crouch), or a state's name; null: it holds (a loop).</summary>
         public string Then;
@@ -145,7 +153,7 @@ namespace SecondFace.Core.Combat
     {
         /// <summary>Bump when the states or their clips change: the editor rebuilds the layers (the controller carries
         /// "combat_v&lt;Version&gt;").</summary>
-        public const int Version = 14;   // 14: batch 6: a woman comes up out of the crouch she holds (rise_f2_built: her own captured way down backwards; rise_f_built and rise_long_f_built, a rise from a seat, kept as spares). 13: batch 4: a man's bare hands on one karate take set (guard_k_m_built, fist_onetwo_m_kyo: jab and cross, one hit) and his hands up on that guard (yield_enter_guard, yield_hold_guard). 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
+        public const int Version = 15;   // 15: batch 7: a man's two-handed blow stops where it lands. 14: batch 6: a woman comes up out of the crouch she holds (rise_f2_built: her own captured way down backwards; rise_f_built and rise_long_f_built, a rise from a seat, kept as spares). 13: batch 4: a man's bare hands on one karate take set (guard_k_m_built, fist_onetwo_m_kyo: jab and cross, one hit) and his hands up on that guard (yield_enter_guard, yield_hold_guard). 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
         public const string FullLayer = "Combat", ArmsLayer = "CombatArms";
         /// <summary>A one-shot's way back unless its state says otherwise (s).</summary>
         public const float Back = 0.25f;
@@ -309,9 +317,9 @@ namespace SecondFace.Core.Combat
             var l = new List<MotionState>();
             MotionState S(string name, string clip, string clipF = null, bool loop = false, string then = ToIdle, float speed = 1f,
                           float from = 0f, float cut = 1f, float fade = 0.2f, HandsIk hands = HandsIk.Clip, string gate = null, string layer = FullLayer, string only = null,
-                          bool inPlace = false, float backF = 0f)
+                          bool inPlace = false, float backF = 0f, float cutM = 0f, float stopsM = 1f)
             {
-                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace, BackF = backF };
+                var s = new MotionState { Name = name, Clip = clip, ClipF = clipF, Loop = loop, Then = loop ? null : then, Speed = speed, From = from, Cut = cut, Fade = fade, Hands = hands, Gate = gate, Layer = layer, Only = only, InPlace = inPlace, BackF = backF, CutM = cutM, StopsM = stopsM };
                 l.Add(s);
                 return s;
             }
@@ -350,9 +358,10 @@ namespace SecondFace.Core.Combat
             // (the captured block with the off arm as the blade guard holds it: its actor stood with both elbows opener than any of fourteen karate fighters, 2026-12-26)
             S("melee_block", "melee_block_e16_built", fade: 0.08f, cut: 0.9f, gate: "strike", only: "m");
             // two-handed club (captured; the off hand on the handle by IK): a swordsman's downward cut on both sexes; a woman ends it bent over and
-            // comes up over 0.45 s (AnimatedUnitView: a walk or a turn for its own sake waits for her)
-            S("club2_strike", "club_cut_m_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2", backF: 0.45f);
-            S("club2_strike_b", "club_cut_m_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2", backF: 0.45f);
+            // comes up over 0.45 s (AnimatedUnitView: a walk or a turn for its own sake waits for her). The man of the take cut through air, on down past his hip, the off arm
+            // into the ribs of 47 of 54 men: a man's blow stops where it lands, at the height of a chest, and he goes back to his guard from there (docs/qa/picks/club13.txt)
+            S("club2_strike", "club_cut_m_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2", backF: 0.45f, cutM: 0.63f, stopsM: 0.5f);
+            S("club2_strike_b", "club_cut_m_cmu", "club_cut_f_cmu", fade: 0.15f, cut: 0.9f, hands: HandsIk.OffHand, gate: "strike2", backF: 0.45f, cutM: 0.63f, stopsM: 0.5f);
             // throws (the woman's captured; the man's a flagged hand-keyed stopgap: no man's throw is captured)
             // (combat set v4.5: from a still stance to a still stance; the action resolves at the release, ResolveAt, and the
             // recovery plays on to the still stance, 0.97, unless a new order blends it out)

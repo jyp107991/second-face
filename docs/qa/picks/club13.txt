@@ -1,0 +1,35 @@
+CLUB PICK 13: THE MEN'S TWO-HANDED BLOW IS STOPPED BY WHAT IT LANDS ON
+Registered 03:22Z 2026-12-28, before any run of it. The gate is red (478 of 71,961 on main). The men alone (54). Arms: K is batch 7 as it stands; S is this.
+
+WHY. Club pick 12's C (the body goes back to the guard as the club lands) closed all 47 of the men's contacts in the blow and opened none, and is out by its fourth rule: on the way back the chest turned at 206 degrees a second where K's turns at 160. Its cause is in the take and not in the way back: the recorded man cut through air, his chest is still turning at
+some 175 degrees a second when the club lands, and the take plays on at full speed under the way back, so the two turns add up. A club that lands on somebody is stopped by them, and the body behind it with it.
+
+WHAT S DOES. C's cut and beat unchanged (0.63 of the take, 0.672 s; the blow lands on its twentieth picture; back in 0.25 s), and from the moment the way back begins the take plays on under it at half its speed. Nothing else is touched: the guard it goes to is a still stance, and an order given meanwhile goes at its own pace. The half is chosen by the reckoning below and is not tried in other sizes.
+In the trial it is done by the code (Fighter.PickCut, Fighter.PickSlow); in the game the cut and the beat are the state's own.
+
+WHAT A RECKONING SAYS. From K's own frames, the chest blended from the take to the guard over 0.25 s: at full speed 206 degrees a second at the median and 206 at the most (the trial read 206 and 209), at three quarters 167, at half 129 and 130, at a third 106. A half stands well under K's 160 and still lets the blow carry on into what it hit. The arm goes into the ribs only
+later in the take than the cut, and S comes to that part of it later than C did. A prediction, not a result.
+
+THE RULES, read once, S against K on all 54 men (club pick 12's own for the men, word for word, but that the arm is S):
+1. At least two thirds of K's contacts in the blow close, and at most 2 contacts open anywhere among the club's states.
+2. Of every other measure at most 2 cells open, none of them WG1 or WG2.
+3. In the blow's state neither upper arm makes more steps over 15 or over 20 degrees a frame than in K.
+4. On the way back the chest turns no faster than on K's way back, at the most and at the median (a twentieth is allowed).
+5. Pictures, thirty a second, looked at before any count: the blow is seen to go through (wound up over the shoulder, brought down to the height of a chest before it goes back), it does not stop in mid-air or jump, the body does not snap up, the club goes through no leg and no face, and the second of two blows starts from the guard as well as K's does.
+All hold: it goes into batch 7 for the men, in final form (the cut, the clip's beat, the controller, the take's half speed under the way back from its first frame; BlowTurns' row and StepInPlayTests.AtTheBeatTheBlowReachesTheBody are read again there). One fails: it is out in this form.
+No limit and no measure is changed for it. The women's blow stays as it is: what is left of theirs is the guard's own contact (club pick 11).
+
+Runs: ClubThirteenSeen, ClubThirteen1 to 4. Reader: docs/qa/picks/read_club13.py, written before them and tried on club pick 12's parts renamed (it gives club pick 12's reading for the men, and refuses a part of the people).
+
+RULE 5, THE PICTURES, judged 03:57Z 2026-12-28, before any count (run 52216423580; five men, thirty pictures a second, one blow and two blows, 2,570 pictures): HOLDS.
+Up to picture 52 of the blow the two arms' pictures are the same. In every one of the five the club is wound up over the shoulder, comes down past the height of the chest to that of the hip (pictures 49 to 52), and from the next picture goes back in one movement of four to five pictures to the guard, with the body: no picture stands still in mid-air and none jumps (the largest change from one picture to the next is the same in both arms and lies in the wind-up, and none of S's on the way back is larger than K's own). The back rises no higher on the way back than the guard it goes to. The club passes no leg and no face. The second blow starts from the same guard as K's.
+
+READ ONCE, 03:57Z 2026-12-28 (runs 52216634188, 52216846102, 52217050564, 52217250115; all 54 men; one part of the reader's output each, every part's test passed): ALL FIVE RULES HOLD. S GOES INTO BATCH 7 FOR THE MEN.
+Of 4,212 club cells of the men K fails 56 (the blow 47, the way up out of the crouch 7, the crouch 1, after a throw 1), S fails 8 (the way up 7, the crouch 1).
+1. 47 of 47 contacts in the blow close, none opens: holds. (The one after a throw closes too; no form was made for it.)
+2. Of the other measures none opens: holds.
+3. Steps of an upper arm over 15 degrees a frame in the blow: S 483, K 486; over 20: none in either: holds.
+4. The chest on the way back: S 151 degrees a second at the median and at the most, K 160 and 164: holds.
+5. The pictures: hold (above).
+Told: the club's far part comes down to 1.45 m at the median while the blow plays, where K's goes on to 0.27 m: the blow stops at the height of the chest it lands on.
+The final form: the cut, the clip's beat, the controller's way back, the half speed under it from its first frame, for the men only; the turn before the blow (BlowTurns) is read afresh there.

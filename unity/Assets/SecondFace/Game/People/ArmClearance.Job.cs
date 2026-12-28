@@ -297,7 +297,44 @@ namespace SecondFace.Game.People
                 var goesOn = S.HeldKeep != 0 && I.Again == 0 && at > last;
                 // (the hold above it has gone: this one was solved under it, in its natural plane)
                 if (goesOn && at > last + 1) was = 0f;
-                if (goesOn)
+                if (goesOn && S.HeldKeep == 2)
+                {
+                    // (club pick 11, docs/qa/picks/club11.txt) On the two-handed club: the search asks for 9 mm of air, and where no plane has them, or now one side has and now the other, a hair threw the elbow
+                    // from one end of the search to the other, frame by frame. It goes on from the plane it had and keeps it as long as the arm is not at the skin: air is not worth a move that is seen.
+                    deg = was; deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, was, ref tried);
+                    if (deep <= 0f)
+                    {
+                        // all the air there is: back towards the natural plane, as a push is let go of, as long as that has it too
+                        if (was != 0f)
+                        {
+                            var back = CM.MoveTowards(was, 0f, S.Release * dt); var d = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, back, ref tried);
+                            if (d <= 0f) { deg = back; deep = d; } else deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, was, ref tried);
+                        }
+                    }
+                    else if (deep > HeldGive)
+                    {
+                        // at the skin: to the nearest plane that is not, the natural side first; if there is none, to the least deep, and only for what flesh and cloth do not give anyway
+                        var want = was; var least = deep; var near = false; var home = was > 0f ? -1f : 1f; var no = was;
+                        for (var k = 1; k <= 24; k++)
+                        {
+                            var by = ((k & 1) == 1 ? home : -home) * 5f; var before = was + by * ((k + 1) / 2 - 1); var g = before + by;
+                            if (CM.Abs(g) > 30f) { if (CM.Abs(before) >= 30f) continue; g = CM.Clamp(g, -30f, 30f); }
+                            var d = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, g, ref tried);
+                            if (d <= HeldGive) { want = g; no = before; near = true; break; }
+                            if (d < least) { least = d; want = g; }
+                        }
+                        for (var k = 0; near && k < 2; k++)
+                        {
+                            var half = (want + no) * 0.5f;
+                            if (Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, half, ref tried) <= HeldGive) want = half; else no = half;
+                        }
+                        // (a near one is reached with the hands, which are fast in a blow; a far one, and the least deep, at the long gun's pace: a reading that is wrong for a frame moves it by 5 degrees)
+                        var pace = near ? (CM.Abs(want - was) <= 15f ? ClubRate : HeldRate) : deep - least > ClubLeast ? HeldRate : 0f;
+                        deg = CM.MoveTowards(was, want, pace * dt); deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, deg, ref tried);
+                    }
+                    found = deep <= HeldGive;
+                }
+                else if (goesOn)
                 {
                     deg = was; deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, was, ref tried);
                     if (deep <= 0f)
@@ -373,6 +410,8 @@ namespace SecondFace.Game.People
 
             /// <summary>How fast a held elbow may leave the place it had (degrees/s): one step of the search in a sixtieth of a second.</summary>
             private const float HeldRate = 300f;
+            // (the two-handed club, club pick 11) m of the 9 mm of air a held arm may use up before its elbow moves (3 are left to the skin); m deeper than the least deep plane; deg/s
+            private const float HeldGive = 0.006f, ClubLeast = 0.005f, ClubRate = 900f;
 
             /// <summary>The held arm with its elbow's plane turned by <paramref name="deg"/>, from the pose it was found in, and how deep it is there.</summary>
             private float Plane(BodySkin.Part first, int upper, int lower, int hand, int from, int to, float4 h0, float3 wrist, float4 rot, in HeldReq q, float deg, ref int tried)

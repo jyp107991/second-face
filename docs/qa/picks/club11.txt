@@ -1,0 +1,42 @@
+CLUB PICK 11: AN ELBOW ON THE TWO-HANDED CLUB KEEPS ITS PLACE UNTIL THE ARM IS AT THE SKIN; AND THE HOLD 6 CM HIGHER ON TOP OF IT. Written 02:20Z 2026-12-28, before any run of it (branch wip/pick-club11, on club pick 10's tree, which is batch 7's).
+
+What is wrong (V75's rest, V146): going into the crouch with the two-handed club, in it and up out of it, elbows are thrown from one end of their search to the other and back. Counted on club pick 10's K, all 79 people: a plane goes 10 degrees or more one way and back within a quarter of a
+second 162 times in those two states, and an upper arm turns by more than 20 degrees from one frame to the next 86 times. The raised hold (U6) brought it to people who had not had it, and was out by that.
+Why: the search asks for 9 mm of air round a held arm (3 of the skin's margin, 6 of a moving arm's) and looks for the nearest plane that has them, afresh every frame. In a crouch often no plane has them, or now the one side has and now the other. Club pick 8's own frames (N) show it: Female_Adult_11's arm
+stands 7 to 10 mm short of that air in every plane, which is at the skin and not in it, and her elbow goes from -30 to 25 and back for a millimetre or three. Club pick 8 let it go home into planes without air and sent it off again to whichever side was nearer, and it moved for 3 mm of depth: out by its pictures.
+The same on the long gun (its elbow goes on from its plane at 300 degrees a second) left the club's elbow behind, for in a blow the hands are fast: lower pick 5, three contacts opened.
+
+K    batch 7 as it stands.
+E    with the two-handed club an elbow goes on from the plane it had. As long as at least 3 mm to the skin are left (6 of the 9 used up at most) it stays; with all 9 there it goes home at 90 degrees a second as long as it keeps them. Nearer than that: to the nearest plane that has the 3 mm, up to 15 degrees
+     away at 900 degrees a second (as fast as the hands), further away at 300. Where none has them: towards the least deep one at 300, and only if that is better by more than 5 mm; else it stays. So no move for air, none for a hair, and a reading that is wrong for one frame moves it by 5 degrees.
+EU6  E, and club pick 10's raised hold on top of it as it was there: 6 cm higher in all holds, everybody, always; in the ready, for whom that is not enough, to the off side by what this body needs, at the most 6 cm.
+Not touched: the long gun, the pistol, free arms, the blow's own path.
+Read: everybody, every state the gate plays with the club (ClubEleven1 to 4, twenty people each), the three arms in one launch, every frame of both arms; pictures (ClubElevenSeen: into the crouch, in it, out of it, and a blow, twenty a second) of the three women who flicker most, one who has it with
+the raised hold only, and a man.
+Expected: E flickers less than a quarter of K and closes no contact; EU6 closes about the 23 of club pick 10. The blow's 53 are not reached.
+
+RULES, EU6 and E each against K:
+ 1. Into the crouch, in it and out of it (cover, cover_up), all 79: planes going 10 degrees or more one way and back within a quarter of a second at most a quarter of K's; steps of either upper arm of more than 20 degrees a frame at most a quarter of K's. In all the club's states together steps over 15 and
+    over 20 degrees no more than K's. (K has to show at least 60 and 30 of them, or there is no reading.)
+ 2. Contacts (C1): opens at most 2 over all the club's states; EU6 closes at least 12 of K's outside the blow.
+ 3. All other measures: at most 2 cells open, none of them WG1 or WG2.
+ 4. The off hand no further from its grip than 2 cm or than in that person's own K; the club's way out (EU6) at most 6 cm, no faster than 10 cm a second.
+ 5. The pictures, looked at before any count: no elbow swings in and out again on the way down, in the crouch or on the way up; none goes through the chest or a thigh or up beside the head, no shoulder is drawn up; the club is held before the body in both hands as a person carries it and hides nobody's face.
+EU6 holds all five: it goes into batch 7. If not, and E holds them: E goes in. Neither: both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
+Reader: read_club11.py <folder holding the four parts>, tried on club pick 10's parts renamed: it gives that trial's own numbers back (23 closed, none opened) and finds the flicker there (162 and 86).
+
+RULE 5, THE PICTURES (52208798599), judged 03:02Z 2026-12-28, before any count was opened: BOTH ARMS HOLD IT. Twenty a second, five people, K, E and EU6 side by side; the way down, the crouch and the way up looked at picture by picture and enlarged for Female_Adult_11, Female_Adult_15, Business_Female_02 and
+Medical_Female_03 (E and EU6 whole, K where it differs), and for Male_Adult_05 one picture in four on the way down and in the crouch and every one on the way up; the blow picture by picture for all but Business_Female_02, whose blow was only compared by the numbers of changed points.
+ K shows the fault: Female_Adult_11's left elbow is thrown in for one picture at 62, 85, 91, 94 and 95, Medical_Female_03's right arm drops for one at 70, Business_Female_02's left for one at 100, Female_Adult_15's right elbow goes up, down and up again between 69 and 85 and stays up.
+ E and EU6 show none of it: every one of these elbows stands where it was, on the way down and up both arms move evenly.
+ No arm goes through the chest or a thigh or up beside the head that does not in K, no shoulder is drawn up. The club stands before the body in both hands, in EU6 a hand's breadth higher; it hides no face in any hold (in the wind-up of the blow it passes before the face for one or two pictures, in K as well).
+ What pictures of this size cannot show: millimetres, and whether a sleeve touches a knee. That is rules 2 and 3.
+
+READ ONCE, 04:07Z 2026-12-28 (all 79; the four parts' tests passed): BOTH FORMS HOLD ALL FIVE RULES; EU6 GOES INTO BATCH 7, as the rules say it does before E.
+Of 6,162 club cells K fails 85, E 83, EU6 63.
+1. Into the crouch, in it and out of it: an arm's plane going 10 degrees or more one way and back within a quarter of a second: K 162 times, EU6 and E never; steps over 20 degrees a frame: K 86, EU6 and E none. In all the club's states steps over 15: K 871, EU6 507, E 668; over 20: K 89, EU6 8, E 3. Holds for both.
+2. Of K's 32 contacts outside the blow EU6 closes 21 (the way up 10, the ready 4, after a throw 4, the crouch 3), E closes 2. EU6 opens one (Construction_Male_03 in the crouch), E two. Holds for both. (In the blow each closes 2.)
+3. Nothing else opens. Holds for both.
+4. The club stands out on four women (6.0, 6.0, 4.2 and 2.0 cm), at 10 cm/s at the most; no off hand leaves its grip. Holds.
+5. The pictures: hold for both (above).
+The final form: the club's held arms keep the plane they have until at the skin, and the hold raised by 6 cm with its stand-off, with no trial names left.
