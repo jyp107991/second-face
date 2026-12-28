@@ -224,7 +224,7 @@ npcs = [
     {'def': 'npc_hs_06', 'x': 7, 'y': 10, 'facing': 0},
     {'def': 'npc_hs_07', 'x': 63, 'y': 24, 'facing': 3, 'if': {'not': {'flag': 'hs_lisle_gone'}}},
     {'def': 'npc_hs_08', 'x': 15, 'y': 23, 'facing': 2},
-    {'def': 'npc_hs_09', 'x': 71, 'y': 26, 'facing': 3, 'schedule': [], 'if': {'not': {'flag': 'hs_nils'}}},
+    {'def': 'npc_hs_09', 'x': 71, 'y': 29, 'facing': 2, 'schedule': [], 'if': {'not': {'flag': 'hs_nils'}}},
     {'def': 'npc_hs_09', 'id': 'npc_hs_09_free', 'x': 22, 'y': 34, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': {'flag': 'hs_nils', 'eq': 'freed'}},
     {'def': 'npc_hs_10', 'x': 40, 'y': 19, 'facing': 0},
     # B4b: Dawit Mekonnen (9-1182) home from Halcyon's floor nine, outside his own shack, when the service ward was emptied in time

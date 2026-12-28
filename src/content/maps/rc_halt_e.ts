@@ -217,6 +217,11 @@ export const rc_halt_e: MapDef = {
       y: 20
     },
     {
+      kind: "table",
+      x: 24,
+      y: 23
+    },
+    {
       kind: "sign",
       x: 44,
       y: 30,

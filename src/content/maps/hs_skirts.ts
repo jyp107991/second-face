@@ -2015,8 +2015,8 @@ export const hs_skirts: MapDef = {
     {
       def: "npc_hs_09",
       x: 71,
-      y: 26,
-      facing: 3,
+      y: 29,
+      facing: 2,
       schedule: [],
       if: {
         not: {

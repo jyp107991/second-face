@@ -211,6 +211,17 @@ export const rc_yard: MapDef = {
       y: 5
     },
     {
+      kind: "stove",
+      x: 61,
+      y: 8
+    },
+    {
+      kind: "shelf",
+      x: 61,
+      y: 7,
+      rot: 3
+    },
+    {
       kind: "counter",
       x: 57,
       y: 8,

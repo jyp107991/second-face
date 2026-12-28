@@ -455,6 +455,11 @@ export const md_ring: MapDef = {
       rot: 1
     },
     {
+      kind: "table",
+      x: 7,
+      y: 47
+    },
+    {
       kind: "shelf",
       x: 4,
       y: 51,
@@ -1034,7 +1039,7 @@ export const md_ring: MapDef = {
       def: "npc_dr_03",
       x: 7,
       y: 48,
-      facing: 1
+      facing: 0
     },
     {
       def: "npc_dr_04",

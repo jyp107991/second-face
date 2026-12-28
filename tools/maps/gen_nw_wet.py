@@ -185,7 +185,7 @@ props = [
     {'kind': 'table', 'x': 30, 'y': 22}, {'kind': 'chair', 'x': 29, 'y': 22, 'rot': 1}, {'kind': 'bed', 'x': 36, 'y': 18, 'rot': 3, 'id': 'nw_st_room'}, {'kind': 'locker', 'x': 36, 'y': 20, 'id': 'nw_st_room_locker'},
     {'kind': 'cot', 'x': 35, 'y': 23, 'rot': 3},
     # the houses
-    {'kind': 'cot', 'x': 21, 'y': 18, 'rot': 1}, {'kind': 'stove', 'x': 24, 'y': 18}, {'kind': 'cot', 'x': 40, 'y': 18, 'rot': 1}, {'kind': 'cot', 'x': 21, 'y': 11, 'rot': 1},
+    {'kind': 'cot', 'x': 21, 'y': 18, 'rot': 1}, {'kind': 'table', 'x': 23, 'y': 20}, {'kind': 'stove', 'x': 24, 'y': 18}, {'kind': 'cot', 'x': 40, 'y': 18, 'rot': 1}, {'kind': 'cot', 'x': 21, 'y': 11, 'rot': 1},
     # the mill's Row: its handrail (P13)
     {'kind': 'fence_post', 'x': 42, 'y': 24, 'id': 'nw_st_row'},
     # the Ridge: the bunkhouse, the foreman's house, stumps, the old cut
@@ -226,7 +226,7 @@ npcs = [
     {'def': 'npc_nw_10', 'x': 33, 'y': 22, 'facing': 2, 'if': BOTTOMS_HERE},
     {'def': 'npc_nw_11', 'x': 31, 'y': 20, 'facing': 2},
     # side quests (P13): the bonesetter in the house by the street, the head sawyer at the mill
-    {'def': 'npc_sq_01', 'x': 22, 'y': 20, 'facing': 2},
+    {'def': 'npc_sq_01', 'x': 22, 'y': 20, 'facing': 1},
     {'def': 'npc_sq_02', 'x': 52, 'y': 26, 'facing': 2},
 ]
 spawns = [

@@ -28,12 +28,14 @@ namespace SecondFace.Tests
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }
         /// <summary>Waits, and has the game's camera draw as it goes: the runner shows no window, and whoever no camera draws is not posed (their animators are
         /// let rest while unseen, as on the phone).</summary>
+        private static void Draw() { if (Camera.main != null) { var rt = CameraPicture.Take(Camera.main, 160, 90); if (rt != null) { rt.Release(); Object.Destroy(rt); } } }
+
         private static IEnumerator Until(System.Func<bool> done, float seconds)
         {
             var t = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t < seconds && !done())
             {
-                if (Camera.main != null) { var rt = CameraPicture.Take(Camera.main, 160, 90); if (rt != null) { rt.Release(); Object.Destroy(rt); } }
+                Draw();
                 yield return null;
             }
         }
@@ -149,7 +151,7 @@ namespace SecondFace.Tests
             var last = one.transform.position; float most = 0f, t0 = Time.realtimeSinceStartup; var walked = 0f; var shown = false;
             while (Time.realtimeSinceStartup - t0 < 180f && !Seated(one))
             {
-                yield return null;
+                yield return null; Draw();   // (nobody counts as seen between shots, and who is out of sight takes no new pose)
                 var step = Flat(last, one.transform.position); last = one.transform.position; walked += step;
                 most = Mathf.Max(most, step / Mathf.Max(Time.deltaTime, 1e-3f));
                 if (!shown && Sitters.Sits(one)) { shown = true; PlacesPlayTests.Shot(Camera.main, "sit_sitting_down", 1600, 900); }

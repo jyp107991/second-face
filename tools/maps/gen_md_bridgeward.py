@@ -83,7 +83,7 @@ props = [
     # the Loop deck
     {'kind': 'machine', 'x': 60, 'y': 6, 'rot': 1, 'id': 'bw_tram'}, {'kind': 'sign', 'x': 65, 'y': 5, 'rot': 3, 'id': 'bw_loop_sign'}, {'kind': 'lamp_post', 'x': 57, 'y': 10},
     # the Dogs' old haunt: the chained door, the marks inside, the cache
-    {'kind': 'sign', 'x': 13, 'y': 36, 'rot': 0, 'id': 'bw_haunt_door'}, {'kind': 'car_wreck', 'x': 9, 'y': 41, 'rot': 1}, {'kind': 'car_wreck', 'x': 16, 'y': 45, 'rot': 3}, {'kind': 'table', 'x': 12, 'y': 42}, {'kind': 'chair', 'x': 12, 'y': 43, 'rot': 0}, {'kind': 'cot', 'x': 18, 'y': 40, 'rot': 1},
+    {'kind': 'sign', 'x': 13, 'y': 36, 'rot': 0, 'id': 'bw_haunt_door'}, {'kind': 'stove', 'x': 11, 'y': 41}, {'kind': 'wagon', 'x': 39, 'y': 33, 'rot': 0}, {'kind': 'car_wreck', 'x': 9, 'y': 41, 'rot': 1}, {'kind': 'car_wreck', 'x': 16, 'y': 45, 'rot': 3}, {'kind': 'table', 'x': 12, 'y': 42}, {'kind': 'chair', 'x': 12, 'y': 43, 'rot': 0}, {'kind': 'cot', 'x': 18, 'y': 40, 'rot': 1},
     {'kind': 'locker', 'x': 7, 'y': 47, 'id': 'bw_haunt_cache'}, {'kind': 'barrel_rust', 'x': 19, 'y': 47}, {'kind': 'blanket', 'x': 8, 'y': 39}, {'kind': 'sign', 'x': 15, 'y': 40, 'rot': 2, 'id': 'bw_haunt_wall'},
     # the Pale's stair house: the hatch
     {'kind': 'vault_door', 'x': 33, 'y': 42, 'rot': 0, 'id': 'bw_hatch'}, {'kind': 'chair', 'x': 31, 'y': 40, 'rot': 1}, {'kind': 'sign', 'x': 29, 'y': 37, 'rot': 1, 'id': 'bw_pale_sign'},
@@ -163,7 +163,7 @@ md_bridgeward = {
         {'def': 'npc_bw_06', 'x': 38, 'y': 9, 'facing': 0},
         {'def': 'npc_bw_07', 'x': 31, 'y': 41, 'facing': 1},
         {'def': 'npc_bw_08', 'x': 3, 'y': 27, 'facing': 1},
-        {'def': 'npc_bw_09', 'x': 12, 'y': 41, 'facing': 0},
+        {'def': 'npc_bw_09', 'x': 12, 'y': 41, 'facing': 3},
         {'def': 'npc_bw_10', 'x': 48, 'y': 20, 'facing': 2},
         {'def': 'npc_bw_11', 'x': 36, 'y': 33, 'facing': 0},
         {'def': 'npc_bw_r1', 'x': 48, 'y': 25, 'facing': 1}, {'def': 'npc_bw_r2', 'x': 48, 'y': 30, 'facing': 1}, {'def': 'npc_bw_r3', 'x': 43, 'y': 40, 'facing': 2},

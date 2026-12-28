@@ -96,7 +96,7 @@ props = [
     {'kind': 'counter', 'x': 28, 'y': 49, 'rot': 0}, {'kind': 'sign', 'x': 30, 'y': 46, 'rot': 0, 'id': 'dr_slate_sign'}, {'kind': 'locker', 'x': 27, 'y': 50, 'id': 'dr_slate_box'},
     # pit row: buggies on blocks, the Heron, tools, Emil's shed
     {'kind': 'car_wreck', 'x': 13, 'y': 47, 'rot': 1, 'id': 'dr_heron'}, {'kind': 'car_wreck', 'x': 16, 'y': 47, 'rot': 1, 'id': 'dr_mule'}, {'kind': 'car_wreck', 'x': 14, 'y': 51, 'rot': 1}, {'kind': 'tire_pile', 'x': 17, 'y': 52},
-    {'kind': 'counter', 'x': 5, 'y': 48, 'rot': 1}, {'kind': 'shelf', 'x': 4, 'y': 51, 'rot': 1}, {'kind': 'machine', 'x': 8, 'y': 47, 'rot': 2}, {'kind': 'cot', 'x': 8, 'y': 51, 'rot': 3}, {'kind': 'locker', 'x': 5, 'y': 47, 'id': 'dr_emil_locker'}, {'kind': 'barrel', 'x': 12, 'y': 53},
+    {'kind': 'counter', 'x': 5, 'y': 48, 'rot': 1}, {'kind': 'table', 'x': 7, 'y': 47}, {'kind': 'shelf', 'x': 4, 'y': 51, 'rot': 1}, {'kind': 'machine', 'x': 8, 'y': 47, 'rot': 2}, {'kind': 'cot', 'x': 8, 'y': 51, 'rot': 3}, {'kind': 'locker', 'x': 5, 'y': 47, 'id': 'dr_emil_locker'}, {'kind': 'barrel', 'x': 12, 'y': 53},
     # the yard: heaps of cut steel, the tally board, the boss's container
     {'kind': 'sign', 'x': 51, 'y': 26, 'rot': 0, 'id': 'dr_yard_board'}, {'kind': 'tire_pile', 'x': 48, 'y': 15}, {'kind': 'car_wreck', 'x': 54, 'y': 15, 'rot': 0}, {'kind': 'pipe_h', 'x': 48, 'y': 32}, {'kind': 'pipe_h', 'x': 49, 'y': 32}, {'kind': 'pipe_h', 'x': 50, 'y': 32},
     {'kind': 'crate', 'x': 55, 'y': 34}, {'kind': 'crate', 'x': 55, 'y': 35}, {'kind': 'barrel_rust', 'x': 48, 'y': 40}, {'kind': 'debris', 'x': 53, 'y': 42}, {'kind': 'fire_barrel', 'x': 50, 'y': 37}, {'kind': 'machine', 'x': 54, 'y': 29, 'rot': 3},
@@ -166,7 +166,7 @@ md_ring = {
     'npcs': [
         {'def': 'npc_dr_01', 'x': 28, 'y': 48, 'facing': 0},
         {'def': 'npc_dr_02', 'x': 13, 'y': 49, 'facing': 0, 'if': {'not': {'flag': 'dr_bello', 'eq': 'inside'}}},
-        {'def': 'npc_dr_03', 'x': 7, 'y': 48, 'facing': 1},
+        {'def': 'npc_dr_03', 'x': 7, 'y': 48, 'facing': 0},
         {'def': 'npc_dr_04', 'x': 34, 'y': 47, 'facing': 0, 'if': {'not': {'flag': 'dr_haverty', 'eq': 'barred'}}},
         {'def': 'npc_dr_05', 'x': 18, 'y': 4, 'facing': 0, 'if': {'not': {'flag': 'dr_leven_burned'}}},
         {'def': 'npc_dr_06', 'x': 52, 'y': 22, 'facing': 0},

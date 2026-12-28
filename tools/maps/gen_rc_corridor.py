@@ -421,7 +421,7 @@ props = [
     {'kind': 'locker', 'x': 30, 'y': 6, 'id': 'rc_he_shed'}, {'kind': 'shelf', 'x': 27, 'y': 6, 'rot': 1}, {'kind': 'crate', 'x': 27, 'y': 9},
     {'kind': 'tank', 'x': 33, 'y': 6}, {'kind': 'pipe_h', 'x': 34, 'y': 10},
     {'kind': 'debris', 'x': 44, 'y': 18, 'id': 'rc_he_joint'}, {'kind': 'sign', 'x': 43, 'y': 21, 'rot': 3, 'id': 'rc_he_cutting'},
-    {'kind': 'cot', 'x': 14, 'y': 26, 'rot': 1}, {'kind': 'planter', 'x': 22, 'y': 29}, {'kind': 'dead_tree', 'x': 30, 'y': 28}, {'kind': 'rock', 'x': 6, 'y': 31}, {'kind': 'fire_barrel', 'x': 21, 'y': 20},
+    {'kind': 'cot', 'x': 14, 'y': 26, 'rot': 1}, {'kind': 'planter', 'x': 22, 'y': 29}, {'kind': 'dead_tree', 'x': 30, 'y': 28}, {'kind': 'rock', 'x': 6, 'y': 31}, {'kind': 'fire_barrel', 'x': 21, 'y': 20}, {'kind': 'table', 'x': 24, 'y': 23},
     # B5c: the foot of Number Four's bucket line, in the cutting
     {'kind': 'sign', 'x': 44, 'y': 30, 'rot': 3, 'id': 'rc_he_bucket'},
 ]
@@ -491,7 +491,7 @@ props = [
     # the yard office: Whitlock's desk, the board
     {'kind': 'table', 'x': 48, 'y': 5}, {'kind': 'chair', 'x': 48, 'y': 6, 'rot': 0}, {'kind': 'terminal', 'x': 51, 'y': 4, 'rot': 3}, {'kind': 'sign', 'x': 46, 'y': 11, 'rot': 0, 'id': 'rc_yd_board'},
     # the still
-    {'kind': 'tank', 'x': 55, 'y': 5}, {'kind': 'tank', 'x': 61, 'y': 5}, {'kind': 'counter', 'x': 57, 'y': 8, 'rot': 0}, {'kind': 'counter', 'x': 58, 'y': 8, 'rot': 0}, {'kind': 'pipe_h', 'x': 59, 'y': 5},
+    {'kind': 'tank', 'x': 55, 'y': 5}, {'kind': 'tank', 'x': 61, 'y': 5}, {'kind': 'stove', 'x': 61, 'y': 8}, {'kind': 'shelf', 'x': 61, 'y': 7, 'rot': 3}, {'kind': 'counter', 'x': 57, 'y': 8, 'rot': 0}, {'kind': 'counter', 'x': 58, 'y': 8, 'rot': 0}, {'kind': 'pipe_h', 'x': 59, 'y': 5},
     {'kind': 'tank', 'x': 56, 'y': 16}, {'kind': 'tank', 'x': 59, 'y': 16},
     # the water column, the dead cars, Ferris's fire
     {'kind': 'table', 'x': 41, 'y': 27}, {'kind': 'pump', 'x': 35, 'y': 28}, {'kind': 'car_wreck', 'x': 10, 'y': 34}, {'kind': 'car_wreck', 'x': 20, 'y': 37}, {'kind': 'car_wreck', 'x': 34, 'y': 40}, {'kind': 'car_wreck', 'x': 46, 'y': 34}, {'kind': 'car_wreck', 'x': 52, 'y': 37},

@@ -191,7 +191,7 @@ props = [
     {'kind': 'cot', 'x': 61, 'y': 35, 'rot': 1}, {'kind': 'cot', 'x': 61, 'y': 37, 'rot': 1}, {'kind': 'table', 'x': 64, 'y': 35}, {'kind': 'locker', 'x': 65, 'y': 37, 'id': 'ds_coker_store'},
     # Coker's dive stage: the air pump, the hoses, the ladder, the Sow
     {'kind': 'machine', 'x': 56, 'y': 46, 'rot': 0}, {'kind': 'pipe_h', 'x': 57, 'y': 46}, {'kind': 'pipe_h', 'x': 58, 'y': 46}, {'kind': 'sign', 'x': 62, 'y': 49, 'rot': 2, 'id': 'ds_dive_stage'},
-    {'kind': 'crate', 'x': 65, 'y': 45}, {'kind': 'barrel', 'x': 65, 'y': 47}, {'kind': 'wagon', 'x': 60, 'y': 51, 'rot': 1, 'id': 'ds_sow'}, {'kind': 'lamp_post', 'x': 54, 'y': 45},
+    {'kind': 'crate', 'x': 65, 'y': 45}, {'kind': 'barrel', 'x': 65, 'y': 47}, {'kind': 'pump', 'x': 62, 'y': 46}, {'kind': 'wagon', 'x': 60, 'y': 51, 'rot': 1, 'id': 'ds_sow'}, {'kind': 'lamp_post', 'x': 54, 'y': 45},
     # the Ebb Steps
     {'kind': 'sign', 'x': 39, 'y': 54, 'rot': 2, 'id': 'ds_ebb'}, {'kind': 'debris', 'x': 36, 'y': 53}, {'kind': 'lamp_post', 'x': 42, 'y': 52},
     # the Jesty: the lantern hook on the parapet, the wreck's broken hold

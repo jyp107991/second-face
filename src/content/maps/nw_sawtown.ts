@@ -327,6 +327,11 @@ export const nw_sawtown: MapDef = {
       rot: 1
     },
     {
+      kind: "table",
+      x: 23,
+      y: 20
+    },
+    {
       kind: "stove",
       x: 24,
       y: 18
@@ -999,7 +1004,7 @@ export const nw_sawtown: MapDef = {
       def: "npc_sq_01",
       x: 22,
       y: 20,
-      facing: 2
+      facing: 1
     },
     {
       def: "npc_sq_02",

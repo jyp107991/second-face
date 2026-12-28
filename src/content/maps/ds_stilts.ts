@@ -556,6 +556,11 @@ export const ds_stilts: MapDef = {
       y: 47
     },
     {
+      kind: "pump",
+      x: 62,
+      y: 46
+    },
+    {
       kind: "wagon",
       x: 60,
       y: 51,

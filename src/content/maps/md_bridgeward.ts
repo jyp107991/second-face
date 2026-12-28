@@ -416,6 +416,17 @@ export const md_bridgeward: MapDef = {
       id: "bw_haunt_door"
     },
     {
+      kind: "stove",
+      x: 11,
+      y: 41
+    },
+    {
+      kind: "wagon",
+      x: 39,
+      y: 33,
+      rot: 0
+    },
+    {
       kind: "car_wreck",
       x: 9,
       y: 41,
@@ -1101,7 +1112,7 @@ export const md_bridgeward: MapDef = {
       def: "npc_bw_09",
       x: 12,
       y: 41,
-      facing: 0
+      facing: 3
     },
     {
       def: "npc_bw_10",
