@@ -216,7 +216,7 @@ namespace SecondFace.Game.Fighting
         private float _hitHead = 0.2f, _hitChest = 0.6f, _hitSpine = 0.4f;
         private float _kick, _kickV;
         private float _recoil;
-        private Transform _shoulderR;
+        private Transform _shoulderR; private readonly Transform[] _shoulders = new Transform[2];
 
         // ------------------------------------------------------------------------------------------- the feet
 
@@ -339,6 +339,7 @@ namespace SecondFace.Game.Fighting
             _chest = _a.GetBoneTransform(HumanBodyBones.UpperChest) ?? _a.GetBoneTransform(HumanBodyBones.Chest) ?? _spine;
             _head = _a.GetBoneTransform(HumanBodyBones.Head);
             _shoulderR = _a.GetBoneTransform(HumanBodyBones.RightShoulder);
+            _shoulders[0] = _a.GetBoneTransform(HumanBodyBones.LeftUpperArm); _shoulders[1] = _a.GetBoneTransform(HumanBodyBones.RightUpperArm);
             _upL = _a.GetBoneTransform(HumanBodyBones.LeftUpperLeg); _loL = _a.GetBoneTransform(HumanBodyBones.LeftLowerLeg); _footL = _a.GetBoneTransform(HumanBodyBones.LeftFoot);
             _upR = _a.GetBoneTransform(HumanBodyBones.RightUpperLeg); _loR = _a.GetBoneTransform(HumanBodyBones.RightLowerLeg); _footR = _a.GetBoneTransform(HumanBodyBones.RightFoot);
             _toeL = _a.GetBoneTransform(HumanBodyBones.LeftToes); _toeR = _a.GetBoneTransform(HumanBodyBones.RightToes);   // (R3)
@@ -1709,6 +1710,16 @@ namespace SecondFace.Game.Fighting
             return fallback;
         }
 
+        /// <summary>How far a body that gets up may be let down at the most (m, below 0), or has to be lifted, so that what is lowest of its trunk and its knees lies on the ground: each joint's middle
+        /// over its ground, less the flesh round it (get-up pick 3's figures: less than a fallen body's own shape keeps it at).</summary>
+        private float Bears(float root)
+        {
+            var least = 0.2f;
+            void Of(Transform t, float flesh) { if (t != null) least = Mathf.Min(least, t.position.y - GroundAt(t.position, root) - flesh); }
+            Of(_hips, 0.08f); Of(_loL, 0.055f); Of(_loR, 0.055f); Of(_head, 0.05f); Of(_shoulders[0], 0.045f); Of(_shoulders[1], 0.045f);
+            return Mathf.Clamp(-least, -0.2f, 0.2f);
+        }
+
         /// <summary>A foot's sole at rest, flat on the floor at <paramref name="floor"/> (as FootPlant reads it): the heel's
         /// contact a fifth of the foot's length behind the ankle, the ball's under the toe joint, in the foot bone's frame.</summary>
         private void SolePoints(Transform foot, Transform toe, float floor, out Vector3 heel, out Vector3 ball)
@@ -1802,6 +1813,8 @@ namespace SecondFace.Game.Fighting
             // stepped foot's sole had before R1, and the take's lifted foot came down to 0.1-0.9 cm while it still moved 141-200 cm/s
             // (yield:unarmed F4, the women)
             var want = outL && outR ? _sink : Mathf.Clamp(-Mathf.Clamp(hi - 0.015f, lo, hi), -0.2f, 0.2f);
+            // (V85) a body on the ground does not stand on its soles: with its feet in the air it was pulled down by them, up to 20 cm into the ground it lay on
+            if (CombatMotion.State(Current)?.Gate == "rise") want = Mathf.Max(want, Bears(root));
             // (K3) eased at 25/s from the last frame's; at its target on a foot's first frame and on the first frame drawn after a cull
             _sink = (_fl.HaveWas || _fr.HaveWas) && !_drawnAgain ? Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-25f * dt)) : want;
             _hips.position += Vector3.up * (_sink * w);
