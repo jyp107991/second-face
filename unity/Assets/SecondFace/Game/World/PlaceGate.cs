@@ -4,13 +4,16 @@ using UnityEngine.AI;
 namespace SecondFace.Game.World
 {
     /// <summary>What the story keeps shut for now: a gate across a street (Core PlaceGates), which stands, and holds the way, until its
-    /// exit's condition holds; or a door of the map's own (Core PlaceGates.Doors), which then swings open on its hinge.</summary>
+    /// exit's condition holds; or a door of the map's own (Core PlaceGates.Doors), which then swings open on its hinge; or a great thing the
+    /// story brings in and takes away (Core PlaceStands).</summary>
     public sealed class PlaceGate : MonoBehaviour
     {
         /// <summary>The exit it stands at (Core PlaceExits: map#number); null for a door.</summary>
         public string Way;
         /// <summary>The map whose door it is, and the door's id there; null for a street's gate.</summary>
         public string Map, Door;
+        /// <summary>What stands there only while the story has it there (<see cref="Map"/>'s, by its name); null for a gate or a door.</summary>
+        public string Thing;
         /// <summary>How far the door swings open (degrees about its hinge).</summary>
         public float Swing;
         /// <summary>The leaf's middle at its foot, in its own metres.</summary>

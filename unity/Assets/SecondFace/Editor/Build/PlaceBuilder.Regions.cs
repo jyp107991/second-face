@@ -259,6 +259,33 @@ namespace SecondFace.EditorTools
             }
         }
 
+        /// <summary>What the story brings in and takes away (Core <see cref="PlaceStands"/>): each stands by itself, unseen until its
+        /// condition holds (Game Exits), and holds the ground it is on, a shot and an eye.</summary>
+        private static void Stands(Transform parent, MapDef map, PlacePlan plan, RegionKit.Region region)
+        {
+            var stands = PlaceStands.Of(map, plan, region);
+            if (stands.Count == 0) return;
+            var under = Child(parent, "stands");
+            foreach (var s in stands)
+            {
+                var go = Instance(s.Model.Path, under);
+                if (go == null) { Debug.LogError($"PlaceBuilder: {map.Id}: no model for {s.Def.Id}"); continue; }
+                go.name = s.Def.Id;
+                go.transform.SetLocalPositionAndRotation(new Vector3(s.X, s.Y, s.Z), Quaternion.Euler(0f, s.Yaw, 0f));
+                go.transform.localScale = Vector3.one * s.Model.Scale;
+                var gate = go.AddComponent<PlaceGate>(); gate.Map = map.Id; gate.Thing = s.Def.Id;
+                go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+                var middle = new Vector3((s.Model.X0 + s.Model.X1) / 2, s.Model.Height / 2, (s.Model.Z0 + s.Model.Z1) / 2);
+                var size = new Vector3(s.Model.X1 - s.Model.X0, s.Model.Height, s.Model.Z1 - s.Model.Z0);
+                var block = go.AddComponent<NavMeshObstacle>();
+                block.shape = NavMeshObstacleShape.Box; block.center = middle; block.size = size;
+                block.carving = true; block.carveOnlyStationary = false;
+                var cover = Child(go.transform, "cover").gameObject; cover.layer = PlaceCovers.Layer;
+                var box = cover.AddComponent<BoxCollider>(); box.center = middle; box.size = size;
+                go.SetActive(false);
+            }
+        }
+
         /// <summary>The map's own doors (Core <see cref="PlaceGates.Doors"/>): each a leaf on its hinge that swings when the story opens it, and holds
         /// the way, the shots and the eyes while it is shut.</summary>
         private static void Leaves(Transform parent, MapDef map, PlacePlan plan, string meshDir, string prefix, HashSet<string> stored)

@@ -82,7 +82,7 @@ namespace SecondFace.Core.World
             ["handcar"] = new(Regions + "handcar.fbx", -0.97f, -0.77f, 0.97f, 0.77f, 1.65f, rail: true),
             ["tram"] = new(Regions + "tram.fbx", -3.97f, -1.41f, 3.97f, 1.13f, 4),
             ["signal"] = new(Regions + "signal.fbx", -0.35f, -0.35f, 1.35f, 0.44f, 6.65f),
-            ["buffer_stop"] = new(Regions + "buffer_stop.fbx", -0.37f, -1.25f, 1.56f, 1.25f, 1.35f),
+            ["buffer_stop"] = new(Regions + "buffer_stop.fbx", -0.37f, -1.25f, 1.56f, 1.25f, 1.35f, rail: true),
             ["skiff"] = new(Regions + "skiff.fbx", -2.52f, -0.86f, 2.2f, 0.86f, 0.97f, afloat: true),
             ["launch"] = new(Regions + "launch.fbx", -3.4f, -1.33f, 3.23f, 1.33f, 3.2f, afloat: true),
             ["barge"] = new(Regions + "barge.fbx", -4.87f, -1.86f, 6.23f, 1.86f, 3.25f, afloat: true),
@@ -115,7 +115,7 @@ namespace SecondFace.Core.World
             ["hs_car"] = "cable_car", ["hc_car"] = "cable_car", ["hs_cablehouse"] = "winch", ["tm_cage"] = "mine_cage", ["tm_lv_cage"] = "mine_cage", ["tm_bucket"] = "winch", ["tm_digger"] = "digger",
             // the Line: engines, handcars, rolling stock
             ["rc_fw_handcar"] = "handcar", ["rc_hw_handcar"] = "handcar", ["rc_yd_dorcas"] = "engine", ["rc_yd_sixty"] = "engine", ["an_shunter"] = "engine", ["dk_engine"] = "engine",
-            ["rc_yd_van"] = "stock_car", ["rc_yd_car"] = "railcar", ["rc_kt_car"] = "railcar", ["rc_kt_stock"] = "stock_car", ["dr_tram"] = "tram", ["dk_tram"] = "tram",
+            ["rc_yd_van"] = "stock_car", ["rc_hw_car"] = "railcar", ["dk_car"] = "railcar", ["dk_buffer"] = "buffer_stop", ["rc_yd_car"] = "railcar", ["rc_kt_car"] = "railcar", ["rc_kt_stock"] = "stock_car", ["dr_tram"] = "tram", ["dk_tram"] = "tram",
             // the water: what floats
             ["ds_tideboat"] = "launch", ["ds_curlew"] = "launch", ["ds_sow"] = "barge", ["ds_launch"] = "launch", ["ds_skiff"] = "skiff", ["dk_barge"] = "barge", ["dk_tideboat"] = "launch",
             ["dk_crane1"] = "crane", ["dk_crane2"] = "crane", ["dk_crane6"] = "crane", ["dk_cradle"] = "winch",

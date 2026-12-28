@@ -126,6 +126,13 @@ namespace SecondFace.Game.Play
             {
                 if (g == null) continue;
                 if (!string.IsNullOrEmpty(g.Door)) { Door(g); continue; }
+                if (!string.IsNullOrEmpty(g.Thing))
+                {
+                    var thing = Registry.Maps.TryGetValue(g.Map, out var its) ? its.Stands?.Find(s => s.Id == g.Thing) : null;
+                    var there = thing != null && Logic.Test(thing.If, Walkabout.Game);
+                    if (g.gameObject.activeSelf != there) g.gameObject.SetActive(there);
+                    continue;
+                }
                 var area = Registry.Maps.TryGetValue(g.Way.Substring(0, g.Way.IndexOf('#')), out var map) ? PlaceExits.Of(map).Find(a => a.Key == g.Way) : null;
                 var shut = area != null && !Open(area);
                 if (g.gameObject.activeSelf != shut) g.gameObject.SetActive(shut);

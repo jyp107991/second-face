@@ -826,6 +826,7 @@ namespace SecondFace.Core.World
                 foreach (var f in _p.Fences) Fence(f);
                 foreach (var room in _p.Rooms) { _building = room.Index; Floor(room); _building = -1; }
                 Kerbs();
+                Rails();
                 Furniture();
                 Cables();
                 Dressing();
@@ -2267,6 +2268,24 @@ namespace SecondFace.Core.World
             }
 
             /// <summary>Kerbs where a road meets a pavement, plaza or deck, in runs.</summary>
+            /// <summary>Rails let into a floor, their tops a finger's width above it on sleepers sunk flush, and the lamp at the line's end.</summary>
+            private void Rails()
+            {
+                var rust = C(0x7d6a5c); var timber = C(0x40362e);
+                foreach (var r in _p.Lines)
+                {
+                    float Floor(float x) { var (i, j) = TileAt(x, r.Z); return In(i, j) && _p.RoomAt[j * _p.Columns + i] is var room && room >= 0 ? FloorTop(_p.Rooms[room]) : 0.04f; }
+                    for (var x = r.X0; x < r.X1 - 0.01f; x += PlacePlan.Tile)
+                    {
+                        var len = Math.Min(PlacePlan.Tile, r.X1 - x); var y = Floor(x + len / 2);
+                        foreach (var s in new[] { -1f, 1f }) Free("metal", x + len / 2, y, r.Z + s * RegionKit.Gauge, len, 0.06f, 0.08f, 0, rust, 0.8f);
+                        for (var u = 0.35f; u < len; u += 0.65f) Free("planks", x + u, y, r.Z, 0.22f, 0.024f, 2.1f, 0, timber, 1f);
+                    }
+                    Prism("metal", r.X1 + 0.6f, Floor(r.X1), r.Z, 0.07f, 1.62f, rust, 6);
+                    Free("light", r.X1 + 0.6f, Floor(r.X1) + 1.72f, r.Z, 0.16f, 0.2f, 0.16f, 0, C(0xffb060), 1f);
+                }
+            }
+
             private void Kerbs()
             {
                 int n = _p.Columns, mrows = _p.Rows;

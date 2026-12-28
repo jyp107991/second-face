@@ -182,7 +182,7 @@ props = [
     # the river stairs: the Harbour's notice, the survey plate set in the wall's top
     {'kind': 'sign', 'x': 19, 'y': 29, 'rot': 3, 'id': 'dk_hulls_notice'}, {'kind': 'sign', 'x': 19, 'y': 34, 'rot': 3, 'id': 'dk_plate'},
     # the railhead: the engine on the platform road, the ticket window, the water column, the buffer, the turntable
-    {'kind': 'machine', 'x': 48, 'y': 6, 'rot': 1, 'id': 'dk_engine'}, {'kind': 'counter', 'x': 44, 'y': 11, 'rot': 0}, {'kind': 'sign', 'x': 43, 'y': 11, 'rot': 0, 'id': 'dk_line'},
+    {'kind': 'machine', 'x': 48, 'y': 6, 'rot': 0, 'id': 'dk_engine'}, {'kind': 'machine', 'x': 64, 'y': 6, 'rot': 0, 'id': 'dk_buffer'}, {'kind': 'counter', 'x': 44, 'y': 11, 'rot': 0}, {'kind': 'sign', 'x': 43, 'y': 11, 'rot': 0, 'id': 'dk_line'},
     {'kind': 'chair', 'x': 52, 'y': 10, 'rot': 0}, {'kind': 'chair', 'x': 54, 'y': 10, 'rot': 0}, {'kind': 'lamp_post', 'x': 38, 'y': 10}, {'kind': 'lamp_post', 'x': 60, 'y': 10},
     {'kind': 'pump', 'x': 67, 'y': 10, 'id': 'dk_water_column'}, {'kind': 'sandbags', 'x': 26, 'y': 7}, {'kind': 'crate', 'x': 28, 'y': 3}, {'kind': 'crate', 'x': 29, 'y': 3}, {'kind': 'barrel_rust', 'x': 27, 'y': 11},
     # the quay tram's stop, and its tram
@@ -276,9 +276,9 @@ npcs = [
     # a factor the shore put off: sent back to a desk under the Harbour Master (B5b, Oil on the Water)
     {'def': 'npc_ds_04', 'id': 'npc_ds_04_carrick', 'x': 70, 'y': 21, 'facing': 3, 'dialogue': 'd_dk_thorne', 'if': F('ds_thorne', 'fled')},
     # the Long Night (B5d): the city's warden car run straight through on the guild's green, at the buffer, waiting for the van
-    {'def': 'npc_sh_05', 'id': 'ln_calla_dk', 'x': 61, 'y': 9, 'facing': 3, 'schedule': [], 'dialogue': 'd_ln_carrick', 'if': ALL(F('ln_car', 'carrick'), NOT(F('ln_calla')))},
-    {'def': 'npc_ln_e1', 'x': 62, 'y': 10, 'facing': 3, 'if': ALL(F('ln_car', 'carrick'), NOT(F('ln_calla')))},
-    {'def': 'npc_ln_e2', 'x': 64, 'y': 9, 'facing': 3, 'if': ALL(F('ln_car', 'carrick'), NOT(F('ln_calla')))},
+    {'def': 'npc_sh_05', 'id': 'ln_calla_dk', 'x': 59, 'y': 8, 'facing': 0, 'schedule': [], 'dialogue': 'd_ln_carrick', 'if': ALL(F('ln_car', 'carrick'), NOT(F('ln_calla')))},
+    {'def': 'npc_ln_e1', 'x': 61, 'y': 8, 'facing': 0, 'if': ALL(F('ln_car', 'carrick'), NOT(F('ln_calla')))},
+    {'def': 'npc_ln_e2', 'x': 57, 'y': 9, 'facing': 1, 'if': ALL(F('ln_car', 'carrick'), NOT(F('ln_calla')))},
     # Act 3 (B6b): Nine hidden from its recall in the forward hold of the north hull, the cradle's people keeping it, until fetched
     # (B6k: or until the Ledger's card has come, when it walks in to the Spire's close written off: B6l's NINE_WALKIN)
     {'def': 'npc_md_nine', 'id': 'npc_md_nine_hulls', 'x': 10, 'y': 5, 'facing': 1, 'schedule': [], 'dialogue': 'd_a3_nine_hid',
@@ -304,8 +304,8 @@ B6K_NPCS = [
     {'def': 'npc_a3_g3', 'id': 'npc_a3_g3_buffer', 'x': 61, 'y': 8, 'facing': 3, 'schedule': [], 'dialogue': 'd_a3_platform', 'if': ALL(PLATFORM_OPEN, WARDEN_UP('npc_a3_g3'))},
     {'def': 'npc_a3_g4', 'id': 'npc_a3_g4_buffer', 'x': 57, 'y': 8, 'facing': 3, 'schedule': [], 'if': ALL(PLATFORM_OPEN, WARDEN_UP('npc_a3_g4'))},
     # through the slats (or on the platform's edge, by their own vote): Ines and Effie
-    {'def': 'npc_c9_01', 'id': 'npc_c9_01_buffer', 'x': 62, 'y': 6, 'facing': 2, 'schedule': [], 'dialogue': 'd_a3_platform', 'if': PLATFORM_OPEN},
-    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_buffer', 'x': 64, 'y': 6, 'facing': 2, 'schedule': [], 'dialogue': 'd_a3_platform', 'if': PLATFORM_OPEN},
+    {'def': 'npc_c9_01', 'id': 'npc_c9_01_buffer', 'x': 62, 'y': 8, 'facing': 0, 'schedule': [], 'dialogue': 'd_a3_platform', 'if': PLATFORM_OPEN},
+    {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_buffer', 'x': 63, 'y': 9, 'facing': 0, 'schedule': [], 'dialogue': 'd_a3_platform', 'if': PLATFORM_OPEN},
     # Tamsin, who walked behind the car from Knock, against its wheel
     {'def': 'npc_c9_03', 'id': 'npc_c9_03_buffer', 'x': 63, 'y': 10, 'facing': 0, 'schedule': [], 'dialogue': 'd_a3_tam_after', 'if': ALL(TAM_STOOD, PLATFORM_OPEN)},
     # walked: in front of the Boxes (the court, the Stand), or aboard the Benguela Star by its crew books (the cradle)
@@ -365,6 +365,9 @@ md_docks = {
         'X': {'wall': 'metal', 'floor': 'wood', 'wallHeight': 2.6, 'roof': 'flat'},
     },
     'props': props,
+    # the platform road, through the middle of the shed's two mouths, and the city's car at its end while it waits there
+    'rails': [{'y': 6.5, 'from': 27, 'to': 64}],
+    'stands': [{'id': 'dk_car', 'x': 61.3, 'y': 6.5, 'rot': 0, 'if': ALL(F('ln_car', 'carrick'), ANY(NOT(F('ln_calla')), F('ln_calla', 'freed')))}],
     'lights': [
         # the railhead: work lamps under the shed roof, the yard throat
         {'x': 38, 'y': 10, 'height': 4.4, 'color': 'hex:0xffd8a0', 'intensity': 2.4, 'range': 11}, {'x': 60, 'y': 10, 'height': 4.4, 'color': 'hex:0xffd8a0', 'intensity': 2.4, 'range': 11},

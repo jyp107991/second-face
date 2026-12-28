@@ -136,6 +136,21 @@ export interface DoorDef {
   shut: Cond;
 }
 
+/** A great thing that stands on a map only while its condition holds: what the story brings in and takes away. */
+export interface StandDef {
+  /** Its name; what is drawn there is the port's (Core PlaceKinds). */
+  id: string;
+  /** Its middle, in tiles; on a rail it stands in the rail's line. */
+  x: number;
+  y: number;
+  /** The way its front faces, in quarter turns as a prop's `rot`. */
+  rot: number;
+  if: Cond;
+}
+
+/** A line of rail let into a floor, west to east (tiles). A lamp burns at its end. */
+export interface RailDef { y: number; from: number; to: number }
+
 export interface MapDef {
   id: string;
   name: string;
@@ -159,6 +174,10 @@ export interface MapDef {
   triggers?: TriggerDef[];
   /** Doors the story keeps shut for now (Unity port). */
   doors?: DoorDef[];
+  /** What stands there only while the story has it there (Unity port). */
+  stands?: StandDef[];
+  /** Rails let into a floor (Unity port): a district has no track of its own. */
+  rails?: RailDef[];
   /** Props and `doors` (by id) that open a conversation when used: terminals, a sealed door, a body to examine. */
   talk?: Record<string, { dialogue: string; name: string }>;
   /** Under a roof or under the ground: the field map opens but you cannot set out from here. */

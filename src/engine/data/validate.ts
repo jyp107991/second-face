@@ -71,6 +71,11 @@ export function validateContent(c: ContentBundle): string[] {
       else if (across[0] !== (d.rot % 2 === 0)) errs.push(`${where}: door "${d.id}" faces along its own wall`);
       if (!map.talk?.[d.id]) errs.push(`${where}: door "${d.id}" has no talk`);
     }
+    for (const s of map.stands ?? []) {
+      if (!grid.get(Math.round(s.x), Math.round(s.y))?.walkable) errs.push(`${where}: "${s.id}" at ${s.x},${s.y} stands in a wall`);
+      const [w, d] = s.rot % 2 === 0 ? [2.5, 0.9] : [0.9, 2.5];
+      for (const p of map.npcs ?? []) if (Math.abs(p.x - s.x) < w && Math.abs(p.y - s.y) < d) errs.push(`${where}: npc ${p.id ?? p.def} at ${p.x},${p.y} stands inside "${s.id}"`);
+    }
     for (const p of map.npcs ?? []) {
       if (c.npcs && !c.npcs[p.def]) errs.push(`${where}: unknown npc ${p.def}`);
       for (const e of p.schedule ?? c.npcs?.[p.def]?.schedule ?? []) if (e.spot && !map.spots?.[e.spot]) errs.push(`${where}: npc ${p.def} schedule spot ${e.spot} missing from map.spots`);

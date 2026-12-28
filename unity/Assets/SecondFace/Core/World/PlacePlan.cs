@@ -123,6 +123,12 @@ namespace SecondFace.Core.World
             public int Room = -1;
         }
 
+        /// <summary>A line of rail let into a floor (<see cref="MapDef.Rails"/>), west to east, metres.</summary>
+        public sealed class Rail
+        {
+            public float Z, X0, X1;
+        }
+
         public sealed class Lamp
         {
             public float X, Z, Height, Intensity, Range, Flicker;
@@ -300,6 +306,11 @@ namespace SecondFace.Core.World
             public Cell At(int i, int j) => In(i, j) ? Cells[j * N + i] : Cell.Open;
             public string Kind(int i, int j) => In(i, j) ? Kinds[j * N + i] : null;
         }
+
+        public readonly List<Rail> Lines = new();
+
+        /// <summary>The rail let into the floor that passes within a tile and a half of a point (null: none).</summary>
+        public Rail Line(float x, float z) => Lines.Where(r => x > r.X0 - 1f && x < r.X1 + 2f && Math.Abs(r.Z - z) < 1.5f * Tile).OrderBy(r => Math.Abs(r.Z - z)).FirstOrDefault();
 
         /// <summary>The doorway at a tile and the wall it is in (null: none).</summary>
         public (Wall Wall, Opening Opening)? Doorway(int i, int j)
@@ -759,11 +770,18 @@ namespace SecondFace.Core.World
 
         private static void Things(PlacePlan plan, MapDef map)
         {
+            foreach (var r in map.Rails ?? new List<RailDef>())
+            {
+                var (x0, z) = plan.Centre(r.From, r.Y);
+                plan.Lines.Add(new Rail { Z = z, X0 = x0, X1 = plan.Centre(r.To, r.Y).X });
+            }
             var byId = new Dictionary<string, Item>();
             void Add(string kind, string id, double x, double y, double? rot, bool rad, double? scale)
             {
                 var (cx, cz) = plan.Centre(x, y);
                 var yaw = rot == null ? 0f : rad ? (float)(-rot.Value * 180 / Math.PI) : (float)(-rot.Value * 90);
+                // (rolling stock stands in the line of the rail it is on)
+                if (PlaceKinds.For(map.Id, kind, id)?.Rail == true && plan.Line(cx, cz) is { } line) cz = line.Z;
                 var item = new Item { Kind = kind, Id = id, X = cx, Z = cz, Yaw = yaw, Scale = (float)(scale ?? 1), Room = plan.RoomOf(x, y) };
                 plan.Items.Add(item);
                 if (id != null) byId[id] = item;

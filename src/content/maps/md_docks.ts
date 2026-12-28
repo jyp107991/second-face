@@ -389,8 +389,15 @@ export const md_docks: MapDef = {
       kind: "machine",
       x: 48,
       y: 6,
-      rot: 1,
+      rot: 0,
       id: "dk_engine"
+    },
+    {
+      kind: "machine",
+      x: 64,
+      y: 6,
+      rot: 0,
+      id: "dk_buffer"
     },
     {
       kind: "counter",
@@ -917,6 +924,42 @@ export const md_docks: MapDef = {
       kind: "lamp_post",
       x: 53,
       y: 45
+    }
+  ],
+  rails: [
+    {
+      y: 6.5,
+      from: 27,
+      to: 64
+    }
+  ],
+  stands: [
+    {
+      id: "dk_car",
+      x: 61.3,
+      y: 6.5,
+      rot: 0,
+      if: {
+        all: [
+          {
+            flag: "ln_car",
+            eq: "carrick"
+          },
+          {
+            any: [
+              {
+                not: {
+                  flag: "ln_calla"
+                }
+              },
+              {
+                flag: "ln_calla",
+                eq: "freed"
+              }
+            ]
+          }
+        ]
+      }
     }
   ],
   lights: [
@@ -2089,9 +2132,9 @@ export const md_docks: MapDef = {
     {
       def: "npc_sh_05",
       id: "ln_calla_dk",
-      x: 61,
-      y: 9,
-      facing: 3,
+      x: 59,
+      y: 8,
+      facing: 0,
       schedule: [],
       dialogue: "d_ln_carrick",
       if: {
@@ -2110,9 +2153,9 @@ export const md_docks: MapDef = {
     },
     {
       def: "npc_ln_e1",
-      x: 62,
-      y: 10,
-      facing: 3,
+      x: 61,
+      y: 8,
+      facing: 0,
       if: {
         all: [
           {
@@ -2129,9 +2172,9 @@ export const md_docks: MapDef = {
     },
     {
       def: "npc_ln_e2",
-      x: 64,
+      x: 57,
       y: 9,
-      facing: 3,
+      facing: 1,
       if: {
         all: [
           {
@@ -2438,8 +2481,8 @@ export const md_docks: MapDef = {
       def: "npc_c9_01",
       id: "npc_c9_01_buffer",
       x: 62,
-      y: 6,
-      facing: 2,
+      y: 8,
+      facing: 0,
       schedule: [],
       dialogue: "d_a3_platform",
       if: {
@@ -2479,9 +2522,9 @@ export const md_docks: MapDef = {
     {
       def: "npc_c9_r4",
       id: "npc_c9_r4_buffer",
-      x: 64,
-      y: 6,
-      facing: 2,
+      x: 63,
+      y: 9,
+      facing: 0,
       schedule: [],
       dialogue: "d_a3_platform",
       if: {

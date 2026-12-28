@@ -308,6 +308,7 @@ namespace SecondFace.EditorTools
                 _climate = null;
                 var city = PlaceWorks.District(map, plan, id, layout);
                 CityLayer(parent, plan, city, dress, cell, meshDir, prefix, stored, unknown);
+                Stands(parent, map, plan, null);
                 Give(parent); Opens(parent);
                 Gates(parent, map, plan, layout, meshDir, prefix, stored); Leaves(parent, map, plan, meshDir, prefix, stored);
                 SolidUnderfoot(parent, meshDir, prefix, stored);
@@ -319,6 +320,7 @@ namespace SecondFace.EditorTools
             _climate = look != null ? RegionKit.ClimateOf(look.Climate) : null;
             var region = look != null ? RegionKit.Build(plan, map, look, PlaceWorks.Seed(map), cell) : null;
             Layer(parent, map, plan, region, dress, cell, ruin, meshDir, prefix, stored, unknown, new Hasher(Stable(prefix + id)));
+            Stands(parent, map, plan, region);
             Give(parent); Opens(parent);
             Gates(parent, map, plan, layout, meshDir, prefix, stored); Leaves(parent, map, plan, meshDir, prefix, stored);
             SolidUnderfoot(parent, meshDir, prefix, stored);

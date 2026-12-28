@@ -277,6 +277,35 @@ export const rc_halt_w: MapDef = {
       id: "jobs_board"
     }
   ],
+  stands: [
+    {
+      id: "rc_hw_car",
+      x: 13,
+      y: 17,
+      rot: 2,
+      if: {
+        all: [
+          {
+            flag: "ln_car",
+            eq: "west_halt"
+          },
+          {
+            any: [
+              {
+                not: {
+                  flag: "ln_calla"
+                }
+              },
+              {
+                flag: "ln_calla",
+                eq: "freed"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
   lights: [
     {
       x: 9,
@@ -675,8 +704,8 @@ export const rc_halt_w: MapDef = {
     {
       def: "npc_sh_05",
       id: "ln_calla_wh",
-      x: 12,
-      y: 14,
+      x: 11,
+      y: 16,
       facing: 2,
       schedule: [],
       dialogue: "d_ln_car",
@@ -696,9 +725,9 @@ export const rc_halt_w: MapDef = {
     },
     {
       def: "npc_ln_e1",
-      x: 11,
-      y: 15,
-      facing: 1,
+      x: 13,
+      y: 16,
+      facing: 2,
       if: {
         all: [
           {
@@ -715,8 +744,8 @@ export const rc_halt_w: MapDef = {
     },
     {
       def: "npc_ln_e2",
-      x: 14,
-      y: 14,
+      x: 16,
+      y: 15,
       facing: 3,
       if: {
         all: [
@@ -772,7 +801,7 @@ export const rc_halt_w: MapDef = {
           }
         ]
       },
-      text: "On the platform road west of the halt, a warden car: plated windows, a chained door, two wardens in the Precinct's grey beside it, and through the slot in its door a woman in a grey scarf sitting with her hands in her lap.",
+      text: "On the platform road west of the halt, a warden car with plated windows, two wardens in the Precinct's grey beside it, and at the foot of its step, let down for air, a woman in a grey scarf with one wrist chained to the rail.",
       effects: [
         {
           learn: "ln_car_seen"

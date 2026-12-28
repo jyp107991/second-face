@@ -200,6 +200,26 @@ namespace SecondFace.Core.Scene
         [JsonProperty("shut")] public JObject Shut;
     }
 
+    /// <summary>A great thing that stands on a map only while its condition holds: what the story brings in and takes away.</summary>
+    public sealed class StandDef
+    {
+        /// <summary>Its name; what is drawn there is PlaceKinds'.</summary>
+        [JsonProperty("id")] public string Id;
+        /// <summary>Its middle, in tiles; on a rail it stands in the rail's line.</summary>
+        [JsonProperty("x")] public double X;
+        [JsonProperty("y")] public double Y;
+        [JsonProperty("rot")] public int Rot;
+        [JsonProperty("if")] public JObject If;
+    }
+
+    /// <summary>A line of rail let into a floor, west to east (tiles), a lamp at its end.</summary>
+    public sealed class RailDef
+    {
+        [JsonProperty("y")] public double Y;
+        [JsonProperty("from")] public double From;
+        [JsonProperty("to")] public double To;
+    }
+
     /// <summary>An authored place: rows of legend characters, props, lights, spawns, exits, people and scripts.</summary>
     public class MapDef
     {
@@ -225,6 +245,10 @@ namespace SecondFace.Core.Scene
         [JsonProperty("triggers")] public List<TriggerDef> Triggers;
         /// <summary>Doors the story keeps shut for now.</summary>
         [JsonProperty("doors")] public List<DoorDef> Doors;
+        /// <summary>What stands there only while the story has it there.</summary>
+        [JsonProperty("stands")] public List<StandDef> Stands;
+        /// <summary>Rails let into a floor: a district has no track of its own.</summary>
+        [JsonProperty("rails")] public List<RailDef> Rails;
         /// <summary>Props (by id) that open a conversation when used: terminals, a sealed door, a body to examine.</summary>
         [JsonProperty("talk")] public Dictionary<string, TalkDef> Talk;
         /// <summary>Under a roof or under the ground: the field map opens but you cannot set out from here.</summary>

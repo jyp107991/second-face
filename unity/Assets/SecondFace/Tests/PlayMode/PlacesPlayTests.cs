@@ -953,6 +953,58 @@ namespace SecondFace.Tests
                 }
         }
 
+        /// <summary>What the story brings to a place (V171) is not there before its condition holds; then it stands, seen, on the ground it holds,
+        /// with nobody inside it, and is gone when the condition is. A picture of each.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator WhatTheStoryBringsStandsWhileItIsThere()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            IEnumerator Quiet() { for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; } }
+            // (a condition made to hold: every part of an "all", the first of an "any", no flag of a "not")
+            void Hold(Newtonsoft.Json.Linq.JToken c)
+            {
+                if (c["all"] is Newtonsoft.Json.Linq.JArray all) foreach (var a in all) Hold(a);
+                else if (c["any"] is Newtonsoft.Json.Linq.JArray any) Hold(any.First());
+                else if (c["not"] != null) walk.Game.Flags.Remove((string)c["not"]["flag"]);
+                else if (c["eq"] != null) walk.Game.Flags[(string)c["flag"]] = (string)c["eq"];
+                else walk.Game.Flags[(string)c["flag"]] = true;
+            }
+            var n = 0;
+            foreach (var map in Registry.Maps.Values.Where(m => m.Stands is { Count: > 0 }).OrderBy(m => m.Id, StringComparer.Ordinal).ToList())
+            {
+                Assert.That(walk.Move(new GotoOrder { Location = map.Id }), Is.True, map.Id); yield return null;
+                yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 420f);
+                yield return Quiet();
+                foreach (var def in map.Stands)
+                {
+                    n++; var gate = boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceGate>(true).First(g => g.Map == map.Id && g.Thing == def.Id);
+                    yield return Until(() => false, 0.5f);
+                    Assert.That(gate.gameObject.activeSelf, Is.EqualTo(Logic.Test(def.If, walk.Game)), $"{def.Id} before the story has it there");
+                    Assert.That(gate.gameObject.activeSelf, Is.False, $"{def.Id}: a new game has none");
+                    Hold(def.If); Assert.That(Logic.Test(def.If, walk.Game), Is.True, $"{def.Id}: its condition can hold");
+                    yield return Until(() => gate.gameObject.activeSelf, 2f); Assert.That(gate.gameObject.activeSelf, Is.True, $"{def.Id} stands");
+                    var box = gate.GetComponent<NavMeshObstacle>(); var middle = gate.transform.TransformPoint(box.center); var ground = new Vector3(middle.x, gate.transform.position.y, middle.z);
+                    yield return Until(() => !NavMesh.SamplePosition(ground, out _, 1f, NavMesh.AllAreas), 5f);
+                    Assert.That(NavMesh.SamplePosition(ground, out _, 1f, NavMesh.AllAreas), Is.False, $"{def.Id}: nobody walks through it");
+                    Assert.That(gate.GetComponentsInChildren<MeshRenderer>().Any(r => r.enabled && r.sharedMaterials.All(m => m != null)), Is.True, $"{def.Id} is drawn");
+                    // the player before its front, a few steps off
+                    var front = ground + gate.transform.rotation * new Vector3(-2.5f, 0f, -box.size.z / 2 - 3f);
+                    Assert.That(NavMesh.SamplePosition(front, out var stand, 2.5f, NavMesh.AllAreas), Is.True, $"{def.Id}: ground before it"); walk.Walker.Agent.Warp(stand.position);
+                    yield return Until(() => false, 1f); yield return Quiet(); yield return Until(() => false, 2.5f);
+                    Shot(Camera.main, $"stand_{def.Id}", 1600, 900);
+                    bool In(Vector3 at) { var l = gate.transform.InverseTransformPoint(at) - box.center; return Mathf.Abs(l.x) < box.size.x / 2 && Mathf.Abs(l.z) < box.size.z / 2; }
+                    var inside = walk.People.StandingPeople.Where(p => In(p.transform.position)).Select(p => p.Id).ToList();
+                    Assert.That(inside, Is.Empty, $"{def.Id}: nobody inside it");
+                    foreach (var f in Flags(def.If)) walk.Game.Flags.Remove(f);
+                    yield return Until(() => !gate.gameObject.activeSelf, 2f); Assert.That(gate.gameObject.activeSelf, Is.False, $"{def.Id} is gone with its condition");
+                }
+            }
+            Assert.That(n, Is.GreaterThan(1));
+            static IEnumerable<string> Flags(Newtonsoft.Json.Linq.JToken c) => ((Newtonsoft.Json.Linq.JContainer)c).DescendantsAndSelf().OfType<Newtonsoft.Json.Linq.JProperty>().Where(p => p.Name == "flag").Select(p => (string)p.Value).Distinct();
+        }
+
         // ---- what stops a shot, in a fight -------------------------------------------------------------------------
 
         /// <summary>In three built places (a frontier town, a timber town, a district of the city), a fight's own answers at a

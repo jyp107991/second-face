@@ -314,6 +314,34 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>What the story brings to a place has a model, stands clear of the walls, the place's own things and everybody written there,
+        /// and rolling stock is on a rail; a rail let into a floor has the rolling stock of its place on it (V171).</summary>
+        [Test]
+        public void WhatTheStoryBringsStandsClearAndOnItsRails()
+        {
+            var n = 0; var lines = 0; var wrong = new List<string>();
+            foreach (var map in Story().Where(m => m.Stands is { Count: > 0 } || m.Rails is { Count: > 0 }))
+            {
+                var plan = PlaceWorks.Plan(map); var look = PlaceWorks.City(map.Id) ? null : PlaceWorks.Look(map.Id, PlaceOf(map.Id)?.Region);
+                var region = look != null ? RegionKit.Build(plan, map, look, PlaceWorks.Seed(map)) : null;
+                Assert.That(plan.Lines.Count, Is.EqualTo(map.Rails?.Count ?? 0), map.Id); lines += plan.Lines.Count;
+                foreach (var i in plan.Items.Where(i => plan.Lines.Count > 0 && PlaceKinds.For(map.Id, i.Kind, i.Id)?.Rail == true))
+                    if (!plan.Lines.Any(l => Math.Abs(l.Z - i.Z) < 0.01f && i.X > l.X0 && i.X < l.X1 + 0.1f)) wrong.Add($"{map.Id}: {i.Id} is off the rail");
+                foreach (var s in PlaceStands.Of(map, plan, region))
+                {
+                    n++; var turned = s.Def.Rot % 2 != 0;
+                    float hx = (turned ? s.Model.Z1 - s.Model.Z0 : s.Model.X1 - s.Model.X0) / 2, hz = (turned ? s.Model.X1 - s.Model.X0 : s.Model.Z1 - s.Model.Z0) / 2;
+                    bool In(float x, float z, float by) => Math.Abs(x - s.X) < hx + by && Math.Abs(z - s.Z) < hz + by;
+                    if (s.Model.Rail && !plan.Lines.Any(l => Math.Abs(l.Z - s.Z) < 0.01f && s.X - hx > l.X0 && s.X + hx < l.X1 + 0.5f)
+                        && region?.Tracks.Any(t => t.AlongX && Math.Abs(t.Az - s.Z) < 0.01f && s.X - hx > Math.Min(t.Ax, t.Bx) && s.X + hx < Math.Max(t.Ax, t.Bx)) != true) wrong.Add($"{map.Id}: {s.Def.Id} is off the rail");
+                    foreach (var i in plan.Items) if (In(i.X, i.Z, 0f)) wrong.Add($"{map.Id}: {s.Def.Id} stands on {i.Kind} {i.Id}");
+                    foreach (var w in plan.Walls) if (In((w.Ax + w.Bx) / 2, (w.Az + w.Bz) / 2, 0f) || In(w.Ax, w.Az, 0f) || In(w.Bx, w.Bz, 0f)) wrong.Add($"{map.Id}: {s.Def.Id} stands in a wall");
+                    foreach (var p in map.Npcs ?? new()) { var (x, z) = plan.Centre(p.X, p.Y); if (In(x, z, 0.6f)) wrong.Add($"{map.Id}: {p.Id ?? p.Def} stands in {s.Def.Id}"); }
+                }
+            }
+            Assert.That(wrong, Is.Empty); Assert.That(n, Is.GreaterThan(1)); Assert.That(lines, Is.GreaterThan(0));
+        }
+
         /// <summary>A door of a map's own hangs in its doorway: a leaf that fills it from its hinge, faces the way the map says, and swings to the other
         /// side; its trim is on the wall, clear of the way through (V169).</summary>
         [Test]

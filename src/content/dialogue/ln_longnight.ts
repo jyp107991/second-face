@@ -843,13 +843,13 @@ export const d_ln_car: DialogueDef = {
   nodes: {
     car: {
       text: [
-        { if: F('rc_pilot'), text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, standing where it has stood since it came in, because the section past West Halt is worked by pilot and no pilotman of West Halt will take it on. Through the slot in its door, Sister Calla. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
-        { if: F('rc_box_nospare'), text: 'A warden car on West Halt\'s platform road, waiting on the section\'s token from Four Ways\' box, which has not come and will not come tonight: the box\'s instrument for this section is down, and there is no spare. Through the slot, Sister Calla. "They say a wire has to say yes," she says. "It keeps saying nothing. I have been praying to it."' },
-        { text: 'A warden car on West Halt\'s platform road, its windows plated, its door chained, waiting for the seven o\'clock to take it west. Through the slot in its door, Sister Calla. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
+        { if: F('rc_pilot'), text: 'A warden car on West Halt\'s platform road, its windows plated, standing where it has stood since it came in, because the section past West Halt is worked by pilot and no pilotman of West Halt will take it on. They have let Sister Calla down for air, with one wrist chained to the rail of its step. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
+        { if: F('rc_box_nospare'), text: 'A warden car on West Halt\'s platform road, waiting on the section\'s token from Four Ways\' box, which has not come and will not come tonight: the box\'s instrument for this section is down, and there is no spare. They have let Sister Calla down for air, with one wrist chained to the rail of its step. "They say a wire has to say yes," she says. "It keeps saying nothing. I have been praying to it."' },
+        { text: 'A warden car on West Halt\'s platform road, its windows plated, waiting for the seven o\'clock to take it west. They have let Sister Calla down for air, with one wrist chained to the rail of its step. "You came," she says. "You shouldn\'t have. Don\'t get yourself shot for me."' },
       ],
-      again: 'Calla, through the slot.',
+      again: 'Calla, at the foot of the step, on her chain.',
       effects: [{ learn: 'ln_car_found' }, { quest: 'q_ln_calla', start: true }],
-      interject: [{ companion: TAMSIN, text: 'Tamsin has her fingers through the slot before anybody can stop her. Calla takes them. Neither of them says anything.', effects: [A(TAMSIN, 2)] }],
+      interject: [{ companion: TAMSIN, text: 'Tamsin has hold of her free hand before anybody can stop her. Calla holds on. Neither of them says anything.', effects: [A(TAMSIN, 2)] }],
       options: [
         { id: 'car.pilot', text: '(No pilotman will take the car on. Ask Eamon to walk her out of the halt while the wardens argue with the rule book.)', if: F('rc_pilot'), effects: CALLA_FREE('pilot', 'West Halt\'s pilot rule held the warden car at the platform, and the halt walked Sister Calla out of it while the escort argued with the book.', [{ xp: 150 }, A(NINE, 3)]), next: 'freed_pilot' },
         { id: 'car.chela', text: '(Ask Chela\'s watch to hide her.)', if: { all: [{ any: [F('rc_line', 'halts'), F('rc_line', 'shared')] }, CHELA_HERE] }, check: { skill: 'speech', dc: 40, mods: [{ if: F('rc_hw_trust'), dc: -10, why: 'West Halt trusts you' }] }, effects: CALLA_FREE('watch', 'West Halt\'s watch took Sister Calla out of the warden car and hid her in the halt.', [{ xp: 150 }, A(WREN, 2)]), next: 'freed_watch', fail: 'chela_no' },
@@ -859,11 +859,11 @@ export const d_ln_car: DialogueDef = {
         leave,
       ],
     },
-    freed_pilot: { text: 'Eamon Fahy tells the escort, very politely, that the rule book says no train moves on this section without a pilotman, and that every pilotman of West Halt is, regrettably, indisposed; and while the wardens read the rule book, two of the halt\'s children open the car\'s back door with the halt\'s own key, and Calla walks down the track south toward Openfield with a basket on her arm, like a woman going to market.', again: 'Calla, walking south.', options: [leave] },
-    freed_watch: { text: 'Chela listens, and nods, and at the change of the escort\'s watch the car\'s door is open and Calla is in West Halt\'s water tower, where twelve people hid before her, and by morning she is walking south with the twelve\'s old route in her head.', again: 'The water tower, again.', options: [leave] },
-    freed_lift: { text: 'In the dark the car\'s chain is an old city lock and gives with a sigh, and Calla comes out of the door into your arms as light as a bundle of sticks, and you are off the platform road and into the scrub before the escort has finished its cigarette.', again: 'Calla, into the scrub.', options: [leave] },
+    freed_pilot: { text: 'Eamon Fahy tells the escort, very politely, that the rule book says no train moves on this section without a pilotman, and that every pilotman of West Halt is, regrettably, indisposed; and while the wardens read the rule book, two of the halt\'s children undo the chain with the halt\'s own key, and Calla walks down the track south toward Openfield with a basket on her arm, like a woman going to market.', again: 'Calla, walking south.', options: [leave] },
+    freed_watch: { text: 'Chela listens, and nods, and at the change of the escort\'s watch the chain is hanging empty from the car\'s rail and Calla is in West Halt\'s water tower, where twelve people hid before her, and by morning she is walking south with the twelve\'s old route in her head.', again: 'The water tower, again.', options: [leave] },
+    freed_lift: { text: 'In the dark the car\'s chain is an old city lock and gives with a sigh, and Calla comes away from the rail into your arms as light as a bundle of sticks, and you are off the platform road and into the scrub before the escort has finished its cigarette.', again: 'Calla, into the scrub.', options: [leave] },
     chela_no: { text: '"Not for you," Chela says. "Not a city prisoner, with the city looking straight at us. Not yet." She looks at the car. "Ask me when you\'ve got something better than asking."', again: '"Not yet."', options: [leave] },
-    lift_no: { text: 'The chain rattles. The escort\'s lamp comes round. You are flat in the ditch by the rails for an hour before it goes back, and the car is still chained.', again: 'The rattling chain.', options: [leave] },
+    lift_no: { text: 'The chain rattles. The escort\'s lamp comes round. You are flat in the ditch by the rails for an hour before it goes back, and she is still chained.', again: 'The rattling chain.', options: [leave] },
     cant: { text: '"Then don\'t." She smiles, which she has never stopped doing, even here. "Go back to Openfield. Sit with them. That is what I would have been doing."', again: '"Go back to Openfield."', options: [leave] },
   },
 };
@@ -880,7 +880,7 @@ export const d_ln_escort: DialogueDef = {
         leave,
       ],
     },
-    released: { text: 'She reads the docket again, and you, and writes a line in it, and signs, and unchains the door. "Released to be heard, in the keeping of the bearer," she says. "The record will want her when it wants her." Calla comes down the step and looks at you, and then at the escort, and thanks the escort first.', again: 'The unchained door.', options: [leave] },
+    released: { text: 'She reads the docket again, and you, and writes a line in it, and signs, and undoes the chain. "Released to be heard, in the keeping of the bearer," she says. "The record will want her when it wants her." Calla rubs her wrist and looks at you, and then at the escort, and thanks the escort first.', again: 'The chain, hanging open.', options: [leave] },
     no: { text: '"Noted." She does not move. "Stand back from the car."', again: '"Stand back from the car."', options: [leave] },
   },
 };
@@ -889,8 +889,8 @@ export const d_ln_carrick: DialogueDef = {
   id: 'd_ln_carrick', owner: 'npc_sh_05', start: [{ node: 'car' }],
   nodes: {
     car: {
-      text: 'A warden car at Carrick\'s buffer stop under the freight shed, run straight through from West Halt on the guild\'s green with no stop, its door chained, two wardens beside it waiting for the city\'s van at six. Through the slot, Sister Calla. "All the way to the sea," she says. "I have never seen it. They won\'t let me look."',
-      again: 'Calla, through the slot, at the buffer.',
+      text: 'A warden car at Carrick\'s buffer stop under the freight shed, run straight through from West Halt on the guild\'s green with no stop, two wardens beside it waiting for the city\'s van at six, and at the foot of its step Sister Calla, one wrist chained to the rail. "All the way to the sea," she says. "I have never seen it. They won\'t let me look."',
+      again: 'Calla, on her chain, at the buffer.',
       effects: [{ learn: 'ln_car_found' }, { quest: 'q_ln_calla', start: true }],
       options: [
         { id: 'dk.passenger', text: '(On Carrick\'s quay a person is a passenger, never cargo. Pay her fare at the Harbour court and walk her off. 25 Tolls.)', if: { all: [F('dk_prec_passenger'), TOLLS(25)] }, effects: [{ take: 'tolls', count: 25 }, ...CALLA_FREE('harbour', 'At Carrick, by the Harbour court\'s own ruling that a person landed on the quay is a passenger, I paid Sister Calla\'s fare and walked her off the warden car.', [{ xp: 150 }, A(NINE, 5)])], next: 'freed_fare' },
@@ -901,8 +901,8 @@ export const d_ln_carrick: DialogueDef = {
         leave,
       ],
     },
-    freed_fare: { text: 'Henrike Dahl reads the Act off her knee on the Customs House steps at six, the way she reads it every morning: a person landed on this quay is a passenger who owes her fare. You pay it. The wardens look at the Act, and at the Harbour Master, and at each other, and unchain the door, because the Ledger enforces the Harbour Act and nothing else here, and the Harbour Act has been read.', again: 'The Act, read on the steps.', options: [leave] },
-    freed_court: { text: 'Dahl hears it on the steps at six with the Act on her knee and the wardens standing in front of her. She reads Schedule 2 aloud: no persons. "A person on my quay is a passenger," she says. "Pay her fare, or work it, but she is not freight." The wardens unchain the door. Somebody on the Stand cheers, once, and is hushed.', again: 'Schedule 2, read aloud.', options: [leave] },
+    freed_fare: { text: 'Henrike Dahl reads the Act off her knee on the Customs House steps at six, the way she reads it every morning: a person landed on this quay is a passenger who owes her fare. You pay it. The wardens look at the Act, and at the Harbour Master, and at each other, and undo the chain, because the Ledger enforces the Harbour Act and nothing else here, and the Harbour Act has been read.', again: 'The Act, read on the steps.', options: [leave] },
+    freed_court: { text: 'Dahl hears it on the steps at six with the Act on her knee and the wardens standing in front of her. She reads Schedule 2 aloud: no persons. "A person on my quay is a passenger," she says. "Pay her fare, or work it, but she is not freight." The wardens undo the chain. Somebody on the Stand cheers, once, and is hushed.', again: 'Schedule 2, read aloud.', options: [leave] },
     freed_cradle: { text: 'In the dark, past the Bond\'s white lights, to Crane One and the basket on its cable, and Kobby at the winch saying nothing at all. Calla goes out over the dry riverbed among the hulls with her hands on the basket\'s rim and her face turned, at last, toward the sea.', again: 'The cradle, going over.', options: [leave] },
     court_no: { text: '"The Act says cargo, livestock, mails, stores, ballast," Dahl says. "It does not say prisoners, and it does not say persons." She closes it. "Bring me something the Act can read."', again: '"Bring me something the Act can read."', options: [leave] },
     cradle_no: { text: 'The escort\'s lamp swings across the quay as you reach the car, and holds on you. You walk on, as if you had been going somewhere else.', again: 'The lamp, holding on you.', options: [leave] },
