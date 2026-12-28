@@ -27,3 +27,7 @@ In both: a sliver of the orange sleeve shows through the cape at the back of Con
 
 RULE 6, FIRST RUN (52399557736, 2026-12-28 22:50 UTC): ClearanceJobTests passes, 2 of 2. But none of its people wears a cape for certain, so what is new in both copies (Drape) may never have run in it, and what the rule asks is that the two stay together.
 It is not taken as holding on that. Two people in a cape were put into the test (Construction_Male_05 and cap_Police_Male_03n, whose arms pick 11 held out), and it is run again; that run is the one that counts.
+
+RULE 6, SECOND RUN (52402750950): passes, 2 of 2, and both people wear a cape (the test asks it). It still does not show what was wanted: their upper arms hung 17.5 and 16.6, and 15.5 and 17.1 degrees at rest, under the 19 at which Drape begins, so Drape most likely never acted there.
+The line above was also wrong on one of the two: pick 11's form held Construction_Male_05's arm at 19.8, but cap_Police_Male_03n's at 18.6, no further out than today.
+A third run is made on the joined tree (wip/ten-rehearsal) with the two whose arms hang furthest in pick 11's form C, dressed as the gate dresses them: Construction_Male_02 (22.4) and cap_Police_Male_01n (22.2). This rule counts as held only if that run passes and its report shows them brought back in.
