@@ -21,3 +21,13 @@ Reader: docs/qa/picks/read_edge2.py <folders>.
 RULE 4, A MISTAKE OF MINE (written 18:59Z 2026-12-28, before rules 1 to 3 are read). SkinEdgeTests passed on every body (run 52347244019), and it puts the form's switch on. ClearanceJobTests passed too (run 52347540922), but it does not know of the switch, which is off by itself: it read batch 9 as it was and says nothing of E.
 On a tree whose data hold E's points for good (wip/pick-turn2, 85cb2948: batch 10 with E's final form and turn pick 2 on top) it fails: 241 of the town's 4,350 pair-frames past what an eye could catch, up to 34 on end, where 8.7 and 6 may be (run 52358227463). Two of its four people wear wraps, and the greatest
 partings are theirs. Whether E's points do it is asked of wip/batch9e, which is batch 9 with nothing but them (run 52362716643). Rule 4 is read from that run and no other: if it fails there, E is out by rule 4, whatever the other rules say.
+
+READ 2026-12-28 19:28Z. E IS OUT, BY RULE 4.
+ 1. holds: 13 of 13 of Male_Adult_07's everyday cells close (0.66 to 0.82 cm to 0.16 and less), and none opens on the sixteen, of any measure.
+ 2. holds: in the fights C1 opens none and closes none (3 fail in both); of the other measures one closes (Medical_Male_02's burst, A1) and none opens.
+ 3. holds, at its line: all 79 in wraps at ease, C1 fails in 5 cells where 45 did; 42 close, 2 open, and 2 may (Female_Adult_07 idle1 0.59, cap_Fire_Male_07n talk 0.56).
+ 4. FAILS: on batch 9 with E's points and nothing else (wip/batch9e, run 52362716643) ClearanceJobTests finds the same as on wip/pick-turn2: 241 of 4,350 pair-frames past what an eye could catch where 8.7 may be, 34 on end where 6 may be.
+    Without the points it passes (run 52347540922). So the points do it: with them the arms of people in wraps come upon two ways out that are nearly as good as each other, and which of them is taken hangs on the last figure of a number.
+ 5. holds, as counted before.
+What it does show: the cause was right. His arm did not feel the corners of his own wraps; given points there, it keeps them out. E is not registered again as it is, and its data (wip/batch9e) go into nothing.
+Edge pick 3 (docs/qa/picks/edge3.txt, wip/pick-edge3) gives the arm no new point: the wraps end where it has some.
