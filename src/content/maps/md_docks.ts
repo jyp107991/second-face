@@ -744,7 +744,7 @@ export const md_docks: MapDef = {
       kind: "wagon",
       x: 28,
       y: 50,
-      rot: 1,
+      rot: 0,
       id: "dk_barge"
     },
     {

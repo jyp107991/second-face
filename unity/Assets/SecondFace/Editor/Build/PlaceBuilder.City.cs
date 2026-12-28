@@ -163,7 +163,8 @@ namespace SecondFace.EditorTools
                 var item = plan.Items[k];
                 if (CityKit.Makes(item.Kind, item.Id) || city.Afloat.Contains(k)) { if (item.Id != null) Answers(Child(props, item.Id), city, k); continue; }
                 var y = city.ItemY.TryGetValue(k, out var dy) ? dy : item.Room >= 0 ? FloorTop(plan.Rooms[item.Room]) : 0f;
-                Prop(props, plan, item, new Vector3(item.X, y, item.Z), item.Yaw, unknown);
+                var (x, z) = city.ItemAt.TryGetValue(k, out var moored) ? moored : (item.X, item.Z);
+                Prop(props, plan, item, new Vector3(x, y, z), item.Yaw, unknown);
             }
             // the city's own baked dressing (roof gardens' plants go with their roof: they hide when it opens)
             var dressing = Child(parent, "dressing");

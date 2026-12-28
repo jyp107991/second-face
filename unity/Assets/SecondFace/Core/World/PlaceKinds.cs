@@ -150,6 +150,10 @@ namespace SecondFace.Core.World
             ["big_stump"] = new(Furnish + "planter.fbx", -0.85f, -0.85f, 0.85f, 0.85f, 0.6f, made: "big_stump"),
             ["bell_post"] = new(Furnish + "fire_barrel.fbx", -0.28f, -0.28f, 0.58f, 0.28f, 2.8f, made: "bell_post"),
             ["flag_pole"] = new(Furnish + "fire_barrel.fbx", -0.25f, -0.25f, 0.54f, 0.25f, 5.9f, made: "flag_pole"),
+            ["slate_post"] = new(Furnish + "fire_barrel.fbx", -0.44f, -0.1f, 0.44f, 0.15f, 2f, made: "slate_post"),
+            ["cage_ladder"] = new(Furnish + "fire_barrel.fbx", -0.75f, -0.1f, -0.12f, 0.35f, 5.3f, made: "cage_ladder"),
+            // (a plate in the ground, walked over; its hut is among the dressing's boxes)
+            ["weighbridge"] = new(Frontier + "fence_post.fbx", -3.1f, -2.35f, 3.5f, 1.55f, 0f, made: "weighbridge"),
             ["drain"] = new(Furnish + "shelf.fbx", -1.05f, -0.35f, 1.05f, 0.42f, 1.6f, made: "drain"),
             ["buggy"] = new(Furnish + "car_wreck.fbx", -1.84f, -1, 1.86f, 1, 1.52f, made: "buggy"),
             ["buggy_long"] = new(Furnish + "car_wreck.fbx", -2.08f, -1, 1.86f, 1, 1.72f, made: "buggy_long"),
@@ -165,7 +169,7 @@ namespace SecondFace.Core.World
             ["rc_fw_handcar"] = "handcar", ["rc_hw_handcar"] = "handcar", ["rc_yd_dorcas"] = "engine", ["rc_yd_sixty"] = "engine", ["an_shunter"] = "engine", ["dk_engine"] = "engine",
             ["rc_yd_van"] = "stock_car", ["rc_hw_car"] = "railcar", ["dk_car"] = "railcar", ["dk_buffer"] = "buffer_stop", ["rc_yd_car"] = "railcar", ["rc_kt_car"] = "railcar", ["rc_kt_stock"] = "stock_car", ["dr_tram"] = "tram", ["dk_tram"] = "tram",
             // the water: what floats
-            ["ds_tideboat"] = "launch", ["ds_curlew"] = "launch", ["ds_sow"] = "barge", ["ds_launch"] = "launch", ["ds_skiff"] = "skiff", ["dk_barge"] = "barge", ["dk_tideboat"] = "launch",
+            ["ds_tideboat"] = "launch", ["ds_curlew"] = "launch", ["ds_sow"] = "barge", ["ds_launch"] = "launch", ["ds_skiff"] = "skiff", ["dk_barge"] = "barge", ["dk_barge_sign"] = "slate_post", ["dk_cab"] = "cage_ladder", ["dk_weighbridge"] = "weighbridge", ["dk_tideboat"] = "launch",
             ["dk_crane1"] = "crane", ["dk_crane2"] = "crane", ["dk_crane6"] = "crane", ["dk_cradle"] = "winch",
             // the Wet: the saw, the ferry's winch
             ["nw_st_saw"] = "saw_bench", ["nw_ll_winch"] = "winch",

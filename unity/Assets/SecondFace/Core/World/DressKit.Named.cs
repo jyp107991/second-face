@@ -449,6 +449,61 @@ namespace SecondFace.Core.World
                 Blot(Mark.Puddle, 0, -0.34f, 1.1f, 0.7f, C(0x39403c), 0.7f, 0); Under(0, 0.1f, 2, 0.5f, 0.4f); Solid(0, 0.78f, 0.12f, 2.04f, 1.56f, 0.5f);
             }
 
+            /// <summary>A slate in a frame on a post, the day's lines chalked on it.</summary>
+            private void SlatePost()
+            {
+                var wood = Wood(); var chalk = C(0xd6d8d2); Box(0, 1f, 0.07f, 0.1f, 2f, 0.1f, Skin.Timber, wood, along: true); Box(0, 1.4f, 0, 0.78f, 0.96f, 0.03f, Skin.Plain, C(0x262b2f));
+                foreach (var s in new[] { -1, 1 }) { Box(s * 0.41f, 1.4f, -0.01f, 0.06f, 1.08f, 0.06f, Skin.Timber, Shade(wood, 0.85f), along: true); Box(0, 1.4f + s * 0.51f, -0.01f, 0.88f, 0.06f, 0.06f, Skin.Timber, Shade(wood, 0.85f), along: true); }
+                for (var row = 0; row < 6; row++) for (float x = -0.32f, end = R(0.12f, 0.32f); x < end;) { var w = R(0.05f, 0.15f); Box(x + w / 2, 1.76f - row * 0.14f, -0.018f, w, row == 0 ? 0.045f : 0.022f, 0.004f, Skin.Plain, Shade(chalk, R(0.75f, 1f))); x += w + 0.04f; }
+                Pole(0.3f, 0.87f, -0.03f, 0.33f, 0.62f, -0.03f, 0.005f, Skin.Plain, Dark, 4); Box(0.33f, 0.6f, -0.03f, 0.02f, 0.07f, 0.02f, Skin.Plain, chalk); Under(0, 0.05f, 0.4f, 0.4f); Solid(0, 1f, 0.05f, 0.3f, 2f, 0.2f);
+            }
+
+            /// <summary>The ladder up a crane's leg inside its cage of hoops, a chain and a padlock across its foot. (It leans as the leg does.)</summary>
+            private void CageLadder()
+            {
+                var steel = C(0x9a8f4c); const float H = 5.3f; (float, float, float) At(float x, float y, float z) => (-0.4f - 0.48f * y / H + x, y, 0.12f + 0.48f * y / H + z);
+                foreach (var s in new[] { -1, 1 }) Tube(new[] { At(s * 0.22f, 0, 0), At(s * 0.22f, H, 0) }, 0.024f, 5, Skin.Steel, steel); for (var y = 0.3f; y < H; y += 0.3f) Tube(new[] { At(-0.22f, y, 0), At(0.22f, y, 0) }, 0.014f, 4, Skin.Steel, Iron);
+                for (var y = 2.3f; y < H + 0.01f; y += 0.6f) { var ring = new (float, float, float)[7]; for (var k = 0; k < 7; k++) { var a = k * Math.PI / 6; ring[k] = At(0.36f * (float)Math.Cos(a), y, -0.62f * (float)Math.Sin(a)); } Pipe(ring, 0.018f, 4, Skin.Steel, steel); }
+                for (var k = 0; k < 7; k++) { var a = k * Math.PI / 6; float x = 0.36f * (float)Math.Cos(a), z = -0.62f * (float)Math.Sin(a); Tube(new[] { At(x, 2.3f, z), At(x, H, z) }, 0.013f, 4, Skin.Steel, steel); }
+                for (var c = 0; c < 2; c++) for (var k = 0; k < 11; k++) { float t = k / 10f, sag = 0.12f * 4 * t * (1 - t); var (x, y, z) = At(-0.25f + 0.5f * t, 1.15f - c * 0.22f - sag, -0.045f); Box(x, y, z, k % 2 == 0 ? 0.062f : 0.036f, k % 2 == 0 ? 0.022f : 0.046f, 0.03f, Skin.Steel, Shade(Iron, 1.25f)); }
+                var (lx, ly, lz) = At(0, 0.9f, -0.075f); Box(lx, ly, lz, 0.1f, 0.1f, 0.045f, Skin.Steel, C(0xb48a3c)); Pipe(new[] { (lx - 0.028f, ly + 0.04f, lz), (lx - 0.024f, ly + 0.09f, lz), (lx + 0.024f, ly + 0.09f, lz), (lx + 0.028f, ly + 0.04f, lz) }, 0.007f, 4, Skin.Steel, Iron);
+                Under(-0.4f, 0, 0.6f, 0.4f, 0.4f); Solid(-0.45f, 1.1f, 0.15f, 0.55f, 2.2f, 0.2f); Solid(-0.75f, 3.8f, 0.25f, 0.6f, 3f, 0.5f);
+            }
+
+            /// <summary>Words painted on the ground, their foot to −z: capitals drawn with a wide brush, so many metres high.</summary>
+            private void PaintedWords(string words, float x, float z, float high, Rgb paint)
+            {
+                float u = high / 4, w = high * 0.16f;
+                foreach (var letter in words)
+                {
+                    // (each stroke from here to there on a grid two wide and four high)
+                    var strokes = letter switch { 'A' => "0004 0424 2420 0222", 'E' => "0004 0424 0222 0020", 'F' => "0004 0424 0222", 'G' => "2404 0400 0020 2022 2212", 'H' => "0004 2024 0222", 'I' => "1014", 'L' => "0400 0020", 'R' => "0004 0424 2422 0222 0220", 'T' => "1014 0424", _ => "" };
+                    foreach (var s in strokes.Split(' ', StringSplitOptions.RemoveEmptyEntries)) { float x0 = (s[0] - '0') * u, z0 = (s[1] - '0') * u, x1 = (s[2] - '0') * u, z1 = (s[3] - '0') * u; PaintedLine(x + x0, z + z0, x + x1, z + z1, w, paint); }
+                    x += (letter == 'I' ? 2.4f : letter == ' ' ? 2f : 3f) * u;
+                }
+            }
+            private void PaintedLine(float x0, float z0, float x1, float z1, float w, Rgb paint)
+            {
+                float dx = x1 - x0, dz = z1 - z0; Flat((x0 + x1) / 2, 0.02f, (z0 + z1) / 2, (float)Math.Sqrt(dx * dx + dz * dz) + w, w, (float)(Math.Atan2(-dz, dx) * 180 / Math.PI), 0, Skin.Plaster, Shade(paint, R(0.88f, 1f)));
+            }
+
+            /// <summary>A weighbridge: a steel plate let into the ground, a painted line and two words round it, a newer line that cuts its corner off,
+            /// and the hut beside it with the needle on its dial.</summary>
+            private void Weighbridge()
+            {
+                const float PX = 1.65f, PZ = 1.15f; var plate = C(0x74777a); var old = C(0xc0963a); foreach (var s in new[] { -1, 1 }) Box(s * PX / 2, 0.014f, 0, PX - 0.02f, 0.028f, PZ * 2, Skin.Steel, Shade(plate, R(0.92f, 1.05f)));
+                foreach (var s in new[] { -1, 1 }) { Box(0, 0.018f, s * (PZ + 0.04f), PX * 2 + 0.16f, 0.036f, 0.08f, Skin.Steel, Iron); Box(s * (PX + 0.04f), 0.018f, 0, 0.08f, 0.036f, PZ * 2, Skin.Steel, Iron); foreach (var z in new[] { -1, 1 }) Cyl(s * (PX - 0.15f), 0.028f, z * (PZ - 0.15f), 0.05f, 0.01f, 8, Skin.Steel, Dark); }
+                for (var row = 0; row < 7; row++) for (var k = 0; k < 10; k++) Flat(-1.48f + k * 0.33f, 0.031f, -0.96f + row * 0.32f, 0.12f, 0.03f, (k + row) % 2 == 0 ? 45 : -45, 0, Skin.Steel, Shade(plate, 1.25f));
+                foreach (var s in new[] { -1, 1 }) { PaintedLine(-1.98f, s * 1.48f, 1.98f, s * 1.48f, 0.11f, old); PaintedLine(s * 1.98f, -1.48f, s * 1.98f, 1.48f, 0.11f, old); } PaintedWords("ALL FREIGHT", -0.75f, -2.12f, 0.42f, old); PaintedLine(-3f, 0.05f, -1f, -2.25f, 0.13f, C(0xe4e2d8));
+                Push(2.75f, 0, 0.35f);
+                var wood = Wood(); Box(0, 1.05f, 0, 1.1f, 2.1f, 1.2f, Skin.Planks, wood); foreach (var x in new[] { -1, 1 }) foreach (var z in new[] { -1, 1 }) Box(x * 0.55f, 1.05f, z * 0.6f, 0.08f, 2.1f, 0.08f, Skin.Timber, Shade(wood, 0.8f), along: true);
+                Push(0, 2.17f, 0, Turn.Pitch(-7)); Box(0, 0, 0, 1.5f, 0.05f, 1.65f, Skin.Tin, C(0x8b8f8c), bottom: true); Pop(); Box(0, 1.35f, -0.605f, 0.72f, 0.62f, 0.02f, Skin.Plain, C(0x14181a)); Box(0, 1.02f, -0.68f, 0.86f, 0.05f, 0.18f, Skin.Timber, wood); Box(0.12f, 1.05f, -0.68f, 0.22f, 0.02f, 0.13f, Skin.Plain, C(0xd8cba8));
+                Push(-0.56f, 1.42f, 0, Turn.Yaw(90)); Disc(0, 0, -0.05f, 0.34f, 0.05f, 20, Skin.Plain, C(0xe6dfca)); Ring(0, 0, -0.06f, 0.35f, 0.03f, 20, Skin.Steel, Iron);
+                for (var k = 0; k < 11; k++) { var a = (-120 + k * 24) * Math.PI / 180; float sx = (float)Math.Sin(a), cy = (float)Math.Cos(a); Pole(sx * 0.26f, cy * 0.26f, -0.105f, sx * 0.31f, cy * 0.31f, -0.105f, 0.006f, Skin.Plain, Dark, 4); }
+                Pole(0.04f, 0.05f, -0.11f, -0.19f, -0.17f, -0.11f, 0.009f, Skin.Plain, C(0xb03020), 4); Cyl(0, -0.03f, -0.11f, 0.03f, 0.06f, 8, Skin.Steel, Iron); Pop(); Pipe(new[] { (-0.6f, 1.05f, 0f), (-0.62f, 0.2f, 0f), (-0.8f, 0.04f, 0f) }, 0.03f, 6, Skin.Steel, Iron);
+                Under(0, 0, 1.1f, 1.2f); Solid(0, 1.05f, 0, 1.1f, 2.1f, 1.2f); Pop();
+            }
+
             /// <summary>A buggy welded up from what there was: a tube frame with a roll cage, doors off other cars, two seats, fat tyres.</summary>
             private void Buggy() => Racer(false);
             /// <summary>The long one: a nose and a tail plated grey-white, up on blocks.</summary>

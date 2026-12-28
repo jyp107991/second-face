@@ -208,7 +208,7 @@ props = [
     {'kind': 'windpump', 'x': 28, 'y': 44, 'id': 'dk_crane2'}, {'kind': 'windpump', 'x': 38, 'y': 44}, {'kind': 'windpump', 'x': 48, 'y': 44}, {'kind': 'windpump', 'x': 58, 'y': 44, 'id': 'dk_crane6'},
     {'kind': 'sign', 'x': 59, 'y': 45, 'rot': 0, 'id': 'dk_cab'}, {'kind': 'windpump', 'x': 69, 'y': 45},
     # the barge quay, the fish steps, the water stairs, the fuel berth
-    {'kind': 'wagon', 'x': 28, 'y': 50, 'rot': 1, 'id': 'dk_barge'}, {'kind': 'sign', 'x': 24, 'y': 46, 'rot': 0, 'id': 'dk_barge_sign'}, {'kind': 'crate', 'x': 34, 'y': 46}, {'kind': 'crate', 'x': 35, 'y': 46},
+    {'kind': 'wagon', 'x': 28, 'y': 50, 'rot': 0, 'id': 'dk_barge'}, {'kind': 'sign', 'x': 24, 'y': 46, 'rot': 0, 'id': 'dk_barge_sign'}, {'kind': 'crate', 'x': 34, 'y': 46}, {'kind': 'crate', 'x': 35, 'y': 46},
     {'kind': 'counter', 'x': 46, 'y': 46, 'rot': 0}, {'kind': 'barrel', 'x': 43, 'y': 46}, {'kind': 'sign', 'x': 50, 'y': 46, 'rot': 0, 'id': 'dk_fish_sign'},
     {'kind': 'sign', 'x': 61, 'y': 48, 'rot': 0, 'id': 'dk_tide'}, {'kind': 'wagon', 'x': 64, 'y': 51, 'rot': 0, 'id': 'dk_tideboat'}, {'kind': 'lamp_post', 'x': 67, 'y': 46},
     {'kind': 'tank', 'x': 74, 'y': 45, 'id': 'dk_fuel'}, {'kind': 'pipe_h', 'x': 72, 'y': 46}, {'kind': 'barrel_rust', 'x': 77, 'y': 46},

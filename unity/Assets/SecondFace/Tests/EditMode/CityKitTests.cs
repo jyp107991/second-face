@@ -474,6 +474,26 @@ namespace SecondFace.Tests
             Assert.That(city.Afloat, Does.Contain(boat), "the boat floats (the kit makes it)");
         }
 
+        /// <summary>A boat that has a model of its own keeps it in a city too, on the water and clear of the staging it lies along (the docks' barge was a small boat of planks, V176).</summary>
+        [Test]
+        public void ABoatWithAModelOfItsOwnKeepsIt()
+        {
+            var works = Build("md_docks"); var (plan, city) = (works.Plan, works.City);
+            foreach (var (id, level) in new[] { ("dk_barge", -0.8f), ("dk_tideboat", -0.1f) })
+            {
+                var k = plan.Items.FindIndex(it => it.Id == id); var item = plan.Items[k]; var model = PlaceKinds.For(plan.Id, item.Kind, id);
+                Assert.That(model.Afloat, Is.True, id); Assert.That(city.Afloat, Does.Not.Contain(k), $"{id}: the kit makes another in its place"); Assert.That(city.ItemY[k], Is.EqualTo(level).Within(0.001f), $"{id} on its water");
+                if (id != "dk_barge") continue;
+                Assert.That(Math.Abs(item.Yaw % 180), Is.LessThan(0.1f), "along the staging"); var at = city.ItemAt[k]; var edge = plan.Centre(28, 49.5).Item2;
+                Assert.That(edge - at.Z - model.Z1, Is.InRange(0.05f, 0.4f), "against it");
+                foreach (var x in new[] { model.X0, 0f, model.X1 }) foreach (var z in new[] { model.Z0, model.Z1 })
+                {
+                    int i = (int)Math.Floor((at.X + x + plan.Width / 2) / PlacePlan.Tile), j = (int)Math.Floor((plan.Depth / 2 - at.Z - z) / PlacePlan.Tile);
+                    Assert.That(city.Wet[j * plan.Columns + i], Is.True, $"its hull at ({x}, {z}) over the staging");
+                }
+            }
+        }
+
         [Test]
         public void TheWallAndTheMegablocksStandTall()
         {

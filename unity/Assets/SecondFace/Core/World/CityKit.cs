@@ -205,6 +205,8 @@ namespace SecondFace.Core.World
             /// under the water), by their index in the plan's items.</summary>
             public readonly HashSet<int> Afloat = new();
             public readonly Dictionary<int, float> ItemY = new();
+            /// <summary>Where a boat with a model of its own is moored, off the tile it is written on.</summary>
+            public readonly Dictionary<int, (float X, float Z)> ItemAt = new();
             /// <summary>The bridges' tiles (walkable decks over a pool), row-major.</summary>
             public bool[] Bridge;
             /// <summary>The pools' tiles (water and voids), row-major.</summary>
@@ -2150,14 +2152,25 @@ namespace SecondFace.Core.World
                     for (var q = 1; q < b.len; q++) { var k = (mj + b.dj * q) * n + mi + b.di * q; wet[k] = false; bridge[k] = true; }
                 }
                 _c.Wet = wet; _c.Bridge = bridge;
-                // what the map puts on the water floats there (a boat) or lies half under it (a wreck)
+                // what the map puts on the water floats there (a boat; one with a model of its own keeps it) or lies half under it (a wreck)
                 for (var k = 0; k < _p.Items.Count; k++)
                 {
                     var it = _p.Items[k];
                     var (ii, jj) = TileAt(it.X, it.Z);
+                    var boat = PlaceKinds.For(_p.Id, it.Kind, it.Id); var floats = boat?.Afloat == true;
+                    if (floats && ii >= 0 && jj >= 0 && ii < n && jj < mrows && wade[jj * n + ii]) _c.ItemY[k] = WadeLevel;
                     if (!Wet(ii, jj)) continue;
                     var level = empty[jj * n + ii] ? -4.5f : -0.8f;
-                    if (it.Kind == "wagon") { _c.Afloat.Add(k); _item = k; Boat(it, level); _item = -1; }
+                    if (floats)
+                    {
+                        _c.ItemY[k] = level;
+                        // (along the staging beside it: half its beam and a hand's breadth off)
+                        var alongX = Math.Abs(Math.Sin(it.Yaw * Math.PI / 180)) < 0.5; bool up = alongX ? Wet(ii, jj - 1) : Wet(ii + 1, jj), down = alongX ? Wet(ii, jj + 1) : Wet(ii - 1, jj);
+                        if (up == down) continue;
+                        var (cx, cz) = _p.Centre(ii, jj); var off = (up ? 1 : -1) * (Math.Max(-boat.Z0, boat.Z1) * boat.Scale * it.Scale + 0.15f - PlacePlan.Tile / 2);
+                        _c.ItemAt[k] = alongX ? (it.X, cz + off) : (cx + off, it.Z);
+                    }
+                    else if (it.Kind == "wagon") { _c.Afloat.Add(k); _item = k; Boat(it, level); _item = -1; }
                     else _c.ItemY[k] = level - 0.5f;
                 }
                 if (!wet.Any(x => x) && !wade.Any(x => x)) return;

@@ -31,7 +31,7 @@ namespace SecondFace.Core.World
             "book_table", "hatch_shut", "hatch_hand", "hatch_open", "round_door", "white_arch", "gantry", "trunk_cab", "cable_trunk", "hopper", "renderer", "hook_board",
             "drawer_wall", "cold_drawers", "brass_slot", "lectern", "orange_tree", "lens_lamp", "station_clock", "drum_tower", "cable_tower", "cairn_pole", "cairn_small",
             "grave", "open_graves", "survey", "horn_speaker", "valve_wheel", "lever_bank", "gauge_panel", "crank_gen", "snare", "mast_head", "lattice_down", "big_stump",
-            "bell_post", "flag_pole", "drain", "buggy", "buggy_long", "car_cloth",
+            "bell_post", "flag_pole", "drain", "slate_post", "cage_ladder", "weighbridge", "buggy", "buggy_long", "car_cloth",
         };
 
         private sealed partial class Maker
@@ -91,6 +91,9 @@ namespace SecondFace.Core.World
                     case "bell_post": BellPost(); break;
                     case "flag_pole": FlagPole(); break;
                     case "drain": Drain(); break;
+                    case "slate_post": SlatePost(); break;
+                    case "cage_ladder": CageLadder(); break;
+                    case "weighbridge": Weighbridge(); break;
                     case "buggy": Buggy(); break;
                     case "buggy_long": BuggyLong(); break;
                     case "car_cloth": CarCloth(); break;

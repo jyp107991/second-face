@@ -36,11 +36,37 @@ namespace SecondFace.Core.World
             "book_table", "hatch_shut", "hatch_hand", "hatch_open", "round_door", "white_arch", "gantry", "trunk_cab", "cable_trunk", "hopper", "renderer", "hook_board",
             "drawer_wall", "cold_drawers", "brass_slot", "lectern", "orange_tree", "lens_lamp", "station_clock", "drum_tower", "cable_tower", "cairn_pole", "cairn_small",
             "grave", "open_graves", "survey", "horn_speaker", "valve_wheel", "lever_bank", "gauge_panel", "crank_gen", "snare", "mast_head", "lattice_down", "big_stump",
-            "bell_post", "flag_pole", "drain", "buggy", "buggy_long", "car_cloth" };
+            "bell_post", "flag_pole", "drain", "slate_post", "cage_ladder", "weighbridge", "buggy", "buggy_long", "car_cloth" };
         /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
         private static readonly HashSet<string> Remade = new(Named) { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck", "recliner", "bike", "crane_arm", "pumps", "inverter" };
         /// <summary>Those a place has all of one paint.</summary>
         private static readonly HashSet<string> Alike = new() { "lamp_post", "fence_post", "fence_wire", "locker", "pipe_straight", "railing" };
+
+        /// <summary>What the sun sees of a story's thing, unturned at its own size: its model, or, where a shape of its own is made in its file's place
+        /// (<see cref="Named"/>), that shape and its boxes (a post is too thin for the shadows' corners). The file's own mesh threw a planter's square under a heap of stones.</summary>
+        public static void Cast(Model m, SunMesh into)
+        {
+            IReadOnlyList<Vert> v = m.V; IReadOnlyList<int> ix = m.I;
+            if (Named.Contains(m.Name))
+            {
+                var made = new Made(); Stand(m, 0, 0, 0, 0, 1, 1, 1, 0, made); v = made.V; ix = made.I;
+                foreach (var b in made.Solids)
+                {
+                    if (b.Unseen) continue;
+                    var turn = Turn.Yaw(b.Yaw); var at = new int[8];
+                    for (var q = 0; q < 8; q++) { var p = turn.Go((q & 1) == 0 ? -b.Sx / 2 : b.Sx / 2, (q & 2) == 0 ? -b.Sy / 2 : b.Sy / 2, (q & 4) == 0 ? -b.Sz / 2 : b.Sz / 2); at[q] = into.Corner(b.X + p.X, b.Y + p.Y, b.Z + p.Z); }
+                    for (var q = 0; q < BoxFaces.Length; q += 3) into.Face(at[BoxFaces[q]], at[BoxFaces[q + 1]], at[BoxFaces[q + 2]]);
+                }
+            }
+            var to = new int[v.Count]; for (var k = 0; k < to.Length; k++) to[k] = into.Corner(v[k].X, v[k].Y, v[k].Z);
+            for (var q = 0; q < ix.Count; q += 3) into.Face(to[ix[q]], to[ix[q + 1]], to[ix[q + 2]]);
+        }
+
+        /// <summary>A box's faces by its corners (bit 0 x, 1 y, 2 z), wound outwards.</summary>
+        public static readonly int[] BoxFaces =
+        {
+            0, 2, 3, 0, 3, 1,   5, 7, 6, 5, 6, 4,   4, 6, 2, 4, 2, 0,   1, 3, 7, 1, 7, 5,   2, 6, 7, 2, 7, 3,   4, 0, 1, 4, 1, 5,
+        };
 
         /// <summary>Puts a kit's model into a cell: where it stands, its turn, its size along its own axes, and whose colours are here.</summary>
         public static void Stand(Model m, float x, float y, float z, float yaw, float sx, float sy, float sz, int colours, Made into)

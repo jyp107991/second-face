@@ -191,8 +191,7 @@ namespace SecondFace.Game.World
             {
                 if (!slim.TryGetValue(s.Model, out var part))
                 {
-                    var own = new SunMesh(0.12f / Mathf.Max(0.01f, s.Size.y)); var to = Array.ConvertAll(s.Model.V, v => own.Corner(v.X, v.Y, v.Z));
-                    for (var q = 0; q < s.Model.I.Length; q += 3) own.Face(to[s.Model.I[q]], to[s.Model.I[q + 1]], to[s.Model.I[q + 2]]);
+                    var own = new SunMesh(0.12f / Mathf.Max(0.01f, s.Size.y)); DressKit.Cast(s.Model, own);
                     slim[s.Model] = part = own.Whole().FirstOrDefault() ?? new SunMesh.Part { V = Array.Empty<float>(), I = Array.Empty<int>() };
                 }
                 var turn = Quaternion.Euler(0f, s.Yaw, 0f); var ids = new int[part.V.Length / 3];
@@ -242,11 +241,7 @@ namespace SecondFace.Game.World
         }
         private readonly List<Mesh> _shades = new();
 
-        /// <summary>A box's faces by its corners (bit 0 x, 1 y, 2 z), wound outwards.</summary>
-        private static readonly int[] Box =
-        {
-            0, 2, 3, 0, 3, 1,   5, 7, 6, 5, 6, 4,   4, 6, 2, 4, 2, 0,   1, 3, 7, 1, 7, 5,   2, 6, 7, 2, 7, 3,   4, 0, 1, 4, 1, 5,
-        };
+        private static readonly int[] Box = DressKit.BoxFaces;
 
         private void Update()
         {

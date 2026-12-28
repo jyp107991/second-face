@@ -324,7 +324,7 @@ Shader "SecondFace/Person"
                     half3 eye = GetWorldSpaceNormalizeViewDir(i.positionWS);
                     normalWS = normalize(normalWS + eye * hair * max(0.0h, 0.35h - dot(normalWS, eye)));
                 }
-                // skin and cloth less, but they too: under a jaw the smoothed normals look away while the skin is still seen, and it mirrored what lies behind it, which is the throat (V191)
+                // skin and cloth less, but they too
                 half3 seen = GetWorldSpaceNormalizeViewDir(i.positionWS);
                 normalWS = normalize(normalWS + seen * max(0.0h, 0.2h - dot(normalWS, seen)));
 
@@ -342,7 +342,9 @@ Shader "SecondFace/Person"
                 SurfaceData surface = (SurfaceData)0;
                 surface.albedo = albedo.rgb;
                 surface.metallic = 0;
-                surface.smoothness = smoothness;
+                // what faces the ground mirrors the body under it, never the sky: along the underside of a jaw, seen edge on, the horizon lay as a pale grey band (V191, measured:
+                // 13 to 33 thousandths of full light there, 2 to 6 on the rest of the jaw, none with nothing mirrored)
+                surface.smoothness = smoothness * saturate((normalWS.y + 0.85h) / 0.35h);
                 surface.occlusion = eyeOcclusion;
                 surface.normalTS = normalTS;
                 surface.alpha = 1;

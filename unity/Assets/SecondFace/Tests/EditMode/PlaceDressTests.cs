@@ -807,11 +807,27 @@ namespace SecondFace.Tests
                 "book_table", "hatch_shut", "hatch_hand", "hatch_open", "round_door", "white_arch", "gantry", "trunk_cab", "cable_trunk", "hopper", "renderer", "hook_board",
                 "drawer_wall", "cold_drawers", "brass_slot", "lectern", "orange_tree", "lens_lamp", "station_clock", "drum_tower", "cable_tower", "cairn_pole", "cairn_small",
                 "grave", "open_graves", "survey", "horn_speaker", "valve_wheel", "lever_bank", "gauge_panel", "crank_gen", "snare", "mast_head", "lattice_down", "big_stump",
-                "bell_post", "flag_pole", "drain", "buggy", "buggy_long", "car_cloth" })
+                "bell_post", "flag_pole", "drain", "slate_post", "cage_ladder", "weighbridge", "buggy", "buggy_long", "car_cloth" })
             {
                 var one = new DressKit.Made(); DressKit.Stand(new DressKit.Model { Name = remade, Slots = m.Slots, V = m.V, I = m.I }, 0, 0, 0, 0, 1, 1, 1, 0, one);
                 Assert.That(one.Triangles, Is.InRange(100, remade is "car_wreck" or "car_cloth" ? 2600 : 1500), remade);
             }
+        }
+
+        /// <summary>A thing made in its file's place throws its own shadow, not the file's: a planter's square lay round a heap of stones, a rolled blanket's beside a snare (V193).</summary>
+        [Test]
+        public void WhatIsMadeInAFilesPlaceThrowsItsOwnShadow()
+        {
+            // (a file four metres wide, a metre high)
+            var v = new List<DressKit.Vert>(); for (var q = 0; q < 8; q++) v.Add(new DressKit.Vert { X = (q & 1) == 0 ? -2 : 2, Y = (q & 2) == 0 ? 0 : 1, Z = (q & 4) == 0 ? -2 : 2 });
+            float Reach(string name)
+            {
+                var sun = new SunMesh(0.12f); DressKit.Cast(new DressKit.Model { Name = name, Slots = new[] { "planks" }, V = v.ToArray(), I = DressKit.BoxFaces }, sun);
+                return sun.Whole().SelectMany(p => p.V.Where((_, k) => k % 3 != 1)).Select(Math.Abs).DefaultIfEmpty(0).Max();
+            }
+            Assert.That(Reach("crate"), Is.EqualTo(2f).Within(0.1f), "a thing drawn as its file is throws its file's");
+            foreach (var (name, most) in new[] { ("cairn_small", 0.8f), ("snare", 0.6f), ("lens_lamp", 0.7f), ("slate_post", 0.6f) }) Assert.That(Reach(name), Is.LessThan(most), name);
+            Assert.That(Reach("cairn_small"), Is.GreaterThan(0.3f), "the stones throw one");
         }
     }
 }
