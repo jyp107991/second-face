@@ -274,8 +274,8 @@ namespace SecondFace.Core.Combat
                 if (dmg > 0) { _harm = true; Hurt(u, null, dmg); }
                 if (!u.Alive) { u.C.InTurn = false; Killed(u, UnitById(from)); if (CheckEnd()) return null; continue; }
                 u.C.Ap = TurnAp(u);
-                if (u.Surprised) { u.Surprised = false; Say($"{u.C.Name} is caught off guard."); u.C.InTurn = false; Status.TurnEnd(u.C); continue; }
-                if (u.C.Stunned) { u.C.Stunned = false; Say($"{u.C.Name} is stunned and loses the turn."); u.C.InTurn = false; Status.TurnEnd(u.C); continue; }
+                if (u.Surprised) { u.Surprised = false; Say($"{u.C.Name} is surprised and skips a turn."); u.C.InTurn = false; Status.TurnEnd(u.C); continue; }
+                if (u.C.Stunned) { u.C.Stunned = false; Say($"{u.C.Name} is stunned and skips a turn."); u.C.InTurn = false; Status.TurnEnd(u.C); continue; }
                 Current = u;
                 _lastHitTarget = null;
                 ClearTurnCaches();
@@ -292,7 +292,7 @@ namespace SecondFace.Core.Combat
             foreach (var u in caught) if (u != null && u.InFight && Units.Contains(u)) { u.Surprised = true; any = true; }
             if (!any) return;
             Order = Order.Where(u => !u.Hostile).Concat(Order.Where(u => u.Hostile)).ToList();
-            Say("Caught unawares!");
+            Say("Surprised!");
         }
 
         /// <summary>The player has the Leader perk and stands: companions get +1 AP.</summary>
@@ -322,7 +322,7 @@ namespace SecondFace.Core.Combat
             foreach (var s in Units.Where(s => s.Surrendered && !s.Prisoner && !s.Escaped && s.Alive).ToList())
             {
                 var guarded = Units.Any(o => o.InFight && o.Hostile != s.Hostile && Tactics.Dist(o.PX, o.PZ, s.PX, s.PZ) <= 8 && SeesPoint(o, s.PX, s.PZ));
-                if (!guarded && Rng.Chance(0.25)) { s.Escaped = true; Say($"{s.C.Name} slips away."); }
+                if (!guarded && Rng.Chance(0.25)) { s.Escaped = true; Say($"{s.C.Name} escapes."); }
             }
             RoundsWithoutHarm = _harm ? 0 : RoundsWithoutHarm + 1;
             _harm = false;
@@ -333,7 +333,7 @@ namespace SecondFace.Core.Combat
             var c = Surfaces.Peek(u.PX, u.PZ);
             if (c == null) return;
             if (c.Ground == "water") Status.Doused(u.C);
-            if (c.Fire > 0) { Status.Add(u.C, Status.Burning, 3, 0, c.From); Say($"{u.C.Name} stands in the fire."); }
+            if (c.Fire > 0) { Status.Add(u.C, Status.Burning, 3, 0, c.From); Say($"{u.C.Name} is burning."); }
             if (c.Cloud == "chem") Status.Add(u.C, Status.Choking, 1, 0, c.From);
             if (c.Shock > 0) Shock(u, UnitById(c.From));
         }
@@ -498,7 +498,7 @@ namespace SecondFace.Core.Combat
                 if (exits == null || exits.Count == 0 || exits.Any(e => Tactics.Dist(e.X, e.Z, u.PX, u.PZ) <= 2.0))
                 {
                     u.Fled = true; o.Escaped = true;
-                    if (exits != null && exits.Count > 0) Say($"{u.C.Name} gets away.");
+                    if (exits != null && exits.Count > 0) Say($"{u.C.Name} escapes.");
                     foreach (var f in EnemiesOf(u)) CombatRules.MoraleEvent(f.C, "enemy_fled");
                 }
             }
@@ -679,7 +679,7 @@ namespace SecondFace.Core.Combat
                 var c = Surfaces.Peek(cx, cz);
                 if (c == null) continue;
                 if (c.Ground == "water" && Status.Remove(u.C, Status.Burning)) o.Entered.Add("water");
-                if (c.Fire > 0 && !burned) { burned = true; Status.Add(u.C, Status.Burning, 3, 0, c.From); o.Entered.Add("fire"); Say($"{u.C.Name} runs through the fire."); }
+                if (c.Fire > 0 && !burned) { burned = true; Status.Add(u.C, Status.Burning, 3, 0, c.From); o.Entered.Add("fire"); Say($"{u.C.Name} catches fire."); }
                 if (c.Cloud == "chem" && !choked) { choked = true; Status.Add(u.C, Status.Choking, 1, 0, c.From); o.Entered.Add("chem"); }
                 if (c.Shock > 0 && !o.Entered.Contains("shock"))
                 {
@@ -721,7 +721,7 @@ namespace SecondFace.Core.Combat
             var facing = Face(w, target.PX, target.PZ, aims: true);
             var res = CombatRules.ResolveAttack(Rng, w.C, target.C, opts);
             var hit = new BattleHit { Attacker = w, Defender = target, Facing = facing, Result = res, Weapon = CombatRules.WeaponOf(w.C).def, Kind = wt.Mode == Watch.Suppress ? "suppression" : "reaction" };
-            Say($"{w.C.Name} fires on {target.C.Name} ({wt.Mode}).");
+            Say($"{w.C.Name} takes a reaction shot at {target.C.Name}.");
             foreach (var m in res.Messages) Say(m);
             wt.Fired = true;
             if (--wt.Shots <= 0) w.Watch = null;
@@ -875,7 +875,7 @@ namespace SecondFace.Core.Combat
                 {
                     var rr = CombatRules.ResolveAttack(Rng, def.C, att.C, OptsFor(def, att));
                     var riposte = new BattleHit { Attacker = def, Defender = att, Result = rr, Weapon = dw, Kind = "riposte", Facing = Face(def, att.PX, att.PZ, aims: true) };
-                    Say($"{def.C.Name} answers the blow.");
+                    Say($"{def.C.Name} counterattacks.");
                     foreach (var m in rr.Messages) Say(m);
                     AfterHit(riposte); OrderRounds(riposte, false, 1); History.Add(riposte); hit.Followups.Add(riposte);
                 }
@@ -887,7 +887,7 @@ namespace SecondFace.Core.Combat
                 {
                     var cr = CombatRules.ResolveAttack(Rng, att.C, next.C, OptsFor(att, next));
                     var cleave = new BattleHit { Attacker = att, Defender = next, Result = cr, Weapon = w, Kind = "cleave", Facing = Face(att, next.PX, next.PZ, aims: true) };
-                    Say($"{att.C.Name} carries the blow on to {next.C.Name}.");
+                    Say($"{att.C.Name} cleaves into {next.C.Name}.");
                     foreach (var m in cr.Messages) Say(m);
                     AfterHit(cleave); OrderRounds(cleave, false, 1); History.Add(cleave); hit.Followups.Add(cleave);
                 }
@@ -906,7 +906,7 @@ namespace SecondFace.Core.Combat
             res.Hits.Add(new HitResult { Hit = true, Damage = dmg, Part = "torso" });
             blocker.C.Sheet.Hp = Math.Max(0, blocker.C.Sheet.Hp - dmg);
             if (blocker.C.Sheet.Hp == 0) { res.Killed = true; res.Hits[0].Killed = true; }
-            res.Messages.Add($"The shot strikes {blocker.C.Name} ({dmg}).");
+            res.Messages.Add($"The shot hits {blocker.C.Name} for {dmg}.");
             Say(res.Messages[0]);
             var hit = new BattleHit { Attacker = att, Defender = blocker, Result = res, Weapon = w, Kind = "stray" };
             AfterHit(hit);
@@ -953,7 +953,7 @@ namespace SecondFace.Core.Combat
         {
             if (!_dead.Add(dead)) return;
             dead.Watch = null;
-            if (Pit) { Say($"{dead.C.Name} goes down."); return; }
+            if (Pit) { Say($"{dead.C.Name} is knocked out."); return; }
             if (killer != null && (killer.C.IsPlayer || !killer.Hostile) && dead.Hostile) XpEarned += CombatRules.KillXp(dead.C);
             if (killer != null && killer != dead) CombatRules.MoraleEvent(killer.C, "scored_kill");
             foreach (var u in Units)
@@ -1015,7 +1015,7 @@ namespace SecondFace.Core.Combat
             if (!r.Ok) return false;
             u.C.Ap -= ap;
             if (heals) Status.Bound(target.C);
-            Say(target == u ? $"{u.C.Name}: {r.Message}" : $"{u.C.Name} patches up {target.C.Name}: {r.Message}");
+            Say(target == u ? $"{u.C.Name}: {r.Message}" : $"{u.C.Name} heals {target.C.Name}: {r.Message}");
             return true;
         }
 
