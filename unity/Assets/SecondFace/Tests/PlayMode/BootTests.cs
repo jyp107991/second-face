@@ -76,6 +76,7 @@ namespace SecondFace.Tests
             foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None)) Object.Destroy(l.gameObject);
             foreach (var name in new[] { "Props", "Places" }) { var go = GameObject.Find(name); if (go != null) Object.Destroy(go); }
             Bootstrap.MakeSession = null;
+            Townsperson.FightArea = null; Townsperson.FightEnter = null;   // (a fight that went with its scene still held the townspeople to its ground)
             Time.timeScale = 1f;
             WorldView.SetUnderground(false);
             PlaceNav.Disabled = false;

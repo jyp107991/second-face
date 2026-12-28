@@ -586,7 +586,7 @@ export const md_ring: MapDef = {
   rails: [
     {
       y: 2,
-      from: 58,
+      from: 57,
       to: 69
     }
   ],

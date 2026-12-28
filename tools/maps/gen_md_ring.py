@@ -118,7 +118,7 @@ md_ring = {
         'M': {'wall': 'metal', 'floor': 'metal', 'wallHeight': 2.8},
     },
     'props': props,
-    'rails': [{'y': 2, 'from': 58, 'to': 69}],
+    'rails': [{'y': 2, 'from': 57, 'to': 69}],
     'lights': [
         {'x': 56, 'y': 7, 'height': 3.4, 'color': 'hex:0xe8f0ff', 'intensity': 2.2, 'range': 10}, {'x': 66, 'y': 3, 'height': 1.6, 'color': 'hex:0xff5050', 'intensity': 1.4, 'range': 4},
         {'x': 59, 'y': 15, 'height': 3.2, 'color': 'hex:0xffb060', 'intensity': 2.0, 'range': 9, 'flicker': 0.3}, {'x': 60, 'y': 30, 'height': 0.8, 'color': 'hex:0xff9a40', 'intensity': 1.6, 'range': 5, 'flicker': 0.35},
