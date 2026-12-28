@@ -4,3 +4,11 @@ For cap_MA17k in the first 25 frames of the ready after a throw with the club, a
 fighter's hands leave them and as drawn, and every arm point within 12 mm of the body or in it at the same three moments.
 It answers for cap_MA17k what moved between the solve and the picture, or that the point was not read; and for the two men it lets a way for the gun that stands off the vest be tried offline on their own bodies before any is registered.
 LastRecordPose -> last_pose_bones.csv, last_pose_points.csv, last_pose_said.csv
+
+READ (run 52309939951, passed):
+Medical_Male_02 and Male_Adult_07: the clearance finds no clear elbow plane from frame 18 to 54 and from 12 to 59 of the lowering; the drawn contact follows 15 and 30 frames later (frames 33 to 52 and 42 to 50 over 0.3 cm, 1.41 and 0.68 cm
+at the deepest, the wrist's wraps in the vest and in the cape at 1.27 to 1.35 m). Lower pick 7's O acts on just that. Its rules stand in lower7.txt.
+cap_MA17k: nothing moves between the solve and the picture: the point is as deep after the clearance, after the hands and as drawn (0.84 cm in frame 6, to a hundredth). It is the inside of the left elbow at 1.15 m, and it lies in the chest's side for
+seven frames (6 to 12, 1.37 cm at the deepest); the clearance reads the arm as clear or within a degree and a quarter of it (0.16 to 0.54 cm short of the air of 9 mm it asks), and the gate counts one of the seven, since in the others the point is
+not behind all three of its nearest vertices' planes or not inside the closed surface (which of the two was not recorded). So the clearance's own reading of that arm is some 1.5 cm kinder than the skin there. No form is tried on it for one person; the
+cell stays on the list with this as its cause.
