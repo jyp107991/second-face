@@ -19,3 +19,13 @@ THE RULES, read once when all eight parts have ended, H against A, all 79, every
 All five: into batch 10 (neither file it changes is in the skin's stamp: no clothes build is needed). One fails: out, and not registered again as it is.
 
 Runs: HeldSkinTests, ClearanceJobTests, PeopleCostTests.CostByTurns, HumanMotionGateTests.TurnTwo1 to 8 (each a ten of the verdict's own, A then H, the fights alone). Reader: docs/qa/picks/read_turn2.py <folders>, written before them.
+
+READ 2026-12-28 19:32Z, all eight parts, 79 people, the same 38,269 cells in both arms. H IS OUT IN THIS FORM, BY RULES 3 AND 4.
+ 1. HeldSkinTests holds (79 of 79, at most 0.000 mm, run 52357931263). ClearanceJobTests failed on this tree (241 pair-frames, 34 on end, run 52358227463); wip/batch9e, which has edge pick 2's points and not H, fails with the same two numbers (run 52362716643). So those points do it, and what H alone does to that test is not known.
+ 2. holds: C1 fails in 1 cell where 6 did; five close and none opens. Of the three cells the two that failed in A close (cap_MA17k after a throw 0.84 to 0, Construction_Male_03 in the crouch 0.56 to 0); Construction_Male_06 did not fail in A (0.24) and reads 0.
+ 3. FAILS: four cells of A1 (the elbow's height with a long gun) open where two may: Medical_Male_02 in the aim, the shot and the burst (medians 69.4, 78.1 and 78.9 degrees to 89.9, 91.5 and 92.5), Construction_Male_07 in the burst (98th in 100 84.8 to 86.6). No WG1 or WG2 opens; 7 cells fail in all where 8 did.
+ 4. FAILS by its last line: steps over 15 degrees 9,215 where 9,390 were and over 20 3,620 where 3,830 were (that part holds), but eight and more people's largest step is over 6 degrees above their own in A.
+    It goes both ways: of the pairs of person, state and bone the largest step is over 15 degrees greater in H in 73 and greater in A in 108, most of both on the way up from a fall or between states. So the line reads mostly how a body fell. It stays as written all the same; rule 3 decides without it.
+ 5. not read: its run was taken out of the queue unsent, since nothing hangs on it any more.
+Medical_Male_02 wears wraps, and both arms had edge pick 2's points, which go into nothing. Whether his elbow would rise without them is not known. H is not registered again as it is.
+What it does show: reading a held arm where it is drawn closes the after-throw contacts and the crouch's. The cause was right.
