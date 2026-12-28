@@ -7,3 +7,11 @@ What is read, all 79, as the player is seated on a chair (Walker.Sit: women the 
  C1 (0.5 cm), F1, and a standing person's head (H1 to H3) and shoulders (S1) by a gesture's limits. No measure of real people sitting has been taken for these: the head's and shoulders' numbers are told, C1 and F1 are the owner's rule.
  And for each body where the hips, the underside, the knees and the feet are over the floor, against the height of the chair's seat.
 What follows from it: if C1 and F1 fail in more than a few cells, what must be mended before the townsfolk sit; which gestures can be played seated and which cannot; for whom the chair is too high or too low.
+
+READ 15:25Z 2026-12-28 (runs 52318917688 and 52319216925, both passed; all 79 people, 944 cells of each of C1, H1, H2, H3 and S1, 704 of F1).
+Arms: still and looking round to either side nobody's arm touches (0 of 474 cells). Talking with the hands 0 of 79 (0.14 cm at most), drinking 0 of 79; the women's stretch and two yawns 0 of 25 each (the men have none of the three);
+ arguing 1 of 79; the other talk 15 of 79 (0.75 cm at most), waving 24 of 79 (2.31 cm) and the head tilted too far with it on 16. So seated: talk and drink (Sitters.Hands).
+Head and shoulders: nothing else past a standing person's limits.
+Feet and seat: F1 fails for everybody in every look. The pelvis bone stands at 41.8 or 46.2 cm (men, two heights of skeleton) and 50.2 or 55.7 (women) on every seat alike; the resting soles stand from 9 cm under the floor to 2 over it; the
+ underside is some 11 cm under the pelvis, so a man's is at 30 to 36 cm where the maps' chair is 48 cm high and the dressing's stool 44.
+What follows: the seated are fitted to the seat (Game/Play/SeatFit.cs on wip/next4, V199). The thighs lie otherwise then, so C1 is to be read again with the fit on, as the gate's own state "sit", after batch 9.
