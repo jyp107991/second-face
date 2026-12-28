@@ -28,6 +28,10 @@ SLEEVES_B = [('the flag and the tape on one sleeve', [(150, 528), (212, 550), (2
 PLAIN = {'the rank on one shoulder', 'the rank on the other'}
 BOARDS = [('the rank on one shoulder', [(288, 486), (313, 484), (332, 467), (352, 480), (382, 510), (382, 548), (364, 582), (342, 584), (312, 612), (302, 580), (304, 546), (288, 536)], CANVAS),
           ('the rank on the other', [(738, 484), (711, 484), (692, 467), (672, 480), (642, 510), (642, 548), (660, 582), (682, 584), (712, 612), (722, 580), (720, 546), (738, 536)], CANVAS)]
+# a printed number of which the bake left the outline alone: only that is filled, stroke by stroke, or half the chest would lose its folds
+NUMBER = ('l', 9, [[(429, 621), (430, 609), (443, 593), (450, 592), (480, 592), (487, 598), (498, 612), (499, 620), (499, 640), (489, 648), (489, 651), (495, 653), (499, 660), (499, 688), (497, 694), (486, 711), (482, 718), (450, 718), (441, 716), (429, 702), (429, 678), (444, 678), (446, 690), (455, 701), (474, 701), (481, 693), (481, 662), (477, 656), (467, 656), (467, 641), (476, 640), (481, 635), (481, 616), (474, 610), (455, 610), (449, 612), (444, 622), (429, 622)],
+                   [(526, 610), (537, 592), (576, 592), (590, 606), (590, 645), (594, 661), (593, 698), (578, 717), (537, 717), (521, 698), (521, 661), (530, 652), (525, 640), (525, 612)],
+                   [(544, 609), (568, 609), (572, 615), (572, 636), (566, 642), (545, 641), (540, 634), (540, 616), (544, 609)], [(546, 655), (570, 655), (574, 661), (574, 690), (568, 700), (546, 700), (538, 690), (538, 662), (546, 655)]])
 SPOTS = {
     'cap_Pilot_Male_03n': BOARDS, 'cap_Police_Male_05n': BOARDS,
     'Medical_Male_02': MEDIC, 'Medical_Female_03': MEDIC,
@@ -44,6 +48,8 @@ SPOTS = {
     'rel_MA19k': [('the badge at the belt', ('o', 202, 34, 15, 20), LEATHER)],
     'cap_DM01s': SLEEVES_A + [('the rank on the chest', box(492, 596, 526, 636), CANVAS)], 'cap_Military_Male_05n': SLEEVES_A + [('the rank on the chest', box(492, 596, 526, 636), CANVAS)],
     'cap_Military_Male_02n': SLEEVES_B, 'rel_MA15s': SLEEVES_B,
+    'Male_Child_02': [('the number on the chest', NUMBER, CANVAS)], 'Male_Child_01': [('the round print under the collar', ('o', 509, 595, 33, 28), CANVAS)],
+    'Female_Child_01': [('the label on the pocket', box(882, 658, 899, 676), CANVAS)],
     'cap_Military_Male_03n': [('the flag and the tape on one sleeve', [(142, 502), (222, 540), (186, 612), (112, 594)], CANVAS), ('the badge on the other', [(808, 556), (868, 530), (892, 594), (838, 612)], CANVAS)],
 }
 
@@ -52,6 +58,10 @@ def shape(spot, w, soft):
     """The spot as a mask with a soft edge, w texels wide."""
     im = Image.new('L', (w * 2, w * 2)); d = ImageDraw.Draw(im); k = w * 2 / 1024
     if spot[0] == 'o': _, x, y, a, b = spot; d.ellipse([(x - a) * k, (y - b) * k, (x + a) * k, (y + b) * k], fill=255)
+    elif spot[0] == 'l':
+        for line in spot[2]:
+            d.line([(x * k, y * k) for x, y in line], fill=255, width=int(spot[1] * k), joint='curve')
+            for x, y in line: q = spot[1] / 2; d.ellipse([(x - q) * k, (y - q) * k, (x + q) * k, (y + q) * k], fill=255)
     else: d.polygon([(x * k, y * k) for x, y in spot], fill=255)
     return nd.gaussian_filter(np.asarray(im.resize((w, w), Image.BOX), float) / 255, soft)
 
@@ -59,6 +69,15 @@ def shape(spot, w, soft):
 def smooth(a, ok, s):
     """a smoothed over the texels that count, and carried into those that do not."""
     n = nd.gaussian_filter(ok.astype(float), s); return np.stack([nd.gaussian_filter(a[..., c] * ok, s) for c in range(a.shape[-1])], -1) / np.maximum(n, 1e-6)[..., None], n
+
+
+def strokes(a, hard, cloth):
+    """Thin strokes: the slow shading from both their sides, each texel's weave from the nearest whole cloth on its other side, as far
+    past the edge as the texel lies within it, so that nothing is repeated where it shows."""
+    ok = cloth & ~hard; v, _ = smooth(a, ok, 5); base = np.where(ok[..., None], a, v); fine = a - smooth(a, ok, 3)[0]
+    _, (y, x) = nd.distance_transform_edt(~ok, return_indices=True); h, w = hard.shape; yy, xx = np.nonzero(hard)
+    y1, x1 = 2 * y[yy, xx] - yy, 2 * x[yy, xx] - xx; good = (y1 >= 0) & (x1 >= 0) & (y1 < h) & (x1 < w); y1, x1 = np.clip(y1, 0, h - 1), np.clip(x1, 0, w - 1); good &= ok[y1, x1]
+    out = base.copy(); out[yy[good], xx[good]] += fine[y1[good], x1[good]]; return np.where(hard[..., None], out, a), True
 
 
 def fill(a, hard, cloth, spots, plain=False):
@@ -96,6 +115,7 @@ def piece(a, hard, cloth, plain=False):
 def masks(src):
     """The holes the badges left in the dye masks, closed with the dye of the garment they lie in (the alpha, V109's mark, as it is)."""
     for who, spots in SPOTS.items():
+        if not os.path.isdir(os.path.join(src, who)): continue
         f = glob.glob(os.path.join(src, who, '*_body_dye.png'))[0]; im = Image.open(f); a = np.asarray(im).copy(); w = a.shape[0]; n = 0
         for _, spot, hole in spots:
             if hole == LEATHER: continue
@@ -112,6 +132,7 @@ def main():
     only = sys.argv[3].split(",") if len(sys.argv) > 3 else None
     for who, spots in SPOTS.items():
         if only and who not in only: continue
+        if not os.path.isdir(os.path.join(src, who)): continue                                    # (the children come with their own branch)
         f = glob.glob(os.path.join(src, who, '*_body_color.jpg'))[0]; fn = f.replace('_color.jpg', '_normal.jpg')
         a = np.asarray(Image.open(f).convert('RGB'), float) / 255; b = np.asarray(Image.open(fn).convert('RGB'), float) / 255; m = Image.open(f.replace('_color.jpg', '_dye.png'))
         def dyed(w): return np.stack([np.asarray(m.getchannel(c).resize((w, w), Image.BILINEAR), float) / 255 for c in 'RGB'], -1)
@@ -120,7 +141,7 @@ def main():
             for img in ('colour', 'normal'):
                 t = a if img == 'colour' else b; w = t.shape[0]; d = dyed(w); s = shape(spot, w, 1.0 * w / 1024); hard = s > 0.02
                 grp = int(np.argmax(d[hard].sum(0))); cloth = d[..., grp] > 0.9                                  # the garment the spot lies on
-                v, found = fill(t, hard, cloth, nd.binary_dilation(every[w], iterations=3), what in PLAIN)
+                v, found = strokes(t, hard, cloth) if spot[0] == 'l' else fill(t, hard, cloth, nd.binary_dilation(every[w], iterations=3), what in PLAIN)
                 if img == 'colour':
                     v = np.repeat(v.mean(-1, keepdims=True), 3, -1); bare = 1 - np.clip(d.sum(-1, keepdims=True), 0, 1)     # neutral, as the bake writes dyed cloth
                     v = v * (1 - bare) + bare * np.array(hole) * (v / 0.46)
