@@ -509,6 +509,21 @@
         "Female_Adult_17_soles.bytes": "433eb76b47510a91"
       }
     },
+    "Female_Child_01": {
+      "builder": "bd385fb7c140e6fb",
+      "content": "a5102802e161a5cf",
+      "sources": {
+        "Female_Child_01.fbx": "92f608fc6f61661f",
+        "Female_Child_01.fbx.meta": "6b2cc40c1bfcd995",
+        "Female_Child_01_flank.bytes": "5676b3b3d800ef42",
+        "cf001_body_dye.png": "cd50a54c0d095ff0"
+      },
+      "products": {
+        "Female_Child_01_layers.bytes": "cd9542c393a9290d",
+        "Female_Child_01_skin.bytes": "371efc4e946d4709",
+        "Female_Child_01_soles.bytes": "4cf627a9c0684af7"
+      }
+    },
     "Gardener_Male_01": {
       "builder": "bd385fb7c140e6fb",
       "content": "5b9e9bedd3e043a6",
@@ -763,6 +778,36 @@
         "Male_Adult_20_layers.bytes": "0e00566f3d31d9ac",
         "Male_Adult_20_skin.bytes": "1567c4768d85b320",
         "Male_Adult_20_soles.bytes": "12cea43c47256b05"
+      }
+    },
+    "Male_Child_01": {
+      "builder": "bd385fb7c140e6fb",
+      "content": "a621d7b513e28233",
+      "sources": {
+        "Male_Child_01.fbx": "1b313a68cf4320d5",
+        "Male_Child_01.fbx.meta": "4c9a3049137470c0",
+        "Male_Child_01_flank.bytes": "bf3e7b767bd189a9",
+        "cm001_body_dye.png": "8dff2c57b4881085"
+      },
+      "products": {
+        "Male_Child_01_layers.bytes": "79d33d2c526c6c15",
+        "Male_Child_01_skin.bytes": "9e261e7b05222494",
+        "Male_Child_01_soles.bytes": "300e10c0658180a5"
+      }
+    },
+    "Male_Child_02": {
+      "builder": "bd385fb7c140e6fb",
+      "content": "376e066d5b1b50a7",
+      "sources": {
+        "Male_Child_02.fbx": "554da84040b523ad",
+        "Male_Child_02.fbx.meta": "1c2c7521cd2567e1",
+        "Male_Child_02_flank.bytes": "52d7c15bd297c973",
+        "cm012_body_dye.png": "6478333f1860cb47"
+      },
+      "products": {
+        "Male_Child_02_layers.bytes": "b24119c1513cd6b6",
+        "Male_Child_02_skin.bytes": "c89d8737b10aa4b3",
+        "Male_Child_02_soles.bytes": "1c60f0f504112a66"
       }
     },
     "Medical_Female_01": {
