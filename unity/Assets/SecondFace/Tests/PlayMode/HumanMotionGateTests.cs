@@ -609,6 +609,65 @@ namespace SecondFace.Tests
         // results stand as a verdict)
         private static bool _deterministic;
 
+        // ---------------------------------------------------------------- TEMP feet pick 27 (docs/qa/picks/feet27.txt; never to land)
+        // the fight's states alone, a ten a part in the verdict's own tens and order: A as it is; S, a standing foot turns about the point it stands on; SH, with that the hips stay down over a straight leg
+        private static bool FightAlone; private static List<AnimatedUnitView> _fightViews;
+        [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        private sealed class HipsNow { public Transform Hips; public float Was; public int Frame = -9; public string State = ""; }
+        private sealed class HipsRow { public int N, Down; public float Step, Give; public readonly List<float> Gives = new(); }
+        private static IEnumerator FeetTwentySeven(HumanMotionGateTests on, int k)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip(k * 10).Take(10).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir); var all = 0;
+            foreach (var arm in new[] { "A", "S", "SH" })
+            {
+                var measured = new int[1]; var failed = new List<string>(); Fighter.PickStand = arm != "A"; Fighter.PickHips = arm == "SH"; FightAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                var bodies = new Dictionary<AnimatedUnitView, HipsNow>(); var rows = new SortedDictionary<string, HipsRow>(System.StringComparer.Ordinal);
+                every.Do = () =>
+                {
+                    if (_fightViews == null) return;
+                    foreach (var v in _fightViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null) continue;
+                        if (!bodies.TryGetValue(v, out var b)) bodies[v] = b = new HipsNow { Hips = v.Body.GetComponentInChildren<Animator>().GetBoneTransform(HumanBodyBones.Hips) };
+                        var y = b.Hips.position.y - v.Body.position.y; var now = v.Fighter.Current ?? "-"; var on1 = b.Frame == Time.frameCount - 1;
+                        var key = v.Body.name + "," + now;
+                        if (!rows.TryGetValue(key, out var r)) rows[key] = r = new HipsRow();
+                        r.N++; r.Gives.Add(v.Fighter.GiveNow * 100f); if (v.Fighter.GiveNow > 0.01f) r.Down++; r.Give = Mathf.Max(r.Give, v.Fighter.GiveNow * 100f);
+                        // (cm a sixtieth of a second)
+                        if (on1 && Time.deltaTime > 1e-5f) r.Step = Mathf.Max(r.Step, Mathf.Abs(y - b.Was) * 100f / (Time.deltaTime * 60f));
+                        b.Was = y; b.Frame = Time.frameCount;
+                    }
+                };
+                var inner = Fixed(on.Gate(ids, $"motion_gate_feet27_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { Fighter.PickStand = Fighter.PickHips = false; FightAlone = false; _fightViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                all += measured[0];
+                var lines = new List<string> { "person,state,frames,step_cm,give_max_cm,give_p98_cm,down_frames" };
+                foreach (var kv in rows) { var g = kv.Value.Gives; g.Sort(); lines.Add($"{kv.Key},{kv.Value.N},{F(kv.Value.Step)},{F(kv.Value.Give)},{F(g[(int)(0.98f * (g.Count - 1))])},{kv.Value.Down}"); }
+                File.WriteAllLines(Path.Combine(dir, $"feet27_{k}_{arm}_hips.csv"), lines);
+                Debug.Log($"TEMP feet pick 27: ten {k} {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                Assert.That(lines.Count, Is.GreaterThan(ids.Length * 5), "TEMP feet pick 27: the hips were written down");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP feet pick 27: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentySeven1() => FeetTwentySeven(this, 0);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentySeven2() => FeetTwentySeven(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentySeven3() => FeetTwentySeven(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentySeven4() => FeetTwentySeven(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentySeven5() => FeetTwentySeven(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentySeven6() => FeetTwentySeven(this, 5);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentySeven7() => FeetTwentySeven(this, 6);
+        [UnityTest, Timeout(18000000)] public IEnumerator FeetTwentySeven8() => FeetTwentySeven(this, 7);
+
         private static IEnumerator Fixed(IEnumerator inner)
         {
             var keep = Time.captureDeltaTime;
@@ -918,6 +977,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (FightAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP feet pick 27
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1174,6 +1234,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP feet pick 27
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1447,6 +1508,7 @@ namespace SecondFace.Tests
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                if (FightAlone) _fightViews = views;   // TEMP feet pick 27
                 yield return Wait(1.2f);
                 yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", 3f, null);
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);
@@ -1533,6 +1595,7 @@ namespace SecondFace.Tests
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                if (FightAlone) _fightViews = views;   // TEMP feet pick 27
                 yield return Wait(1.2f);
                 if (arms != "rifle")
                 {

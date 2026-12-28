@@ -1897,7 +1897,7 @@ namespace SecondFace.Game.Fighting
             _fold = (_fl.HaveWas || _fr.HaveWas) && !_drawnAgain ? Mathf.Lerp(_fold, fold, 1f - Mathf.Exp(-25f * dt)) : fold;   // (eased as the sink)
             if (_fold > 1e-5f) _hips.position += Vector3.up * (_fold * w);
             // (H, docs/qa/picks/feet27.txt) the hips give the other way where a standing foot's leg is at its whole length and its heel can come up no further
-            var lack = Mathf.Max(Lack(_fl, _upL, _loL, _footL, _heelL, _ballL, wantL, rotL), Lack(_fr, _upR, _loR, _footR, _heelR, _ballR, wantR, rotR));
+            var lack = !PickHips ? 0f : Mathf.Max(Lack(_fl, _upL, _loL, _footL, _heelL, _ballL, wantL, rotL), Lack(_fr, _upR, _loR, _footR, _heelR, _ballR, wantR, rotR));
             _give = (_fl.HaveWas || _fr.HaveWas) && !_drawnAgain ? Mathf.MoveTowards(_give, lack, (lack > _give ? GiveDown : GiveBack) * dt) : lack;
             if (_give > 1e-5f) _hips.position += Vector3.down * (_give * w);
             // (item 1) a held foot is solved whole while the stance comes in or holds, whatever the layer's fade (the standing foot plant let it
@@ -2351,7 +2351,7 @@ namespace SecondFace.Game.Fighting
             if (!f.Stepping && !f.Carry)
             {
                 f.Locked = false;
-                var sole = toes != null && onToes != null && onToes.Length > 0;
+                var sole = PickStand && toes != null && onToes != null && onToes.Length > 0;
                 if (sole && f.HaveSole)
                 {
                     var on = Lowest(want, rot, toe, foot, toes, onToes);
@@ -2667,6 +2667,8 @@ namespace SecondFace.Game.Fighting
         /// <summary>(H, docs/qa/picks/feet27.txt) How far the hips come down at most for a standing foot to keep its place (m: the 16 men recorded going down into cover need up to 4.5 cm), how
         /// fast (m/s: a man's stance going down into cover needs 0.6 at most) and how slowly they come back once the foot has gone (the step's own time).</summary>
         private const float HipsGive = 0.05f, GiveDown = 0.6f, GiveBack = 0.15f;
+        /// <summary>TEMP feet pick 27 (never to land): the two forms, off unless the trial turns them on, and how far the hips are down now (m).</summary>
+        public static bool PickStand, PickHips; public float GiveNow => _give;
         /// <summary>(H) How far the hips must come down for a standing foot's leg to reach its place with the heel as high as it goes (<see cref="Roll"/>; m; 0 for a foot in the air or one in reach). A crossfade
         /// took the hips of a man in his guard 2.3 cm up and forward over six frames, the leg already straight, before the foot's own step began: the leg ended short of its place and the whole foot was drawn up
         /// and along at up to 66 cm/s. People do not rise over a straight leg; the hips stay down.</summary>
