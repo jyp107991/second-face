@@ -12,6 +12,7 @@ Begun 2026-12-28 over the joined tree of batches 7 and 8 (`docs/qa/batch7_rules.
 | the women's two-handed blow (club16, U6) | it stops where it lands, as the men's does since batch 7: back to the guard from 0.63 of the take; it lands on its twentieth picture (0.667 s); the club is 6 cm higher in a woman's crouch | the 25 women | 11 of 11 |
 | the club's elbows (club16, U6 and W45) | the plane of an elbow is looked for 45 degrees to either side and not 30 | all 79 | 2 of the men's 4 |
 | what hides what (strips3, necks2) | what is worn over hides what is worn under, by the order in which people put clothes on and not by which cloth is the thicker (`RbLayerSet.Over`); webbing and belts are cut along their own lines; a scarf's top edge is one ring | all 79, the clothes built anew | no measure reads it: straps, belts and scarves with holes (V187, V98's neck) |
+| where a wrist wrap ends (edge3, R) | the wraps are cut where their cut corners lie nearest to a point the arm feels by, 10 to 19 cm above the wrist, and their last 2 cm lie flat; a belt that is whole had opened 13 everyday contacts on one man, whose wraps ended between two such points | all 79 in wraps at ease, the 16 who wear them in the gate through the fight, the clothes built anew | 13 of 13 of the contacts the strips had opened |
 | six dye masks (V195) | cloth that was dyed as skin, and skin that was dyed as cloth, on six bodies' cuffs and knees (`tools/unity/people/rb_marks.py`) | their pictures | no measure reads it |
 
 **The thirty cells of the joined tree's verdict, looked up one by one in the parts' trials** (the form that goes in against the same people without it):
@@ -20,14 +21,16 @@ Begun 2026-12-28 over the joined tree of batches 7 and 8 (`docs/qa/batch7_rules.
 |---|---|---|
 | C1 the two-handed club's blow, the women | 9 | 0 |
 | C1 into cover with the club and up again | 9 | 1 (Construction_Male_03) |
-| C1 after a throw with the club | 2 | 0 or 1 (cap_MA17k: one frame of 271; it read nothing in the trial, with and without the form) |
+| C1 after a throw with the club | 2 | 3 (cap_MA17k, and Business_Male_05 and rel_MA21pk, 0.8 cm each: feet pick 28's fights, on this batch's clothes but for where the wraps end, show them; turn pick 3 is on trial for the batch after) |
 | C1 one woman's step back, and her ready | 4 | 0 |
-| C1 the long gun's way down | 2 | 2 (a record of their poses runs: `docs/qa/picks/lastrec2.txt`) |
-| C1 at ease, an arm in the side of a shoulder cape | 2 | 2 (cape pick 9 asks whom a cape fits) |
-| F4 two men's feet into cover from the fists | 2 | 2 (a record of them runs: `docs/qa/picks/lastrec3.txt`) |
-| all | 30 | 7 or 8 |
+| C1 the long gun's way down | 2 | 1 (Medical_Male_02; lower pick 8 closes it, in the batch after) |
+| C1 at ease, an arm in the side of a shoulder cape | 2 | 2 (cape picks 9 and 10 are out; pick 11, the arm told of the cape's true edge, is on trial for the batch after) |
+| F4 two men's feet into cover from the fists | 2 | 2 (feet pick 28 holds and closes both, in the batch after) |
+| all | 30 | 9, and Medical_Male_02's burst makes 10 |
 
-Two more may be there. Construction_Male_06 in cover with the club read 0.69 cm in the club's trial, with and without the form, and is not among the thirty. rel_MA15s aiming a burst opened in the strips' trial (0.48 to 0.54 cm; most likely his forearm on webbing that is whole now, not shown).
+Two more may be there. Construction_Male_06 in cover with the club read 0.69 cm in the club's trial, with and without the form, and is not among the thirty. rel_MA15s aiming a burst opened in the strips' trial (0.48 to 0.54 cm), and Medical_Male_02's burst reads 0.72 cm on these clothes, where batch 6's verdict had 0.62: the kick itself does it, mostly the shoulder's own turn on the chest (`docs/qa/picks/kickrec1.txt` on wip/pick-kick2); a kick taken by the whole body is on trial for the batch after.
+
+**What the strips' trial had missed.** It was measured on four of the eight tens, and the man of the belt was not among them: his 13 everyday contacts were found only when the parts that wear wraps were read together (2026-12-28). A whole-cast verdict of the tree without the mend was sent too early, stopped, and is not read.
 
 **What it lands by** (written before its own verdict is sent, and not changed after it):
 
