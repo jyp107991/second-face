@@ -819,21 +819,46 @@ namespace SecondFace.Tests
         // ---------------------------------------------------------------- TEMP blade pick 1 (docs/qa/picks/blade1.txt; never to land)
         // blows with a blade and with bare hands and the step back with a blade, bare hands and the club, everybody: K batch 7 as it stands; M an arm still in the body after its three turns is turned on
         private static void BladeOneArm(string arm) => ArmClearance.PickMore = arm == "M";
-        private static IEnumerator BladeOne(HumanMotionGateTests on, int part)
+        // TEMP blade record 1 (docs/qa/picks/blade_record1.txt, never to land): why the free arm's rule reads nothing where the gate has the striking arm in the body
+        private static readonly string[][] BladeRecPeople =
+        {
+            new[] { "Medical_Female_03", "Female_Adult_15", "cap_Military_Male_03n", "cap_Police_Male_05n", "cap_Pilot_Male_03n" },
+            new[] { "Medical_Male_02", "Police_Male_06", "Male_Adult_05", "cap_PM02m", "Sports_Female_02" },
+        };
+        private static IEnumerator BladeRec(HumanMotionGateTests on, int part)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
-            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
-            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((part - 1) * 20).Take(20).ToArray();
+            var ids = BladeRecPeople[part - 1];
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
-            const string pick = "blade1"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
-            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,c1_cm,was_l,is_l,turns_l,by_l,was_r,is_r,turns_r,by_r,el_lx,el_ly,el_lz,el_rx,el_ry,el_rz,up_lx,up_ly,up_lz,up_rx,up_ry,up_rz,hand_lx,hand_ly,hand_lz,hand_rx,hand_ry,hand_rz,tip_x,tip_y,tip_z" };
-            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "K", "M" })
+            const string pick = "bladerec1"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,c1_cm,ran_l,clip_l,after_l,end_l,ran_r,clip_r,after_r,end_r,drawn_l,drawn_r,most_l,share_l,part_l,most_r,share_r,part_r,el_lx,el_ly,el_lz,el_rx,el_ry,el_rz,up_lx,up_ly,up_lz,up_rx,up_ry,up_rz,hand_lx,hand_ly,hand_lz,hand_rx,hand_ry,hand_rz,tip_x,tip_y,tip_z" };
+            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "K" })
             {
                 var some = ids.Skip(ten).Take(10).ToArray();
                 var measured = new int[1]; var failed = new List<string>(); BladeOneArm(arm); FightAlone = BladeAlone = true;
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
                 var bones = new Dictionary<AnimatedUnitView, (Transform UpL, Transform LowL, Transform HandL, Transform UpR, Transform LowR, Transform HandR, Transform Chest, MotionProbe Probe, ArmClearance Clear)>(); var read = new Dictionary<string, int>();
+                // (how deep the arms lie as drawn: the points the rule counts, then the deepest of all of the arm's, how far down the upper arm it is, and its part)
+                string Drawn(BodySkin skin, Vector3 upL, Vector3 lowL, Vector3 upR, Vector3 lowR)
+                {
+                    if (skin == null || !skin.Ready) return "-1,-1,-1,-1,-1,-1,-1,-1";
+                    skin.Pose(); float cl = 0f, cr = 0f; var told = new string[2];
+                    for (var side = 0; side < 2; side++)
+                    {
+                        var first = side == 0 ? BodySkin.Part.UpperArmL : BodySkin.Part.UpperArmR; var sh = side == 0 ? upL : upR; var el = side == 0 ? lowL : lowR; var line = el - sh;
+                        int from = skin.Begin(first), to = skin.End(first + 2), fore = skin.Begin(first + 1), at = -1; float most = 0f, counted = 0f; skin.DepthRange(from, to);
+                        for (var i = from; i < to; i++)
+                        {
+                            if (!skin.Got(i, out var d, out _) || d <= 0f) continue;
+                            if (d > most) { most = d; at = i; }
+                            if (d > counted && (i >= fore || Vector3.Dot(skin.P[i] - sh, line) >= 0.65f * line.sqrMagnitude)) counted = d;
+                        }
+                        if (side == 0) cl = counted; else cr = counted;
+                        told[side] = at < 0 ? "0,-1,none" : F(most * 100f) + "," + F(Vector3.Dot(skin.P[at] - sh, line) / line.sqrMagnitude) + "," + skin.PartOf(at);
+                    }
+                    return F(cl * 100f) + "," + F(cr * 100f) + "," + told[0] + "," + told[1];
+                }
                 every.Do = () =>
                 {
                     if (_throwViews == null) return;
@@ -855,7 +880,7 @@ namespace SecondFace.Tests
                         // (arms in the upper chest's own frame, hands and the weapon's end in the body's)
                         var turn = Quaternion.Inverse(b.Chest.rotation); Vector3 In(Transform x) => turn * (x.position - b.Chest.position); Vector3 Of(Vector3 x) => v.Body.InverseTransformPoint(x); string P(Vector3 x) => F(x.x) + "," + F(x.y) + "," + F(x.z); var o = b.Clear.MoreNow;
                         var tip = v.Fighter.Weapon != null ? v.Fighter.Weapon.position + v.Fighter.Weapon.forward * 0.5f : b.HandR.position;
-                        lines.Add(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), state, v.Fighter.Current ?? "", c1, F(o[0]), F(o[1]), F(o[2]), F(o[3]), F(o[4]), F(o[5]), F(o[6]), F(o[7]),
+                        lines.Add(string.Join(",", arm, v.Body.name, Time.frameCount.ToString(inv), F(Time.time), state, v.Fighter.Current ?? "", c1, F(o[0]), F(o[1]), F(o[2]), F(o[3]), F(o[4]), F(o[5]), F(o[6]), F(o[7]), Drawn(b.Clear.Skin, b.UpL.position, b.LowL.position, b.UpR.position, b.LowR.position),
                             P(In(b.LowL)), P(In(b.LowR)), P(In(b.UpL)), P(In(b.UpR)), P(Of(b.HandL.position)), P(Of(b.HandR.position)), P(Of(tip))));
                     }
                 };
@@ -863,23 +888,15 @@ namespace SecondFace.Tests
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { BladeOneArm("K"); FightAlone = BladeAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
-                Debug.Log($"TEMP blade pick 1: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                Debug.Log($"TEMP blade record 1: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP blade pick 1: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+            Assert.That(all, Is.GreaterThan(0), "TEMP blade record 1: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(500));
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator BladeOne1() => BladeOne(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator BladeOne2() => BladeOne(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator BladeOne3() => BladeOne(this, 3);
-        [UnityTest, Timeout(18000000)] public IEnumerator BladeOne4() => BladeOne(this, 4);
-        [UnityTest, Timeout(3600000)]
-        public IEnumerator BladeOneSeen() => Fixed(Seen("blade1", new[] { "K", "M" }.Select(m => (m, (System.Action)(() => BladeOneArm(m)))).ToArray(),
-            new[] { "Medical_Female_03", "Female_Adult_15", "cap_Military_Male_03n", "cap_Police_Male_05n", "cap_Pilot_Male_03n", "Medical_Male_02" }.Select(who =>
-                ("slash", who, "w_machete", 4f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ABlow(v)))).Concat(new[] {
-                ("aside", "Sports_Female_02", (string)null, 3f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => AStepAside(v))),
-                ("aside", "cap_Fire_Male_07n", "w_sledge", 3f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => AStepAside(v))) }).ToArray()));
+        [UnityTest, Timeout(18000000)] public IEnumerator BladeRec1() => BladeRec(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator BladeRec2() => BladeRec(this, 2);
 
         private static IEnumerator ABlow(AnimatedUnitView v) { yield return Wait(1f); yield return v.OnStrike(v.Body.position + v.Body.forward * 0.96f, true); yield return Wait(2f); }
         private static IEnumerator AStepAside(AnimatedUnitView v) { yield return Wait(1f); v.OnMiss(v.Body.position + v.Body.forward * 0.96f, true); yield return Wait(1.8f); }

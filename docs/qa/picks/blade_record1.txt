@@ -1,0 +1,6 @@
+BLADE RECORD 1 (04:21Z 2026-12-28; branch wip/blade-record, never to land). A record, no trial: it changes nothing and no gate count is read from it.
+
+Why: in blade pick 1's frames the arm that strikes with a blade lies 1.6 to 3.3 cm under a vest, a cape, a scarf or the skin for two to five frames, by the gate's own reading, and the free arm's rule reads 0 there and does nothing.
+Asked, every frame of the blade's and the bare hands' blows and of the step back, ten people (the nine who touch and one who does not): what ran on each arm (the rule, its striding way, its way outward, the plain push, a hold), how deep the rule's own reading has the arm
+as the clip gives it, after the rule and at the end of the step; and, once everything has moved, how deep the same reading has it as drawn, with the deepest point of the whole arm, its part and how far down the upper arm it lies.
+To be read from it: (a) is the arm in the body when the rule reads it, and does the rule run; (b) is it moved into the body after the rule, and by what; (c) does the same reading, as drawn, see what the gate sees. A mend, if one is found, gets rules of its own before it runs.

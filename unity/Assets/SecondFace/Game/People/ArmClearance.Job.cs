@@ -213,8 +213,11 @@ namespace SecondFace.Game.People
                 // the held solve then blends from the cleared arm to its target by the weight; at full weight it is not pushed here.
                 var heldL = HeldOn(3, 4); var heldR = HeldOn(0, 2);
                 var clipL = !heldL || HeldW(3, 4) < 0.99f; var clipR = !heldR || HeldW(0, 2) < 0.99f;
+                // TEMP blade record 1: (what ran: 1 the free arm's rule, 2 striding, 4 its striding way, 8 the way outward's, 16 the plain push, 32 a hold on it; how deep the arm lies as the clip has it, after the rule, and at the end of the step, cm)
+                if (S.Sees != 0) { St.MoreL = new float4((clipL ? 1f : 0f) + (heldL ? 32f : 0f), InDepth(U(BodySkin.Part.UpperArmL), BodySkin.Part.UpperArmL) * 100f, 0f, 0f); St.MoreR = new float4((clipR ? 1f : 0f) + (heldR ? 32f : 0f), InDepth(U(BodySkin.Part.UpperArmR), BodySkin.Part.UpperArmR) * 100f, 0f, 0f); }
                 if (clipL) SkinClear(BodySkin.Part.UpperArmL, true, dt);
                 if (clipR) SkinClear(BodySkin.Part.UpperArmR, false, dt);
+                if (S.Sees != 0) { St.MoreL.z = InDepth(U(BodySkin.Part.UpperArmL), BodySkin.Part.UpperArmL) * 100f; St.MoreR.z = InDepth(U(BodySkin.Part.UpperArmR), BodySkin.Part.UpperArmR) * 100f; }
                 if (St.RestW > 0.99f)
                 {
                     SetHand(BodySkin.Part.UpperArmL, St.RestW, Outward(-1));
@@ -236,6 +239,7 @@ namespace SecondFace.Game.People
                     SolveSide(BodySkin.Part.UpperArmL, 3, 4, 1, clipL, dt);
                     ClearanceMarker.Held.End();
                 }
+                if (S.Sees != 0) { St.MoreL.w = InDepth(U(BodySkin.Part.UpperArmL), BodySkin.Part.UpperArmL) * 100f; St.MoreR.w = InDepth(U(BodySkin.Part.UpperArmR), BodySkin.Part.UpperArmR) * 100f; }
                 LateTrace();
                 Diag(6, St.CarryL); Diag(7, St.AngleL); Diag(8, St.CarryR); Diag(9, St.AngleR);
             }
@@ -1031,6 +1035,7 @@ namespace SecondFace.Game.People
                 if (S.TraceStages != 0) { OutF[OSwingDeg + (left ? 0 : 1)] = swung; if (lower >= 0) OutF[OSwingTrace + st + 3] = CM.Angle(CM.Sub(Pos(lower), Pos(upper)), new float3(0f, -1f, 0f)); }
                 _ang = left ? St.AngleL : St.AngleR; _ax = left ? St.AxisL : St.AxisR;
                 _pushed = 0f; _forUpper = false;
+                if (S.Sees != 0) { var ran = (Striding() ? 2f : 0f) + (S.StrideEnd != 0 && _need > 0f && lower >= 0 && St.RestW < 0.01f && Striding() ? 4f : S.OutRetry != 0 && lower >= 0 && St.RestW < 0.01f && (_need > 0f || _ang > 0.01f && !Striding()) ? 8f : 16f); if (left) St.MoreL.x += ran; else St.MoreR.x += ran; }
                 if (S.StrideEnd != 0 && _need > 0f && lower >= 0 && St.RestW < 0.01f && Striding())
                 {
                     int from = Sk.Begin(first), to = Sk.End(first + 2);
@@ -1105,27 +1110,6 @@ namespace SecondFace.Game.People
                     if (on)
                     {
                         if (!settled && InDepth(upper, first) + WayKeep >= inW) Back(upper, lower, from, to, 4);
-                        // TEMP blade pick 1: still in the body after its three turns (a blow's arm goes past the chest in a frame or two): turned on, and left where it lay least deep on the way
-                        if (S.Sees != 0)
-                        {
-                            var was = InDepth(upper, first); var least = was; var turns = 0f; var pushed0 = _pushed;
-                            if (S.OutMore > 0 && was > S.OutRetryIn)
-                            {
-                                Keep(upper, lower, from, to, 3); var kept = _pushed;
-                                for (var pass = 0; pass < S.OutMore; pass++)
-                                {
-                                    var on1 = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
-                                    if (on1.x <= 0.01f) break;
-                                    TurnArm(upper, first, on1.x, on1.yzw); _pushed += on1.x; turns += 1f;
-                                    var now = InDepth(upper, first);
-                                    if (now < least - 0.0001f) { least = now; Keep(upper, lower, from, to, 3); kept = _pushed; }
-                                    if (least <= S.OutRetryIn) break;
-                                }
-                                Back(upper, lower, from, to, 3); _pushed = kept;
-                            }
-                            var said = new float4(was * 100f, least * 100f, turns, _pushed - pushed0);
-                            if (left) St.MoreL = said; else St.MoreR = said;
-                        }
                         CM.ToAngleAxis(CM.QMul(Rot(upper), CM.Inverse(clip0)), out var aW, out var xW);
                         if (aW > 180f) { aW = 360f - aW; xW = CM.Mul(xW, -1f); }
                         var warm = default(float4);
