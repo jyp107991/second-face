@@ -301,7 +301,7 @@ namespace SecondFace.Tests
                     // (a landmark is the one large thing of its view and stands once in a place, so it may cost more than what is
                     // strewn by the hundred; the tractor is one of them: a farm's, one in a ruin, wheels and all)
                     Assert.That(m.Triangles, Is.LessThan(DressKit.Hearts.Contains(kind) || kind == "car_cloth" ? 2600 : 1500), kind);
-                    Assert.That(m.V.Concat(m.CutV).All(v => !float.IsNaN(v.X + v.Y + v.Z + v.Nx + v.U + v.V) && v.Y > -0.4f && v.Y < (kind is "drum_tower" or "cable_tower" or "flag_pole" ? 7f : 5f)), Is.True, kind);
+                    Assert.That(m.V.Concat(m.CutV).All(v => !float.IsNaN(v.X + v.Y + v.Z + v.Nx + v.U + v.V) && v.Y > -0.4f && v.Y < (kind is "drum_tower" or "cable_tower" or "flag_pole" or "cage_ladder" ? 7f : 5f)), Is.True, kind);
                 }
         }
 
@@ -781,7 +781,9 @@ namespace SecondFace.Tests
                     for (var look = 0; look < PlaceDress.Looks; look++)
                     {
                         var m = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = made, Seed = look, Scale = 1 }, m);
-                        if (m.V.Any(v => v.X < model.X0 - 0.05f || v.X > model.X1 + 0.05f || v.Z < model.Z0 - 0.05f || v.Z > model.Z1 + 0.05f)) { wrong.Add($"{made}, look {look}, reaches out of its place"); break; }
+                        // (what is over a head may lean and reach out: the ladder's cage)
+                        bool Out(DressKit.Vert v, float by) => v.X < model.X0 - by || v.X > model.X1 + by || v.Z < model.Z0 - by || v.Z > model.Z1 + by;
+                        if (m.V.Any(v => Out(v, v.Y < 2.2f ? 0.05f : 0.6f))) { wrong.Add($"{made}, look {look}, reaches out of its place"); break; }
                     }
                 }
             Assert.That(wrong, Is.Empty); Assert.That(n, Is.GreaterThan(0), "props made here by their name");

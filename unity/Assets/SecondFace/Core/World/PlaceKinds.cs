@@ -151,7 +151,7 @@ namespace SecondFace.Core.World
             ["bell_post"] = new(Furnish + "fire_barrel.fbx", -0.28f, -0.28f, 0.58f, 0.28f, 2.8f, made: "bell_post"),
             ["flag_pole"] = new(Furnish + "fire_barrel.fbx", -0.25f, -0.25f, 0.54f, 0.25f, 5.9f, made: "flag_pole"),
             ["slate_post"] = new(Furnish + "fire_barrel.fbx", -0.44f, -0.1f, 0.44f, 0.15f, 2f, made: "slate_post"),
-            ["cage_ladder"] = new(Furnish + "fire_barrel.fbx", -0.75f, -0.1f, -0.12f, 0.35f, 5.3f, made: "cage_ladder"),
+            ["cage_ladder"] = new(Furnish + "fire_barrel.fbx", -0.85f, -0.1f, -0.12f, 0.35f, 5.3f, made: "cage_ladder"),
             // (a plate in the ground, walked over; its hut is among the dressing's boxes)
             ["weighbridge"] = new(Frontier + "fence_post.fbx", -3.1f, -2.35f, 3.5f, 1.55f, 0f, made: "weighbridge"),
             ["drain"] = new(Furnish + "shelf.fbx", -1.05f, -0.35f, 1.05f, 0.42f, 1.6f, made: "drain"),
