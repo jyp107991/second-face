@@ -79,7 +79,7 @@ export const d_hc_car: DialogueDef = {
     car: {
       text: [
         { if: SHIFT_WON, text: 'The car against its buffer of white steel, doors open on air that smells of nothing. Its crew wear the Shift\'s armband on their Concern grey now, and nobody up here has dared tell them to take it off. A chalked board on the buffer: STEWARD\'S STOP IN FORCE. ASK MAZUR.' },
-        { text: 'The car against its buffer of white steel, doors open on air that smells of nothing. A crew in grey at the controls, a clerk with a list at the doors. It goes down the rock on its ladder of a track to Footgate, and comes up full, and goes down empty.' },
+        { text: 'The car against its buffer of white steel, doors open on air that smells of nothing. The controls stand under glass, and a list of names is pinned beside the doors. It goes down the rock on its ladder of a track to Footgate, and comes up full, and goes down empty.' },
       ],
       again: 'The car at the top of its track.',
       effects: [{ learn: 'hc_car_seen' }],
@@ -89,7 +89,7 @@ export const d_hc_car: DialogueDef = {
       ],
     },
     down: {
-      text: 'No car. The track goes down into the rock from a buffer of white steel and stops being a track somewhere below, where the cable used to run. A clerk with a list stands at a door that no longer opens on anything, because nobody has told her to stop.',
+      text: 'No car. The track goes down into the rock from a buffer of white steel and stops being a track somewhere below, where the cable used to run. A list of names is still pinned beside a door that no longer opens on anything, because nobody has told anybody to take it down.',
       again: 'The empty track.',
       effects: [{ learn: 'hc_car_seen' }],
       options: [leave],
@@ -437,7 +437,7 @@ export const d_hc_registry: DialogueDef = {
   id: 'd_hc_registry', owner: 'narrator', start: [{ if: KES_IN, node: 'kes' }, { if: GRID_CHROME, node: 'jack' }, { node: 'desk' }],
   nodes: {
     desk: {
-      text: 'The citizens\' registry: a counter, a clerk on a stool who is mostly a pair of hands, and a terminal with a lens. ENQUIRIES BY LENS. PASSES: APPLY IN PERSON. The clerk looks at you, decides you are the Board\'s, and goes back to stamping.',
+      text: 'The citizens\' registry: a counter, a clerk behind it who is mostly a pair of hands, and a terminal with a lens. ENQUIRIES BY LENS. PASSES: APPLY IN PERSON. The clerk looks at you, decides you are the Board\'s, and goes back to stamping.',
       again: 'The registry. ENQUIRIES BY LENS.',
       options: [
         { id: 'reg.linh', text: 'A citizen called Hoang, L. Why was her pass refused?', if: { all: [LINH_OPEN, { not: { knows: 'hc_linh_reserve' } }] }, next: 'linh' },

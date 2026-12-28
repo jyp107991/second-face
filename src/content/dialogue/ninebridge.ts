@@ -1010,7 +1010,7 @@ export const d_nb_board: DialogueDef = {
 export const d_nb_ledgers: DialogueDef = {
   id: 'd_nb_ledgers', owner: 'narrator',
   // (fought on the bridge: nobody minds the desk any more, or the story would hang on a skill for whoever drew first)
-  start: [{ if: { knows: 'nb_paid_truth' }, node: 'done' }, { if: { flag: 'nb_fight' }, node: 'unminded' }, { if: NIGHT, node: 'night' }, { node: 'day' }],
+  start: [{ if: { knows: 'nb_paid_truth' }, node: 'done' }, { if: { flag: 'nb_fight' }, node: 'unminded' }, { if: { hour: { from: 21, to: 7 } }, node: 'night' }, { node: 'day' }],
   nodes: {
     unminded: {
       text: 'Two ledgers, face down, and for once no hands on them. Everybody in this hall heard what happened on the deck, and nobody in it is going to put a palm down on a page in front of you.',
@@ -1029,8 +1029,8 @@ export const d_nb_ledgers: DialogueDef = {
       ],
     },
     night: {
-      text: [{ if: { flag: 'nb_rook_reported' }, text: 'The new clerk is asleep across the two ledgers with his cheek on the open page. The other is under his elbow.' }, { text: 'The clerk is asleep across the two ledgers with her cheek on the open page. The other is under her elbow.' }],
-      again: 'The clerk sleeps on, an elbow on the lower ledger.',
+      text: [{ if: { flag: 'nb_rook_reported' }, text: 'The two ledgers, shut, one on the other, and nobody\'s hands on them. The new clerk sleeps behind the partition, and has told the whole hall that he sleeps lightly.' }, { text: 'The two ledgers, shut, one on the other, and nobody\'s hands on them. The clerk sleeps behind the partition, an arm\'s length from her desk, and has never been known to sleep well.' }],
+      again: 'The ledgers, shut. Behind the partition the clerk turns over.',
       options: [
         { id: 'ledgers.night', text: '(Ease the lower one out and read by the board\'s green.)', check: { skill: 'stealth', dc: 40 }, next: 'read', fail: 'caught_night' },
         { text: '(Leave them.)', exit: true },

@@ -23,7 +23,6 @@ const NINE = 'npc_md_nine';
 const VOICE = 'npc_ar_voice';
 
 const bye = { text: 'That\'s all.', exit: true };
-const NIGHT: Cond = { hour: { from: 22, to: 5 } };
 const A = (companion: string, by: number): Effect => ({ approval: { companion, by } });
 const CAL_OPEN: Cond = { all: [{ item: 'k_photo' }, { not: { knows: 'cal_future' } }] };
 const CAL = (how: string): Effect[] => [{ learn: 'cal_future' }, { set: 'cal_how', value: how }, { learn: 'cal_render' }, { lead: 'l_cal_render' }, { xp: 60 }];
@@ -485,7 +484,7 @@ const STAIR_ROUTES = (sfx: string): OptionDef[] => [
 
 export const d_ar_stair: DialogueDef = {
   id: 'd_ar_stair', owner: 'npc_ar_05',
-  start: [{ if: { flag: 'ar_up' }, node: 'open' }, { if: NIGHT, node: 'night' }, { node: 'day' }],
+  start: [{ if: { flag: 'ar_up' }, node: 'open' }, { if: { hour: { from: 22, to: 6 } }, node: 'night' }, { node: 'day' }],
   nodes: {
     day: {
       text: '"Slip, or the lens." The porter at the desk at the foot of the stair is a big man with lamp-black worked into the creases of his fingers, and behind him the stair goes up into a dark that a lamp on every landing does nothing about. A lens on a post at his elbow; a lift beside it with its cage rusted shut. "Hemant. I light the landings. All ninety-one."',

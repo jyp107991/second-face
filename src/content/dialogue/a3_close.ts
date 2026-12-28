@@ -490,13 +490,13 @@ export const d_a3_acquisitions: DialogueDef = {
       options: [leave('(Leave it.)')],
     },
     day: {
-      text: 'The drawer marked ACQUISITIONS, behind the keeper\'s counter. Keeper Marwood\'s chair is in front of it, and Keeper Marwood is in the chair, writing in the index. She does not look up. She does not need to.',
+      text: 'The drawer marked ACQUISITIONS, behind the keeper\'s counter. Keeper Marwood stands between it and you, writing in the index. She does not look up. She does not need to.',
       again: 'Keeper Marwood, in front of the drawer, writing.',
       options: [leave('(Leave it.)')],
     },
     night: {
-      text: 'The catalogue after hours: one green lamp on the terminal, the porter asleep sitting up at his desk by the stair, and Keeper Marwood asleep at her own counter with her cheek on the index and her glasses still in her hair. The drawer marked ACQUISITIONS is behind her knees. Its lock is a good one. It is not a new one.',
-      again: 'Keeper Marwood asleep on the index; the drawer behind her knees.',
+      text: 'The catalogue after hours: one green lamp on the terminal, and behind the lockers two people asleep, the porter so that the whole floor knows it, and Keeper Marwood so that you would have to listen for her. Her glasses are folded on the index. The drawer marked ACQUISITIONS is under the counter. Its lock is a good one. It is not a new one.',
+      again: 'The folded glasses, the sleepers, the drawer.',
       options: [
         {
           id: 'acq.pick', text: '(Work the drawer\'s lock without waking her.)', once: true,
@@ -520,7 +520,7 @@ export const d_a3_acquisitions: DialogueDef = {
       options: [leave('(Leave the Court.)')],
     },
     woken: {
-      text: 'The lock catches on the third try and the drawer gives a steel shiver, and Keeper Marwood is awake without having moved. "Don\'t." A whisper; she does not want the porter either. "Go out by the close door, and I never saw you, and I will not sleep at this counter again." She does not reach for anything. She has never had to.',
+      text: 'The lock catches on the third try and the drawer gives a steel shiver, and Keeper Marwood is awake without having moved. "Don\'t." A whisper; she does not want the porter either. "Go out by the close door, and I never saw you, and I will not sleep out of sight of that drawer again." She does not reach for anything. She has never had to.',
       again: 'Keeper Marwood, awake, watching the drawer.',
       options: [leave('(Go out by the close door.)')],
     },

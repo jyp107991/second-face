@@ -512,8 +512,8 @@ export const d_rc_fw_watch: DialogueDef = {
   nodes: {
     look: { text: 'Four Ways\' watch house: a bell on a bracket, a rack of rifles behind a chain, a cell with its door open and nobody in it, and on the door the four rules again.', again: 'The watch house, the bell, the open cell.', options: [leave] },
     cell: {
-      text: 'The cell door is shut. Abe Mutasa sits on the floor inside with his back to the bars and his knees up, in his orange, and does not look round. "I\'m all right," he says, to nobody. "It\'s fine."',
-      again: 'Abe, on the floor of the cell.',
+      text: 'The cell door is shut. Abe Mutasa stands inside with his back to the bars and his arms round himself, in his orange, and does not look round. "I\'m all right," he says, to nobody. "It\'s fine."',
+      again: 'Abe, in the cell, with his back to you.',
       options: [
         { id: 'cell.talk', text: 'Tell me what happened at Kettle.', next: 'told' },
         { id: 'cell.pick', text: '(Pick the cell\'s lock while the watch sleeps.)', if: NIGHT, check: { skill: 'security', dc: 45 }, effects: ABE('fled', 'I took Abe Mutasa out of Four Ways\' cell in the night. He went south toward Openfield, and Brodsky has not forgotten whose hand it was.', [{ set: 'rc_abe_where', value: 'openfield' }, { memory: { npc: 'npc_rc_01', tag: 'freed_abe', valence: -30, strength: 80 } }, { xp: 80 }, A(ASH, 10), A(WREN, 5)]), next: 'out', fail: 'pick_no' },

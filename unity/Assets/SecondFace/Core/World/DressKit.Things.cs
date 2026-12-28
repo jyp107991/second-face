@@ -292,7 +292,7 @@ namespace SecondFace.Core.World
                     {
                         // a curtain in an opening of its wall (its foot at the room's floor), lit from behind when it is dark, and what falls out
                         var (_, w, sill, top) = PlacePlan.WindowOf(kind.Substring(7)); var y = (sill + top) / 2; var h = top - sill; var tint = Pick(C(0xffc070), C(0xffb060), C(0xffd090), C(0xf0a050));
-                        var drawn = R(0.3f, 0.48f); _life = 1f;
+                        var drawn = R(0.3f, 0.48f); _life = 0.3f;   // (cloth with a lamp behind it, not the lamp: at 1 it burned out to white)
                         Box(-w / 2 + w * drawn / 2, y, 0.02f, w * drawn, h, 0.02f, Skin.Canvas, Shade(tint, 0.8f)); Box(w / 2 - w * drawn / 2, y, 0.02f, w * drawn, h, 0.02f, Skin.Canvas, Shade(tint, 0.72f)); Box(0, y, 0.05f, w, h, 0.01f, Skin.Plain, tint); _life = 0;
                         Box(0, y, -0.01f, 0.03f, h, 0.03f, Skin.Planks, Wood()); Box(0, y + h * 0.12f, -0.01f, w, 0.03f, 0.03f, Skin.Planks, Wood());
                         Lamp(0, -0.7f, 3.6f, tint, 0.9f, y); break;

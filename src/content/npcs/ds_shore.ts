@@ -36,7 +36,7 @@ export const SHORE_NPCS: NpcDef[] = [
     id: 'npc_ds_03', name: 'Yewande Coker', look: { seed: 5203, frame: 'narrow', age: 46, ancestry: 'west_african', over: { hair: { style: 'paint_cornrows', color: 0x16120e }, weathering: 0.6, scars: ['chin_nick'] } }, role: 'fisher',
     level: 5, ...DS, courage: 65, dialogue: 'd_ds_yewande', attrs: { grit: 8, reflex: 6, wits: 7 }, skills: { survival: 60, mechanics: 35, barter: 40, speech: 35 }, tolls: 40,
     merchant: { buys: ['junk', 'tool', 'misc'], cash: 150, restockDays: 6, markup: 1.0, stock: [['t_rebreather', 1], ['j_wiring', 2], ['t_lamp', 1]] },
-    schedule: [{ from: 5, to: 20, spot: 'yewande', activity: 'work' }, sleep('yewande_bed', 21, 5)],
+    schedule: [{ from: 3, to: 20, spot: 'yewande', activity: 'work' }, sleep('yewande_bed', 20, 3)],
     barks: ['Thirty-eight. Thirty-nine. Up.', 'Ellery gives. Ellery takes. Ask her nicely.', 'No children on my ladder. Not now.'],
   },
   {
@@ -91,7 +91,7 @@ export const SHORE_NPCS: NpcDef[] = [
     // Yewande's apprentice: he runs the pump, and the stage if she is gone
     id: 'npc_ds_15', name: 'Ade Bankole', look: { seed: 5215, frame: 'broad', age: 19, ancestry: 'west_african', over: { hair: { style: 'paint_buzz', color: 0x110d0a }, weathering: 0.45 } }, role: 'fisher',
     level: 2, ...DS, courage: 40, dialogue: 'd_ds_ade', attrs: { brawn: 6, grit: 6 }, skills: { survival: 40, mechanics: 25 }, tolls: 3,
-    schedule: [{ from: 6, to: 19, spot: 'ade', activity: 'work' }, { from: 19, to: 6, activity: 'away' }],
+    schedule: [{ from: 3, to: 19, spot: 'ade', activity: 'work' }, { from: 19, to: 3, activity: 'away' }],
     barks: ['She counts. I count after her.', 'Hose is good. Pump\'s good. Don\'t panic and the bottom\'s good.', 'Forty strokes a minute on the pump. Forty. Every minute.'],
   },
   // ---------------------------------------------------------------- the Rigs

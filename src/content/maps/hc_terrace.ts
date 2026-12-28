@@ -1650,8 +1650,8 @@ export const hc_terrace: MapDef = {
       y: 38
     },
     registry: {
-      x: 58,
-      y: 38
+      x: 57,
+      y: 37
     },
     arata: {
       x: 66,
@@ -1924,6 +1924,12 @@ export const hc_terrace: MapDef = {
       x: 62,
       y: 27,
       facing: 2
+    },
+    {
+      def: "npc_hc_c1",
+      x: 57,
+      y: 37,
+      facing: 3
     }
   ],
   triggers: [

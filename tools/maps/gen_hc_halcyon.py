@@ -237,7 +237,7 @@ spots = {
     'sheds': {'x': 5, 'y': 25},
     # the terraces
     'ono': {'x': 61, 'y': 7}, 'gallo': {'x': 63, 'y': 9}, 'voight': {'x': 65, 'y': 7}, 'latch': {'x': 59, 'y': 7}, 'refectory_sit': {'x': 62, 'y': 9}, 'refectory_pair_a': {'x': 58, 'y': 8}, 'refectory_pair_b': {'x': 58, 'y': 9},
-    'lift_guard': {'x': 62, 'y': 27}, 'lobby_sit': {'x': 58, 'y': 30}, 'lobby_pair_a': {'x': 64, 'y': 28}, 'lobby_pair_b': {'x': 65, 'y': 28}, 'flats_a': {'x': 57, 'y': 17}, 'flats_b': {'x': 66, 'y': 17},
+    'registry': {'x': 57, 'y': 37}, 'lift_guard': {'x': 62, 'y': 27}, 'lobby_sit': {'x': 58, 'y': 30}, 'lobby_pair_a': {'x': 64, 'y': 28}, 'lobby_pair_b': {'x': 65, 'y': 28}, 'flats_a': {'x': 57, 'y': 17}, 'flats_b': {'x': 66, 'y': 17},
 }
 
 npcs = [
@@ -260,7 +260,7 @@ npcs = [
     {'def': 'npc_hc_g3', 'x': 7, 'y': 39, 'facing': 3},
     {'def': 'npc_hc_g4', 'x': 7, 'y': 41, 'facing': 3, 'if': {'flag': 'hs_gate_shut'}},
     {'def': 'npc_hc_g5', 'x': 26, 'y': 28, 'facing': 0},
-    {'def': 'npc_hc_g6', 'x': 62, 'y': 27, 'facing': 2},
+    {'def': 'npc_hc_g6', 'x': 62, 'y': 27, 'facing': 2}, {'def': 'npc_hc_c1', 'x': 57, 'y': 37, 'facing': 3},
 ]
 
 spawns = [

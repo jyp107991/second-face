@@ -1094,8 +1094,11 @@ export const d_rd_tank: DialogueDef = {
   start: [{ node: 'look' }],
   nodes: {
     look: {
-      text: 'A road tanker\'s tank on blocks, SHALE WATER CO-OP still stencilled on the side under a painted dog. It is three-quarters full. A Dog with a revolver sits on the sandbags.',
-      again: 'The tank on its blocks, the Dog on the sandbags. Neither has moved.',
+      text: [
+        { if: { any: [{ hour: { from: 22, to: 6 } }, { out: 'npc_rd_g1' }] }, text: 'A road tanker\'s tank on blocks, SHALE WATER CO-OP still stencilled on the side under a painted dog. It is three-quarters full. Somebody has worn a path round it, keeping watch, and is not on it now.' },
+        { text: 'A road tanker\'s tank on blocks, SHALE WATER CO-OP still stencilled on the side under a painted dog. It is three-quarters full. A Dog with a revolver goes round it, and round it.' },
+      ],
+      again: 'The tank on its blocks, and the path worn round it.',
       passives: [{ skill: 'mechanics', dc: 35, text: 'The outlet valve is a bad weld on a good fitting. It would take a wrench and a minute, and it would drain into sand.', effects: [{ learn: 'tank_valve' }] }],
       options: [{ text: '(Step back.)', exit: true }],
     },

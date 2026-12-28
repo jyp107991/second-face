@@ -273,7 +273,7 @@ export const d_dk_cab: DialogueDef = {
       ],
     },
     night: {
-      text: 'At night the cab is dark, the guard is up at the Customs House steps, and the chain is still on the ladder with its padlock.',
+      text: 'At night the cab is dark, the guard on the quay walks his round without looking up, and the chain is still on the ladder with its padlock.',
       again: 'The dark cab, the chain, the padlock.',
       options: [
         { id: 'dk.cab.lock', text: '(Pick the padlock.)', check: { skill: 'security', dc: 30 }, next: 'cab', fail: 'locked' },
@@ -987,7 +987,7 @@ export const d_dk_roux: DialogueDef = {
 
 export const d_dk_bond_desk: DialogueDef = {
   id: 'd_dk_bond_desk', owner: 'narrator',
-  start: [{ if: F('dk_slip_taken'), node: 'empty' }, { if: { hour: { from: 21, to: 6 } }, node: 'night' }, { node: 'day' }],
+  start: [{ if: F('dk_slip_taken'), node: 'empty' }, { if: { hour: { from: 20, to: 7 } }, node: 'night' }, { node: 'day' }],
   nodes: {
     day: {
       text: 'Roux\'s desk, clean as a plate, and Roux behind it, or his guard in front of it. Not by day.',

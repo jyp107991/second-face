@@ -51,9 +51,10 @@ export const d_sp_crane: DialogueDef = {
 
 export const d_sp_ledger: DialogueDef = {
   id: 'd_sp_ledger', owner: 'narrator',
-  start: [{ if: { lead: 'l_sump_one_purse' }, node: 'known' }, { if: { flag: 'sp_runner_gone' }, node: 'open' }, { node: 'watched' }],
+  start: [{ if: { lead: 'l_sump_one_purse' }, node: 'known' }, { if: { flag: 'sp_runner_gone' }, node: 'open' }, { if: { hour: { from: 21, to: 7 } }, node: 'abed' }, { node: 'watched' }],
   nodes: {
     watched: { text: 'The runner\'s ledger on the table in his container, open, and the runner three feet from it, not reading it, watching you.', again: 'The ledger, open. The runner, watching.', options: [{ id: 'ledger.glance', text: '(Read it upside down while he talks.)', check: { skill: 'stealth', dc: 30, mods: [{ if: { skill: 'barter', gte: 30 }, dc: -5, why: 'guild columns read fast to someone who knows them' }] }, next: 'read', fail: 'caught' }, { text: '(Leave it.)', exit: true }] },
+    abed: { text: 'The runner\'s ledger, on the table in his container where he shut it for the night. He is asleep behind the curtain, and sleeps like somebody who is paid by the day.', again: 'The ledger, shut. The runner, asleep.', options: [{ text: '(Read it by what light there is.)', next: 'read' }, { text: '(Leave it.)', exit: true }] },
     open: { text: 'The runner\'s ledger, left on the table when he left everything else.', again: 'The runner\'s ledger, where he left it.', options: [{ text: '(Read it.)', next: 'read' }] },
     read: { text: 'Two columns, one heading. WEST RIM — GREL — PER FOOT. EAST RIM — TANNER — PER FOOT. PAID FOURTH DAY, BOTH, AS PER FACTOR PIKE, POST NINE-WEST. A note in the margin: *keep them apart; they dig faster angry.*', effects: [{ lead: 'l_sump_one_purse' }, { learn: 'sp_one_purse' }, { quest: 'q_sp_feud', start: true }, { xp: 40 }], options: [{ text: '(Close it.)', exit: true }] },
     caught: { text: 'He closes it with one finger without looking down. "Guild paper."', options: [bye] },

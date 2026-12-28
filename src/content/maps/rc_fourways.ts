@@ -1086,6 +1086,32 @@ export const rc_fourways: MapDef = {
       facing: 2
     },
     {
+      def: "npc_rc_03",
+      id: "npc_rc_03_cell",
+      x: 64,
+      y: 5,
+      facing: 2,
+      schedule: [],
+      dialogue: "d_rc_fw_watch",
+      if: {
+        all: [
+          {
+            flag: "rc_abe_sentenced"
+          },
+          {
+            not: {
+              flag: "rc_abe"
+            }
+          },
+          {
+            not: {
+              dead: "npc_rc_03"
+            }
+          }
+        ]
+      }
+    },
+    {
       def: "npc_rc_05",
       x: 66,
       y: 18,

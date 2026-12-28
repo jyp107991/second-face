@@ -229,6 +229,8 @@ spots = {
 npcs = [
     {'def': 'npc_rc_01', 'x': 42, 'y': 15, 'facing': 2},
     {'def': 'npc_rc_04', 'x': 26, 'y': 14, 'facing': 2},
+    # the watch house's cell, from the sentence until it is settled one way or the other
+    {'def': 'npc_rc_03', 'id': 'npc_rc_03_cell', 'x': 64, 'y': 5, 'facing': 2, 'schedule': [], 'dialogue': 'd_rc_fw_watch', 'if': {'all': [{'flag': 'rc_abe_sentenced'}, {'not': {'flag': 'rc_abe'}}, {'not': {'dead': 'npc_rc_03'}}]}},
     {'def': 'npc_rc_05', 'x': 66, 'y': 18, 'facing': 3},
     {'def': 'npc_rc_06', 'x': 33, 'y': 13, 'facing': 2},
     {'def': 'npc_rc_07', 'x': 49, 'y': 13, 'facing': 2},
@@ -339,7 +341,8 @@ spots = {
     'yaw': {'x': 35, 'y': 15}, 'joaquin': {'x': 22, 'y': 15},
 }
 CHELA_HERE = {'all': [{'not': {'dead': 'npc_rc_02'}}, {'not': {'flag': 'rc_chela', 'eq': 'off'}}, {'not': {'flag': 'rc_chela', 'eq': 'stocks'}}]}
-ABE_HERE = {'all': [{'not': {'dead': 'npc_rc_03'}}, {'not': {'flag': 'rc_abe'}}]}
+# (fetched from here once he is sentenced: he stands in the watch house at Four Ways)
+ABE_HERE = {'all': [{'not': {'dead': 'npc_rc_03'}}, {'not': {'flag': 'rc_abe'}}, {'not': {'flag': 'rc_abe_sentenced'}}]}
 # the Long Night's line at Openfield (gen_openfield.py), unless her own night at the Kettle is still to come
 CHELA_AT_OPENFIELD = {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_halts'}, {'not': {'flag': 'rc_kettle_fight'}},
                               {'not': {'all': [{'flag': 'rc_kettle_run'}, {'not': {'flag': 'rc_bandits'}}]}}]}

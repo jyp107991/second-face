@@ -115,8 +115,11 @@ export const d_sk_dial: DialogueDef = {
   start: [{ if: { flag: 'sk_pumps' }, node: 'set' }, { if: { not: PUMP_ACCESS }, node: 'watched' }, { node: 'dial' }],
   nodes: {
     watched: {
-      text: 'A warden has followed you in and stands in the dial room\'s door with his hand on nothing in particular. "Out." Dagny Roos, at the panel, does not look up.',
-      again: '"Out," the warden in the door says again, a little closer to meaning it.',
+      text: [
+        { if: NIGHT, text: '"Out." It is one of the wardens on the walk outside the dial room, and he says it without raising his voice or coming any nearer. There is nobody at the panel at this hour.' },
+        { text: '"Out." It is one of the wardens on the walk outside the dial room, and he says it without raising his voice or coming any nearer. Dagny Roos, at the panel, does not look up.' },
+      ],
+      again: '"Out," the warden on the walk says again, a little closer to meaning it.',
       options: [
         { id: 'dial.sneak', text: '(Wait for the count, when the door is empty, and come back.)', check: { skill: 'stealth', dc: 35, mods: [{ if: NIGHT, dc: -10, why: 'one warden sleeps at the sandbags after midnight' }] }, next: 'sneak_ok', fail: 'sneak_no' },
         { text: '(Out.)', exit: true },

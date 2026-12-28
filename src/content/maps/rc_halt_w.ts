@@ -612,6 +612,11 @@ export const rc_halt_w: MapDef = {
             not: {
               flag: "rc_abe"
             }
+          },
+          {
+            not: {
+              flag: "rc_abe_sentenced"
+            }
           }
         ]
       }

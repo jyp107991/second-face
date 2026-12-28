@@ -144,7 +144,7 @@ export const DOCKS_NPCS: NpcDef[] = [
   {
     id: 'npc_dk_c2', name: 'Bond guard', look: { seed: 9824, frame: 'narrow', age: 33, ancestry: 'mediterranean', over: { hair: { style: 'cut_crop', color: 0x2a1e16 }, weathering: 0.1 } }, role: 'corp',
     level: 6, ...bond, minor: true, attrs: { reflex: 6, senses: 6 }, skills: { firearms: 55, melee: 40 }, tolls: 15,
-    equip: ['w_pistol9', 'r_riot'], inventory: [['a_9mm', 14]], schedule: [{ from: 7, to: 21, spot: 'bond_in', activity: 'patrol' }, { from: 21, to: 7, activity: 'away' }],
+    equip: ['w_pistol9', 'r_riot'], inventory: [['a_9mm', 14]], schedule: [{ from: 7, to: 20, spot: 'bond_in', activity: 'patrol' }, { from: 20, to: 7, activity: 'away' }],
     barks: ['Under bond. Under seal.', 'Mind the lights. They mind you.'],
   },
   {

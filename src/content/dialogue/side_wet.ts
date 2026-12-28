@@ -456,7 +456,7 @@ const d_sq_body: DialogueDef = {
   id: 'd_sq_body', owner: 'narrator',
   start: [{ if: F('nw_inquest'), node: 'gone' }, { if: Q(TOW), node: 'look' }, { node: 'tarp' }],
   nodes: {
-    tarp: { text: `A tarpaulin on the quay by the hulk's chain, weighted at the corners with shackles, and the shape under it that tarpaulins have. A young woman sits beside it. This is not a thing to walk up to and lift.`, again: `The tarpaulin.`, options: [leave] },
+    tarp: { text: `A tarpaulin on the quay by the hulk's chain, weighted at the corners with shackles, and the shape under it that tarpaulins have. A young woman stands over it. This is not a thing to walk up to and lift.`, again: `The tarpaulin.`, options: [leave] },
     look: {
       text: `Jory Penhallow, fifty-odd, a big mild face gone the colour of the river. Somebody has combed his hair. There is a great deal to read, if you can bear to read it.`,
       again: `A big mild face, combed.`,

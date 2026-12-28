@@ -125,10 +125,11 @@ const FARE_LINE: { if?: Cond; text: string }[] = [
 
 export const d_rc_board_fw = lineBoard('d_rc_board_fw', 'junction', 'npc_rc_06',
   [
+    { if: { all: [{ hour: { from: 20, to: 6 } }, { not: { knows: 'rc_line_board' } }] }, text: 'A window in the ticket hall with a brass grille, its shutter down for the night, and a bell-push. The shutter goes up by the width of a hand. "The Line," says somebody young and not long awake, and a card is held to the light, and your face is drawn on it in four quick lines: the guild puts a likeness on every card. "Seven o\'clock both ways. Twenty-five a leg. The guild sets it, not me."' },
     { if: { not: { knows: 'rc_line_board' } }, text: 'A window in the ticket hall with a brass grille, and behind it a young woman with a card punch, a book of blank toll cards and a pencil. "The Line." She looks at your face the way a clerk looks at a form, and draws it on a card in four quick lines: the guild puts a likeness on every card. "Seven o\'clock both ways. Twenty-five a leg. The guild sets it, not me."' },
     ...FARE_LINE,
   ],
-  'Yetunde Ajayi, behind the grille.',
+  'The window, and the grille.',
   [
     { id: 'fw.gossip', text: 'Who robs the trains at Kettle?', if: { not: { seen: 'fw.gossip' } }, next: 'gossip' },
     { id: 'fw.card', text: 'Why a face on a ticket?', if: { not: { seen: 'fw.card' } }, next: 'card' },
@@ -149,8 +150,8 @@ export const d_rc_board_he = lineBoard('d_rc_board_he', 'halt_e', 'narrator', RE
 const FOOTPLATE_OK: Cond = { not: { flag: 'rc_willem_dead' } };
 export const d_rc_board_yd = lineBoard('d_rc_board_yd', 'depot', 'narrator',
   [
-    { if: { item: 'k_rc_pass' }, text: 'The yard board, chalked with the day\'s paths: the seven o\'clock both ways, THROUGH at two. The clerk in the yard office window sees your pass and waves you on without getting up.' },
-    { text: 'The yard board, chalked with the day\'s paths: the seven o\'clock both ways, and THROUGH at two in a different hand, underlined. A clerk in the yard office window sells tickets at the guild\'s rate.' },
+    { if: { item: 'k_rc_pass' }, text: 'The yard board, chalked with the day\'s paths: the seven o\'clock both ways, THROUGH at two. The yard office\'s window goes up by the width of a hand for your pass, and comes down again.' },
+    { text: 'The yard board, chalked with the day\'s paths: the seven o\'clock both ways, and THROUGH at two in a different hand, underlined. Tickets at the yard office\'s window, at the guild\'s rate: a hand, a stamp, and no face.' },
   ],
   'The yard board. THROUGH at two, underlined.',
   [

@@ -47,12 +47,12 @@ export const d_mk_mall_sign: DialogueDef = {
 
 export const d_mk_east_sign: DialogueDef = {
   id: 'd_mk_east_sign', owner: 'narrator', start: [{ node: 'read' }],
-  nodes: { read: { text: 'LANTERN ROW →, and strings of dead bulbs going that way, and a warden under the first string who says WORKS before you ask.', again: 'LANTERN ROW →, and the warden under the bulbs. "Works," he says.', effects: [{ learn: 'lantern_row_heard' }], options: [{ text: '(Leave it.)', exit: true }] } },
+  nodes: { read: { text: 'LANTERN ROW →, and strings of dead bulbs going that way, and a board wired to the first string, WORKS, for whoever was about to ask.', again: 'LANTERN ROW →, and under it the board: WORKS.', effects: [{ learn: 'lantern_row_heard' }], options: [{ text: '(Leave it.)', exit: true }] } },
 };
 
 export const d_mk_food_sign: DialogueDef = {
   id: 'd_mk_food_sign', owner: 'narrator', start: [{ node: 'read' }],
-  nodes: { read: { text: 'AUNTIE WEN\'S — BOWL 2 — WITH MEAT 3 — DON\'T ASK. The queue goes out the door and round the corner, and is the best-informed queue in Meridian.', again: 'BOWL 2 — WITH MEAT 3 — DON\'T ASK. The queue, round the corner.', options: [{ text: '(Leave it.)', exit: true }] } },
+  nodes: { read: { text: 'AUNTIE WEN\'S — BOWL 2 — WITH MEAT 3 — DON\'T ASK. At noon the queue goes out the door and round the corner, and is the best-informed queue in Meridian.', again: 'BOWL 2 — WITH MEAT 3 — DON\'T ASK.', options: [{ text: '(Leave it.)', exit: true }] } },
 };
 
 export const d_mk_fixer_sign: DialogueDef = {

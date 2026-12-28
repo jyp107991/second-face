@@ -16,6 +16,8 @@ const TAMSIN = 'npc_c9_03';
 const bye = { text: 'That\'s all.', exit: true };
 const PASS_EFFECTS = (how: string, text: string) => [{ set: 'th_admitted' }, { set: 'th_passed' }, { set: `th_${how}` }, { decision: { id: `th_${how}`, text } }, { xp: 60 }];
 const NIGHT = { hour: { from: 22, to: 5 } };
+/** The clerk's own night: he is in his bunk from nine to seven, and his desk is nobody's. */
+const CLERK_ABED = { hour: { from: 21, to: 7 } };
 
 export const d_th_gate: DialogueDef = {
   id: 'd_th_gate', owner: 'npc_th_01',
@@ -198,7 +200,7 @@ export const d_th_clerk: DialogueDef = {
 /** The toll ledger on the clerk's desk: the outriders' pay, with Pike's name beside it. */
 export const d_th_ledger: DialogueDef = {
   id: 'd_th_ledger', owner: 'narrator',
-  start: [{ if: { flag: 'th_page_taken' }, node: 'torn' }, { if: { any: [NIGHT, { flag: 'th_fight' }] }, node: 'open' }, { node: 'watched' }],
+  start: [{ if: { flag: 'th_page_taken' }, node: 'torn' }, { if: { any: [CLERK_ABED, { flag: 'th_fight' }] }, node: 'open' }, { node: 'watched' }],
   nodes: {
     watched: {
       text: 'The ledger lies open on the desk a yard from the clerk\'s elbow. Names, sums, a column headed ROAD. He has not looked up; he does not need to.',
@@ -226,7 +228,7 @@ export const d_th_ledger: DialogueDef = {
 /** The gate terminal: the stamp, in a machine, for anyone who can talk to it. */
 export const d_th_terminal: DialogueDef = {
   id: 'd_th_terminal', owner: 'narrator',
-  start: [{ if: { flag: 'th_passed' }, node: 'done' }, { if: { any: [NIGHT, { flag: 'th_fight' }] }, node: 'alone' }, { node: 'watched' }],
+  start: [{ if: { flag: 'th_passed' }, node: 'done' }, { if: { any: [CLERK_ABED, { flag: 'th_fight' }] }, node: 'alone' }, { node: 'watched' }],
   nodes: {
     watched: { text: 'A guild terminal, pre-Burn casing, a slot for passes and a screen that says TRANSIT — POST 9 — INSERT. The clerk is a yard away.', again: 'TRANSIT — POST 9 — INSERT. The clerk is still a yard away.', options: [{ text: '(Not with him here.)', exit: true }] },
     alone: {
