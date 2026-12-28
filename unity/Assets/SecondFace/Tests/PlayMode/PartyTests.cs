@@ -250,7 +250,8 @@ namespace SecondFace.Tests
             Assert.That(walk.SpokenTo, Is.EqualTo(other.transform));
             // (who speaks only talks, and the companion keeps still: no stretch over the two of them)
             yield return null; yield return null;
-            Assert.That(follower.Ambient.Only, Is.Not.Null.And.Empty, "the companion begins no gesture"); Assert.That(other.Ambient.Only, Is.EqualTo(SecondFace.Game.People.Ambient.Talk));
+            Assert.That(follower.Ambient.Only, Is.Not.Null.And.Empty, "the companion begins no gesture"); Assert.That(other.Ambient.Only, Is.EqualTo(Together.Speaking).And.No.Member("argue"), "whoever speaks talks, and quarrels with nobody");
+            Assert.That(Together.Speaking, Is.SubsetOf(SecondFace.Game.People.Ambient.Talk));
             Assert.That(other.Ambient.Company, Is.True, "who speaks has somebody to speak to");
             bool In() => PartyFollowers.InTheWay(follower.transform.position, walk.Walker.transform.position, other.transform.position);
             var game = Time.time;

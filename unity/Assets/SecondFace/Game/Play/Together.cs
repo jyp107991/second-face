@@ -83,6 +83,10 @@ namespace SecondFace.Game.Play
         }
 
         private static readonly string[] Nothing = { };
+        /// <summary>What somebody who speaks with the player does with their hands: the two captured conversations. The third of a talker's gestures is a
+        /// quarrel (CMU 18_10: both arms flung wide for a quarter of it), and an auctioneer read out a lot with his arms straight out to both sides
+        /// (the story's pictures, 2026-12-28).</summary>
+        public static readonly string[] Speaking = { "talk", "talk_b" };
 
         /// <summary>At a talk with the player: whoever speaks makes a talker's gestures and no others, and the player's company keeps still (to 2026-12-27
         /// a companion stretched with both arms up over the two of them, and whoever spoke yawned between two sentences).</summary>
@@ -91,7 +95,7 @@ namespace SecondFace.Game.Play
             foreach (var a in _told) if (a != null) a.Only = null;
             _told.Clear();
             if (other == null) return;
-            if (other.TryGetComponent<Townsperson>(out var who) && who.Ambient != null) { who.Ambient.Company = true; Tell(who.Ambient, Ambient.Talk); }
+            if (other.TryGetComponent<Townsperson>(out var who) && who.Ambient != null) { who.Ambient.Company = true; Tell(who.Ambient, Speaking); }
             if (Walkabout.Party != null) foreach (var p in Walkabout.Party.Following) if (p != null && p != who && p.Ambient != null) Tell(p.Ambient, Nothing);
         }
 
