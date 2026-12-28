@@ -496,6 +496,9 @@ namespace SecondFace.EditorTools
         /// obliquely the depth grows along the arm's own plane, and a vertex the cell's point stood for 0.35 cm off in that plane
         /// lay 0.32 cm deeper than it, C1, Business_Male_01, 2026-11-26.)</summary>
         private const float ArmStandOut = 0.0025f;
+        /// <summary>The garment whose cut edge the forearm feels, and how far (m) a corner of the cut may lie from the nearest point that knows of it.</summary>
+        private const string EdgeOf = "wraps";
+        private const float EdgeWithin = 0.0075f;
         /// <summary>The covered test's cell and reach (m): a surface over a point, facing its way, this near hides it.</summary>
         private const float CovCell = 0.04f, CovReach = 0.05f;
 
@@ -956,18 +959,20 @@ namespace SecondFace.EditorTools
             // the edge of what an arm wears (the wraps', 14 cm above the wrist): the garment is cut there, between the body's vertices, and
             // its cut corners stand its thickness off the flat of a triangle that may be 8 cm long, with no point of the arm nearer that knows
             // of it. The arm was held clear by its points and the edge stood 0.7 cm in a belt (C1, Male_Adult_07, 2026-12-28,
-            // docs/qa/picks/edge1.txt). Each cut corner is a point of the arm, of that garment alone (BodySkin.EdgeFlag): it counts while the
-            // garment is worn
+            // docs/qa/picks/edge2.txt). So many of the cut corners on the forearm are points of the arm, of that garment alone (BodySkin.EdgeFlag),
+            // that none of them is more than EdgeWithin from a point that knows it, the farthest first (all of them were 25 to 63 % more points on
+            // an arm, edge pick 1): they count while the garment is worn. The hand's own points are dense enough
             var edge = new List<(int I, SkinPart Part)>();
             {
                 bool Fore(SkinPart p) => p is SkinPart.ForearmL or SkinPart.HandL or SkinPart.ForearmR or SkinPart.HandR;
                 var cutAt = new List<(int A, int B, float T, int Def, SkinPart Part)>();
                 for (var k = 0; k < Defs.Length && k < 32; k++)
                 {
-                    if (Defs[k].Strips != null) continue;
+                    if (Defs[k].Id != EdgeOf) continue;
                     var seen = new HashSet<(int, int)>(); var have = new List<Vector3>();
                     for (var p = SkinPart.UpperArmL; p <= SkinPart.HandR; p++)
                         foreach (var i in cells.Where(c => c.Key.Item4 == p).Select(c => c.Value.I).Concat(standOut.Where(o => o.Part == p).Select(o => o.I))) if (keeps[k][i]) have.Add(world[i]);
+                    var knew = have.Count;
                     for (var t = 0; t + 2 < covTris.Count; t += 3)
                         for (var e = 0; e < 3; e++)
                         {
@@ -981,6 +986,16 @@ namespace SecondFace.EditorTools
                             if (have.Any(q => (q - at).sqrMagnitude <= ArmStandOut * ArmStandOut)) continue;
                             have.Add(at); cutAt.Add((a, b, lo, k, lo < 0.5f ? partOf[a] : partOf[b]));
                         }
+                    cutAt.RemoveAll(c => c.Part is not (SkinPart.ForearmL or SkinPart.ForearmR));
+                    var own = have.GetRange(0, knew); var place = cutAt.Select(c => Vector3.Lerp(world[c.A], world[c.B], c.T)).ToArray(); var take = new bool[place.Length];
+                    var gap = place.Select(at => own.Count == 0 ? float.MaxValue : own.Min(q => Vector3.Distance(q, at))).ToArray();
+                    while (gap.Length > 0)
+                    {
+                        var far = 0; for (var c = 1; c < gap.Length; c++) if (gap[c] > gap[far]) far = c;
+                        if (gap[far] <= EdgeWithin) break;
+                        take[far] = true; for (var c = 0; c < gap.Length; c++) gap[c] = Mathf.Min(gap[c], Vector3.Distance(place[c], place[far]));
+                    }
+                    cutAt = cutAt.Where((_, c) => take[c]).ToList();
                 }
                 if (cutAt.Count > 0)
                 {

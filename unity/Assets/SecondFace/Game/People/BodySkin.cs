@@ -160,7 +160,7 @@ namespace SecondFace.Game.People
         public bool Loose(int i) => _loose != null && i >= 0 && i < _loose.Length && _loose[i];
         private bool[] _loose; private int _wears;
         private readonly List<int> _idle = new();
-        /// <summary>TEMP edge pick 1 (never to land): whether an edge's points count at all.</summary>
+        /// <summary>TEMP edge pick 2 (never to land): whether an edge's points count at all.</summary>
         public static bool PickEdge;
         /// <summary>The arms' points at a garment's edge (<see cref="EdgeFlag"/>), and whether each is there now.</summary>
         public IEnumerable<(int I, bool There)> Edges()

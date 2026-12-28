@@ -1,0 +1,19 @@
+EDGE PICK 2: A FOREARM FEELS THE EDGE OF ITS WRAPS, BY AS FEW POINTS AS THAT TAKES. Written 17:11Z 2026-12-28, before any run of it.
+
+What it is for, and what the body's data show: edge1.txt. Its form went out by rule 5 before it was measured: too many points.
+
+E   of the corners of the wraps' cut on the forearm so many are points of the arm, of the wraps alone, that none of them is more than 7.5 mm from a point that knows the wraps, the farthest first. Between two such points of a forearm 9 cm across the cloth stands at most 0.6 mm past the straight line that joins them. The hands and the
+    jacket's cuffs are left as they are: the fault was never seen there. They count while the wraps are worn; without the wraps each stands where its part's first point stands, so an arm that wears none is held as it was. No limit, no measure and no rule of the arms changes.
+A   the same data with those points left out: batch 9 as it is.
+THE DATA of the trial are edge pick 1's (run 52340127155) with the points not chosen taken out, by a script that follows the builder's rule. The builder's own data for the batch have to hold the same points; if they do not, the batch waits for another trial.
+
+RUNS (one launch holds both arms): EdgeTwo1 to 4: all 79 in their own gate clothes and wraps, the everyday states. EdgeTwo5 to 8: the 16 who wear wraps in the gate, in their own clothes, every state. SkinEdgeTests: every body.
+
+RULES, the same as edge pick 1's, read once when all eight have ended:
+ 1. In their own clothes all 13 of Male_Adult_07's cells close, and no everyday cell of any measure opens on any of the 16.
+ 2. In their own clothes in the fights: C1 opens no more cells than it closes and at most 1 in any state; at most 2 cells of all other measures together open.
+ 3. All 79 in wraps, at ease: C1 fails in fewer cells than A's, or in none if A's are none; at most 2 cells of all measures together open.
+ 4. The points lie on the drawn cloth (3 mm) on every body, and where no wraps are worn each stands where its part's first point stands (SkinEdgeTests passes); ClearanceJobTests passes.
+ 5. No body's arms have more than 1.1 times the points they had. Counted from the data already, since they decide whether it is worth a run: 1.088 the most (cap_PM01i and Business_Male_03, 59 points), 1.041 the middle, 2,033 points in all. It holds.
+All five hold: E goes into batch 9 in its final form (the points always count), its data are built again, and then the batch's one verdict is run. One fails: E does not go in, and what fails is written here.
+Reader: docs/qa/picks/read_edge2.py <folders>.

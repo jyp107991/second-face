@@ -13,8 +13,8 @@ using UnityEditor;
 namespace SecondFace.Tests
 {
     /// <summary>
-    /// The arm's points at the edge of what it wears (BodySkin.EdgeFlag, docs/qa/picks/edge1.txt), on every body: where the wraps end on the forearm there is
-    /// a point at each corner of the cut, and it lies on the cloth as it is drawn; without the wraps each stands where its part's first point stands, and so
+    /// The arm's points at the edge of what it wears (BodySkin.EdgeFlag, docs/qa/picks/edge2.txt), on every body: where the wraps end on the forearm there is
+    /// a point at so many corners of the cut that none is 7.5 mm from one, and each lies on the cloth as it is drawn; without the wraps each stands where its part's first point stands, and so
     /// no arm that wears none is held otherwise than it was.
     /// </summary>
     public class SkinEdgeTests
@@ -25,7 +25,7 @@ namespace SecondFace.Tests
         public IEnumerator TheEdgeOfTheWrapsIsFeltWhereItIsDrawn()
         {
 #if UNITY_EDITOR
-            BodySkin.PickEdge = true;   // TEMP edge pick 1
+            BodySkin.PickEdge = true;   // TEMP edge pick 2
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var bodies = 0; var points = 0; var off = new List<string>(); var bare = new List<string>(); var none = new List<string>(); var most = 0;
             foreach (var e in cat.People.Where(x => x != null && x.Prefab != null).OrderBy(x => x.Id))
@@ -70,6 +70,6 @@ namespace SecondFace.Tests
 #endif
         }
 
-        [TearDown] public void Tidy() => BodySkin.PickEdge = false;   // TEMP edge pick 1
+        [TearDown] public void Tidy() => BodySkin.PickEdge = false;   // TEMP edge pick 2
     }
 }

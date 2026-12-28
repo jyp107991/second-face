@@ -18,3 +18,6 @@ RULES, read once when all eight have ended:
  4. The points lie on the drawn cloth (3 mm) on every body, and where no wraps are worn each stands where its part's first point stands (SkinEdgeTests passes); ClearanceJobTests passes.
  5. No body's arms have more than 1.1 times the points they had (counted from the data as built).
 All five hold: E goes into batch 9 in its final form (the points always count), its data are built again, and then the batch's one verdict is run. One fails: E does not go in, and what fails is written here.
+
+RESULT, 17:11Z 2026-12-28: OUT BY RULE 5, before any measuring run. The data as built (run 52340127155) hold 20,785 points more on the arms of the 79 bodies: every body has more than 1.1 times what it had (1.25 the least, 1.63 the most).
+ 16,462 of them are the wraps', and more than half of those lie on the hands, where the points are dense already; 4,323 are a jacket's cuffs. EdgeOne1 to 8 were never sent. The line of 1.1 stays where it was. Not registered again as it is; a form with the forearm's edge of the wraps alone is edge pick 2.
