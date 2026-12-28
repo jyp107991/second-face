@@ -27,18 +27,18 @@ What is left, group by group with its cause and what mends it, is in `docs/qa/ne
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**(2026-12-28, 14:36Z: lane 1 has gone on. Batches 7 and 8 are measured whole, 30 failing cells, and land inside batch 9: read this section in `wip/batch9`'s copy of this file.)**
+**Batch 10, in order** (`wip/batch10b`, over batch 9; what it lands by is written: `docs/qa/batch10_rules.md`; each part's text in `docs/qa/picks/` on its own branch):
+1. in: the three children, the long gun's way down (`lower8.txt`), a standing foot in the crouch (`feet28.txt`), a club's held arm read where its skin is (`turn3.txt`);
+2. on trial, taken in only if every rule of theirs holds: the cape (`cape12.txt`, `wip/pick-cape12`), the long gun's kick as real shooters take it (`kick2.txt`, `wip/pick-kick2`), the way up from a fall gathered by the physics first
+   (`getup10.txt`, `wip/pick-getup10`), sitting down, sitting and getting up as states of the gate (`sit5.txt`, `wip/pick-sit5`; sit pick 4 goes into nothing: its seated women looked with child). Their runs are at GitHub's; each is read once, whole, by its own reader (`docs/qa/picks/read_*.py`);
+3. the verdict comes in nine parts (the children are the ninth);
+4. one clothes build for all of it (`land=generate`), its data committed, `stampcheck` at 0 out of date;
+5. one verdict, the app's build, the editor's tests, every test's own result read; `motion_waivers.json` brought in line (C1 `combat:lower` is due with it, `combat:aim`, `combat:after_throw` and `combat:rise` with the verdict after; the everyday states must fall below 2 if any key is worse); then `main`.
+- later: the garments' other edges (V98), seated on the ground (V127).
 
-**Next, batch 7 (`wip/batch7`), out of what holds its own rules** (each part's text in `docs/qa/picks/` on its branch):
-- in it, in final form: a weapon comes up at the pace its table says, and the off arm's elbow goes round evenly instead of jumping (V146, raise pick 2);
-  the two-handed club's elbow holds still until the skin is near and the club stands up to 6 cm higher where somebody touches themselves (`club11.txt`: 23 cells closed, 1 opened); a man's arm stops as the club lands (`club13.txt`: all 47 in the blow);
-- on trial: the club taken up in both hands after a throw (V114, `takeup5.txt`);
-- no form yet: an arm in the blade's blow (6 cells) and in the step back (3), an arm at rest in a cape or a belt (3), two men's feet out of the fist guard (2), one man's wraps at the long gun (2);
-- later: the garments' edges (V98), seated on the ground (V127).
-
-**Lane 2, the game (`wip/next4`; `wip/v1-int` before it).** Everything of P10–P13 that touches no file the gate's verdict covers
-(`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main wip/next4` before a merge: none does), with main's batch 6
-merged in. It is merged into `main` when its Unity tests pass on GitHub. In it:
+**Lane 2, the game (`wip/v1-int`, carried on as `wip/next4` and, with batch 10 merged in, `wip/next4-b10`: work there).** Everything of P10–P13 that touches no file the gate's verdict covers
+(`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
+`main` when its Unity tests pass on GitHub. In it:
 - **The menus, item categories and rules speak the genre's standard terms** (the owner, 2026-12-28; V211): the words are listed in
   `docs/TERMS.md` and held by `tests/terms.test.ts`; the story's text is not touched. The inventory has nine categories, each with a tab.
   Next: the pages looked at in Unity, also at the largest text.

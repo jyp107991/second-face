@@ -1,0 +1,34 @@
+KICK PICK 2: THE WHOLE BODY TAKES A LONG GUN'S KICK, AS REAL SHOOTERS TAKE IT
+Registered 2026-12-28, before any run of it (branch wip/pick-kick2, on edge pick 3's tree d7bb435e). There is no kick pick 1: that branch holds the record (kickrec1.txt).
+
+WHY. The record shows that the kick brings the hand into the chest in a burst (C1, combat:aim:rifle_burst: up to 1.6 cm on one man, 0.5 to 0.8 on two), mostly by the shoulder's own turn on the chest. That kick was authored, not captured: the chest pitches back about its own bone and the shoulder turns 1.2 times as far over a trunk, hips and legs that stand quite still. Nobody shoots like that.
+
+THE SOURCE. J. R. Smith, An investigation of the ergonomics and biomechanics of rifle shooting from the standing position, MSc in Medicine (Biomedical Engineering), University of Cape Town, 1991 (https://open.uct.ac.za/bitstreams/4505ca73-91fc-4f1f-bf2e-03455898d539/download), table 13: nine shooters, ten shots each, standing, a .308 rifle. Means: the rifle goes back 10.0 cm (SD 3.1), the body's centre of mass 7.6 cm (2.6), the line of the shoulders turns 5.2 degrees to the line of fire (3.6), the barrel lifts 4.1 degrees (4.5).
+Read with care: the figures are over all shooters together, so the shares are of the means; and across the shooters the two distances do not go together (r -0.14).
+
+THE FORM (K; Fighter.cs alone). The kick's size, its climb from round to round and its settling stay as they are: 0.36 cm of the gun straight back for each degree (read so on the record's men; on its women 0.28 to 0.29, whose shoulders stand less high over the chest bone: the same gun, so the same size for them now). Who takes it follows the source: the whole body goes back 7.6 parts in 10 of the way over its standing feet (0.27 cm a degree; each leg solved onto its own ankle, as in the turn of the hips); the trunk turns about the vertical by 5.2 degrees for 10 cm, so 0.185 a degree, which takes the gun back another 0.06; what is left, 0.03 cm, is the shoulder's (0.195 degrees where it was 1.2). The head's nod stays. The barrel's lift is not added: the gun is held on its target.
+The first draft of the sizes was 18 per cent too large (the record's degrees are written down after a frame's settling); put right before anything ran.
+
+THE TRIAL. HumanMotionGateTests.KickTwo1 to 4: all 79, the long gun's part of the fight alone, three times: A the kick as it was, K, B as A again. While the aim, the shot and the burst are read the skin is read in every frame, not in every eighth, in all three alike. KickTwoSeen: four people, a shot and a burst, from the game's camera at its closest and from its lowest pitch at the side, a picture every third frame, A and K. "Opens" is: passes in A and B and fails in K; "closes": fails in A and B and passes in K.
+RULES, read once, when all four parts have ended (read_kick2.py):
+1. Contact (C1): in the aim, the shot and the burst no cell fails in K, and in every other state of the long gun at most one opens.
+2. All other measures: at most two cells open, none of WG1 or WG2, not two of one measure, and no more cells fail in K than in the larger of A and B.
+3. The feet stand: from the frame before a round to eighteen frames after it neither ankle goes further from where it was than in the larger of A and B by more than 2 mm, on anybody.
+4. The size is kept and the shares are the source's: over everybody the middle of the gun's way straight back for a degree lies within 0.33 to 0.39 cm and nobody's outside 0.27 to 0.45; the hips' share of it lies within 0.66 to 0.86 in the middle.
+5. The pictures, looked at before any count is read: it reads as one kick the body takes, nothing slides, no knee jerks, the gun stays in the shoulder and both hands on it, and it does not read weaker than A.
+6. CombatMotionPlayTests.EveryActionPlaysItsStateAndComesBackToTheStance and TheAimHoldsUntilQuietAndAShotNeverLeavesALoweringGun pass on this tree with the form on.
+All six hold: into the batch after batch 9, in the form of this branch's first commit. One fails: it is not in, and the cells stay listed with the cause the record found.
+
+RULE 5, THE PICTURES, judged 2026-12-28 before any count of the four parts was read (KickTwoSeen, 320 pictures of four people: Business_Female_02, Female_Adult_15, Medical_Male_02, rel_MA15s).
+What was looked at: small, whole, from the side: the single shot of Medical_Male_02 and Female_Adult_15 and the burst of all but Female_Adult_15; close up, of all four in the burst, A over K: shoulder, gun and working hand from the side and from the game's
+height at frames 0, 3, 6, 12, 24 and 27, legs and feet from the side at 0, 3, 6, 12, 24 and 36. The other frames, the off hand on the fore-end (outside these pictures' frame) and everybody else were not looked at.
+HOLDS in what was looked at: the body goes back as one, the butt stays in the shoulder and the hand on the grip, no sole slides and no knee jerks. It reads no weaker: between 3 and 18 frames after a round the shoulder comes back 6.9 to 7.6 points of the picture in K
+and 6.8 to 7.5 in A, the head 7.3 to 8.9 where it was 8.1 to 10.0.
+RULE 6 HOLDS: both tests pass with the form on (run 52395646899: 2 passed).
+
+RULES 1 TO 4, READ ONCE 2026-12-28 23:34Z, all four parts ended (runs 52396214114, 52396500094, 52396779964, 52397069167; 11,218 cells in all three arms, 79 people, 24 of 24 files):
+1 HOLDS: in the aim, the shot and the burst no C1 cell fails in K (8 fail in A), and none opens elsewhere.
+2 HOLDS: nothing opens in any other measure; 3 cells fail in K, 11 in A and 11 in B.
+3 HOLDS: no ankle goes further than in A and B by more than 0.2 mm (3.1 mm at most in A and in K).
+4 HOLDS: 0.354 cm a degree in the middle, 0.334 to 0.357 over everybody; the hips' share 0.75 (0.74 to 0.79).
+ALL SIX RULES HOLD: the form goes into batch 10 (wip/batch10b).
