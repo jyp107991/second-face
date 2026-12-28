@@ -854,6 +854,8 @@ namespace SecondFace.Game.Fighting
         public void Recoil(float degrees) => _recoil += Mathf.Max(0f, degrees);
         /// <summary>The chest's kick now (degrees; tests read it).</summary>
         public float RecoilNow => _recoil;
+        /// <summary>TEMP kick record (docs/qa/picks/kickrec1.txt; never to land): how much of a long gun's kick the chest and the gun's shoulder take (degrees a degree).</summary>
+        public static float KickChest = 1f, KickShoulder = 1.2f;
 
         /// <summary>Struck (A5): the spine, chest and head turned away from where it came from, by where it struck and how
         /// hard (a graze, a hit, a crit; a miss flinches), springing back (A5's procedural directional hit, README v3 §2).</summary>
@@ -2836,9 +2838,9 @@ namespace SecondFace.Game.Fighting
             {
                 var r = RightAx;
                 var head = _head != null ? _head.rotation : Quaternion.identity;
-                if (_chest != null) _chest.rotation = Quaternion.AngleAxis(-_recoil, r) * _chest.rotation;
+                if (_chest != null) _chest.rotation = Quaternion.AngleAxis(-KickChest * _recoil, r) * _chest.rotation;
                 if (_head != null) _head.rotation = Quaternion.AngleAxis(-0.4f * _recoil, _gaze != null ? head * _gaze.FaceReference * Vector3.right : r) * head;
-                if (_shoulderR != null) _shoulderR.rotation = Quaternion.AngleAxis(1.2f * _recoil, Vector3.up) * _shoulderR.rotation;
+                if (_shoulderR != null) _shoulderR.rotation = Quaternion.AngleAxis(KickShoulder * _recoil, Vector3.up) * _shoulderR.rotation;
                 _recoil *= Mathf.Exp(-dt * Rate / 0.1f);
             }
             else _recoil = 0f;

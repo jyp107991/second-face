@@ -609,6 +609,55 @@ namespace SecondFace.Tests
         // results stand as a verdict)
         private static bool _deterministic;
 
+        // ---------------------------------------------------------------- TEMP kick record (docs/qa/picks/kickrec1.txt; never to land)
+        // the long gun's part of the fight alone, the tens of the two men whose hand comes nearest to the chest as it fires: as it is, with the shoulder's share of the kick left out, with the chest's left out, and with neither
+        private static bool RifleAlone; private static List<AnimatedUnitView> _rifleViews;
+        [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        [UnityTest, Timeout(18000000)] public IEnumerator KickRecord()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var everyone = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir); var all = 0; var seen = new HashSet<string>();
+            foreach (var k in new[] { 6, 7 })
+                foreach (var (arm, chestBy, shoulderBy) in new[] { ("A", 1f, 1.2f), ("C", 1f, 0f), ("S", 0f, 1.2f), ("N", 0f, 0f) })
+                {
+                    var ids = everyone.Skip(k * 10).Take(10).ToArray();
+                    var lines = new List<string> { "arm,person,frame,t,state,now,recoil,c1_cm,under,x,y,z,own_cm,gun,shoulder,elbow,wrist,chest,h0,h1,h2,h3,h4,h5,h6,h7" };
+                    var measured = new int[1]; var failed = new List<string>(); Fighter.KickChest = chestBy; Fighter.KickShoulder = shoulderBy; RifleAlone = true;
+                    var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                    every.Do = () =>
+                    {
+                        if (_rifleViews == null) return;
+                        foreach (var v in _rifleViews)
+                        {
+                            if (v == null || v.Body == null || v.Fighter == null || v.Fighter.Weapon == null) continue;
+                            var p = v.Body.GetComponentInChildren<MotionProbe>(); var c = v.Body.GetComponentInChildren<ArmClearance>(); var a = v.Body.GetComponentInChildren<Animator>(); if (p == null || c == null || a == null) continue;
+                            if (string.IsNullOrEmpty(p.State) || !p.State.StartsWith("combat:aim:rifle")) continue;
+                            p.BakeHz = 60f; var skin = c.Skin; if (skin == null || !skin.Ready) continue;
+                            var c1 = p.Samples.TryGetValue(p.State, out var m) && m.TryGetValue("C1", out var l) && l.Count > 0 ? l[l.Count - 1] : 0f;
+                            var root = p.transform; string At(Vector3 w) { var q = root.InverseTransformPoint(w); return F(q.x) + ";" + F(q.y) + ";" + F(q.z); } string B(HumanBodyBones b) => At(a.GetBoneTransform(b).position);
+                            var under = "none"; var o = Vector3.zero; var own = -9f;
+                            if (p.DrawnWhere != null) { under = p.DrawnWhere.Replace(",", ";"); o = root.InverseTransformPoint(p.DrawnPoint); skin.Pose(); own = skin.Depth(p.DrawnPoint, out var d0, out _) ? d0 * 100f : -9f; }
+                            var chest = a.GetBoneTransform(HumanBodyBones.UpperChest) ?? a.GetBoneTransform(HumanBodyBones.Chest); seen.Add(v.Body.name);
+                            lines.Add(string.Join(",", arm, p.Person.Replace("gate_", ""), Time.frameCount.ToString(inv), F(Time.time), p.State, v.Fighter.Current ?? "", F(v.Fighter.RecoilNow), F(c1), under, F(o.x), F(o.y), F(o.z), F(own),
+                                At(v.Fighter.Weapon.position), B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), At(chest.position), string.Join(",", c.HeldOut.Take(8).Select(F))));
+                        }
+                    };
+                    var inner = Fixed(Gate(ids, $"motion_gate_kick_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { Fighter.KickChest = 1f; Fighter.KickShoulder = 1.2f; RifleAlone = false; _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                    all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"kick_{k}_{arm}_frames.csv"), lines);
+                    Debug.Log($"TEMP kick record: ten {k} {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                }
+            Assert.That(all, Is.GreaterThan(0), "TEMP kick record: nothing was measured"); Assert.That(seen.Count, Is.EqualTo(everyone.Skip(60).Take(20).Count()), "TEMP kick record: everybody seen aiming");
+#else
+            yield break;
+#endif
+        }
+
         private static IEnumerator Fixed(IEnumerator inner)
         {
             var keep = Time.captureDeltaTime;
@@ -918,6 +967,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (RifleAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP kick record
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1174,6 +1224,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP kick record
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1443,10 +1494,11 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !RifleAlone || w.Item2 == "rifle"))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                if (RifleAlone) _rifleViews = views;   // TEMP kick record
                 yield return Wait(1.2f);
                 yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", 3f, null);
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);
@@ -1529,10 +1581,11 @@ namespace SecondFace.Tests
                 yield return Wait(0.5f);
             }
             // (batch 3) after everything the gate played before, so that nothing it judged is moved: cover and the throw with every other weapon
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !RifleAlone || w.Item2 == "rifle"))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                if (RifleAlone) _rifleViews = views;   // TEMP kick record
                 yield return Wait(1.2f);
                 if (arms != "rifle")
                 {
