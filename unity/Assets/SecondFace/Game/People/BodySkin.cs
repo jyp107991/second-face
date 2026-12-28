@@ -94,6 +94,8 @@ namespace SecondFace.Game.People
             /// sides; each corner's place there (across, up; z how far it faces sideways); and which of them each triangle holds a part of.</summary>
             public int[] SLayer; public float4[] SBox; public float[] SSide;
             public float3[] DRest; public byte[] DStrip;
+            /// <summary>RBS8: where the loose garment is cut across each drawn triangle: the corner that stands alone (1 to 3 kept, -1 to -3 left out, 0 none) and how far from it toward the next two corners the cut runs.</summary>
+            public float3[] DCut;
             public int[] HLeft, HRight, HStart, HCount, HOrder;
         }
 
@@ -154,7 +156,7 @@ namespace SecondFace.Game.People
         /// aside for an arm, where a vest, a jacket or webbing is worn against the body and an arm lies on it.</summary>
         public bool Loose(int i) => _loose != null && i >= 0 && i < _loose.Length && _loose[i];
         private bool[] _loose; private int _wears;
-        private const string LooseLayer = "cape";
+        internal const string LooseLayer = "cape";
         /// <summary>For the gate's report: how far the flank corrective moves point <paramref name="i"/> at full weight (m; 0 none).</summary>
         public float FlankMove(int i) => _set != null && _set.FlankSide != null && i >= 0 && i < _set.FlankSide.Length && _set.FlankSide[i] != 0 ? _set.D0[i].magnitude : 0f;
 
@@ -248,9 +250,10 @@ namespace SecondFace.Game.People
             using (var r = new BinaryReader(gz))
             {
                 var magic = new string(r.ReadChars(4));
-                if (magic != "RBS1" && magic != "RBS2" && magic != "RBS3" && magic != "RBS4" && magic != "RBS6" && magic != "RBS7") throw new InvalidDataException("not a body skin");
+                if (magic != "RBS1" && magic != "RBS2" && magic != "RBS3" && magic != "RBS4" && magic != "RBS6" && magic != "RBS7" && magic != "RBS8") throw new InvalidDataException("not a body skin");
                 var v2 = magic != "RBS1";   // each layer's thinning at the sides, and each point's facing sideways
-                var v7 = magic == "RBS7";   // the strips over the drawn body
+                var v8 = magic == "RBS8";   // the loose garment's cut
+                var v7 = magic == "RBS7" || v8;   // the strips over the drawn body
                 var v6 = magic == "RBS6" || v7;   // the drawn body
                 var v4 = magic == "RBS4" || v6;   // every bone that moves a point
                 var v3 = magic == "RBS3" || v4;   // the flank correctives
@@ -319,6 +322,8 @@ namespace SecondFace.Game.People
                     for (var e = 0; e < ns; e++) { s.SLayer[e] = r.ReadByte(); s.SBox[e] = new float4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); s.SSide[e] = r.ReadSingle(); }
                     if (v7) for (var i = 0; i < dn; i++) s.DRest[i] = new float3(r.ReadSingle(), r.ReadSingle(), s.DSide[i] / 255f);
                     if (v7) for (var t = 0; t < dt; t++) s.DStrip[t] = r.ReadByte();
+                    s.DCut = new float3[dt];
+                    if (v8) for (var t = 0; t < dt; t++) { int alone = r.ReadSByte(); if (alone != 0) s.DCut[t] = new float3(alone, r.ReadSingle(), r.ReadSingle()); }
                     DrawnTopology(s);
                 }
                 s.UsedBones = new int[used.Count];
@@ -790,7 +795,7 @@ namespace SecondFace.Game.People
         private float[] _dOffM; private bool _dOffDirty = true;
         private int _drawnAt = -1;
         private NativeArray<float3> _dPos, _dDelta, _dV, _hLo, _hHi, _dq, _dqN, _dRest;
-        private NativeArray<int4> _dB; private NativeArray<float4> _dW, _dBox;
+        private NativeArray<int4> _dB; private NativeArray<float4> _dW, _dBox; private NativeArray<float3> _dCut;
         private NativeArray<int> _dK, _dWeld, _dFanStart, _dFan, _hLeft, _hRight, _hStart, _hCount, _hOrder, _dqF;
         private NativeArray<byte> _dFl, _dFlip, _dqV, _dStrip;
         private NativeArray<int3> _dTri;
@@ -857,7 +862,7 @@ namespace SecondFace.Game.People
             {
                 _dPos.Dispose(); _dDelta.Dispose(); _dV.Dispose(); _hLo.Dispose(); _hHi.Dispose(); _dB.Dispose(); _dW.Dispose(); _dK.Dispose();
                 _dWeld.Dispose(); _dFanStart.Dispose(); _dFan.Dispose(); _hLeft.Dispose(); _hRight.Dispose(); _hStart.Dispose(); _hCount.Dispose();
-                _hOrder.Dispose(); _dFl.Dispose(); _dFlip.Dispose(); _dTri.Dispose(); _dM.Dispose(); _dOff.Dispose(); _dRest.Dispose(); _dStrip.Dispose(); _dBox.Dispose();
+                _hOrder.Dispose(); _dFl.Dispose(); _dFlip.Dispose(); _dTri.Dispose(); _dM.Dispose(); _dOff.Dispose(); _dRest.Dispose(); _dStrip.Dispose(); _dBox.Dispose(); _dCut.Dispose();
             }
             if (_dq.IsCreated) { _dq.Dispose(); _dqN.Dispose(); _dqF.Dispose(); _dqL.Dispose(); _dqB.Dispose(); _dqV.Dispose(); }
             _drawnAt = -1; _dOffDirty = true;
@@ -886,7 +891,7 @@ namespace SecondFace.Game.People
                 _dTri = new NativeArray<int3>(s.DTri, Allocator.Persistent);
                 _dM = new NativeArray<float4x4>(s.DBind.Length, Allocator.Persistent);
                 _dOff = new NativeArray<float>(DrawnOffs, Allocator.Persistent);
-                _dRest = new NativeArray<float3>(s.DRest, Allocator.Persistent); _dStrip = new NativeArray<byte>(s.DStrip, Allocator.Persistent); _dBox = new NativeArray<float4>(s.SBox, Allocator.Persistent);
+                _dRest = new NativeArray<float3>(s.DRest, Allocator.Persistent); _dStrip = new NativeArray<byte>(s.DStrip, Allocator.Persistent); _dBox = new NativeArray<float4>(s.SBox, Allocator.Persistent); _dCut = new NativeArray<float3>(s.DCut, Allocator.Persistent);
                 _dOffDirty = true;
             }
             if (_dOffDirty) { if (_dOffM != null && _dOffM.Length == DrawnOffs) _dOff.CopyFrom(_dOffM); else for (var i = 0; i < DrawnOffs; i++) _dOff[i] = 0f; _dOffDirty = false; }
@@ -924,7 +929,7 @@ namespace SecondFace.Game.People
             {
                 V = _dV, Lo = _hLo, Hi = _hHi, Q = _dq, Tri = _dTri, Flip = _dFlip, Left = _hLeft, Right = _hRight, Start = _hStart, Cnt = _hCount,
                 Order = _hOrder, Weld = _dWeld, FanStart = _dFanStart, Fan = _dFan, Off = _dOff, VoteIn = _dqV, Layered = _dqL, Bare = _dqB, Normal = _dqN, Found = _dqF,
-                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = _dRest, Strip = _dStrip, Box = _dBox,
+                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = _dRest, Strip = _dStrip, Box = _dBox, Cut = _dCut,
             }.Run();
         }
 
@@ -1070,6 +1075,7 @@ namespace SecondFace.Game.People
             [ReadOnly] public NativeArray<float> Off;
             [ReadOnly] public NativeArray<float3> Rest;
             [ReadOnly] public NativeArray<byte> Strip;
+            [ReadOnly] public NativeArray<float3> Cut;
             [ReadOnly] public NativeArray<float4> Box;
             public float Rim;
             /// <summary>Each asked point the vote (the skin points) reads inside.</summary>
@@ -1275,7 +1281,20 @@ namespace SecondFace.Game.People
                     }
                     var c3 = Tri[bt];
                     var off = bb.x * Off[c3.x] + bb.y * Off[c3.y] + bb.z * Off[c3.z];
-                    if (Rim > 0f) { var h = Rest.Length; off = math.lerp(off, math.max(off, math.max(Off[h + c3.x], math.max(Off[h + c3.y], Off[h + c3.z]))), Rim); }
+                    if (Rim > 0f)
+                    {
+                        var h = Rest.Length; var edge = math.max(Off[h + c3.x], math.max(Off[h + c3.y], Off[h + c3.z]));
+                        var cut = Cut[bt];
+                        if (cut.x == 0f) edge = math.max(off, edge);
+                        else
+                        {
+                            // (the loose garment's cut runs across this triangle: whole up to it, nothing past it; its corners' share, run down evenly, says neither)
+                            var i = (int)math.abs(cut.x) - 1;
+                            var past = bb[(i + 1) % 3] / math.max(cut.y, 1e-3f) + bb[(i + 2) % 3] / math.max(cut.z, 1e-3f) > 1f;
+                            if (past != (cut.x > 0f)) edge = math.max(edge, math.max(Off[c3.x], math.max(Off[c3.y], Off[c3.z])));
+                        }
+                        off = math.lerp(off, edge, Rim);
+                    }
                     // (the strips by where on the triangle the nearest place is: they are narrower than it)
                     if (Strip[bt] != 0)
                     {

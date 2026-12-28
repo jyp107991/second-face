@@ -1003,7 +1003,7 @@ namespace SecondFace.EditorTools
             using (var gz = new GZipStream(ms, System.IO.Compression.CompressionLevel.Optimal, true))
             using (var w = new BinaryWriter(gz))
             {
-                w.Write("RBS7".ToCharArray());
+                w.Write("RBS8".ToCharArray());
                 w.Write(Defs.Length);
                 foreach (var def in Defs) { w.Write(def.Id); w.Write((byte)(def.ThinSides ? 1 : 0)); }
                 for (var p = 0; p < 9; p++) w.Write(byPart[p].Count);
@@ -1113,7 +1113,25 @@ namespace SecondFace.EditorTools
                         }
                         w.Write(on);
                     }
-                    drawnLog = $"; drawn body {dList.Count} vertices, {dTris.Count} triangles, {usedBones.Count} bones";
+                    // RBS8: where the loose garment (BodySkin.LooseLayer) is cut across each triangle: which corner stands alone, kept (1 to 3) or left out
+                    // (-1 to -3; 0: none does), and how far from it toward the next corner and the one after that the cut runs, found as the layer's own is
+                    var loose = Array.FindIndex(Defs, d => d.Id == BodySkin.LooseLayer); var crossed = 0; var beyond = 0f;
+                    float CutFrom(int kept, int leftOut)
+                    {
+                        float lo = 0f, hi = 1f;
+                        for (var it = 0; it < 6; it++) { var m = 0.5f * (lo + hi); if (Defs[loose].Keep(Mix(still[kept], still[leftOut], m), joints)) lo = m; else hi = m; }
+                        crossed++; beyond = Mathf.Max(beyond, (1f - lo) * (still[kept].P - still[leftOut].P).magnitude);
+                        return lo;
+                    }
+                    foreach (var (a, b, c, _) in dTris)
+                    {
+                        var at = new[] { dList[a], dList[b], dList[c] }; var on = at.Select(v => keeps[loose][v]).ToArray(); var n = on.Count(x => x);
+                        if (n == 0 || n == 3) { w.Write((sbyte)0); continue; }
+                        var lone = Array.IndexOf(on, n == 1); int o = at[lone], p = at[(lone + 1) % 3], q = at[(lone + 2) % 3];
+                        w.Write((sbyte)(n == 1 ? lone + 1 : -(lone + 1)));
+                        w.Write(n == 1 ? CutFrom(o, p) : 1f - CutFrom(p, o)); w.Write(n == 1 ? CutFrom(o, q) : 1f - CutFrom(q, o));
+                    }
+                    drawnLog = $"; drawn body {dList.Count} vertices, {dTris.Count} triangles, {usedBones.Count} bones, the {BodySkin.LooseLayer} cut across {crossed / 2} of them, whose corners stand up to {beyond * 100f:0.0} cm past it";
                 }
             }
             var outPath = $"{dir}/{id}_skin.bytes";
