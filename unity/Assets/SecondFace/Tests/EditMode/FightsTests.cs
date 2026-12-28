@@ -250,7 +250,10 @@ namespace SecondFace.Tests
         }
 
         // (the simulator runs three to four times slower inside the editor, whose own limit is three minutes)
-        [Test, Category("Heavy"), Timeout(3600000)]
+        [Test, Category("Heavy")]
+#if UNITY_5_3_OR_NEWER
+        [Timeout(3600000)]
+#endif
         public void EveryStoryFightAtTheLevelItIsMet()
         {
             var seeds = int.TryParse(Environment.GetEnvironmentVariable("FIGHT_SEEDS"), out var n) ? n : 2;

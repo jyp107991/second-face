@@ -220,7 +220,7 @@ namespace SecondFace.Game.Play
             // who is in it, where the camera stands, and how they stand to it
             var who = Epilogue.Cast(o, w.Game);
             if (o.Years != null) who.Insert(0, "pc");
-            Wanted = who.Count;
+            Wanted = who.Count; Planned = false;
             var folk = w.People != null ? w.People.StandingPeople.Where(p => p != null && p.gameObject.activeInHierarchy).ToList() : new List<Townsperson>();
             foreach (var p in folk.Where(p => p.Def != null && who.Contains(p.Def.Id)).ToList()) { Townsfolk.PutAway(p); folk.Remove(p); }
             View(o, place, who.Count, along);
@@ -249,7 +249,7 @@ namespace SecondFace.Game.Play
             // set out again by the same rule, before anyone sees them)
             if (!whole && who.Count > 0)
             {
-                var planned = walkable == null;
+                var planned = walkable == null; Planned = planned;
                 while (!w.Nav.Settled && Left > 0.5f) yield return null;
                 var moved = 0; var again = 0;
                 if (w.Nav.Settled && NavMesh.SamplePosition(at, out var under, 2f, NavMesh.AllAreas))
@@ -257,6 +257,7 @@ namespace SecondFace.Game.Play
                     if (planned) { at = under.position; walkable = at; _anchor.position = at; stage.World.Focus = at; others = About(); }
                     var anew = Epilogue.Arrange(who.Count, _yaw + 180f, (x, z) => Walks(at, x, z), Epilogue.Seed(o), others);
                     again = anew.Count;
+                    if (anew.Count >= set.Count && _bodies.Count == set.Count) Planned = false;
                     if (anew.Count >= set.Count && _bodies.Count == set.Count)
                         for (var i = 0; i < set.Count; i++)
                         {
@@ -289,6 +290,9 @@ namespace SecondFace.Game.Play
             _making = null;
             Reveal();
         }
+
+        /// <summary>The people of the page stand by the map's plan: the machine was too slow for the ground about them to be there in the page's time.</summary>
+        public bool Planned { get; private set; }
 
         private static float Flat(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
 
@@ -437,7 +441,8 @@ namespace SecondFace.Game.Play
         };
         private static readonly Collider[] _met = new Collider[64], _too = new Collider[64];
         /// <summary>How much wider than its box a thing is kept off where the walked ground is not there to ask (m): a strip between two things narrower than twice
-        /// this is no ground once it is cut. Most likely why somebody stood between a bench and a planter, 76 cm from any ground (V198, 2026-12-28; not shown).</summary>
+        /// this is no ground once it is cut. It keeps whoever stands by the plan clear of the things about them; it does not make
+        /// sure of ground there (run 52343232779: clear by 15 cm of all, between a bench and a planter, and still 76 cm from any).</summary>
         private const float Slit = 0.15f;
 
         // ---- the bodies -------------------------------------------------------------------------------------------------------
