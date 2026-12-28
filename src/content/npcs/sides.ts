@@ -105,7 +105,7 @@ export const SIDE_NPCS: NpcDef[] = [
   },
   {
     // the grass under the salt wagon
-    id: 'npc_sq_16', name: 'Zuri', look: { seed: 6616, frame: 'narrow', age: 9, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x1a1410 } } }, role: 'settler',
+    id: 'npc_sq_16', name: 'Tobi', look: { seed: 6616, frame: 'broad', age: 9, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x1a1410 } } }, role: 'settler',
     level: 1, ...RING, courage: 40, dialogue: 'd_sq_zuri', attrs: { senses: 7, wits: 7 }, skills: { survival: 25 }, tolls: 0, schedule: [],
     barks: ['It\'s grown again.', 'Don\'t tread on it.', 'I\'ve been round eleven times.'],
   },

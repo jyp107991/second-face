@@ -282,7 +282,7 @@ const LED = daysEnd('led', 'The Wheel moved on the tenth morning with Sefa Oduya
   { news: { tag: 'a3_days', text: 'the Wheel sat nine days on one pan, and then it got up and went, and nobody will say why', valence: 4, size: 2, at: 'wheel' } }, { memory: { npc: 'npc_wh_03', tag: 'kept_it_quiet', valence: 25, strength: 85 } });
 const PASSED = daysEnd('passed', 'Sefa Oduya told nine families at the fire that she was forgetting them, and put her stick into somebody else\'s hand.',
   { news: { tag: 'a3_days', text: 'Sefa Oduya\'s handed on her stick, and walks behind the last wagon now, telling the children which way it was', valence: 14, size: 3, at: 'wheel' } }, { memory: { npc: 'npc_wh_01', tag: 'asked_her_straight', valence: 35, strength: 60 } });
-const CORD = daysEnd('cord', 'Sefa Oduya still leads the Wheel, with a girl of nine at her elbow who tells her every morning what day it is.',
+const CORD = daysEnd('cord', 'Sefa Oduya still leads the Wheel, with a boy of nine at her elbow who tells her every morning what day it is.',
   { news: { tag: 'a3_days', text: 'there\'s a child tells Sefa Oduya the way now, out loud, and Sefa says thank you, and that\'s the Wheel', valence: 18, size: 2, at: 'wheel' } }, { memory: { npc: 'npc_wh_01', tag: 'found_her_a_cord', valence: 40, strength: 60 } });
 
 const d_sq_zuri: DialogueDef = {
@@ -290,27 +290,27 @@ const d_sq_zuri: DialogueDef = {
   start: [{ if: F('a3_days'), node: 'after' }, { if: Q(DAYS), node: 'on' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `A girl of about nine is standing by the salt wagon with grass stains on her elbows and her chin. There is grass growing up round the wheel. She has been watching it. "That wasn't there before," she says to you. "We've never stopped long enough to see any." She shows you with her finger how much it has grown since yesterday. "Don't tell Bisi. She'll say it's bad luck."`,
-      again: `Zuri, watching the grass.`,
+      text: `A boy of about nine is standing by the salt wagon with grass stains on his elbows and his chin. There is grass growing up round the wheel. He has been watching it. "That wasn't there before," he says to you. "We've never stopped long enough to see any." He shows you with his finger how much it has grown since yesterday. "Don't tell Bisi. She'll say it's bad luck."`,
+      again: `Tobi, watching the grass.`,
       options: [leave],
     },
     on: {
-      text: `"I know what it is," says Zuri, by the wagon, before you have opened your mouth. "Everyone thinks I don't. Gran calls me Nneka. Nneka was my mum's sister." She pulls up one blade of the grass, and looks at the white end of it. "So I'm Nneka. I don't mind. Nneka was good at finding things, Gran says; so I say 'It's this way, Gran.' And it is. I've been round eleven times. It's a circle."`,
-      again: `"It's a circle," says Zuri.`,
+      text: `"I know what it is," says Tobi, by the wagon, before you have opened your mouth. "Everyone thinks I don't. Gran calls me Segun. Segun was my mum's brother." He pulls up one blade of the grass, and looks at the white end of it. "So I'm Segun. I don't mind. Segun was good at finding things, Gran says; so I say 'It's this way, Gran.' And it is. I've been round eleven times. It's a circle."`,
+      again: `"It's a circle," says Tobi.`,
       effects: [{ learn: 'sq_zuri_knows' }],
       interject: [
-        { companion: KES, text: `Kes has crawled in under the wagon next to her. For a while you can only see two pairs of boots. "My mother gets the colours wrong," you hear her say. "Of the days. They tag them. Obviously they do it to everyone, up there, it's not — I just used to say, 'It's blue, Mum.' And she'd say, 'So it is.'" "Yes," says Zuri. "Like that."`, effects: [A(KES, 7)] },
+        { companion: KES, text: `Kes has crawled in under the wagon next to him. For a while you can only see two pairs of boots. "My mother gets the colours wrong," you hear her say. "Of the days. They tag them. Obviously they do it to everyone, up there, it's not — I just used to say, 'It's blue, Mum.' And she'd say, 'So it is.'" "Yes," says Tobi. "Like that."`, effects: [A(KES, 7)] },
         { companion: ASH, text: `"What do you do when she's frightened?" Ash asks the wheel. "I ask her for a song," says the voice under the wagon. "She's got them all."`, effects: [A(ASH, 5)] },
       ],
-      options: [{ text: '(Leave her with her grass.)', exit: true }],
+      options: [{ text: '(Leave him with his grass.)', exit: true }],
     },
     after: {
       text: [
-        { if: D('cord'), text: `Zuri has a cord round her neck with three knots in it. "It's the third day, Gran," she calls, without looking up from what she is doing. "Thank you, Zuri," says somebody at the fire. The girl's head comes up. She looks over at you with her mouth open. "She said Zuri," she says.` },
-        { if: D('passed'), text: `"She walks at the back with me now," Zuri says. "She does the names of all the pans, and I do the numbers. She knows where there was a shop." She has got a stick of her own, cut down to size, and has left it somewhere.` },
-        { text: `Zuri is by the wagon. There is no grass here; they only came yesterday. "The mare knows," she says. "I know. Mirren knows." She counts them on her fingers. "Bisi knows, and she doesn't know that we know." It is evidently hard to keep straight. "What do I do when I'm not allowed to say it's this way?"` },
+        { if: D('cord'), text: `Tobi has a cord round his neck with three knots in it. "It's the third day, Gran," he calls, without looking up from what he is doing. "Thank you, Tobi," says somebody at the fire. The boy's head comes up. He looks over at you with his mouth open. "She said Tobi," he says.` },
+        { if: D('passed'), text: `"She walks at the back with me now," Tobi says. "She does the names of all the pans, and I do the numbers. She knows where there was a shop." He has got a stick of his own, cut down to size, and has left it somewhere.` },
+        { text: `Tobi is by the wagon. There is no grass here; they only came yesterday. "The mare knows," he says. "I know. Mirren knows." He counts them on his fingers. "Bisi knows, and she doesn't know that we know." It is evidently hard to keep straight. "What do I do when I'm not allowed to say it's this way?"` },
       ],
-      again: `Zuri, by the wagon.`,
+      again: `Tobi, by the wagon.`,
       options: [leave],
     },
   },
@@ -361,8 +361,8 @@ const d_sq_fire: DialogueDef = {
     },
     passed: {
       text: [
-        { if: F('sq_wheel_to', 'mirren'), text: `Mirren Tarrow looks as if you had offered to shoot her. She takes the stick, in the end, by the wrong end. She has to say something. They are all waiting. "The mare's off side wants greasing," she says; and there is a roar, and people are beating on pans. She has gone dark red to the ears. In the morning she does not get up in front of them. She walks down the line, touching each of the wagons as she would a flank; and she gets to the front, and clicks her tongue; and nine families lean, all together, and go. Sefa stands and lets them pass her. When the last wagon comes by there is a girl on the tail of it, holding out her hand. "This way, Gran," says Zuri.` },
-        { text: `"Me?" says Bisi Oduya; and for once in her life that seems to be all she has. Then she takes hold of the stick, and she looks at it, and you can see her weigh it, and think what it would fetch. "Right," says Bisi. She wipes her eyes with the back of her wrist. "Right. Then we are nine days late, and Shale owes us for salt, and there's a wheel on the third wagon that I would be ashamed to sell. Up! All of you! What am I, a clock?" It is the first time that the Wheel has ever left at a run. Sefa stands and lets them go past her, laughing. When the last wagon comes by there is a girl on the tail of it, holding out her hand. "This way, Gran," says Zuri.` },
+        { if: F('sq_wheel_to', 'mirren'), text: `Mirren Tarrow looks as if you had offered to shoot her. She takes the stick, in the end, by the wrong end. She has to say something. They are all waiting. "The mare's off side wants greasing," she says; and there is a roar, and people are beating on pans. She has gone dark red to the ears. In the morning she does not get up in front of them. She walks down the line, touching each of the wagons as she would a flank; and she gets to the front, and clicks her tongue; and nine families lean, all together, and go. Sefa stands and lets them pass her. When the last wagon comes by there is a boy on the tail of it, holding out his hand. "This way, Gran," says Tobi.` },
+        { text: `"Me?" says Bisi Oduya; and for once in her life that seems to be all she has. Then she takes hold of the stick, and she looks at it, and you can see her weigh it, and think what it would fetch. "Right," says Bisi. She wipes her eyes with the back of her wrist. "Right. Then we are nine days late, and Shale owes us for salt, and there's a wheel on the third wagon that I would be ashamed to sell. Up! All of you! What am I, a clock?" It is the first time that the Wheel has ever left at a run. Sefa stands and lets them go past her, laughing. When the last wagon comes by there is a boy on the tail of it, holding out his hand. "This way, Gran," says Tobi.` },
       ],
       again: `"This way, Gran."`,
       effects: [pay(90)],
@@ -372,7 +372,7 @@ const d_sq_fire: DialogueDef = {
       options: [{ text: '(Walk with the last wagon for a while.)', exit: true }],
     },
     cord: {
-      text: `She has a cord round her wrist, with knots in it. She has never let anyone see it. "I tie one each night," says Sefa. "And at the fourth, we go. Only I would wake up in the dark and think, did I tie it? So I'd tie another one. Or I'd take one out." She holds it to the light. There are eleven knots in it, and a place where there have been a good many more. "Give it here, Gran," says somebody, down by her hip. It is a small girl with grass in her hair. She takes the cord in both hands, and picks it bare with her teeth, and ties nine knots in it, out loud. She hangs it round her own neck. "I'll do that," says Zuri. "You do the songs."`,
+      text: `She has a cord round her wrist, with knots in it. She has never let anyone see it. "I tie one each night," says Sefa. "And at the fourth, we go. Only I would wake up in the dark and think, did I tie it? So I'd tie another one. Or I'd take one out." She holds it to the light. There are eleven knots in it, and a place where there have been a good many more. "Give it here, Gran," says somebody, down by her hip. It is a small boy with grass in his hair. He takes the cord in both hands, and picks it bare with his teeth, and ties nine knots in it, out loud. He hangs it round his own neck. "I'll do that," says Tobi. "You do the songs."`,
       again: `"I'll do that. You do the songs."`,
       effects: [...CORD],
       interject: [

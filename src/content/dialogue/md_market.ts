@@ -130,7 +130,7 @@ export const d_mk_lark: DialogueDef = {
   start: [{ if: { flag: 'mk_kiosk_outcome', eq: 'reported' }, node: 'after_reported' }, { if: { flag: 'lark_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A boy of fourteen with a pocket full of cells and a proprietary air. "Two Tolls. It knows your name. It knows everyone\'s." He looks at you sideways. "It said yours before you came in. It said a lot about you. I didn\'t understand most of it."',
+      text: 'A boy of twelve with a pocket full of cells and a proprietary air. "Two Tolls. It knows your name. It knows everyone\'s." He looks at you sideways. "It said yours before you came in. It said a lot about you. I didn\'t understand most of it."',
       effects: [{ set: 'lark_met' }],
       options: [
         { id: 'lark.feeds', text: 'What does it eat?', next: 'feeds', once: true },

@@ -53,7 +53,7 @@ export const d_sh_tent_b: DialogueDef = {
   start: [{ if: { knows: 'pip_reported' }, node: 'gone' }, { if: { knows: 'tent_b_done' }, node: 'done' }, { node: 'cot' }],
   nodes: {
     cot: {
-      text: 'A girl of fifteen or so with her left arm strapped to a board, watching the tent flap and not you. "It\'s fine. It\'s fine. Calla did it. I don\'t need —" She stops when you come closer. "Who are you?"',
+      text: 'A girl of twelve or so with her left arm strapped to a board, watching the tent flap and not you. "It\'s fine. It\'s fine. Calla did it. I don\'t need —" She stops when you come closer. "Who are you?"',
       again: 'She is watching the flap again. "You\'re back," she says to it.',
       passives: [{ attr: 'senses', dc: 7, text: 'The sleeve of her good arm has ridden up. On the forearm, in blue, badly: a dog\'s head with a bolt through it. The overpass puts that on its children.', effects: [{ learn: 'pip_is_dog' }] }],
       options: [

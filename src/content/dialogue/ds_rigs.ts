@@ -516,7 +516,7 @@ export const d_re_ds_press: DialogueDef = {
   start: [{ node: 'stop' }],
   nodes: {
     stop: {
-      text: 'Two men in the guild\'s colours on the dike road with a boy of fifteen between them on a rope, his wrists tied in front and a sack over one of the men\'s shoulders that you understand, after a moment, is meant for his head. The older one holds up a paper without letting go of it. "Guild paper. A debt collected, for the barges. Stand aside, friend, and nobody has to be unreasonable."',
+      text: 'Two men in the guild\'s colours on the dike road with a boy of thirteen between them on a rope, his wrists tied in front and a sack over one of the men\'s shoulders that you understand, after a moment, is meant for his head. The older one holds up a paper without letting go of it. "Guild paper. A debt collected, for the barges. Stand aside, friend, and nobody has to be unreasonable."',
       again: '"Stand aside, friend."',
       interject: [{ companion: WREN, text: 'Wren has stopped walking. Her burned hand has gone to the knife at her back and she has taken it away again, deliberately. "Look at me," she says to you, quietly, "and tell me we\'re walking past."' }],
       options: [

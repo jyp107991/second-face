@@ -16,7 +16,7 @@ export const DK_LEADS: LeadDef[] = [
   { id: 'l_dk_short', label: 'Five on eight', text: 'Gang Nine worked Crane Six five hands where the crane\'s complement is eight, by the Harbour Master\'s order, to turn the through in the four hours its contract allows.' },
   // Mirela's Paper
   { id: 'l_dk_returnable', label: 'A returnable lost', text: 'The Bond\'s notice on the guild floor\'s door: RETURNABLE LOST FROM BOND — ONE — REWARD 60 — APPLY THE BOND OFFICER.' },
-  { id: 'l_dk_surety', label: 'Surety', text: 'Mirela Stan, fifteen, is the surety on her mother\'s Concern contract in the Skirts: returnable on default or flight. Her flight is the default.' },
+  { id: 'l_dk_surety', label: 'Surety', text: 'Mirela Stan, twelve, is the surety on her mother\'s Concern contract in the Skirts: returnable on default or flight. Her flight is the default.' },
   // Stakes on the Hulls
   { id: 'l_dk_lease', label: 'The berths leased', text: 'The Harbour Master has leased the river berths under the Hulls to House Vane for works. The occupiers are to quit on the commencement of works.' },
   { id: 'l_dk_act', label: 'Schedule three', text: 'The Harbour Act, Schedule 3: a vessel in port shall not be moved, broken or removed while she has a crew aboard, save by her master\'s leave or the court\'s order on proof of abandonment.' },

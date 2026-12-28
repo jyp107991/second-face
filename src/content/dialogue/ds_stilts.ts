@@ -273,8 +273,8 @@ export const d_ds_oona: DialogueDef = {
       ],
     },
     light_open: {
-      text: 'Oona does not call the court. She sends a boy down the Gut, and Yewande comes up the Greta\'s ramp in her diving jersey with her hair still wet, and Amara behind her. Oona reads from the Book before anyone says anything: the five barges on the Jesty\'s roof this season, and the eleven years before them with none. Then page four. "A false light is a life for a life," she says. "There are two lives, Yewande." Yewande says, "I know how many." The Greta is very quiet.',
-      again: 'Yewande stands with her hands at her sides. Amara holds her jersey.',
+      text: 'Oona does not call the court. She sends a boy down the Gut, and Yewande comes up the Greta\'s ramp in her diving jersey with her hair still wet, and Sorie behind her. Oona reads from the Book before anyone says anything: the five barges on the Jesty\'s roof this season, and the eleven years before them with none. Then page four. "A false light is a life for a life," she says. "There are two lives, Yewande." Yewande says, "I know how many." The Greta is very quiet.',
+      again: 'Yewande stands with her hands at her sides. Sorie holds her jersey.',
       options: [
         { id: 'ol.mercy', text: 'The guild\'s line killed the fish and the guild\'s salt costs a child\'s weight. She fed the Stilts with it. Judge that too.', check: { skill: 'speech', dc: 45, mods: [{ if: FISH_BACK, dc: -5, why: 'the fish are coming back because somebody shut the line' }, { if: F('ds_claim', 'guild'), dc: -10, why: 'the court has already found the guild drowned a child' }, { if: { lead: 'l_ds_wrecks' }, dc: -5, why: 'only guild barges, only since the sheen' }, { if: { inParty: ASH }, dc: -5, why: 'Ash stands with her' }] }, next: 'light_mercy', fail: 'light_off' },
         { id: 'ol.book', text: 'Page four is page four.', next: 'light_off' },
@@ -286,7 +286,7 @@ export const d_ds_oona: DialogueDef = {
       options: [{ text: '(Leave the Greta.)', exit: true }],
     },
     light_off: {
-      text: '"Page four." Oona writes without looking up. "The court doesn\'t hang; the Stilts never had the rope for it. Yewande Coker is put off the stilts, and her boat with her." Yewande nods once. That night the Sow goes out past the Jesty with two people in her, a woman at the oars and a girl in the bow with an unlit lamp in her lap, and the stage off the south walk belongs to Ade Bankole, who is nineteen.',
+      text: '"Page four." Oona writes without looking up. "The court doesn\'t hang; the Stilts never had the rope for it. Yewande Coker is put off the stilts, and her boat with her." Yewande nods once. That night the Sow goes out past the Jesty with two people in her, a woman at the oars and a boy in the bow with an unlit lamp in his lap, and the stage off the south walk belongs to Ade Bankole, who is nineteen.',
       effects: [{ set: 'ds_light', value: 'court' }, { set: 'ds_coker_off' }, { set: 'ds_boats_owed' }, { rep: { faction: 'tollmen', respect: -3 } }, A(ASH, -3), A(TAMSIN, -3), { xp: 150 }, DEC('ds_light', 'The Stilt Court put Yewande Coker off the stilts for the false light; Ade Bankole keeps the dive stage now.'), NEWS('ds_light_off', 'the Stilt Court at Gull Stilts put its dive master off the stilts for wrecking guild barges', 1, 5)],
       options: [{ text: '(Leave the Greta.)', exit: true }],
     },
@@ -368,7 +368,7 @@ export const d_ds_yewande: DialogueDef = {
         { id: 'yew.kai2', text: 'Kai Tanoa.', if: NOT({ seen: 'yew.kai' }), next: 'kai' },
         { id: 'yew.trade', text: 'Let me see what you\'ve got.', effects: [{ event: 'barter' }], exit: true, repeat: true },
         { id: 'yew.light', text: 'You put out Lean\'s light, and hung your own on the Jesty.', if: ALL(ANY({ concluded: 'c_ds_false_light' }, ALL({ item: 'k_ds_salt' }, { knows: 'ds_amara_burns' })), NOT(KNOWS_WRECKER), LIGHT_OPEN), next: 'light' },
-        { id: 'yew.stop', text: 'Stop it. Nobody needs to know.', if: ALL(KNOWS_WRECKER, LIGHT_OPEN), check: { skill: 'speech', dc: 50, mods: [{ if: FISH_BACK, dc: -20, why: 'the fish are coming back' }, { if: { knows: 'ds_amara_burns' }, dc: -5, why: 'Amara\'s fingers' }, { if: { inParty: TAMSIN }, dc: -5, why: 'Tamsin asks her for the girl' }] }, effects: [{ set: 'ds_light', value: 'stopped' }, A(TAMSIN, 5), A(ASH, 3), { xp: 150 }, DEC('ds_light', 'Yewande Coker put the false light away for good, and nobody but me knows she ever hung it.')], next: 'stopped', fail: 'not_stopping' },
+        { id: 'yew.stop', text: 'Stop it. Nobody needs to know.', if: ALL(KNOWS_WRECKER, LIGHT_OPEN), check: { skill: 'speech', dc: 50, mods: [{ if: FISH_BACK, dc: -20, why: 'the fish are coming back' }, { if: { knows: 'ds_amara_burns' }, dc: -5, why: 'Sorie\'s fingers' }, { if: { inParty: TAMSIN }, dc: -5, why: 'Tamsin asks her for the boy' }] }, effects: [{ set: 'ds_light', value: 'stopped' }, A(TAMSIN, 5), A(ASH, 3), { xp: 150 }, DEC('ds_light', 'Yewande Coker put the false light away for good, and nobody but me knows she ever hung it.')], next: 'stopped', fail: 'not_stopping' },
         bye,
       ],
     },
@@ -384,11 +384,11 @@ export const d_ds_yewande: DialogueDef = {
         { companion: ILYA, text: '"Right," Ilya says. Just that, as if he were agreeing with the fog.' },
       ],
       options: [
-        { id: 'yew.l.amara', text: 'And Amara carries the lamp.', next: 'light_amara' },
+        { id: 'yew.l.amara', text: 'And Sorie carries the lamp.', next: 'light_amara' },
         { text: 'Something else.', next: 'again' },
       ],
     },
-    light_amara: { text: '"She rows. I hang it." Too fast. Then slower, because she is an honest woman who has decided to lie and cannot keep it up: "She rows it out. I can\'t row and count the fog at once." She looks at you properly. "If the guild comes for it, it comes for me. Whatever you do with it, it comes for me."', again: '"It comes for me. Not her."', options: [{ text: 'Something else.', next: 'again' }] },
+    light_amara: { text: '"He rows. I hang it." Too fast. Then slower, because she is an honest woman who has decided to lie and cannot keep it up: "He rows it out. I can\'t row and count the fog at once." She looks at you properly. "If the guild comes for it, it comes for me. Whatever you do with it, it comes for me."', again: '"It comes for me. Not him."', options: [{ text: 'Something else.', next: 'again' }] },
     stopped: { text: 'She looks at the water for a long time. "All right." She unhooks a lamp from under the stage, an old ship\'s lamp with its glass blacked on one side, and drops it off the edge. It goes down slowly, turning, until the green takes it. "All right," she says again, to Ellery.', again: 'Yewande watches the place where the lamp went down.', options: [bye] },
     not_stopping: { text: '"Not while the water\'s black." She does not raise her voice. "You want it to stop, shut the line that\'s killing the fish. Then come and ask me again."', again: '"Shut the line. Then ask me again."', options: [{ text: 'Something else.', next: 'again' }] },
     framed: { text: 'Yewande on the stage. She does not look at you. She has not looked at you since the morning Ewan Tulloch hung from the tide post, and she is not going to start. When you speak, she counts over you, out loud, until you stop.', options: [{ text: '(Leave her.)', exit: true }] },
@@ -616,7 +616,7 @@ export const d_ds_mele: DialogueDef = {
         bye,
       ],
     },
-    night: { text: '"Nobody with an honest face." She considers. "The guild\'s barge, three nights in four, out to Blackcap with no lamps and back before light, low in the water. Coker\'s girl rows when there\'s fog." She looks at you. "You didn\'t hear the second thing from me."', again: '"The guild\'s barge. No lamps. You didn\'t hear the rest."', effects: [{ lead: 'l_ds_barge' }, { learn: 'ds_amara_rows' }], options: [{ text: 'Something else.', next: 'again' }] },
+    night: { text: '"Nobody with an honest face." She considers. "The guild\'s barge, three nights in four, out to Blackcap with no lamps and back before light, low in the water. Coker\'s boy rows when there\'s fog." She looks at you. "You didn\'t hear the second thing from me."', again: '"The guild\'s barge. No lamps. You didn\'t hear the rest."', effects: [{ lead: 'l_ds_barge' }, { learn: 'ds_amara_rows' }], options: [{ text: 'Something else.', next: 'again' }] },
     curlew: { text: '"Off the Jesty at dawn, a week after he went." She does not have to think about it. "Oars shipped and lashed, neat as you like, his coat folded in the bow. A drowning man doesn\'t ship his oars. A drowning man doesn\'t fold his coat." She looks along the Gut at the Netlofts. "I said so to the Book. Oona wrote it. Then Rui put a line on her and towed her in, and the Book said what it says."', again: '"Oars shipped. Coat folded. I said so to the Book."', effects: [{ lead: 'l_ds_curlew_adrift' }], options: [{ text: 'Something else.', next: 'again' }] },
   },
 };
@@ -688,10 +688,10 @@ export const d_ds_amara: DialogueDef = {
   start: [{ if: F('ds_coker_dead'), node: 'after' }, { if: F('ds_amara_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A girl of fourteen on the edge of the stage with wet feet and an oar\'s blisters on both palms. "Mam says don\'t talk to the guild." She looks you over. "You\'re not the guild. Guild wear coats." She shows you the blisters. "I row. I don\'t dive. Mam won\'t let me dive since Kai."',
-      again: 'Amara sculls the oar.',
+      text: 'A boy of twelve on the edge of the stage with wet feet and an oar\'s blisters on both palms. "Mam says don\'t talk to the guild." He looks you over. "You\'re not the guild. Guild wear coats." He shows you the blisters. "I row. I don\'t dive. Mam won\'t let me dive since Kai."',
+      again: 'Sorie sculls the oar.',
       effects: [{ set: 'ds_amara_met' }],
-      passives: [{ skill: 'medicine', dc: 35, text: 'The tips of her right fingers are shiny and pink: small burns, a few days healed, the kind you get holding hot glass.', effects: [{ learn: 'ds_amara_burns' }] }],
+      passives: [{ skill: 'medicine', dc: 35, text: 'The tips of his right fingers are shiny and pink: small burns, a few days healed, the kind you get holding hot glass.', effects: [{ learn: 'ds_amara_burns' }] }],
       options: [
         { id: 'am.row', text: 'Where do you row?', next: 'row' },
         { id: 'am.hands', text: 'What happened to your fingers?', if: { knows: 'ds_amara_burns' }, next: 'hands' },
@@ -699,17 +699,17 @@ export const d_ds_amara: DialogueDef = {
       ],
     },
     again: {
-      text: 'Amara on the stage\'s edge, with wet feet. "What."',
-      again: 'Amara sculls.',
+      text: 'Sorie on the stage\'s edge, with wet feet. "What."',
+      again: 'Sorie sculls.',
       options: [
         { id: 'am.row2', text: 'Where do you row?', if: NOT({ seen: 'am.row' }), next: 'row' },
         { id: 'am.hands2', text: 'What happened to your fingers?', if: ALL({ knows: 'ds_amara_burns' }, NOT({ seen: 'am.hands' })), next: 'hands' },
         bye,
       ],
     },
-    row: { text: '"Places." She sculls harder. "The Sow, for Mam. Out to the wreck and back." She looks at the fog bank lying out past the Jesty. "You can smell the fog before it comes. Mam can\'t. I can."', again: '"Places."', options: [{ text: 'Something else.', next: 'again' }] },
-    hands: { text: 'She puts the hand in her armpit. "The stove." She is a bad liar, like her mother, and knows it, and stops trying. "Don\'t tell Mam you saw."', again: '"The stove." She doesn\'t look at you.', effects: [{ learn: 'ds_amara_lamp' }], options: [{ text: 'Something else.', next: 'again' }] },
-    after: { text: 'Amara on the stage\'s edge with wet feet. The oar is beside her, and she does not touch it. She does not look at you. Ade Bankole stands behind her at the pump with his hand on her shoulder and looks at you instead.', options: [{ text: '(Leave her.)', exit: true }] },
+    row: { text: '"Places." He sculls harder. "The Sow, for Mam. Out to the wreck and back." He looks at the fog bank lying out past the Jesty. "You can smell the fog before it comes. Mam can\'t. I can."', again: '"Places."', options: [{ text: 'Something else.', next: 'again' }] },
+    hands: { text: 'He puts the hand in his armpit. "The stove." He is a bad liar, like his mother, and knows it, and stops trying. "Don\'t tell Mam you saw."', again: '"The stove." He doesn\'t look at you.', effects: [{ learn: 'ds_amara_lamp' }], options: [{ text: 'Something else.', next: 'again' }] },
+    after: { text: 'Sorie on the stage\'s edge with wet feet. The oar is beside him, and he does not touch it. He does not look at you. Ade Bankole stands behind him at the pump with a hand on his shoulder and looks at you instead.', options: [{ text: '(Leave him.)', exit: true }] },
   },
 };
 

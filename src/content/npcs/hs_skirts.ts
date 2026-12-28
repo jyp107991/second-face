@@ -48,7 +48,7 @@ export const SKIRTS_NPCS: NpcDef[] = [
     barks: ['Tonnage is a number. I don\'t write the number.', 'Geological. It\'s on the notice.', 'Six reopens when the ground is safe and the Shift is sensible.'],
   },
   {
-    id: 'npc_hs_06', name: 'Pim Rasul', look: { seed: 4106, frame: 'broad', age: 15, ancestry: 'south_asian', over: { hair: { style: 'paint_buzz', color: 0x16120e }, weathering: 0.35 } }, role: 'labourer',
+    id: 'npc_hs_06', name: 'Pim Rasul', look: { seed: 4106, frame: 'broad', age: 12, ancestry: 'mediterranean', over: { hair: { style: 'paint_buzz', color: 0x16120e }, weathering: 0.35 } }, role: 'labourer',
     level: 1, ...SK, courage: 20, dialogue: 'd_hs_pim', attrs: { reflex: 7, senses: 7 }, skills: { stealth: 30, survival: 25 }, tolls: 1,
     schedule: [{ from: 7, to: 19, spot: 'pim_pithead', activity: 'idle' }, sleep('pim_shack', 19, 7)],
     barks: ['Geological.', 'I worked the door. Opening and shutting. That\'s all I did.', 'Don\'t ask me about Yusuf.'],

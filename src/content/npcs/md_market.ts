@@ -60,7 +60,7 @@ export const MARKET_NPCS: NpcDef[] = [
     barks: ['Sit. Tea\'s two. Talk\'s free and worth it.', 'The Crown\'s having a Masque. The Sink\'s having a flood. Same week; different notices.', 'There\'s a girl in Bridgeward who says true things in a dead radio\'s voice.'],
   },
   {
-    id: 'npc_mk_08', name: 'Lark', look: { seed: 9208, frame: 'broad', age: 14, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x120e0b }, weathering: 0.5 } }, role: 'street',
+    id: 'npc_mk_08', name: 'Lark', look: { seed: 9208, frame: 'broad', age: 12, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x120e0b }, weathering: 0.5 } }, role: 'street',
     level: 1, ...MK, courage: 40, dialogue: 'd_mk_lark', attrs: { reflex: 7, wits: 7, senses: 7 }, skills: { stealth: 40, science: 20 }, tolls: 6,
     schedule: [{ from: 7, to: 23, spot: 'kiosk', activity: 'idle' }, sleep('kiosk', 23, 7)],
     barks: ['It talks if you feed it. I feed it.', 'It said my name before I told it. Everyone\'s.', 'Don\'t pull the wire. The wire\'s how it knows.'],

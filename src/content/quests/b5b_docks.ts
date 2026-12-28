@@ -113,7 +113,7 @@ export const q_dk_girl: QuestDef = {
       next: [{ if: F('dk_mirela_met'), stage: 'found' }, ...GIRL_ENDS],
     },
     found: {
-      journal: 'Mirela Stan, fifteen, from the Skirts, rode six days west in the dark in a box of spares, and Espe hides her at the back of the cookshop. The Bond calls her a returnable. Its officer will pay sixty for her, and put her on the through east.',
+      journal: 'Mirela Stan, twelve, from the Skirts, rode six days west in the dark in a box of spares, and Espe hides her at the back of the cookshop. The Bond calls her a returnable. Its officer will pay sixty for her, and put her on the through east.',
       objectives: [{ id: 'paper', text: 'Find out what a returnable is', done: { lead: 'l_dk_surety' } }],
       next: [{ if: { lead: 'l_dk_surety' }, stage: 'paper' }, ...GIRL_ENDS],
     },

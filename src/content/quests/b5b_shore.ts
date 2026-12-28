@@ -154,7 +154,7 @@ export const q_ds_light: QuestDef = {
       next: [{ if: { knows: 'ds_coker_wrecker' }, stage: 'turn' }, ...LIGHT_ENDS],
     },
     turn: {
-      journal: 'Yewande Coker, the dive master. Since the sheen killed the fish she has put out Lean\'s light in fog and hung her own on the Jesty, and the guild\'s barges steer for it like home; her divers strip them for the salt and twine and medicine the post sells at a usurer\'s price, and Gull Stilts has eaten this season on it. The two bargemen are the first dead. Her daughter rows the lamp out.',
+      journal: 'Yewande Coker, the dive master. Since the sheen killed the fish she has put out Lean\'s light in fog and hung her own on the Jesty, and the guild\'s barges steer for it like home; her divers strip them for the salt and twine and medicine the post sells at a usurer\'s price, and Gull Stilts has eaten this season on it. The two bargemen are the first dead. Her son rows the lamp out.',
       objectives: [{ id: 'settle', text: 'Decide who judges the false light', done: F('ds_light') }],
       next: LIGHT_ENDS,
     },

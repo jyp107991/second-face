@@ -313,7 +313,7 @@ const SLIDE_SHORE: SlideSpec = {
     },
     {
       label: 'The false light', if: F('ds_light'), text: [
-        { if: F('ds_light', 'exposed'), text: 'Yewande Coker hanged from the tide post for the false light. Ade Bankole took the dive stage, and Amara would not dive.' },
+        { if: F('ds_light', 'exposed'), text: 'Yewande Coker hanged from the tide post for the false light. Ade Bankole took the dive stage, and Sorie would not dive.' },
         { if: F('ds_light', 'court'), text: 'The court took Yewande Coker\'s boat for the bargemen\'s kin. She taught the divers from Ade\'s.' },
         { if: F('ds_light', 'framed'), text: 'Ewan Tulloch hanged from the tide post for a light he never lit. Yewande Coker never looked at {name} again.' },
         { text: 'No lamp was hung on the Jesty again, and nobody on the Stilts said why.' },

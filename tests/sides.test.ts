@@ -441,7 +441,7 @@ describe('the Sallow, once the road has turned home', () => {
   const days = (p: Play) => {
     say(p, 'wheel', 'd_wh_tulla', 'on this pan a while', 'say something stupid', '(Go and find');
     say(p, 'wheel', 'd_wh_mirren', "isn't close", 'Something else');
-    say(p, 'wheel', 'd_sq_zuri', '(Leave her');
+    say(p, 'wheel', 'd_sq_zuri', '(Leave him');
     say(p, 'wheel', 'd_wh_sefa', '(Sit down by', 'glad to be here');
   };
   const told = (p: Play) => { say(p, 'wheel', 'd_wh_sefa', 'How many days', 'anything you ask', 'They already know', '(Give her your arm'); };
@@ -463,7 +463,7 @@ describe('the Sallow, once the road has turned home', () => {
     p = start({ flags: HOME }); days(p); told(p);
     words(p, 'd_sq_fire', 'to hand it on', '(Wait for', '(Go on');
     ends(p, 'q_a3_days', 'cord');
-    expect(sees('wheel', 'd_sq_zuri', p)).toMatch(/She said Zuri/);
+    expect(sees('wheel', 'd_sq_zuri', p)).toMatch(/She said Tobi/);
   });
 
   const row = (p: Play) => {

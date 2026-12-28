@@ -102,11 +102,11 @@ tide post offers 100 for the wreckers "who hung a lamp where no lamp is"; Yewand
 by salvage right. *Investigation:* Lean's light was dark that night (its gas line cut clean: Ewan Tulloch, the
 lamp-keeper, `l_ds_lamp_cut`); a lantern hook and soot on the Jesty's parapet (`l_ds_soot`); the Book of wrecks — five
 guild barges on the roofs since the fish died, none in the eleven years before (`l_ds_wrecks`) → `c_ds_false_light`;
-Amara Coker's burned fingertips (lamp glass; Medicine 35); the guild's salt in Coker's store (`k_ds_salt`).
+Sorie Coker's burned fingertips (lamp glass; Medicine 35); the guild's salt in Coker's store (`k_ds_salt`).
 *Turn:* the dive master. Since the sheen killed the fish Yewande has put out the true light and hung a false one on the
 Jesty in fog, and her divers strip the guild's barges for the salt and twine the post sells at a usurer's price; it has
-fed the Stilts all season. The two bargemen are the first dead. Her daughter Amara (14) carries the lamp.
-*Choice* (`ds_light`): **exposed** (to Thorne: 100; she gives herself up to keep Amara out of it and the guild hangs her
+fed the Stilts all season. The two bargemen are the first dead. Her son Sorie (12; ids keep `amara`) carries the lamp.
+*Choice* (`ds_light`): **exposed** (to Thorne: 100; she gives herself up to keep Sorie out of it and the guild hangs her
 from the tide post at the next dawn the player is in the village, `ds_coker_dead`; Ade Bankole takes the dive stage) ·
 **court** (to Oona: Speech 45 for her — the sheen mitigates; a false light is a life for a life and there are two: the court
 takes the *Sow* and sends her salvage to the bargemen's kin; she lives and teaches from Ade's boat; the guild is denied
@@ -146,7 +146,7 @@ every boat; fear: the court bought; will not: break the Book for her own; change
 drowning; secret: the anchorage money is half the widows' fund; habit: cites the Book by page) · **Lua Tanoa** (34,
 npc_ds_02, net-maker; want: someone made to answer for Kai; fear: that he died for nothing; will not: take money for him,
 "blood money is a boat with a hole") · **Yewande Coker** (46, npc_ds_03, dive master; counts breaths; calls the drowned town
-"her"; want: the Stilts fed; fear: her girl's lungs; will not: let a child dive since Kai) · **Amara Coker** (14, npc_ds_14) ·
+"her"; want: the Stilts fed; fear: her boy's lungs; will not: let a child dive since Kai) · **Sorie Coker** (12, npc_ds_14) ·
 **Factor Cyprian Thorne** (51, npc_ds_04, the tide post; courteous, exact; want: the Line's fuel book met and his factorship
 confirmed; fear: being sent back to a gate; will not: raise his voice or touch anything himself) · **Mateo Ibarra** (39,
 npc_ds_05) · **Paz Ibarra** (36, npc_ds_06) · **Rui Sousa** (42, npc_ds_07; not a monster, a man who wanted a boat and a

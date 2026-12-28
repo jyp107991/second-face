@@ -78,7 +78,7 @@ export const DOCKS_NPCS: NpcDef[] = [
   },
   {
     // a girl off the through, hidden at the back of the cookshop
-    id: 'npc_dk_09', name: 'Mirela Stan', look: { seed: 9809, frame: 'narrow', age: 15, ancestry: 'north_european', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x3a2a1c }, weathering: 0.35 } }, role: 'street',
+    id: 'npc_dk_09', name: 'Mirela Stan', look: { seed: 9809, frame: 'narrow', age: 12, ancestry: 'north_european', over: { hair: { style: 'elvs_unkempt_french_braid', color: 0x3a2a1c }, weathering: 0.35 } }, role: 'street',
     level: 1, ...DK, courage: 35, dialogue: 'd_dk_mirela', attrs: { wits: 7, reflex: 6 }, skills: { stealth: 35 }, tolls: 0,
     schedule: [],
     barks: ['I\'m washing pots.', 'Six days in the dark. You count by the stops.', 'Don\'t say my name near the fence.'],

@@ -184,7 +184,7 @@ describe('B6k: the Harbour court at six', () => {
     go(r, a, [COURT]);
     expect(r.node).toBe('court');
     expect(hourOf(a.g)).toBe(18);
-    expect(r.view()!.text).toContain('It found it for a girl of fifteen off the through');
+    expect(r.view()!.text).toContain('It found it for a girl of twelve off the through');
     expect(r.view()!.text).toContain('Fold the trestle');
     expect(AFTER(a.g)).toEqual({ after: 'walked', how: 'court' });
     go(r, a, [GO]);

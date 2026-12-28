@@ -369,8 +369,8 @@ export const q_a3_days: QuestDef = {
       next: ends('a3_days', 'led', 'passed', 'cord'),
     },
     led: { journal: 'We put the old mare in the lead shafts before it was light, and she took them north, and Sefa walked in front with her stick. Nine families looked at each other and said nothing. Mirren will have to teach the bay.', end: 'done' },
-    passed: { journal: 'She stood up at the fire and told them that she was losing them. Then she asked who should have the stick. She walks at the back now, with a girl of nine, and says the names of the pans.', end: 'done' },
-    cord: { journal: 'She told them, and she kept the stick. Zuri has the cord with the knots in it. Every morning a small voice tells Sefa Oduya what day it is, and she says thank you, and leads.', end: 'done' },
+    passed: { journal: 'She stood up at the fire and told them that she was losing them. Then she asked who should have the stick. She walks at the back now, with a boy of nine, and says the names of the pans.', end: 'done' },
+    cord: { journal: 'She told them, and she kept the stick. Tobi has the cord with the knots in it. Every morning a small voice tells Sefa Oduya what day it is, and she says thank you, and leads.', end: 'done' },
   },
 };
 

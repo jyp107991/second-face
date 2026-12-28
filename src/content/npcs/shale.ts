@@ -124,7 +124,7 @@ export const SHALE_NPCS: NpcDef[] = [
     dialogue: 'd_sh_tent_a', attrs: { grit: 3 }, schedule: [{ from: 0, to: 24, spot: 'cot_a_sit', activity: 'idle' }], barks: ['Don\'t fuss.', 'Forty years of dust.'],
   },
   {
-    id: 'npc_sh_21', name: 'Birdie', look: { seed: 2121, frame: 'narrow', age: 15, over: { hair: { style: 'cut_messy', color: 0x3a2a1a } } }, role: 'settler', level: 1, ...SH, courage: 30,
+    id: 'npc_sh_21', name: 'Birdie', look: { seed: 2121, frame: 'narrow', age: 12, ancestry: 'north_european', over: { hair: { style: 'cut_messy', color: 0x3a2a1a } } }, role: 'settler', level: 1, ...SH, courage: 30,
     dialogue: 'd_sh_tent_b', attrs: { reflex: 6 }, schedule: [{ from: 0, to: 24, spot: 'cot_b_sit', activity: 'idle' }], barks: ['It\'s fine. Calla did it.', 'I fell off the deck. That\'s all.'],
   },
   {

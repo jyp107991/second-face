@@ -76,9 +76,9 @@ is in the door (fight, `a3_pay_fight`), or stands aside, or talks them into a pa
 
 **Four Days (`q_a3_days`, end flag `a3_days`: led | passed | cord).** The Wheel's law is four days on a pan; it has been nine.
 Sefa Oduya is losing her memory. Nobody says it. The old mare can lead with nobody saying why; or Sefa tells nine families
-herself and hands on the stick (`sq_wheel_to` mirren | bisi); or she keeps it, and her granddaughter Zuri keeps the count
+herself and hands on the stick (`sq_wheel_to` mirren | bisi); or she keeps it, and her grandson Tobi (ids keep `zuri`) keeps the count
 (a cord with knots) and tells her each morning what day it is. Nothing in the endings contradicts: Sefa is alive in all
-three. Zuri is a dead daughter's child; Nneka was that daughter's sister (also gone), not used elsewhere.
+three. Tobi is a dead daughter's child; Segun was that daughter's brother (also gone), not used elsewhere.
 
 **All Change (`q_a3_forty`, end flag `a3_forty`: pump | shale | stops).** Lorna Greaves, conductor of the quay tram
 (Clover 2), was told to set forty people down at a halt where a lorry with no seats was waiting, and did not ring the bell.

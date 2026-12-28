@@ -70,7 +70,7 @@ export const SINK_NPCS: NpcDef[] = [
     barks: ['Lungs. It\'s the wet. Everyone\'s is the wet.', 'My boy\'s on the wall. Third line down, spring before last.', 'Ocho gave me lungs that whistle. Better than lungs that don\'t.'],
   },
   {
-    id: 'npc_sk_10', name: 'Kye', look: { seed: 9310, frame: 'broad', age: 15, ancestry: 'east_asian', over: { hair: { style: 'paint_buzz', color: 0x1a1a1a }, weathering: 0.3 } }, role: 'street',
+    id: 'npc_sk_10', name: 'Kye', look: { seed: 9310, frame: 'broad', age: 13, ancestry: 'mediterranean', over: { hair: { style: 'paint_buzz', color: 0x1a1a1a }, weathering: 0.3 } }, role: 'street',
     level: 1, ...SK, courage: 30, dialogue: 'd_sk_kye', attrs: { reflex: 7, senses: 7 }, skills: { stealth: 40 }, tolls: 6,
     schedule: [{ from: 7, to: 24, spot: 'kye_lean', activity: 'idle' }, sleep('shelf_sit', 0, 7)],
     barks: ['Run anything. Two Tolls. Not east.', 'Teng pays by the pound. I don\'t ask of what.', 'Pale took a man off the walk last week. Owed them. He walked back lighter.'],

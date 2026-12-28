@@ -691,7 +691,7 @@ export const d_hs_pim: DialogueDef = {
   start: [{ if: { flag: 'hs_pim_word' }, node: 'after' }, { if: { flag: 'hs_pim_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A boy of fifteen with spoil dust to the knee, picking at the coal under his nails. Before you have asked anything he says, "Geological." Then, because you are still standing there: "I worked the door. In Six East. Opening and shutting it for the air. That\'s all."',
+      text: 'A boy of twelve with spoil dust to the knee, picking at the coal under his nails. Before you have asked anything he says, "Geological." Then, because you are still standing there: "I worked the door. In Six East. Opening and shutting it for the air. That\'s all."',
       again: 'Pim, picking at his nails.',
       effects: [{ set: 'hs_pim_met' }],
       options: [

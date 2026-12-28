@@ -1425,7 +1425,7 @@ export const d_dk_mirela: DialogueDef = {
       options: [{ text: '(Leave her be.)', exit: true }],
     },
     intro: {
-      text: '"Mirela." She dries her hands on her shirt. Fifteen, maybe, thin the way the terraces make you thin, the Teeth\'s sun still on the back of her neck, and a coat far too heavy for the quay that she does not take off. "I came in a box. Six days. You count by the stops: you feel it slow, and men talk outside, and then it goes on. They never open the spares." She looks past you at the Bond\'s white lights across the quay. "Are you going to tell him?"',
+      text: '"Mirela." She dries her hands on her shirt. Twelve, maybe, thin the way the terraces make you thin, the Teeth\'s sun still on the back of her neck, and a coat far too heavy for the quay that she does not take off. "I came in a box. Six days. You count by the stops: you feel it slow, and men talk outside, and then it goes on. They never open the spares." She looks past you at the Bond\'s white lights across the quay. "Are you going to tell him?"',
       again: '"Are you going to tell him?"',
       effects: [{ set: 'dk_mirela_met' }],
       interject: [{ companion: KES, text: 'Kes looks at her for a long moment. "Which terrace?" she asks. "Nine," the girl says. "The pear houses." Kes nods as if that explains everything, and to her it does. "Then you got further than anyone I knew," she says.', effects: [A(KES, 3)] }],
@@ -1447,14 +1447,14 @@ export const d_dk_mirela: DialogueDef = {
       ],
     },
     why: {
-      text: '"Because I\'m fifteen." As if that were an answer, which on the terraces it is. "At fifteen a surety goes to the Weighhouse for intake, if the contract\'s behind. Ma\'s behind. Everybody\'s behind; that\'s what the terraces are." She looks at the fence. "She told me to go. She said, get in a box going west, they never open the spares. So I did."',
+      text: '"Because I\'m twelve." As if that were an answer, which on the terraces it is. "At twelve a surety goes to the Weighhouse for intake, if the contract\'s behind. Ma\'s behind. Everybody\'s behind; that\'s what the terraces are." She looks at the fence. "She told me to go. She said, get in a box going west, they never open the spares. So I did."',
       again: '"She told me to go."',
       effects: [{ learn: 'dk_mirela_why' }],
       interject: [{ companion: WREN, text: 'Wren has gone very quiet. "A box going west," she says. "Her mother put her in a box." She looks at the girl for a long moment. "Good," she says, and it costs her something to say it.', effects: [A(WREN, 2)] }],
       options: [{ text: 'Something else.', next: 'again' }],
     },
     coat: {
-      text: 'She puts a hand flat on the lining. "It\'s sewn in. Ma sewed it." She unpicks three stitches with her thumbnail and lets you see: a Concern paper, folded small and soft with handling. SURETY: ONE MINOR (M. STAN, 15) — RETURNABLE ON DEFAULT OR FLIGHT. On the back, in pencil, in a woman\'s hand, one word: GO. "If I\'m not returned, she\'s defaulted," Mirela says. "I know. She knew. She wrote that anyway." She folds it back.',
+      text: 'She puts a hand flat on the lining. "It\'s sewn in. Ma sewed it." She unpicks three stitches with her thumbnail and lets you see: a Concern paper, folded small and soft with handling. SURETY: ONE MINOR (M. STAN, 12) — RETURNABLE ON DEFAULT OR FLIGHT. On the back, in pencil, in a woman\'s hand, one word: GO. "If I\'m not returned, she\'s defaulted," Mirela says. "I know. She knew. She wrote that anyway." She folds it back.',
       again: '"She knew. She wrote that anyway."',
       effects: [{ lead: 'l_dk_surety' }, { learn: 'dk_paper_read' }],
       options: [

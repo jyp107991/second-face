@@ -30,7 +30,7 @@ export const SUMP_NPCS: NpcDef[] = [
     barks: ['Fourth day. Scrip. Both rims. Don\'t ask me why both.', 'Factor Pike pays for a tunnel. I carry the paying.', 'I don\'t go down. Nobody from the guild goes down.'],
   },
   {
-    id: 'npc_sp_04', name: 'Nib', look: { seed: 8104, frame: 'narrow', age: 13, ancestry: 'latin_american', over: { hair: { style: 'cut_messy', color: 0x2a1c12 }, weathering: 0.6 } }, role: 'street',
+    id: 'npc_sp_04', name: 'Nib', look: { seed: 8104, frame: 'narrow', age: 11, ancestry: 'north_european', over: { hair: { style: 'cut_messy', color: 0x2a1c12 }, weathering: 0.6 } }, role: 'street',
     level: 1, ...SP, team: 'neutral', courage: 40, dialogue: 'd_sp_nib', attrs: { reflex: 7, senses: 7, wits: 6 }, skills: { stealth: 40, survival: 30 }, tolls: 3,
     schedule: [{ from: 6, to: 20, spot: 'basin_work', activity: 'work' }, { from: 20, to: 22, spot: 'basin_fire', activity: 'idle' }, sleep('west_cot_d', 22, 6)],
     barks: ['I\'ve been down. Further than them. Don\'t tell Grel.', 'The machine\'s a bench. It\'s a good bench.', 'There\'s writing down there. I can\'t read it. I can read the pictures.'],

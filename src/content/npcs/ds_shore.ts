@@ -82,7 +82,7 @@ export const SHORE_NPCS: NpcDef[] = [
     barks: ['Smoked this morning. Tastes of smoke. Mostly.', 'Hands at dawn, if you want work and a fish.', 'Salt\'s up again. The guild\'s salt.'],
   },
   {
-    id: 'npc_ds_14', name: 'Amara Coker', look: { seed: 5214, frame: 'narrow', age: 14, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x120e0b }, weathering: 0.4 } }, role: 'fisher',
+    id: 'npc_ds_14', name: 'Sorie Coker', look: { seed: 5214, frame: 'broad', age: 12, ancestry: 'west_african', over: { hair: { style: 'coily_twa', color: 0x120e0b }, weathering: 0.4 } }, role: 'fisher',
     level: 1, ...DS, courage: 30, dialogue: 'd_ds_amara', attrs: { reflex: 7, senses: 7 }, skills: { survival: 30, stealth: 30 }, tolls: 1,
     schedule: [{ from: 6, to: 20, spot: 'amara', activity: 'work' }, sleep('amara_bed', 20, 6)],
     barks: ['Mam says don\'t talk to the guild.', 'I row. I don\'t dive. I row.', 'The fog\'s coming. You can smell it before.'],
@@ -154,7 +154,7 @@ export const SHORE_NPCS: NpcDef[] = [
   },
   {
     // a Sink boy roped for his mother's debt, on his way to the barges
-    id: 'npc_ds_w_boy', name: 'Ishmael Sesay', look: { seed: 5232, frame: 'broad', age: 15, ancestry: 'west_african', over: { hair: { style: 'paint_buzz', color: 0x100c09 }, weathering: 0.5 } }, role: 'street',
+    id: 'npc_ds_w_boy', name: 'Ishmael Sesay', look: { seed: 5232, frame: 'broad', age: 13, ancestry: 'west_african', over: { hair: { style: 'paint_buzz', color: 0x100c09 }, weathering: 0.5 } }, role: 'street',
     level: 1, team: 'neutral', settlement: 'hamlet_shore', courage: 20, dialogue: 'd_ds_ishmael', attrs: { reflex: 6 }, skills: { stealth: 25 }, tolls: 0,
     barks: ['My mam\'s paper. Not mine.', 'I can mend a net. I learned today. Look.'],
   },
