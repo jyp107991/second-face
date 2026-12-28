@@ -165,6 +165,9 @@ namespace SecondFace.Game.People
         public Vector2 GoalError { get; private set; }
         public Vector3 Offsets => new(0f, 0f, _sink);
         /// <summary>Where each foot is now (tests read them): left, right.</summary>
+        /// <summary>Which way is up for the pelvis as this body stands at rest (in the pelvis' own frame): what its tilt is told by.</summary>
+        public Vector3 HipsUp { get; private set; }
+
         public (Vector3, Vector3) Probed => (_footL != null ? _footL.position : Vector3.zero, _footR != null ? _footR.position : Vector3.zero);
 
         private void Awake()
@@ -191,6 +194,7 @@ namespace SecondFace.Game.People
             _ankleR = Mathf.Clamp(_footR.position.y - y, 0.03f, 0.2f);
             var inv = Quaternion.Inverse(transform.rotation);
             _restL = inv * _footL.rotation; _restR = inv * _footR.rotation;
+            HipsUp = Quaternion.Inverse(_hips.rotation) * transform.up;
             _headingL = Heading(inv * Ahead(_footL, _toeL));
             _headingR = Heading(inv * Ahead(_footR, _toeR));
             SolePoints(_footL, _toeL, y, out _heelL, out _ballL, out _tipL);

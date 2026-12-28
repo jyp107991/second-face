@@ -31,6 +31,11 @@ namespace SecondFace.Game.Play
         /// some 32 degrees forward, the men's 22 back), and the trunk that rode on it folded over or fell back. Whoever talks sits up instead: the
         /// trunk as far forward as the standing talker's.</summary>
         public const float Upright = 3f, OfSpine = 0.7f;
+        /// <summary>How far back of upright a seated pelvis is tilted (degrees). The women's capture has it some 30 forward with the chest 35 back: the
+        /// small of the back bent the wrong way by more than 50 degrees and pushed the belly out, and every seated woman looked with child (sit pick 4).
+        /// From standing to sitting real people's turns back by 16.4 (SD 8.8, 143 healthy adults, Sun et al., Global Spine J 2022); the men's
+        /// capture has it some 21 back and stays as it is.</summary>
+        public const float PelvisBack = 16f;
         /// <summary>How far over its place on the thigh a gesture has to lift a wrist before that hand leaves it, and where it comes back (m).</summary>
         public const float Lifts = 0.04f, Lowers = -0.02f;
         /// <summary>How far in front of the seated hips the feet stand (m), and how fast somebody shuffles back to there (m/s).</summary>
@@ -48,7 +53,7 @@ namespace SecondFace.Game.Play
         /// <summary>Between standing (0) and seated (1).</summary>
         public float In { get; private set; }
 
-        public Vector3 SeenL, SeenR; public float SeenW, SeenFree;   // TEMP sit pick 4's record
+        public Vector3 SeenL, SeenR; public float SeenW, SeenFree;   // TEMP sit pick 5's record
         private Animator _a;
         private Transform _hips, _spine, _chest, _neck, _armL, _armR, _footL, _footR, _toeL, _toeR, _mover;
         private BodySkin _skin; private SoleSkin _whole; private FootPlant _plant;
@@ -216,6 +221,7 @@ namespace SecondFace.Game.Play
             var p = In; var back = Ease(p / 0.5f); var down = Ease((p - 0.04f) / 0.54f);
             var fwd = _facing * Vector3.forward; var right = _facing * Vector3.right;
             _plant.Level(1f - back);
+            Settle(p, fwd, right);
             // over the feet as it stood, over the seat's middle once seated
             var own = _hips.position + (_stand - _mover.position); var over = _seat + fwd * Along;
             _hips.position = new Vector3(Mathf.Lerp(own.x, over.x, back), own.y, Mathf.Lerp(own.z, over.z, back));
@@ -235,7 +241,7 @@ namespace SecondFace.Game.Play
             var at = _hips.position; at.y = Mathf.Lerp(high, low, down); _hips.position = at;
             _plant.Legs(_pinL, _yawL, _pinR, _yawR);
             Hands(p);
-            SeenL = _handL.Bone.position; SeenR = _handR.Bone.position; SeenFree = _free; SeenW = Ease((p - HandsFrom) / (1f - HandsFrom));   // TEMP sit pick 4's record
+            SeenL = _handL.Bone.position; SeenR = _handR.Bone.position; SeenFree = _free; SeenW = Ease((p - HandsFrom) / (1f - HandsFrom));   // TEMP sit pick 5's record
         }
 
         /// <summary>How far forward the trunk leans (degrees from upright, the line from the hips to the neck).</summary>
@@ -243,6 +249,21 @@ namespace SecondFace.Game.Play
         {
             if (_neck == null) return 0f;
             var d = _neck.position - _hips.position; return Mathf.Atan2(Vector3.Dot(d, fwd), d.y) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>The capture's own pose set right before anything is added to it: the pelvis no further forward than a seated one is, the trunk over it
+        /// where the capture has it, but on a stool, with nothing behind it to lean on, no further back than upright.</summary>
+        private void Settle(float p, Vector3 fwd, Vector3 right)
+        {
+            var share = Ease(p); if (share <= 0f || _spine == null) return;
+            var up = _hips.rotation * _plant.HipsUp; var tip = share * Mathf.Min(0f, -PelvisBack - Mathf.Atan2(Vector3.Dot(up, fwd), up.y) * Mathf.Rad2Deg);
+            if (_state == "sit" && tip < 0f) { Turn(_hips, tip, right); Turn(_spine, -tip, right); }
+            if (Top >= Sitting.ChairTop) return;
+            for (var k = 0; k < 2; k++)
+            {
+                var by = share * Mathf.Max(0f, Upright - Pitch(fwd)); if (by <= 0f) break;
+                Turn(_spine, OfSpine * by, right); Turn(_chest, (1f - OfSpine) * by, right); if (share < 0.999f) break;
+            }
         }
 
         /// <summary>In a gesture the trunk goes from how it sat to upright, and back after it.</summary>
@@ -276,7 +297,7 @@ namespace SecondFace.Game.Play
             // each person's own way, the same every time: no two hands lie alike
             var n = 7; foreach (var c in _mover.name) n = (n * 31 + c) % 100003;
             float Own(int k) => (n / k % 100) / 99f;
-            var share = _state == "sit" ? WristBack : WristFore;
+            var share = _state != "sit" ? WristFore : Top < Sitting.ChairTop ? 0.5f * (WristFore + WristBack) : WristBack;
             Lay(_handL, _thighL.position, _kneeL.position, _overL, share + WristOwn * (2f * Own(1) - 1f), Mathf.Lerp(16f, 38f, Own(7)), w, ref _freeL);
             Lay(_handR, _thighR.position, _kneeR.position, _overR, share + WristOwn * (2f * Own(13) - 1f), Mathf.Lerp(16f, 38f, Own(29)), w, ref _freeR);
         }
