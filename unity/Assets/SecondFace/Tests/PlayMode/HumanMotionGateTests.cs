@@ -816,13 +816,13 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
-        // ---------------------------------------------------------------- TEMP take-up pick 7 (docs/qa/picks/takeup7.txt; never to land)
-        // the throw and what follows it with the two-handed club, everybody: K as batch 7 has it (it hangs in one hand and jumps into both as the ready comes in); N the main hand takes it up in the throw's last second, the off hand
-        // is held where it hangs meanwhile and led from there to its grip as the ready comes in
+        // ---------------------------------------------------------------- TEMP take-up pick 8 (docs/qa/picks/takeup8.txt; never to land)
+        // the throw and what follows it with the two-handed club, everybody: K as batch 7 has it (it hangs in one hand and jumps into both as the ready comes in); B the main hand takes it up in the throw's last second, the off
+        // hand stays the clip's until the ready comes in and is led round the body to its grip from where it is then
         private static bool FightAlone; private static List<AnimatedUnitView> _throwViews;
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
         private static bool TakeAlone;
-        private static void TakeArm(string arm) => Fighter.PickTakeClub = arm == "N" ? 0f : -1f;
+        private static void TakeArm(string arm) => Fighter.PickTakeClub = arm == "B" ? 0f : -1f;
         /// <summary>Points all over a weapon's surface, 1.5 cm apart, in its own space (its meshes are not readable at run time: the editor's reading).</summary>
         private static Vector3[] SurfaceOf(Transform weapon)
         {
@@ -850,7 +850,7 @@ namespace SecondFace.Tests
                 }
             }
 #endif
-            Assert.That(pts.Count, Is.InRange(50, 4096), "TEMP take-up pick 7: the weapon's surface"); Debug.Log($"TEMP take-up pick 7: {weapon.name}: {pts.Count} points");
+            Assert.That(pts.Count, Is.InRange(50, 4096), "TEMP take-up pick 8: the weapon's surface"); Debug.Log($"TEMP take-up pick 8: {weapon.name}: {pts.Count} points");
             return pts.ToArray();
         }
         private static IEnumerator TakeTwo(HumanMotionGateTests on, int part)
@@ -860,9 +860,9 @@ namespace SecondFace.Tests
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((part - 1) * 20).Take(20).ToArray();
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
-            const string pick = "takeup7"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            const string pick = "takeup8"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,at,in_hand,off_error,rh_x,rh_y,rh_z,lh_x,lh_y,lh_z,re_x,re_y,re_z,le_x,le_y,le_z,deep_cm,deep_at,on_back,hold,off,mplane,mclear,mexcess_cm,plane,clear,excess_cm" };
-            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "K", "N" })
+            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "K", "B" })
             {
                 var some = ids.Skip(ten).Take(10).ToArray();
                 var measured = new int[1]; var failed = new List<string>(); TakeArm(arm); FightAlone = TakeAlone = true;
@@ -899,19 +899,19 @@ namespace SecondFace.Tests
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { TakeArm("K"); FightAlone = TakeAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
-                Debug.Log($"TEMP take-up pick 7: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                Debug.Log($"TEMP take-up pick 8: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP take-up pick 7: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+            Assert.That(all, Is.GreaterThan(0), "TEMP take-up pick 8: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator TakeSeven1() => TakeTwo(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator TakeSeven2() => TakeTwo(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator TakeSeven3() => TakeTwo(this, 3);
-        [UnityTest, Timeout(18000000)] public IEnumerator TakeSeven4() => TakeTwo(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeEight1() => TakeTwo(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeEight2() => TakeTwo(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeEight3() => TakeTwo(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator TakeEight4() => TakeTwo(this, 4);
         [UnityTest, Timeout(3600000)]
-        public IEnumerator TakeSevenSeen() => Fixed(Seen("takeup7", new[] { "K", "N" }.Select(m => (m, (System.Action)(() => TakeArm(m)))).ToArray(),
+        public IEnumerator TakeEightSeen() => Fixed(Seen("takeup8", new[] { "K", "B" }.Select(m => (m, (System.Action)(() => TakeArm(m)))).ToArray(),
             new[] { "Female_Adult_01", "Female_Adult_12", "Medical_Female_03", "Male_Adult_05", "Business_Male_07" }.Select(w =>
                 ("taken", w, "w_sledge", 6f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => Thrown(v)))).ToArray()));
         private static IEnumerator Thrown(AnimatedUnitView v)
@@ -972,7 +972,7 @@ namespace SecondFace.Tests
                     runner.StartCoroutine(scene.Plays(view, runner));
                     for (var frame = 0; frame <= Frames(scene.Seconds); frame++)
                     {
-                        if (frame % (pick == "takeup7" ? 2 : pick == "club11" ? 3 : pick == "club10" && scene.Name == "blow" ? 3 : 6) == 0)
+                        if (frame % (pick == "takeup8" ? 2 : pick == "club11" ? 3 : pick == "club10" && scene.Name == "blow" ? 3 : 6) == 0)
                         {
                             // (drawn at once, before the animator's next pass: the bones as the last frame left them. In a frame with the time stopped the feet's rules do not run, and what
                             // was pictured until 2026-12-26 had the recording's own feet, and the hips over them)
