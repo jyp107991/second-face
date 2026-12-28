@@ -1,0 +1,43 @@
+STRIPS PICK 3 AND NECKS PICK 2 (V187, V98): what is worn over hides what is worn under. Written 13:22Z 2026-12-28, before any run of it.
+
+The garments are those of strips pick 2 and necks pick 1, as built (build 52289547036; nothing is built again, no thickness and no limit is changed). One rule of the drawing changes, in RbLayerSet: a garment's point
+was hidden where another garment lay further off the body at that very point; now where another is worn over it, in one order for the whole garment: wraps, trousers, scarf, jacket, vest, belt, boots, shin guards,
+harness, cape. (It is the order of their own thicknesses, a boot's at its shaft.) So no two can hide each other along the line where they change places, which is what failed both picks before (strips2.txt, rule 2).
+Offline, by the test's own rule for a hole, all 79 at rest: opened 2 and holes 155 where the build before had 43 and 208 and main's garments 74 and 206; cured the same 6,119.
+
+Its rules:
+ 1. Rule 1 of strips pick 2 and of necks pick 1 were read from this very build and hold; they are not read again.
+ 2. LayersHideTests and LayersStandOffAsClothDoes (G1, G2) pass with their limits as they are; ClearanceJobTests passes; the arms' cost stays within 7.36 ms in a town and 4.07 in a fight.
+ 3. Pictures, judged before rule 4 is read: rule 3 of both picks, word for word: front, back and a side of cap_Military_Male_05n, cap_Military_Male_02n, rel_MA15s, Business_Male_07, Construction_Male_03,
+    Female_Adult_05, Business_Female_03 and Medical_Female_01 in vest, webbing and belt: the straps run unbroken from the band over the shoulder and down the back to the band, the belt all the way round; nothing
+    torn, nothing floating, no two cloths flickering in one place. At a talk's distance and from the game's camera Construction_Female_01, Female_Adult_04, Female_Adult_08, Female_Adult_13, cap_Fire_Male_07n,
+    Male_Adult_04, cap_Military_Male_03n and Business_Male_07 in scarf and vest, scarf and jacket, and a cape: no torn edge, no square, no slit of skin in or under the scarf, no hood cut in two, no cloth on hair or
+    earrings, no shirt between vest and scarf.
+ 4. The whole check's second, third, fourth and eighth parts against the joined tree's own (verdict of 7fd2becf): no more than 3 cells open that the check's own line gives to straps or belt, no more than 3 others,
+    none of them in an everyday state, none of A1, A4, G1, G2. These parts were run on the build before this change (52294435611, 52295840953, 52296117645, 52296397339 on 4a4fe4ac) and have never been read. The
+    check reads the garments as they are built and not which of their points are drawn (MotionProbe, the shells of RbLayerSet.Read), so they are this form's too; they are read once, after rule 3.
+One fails: it is out in this form.
+
+READ, 2026-12-28 13:50Z.
+Rule 2, LayersHideTests (run 52303893340): passed. 2,599 of the body's points cured, 0 opened, 1 hole, where opened and holes together may be 51.
+Rule 2, the rest (run 52304180998): GarmentsOfTheTrials, LayersStandOffAsClothDoes and both ClearanceJobTests passed. THE COST LINE FAILED AS IT IS WRITTEN: 8.066 ms a person in the town where 7.36 may be (the fight 3.280, within 4.07).
+Rule 3 (the same run's pictures; every one of the eight in webbing from the front, one side and the back, close up; the other eight in scarf and vest, scarf and jacket, and a cape from the front, one side and the back, and from the
+game's camera front and back): holds by its words. The straps run unbroken from the band over the shoulder to the band, the belts all the way round; the scarves' upper edges are clean rings; no slit of skin, no square, no hood
+cut in two, no cloth on hair or earrings, no shirt between vest and scarf.
+Seen in them and not on the rule's list: slivers of the scarf come through the JACKET (two along the collar of Business_Male_07 and two at its back, three on the back of Construction_Female_01, one through her vest, patches on the chest
+of cap_Fire_Male_07n and at the shoulder straps of cap_Military_Male_03n). They stand in the pictures of the same clothes before this rule too (run 52293876951), so they are the garments', not the rule's; V194.
+
+HOW THE COST LINE IS SETTLED, written 13:50Z before any run of it. The line asks a time in milliseconds of whatever machine the run is given. The rule under trial works once, as a person is dressed, and the code that is timed
+(ArmClearance) reads nothing of it. The same test has read 4.8 to 7.7 ms in other runs, 7.7 of them on batch 5's tree, which has none of this; and the fight, too, stood a quarter higher in this run than in the last. That is a reason
+to ask whether the reading was one of the form at all. It does not make the line hold.
+So: one job, one machine, the town's part of the same test six times over, the hiding by thickness (as before) and by wear (as here) in turn: B W W B B W. The mean of the three W against the mean of the three B:
+ - W above B by more than a twentieth: the form costs time. It is out, by rule 2.
+ - not above it by a twentieth: the reading of 8.066 was the machine's and is void both ways, as the seats' readings were; the form goes on to rule 4 with this written beside it, and it is told to the owner.
+ - the three B among themselves apart by more than a fifth: the job says nothing; nothing is concluded, and the form waits.
+It is run once. Rule 4's four runs stay unread until then.
+
+THE COST LINE SETTLED (run 52308660535, six tests, all passed, read once 14:09Z): 7.263 B, 7.074 W, 7.363 W, 7.341 B, 7.313 B, 7.395 W. The three B lie 1.1 % apart. W 7.277 against B 7.306: 0.4 % less, where a twentieth more may be. The reading of 8.066 was the
+machine's and is void both ways; the form goes on to rule 4 with this written beside it, and it is told to the owner. (On this machine B, the build as it was before, reads 7.31: a hundredth under the line of 7.36. The line is close for every tree, not for this form.)
+
+Rule 4 (52294435611, 52295840953, 52296117645, 52296397339, one test each, all passed; 35,496 cells, read once 14:11Z against run 52280677693's same parts): holds. One cell opens, rel_MA15s firing a burst from the aim, C1 0.48 -> 0.54 cm (0.5 may be); one closes, Female_Adult_03's blow with the club, 0.64 -> 0. None in an everyday state, none of A1, A4, G1, G2.
+ALL FOUR RULES HOLD, rule 2's cost line by the paired run that was written for it. The straps and the scarves, and hiding by wear, go into batch 9.

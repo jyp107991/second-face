@@ -450,6 +450,9 @@ namespace SecondFace.Tests
             return b.ToString();
         }
 
+#if UNITY_5_3_OR_NEWER
+        [Timeout(3600000)]   // (plays whole games or fights: past the editor's 180 s on a GitHub runner, 2026-12-28; no check rests on its time)
+#endif
         [Test]
         public void ThePurseGrowsAsItShould()
         {

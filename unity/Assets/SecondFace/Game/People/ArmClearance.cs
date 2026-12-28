@@ -348,6 +348,7 @@ namespace SecondFace.Game.People
                 {
                     // at rest the hand is placed where a relaxed hand hangs and the arm reaches it (blended in and out)
                     _restW = Mathf.MoveTowards(_restW, resting ? 1f : 0f, Ease(dt / (resting ? RestIn : RestOut2)));
+                    _skin.Rim = _restW;
                     _skin.Pose();
                     Mark(1);
                     RestArm(_lu, _ll, _lh, -1, BodySkin.Part.UpperArmL, _restW);
@@ -403,6 +404,7 @@ namespace SecondFace.Game.People
                 if (ElbowFirst && _restW < 0.99f) { MoveElbowClear(_ll, BodySkin.Part.UpperArmL); MoveElbowClear(_rl, BodySkin.Part.UpperArmR); }
                 Mark(6);
                 LateTrace();
+                _skin.Rim = 0f;
                 if (!RestReach) { Diag[4] = _restL; Diag[5] = _fwdL; Diag[10] = _restR; Diag[11] = _fwdR; }
                 Diag[6] = _carryL; Diag[7] = _angleL; Diag[8] = _carryR; Diag[9] = _angleR;
                 if (!RestReach) { Diag[12] = _twistL; Diag[13] = _twistR; }
@@ -1110,7 +1112,7 @@ namespace SecondFace.Game.People
             var deep = 0f;
             for (var i = from; i < to; i++)
             {
-                if (i < forearm && Vector3.Dot(_skin.P[i] - shoulder, elbowAt - shoulder) < 0.65f * upperLen2) continue;
+                if (i < forearm && Vector3.Dot(_skin.P[i] - shoulder, elbowAt - shoulder) < 0.65f * upperLen2 && !_skin.SleeveLow(i)) continue;
                 if (_skin.Got(i, out var d, out _) && d > deep) deep = d;
             }
             return deep;
@@ -1792,7 +1794,7 @@ namespace SecondFace.Game.People
                 // elbow from 0.65: by the distance to the elbow joint, the surface's own 4-5 cm off the bone counted, a point the
                 // gate holds in the third by the elbow was given the chest's contact, and an arm 1.6 cm into the chest stood
                 // unmoved, C1, Construction_Male_02 idle1, 2026-11-18)
-                var high = i < forearm && Vector3.Dot(p - shoulder, elbowAt - shoulder) < 0.65f * upperLen * upperLen;
+                var high = i < forearm && Vector3.Dot(p - shoulder, elbowAt - shoulder) < 0.65f * upperLen * upperLen && !_skin.SleeveLow(i);
                 // moving, the upper arm above its third by the elbow swings along the chest's side, the contact C1 leaves out
                 // (both soft tissues take it): never a reason to swing the arm out (on two broad men a point 6 cm in at the
                 // armpit turned the walking left arm 16-20° out, W3 39.8-44.6, 2026-11-18)

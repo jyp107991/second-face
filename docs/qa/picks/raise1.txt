@@ -1,0 +1,39 @@
+RAISE PICK 1: A LONG GUN BROUGHT UP IN BOTH HANDS (ER), AND THE OFF ELBOW'S GLIDE WITH IT (ERB). Written 21:16Z 2026-12-27, before any run of it.
+
+What it is for. Club pick 7's glide of the off elbow (B) took every snap out of the club's blow and the guard after it (207 -> 0) and is out by its first rule, which counted the long gun's raise too: 33 of the 44 frames left over are there, and B does not reach their cause.
+The cause: as the raise sets in, the ready's hold of both hands is let go of within 0.15 s, and the arms are the recording's. The recorded man mimed his gun held level across the body; ours hangs 40 degrees below that. So the gun springs up by some 35 degrees in nine frames, and the off elbow, held down
+and out by the hold, goes a quarter of the way round its arm to where the recording has it, in single frames of up to 36 degrees (Female_Adult_08 25, Business_Male_04 26, Male_Adult_11 36). Lowering a gun had the same fault the other way round; it is mended (lower pick 6: both hands stay on it).
+ER   On its way up the gun stays in both hands: from the ready's hold to the aim's own (the butt in the shoulder's pocket, the muzzle on the target), as far along as the recorded man's gun is (LongGunStance.Rise: read off his two hands frame by frame, the line between them turns 74 degrees; the law's share of the way is off by 4 in 100 of it in the root mean square, 6 at the worst; 0.47 to 0.95 of the
+     clip), the elbows on their way to where his are. On the target the hold lets go of a gun that lies where the aim holds it. (Fighter.PickRaise.)
+ERB  ER and club pick 7's B as it was (Fighter.PickBend): in every hold that comes in or goes the off elbow glides round its arm.
+EM   this tree without either: batch 6's lowering, the hands' calming and the take-up after a throw.
+Read: everybody, the states of the two weapons held in both hands (RaiseOne1 to 4, twenty people each), the three arms in one launch; every frame of the off arm, the gun's line and how far off the target it points (raise1_<part>_frames.csv); pictures (RaiseOneSeen).
+
+RULES. ERB against EM:
+ 1. The snap is gone: on the way into a hold or out of it and in the raise the off upper arm turns more than 20 degrees from one frame to the next on at most one in twenty of the frames where EM's does, and more than 15 on no more frames than EM's. Over all frames of all states no more over 15 than EM either. (Club pick 7's line; the raise named in it,
+    since the hold now stays on through it.)
+ 2. The gun comes up evenly: its line's fastest turn from one frame to the next in the raise is for the middle person at most three quarters of EM's, and for nobody over 6 degrees.
+ 3. It is there in time: at the raise's last frame nobody's gun points further off the target than 3 degrees or than in that person's own EM, whichever is more.
+ 4. C1 closes at least as many cells as it opens, and opens on no more than 2 people in any state.
+ 5. All other measures: at most 3 cells open in all; none of them WG1 or WG2.
+ 6. The off hand: in nobody further from its grip than 2 cm or than in that person's own EM, whichever is more.
+ 7. The pictures, looked at before any count: the gun comes up in one movement with both hands on it, the stock goes through neither chest nor chin, no elbow jumps or locks; into the club's blow and out of it the elbow goes round and does not jump, it does not pass through the chest or stand up beside the head.
+All seven hold: both go into the batch after batch 6. Any of 1 to 7 fails for ERB, but 2 to 7 hold for ER alone (its pictures without the club's): ER goes in and B is out in this form. Else both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
+Reader: read_raise1.py <folder holding raise1_1 .. raise1_4>, tried on club pick 7's parts renamed (it finds its 268, 44 and 934 there).
+
+THE PICTURES, judged 22:03Z 2026-12-27 before any count was read (run 52175408507, 765 pictures, ten a second; where the arms' pictures differ point by point first, then those pictures close up): RULE 7 HOLDS, for ERB and for ER alone.
+ The raise (pictures 0 to 5 of Male_Adult_11, Female_Adult_08 and Medical_Male_02; from picture 6 on ER, ERB and EM are alike). EM: the gun drops a little, springs up level across the chest at picture 2 and falls back to the aim's line at 3. ER and ERB: it goes from the ready's line to the aim's in one movement, both hands on it in every
+ picture, the stock before the chest and then in the shoulder as EM ends too, clear of the chin. The off elbow goes out and round and comes in again: the quickest is Male_Adult_11's between 4 and 5, about 20 cm in a tenth of a second as the trunk comes round, and EM has the same there. No arm is locked. ER and ERB differ nowhere in the raise that can be seen.
+ The club's blow (Female_Adult_12, Male_Adult_05): ERB differs from EM in pictures 11 and 21 alone, as the blow sets in and as it ends: the off elbow stands a little further out there, on its way round; it goes neither through the chest nor up beside the head. ER is EM.
+ What such pictures cannot tell: a turn within a tenth of a second (rule 1 counts every frame), and a stock some millimetres in the vest seen from the front (C1 reads the arms, not the gun: no measure reads that).
+
+READ 23:03Z 2026-12-27, once, on the four parts (runs 52176995063, 52177188113, 52177379679, 52177565937; 79 people, 17,380 cells an arm, failing 281 in EM, 282 in ER, 281 in ERB).
+ 1. FAILS for ERB: over 20 degrees a frame on the way into a hold or out of it and in the raise 262 -> 84 where 13 may be; over 15 729 -> 366; over 15 everywhere 835 -> 472. In the club's states 5 are left of 212 (all in its ready); the other 79 are one frame of each person's raise, its first.
+ 2. FAILS, though the reader printed "holds": it compared frames of the raise with each other and left out the step into its first one. That step counted, the gun's fastest turn is for the middle person 15.9 -> 19.3 degrees a frame, the most 18.3 -> 21.4. Within the raise it is 3.6 and 4.0.
+    The rule says "from one frame to the next in the raise, for nobody over 6": a gun that jumps by 19 degrees as the raise sets in does not come up evenly. The jump was moved from the ninth frame to the first, not cured.
+ 3. Holds (nobody off the target at the end). 4. Holds (1 closes, none opens). 5. Holds (1 opens: rel_MA15s aim:rifle_burst, A1). 6. Holds.
+ 7. Judged before: held. Its own last line says what ten pictures a second cannot show: a turn within a tenth of a second. This was one.
+ ER AND ERB ARE BOTH OUT IN THIS FORM.
+WHY IT JUMPS. The raise is to begin at 0.42 of its take. It begins at 0.63: the engine counts the offset of a crossfade in the state's own played time, and the state plays at 1.5 (Fighter.Issue hands it the take's own seconds). Two numbers that do not hang together say so: a raise lasts
+35 frames in every person and arm, which at that pace is 0.63 to 0.95 of the take (from 0.42 it would be 57), and the law of the gun's way, 0 until 0.47, stands at 0.26 at 0.63: of the 74 degrees the gun has to go that is 19. So today's raise, too, leaves out its first third.
+No other state begins elsewhere than at its start: only this one is touched by it. The next form: docs/qa/picks/raise2.txt on wip/pick-raise2.

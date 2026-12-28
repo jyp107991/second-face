@@ -20,11 +20,16 @@ export function fold(byMeasure, aliases = {}) {
   return out;
 }
 
+/** Whether the verdict before measured every set this one does: the same measures' code measures the same sets. */
+export const allBefore = (before, verdict) => !!before?.measures && before.measures === verdict?.measures;
+
 /**
  * The keys a new verdict makes worse than the one it replaces, `{ key, was, now }` each (failing cells, folded), when both
  * measured the same set. Compared whether or not the gate's own code changed (a change of the measures' code is no
  * exemption); only a measure named in `spec.remeasured` (made stricter, with its why) is left out, and only while the
- * measures' hash differs. A key whose set the verdict before did not measure at all is not compared, nor a key of a measure
+ * measures' hash differs. A key whose set the verdict before did not measure at all is not compared (a verdict keeps only the
+ * keys that fail, so with the measures' code changed a set of which nothing failed cannot be told from one not measured; with
+ * the same code it measured the same sets, and one that was clean is compared as any other: `allBefore`), nor a key of a measure
  * the verdict before did not have (`spec.introduced`, a new measure: its cells are no regression of an old key) while the
  * measures' hash differs: from the first verdict committed on its code it is compared as any other.
  */
@@ -41,10 +46,10 @@ export function worse(before, verdict, spec = {}) {
   const aliases = spec.aliases ?? {};
   const left = exempt(before, verdict, spec);
   const was = fold(before.byMeasure, aliases), now = fold(verdict.byMeasure, aliases);
-  const measuredBefore = new Set(Object.keys(was).map(setOf));
+  const measuredBefore = new Set(Object.keys(was).map(setOf)), all = allBefore(before, verdict);
   const out = [];
   for (const [key, n] of Object.entries(now)) {
-    if (!measuredBefore.has(setOf(key))) continue;
+    if (!all && !measuredBefore.has(setOf(key))) continue;
     if (left.has(key.split(' ')[0])) continue;
     if (n > (was[key] ?? 0)) out.push({ key, was: was[key] ?? 0, now: n });
   }
@@ -92,7 +97,7 @@ export function judge(before, verdict, spec = {}, waivers = [], history = []) {
   const bad = worse(before, verdict, spec);
   const aliases = spec.aliases ?? {};
   const was = fold(before?.byMeasure, aliases), now = fold(verdict?.byMeasure, aliases);
-  const sets = new Set(Object.keys(was).map(setOf));
+  const sets = allBefore(before, verdict) ? null : new Set(Object.keys(was).map(setOf));
   const same = before && verdict && before.byMeasure && verdict.byMeasure && before.set === verdict.set;
   const left = exempt(before, verdict, spec);
   const t = { before: totals(was, null, left), now: totals(now, sets, left) };

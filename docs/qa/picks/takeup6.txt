@@ -1,0 +1,38 @@
+TAKE-UP PICK 6: THE TWO-HANDED CLUB TAKEN UP BY ONE HAND, THE OTHER COMING TO IT AS THE BODY STANDS UP (V114). Written 08:17Z 2026-12-28, before any run of it.
+
+What is wrong: after every throw the club hangs in one hand for a second and then jumps into both as the ready comes in: the main hand goes at up to 7.3 m/s and the off hand at up to 11.1 (takeup5.txt, K).
+Why pick 5's form (both hands on the way up in the throw's last second) was out, from its own frames, followed after the trial was read:
+ The off hand's 65 failures lie at 0.4 to 0.6 s after the draw, with the elbow's plane unchanged in the middle one of them, 3 frames long. In those frames the off arm lies 5.5 cm past its margin in the trunk (the middle person; 9.3 at most), and no plane of the elbow is clear. A hold on its way is pushed out of the body, and less and less so
+ over the last quarter of its way, a tenth of a second: the hand jumps as the push is let go of.
+ With the hand on its grip the arm still lies up to 3.2 cm past its margin (0.7 to 1.1 s after the draw) until the ready comes; 0.2 s into the ready the middle person has 1.3 cm to spare (1.2 past it at most). These are the contacts it opened: hand and forearm in the vest at 1.3 m, the thrower still bent over.
+ Today's way, which brings the off hand in as the ready comes, has the same 2.9 cm in the ready's first tenth of a second and 2.5 cm to spare at 0.2 s.
+So the off arm has no room across the trunk while the thrower is bent over, and has it as soon as they stand up.
+
+ K  batch 7 as it stands.
+ L  the main hand takes the club up as in pick 5 (on the back until the hand is up, 5 cm out in front half-way, 3 cm ahead of the ready until the ready comes in), and holds it alone; the off hand sets off as the ready comes in and takes half a second.
+ M  the same, the off hand 0.15 s later.
+ Anything else ordered meanwhile (a blow, cover) takes both hands as before, from where they are.
+One launch, everybody, a throw and what follows it with the club (TakeSix1 to 4); pictures thirty a second of five people (TakeSixSeen: Female_Adult_01, Female_Adult_12, Medical_Female_03, Male_Adult_05, Business_Male_07).
+
+RULES, each form against K:
+ 1. From the moment the club is drawn in the hand to a second into the ready nobody's lies deeper in the body or its clothes than 1 cm, or than the ready they come to holds it itself if that is deeper.
+The reader does not print the others before the pictures are judged and written down:
+ 2. The pictures: the club comes up as a person takes it up, and stands in one hand as a person holds it who is about to put the other to it; it does not go through the body, a thigh or the face; no elbow flips; the off hand meets it and does not chase it; the club leaves the back once and does not flicker.
+ 3. From the draw to a second into the ready the off hand goes no faster than 3 metres a second against the body on anybody, over a thirtieth of a second; the main hand on one person at most, and on nobody faster than 4.5.
+    (Known: one woman's, Medical_Female_03, went at 4.0 in pick 5 for two frames, where a push out of her vest is let go of; nobody else's past 2.7. Nothing about the main hand is changed here, so it will again.)
+ 4. 0.7 s into the ready (M: 0.85) the off hand is within 2 cm of its grip on everybody.
+ 5. C1 closes at least as many cells as it opens, and none opens on more than 2 people in a state.
+ 6. All other measures: at most 3 cells open in all.
+ 7. A second into the ready the main hand is within 1 cm of where K's is, on everybody.
+All hold for L: L goes into the next batch; if not, M if all hold for it. Neither: both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
+Reader: read_takeup6.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 7).
+
+THE PICTURES (rule 2; TakeSixSeen 52256261684; judged 2026-12-28 08:51Z, before the reader's "rest" was run).
+What was looked at: five people from the one camera there is. L: every picture (thirty a second) from before the draw to the settled ready (170 to 280 of the three women, 196 to 306 of the two men). M: every picture of the off hand's coming (210 to 244, 258 to 292), and every sixth from 184 to 262; everywhere else a comparison by the pixels finds M unlike L only while the thrown thing flies (116 to 120, 150 to 156), which was not looked at. (Corrected the same hour: 242, 290 and 292 were first neither looked at nor named; looked at since, L and M alike to the eye.) K: every sixth picture from 184 to 262.
+What is seen: K holds the club out from one hand, slantwise before the legs (the men's swings up level and down again), and has it upright in both hands from one looked-at picture to the next. In L and M the hand goes down and forward before the hip, the club is upright in it, and is carried up before the body to where the ready holds it; then the other hand comes from the side and closes under the first as the body goes into its ready. No club is seen to go through a body, a thigh or a face; no elbow flips; the club leaves the back once.
+Two things that are not as a person would do them, and were weighed: (1) on both men the open off hand stands close by the club while they wait, swings down and out from it by about a hand's length as the trunk begins to lower (258 to 264) and then comes in and closes on the grip (266 to 272; in M two to four pictures later): read as a reach, not as a chase, since the hand goes ahead of the club and not after it, but it is a dip; (2) the club goes from the back into the hand in one picture, with no reach over the shoulder, as the long gun does in the game today (take-up pick 4; on the list for after v1).
+RULE 2 HOLDS FOR L AND FOR M, with those two said.
+
+THE RESULT (read once, 2026-12-28 08:52Z; TakeSix1 to 4, 79 people): BOTH FORMS ARE OUT by rule 3.
+ 1 holds (nobody's club in the body on the way) for both. 2 holds, as above. 3 FAILS for both: the off hand is past 3 m/s on 57 people in L (middle 3.9, most 6.2) and on 55 in M (3.5, 6.1); the main hand on one (Medical_Female_03, 4.0, as in pick 5), which the rule allowed. K, today: main hand 7.3 in the middle and 7.7 at most, off hand 6.5 and 11.1. 4 to 7 hold for both (one contact closed, Police_Male_06 after the throw; none opened; 1,659 cells, 2 failing before, 1 after).
+Neither is registered again as it is, and the line of 3 m/s is not moved.

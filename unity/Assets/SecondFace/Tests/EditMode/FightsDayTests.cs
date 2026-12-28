@@ -84,6 +84,9 @@ namespace SecondFace.Tests
 
         /// <summary>What the implants are worth over a day of three fights, and what Drift takes back (`FIGHT_DAYS` for each of the eight players): an
         /// implant helps, three do not make the late fights a walk, and to press Overclock every turn is not the best way to use it.</summary>
+#if UNITY_5_3_OR_NEWER
+        [Timeout(3600000)]   // (plays whole games or fights: past the editor's 180 s on a GitHub runner, 2026-12-28; no check rests on its time)
+#endif
         [Test, Category("Heavy")]
         public void ADayOfThreeFightsWithImplants()
         {
