@@ -82,7 +82,7 @@
 {"Kind":"talk","Map":"openfield","Id":"npc_of_05","Tree":"d_of_imre","Minutes":-1.0,"Said":["imre.heal","d_of_imre.heal.0"]},
 {"Kind":"open","Map":"sump","Id":"sp_pay_crate","Minutes":-1.0},
 {"Kind":"open","Map":"sump","Id":"sp_tanner_locker","Minutes":-1.0},
-{"Kind":"look","Map":"sump","Id":"sp_runner_ledger","Tree":"d_sp_ledger","Minutes":-1.0,"Said":["ledger.glance","d_sp_ledger.read.0"]},
+{"Kind":"look","Map":"sump","Id":"sp_runner_ledger","Tree":"d_sp_ledger","Minutes":660.0,"Said":["ledger.glance","d_sp_ledger.read.0"]},
 {"Kind":"talk","Map":"sump","Id":"npc_sp_01","Tree":"d_sp_grel","Minutes":-1.0,"Said":["grel.pay","d_sp_grel.leave.0"]},
 {"Kind":"talk","Map":"sump","Id":"npc_sp_01","Tree":"d_sp_grel","Minutes":-1.0,"Said":["grel.purse.again","d_sp_grel.purse_ok.0"]},
 {"Kind":"step","Map":"sump","Id":"mouth","Minutes":852.0,"Then":[
