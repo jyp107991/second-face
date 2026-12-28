@@ -19,3 +19,8 @@ RULES, cape pick 11's word for word, read once when all eight parts have ended:
  6. ClearanceJobTests passes whole on this tree with the form on and its own data (the two copies of the arm's code stay together).
 All six: the form goes into batch 10, with that batch's own clothes build. One fails: it is out in this form.
 Reader: docs/qa/picks/read_cape12.py <folders of the eight parts>.
+
+RULE 5, JUDGED 2026-12-28 22:42 UTC, before any count (CapeTwelveSeen, run 52399285792, 96 pictures: twelve people, four sides, A and C).
+Looked at: all 96 small, side by side; the upper body of four people (Construction_Male_02 and 05, Female_Adult_02, Male_Adult_16) closer, from all four sides, A and C.
+HOLDS in what was looked at. The arms hang beside the body in C as in A, at most a little further out; no cape stands off a shoulder; no edge or cloth is torn in C that is whole in A.
+In both: a sliver of the orange sleeve shows through the cape at the back of Construction_Male_02's armpit (V98), and small notches where the cape's front meets the arm on the men.
