@@ -920,8 +920,8 @@ namespace SecondFace.Game.Fighting
         private int _clockFrame = -1;
         private void Tick() { if (_clockFrame == Time.frameCount) return; _clockFrame = Time.frameCount; _clock += Time.deltaTime; }
 
-        /// <summary>(club pick 13, docs/qa/picks/club13.txt) What a man's two-handed blow lands on stops it, and the body behind it: from the first frame of its way back
-        /// to a stance the take plays on at the state's share of its speed (<see cref="MotionState.StopsM"/>). Set anew every frame, for an order sets the rate; a way on
+        /// <summary>(club picks 13 and 16, docs/qa/picks/club13.txt, club16.txt) What a two-handed blow lands on stops it, and the body behind it: from the first frame of its way back
+        /// to a stance the take plays on at the state's share of its speed (<see cref="MotionState.Stops"/>). Set anew every frame, for an order sets the rate; a way on
         /// to anything but a stance goes at its own pace.</summary>
         private void StopsAsItLands()
         {
@@ -929,12 +929,12 @@ namespace SecondFace.Game.Fighting
             if (_full >= 0)
             {
                 var c = _a.GetCurrentAnimatorStateInfo(_full);
-                if (Names.TryGetValue(c.shortNameHash, out var n) && CombatMotion.State(n) is { } s && s.StopsFor(Female) < 1f)
+                if (Names.TryGetValue(c.shortNameHash, out var n) && CombatMotion.State(n) is { } s && s.Stops < 1f)
                 {
                     var back = _a.IsInTransition(_full)
                         ? Names.TryGetValue(_a.GetNextAnimatorStateInfo(_full).shortNameHash, out var next) && CombatMotion.State(next) is { Loop: true }
-                        : c.normalizedTime + Time.deltaTime * s.Speed * Rate / Mathf.Max(0.01f, Set != null ? Set.Length(n, Female) : 1f) >= s.CutFor(Female);   // (it begins within this frame)
-                    if (back) share = s.StopsFor(Female);
+                        : c.normalizedTime + Time.deltaTime * s.Speed * Rate / Mathf.Max(0.01f, Set != null ? Set.Length(n, Female) : 1f) >= s.Cut;   // (it begins within this frame)
+                    if (back) share = s.Stops;
                 }
             }
             if (share < 1f || _stopped) _a.SetFloat(RateId, Rate * share);
@@ -3167,7 +3167,7 @@ namespace SecondFace.Game.Fighting
             {
                 if (w > 0.99f && !_takes && _joins < 0f) LearnTheClub();
                 var up = Mathf.Clamp01((float)((hips - CombatMotion.ClubHipsCrouchF) / (CombatMotion.ClubHipsReadyF - CombatMotion.ClubHipsCrouchF)));
-                hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X - _clubOut * up / _right.Reach, hold.Grip.Y + ClubHigher / _right.Reach, hold.Grip.Z));
+                hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X - _clubOut * up / _right.Reach, hold.Grip.Y + (ClubHigher + (Female ? ClubLowHigherF * (1f - up) : 0f)) / _right.Reach, hold.Grip.Z));
             }
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
@@ -3227,6 +3227,8 @@ namespace SecondFace.Game.Fighting
         private Transform _neckBone;   // (ReadyHold: the trunk's lean)
         /// <summary>How much higher than its table's hold the two-handed club is held (m).</summary>
         private const float ClubHigher = 0.06f;
+        /// <summary>And how much higher still a woman holds it in the crouch, clear of her thighs (m; docs/qa/picks/club16.txt).</summary>
+        private const float ClubLowHigherF = 0.06f;
         /// <summary>How far to the off side the two-handed club's ready stands, for this body's trunk and clothes (m; docs/qa/picks/club10.txt, club11.txt). Learned while the ready
         /// stands whole, as fast as the long gun's; what clears by it stays. At the most 6 cm: further out the other arm begins to touch.</summary>
         private float _clubOut, _clubFor; private int _clubFrame = -9;

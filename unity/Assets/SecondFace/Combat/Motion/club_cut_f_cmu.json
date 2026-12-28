@@ -101,7 +101,7 @@
  "mirrored": true,
  "events": {
   "impact": [
-   21
+   20
   ]
  },
  "events_kind": "chop:R",
@@ -113,8 +113,8 @@
   "ref": "kendo",
   "measured": {
    "onset_s": 0.008,
-   "beat_s": 0.7,
-   "span_s": 0.692,
+   "beat_s": 0.667,
+   "span_s": 0.659,
    "peak_mps": 2.38
   }
  },

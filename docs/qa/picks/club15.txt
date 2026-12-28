@@ -1,0 +1,35 @@
+CLUB PICK 15: HOW FAR ROUND THE ELBOW OF AN ARM ON THE CLUB MAY GO
+Registered 12:51Z 2026-12-28, before any run of it (branch wip/pick-club15, never to land). The gate is red (104 of 71,961 on main; 30 in the joined tree, wip/prep8, which this stands on).
+
+WHY. Two hands on a club leave an arm one freedom: the elbow turns about the line from the shoulder to the wrist. The clearance looks for a clear place for it up to 30 degrees to either side of where the captured pose has it; the number is as old as the search, serves every weapon and was never asked about.
+In club pick 14's frames the off elbow stands at that end, with no clear place found, whenever the arm sinks into the trunk after the blow; so it does in the settled crouch of the two women who touch there (club record 3's text). A person who holds a bat close to a thick coat lifts the elbow further, as every batter does.
+
+THE FORMS. K as it is: 30 degrees. W45, W60: 45 and 60 degrees, for the two-handed club alone, the long gun's search as it is. SW45, SW60: the same, and the women's blow as club pick 14's S has it (left as the club lands, the take at half its speed under the way back). S by itself is out (club14.txt); here it is asked together with the wider way.
+The pace at which an elbow moves, the air it keeps, when it moves and when it comes back stay as they are. No limit and no measure is touched.
+
+THE RULES, read once, each form against K, women (25) and men (54) apart, over all the club's states (ready, blow, step back, crouch, coming up, throwing and after). For the men SW45 and SW60 are W45 and W60.
+1. The women: of K's contacts (C1) at least two thirds close, and at most 1 opens. Sports_Female_02 is left out of the first count: hers sit on a point of her sleeve the clearance does not read (sleeve1.txt); she counts for what opens. K must have at least 6 without her, else there is no reading.
+   The men: at least one closes and none opens. Without that the men keep 30.
+2. Of every other measure at most 1 opens among the women and none among the men, and none of WG1 or WG2 at all.
+3. The elbow does not fly: steps of an upper arm of more than 15 and of more than 20 degrees a frame, over all the club's states, are no more than K's by a twentieth or by 3, whichever is more; and nobody's largest step is more than 6 degrees over their own in K.
+4. SW45 and SW60 alone: the chest on the way back from the blow no faster than K's, at the most and at the median (a twentieth allowed).
+5. Pictures, thirty a second, looked at before any count, in every form, of Female_Adult_15, Medical_Female_03, Business_Female_03, Female_Adult_02 and cap_Fire_Male_07n: a blow; down into the crouch and up. No elbow stands higher than its shoulder while the club is held in the guard or the crouch, none jumps or flutters, no arm looks twisted out of its joint, and the body at rest looks no odder than K's.
+Of the forms that hold all their rules the one that closes most of the women's contacts goes in (Sports_Female_02 again left out); of equals the narrower; of equals the one without S. The men get the same width if it holds for them, else 30. None holds: the search stays as it is.
+What fails is out in that form; no other number between them is tried because one of these fell short.
+
+What is expected and not shown: that W60 frees the crouch's two women, and that the blow needs S as well, since without it the arm is 3 to 6 cm in at the swing's end.
+
+Runs: ClubFifteenSeen1 and 2 (pictures first), ClubFifteen1 and 2 (the women, five forms), 3 and 4 (the men, three). Reader: docs/qa/picks/read_club15.py <folder with the parts>, written before them.
+
+RULE 5, the pictures, judged 13:15Z 2026-12-28 before any count was opened (runs 52298874468 and 52299140607 on 56e46bdf; five people, two scenes, thirty pictures a second): HOLDS for W45, W60, SW45 and SW60, for the women and for the man.
+Looked at by eye, close up, the forms under K:
+- down into the crouch and up, K, W45 and W60, nine moments each: Female_Adult_15 (0, 90, 100, 112, 130, 164, 200, 240, 290), Medical_Female_03 (0, 70, 100, 110, 122, 164, 200, 240, 290), Business_Female_03 (0, 100, 148, 186, 220, 260, 270, 290, 340), Female_Adult_02 (0, 100, 150, 186, 220, 242, 264, 290, 340), cap_Fire_Male_07n (0, 68, 76, 100, 150, 220, 268, 270, 290). (In this scene the S forms are the W forms point for point.)
+- the blow, all five forms for the four women and K, W45, W60 for the man, nine moments each from 60 to 142 or 180; and the raised club with the hands in view, the four women, K, W45 and W60, 70 to 102.
+- picture after picture where a form moves most over K: Medical_Female_03 156 to 172, Female_Adult_02 256 to 272, Business_Female_03 262 to 278 (down and up), Female_Adult_15 62 to 78 (blow).
+Seen: the off elbow lies further out, most in W60; in guard and crouch it is never higher than its shoulder; with the club raised it points out as a batter's does; no arm jumps, flutters or is twisted; the S forms straighten up as the club comes back and look no odder than K. The other pictures were compared with K by a script only: the change from one picture to the next is within 2 of 100 of K's over every scene for the W forms; the largest of any one picture over K's is 884 points of 288,000.
+
+READ ONCE, 13:28Z 2026-12-28 (runs 52299419632, 52299688260, 52299948162, 52300234391; 25 women and 54 men): NO FORM HOLDS FOR THE WOMEN, BY RULE 1. The search stays as it is.
+The women: K has 10 contacts without Sports_Female_02. Closed: W45 1, W60 3, SW45 5, SW60 5, where 7 were needed. None opens in any form. Rules 2 and 3 hold in all four (steps over 15 degrees: K 148, W45 and SW45 150, W60 and SW60 152; none over 20). Rule 4 holds for both S forms (the chest on the way back 168 at the most where K has 199).
+The men: rules 1 to 4 hold for W45 and W60 alike: both contacts of cap_Fire_Male_07n close, those of Construction_Male_03 and 06 in the crouch stay, none opens. The men were to have the women's width; there is none, so they keep 30.
+Told, no judgement: the ten are of two kinds. Five are of the blow (Female_Adult_01, 02, 04 and 15, Medical_Female_03): SW45 and SW60 close all five, W45 and W60 alone none and three. Five are of the crouch and the way up from it (Business_Female_03 twice, Female_Adult_02 twice, Female_Adult_15 once): no width closes any. So what was expected of the crouch was wrong: not the elbow's way is missing there but the height of the hold (club record 3: the thigh is under it).
+Rule 1 asked one form to mend two causes. It is not loosened: these four are out as they are.

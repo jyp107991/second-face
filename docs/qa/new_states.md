@@ -6,7 +6,7 @@ had 104): **15 cells** of these states (28 before), 13 of the fight's older stat
 
 | What | Cells (batch 6) | Who | Cause | What mends it |
 |---|---|---|---|---|
-| `strike2` C1 | 9 (58) | 9 women (club2 9) | The guard with the club that the blow goes back to, not the blow itself (`docs/qa/picks/club12.txt`): an upper arm or a forearm under a cape, a vest, a gaiter or at her side, 1.02 to 1.09 m up, 0.6 to 4.3 cm; on one of them her jacket's sleeve | A woman's own hold of the club; the sleeve apart |
+| `strike2` C1 | 9 (58) | 9 women (club2 9) | The end of the blow itself: after the club has landed the recorded swing goes on through air and draws the off arm into her side, until the take is left (`docs/qa/picks/club14.txt`; that it was the guard, as said here before, was true before club pick 11): 1.02 to 1.09 m up, 0.6 to 4.3 cm, under a cape, a vest or a gaiter; on one of them her jacket's sleeve | Club pick 16, in batch 9: the blow stops where it lands, as the men's does; the sleeve with sleeve pick 2 |
 | `cover` C1 | 6 (5) | 4 women, 2 men (club2 6) | The crouch with the club: elbows on thighs (four, 0.50 to 1.35 cm), one man's arm at his side (0.97), one woman's sleeve (0.59) | One by one; the sleeve apart |
 | `cover_up` C1 | 3 (14) | 3 women (club2 3) | Two of these women's elbows and the one sleeve, on the way up | with `cover` |
 | `dodge` C1 | 3 (3) | Sports_Female_02 (unarmed_block 1, club2_block 1, melee_block 1) | Her jacket's sleeve: one point just past the line from which the check counts, 3.7 cm short of the nearest point the game keeps clear (0.5 to 0.8 cm) | The game keeps the arm clear from a little above the line: a trial to be registered |

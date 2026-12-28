@@ -221,7 +221,7 @@ namespace SecondFace.EditorTools
                 {
                     if (!made.TryGetValue(s.AnimName(female), out var from)) continue;
                     if (from.transitions.Length > 0) continue;   // (one sex's state shared by both: done)
-                    var exit = Mathf.Min(s.CutFor(female), 0.97f);
+                    var exit = Mathf.Min(s.Cut, 0.97f);
                     var back = s.BackFor(female);
                     if (s.Then == CombatMotion.None) { Exit(from, none, exit, back); continue; }
                     if (s.Then != CombatMotion.ToIdle && s.Then != CombatMotion.ToCover)

@@ -1064,11 +1064,11 @@ namespace SecondFace.Tests
                     var entered = 0f;
                     while (entered < 0.5f && !f.Is(s.Name)) { entered += Time.deltaTime; yield return null; }
                     if (!f.Is(s.Name)) { wrong.Add($"{id}: {s.Name} never began ({f.Current} playing)"); continue; }
-                    var limit = length * (s.CutFor(f.Female) - s.From) + 1f;
+                    var limit = length * (s.Cut - s.From) + 1f;
                     var t = 0f;
                     while (t < limit && f.Is(s.Name)) { t += Time.deltaTime; yield return null; }
                     yield return Wait(0.3f);
-                    if (f.Is(s.Name)) wrong.Add($"{id}: {s.Name} still playing {t:0.0} s on (its part {length * (s.CutFor(f.Female) - s.From):0.0} s)");
+                    if (f.Is(s.Name)) wrong.Add($"{id}: {s.Name} still playing {t:0.0} s on (its part {length * (s.Cut - s.From):0.0} s)");
                     else if (next == CombatMotion.None)
                     {
                         var info = f.Animator.GetCurrentAnimatorStateInfo(f.Animator.GetLayerIndex(CombatMotion.FullLayer));
