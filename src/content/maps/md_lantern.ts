@@ -697,6 +697,14 @@ export const md_lantern: MapDef = {
       to: 12
     }
   ],
+  bare: [
+    {
+      x: 31,
+      y: 42,
+      w: 9,
+      h: 9
+    }
+  ],
   lights: [
     {
       x: 14,
@@ -883,33 +891,33 @@ export const md_lantern: MapDef = {
     {
       x: 32,
       y: 43,
-      height: 3.6,
+      height: 5.2,
       color: 0xf0f4ff,
-      intensity: 12,
+      intensity: 36,
       range: 20
     },
     {
       x: 38,
       y: 43,
-      height: 3.6,
+      height: 5.2,
       color: 0xf0f4ff,
-      intensity: 12,
+      intensity: 36,
       range: 20
     },
     {
       x: 32,
       y: 49,
-      height: 3.6,
+      height: 5.2,
       color: 0xf0f4ff,
-      intensity: 12,
+      intensity: 36,
       range: 20
     },
     {
       x: 38,
       y: 49,
-      height: 3.6,
+      height: 5.2,
       color: 0xf0f4ff,
-      intensity: 12,
+      intensity: 36,
       range: 20
     },
     {

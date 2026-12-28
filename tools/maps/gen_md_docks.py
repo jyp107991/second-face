@@ -186,7 +186,7 @@ props = [
     {'kind': 'chair', 'x': 52, 'y': 10, 'rot': 0}, {'kind': 'chair', 'x': 54, 'y': 10, 'rot': 0}, {'kind': 'lamp_post', 'x': 38, 'y': 10}, {'kind': 'lamp_post', 'x': 60, 'y': 10},
     {'kind': 'pump', 'x': 67, 'y': 10, 'id': 'dk_water_column'}, {'kind': 'sandbags', 'x': 26, 'y': 7}, {'kind': 'crate', 'x': 28, 'y': 3}, {'kind': 'crate', 'x': 29, 'y': 3}, {'kind': 'barrel_rust', 'x': 27, 'y': 11},
     # the quay tram's stop, and its tram
-    {'kind': 'machine', 'x': 75, 'y': 12, 'rot': 1, 'id': 'dk_tram'}, {'kind': 'sign', 'x': 71, 'y': 13, 'rot': 0, 'id': 'dk_tram_sign'},
+    {'kind': 'machine', 'x': 75, 'y': 10, 'rot': 0, 'id': 'dk_tram'}, {'kind': 'sign', 'x': 71, 'y': 13, 'rot': 0, 'id': 'dk_tram_sign'},
     # the guild's floor: racks, the counter, the notice on its door
     {'kind': 'shelf', 'x': 27, 'y': 18, 'rot': 2}, {'kind': 'shelf', 'x': 30, 'y': 18, 'rot': 2}, {'kind': 'shelf', 'x': 35, 'y': 18, 'rot': 2}, {'kind': 'shelf', 'x': 38, 'y': 18, 'rot': 2},
     {'kind': 'crate', 'x': 27, 'y': 22}, {'kind': 'crate', 'x': 28, 'y': 22}, {'kind': 'crate', 'x': 27, 'y': 23}, {'kind': 'crate', 'x': 37, 'y': 22}, {'kind': 'crate', 'x': 38, 'y': 23}, {'kind': 'barrel', 'x': 38, 'y': 25},
@@ -376,7 +376,8 @@ md_docks = {
     },
     'props': props,
     # the platform road, through the middle of the shed's two mouths, and the city's car at its end while it waits there
-    'rails': [{'y': 6.5, 'from': 27, 'to': 64}],
+    # the freight line, and the quay's stop on the Loop
+    'rails': [{'y': 6.5, 'from': 27, 'to': 64}, {'y': 10, 'from': 69, 'to': 78}],
     'stands': [{'id': 'dk_car', 'x': 61.3, 'y': 6.5, 'rot': 0, 'if': ALL(F('ln_car', 'carrick'), ANY(NOT(F('ln_calla')), F('ln_calla', 'freed')))},
                # the city's lorry backed up to the shed's gate from the yard (it is higher than the gate), its tailboard down for those who chose it and up for the rest (V205)
                {'id': 'dk_car_down', 'x': 68.8, 'y': 6.5, 'rot': 0, 'if': ALL(PLATFORM_OPEN, F('a3_c9_how', 'consent'))},
@@ -385,7 +386,7 @@ md_docks = {
         # the railhead: work lamps under the shed roof, the yard throat
         {'x': 38, 'y': 10, 'height': 4.4, 'color': 'hex:0xffd8a0', 'intensity': 2.4, 'range': 11}, {'x': 60, 'y': 10, 'height': 4.4, 'color': 'hex:0xffd8a0', 'intensity': 2.4, 'range': 11},
         {'x': 44, 'y': 11, 'height': 2.4, 'color': 'hex:0xffe4b8', 'intensity': 1.6, 'range': 6}, {'x': 72, 'y': 6, 'height': 4.0, 'color': 'hex:0xffc070', 'intensity': 2.0, 'range': 10, 'flicker': 0.15},
-        {'x': 75, 'y': 12, 'height': 2.6, 'color': 'hex:0xa8e0ff', 'intensity': 1.6, 'range': 7}, {'x': 25, 'y': 14, 'height': 3.6, 'color': 'hex:0xffb060', 'intensity': 2.0, 'range': 10, 'flicker': 0.2},
+        {'x': 75, 'y': 11, 'height': 2.6, 'color': 'hex:0xa8e0ff', 'intensity': 1.6, 'range': 7}, {'x': 25, 'y': 14, 'height': 3.6, 'color': 'hex:0xffb060', 'intensity': 2.0, 'range': 10, 'flicker': 0.2},
         # the guild's floor and the weighbridge
         {'x': 32, 'y': 22, 'height': 4.0, 'color': 'hex:0xffe0b0', 'intensity': 2.0, 'range': 10}, {'x': 39, 'y': 31, 'height': 2.2, 'color': 'hex:0xffd090', 'intensity': 1.4, 'range': 5}, {'x': 42, 'y': 28, 'height': 3.6, 'color': 'hex:0xffb060', 'intensity': 2.0, 'range': 10},
         # the Bond: the Concern's clean white, and the trim along its fence

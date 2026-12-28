@@ -179,6 +179,8 @@ export interface MapDef {
   stands?: StandDef[];
   /** Rails let into a floor (Unity port): a district has no track of its own. */
   rails?: RailDef[];
+  /** Floors the dressing leaves bare (Unity port), tiles: a ring to fight in, a floor to dance on. */
+  bare?: { x: number; y: number; w: number; h: number }[];
   /** Props and `doors` (by id) that open a conversation when used: terminals, a sealed door, a body to examine. */
   talk?: Record<string, { dialogue: string; name: string }>;
   /** Under a roof or under the ground: the field map opens but you cannot set out from here. */

@@ -114,6 +114,8 @@ md_lantern = {
     },
     'props': props,
     'rails': [{'y': 4, 'from': 1, 'to': 12}],
+    # the ring and its chain: nothing stands in it but the two of them
+    'bare': [{'x': 31, 'y': 42, 'w': 9, 'h': 9}],
     'lights': [
         # the north street: salvaged tubes, every colour that still lights
         {'x': 14, 'y': 17, 'height': 3.4, 'color': 'hex:0xff60c0', 'intensity': 3.8, 'range': 14, 'flicker': 0.15}, {'x': 30, 'y': 17, 'height': 3.4, 'color': 'hex:0x40e0ff', 'intensity': 3.8, 'range': 14, 'flicker': 0.15},
@@ -129,8 +131,9 @@ md_lantern = {
         {'x': 9, 'y': 23, 'height': 3.2, 'color': 'hex:0xffb060', 'intensity': 3.5, 'range': 12}, {'x': 9, 'y': 30, 'height': 3.2, 'color': 'hex:0xffb060', 'intensity': 3.5, 'range': 12},
         # the south street and the pit: white over the ring, amber on the street
         {'x': 22, 'y': 36, 'height': 3.4, 'color': 'hex:0xffb060', 'intensity': 3.5, 'range': 13}, {'x': 40, 'y': 36, 'height': 3.4, 'color': 'hex:0xff60c0', 'intensity': 3.5, 'range': 13, 'flicker': 0.15}, {'x': 58, 'y': 36, 'height': 3.4, 'color': 'hex:0x40e0ff', 'intensity': 3.5, 'range': 13, 'flicker': 0.15},
-        # (a light's range is in metres and a tile is two: each corner reaches past the ring's middle, eight and a half metres off)
-        {'x': 32, 'y': 43, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 12, 'range': 20}, {'x': 38, 'y': 43, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 12, 'range': 20}, {'x': 32, 'y': 49, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 12, 'range': 20}, {'x': 38, 'y': 49, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 12, 'range': 20},
+        # (a light's range is in metres and a tile is two: each corner reaches past the ring's middle, eight and a half metres off;
+        # as high as the posts' own heads, so that the middle has half of what the corners have)
+        {'x': 32, 'y': 43, 'height': 5.2, 'color': 'hex:0xf0f4ff', 'intensity': 36, 'range': 20}, {'x': 38, 'y': 43, 'height': 5.2, 'color': 'hex:0xf0f4ff', 'intensity': 36, 'range': 20}, {'x': 32, 'y': 49, 'height': 5.2, 'color': 'hex:0xf0f4ff', 'intensity': 36, 'range': 20}, {'x': 38, 'y': 49, 'height': 5.2, 'color': 'hex:0xf0f4ff', 'intensity': 36, 'range': 20},
         {'x': 46, 'y': 35, 'height': 0.8, 'color': 'hex:0xff9a40', 'intensity': 1.6, 'range': 5, 'flicker': 0.35}, {'x': 66, 'y': 44, 'height': 0.8, 'color': 'hex:0xff9a40', 'intensity': 1.6, 'range': 5, 'flicker': 0.35},
         {'x': 21, 'y': 45, 'height': 2.2, 'color': 'hex:0xffd8a0', 'intensity': 2.6, 'range': 9}, {'x': 51, 'y': 44, 'height': 2.2, 'color': 'hex:0xffd8a0', 'intensity': 2.2, 'range': 9}, {'x': 59, 'y': 44, 'height': 2.2, 'color': 'hex:0xffd8a0', 'intensity': 2.2, 'range': 9},
     ],

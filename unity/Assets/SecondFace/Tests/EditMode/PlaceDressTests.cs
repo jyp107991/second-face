@@ -440,9 +440,37 @@ namespace SecondFace.Tests
             {
                 var m = plan.Markers.FirstOrDefault(k => k.Id == spot); Assert.That(m, Is.Not.Null, spot); read++; var light = 0f;
                 foreach (var l in lamps) { var t = PlaceDress.Linear(l.P.Tint); light += Math.Max(t.R, Math.Max(t.G, t.B)) * PlaceDress.LitBy(l.P.R, l.P.A, l.P.X - m.X, l.P.Y, l.P.Z - m.Z); }
-                TestContext.WriteLine($"{spot}: {light:0.0} times the moon"); Assert.That(light, Is.GreaterThan(2f), $"{spot}: times the moon, from {lamps.Count} lamps");
+                TestContext.WriteLine($"{spot}: {light:0.0} times the moon"); Assert.That(light, Is.GreaterThan(4f), $"{spot}: times the moon, from {lamps.Count} lamps");
             }
             Assert.That(read, Is.EqualTo(3));
+        }
+
+        /// <summary>Every tram of the Loop stands on rails, whole (V192: the docks' one stood across a floor with none).</summary>
+        [Test]
+        public void ATramStandsOnItsRails()
+        {
+            var read = 0; var wrong = new List<string>();
+            foreach (var (id, (_, plan, _)) in Made)
+                foreach (var t in plan.Items.Where(i => i.Id != null && i.Id.EndsWith("_tram", StringComparison.Ordinal)))
+                {
+                    read++; var line = plan.Line(t.X, t.Z);
+                    if (line == null || Math.Abs(line.Z - t.Z) > 0.01f || t.X - 4.6f < line.X0 || t.X + 4.6f > line.X1) wrong.Add($"{id}: {t.Id}");
+                }
+            Assert.That(read, Is.EqualTo(7)); Assert.That(wrong, Is.Empty);
+        }
+
+        /// <summary>Nothing is put on a floor the map wants bare: a cook stall and two tables stood in the prize ring (V203). (What hangs over it or lies flat on it may.)</summary>
+        [Test]
+        public void ABareFloorStaysBare()
+        {
+            var read = 0; var wrong = new List<string>();
+            foreach (var (id, (dress, plan, _)) in Made)
+                foreach (var a in Registry.Maps[id].Bare ?? new List<Area>())
+                {
+                    read++; var (x, z) = plan.Centre(a.X + (a.W - 1) / 2.0, a.Y + (a.H - 1) / 2.0); float w = a.W * PlacePlan.Tile / 2, h = a.H * PlacePlan.Tile / 2;
+                    wrong.AddRange(dress.Things.Where(t => PlaceDress.FitOf(t.Kind, t.Seed).Walked.Any() && Math.Abs(t.X - x) < w - 0.2f && Math.Abs(t.Z - z) < h - 0.2f).Select(t => $"{id}: {t.Kind} at {t.X - x:0.0}, {t.Z - z:0.0} of the middle"));
+                }
+            Assert.That(read, Is.GreaterThan(0)); Assert.That(wrong, Is.Empty);
         }
 
         /// <summary>No lamp's light is one colour alone: under a green sign a face, its clothes and the ground were one green (V192). Bulbs and fires keep their warm light.</summary>

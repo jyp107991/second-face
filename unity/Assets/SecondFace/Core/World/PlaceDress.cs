@@ -346,6 +346,8 @@ namespace SecondFace.Core.World
             foreach (var p in city?.Props ?? new List<CityKit.Prop>()) if (p.Y < 0.6f) Disc(p.X, p.Z, 0.7f, k => _nothing[k] = true);
             foreach (var t in country?.Tracks ?? new List<RegionKit.Track>())
                 Box((t.Ax + t.Bx) / 2, (t.Az + t.Bz) / 2, Math.Abs(t.Bx - t.Ax) / 2 + 1.7f, Math.Abs(t.Bz - t.Az) / 2 + 1.7f, k => _nothing[k] = true);
+            // (a floor the map wants bare: the prize ring)
+            foreach (var a in map.Bare ?? new List<Area>()) { var (x, z) = plan.Centre(a.X + (a.W - 1) / 2.0, a.Y + (a.H - 1) / 2.0); Box(x, z, a.W * PlacePlan.Tile / 2, a.H * PlacePlan.Tile / 2, k => _nothing[k] = true); }
             // (the yards' own scenes and a hall's porch stand already)
             foreach (var y in PlaceWorks.Yards(map, plan, city, country, ruin)) Disc(y.X, y.Z, y.Radius + 0.1f, k => _nothing[k] = _yard[k] = true);
             foreach (var f in PlaceWorks.Fronts(map, plan, country, ruin)) if (f.Porch) Box(f.X + f.OutX, f.Z + f.OutZ, 1f + 1.05f * Math.Abs(f.OutZ), 1f + 1.05f * Math.Abs(f.OutX), k => _nothing[k] = true);

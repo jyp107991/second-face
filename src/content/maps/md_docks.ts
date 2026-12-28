@@ -463,8 +463,8 @@ export const md_docks: MapDef = {
     {
       kind: "machine",
       x: 75,
-      y: 12,
-      rot: 1,
+      y: 10,
+      rot: 0,
       id: "dk_tram"
     },
     {
@@ -933,6 +933,11 @@ export const md_docks: MapDef = {
       y: 6.5,
       from: 27,
       to: 64
+    },
+    {
+      y: 10,
+      from: 69,
+      to: 78
     }
   ],
   stands: [
@@ -1096,7 +1101,7 @@ export const md_docks: MapDef = {
     },
     {
       x: 75,
-      y: 12,
+      y: 11,
       height: 2.6,
       color: 0xa8e0ff,
       intensity: 1.6,

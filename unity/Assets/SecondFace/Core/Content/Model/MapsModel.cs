@@ -250,6 +250,8 @@ namespace SecondFace.Core.Scene
         [JsonProperty("stands")] public List<StandDef> Stands;
         /// <summary>Rails let into a floor: a district has no track of its own.</summary>
         [JsonProperty("rails")] public List<RailDef> Rails;
+        /// <summary>Floors the dressing leaves bare, tiles: a ring to fight in, a floor to dance on.</summary>
+        [JsonProperty("bare")] public List<Area> Bare;
         /// <summary>Props (by id) that open a conversation when used: terminals, a sealed door, a body to examine.</summary>
         [JsonProperty("talk")] public Dictionary<string, TalkDef> Talk;
         /// <summary>Under a roof or under the ground: the field map opens but you cannot set out from here.</summary>
