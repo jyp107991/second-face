@@ -30,7 +30,7 @@ const d_sq_iskra: DialogueDef = {
   start: [{ if: F('a3_pay'), node: 'after' }, { if: F('sq_iskra_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `The bar is down at Tollhouse 9, and there is a corporal behind it with a basket at her feet. "Toll's a loaf," she says. "Or two eggs. Or anything hot." She is perfectly serious. Behind her on the wall there are three guards in the guild's red scarf sharing one cigarette, and one of them is asleep on his feet. She looks you up and down for eggs. "It used to be Tolls," the corporal says. "You can't eat a Toll. We've gone into it."`,
+      text: `The bar is down at Tollhouse 9, and there is a corporal behind it with a basket at her feet. "Toll's a loaf," she says. "Or two eggs. Or anything hot." She is perfectly serious. There are two guards in the guild's red scarf on the gate with her, and one of them is asleep on his feet. She looks you up and down for eggs. "It used to be Tolls," the corporal says. "You can't eat a Toll. We've gone into it."`,
       again: `"Toll's a loaf. Or two eggs."`,
       effects: [{ set: 'sq_iskra_met' }],
       options: [offer('iskra.why', 'What\'s happened to the money?', 'weeks', PAY), back('again', '(Look for something hot.)')],

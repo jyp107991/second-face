@@ -34,6 +34,17 @@ const TOLD: [map: string, thing: string, who: string[], words: RegExp, after?: R
   ['md_docks', 'dk_crane6', ['npc_dk_g2'], /guard on the quay/],
 ];
 
+/** The same for people's own talks that tell of a third: the place, the talk, who is told of (a person, or a crowd by its talk), the words, what must have happened. */
+const TALKS: [map: string, talk: string, who: string[], words: RegExp, after?: Record<string, string | boolean>, quest?: string][] = [
+  ['hs_skirts', 'd_hs_mercy', ['npc_sq_10'], /neat grey woman with her sleeves/, { an_keep: 'bill', hs_mercy_met: true }],
+  ['hs_skirts', 'd_hs_mercy', ['npc_sq_10'], /neat grey woman with her sleeves/, { an_keep: 'walk', hs_mercy_met: true }],
+  ['tollhouse', 'd_sq_iskra', ['npc_th_g1', 'npc_th_g2'], /two guards in the guild's red scarf/],
+  ['md_docks', 'd_dk_espe', ['npc_dk_09'], /At the back of the box a girl/],
+  ['md_spire', 'd_a3_keziah', ['d_x_vigil'], /four more behind her/, { a3_summoned: true, a3_ally_choir: true }],
+  ['md_market', 'd_mk_vell', ['d_x_queue'], /the queue behind him/, {}, 'q_md_riot'],
+  ['md_market', 'd_mk_vell', ['npc_md_g6', 'd_x_guard'], /Two wardens over there counting us/, {}, 'q_md_riot'],
+];
+
 describe('the pages that tell of people', () => {
   it('say somebody is there only while they are', () => {
     const wrong: string[] = [];
@@ -59,5 +70,29 @@ describe('the pages that tell of people', () => {
       expect(told, `${map}/${thing} never says ${words}`).toBeGreaterThan(0);
     }
     expect(wrong).toEqual([]);
+  });
+
+  it('and so do the talks that tell of a third', () => {
+    const wrong: string[] = [];
+    for (const [map, talk, who, words, after, quest] of TALKS) {
+      const m = MAPS[map], d = DIALOGUES[talk], g = newGameState(map, 0, 0);
+      Object.assign(g.flags, after ?? {});
+      if (quest) g.world.quests[quest] = { status: 'active', stage: 'x', done: [] } as never;
+      const said = [...Object.values(d.nodes)].flatMap((n) => (typeof n.text === 'string' ? [n.text] : (n.text as { if?: Cond; text: string }[]).filter((v) => cond(v.if, g)).slice(0, 1).map((v) => v.text)));
+      expect(said.some((t) => words.test(t)), `${map}/${talk} never says ${words}`).toBe(true);
+      const there = (m.npcs ?? []).some((p) => who.includes(p.def) && cond(p.if, g)) || (m.extras ?? []).some((e) => !!e.talk && who.includes(e.talk) && cond(e.if, g));
+      if (!there) wrong.push(`${map}/${talk}: ${who.join(' or ')}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('and nobody is told of at the back of the cookshop once she is gone', () => {
+    for (const v of ['returned', 'shore', 'choir']) {
+      const g = newGameState('md_docks', 0, 0);
+      g.flags.dk_girl = v;
+      const said = (DIALOGUES.d_dk_espe.nodes.intro.text as { if?: Cond; text: string }[]).find((t) => cond(t.if, g))!.text;
+      expect(said).not.toMatch(/girl/);
+      expect((MAPS.md_docks.npcs ?? []).some((p) => p.def === 'npc_dk_09' && cond(p.if, g))).toBe(false);
+    }
   });
 });

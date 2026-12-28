@@ -22,6 +22,14 @@ namespace SecondFace.Game.World
         public Light Sun;
         /// <summary>A fixed weather for tests and captures; null follows the regions and the days.</summary>
         public WeatherKind? Force;
+        /// <summary>The weather a scene's own words tell of (Core <see cref="StoryWeather"/>), or null: it comes over the region's in
+        /// <see cref="ComesIn"/> seconds and goes in <see cref="GoesIn"/>.</summary>
+        public WeatherKind? Story;
+        public const float ComesIn = 3f, GoesIn = 20f;
+        /// <summary>The scene's weather as far as it is there now (the ear hears what the eye sees).</summary>
+        public WeatherKind? Told => _told > 0.3f ? _tale : null;
+        private WeatherKind _tale;
+        private float _told;
         public float BlendRadius = 300f;
         public float UpdateInterval = 0.1f;
 
@@ -70,6 +78,9 @@ namespace SecondFace.Game.World
         {
             _since += Time.deltaTime;
             if (_since < UpdateInterval) return;
+            // (one that is still going makes way before another comes)
+            if (Story is { } s && (_told <= 0f || s == _tale)) { _tale = s; _told = Mathf.Min(1f, _told + _since / ComesIn); }
+            else _told = Mathf.Max(0f, _told - _since / GoesIn);
             _since = 0;
             Apply();
         }
@@ -125,6 +136,14 @@ namespace SecondFace.Game.World
         private SkyLook Compute(double hour, int day)
         {
             if (Force is WeatherKind f) return Sky.At(hour, f);
+            if (_told <= 0f) return Own(hour, day);
+            var told = Sky.At(hour, _tale);
+            return _told >= 1f ? told : SkyLook.Lerp(Own(hour, day), told, _told);
+        }
+
+        /// <summary>The regions' own weather round the focus.</summary>
+        private SkyLook Own(double hour, int day)
+        {
             if (World == null || !World.Ready) return Sky.At(hour, WeatherKind.Clear);
             var fw = World.FocusWorld;
             Regions(fw.x, fw.z);

@@ -121,7 +121,7 @@ export function bargeBoard(id: string, here: string, owner: string, intro: NodeD
 
 export const d_nw_board_st = bargeBoard('d_nw_board_st', 'timber', 'narrator',
   [
-    { if: { not: { knows: 'nw_barge_board' } }, text: 'Sawtown\'s landing: a jetty of black planks into the Water and a barge tied to it, loading sawn boards off a cart in the rain. A slate on a post: DOWN AT SIX — ASHBY — LOW LANDING — THE CITY. TEN A REACH. Somebody has added, in a different chalk, IF THE DAM LETS HER.' },
+    { if: { not: { knows: 'nw_barge_board' } }, text: 'Sawtown\'s landing: a jetty of black planks into the Water and a barge tied to it, loading sawn boards off a cart. A slate on a post: DOWN AT SIX — ASHBY — LOW LANDING — THE CITY. TEN A REACH. Somebody has added, in a different chalk, IF THE DAM LETS HER.' },
     { text: 'The landing, the barge, the slate: DOWN AT SIX. TEN A REACH.' },
   ],
   'The landing. DOWN AT SIX.');

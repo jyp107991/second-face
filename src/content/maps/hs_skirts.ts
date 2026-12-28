@@ -2195,6 +2195,27 @@ export const hs_skirts: MapDef = {
       facing: 3
     },
     {
+      def: "npc_sq_10",
+      id: "npc_sq_10_counter",
+      x: 52,
+      y: 33,
+      facing: 3,
+      schedule: [],
+      dialogue: "d_sq_garnet_counter",
+      if: {
+        any: [
+          {
+            flag: "an_keep",
+            eq: "bill"
+          },
+          {
+            flag: "an_keep",
+            eq: "walk"
+          }
+        ]
+      }
+    },
+    {
       def: "npc_hs_g1",
       x: 10,
       y: 15,

@@ -20,6 +20,9 @@ export const PLACE_LEVEL: Record<string, number> = {
 /** Fights the story brings to a place later than one first sees it, by the flag that turns people. */
 export const STORY_LEVEL: [prefix: string, level: number][] = [['a3_', 23], ['ln_', 18]];
 
+/** Placements that come after a person's matter is settled: their strength is that of the place where it was not. */
+const SETTLED = new Set(['npc_sq_10_counter']);
+
 /** The level a definition is written at when it is neither a hand nor a master: written levels 2-8 are ranks round it. */
 const RANK = 5;
 
@@ -52,7 +55,7 @@ export function loaded(equip: string[], inventory: [string, number][]): [string,
  */
 export function threatened(npcs: Record<string, NpcDef>, maps: Record<string, { npcs?: NpcPlacement[] }>): Record<string, NpcDef> {
   const at: Record<string, number> = {};
-  for (const [id, m] of Object.entries(maps)) for (const p of m.npcs ?? []) if (PLACE_LEVEL[id] !== undefined) at[p.def] = Math.min(at[p.def] ?? 99, PLACE_LEVEL[id]);
+  for (const [id, m] of Object.entries(maps)) for (const p of m.npcs ?? []) if (PLACE_LEVEL[id] !== undefined && !SETTLED.has(p.id ?? '')) at[p.def] = Math.min(at[p.def] ?? 99, PLACE_LEVEL[id]);
   for (const d of Object.values(npcs)) if (d.hostileIf || d.hostile || d.ally || d.grows) npcs[d.id] = { ...d, inventory: loaded(d.equip ?? [], d.inventory ?? []) };
   for (const d of Object.values(npcs)) {
     if ((!d.hostileIf && !d.ally) || d.grows || at[d.id] === undefined) continue;

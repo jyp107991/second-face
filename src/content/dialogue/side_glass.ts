@@ -353,6 +353,19 @@ const FOUGHT = keepEnd('fight', 'I fought the Concern\'s assessor on the Spindle
   { news: { tag: 'an_keep', text: 'the Concern sent three to Spindle for a hound, and there was shooting on the road', valence: -8, size: 3, at: 'spindle' } }, { set: 'an_keep_fight' }, { rep: { faction: 'concern', respect: -10, fear: 5 } }, A(ILYA, 2), A(ASH, -5), A(NINE, -4), { event: 'combat' });
 const PIDGE_OPEN = Q(KEEP);
 
+/** Afterwards, behind the counter on another map (`hs_skirts`): a talk of its own, so that the question's marker stays where the question is put. */
+const d_sq_garnet_counter: DialogueDef = {
+  id: 'd_sq_garnet_counter', owner: 'npc_sq_10', start: [{ node: 'counter' }],
+  nodes: {
+    counter: {
+      text: `"Good morning," says Ottoline Garnet, from behind Provision's counter. Her sleeves are pinned up, and she has squared the price board with the edge of the shelf. "I'm on the tins. One counts them in, and one counts them out, and do you know, it's never the same number? I've stopped putting it on a form."`,
+      again: `"Good morning. Again," says Ottoline Garnet, and she turns a tin so that its label faces the front.`,
+      options: [{ id: 'garnet.c.window', text: 'Do you miss the window?', next: 'c_window', once: true }, leave],
+    },
+    c_window: { text: `"It looked at another window," she says. She thinks about it honestly. "Mercy hums, when she believes that I'm not listening. Nobody ever hummed in Assessments. I had thought it was a rule."`, again: `"I had thought it was a rule," says Ottoline Garnet.`, options: [leave] },
+  },
+};
+
 const d_sq_garnet: DialogueDef = {
   id: 'd_sq_garnet', owner: 'npc_sq_10',
   start: [{ if: yielded(F('an_keep_fight'), 'npc_sq_10'), node: 'yielded' }, { if: F('sq_garnet_met'), node: 'again' }, { node: 'intro' }],
@@ -534,7 +547,7 @@ const d_sq_hands: DialogueDef = {
   },
 };
 
-export const GLASS_SIDE_DIALOGUES: DialogueDef[] = [d_sq_sabela, d_sq_tolly, d_sq_office, d_sq_garnet, d_sq_hands];
+export const GLASS_SIDE_DIALOGUES: DialogueDef[] = [d_sq_sabela, d_sq_tolly, d_sq_office, d_sq_garnet, d_sq_garnet_counter, d_sq_hands];
 
 export const GLASS_LAYS: Lay[] = [
   // ---- Present

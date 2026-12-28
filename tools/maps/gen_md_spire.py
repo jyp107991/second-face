@@ -299,7 +299,7 @@ md_spire = {
         'petitioner': {'x': 6, 'y': 18}, 'court_sit': {'x': 12, 'y': 18}, 'court_pair_a': {'x': 9, 'y': 21}, 'court_pair_b': {'x': 10, 'y': 21}, 'court_lean': {'x': 3, 'y': 20},
         'keeper': {'x': 51, 'y': 13}, 'porter': {'x': 55, 'y': 10}, 'reading_sit': {'x': 54, 'y': 19}, 'reading_lean': {'x': 57, 'y': 23}, 'reading_pair_a': {'x': 50, 'y': 17}, 'reading_pair_b': {'x': 51, 'y': 17},
         'scaffold': {'x': 37, 'y': 21}, 'scaffold_work': {'x': 25, 'y': 21}, 'steps_sit': {'x': 30, 'y': 24}, 'steps_lean': {'x': 35, 'y': 22},
-        'close_pair_a': {'x': 26, 'y': 40}, 'close_pair_b': {'x': 27, 'y': 40}, 'close_sit': {'x': 24, 'y': 37}, 'close_lean': {'x': 44, 'y': 32}, 'close_e': {'x': 50, 'y': 40}, 'close_w': {'x': 14, 'y': 38},
+        'close_pair_a': {'x': 26, 'y': 40}, 'close_pair_b': {'x': 27, 'y': 40}, 'close_sit': {'x': 24, 'y': 37}, 'vigil_a': {'x': 23, 'y': 31}, 'vigil_b': {'x': 25, 'y': 31}, 'vigil_c': {'x': 22, 'y': 32}, 'vigil_d': {'x': 26, 'y': 32}, 'close_lean': {'x': 44, 'y': 32}, 'close_e': {'x': 50, 'y': 40}, 'close_w': {'x': 14, 'y': 38},
         'court_door': {'x': 18, 'y': 22}, 'lane_post': {'x': 31, 'y': 50},
     },
     'npcs': [
@@ -326,6 +326,8 @@ md_spire = {
         {'count': 2, 'roles': ['corp'], 'area': {'x': 48, 'y': 15, 'w': 12, 'h': 10}, 'spots': ['reading_sit', 'reading_lean', 'reading_pair_a', 'reading_pair_b'], 'hours': {'from': 8, 'to': 19}, 'barks': ['Slip first. Then the index.', 'Ninety-one landings.', 'Did you put that back?', "Shh. It's filing."]},
         {'count': 2, 'roles': ['labourer'], 'life': 'hard', 'area': {'x': 23, 'y': 17, 'w': 18, 'h': 8}, 'spots': ['scaffold_work', 'steps_lean'], 'hours': {'from': 7, 'to': 19}, 'barks': ['Every stone has a number.', 'Left a bit. Left. Other left.', 'On schedule. So they tell me.', 'Mind out below!']},
         {'count': 1, 'roles': ['guard'], 'faction': 'wardens', 'team': 'wardens', 'area': {'x': 20, 'y': 26, 'w': 24, 'h': 20}, 'spots': ['close_e', 'close_w'], 'hours': {'from': 0, 'to': 24}, 'barks': ['The steps are closed.', 'Mind the works.', 'Nobody up there but dust.', 'Stand back from the rope.']},
+        # (who came with npc_a3_31, as the page tells)
+        {'count': 4, 'roles': ['pilgrim'], 'faction': 'choir', 'spots': ['vigil_a', 'vigil_b', 'vigil_c', 'vigil_d'], 'talk': 'd_x_vigil', 'if': ALLY_CLOSE('choir'), 'barks': ['We came.', 'Sit, if you like.', 'Is that the steps?', "It's only the middle bit that's hard."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xa4a8ae', 'fogDensity': 0.012, 'dust': 0.08, 'grade': 0.28, 'mood': 'haze', 'sound': 'murmur'},
 }

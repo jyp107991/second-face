@@ -280,7 +280,7 @@ export const d_mk_vell: DialogueDef = {
   nodes: {
     quiet: { text: 'A broad man at the standpipe with a pipe-wrench through his belt. "Point eight. Says so. Dial says so." He looks at it suspiciously anyway.', again: 'Vell, the wrench at his belt, watching the dial.', options: [bye] },
     intro: {
-      text: 'A broad man at the front of the standpipe queue with a pipe-wrench through his belt and forty people behind him who have done the arithmetic. "Point eight on the notice. Point six on the dial." He says it to you because you are new and might not have heard. "The Precinct drinks what we don\'t. Two wardens over there counting us. When the count\'s done they\'ll go for help, and before they\'re back, we go for the dial."',
+      text: 'A broad man at the front of the standpipe queue with a pipe-wrench through his belt and the queue behind him, forty names long, that has done the arithmetic. "Point eight on the notice. Point six on the dial." He says it to you because you are new and might not have heard. "The Precinct drinks what we don\'t. Two wardens over there counting us. When the count\'s done they\'ll go for help, and before they\'re back, we go for the dial."',
       effects: [{ set: 'vell_met' }, { learn: 'mk_riot_plan' }],
       options: [
         { id: 'vell.talk', text: 'Forty names on a sheet and the count walked to the Precinct is a petition. Forty on a dial is a riot. One gets a notice; the other gets a club.', check: { skill: 'speech', dc: 45, mods: [{ if: { member: 'wardens' }, dc: -10, why: 'you carry a card that gets read' }, { if: { lead: 'l_market_ration' }, dc: -5, why: 'you have read both numbers yourself' }] }, next: 'talk_ok', fail: 'talk_no' },

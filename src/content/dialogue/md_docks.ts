@@ -41,6 +41,8 @@ const TRUTH: Cond = { knows: 'dk_paid' };
 const SKIM: Cond = ANY({ knows: 'dk_skim' }, { item: 'k_dk_slip' });
 const GIRL_OPEN: Cond = NOT(F('dk_girl'));
 const GIRL = (v: string): Cond => F('dk_girl', v);
+/** She is on no map by then (`md_docks`: `npc_dk_09`). */
+const GIRL_GONE: Cond = { any: [GIRL('returned'), GIRL('shore'), GIRL('choir')] };
 const HULLS_OPEN: Cond = NOT(F('dk_hulls'));
 const HULLS = (v: string): Cond => F('dk_hulls', v);
 /** The cradle runs while the Hulls are crewed and the cable has not been cut. */
@@ -1333,12 +1335,15 @@ export const d_dk_espe: DialogueDef = {
   start: [{ if: F('dk_espe_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A container with its end cut open to the quay, a stove made from a drum, a counter made from a door, and a pot on it the size of a child. A woman behind it with her sleeves pushed up and steam in her hair. "Espe\'s. Soup, bread, rice when there\'s rice, a bunk next door. Pay first, then I like you." At the back of the box a girl wet to the elbow from the pots does not look up.',
+      text: [
+        { if: GIRL_GONE, text: 'A container with its end cut open to the quay, a stove made from a drum, a counter made from a door, and a pot on it the size of a child. A woman behind it with her sleeves pushed up and steam in her hair. "Espe\'s. Soup, bread, rice when there\'s rice, a bunk next door. Pay first, then I like you."' },
+        { text: 'A container with its end cut open to the quay, a stove made from a drum, a counter made from a door, and a pot on it the size of a child. A woman behind it with her sleeves pushed up and steam in her hair. "Espe\'s. Soup, bread, rice when there\'s rice, a bunk next door. Pay first, then I like you." At the back of the box a girl wet to the elbow from the pots does not look up.' },
+      ],
       again: 'Espe, sleeves up.',
       effects: [{ set: 'dk_espe_met' }, { learn: 'dk_saw_girl' }],
       options: [
         { id: 'dk.espe.trade', text: 'Soup.', effects: [{ event: 'barter' }], exit: true, repeat: true },
-        { id: 'dk.espe.girl', text: 'Who\'s the girl at the back?', once: true, next: 'girl' },
+        { id: 'dk.espe.girl', text: 'Who\'s the girl at the back?', if: { not: GIRL_GONE }, once: true, next: 'girl' },
         { id: 'dk.espe.news', text: 'What\'s the news on the quay?', once: true, next: 'news' },
         bye,
       ],

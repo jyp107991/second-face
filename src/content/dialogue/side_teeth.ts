@@ -26,7 +26,7 @@ const d_sq_lubna: DialogueDef = {
   start: [{ if: F('tm_rope'), node: 'after' }, { if: F('sq_lubna_met'), node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: `The cage is hanging in its gate with a chain across it and a card on the chain: STOPPED. L.S. A woman of about fifty stands beside it with one palm on the winding rope, moving it down an inch at a time, with her eyes shut. A dozen men sit along the wall with their lamps lit and their arms folded. "Fifth time since the thaw," says one of them, to you, or to God. The rag snags. She opens her eyes, looks, moves her lips, and makes a chalk mark. "Four," she says. She has not turned round. "You're new. Good. Can you count? They tell me that I can't."`,
+      text: `The cage is hanging in its gate with a chain across it and a card on the chain: STOPPED. L.S. A woman of about fifty stands beside it with one palm on the winding rope, moving it down an inch at a time, with her eyes shut. The shift is standing about with its lamps lit and its arms folded. "Fifth time since the thaw," says one of them, to you, or to God. The rag snags. She opens her eyes, looks, moves her lips, and makes a chalk mark. "Four," she says. She has not turned round. "You're new. Good. Can you count? They tell me that I can't."`,
       again: `"Can you count?"`,
       effects: [{ set: 'sq_lubna_met' }],
       options: [ask('lubna.what', 'What are you counting?', 'what'), offer('lubna.five', 'Why did you stop it?', 'why', ROPE)],
@@ -58,7 +58,7 @@ const d_sq_lubna: DialogueDef = {
       options: [back()],
     },
     why: {
-      text: `"Because it's going to break." She says it as if she were telling you the time. One of the men along the wall groans aloud. "It's four in a foot," he says. "It's been four in a foot since the day she came. You said that it was going in March. You said it was going at the new moon." "It was four and three then," says Lubna Sarkis. "It's four and four now." "She has us up the ladders," the man says to you. "Four hundred feet, on rungs, in the wet, with a pick. Twice a week. There's nothing the matter with it!" She waits until he has done. "I can feel it," she says to you, quite low. "I run the cloth and it's fine, and I don't believe the cloth. I know what they think. I'd think it."`,
+      text: `"Because it's going to break." She says it as if she were telling you the time. One of the shift groans aloud. "It's four in a foot," he says. "It's been four in a foot since the day she came. You said that it was going in March. You said it was going at the new moon." "It was four and three then," says Lubna Sarkis. "It's four and four now." "She has us up the ladders," the man says to you. "Four hundred feet, on rungs, in the wet, with a pick. Twice a week. There's nothing the matter with it!" She waits until he has done. "I can feel it," she says to you, quite low. "I run the cloth and it's fine, and I don't believe the cloth. I know what they think. I'd think it."`,
       again: `"I don't believe the cloth."`,
       options: [
         { id: 'lubna.take', text: `I'll look at it with you. If it's sound, you take that chain off.`, if: { quest: ROPE, status: 'none' }, effects: [{ quest: ROPE, start: true }], next: 'take' },

@@ -238,6 +238,7 @@ npcs = [
     {'def': 'npc_hs_15', 'x': 16, 'y': 12, 'facing': 2},
     {'def': 'npc_hs_16', 'x': 13, 'y': 52, 'facing': 0},
     {'def': 'npc_hs_17', 'x': 52, 'y': 31, 'facing': 3},
+    {'def': 'npc_sq_10', 'id': 'npc_sq_10_counter', 'x': 52, 'y': 33, 'facing': 3, 'schedule': [], 'dialogue': 'd_sq_garnet_counter', 'if': {'any': [{'flag': 'an_keep', 'eq': 'bill'}, {'flag': 'an_keep', 'eq': 'walk'}]}},
     # the greys: the cage while the pit is shut, the station's gate, the freight gate by night, the Weighhouse door
     {'def': 'npc_hs_g1', 'x': 10, 'y': 15, 'facing': 1, 'if': {'not': {'flag': 'hs_shift'}}}, {'def': 'npc_hs_g6', 'x': 10, 'y': 13, 'facing': 1, 'if': {'not': {'flag': 'hs_shift'}}},
     {'def': 'npc_hs_g2', 'x': 65, 'y': 17, 'facing': 2},

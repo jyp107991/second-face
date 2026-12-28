@@ -248,6 +248,7 @@ namespace SecondFace.Game.Sound
             }
             if (Stage.Sky != null)
             {
+                if (Stage.Sky.Told is { } told) e.Weather = told;
                 if (Stage.Sky.Force is { } forced) e.Weather = forced;
                 var l = Stage.Sky.Look;
                 e.Force = l == null ? 0 : e.Weather switch

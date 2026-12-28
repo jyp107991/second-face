@@ -1097,6 +1097,38 @@ export const md_market: MapDef = {
       x: 12,
       y: 38
     },
+    queue_a: {
+      x: 34,
+      y: 51
+    },
+    queue_b: {
+      x: 33,
+      y: 51
+    },
+    queue_c: {
+      x: 32,
+      y: 51
+    },
+    queue_d: {
+      x: 31,
+      y: 51
+    },
+    queue_e: {
+      x: 30,
+      y: 51
+    },
+    queue_f: {
+      x: 29,
+      y: 51
+    },
+    count_a: {
+      x: 44,
+      y: 53
+    },
+    count_b: {
+      x: 45,
+      y: 53
+    },
     square: {
       x: 36,
       y: 51
@@ -1397,6 +1429,72 @@ export const md_market: MapDef = {
         "Don't ask what's in it.",
         "She knows. She always knows.",
         "Did you hear who's dead?"
+      ]
+    },
+    {
+      count: 6,
+      roles: [
+        "settler",
+        "street",
+        "labourer"
+      ],
+      life: "hard",
+      spots: [
+        "queue_a",
+        "queue_b",
+        "queue_c",
+        "queue_d",
+        "queue_e",
+        "queue_f"
+      ],
+      talk: "d_x_queue",
+      if: {
+        all: [
+          {
+            quest: "q_md_riot"
+          },
+          {
+            not: {
+              flag: "mk_riot_over"
+            }
+          }
+        ]
+      },
+      barks: [
+        "Is it moving?",
+        "It was moving.",
+        "Point six.",
+        "Don't shove. There's nothing to shove for."
+      ]
+    },
+    {
+      count: 2,
+      roles: [
+        "guard"
+      ],
+      faction: "wardens",
+      team: "wardens",
+      spots: [
+        "count_a",
+        "count_b"
+      ],
+      talk: "d_x_guard",
+      if: {
+        all: [
+          {
+            quest: "q_md_riot"
+          },
+          {
+            not: {
+              flag: "mk_riot_over"
+            }
+          }
+        ]
+      },
+      barks: [
+        "Thirty-eight. Thirty-nine.",
+        "Stand where I can count you.",
+        "Nobody touches the dial."
       ]
     }
   ],

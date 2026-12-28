@@ -55,6 +55,20 @@ export const d_x_pilgrim = tree('d_x_pilgrim', [
   { text: 'Do you have a house here?', reply: '"Wherever there\'s a cot and somebody on it. Look for the open circle on a board. If there isn\'t one, look for the queue."' },
 ], '"Ask what you like, friend. The sky has time."');
 
+export const d_x_queue = tree('d_x_queue', [
+  { text: '"There\'s forty in this, if you were thinking of it." They have a can in each hand and have not put either down. "Thirty-nine. One fainted."' },
+], [
+  { text: 'How long have you been here?', reply: '"Since the bell. My feet have been here longer. I think that I sent them on ahead."' },
+  { text: 'What happens at the front?', reply: '"You put your can under it, and you listen. You get so that you can tell by the note. It\'s been singing flat all week."' },
+], '"Same place," they say. "Same cans."');
+
+export const d_x_vigil = tree('d_x_vigil', [
+  { text: '"We came. You needn\'t do anything about it." A grey scarf, and road dust to the knee. "There\'s bread, if you\'re going up there on nothing."' },
+], [
+  { text: 'What are you singing?', reply: '"It hasn\'t got a name. It\'s got a middle. Everybody joins in at the middle, and then you find that you can\'t get out."' },
+  { text: 'Aren\'t you afraid?', reply: '"Yes. It turns out that you can do that sitting down."' },
+], '"Still here," they say. "That\'s the whole of it, really."');
+
 export const d_x_raider = tree('d_x_raider', [
   { if: { rep: { faction: 'rust_dogs', respect: 20 } }, text: '"The boss\'s friend." A nod with no warmth in it, which from a Dog is warmth. "Don\'t steal anything. That\'s our job."' },
   { text: '"What are you looking at." Scrap plates, a knife, a face that has been hit more than once. "Keep walking."' },
@@ -104,4 +118,4 @@ export const d_x_tech = tree('d_x_tech', [
   { text: 'What\'s wrong with it?', reply: '"It\'s ninety years old and it\'s been mended by eleven people, and I\'m the only one who wrote down what they did." They tap a pocket. "I don\'t lend it out."' },
 ], '"Hold the lamp, if you\'re stopping. Higher. What?"');
 
-export const EXTRA_DIALOGUES = [d_x_settler, d_x_labourer, d_x_trader, d_x_drifter, d_x_pilgrim, d_x_raider, d_x_guard, d_x_nomad, d_x_street, d_x_medic, d_x_corp, d_x_gilded, d_x_tech];
+export const EXTRA_DIALOGUES = [d_x_settler, d_x_labourer, d_x_trader, d_x_drifter, d_x_pilgrim, d_x_queue, d_x_vigil, d_x_raider, d_x_guard, d_x_nomad, d_x_street, d_x_medic, d_x_corp, d_x_gilded, d_x_tech];

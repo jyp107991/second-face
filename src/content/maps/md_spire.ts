@@ -1057,6 +1057,22 @@ export const md_spire: MapDef = {
       x: 24,
       y: 37
     },
+    vigil_a: {
+      x: 23,
+      y: 31
+    },
+    vigil_b: {
+      x: 25,
+      y: 31
+    },
+    vigil_c: {
+      x: 22,
+      y: 32
+    },
+    vigil_d: {
+      x: 26,
+      y: 32
+    },
     close_lean: {
       x: 44,
       y: 32
@@ -3293,6 +3309,45 @@ export const md_spire: MapDef = {
         "Mind the works.",
         "Nobody up there but dust.",
         "Stand back from the rope."
+      ]
+    },
+    {
+      count: 4,
+      roles: [
+        "pilgrim"
+      ],
+      faction: "choir",
+      spots: [
+        "vigil_a",
+        "vigil_b",
+        "vigil_c",
+        "vigil_d"
+      ],
+      talk: "d_x_vigil",
+      if: {
+        all: [
+          {
+            all: [
+              {
+                flag: "a3_summoned"
+              },
+              {
+                not: {
+                  flag: "a3_pnr"
+                }
+              }
+            ]
+          },
+          {
+            flag: "a3_ally_choir"
+          }
+        ]
+      },
+      barks: [
+        "We came.",
+        "Sit, if you like.",
+        "Is that the steps?",
+        "It's only the middle bit that's hard."
       ]
     }
   ],

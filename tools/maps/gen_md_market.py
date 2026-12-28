@@ -15,6 +15,8 @@ ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
 W, H = 72, 56
 
 
+RIOT_ON = {'all': [{'quest': 'q_md_riot'}, {'not': {'flag': 'mk_riot_over'}}]}   # the standpipe's question is open
+
 def ts(obj):
     s = json.dumps(obj, indent=2)
     s = re.sub(r'"([A-Za-z_][A-Za-z0-9_]*)":', r'\1:', s)
@@ -158,6 +160,7 @@ md_market = {
         'cloth_stall': {'x': 21, 'y': 18}, 'tea_stall': {'x': 47, 'y': 21}, 'gossip_a_sit': {'x': 43, 'y': 18}, 'gossip_b_sit': {'x': 49, 'y': 18}, 'paper_stall': {'x': 22, 'y': 36}, 'fence_sit': {'x': 27, 'y': 38}, 'drums_sit': {'x': 46, 'y': 40}, 'scrap_work': {'x': 51, 'y': 38},
         'chrome_stall': {'x': 22, 'y': 5}, 'chrome_cot': {'x': 20, 'y': 7}, 'gun_stall': {'x': 48, 'y': 5}, 'gun_back': {'x': 50, 'y': 4},
         'fixer': {'x': 6, 'y': 39}, 'fixer_door': {'x': 12, 'y': 38},
+        'queue_a': {'x': 34, 'y': 51}, 'queue_b': {'x': 33, 'y': 51}, 'queue_c': {'x': 32, 'y': 51}, 'queue_d': {'x': 31, 'y': 51}, 'queue_e': {'x': 30, 'y': 51}, 'queue_f': {'x': 29, 'y': 51}, 'count_a': {'x': 44, 'y': 53}, 'count_b': {'x': 45, 'y': 53},
         'square': {'x': 36, 'y': 51}, 'square_pair_a': {'x': 24, 'y': 51}, 'square_pair_b': {'x': 25, 'y': 51}, 'square_lean': {'x': 48, 'y': 50}, 'square_sit': {'x': 42, 'y': 51},
         'kiosk': {'x': 63, 'y': 38}, 'east_street': {'x': 65, 'y': 28}, 'north_street': {'x': 34, 'y': 11}, 'ring_w': {'x': 13, 'y': 28}, 'ring_e': {'x': 58, 'y': 29},
     },
@@ -184,6 +187,9 @@ md_market = {
         {'count': 6, 'roles': ['street', 'trader', 'settler', 'drifter', 'tech', 'labourer'], 'area': {'x': 17, 'y': 15, 'w': 39, 'h': 28}, 'spots': ['court_pair_a', 'court_pair_b', 'court_lean', 'escalator_sit', 'gossip_a_sit', 'gossip_b_sit', 'fence_sit', 'drums_sit', 'scrap_work'], 'hours': {'from': 7, 'to': 24}, 'barks': ["Never buy a box you can't open.", "Half pays half. That's the name.", 'Mind your backs!', 'I saw that cheaper yesterday.', 'Feel the weight of that.', 'That was three when I got here.']},
         {'count': 3, 'roles': ['street', 'settler', 'drifter'], 'life': 'hard', 'area': {'x': 16, 'y': 48, 'w': 41, 'h': 6}, 'spots': ['square_pair_a', 'square_pair_b', 'square_lean', 'square_sit'], 'barks': ['Mind my bucket.', "How many's in front?", "The thirst's ours. The dial's theirs.", "Forty of us. I've counted."]},
         {'count': 3, 'roles': ['settler', 'trader', 'street'], 'area': {'x': 3, 'y': 15, 'w': 11, 'h': 8}, 'spots': ['food_sit_a', 'food_sit_b', 'food_lean'], 'hours': {'from': 6, 'to': 23}, 'barks': ['Two for a bowl. Three with meat.', "Don't ask what's in it.", 'She knows. She always knows.', "Did you hear who's dead?"]},
+        # (the queue the standpipe's page tells of, and the two who count it: while it is still to be settled)
+        {'count': 6, 'roles': ['settler', 'street', 'labourer'], 'life': 'hard', 'spots': ['queue_a', 'queue_b', 'queue_c', 'queue_d', 'queue_e', 'queue_f'], 'talk': 'd_x_queue', 'if': RIOT_ON, 'barks': ['Is it moving?', 'It was moving.', 'Point six.', "Don't shove. There's nothing to shove for."]},
+        {'count': 2, 'roles': ['guard'], 'faction': 'wardens', 'team': 'wardens', 'spots': ['count_a', 'count_b'], 'talk': 'd_x_guard', 'if': RIOT_ON, 'barks': ['Thirty-eight. Thirty-nine.', 'Stand where I can count you.', 'Nobody touches the dial.']},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0x9a9ea0', 'fogDensity': 0.013, 'dust': 0.2, 'grade': 0.35, 'mood': 'bustling', 'sound': 'murmur'},
 }

@@ -2095,8 +2095,17 @@ namespace SecondFace.Game.Play
             if (Begun && Walker != null && Time.timeScale > 0f) Game.PlaytimeSec += Mathf.Min(Time.unscaledDeltaTime, Time.maximumDeltaTime);
             // the day goes on while the player is out in it, and waits for them everywhere else
             if (Stage != null && Stage.Clock != null) Stage.Clock.Held = !Begun || !Placed || Paused || Busy || UIService.Instance is { Top: not null };
-            if (Ready && Time.unscaledTime >= _nextVisit) { _nextVisit = Time.unscaledTime + 0.5f; Visit(); }
+            if (Ready && Time.unscaledTime >= _nextVisit) { _nextVisit = Time.unscaledTime + 0.5f; Visit(); Weathered(); }
             if (Ready && Placed && !Busy && Time.unscaledTime >= _nextPass) { _nextPass = Time.unscaledTime + 1f; Pass(); }
+        }
+
+        /// <summary>The weather that the open page, or the place, tells of (Core <see cref="Core.World.StoryWeather"/>).</summary>
+        private void Weathered()
+        {
+            if (Stage?.Sky == null || Game == null || Walker == null) return;
+            var at = WorldOrigin.ToWorld(Walker.transform.position);
+            var p = Stage.World?.Layout?.PlaceAt(at.x, at.z, 60f);
+            Stage.Sky.Story = Core.World.StoryWeather.Of(Talking ? Conversation.Tree : null, Talking ? Conversation.Node : null, p == null ? null : string.IsNullOrEmpty(p.Map) ? p.Id : p.Map, Game);
         }
 
         private float _nextPass;
