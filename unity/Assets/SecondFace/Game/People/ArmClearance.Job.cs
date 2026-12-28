@@ -568,7 +568,7 @@ namespace SecondFace.Game.People
                 if (cloth > 0f && near >= 0) g += cloth * Sk.OffAt(near) * CM.Max(0f, CM.Dot(Sk.Nn[near], n));
                 var s = -CM.Dot(Sk.Nn[i], n);
                 if (sleeve > 0f) g += Sk.OffAt(i) * (s >= 0f ? sleeve * s : s);
-                return Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? g : CM.Min(g, 0f);
+                return CM.Min(g, Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? LooseMost : 0f);
             }
             private float HandGap(BodySkin.Part first)
             {

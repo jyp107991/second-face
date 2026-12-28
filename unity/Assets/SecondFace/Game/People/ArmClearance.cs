@@ -941,6 +941,9 @@ namespace SecondFace.Game.People
         /// waists at the 17° cap, were held 1-2.2 cm into them through a shirt's sleeve and side, and the shoulder turned them out
         /// to 21-26°, A1, 2026-11-16; the gate's C1 is skin on skin, so the cloth pressed between them is not a clip.)</summary>
         public float SleeveGive = 0.5f;
+        /// <summary>The most that loose cloth (a cape) gives between an arm and the body (m): half of its 1.9 cm and of the sleeve's let two resting upper
+        /// arms stand 0.8 and 1.0 cm in the cape as it is drawn, C1, Female_Adult_02 and Construction_Male_05, 2026-12-28 (docs/qa/picks/cape11.txt).</summary>
+        public const float LooseMost = 0.004f;
 
         /// <summary>How much of the clothes between the arm's point <paramref name="i"/> and the body's point <see cref="BodySkin.Near"/>
         /// may be pressed in at rest (m): the shares <paramref name="cloth"/> of the body's clothes and <paramref name="sleeve"/> of
@@ -960,8 +963,8 @@ namespace SecondFace.Game.People
             if (sleeve > 0f) g += _skin.Off(i) * (s >= 0f ? sleeve * s : s);
             // Clothes worn against the body give nothing: a vest and a jacket's sleeve gave 0.5 to 1 cm together, which was no fault while the gate
             // read skin on skin; since the owner's answer of 2026-12-21 clothes count as body, and what is drawn is the sleeve standing in the vest
-            // (189 everyday cells of 30 people, 2026-12-27). Loose cloth gives as it did (docs/qa/picks/cloth6.txt).
-            return _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? g : Mathf.Min(g, 0f);
+            // (189 everyday cells of 30 people, 2026-12-27). Loose cloth gives as it did (docs/qa/picks/cloth6.txt), but LooseMost at most.
+            return Mathf.Min(g, _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? LooseMost : 0f);
         }
         /// <summary>At rest, how far the upper arm above its third by the elbow may press into the chest's side before it is turned out (m).</summary>
         public float UpperGive = 0.025f;
