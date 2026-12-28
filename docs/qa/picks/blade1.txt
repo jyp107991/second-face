@@ -21,3 +21,6 @@ THE RULES, read once, M against K on all 79:
 All hold: M goes into batch 7 in final form, the managed twin of the rule with it. One fails: it is out in this form. No limit and no measure is changed for it.
 
 Runs: BladeOneSeen, BladeOne1 to 4. Reader: docs/qa/picks/read_blade1.py, written before them and tried on made-up parts.
+
+RULE 6, THE PICTURES, judged 04:10Z 2026-12-28, before any count (run 52215022441; six people's slash, two people's step back, thirty pictures a second, 908 of each arm): HOLDS, AND SAYS SOMETHING ELSE.
+K's and M's pictures are the same, picture by picture, in all eight scenes (no picture differs by more than 13 pixels of its 72,000 at a quarter of its size): no arm jumps, flickers or stands off where K's does not, and the blade goes the way it goes in K, because nobody is moved at all. So whatever M closes, it did not do it on these people in these scenes: the counts say whether it did anything anywhere.
