@@ -17,3 +17,7 @@ RULES, the same as edge pick 1's, read once when all eight have ended:
  5. No body's arms have more than 1.1 times the points they had. Counted from the data already, since they decide whether it is worth a run: 1.088 the most (cap_PM01i and Business_Male_03, 59 points), 1.041 the middle, 2,033 points in all. It holds.
 All five hold: E goes into batch 9 in its final form (the points always count), its data are built again, and then the batch's one verdict is run. One fails: E does not go in, and what fails is written here.
 Reader: docs/qa/picks/read_edge2.py <folders>.
+
+RULE 4, A MISTAKE OF MINE (written 18:59Z 2026-12-28, before rules 1 to 3 are read). SkinEdgeTests passed on every body (run 52347244019), and it puts the form's switch on. ClearanceJobTests passed too (run 52347540922), but it does not know of the switch, which is off by itself: it read batch 9 as it was and says nothing of E.
+On a tree whose data hold E's points for good (wip/pick-turn2, 85cb2948: batch 10 with E's final form and turn pick 2 on top) it fails: 241 of the town's 4,350 pair-frames past what an eye could catch, up to 34 on end, where 8.7 and 6 may be (run 52358227463). Two of its four people wear wraps, and the greatest
+partings are theirs. Whether E's points do it is asked of wip/batch9e, which is batch 9 with nothing but them (run 52362716643). Rule 4 is read from that run and no other: if it fails there, E is out by rule 4, whatever the other rules say.
