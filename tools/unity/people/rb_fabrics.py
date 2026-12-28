@@ -65,13 +65,24 @@ def weave(threads_u, threads_v, twill=0):
 
 
 def save(name, albedo, height, strength):
-    """The Cloth shader dyes by the texture's luminance over 0.3 (SecondFace/Cloth, _Dyed): the cloth is kept round 0.25 so
-    its weave, slubs and scuffs survive the dye instead of clipping to a flat colour."""
+    """The Cloth shader dyes by the texture's luminance over 0.3 (SecondFace/Cloth, _Dyed), in linear light: the cloth is kept
+    round 0.25 there so its weave, slubs and scuffs survive the dye instead of clipping to a flat colour. The picture itself is
+    sRGB, as Unity reads it. (Written without that step until 2026-12-28, 0.25 came out as 0.05: a garment showed a sixth of
+    its dye, and a white coat was a mid grey, V158. The cloth's own light and dark are kept as they were seen until then: the same
+    picture, five times the light.)"""
     os.makedirs(OUT, exist_ok=True)
     a = np.clip(albedo * (0.25 / max(1e-3, float(np.mean(albedo)))), 0, 1)
-    Image.fromarray((a * 255).astype(np.uint8), 'RGB' if a.ndim == 3 else 'L').convert('RGB').save(os.path.join(OUT, f'{name}_color.png'))
+    a = np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4)
+    a = np.clip(a * (0.25 / float(np.mean(a))), 0, 1)
+    encoded = np.where(a <= 0.0031308, 12.92 * a, 1.055 * np.power(np.maximum(a, 1e-6), 1 / 2.4) - 0.055)
+    Image.fromarray((encoded * 255 + 0.5).astype(np.uint8), 'RGB' if a.ndim == 3 else 'L').convert('RGB').save(os.path.join(OUT, f'{name}_color.png'))
+    # read back as the game reads it: how much of a dye the cloth lets through
+    read = np.asarray(Image.open(os.path.join(OUT, f'{name}_color.png'))).astype(np.float64) / 255
+    linear = np.where(read <= 0.04045, read / 12.92, ((read + 0.055) / 1.055) ** 2.4)
+    share = float(np.minimum((linear * (0.299, 0.587, 0.114)).sum(-1) / 0.3, 1).mean())
+    assert 0.75 < share < 0.9, f'{name}: shows {share:.2f} of its dye'
     Image.fromarray(normal_from(height, strength), 'RGB').save(os.path.join(OUT, f'{name}_normal.png'))
-    print(f'  {name}: mean {a.mean():.2f}')
+    print(f'  {name}: mean {a.mean():.2f}, shows {share:.2f} of its dye')
 
 
 def main():
