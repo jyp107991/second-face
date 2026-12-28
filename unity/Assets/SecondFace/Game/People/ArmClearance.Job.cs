@@ -55,6 +55,7 @@ namespace SecondFace.Game.People
             public int Again;
             public float4 HipsRot;
             public float3 Forward, Right, Cam, Hips, Neck, TL, KL, TR, KR;
+            public int Ground; public float3 GroundAt, GroundUp;   // TEMP get-up pick 8: the ground under a body getting up is one more surface the arms keep out of (1)
             public int HasCam, Holding, Gesture, Moving, Halted, NoController, SitOrPick, HasNeck, HasLegsL, HasLegsR;
         }
 
@@ -907,6 +908,10 @@ namespace SecondFace.Game.People
                 {
                     var p = Sk.P[i];
                     if (nearElbow && i >= forearm && CM.SqrMag(CM.Sub(p, elbowAt)) >= 0.0144f) continue;
+                    if (I.Ground != 0 && Under(i, p, shoulder, elbowAt, upperLen * upperLen, forearm, first, out var aG, out var axG, out var dG) && aG > best)
+                    {
+                        best = aG; axis = axG; St.NeedAt = i; St.NeedDepth = dG; St.PushFwd = 0f;
+                    }
                     if (!Sk.Got(i, out var d, out var n)) continue;
                     if (St.RestW > 0.99f && i < hand && Sk.Near >= 0) d -= Give(i, n, S.ClothGive, S.SleeveGive);
                     var high = i < forearm && CM.Dot(CM.Sub(p, shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen * upperLen && (Sk.Flags[i] & BodySkin.SleeveLowFlag) == 0;
@@ -939,6 +944,20 @@ namespace SecondFace.Game.People
                     OutPushAt[left ? 0 : 1] = p;
                 }
                 return new float4(best, axis);
+            }
+            /// <summary>TEMP get-up pick 8: how far a point of an arm is under the ground (a hair over it is as far as it goes), and the turn of the shoulder that brings it out: straight up, or, for an arm that
+            /// hangs all but upright, out by the side. The shoulder's own end of the upper arm has no say, as in the body.</summary>
+            private bool Under(int i, float3 p, float3 shoulder, float3 elbowAt, float upperLen2, int forearm, BodySkin.Part first, out float a, out float3 axis, out float deep)
+            {
+                a = 0f; axis = float3.zero; deep = CM.Dot(CM.Sub(I.GroundAt, p), I.GroundUp) + 0.003f;
+                if (deep <= 0f) return false;
+                var arm = CM.Sub(p, shoulder); var length = CM.Mag(arm);
+                if (length < 0.05f || i < forearm && CM.Dot(arm, CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen2) return false;
+                var h = CM.Clamp(CM.Dot(arm, I.GroundUp) / length, -1f, 1f);
+                var ax = CM.Cross(arm, CM.Abs(h) > 0.95f ? Outward(first == BodySkin.Part.UpperArmL ? -1 : 1) : I.GroundUp);
+                if (CM.SqrMag(ax) < 1e-8f) return false;
+                a = (CM.Asin(CM.Clamp(h + deep / length, -1f, 1f)) - CM.Asin(h)) * CM.Rad2Deg; axis = CM.Norm(ax);
+                return a > 0f;
             }
             private static float After(float3 turnAx, float3 arm, float3 n, float dm, float3 upperVec)
             {
@@ -986,6 +1005,7 @@ namespace SecondFace.Game.People
                 {
                     if (i < forearm && CM.Dot(CM.Sub(Sk.P[i], shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen2 && (Sk.Flags[i] & BodySkin.SleeveLowFlag) == 0) continue;
                     if (Sk.Got(i, out var d, out _) && d > deep) deep = d;
+                    if (I.Ground != 0) deep = CM.Max(deep, CM.Dot(CM.Sub(I.GroundAt, Sk.P[i]), I.GroundUp));
                 }
                 return deep;
             }

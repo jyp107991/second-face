@@ -296,6 +296,7 @@ namespace SecondFace.Game.People
                 Moving = _hasSpeed && _animator.GetFloat(SpeedId) > 0.1f ? 1 : 0,
                 Halted = _plant != null && _plant.Halted ? 1 : 0,
                 NoController = _animator.runtimeAnimatorController == null ? 1 : 0,
+                Ground = Ground != null && Ground.enabled && OverGround.PickTold ? 1 : 0, GroundAt = Ground != null ? F(Ground.GroundAt) : float3.zero, GroundUp = Ground != null ? F(Ground.GroundUp) : new float3(0f, 1f, 0f),   // TEMP get-up pick 8
                 SitOrPick = state0.IsTag("sit") || state0.IsName("pickup") || state0.IsName("sneak") ? 1 : 0,
             };
             for (var i = 0; i < d.Bones.Length; i++)
@@ -376,6 +377,10 @@ namespace SecondFace.Game.People
         }
 
         private int _heldAtL, _heldAtR; private float _heldPlaneL, _heldPlaneR;   // (a held arm's elbow goes on from last frame: State.HeldAtL, HeldPlaneL)
+        /// <summary>TEMP get-up pick 8: the ground of a body getting up, while it does (<see cref="OverGround.Begin"/>).</summary>
+        internal OverGround Ground;
+        /// <summary>The body is where it was put, not where it moved to: what the arms were turned by last frame is forgotten (get-up pick 4).</summary>
+        public void Forget() { _angleL = _angleR = 0f; _warmL = _warmR = default; _clipUpL = _clipUpR = _clipHandL = _clipHandR = default; }
         private float4 _warmL, _warmR; private float3 _clipUpL, _clipUpR, _clipHandL, _clipHandR;   // (an arm goes on from last frame: State.WarmL, ClipUpL and the others)
         private Settings SettingsNow() => new()
         {

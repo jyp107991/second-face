@@ -21,7 +21,7 @@ namespace SecondFace.Game.People
     {
         /// <summary>The floating origin's rebase (§19.1): the lying pose the get-up blends from moves with the world (the bodies
         /// themselves moved with their root and were synced).</summary>
-        public void OnRebase(Vector3 d) { for (var i = 0; i < _snapshot.Count; i++) { var (t, p, r) = _snapshot[i]; _snapshot[i] = (t, p + d, r); } }
+        public void OnRebase(Vector3 d) { for (var i = 0; i < _snapshot.Count; i++) { var (t, p, r) = _snapshot[i]; _snapshot[i] = (t, p + d, r); } _hipsNow += d; }
 
         public float Mass = 70f;
         public float BlendSeconds = 0.7f;
@@ -58,6 +58,7 @@ namespace SecondFace.Game.People
             Build();
             if (_parts.Count == 0) return;
             _blendT = -1f;
+            if (_over != null) _over.enabled = false;
             var fell = Fallen;
             Fallen = true;
             Others(false);
@@ -102,12 +103,12 @@ namespace SecondFace.Game.People
             // (every hit, the nearest that is not this body's own: its colliders are still on here, and the first hit was the pelvis's top, so
             // everyone rose from 24.6 cm over the ground and sank back through the blend, 2026-12-20)
             var hits = Physics.RaycastNonAlloc(at + Vector3.up, Vector3.down, StandHits, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
-            var ground = float.MaxValue;
+            var ground = float.MaxValue; var normal = Vector3.up;
             for (var i = 0; i < hits; i++)
             {
                 var h = StandHits[i];
                 if (h.collider == null || h.collider.transform.IsChildOf(transform) || h.distance >= ground) continue;
-                ground = h.distance; at = h.point;
+                ground = h.distance; at = h.point; normal = h.normal;
             }
             if (ground == float.MaxValue) at.y = transform.position.y;
             var forward = Vector3.ProjectOnPlane(hips.forward, Vector3.up);
@@ -132,6 +133,86 @@ namespace SecondFace.Game.People
             foreach (var r in GetComponentsInChildren<SkinnedMeshRenderer>()) r.updateWhenOffscreen = false;
             Fallen = false;
             _blendT = 0f;
+            if (PickBlend != 0) { if (_over == null && !TryGetComponent(out _over)) _over = gameObject.AddComponent<OverGround>(); _over.Begin(at, normal); Lying(); }
+            // (get-up pick 4) the arms' clearance starts anew: what it had turned them by before the fall is no answer for a body on the ground
+            if (PickBlend == 2 && TryGetComponent<ArmClearance>(out var arms)) arms.Forget();
+        }
+
+        /// <summary>TEMP get-up pick 2 (docs/qa/picks/getup2.txt): 0 as it is, every bone's place and turn by itself; 1 <see cref="Stepped"/> over the ground (<see cref="OverGround"/>); 2 (get-up pick 4, docs/qa/picks/getup4.txt) the same, and the arms go with the trunk: an upper arm's way is taken against the
+        /// bone it hangs from. Held in the world while the trunk turned over under it, it went through the chest, 5-14 cm deep, and the clearance threw it out on one side and then on the other.</summary>
+        public static int PickBlend;
+        private readonly List<int> _before = new(); private readonly List<Quaternion> _to = new(), _now = new(); private float _wWas; private Vector3 _hipsNow; private OverGround _over;
+        private struct Shoulder { public int I; public Transform Lower; public float Side; public Quaternion To; public Vector3 Dir, Want; public Transform Up; public Quaternion Held, ToUp; }
+        private readonly Shoulder[] _shoulders = new Shoulder[2];
+
+        /// <summary>The way back begins at the lying pose: every bone's turn against the bone before it, the upper arms' in the world.</summary>
+        private void Lying()
+        {
+            _before.Clear(); _now.Clear(); _wWas = 0f; _hipsNow = _snapshot.Count > 0 ? _snapshot[0].p : Vector3.zero;
+            for (var i = 0; i < _snapshot.Count; i++)
+            {
+                var at = -1;
+                for (var u = _snapshot[i].t.parent; u != null && at < 0; u = u.parent) at = _snapshot.FindIndex(x => x.t == u);
+                _before.Add(at); _now.Add(at < 0 ? _snapshot[i].r : Quaternion.Inverse(_snapshot[at].r) * _snapshot[i].r);
+            }
+            for (var k = 0; k < 2; k++)
+            {
+                var upper = _animator.GetBoneTransform(k == 0 ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm); var lower = _animator.GetBoneTransform(k == 0 ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm);
+                var i = _snapshot.FindIndex(x => x.t == upper); var j = _snapshot.FindIndex(x => x.t == lower);
+                _shoulders[k] = new Shoulder { I = i >= 0 && j >= 0 ? i : -1, Lower = lower, Side = k == 0 ? -1f : 1f };
+                if (_shoulders[k].I < 0) continue;
+                _shoulders[k].Dir = (_snapshot[j].p - _snapshot[i].p).normalized; _now[i] = _snapshot[i].r;
+                if (_before[i] >= 0) { _shoulders[k].Up = _snapshot[_before[i]].t; _shoulders[k].Held = _snapshot[_before[i]].r; }
+            }
+        }
+
+        /// <summary>From the lying pose to what the animator just wrote: each frame every bone goes on from where it was last frame, by the share of the way left that this frame
+        /// has, so no bone ever goes from one place to another between two frames (the shortest turn between two poses, taken anew each frame, went from one side to the other when they
+        /// lay half a turn apart). An upper arm goes round by the body's outside and its front, never below what the ground lets its elbow reach.</summary>
+        private void Stepped(float w)
+        {
+            var k = _wWas >= 1f ? 1f : Mathf.Clamp01((w - _wWas) / (1f - _wWas)); _wWas = w;
+            _to.Clear(); foreach (var (t, _, _) in _snapshot) _to.Add(t != null ? t.rotation : Quaternion.identity);
+            for (var n = 0; n < 2; n++) if (_shoulders[n].I >= 0) { _shoulders[n].To = _to[_shoulders[n].I]; _shoulders[n].Want = (_shoulders[n].Lower.position - _snapshot[_shoulders[n].I].t.position).normalized; if (_shoulders[n].Up != null) _shoulders[n].ToUp = _shoulders[n].Up.rotation; }
+            for (var i = 0; i < _snapshot.Count; i++)
+            {
+                var t = _snapshot[i].t; var b = _before[i]; if (t == null) continue;
+                if (b < 0) { _hipsNow = Vector3.Lerp(_hipsNow, t.position, k); t.position = _hipsNow; t.rotation = _now[i] = Quaternion.Slerp(_now[i], _to[i], k); continue; }
+                if (i == _shoulders[0].I) { Shouldered(ref _shoulders[0], t, k); continue; }
+                if (i == _shoulders[1].I) { Shouldered(ref _shoulders[1], t, k); continue; }
+                _now[i] = Quaternion.Slerp(_now[i], Quaternion.Inverse(_to[b]) * _to[i], k);
+                t.rotation = _snapshot[b].t.rotation * _now[i];
+            }
+        }
+
+        private void Shouldered(ref Shoulder s, Transform t, float k)
+        {
+            if (PickBlend == 2 && s.Up != null)
+            {
+                // (with the trunk: where it was last frame goes along with the bone it hangs from, and where it is to go is where the take has it against that bone)
+                var hung = s.Up.rotation; var along = hung * Quaternion.Inverse(s.Held); s.Dir = along * s.Dir; _now[s.I] = along * _now[s.I]; s.Held = hung;
+                var over = hung * Quaternion.Inverse(s.ToUp); s.Want = over * s.Want; s.To = over * s.To;
+            }
+            var want = s.Want; var far = Vector3.Angle(s.Dir, want);
+            if (far > 90f && k < 1f)
+            {
+                // (over a quarter turn: round by the outside and the front of the body as it lies now)
+                var chest = _animator.GetBoneTransform(HumanBodyBones.UpperChest) ?? _animator.GetBoneTransform(HumanBodyBones.Chest); var l = _animator.GetBoneTransform(HumanBodyBones.LeftUpperArm); var r = _animator.GetBoneTransform(HumanBodyBones.RightUpperArm); var hips = _snapshot[0].t;
+                var right = (r.position - l.position).normalized; var up = (chest != null ? chest.position : (l.position + r.position) * 0.5f) - hips.position; var front = Vector3.Cross(right, up).normalized;
+                want = (want + (right * s.Side + front * 0.6f).normalized * ((far - 90f) / 90f)).normalized;
+            }
+            var way = Vector3.Slerp(s.Dir, want, k).normalized;
+            if (_over != null) way = _over.Above(t.position, way, Vector3.Distance(t.position, s.Lower.position), OverGround.Elbow);
+            var now = Quaternion.FromToRotation(s.Dir, way) * _now[s.I];
+            // the arm's turn about its own length, by the same share (not while it points nearly the other way: there is no telling it)
+            var left = Vector3.Angle(s.Want, way);
+            if (left < 150f)
+            {
+                var to = Quaternion.FromToRotation(s.Want, way) * s.To; var d = to * Quaternion.Inverse(now); if (d.w < 0f) d = new Quaternion(-d.x, -d.y, -d.z, -d.w);
+                var about = 2f * Mathf.Atan2(Vector3.Dot(new Vector3(d.x, d.y, d.z), way), d.w) * Mathf.Rad2Deg; if (about > 180f) about -= 360f; else if (about < -180f) about += 360f;
+                now = Quaternion.AngleAxis(about * k, way) * now;
+            }
+            s.Dir = way; _now[s.I] = now; t.rotation = now;
         }
 
         private bool _blendSkipped;   // (L4) the blend skipped frames the Animator did not write
@@ -146,11 +227,13 @@ namespace SecondFace.Game.People
             var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, BlendSeconds));
             w = w * w * (3f - 2f * w);
             // from the lying pose (world) to what the animator just wrote
+            if (PickBlend == 0)
             foreach (var (t, p, r) in _snapshot)
             {
                 if (t == null) continue;
                 t.SetPositionAndRotation(Vector3.Lerp(p, t.position, w), Quaternion.Slerp(r, t.rotation, w));
             }
+            else { Stepped(w); _over.Keep(); }
             if (w >= 1f) { _blendT = -1f; Others(true); }
         }
 

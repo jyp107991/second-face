@@ -1712,6 +1712,7 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>How far a body that gets up may be let down at the most (m, below 0), or has to be lifted, so that what is lowest of its trunk and its knees lies on the ground: each joint's middle
         /// over its ground, less the flesh round it (get-up pick 3's figures: less than a fallen body's own shape keeps it at).</summary>
+        public static bool PickLies = true;   // TEMP get-up pick 8 (docs/qa/picks/getup8.txt)
         private float Bears(float root)
         {
             var least = 0.2f;
@@ -1814,7 +1815,7 @@ namespace SecondFace.Game.Fighting
             // (yield:unarmed F4, the women)
             var want = outL && outR ? _sink : Mathf.Clamp(-Mathf.Clamp(hi - 0.015f, lo, hi), -0.2f, 0.2f);
             // (V85) a body on the ground does not stand on its soles: with its feet in the air it was pulled down by them, up to 20 cm into the ground it lay on
-            if (CombatMotion.State(Current)?.Gate == "rise") want = Mathf.Max(want, Bears(root));
+            if (PickLies && CombatMotion.State(Current)?.Gate == "rise") want = Mathf.Max(want, Bears(root));
             // (K3) eased at 25/s from the last frame's; at its target on a foot's first frame and on the first frame drawn after a cull
             _sink = (_fl.HaveWas || _fr.HaveWas) && !_drawnAgain ? Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-25f * dt)) : want;
             _hips.position += Vector3.up * (_sink * w);

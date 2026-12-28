@@ -1,0 +1,28 @@
+GET-UP PICK 8 (V85): A BODY ON THE GROUND BEARS ON WHAT LIES LOWEST (registered 2026-12-28 19:12Z, before any run of it)
+
+What record 7 shows (runs 52081956466 and 52081763117, 160 falls an arm, read again today frame by frame):
+ - Between the lying pose's going over and the arms' clearance something pulls the whole body straight down, 20 cm at the most: hips, shoulders and thighs by the same length in the same frame. It is the fight's feet
+   (Fighter.Feet): the hips go down until the higher sole meets its ground, 20 cm at the most. That is a rule for a body that STANDS on its soles. It runs while a body gets up as well, and a lying body's feet are in the air.
+ - In A it pulls the hips down by over 5 cm in 74 of 160 falls while the lying pose goes over, by over 15 cm in 29. A joint of the trunk is lower than its own flesh allows in 44 falls before that rule and in 89 as drawn.
+ - In VWG (pick 6's best form) by over 5 cm in 87 falls and over 15 cm in 53. Its last pass lifts the trunk again (none of 160 is under as drawn), but the arms' clearance works in between, on a body whose shoulders stand up to
+   15 cm under the ground, and is told of the ground there. That this is why it holds the arms far from their places is most likely, and not shown: this trial is to show it.
+
+The forms (each on batch 9's code, everything else as it is):
+ A    as it is.
+ N    while a state of the getting up plays (gate "rise"), the feet's rule may let the body down no further than until its hips (8 cm), a knee (5.5), a shoulder (4.5) or the head (5) lies on the ground, and lifts it by what the
+      lowest of them lacks (Fighter.Bears; the figures are get-up pick 3's, less than what a fallen body's own shape holds each at). On its feet a body's knees and hips are far over that, and the feet's rule is as it was.
+ NV   N, and pick 4's going over: every bone goes on from where it was last frame, the arms with the trunk, everything over the ground until the hips are up.
+ NVG  NV, and the arms' clearance told of the ground (pick 6's G). (Pick 6's W is in the game since batch 6 in its later form WM, so in every arm here.)
+
+Everybody (79), eight falls each, bare-handed, every arm: GetUpEight1..4 (632 falls an arm). GetUpEightSeen: six falls in every arm. Read by docs/qa/picks/read_getup8.py, once, when all four parts have ended.
+Rules, N, NV and NVG each against A. 1 to 5 and 7 are get-up pick 3's as they stand, 6 and 8 are new:
+ 1. The falls that fail C1 are at most half of A's.
+ 2. While the lying pose goes over, a joint's middle is under 1 cm over the ground in at most 1 fall in 20, and nowhere more than 3 cm under it.
+ 3. The fastest joint's 98th in 100 is at most half of A's, and the falls with a joint faster than 10 m/s at most a quarter of A's.
+ 4. From there to the end of the getting up a joint of an arm or of the trunk is under 1 cm over the ground in at most 1 fall in 20, and the fastest joint's 98th in 100 at most 1.1 times A's.
+ 5. The six falls seen, before any number is read: one movement, no part of the body through the ground or through the body, nothing jumps, nobody rolls over for no reason.
+ 6. The gate's other measures over the same falls fail in no more cells than in A, and none of them in more than 2 cells more.
+ 7. The trunk (neck, both shoulders, chest, hips, head): from the first frame to the last its lowest joint is under 3 cm over the ground in at most 1 fall in 20.
+ 8. Everybody gets up: no fall without a getting up, in no arm.
+All eight: into batch 10; where more than one form holds, the first of N, NV, NVG. None holds all: what each shows is written here, and what is least wrong stays a finding (V85). A form that holds 5 to 8 and betters A in 1 to 4
+without meeting their lines is not taken on this trial. No line is changed after a number is known.
