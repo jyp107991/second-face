@@ -90,7 +90,7 @@ props = [
     {'kind': 'car_wreck', 'x': 60, 'y': 27, 'rot': 0}, {'kind': 'debris', 'x': 21, 'y': 26}, {'kind': 'lamp_post', 'x': 20, 'y': 30}, {'kind': 'lamp_post', 'x': 51, 'y': 23}, {'kind': 'sign', 'x': 40, 'y': 30, 'rot': 0, 'id': 'lr_canal_sign'},
     # the south street
     {'kind': 'lamp_post', 'x': 22, 'y': 36}, {'kind': 'lamp_post', 'x': 40, 'y': 36}, {'kind': 'lamp_post', 'x': 58, 'y': 36}, {'kind': 'fire_barrel', 'x': 46, 'y': 35}, {'kind': 'crate', 'x': 15, 'y': 34},
-    # the pit: a card on a post, bleacher crates, four lamps at its corners and two by the ring (a lamp's reach is in metres and a tile is two: the corners' light ends eight metres short of it), the hands' barrels
+    # the pit: a card on a post, bleacher crates, four lamps at its corners and two by the ring (a lamp's reach is in metres and a tile is two: the corners' light ends nine metres short of it), the hands' barrels
     {'kind': 'sign', 'x': 35, 'y': 38, 'rot': 0, 'id': 'lr_pit_card'}, {'kind': 'lamp_post', 'x': 26, 'y': 38}, {'kind': 'lamp_post', 'x': 44, 'y': 38}, {'kind': 'lamp_post', 'x': 26, 'y': 54}, {'kind': 'lamp_post', 'x': 44, 'y': 54},
     {'kind': 'lamp_post', 'x': 33, 'y': 44}, {'kind': 'lamp_post', 'x': 37, 'y': 48},
     {'kind': 'crate', 'x': 25, 'y': 41}, {'kind': 'crate', 'x': 25, 'y': 42}, {'kind': 'crate', 'x': 25, 'y': 50}, {'kind': 'crate', 'x': 45, 'y': 41}, {'kind': 'crate', 'x': 45, 'y': 42}, {'kind': 'crate', 'x': 45, 'y': 50}, {'kind': 'crate', 'x': 45, 'y': 51},

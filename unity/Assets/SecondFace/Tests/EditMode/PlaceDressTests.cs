@@ -430,7 +430,7 @@ namespace SecondFace.Tests
         }
 
         /// <summary>Whoever has something to say and is up at half past nine at night in a place people live in, stands where a lamp reaches: a prize fight was
-        /// fought in the dark under four lamps that ended eight metres short of its ring (a map's tile is two metres, a lamp's reach is told in metres; 2026-12-28).</summary>
+        /// fought in the dark under four lamps that ended nine metres short of its ring (a map's tile is two metres, a lamp's reach is told in metres; 2026-12-28).</summary>
         [Test]
         public void WhoeverTalksByNightStandsWhereALampReaches()
         {
