@@ -227,6 +227,8 @@ namespace SecondFace.Game.People
         /// the point, harness and scarf changed places at the trunk's sides, where the harness is thinned and the scarf is not, and along the
         /// line where they did both were hidden and the ground showed through (V187, 2026-12-28).</summary>
         private static readonly string[] Worn = { "wraps", "cargo", "gaiter", "bomber", "vest", "belt", "boots", "shins", "straps", "cape" };
+        /// <summary>TEMP (wip/strips3-cost, never to land): hiding by thickness at each point, as before.</summary>
+        public static bool ByThickness;
         private static bool Over(string outer, string inner) => System.Array.IndexOf(Worn, outer) > System.Array.IndexOf(Worn, inner);
 
         /// <summary>What is worn hides what lies under it: a layer is a copy of the body's own triangles a centimetre further out, so where
@@ -255,7 +257,7 @@ namespace SecondFace.Game.People
                 for (var k = 0; k < own.Length; k++)
                 {
                     var i = on[a].From[k]; if (i >= n) continue;
-                    for (var b = 0; b < on.Count && !own[k]; b++) { var c = on[b].Cover[i]; own[k] = b != a && c >= Whole && Over(on[b].Id, on[a].Id); }
+                    for (var b = 0; b < on.Count && !own[k]; b++) { var c = on[b].Cover[i]; own[k] = b != a && c >= Whole && (ByThickness ? (c & ~Whole) > (on[a].Cover[i] & ~Whole) || (c & ~Whole) == (on[a].Cover[i] & ~Whole) && b > a : Over(on[b].Id, on[a].Id)); }
                 }
                 (mask, rows) = Mask(own); r.GetPropertyBlock(mpb);
                 mpb.SetTexture(CoverMaskId, mask);

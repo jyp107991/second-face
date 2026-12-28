@@ -68,6 +68,27 @@ namespace SecondFace.Tests
             done(n > 0 ? ms / n : double.NaN, frames > 0 ? (double)people / frames : 0, frames);
         }
 
+        /// <summary>TEMP (wip/strips3-cost, never to land): the town's part, hiding by thickness (B) and by wear (W) in turn.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator CostByTurns([Values("1B", "2W", "3W", "4B", "5B", "6W")] string turn)
+        {
+            RbLayerSet.ByThickness = turn[1] == 'B';
+            Bootstrap boot = null;
+            yield return PartyTests.Boot(b => boot = b);
+            var walk = boot.Walkabout; var town = walk.People.Town("shale");
+            Assert.That(town, Is.Not.Null, "Shale stands");
+            var plaza = boot.Stage.Marker("shale", "spot", "plaza").transform.position;
+            NavMesh.SamplePosition(plaza, out var hit, 3f, NavMesh.AllAreas);
+            walk.Walker.Agent.Warp(hit.position);
+            boot.Stage.Clock.SetHour(12);
+            yield return BootTests.TownSettled(() => town.People.Count, "Shale at noon");
+            double townMs = 0, townOn = 0; var townFrames = 0;
+            yield return Read(() => true, (ms, on, f) => { townMs = ms; townOn = on; townFrames = f; }, () => PartyTests.Quiet(walk));
+            RbLayerSet.ByThickness = false;
+            Debug.Log($"CostByTurns {turn}: {townMs:0.000} ms a person a frame, {townOn:0.0} people on, {townFrames} frames, {town.People.Count} standing");
+            Assert.That(townFrames, Is.EqualTo(Frames));
+        }
+
         [UnityTest, Timeout(1800000)]
         public IEnumerator TheArmsClearanceFitsItsShareOfTheFrame()
         {
