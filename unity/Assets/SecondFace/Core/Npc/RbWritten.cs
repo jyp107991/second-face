@@ -50,7 +50,7 @@ namespace SecondFace.Core.Npc
             ["npc_hs_05"] = new Dress { Legs = 0x4c4f54, Shell = 0x5e5a52, With = new[] { "bomber" } },
             ["npc_hs_07"] = new Dress { Top = 0xe6e4dd, Shell = 0xd6d3ca },
             ["npc_hs_16"] = new Dress { With = new[] { "wraps" } },
-            ["npc_sq_10"] = new Dress { Top = 0x978f84, Legs = 0x4a4640 },
+            ["npc_sq_10"] = new Dress { Top = 0x978f84, Legs = 0x4a4640, Shell = 0x8a857c, With = new[] { "bomber" } },
             ["npc_hc_02"] = new Dress { Top = 0x85888d, Legs = 0x5b5e63 },
             ["npc_hc_10"] = new Dress { Top = 0x7a7e84, Legs = 0x2e3034 },
             ["npc_hc_11"] = new Dress { Shell = 0xefeeea },
@@ -69,6 +69,20 @@ namespace SecondFace.Core.Npc
             ["npc_tm_w2"] = new Dress { Top = 0x7f8388, Shell = 0x66645b },
             ["npc_a3_02"] = new Dress { Shell = 0x5f7898, With = new[] { "bomber" }, Without = new[] { "vest" } },
             ["npc_a3_31"] = new Dress { Top = 0xb4afa2 },
+            // (introduced in a coat, a jacket or an oilskin, and drawn in a cape or in shirtsleeves; found on the story's pictures, 2026-12-28)
+            ["npc_ds_04"] = new Dress { Shell = 0x2f5a47, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_hs_11"] = new Dress { Shell = 0x46604a, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_of_11"] = new Dress { Shell = 0x3f6b4a, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_rc_04"] = new Dress { Shell = 0x1f5b4a, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_nb_03"] = new Dress { Shell = 0x5f4752, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_nw_01"] = new Dress { Shell = 0x3b4740, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_nw_05"] = new Dress { Shell = 0x8f7a3e, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_tm_02"] = new Dress { Shell = 0x7a5a38, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_ar_07"] = new Dress { Shell = 0x6b5648, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_cr_04"] = new Dress { Shell = 0x6e3350, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_cr_11"] = new Dress { Shell = 0x43464b, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_kn_linnet"] = new Dress { Shell = 0x7c8085, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_kn_dace"] = new Dress { Shell = 0x5f6b4a, With = new[] { "bomber" }, Without = new[] { "cape" } },
         };
 
         /// <summary>Whether somebody is written in a coat, a jacket or a smock: a colour for the outer garment of their own.</summary>
