@@ -29,3 +29,12 @@ THE PICTURES (rule 5), judged 2026-12-28 18:40Z, before any part's count was ope
 Looked at: all 144 side by side, small (170 by 300 points each); and shoulders and hem close up from two of the four sides for eight of the twelve (Construction_Male_02 and _05, Female_Adult_01, 02, 05, 07 and 14, Male_Adult_07), 48 pictures.
 The arms hang in all three ways, no cape stands off a shoulder, nothing tears; to the eye L and LX are A. Rule 5 holds for both.
 Seen in all three ways alike, so no matter of the form: on Construction_Male_02's back a sliver of the sleeve shows through the cape at the armpit; on Male_Adult_07 and Construction_Male_05 a small notch at the front of the same place.
+
+READ 2026-12-28 19:42Z, all eight parts, 79 people, the same 33,692 cells in all three. BOTH FORMS ARE OUT, BY RULES 2 AND 3.
+ 1. holds for both: Construction_Male_05 1.06 to 0.00 cm, Female_Adult_02 0.77 to 0.27 (LX 0.30), Female_Adult_07 0.05 to 0.00, no frame of hers over 0.5.
+ 2. FAILS: L opens 140 cells on 16 people, 139 of them A1 (an upper arm at rest hangs further out than 20 degrees) and one C1; LX opens 139. On most of them the arm moves out by 2 to 4.6 degrees though the cape hardly touched it in A: on 5 of the 16 the drawn contact is 0.00 cm at most in any everyday state, on 8 more 0.28 or less.
+ 3. FAILS: the furthest 4.3 degrees (Male_Adult_11), where 2.5 may be.
+ 4. holds: of the 26 C1 cells that fail in A and are not his thirteen, L closes 20 and LX 25.
+ 5. held.
+So 4 mm of give closes the two cells and is not the trouble. The trouble is that the clearance takes a cape to be where none is drawn. Most likely, and not shown: at rest a triangle that the cape's edge crosses is read at the cape's whole thickness out to its last corner, which is up to a triangle beyond the edge.
+Neither is registered again as it is.
