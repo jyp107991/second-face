@@ -84,7 +84,8 @@ namespace SecondFace.Tests
 
         /// <summary>What the implants are worth over a day of three fights, and what Drift takes back (`FIGHT_DAYS` for each of the eight players): an
         /// implant helps, three do not make the late fights a walk, and to press Overclock every turn is not the best way to use it.</summary>
-        [Test, Category("Heavy")]
+        // (the simulator runs three to four times slower inside the editor, whose own limit is three minutes)
+        [Test, Category("Heavy"), Timeout(3600000)]
         public void ADayOfThreeFightsWithImplants()
         {
             var days = int.TryParse(Environment.GetEnvironmentVariable("FIGHT_DAYS"), out var n) ? n : 1; var clock = Stopwatch.StartNew();

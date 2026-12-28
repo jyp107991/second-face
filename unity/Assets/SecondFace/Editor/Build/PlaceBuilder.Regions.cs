@@ -268,7 +268,9 @@ namespace SecondFace.EditorTools
             var under = Child(parent, "stands");
             foreach (var s in stands)
             {
-                var go = Instance(s.Model.Path, under);
+                // (a thing with a shape of its own is made when it comes, in the place's own materials)
+                var own = s.Model.As != null && parent.TryGetComponent<PlaceDressing>(out var on) ? on : null; var go = own != null ? Child(under, s.Def.Id).gameObject : Instance(s.Model.Path, under);
+                if (own != null) { go.SetActive(false); var made = go.AddComponent<PlaceMade>(); made.Kind = s.Model.As; made.Palette = own.Palette; made.Parts = own.Parts; made.Shade = own.Shade; }
                 if (go == null) { Debug.LogError($"PlaceBuilder: {map.Id}: no model for {s.Def.Id}"); continue; }
                 go.name = s.Def.Id;
                 go.transform.SetLocalPositionAndRotation(new Vector3(s.X, s.Y, s.Z), Quaternion.Euler(0f, s.Yaw, 0f));

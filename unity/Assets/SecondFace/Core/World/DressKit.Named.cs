@@ -564,6 +564,84 @@ namespace SecondFace.Core.World
                 Ring(-0.42f, 0.94f + up, -0.3f, 0.02f, 0.15f, 8, Skin.Plain, Dark); Under(0, 0, 3.4f, 1.6f, 0.6f); Solid(0, 0.55f + up / 2, 0, 3.4f, 1.1f + up, 1.5f);
             }
 
+            /// <summary>The city's long lorry, its cab to +x: a canvas roof on hoops over a slatted bed with a bench down each side, and a tailboard
+            /// with lines of white stencil on it.</summary>
+            private void Lorry() => Carrier(false);
+            /// <summary>The same with its tailboard let down on its chains.</summary>
+            private void LorryDown() => Carrier(true);
+            private void Carrier(bool down)
+            {
+                const float Tail = -4.5f, Front = 1.75f, Bed = 1.2f, Half_ = 1.2f, Eave = 2.15f, Ridge = 3.25f; const float Mid = (Tail + Front) / 2, Long = Front - Tail;
+                var grey = C(0x8b9094); var low = Shade(grey, 0.72f); var canvas = C(0x7d8078); var wood = C(0x6f675a); var iron = Shade(Iron, 0.8f); var white = C(0xdadcd6); var glass = C(0x1c2226);
+                // under it: the frame, three axles, a tank, the mudguards
+                Box(-0.1f, 0.92f, 0, 8.4f, 0.22f, 0.9f, Skin.Steel, iron, bottom: true); Box(0.55f, 0.72f, 0.92f, 1f, 0.46f, 0.42f, Skin.Steel, Shade(iron, 1.2f)); Box(0.55f, 0.72f, -0.92f, 0.8f, 0.4f, 0.4f, Skin.Steel, iron);
+                foreach (var s in new[] { -1, 1 })
+                {
+                    foreach (var x in new[] { 3.15f, -1.75f, -2.95f })
+                    {
+                        Push(x, 0.5f, s * 1.02f, Turn.Pitch(90)); Lathe(0, -0.15f, 0, new[] { (0.27f, 0.03f), (0.47f, 0f), (0.5f, 0.28f), (0.27f, 0.27f) }, 10, Skin.Plain, C(0x26272a), false); Box(0, 0, 0, 0.42f, 0.2f, 0.42f, Skin.Steel, Shade(low, 0.8f), bottom: true); Pop();
+                    }
+                    Box(-2.35f, 1.06f, s * 1.02f, 2.3f, 0.05f, 0.36f, Skin.Paint, low);
+                    // the bed's sides: three boards with a gap between them, on posts; the bench behind them
+                    foreach (var y in new[] { 1.36f, 1.62f, 1.88f }) Box(Mid, y, s * Half_, Long, 0.17f, 0.045f, Skin.Planks, Shade(wood, y < 1.5f ? 0.85f : 1f), along: true);
+                    for (var k = 0; k < 4; k++) Box(Tail + 0.08f + k * (Long - 0.16f) / 3, (Bed + Eave) / 2, s * (Half_ + 0.035f), 0.07f, Eave - Bed + 0.1f, 0.05f, Skin.Steel, iron);
+                    Box(Mid, 1.62f, s * 0.93f, Long - 0.3f, 0.05f, 0.4f, Skin.Planks, Shade(wood, 1.15f), along: true, bottom: true); Box(Mid, 1.42f, s * 0.8f, Long - 0.4f, 0.34f, 0.05f, Skin.Steel, iron);
+                }
+                Box(Mid, Bed - 0.03f, 0, Long, 0.1f, 2 * Half_, Skin.Planks, Shade(wood, 0.8f), along: true, bottom: true); Box(Front - 0.02f, 1.7f, 0, 0.06f, 0.95f, 2 * Half_, Skin.Planks, wood);
+                // the canvas on its hoops: down over the eaves, slack between one hoop and the next, laced at its hems; one hoop to be seen at the tail
+                (float X, float Y, float Z) Over(float u, float v)
+                {
+                    var a = (v - 0.5f) * 2; float side = Math.Abs(a), hang = Math.Max(0, side - 0.78f) / 0.22f, arc = Math.Min(1, side / 0.78f); var slack = 0.055f * (float)Math.Pow(Math.Sin(u * 3 * Math.PI), 2) * (0.4f + 0.6f * (1 - hang));
+                    var y = Eave + 0.32f + (Ridge - Eave - 0.32f) * Root(Math.Max(0, 1 - arc * arc * 0.96f)) - slack - hang * 0.42f; var z = (hang > 0 ? Half_ + 0.03f : Half_ * (0.35f * arc + 0.65f * Sin(arc * 1.5708f))) - slack * 0.4f + 0.02f * hang * Sin(u * 31);
+                    return (Tail + Long * u, y, Math.Sign(a) * z);
+                }
+                Sheet(12, 9, Over, Long, 4.4f, Skin.Canvas, (u, v) => Shade(canvas, (v < 0.05f || v > 0.95f || u < 0.03f || u > 0.97f ? 0.78f : 1f) * (0.94f + 0.07f * Sin(u * 9 + v * 5)) * (u > 0.55f && u < 0.68f && v > 0.6f && v < 0.8f ? 0.86f : 1f)), null, true);
+                var hoop = new (float, float, float)[7]; for (var k = 0; k < 7; k++) { var p = Over(0.004f, 0.02f + 0.96f * k / 6); hoop[k] = (p.X + 0.05f, p.Y - 0.05f, p.Z * 0.97f); } Tube(hoop, 0.025f, 4, Skin.Steel, iron);
+                // the tailboard: up, or down on its chains
+                if (!down) { Box(Tail - 0.03f, 1.58f, 0, 0.06f, 0.8f, 2.36f, Skin.Planks, Shade(grey, 0.9f)); Lines(Tail - 0.065f, 1.8f); }
+                else
+                {
+                    Box(Tail - 0.05f, 0.78f, 0, 0.06f, 0.8f, 2.36f, Skin.Planks, Shade(grey, 0.9f)); Lines(Tail - 0.085f, 1f);
+                    foreach (var s in new[] { -1, 1 }) Pole(Tail, 1.75f, s * 1.14f, Tail - 0.09f, 0.62f, s * 1.14f, 0.012f, Skin.Steel, iron, 3);
+                }
+                void Lines(float x, float top)
+                {
+                    // (three lines of stencil, too worn to read from above)
+                    foreach (var (y, from, words) in new[] { (top, -0.62f, new[] { 0.62f, 0.12f }), (top - 0.21f, -0.84f, new[] { 0.72f, 0.56f }), (top - 0.42f, -0.62f, new[] { 0.66f, 0.2f }) })
+                    { var z = from; foreach (var wide in words) { Box(x, y, z + wide / 2, 0.006f, 0.1f, wide, Skin.Plain, white); z += wide + 0.14f; } }
+                }
+                // the cab: over its wheels, flat in front
+                Box(3.12f, 1.5f, 0, 2.5f, 0.86f, 2.34f, Skin.Paint, grey, bottom: true); Box(3.02f, 2.36f, 0, 2.26f, 0.86f, 2.24f, Skin.Paint, grey, 0.9f); Box(2.98f, 2.82f, 0, 2.02f, 0.06f, 2.02f, Skin.Paint, low);
+                Push(4.12f, 2.36f, 0, Turn.Roll(6)); Box(0, 0, 0, 0.05f, 0.62f, 1.86f, Skin.Plain, glass); Box(0.02f, 0, 0, 0.05f, 0.64f, 0.06f, Skin.Paint, low); Pop();
+                foreach (var s in new[] { -1, 1 })
+                {
+                    Push(3.25f, 2.36f, s * 1.075f, Turn.Pitch(s * -3)); Box(0, 0, 0, 1.1f, 0.54f, 0.04f, Skin.Plain, glass); Pop(); Box(3.3f, 1.6f, s * 1.175f, 1.02f, 0.02f, 0.03f, Skin.Steel, iron);
+                    Pole(4.2f, 2.5f, s * 1.1f, 4.3f, 2.5f, s * 1.36f, 0.015f, Skin.Steel, iron, 3); Box(4.3f, 2.36f, s * 1.38f, 0.05f, 0.36f, 0.2f, Skin.Plain, C(0x2a2e30));
+                    Glow(4.39f, 1.42f, s * 0.86f, 0.17f, C(0xfff0d0), 1.2f); Box(3.9f, 0.96f, s * 1.0f, 0.5f, 0.1f, 0.3f, Skin.Steel, iron);
+                }
+                Box(4.38f, 1.6f, 0, 0.05f, 0.34f, 1.3f, Skin.Steel, Shade(iron, 0.7f)); Box(4.46f, 0.96f, 0, 0.16f, 0.26f, 2.4f, Skin.Steel, Shade(iron, 1.15f)); Pole(1.88f, 1f, -1.02f, 1.88f, 3.3f, -1.02f, 0.06f, Skin.Rust, C(0x6a5a50), 6);
+                Under(-0.1f, 0, 8.8f, 2.3f, 0.7f); Solid(Mid, (0.5f + Ridge) / 2, 0, Long + 0.1f, Ridge - 0.5f, 2.46f); Solid(3.17f, 1.65f, 0, 2.74f, 2.3f, 2.4f);
+            }
+
+            /// <summary>A camp's own tent: the ridge tent of everywhere, in one grey.</summary>
+            private void TentGrey() { _one = C(0x858a8a); Tent(); _one = null; }
+            private Rgb? _one;
+
+            /// <summary>A camp's table under a canvas fly on four poles: a lamp on it, a paper under a stone, two folding stools; by it water barrels under a tarp.</summary>
+            private void CampFly()
+            {
+                var grey = C(0x858a8a); var iron = Shade(Iron, 0.9f); const float X = 1.3f, Z = 1.05f, H = 2.05f;
+                foreach (var x in new[] { -X, X }) foreach (var z in new[] { -Z, Z }) Pole(x, 0, z, x, H - 0.05f, z, 0.022f, Skin.Steel, iron, 5);
+                Sheet(8, 6, (u, v) => ((u - 0.5f) * 2 * (X + 0.12f), H + 0.12f * Sin(v * 3.1416f) - 0.07f * Sin(u * 3.1416f) * (1 - Math.Abs(v - 0.5f)), (v - 0.5f) * 2 * (Z + 0.12f)), 2.8f, 2.3f, Skin.Canvas, (u, v) => Shade(grey, u < 0.05f || u > 0.95f || v < 0.05f || v > 0.95f ? 0.8f : 1f), null, true);
+                Box(0, 0.74f, 0.1f, 1.5f, 0.04f, 0.72f, Skin.Planks, C(0x7a6e5c), 1, true, true); foreach (var s in new[] { -1, 1 }) Box(s * 0.62f, 0.37f, 0.1f, 0.05f, 0.72f, 0.6f, Skin.Steel, iron);
+                Box(-0.2f, 0.765f, 0.05f, 0.3f, 0.006f, 0.21f, Skin.Plain, C(0xe4e0d2)); Lump(-0.12f, 0.765f, 0.08f, 0.05f, 0.05f, 0.04f, 20, Skin.Concrete, C(0x8a8478), 6, 3);
+                Cyl(0.46f, 0.76f, 0.16f, 0.07f, 0.05f, 8, Skin.Steel, iron); Glow(0.46f, 0.88f, 0.16f, 0.1f, C(0xffdca0), 2f); Cyl(0.46f, 0.95f, 0.16f, 0.06f, 0.03f, 8, Skin.Steel, iron);
+                foreach (var x in new[] { -0.4f, 0.45f }) { Box(x, 0.44f, -0.62f, 0.36f, 0.04f, 0.34f, Skin.Canvas, Shade(grey, 0.8f), 1, false, true); foreach (var s in new[] { -1, 1 }) Box(x + s * 0.15f, 0.21f, -0.62f, 0.03f, 0.42f, 0.3f, Skin.Steel, iron); }
+                foreach (var (x, z) in new[] { (1.95f, 0.5f), (1.95f, -0.1f), (2.5f, 0.45f), (2.5f, -0.15f) }) { Cyl(x, 0, z, 0.26f, 0.82f, 10, Skin.Paint, C(0x8b9094)); Box(x, 0.5f, z - 0.262f, 0.26f, 0.08f, 0.006f, Skin.Plain, C(0xdadcd6)); }
+                Sheet(6, 5, (u, v) => { float a = (u - 0.5f) * 1.3f, b = (v - 0.5f) * 1.35f; return (2.22f + a, 0.85f - 0.55f * Math.Max(0, Math.Abs(b) - 0.55f) * (b > 0 ? 3.5f : 0.6f) + 0.012f * Sin(u * 11 + v * 7), 0.18f + b); }, 1.3f, 1.35f, Skin.Canvas, (u, v) => Shade(grey, 0.7f), null, true);
+                Under(0, 0.1f, 1.6f, 0.9f, 0.5f); Under(2.22f, 0.18f, 1.2f, 1.2f, 0.6f); Solid(0, 0.4f, -0.1f, 1.6f, 0.8f, 1.5f); Solid(2.22f, 0.42f, 0.18f, 1.12f, 0.84f, 1.2f); foreach (var x in new[] { -X, X }) foreach (var z in new[] { -Z, Z }) Solid(x, 0.9f, z, 0.08f, 1.8f, 0.08f);
+            }
+
             /// <summary>A dead car, a white cloth laid square over its bonnet.</summary>
             private void CarCloth() { _covered = true; CarWreck(); _covered = false; }
             private bool _covered;

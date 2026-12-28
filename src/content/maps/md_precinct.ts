@@ -714,6 +714,31 @@ export const md_precinct: MapDef = {
       id: "caravan_post"
     }
   ],
+  stands: [
+    {
+      id: "md_gate_car",
+      x: 4.4,
+      y: 32.3,
+      rot: 2,
+      if: {
+        all: [
+          {
+            flag: "a3_order_read"
+          },
+          {
+            not: {
+              flag: "a3_route_home"
+            }
+          },
+          {
+            not: {
+              flag: "a3_at_knock"
+            }
+          }
+        ]
+      }
+    }
+  ],
   lights: [
     {
       x: 12,

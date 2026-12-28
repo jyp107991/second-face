@@ -36,7 +36,7 @@ namespace SecondFace.Core.World
             "book_table", "hatch_shut", "hatch_hand", "hatch_open", "round_door", "white_arch", "gantry", "trunk_cab", "cable_trunk", "hopper", "renderer", "hook_board",
             "drawer_wall", "cold_drawers", "brass_slot", "lectern", "orange_tree", "lens_lamp", "station_clock", "drum_tower", "cable_tower", "cairn_pole", "cairn_small",
             "grave", "open_graves", "survey", "horn_speaker", "valve_wheel", "lever_bank", "gauge_panel", "crank_gen", "snare", "mast_head", "lattice_down", "big_stump",
-            "bell_post", "flag_pole", "drain", "slate_post", "cage_ladder", "weighbridge", "door_counter", "drum_stove", "buggy", "buggy_long", "car_cloth" };
+            "bell_post", "flag_pole", "drain", "slate_post", "cage_ladder", "weighbridge", "door_counter", "drum_stove", "buggy", "buggy_long", "car_cloth", "lorry", "lorry_down", "tent_grey", "camp_fly" };
         /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
         private static readonly HashSet<string> Remade = new(Named) { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck", "recliner", "bike", "crane_arm", "pumps", "inverter" };
         /// <summary>Those a place has all of one paint.</summary>
@@ -117,7 +117,7 @@ namespace SecondFace.Core.World
             /// and the hem darker, one flap tied back, a bed in it.</summary>
             private void Tent()
             {
-                const float L = 2.4f, W = 1.9f, H = 1.35f; var a = Shade(Cloth(), 0.92f); var b = Shade(Cloth(), 0.85f); var hem = Shade(a, 0.7f); float p = R(0, 9);
+                const float L = 2.4f, W = 1.9f, H = 1.35f; var a = Shade(_one ?? Cloth(), 0.92f); var b = Shade(_one ?? Cloth(), 0.85f); var hem = Shade(a, 0.7f); float p = R(0, 9);
                 int pu = _r.Int(1, 6), pv = _r.Int(2, 4), side = Half() ? -1 : 1;
                 foreach (var s in new[] { -1, 1 })
                 {

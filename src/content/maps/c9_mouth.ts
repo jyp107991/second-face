@@ -697,6 +697,106 @@ export const c9_mouth: MapDef = {
       y: 22
     }
   ],
+  stands: [
+    {
+      id: "c9_tent_a",
+      x: 16.95,
+      y: 3,
+      rot: 0,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_c9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      id: "c9_tent_b",
+      x: 17.95,
+      y: 6,
+      rot: 0,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_c9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      id: "c9_tent_c",
+      x: 15.95,
+      y: 9,
+      rot: 0,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_c9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      id: "c9_camp_fly",
+      x: 21.9,
+      y: 3.3,
+      rot: 0,
+      if: {
+        all: [
+          {
+            flag: "a3_open"
+          },
+          {
+            not: {
+              flag: "a3_c9"
+            }
+          }
+        ]
+      }
+    },
+    {
+      id: "c9_car",
+      x: 28.9,
+      y: 8.6,
+      rot: 3,
+      if: {
+        all: [
+          {
+            all: [
+              {
+                flag: "a3_open"
+              },
+              {
+                not: {
+                  flag: "a3_c9"
+                }
+              }
+            ]
+          },
+          {
+            flag: "a3_route_home",
+            eq: "column"
+          }
+        ]
+      }
+    }
+  ],
   lights: [
     {
       x: 28,

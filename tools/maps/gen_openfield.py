@@ -151,6 +151,8 @@ openfield = {
         'W': {'wall': 'wood', 'floor': 'wood', 'wallHeight': 2.6},
     },
     'props': props,
+    # the guild's wagons drawn up on the lane east, while the guild is there (V205)
+    'stands': [{'id': 'of_wagon_' + k, 'x': x, 'y': 30.3, 'rot': 0, 'if': {'any': [LN_ON, OF_IS('guild')]}} for k, x in (('a', 49.6), ('b', 53.2), ('c', 56.8))],
     'lights': [
         {'x': 30, 'y': 25, 'height': 3.0, 'color': 'hex:0xffe0b0', 'intensity': 2.2, 'range': 9}, {'x': 20, 'y': 30, 'height': 3.0, 'color': 'hex:0xffe0b0', 'intensity': 2.2, 'range': 9}, {'x': 41, 'y': 30, 'height': 3.0, 'color': 'hex:0xffe0b0', 'intensity': 2.2, 'range': 9},
         {'x': 32, 'y': 15, 'height': 0.7, 'color': 'hex:0xffa050', 'intensity': 2.6, 'range': 8, 'flicker': 0.3}, {'x': 55, 'y': 43, 'height': 0.6, 'color': 'hex:0xff9a40', 'intensity': 2.0, 'range': 6, 'flicker': 0.35},

@@ -342,6 +342,11 @@ namespace SecondFace.Game.World
             var m = new DressKit.Made();
             foreach (var k in list) DressKit.Make(PlaceDress.Unpack(bytes, k), m);
             if (given != null) foreach (var s in given) DressKit.Stand(s.Model, s.At.x, s.At.y, s.At.z, s.Yaw, s.Size.x, s.Size.y, s.Size.z, palette, m);
+            return Packed(m, lamps, its);
+        }
+
+        private static Build Packed(DressKit.Made m, PlaceDress.LampLight[] lamps, List<int> its)
+        {
             var shine = its?.Count ?? 0;
             var b = new Build { Nv = m.V.Count + m.CutV.Count + m.Blots.Count * 4 + shine * 8, Ni = m.I.Count + m.CutI.Count + m.Blots.Count * 6 + shine * 36 };
             b.V = ArrayPool<Vertex>.Shared.Rent(b.Nv); b.I = ArrayPool<int>.Shared.Rent(b.Ni);
@@ -419,22 +424,47 @@ namespace SecondFace.Game.World
 
         private const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
 
-        private void Stand((int X, int Z) cell, Live l, Build b)
+        /// <summary>A thing the dressing makes, by itself: its mesh about its own middle, which of the materials (as <see cref="Parts"/> has them) each part of it is
+        /// drawn with, and its boxes, which throw its shadow.</summary>
+        public static Mesh Alone(string kind, int palette, out int[] parts, out Mesh shade)
         {
-            var mesh = new Mesh { name = $"dressing_{cell.X}_{cell.Z}" };
+            var m = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = kind, Scale = 1f, Colours = palette, Seed = kind.Length * 31 }, m);
+            var v = new List<Vector3>(); var ix = new List<int>();
+            foreach (var b in m.Solids)
+            {
+                if (b.Unseen) continue;
+                var turn = Quaternion.Euler(0f, b.Yaw, 0f); var first = v.Count;
+                for (var q = 0; q < 8; q++) v.Add(new Vector3(b.X, b.Y, b.Z) + turn * new Vector3((q & 1) == 0 ? -b.Sx / 2f : b.Sx / 2f, (q & 2) == 0 ? -b.Sy / 2f : b.Sy / 2f, (q & 4) == 0 ? -b.Sz / 2f : b.Sz / 2f));
+                foreach (var q in DressKit.BoxFaces) ix.Add(first + q);
+            }
+            shade = new Mesh { name = kind + "_shade" }; shade.SetVertices(v); shade.SetTriangles(ix, 0); shade.RecalculateBounds(); shade.UploadMeshData(true);
+            return MeshOf(Packed(m, null, null), kind, out parts);
+        }
+        /// <summary>What its cells are drawn with, in order: solid, cut out, marks on the ground, marks on floors, light.</summary>
+        public Material[] Parts => new[] { Solid, CutOut, Marks, MarksOn, Light };
+
+        private static Mesh MeshOf(Build b, string name, out int[] parts)
+        {
+            var mesh = new Mesh { name = name };
             mesh.SetVertexBufferParams(b.Nv, Layout);
             mesh.SetVertexBufferData(b.V, 0, 0, b.Nv, 0, Quiet);
             mesh.SetIndexBufferParams(b.Ni, IndexFormat.UInt32);
             mesh.SetIndexBufferData(b.I, 0, 0, b.Ni, Quiet);
             var bounds = new Bounds(); bounds.SetMinMax(b.Min, b.Max);
             // (a part with nothing in it has no material to be drawn with; the light is the last)
-            var parts = Enumerable.Range(0, 5).Where(s => b.Starts[s + 1] > b.Starts[s]).ToArray();
-            l.Night = parts.Select(s => _parts[s]).ToArray(); l.Day = parts.Where(s => s < 4).Select(s => _parts[s]).ToArray();
+            parts = Enumerable.Range(0, 5).Where(s => b.Starts[s + 1] > b.Starts[s]).ToArray();
             mesh.subMeshCount = parts.Length;
             for (var n = 0; n < parts.Length; n++) { var s = parts[n]; mesh.SetSubMesh(n, new SubMeshDescriptor(b.Starts[s], b.Starts[s + 1] - b.Starts[s]) { firstVertex = 0, vertexCount = b.Nv, bounds = bounds }, Quiet); }
             mesh.bounds = bounds;
             mesh.UploadMeshData(true);
             ArrayPool<Vertex>.Shared.Return(b.V); ArrayPool<int>.Shared.Return(b.I);
+            return mesh;
+        }
+
+        private void Stand((int X, int Z) cell, Live l, Build b)
+        {
+            var mesh = MeshOf(b, $"dressing_{cell.X}_{cell.Z}", out var parts);
+            l.Night = parts.Select(s => _parts[s]).ToArray(); l.Day = parts.Where(s => s < 4).Select(s => _parts[s]).ToArray();
             var go = new GameObject(mesh.name) { layer = gameObject.layer };
             go.transform.SetParent(Holder, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

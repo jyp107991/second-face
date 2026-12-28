@@ -160,6 +160,8 @@ namespace SecondFace.Core.World
             ["buggy"] = new(Furnish + "car_wreck.fbx", -1.84f, -1, 1.86f, 1, 1.52f, made: "buggy"),
             ["buggy_long"] = new(Furnish + "car_wreck.fbx", -2.08f, -1, 1.86f, 1, 1.72f, made: "buggy_long"),
             ["car_cloth"] = new(Furnish + "car_wreck.fbx", -2.15f, -0.95f, 2.15f, 0.95f, 1.45f, made: "car_cloth"),
+            ["lorry"] = new(Furnish + "car_wreck.fbx", -4.57f, -1.25f, 4.55f, 1.25f, 3.3f, made: "lorry"), ["lorry_down"] = new(Furnish + "car_wreck.fbx", -4.6f, -1.25f, 4.55f, 1.25f, 3.3f, made: "lorry_down"),
+            ["tent_grey"] = new(Furnish + "tent.fbx", -1.3f, -0.96f, 1.27f, 0.96f, 1.5f, made: "tent_grey"), ["camp_fly"] = new(Furnish + "table.fbx", -1.42f, -1.17f, 2.87f, 1.17f, 2.15f, made: "camp_fly"),
         };
 
         /// <summary>A named prop that stands for something its kind has no word for.</summary>
@@ -192,6 +194,9 @@ namespace SecondFace.Core.World
             ["dw_valve"] = "valve_wheel", ["wp_valvehouse"] = "lever_bank", ["dw_panel"] = "gauge_panel", ["c4_crank"] = "crank_gen", ["snare_a"] = "snare", ["snare_b"] = "snare", ["snare_c"] = "snare", ["mast_head"] = "mast_head",
             ["mast_crown"] = "lattice_down", ["nw_st_stump"] = "big_stump", ["nw_st_pen"] = "logs", ["md_bell"] = "bell_post", ["an_flag"] = "flag_pole", ["md_drain_sign"] = "drain", ["dr_heron"] = "buggy",
             ["dr_mule"] = "buggy_long", ["an_sp_covered"] = "car_cloth",
+            // what comes with a scene and goes again (V205)
+            ["md_gate_car"] = "lorry", ["dk_car_up"] = "lorry", ["dk_car_down"] = "lorry_down", ["c9_car"] = "lorry_down", ["c9_tent_a"] = "tent_grey", ["c9_tent_b"] = "tent_grey", ["c9_tent_c"] = "tent_grey", ["c9_camp_fly"] = "camp_fly",
+            ["of_wagon_a"] = "wagon", ["of_wagon_b"] = "wagon", ["of_wagon_c"] = "wagon",
         };
 
         private static Model Named(string own) => Own.TryGetValue(own, out var m) ? m : Props[own];

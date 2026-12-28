@@ -26,7 +26,17 @@ namespace SecondFace.Tests
         public IEnumerator CleanUp() { yield return BootTests.Clear(); }
 
         private static float Flat(Vector3 a, Vector3 b) { a.y = 0; b.y = 0; return Vector3.Distance(a, b); }
-        private static IEnumerator Until(System.Func<bool> done, float seconds) { var t = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - t < seconds && !done()) yield return null; }
+        /// <summary>Waits, and has the game's camera draw as it goes: the runner shows no window, and whoever no camera draws is not posed (their animators are
+        /// let rest while unseen, as on the phone).</summary>
+        private static IEnumerator Until(System.Func<bool> done, float seconds)
+        {
+            var t = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t < seconds && !done())
+            {
+                if (Camera.main != null) { var rt = CameraPicture.Take(Camera.main, 160, 90); if (rt != null) { rt.Release(); Object.Destroy(rt); } }
+                yield return null;
+            }
+        }
         private static bool Due(Townsperson p) => p != null && !p.Inside && p.gameObject.activeInHierarchy && p.Entry != null && Sitting.Is(p.Entry.Spot) && !Routine.Hidden(p.Entry);
         private static bool Seated(Townsperson p)
         {
@@ -91,7 +101,7 @@ namespace SecondFace.Tests
                 walk.Walker.Agent.Warp(h); walk.Rig.Follow(walk.Walker.transform);
                 walk.Rig.View(Mathf.Atan2(at.x - h.x, at.z - h.z) * Mathf.Rad2Deg, 50f, 8f);
                 yield return Until(() => false, 2f);
-                Debug.Log($"sitters|looked at from {Flat(h, at):0.0} m, the seat at {Camera.main.WorldToViewportPoint(at + Vector3.up)} of the picture");
+                Debug.Log($"sitters|looked at from {Flat(h, at):0.0} m, the seat at {Camera.main.WorldToViewportPoint(at + Vector3.up)} of the picture; {walk.People.StandingPeople.Count(p => p.GetComponentsInChildren<Renderer>().Any(r => r.isVisible))} people seen");
             }
             clock.SetHour(hour + 0.2);
             yield return By(seat0);

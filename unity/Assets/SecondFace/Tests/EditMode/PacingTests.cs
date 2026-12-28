@@ -79,7 +79,8 @@ namespace SecondFace.Tests
             Assert.That(w.G.Flags.ContainsKey("a3_climax_done"), Is.True);
         }
 
-        [Test]
+        // (the simulator runs three to four times slower inside the editor, whose own limit is three minutes)
+        [Test, Timeout(3600000)]
         public void TheStoryPlaysToItsEnd()
         {
             ContentFixture.Db();

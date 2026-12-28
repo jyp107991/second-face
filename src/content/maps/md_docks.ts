@@ -962,6 +962,102 @@ export const md_docks: MapDef = {
           }
         ]
       }
+    },
+    {
+      id: "dk_car_down",
+      x: 67.1,
+      y: 6.5,
+      rot: 0,
+      if: {
+        all: [
+          {
+            all: [
+              {
+                all: [
+                  {
+                    flag: "a3_c9",
+                    eq: "relocated"
+                  },
+                  {
+                    any: [
+                      {
+                        flag: "a3_c9_how",
+                        eq: "order"
+                      },
+                      {
+                        flag: "a3_c9_how",
+                        eq: "forced"
+                      },
+                      {
+                        flag: "a3_c9_how",
+                        eq: "consent"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                not: {
+                  flag: "a3_c9_after"
+                }
+              }
+            ]
+          },
+          {
+            flag: "a3_c9_how",
+            eq: "consent"
+          }
+        ]
+      }
+    },
+    {
+      id: "dk_car_up",
+      x: 67.1,
+      y: 6.5,
+      rot: 0,
+      if: {
+        all: [
+          {
+            all: [
+              {
+                all: [
+                  {
+                    flag: "a3_c9",
+                    eq: "relocated"
+                  },
+                  {
+                    any: [
+                      {
+                        flag: "a3_c9_how",
+                        eq: "order"
+                      },
+                      {
+                        flag: "a3_c9_how",
+                        eq: "forced"
+                      },
+                      {
+                        flag: "a3_c9_how",
+                        eq: "consent"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                not: {
+                  flag: "a3_c9_after"
+                }
+              }
+            ]
+          },
+          {
+            not: {
+              flag: "a3_c9_how",
+              eq: "consent"
+            }
+          }
+        ]
+      }
     }
   ],
   lights: [

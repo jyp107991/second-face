@@ -249,7 +249,8 @@ namespace SecondFace.Tests
             return text.ToString();
         }
 
-        [Test, Category("Heavy")]
+        // (the simulator runs three to four times slower inside the editor, whose own limit is three minutes)
+        [Test, Category("Heavy"), Timeout(3600000)]
         public void EveryStoryFightAtTheLevelItIsMet()
         {
             var seeds = int.TryParse(Environment.GetEnvironmentVariable("FIGHT_SEEDS"), out var n) ? n : 2;

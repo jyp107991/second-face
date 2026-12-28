@@ -384,7 +384,7 @@ namespace SecondFace.Tests
         {
             var not = new List<string>(); var sun = map.Find("sun"); var its = sun != null ? sun.GetComponentsInChildren<MeshRenderer>(true) : Array.Empty<MeshRenderer>();
             if (its.Any(r => r.shadowCastingMode != ShadowCastingMode.ShadowsOnly || !r.GetComponent<MeshFilter>().sharedMesh)) not.Add("a mesh of the sun's is drawn, or empty");
-            foreach (var g in map.GetComponentsInChildren<PlaceGate>(true)) foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true)) if (r.shadowCastingMode != ShadowCastingMode.On) not.Add($"the gate {g.Way} opens, and its shadow would stay");
+            foreach (var g in map.GetComponentsInChildren<PlaceGate>(true)) foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true)) if (r.shadowCastingMode != ShadowCastingMode.On && r.GetComponentInParent<PlaceMade>(true) == null) not.Add($"the gate {g.Way} opens, and its shadow would stay");
             var all = new Bounds(); for (var k = 0; k < its.Length; k++) if (k == 0) all = its[k].bounds; else all.Encapsulate(its[k].bounds);
             all.Expand(0.6f);
             // (a cell stands under its place's surface map and has a sun of its own: its rooms are asked about with it)

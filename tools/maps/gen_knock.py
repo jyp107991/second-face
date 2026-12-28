@@ -351,6 +351,11 @@ knock = {
         'F': {'wall': 'fence', 'floor': 'dirt', 'wallHeight': 1.2},
     },
     'props': props,
+    # what the column brings and takes away with it (V205): its tents and its table west of the road; the city's lorry backed up to the
+    # stand with its tailboard down, for whoever rode home in it
+    'stands': [{'id': 'c9_tent_a', 'x': 16.95, 'y': 3, 'rot': 0, 'if': COLUMN_HERE}, {'id': 'c9_tent_b', 'x': 17.95, 'y': 6, 'rot': 0, 'if': COLUMN_HERE},
+               {'id': 'c9_tent_c', 'x': 15.95, 'y': 9, 'rot': 0, 'if': COLUMN_HERE}, {'id': 'c9_camp_fly', 'x': 21.9, 'y': 3.3, 'rot': 0, 'if': COLUMN_HERE},
+               {'id': 'c9_car', 'x': 28.9, 'y': 8.6, 'rot': 3, 'if': {'all': [COLUMN_HERE, {'flag': 'a3_route_home', 'eq': 'column'}]}}],
     'lights': [
         {'x': 28, 'y': 39, 'height': 2.4, 'color': 'hex:0xffc890', 'intensity': 2.2, 'range': 8, 'flicker': 0.2},
         {'x': 13, 'y': 25, 'height': 0.8, 'color': 'hex:0xffb070', 'intensity': 2.5, 'range': 7, 'flicker': 0.35},

@@ -1202,6 +1202,98 @@ export const openfield: MapDef = {
       id: "jobs_board"
     }
   ],
+  stands: [
+    {
+      id: "of_wagon_a",
+      x: 49.6,
+      y: 30.3,
+      rot: 0,
+      if: {
+        any: [
+          {
+            all: [
+              {
+                flag: "ln_called"
+              },
+              {
+                not: {
+                  flag: "ln_done"
+                }
+              }
+            ]
+          },
+          {
+            any: [
+              {
+                flag: "ln_openfield",
+                eq: "guild"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: "of_wagon_b",
+      x: 53.2,
+      y: 30.3,
+      rot: 0,
+      if: {
+        any: [
+          {
+            all: [
+              {
+                flag: "ln_called"
+              },
+              {
+                not: {
+                  flag: "ln_done"
+                }
+              }
+            ]
+          },
+          {
+            any: [
+              {
+                flag: "ln_openfield",
+                eq: "guild"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      id: "of_wagon_c",
+      x: 56.8,
+      y: 30.3,
+      rot: 0,
+      if: {
+        any: [
+          {
+            all: [
+              {
+                flag: "ln_called"
+              },
+              {
+                not: {
+                  flag: "ln_done"
+                }
+              }
+            ]
+          },
+          {
+            any: [
+              {
+                flag: "ln_openfield",
+                eq: "guild"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
   lights: [
     {
       x: 30,

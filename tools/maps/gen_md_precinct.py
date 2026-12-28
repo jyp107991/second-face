@@ -143,6 +143,8 @@ md_precinct = {
         'F': {'wall': 'fence', 'floor': 'tile', 'wallHeight': 2.2},
     },
     'props': props,
+    # the city's lorry in the gate road, until the player has gone home one way or another (V205; a3_conds.ts HOME_OPEN)
+    'stands': [{'id': 'md_gate_car', 'x': 4.4, 'y': 32.3, 'rot': 2, 'if': {'all': [{'flag': 'a3_order_read'}, {'not': {'flag': 'a3_route_home'}}, {'not': {'flag': 'a3_at_knock'}}]}}],
     'lights': [
         {'x': 12, 'y': 26, 'height': 3.4, 'color': 'hex:0xe8f0ff', 'intensity': 3, 'range': 10}, {'x': 12, 'y': 33, 'height': 3.4, 'color': 'hex:0xe8f0ff', 'intensity': 3, 'range': 10},
         {'x': 24, 'y': 26, 'height': 3.4, 'color': 'hex:0xe8f0ff', 'intensity': 2.4, 'range': 10}, {'x': 36, 'y': 33, 'height': 3.4, 'color': 'hex:0xe8f0ff', 'intensity': 2.4, 'range': 10},
