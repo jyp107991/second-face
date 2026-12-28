@@ -348,6 +348,7 @@ namespace SecondFace.Game.People
                 {
                     // at rest the hand is placed where a relaxed hand hangs and the arm reaches it (blended in and out)
                     _restW = Mathf.MoveTowards(_restW, resting ? 1f : 0f, Ease(dt / (resting ? RestIn : RestOut2)));
+                    _skin.Rim = PickRim ? _restW : 0f;
                     _skin.Pose();
                     Mark(1);
                     RestArm(_lu, _ll, _lh, -1, BodySkin.Part.UpperArmL, _restW);
@@ -403,6 +404,7 @@ namespace SecondFace.Game.People
                 if (ElbowFirst && _restW < 0.99f) { MoveElbowClear(_ll, BodySkin.Part.UpperArmL); MoveElbowClear(_rl, BodySkin.Part.UpperArmR); }
                 Mark(6);
                 LateTrace();
+                _skin.Rim = 0f;
                 if (!RestReach) { Diag[4] = _restL; Diag[5] = _fwdL; Diag[10] = _restR; Diag[11] = _fwdR; }
                 Diag[6] = _carryL; Diag[7] = _angleL; Diag[8] = _carryR; Diag[9] = _angleR;
                 if (!RestReach) { Diag[12] = _twistL; Diag[13] = _twistR; }
@@ -957,6 +959,8 @@ namespace SecondFace.Game.People
             // (189 everyday cells of 30 people, 2026-12-27). Loose cloth gives as it did (docs/qa/picks/cloth6.txt).
             return _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? g : Mathf.Min(g, 0f);
         }
+        /// <summary>TEMP rim pick 1 (docs/qa/picks/rim1.txt; the switch never to land): a worn thing's edge read at its full thickness by an arm at rest.</summary>
+        public static bool PickRim;
         /// <summary>At rest, how far the upper arm above its third by the elbow may press into the chest's side before it is turned out (m).</summary>
         public float UpperGive = 0.025f;
         private int _needFirst = -1;

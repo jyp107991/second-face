@@ -119,7 +119,7 @@ namespace SecondFace.Game.People
             if (k.Drawn)
             {
                 if (!_dPos.IsCreated) { var was = _drawnAt; EnsureDrawnArrays(); _drawnAt = was; }
-                if (_dOffDirty) { if (_dOffM != null && _dOffM.Length == _set.DN) _dOff.CopyFrom(_dOffM); else for (var i = 0; i < _set.DN; i++) _dOff[i] = 0f; _dOffDirty = false; }
+                if (_dOffDirty) { if (_dOffM != null && _dOffM.Length == 2 * _set.DN) _dOff.CopyFrom(_dOffM); else for (var i = 0; i < 2 * _set.DN; i++) _dOff[i] = 0f; _dOffDirty = false; }
                 DrawnQueries(k.N);
             }
         }
@@ -167,7 +167,7 @@ namespace SecondFace.Game.People
             _dFl = new NativeArray<byte>(s.DFlank, Allocator.Persistent); _dFlip = new NativeArray<byte>(s.DFlip, Allocator.Persistent);
             _dTri = new NativeArray<int3>(s.DTri, Allocator.Persistent);
             _dM = new NativeArray<float4x4>(s.DBind.Length, Allocator.Persistent);
-            _dOff = new NativeArray<float>(s.DN, Allocator.Persistent);
+            _dOff = new NativeArray<float>(2 * s.DN, Allocator.Persistent);
             _dOffDirty = true;
         }
 
@@ -217,7 +217,7 @@ namespace SecondFace.Game.People
         internal struct SkinK
         {
             public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax;
-            public float FlankL, FlankR, Carrying;
+            public float FlankL, FlankR, Carrying, Rim;
             public float3 Hips, Right3;
             public NativeArray<float3> P0, P1, N0, N1, XP, XNo, XD, D0, D1, P, Nn, Q, QNoj, QN, AskedAt;
             public NativeArray<float> W, W1, XW, Off, Spacing, QDj, QD;
@@ -404,7 +404,7 @@ namespace SecondFace.Game.People
                 {
                     V = dV, Lo = hLo, Hi = hHi, Q = dq, Tri = dTri, Flip = dFlip, Left = hLeft, Right = hRight, Start = hStart, Cnt = hCount,
                     Order = hOrder, Weld = dWeld, FanStart = dFanStart, Fan = dFan, Off = dOff, VoteIn = dqV, Layered = dqL, Bare = dqB, Normal = dqN, Found = dqF,
-                    Hips = Hips, Right3 = Right3, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0,
+                    Hips = Hips, Right3 = Right3, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim,
                 }.Execute();
             }
 

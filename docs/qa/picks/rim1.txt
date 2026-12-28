@@ -1,0 +1,20 @@
+RIM PICK 1: AN ARM AT REST READS A WORN THING'S EDGE AT ITS FULL THICKNESS. Written 07:38Z 2026-12-28, before any run of it.
+
+What it is for: Male_Adult_03 at ease (idle1, C1): his left forearm 0.56 cm in his belt where 0.5 may be. One of the three everyday cells that fail on batch 7.
+The record (docs/qa/picks/ease_record.txt on wip/ease-record, run 52245169334, 360 frames of idle1): in the 354 frames with a contact the point lies 0.37 to 0.57 cm in the drawn belt; the arms' clearance reads the same point 0.04 to 0.20 cm deep, and leaves it, since a resting forearm may press in by 0.25. The elbow's step has the forearm 0.5 to 0.8 cm clear; the step after it, which sets the hand down by the thigh, brings it back so far as its own reading allows.
+The cause: the clearance has a garment's thickness at the body's own corners and lets it run down evenly to the corners that are outside. The drawn garment is cut across those triangles and ends there in a wall as thick as the rest of it. The belt is 5.6 cm high, and of this man's torso and thighs not one triangle lies whole under it: 25 have one corner in it, 16 two, none three. So the clearance never reads the belt's 1.1 cm anywhere on him.
+What it is not: a turn refused (none of that arm's was in those frames), nor the 0.25 cm alone (that margin stays as it is).
+
+A   today (batch 7, eaddbd19).
+R   in a triangle a garment's edge is cut across, the garment counts at its full thickness over the whole triangle. Loose cloth (the shoulder cape) is left as it is. It comes in with an arm's rest, evenly, and is none while a person walks, turns, gestures or fights: those states are the same to the last bit.
+    It can only make the clearance read more, never less: over the part of the triangle past the cut it reads up to the garment's thickness too much, and an arm there hangs that much further out than it must. Rules 2 to 4 are for that.
+Both in one launch, the everyday states alone, all 79 in the gate's own places (RimEase1, RimEase2); pictures of twelve or fewer of the 52 who wear a belt (this man, and every fifth by name), four sides, both ways (RimSeen).
+
+RULES (R against A):
+ 1. Male_Adult_03's idle1 C1 closes.
+ 2. No everyday cell opens, of any measure, on anybody.
+ 3. Nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle, in either idle).
+ 4. The pictures, judged before any count: the arms hang as they did, no hand stands off the thigh, nothing jumps between the sides.
+All four: R goes into batch 7, whose tree is then measured whole again as a tree of its own. One fails: it is out in this form. Read once.
+Reader: docs/qa/picks/read_rim1.py <folder with the two parts>.
+What it does not touch: the two contacts in capes (Construction_Male_05, Female_Adult_02). They lie in what loose cloth gives to a resting arm (9.5 mm of 19).

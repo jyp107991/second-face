@@ -29,7 +29,7 @@ namespace SecondFace.Game.People
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
-            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldKeep;
+            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldKeep, RimRest;
         }
 
         internal struct State
@@ -201,6 +201,7 @@ namespace SecondFace.Game.People
                 Diag(16, 0f); Diag(17, 0f); Diag(18, 0f); Diag(19, 0f);
                 // (Near: within SkinRange of the camera; the system takes only people with the skin and near)
                 St.RestW = CM.MoveTowards(St.RestW, resting ? 1f : 0f, Ease(dt / (resting ? S.RestIn : S.RestOut2)));
+                Sk.Rim = S.RimRest != 0 ? St.RestW : 0f;
                 Sk.Pose();
                 RestArm(-1, BodySkin.Part.UpperArmL, St.RestW);
                 RestArm(1, BodySkin.Part.UpperArmR, St.RestW);
