@@ -835,6 +835,7 @@ namespace SecondFace.Tests
             var read = new List<string> { "person,state,frame,side,heel_m,heel_cms,ball_m,ball_cms,low_m,ankle_x,ankle_z,counted" };
             var body = new List<string> { "person,frame,state,order,now,now_at,next,next_at,side,pinned,stepping,t,tu,w,carry,leave,have_to,keep,hurry,pin_x,pin_z,from_x,from_z,to_x,to_z,foot_x,foot_y,foot_z" };
             var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var feet = new[] { typeof(Fighter).GetField("_fl", flags), typeof(Fighter).GetField("_fr", flags) }; var full = typeof(Fighter).GetField("_full", flags);
+            var names = new Dictionary<int, string>(); foreach (var s in CombatMotion.States) foreach (var female in new[] { false, true }) names[Animator.StringToHash(s.AnimName(female))] = s.AnimName(female);
             void Take()
             {
                 if (_throwViews == null) return;
@@ -842,7 +843,7 @@ namespace SecondFace.Tests
                 {
                     if (v == null || v.Body == null || v.Fighter == null) continue; var p = v.Body.GetComponentInChildren<MotionProbe>(); if (p == null || p.State == null || !p.State.StartsWith("combat:") || !p.State.EndsWith(":unarmed")) continue;
                     var a = v.Fighter.GetComponentInChildren<Animator>(); var l = (int)full.GetValue(v.Fighter); var c = a.GetCurrentAnimatorStateInfo(l); var going = a.IsInTransition(l); var x = a.GetNextAnimatorStateInfo(l);
-                    string Of(AnimatorStateInfo i) => CombatMotion.States.SelectMany(s => new[] { s.AnimName(false), s.AnimName(true) }).FirstOrDefault(n => Animator.StringToHash(n) == i.shortNameHash) ?? "none";
+                    string Of(AnimatorStateInfo i) => names.TryGetValue(i.shortNameHash, out var n) ? n : "none";
                     for (var side = 0; side < 2; side++)
                     {
                         object f = feet[side].GetValue(v.Fighter); T Get<T>(string n) => (T)f.GetType().GetField(n).GetValue(f); int B(string n) => Get<bool>(n) ? 1 : 0;
