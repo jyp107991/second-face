@@ -25,7 +25,7 @@ RULES, for each form against A, read once when all eight parts have ended:
 All five: the form goes into the batch after batch 9 (L if it holds, whatever LX does; LX if L does not). One fails: it is out in this form. If edge pick 1's E goes into batch 9 meanwhile, that is a forearm's matter and an upper arm's is not touched by it; the batch's own verdict reads the two together.
 Reader: docs/qa/picks/read_cape10.py <folder with the eight parts>.
 
-THE PICTURES (rule 5), judged 2026-12-28 18:45Z, before any part's count was opened (run 52357625700, 144 pictures: twelve people, four sides, A, L, LX).
+THE PICTURES (rule 5), judged 2026-12-28 18:40Z, before any part's count was opened (run 52357625700, 144 pictures: twelve people, four sides, A, L, LX).
 Looked at: all 144 side by side, small (170 by 300 points each); and shoulders and hem close up from two of the four sides for eight of the twelve (Construction_Male_02 and _05, Female_Adult_01, 02, 05, 07 and 14, Male_Adult_07), 48 pictures.
 The arms hang in all three ways, no cape stands off a shoulder, nothing tears; to the eye L and LX are A. Rule 5 holds for both.
 Seen in all three ways alike, so no matter of the form: on Construction_Male_02's back a sliver of the sleeve shows through the cape at the armpit; on Male_Adult_07 and Construction_Male_05 a small notch at the front of the same place.
