@@ -161,6 +161,7 @@ export const SHALE = place('shale', {
       asks: [
         [`Where were you going?`, `"Meridian. They say that there's a line you stand in, and at the end of it something looks at your face. I got as far as here, and I thought, what if it looks, and it says no? So I'm having a rest."`],
         [`Where do you sleep?`, `"In among the wagons, when Ruth's not looking. She's very good at not looking. If it's cold there's the Choir, but you've to be ill for the Choir." She gives you a cough. It's a good one.`],
+        [`What do they call you?`, `"Danso. It was on the door of the house that my gran was found in, and she was two, and there was nobody else in it to ask. You'll find that it's like that all over. You go by whoever fed you, love. It's got nothing to do with your face."`],
         [`What's out to the east?`, `"Dry Wells. That's a fence, and a door in the ground. Then a lot of windpumps that don't, and then glass, they say, for days, and you go blind if you look at it. You can see why a person might stop here."`],
       ],
       bye: [`Safe journey.`, `In the morning, then. When it's light.`],

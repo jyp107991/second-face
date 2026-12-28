@@ -12,11 +12,11 @@ Two bodies can be one man in other clothes: the 79 have 53 faces (ONE; the playe
 bodies with one head). Read from the bodies as in the game (the heads' surfaces laid on one another: 17 groups of theirs lie 0-0.6 mm apart, all
 others 0.9 and more) and from the face in their photographs (alike by 0.95 and more on heads up to 3 mm apart), then looked at one by one.
 
-    python3 -I tools/unity/people/cast_faces.py [--again | --check]
+    python3 -I tools/unity/people/cast_faces.py [--again | --few | --check]
 
 Writes unity/Assets/SecondFace/Core/Npc/RbCastData.cs. Whoever has a face keeps it: a run gives one to those who are new, and another to those
 who stand in one map with their double. --again weighs everybody anew (a face held is worth KEEP); --check writes nothing and fails when
-somebody has none. Prints counts only (names and places are the story's)."""
+somebody has none. --few gives the faces of a people the library has few of to more of that people (FEW). Prints counts only (names and places are the story's)."""
 import collections, json, os, random, re, sys
 import numpy as np
 
@@ -30,6 +30,12 @@ WITH, BOTH_WITH = 3.0, 40.0                      # one of them a companion, who 
 OPENING, EARLY = 6, 3.0                          # and both met by this level: every player meets them, in the first hours
 ROAD = 0.5                                       # and one of them met on the road alone, once and in passing
 KEEP = 0.7
+# A people the library has a face or two of (one Black woman, two Black men). On 2026-12-28 most who carry a West or East African name stood in northern
+# European bodies: her one face was kept for her suit's trade. Her suit is a jacket and trousers, and what is worn over it is of the trade and in its colours:
+# so it is lent to women of her people of any trade (LENT). --few goes through them, who says most first, and gives such a face to each with a name of theirs
+# who has nobody of the same face in their own places or, where one of the two is among those who say most, met within a level of
+# them; a guard called by their post gives such a face up; nor one more than twelve years older than they are; nobody changes for a face that is not of their people either, and the companions keep theirs.
+FEW, THEIRS, LENT = {'africa'}, 14.0, {'Business_Female_01'}
 OLDER, WAY_OLD = 20.0, 150.0                      # and a face this many years older than its person: sooner a rich person in plain clothes (a girl of 19 wore a face of 55)
 BARE = 120.0                                     # one of the rich in clothes that are not a rich person's (nothing is worn over theirs, RbLayers.For): only sooner than a double beside them
 ONE = ['Business_Female_04 Medical_Female_02 rel_FA06k rel_FA10k', 'Construction_Female_01 Female_Adult_13', 'Female_Adult_09 Medical_Female_03',
@@ -52,10 +58,11 @@ BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = 'Busines
 LOOKS = {'beard': (FULL, CHIN), 'moustache': (CHIN + ' Medical_Male_03', FULL), 'shaved': (BALD, ''), 'red': ('Male_Adult_11 Female_Adult_15', 'Female_Adult_12'), 'dark': ('!' + FAIR, ''),
          # how the women wear it (drawn from their own meshes, from the side and from behind, 2026-12-27: five spoken of with their hair cut short had a tail, a mane or a bob, four with a braid wore it loose or short)
          'cropped': ('Construction_Female_01 Female_Adult_13', 'Business_Female_03'), 'braid': ('!Business_Female_02 Business_Female_03 Construction_Female_01 Female_Adult_03 Female_Adult_05 Female_Adult_08 Female_Adult_13 Female_Adult_14 Female_Adult_15', ''),
+         'silver': ('Business_Female_02', ''),
          'fair braid': ('Female_Adult_01', 'Female_Adult_04 Female_Adult_17')}
 SAID = dict(npc_ar_06='beard', npc_dk_10='beard', npc_ds_05='beard', npc_ds_09='beard', npc_hc_07='beard', npc_hs_08='beard', npc_lr_04='beard', npc_nb_11='beard', npc_nw_06='beard',
             npc_rc_14='beard', npc_sk_08='beard', npc_tm_w1='beard', npc_dk_13='moustache', npc_mk_04='moustache', npc_nw_14='moustache', npc_rc_07='moustache', npc_hc_13='shaved', npc_hs_13='shaved',
-            npc_nw_02='red', npc_hc_02='dark', npc_nw_11='dark', npc_rc_16='cropped', npc_hs_15='braid',
+            npc_nw_02='red', npc_hc_02='dark', npc_nw_11='dark', npc_rc_16='cropped', npc_nb_01='silver', npc_hs_15='braid',
             npc_nw_05='braid', npc_or_02='braid', npc_rc_02='braid', npc_rc_g4='braid', npc_tm_01='braid', npc_nw_07='fair braid',
             npc_c9_02='beard', npc_c9_r3='beard', npc_md_01='beard', npc_of_01='beard')   # (these are spoken of in others' talks)
 UNSAID = 15.0                                     # a face that is not as the words beside it say (half of it for one that nearly is)
@@ -94,6 +101,11 @@ def kin(a, b):   # RbPeople.Kin
 def male(n):     # Routine.Male
     l = n.get('look') or {}; beard = (l.get('over') or {}).get('facialHair')
     return True if beard and beard != 'none' else l.get('frame') == 'broad'
+
+NAMES = set("""Achebe Adebayo Adeyemi Adjei Ajayi Asamoah Asante Asiedu Bankole Bello Boateng Brill Chidi Coker Danso Deel Diallo Diop Dube Fenner Frimpong Girma Kamara Kariuki Kibet
+Kwarteng Lawal Lowe Mekonnen Mutasa Mwangi Nkemelu Nnadi Nwosu Oduya Ofori Okafor Okeke Okello Okonjo Okoro Okoye Olatunji Osei Owusu Oyelaran Oyo Sarr Tadesse Uzor Wekesa Wolde""".split())
+def called(n):   # by a name of a people of FEW, first or last (Adaeze Brill, Oyin Fenner, Mama Deel, Idris Lowe)
+    return not NAMES.isdisjoint(n['name'].split())
 
 def words(o):
     if isinstance(o, dict): return sum(words(v) for k, v in o.items() if k != 'id')
@@ -134,9 +146,10 @@ def main():
         for p in lib:
             if p['male'] != m: continue
             fits = role is None or role in p['roles']
-            if not fits and p['style'] in ('formal', 'medic'): continue          # never office or hospital wear out of its trade
+            own = GROUP.get(p['people']) in FEW and GROUP.get(ppl) in FEW and called(n)
+            if not fits and p['style'] in ('formal', 'medic') and not (own and p['id'] in LENT): continue   # never office or hospital wear out of its trade
             old = p['age'] - age - 8
-            o[p['id']] = (0 if fits else BARE if role in ('gilded', 'corp') else 5) - 4 * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 + (WAY_OLD if p['age'] - age > OLDER else 0) + unsaid(i, p['id']) - (KEEP if held.get(i) == p['id'] else 0)
+            o[p['id']] = (0 if fits else BARE if role in ('gilded', 'corp') else 5) - (THEIRS if own else 4) * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 + (WAY_OLD if p['age'] - age > OLDER else 0) + unsaid(i, p['id']) - (KEEP if held.get(i) == p['id'] else 0)
         b = min(o.values()); return {k: v - b for k, v in o.items()}
     base = {i: loss(i) for i in who}; bodies = sorted(p['id'] for p in lib)
     def pair(a, b):
@@ -175,6 +188,15 @@ def main():
     for i in order:
         r = npcs[i].get('role'); near = [best[o] for o, w in P[i].items() if w >= SAME and o in best]
         if i in best and r in ('gilded', 'corp') and r not in trade[best[i]] and any(r in trade[b] and years[b] - float((npcs[i].get('look') or {}).get('age') or 35) <= OLDER and all(alike(b, x) < .9 for x in near) for b in base[i]): del best[i]
+    if '--few' in sys.argv:
+        of = {p['id']: p['people'] for p in lib}; aged = {p['id']: p['age'] for p in lib}
+        theirs = lambda i: GROUP.get(ALIAS.get(a := (npcs[i].get('look') or {}).get('ancestry'), a)) in FEW and called(npcs[i])
+        for i in order:                                                           # (a guard who is not of them)
+            if i in best and GROUP.get(of[best[i]]) in FEW and npcs[i]['name'].split()[-1].lower() in ('guard', 'warden') and kin((npcs[i].get('look') or {}).get('ancestry'), of[best[i]]) == 0: del best[i]
+        for i in order:
+            if i not in best or i in beside or not theirs(i) or GROUP.get(of[best[i]]) in FEW: continue
+            free = [b for b in base[i] if GROUP.get(of[b]) in FEW and aged[b] - float((npcs[i].get('look') or {}).get('age') or 35) <= 12 and unsaid(i, b) <= unsaid(i, best[i]) and not any(alike(b, best[o]) and (set(at[i]) & set(at[o]) or (i in first or o in first or o in beside) and min((abs(x - y) for x in lv[i] for y in lv[o]), default=99) <= 1) for o in P[i] if o in best)]
+            if free: best[i] = min(free, key=lambda b: (base[i][b], b))
     new = [i for i in order if i not in best]
     if '--check' in sys.argv:
         twice = len(beside) - len({one(best.get(i, i)) for i in beside})

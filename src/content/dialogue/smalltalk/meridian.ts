@@ -237,6 +237,7 @@ export const MARKET = place('md_market', {
         { if: DRY, q: `Is it really being shorted?`, a: `"It's point eight on the notice, and it's point six on the dial. The notice has got a seal on it. My bucket hasn't. Caddo Vell goes up and hits the pipe with his wrench, and it doesn't do any good. We all feel better, though."` },
         { if: FIXED, q: `Is it better now?`, a: `"It's what it says that it is! You don't know what to do with yourself. I went home after a quarter of an hour, and there was the whole rest of the day, sitting in my kitchen, looking at me."` },
         [`Who gets the rest of it?`, `"It goes up the avenue. They're not bad people. I had a cleaning job up there, and they'd leave the tap running while they thought about something. I used to have to go and stand in the hall."`],
+        [`Do you know everybody in it?`, `"Four of them are called Ofori, and no two of them related. There was a Mrs Ofori on our stair, the winter after the Burn, and she took in eleven. I'm an Ofori. You'd not think it to look at me. She'd have had you too, if you'd been there and you'd been cold."`],
         [`What did you do before this?`, `"This, love." She pats the bucket. "I've had three husbands and I met all of them in this queue. It's not what you'd choose. But you do get a good long look at them first."`],
       ],
       bye: [`I'm not stopping.`, `Keep an eye out for a fourth.`],
