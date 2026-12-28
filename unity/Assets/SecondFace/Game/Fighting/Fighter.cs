@@ -3259,11 +3259,11 @@ namespace SecondFace.Game.Fighting
         }
         public float StandOff => _standOff[Crouched ? 1 : 0];
 
-        /// <summary>How much further ahead the long gun goes on its way down from the aim, for the moment (m; docs/qa/picks/lower7.txt): the ready's own distance says nothing of the way
-        /// there, which passes nearer a thick vest or a cape than its end does. While the clearance finds no plane that stands clear for the elbow the gun goes out, as fast as the arm is
-        /// deep; once down it comes back.</summary>
+        /// <summary>How much further ahead the long gun goes on its way down from the aim, for the moment (m; docs/qa/picks/lower8.txt): the ready's own distance says nothing of the way
+        /// there, which passes nearer a thick vest or a cape than its end does, and nearest while the gun still lies at the shoulder and the body has begun to turn. While the clearance finds no
+        /// plane that stands clear for the elbow the gun goes out, as fast as the arm is deep; once down it comes back.</summary>
         private float _wayOut;
-        /// <summary>TEMP lower pick 7: whether it does.</summary>
+        /// <summary>TEMP lower pick 8: whether it does.</summary>
         public static bool PickOut;
         public float WayOut => _wayOut;
         public (float Clear, float Past) HeldSaid => _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1 ? (_clear.HeldOut[2], _clear.HeldOut[3]) : (-1f, 0f);
@@ -3271,8 +3271,8 @@ namespace SecondFace.Game.Fighting
         {
             if (!PickOut) { _wayOut = 0f; return; }
             var known = _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1;
-            var past = known && _lowering && _fall > 0f && _fall < 1f && _clear.HeldOut[2] < 0.5f ? _clear.HeldOut[3] : 0f;   // (cm)
-            if (past > 0f) _wayOut = Mathf.MoveTowards(_wayOut, StandOffMost, Mathf.Clamp(past * 0.1f, 0.02f, 0.2f) * Time.deltaTime);
+            var past = known && _lowering && _fall < 1f && _clear.HeldOut[2] < 0.5f ? _clear.HeldOut[3] : 0f;   // (cm)
+            if (past > 0f) _wayOut = Mathf.MoveTowards(_wayOut, StandOffMost, Mathf.Clamp(past * 0.3f, 0.05f, 0.3f) * Time.deltaTime);
             else if (!_lowering || _fall >= 1f) _wayOut = Mathf.MoveTowards(_wayOut, 0f, 0.1f * Time.deltaTime);
         }
 

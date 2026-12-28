@@ -687,12 +687,12 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(18000000)] public IEnumerator SitRecord5() => SitRecord(this, 0, 2);
         [UnityTest, Timeout(18000000)] public IEnumerator SitRecord6() => SitRecord(this, 1, 2);
 
-        // ---------------------------------------------------------------- TEMP lower pick 7 (docs/qa/picks/lower7.txt; never to land)
-        // the long gun's part of the fight alone, a ten a part in the verdict's own tens and order: A as it is, O with the gun gone out ahead on its way down; every frame of the raise, the aim and the lowering written down
+        // ---------------------------------------------------------------- TEMP lower pick 8 (docs/qa/picks/lower8.txt; never to land)
+        // the long gun's part of the fight alone, a ten a part in the verdict's own tens and order: A as it is, B with the gun gone out ahead on its way down; every frame of the raise, the aim and the lowering written down
         private static bool RifleAlone; private static List<AnimatedUnitView> _rifleViews;
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
         private sealed class ArmsNow { public Transform[] L, R; public Vector3 WasL, WasR; public int Frame = -9; public float Lowered = -9f; }
-        private static IEnumerator LowerSeven(HumanMotionGateTests on, int quarter)
+        private static IEnumerator LowerEight(HumanMotionGateTests on, int quarter)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
@@ -701,11 +701,11 @@ namespace SecondFace.Tests
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir); var all = 0;
             for (var k = quarter * 2; k < quarter * 2 + 2; k++)
-                foreach (var arm in new[] { "A", "O" })
+                foreach (var arm in new[] { "A", "B" })
                 {
                     var ids = everyone.Skip(k * 10).Take(10).ToArray(); if (ids.Length == 0) continue;
                     var lines = new List<string> { "arm,person,t,state,at,step_l,step_r,elbow_l,elbow_r,off_cm,gun_pitch,standoff_cm,wayout_cm,clear,past_cm" };
-                    var measured = new int[1]; var failed = new List<string>(); Fighter.PickOut = arm == "O"; RifleAlone = true;
+                    var measured = new int[1]; var failed = new List<string>(); Fighter.PickOut = arm == "B"; RifleAlone = true;
                     var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
                     var bones = new Dictionary<AnimatedUnitView, ArmsNow>();
                     every.Do = () =>
@@ -731,21 +731,21 @@ namespace SecondFace.Tests
                                 F(f.WayOut * 100f), F(o.Clear), F(o.Past)));
                         }
                     };
-                    var inner = Fixed(on.Gate(ids, $"motion_gate_lower7_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    var inner = Fixed(on.Gate(ids, $"motion_gate_lower8_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                     try { while (inner.MoveNext()) yield return inner.Current; }
                     finally { Fighter.PickOut = false; RifleAlone = false; _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
-                    all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"lower7_{k}_{arm}_frames.csv"), lines);
-                    Debug.Log($"TEMP lower pick 7: ten {k} {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                    all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"lower8_{k}_{arm}_frames.csv"), lines);
+                    Debug.Log($"TEMP lower pick 8: ten {k} {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
                 }
-            Assert.That(all, Is.GreaterThan(0), "TEMP lower pick 7: nothing was measured");
+            Assert.That(all, Is.GreaterThan(0), "TEMP lower pick 8: nothing was measured");
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator LowerSeven1() => LowerSeven(this, 0);
-        [UnityTest, Timeout(18000000)] public IEnumerator LowerSeven2() => LowerSeven(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator LowerSeven3() => LowerSeven(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator LowerSeven4() => LowerSeven(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator LowerEight1() => LowerEight(this, 0);
+        [UnityTest, Timeout(18000000)] public IEnumerator LowerEight2() => LowerEight(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator LowerEight3() => LowerEight(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator LowerEight4() => LowerEight(this, 3);
 
         private static IEnumerator Fixed(IEnumerator inner)
         {
