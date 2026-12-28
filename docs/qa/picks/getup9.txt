@@ -26,3 +26,11 @@ THE RULES, read once when all four parts have ended, each form against A. What i
  9. in the gathering an arm goes no deeper into the body than it lay: C1's 98th over the gathering at most 0.5 cm over that of the lying, in all but 1 fall in 20.
 All nine: into batch 10, the first of P, PG that holds. A form that betters A without meeting the lines is not taken. The second it takes longer is part of the form, and is
 judged with the pictures (rule 5).
+
+RULE 5, judged 2026-12-28 on run 52388540110's pictures (six falls, three arms; P and PG at ten moments from 2.3 to 4.8 s after the push on sheets, A on two of the six), before any
+count: BOTH FORMS FAIL. For the whole second the body hardly stirs: of the twelve falls in P and PG only two show a limb moving (a leg swung free, both in PG), and no arm. Then all of the
+way is made at once, in about a third of a second, a leg thrown up into the air on one man in both forms. That is the jump of before with a second's wait in front of it.
+GET-UP PICK 9 IS OUT, P AND PG; its four parts are not sent.
+Why the body does not stir, found offline and not shown in the game itself (sixteen parts of the same weights in MuJoCo, twelve falls on the back): each part was turned by a push that fits its own
+weight alone, but an upper arm has the forearm and the hand to take along, over the ground. The furthest part stood 129 degrees off its pose at the start and 132 after the second (medians). With the
+joints as springs of a person's strength whose rest goes from the lying pose to the wanted one it stands at 10 (12 at the worst), and no joint goes faster than 2.0 m/s. That is get-up pick 10.
