@@ -3156,8 +3156,9 @@ namespace SecondFace.Game.Fighting
             // goes out ahead of the shoulders until one does. The hold knew the arm's length and not the body it stands before: the gun arm's
             // forearm lay 0.5-3.1 cm in the front of the clothes of 13 of the 79 in every ready. Kept: a body is no thinner the next time)
             var low = crouched || Crouched ? 1 : 0;
-            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && !_takes) LearnTheReady();
-            if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
+            if (Held.Arms == Arms.Rifle && low == 0) KeepTheWayDown();
+            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && !_takes && _wayOut <= 0f) LearnTheReady();
+            if (low == 0 && _standOff[low] + _wayOut > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + (_standOff[low] + _wayOut) / _right.Reach));
             // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
             // seen to below)
             if (low == 0 && _takeStay > 0f && TakenUp) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
@@ -3200,7 +3201,7 @@ namespace SecondFace.Game.Fighting
             {
                 // (on its way down: from the aim's hold, the butt in the shoulder and the muzzle on the target and round with the shoulders, to this one, by as much as the actor has let it
                 // fall; never further from the off shoulder than the ready keeps it, the more so the nearer it is)
-                var line0 = Quaternion.AngleAxis(_ride, Vector3.up) * OnTheTarget().Turn; var aimed = Pocket() - line0 * _w.Butt;
+                var line0 = Quaternion.AngleAxis(_ride, Vector3.up) * OnTheTarget().Turn; var aimed = Pocket() - line0 * _w.Butt + fwd * _wayOut;
                 grip = Vector3.Lerp(aimed, grip, _fall); weapon = Quaternion.Slerp(line0, weapon, _fall);
                 // (the elbow goes with the gun: held where the aim had it, round with the shoulders, until the gun comes down. The recording's drops from the first tenths of a second on;
                 // our gun stays in the shoulder until 0.7 s, and the elbow gone before it folded the arm into the chest of 47 of the 79: docs/qa/picks/lowrec1.txt)
@@ -3257,6 +3258,18 @@ namespace SecondFace.Game.Fighting
             else if (_readyFor >= StandSettles) _standKnown = true;
         }
         public float StandOff => _standOff[Crouched ? 1 : 0];
+
+        /// <summary>How much further ahead the long gun goes on its way down from the aim, for the moment (m; docs/qa/picks/lower8.txt): the ready's own distance says nothing of the way
+        /// there, which passes nearer a thick vest or a cape than its end does, and nearest while the gun still lies at the shoulder and the body has begun to turn. While the clearance finds no
+        /// plane that stands clear for the elbow the gun goes out, as fast as the arm is deep; once down it comes back.</summary>
+        private float _wayOut;
+        private void KeepTheWayDown()
+        {
+            var known = _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1;
+            var past = known && _lowering && _fall < 1f && _clear.HeldOut[2] < 0.5f ? _clear.HeldOut[3] : 0f;   // (cm)
+            if (past > 0f) _wayOut = Mathf.MoveTowards(_wayOut, StandOffMost, Mathf.Clamp(past * 0.3f, 0.05f, 0.3f) * Time.deltaTime);
+            else if (!_lowering || _fall >= 1f) _wayOut = Mathf.MoveTowards(_wayOut, 0f, 0.1f * Time.deltaTime);
+        }
 
         // (the hold laid last frame, whose weapon it was: CombatMotion.HoldTowards goes on from it)
         private CombatMotion.ReadyHold? _laid; private int _laidFrame = -9; private string _laidOf;
