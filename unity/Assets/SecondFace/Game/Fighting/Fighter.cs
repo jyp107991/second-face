@@ -40,8 +40,12 @@ namespace SecondFace.Game.Fighting
         public void OnRebase(Vector3 d)
         {
             _aimAt += d;   // (cleared or not: a gun on its way down still comes from where it aimed)
-            _fl.Pin += d; _fl.From += d; _fl.Was += d; _fr.Pin += d; _fr.From += d; _fr.Was += d;
+            Moved(ref _fl, d); Moved(ref _fr, d);
+            _drawnAnkL += d; _drawnAnkR += d; _drawnBallL += Flat(d); _drawnBallR += Flat(d);
         }
+
+        // (every place of a foot in the world: where it steps to and where its ball and its sole stood were missed until 2026-12-28)
+        private static void Moved(ref Foot f, Vector3 d) { f.Pin += d; f.From += d; f.Was += d; f.To += d; f.CarryTo += d; f.BallAt += d; f.SoleAnk += d; }
 
         public CombatSet Set;
         public bool Female;
@@ -223,6 +227,7 @@ namespace SecondFace.Game.Fighting
         private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay, Pitch; public Vector3 Was; public bool HaveWas;
             public bool Hurry, Carry, HaveBall, HeelFirst, Leave, HaveTo; public Vector3 CarryTo, BallOff, To; public float CarryT0, CarryT1;
             public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear;
+            public Vector3 SoleAnk; public Quaternion SoleRot, SoleToe; public bool HaveSole;   // (feet pick 27: how it stood the frame before, Hold)
             public float Head, Head0, HeadClip, HeadDrawn, HeadRoot; public bool HaveHead, HeadPinned, HeadStepped, Keep; public float Stood; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
         /// <summary>(W, 2026-12-26) The full layer is on its way back to a stance the body will not come to: a play has been let go this frame that the Animator takes
@@ -246,7 +251,7 @@ namespace SecondFace.Game.Fighting
         private Vector3 _tipL, _tipR; private bool _haveTipL, _haveTipR;
         // (T3, ruled 2026-12-20) each foot's lowest point of its own skin (SoleSkin), which the feet ground by where the body has it
         private SoleSkin _soles;
-        private float _sink;
+        private float _sink, _give;
         /// <summary>(K3, ruled 2026-12-04) Set on a frame the Animator wrote no bones (<see cref="BonesWritten"/>), cleared after the next
         /// frame's passes: on the first frame drawn again every eased state of the fighter's passes starts at its target, never easing from
         /// a value held through the cull (nothing was seen in between): the layers' weights (in Update, before the Animator writes), the
@@ -383,7 +388,7 @@ namespace SecondFace.Game.Fighting
                     if (Debug.isDebugBuild) Debug.LogError(say); else Debug.LogWarning(say);
                 }
             }
-            _fl = default; _fr = default; _sink = _fold = 0f; _leaveSince = -1f; _leaveDone = false;
+            _fl = default; _fr = default; _sink = _fold = _give = 0f; _leaveSince = -1f; _leaveDone = false;
             _holsters.Clear();
             foreach (var arms in new[] { Arms.Pistol, Arms.Rifle, Arms.Melee, Arms.Club2 })
                 HolsterPlace(arms);
@@ -1342,10 +1347,10 @@ namespace SecondFace.Game.Fighting
             // (H5, ruled 2026-12-04) the passes below correct the pose the Animator wrote this frame; on a frame it wrote none (its body out
             // of sight, its transforms' update culled) they are skipped and the feet's pins let go, so the first frame drawn again starts
             // from the Animator's own pose
-            if (!BonesWritten) { CulledSkips++; _fl = default; _fr = default; _sink = _fold = 0f; _drawnAgain = true; return; }
+            if (!BonesWritten) { CulledSkips++; _fl = default; _fr = default; _sink = _fold = _give = 0f; _drawnAgain = true; return; }
             if (Drawn.Again(_a)) _drawnAgain = true;   // (L4) the first frame drawn again by the body's one signal (a frame unread counts as unseen)
             if (_pausedPlant && _fullW > 0.01f) Feet(Smooth(_fullW), dt, Pins(CombatMotion.State(Current)?.Gate));
-            else { _fl = default; _fr = default; _sink = _fold = 0f; }
+            else { _fl = default; _fr = default; _sink = _fold = _give = 0f; }
             _handsDue = true;
             // (item 3a, ruled 2026-12-19) the trunk's hit and recoil turns, then the holds' targets, before the clearance's batch (9):
             // it clears the clip's arms and solves the held ones against the trunk and legs this frame draws
@@ -1884,13 +1889,17 @@ namespace SecondFace.Game.Fighting
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
             Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL, _soles?.FootL, _soles?.ToesL);
             Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR, _soles?.FootR, _soles?.ToesR);
-            Hold(ref _fl, _footL, _ballL, drawn, _drawnBallL, ref wantL, rotL); Hold(ref _fr, _footR, _ballR, drawn, _drawnBallR, ref wantR, rotR);
+            Hold(ref _fl, _footL, _ballL, drawn, _drawnBallL, ref wantL, rotL, _toeL, toeL, _soles?.ToesL); Hold(ref _fr, _footR, _ballR, drawn, _drawnBallR, ref wantR, rotR, _toeR, toeR, _soles?.ToesR);
             Shape(_fl, _footL, _heelL, _ballL, ref wantL, ref rotL); Shape(_fr, _footR, _heelR, _ballR, ref wantR, ref rotR);
             // (D) the hips give where a leg on its foot's place would fold deeper than the take folds it
             var fold = Female && Current is ("cover_down" or "cover_hold" or "cover_hold_long")
                 ? Mathf.Max(Fold(_fl, _clipKnees.x, _upL, _loL, _footL, wantL), Fold(_fr, _clipKnees.y, _upR, _loR, _footR, wantR)) : 0f;
             _fold = (_fl.HaveWas || _fr.HaveWas) && !_drawnAgain ? Mathf.Lerp(_fold, fold, 1f - Mathf.Exp(-25f * dt)) : fold;   // (eased as the sink)
             if (_fold > 1e-5f) _hips.position += Vector3.up * (_fold * w);
+            // (H, docs/qa/picks/feet27.txt) the hips give the other way where a standing foot's leg is at its whole length and its heel can come up no further
+            var lack = Mathf.Max(Lack(_fl, _upL, _loL, _footL, _heelL, _ballL, wantL, rotL), Lack(_fr, _upR, _loR, _footR, _heelR, _ballR, wantR, rotR));
+            _give = (_fl.HaveWas || _fr.HaveWas) && !_drawnAgain ? Mathf.MoveTowards(_give, lack, (lack > _give ? GiveDown : GiveBack) * dt) : lack;
+            if (_give > 1e-5f) _hips.position += Vector3.down * (_give * w);
             // (item 1) a held foot is solved whole while the stance comes in or holds, whatever the layer's fade (the standing foot plant let it
             // go on the stance's first frame: at the layer's weight it followed the base layer's feet, 8-16 cm in one frame going into a pistol's
             // stance); going out, the layer's weight (the standing plant takes the feet back at half)
@@ -2164,7 +2173,7 @@ namespace SecondFace.Game.Fighting
                 else if (!loaded && (far > Replant * k || leave) && !fresh && !o.Stepping && !otherLifted && !soon) Step(ref f, haveTo ? to : stand, ballOff, haveTo || settles);   // (P1b (b); item 4)
                 else if (loaded && far > reach && !fresh && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f, haveTo ? to : stand, ballOff, haveTo || settles);   // (item 4)
                 // the clip's own planted foot creeping or swaying: followed, never faster than a planted foot is allowed (F4)
-                else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; f.BallAt += c; }
+                else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; f.BallAt += c; f.SoleAnk += c; }
             }
             f.LiftH = f.LiftB = 0f; var air = -1f;
             if (f.Carry)
@@ -2331,18 +2340,30 @@ namespace SecondFace.Game.Fighting
         /// landing on its ball, comes down on the spot the ball is over once <see cref="LandAt"/> of the travel is done. The pin was the
         /// ankle's (K1 a turned the loaded foot only, by the take's baked yaw only, while F4 read the ankle): the drawn foot's yaw of 0.5-2
         /// degrees a frame about a still ankle swept the ball at 10-27 cm/s (29.5 held frames of the women's crouch, 10.9 of the men's).</summary>
-        private void Hold(ref Foot f, Transform foot, Vector3 ball, bool haveDrawn, Vector3 drawnBall, ref Vector3 want, Quaternion rot)
+        /// <remarks>(S, docs/qa/picks/feet27.txt) A foot that stands does not turn about the ball as it is marked on a flat foot but about the point of its toes' own skin that is on the ground: on a
+        /// foot tilted onto an edge that is another point up to some centimetres off, and the take's turning of the foot, 7 to 40 degrees a second in a man's crouch, swept it at 1.4 to 6.2 cm/s
+        /// while the marked ball stood still. Whatever point is lowest now stays where it was the frame before.</remarks>
+        private void Hold(ref Foot f, Transform foot, Vector3 ball, bool haveDrawn, Vector3 drawnBall, ref Vector3 want, Quaternion rot, Transform toes, Quaternion toe, Vector3[] onToes)
         {
-            if (foot == null || !f.Pinned || f.W < 1f) { f.HaveAt = false; f.Locked = false; return; }
+            if (foot == null || !f.Pinned || f.W < 1f) { f.HaveAt = false; f.Locked = false; f.HaveSole = false; return; }
             var b = Flat(want + Off(foot, ball, rot));
             var have = f.HaveAt || haveDrawn; var at = f.HaveAt ? f.BallAt : drawnBall;
             if (!f.Stepping && !f.Carry)
             {
                 f.Locked = false;
-                if (have && (at - b).sqrMagnitude < 0.0025f) { want += at - b; f.Pin += at - b; b = at; }
+                var sole = toes != null && onToes != null && onToes.Length > 0;
+                if (sole && f.HaveSole)
+                {
+                    var on = Lowest(want, rot, toe, foot, toes, onToes);
+                    var s = Flat(ToeAt(f.SoleAnk, f.SoleRot, f.SoleToe, foot, toes, on) - ToeAt(want, rot, toe, foot, toes, on));
+                    if (s.sqrMagnitude < 0.0025f) { want += s; f.Pin += s; b += s; }
+                }
+                else if (have && (at - b).sqrMagnitude < 0.0025f) { want += at - b; f.Pin += at - b; b = at; }
                 f.BallAt = b; f.HaveAt = true;
+                f.SoleAnk = want; f.SoleRot = rot; f.SoleToe = toe; f.HaveSole = sole;
                 return;
             }
+            f.HaveSole = false;
             var u = f.Carry ? Mathf.InverseLerp(f.CarryT0, f.CarryT1, Now) : Mathf.Clamp01(f.T);
             if (f.Down)
             {
@@ -2366,6 +2387,18 @@ namespace SecondFace.Game.Fighting
             if (f.HeelFirst) { f.BallAt = b; f.HaveAt = true; return; }
             if (f.Locked) { var s = f.BallAt - b; want += s; f.Pin += s; f.To += s; f.CarryTo += s; }
             else { f.BallAt = b; f.HaveAt = true; f.Locked = true; }
+        }
+
+        /// <summary>(S) A point of the toes' own skin (in their bone's frame) with the ankle at a place, the foot and the toes turned so.</summary>
+        private static Vector3 ToeAt(Vector3 ankle, Quaternion rot, Quaternion toe, Transform foot, Transform toes, Vector3 point)
+            => ankle + Off(foot, foot.InverseTransformPoint(toes.position), rot) + toe * Vector3.Scale(point, toes.lossyScale);
+
+        /// <summary>(S) The point of the toes' own skin (<see cref="SoleSkin.ToesL"/>) that is lowest so.</summary>
+        private static Vector3 Lowest(Vector3 ankle, Quaternion rot, Quaternion toe, Transform foot, Transform toes, Vector3[] points)
+        {
+            var best = points[0]; var low = float.MaxValue; var scale = toes.lossyScale;
+            foreach (var p in points) { var y = (toe * Vector3.Scale(p, scale)).y; if (y < low) { low = y; best = p; } }
+            return best;
         }
 
         /// <summary>(release) How long until the full layer's take sets a foot its record lifts down again (s; far off if it does not).</summary>
@@ -2631,6 +2664,18 @@ namespace SecondFace.Game.Fighting
         }
 
         private float _fold;
+        /// <summary>(H, docs/qa/picks/feet27.txt) How far the hips come down at most for a standing foot to keep its place (m: the 16 men recorded going down into cover need up to 4.5 cm), how
+        /// fast (m/s: a man's stance going down into cover needs 0.6 at most) and how slowly they come back once the foot has gone (the step's own time).</summary>
+        private const float HipsGive = 0.05f, GiveDown = 0.6f, GiveBack = 0.15f;
+        /// <summary>(H) How far the hips must come down for a standing foot's leg to reach its place with the heel as high as it goes (<see cref="Roll"/>; m; 0 for a foot in the air or one in reach). A crossfade
+        /// took the hips of a man in his guard 2.3 cm up and forward over six frames, the leg already straight, before the foot's own step began: the leg ended short of its place and the whole foot was drawn up
+        /// and along at up to 66 cm/s. People do not rise over a straight leg; the hips stay down.</summary>
+        private float Lack(in Foot f, Transform up, Transform lo, Transform foot, Vector3 heel, Vector3 ball, Vector3 want, Quaternion rot)
+        {
+            if (!f.Pinned || f.Stepping || f.Carry || Roll(up, lo, foot, heel, ball, ref want, ref rot) <= 1e-4f) return 0f;
+            var d = up.position - want; var reach = Vector3.Distance(up.position, lo.position) + Vector3.Distance(lo.position, foot.position) - 1e-4f;
+            return Mathf.Clamp(d.y - Mathf.Sqrt(Mathf.Max(0f, reach * reach - d.x * d.x - d.z * d.z)), 0f, HipsGive);
+        }
         /// <summary>(D, docs/qa/picks/feet26.txt) How far the hips must come up for a leg on its foot's place to fold no deeper than the woman recorded did (m; 0 for a foot in the air, a leg the take does not fold
         /// deep, or one that is not past it). The game lays a foot flat on its ground, its ankle a little higher than the take's, and left the hips where the take has them: the knee folded up to 2 degrees past
         /// the recorded one, over what a real knee does on six of the 25 women. The hips give instead.</summary>
