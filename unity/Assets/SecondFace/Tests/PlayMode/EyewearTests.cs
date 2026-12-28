@@ -63,11 +63,23 @@ namespace SecondFace.Tests
                 var mid = (left + right) / 2f; var t = worn.transform; var size = t.lossyScale;
                 Debug.Log($"EyewearTests: person {n} {kind}: {Vector3.Distance(t.position, mid) * 100f:0.0} cm from between the eyes, size {size.x:0.000} {size.y:0.000} {size.z:0.000}, " +
                           $"ahead of the head {Vector3.Dot(t.forward, (nose - head).normalized):0.00}, sideways {Vector3.Dot(t.right, (right - left).normalized):0.0000}, up {t.up.y:0.00}, bounds {worn.bounds.size * 100f}");
+                if (kind == EyewearOf.Mask)
+                {
+                    // (at the throat, under the chin and before the neck, the right way out; whichever way the head is turned)
+                    var neck = Bone(go, "Bip01 Neck").position; var on = worn.bounds.center; var ahead = go.transform.forward;
+                    Debug.Log($"EyewearTests: person {n} {kind}: {(on.y - nose.y) * 100f:0.0} cm over the nose, {(on.y - neck.y) * 100f:0.0} over the neck's bone and {Vector3.Dot(on - neck, ahead) * 100f:0.0} ahead of it, {Vector3.Dot(on - neck, go.transform.right) * 100f:0.0} beside");
+                    Assert.That(on.y, Is.InRange(nose.y - 0.24f, nose.y - 0.10f), $"person {n}: under the chin");
+                    Assert.That(Vector3.Dot(on - neck, ahead), Is.InRange(0.04f, 0.14f), $"person {n}: before the throat");
+                    Assert.That(Mathf.Abs(Vector3.Dot(on - neck, go.transform.right)), Is.LessThan(0.04f), $"person {n}: in the middle");
+                    foreach (var s in new[] { size.x, size.y, size.z }) Assert.That(s, Is.InRange(0.85f, 1.2f), $"person {n}: of its own size");
+                }
+                else {
                 Assert.That(Vector3.Distance(t.position, mid), Is.LessThan(0.02f), $"person {n}: hung from between the eyes");
                 Assert.That(Vector3.Dot(t.right, (right - left).normalized), Is.GreaterThan(0.999f), $"person {n}: straight across the face");
                 Assert.That(Vector3.Dot(t.forward, (nose - head).normalized), Is.GreaterThan(0.6f), $"person {n}: facing the way they face");
                 Assert.That(t.up.y, Is.GreaterThan(0.8f), $"person {n}: the right way up");
                 foreach (var s in new[] { size.x, size.y, size.z }) Assert.That(s, Is.InRange(0.85f, 1.2f), $"person {n}: of the head's own size");
+                }
                 var sheet = new Texture2D(512 * 5, 512, TextureFormat.RGB24, false);
                 var picture = Portraits.Of(go);
                 for (var f = 0; f < 240 && !Portraits.Ready(picture); f++) yield return null;

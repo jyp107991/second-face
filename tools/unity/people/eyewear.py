@@ -1,17 +1,17 @@
 """eyewear.py: the glasses and goggles some of the cast are written with (V154, 2026-12-27: the talks speak of two women's glasses and two women's goggles, and nobody wore any).
 Wire frames before the eyes, and goggles pushed up on the forehead with their strap round the head (a face is never hidden: CLAUDE.md, "faces never hidden"), each fitted to
-the very head that wears it. Game/Play/Eyewear.cs hangs them on the head's bone.
+the very head that wears it. Game/Play/Eyewear.cs hangs them on the head's bone. And a dust mask pulled down at one man's throat (2026-12-28), on the bone of his neck.
     python3 tools/unity/people/eyewear.py            writes Game/Resources/Eyewear.bytes and says what is in it, and how it lies on each head
 In:  tools/unity/people/eyewear_heads.npz: the four heads (points, normals, triangles) as Unity imports them, from between their eyes.
 Frame: from between the eyes; x to the body's left hand is minus, y up, z ahead (m). Nothing in it is random."""
 import gzip,os,struct,sys
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from machine import Shell,norms,outward,lathe,STEEL
+from machine import Shell,norms,outward,lathe,grid,STEEL
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'../../../unity/Assets/SecondFace/Game/Resources/Eyewear.bytes')
 WIRE=np.array([.30,.27,.22]); RUBBER=np.array([.045,.043,.04]); WEB=np.array([.085,.08,.06]); CUP=np.array([.13,.125,.115])
 LENS={'Female_Adult_11':np.array([.060,.036,.010]),'Female_Adult_03':np.array([.008,.040,.044])}   # smoked amber, and a sheet of blue-green screen glass
-WHO=[('Female_Adult_08','glasses'),('Female_Adult_14','glasses'),('Female_Adult_11','goggles'),('Female_Adult_03','goggles')]
+WHO=[('Female_Adult_08','glasses'),('Female_Adult_14','glasses'),('Female_Adult_11','goggles'),('Female_Adult_03','goggles'),('Male_Adult_04','mask')]
 
 def parts(T,n):
     """which piece of the mesh each point belongs to"""
@@ -97,12 +97,57 @@ def goggles(P,T,own,lens):
         th=s*1.25; d=np.sin(th)*si+np.cos(th)*ah; p=c+d*(np.interp(th,a,r,period=2*np.pi)+.0012); e=np.cos(th)*si-np.sin(th)*ah; q=[p+e*x+up*y for x,y in((-.006,-.0105),(.006,-.0105),(.006,.0105),(-.006,.0105))]
         tube(sh,np.array(q),.0011,STEEL*.7,True,n=6,metal=.85,smooth=.5)
     return sh,dict(strap_round_cm=round(float(np.linalg.norm(np.roll(pt(r,0),-1,0)-pt(r,0),axis=1).sum()*100),1))
+LEATHER=np.array([.115,.062,.034]); EDGE=np.array([.070,.038,.022]); TIN=np.array([.40,.39,.36]); PAINT=np.array([.62,.50,.30]); HOLE=np.array([.02,.02,.02])
+def mask(at=(0.,1.497,.074),down=10.):
+    """a dust mask pulled down to the throat of Male_Adult_04 as that body stands at rest (x, up, ahead; from the feet): a cup of leather, a tin filter at each side, a tin bridge, the
+    sign on its brow, and its straps in under the jacket's collar"""
+    sh=Shell(); at=np.array(at); t=np.radians(down); ah=np.array([0,-np.sin(t),np.cos(t)]); up=np.array([0,np.cos(t),np.sin(t)]); si=np.array([1.,0,0]); a,b,D=.056,.050,.047
+    def surf(s,th,off=0.):
+        x=a*s*np.cos(th); y=b*s*np.sin(th); hi=np.clip(y/b,0,1); x=x*(1-.30*hi**1.3); z=D*np.maximum(0,1-s**2.6)**.62*(1-.18*np.clip(-y/b,0,1))+.006*hi*(1-s)-.030*(x/a)**2
+        p=at+np.multiply.outer(x,si)+np.multiply.outer(y,up)+np.multiply.outer(z,ah)
+        return p if np.isscalar(off) and off==0 else p+off*nor(s,th)
+    def nor(s,th,e=1e-3):
+        c=np.maximum(s,.02); A=surf(np.minimum(c+e,1),th)-surf(c-e,th); B=surf(c,th+e)-surf(c,th-e); n=np.cross(A,B); n/=np.maximum(np.linalg.norm(n,axis=-1,keepdims=True),1e-12); return n*np.sign((n@ah+1e-9))[...,None]
+    ns,nt=12,40; ss=np.linspace(0,1,ns)**.8; th=np.linspace(0,2*np.pi,nt,endpoint=False); TH,SS=np.meshgrid(th,ss,indexing='ij'); Q=surf(SS.ravel(),TH.ravel()); TT=outward(Q,grid(nt,ns,True),np.tile(at-ah*.05,(len(Q),1)))
+    N=norms(Q,TT); w=np.arange(nt)*ns; N[w]=N[w].mean(0)/np.linalg.norm(N[w].mean(0)); v=.5+.5*np.sin(TH.ravel()*7+SS.ravel()*9); sh.add(Q,N,TT,'neck',LEATHER*(.86+.28*v)[:,None],np.where(SS.ravel()>.97,.5,.12*v),.02,.34)
+    rim=surf(np.ones(56),np.linspace(0,2*np.pi,56,endpoint=False)); tube(sh,rim,.0034,EDGE,True,metal=.02,smooth=.3); 
+    # inside, seen from over it: the same cup a little smaller, dark
+    I=surf(SS.ravel(),TH.ravel())-ah*.0025; TI=outward(I,grid(nt,ns,True),np.tile(at-ah*.05,(len(I),1)))[:,[0,2,1]]; sh.add(I,-N,TI,'neck',EDGE*.6,0,.02,.2)
+    # a seam down the middle
+    for q in (.0,): tube(sh,surf(np.linspace(1,.04,14),np.full(14,-np.pi/2),.0006),.0011,EDGE,n=5,metal=.02,smooth=.3)
+    # the filters
+    for s in(-1,1):
+        tt=np.array(-np.pi/2+s*1.02); p=surf(np.array(.66),tt); n=nor(np.array(.66),tt); n=n+si*s*.35; n/=np.linalg.norm(n); o=p-n*.006
+        lathe(sh,[(.0190,.0),(.0190,.0125),(.0178,.0140),(.0150,.0140),(.0142,.0125)],o,n,'neck',n=26,col=[TIN,TIN*1.05,TIN*.9,TIN*.5],edge=[.35,.9,.6,0],metal=.75,smooth=.42)
+        lathe(sh,[(.0143,.0126),(.0,.0126)],o,n,'neck',n=26,col=HOLE,metal=.3,smooth=.3)
+        u=np.cross(n,up); u/=np.linalg.norm(u); w=np.cross(n,u)
+        for k in(-.0072,0,.0072):
+            l=np.sqrt(.0142**2-k*k); tube(sh,np.array([o+n*.0131+w*k+u*x for x in np.linspace(-l,l,5)]),.0010,TIN*.8,n=5,metal=.75,smooth=.4)
+    # the bridge: a bent strip of tin along the brow's edge
+    x=np.linspace(-.62,.62,13); th0=np.pi/2-x; A=surf(np.full(13,.93),th0,.0012); B=surf(np.full(13,.80),th0,.0012); C=np.r_[A,B]; TB=[]
+    for i in range(12): TB+=[(i,i+1,14+i),(i,14+i,13+i)]
+    TB=outward(C,np.array(TB),np.tile(at-ah*.05,(26,1))); sh.add(C,norms(C,TB),TB,'neck',TIN,.5,.75,.4)
+    # the sign on the brow: half a sun and its rays, in a paint gone the colour of sand
+    c0=np.array([0.,.0105]); 
+    def on(xy,off=.0009):   # a point of the cup under a flat drawing before it
+        o=at+si*xy[0]+up*xy[1]+ah*.12; h=rays(Q,TT,o[None],-ah[None])[0]; return o-ah*(h.min()-off)
+    r=.0086; f=np.linspace(0,np.pi,13); L=[on(c0+[0,0])]+[on(c0+r*np.array([np.cos(q),np.sin(q)])) for q in f]; Z=np.array(L); TZ=outward(Z,np.array([(0,i,i+1) for i in range(1,13)]),np.tile(at-ah*.05,(len(Z),1))); sh.add(Z,np.tile(ah,(len(Z),1)),TZ,'neck',PAINT,0,.0,.2)
+    for q in np.linspace(.12,np.pi-.12,6):
+        d=np.array([np.cos(q),np.sin(q)]); e=np.array([-d[1],d[0]])*.0010; k=[on(c0+d*.0106+e),on(c0+d*.0106-e),on(c0+d*.0152-e*.5),on(c0+d*.0152+e*.5)]; K=np.array(k); TK=outward(K,np.array([(0,1,2),(0,2,3)]),np.tile(at-ah*.05,(4,1))); sh.add(K,np.tile(ah,(4,1)),TK,'neck',PAINT,0,.0,.2)
+    # the straps: from each side of the cup back round the neck, in under the jacket's collar (what lies behind it is not seen and is not made)
+    for sd,q in((1,0.),(-1,np.pi)):
+        e=surf(np.array(.97),np.array(q)); g=np.array([sd*.092,1.512,.012]); m=7; u=np.linspace(0,1,m)[:,None]; L=e+(g-e)*u+np.array([sd*.006,0,.006])*np.sin(np.pi*u); h=np.array([0,.0052,0]); W=np.r_[L+h,L-h]; TW=[]
+        for i in range(m-1): TW+=[(i,i+1,m+i+1),(i,m+i+1,m+i)]
+        TW=outward(W,np.array(TW),np.tile([0,1.51,-.03],(2*m,1))); sh.add(W,norms(W,TW),TW,'neck',EDGE*1.3,.25,.02,.3)
+        lathe(sh,[(.0042,.0),(.0042,.0014),(.0,.0020)],surf(np.array(.93),np.array(q+sd*.0)),(L[1]-e)*0+np.array([sd*.8,0,.6]),'neck',n=12,col=TIN,metal=.75,smooth=.45)
+    return sh
 def own_piece(P,T,q):
     """the piece of the mesh with the forehead on it"""
     t=np.argmin(np.linalg.norm(P[T].mean(1)-np.array([0,.045,.012]),axis=1)); return q[T[t,0]]
 def make(Z):
     out=[]
     for who,kind in WHO:
+        if kind=='mask': sh=mask(); out.append((who,kind,sh.done(),dict(over_the_feet_m=1.497))); continue
         P,T=Z[who+'_P'].astype(float),Z[who+'_T']; sh,say=glasses(P,T) if kind=='glasses' else goggles(P,T,who=='Female_Adult_11',LENS[who]); out.append((who,kind,sh.done(),say))
     return out
 def write(made,path):
