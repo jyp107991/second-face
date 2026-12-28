@@ -863,7 +863,7 @@ namespace SecondFace.Tests
             var hips = walk.Walker.Animator.GetBoneTransform(HumanBodyBones.Hips).position.y - floorY;
             var foot = walk.Walker.Animator.GetBoneTransform(HumanBodyBones.LeftFoot).position.y - floorY;
             Debug.Log($"BootTests: seated on a chair, hips {hips:0.00} m over the floor, a foot {foot:0.00}");
-            Assert.That(hips, Is.InRange(0.38f, 0.62f), "on the seat (0.48 m), not under it or over it");
+            Assert.That(hips, Is.InRange(0.56f, 0.61f), "the pelvis over the seat (0.48 m) by its own depth, not down in it (V199: 0.38 to 0.62 passed, and a man sat 13 cm in the wood)");
             Assert.That(foot, Is.LessThan(0.16f), "the feet on the floor");
             var look = walk.Walker.transform.forward;
             walk.Rig.View(Mathf.Atan2(look.x, look.z) * Mathf.Rad2Deg + 150f, 28f, 4.5f);

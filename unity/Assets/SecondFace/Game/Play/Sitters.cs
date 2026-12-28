@@ -24,8 +24,9 @@ namespace SecondFace.Game.Play
         public const float Tick = 0.25f, Last = 2.4f, Before = 0.6f;
         /// <summary>How far a fight's beginning gets people up (m).</summary>
         public const float Roused = 40f;
-        /// <summary>What somebody who sits does with their hands: what the gate's record of the seated let through (docs/qa/picks/sitrec1.txt); nothing until it is read.</summary>
-        public static readonly string[] Hands = { };
+        /// <summary>What somebody who sits does with their hands: of the standing person's gestures those that kept every arm off the body on all 79 when
+        /// played over the seat (docs/qa/picks/sitrec1.txt: a wave touched on 24 of them, the other talk on 15).</summary>
+        public static readonly string[] Hands = { "talk", "drink" };
 
         public Walkabout Walkabout;
 
@@ -197,6 +198,7 @@ namespace SecondFace.Game.Play
             var state = Animator.StringToHash(Pace.Female(a) ? "sit" : "sit_stool");
             if (!a.HasState(0, state)) { o.Now = Is.Coming; return; }
             if (!a.TryGetComponent<SeatTurn>(out _)) a.gameObject.AddComponent<SeatTurn>();
+            if (o.Seat.Ref == "stool") SeatFit.OnStool(a); else SeatFit.OnChair(a);
             if (p.Agent.enabled && p.Agent.isOnNavMesh) { p.Agent.ResetPath(); p.Agent.velocity = Vector3.zero; }
             p.Agent.updatePosition = false; p.Agent.updateRotation = false;
             p.PaceSpeed = 0f;

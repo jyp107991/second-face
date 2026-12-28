@@ -14,6 +14,8 @@ namespace SecondFace.Core.World
     {
         /// <summary>How far a spot's chair may be from it (m), and how near what a stool is turned to.</summary>
         public const float ChairWithin = 3f, ByWithin = 4f, WallWithin = 3f;
+        /// <summary>How high one sits over the floor (m): the maps' one chair (its mesh), and the dressing's stool (<see cref="DressKit"/>).</summary>
+        public const float ChairTop = 0.48f, StoolTop = 0.44f;
 
         public sealed class Seat
         {

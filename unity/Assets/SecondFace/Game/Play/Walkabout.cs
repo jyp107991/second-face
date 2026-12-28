@@ -781,6 +781,7 @@ namespace SecondFace.Game.Play
                 var seat = at + front * 0.06f;
                 seat.y = Walker.transform.position.y;
                 // (a chair's sit is a woman's capture, CMU 114: a man takes the stool's, CMU 13, until a man's is captured)
+                SeatFit.OnChair(Walker.Animator);
                 Walker.Sit(SecondFace.Game.People.Pace.Female(Walker.Animator) ? "sit" : "sit_stool", seat, thing.transform.eulerAngles.y + 180f);
                 yield break;
             }
@@ -875,6 +876,7 @@ namespace SecondFace.Game.Play
                 to.y = 0f;
                 if (to.sqrMagnitude > 0.01f) yaw = Quaternion.LookRotation(to, Vector3.up).eulerAngles.y;
             }
+            SeatFit.OnGround(Walker.Animator);
             Walker.Sit("sit_ground", Walker.Footing, yaw);
         }
 

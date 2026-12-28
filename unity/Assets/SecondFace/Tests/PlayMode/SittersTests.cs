@@ -31,6 +31,24 @@ namespace SecondFace.Tests
             return a.GetCurrentAnimatorStateInfo(0).IsTag(SeatTurn.Tag) && !a.IsInTransition(0);
         }
 
+#if UNITY_EDITOR
+        /// <summary>One sits at the height the chair's own mesh has its seat (the maps have one kind of chair).</summary>
+        [Test]
+        public void AChairIsSatOnAtItsOwnHeight()
+        {
+            var chair = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(PlaceKinds.Furnish + "chair.fbx"); Assert.That(chair, Is.Not.Null);
+            var filter = chair.GetComponentInChildren<MeshFilter>(); var mesh = filter.sharedMesh; var v = mesh.vertices; var t = mesh.triangles; var at = filter.transform.localToWorldMatrix;
+            var wide = new Dictionary<int, float>();   // (level, facing up: how much of it at each centimetre)
+            for (var i = 0; i < t.Length; i += 3)
+            {
+                Vector3 a = at.MultiplyPoint3x4(v[t[i]]), b = at.MultiplyPoint3x4(v[t[i + 1]]), c = at.MultiplyPoint3x4(v[t[i + 2]]); var n = Vector3.Cross(b - a, c - a);
+                if (n.y < 0.95f * n.magnitude || n.magnitude < 1e-8f) continue;
+                var h = Mathf.RoundToInt(a.y * 100f); wide.TryGetValue(h, out var w); wide[h] = w + n.magnitude * 0.5f;
+            }
+            Assert.That(wide.OrderByDescending(p => p.Value).First().Key / 100f, Is.EqualTo(Sitting.ChairTop).Within(0.011f));
+        }
+#endif
+
         [UnityTest, Timeout(1800000)]
         public IEnumerator TheySitWhereTheirHoursHaveThemSit()
         {
@@ -71,7 +89,12 @@ namespace SecondFace.Tests
                 var hips = one.Animator.GetBoneTransform(HumanBodyBones.Hips).position;
                 Debug.Log($"sitters|{when}|{one.Id}|{seat.Id} on {seat.Ref}|hips {Flat(hips, seat.transform.position) * 100f:0} cm from its middle, {(hips.y - one.transform.position.y) * 100f:0} cm up|turned {Quaternion.Angle(one.transform.rotation, seat.transform.rotation):0.0}°");
                 Assert.That(Flat(hips, seat.transform.position), Is.LessThan(0.35f), $"{when}: the hips are over the seat");
-                Assert.That(hips.y - one.transform.position.y, Is.InRange(0.3f, 0.8f), $"{when}: at a seat's height");
+                // (V199) the pelvis at the height of its own seat, and what rests of the soles on the floor
+                var fit = one.Animator.GetComponent<SeatFit>(); Assert.That(fit, Is.Not.Null, $"{when}: fitted to the seat");
+                var top = seat.Ref == "stool" ? Sitting.StoolTop : Sitting.ChairTop; var (l, r) = fit.Soles();
+                Debug.Log($"sitters|{when}|soles {l * 100f:0.0} and {r * 100f:0.0} cm over the floor|pelvis {(hips.y - one.Animator.transform.position.y - top) * 100f:0.0} cm over the seat");
+                Assert.That(hips.y - one.Animator.transform.position.y - top, Is.InRange(0.08f, 0.13f), $"{when}: at its seat's height");
+                Assert.That(Mathf.Min(l, r), Is.InRange(-0.01f, 0.01f), $"{when}: a sole on the floor");
                 Assert.That(Quaternion.Angle(one.transform.rotation, seat.transform.rotation), Is.LessThan(5f), $"{when}: facing as the seat does");
             }
             yield return By(seat.transform.position); yield return Until(() => Seated(one), 10f);
