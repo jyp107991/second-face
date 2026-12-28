@@ -50,3 +50,20 @@ Batch 7 alone was measured whole on 2026-12-28 (06:41:41Z, on 5f5e543e, run 5223
 3. The one waiver is paid: C1 `combat:strike` at 58 or under (about 12: 9 of the women's blow with the club, 3 of one woman's step back).
 4. Every key that comes out worse is listed in `motion_waivers.json` with its cause, or as unknown. Expected: C1 `combat:cover`, C1 `combat:lower`, C1 `combat:rise`, one cell each.
 5. The rules' tests pass, `CombatMotionPlayTests` and `ClearanceJobTests` pass (`TheFightsFeetStandOnTheGroundAndStepBetweenStances` fails as it does on main), and the app builds from this tree.
+
+## The joined tree's verdict (2026-12-28, run 52280677693 on 7fd2becf, all 79 people, 71,961 cells)
+
+**30 fail where batch 6's verdict had 104** (79 closed, 5 opened): everyday 2 where they were 3, fights 28 where they were 101. They stand on 18 of the 79 people.
+
+| Line | Read | |
+|---|---|---|
+| 1. About 32 fail; more than 42 is found first | 30 | holds |
+| 2. Everyday falls to 2 or under, none opens | 2 (Male_Adult_03's forearm on his belt is closed); none opened | holds |
+| 3. The one waiver paid: C1 `combat:strike` at 58 or under | 12: 9 of the women's blow with the club, 3 of one woman's step back | holds |
+| 4. Every key that comes out worse is listed | two, each by one cell: C1 `combat:cover` 5 to 6, C1 `combat:lower` 1 to 2, with what is known of the cause and what is not. The third that was expected, C1 `combat:rise`, is not there | holds |
+| 5. Its own tests, the build and the rules' tests | the rules' tests 918 of 918 that run (52277887756, on 5090ae61; after it came texts, the ratchet and its test, 21 of 21), `CombatMotionPlayTests` 14 of 15, the one as on main (52277864889, same commit), `ClearanceJobTests` (52275015926, on 6ba34340, before the club's take-up); the whole EditMode suite and the app are sent from this verdict's commit | open |
+
+Five cells opened, all C1 and none deeper than 0.84 cm: Construction_Male_03 and Sports_Female_02 in the crouch with the club, Sports_Female_02 in the step back with it, Male_Adult_07 as the long gun comes down, and cap_MA17k after a throw
+(his left forearm at his side, 0.84 cm). That last one no trial had shown and batch 7's own verdict did not have: its cause is not known. After a throw 2 cells fail where 6 did.
+
+Against batch 7's own verdict (40): 11 closed, 1 opened. All six of the blade's blow are closed, as the trial had said.

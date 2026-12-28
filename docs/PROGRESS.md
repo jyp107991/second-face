@@ -21,18 +21,18 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
 `inputs[what]=tests|build|all`, `inputs[filter]=...` (docs/PORT.md). Push every step the hour it is made.
 
-**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 6** (2026-12-28): red, **104 failing cells of 71,961, where batch 5 had 478**; everyday states 3, where they were 7.
-What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part read against its line, in `docs/qa/batch6_rules.md`. The three waivers of before are paid. One new row stands in
-`motion_waivers.json` (C1 combat:strike, 58 to 67: the club's blow, the blade's blow and the step back together): **it has to be back at 58 by the second verdict from this one (batch 8's), or that batch does not land.**
+**Lane 1, the people (the motion gate).** `main` holds the verdict of **batches 7 and 8 in one** (2026-12-28): red, **30 failing cells of 71,961, where batch 6 had 104**; everyday states 2, where they were 3.
+What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part read against its line, in `docs/qa/batch7_rules.md`. The waiver of before is paid. Two new rows stand in
+`motion_waivers.json` (C1 combat:cover, 5 to 6, and C1 combat:lower, 1 to 2, one cell each): **both have to be back at 5 and at 1 by the second verdict from this one, or that batch does not land.**
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**Next, batch 7 (`wip/batch7`), out of what holds its own rules** (each part's text in `docs/qa/picks/` on its branch):
-- in it, in final form: a weapon comes up at the pace its table says, and the off arm's elbow goes round evenly instead of jumping (V146, raise pick 2);
-- on trial: the two-handed club's elbow holds still until the skin is near, with the hold as it is or 6 cm higher (`club11.txt`, 30 cells); the blow comes down into the guard as the club lands (`club12.txt`, 58 cells);
-  after them the club taken up in both hands after a throw (V114);
-- no form yet: an arm in the blade's blow (6 cells) and in the step back (3), an arm at rest in a cape or a belt (3), two men's feet out of the fist guard (2), one man's wraps at the long gun (2);
-- later: the garments' edges (V98), seated on the ground (V127).
+**Next, batch 9, out of what holds its own rules** (each part's text in `docs/qa/picks/` on its branch):
+- being built: harness and belts whole on every body (`strips2.txt`) and a clean edge round the neck for scarf, jacket, vest and cape (`necks1.txt`), on `wip/pick-strips`;
+- apart: the three children (V175, `wip/children`: 1 of 1,185 everyday cells fails), measured as a ninth part;
+- to be registered: the strip of a jacket's sleeve that no point of the game's keeps clear (8 cells, all one woman's);
+- no form yet: the women's guard with the club, met in its blow (8 of 9 cells; the ninth is the sleeve's), elbows on thighs in the crouch, two men's wraps at the long gun (2), two men's feet out of the fist guard (2), an upper arm at rest in a cape (2);
+- later: the garments' other edges (V98), seated on the ground (V127).
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
