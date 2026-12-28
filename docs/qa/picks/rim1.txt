@@ -24,3 +24,10 @@ RULE 4, judged 2026-12-28 08:00Z on run 52249688547's 88 pictures (11 people, fo
  Female_Adult_15, Police_Male_07, cap_Police_Male_03n) enlarged, their hands beside the thigh once more by three. The arms hang as they did. Male_Adult_03's left sleeve lies clear of the belt, and the hand under it is
  further out by about a centimetre, still beside the hem of his shirt. cap_Police_Male_03n's left hand is seen from its side from behind, where today it shows its back: it is turned less, not more. No side shows an arm in another place than the next.
  What the pictures cannot show: a contact of half a centimetre, and what happens between the four moments. The counts say that.
+
+THE COUNTS, read once 2026-12-28 10:47Z (runs 52249933882 and 52250171275; 79 people, 33,692 cells an arm; A fails 3, R fails 2): ALL FOUR RULES HOLD.
+ 1. holds: Male_Adult_03's idle1 C1 closes. It is the only cell that closes.
+ 2. holds: no everyday cell opens, of any measure, on anybody.
+ 3. holds: the furthest out any upper arm goes is 1.58 degrees (Female_Adult_15, idle1), then 1.41, 1.40 and 1.34, of 158 idles; 2.5 were allowed.
+ 4. holds (above).
+R stays in the joined tree (wip/prep8) in its final form; ClearanceJobTests, the managed arm against the job's, passes there with it (run 52275015926 on 6ba34340).
