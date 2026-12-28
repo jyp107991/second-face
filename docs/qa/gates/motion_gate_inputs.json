@@ -5,6 +5,8 @@
     "unity/Assets/SecondFace/Game/Resources/StepRecord.asset",
     "unity/Assets/SecondFace/Game/Play/PeopleService.cs",
     "unity/Assets/SecondFace/Game/Play/Walker.cs",
+    "unity/Assets/SecondFace/Game/Play/SeatFit.cs",
+    "unity/Assets/SecondFace/Core/World/Sitting.cs",
     "unity/Assets/SecondFace/Game/Play/Townsfolk.cs",
     "unity/Assets/SecondFace/Game/Play/PartyFollowers.cs",
     "unity/Assets/SecondFace/Game/World/PlaceNav.cs",

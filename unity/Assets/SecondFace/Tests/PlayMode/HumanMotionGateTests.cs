@@ -197,6 +197,11 @@ namespace SecondFace.Tests
 
         private static readonly Lim[] TurnLimits = { F4, F1, F2, C1, L("T1", -Inf, 20f, -Inf, 20f) };
 
+        /// <summary>Stepping round to a seat: the turn's, but for the one who spoke (T1); and sitting: the feet, the arms against the body, the
+        /// standing head and shoulders. The measures of an upright body's arms, knees and stance say nothing of a seated one (docs/qa/picks/sit1.txt).</summary>
+        private static readonly Lim[] SitRoundLimits = { F4, F1, F2, C1 };
+        private static readonly Lim[] SitLimits = { C1, F1, F2, F4, L("H1", -15f, 8f, -25f, 12f), L("H2", -Inf, 30f, -Inf, 45f), L("H3", -Inf, 10f, -Inf, 15f), L("S1", -Inf, 6f, -Inf, 10f) };
+
         private static readonly Lim[] WalkLimits =
         {
             new() { M = "W1", MeanMax = 8f, Over = 15f, OverFrac = 0.05f }, new() { M = "W2", MeanMax = 0.10f }, L("W6", -1.5f, 2.5f, -3f, 4f),
@@ -373,6 +378,11 @@ namespace SecondFace.Tests
             if (state == "pace:walk") return PaceWalkLimits;
             if (state == "pace:jog") return PaceJogLimits;
             if (state == "turn") return TurnLimits;
+            if (state.StartsWith("sit_"))
+            {
+                var what = state.Substring(state.IndexOf(':') + 1);
+                return what == "round" ? SitRoundLimits : what == "after" ? StandLimits : what == "still" || what.StartsWith("look") ? SitLimits : GestureLimits(what);
+            }
             if (state.EndsWith(":jog")) return JogLimits;
             if (state.StartsWith("walk:") || state.StartsWith("bend:")) return WalkLimits;
             if (state == "talk") return TalkLimits;
@@ -1131,6 +1141,9 @@ namespace SecondFace.Tests
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");
 
+            // 9. sitting down, sitting and getting up, on a chair and on a stool
+            yield return Seats(people, assets.Combat, (st, k) => Record(st, k), Stop, Place);
+
             // the captures: the game camera (default and closest zoom), the conversation view, human height
             if (captures)
             {
@@ -1311,6 +1324,77 @@ namespace SecondFace.Tests
             Assert.Ignore("editor only");
             yield break;
 #endif
+        }
+
+        /// <summary>Everybody walks up to a seat, sits down on it, sits, looks round, talks with their hands and drinks, and gets up again, by the
+        /// game's own code (<see cref="SeatFit"/>); each state is each person's own from the frame they are in it.</summary>
+        private static IEnumerator Seats(List<Subject> people, CombatSet set, System.Action<string, MotionProbe.K?> record, System.Action stop, System.Action<Vector3, float> place)
+        {
+            foreach (var chair in new[] { true, false })
+            {
+                var name = chair ? "sit_chair" : "sit_stool";
+                place(Vector3.zero, 0f);
+                foreach (var s in people)
+                {
+                    if (s.Gaze != null) s.Gaze.Target = null;
+                    s.A.SetFloat("Speed", 0f);
+                    var turn = s.A.GetComponent<SeatTurn>(); if (turn == null) turn = s.A.gameObject.AddComponent<SeatTurn>(); turn.Set = set;
+                    if (chair) SeatFit.OnChair(s.A); else SeatFit.OnStool(s.A);
+                }
+                yield return Wait(1.5f);
+                foreach (var s in people)
+                {
+                    Assert.That(SeatFit.Of(s.A).Can, Is.True, s.Id + " can sit down");
+                    // (they come up to the seat facing it: its place 30 cm ahead of them, the sitter turned about)
+                    var at = s.Go.transform;
+                    SeatFit.Of(s.A).Sit(at, Pace.Female(s.A) ? "sit" : "sit_stool", at.position + at.forward * 0.3f, at.eulerAngles.y + 180f);
+                }
+                IEnumerator Until(SeatFit.Stage end)
+                {
+                    for (int n = Frames(8f), f = 0; f < n; f++)
+                    {
+                        var all = true;
+                        foreach (var s in people)
+                        {
+                            var now = SeatFit.Of(s.A).At; all &= now == end;
+                            var what = now is SeatFit.Stage.Round or SeatFit.Stage.Wait ? "round" : now == SeatFit.Stage.Down ? "down" : now == SeatFit.Stage.Up ? "up" : null;
+                            s.Probe.State = name + ":" + what;
+                            s.Probe.Kind = what == null ? null : what == "round" ? MotionProbe.K.Turn : MotionProbe.K.Gesture;
+                        }
+                        if (all) break;
+                        yield return null;
+                    }
+                    stop();
+                    foreach (var s in people) Assert.That(SeatFit.Of(s.A).At, Is.EqualTo(end), s.Id + " on the " + name);
+                }
+                yield return Until(SeatFit.Stage.Seated);
+                yield return Wait(0.5f);
+                record(name + ":still", MotionProbe.K.Stand); yield return Wait(8f); stop();
+                foreach (var angle in new[] { 0, 45, 90, -45, -90 })
+                {
+                    foreach (var s in people)
+                    {
+                        s.Mark.position = s.Go.transform.position + Quaternion.Euler(0f, s.Go.transform.eulerAngles.y + angle, 0f) * Vector3.forward * 1.3f + Vector3.up * 1.6f;
+                        if (s.Gaze != null) s.Gaze.Target = s.Mark;
+                    }
+                    yield return Wait(1.2f); record(name + ":look" + angle, MotionProbe.K.Stand); yield return Wait(2f); stop();
+                }
+                foreach (var s in people) if (s.Gaze != null) s.Gaze.Target = null;
+                yield return Wait(1f);
+                foreach (var g in new[] { "talk", "drink" })
+                {
+                    foreach (var s in people) if (s.Ambient != null) s.Ambient.Gesture(g);
+                    record(name + ":" + g, MotionProbe.K.Gesture);
+                    foreach (var s in people) if (!Ambient.Can(s.A, g)) s.Probe.Kind = null;
+                    yield return Wait(0.5f);
+                    for (int n = Frames(15f), f = 0; f < n && people.Any(s => Playing(s.A)); f++) yield return null;
+                    stop(); yield return Wait(1f);
+                }
+                foreach (var s in people) SeatFit.Of(s.A).Rise();
+                yield return Until(SeatFit.Stage.None);
+                yield return Wait(0.6f);
+                record(name + ":after", MotionProbe.K.Stand); yield return Wait(2f); stop();
+            }
         }
 
         /// <summary>
