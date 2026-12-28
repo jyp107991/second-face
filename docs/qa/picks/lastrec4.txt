@@ -6,3 +6,13 @@ the leg's own length, and the layer's weight.
 What would tell: the hip's distance at the leg's whole length while the foot rises = the leg is pulled off its place by the hips (the left foot's step comes too late or the hips go too soon); the drawn ball still while the toes turn = the
 gate's ball is on the toes' part of the skin and they turn with the clip; the drawn ball moving with BallAt = the hold itself lets it go.
 It is a record: no rule, nothing chosen by it. It does not hold batch 9.
+
+READ (run 52324399267; 19 people's rows are in it, 209 frames each; looked at frame by frame: Male_Adult_10, Sports_Male_04, Male_Adult_08; the gate's own rule replayed on all the men):
+Two things, both on the right foot, and the two men have both.
+1. The first six frames (still the fists' idle, the crossfade down just begun): the fight's own place for the ball stands still (0 cm/s) while the drawn ball moves at 16 to 66 cm/s and rises from 0.1 to 2.5 cm (3.8 in Male_Adult_08).
+   The ankle's distance from the hip is the leg's whole length in every one of those frames (79.6 = 79.6 cm) while the hips rise by 2.6 cm. So it is the first of the three beforehand answers: the leg is pulled off its place by the hips.
+   Other men have it too (Male_Adult_08 rises more) and fail nothing: there the foot is over the height at which the gate counts it as standing, so its frames are not counted.
+2. The rest of the state (frames 20 to 209): the ball as the fight holds it creeps at 2 cm/s, as it may, in everybody. In Male_Adult_08 the gate's ball reads 2.00 in nearly every frame: it is the same point. In the two men the gate's ball,
+   the lowest point of the toes' own skin, reads 1.4 to 6.2 cm/s: another point than the one that is held, and the take turns the foot by 7 to 40 degrees a second about the one that is held, so the one it stands on is swept.
+What each is worth, by the gate's own rule on this record: as it is 3.89 and 3.80 cm/s on average where 3 may be; with the first six frames held still 3.16 and 3.09. The second, reckoned and not replayed: about 0.5 more.
+So neither alone closes the two cells; both together should (about 2.6). That is reckoned, not shown.
