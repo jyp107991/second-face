@@ -26,3 +26,14 @@ Rules, N, NV and NVG each against A. 1 to 5 and 7 are get-up pick 3's as they st
  8. Everybody gets up: no fall without a getting up, in no arm.
 All eight: into batch 10; where more than one form holds, the first of N, NV, NVG. None holds all: what each shows is written here, and what is least wrong stays a finding (V85). A form that holds 5 to 8 and betters A in 1 to 4
 without meeting their lines is not taken on this trial. No line is changed after a number is known.
+
+RULE 5, THE PICTURES (run 52379588988: six falls, four arms, one side each, every tenth of a second from 2.3 to 6.0 s: 912 pictures), judged 2026-12-28 20:52Z, before any number of the trial was read. All 912 seen on sheets, cropped to the body, at 154 to
+220 pixels a picture; the going over itself (2.6 to 3.1 s) of N, NV and NVG again at 360.
+ The picture at 2.5 s is not the game's: in every fall and every arm it shows the clip's own first pose, whole, and the next one lies as before. The getting up begins in that frame and writes that pose to begin from (Ragdoll.StandUp); the picture is taken before
+ the blend's own pass of the same frame, which a player's picture comes after. It is judged in no arm.
+ A    parts of the body are in the ground as the pose goes over: Male_Adult_04's thigh, his upper trunk and an arm (2.7 to 3.0 s), one hand of Business_Female_02 and of Female_Adult_11.
+ N    the trunk lies on the ground now. But a hand still goes into it (Business_Female_02 at 3.1 s, Male_Adult_04 at 3.0 and 3.1), and hands and boots come apart on their way: every bone is moved by itself, so Female_Adult_11's right hand is drawn out to twice its
+      size (2.9 and 3.0 s), Female_Adult_04's left hand and Male_Adult_05's hands and boot are torn, Male_Adult_04's boot too. DOES NOT HOLD.
+ NV   one movement in all six; hands, arms and boots whole and over the ground in every picture; no part through another that can be seen; nobody rolls over. HOLDS.
+ NVG  the same. HOLDS.
+ From 3.3 s on the four arms are the same getting up, but for an arm that stands further out in NVG while it bears on the ground.
