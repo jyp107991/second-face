@@ -24,6 +24,12 @@ namespace SecondFace.Game.World
         public static Blanket[] Kept(CityKit.City city) =>
             city == null ? Array.Empty<Blanket>() : city.Spread.Select(b => new Blanket { At = new Vector3(b.X, b.Y, b.Z), Size = new Vector3(b.W, 0f, b.D), Yaw = b.Yaw }).ToArray();
 
+        /// <summary>The thick walls and the rock (Core <see cref="PlacePlan.Mass"/>), solid all through: the engine's ground is made of surfaces, and between the
+        /// faces of a wall four metres thick lay a strip of floor with a way from end to end; who was set down beside such a wall stood in it (V183, 2026-12-28).</summary>
+        [HideInInspector] public Blanket[] Blocks = Array.Empty<Blanket>();
+        public static Blanket[] Kept(IEnumerable<PlacePlan.Mass> of) =>
+            of.Select(m => new Blanket { At = new Vector3((m.X0 + m.X1) / 2f, m.Height / 2f, (m.Z0 + m.Z1) / 2f), Size = new Vector3(m.X1 - m.X0, m.Height, m.Z1 - m.Z0) }).ToArray();
+
         public const string Named = "floor ";
         /// <summary>How thick a box is (m): a body thrown down does not go through it between two frames.</summary>
         private const float Thick = 0.4f;

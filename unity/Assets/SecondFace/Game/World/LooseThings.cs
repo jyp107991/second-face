@@ -83,7 +83,11 @@ namespace SecondFace.Game.World
             // goods laid out on a blanket (a part of the place's one mesh, a foot high: people walked over them, 2026-12-27)
             foreach (var place in PlaceFloors.Live)
                 if (place != null && place.isActiveAndEnabled)
+                {
                     foreach (var b in place.Spread) Round(sources, place.transform.localToWorldMatrix * Matrix4x4.TRS(b.At, Quaternion.Euler(0f, b.Yaw, 0f), Vector3.one), b.Size);
+                    // (their faces keep a person's middle off them already: the box is no wider than the wall)
+                    foreach (var b in place.Blocks) Round(sources, place.transform.localToWorldMatrix * Matrix4x4.Translate(b.At), b.Size, 0f);
+                }
             foreach (var (thing, box) in Boxes)
                 if (box.size.y <= Tall && Stands(thing, box) > PlaceReach.Over) Round(sources, Matrix4x4.TRS(thing.position + thing.rotation * box.center, thing.rotation, Vector3.one), box.size);
         }
@@ -93,11 +97,11 @@ namespace SecondFace.Game.World
         private static float Stands(Transform thing, in Bounds box) => thing.up.y > 0.98f && box.min.y < 0f ? Mathf.Min(box.size.y, box.max.y) : box.size.y;
 
         /// <summary>A box nobody walks on: a person's middle keeps their own half width off it, as off a wall.</summary>
-        private static void Round(List<NavMeshBuildSource> sources, Matrix4x4 at, Vector3 size) =>
+        private static void Round(List<NavMeshBuildSource> sources, Matrix4x4 at, Vector3 size, float off = PlaceNav.AgentRadius) =>
             sources.Add(new NavMeshBuildSource
             {
                 shape = NavMeshBuildSourceShape.ModifierBox, area = DeepWater.NotWalkable, transform = at,
-                size = size + new Vector3(2 * PlaceNav.AgentRadius, 2 * Past, 2 * PlaceNav.AgentRadius),
+                size = size + new Vector3(2 * off, 2 * Past, 2 * off),
             });
     }
 }

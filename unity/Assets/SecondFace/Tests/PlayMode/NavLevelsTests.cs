@@ -212,6 +212,30 @@ namespace SecondFace.Tests
             Assert.That(found && Mathf.Abs(after.position.y - 24f) < 0.3f, Is.True, $"the height is the tile's as it is now: {(found ? $"{after.position.y:0.0} m" : "no mesh")}");
         }
 
+        /// <summary>A wall four metres thick, drawn as a closed box: the engine makes ground between its faces, with a way along it, unless the place says that it is solid (V183).</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator NoGroundLiesInAThickWall()
+        {
+            var root = new GameObject("place").transform; _made.Add(root.gameObject);
+            Box(root, "ground", new Vector3(0f, -0.5f, 0f), new Vector3(60f, 1f, 60f)); Box(root, "wall", new Vector3(0f, 1.8f, 0f), new Vector3(40f, 3.6f, 4f));
+            PlaceNav.WorldGeometry(root);
+            var floors = root.gameObject.AddComponent<PlaceFloors>();
+            var middle = new GameObject("middle").transform; _made.Add(middle.gameObject); middle.position = new Vector3(0f, 0f, 8f);
+            var nav = new GameObject("WorldNav").AddComponent<WorldNav>(); _made.Add(nav.gameObject); nav.Target = middle;
+            int Inside() { var n = 0; for (var x = -19f; x <= 19f; x += 1f) for (var z = -1.5f; z <= 1.5f; z += 0.5f) if (NavMesh.SamplePosition(new Vector3(x, 0.1f, z), out _, 0.2f, NavMesh.AllAreas)) n++; return n; }
+            var t = Time.realtimeSinceStartup; while (nav.Builds == 0 && Time.realtimeSinceStartup - t < 120f) yield return null;
+            yield return null; yield return null;
+            var hollow = Inside();
+            floors.Blocks = PlaceFloors.Kept(new[] { new SecondFace.Core.World.PlacePlan.Mass { Kind = "concrete", Height = 3.6f, X0 = -20f, X1 = 20f, Z0 = -2f, Z1 = 2f } });
+            var was = nav.Builds; nav.Rebuild(middle.position); t = Time.realtimeSinceStartup; while (nav.Builds == was && Time.realtimeSinceStartup - t < 120f) yield return null;
+            yield return null; yield return null;
+            Debug.Log($"NavLevels: spots with ground in the wall: {hollow} as it was, {Inside()} with the place's word for it");
+            Assert.That(hollow, Is.GreaterThan(100), "the engine takes a closed box for hollow (if it no longer does, the blocks are not needed)");
+            Assert.That(Inside(), Is.EqualTo(0), "solid all through");
+            // (and the ground beside it goes up to a person's own half width off it, as before)
+            Assert.That(NavMesh.SamplePosition(new Vector3(3f, 0.1f, 2.45f), out var by, 0.2f, NavMesh.AllAreas) && by.position.z < 2.6f, Is.True, "ground beside the wall");
+        }
+
         /// <summary>The game's own mesh round the player, made anew eight times and moved with the world four times: nobody leaves the deck.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator NobodyFallsThroughADeck()

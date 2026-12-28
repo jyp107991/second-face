@@ -1025,6 +1025,19 @@ namespace SecondFace.Tests
                 yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 420f);
                 boot.Stage.Clock.SetHour(12); boot.Stage.Sky.Force = WeatherKind.Clear; yield return Quiet();
                 var all = boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<Transform>(true);
+                // (no ground in its thick walls and its rock, V183)
+                foreach (var floors in boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceFloors>(true))
+                {
+                    int inside = 0, spots = 0;
+                    foreach (var b in floors.Blocks)
+                        for (var x = 0.6f - b.Size.x / 2f; x <= b.Size.x / 2f - 0.6f; x += 1f)
+                            for (var z = 0.6f - b.Size.z / 2f; z <= b.Size.z / 2f - 0.6f; z += 1f)
+                            {
+                                var spot = floors.transform.TransformPoint(new Vector3(b.At.x + x, 0.1f, b.At.z + z)); if (Vector3.Distance(spot, walk.Walker.transform.position) > 60f) continue;
+                                spots++; if (NavMesh.SamplePosition(spot, out _, 0.25f, NavMesh.AllAreas)) inside++;
+                            }
+                    if (inside > 0) wrong.Add($"{map.Id}: ground at {inside} of {spots} spots in thick walls");
+                }
                 var given = new HashSet<Renderer>(boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceDressing>(true).Where(d => d.Given != null).SelectMany(d => d.Given));
                 foreach (var p in its)
                 {

@@ -31,6 +31,11 @@ namespace SecondFace.Core.World
             }
         }
 
+        /// <summary>What has a front that people look into, open or work at, and a back that is bare (with every thing that has a shape of its own): with its front
+        /// to the wall it stands at it is turned round (<see cref="PlacePlan"/>).</summary>
+        public static readonly HashSet<string> Fronted = new() { "shelf", "terminal", "locker", "stove", "machine", "counter" };
+        public static bool HasFront(string map, string kind, string id) => Fronted.Contains(kind) || For(map, kind, id)?.As != null;
+
         /// <summary>A map's prop kind → its model.</summary>
         public static readonly Dictionary<string, Model> Props = new()
         {

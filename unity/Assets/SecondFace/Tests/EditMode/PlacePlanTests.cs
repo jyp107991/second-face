@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
@@ -160,6 +161,31 @@ namespace SecondFace.Tests
             Assert.That(shelter.Masses.Any(m => x > m.X0 && x < m.X1 && z > m.Z0 && z < m.Z1), Is.False, "nothing solid in the great door");
             Assert.That(shelter.Walls.Any(w => Math.Abs(w.Az - z) < 0.01f && Math.Abs(w.Bz - z) < 0.01f && x > Math.Min(w.Ax, w.Bx) && x < Math.Max(w.Ax, w.Bx)
                 && !w.Openings.Any(o => Math.Abs(Math.Min(w.Ax, w.Bx) + o.At - x) < o.Width / 2)), Is.False, "no wall across the great door");
+        }
+
+        /// <summary>Shelves, screens, lockers, stoves and what has a shape of its own show the room their fronts, not their backs (87 did not, 2026-12-28).</summary>
+        [Test]
+        public void NothingLooksIntoTheWallItStandsAt()
+        {
+            var wrong = new List<string>(); int things = 0, turned = 0;
+            _maps ??= JObject.Parse(File.ReadAllText(Find("unity/Assets/StreamingAssets/content/maps.json")));
+            foreach (var map in _maps.Properties().Where(p => p.Value is JObject).Select(p => Map(p.Name)).Where(m => m.Props != null))
+            {
+                var plan = PlacePlan.Build(map);
+                // (a wall's middle line lies two metres from the middle of the tile before it, the face of a thick one a metre)
+                bool Wall(float x, float z) => plan.Masses.Any(m => x > m.X0 && x < m.X1 && z > m.Z0 && z < m.Z1)
+                    || plan.Walls.Any(w => Math.Abs(w.Az - w.Bz) < 0.01f ? Math.Abs(w.Az - z) < 0.3f && x > Math.Min(w.Ax, w.Bx) - 0.1f && x < Math.Max(w.Ax, w.Bx) + 0.1f
+                                                                        : Math.Abs(w.Ax - x) < 0.3f && z > Math.Min(w.Az, w.Bz) - 0.1f && z < Math.Max(w.Az, w.Bz) + 0.1f);
+                foreach (var i in plan.Items.Where(i => PlaceKinds.HasFront(map.Id, i.Kind, i.Id)))
+                {
+                    var p = map.Props.First(q => q.Kind == i.Kind && q.Id == i.Id && Math.Abs(plan.Centre(q.X, q.Y).X - i.X) < 0.01f); if (p.Rad == true) continue;
+                    things++; if (Math.Abs(i.Yaw + (float)(p.Rot ?? 0) * 90f) > 90f) turned++;
+                    var a = i.Yaw * Math.PI / 180; float fx = -(float)Math.Sin(a) * 2f, fz = -(float)Math.Cos(a) * 2f;
+                    if (Wall(i.X + fx, i.Z + fz) && !Wall(i.X - fx, i.Z - fz)) wrong.Add($"{map.Id} {i.Id ?? i.Kind} at ({p.X}, {p.Y})");
+                }
+            }
+            TestContext.WriteLine($"{things} things with a front, {turned} of them turned round from the wall they looked into");
+            Assert.That(turned, Is.GreaterThan(60), "those the maps have wrong are turned"); Assert.That(wrong, Is.Empty);
         }
 
         [Test]

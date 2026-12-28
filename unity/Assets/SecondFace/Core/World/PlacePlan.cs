@@ -342,7 +342,7 @@ namespace SecondFace.Core.World
             Windows(plan, seed);
             foreach (var d in map.Doors ?? new List<DoorDef>()) if (plan.Doorway(d.X, d.Y) is { } way) way.Opening.Door = d.Id;
             GroundOf(plan, g);
-            Things(plan, map);
+            Things(plan, map, g);
             return plan;
         }
 
@@ -768,7 +768,15 @@ namespace SecondFace.Core.World
             }
         }
 
-        private static void Things(PlacePlan plan, MapDef map)
+        /// <summary>Whether a thing with a front, turned so, looks into the wall it stands at, with the room behind it.</summary>
+        private static bool ToTheWall(Grid g, double x, double y, double turn)
+        {
+            if (turn != Math.Floor(turn)) return false;
+            var r = (((int)turn % 4) + 4) % 4; int i = Num.RoundInt(x), j = Num.RoundInt(y), di = r == 1 ? 1 : r == 3 ? -1 : 0, dj = r == 0 ? 1 : r == 2 ? -1 : 0;   // (0 looks south, 1 east, 2 north, 3 west)
+            return g.At(i + di, j + dj) == Cell.High && g.At(i - di, j - dj) != Cell.High;
+        }
+
+        private static void Things(PlacePlan plan, MapDef map, Grid g)
         {
             foreach (var r in map.Rails ?? new List<RailDef>())
             {
@@ -780,6 +788,8 @@ namespace SecondFace.Core.World
             {
                 var (cx, cz) = plan.Centre(x, y);
                 var yaw = rot == null ? 0f : rad ? (float)(-rot.Value * 180 / Math.PI) : (float)(-rot.Value * 90);
+                // (shelves, screens and lockers with their fronts to the wall and their bare backs to the room: 87 on the maps, 2026-12-28, V183)
+                if (!rad && PlaceKinds.HasFront(map.Id, kind, id) && ToTheWall(g, x, y, rot ?? 0)) yaw += 180f;
                 // (rolling stock stands in the line of the rail it is on)
                 if (PlaceKinds.For(map.Id, kind, id)?.Rail == true && plan.Line(cx, cz) is { } line) cz = line.Z;
                 var item = new Item { Kind = kind, Id = id, X = cx, Z = cz, Yaw = yaw, Scale = (float)(scale ?? 1), Room = plan.RoomOf(x, y) };

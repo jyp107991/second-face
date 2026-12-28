@@ -36,7 +36,7 @@ namespace SecondFace.EditorTools
             // what of it and of the place itself stops a shot (the kits' own models have their colliders)
             var cover = PlaceCover.Of(p, walk, city, country, PlaceGates.Of(map, p, layout).Where(g => !g.Opens).SelectMany(g => g.Pieces), boxes);
             parent.gameObject.AddComponent<PlaceCovers>().Boxes = PlaceCover.Pack(cover);
-            var floors = parent.gameObject.AddComponent<PlaceFloors>(); floors.Sheets = PlaceFloors.Kept(PlaceFloor.Of(p, city, country, cell)); floors.Spread = PlaceFloors.Kept(city);
+            var floors = parent.gameObject.AddComponent<PlaceFloors>(); floors.Sheets = PlaceFloors.Kept(PlaceFloor.Of(p, city, country, cell)); floors.Spread = PlaceFloors.Kept(city); floors.Blocks = PlaceFloors.Kept(p.Masses);
             on.Solid = m.Solid; on.CutOut = m.Cut; on.Marks = m.Marks; on.MarksOn = m.MarksOn; on.Light = m.Light; on.Shade = m.Shade;
             on.Holder = Child(parent, "dressing_cells");
             on.Holder.gameObject.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
