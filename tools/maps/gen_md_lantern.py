@@ -90,10 +90,11 @@ props = [
     {'kind': 'car_wreck', 'x': 60, 'y': 27, 'rot': 0}, {'kind': 'debris', 'x': 21, 'y': 26}, {'kind': 'lamp_post', 'x': 20, 'y': 30}, {'kind': 'lamp_post', 'x': 51, 'y': 23}, {'kind': 'sign', 'x': 40, 'y': 30, 'rot': 0, 'id': 'lr_canal_sign'},
     # the south street
     {'kind': 'lamp_post', 'x': 22, 'y': 36}, {'kind': 'lamp_post', 'x': 40, 'y': 36}, {'kind': 'lamp_post', 'x': 58, 'y': 36}, {'kind': 'fire_barrel', 'x': 46, 'y': 35}, {'kind': 'crate', 'x': 15, 'y': 34},
-    # the pit: a card on a post, bleacher crates, four lamps, the hands' barrels
+    # the pit: a card on a post, bleacher crates, four lamps at its corners and two by the ring (a lamp's reach is in metres and a tile is two: the corners' light ends eight metres short of it), the hands' barrels
     {'kind': 'sign', 'x': 35, 'y': 38, 'rot': 0, 'id': 'lr_pit_card'}, {'kind': 'lamp_post', 'x': 26, 'y': 38}, {'kind': 'lamp_post', 'x': 44, 'y': 38}, {'kind': 'lamp_post', 'x': 26, 'y': 54}, {'kind': 'lamp_post', 'x': 44, 'y': 54},
+    {'kind': 'lamp_post', 'x': 33, 'y': 44}, {'kind': 'lamp_post', 'x': 37, 'y': 48},
     {'kind': 'crate', 'x': 25, 'y': 41}, {'kind': 'crate', 'x': 25, 'y': 42}, {'kind': 'crate', 'x': 25, 'y': 50}, {'kind': 'crate', 'x': 45, 'y': 41}, {'kind': 'crate', 'x': 45, 'y': 42}, {'kind': 'crate', 'x': 45, 'y': 50}, {'kind': 'crate', 'x': 45, 'y': 51},
-    {'kind': 'barrel', 'x': 29, 'y': 54}, {'kind': 'barrel_rust', 'x': 41, 'y': 54}, {'kind': 'blanket', 'x': 36, 'y': 46}, {'kind': 'debris', 'x': 32, 'y': 48},
+    {'kind': 'barrel', 'x': 29, 'y': 54}, {'kind': 'barrel_rust', 'x': 41, 'y': 54},
     # the pit master's shack: a table of slips, a chest, a cot
     {'kind': 'table', 'x': 21, 'y': 44}, {'kind': 'chair', 'x': 21, 'y': 45, 'rot': 0}, {'kind': 'locker', 'x': 19, 'y': 43, 'id': 'lr_pit_chest'}, {'kind': 'cot', 'x': 19, 'y': 47, 'rot': 1},
     # the scrap houses and the chem corner
@@ -129,6 +130,7 @@ md_lantern = {
         {'x': 9, 'y': 23, 'height': 3.2, 'color': 'hex:0xffb060', 'intensity': 3.5, 'range': 12}, {'x': 9, 'y': 30, 'height': 3.2, 'color': 'hex:0xffb060', 'intensity': 3.5, 'range': 12},
         # the south street and the pit: white over the ring, amber on the street
         {'x': 22, 'y': 36, 'height': 3.4, 'color': 'hex:0xffb060', 'intensity': 3.5, 'range': 13}, {'x': 40, 'y': 36, 'height': 3.4, 'color': 'hex:0xff60c0', 'intensity': 3.5, 'range': 13, 'flicker': 0.15}, {'x': 58, 'y': 36, 'height': 3.4, 'color': 'hex:0x40e0ff', 'intensity': 3.5, 'range': 13, 'flicker': 0.15},
+        {'x': 33, 'y': 44, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 4.5, 'range': 15}, {'x': 37, 'y': 48, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 4.5, 'range': 15},
         {'x': 26, 'y': 38, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 4.5, 'range': 15}, {'x': 44, 'y': 38, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 4.5, 'range': 15}, {'x': 26, 'y': 54, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 4.5, 'range': 15}, {'x': 44, 'y': 54, 'height': 3.6, 'color': 'hex:0xf0f4ff', 'intensity': 4.5, 'range': 15},
         {'x': 46, 'y': 35, 'height': 0.8, 'color': 'hex:0xff9a40', 'intensity': 1.6, 'range': 5, 'flicker': 0.35}, {'x': 66, 'y': 44, 'height': 0.8, 'color': 'hex:0xff9a40', 'intensity': 1.6, 'range': 5, 'flicker': 0.35},
         {'x': 21, 'y': 45, 'height': 2.2, 'color': 'hex:0xffd8a0', 'intensity': 2.6, 'range': 9}, {'x': 51, 'y': 44, 'height': 2.2, 'color': 'hex:0xffd8a0', 'intensity': 2.2, 'range': 9}, {'x': 59, 'y': 44, 'height': 2.2, 'color': 'hex:0xffd8a0', 'intensity': 2.2, 'range': 9},

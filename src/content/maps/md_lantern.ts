@@ -559,6 +559,16 @@ export const md_lantern: MapDef = {
       y: 54
     },
     {
+      kind: "lamp_post",
+      x: 33,
+      y: 44
+    },
+    {
+      kind: "lamp_post",
+      x: 37,
+      y: 48
+    },
+    {
       kind: "crate",
       x: 25,
       y: 41
@@ -602,16 +612,6 @@ export const md_lantern: MapDef = {
       kind: "barrel_rust",
       x: 41,
       y: 54
-    },
-    {
-      kind: "blanket",
-      x: 36,
-      y: 46
-    },
-    {
-      kind: "debris",
-      x: 32,
-      y: 48
     },
     {
       kind: "table",
@@ -882,6 +882,22 @@ export const md_lantern: MapDef = {
       intensity: 3.5,
       range: 13,
       flicker: 0.15
+    },
+    {
+      x: 33,
+      y: 44,
+      height: 3.6,
+      color: 0xf0f4ff,
+      intensity: 4.5,
+      range: 15
+    },
+    {
+      x: 37,
+      y: 48,
+      height: 3.6,
+      color: 0xf0f4ff,
+      intensity: 4.5,
+      range: 15
     },
     {
       x: 26,
