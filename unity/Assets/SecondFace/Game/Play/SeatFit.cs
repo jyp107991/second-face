@@ -16,8 +16,8 @@ namespace SecondFace.Game.Play
     [DefaultExecutionOrder(-29)]
     public sealed class SeatFit : MonoBehaviour
     {
-        /// <summary>The pelvis bone over the seat (m): it stands some 11 cm over the underside of the thighs, and flesh gives a little.</summary>
-        public const float Pelvis = 0.10f;
+        /// <summary>The pelvis bone over this body's seat (m; Core <see cref="Sitting.PelvisOf"/>).</summary>
+        public float Pelvis = Sitting.Pelvis;
         /// <summary>A foot whose sole is within this of the other's lowest point rests on the floor (m); the one of a crossed leg hangs 35 cm over it.</summary>
         public const float Rests = 0.12f;
 
@@ -52,6 +52,8 @@ namespace SecondFace.Game.Play
             _upL = B(HumanBodyBones.LeftUpperLeg); _loL = B(HumanBodyBones.LeftLowerLeg); _footL = B(HumanBodyBones.LeftFoot); _toeL = B(HumanBodyBones.LeftToes);
             _upR = B(HumanBodyBones.RightUpperLeg); _loR = B(HumanBodyBones.RightLowerLeg); _footR = B(HumanBodyBones.RightFoot); _toeR = B(HumanBodyBones.RightToes);
             TryGetComponent(out _skin); TryGetComponent(out _whole);
+            // (the body's name is its foot data's: "<body>_soles")
+            Pelvis = Sitting.PelvisOf(_whole != null && _whole.Data != null ? _whole.Data.name.Replace("_soles", "") : null);
         }
 
         /// <summary>The lowest point of each sole over the floor (m), as the body is posed now: of the whole shoe as it is drawn (<see cref="SoleSkin"/>). By the four

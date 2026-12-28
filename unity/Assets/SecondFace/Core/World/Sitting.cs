@@ -17,6 +17,36 @@ namespace SecondFace.Core.World
         /// <summary>How high one sits over the floor (m): the maps' one chair (its mesh), and the dressing's stool (<see cref="DressKit"/>).</summary>
         public const float ChairTop = 0.48f, StoolTop = 0.44f;
 
+        /// <summary>The pelvis bone over the seat (m) for a body whose own depth is not known: of most it stands some 11 cm over the underside of the thighs, and flesh
+        /// gives a little.</summary>
+        public const float Pelvis = 0.10f;
+        /// <summary>How far into the seat's top the underside comes (m): flesh and cloth give.</summary>
+        public const float Gives = 0.015f;
+
+        /// <summary>The pelvis over the seat for one body (m): as far as its own underside hangs under the bone, less what gives. By one height for everybody a woman
+        /// of slight build sat 3 cm over her stool and a heavy man 5 cm down in his chair (docs/qa/picks/sitrec2.txt).</summary>
+        public static float PelvisOf(string body) => body != null && Depths.TryGetValue(body, out var d) ? Math.Min(0.145f, Math.Max(0.055f, d - Gives)) : Pelvis;
+
+        // How far the underside of each body hangs under its pelvis bone as it sits (cm): read on all 79 seated, the mean of a chair and a stool (sit record 2,
+        // runs 52332202770, 52333147219, 52333458196 and 52333772461, 2026-12-28; two men are left out whose body's own mesh is a long coat).
+        private static readonly Dictionary<string, float> Depths = Read(
+            "Business_Female_01:10.8 Business_Female_02:9.8 Business_Female_03:11.6 Business_Female_04:7.9 Business_Male_01:13.2 Business_Male_02:14.1 " +
+            "Business_Male_03:15.2 Business_Male_04:13.9 Business_Male_05:15.0 Business_Male_06:13.5 Business_Male_07:13.8 Construction_Female_01:9.3 " +
+            "Construction_Male_02:14.0 Construction_Male_03:12.7 Construction_Male_05:13.0 Construction_Male_06:13.1 Construction_Male_07:12.5 " +
+            "Construction_Male_08:12.6 Female_Adult_01:8.4 Female_Adult_02:9.4 Female_Adult_03:8.8 Female_Adult_04:11.1 Female_Adult_05:8.8 Female_Adult_07:8.8 " +
+            "Female_Adult_08:7.5 Female_Adult_09:12.8 Female_Adult_11:10.0 Female_Adult_12:9.3 Female_Adult_13:7.1 Female_Adult_14:10.4 Female_Adult_15:12.1 " +
+            "Female_Adult_17:11.1 Gardener_Male_01:13.6 Male_Adult_01:13.6 Male_Adult_02:13.1 Male_Adult_03:13.2 Male_Adult_04:13.9 Male_Adult_05:14.7 " +
+            "Male_Adult_06:13.2 Male_Adult_07:12.7 Male_Adult_08:12.6 Male_Adult_09:13.6 Male_Adult_10:12.4 Male_Adult_11:12.1 Male_Adult_12:13.0 Male_Adult_13:12.8 " +
+            "Male_Adult_14:11.8 Male_Adult_16:12.6 Male_Adult_20:11.8 Medical_Female_01:10.8 Medical_Female_02:13.8 Medical_Female_03:13.2 Medical_Male_02:14.6 " +
+            "Police_Male_06:12.7 Police_Male_07:12.6 Sports_Female_02:9.7 Sports_Male_04:12.5 Wood_Male_01:11.9 cap_DM01s:14.0 cap_Fire_Male_07n:14.0 cap_MA17k:15.0 " +
+            "cap_Military_Male_02n:14.2 cap_Military_Male_03n:13.9 cap_Military_Male_05n:14.0 cap_PM01i:15.2 cap_PM02m:14.7 cap_Pilot_Male_03n:13.1 " +
+            "cap_Police_Male_01n:11.8 cap_Police_Male_03n:13.0 cap_Police_Male_04n:15.2 cap_Police_Male_05n:12.7 cap_Security_Male_01n:11.9 rel_FA06k:13.8 " +
+            "rel_FA10k:7.9 rel_MA15s:14.2 rel_MA19k:12.5 rel_MA21pk:15.0");
+        private static Dictionary<string, float> Read(string rows) => rows.Split(' ').Select(r => r.Split(':'))
+            .ToDictionary(r => r[0], r => float.Parse(r[1], System.Globalization.CultureInfo.InvariantCulture) / 100f);
+        /// <summary>Whether a body's own depth was read.</summary>
+        public static bool Knows(string body) => body != null && Depths.ContainsKey(body);
+
         public sealed class Seat
         {
             /// <summary>The spot it is for, and its chair's marker (null: a stool of its own).</summary>

@@ -95,5 +95,16 @@ namespace SecondFace.Tests
             foreach (var (id, plan, _, seats) in Made)
                 Assert.That(Sitting.Of(plan).Select(s => (s.Spot, s.Chair, s.X, s.Z, s.Yaw)), Is.EqualTo(seats.Select(s => (s.Spot, s.Chair, s.X, s.Z, s.Yaw))), id);
         }
+
+        /// <summary>Everybody the game can seat has a depth of their own in the seat, read off them seated; but for the two men whose body's own mesh is a long coat, who sit
+        /// as somebody unknown does.</summary>
+        [Test]
+        public void EveryBodySitsAtItsOwnDepth()
+        {
+            var all = Core.Npc.RbPeople.All.Select(p => p.Id).ToList(); Assert.That(all.Count, Is.GreaterThanOrEqualTo(79));
+            Assert.That(all.Where(id => !Sitting.Knows(id)), Is.SubsetOf(new[] { "Medical_Male_01", "Medical_Male_03", "Female_Child_01", "Male_Child_01", "Male_Child_02" }));
+            foreach (var id in all) Assert.That(Sitting.PelvisOf(id), Is.InRange(0.055f, 0.145f), id);
+            Assert.That(Sitting.PelvisOf("nobody"), Is.EqualTo(Sitting.Pelvis)); Assert.That(Sitting.PelvisOf(null), Is.EqualTo(Sitting.Pelvis));
+        }
     }
 }

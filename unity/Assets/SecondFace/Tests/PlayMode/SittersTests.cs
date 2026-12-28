@@ -112,7 +112,7 @@ namespace SecondFace.Tests
                 var fit = one.Animator.GetComponent<SeatFit>(); Assert.That(fit, Is.Not.Null, $"{when}: fitted to the seat");
                 var top = seat.Ref == "stool" ? Sitting.StoolTop : Sitting.ChairTop; var (l, r) = fit.Soles();
                 Debug.Log($"sitters|{when}|soles {l * 100f:0.0} and {r * 100f:0.0} cm over the floor|pelvis {(hips.y - one.Animator.transform.position.y - top) * 100f:0.0} cm over the seat");
-                Assert.That(hips.y - one.Animator.transform.position.y - top, Is.InRange(0.08f, 0.13f), $"{when}: at its seat's height");
+                Assert.That(hips.y - one.Animator.transform.position.y - top, Is.EqualTo(fit.Pelvis).Within(0.015f), $"{when}: at its seat's height");
                 Assert.That(Mathf.Min(l, r), Is.InRange(-0.01f, 0.01f), $"{when}: a sole on the floor");
                 Assert.That(Quaternion.Angle(one.transform.rotation, seat.transform.rotation), Is.LessThan(5f), $"{when}: facing as the seat does");
             }
