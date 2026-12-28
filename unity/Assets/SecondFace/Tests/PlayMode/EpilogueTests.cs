@@ -169,6 +169,11 @@ namespace SecondFace.Tests
             Assert.That(c.Making, Is.False, what + ": a picture is never waited for for ever");
             Assert.That(boot.Walkabout.Conversation.Held, Is.False, what + ": its words are there to be read");
             Debug.Log($"EpilogueTests: {what} {c.Order.Slide}/{c.Order.Variant} at {c.Order.Place}/{c.Order.Spot} took {c.Took:0.0} s, {c.Bodies.Count} of {c.Wanted} people");
+            // (a machine too slow for the walked ground sets its people out by the map's plan, and never moves them once they are seen: where they stand is
+            // judged on the ground itself, so it is waited for here)
+            var nav = boot.Walkabout.Nav; if (nav == null || nav.Settled) yield break;
+            var from = Time.realtimeSinceStartup; yield return Until(() => nav.Settled, 90f);
+            Debug.Log($"EpilogueTests: {what}: the walked ground was {(nav.Settled ? "whole" : "still not whole")} {Time.realtimeSinceStartup - from:0.0} s after the picture was up");
         }
 
         private static void Choose(Walkabout w, System.Func<OptionView, bool> which)
