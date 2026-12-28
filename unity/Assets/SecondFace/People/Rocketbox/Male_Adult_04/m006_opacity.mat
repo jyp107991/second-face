@@ -43,6 +43,7 @@ Material:
     m_Floats:
     - _BumpScale: 1
     - _Cull: 0
+    - _Curls: 1
     - _Cutoff: 0.35
     - _DyeOn: 0
     - _Dyed: 0
