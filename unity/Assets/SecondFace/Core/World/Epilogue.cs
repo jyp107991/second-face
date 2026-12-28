@@ -254,6 +254,59 @@ namespace SecondFace.Core.World
             };
         }
 
+        /// <summary>The step of the walk about a spot (m), and how near the spot the ground it starts from may lie (a spot on a bench is no
+        /// ground: they stand before it).</summary>
+        private const float Pace = 0.25f, Off = 2f;
+
+        /// <summary>Of the free ground about a spot what a person gets to from it by a short way, as the walked ground itself is asked
+        /// (metres from the spot): by a rule that says only whether a point is free, one came to stand in the gap between a bench and
+        /// the planters behind it and one on the far side of a table (2026-12-28). Walked in steps of a quarter of a metre from the widest
+        /// free ground there is within <see cref="Off"/> of the spot; where there is none, <paramref name="free"/> alone says.</summary>
+        public static Func<float, float, bool> Near(Func<float, float, bool> free)
+        {
+            const int h = (int)((Reach + 1f) / Pace), n = 2 * h + 1;
+            var open = new bool[n * n]; var part = new int[n * n]; var sizes = new List<int> { 0 };
+            float Of(int i) => (i - h) * Pace;
+            for (var k = 0; k < open.Length; k++) open[k] = free(Of(k % n), Of(k / n));
+            IEnumerable<(int K, float Way)> Beside(int k)
+            {
+                int i = k % n, j = k / n;
+                for (var b = Math.Max(0, j - 1); b <= Math.Min(n - 1, j + 1); b++)
+                    for (var a = Math.Max(0, i - 1); a <= Math.Min(n - 1, i + 1); a++)
+                    {
+                        // (across a corner only where both sides of it are free)
+                        if ((a == i && b == j) || !open[b * n + a] || !open[b * n + i] || !open[j * n + a]) continue;
+                        yield return (b * n + a, a != i && b != j ? Pace * 1.4142f : Pace);
+                    }
+            }
+            var stack = new Stack<int>();
+            for (var k = 0; k < open.Length; k++)
+            {
+                if (!open[k] || part[k] != 0) continue;
+                var size = 0; part[k] = sizes.Count; stack.Push(k);
+                while (stack.Count > 0) { var c = stack.Pop(); size++; foreach (var (b, _) in Beside(c)) if (part[b] == 0) { part[b] = sizes.Count; stack.Push(b); } }
+                sizes.Add(size);
+            }
+            var first = -1;
+            for (var k = 0; k < open.Length; k++)
+            {
+                float x = Of(k % n), z = Of(k / n);
+                if (!open[k] || x * x + z * z > Off * Off) continue;
+                if (first < 0 || sizes[part[k]] > sizes[part[first]] || (part[k] == part[first] && Sq(x) + Sq(z) < Sq(Of(first % n)) + Sq(Of(first / n)))) first = k;
+            }
+            if (first < 0) return free;
+            float fx = Of(first % n), fz = Of(first / n);
+            var way = new float[n * n]; for (var k = 0; k < way.Length; k++) way[k] = float.MaxValue;
+            var next = new Queue<int>(); way[first] = 0f; next.Enqueue(first);
+            while (next.Count > 0) { var c = next.Dequeue(); foreach (var (b, step) in Beside(c)) if (way[c] + step < way[b] - 1e-4f) { way[b] = way[c] + step; next.Enqueue(b); } }
+            return (x, z) =>
+            {
+                int i = (int)Math.Round(x / Pace) + h, j = (int)Math.Round(z / Pace) + h;
+                if (i < 0 || j < 0 || i >= n || j >= n || way[j * n + i] == float.MaxValue) return false;
+                return way[j * n + i] < (float)Math.Sqrt(Sq(x - fx) + Sq(z - fz)) * 1.5f + 0.5f && free(x, z);
+            };
+        }
+
         private static float Distance(float px, float pz, float ax, float az, float bx, float bz)
         {
             float dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;

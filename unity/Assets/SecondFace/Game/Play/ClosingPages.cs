@@ -226,7 +226,7 @@ namespace SecondFace.Game.Play
             View(o, place, who.Count, along);
             List<(float X, float Z)> About() => folk.Where(p => p != null).Select(p => p.transform.position - at).Where(d => d.x * d.x + d.z * d.z < 64f && Mathf.Abs(d.y) < 2f).Select(d => (d.x, d.z)).ToList();
             var others = About();
-            var stands = walkable != null ? (System.Func<float, float, bool>)((x, z) => Walks(at, x, z)) : Free(Drawn(o, place, marker), (x, z) => On(at + new Vector3(x, 0f, z)));
+            var stands = walkable != null ? (System.Func<float, float, bool>)((x, z) => Walks(at, x, z)) : Epilogue.Near(Free(Drawn(o, place, marker), (x, z) => On(at + new Vector3(x, 0f, z))));
             var whole = w.Nav == null || (walkable != null && w.Nav.Settled);
             var set = Epilogue.Arrange(who.Count, _yaw + 180f, stands, Epilogue.Seed(o), others);
             // (off the walked ground by less than their own half-width they stand on its edge, else on the floor where they are)
@@ -399,6 +399,7 @@ namespace SecondFace.Game.Play
             if (!NavMesh.SamplePosition(p, out var h, 1f, NavMesh.AllAreas)) return false;
             var off = h.position - p;
             if (off.x * off.x + off.z * off.z > 0.1f * 0.1f || Mathf.Abs(off.y) > 1f) return false;
+            if (PlaceDressing.Underfoot(h.position)) return false;   // (a stool is walked past, and nobody stands in it)
             if (!NavMesh.Raycast(at, h.position, out _, NavMesh.AllAreas)) return true;
             _path ??= new NavMeshPath();
             if (!NavMesh.CalculatePath(at, h.position, NavMesh.AllAreas, _path) || _path.status != NavMeshPathStatus.PathComplete) return false;
@@ -421,7 +422,8 @@ namespace SecondFace.Game.Play
         {
             if (drawn != null && !drawn(x, z)) return false;
             // (from knee height, a kerb or a step is stood on, to the head)
-            var p = on(x, z); const float r = PlaceNav.AgentRadius;
+            var p = on(x, z); const float r = Epilogue.Body;
+            if (PlaceDressing.Underfoot(p)) return false;
             var n = Physics.OverlapCapsuleNonAlloc(p + Vector3.up * (0.35f + r), p + Vector3.up * (1.7f - r), r, _met, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < n; i++) if (!RoadLaid.Open(_met[i]) && _met[i].GetComponentInParent<Animator>() == null) return false;
             return true;

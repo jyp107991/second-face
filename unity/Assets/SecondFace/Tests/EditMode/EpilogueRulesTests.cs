@@ -136,6 +136,7 @@ namespace SecondFace.Tests
                 var plan = PlacePlan.Build(map);
                 var (cx, cz) = PlacePlan.TileCentre(map, map.Spots[s.Spot].X, map.Spots[s.Spot].Y);
                 var ground = Epilogue.Ground(plan, cx, cz);
+                var near = Epilogue.Near(ground);
                 // everyone the page could ever show, and the player
                 var n = s.People.Select(p => p.Npc).Distinct().Count() + (s.Years != null ? 1 : 0);
                 most = Math.Max(most, n);
@@ -143,6 +144,8 @@ namespace SecondFace.Tests
                 {
                     var set = Epilogue.Arrange(n, open, ground, Epilogue.Seed(s));
                     if (set.Count != n) { bad.Add($"{Name(s)} at {s.Place}/{s.Spot}: room for {set.Count} of {n}"); continue; }
+                    var by = Epilogue.Arrange(n, open, near, Epilogue.Seed(s)).Count;
+                    if (by != n) bad.Add($"{Name(s)} at {s.Place}/{s.Spot}: a short way to {by} of {n}");
                     for (var i = 0; i < n; i++)
                     {
                         if (!ground(set[i].X, set[i].Z)) bad.Add($"{Name(s)}: person {i} is not on clear ground");
@@ -190,6 +193,34 @@ namespace SecondFace.Tests
         }
 
         private static float Turn(float a, float b) { var d = Math.Abs((a - b) % 360); return d > 180 ? 360 - d : d; }
+
+        [Test]
+        public void NobodyStandsWhereNoShortWayLeads()
+        {
+            // (a bench before three planters, as beside the steps, and a wall with its end four metres off)
+            const float r = Epilogue.Body;
+            bool In(float x, float z, float x0, float z0, float x1, float z1) => x > x0 - r && x < x1 + r && z > z0 - r && z < z1 + r;
+            bool Free(float x, float z) => !In(x, z, -1.5f, 1f, 1.5f, 1.4f) && !In(x, z, -1.9f, 1f, -1.5f, 3f) && !In(x, z, 1.5f, 1f, 1.9f, 3f) && !In(x, z, -1.9f, 3f, 1.9f, 3.4f)
+                && !In(x, z, -4f, -2f, 4f, -1.8f);
+            var near = Epilogue.Near(Free);
+            Assert.That(Free(0f, 2.2f), Is.True, "free by itself");
+            Assert.That(near(0f, 2.2f), Is.False, "shut in behind the bench");
+            Assert.That(Free(0f, -2.6f), Is.True, "free by itself");
+            Assert.That(near(0f, -2.6f), Is.False, "behind the wall, nine metres round for two and a half");
+            Assert.That(near(0f, 0f), Is.True, "the spot");
+            Assert.That(near(2.5f, 1.2f), Is.True, "beside the bench");
+            Assert.That(near(0f, 1.2f), Is.False, "in the bench");
+            // on the bench itself: they stand before it, on the wide ground and not in the gap behind, though that is as near
+            bool Bench(float x, float z) => Free(x, z + 1.2f);
+            var before = Epilogue.Near(Bench);
+            Assert.That(before(0f, 0f), Is.False);
+            Assert.That(before(0f, 1f), Is.False, "the gap");
+            Assert.That(before(0f, -1.2f), Is.True, "before the bench");
+            var set = Epilogue.Arrange(6, 180f, before, 5);
+            Assert.That(set.Count, Is.EqualTo(6));
+            foreach (var p in set) Assert.That(Bench(p.X, p.Z) && before(p.X, p.Z), Is.True, $"{p.X:0.00} {p.Z:0.00}");
+            Assert.That(Epilogue.Near((_, _) => false)(0f, 0f), Is.False, "no ground at all");
+        }
 
         [Test]
         public void PeopleAlreadyThereAreStoodClearOf()

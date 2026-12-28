@@ -154,6 +154,7 @@ namespace SecondFace.Tests
                 // (the walked ground ends a person's own half-width from every wall: within it they still stand clear of the wall)
                 Assert.That(Flat(hit.position, p), Is.LessThan(PlaceNav.AgentRadius), $"{what}: {id} is on ground people walk on");
                 Assert.That(Mathf.Abs(hit.position.y - p.y), Is.LessThan(0.3f), $"{what}: {id} stands on it");
+                Assert.That(PlaceDressing.Underfoot(p), Is.False, $"{what}: {id} stands in nothing low");
                 var head = cam.WorldToViewportPoint(ConversationCamera.Head(body.transform)); var feet = cam.WorldToViewportPoint(p);
                 Assert.That(head.z, Is.GreaterThan(0f), $"{what}: {id}");
                 Assert.That(head.x, Is.InRange(0.01f, 0.56f), $"{what}: {id} is left of the page");
