@@ -781,6 +781,8 @@ namespace SecondFace.Game.People
         /// The drawn garment ends in a wall along that cut; between the triangle's corners its thickness ran down to nothing instead, and a
         /// belt that has no whole triangle of the body under it read 2 mm deep where the forearm lay 5.6 in it (Male_Adult_03, idle).</summary>
         [System.NonSerialized] public float Rim;
+        /// <summary>TEMP cape pick 11 (docs/qa/picks/cape11.txt; never to land): the cape's edge read as before, by its corners' share.</summary>
+        public static bool PickToday;
         /// <summary>How far beside a strip (webbing, a belt) an arm at rest still reads it (m): its points are up to 2 cm apart.</summary>
         public const float StripEdge = 0.01f;
         /// <summary>The drawn body's offsets: each corner's, each corner's of what is not loose, each strip's in front and at the sides.</summary>
@@ -929,7 +931,7 @@ namespace SecondFace.Game.People
             {
                 V = _dV, Lo = _hLo, Hi = _hHi, Q = _dq, Tri = _dTri, Flip = _dFlip, Left = _hLeft, Right = _hRight, Start = _hStart, Cnt = _hCount,
                 Order = _hOrder, Weld = _dWeld, FanStart = _dFanStart, Fan = _dFan, Off = _dOff, VoteIn = _dqV, Layered = _dqL, Bare = _dqB, Normal = _dqN, Found = _dqF,
-                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = _dRest, Strip = _dStrip, Box = _dBox, Cut = _dCut,
+                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = _dRest, Strip = _dStrip, Box = _dBox, Cut = _dCut, CutOn = PickToday ? 0 : 1,
             }.Run();
         }
 
@@ -1075,7 +1077,7 @@ namespace SecondFace.Game.People
             [ReadOnly] public NativeArray<float> Off;
             [ReadOnly] public NativeArray<float3> Rest;
             [ReadOnly] public NativeArray<byte> Strip;
-            [ReadOnly] public NativeArray<float3> Cut;
+            [ReadOnly] public NativeArray<float3> Cut; public int CutOn;   // TEMP cape pick 11
             [ReadOnly] public NativeArray<float4> Box;
             public float Rim;
             /// <summary>Each asked point the vote (the skin points) reads inside.</summary>
@@ -1284,7 +1286,7 @@ namespace SecondFace.Game.People
                     if (Rim > 0f)
                     {
                         var h = Rest.Length; var edge = math.max(Off[h + c3.x], math.max(Off[h + c3.y], Off[h + c3.z]));
-                        var cut = Cut[bt];
+                        var cut = CutOn != 0 ? Cut[bt] : float3.zero;   // TEMP cape pick 11
                         if (cut.x == 0f) edge = math.max(off, edge);
                         else
                         {

@@ -218,7 +218,7 @@ namespace SecondFace.Game.People
             {
                 r.dPos = _dPos; r.dDelta = _dDelta; r.dV = _dV; r.hLo = _hLo; r.hHi = _hHi; r.dB = _dB; r.dW = _dW; r.dK = _dK; r.dWeld = _dWeld;
                 r.dFanStart = _dFanStart; r.dFan = _dFan; r.hLeft = _hLeft; r.hRight = _hRight; r.hStart = _hStart; r.hCount = _hCount; r.hOrder = _hOrder;
-                r.dFl = _dFl; r.dFlip = _dFlip; r.dTri = _dTri; r.dM = _dM; r.dOff = _dOff; r.dq = _dq; r.dqN = _dqN; r.dqF = _dqF; r.dqL = _dqL; r.dqB = _dqB; r.dqV = _dqV; r.dRest = _dRest; r.dBox = _dBox; r.dStrip = _dStrip; r.dCut = _dCut;
+                r.dFl = _dFl; r.dFlip = _dFlip; r.dTri = _dTri; r.dM = _dM; r.dOff = _dOff; r.dq = _dq; r.dqN = _dqN; r.dqF = _dqF; r.dqL = _dqL; r.dqB = _dqB; r.dqV = _dqV; r.dRest = _dRest; r.dBox = _dBox; r.dStrip = _dStrip; r.dCut = _dCut; r.CutOn = PickToday ? 0 : 1;
             }
             return r;
         }
@@ -243,7 +243,7 @@ namespace SecondFace.Game.People
             public NativeArray<int> Clock;
             // the drawn body
             public NativeArray<float3> dPos, dDelta, dV, hLo, hHi, dq, dqN, dRest;
-            public NativeArray<int4> dB; public NativeArray<float4> dW, dBox; public NativeArray<float3> dCut;
+            public NativeArray<int4> dB; public NativeArray<float4> dW, dBox; public NativeArray<float3> dCut; public int CutOn;   // TEMP cape pick 11
             public NativeArray<int> dK, dWeld, dFanStart, dFan, hLeft, hRight, hStart, hCount, hOrder, dqF;
             public NativeArray<byte> dFl, dFlip, dqV, dStrip;
             public NativeArray<int3> dTri;
@@ -417,7 +417,7 @@ namespace SecondFace.Game.People
                 {
                     V = dV, Lo = hLo, Hi = hHi, Q = dq, Tri = dTri, Flip = dFlip, Left = hLeft, Right = hRight, Start = hStart, Cnt = hCount,
                     Order = hOrder, Weld = dWeld, FanStart = dFanStart, Fan = dFan, Off = dOff, VoteIn = dqV, Layered = dqL, Bare = dqB, Normal = dqN, Found = dqF,
-                    Hips = Hips, Right3 = Right3, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = dRest, Strip = dStrip, Box = dBox, Cut = dCut,
+                    Hips = Hips, Right3 = Right3, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = dRest, Strip = dStrip, Box = dBox, Cut = dCut, CutOn = CutOn,
                 }.Execute();
             }
 
