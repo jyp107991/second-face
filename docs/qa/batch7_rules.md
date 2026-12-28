@@ -13,4 +13,19 @@ Begun 00:43Z 2026-12-28, while batch 6's tests run. The tree is batch 6 with the
 | no measure reads it | two people written in a coat and in a smock wear one (V154), and a test asks it of everybody whose outer garment has a colour of its own | the rules' tests | nothing |
 | no measure reads it | the guild's officials wear its coat and scarf and boots over what was an office suit, the company's guards a guard's kit, its people off the hill boots and a scarf (V162; `RbWritten`), and the test asks it of everybody of the two groups | the rules' tests | nothing |
 
-**What it lands by** is written when its parts are complete and batch 6's verdict is known, and not changed after its own.
+**What it lands by** (written 2026-12-28 05:27Z, before its own verdict and not changed after it). Its parts are complete: the blade's trial (`docs/qa/picks/blade2.txt`) still runs, and what it gives goes into batch 8. Batch 6's verdict left 104 failing cells,
+and each was looked up in the part of the trial that had what is now in this tree (the club's holds and the women's blow in club pick 11's EU6, the men's blow in club pick 13's S, the long gun and the parry in raise pick 2's NTRB):
+
+| Set | Batch 6 | Left by the parts |
+|---|---|---|
+| C1 the two-handed club's blow | 58 | 6 (all women) |
+| C1 the club's other states: parry 1, up out of cover 14, cover 5, after a throw 6, ready 5 | 31 | 0, 4, 4, 2, 1 |
+| C1 the long gun: the burst's aim 1, the lowering 1 | 2 | 0, 1 |
+| not touched: the blade's blow 6, two of one woman's step back, two men's feet into cover, everyday 3 | 13 | 13 |
+| all | 104 | 31, and one that opens (Construction_Male_03 in cover with the club, 0.6 cm) |
+
+1. About 32 cells fail; more than 42 is found first, before anything lands.
+2. Everyday stays at 3 or under, and none opens there.
+3. The one waiver is paid: C1 `combat:strike` at 58 or under (about 12).
+4. Every key that comes out worse is listed in `motion_waivers.json` with its cause, or as unknown.
+5. The rules' tests pass, the picked tests of its parts pass (`CombatMotionPlayTests.TheFightsFeetStandOnTheGroundAndStepBetweenStances` fails as it does on main), and the app builds from this tree.
