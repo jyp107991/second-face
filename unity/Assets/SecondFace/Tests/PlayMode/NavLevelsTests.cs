@@ -191,6 +191,27 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>Why the body left behind on a journey sank (V160; a record): the engine keeps no heights of its own for a terrain, it reads them from the terrain's data as they are now. A tile of
+        /// the ground filled anew for another place changes the height of a mesh that was built on it before, with no build in between.</summary>
+        [UnityTest, Timeout(300000)]
+        public IEnumerator ATilesNewHeightsAreTheOldMeshsHeights()
+        {
+            const int n = 33; float[,] Level(float share) { var h = new float[n, n]; for (var x = 0; x < n; x++) for (var z = 0; z < n; z++) h[x, z] = share; return h; }
+            var data = new TerrainData { heightmapResolution = n, size = new Vector3(64f, 100f, 64f) }; data.SetHeights(0, 0, Level(0.36f));
+            var ground = Terrain.CreateTerrainGameObject(data); _made.Add(ground);
+            var settings = PlaceNav.Settings(); settings.overrideVoxelSize = true; settings.voxelSize = 0.15f;
+            var sources = new List<NavMeshBuildSource> { new NavMeshBuildSource { shape = NavMeshBuildSourceShape.Terrain, sourceObject = data, transform = Matrix4x4.identity, area = 0 } };
+            var mesh = new NavMeshData(settings.agentTypeID); _own = NavMesh.AddNavMeshData(mesh);
+            yield return NavMeshBuilder.UpdateNavMeshDataAsync(mesh, settings, sources, new Bounds(new Vector3(32f, 36f, 32f), new Vector3(64f, 120f, 64f)));
+            yield return null;
+            var at = new Vector3(30f, 36f, 30f);
+            Assert.That(NavMesh.SamplePosition(at, out var before, 1f, NavMesh.AllAreas) && Mathf.Abs(before.position.y - 36f) < 0.3f, Is.True, $"the mesh lies on the tile as it was built: {before.position.y:0.0} m");
+            data.SetHeights(0, 0, Level(0.24f)); yield return null; yield return null;
+            var found = NavMesh.SamplePosition(at, out var after, 1f, NavMesh.AllAreas);
+            Debug.Log($"NavLevels: a tile at 36 m filled anew at 24 m: the mesh built before gives {(found ? $"{after.position.y:0.0} m" : "nothing")} within 1 m of 36 m");
+            Assert.That(found && Mathf.Abs(after.position.y - 24f) < 0.3f, Is.True, $"the height is the tile's as it is now: {(found ? $"{after.position.y:0.0} m" : "no mesh")}");
+        }
+
         /// <summary>The game's own mesh round the player, made anew eight times and moved with the world four times: nobody leaves the deck.</summary>
         [UnityTest, Timeout(900000)]
         public IEnumerator NobodyFallsThroughADeck()

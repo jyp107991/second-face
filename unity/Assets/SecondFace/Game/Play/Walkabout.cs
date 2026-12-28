@@ -349,6 +349,8 @@ namespace SecondFace.Game.Play
                 // (no leader while placing: the old walker, a chunk off after this rebase, made the keeper rebase straight back, and the
                 // Unity points kept across the waits below set the new walker down that far off, MRC §19.3; the new walker leads once it stands)
                 WorldOrigin.Keeper.Leader = null;
+                // (nor is the walked ground made anew round the old one: two or three builds nobody walked on, while the place ahead was still coming in, V160)
+                if (Nav != null) Nav.Target = null;
                 WorldOrigin.Rebase(WorldOrigin.ShiftFor(WorldOrigin.ToUnity(target)));
             }
             // a journey broken off on the road: whoever is there stands about that point of it (P12)

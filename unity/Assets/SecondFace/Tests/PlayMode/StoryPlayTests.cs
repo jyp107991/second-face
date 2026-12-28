@@ -384,7 +384,8 @@ namespace SecondFace.Tests
             private readonly Dictionary<Townsperson, Vector3> _them = new();
             private void LateUpdate()
             {
-                var walk = Of?.Walk; var who = walk != null ? walk.Walker : null; if (who == null) { _who = null; return; }
+                // (on a journey the body left behind is not the player any more: it stands behind the closed card on ground whose tiles already hold the heights of the place ahead, V160)
+                var walk = Of?.Walk; var who = walk != null && walk.Placed ? walk.Walker : null; if (who == null) { _who = null; _them.Clear(); _trail.Clear(); return; }
                 var at = who.transform.position; var builds = walk.Nav != null ? walk.Nav.Builds : -1;
                 _trail.Enqueue($"{Time.frameCount}: {Time.unscaledDeltaTime:0.00} s, {builds} builds{(walk.Nav != null && !walk.Nav.Settled ? " and one on" : "")}, {WorldOrigin.Rebases} moves{(WorldOrigin.Pending ? " and one on" : "")}, {at.y:0.0} m, next {(who.Agent != null && who.Agent.enabled ? who.Agent.nextPosition.y : 0f):0.0}, last {(_who != null ? _was.y : 0f):0.0}");
                 while (_trail.Count > 8) _trail.Dequeue();
