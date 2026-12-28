@@ -38,3 +38,6 @@ It is run once. Rule 4's four runs stay unread until then.
 
 THE COST LINE SETTLED (run 52308660535, six tests, all passed, read once 14:09Z): 7.263 B, 7.074 W, 7.363 W, 7.341 B, 7.313 B, 7.395 W. The three B lie 1.1 % apart. W 7.277 against B 7.306: 0.4 % less, where a twentieth more may be. The reading of 8.066 was the
 machine's and is void both ways; the form goes on to rule 4 with this written beside it, and it is told to the owner. (On this machine B, the build as it was before, reads 7.31: a hundredth under the line of 7.36. The line is close for every tree, not for this form.)
+
+Rule 4 (52294435611, 52295840953, 52296117645, 52296397339, one test each, all passed; 35,496 cells, read once 14:11Z against run 52280677693's same parts): holds. One cell opens, rel_MA15s firing a burst from the aim, C1 0.48 -> 0.54 cm (0.5 may be); one closes, Female_Adult_03's blow with the club, 0.64 -> 0. None in an everyday state, none of A1, A4, G1, G2.
+ALL FOUR RULES HOLD, rule 2's cost line by the paired run that was written for it. The straps and the scarves, and hiding by wear, go into batch 9.
