@@ -240,7 +240,7 @@ namespace SecondFace.Game.People
 
         /// <summary>On the way into a sit: until that blend has ended the state is still the one it comes from, and the arms of somebody letting
         /// themselves down were drawn to a standing person's hang all the way to the seat (docs/qa/picks/sit3.txt).</summary>
-        internal static bool SittingDown(Animator a) => a.IsInTransition(0) && a.GetNextAnimatorStateInfo(0).IsTag("sit");
+        internal static bool SittingDown(Animator a) => a.runtimeAnimatorController != null && a.IsInTransition(0) && a.GetNextAnimatorStateInfo(0).IsTag("sit");
 
         /// <summary>Draws a hanging arm in to rest at the body's side (and lets it go again, at the same rate, about the axis
         /// it was drawn in on).</summary>
