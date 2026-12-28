@@ -390,7 +390,7 @@ namespace SecondFace.Game.People
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
             ElbowMargin = ElbowMargin, RestCap = RestCap,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
-            KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0, HeldKeep = _heldKeeps ? 1 : 0,
+            KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0, HeldKeep = _heldKeeps ? 1 : 0, OutMore = PickMore && Blow ? 8 : 0, Sees = 1,
         };
 
         private State ToState() => new()
@@ -409,6 +409,7 @@ namespace SecondFace.Game.People
 
         private void FromState(State s)
         {
+            MoreNow[0] = s.MoreL.x; MoreNow[1] = s.MoreL.y; MoreNow[2] = s.MoreL.z; MoreNow[3] = s.MoreL.w; MoreNow[4] = s.MoreR.x; MoreNow[5] = s.MoreR.y; MoreNow[6] = s.MoreR.z; MoreNow[7] = s.MoreR.w;   // TEMP blade pick 1
             _clock = s.Clock; _movedAt = s.MovedAt; _restW = s.RestW; _flexVar = s.FlexVar; _frontVar = s.FrontVar; _adaptL = s.AdaptL; _adaptR = s.AdaptR;
             _wantGapL = s.WantGapL; _wantGapR = s.WantGapR; _frontL = s.FrontL; _frontR = s.FrontR; _abdL = s.AbdL; _abdR = s.AbdR; _backL = s.BackL; _backR = s.BackR;
             _poleOutL = s.PoleOutL; _poleOutR = s.PoleOutR; _flexAddL = s.FlexAddL; _flexAddR = s.FlexAddR; _palmL = s.PalmL; _palmR = s.PalmR;
@@ -443,6 +444,8 @@ namespace SecondFace.Game.People
         /// <param name="keeps">The held arms' elbows go on from where they were: a long gun's alone (with the club's quick moves they were left behind: docs/qa/picks/lower5.txt).</param>
         public void HoldClear(bool keeps = false) { for (var i = 0; i < _held.Length; i++) _held[i] = default; _heldFrame = Time.frameCount; _heldKeeps = keeps; }
         private bool _heldKeeps;
+        /// <summary>TEMP blade pick 1 (never to land): the form is on; this fighter strikes or steps back; what the rule said of each arm this frame (left 0-3, right 4-7).</summary>
+        public static bool PickMore; [System.NonSerialized] public bool Blow; [System.NonSerialized] public readonly float[] MoreNow = new float[8];
         /// <summary>(3a) An arm held by IK this frame (slot: the main hand 0-2, the off hand 3-4, in the order they apply): the wrist
         /// and the hand bone's rotation (Limbs.cs Hand.BoneFor), its weight, the elbow's pole (null: the pose's own plane).</summary>
         public void HoldArm(int slot, float w, Vector3 wrist, Quaternion rot, Vector3? pole, bool crouched, float aims = 0f)

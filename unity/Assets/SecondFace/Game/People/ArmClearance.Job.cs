@@ -29,7 +29,7 @@ namespace SecondFace.Game.People
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
                 ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
-            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldKeep;
+            public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldKeep, OutMore, Sees;   // (OutMore, Sees: TEMP blade pick 1)
         }
 
         internal struct State
@@ -44,6 +44,7 @@ namespace SecondFace.Game.People
             public float4 WarmL, WarmR;
             /// <summary>Where the clip had that arm's elbow and hand last frame, seen from the shoulder, in the body's own directions; none: 0 (<see cref="StepJob.Fade"/>).</summary>
             public float3 ClipUpL, ClipUpR, ClipHandL, ClipHandR;
+            public float4 MoreL, MoreR;   // TEMP blade pick 1: how deep today's rule leaves the arm, how deep this one does (cm), its turns, and the turn it added (degrees)
         }
 
         /// <summary>What the main thread reads for the job each frame (what a job cannot ask: the animator, the camera, the
@@ -1104,6 +1105,27 @@ namespace SecondFace.Game.People
                     if (on)
                     {
                         if (!settled && InDepth(upper, first) + WayKeep >= inW) Back(upper, lower, from, to, 4);
+                        // TEMP blade pick 1: still in the body after its three turns (a blow's arm goes past the chest in a frame or two): turned on, and left where it lay least deep on the way
+                        if (S.Sees != 0)
+                        {
+                            var was = InDepth(upper, first); var least = was; var turns = 0f; var pushed0 = _pushed;
+                            if (S.OutMore > 0 && was > S.OutRetryIn)
+                            {
+                                Keep(upper, lower, from, to, 3); var kept = _pushed;
+                                for (var pass = 0; pass < S.OutMore; pass++)
+                                {
+                                    var on1 = SkinNeed(upper, first, false, elbowFirst, elbowForearm);
+                                    if (on1.x <= 0.01f) break;
+                                    TurnArm(upper, first, on1.x, on1.yzw); _pushed += on1.x; turns += 1f;
+                                    var now = InDepth(upper, first);
+                                    if (now < least - 0.0001f) { least = now; Keep(upper, lower, from, to, 3); kept = _pushed; }
+                                    if (least <= S.OutRetryIn) break;
+                                }
+                                Back(upper, lower, from, to, 3); _pushed = kept;
+                            }
+                            var said = new float4(was * 100f, least * 100f, turns, _pushed - pushed0);
+                            if (left) St.MoreL = said; else St.MoreR = said;
+                        }
                         CM.ToAngleAxis(CM.QMul(Rot(upper), CM.Inverse(clip0)), out var aW, out var xW);
                         if (aW > 180f) { aW = 360f - aW; xW = CM.Mul(xW, -1f); }
                         var warm = default(float4);

@@ -2870,6 +2870,7 @@ namespace SecondFace.Game.Fighting
         {
             _packWatch.Restart();
             var full = CombatMotion.State(Current);
+            if (_clear != null) _clear.Blow = full != null && full.Gate is "strike" or "dodge";   // TEMP blade pick 1
             var carry = CombatMotion.State(Carrying);
             float Want(HandsIk mode) =>
                 Mathf.Max(full != null && full.Hands == mode ? Smooth(_fullW) : 0f, carry != null && carry.Hands == mode ? Smooth(_armsW) : 0f);
