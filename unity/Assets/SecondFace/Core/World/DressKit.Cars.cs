@@ -234,17 +234,20 @@ namespace SecondFace.Core.World
                 foreach (var w in new[] { WheelRear, WheelFront })
                     foreach (var s in new[] { -1, 1 })
                     {
-                        var left = R(0, 1); Push(w, left < 0.55f ? 0.29f : 0.27f, s * (CarHalf - 0.13f), Turn.Pitch(90 * s));   // (its outer side is up)
+                        var left = _covered ? 0f : R(0, 1); Push(w, left < 0.55f ? 0.29f : 0.27f, s * (CarHalf - 0.13f), Turn.Pitch(90 * s));   // (its outer side is up)
                         if (left < 0.55f) Tyre(0, 0, 0, Turn.None, true);
                         if (left < 0.85f) { Lathe(0, 0, 0, new[] { (0.2f, -0.07f), (0.205f, 0.07f) }, 10, Skin.Steel, C(0x7a5a48), false); Cyl(0, -0.02f, 0, 0.2f, 0.05f, 10, Skin.Steel, C(0x80604c)); Cyl(0, 0.03f, 0, 0.06f, 0.05f, 6, Skin.Steel, C(0x4a4440)); }
                         else Cyl(0, -0.04f, 0, 0.11f, 0.08f, 8, Skin.Rust, Own);
                         Pop();
                     }
                 Pop();
-                // what came off it, and what grew
-                Tyre(R(-1.2f, 1.2f), 0.11f, -W / 2 - 0.5f, Turn.None); if (Half(0.5)) { Push(R(-0.8f, 0.8f), 0.06f, W / 2 + 0.55f, Turn.Yaw(R(0, 360)) * Turn.Pitch(4)); Box(0, 0, 0, 0.95f, 0.05f, 0.6f, Skin.Paint, Shade(paint, 0.9f), 0.92f); Pop(); }
-                for (var k = 0; k < 9; k++) { var s = Half() ? 1 : -1; Weed(R(-L / 2 - 0.2f, L / 2 + 0.2f), s * (W / 2 + R(0.02f, 0.3f))); }
-                for (var k = 0; k < 6; k++) Chunk(R(-L / 2, L / 2), 0.02f, R(-1f, 1f) * (W / 2 + 0.4f), R(0.04f, 0.1f), 0.03f, R(0.04f, 0.1f), Skin.Plain, C(0x9ab0ac));
+                // what came off it, and what grew (nothing did where it is kept under a cloth)
+                if (!_covered)
+                {
+                    Tyre(R(-1.2f, 1.2f), 0.11f, -W / 2 - 0.5f, Turn.None); if (Half(0.5)) { Push(R(-0.8f, 0.8f), 0.06f, W / 2 + 0.55f, Turn.Yaw(R(0, 360)) * Turn.Pitch(4)); Box(0, 0, 0, 0.95f, 0.05f, 0.6f, Skin.Paint, Shade(paint, 0.9f), 0.92f); Pop(); }
+                    for (var k = 0; k < 9; k++) { var s = Half() ? 1 : -1; Weed(R(-L / 2 - 0.2f, L / 2 + 0.2f), s * (W / 2 + R(0.02f, 0.3f))); }
+                    for (var k = 0; k < 6; k++) Chunk(R(-L / 2, L / 2), 0.02f, R(-1f, 1f) * (W / 2 + 0.4f), R(0.04f, 0.1f), 0.03f, R(0.04f, 0.1f), Skin.Plain, C(0x9ab0ac));
+                }
                 Blot(Mark.Drift, 0.3f, W / 2 + 0.2f, 3.2f, 1.6f, C(0xb8a07c), 0.7f); if (burnt) Blot(Mark.Soot, 0, 0, L + 0.8f, W + 1.2f, C(0x1a1614), 0.55f); Under(0, 0, L, W, 0.85f);
                 Solid(0, 0.4f, 0, L, 0.78f, W, 0, true); Solid((c0 + c1 + r0 + r1) / 4, (0.76f + top - 0.04f) / 2, 0, (c1 - c0 + r1 - r0) / 2, top - 0.8f, W * (van ? 0.88f : 0.8f), 0, true);
             }

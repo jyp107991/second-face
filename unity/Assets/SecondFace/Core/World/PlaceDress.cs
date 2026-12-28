@@ -351,6 +351,7 @@ namespace SecondFace.Core.World
             foreach (var f in PlaceWorks.Fronts(map, plan, country, ruin)) if (f.Porch) Box(f.X + f.OutX, f.Z + f.OutZ, 1f + 1.05f * Math.Abs(f.OutZ), 1f + 1.05f * Math.Abs(f.OutX), k => _nothing[k] = true);
             _shut = new bool[_n * _m]; for (var k = 0; k < _shut.Length; k++) if (walk.ZoneAt(k) != 0) _openAll++;
             Keep();
+            foreach (var p in Posts()) Round(p);
             foreach (var line in bare) for (var k = 1; k < line.Count; k++) Along(line[k - 1], line[k], 0.55f, q => _noSolid[q] = true);
             Hearts();   // (before the ways, which go round them)
             FindWays();
@@ -465,13 +466,19 @@ namespace SecondFace.Core.World
                 if (DressKit.Spans(t.Kind)) { var m = new DressKit.Made(); DressKit.Make(t, m); all.AddRange(m.Solids); continue; }
                 foreach (var s in FitOf(t.Kind, t.Seed).Solids) all.Add(Placed(t, s));
             }
-            // (a named thing people walk under, an arch or a gantry: its posts)
+            all.AddRange(Posts());
+            return all;
+        }
+
+        /// <summary>The posts of a named thing people walk under, an arch or a gantry: nothing of it is in the walk by its kind, which has no height.</summary>
+        private IEnumerable<DressKit.Solid> Posts()
+        {
             foreach (var i in _plan.Items)
                 if (PlaceKinds.For(_map, i.Kind, i.Id) is { As: not null, Height: 0f } own)
                 {
-                    var m = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = own.As, X = i.X, Z = i.Z, Yaw = i.Yaw, Scale = own.Scale * i.Scale }, m); all.AddRange(m.Solids);
+                    var m = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = own.As, X = i.X, Z = i.Z, Yaw = i.Yaw, Scale = own.Scale * i.Scale }, m);
+                    foreach (var s in m.Solids) yield return s;
                 }
-            return all;
         }
 
         // --- the grid ----------------------------------------------------------------------------------------------------
@@ -1298,6 +1305,7 @@ namespace SecondFace.Core.World
                 }
                 // what is left, anew
                 Solids.Clear(); Array.Clear(_used, 0, _used.Length); Array.Clear(_shut, 0, _shut.Length); _shutBy = 0;
+                foreach (var p in Posts()) Round(p);
                 foreach (var thing in Things)
                 {
                     var f = FitOf(thing.Kind, thing.Seed); var id = thing;
@@ -1322,13 +1330,15 @@ namespace SecondFace.Core.World
         /// <summary>Marks what of a thing is walked round.</summary>
         private void Walked(in DressKit.Thing t, Fit f)
         {
-            foreach (var s in f.Walked)
-            {
-                var w = Placed(t, s); Solids.Add(w);
-                Turned(w.X, w.Z, w.Yaw, -s.Sx / 2, -s.Sz / 2, s.Sx / 2, s.Sz / 2, k => { _used[k] = 2; _own.Add(k); return true; });
-                const float P = PlaceReach.Radius - 0.05f;
-                Turned(w.X, w.Z, w.Yaw, -s.Sx / 2 - P, -s.Sz / 2 - P, s.Sx / 2 + P, s.Sz / 2 + P, k => { if (!_shut[k] && _walk.ZoneAt(k) != 0) { _shut[k] = true; _shutBy++; } return true; });
-            }
+            foreach (var s in f.Walked) Round(Placed(t, s));
+        }
+
+        private void Round(DressKit.Solid w)
+        {
+            Solids.Add(w);
+            Turned(w.X, w.Z, w.Yaw, -w.Sx / 2, -w.Sz / 2, w.Sx / 2, w.Sz / 2, k => { _used[k] = 2; _own.Add(k); return true; });
+            const float P = PlaceReach.Radius - 0.05f;
+            Turned(w.X, w.Z, w.Yaw, -w.Sx / 2 - P, -w.Sz / 2 - P, w.Sx / 2 + P, w.Sz / 2 + P, k => { if (!_shut[k] && _walk.ZoneAt(k) != 0) { _shut[k] = true; _shutBy++; } return true; });
         }
 
         /// <summary>The turn that has a thing's front to the nearest way.</summary>
