@@ -22,3 +22,5 @@ RULES (X against A):
 All five: X goes into the batch at hand, whose tree is then measured whole again as a tree of its own. One fails: it is out in this form. Read once.
 Reader: docs/qa/picks/read_cape8.py <folder with the four parts> <CapeEightSeen's playmode.log>.
 What it does not touch: Male_Adult_03's belt (rim pick 1).
+
+THE PICTURES (rule 5; CapeEightSeen 52257042864; judged 2026-12-28 08:49Z, before any count was read): the eight cape wearers from four sides, A beside X, whole and close up at the shoulders. Every arm hangs at the side as it did; no cape stands off a shoulder or an arm; no edge is torn, folded over or pushed through by a sleeve. On four of the eight nothing visible changes at all; on the others (Female_Adult_02, 07, 15 and 17) the arm and the cape's side lie a few pixels closer in or further out, not to be told from A without laying one over the other. RULE 5 HOLDS.
