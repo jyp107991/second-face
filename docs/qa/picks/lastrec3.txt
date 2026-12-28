@@ -1,0 +1,5 @@
+LAST RECORD 3: the feet of two men as they go down into cover from the fists. Written 14:14Z 2026-12-28.
+Male_Adult_10 and Sports_Male_04 fail F4 in cover:unarmed (mean 3.89 and 3.80 cm/s where 3 may be) by four frames of some 126 cm/s each; every other frame of theirs is as quiet as everybody's, and with a pistol, a blade or the club in hand none is there. docs/qa/new_states.md says "a foot's
+quick step out of the fist guard counts as planted"; which step, and why the measure takes it for a standing foot in these two alone, is not known.
+Written down frame by frame for the twenty people of their two tens: what the measure reads of each foot (last_feet_read.csv: the heel's and the ball's height and speed, the lowest point, the ankle, how many frames counted so far) and what the fight does with it (last_feet_body.csv: the states
+going, the pin, the step). A record: no rule hangs on it and nothing is changed by it.

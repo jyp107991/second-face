@@ -23,6 +23,7 @@ namespace SecondFace.Tests
         /// <summary>TEMP last record: this frame's deepest drawn contact, told in words, and where it is.</summary>
         public string DrawnWhere; public Vector3 DrawnPoint;
         public string Person;
+        public static List<string> FeetSaid; public static System.Func<MotionProbe, bool> FeetOf;   // TEMP last record 3
         public string State;
         public K? Kind;
         /// <summary>The ground the soles are measured against (rays hit only these).</summary>
@@ -1346,6 +1347,11 @@ namespace SecondFace.Tests
                         // (a fight's steps, read on real fighters: §15; every other state's feet as before, and the reading before beside it)
                         var fight = State.StartsWith("combat:");
                         F4Samples(_f4Now, f4List, fps, fight);
+                        // TEMP last record 3 (docs/qa/picks/lastrec3.txt; never to land): what the measure reads of each foot, frame by frame
+                        if (FeetSaid != null && FeetOf != null && FeetOf(this)) for (var q = Mathf.Max(0, _f4Now.Count - 2); q < _f4Now.Count; q++)
+                        {
+                            var o = _f4Now[q]; FeetSaid.Add(System.FormattableString.Invariant($"{Person},{State},{Time.frameCount},{o.Side},{o.HeelH:0.00000},{o.HeelV:0.000},{o.BallH:0.00000},{o.BallV:0.000},{o.Low:0.00000},{o.AnkleX:0.00000},{o.AnkleZ:0.00000},{f4List.Count}"));
+                        }
                         if (fight)
                         {
                             if (!f4Map.TryGetValue("F4.was", out var f4Was)) f4Map["F4.was"] = f4Was = new List<float>();

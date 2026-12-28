@@ -822,6 +822,52 @@ namespace SecondFace.Tests
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
         [DefaultExecutionOrder(29)] private sealed class AfterArms : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
         [DefaultExecutionOrder(31)] private sealed class AfterHands : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        // TEMP last record 3 (docs/qa/picks/lastrec3.txt; never to land): the feet of two men as they go down into cover from the fists, and of the other eighteen of their tens beside them
+        [UnityTest, Timeout(18000000)] public IEnumerator LastRecordFeet() => LastFeet(this);
+        private static IEnumerator LastFeet(HumanMotionGateTests on)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var who = new[] { "Male_Adult_10", "Sports_Male_04" }; const string state = "combat:cover:unarmed";
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var read = new List<string> { "person,state,frame,side,heel_m,heel_cms,ball_m,ball_cms,low_m,ankle_x,ankle_z,counted" };
+            var body = new List<string> { "person,frame,state,order,now,now_at,next,next_at,side,pinned,stepping,t,tu,w,carry,leave,have_to,keep,hurry,pin_x,pin_z,from_x,from_z,to_x,to_z,foot_x,foot_y,foot_z" };
+            var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var feet = new[] { typeof(Fighter).GetField("_fl", flags), typeof(Fighter).GetField("_fr", flags) }; var full = typeof(Fighter).GetField("_full", flags);
+            void Take()
+            {
+                if (_throwViews == null) return;
+                foreach (var v in _throwViews)
+                {
+                    if (v == null || v.Body == null || v.Fighter == null) continue; var p = v.Body.GetComponentInChildren<MotionProbe>(); if (p == null || p.State == null || !p.State.StartsWith("combat:") || !p.State.EndsWith(":unarmed")) continue;
+                    var a = v.Fighter.GetComponentInChildren<Animator>(); var l = (int)full.GetValue(v.Fighter); var c = a.GetCurrentAnimatorStateInfo(l); var going = a.IsInTransition(l); var x = a.GetNextAnimatorStateInfo(l);
+                    string Of(AnimatorStateInfo i) => CombatMotion.States.SelectMany(s => new[] { s.AnimName(false), s.AnimName(true) }).FirstOrDefault(n => Animator.StringToHash(n) == i.shortNameHash) ?? "none";
+                    for (var side = 0; side < 2; side++)
+                    {
+                        object f = feet[side].GetValue(v.Fighter); T Get<T>(string n) => (T)f.GetType().GetField(n).GetValue(f); int B(string n) => Get<bool>(n) ? 1 : 0;
+                        var bone = a.GetBoneTransform(side == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot).position; var pin = Get<Vector3>("Pin"); var from = Get<Vector3>("From"); var to = Get<Vector3>("To");
+                        body.Add(System.FormattableString.Invariant($"{v.Body.name},{Time.frameCount},{p.State},{v.Fighter.Current},{Of(c)},{c.normalizedTime:0.0000},{(going ? Of(x) : "")},{(going ? a.GetAnimatorTransitionInfo(l).normalizedTime : 0f):0.000},{side},{B("Pinned")},{B("Stepping")},{Get<float>("T"):0.000},{Get<float>("TU"):0.000},{Get<float>("W"):0.000},{B("Carry")},{B("Leave")},{B("HaveTo")},{B("Keep")},{B("Hurry")},{pin.x:0.0000},{pin.z:0.0000},{from.x:0.0000},{from.z:0.0000},{to.x:0.0000},{to.z:0.0000},{bone.x:0.0000},{bone.y:0.0000},{bone.z:0.0000}"));
+                    }
+                }
+            }
+            for (var k = 0; k * 10 < ids.Length; k++)
+            {
+                var ten = ids.Skip(k * 10).Take(10).ToArray(); if (!ten.Any(who.Contains)) continue;
+                var measured = new int[1]; var failed = new List<string>(); FightAlone = true; MotionProbe.FeetSaid = read; MotionProbe.FeetOf = p => p.State == state;
+                var every = new GameObject("TEMP every frame"); Object.DontDestroyOnLoad(every); every.AddComponent<EveryFrame>().Do = Take;
+                var inner = Fixed(on.Gate(ten, $"motion_gate_feet3_{k}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = false; _throwViews = null; MotionProbe.FeetSaid = null; MotionProbe.FeetOf = null; if (every != null) Object.Destroy(every); }
+                File.WriteAllLines(Path.Combine(dir, "last_feet_read.csv"), read); File.WriteAllLines(Path.Combine(dir, "last_feet_body.csv"), body);
+                Debug.Log($"TEMP last feet: ten {k}: {measured[0]} measures, {failed.Count} past their limits, {read.Count} and {body.Count} lines");
+            }
+            Assert.That(read.Count, Is.GreaterThan(2000)); Assert.That(body.Count, Is.GreaterThan(2000));
+#else
+            yield break;
+#endif
+        }
+
         // TEMP last record 2 (docs/qa/picks/lastrec2.txt; never to land): the same people's whole pose in the frames round their contacts, as the clearance leaves it (a), as the hands leave it (h) and as it is drawn (d)
         [UnityTest, Timeout(18000000)] public IEnumerator LastRecordPose() => LastPose(this);
         private static IEnumerator LastPose(HumanMotionGateTests on)
