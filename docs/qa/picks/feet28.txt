@@ -16,3 +16,13 @@ THE RULES, read once when all eight parts have ended, C against A, on all 79. Ev
 All four hold: C goes into batch 10. One fails: C is out, it is not registered again as it is, and the two cells are listed as what they are.
 A cell that opens in B against A too is no work of the form's, but it counts all the same.
 Reader: docs/qa/picks/read_feet28.py <folders>, written before the runs.
+
+THE RESULT, read once 2026-12-28 20:22Z, when all eight parts had ended (runs 52367611055, 52367907049, 52368203653, 52368499442, 52368785451, 52369071707, 52369381902, 52369675501; 79 people, 38,269 cells in every arm).
+ 1. HOLDS. Male_Adult_10 3.89 -> 2.57 cm/s, Sports_Male_04 3.80 -> 2.45 (3 may be); no other cell of F4 opens.
+ 2. HOLDS. No cell of any measure opens; 7 fail in A, 5 in C.
+ 3. HOLDS. F4's mean over 2,291 cells is lower by 0.010 cm/s (in the crouch by 0.066 over 395), F1's lowest and highest reading the same to 0.003 cm.
+ 4. HOLDS. In no person's cover_* state is the hips' largest step over A's and B's.
+C IS IN: b1fb698a goes into batch 10.
+
+What B says (the game as it is, run again last): the same but for two contacts while getting up from a fall (Medical_Female_02 3.8 cm, Medical_Female_03 2.6 cm at most; V85), which do not come back alike from one arm of a launch to the next. Get-up pick 8 is about those.
+What still fails in C, fights alone, on this tree (batch 9's clothes with edge pick 2's wraps, lower pick 8): after a throw with the club Business_Male_05, cap_MA17k and rel_MA21pk (C1 0.8 cm), in the crouch with the club Construction_Male_03 (0.5), and Medical_Male_02's rifle burst (0.7). Turn pick 3 and kick pick 2 are about those five.
