@@ -22,3 +22,9 @@ All hold: it goes into the batch then open for the women, in final form (the cut
 No limit and no measure is changed for it. The men's blow stays as it is.
 
 Runs: ClubFourteenSeen, ClubFourteen1 and 2. Reader: docs/qa/picks/read_club14.py, written before them and tried on club pick 12's parts, the women's, renamed.
+
+RULE 5, THE PICTURES, judged 12:47Z 2026-12-28 before any count (run 52294713516; 2,570 pictures, thirty a second; parts 1 and 2 not opened).
+Looked at, one blow: Female_Adult_15 in K and S, every second picture from 28 to 74; S of all five women, every picture from 34 to 45 (wound up) and from 48 to 59 (the landing and the way back), and enlarged 33 to 36 (the club before the face) and 51 to 54 (the club before the legs). Two blows: Female_Adult_15 and Female_Adult_01 in K and S, every fifth picture from 44 to 134; all five women in K and S, every second from 60 to 82. The others were not looked at.
+Seen: the swing is as in K until the club lands: over the shoulder, down in front, the hands at the height of the hips and the club's end by the knees (picture 52). From there K folds the body over and drives the club's end to the ground (pictures 54 to 62); in S the club turns back in the next picture, is level in 54 and in the guard's slant by 56, and the body straightens evenly until about 66. No picture where it stands still at the bottom, none where club, arm or body jumps, no snap upright.
+The club passes before the face on its way up, as in K, and enters neither face nor hair in the enlarged pictures; at the landing it is a hand's breadth and more before the skirts and legs. The second blow starts from the settled guard in both (S has stood in it longer: from about 66, K from about 74).
+Rule 5 holds.
