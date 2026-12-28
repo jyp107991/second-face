@@ -985,6 +985,15 @@ namespace SecondFace.Tests
                     yield return Until(() => false, 0.5f);
                     Assert.That(gate.gameObject.activeSelf, Is.EqualTo(Logic.Test(def.If, walk.Game)), $"{def.Id} before the story has it there");
                     Assert.That(gate.gameObject.activeSelf, Is.False, $"{def.Id}: a new game has none");
+                    // (the walked ground is made round the player alone, 80 m each way: to a thing further off the player goes first, or there is no ground to ask about)
+                    var its = gate.GetComponent<NavMeshObstacle>(); var there = gate.transform.position;
+                    if (Vector3.Distance(walk.Walker.transform.position, there) > 50f)
+                    {
+                        var made = walk.Nav.Builds; walk.Nav.Rebuild(there); yield return Until(() => walk.Nav.Builds > made, 60f);
+                        Assert.That(NavMesh.SamplePosition(there + gate.transform.rotation * new Vector3(0f, 0f, -its.size.z / 2 - 5f), out var near, 4f, NavMesh.AllAreas), Is.True, $"{def.Id}: ground on the way to it");
+                        walk.Walker.Agent.Warp(near.position); yield return Until(() => false, 0.3f); yield return Until(() => walk.Nav.Settled, 60f); yield return Quiet();
+                        Assert.That(Vector3.Distance(walk.Walker.transform.position, there), Is.LessThan(15f), $"{def.Id}: the player is there");
+                    }
                     Hold(def.If); Assert.That(Logic.Test(def.If, walk.Game), Is.True, $"{def.Id}: its condition can hold");
                     yield return Until(() => gate.gameObject.activeSelf, 2f); Assert.That(gate.gameObject.activeSelf, Is.True, $"{def.Id} stands");
                     var box = gate.GetComponent<NavMeshObstacle>(); var middle = gate.transform.TransformPoint(box.center); var ground = new Vector3(middle.x, gate.transform.position.y, middle.z);
