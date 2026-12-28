@@ -470,6 +470,10 @@ namespace SecondFace.Game.Fighting
 
         private const float OnBackFor = 0.5f;   // s, from the draw
         private Transform _backAt; private bool _onBack;
+        /// <summary>TEMP take-up pick 5 (docs/qa/picks/takeup5.txt; never to land): the two-handed club taken up after a throw as the long gun is; whether a weapon in the hand is drawn on the back.</summary>
+        public static bool PickTakeClub;
+        public bool OnBack => _onBack;
+        private bool TakenUp => Held.Arms == Arms.Rifle || (PickTakeClub && Held.Arms == Arms.Club2);
         /// <summary>
         /// (V114, take-up pick 4: docs/qa/picks/takeup4.txt) A long gun taken up after a throw belongs to the hand from the draw and is drawn on the back until the hand is up: the throwing hand is still down by the
         /// thigh then, and the gun hung from it through the hip.
@@ -2908,7 +2912,7 @@ namespace SecondFace.Game.Fighting
             _offW = Mathf.MoveTowards(_offW, weapon && (_w.HasOff || Held.Arms == Arms.Pistol) ? Mathf.Max(Want(HandsIk.OffHand), holds ? Want(HandsIk.Hold) : 0f) : 0f, step);
             // (a long gun back in the hand after a throw is taken up into the ready while the thrower comes back onto their feet. The recording's hands know nothing of it and hang on for its last second;
             // the hold began when it was over and brought both hands half a metre in 0.15 s, at 6 metres a second. A two-handed club waits for its elbow: taken up so, its off hand snapped; take-up pick 3)
-            _takes = holds && Held.Arms == Arms.Rifle && full != null && full.Gate == "throw";
+            _takes = holds && TakenUp && full != null && full.Gate == "throw";
             _takeStay = _takes ? TakeUpStay : Mathf.MoveTowards(_takeStay, 0f, TakeUpStay / StayLets * dt * Rate);
             _taking = _takes ? _taking + dt * Rate : 0f;
             KeepOnBack(_takes && _taking < OnBackFor);
@@ -3087,12 +3091,12 @@ namespace SecondFace.Game.Fighting
             if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
             // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
             // seen to below)
-            if (low == 0 && _takeStay > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
+            if (low == 0 && _takeStay > 0f && TakenUp) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
             // (club pick 10, docs/qa/picks/club10.txt) The club a few centimetres higher in all its holds, standing and crouched alike: the way that frees arms and binds none (79 people read). For whom that is not enough, to the off side too, for each body its own:
             // ahead there is no room, the arms are nearly out. That belongs to the standing hold and comes and goes with it, by how high the hips are
             if (PickHigh > 0f && Held.Arms == Arms.Club2)
             {
-                if (w > 0.99f) LearnTheClub();
+                if (w > 0.99f && !_takes) LearnTheClub();
                 var up = Mathf.Clamp01((float)((hips - CombatMotion.ClubHipsCrouchF) / (CombatMotion.ClubHipsReadyF - CombatMotion.ClubHipsCrouchF)));
                 hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X - _clubOut * up / _right.Reach, hold.Grip.Y + PickHigh / _right.Reach, hold.Grip.Z));
             }

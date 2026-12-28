@@ -950,6 +950,22 @@ namespace SecondFace.Game.People
             return true;
         }
 
+        /// <summary>TEMP take-up pick 5 (docs/qa/picks/takeup5.txt; never to land), for probes: how deep the deepest of the first <paramref name="n"/> points lies in the trunk and thighs as drawn, clothes and
+        /// all (m; 0 when none is inside), posed from the bones as they are now, and which it is.</summary>
+        public float DeepestOf(Vector3[] world, int n, out int which)
+        {
+            which = -1;
+            if (n <= 0 || _set == null || _set.DN == 0 || _set.DT == 0 || !Ready) return 0f;
+            _drawnAt = -1; EnsureDrawn();   // (after the hands and the springs: the pose it was last asked in may be an earlier one of this frame)
+            DrawnQueries(n);
+            for (var k = 0; k < n; k++) { _dq[k] = world[k]; _dqV[k] = 0; }
+            RunDrawn(n, true);
+            var deep = 0f;
+            for (var k = 0; k < n; k++) if ((_dqF[k] & 1) != 0 && _dqL[k] > deep) { deep = _dqL[k]; which = k; }
+            _drawnAt = -1;   // (and nothing else reads this pose for its own)
+            return deep;
+        }
+
         /// <summary>For probes: the drawn body's vertices posed from the bones as they are now against the drawn mesh's own
         /// (<paramref name="world"/>: every vertex of the body's mesh, baked, in the world): the largest and the mean distance (m).</summary>
         public float DrawnPoseError(Vector3[] world, out float mean)
