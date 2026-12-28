@@ -21,3 +21,10 @@ The reader does not print the others before the pictures are judged and written 
  7. A second into the ready the main hand is within 1 cm of where K's is, on everybody.
 All hold: T goes into batch 7. One fails: it is out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
 Reader: read_takeup5.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 7). Tried on pick 3's club rows, renamed: it gives that trial's own numbers back (65 hands past 3 m/s, 19 contacts opened); that no club lies in anybody there is a reading, not a gap: elsewhere in the same frames one does, by up to 3.2 cm.
+
+RULE 2, THE PICTURES, JUDGED 04:42Z 2026-12-28, before any count was read (TakeFiveSeen 52223039431, thirty a second, the five people named; the two ways' pictures differ from about 2.5 s to 4.7 s;
+every picture from the club on the back to both hands on it looked at one by one on all five):
+ T: the empty hand comes forward and up in front of the thigh, the club leaves the back once, in one picture, and is in that hand in the next (as the long gun does), upright; it goes 3 to 5 pictures up in front, the off hand comes in from outside and closes on it, and from there it stands.
+ No club in a body, a thigh or a face; it passes in front of the off forearm as the hand comes in, not through it, as far as the pictures show. No elbow flips. Nothing goes out and comes back as the ready comes in. The two men then bend into their guard with the club, evenly.
+ K for comparison: the club hangs level or down from one hand for about a second, then jumps into both hands within two pictures.
+ RULE 2 HOLDS.
