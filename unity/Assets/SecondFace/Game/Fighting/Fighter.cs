@@ -2948,6 +2948,8 @@ namespace SecondFace.Game.Fighting
             // of it out: nothing as it sets off, all of it half-way, nothing in the ready)
             if (_takes && _req[0].On) _req[0].Centre += Front * (4f * TakeUpOut * (1f - _holdW));
             if (_pistolW > 0f) PistolAim(_pistolW);
+            // (a slash's hand goes along its arc with the clearance knowing it: laid on after it, as it was until 2026-12-28, the arm went 0.5 to 3.4 cm into the body where the arc passes it, docs/qa/picks/blade2.txt)
+            if (_arcW > 0f) Arc(_arcW, full);
             if (_fixW > 0f && !lowers && !goesUp) AimHold(_fixW);
             _aimHeld = _req[2].On ? _aimHoldW : 0f;
             if (_offW > 0f && _pistolW < 0.99f && _weapon != null && _w != null && _left != null)
@@ -2976,7 +2978,7 @@ namespace SecondFace.Game.Fighting
                 }
             }
             _packWatch.Stop();
-            if (_holdW > 0f || _pistolW > 0f || _fixW > 0f || _offReqW > 0f) ClearanceSystem.PackMs.Add((float)_packWatch.Elapsed.TotalMilliseconds);
+            if (_holdW > 0f || _pistolW > 0f || _arcW > 0f || _fixW > 0f || _offReqW > 0f) ClearanceSystem.PackMs.Add((float)_packWatch.Elapsed.TotalMilliseconds);
         }
 
         private void Hands(float dt)
@@ -2990,7 +2992,6 @@ namespace SecondFace.Game.Fighting
             if (doneR || doneL) ClearanceSystem.NoteHeld(Current, _clear.HeldOut, doneR, doneL);
             if (!doneR) { Apply(_right, 0); Apply(_right, 1); }
             if (!doneL) Apply(_left, 3);
-            if (_arcW > 0f) Arc(_arcW, full);
             if (!doneR) Apply(_right, 2);
             // (one corrector for one error: while the gun comes up and goes down the hold brings it onto its line by the arms, from 24 to
             // 12 degrees off; the trunk, turned by what the hold had not taken yet, swung out by up to 12 degrees and back within a few
@@ -3236,7 +3237,8 @@ namespace SecondFace.Game.Fighting
         }
 
         /// <summary>A one-handed slash on a captured hook's body: the weapon hand drawn along an arc from high on the right,
-        /// across the front at the blow's moment, down to the left; the blade leading with its edge.</summary>
+        /// across the front at the blow's moment, down to the left; the blade leading with its edge. Asked for with the other holds: the elbow is looked for
+        /// where the arm is clear of the body.</summary>
         private void Arc(float w, MotionState s)
         {
             if (s == null || Set == null) return;
@@ -3258,7 +3260,7 @@ namespace SecondFace.Game.Fighting
             var spine = Vector3.ProjectOnPlane(-tangent, blade);
             if (spine.sqrMagnitude < 1e-4f) spine = Vector3.up;
             var weapon = Quaternion.LookRotation(blade, spine.normalized);
-            _right.Reach_(at, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), w * Smooth(ramp));
+            Req(1, w * Smooth(ramp), at, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), null);
         }
 
         /// <summary>Where a long gun's butt sits in the aim (m at a 0.935 m hip height, scaled to the body): its shoulder's

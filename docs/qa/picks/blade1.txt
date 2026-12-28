@@ -1,0 +1,34 @@
+BLADE PICK 1: AN ARM STILL IN THE BODY IN THE MIDDLE OF A BLOW IS TURNED ON UNTIL IT IS OUT
+Registered 03:10Z 2026-12-28, before any run of it. The gate is red (478 of 71,961 on main, 104 on batch 6). Arms: K is batch 7 as it stands; M is this.
+
+WHY. Batch 6 leaves six contacts in the blade's blow (Female_Adult_15, Medical_Female_03, Police_Male_06, cap_Military_Male_03n, cap_Pilot_Male_03n, cap_Police_Male_05n; the deepest 3.3 cm) and three in the step back from a blow (Sports_Female_02 twice, cap_Fire_Male_07n). The deep record (deep1.txt) read three of the women in the
+blade's blow: the striking upper arm is 2.7 to 3.4 cm in the chest in one of its readings and clear in the next, as it comes across. The arms' rule turns a free arm out of the body by its single deepest point, from where last frame left it, and gives up after three turns whether or not the arm is out (ArmClearance.Job.cs, SkinClear). That it is the
+third turn's end that leaves these nine in is most likely and not shown: the trial writes down for every frame what depth the rule leaves the arm at by its own reading.
+
+WHAT M DOES. In a blow or a step back alone (states of the gate's sets "strike" and "dodge"; not the two-handed blow, which waits for club pick 12), an arm that today's way leaves more than 2 mm in the skin is turned on, up to eight more times, each time by its deepest point as today, and left where it lay least deep on the way. An arm that is
+out after today's three turns is left exactly as today's rule leaves it. Free pick 1 tried eight turns everywhere before way pick 8 was in: 24 closed and 5 opened; it went no further. Here it is a blow's few frames only, and nothing is left deeper than today's way leaves it by the rule's own reading.
+
+HOW IT IS READ. The gate reads a contact eight times a second, and these last a frame or two. In this trial the contact is read in every frame of the blows and the steps back, for both arms alike. So K fails more often here than in the gate's own count; that is no reading of the gate.
+
+THE RULES, read once, M against K on all 79:
+1. Of K's contacts in blows and steps back (C1 past its limit, read every frame) at least two thirds close, and at most 2 open. K must have at least 8, else there is no reading.
+2. Frames with a contact of more than half a centimetre: M at most half of K's; and nobody's deepest contact in any of these states grows by more than 3 mm.
+3. Of every other measure at most 2 cells open, none of them WG1 or WG2.
+4. Steps of an upper arm of more than 15 and of more than 20 degrees a frame: M no more than K by a twentieth.
+5. The blow goes where it went: at the frame in which K's striking hand is farthest ahead, M's is within 2 cm of it, in every blow of everybody.
+6. Pictures, thirty a second, looked at before any count, on five of the six named above who strike with a blade (not Police_Male_06), on the two who step back, and on Medical_Male_02, whose left arm the rule's own reading finds deep for long while the gate finds nothing (he is the likeliest to be moved for nothing): no arm jumps, flickers or stands off
+   where K's does not, and the blade goes the way it goes in K.
+All hold: M goes into batch 7 in final form, the managed twin of the rule with it. One fails: it is out in this form. No limit and no measure is changed for it.
+
+Runs: BladeOneSeen, BladeOne1 to 4. Reader: docs/qa/picks/read_blade1.py, written before them and tried on made-up parts.
+
+RULE 6, THE PICTURES, judged 04:10Z 2026-12-28, before any count (run 52215022441; six people's slash, two people's step back, thirty pictures a second, 908 of each arm): HOLDS, AND SAYS SOMETHING ELSE.
+K's and M's pictures are the same, picture by picture, in all eight scenes (no picture differs by more than 13 pixels of its 72,000 at a quarter of its size): no arm jumps, flickers or stands off where K's does not, and the blade goes the way it goes in K, because nobody is moved at all. So whatever M closes, it did not do it on these people in these scenes: the counts say whether it did anything anywhere.
+
+THE COUNTS, read once 04:20Z 2026-12-28 (four parts, all 79; output of read_blade1.py). K 14 failing of 7,459 (the blade's blow 9, the club's ready 5), M the same 14.
+ 1. of K's 9 contacts in the blows and steps back none closes, none opens. FAILS (6 had to).
+ 2. frames with a contact over 0.5 cm: 104 and 104. FAILS (52 at most).
+ 3. nothing else opens. holds.  4. steps of an upper arm over 15 and 20 degrees a frame: 875 and 250 in both. holds.  5. the striking hand at its farthest is where it was in all 474 blows. holds.  6. (pictures) held, both arms the same.
+M IS OUT IN THIS FORM. It did nothing: of 146,940 frames of a blow or a step back the rule's own reading had an arm more than 2 mm in on 6 in K (4 in M, turned out in all 4).
+In every frame of the nine contacts that reading is 0 for the arm that strikes, while the gate has the point just past 65 % of the way down its upper arm 1.6 to 3.3 cm under a vest, a cape, a scarf or the skin, for 2 to 5 frames running.
+So the arm is not turned too little: it is not seen, or the rule is not run on it, or it is moved after it. Which of the three is not shown by these frames; a record of its own asks that (blade record 1).
