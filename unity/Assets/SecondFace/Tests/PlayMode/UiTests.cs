@@ -1024,6 +1024,30 @@ namespace SecondFace.Tests
             Assert.That(figure.Body == null && figure.Texture == null, Is.True, "the figure goes with the pack");
         }
 
+        /// <summary>A table opened on somebody still being dressed shows the letter of their name, and their face when there is one.</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ATableAsksForAFaceUntilThereIsOne()
+        {
+            _ui = Offscreen(1600, 720, out _rt);
+            Texture face = null; var asked = 0;
+            var screen = _ui.Open(new BarterScreen(new BarterModel
+            {
+                Game = Kitted(), MerchantId = "npc_sh_03", Def = Registry.Npcs["npc_sh_03"].Merchant, Name = "The Quartermaster", Settlement = "shale",
+                AskFace = () => { asked++; return face; }, Rng = new SecondFace.Core.Rng(11),
+            }));
+            var box = screen.Root.Q("face");
+            for (var t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 30f && asked < 4;) yield return null;
+            Assert.That(asked, Is.GreaterThanOrEqualTo(4), "asked again while there is none");
+            Assert.That(box.Q<Label>("initial")?.text, Is.EqualTo("Q"), "the letter of the name, not of its article");
+            face = Texture2D.whiteTexture;
+            for (var t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 30f && box.Q<Image>("picture") == null;) yield return null;
+            Assert.That(box.Q<Image>("picture")?.image, Is.SameAs(face), "their face, once it is there");
+            Assert.That(box.childCount, Is.EqualTo(1), "in the letter's place");
+            var then = asked;
+            for (var t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 1f;) yield return null;
+            Assert.That(asked, Is.EqualTo(then), "and asked no more");
+        }
+
         [UnityTest, Timeout(1800000)]
         public IEnumerator BarterDealsAndHaggles()
         {

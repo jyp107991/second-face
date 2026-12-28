@@ -19,6 +19,8 @@ namespace SecondFace.Game.UI
         public string Name;
         /// <summary>The opponent's portrait (their initial when null).</summary>
         public Texture Face;
+        /// <summary>Asked for the portrait again while there is none (null: never; <see cref="FaceBox"/>).</summary>
+        public Func<Texture> AskFace;
         public DustTerms Terms;
         public ILogicHost Host;
         /// <summary>The dice (the game's own when null).</summary>
@@ -87,13 +89,7 @@ namespace SecondFace.Game.UI
             head.AddToClassList("sf-dust__head");
             var face = new VisualElement { name = "face" };
             face.AddToClassList("sf-dust__face");
-            if (_m.Face != null) face.Add(new Image { image = _m.Face, scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore });
-            else
-            {
-                var initial = new Label(Them.Substring(0, 1).ToUpperInvariant());
-                initial.AddToClassList("sf-dust__initial");
-                face.Add(initial);
-            }
+            FaceBox.Put(face, Them, "sf-dust__initial", _m.Face, _m.AskFace);
             head.Add(face);
             var titles = new VisualElement();
             titles.AddToClassList("sf-grow");

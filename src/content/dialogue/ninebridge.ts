@@ -862,6 +862,9 @@ export const d_nb_floor_door: DialogueDef = {
   },
 };
 
+/** The north door of the hall has a guard of its own: the same words, said by who stands there. */
+export const d_nb_floor_door_n: DialogueDef = { ...d_nb_floor_door, id: 'd_nb_floor_door_n', owner: 'npc_nb_g4' };
+
 export const d_nb_office_door: DialogueDef = {
   id: 'd_nb_office_door', owner: 'narrator',
   start: [{ if: { all: [SARR_ASLEEP, ROOM_ASK] }, node: 'night' }, { node: 'door' }],
@@ -1397,6 +1400,6 @@ export const d_packet_read: DialogueDef = {
 export const NINEBRIDGE_DIALOGUES: DialogueDef[] = [
   d_nb_toll, d_nb_toll_warden, d_nb_rates, d_nb_strike_sign, d_nb_voss,
   d_nb_span_sign, d_nb_hall_sign, d_nb_planks, d_nb_dust_table, d_nb_lazlo, d_nb_berth, d_nb_berth_b, d_nb_odile,
-  d_nb_floor_door, d_nb_office_door, d_nb_clerk, d_nb_board, d_nb_ledgers, d_nb_sarr, d_nb_captain,
+  d_nb_floor_door, d_nb_floor_door_n, d_nb_office_door, d_nb_clerk, d_nb_board, d_nb_ledgers, d_nb_sarr, d_nb_captain,
   d_nb_lots, d_nb_fen, d_nb_sable, d_nb_oyo, d_nb_pim, d_nb_futures_read, d_packet_read,
 ];

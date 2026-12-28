@@ -49,6 +49,15 @@ namespace SecondFace.Tests
             Assert.That(Here.Name(null), Is.Empty);
         }
 
+        /// <summary>The screen is headed with where the player walks: a storey or a room by its own name, a place by its map's.</summary>
+        [Test]
+        public void AStoreyIsHeadedByItsOwnName()
+        {
+            Assert.That(Here.Walked(At("meridian", "md_sink")), Is.EqualTo(Registry.Maps["md_sink"].Name), "under the street");
+            Assert.That(Here.Walked(At("meridian")), Is.EqualTo(Registry.Maps["md_precinct"].Name), "on it");
+            Assert.That(Here.Walked(At("cistern9", "cistern9")), Is.EqualTo(Registry.Maps["cistern9"].Name)); Assert.That(Here.Walked(At("cistern9")), Is.EqualTo(Registry.Maps["c9_mouth"].Name));
+        }
+
         /// <summary>Every place a condition or a world event names is one the player can stand in, by the names the open world gives.</summary>
         [Test]
         public void EveryPlaceTheContentNamesCanBeStoodIn()

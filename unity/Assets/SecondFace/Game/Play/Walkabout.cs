@@ -349,6 +349,8 @@ namespace SecondFace.Game.Play
                 // (no leader while placing: the old walker, a chunk off after this rebase, made the keeper rebase straight back, and the
                 // Unity points kept across the waits below set the new walker down that far off, MRC §19.3; the new walker leads once it stands)
                 WorldOrigin.Keeper.Leader = null;
+                // (nor is the walked ground made anew round the old one: two or three builds nobody walked on, while the place ahead was still coming in, V160)
+                if (Nav != null) Nav.Target = null;
                 WorldOrigin.Rebase(WorldOrigin.ShiftFor(WorldOrigin.ToUnity(target)));
             }
             // a journey broken off on the road: whoever is there stands about that point of it (P12)
@@ -1889,12 +1891,11 @@ namespace SecondFace.Game.Play
             var ui = UIService.Instance;
             var npc = NpcOf(who);
             if (ui == null || npc == null || npc.Merchant == null) return false;
-            var face = who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
             _with = who;
             Trade = ui.Open(new BarterScreen(new BarterModel
             {
                 Game = Game, MerchantId = npc.Id, Def = npc.Merchant, Name = string.IsNullOrEmpty(npc.Name) ? who.Title : npc.Name,
-                Settlement = string.IsNullOrEmpty(npc.Settlement) ? "shale" : npc.Settlement, Face = face != null ? FacePictures.Of(face) : null,
+                Settlement = string.IsNullOrEmpty(npc.Settlement) ? "shale" : npc.Settlement, AskFace = () => who != null ? FaceOf(npc.Id, who.gameObject) : null,
             }));
             return true;
         }
@@ -1921,12 +1922,11 @@ namespace SecondFace.Game.Play
             var ui = UIService.Instance;
             var npc = NpcOf(who);
             if (ui == null || npc == null || npc.Surgeon == null) return null;
-            var face = who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
             _with = who;
             var screen = ui.Open(new SurgeryScreen(new SurgeryModel
             {
                 Game = Game, SurgeonId = npc.Id, Def = npc, Name = string.IsNullOrEmpty(npc.Name) ? who.Title : npc.Name,
-                Face = face != null ? FacePictures.Of(face) : null,
+                AskFace = () => who != null ? FaceOf(npc.Id, who.gameObject) : null,
                 Now = ClockNow, Then = ClockTo,
                 Said = line => Said?.Invoke(line),
             }));
@@ -1943,7 +1943,7 @@ namespace SecondFace.Game.Play
             if (ui == null || self == null) return null;
             var screen = ui.Open(new SurgeryScreen(new SurgeryModel
             {
-                Game = Game, SurgeonId = Surgery.Own, Def = self, Name = string.IsNullOrEmpty(self.Name) ? Strings.Get("dialogue.you") : self.Name,
+                Game = Game, SurgeonId = Surgery.Own, Def = self, Name = string.IsNullOrEmpty(self.Name) ? Strings.Get("dialogue.you") : self.Name, AskFace = () => FaceOf("pc"),
                 Now = ClockNow, Then = ClockTo, Said = line => Said?.Invoke(line),
             }));
             Table = screen;
@@ -1966,11 +1966,10 @@ namespace SecondFace.Game.Play
                 return null;
             }
             Dust.Ante(Game, npc, terms);
-            var face = who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
             _with = who;
             var screen = ui.Open(new DustScreen(new DustModel
             {
-                Game = Game, Npc = npc, Name = name, Face = face != null ? FacePictures.Of(face) : null, Terms = terms, Host = Quests,
+                Game = Game, Npc = npc, Name = name, AskFace = () => who != null ? FaceOf(npc.Id, who.gameObject) : null, Terms = terms, Host = Quests,
                 Said = line => Said?.Invoke(line),
                 Settled = () => Quests.Update(),
             }));

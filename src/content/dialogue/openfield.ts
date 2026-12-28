@@ -275,7 +275,7 @@ export const d_of_petra: DialogueDef = {
   start: [{ if: { flag: 'of_tobias_dead' }, node: 'dead' }, { if: { flag: 'petra_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman with a grey scarf up to her eyes and a machete she does not pretend not to have. "Don\'t look at me long. Don\'t describe me to anyone. That\'s not rudeness; it\'s the religion." She looks at you, though, carefully, and then at the sky, as if checking you against it. "Petra. The Elder\'s. You came from the bridge; you smell of its paper."',
+      text: 'A woman with a grey scarf wound to her chin, her face turned out of the light, and a machete she does not pretend not to have. "Don\'t look at me long. Don\'t describe me to anyone. That\'s not rudeness; it\'s the religion." She looks at you, though, carefully, and then at the sky, as if checking you against it. "Petra. The Elder\'s. You came from the bridge; you smell of its paper."',
       effects: [{ set: 'petra_met' }, { learn: 'petra_seen' }],
       options: [
         { id: 'petra.of.choir', text: 'What is the Choir?', next: 'choir', once: true },
@@ -288,7 +288,7 @@ export const d_of_petra: DialogueDef = {
     },
     again: {
       text: [{ if: { flag: 'of_blight_outcome', eq: 'unwritten' }, text: '"My brother is below, being argued with. He may be ours by spring. He may be nothing." She feeds the fire. "You did a harder thing than telling my father. I noticed."' }, { if: { flag: 'unwritten_met' }, text: '"You\'ve seen the board. Don\'t tell me what you think of it yet."' }, { text: '"The sky\'s still up."' }],
-      again: 'She looks at you over the scarf, and waits.',
+      again: 'She looks at you sidelong, and waits.',
       options: [
         { id: 'petra.choir.again', text: 'What is the Choir?', if: { not: { seen: 'petra.of.choir' } }, next: 'choir' },
         { id: 'petra.word.again', once: true, text: '"Larkspur."', if: { all: [{ knows: 'word_larkspur' }, { not: { seen: 'petra.word' } }] }, next: 'word' },
@@ -299,7 +299,7 @@ export const d_of_petra: DialogueDef = {
       ],
     },
     choir: { text: '"People who decided the sky was the only thing left worth praying to, because it was the only thing that hadn\'t been written." She says *written* like a curse. "We farm. We heal. We bury without names. The city\'s machine keeps a face for everyone it has seen; we try to give it nothing to keep."', interject: [{ companion: TAMSIN, text: '"Nothing to keep," Tamsin says. "The fridge kept everything. Every ration, every name, every cough." She says it like a joke and it does not come out like one.' }], effects: [{ learn: 'choir_what' }], options: [bye] },
-    word: { text: 'She goes very still, and then she does a strange thing: she pulls the scarf down and lets you see her whole face, once, the way you would show a wound. "Then he reached you. Then it was worth it." The scarf goes up. "The hatch under the common hall. Say that to the iron. Come alone." ', effects: [{ set: 'petra_word' }, { set: 'of_cellar_open' }, { trust: { npc: 'npc_of_02', by: 25 } }, { learn: 'petra_keeps_door' }], options: [bye] },
+    word: { text: 'She goes very still, and then she does a strange thing: she turns full into the light and lets you see her whole face, once, the way you would show a wound. "Then he reached you. Then it was worth it." She turns away again. "The hatch under the common hall. Say that to the iron. Come alone." ', effects: [{ set: 'petra_word' }, { set: 'of_cellar_open' }, { trust: { npc: 'npc_of_02', by: 25 } }, { learn: 'petra_keeps_door' }], options: [bye] },
     door: { text: '"I keep several. Which one you get depends on what you bring." She looks at the fire. "Bring me the word a dying man said, or bring me a cairn you raised, and we\'ll see."', effects: [{ learn: 'petra_door_terms' }], options: [bye] },
     rite: {
       text: '"It is. Everyone has someone." She stands. "The burial ground, under the windpump. You raise the stones yourself; I say the words; you say a name once and never again. Then you\'re a sister of the Open Sky, or a brother, and the halls are yours from Shale to the city." She waits. "Who?"',
@@ -318,7 +318,7 @@ export const d_of_petra: DialogueDef = {
       options: [{ text: '(Keep the stone.)', exit: true }],
     },
     rows: { text: '"Blight." She says it the way her father does, and then, because she is not her father: "Blight that counts. Something is being done to us, and I don\'t know by whom, and I would like to." She looks toward the small hut past the store and does not look away quite fast enough.', effects: [{ learn: 'petra_suspects' }], options: [bye] },
-    dead: { text: 'She has her scarf down, and grave dust on both knees, and she looks at you with nothing in her face at all. "Go on," she says. "Don\'t come back through here."', again: 'Petra, scarf down, looking through you. She has said all she will say.', effects: [{ memory: { npc: 'npc_of_02', tag: 'brother_dead', valence: -50, strength: 100 } }], options: [{ text: '(Go.)', exit: true }] },
+    dead: { text: 'She has grave dust on both knees, and this time she does not turn her face from you, and there is nothing in it at all. "Go on," she says. "Don\'t come back through here."', again: 'Petra, looking through you. She has said all she will say.', effects: [{ memory: { npc: 'npc_of_02', tag: 'brother_dead', valence: -50, strength: 100 } }], options: [{ text: '(Go.)', exit: true }] },
   },
 };
 

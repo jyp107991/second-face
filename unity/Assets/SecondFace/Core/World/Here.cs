@@ -36,6 +36,11 @@ namespace SecondFace.Core.World
             return (road ? world ?? map : map ?? world) ?? place;
         }
 
+        /// <summary>The name of where the player walks now: the storey's or the room's own (the Sink under a city's Precinct was headed "the
+        /// Precinct", 2026-12-28), else the place's.</summary>
+        public static string Walked(GameState g) =>
+            Registry.Maps != null && Map(g) is { } on && Registry.Maps.TryGetValue(on, out var m) && !string.IsNullOrEmpty(m.Name) ? m.Name : Name(g.LocationId);
+
         /// <summary>The player has come to a place, or into one of its maps.</summary>
         public static bool Enter(GameState g, string place, string map)
         {

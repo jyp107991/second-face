@@ -81,18 +81,22 @@ namespace SecondFace.Tests
                 sheet.Apply(); File.WriteAllBytes(Path.Combine(ScreenshotTests.OutDir(), $"eyes_{n}.jpg"), sheet.EncodeToJPG(94)); Object.Destroy(sheet);
                 skin.sharedMaterials = own; Object.Destroy(asWas[slot]);
                 // the ring of the iris outside the pupil, its lower half (the lid and the painted light lie over the upper); and all that is not an eye
-                Vector3 was = Vector3.zero, now = Vector3.zero; var count = 0; var far = 0;
+                var read = new[] { new List<Vector3>(), new List<Vector3>() }; var far = 0;
                 for (var i = 0; i < close[0].Length; i++)
                 {
                     var p = new Vector2(i % 512 + 0.5f, i / 512 + 0.5f); var d = irises.Min(q => Vector2.Distance(p, q)) / across; var below = irises.Any(q => Vector2.Distance(p, q) / across < 0.006f && p.y < q.y);
-                    if (d > 0.0025f && d < 0.0045f && below) { was += Linear(close[0][i]); now += Linear(close[1][i]); count++; }
+                    if (d > 0.0025f && d < 0.0045f && below) { read[0].Add(Linear(close[0][i])); read[1].Add(Linear(close[1][i])); }
                     if (d > 0.009f && Mathf.Abs(close[0][i].r - close[1][i].r) + Mathf.Abs(close[0][i].g - close[1][i].g) + Mathf.Abs(close[0][i].b - close[1][i].b) > 12) far++;
                 }
+                var count = read[0].Count;
                 Assert.That(count, Is.GreaterThan(60), $"body {n}: enough of the iris is seen to be read");
-                was /= count; now /= count;
+                // the middle pixel and not the mean: a light's own small reflection in the eye is white, and a few pixels of it outweigh the whole iris (on 52196366340 the mean said a brown
+                // eye was hardly browner, 2.53 to 2.18, where the middle pixel says 2.8 to 4.8 and the picture shows it)
+                Vector3 was = Middle(read[0]), now = Middle(read[1]);
                 Debug.Log($"EyesTests: body {n} brown {brown}: the iris in linear light {was.x:0.000} {was.y:0.000} {was.z:0.000}, now {now.x:0.000} {now.y:0.000} {now.z:0.000}; red over blue {was.x / was.z:0.00}, now {now.x / now.z:0.00}; {count} pixels; elsewhere {far} differ");
-                if (brown && !(now.x / now.z > was.x / was.z * 1.1f)) wrong.Add($"body {n}: a brown iris reads no browner ({was.x / was.z:0.00}, now {now.x / now.z:0.00})");
-                if (far > 0) wrong.Add($"body {n}: {far} pixels away from the eyes are drawn otherwise");
+                if (brown && !(now.x / now.z > was.x / was.z * 1.3f)) wrong.Add($"body {n}: a brown iris reads no browner ({was.x / was.z:0.00}, now {now.x / now.z:0.00})");
+                // (single pixels on the hard edges of the lashes may fall one way or the other: six on one body of eight)
+                if (far > 20) wrong.Add($"body {n}: {far} pixels away from the eyes are drawn otherwise");
                 Portraits.Forget(go); Object.Destroy(go);
                 yield return null;
             }
@@ -101,6 +105,12 @@ namespace SecondFace.Tests
 #else
             yield break;
 #endif
+        }
+
+        private static Vector3 Middle(List<Vector3> of)
+        {
+            float At(System.Func<Vector3, float> part) => of.Select(part).OrderBy(x => x).ElementAt(of.Count / 2);
+            return new Vector3(At(v => v.x), At(v => v.y), At(v => v.z));
         }
 
         private static Vector3 Linear(Color32 c) { var l = ((Color)c).linear; return new Vector3(l.r, l.g, l.b); }

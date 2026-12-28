@@ -253,6 +253,7 @@
     font-size: var(--fs-20);
     letter-spacing: 1px;
     color: var(--plate-dim);
+    white-space: normal;
 }
 .sf-hud__quest {
     -unity-font-definition: url("../Fonts/ChakraPetch-SemiBold.asset");

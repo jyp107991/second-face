@@ -1602,7 +1602,7 @@ export const ninebridge: MapDef = {
         {
           event: "dialogue",
           data: {
-            tree: "d_nb_floor_door",
+            tree: "d_nb_floor_door_n",
             name: "The floor door"
           }
         }

@@ -1205,8 +1205,8 @@ export const md_precinct: MapDef = {
   },
   spots: {
     gate_post: {
-      x: 16,
-      y: 29
+      x: 14,
+      y: 30
     },
     gate_booth: {
       x: 17,
@@ -1486,8 +1486,8 @@ export const md_precinct: MapDef = {
     },
     {
       def: "npc_md_12",
-      x: 16,
-      y: 29,
+      x: 14,
+      y: 30,
       facing: 3,
       if: {
         not: {
