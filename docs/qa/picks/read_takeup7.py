@@ -2,7 +2,7 @@
 import sys,glob,csv,json,re,math,collections,statistics as st
 D=sys.argv[1]; ARMS=('K','N'); cells=collections.defaultdict(dict); fr=collections.defaultdict(list)
 for f in sorted(set(glob.glob(D+'/**/motion_gate_takeup7_[1-4][ab]_*.json',recursive=True))):
-    m=re.search(r'motion_gate_takeup7_[1-4][ab]_(K|L|M)\.json$',f); j=json.load(open(f)) if m else None
+    m=re.search(r'motion_gate_takeup7_[1-4][ab]_(K|N)\.json$',f); j=json.load(open(f)) if m else None
     if isinstance(j,list):
         for r in j:
             if 'measure' in r: cells[m[1]][r['person'],r['state'],r['measure']]=r

@@ -26,3 +26,19 @@ Reader: read_takeup7.py <folder with the four parts> (rule 1), then the same wit
 The first five runs (52261464223, 52261724396, 52262000089, 52262268625, 52262541812, from d8c02aee) measured nothing: a field of that name was there
 already and the code did not compile (52261464223 says so; the other four were stopped). The field has another name now, and nothing else is changed.
 The rules above stand as written; the parts are measured for the first time in the runs that follow.
+
+RULE 1 (read 2026-12-28 09:53Z; TakeSeven1 to 4 of 37d9e689, runs 52265936709, 52266214986, 52266488991, 52266786521, each one test, passed; 79 people): N holds: nobody's club is in the body or its clothes on the way.
+The reader's own slip, mended before anything was read: its file pattern still named pick 6's forms (K, L, M) and found none of N's files. No rule and no other line of it is changed.
+
+THE PICTURES (TakeSevenSeen, run 52265649629; judged before the reader was asked for the rest). Looked at: N, thirty a second, on the three women every picture from 76 to 129 (the draw is at 77, the ready comes in at 103), on the two men every
+picture from 92 to 154 (the draw between 93 and 94, the ready at 127 to 128): 288 pictures, whole figures; and 105 to 120 of the women and 129 to 144 of the men once more close up, where the off hand closes on the grip.
+ The club stays on the back until the main hand is in front of the thigh, is in the hand from the next picture on, comes up with the forearm in front of the belt and stands there upright, clear of the trunk, the thigh and the face, until the ready has come in.
+ The off hand rests where the throw left it (the women's held out in front, the men's hanging by the side, behind the trunk in the pictures from about 121 to 130) and goes from there to the grip in one go: down and in on the women (106 to 118), forward past the chest and under the main hand on the
+ men (131 to 141). It does not go out again, does not dip away as pick 6's did on the men, and does not come after the club, which stands still by then. No elbow flips in any of them.
+Three things to be said with it:
+ (1) On all three women picture 77 shows the club for that one picture lying across from the hand, before a thigh, and picture 78 has it on the back again. The game never shows that: the pictures are taken inside the frame, after the draw is ordered and before the step late in the frame that hangs the
+ club on the back. The record of every frame's end says so for everybody: in N the club is on the back from the first frame in which it belongs to the hand, for 29 frames, and leaves it once, on 79 of 79. The men's draw falls between two pictures. Pick 6's pictures have the same one at 77 on the same three
+ women (L looked at again), and its record does not mention it: I had not noticed it then. Its result is not touched by that (it was out by rule 3).
+ (2) The club goes from the back into the hand from one picture to the next, with no reach over the shoulder, as the long gun does in the game today (on the list for after v1).
+ (3) On the men the off hand comes to the grip from below, its fingers seen under the main hand for about three pictures (136 to 138) before they close: read as a hand that takes hold from underneath.
+RULE 2 HOLDS FOR N, with those three said.
