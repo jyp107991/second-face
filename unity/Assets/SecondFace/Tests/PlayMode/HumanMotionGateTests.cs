@@ -822,6 +822,51 @@ namespace SecondFace.Tests
         // (since 2026-12-26 every other measure's failing cells by the reading before that day too, told apart by their measure)
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP edge pick 1 (docs/qa/picks/edge1.txt; never to land)
+        // the arm's points at the edge of what it wears: without them (A) and with them (E)
+        private static bool Wrapped, CalmAlone;
+        private static IEnumerator EdgeOn(HumanMotionGateTests on, string stem, IEnumerable<string[]> groups, bool wrapped, bool calm)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var all = 0; var k = 0;
+            foreach (var ten in groups)
+            {
+                foreach (var arm in new[] { "A", "E" })
+                {
+                    var measured = new int[1]; var failed = new List<string>(); BodySkin.PickEdge = arm == "E"; Wrapped = wrapped; CalmAlone = calm;
+                    var inner = Fixed(on.Gate(ten, $"motion_gate_edge1_{stem}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { BodySkin.PickEdge = false; Wrapped = CalmAlone = false; }
+                    all += measured[0]; Debug.Log($"TEMP edge pick 1: {stem}{k} {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                }
+                k++;
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP edge pick 1: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+#if UNITY_EDITOR
+        private static string[] EdgeCast => AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset").People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+#else
+        private static string[] EdgeCast => System.Array.Empty<string>();
+#endif
+        // everybody in their own clothes and wraps, at ease
+        private static IEnumerable<string[]> EdgeTens(int quarter) => Enumerable.Range(quarter * 2, 2).Select(k => EdgeCast.Skip(k * 10).Take(10).ToArray()).Where(x => x.Length > 0);
+        // whoever wears wraps in the gate, in every state
+        private static readonly string[] EdgeWearers = { "Construction_Male_02", "Construction_Male_06", "Construction_Male_07", "Female_Adult_08", "Female_Adult_17", "Male_Adult_02", "Male_Adult_05", "Male_Adult_07",
+            "Male_Adult_08", "Male_Adult_09", "Medical_Male_01", "Medical_Male_02", "Medical_Male_03", "Sports_Female_02", "Wood_Male_01", "cap_PM02m" };
+        private static IEnumerable<string[]> EdgeFour(int q) => new[] { EdgeWearers.Skip(q * 4).Take(4).ToArray() };
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeOne1() => EdgeOn(this, "calm0_", EdgeTens(0), true, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeOne2() => EdgeOn(this, "calm1_", EdgeTens(1), true, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeOne3() => EdgeOn(this, "calm2_", EdgeTens(2), true, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeOne4() => EdgeOn(this, "calm3_", EdgeTens(3), true, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeOne5() => EdgeOn(this, "own0_", EdgeFour(0), false, false);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeOne6() => EdgeOn(this, "own1_", EdgeFour(1), false, false);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeOne7() => EdgeOn(this, "own2_", EdgeFour(2), false, false);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeOne8() => EdgeOn(this, "own3_", EdgeFour(3), false, false);
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -865,7 +910,9 @@ namespace SecondFace.Tests
                 var go = Object.Instantiate(prefab, home, Quaternion.identity, root.transform);
                 go.name = "gate_" + ids[i];
                 var p = RbPeople.Of(ids[i]);
-                RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null));
+                var worn = RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null);
+                if (Wrapped) worn.Layers = RbLayers.All.Where(l => l == "wraps" || worn.Layers.Contains(l)).ToArray();   // TEMP edge pick 1
+                RbDress.Apply(go, worn);
                 var a = go.GetComponentInChildren<Animator>();
                 Assert.That(a, Is.Not.Null, ids[i] + "'s animator");
                 var asPlayer = ids.Length > 1 && i == ids.Length - 1 && report == "motion_gate";
@@ -1127,7 +1174,8 @@ namespace SecondFace.Tests
             Stop();
 
             // 8. fighting (§2.7)
-            if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
+            if (CalmAlone) { }   // TEMP edge pick 1: the everyday states alone
+            else if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");
 

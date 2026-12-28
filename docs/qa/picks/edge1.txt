@@ -1,0 +1,20 @@
+EDGE PICK 1: AN ARM FEELS THE EDGE OF WHAT IT WEARS. Written 16:38Z 2026-12-28, before any run of it.
+
+What it is for: on batch 9's clothes Male_Adult_07 would fail 13 everyday cells of C1 in his own gate clothes (idle0 0.76 cm, 0.5 may be; the turn, the slope, the looks, the talks and what comes after them), read in cape pick 9's runs, with a cape and without. The drawn contact is
+always the same: the upper edge of his arm wraps on the forearm, 0.7 to 0.8 cm under his belt, 0.96 m over the ground. His belt had 364 triangles before batch 9 and has 752 since strips pick 3 made the belts whole.
+What the body's data show (read offline from the committed files): the wraps are cut 14 cm above the wrist, between the body's own vertices, and the cut corners stand 14.1 cm from the wrist and 4 mm off the arm. His forearm's points, by which the clearance holds the arm off the body,
+stand at 7.9 cm and then not again before 16.5 cm; the nearest point that knows of the wraps is 7.2 cm from the edge that touches. So nothing the clearance reads stands where the cloth touches: its own reading was 0.0 cm while 0.75 were drawn.
+On 72 of the 79 bodies some of the wraps' edge lies more than 2 cm from the nearest point that knows of it, on 43 more than 5. That this is the cause is shown when the mend closes his cells, and not before.
+
+E   each corner of a garment's cut on a forearm or a hand is a point of the arm, of that garment alone, there while the garment is worn. Without the garment it stands where its part's first point stands, so an arm that wears none is held as it was. No limit, no measure and no rule of the arms changes.
+A   the same data with those points left out: batch 9 as it is.
+
+RUNS (one launch holds both arms): EdgeOne1 to 4: all 79 in their own gate clothes and wraps, the everyday states. EdgeOne5 to 8: the 16 who wear wraps in the gate, in their own clothes, every state. SkinEdgeTests: every body.
+
+RULES, read once when all eight have ended:
+ 1. In their own clothes all 13 of Male_Adult_07's cells close, and no everyday cell of any measure opens on any of the 16.
+ 2. In their own clothes in the fights: C1 opens no more cells than it closes and at most 1 in any state; at most 2 cells of all other measures together open.
+ 3. All 79 in wraps, at ease: C1 fails in fewer cells than A's, or in none if A's are none; at most 2 cells of all measures together open.
+ 4. The points lie on the drawn cloth (3 mm) on every body, and where no wraps are worn each stands where its part's first point stands (SkinEdgeTests passes); ClearanceJobTests passes.
+ 5. No body's arms have more than 1.1 times the points they had (counted from the data as built).
+All five hold: E goes into batch 9 in its final form (the points always count), its data are built again, and then the batch's one verdict is run. One fails: E does not go in, and what fails is written here.
