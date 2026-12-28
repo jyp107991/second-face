@@ -364,6 +364,7 @@ namespace SecondFace.Game.People
             CopyOutputsOut(d);
             // (3a) the held arms the batch solved (the torso sections' step solves none)
             HeldSolvedFrame = Time.frameCount; HeldSolvedR = d.OutI[IHeld] != 0; HeldSolvedL = d.OutI[IHeld + 1] != 0;
+            if (!HeldSolvedR) _heldAtR = 0; if (!HeldSolvedL) _heldAtL = 0;   // (let go of: the next hold is a new one)
             for (var i = 0; i < 8; i++) HeldOut[i] = d.OutF[OHeld + i];
             if (HeldSolvedL || HeldSolvedR) ClearanceSystem.HeldNow++;
             if (d.Skin != null) _skin.FromNative(d.Skin);
@@ -374,6 +375,8 @@ namespace SecondFace.Game.People
             FlankShapes(wl, wr);
         }
 
+        private int _heldAtL, _heldAtR; private float _heldPlaneL, _heldPlaneR;   // (a held arm's elbow goes on from last frame: State.HeldAtL, HeldPlaneL)
+        private float4 _warmL, _warmR; private float3 _clipUpL, _clipUpR, _clipHandL, _clipHandR;   // (an arm goes on from last frame: State.WarmL, ClipUpL and the others)
         private Settings SettingsNow() => new()
         {
             RestGap = RestGap, RestMax = RestMax, RestRate = RestRate, Margin = Margin,
@@ -387,7 +390,7 @@ namespace SecondFace.Game.People
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
             ElbowMargin = ElbowMargin, RestCap = RestCap,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
-            KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0,
+            KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0, HeldKeep = _heldKeeps ? 1 : 0,
         };
 
         private State ToState() => new()
@@ -399,6 +402,9 @@ namespace SecondFace.Game.People
             CarryL = _carryL, CarryR = _carryR, ElbowTurnedL = _elbowTurnedL ? 1 : 0, ElbowTurnedR = _elbowTurnedR ? 1 : 0, GapArm = _gapArm, GapBody = _gapBody,
             NeedAt = _needAt, NeedFirst = _needFirst, PushMode = _pushMode, DiagResting = DiagResting ? 1 : 0,
             RestL = _restL, RestR = _restR, RestAxisL = F(_restAxisL), RestAxisR = F(_restAxisR),
+            // (a frame in which the batch did not solve the arm: the hold is taken up anew)
+            HeldAtL = HeldSolvedFrame == Time.frameCount - 1 ? _heldAtL : 0, HeldAtR = HeldSolvedFrame == Time.frameCount - 1 ? _heldAtR : 0, HeldPlaneL = _heldPlaneL, HeldPlaneR = _heldPlaneR,
+            WarmL = _warmL, WarmR = _warmR, ClipUpL = _clipUpL, ClipUpR = _clipUpR, ClipHandL = _clipHandL, ClipHandR = _clipHandR,
         };
 
         private void FromState(State s)
@@ -409,7 +415,7 @@ namespace SecondFace.Game.People
             _angleL = s.AngleL; _angleR = s.AngleR; _axisL = (Vector3)s.AxisL; _axisR = (Vector3)s.AxisR; _needDepth = s.NeedDepth; _firstDepth = s.FirstDepth; _pushFwd = s.PushFwd;
             _carryL = s.CarryL; _carryR = s.CarryR; _elbowTurnedL = s.ElbowTurnedL != 0; _elbowTurnedR = s.ElbowTurnedR != 0; _gapArm = s.GapArm; _gapBody = s.GapBody;
             _needAt = s.NeedAt; _needFirst = s.NeedFirst; _pushMode = s.PushMode; DiagResting = s.DiagResting != 0;
-            _restL = s.RestL; _restR = s.RestR; _restAxisL = (Vector3)s.RestAxisL; _restAxisR = (Vector3)s.RestAxisR;
+            _restL = s.RestL; _restR = s.RestR; _restAxisL = (Vector3)s.RestAxisL; _restAxisR = (Vector3)s.RestAxisR; _heldAtL = s.HeldAtL; _heldAtR = s.HeldAtR; _heldPlaneL = s.HeldPlaneL; _heldPlaneR = s.HeldPlaneR; _warmL = s.WarmL; _warmR = s.WarmR; _clipUpL = s.ClipUpL; _clipUpR = s.ClipUpR; _clipHandL = s.ClipHandL; _clipHandR = s.ClipHandR;
         }
 
         // the reports and traces: what the job does not write this frame stays as it was (as the managed step leaves it)
@@ -434,13 +440,15 @@ namespace SecondFace.Game.People
         private static float3 F3(Vector3 v) => new(v.x, v.y, v.z);
         private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
         /// <summary>(3a) This frame's held arms start (none): call before <see cref="HoldArm"/>.</summary>
-        public void HoldClear() { for (var i = 0; i < _held.Length; i++) _held[i] = default; _heldFrame = Time.frameCount; }
+        /// <param name="keeps">The held arms' elbows go on from where they were: a long gun's alone (with the club's quick moves they were left behind: docs/qa/picks/lower5.txt).</param>
+        public void HoldClear(bool keeps = false) { for (var i = 0; i < _held.Length; i++) _held[i] = default; _heldFrame = Time.frameCount; _heldKeeps = keeps; }
+        private bool _heldKeeps;
         /// <summary>(3a) An arm held by IK this frame (slot: the main hand 0-2, the off hand 3-4, in the order they apply): the wrist
         /// and the hand bone's rotation (Limbs.cs Hand.BoneFor), its weight, the elbow's pole (null: the pose's own plane).</summary>
-        public void HoldArm(int slot, float w, Vector3 wrist, Quaternion rot, Vector3? pole, bool crouched)
+        public void HoldArm(int slot, float w, Vector3 wrist, Quaternion rot, Vector3? pole, bool crouched, float aims = 0f)
         {
             if (slot < 0 || slot >= _held.Length || w <= 1e-4f) return;
-            _held[slot] = new HeldReq { On = 1, Mode = 0, W = w, Wrist = F3(wrist), Rot = Q4(rot), HasPole = pole.HasValue ? 1 : 0, Pole = F3(pole ?? Vector3.zero), Crouched = crouched ? 1 : 0 };
+            _held[slot] = new HeldReq { On = 1, Mode = 0, W = w, Aims = aims, Wrist = F3(wrist), Rot = Q4(rot), HasPole = pole.HasValue ? 1 : 0, Pole = F3(pole ?? Vector3.zero), Crouched = crouched ? 1 : 0 };
         }
         /// <summary>(3a) The off hand on the main hand's weapon this frame (Fighter.OffHand): the weapon's pose under the main hand's
         /// bone, the grip's point on it, the palm's frame on the weapon, the off hand's frame inverse and its palm's centre off the

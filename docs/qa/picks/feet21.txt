@@ -1,0 +1,41 @@
+FEET PICK 21: THE LANDED FOOT THAT LIES (L) TOGETHER WITH THE WAY UP OUT OF COVER (U). Written 16:23Z 2026-12-27, after the pictures of L alone (feet pick 19, its rule 5) and before any count of FeetNineteen1 to 3 was opened or any picture or count of FeetTwenty existed.
+
+Why: L alone is out by its rule 5 as it was written: "each foot steps at most once each way". On the way down and in the crouch it holds. On the way up out of a crouch held three seconds, Business_Female_03's feet each go up more than once in the second she hangs half-way (V89), with the
+pistol and with bare hands, in EM as in EML: L does nothing there, the fault is today's way up. The line is not loosened for that. It has to be met by what goes into the game, so L goes in only with a way up that meets it, and U is the one on trial.
+
+LU   L and U together: FeetTwenty's arm EMLU. It is judged against EM, the tree without either: FeetNineteen's arm.
+Read from the two trials' parts, each run once: EM and EML of FeetNineteen1 to 3, EML and EMLU of FeetTwenty1 to 3. The arm both launches hold, EML, must pass and fail in the same cells in both, the falls (rise:unarmed) aside; else nothing is compared across them and EM and EMLU are
+measured in one launch. Feet pick 20 is not read by itself any more: it stood on L alone.
+Read only when lower pick 5's seven rules and way pick 7's two hold, as before.
+
+RULES, EMLU against EM:
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no more than half a centimetre narrower there than in EM (2nd percentile, each weapon). (Feet pick 19's.)
+ 2. The extra step on the way down: at least 3 in 4 are gone. (Feet pick 19's.)
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people. (Both picks'.)
+ 4. Every other measure: at most 5 cells open, the falls left out. (Feet pick 20's, for both changes together; the two picks apart had 3 and 5.)
+ 5. One push on the way up. (Feet pick 20's rule 1 word for word, with its check that the same reading finds the stop in EML in at least 100 of the 125.)
+ 6. The pictures of FeetTwentySeen, EMLU, three women with four weapons, down, three seconds in the crouch and up again, judged and written down before any count: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way; coming up is one
+    movement; no foot jumps; no foot stands turned more than a quarter turn from the other; the hands stay on what they hold.
+All six: L and U go into batch 6 together. One fails: both are out in this form and the three cells of F3w in cover need another mend before batch 6 can land. Read once. Reader: read_feet21.py <FeetNineteen's folder> <FeetTwenty's folder>.
+
+RULE 6, THE PICTURES: JUDGED 17:09Z 2026-12-27, before any count of FeetNineteen1 to 3 or FeetTwenty1 to 3 was opened (run 52137584642, FeetTwentySeen, arm EMLU: Business_Female_03, Female_Adult_12 and Medical_Female_01 with bare hands, a blade, a pistol and a long gun, 56 pictures each, 0.1 s apart; the feet
+cut out large from the start of the way down to a second after standing). HOLDS.
+ Down: with bare hands and the blade the far foot steps in once and stands; with the pistol and the long gun the near foot steps, then the far one, once each. From the landing on neither foot moves or turns: the pictures at 1.4, 2.4 and 3.4 s show the same two soles.
+ In the crouch: the feet stand about half a right angle from one another in all twelve, less than the quarter turn allowed; the knees go out over the toes.
+ Up: she rises without a stop over about 0.8 s on both planted feet (none goes up in place, which is what L alone failed for), then steps out into her guard: near foot, then far foot, once each (pistol: far, then near); with the long gun Female_Adult_12's far foot stays where it was. In the last second nothing moves.
+ Hands: both stay on the long gun the whole way, one on the pistol, the blade and nothing let go of.
+
+NOT READ over lower pick 5 (written 17:34Z 2026-12-27, before any count of it was opened): E is out by its rule 7 (lower5.txt: the elbow's memory, on every held arm, opened three contacts with the two-handed club). By the lines above that is no result, and the parts measured over E stay unread.
+Lower pick 6's F takes E's place: the same memory on a long gun's holds alone (lower6.txt on wip/pick-lower5). FeetNineteen1 to 3 and FeetTwenty1 to 3 are sent again over it, every rule above word for word; read once, and only when lower pick 6's eight rules hold. The pictures (rule 6) stand: they are of the feet and the hips, and F changes elbows.
+
+READ ONCE, WHOLE, over lower pick 6's F, whose eight rules hold. Written 19:03Z 2026-12-27. LU IS OUT IN THIS FORM (rules 2 and 4).
+EML is the same in both launches: 12,025 cells, none passes in one and fails in the other. Failing cells EM 99, EMLU 90.
+ 1. HOLDS: F3w in cover 3 -> 0; the middle woman 21.3 -> 22.5 (club), 21.2 -> 22.8 (blade), 21.8 -> 22.5 (pistol), 21.3 -> 22.8 cm (bare hands).
+ 2. FAILS: the extra step on the way down 50 of 100 -> 50 of 100 (16 gone, 16 new).
+ 3. HOLDS: feet and knees close 7, open 2 (Kb).
+ 4. FAILS: 6 others open where 5 may be: C1 strike2:club2 of Female_Adult_02, 03, 08 and Medical_Female_01, C1 strike:melee and throw_more:club2 of Female_Adult_15. 11 close.
+ 5. HOLDS: the stop is found in EML in 125 of 125 (longest 0.37 s), in EMLU in none; the hips at most 0.99 m/s.
+ 6. Held (above).
+The cause of rule 2, from the same record: Fighter.Place measures how far a held foot has fallen behind at its ANKLE. Her take turns the foot some 24 degrees on its heel after it has landed; a foot that keeps its landed heading (L) is then more than 2.5 cm (Replant) behind the take's ankle
+though its ball stands where it stood, and is set down once more, 3.2 cm on, 0.65 to 0.77 s after both had landed, the left foot in all 50. L kept the foot's heading and not its place. Feet pick 22 (wip/pick-feet22) keeps both.
+U is not out by a rule of its own (rule 5 and the pictures hold). It takes a fifth to a quarter off the way up (21 readings a woman -> 16 or 17), so everything the gate measures after it falls on other moments; whether the four club contacts are only that has not been shown. U waits for the club's blow, whose cells they are.

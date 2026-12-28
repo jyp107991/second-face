@@ -17,10 +17,6 @@ namespace SecondFace.Core.Combat
         /// squarest of the shooters measured, so the game's ready stands halfway from his median to the shooters' (hips 17.7, chest
         /// 10.9; hips and chest together: the twist between them is his own).</summary>
         public const double Ready = 10.862;
-        /// <summary>Whether the ready is turned so. Not yet: in its trial (docs/qa/picks/rifle13.txt, Q2) it mended the ready and
-        /// broke five readings in three women's crouch behind a long gun, whose feet are not steady yet. It comes with the crouch's feet; until then
-        /// the ready is the clip's own, and only the aim's hips are turned.</summary>
-        public static readonly bool ReadyTurned = false;
         /// <summary>The aim's hips, on the line from the pocket to the supporting palm (deg about up; ruled 2026-12-22): the middle of the three men
         /// measured there (38.60, 41.28, 50.19: each one's median; the clip's own actor is the first and the squarest). Every body comes to it from its
         /// own hips in the clip as this set has them baked, over the feet they have; the chest stays.</summary>
@@ -60,18 +56,23 @@ namespace SecondFace.Core.Combat
         public static double HitFade(MotionState s, double gap) => Math.Max(s.Fade, Math.Min(HitRise(s), Math.Abs(gap) / BackToReady));
 
         private static double Smooth(double x) { x = Math.Max(0.0, Math.Min(1.0, x)); return x * x * (3.0 - 2.0 * x); }
+        /// <summary>How far a long gun has come from the aim's line to the ready's at the normalized time <paramref name="t"/> of the lowering, as its actor
+        /// brings it down (rifle_lower_cmu, 2.067 s: still on the target until 0.7 s, a sixth of the way at 0.8, half at 0.9). He lets it fall ten degrees past
+        /// the ready and catches it; ours comes to rest there, by 1.1 s.</summary>
+        public static double Fall(double t) => Smooth((t * 2.067 - 0.7) / 0.4);
         private static double Through(MotionState s, double t) => Smooth((t - s.From) / Math.Max(1e-6, s.Cut - s.From));
 
         /// <summary>The turn and the hip line's in a state at its normalized time <paramref name="t"/>: the aim's in the aim, the ready's in the
         /// other states on the ready's feet, eased from the one to the other over the raise and the lower as they are played; none in any other
-        /// state. <paramref name="aimHips"/>: this body's own turn of the hips in the aim (<see cref="HipsInTheAim"/>).</summary>
-        public static void Of(MotionState s, bool female, bool thighsOnSpine, double aimHips, double t, out double yaw, out double hips)
+        /// state. <paramref name="come"/>: the share of the ready's turn that has come (0 until both feet stand on its places: Fighter.TurnAfterTheFeet).
+        /// <paramref name="aimHips"/>: this body's own turn of the hips in the aim (<see cref="HipsInTheAim"/>).</summary>
+        public static void Of(MotionState s, bool female, bool thighsOnSpine, double aimHips, double t, out double yaw, out double hips, double come = 1.0)
         {
             yaw = hips = 0.0;
             if (!OnTheReadysFeet(s)) return;
             var ready = s.Name == "rifle_aim" ? 0.0 : s.Name == "rifle_raise" ? 1.0 - Through(s, t) : s.Name == "rifle_lower" ? Through(s, t) : 1.0;
-            yaw = ReadyTurned ? Ready * ready : 0.0;
-            hips = aimHips + ((!ReadyTurned ? 0.0 : thighsOnSpine ? ReadyHipsOnSpine : ReadyHipsOnPelvis) - aimHips) * ready;
+            yaw = Ready * ready * come;
+            hips = aimHips + (come * (thighsOnSpine ? ReadyHipsOnSpine : ReadyHipsOnPelvis) - aimHips) * ready;
         }
     }
 }

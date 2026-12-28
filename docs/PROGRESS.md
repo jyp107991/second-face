@@ -21,29 +21,21 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
 `inputs[what]=tests|build|all`, `inputs[filter]=...` (docs/PORT.md). Push every step the hour it is made.
 
-**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 5** (2026-12-27): red, **478 failing cells of 71,961, where batch 4 had
-876** (739 by the limits of before: 261 pass by the three limits the owner had put right by best practice, `docs/qa/motion_calibration.md` §15); everyday states 7, as
-before. What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part read against its line, in `docs/qa/batch5_rules.md`.
-Three rows are left in `motion_waivers.json` (A4, C1 combat:throw_more, F3w combat:cover): **each has to be back at its old value by the next verdict, or that batch does not land.**
+**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 6** (2026-12-28): red, **104 failing cells of 71,961, where batch 5 had 478**; everyday states 3, where they were 7.
+What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part read against its line, in `docs/qa/batch6_rules.md`. The three waivers of before are paid. One new row stands in
+`motion_waivers.json` (C1 combat:strike, 58 to 67: the club's blow, the blade's blow and the step back together): **it has to be back at 58 by the second verdict from this one (batch 8's), or that batch does not land.**
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**Next, batch 6 (`wip/batch6`), out of what holds its own rules** (each part's text in `docs/qa/picks/` on that branch):
-- in it, in final form: the first step out of a throw widens the stance (`feet17.txt`: 50 cells); a woman coming up out of cover keeps each standing foot where it points (`feet18.txt`: 39); no garment is cut from hair
-  (V103, `hair2.txt`); two builders' rig of tools is out of their mesh (`tools1.txt`: 4, pays A4's row), its clothes built once and stamped; the long gun's lowering with a held elbow that goes on from where it was (`lower6.txt`) and
-  the hands that keep their way (`way7.txt`, pays C1 combat:throw_more); companions that catch up, stand clear of a talk and make a gesture now and then (V111, V128, V141); everybody with a name the same person everywhere (V122);
-  the long gun held clear of a body in its way and its ready turned onto the aim (`rifle22.txt`: 175 of 180 cells); a long gun taken up in both hands after a throw (V114, `takeup4.txt`); people on a chair or a stool with their arms clear of their legs
-  (V127, `seat4.txt`); a fighter's turn that waits for the ground under it (V151). About 117 cells are expected to fail after it; its lines are in `docs/qa/batch6_rules.md`;
-- **what it still waits for: F3w combat:cover**, 3 readings of two women whose heels come in after they have crouched. A landed foot that lies as it landed closes them; alone it brought an extra step (`feet19.txt`, `feet21.txt`), with its
-  place kept too the steps up came in another order (`feet22.txt`); together with her own way up out of cover (V89) each form up to feet pick 25 closed them and failed another of its rules (`feet23.txt` to `feet25.txt`). On trial: feet pick 26 on `wip/pick-feet26`, a foot turned in the air
-  straight to where it will lie. Most of its final form stands ready on `wip/batch6-up` with the fight's data build that it needs (never to land as it is, and not at all unless feet pick 26 holds);
-- then its whole-cast verdict (`land=cast`), its waivers and texts, and the landing.
-**On trial for the batch after it:** a long gun brought up in both hands from where its take begins, and the off elbow's glide with the club (V146, `raise2.txt` on `wip/pick-raise2`); the club held a little to the off side by those it touches (`club9.txt` on `wip/pick-club9`).
-Still without a form that holds: the cape's ease over the upper arm (`cape7.txt` is out), hands on the lap of somebody who sits on the ground, the club's take-up after a throw. **The two-handed club (93 cells)** needs another recording: the blow waits for the take's own marker file (CMU 02_07, their server answers 503), the holds for a woman's own capture.
-Out by their own rules, not to be tried again as they were: every form whose text ends in OUT in `docs/qa/picks/`.
+**Next, batch 7 (`wip/batch7`), out of what holds its own rules** (each part's text in `docs/qa/picks/` on its branch):
+- in it, in final form: a weapon comes up at the pace its table says, and the off arm's elbow goes round evenly instead of jumping (V146, raise pick 2);
+  the two-handed club's elbow holds still until the skin is near and the club stands up to 6 cm higher where somebody touches themselves (`club11.txt`: 23 cells closed, 1 opened); a man's arm stops as the club lands (`club13.txt`: all 47 in the blow);
+- on trial: the club taken up in both hands after a throw (V114, `takeup5.txt`);
+- no form yet: an arm in the blade's blow (6 cells) and in the step back (3), an arm at rest in a cape or a belt (3), two men's feet out of the fist guard (2), one man's wraps at the long gun (2);
+- later: the garments' edges (V98), seated on the ground (V127).
 
 **Lane 2, the game (`wip/next4`; `wip/v1-int` before it).** Everything of P10–P13 that touches no file the gate's verdict covers
-(`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main wip/next4` before a merge: none does), with main's batch 5
+(`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main wip/next4` before a merge: none does), with main's batch 6
 merged in. It is merged into `main` when its Unity tests pass on GitHub. In it:
 - **The whole story can be finished** (P10, P11): a bot plays sixteen characters from the opening to the credits by the game's own
   rules (`StoryWalk`, `PacingTests`), the endings are shown (slides, a photograph, credits), about 20 world events that could never happen now do

@@ -20,6 +20,7 @@ namespace SecondFace.EditorTools
     public static class BodySlim
     {
         public const string Magic = "RBS1";
+        private const string OffMagic = "OFF1";
 
         public static string PathFor(string fbxPath) => fbxPath.Substring(0, fbxPath.Length - Path.GetExtension(fbxPath).Length) + "_slim.bytes";
 
@@ -63,6 +64,49 @@ namespace SecondFace.EditorTools
             m.vertices = v;
             if (nr != null && nr.Length == v.Length) m.normals = nr;
             m.RecalculateBounds();
+        }
+
+        /// <summary>
+        /// (V104, 2026-12-27: docs/qa/picks/tools1.txt) The parts of a base the game leaves out, by their material's name, where its slim names any after its deltas ("OFF1", how many, each name's length and letters:
+        /// tools/unity/people/leave_out.py). Two builders carry a rig of tools on the hips as a part of their mesh; the trousers, the belt and the jacket were cut over it as if it were the body, and the arm rested on that.
+        /// </summary>
+        public static string[] Off(string fbxPath)
+        {
+            var path = PathFor(fbxPath);
+            if (!File.Exists(path)) return System.Array.Empty<string>();
+            var bytes = File.ReadAllBytes(path);
+            if (bytes.Length < 12) return System.Array.Empty<string>();
+            using var r = new BinaryReader(new MemoryStream(bytes));
+            if (new string(r.ReadChars(4)) != Magic) return System.Array.Empty<string>();
+            r.ReadInt32();   // (how many points the mesh has: Read checks it)
+            var moved = r.ReadInt32();
+            r.BaseStream.Position = 12L + 28L * moved;
+            if (r.BaseStream.Position + 5 > bytes.Length || new string(r.ReadChars(4)) != OffMagic) return System.Array.Empty<string>();
+            var names = new string[r.ReadByte()];
+            for (var i = 0; i < names.Length; i++) names[i] = new string(r.ReadChars(r.ReadByte()));
+            return names;
+        }
+
+        /// <summary>Leaves the named parts out of the mesh: none of their triangles, and the points only they had drawn together at their middle, inside the trunk, where nothing measured from the
+        /// body's points meets them. The points keep their numbers, for the flank correctives and the shapes go by them. How many parts it found.</summary>
+        public static int LeaveOut(SkinnedMeshRenderer body, string[] names)
+        {
+            var m = body.sharedMesh; var mats = body.sharedMaterials; var off = new List<int>();
+            for (var s = 0; s < m.subMeshCount && s < mats.Length; s++) if (mats[s] != null && names.Contains(mats[s].name)) off.Add(s);
+            if (off.Count == 0) return 0;
+            var v = m.vertices; var kept = new bool[v.Length];
+            for (var s = 0; s < m.subMeshCount; s++) if (!off.Contains(s)) foreach (var i in m.GetTriangles(s)) kept[i] = true;
+            foreach (var s in off)
+            {
+                var own = m.GetTriangles(s).Distinct().Where(i => !kept[i]).ToArray();
+                var mid = Vector3.zero;
+                foreach (var i in own) mid += v[i] / own.Length;
+                foreach (var i in own) v[i] = mid;
+            }
+            m.vertices = v;
+            foreach (var s in off) m.SetTriangles(System.Array.Empty<int>(), s, false);
+            m.RecalculateBounds();
+            return off.Count;
         }
 
         /// <summary>The body's own mesh: the person's largest.</summary>

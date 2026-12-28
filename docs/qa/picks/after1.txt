@@ -1,0 +1,22 @@
+AFTER-THROW RECORD 1 (written 2026-12-27, before it was run): where a woman's feet stand after a throw, and across which line. Nothing is judged by it and nothing is changed by it.
+
+Why: the wide first step out of a throw (feet pick 13, O) widened the stance by up to 4.2 cm where 8 were allowed and 6 to 7 were missing, and it is out for good. Looked at again, two things were never read together:
+ - O placed the foot across the root's own side. The gate reads the stance (F3w) across the front of the pelvis averaged over three seconds, which after a throw holds a second and a half of the throw's own turn.
+ - J (a landed foot stands a quarter of a second) came in with batch 4. Three of the cells it opened are of the same kind: a foot that lands narrow has to stay there so long (F3w combat:cover, waived with batch 4).
+What is written down: all 25 women, cover, throw and the stance after it with every weapon as the gate plays them, on the batch after batch 4 (its limits, N in): in every frame both ankles, the way the root and the pelvis
+face, whether each foot is free, held, stepping or carried, how long it has stood and where its step goes. Arms: A as it is; J0 without J's quarter of a second.
+Read from it: the width across the root and across the averaged pelvis side by side; how many of the narrow frames are J's; how far out a foot would have to land, across which line, for the gate's least; and whether the stance
+she goes to is itself wide enough when she has come to it. Then, and only then, a form with its rules, or the statement that the take itself is at fault.
+
+READ 2026-12-27 07:35Z (runs 52072540558, 52072721352, 52072903092: all 25 women, every weapon).
+ - Pistol and two-handed club: 25 of 25 women fail F3w after the throw, 15 cm at the second percentile where 21.2 are asked. All their narrow frames lie in the first half second (24 and 25 of them), none later. The stance they come to is
+   wide enough: at least 48 and 27 cm. So the takes are not at fault, nor the stance.
+ - The width across the root and across the averaged pelvis differ by 0.2 cm there. The line it is read across is not the cause.
+ - J is not the cause: with either weapon J0 has the same narrow frames to the frame on 25 of 25.
+ - Bare hands, one-handed blade and long gun pass after a throw: 0 of 25 fail.
+ - What happens, frame by frame, on all 25: every throw ends with the feet 16 cm apart sideways and 34 cm one before the other. Going back to the pistol the LEFT foot is lifted first, for it has the farther to go (34 cm, straight back), and it lands beside
+   the right one: 15 cm apart, side by side, for a quarter of a second. Only then does the right foot step out to its place, 16 cm to the side, and the stance is wide. Bare hands, the one-handed blade and the long gun lift the RIGHT foot first (25 of 25 each), and the stance is wide after a tenth
+   of a second. O made the landing foot land wider; the narrow frames are there before it lands.
+The cause is the order of the two feet: `Fighter.Carries` lifts the farther one first, whatever that does to the stance between.
+No form before batch 5's verdict is read: its third limit leaves out frames between two moves, and what is then left of these cells decides whether there is anything to mend. That would leave the picture as it is, feet together for a
+quarter of a second after a throw; whether that looks wrong is asked of pictures, not of the count.

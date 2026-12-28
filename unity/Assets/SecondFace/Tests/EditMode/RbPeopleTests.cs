@@ -252,5 +252,30 @@ namespace SecondFace.Tests
                     else Assert.That(wear, Is.GreaterThanOrEqualTo(0.0599), $"{role} #{k}");
                 }
         }
+
+        /// <summary>A group's own mark is on everyone of it (V154), and whoever is written in a colour stands in it.</summary>
+        [Test]
+        public void PeopleWearWhatIsWrittenOfThem()
+        {
+            static bool Grey(int c) { var (_, a, b) = RbPeople.Lab(c); return System.Math.Sqrt(a * a + b * b) < 9; }
+            int choir = 0, guild = 0, grey = 0;
+            foreach (var n in Registry.Npcs.Values)
+            {
+                var p = RbPeople.Named(n, Routine.Male(n.Look));
+                if (p == null) continue;
+                var d = RbPeople.DyesFor(p, n.Id, n.Role, n.Faction);
+                if (d.Layers.Contains("straps")) Assert.That(d.Layers, Does.Contain("vest"), $"{n.Id}: straps go on a vest");
+                Assert.That(d.Layers, Is.EqualTo(RbLayers.All.Where(l => d.Layers.Contains(l)).ToArray()), $"{n.Id}: put on in their order, once each");
+                if (n.Faction == "choir") { choir++; Assert.That(d.Layers.Contains("gaiter") && Grey(d.Accent), Is.True, $"{n.Id}: the grey scarf"); }
+                if (n.Faction == "tollmen" && n.Role == "guard")
+                {
+                    guild++; var (_, a, b) = RbPeople.Lab(d.Accent);
+                    Assert.That(d.Layers.Contains("gaiter") && a > 25 && a > b, Is.True, $"{n.Id}: the red scarf");
+                }
+                if ((n.Faction is "wardens" or "concern") && (n.Role is "guard" or "corp") && n.Id != "npc_sq_10") { grey++; Assert.That(Grey(d.Top), Is.True, $"{n.Id}: in grey"); }
+            }
+            Assert.That(choir, Is.GreaterThan(15)); Assert.That(guild, Is.GreaterThan(25)); Assert.That(grey, Is.GreaterThan(50));
+            foreach (var id in RbWritten.Named) Assert.That(Registry.Npcs.ContainsKey(id), Is.True, $"{id} is of the cast");
+        }
     }
 }

@@ -1,0 +1,40 @@
+FEET PICK 25: FEET PICK 24 WITH TODAY'S ORDER OF THE FEET (O), AND SHE FOLDS NO DEEPER THAN THE WOMAN RECORDED (D). Written 21:40Z 2026-12-27, before any run of it.
+What it is for: F3w combat:cover, 3 cells of two women, waived since batch 5 and due with the next verdict; and the stop half-way up out of cover (V89).
+Where it comes from. EMLZU (feet pick 24) cures the stance in every weapon, the extra step on all ways down and the stop on all ways up, and is out by rule 3: six women's knees 148.0 to 148.7 degrees at the bottom where 148 is the limit, and seven more slides (F4) as the feet are set down.
+O    The feet go when they go today and in today's order; only where they land is hers. In pick 24 the drift was measured against the landing place from the crossfade's first frame: the right foot was past a step's reach at once and stepped (in 17 frames) where today it is carried (18), and Carries, which
+     also tells the foot left standing to keep its heading, never chose. Within the crossfade the drift is the take's own again, and Carries settles the order by where the crossfade leaves them, as for everybody. (Fighter.PickOrder.)
+D    Her take's knee at the bottom bends 146.7 degrees on every skeleton. The game lays the foot flat, its ankle a little higher than the take's, and left the hips where the take has them, so the knee folded up to 2 degrees deeper than the recorded one. The hips come up by what each leg on its foot's place needs to
+     fold no deeper than the take folds it: only for a foot on the ground, only while the take's knee bends beyond 120 degrees (whole from 140), 3 cm at most, eased as the hips' sink is. Reckoned: 2 degrees are some 1.5 cm. It names no limit: the measure is the recorded woman's own knee. (Fighter.PickFolds, Fold.)
+L, Z, U   as in feet pick 24. Women alone; the way down into cover and the crouch held there.
+EM   lower pick 6's tree with today's way down and up. EMLZDU the same with L, Z in today's order, D and U. Both in one launch.
+Read as in picks 23 and 24, in both arms alike: while a blow or a throw is on, the contacts are read on every frame (MotionProbe.BlowsWhole, TEMP). The 25 women, the whole fight, every weapon (FeetTwentyFive1 to 5, five women each); pictures (FeetTwentyFiveSeen: three women with bare hands, pistol, blade and
+long gun: down, three seconds, up).
+RULES, EMLZDU against EM (feet pick 24's six, word for word):
+ 1. No woman fails F3w in combat:cover with any weapon, and the middle woman stands no more than half a centimetre narrower there than in EM (2nd percentile, each weapon).
+ 2. The extra step on the way down: at least 3 in 4 are gone, and no more than a quarter as many are there as in EM. (b) No foot goes up later than two seconds after both have landed, until she comes up, on more ways than in EM.
+ 3. F1, F2, F3w, F4, K1 and Kb over the whole fight: no more cells open than close, and none in one state and measure for more than 2 people.
+ 4. Every other measure: at most 5 cells open, the falls (rise:unarmed) left out.
+ 5. One push on the way up: from the moment her hips have risen 2 cm until they have made nine tenths of their way up they are never slower than 10 cm/s for longer than 0.1 s, in any of the 25 women with any of the five weapons, and never faster than 1.5 m/s. (The same reading must find the stop in EM in at least 100 of the 125.)
+ 6. The pictures, EMLZDU, judged and written down before any count: no foot turns on the floor or stands twisted against its shin; each foot steps at most once each way, and none goes up as she passes into the held crouch (every picture from 2.5 s to the way up looked at close up); coming up is one movement; no foot jumps; no foot stands
+    turned more than a quarter turn from the other; the hands stay on what they hold; she does not stand as if about to fall forward or back while the feet are down and her body still comes after them.
+Said besides, no rule: how much deeper than the take's own the drawn knee goes at the bottom in both arms, and how far the hips come up for it.
+All six: L, Z, O, D and U go into batch 6. One fails: out in this form. No limit is changed. Read once; a part again only if it did not finish. Reader: read_feet25.py, tried on feet pick 24's parts renamed.
+
+THE PICTURES (run 52175608426, 1,344 pictures, ten a second), judged 22:13Z 2026-12-27 before any count was read. RULE 6 HOLDS.
+ All 56 pictures of the three women with the four weapons, their feet enlarged, one after another; and where from one picture to the next more changes than today, both arms side by side.
+ Down: the two feet come in one after the other, each once (0 to 2 and 3 to 5 from the wide guard; 0 to 3 and 4 to 6 with the long gun, 1 to 3 and 4 to 5 with the pistol), and stay where they are. In the held crouch, from 2.5 s to the way up (pictures 25 to 34), no foot moves on anybody with any weapon.
+ Up: one movement, from picture 35 to 43, both hands on the long gun; then each foot goes out to its stance once (43 and 46 to 47 from the bare hands and the blade; 43 to 45 and 46 to 48 with the long gun, 43 to 44 and 46 to 48 with the pistol). Today she springs half-way up in one picture (34 to 35), sinks again and comes up a second time.
+ No foot turns on the floor, stands twisted against its shin or more than a quarter turn from the other; none jumps. She bends down over her feet and is nowhere about to fall.
+ Seen besides, no rule asks it: Business_Female_03's right hand goes out sideways between pictures 18 and 19, as it does today between 13 and 14 (the arms' own matter: her hand is let go beside the thigh). What pictures cannot show: a few degrees of knee, half a centimetre of stance. The parts count those.
+
+READ 22:47Z 2026-12-27, once, on the five parts (runs 52176005541, 52175809933, 52176401521, 52176798740, 52176208302; 25 women, 12,025 cells an arm, failing 101 in EM, 91 in EMLZDU).
+ 1. HOLDS: F3w in cover 2 -> 0; the middle woman 21.2 to 21.7 cm -> 22.4 with every weapon.
+ 2. HOLDS: the extra step in 49 of 100 ways into cover -> 0. (b) no foot up at the bottom in either arm.
+ 3. FAILS: feet and knees close 9 and open 6, but the 6 are F4 in two states, three women in each (cover with the pistol, cover with the club: Business_Female_02, Construction_Female_01, Medical_Female_03) where two may be.
+ 4. HOLDS: 1 opens (Female_Adult_02 cover_up:melee, C1), 8 close; in the falls 1 opens and 1 closes.
+ 5. HOLDS: the stop found in EM in 125 of 125 ways up, in none of EMLZDU's; fastest 0.99 m/s; nine tenths of the way up in 0.58 s where 1.23.
+ Besides: the drawn knee past the take's by at most 0.70 degrees (1.71 in EM), the deepest 147.2 (149.7); the hips up by at most 1.61 cm.
+ EMLZDU IS OUT IN THIS FORM.
+WHY IT SLIDES. Of the 25 women the most have 9 frames over 10 cm/s with the pistol, 8 with the club, where 8 of 399 fail and today's most is 7. With those two weapons, and with no other, her left foot swings 19 degrees out and back in the air (the most
+22.7) and turns 8.5 degrees in the three frames in which it comes down: the game turns a foot in the air after the take's own foot, frame by frame, and the take turns that foot on its heel just then. The turn sweeps the ball it lands on over the floor. It does
+so today as well, but today that step is 10 cm long, and the first frames of a step over 8 cm are a landing (F4's step edges); hers is 6.5 cm now that it goes where she will stand, and no step edge.
