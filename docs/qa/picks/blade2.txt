@@ -26,3 +26,11 @@ for G on all seven. By pixels the three arms are the same but for the arc: the w
 112-126 (sixtieths of a second); A and G differ from each other in one to three pictures a person. There the striking arm goes out
 and comes back in one sweep in both forms; the hand comes in a picture or two earlier than today's, the elbow a little further out.
 No arm jumps, flickers, folds behind the back or stands off the body.
+
+READ (2026-12-28 06:21 UTC, once, all four parts: 52229505450, 52229719504, 52229936010, 52230167852; 79 people in each arm):
+ K  9 contacts in the blade's blow; 98 frames of more than half a centimetre; steps of the striking upper arm over 15 and 20 degrees a frame 550 and 250
+ A  1: 9 of 9 close, none opens; 2: 2 frames, nobody's deepest grows by 3 mm; 3: none opens; 4: 558 and 250, largest step grown 0.8 degrees; 5: at most 0.01 cm; 6: holds
+ G  1: 9 of 9 close, none opens; 2: 4 frames, nobody's deepest grows by 3 mm; 3: none opens; 4: 552 and 248, nobody's largest step grows; 5: at most 0.01 cm; 6: holds
+BOTH HOLD. By the rule written above the one with fewer frames in contact goes in: A, in final form, into batch 8. G is not built.
+(Frames in which the arc was solved 6,084 in both; the arm found a clear place in 5,916 of A's and 5,902 of G's; the elbow turned at most 30 degrees, the
+search's bound.)
