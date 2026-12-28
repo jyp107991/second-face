@@ -816,6 +816,53 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
+        // ---------------------------------------------------------------- TEMP club pick 10's record (docs/qa/picks/club10.txt; never to land)
+        // the two-handed club down into cover and up again on all 79, the hold moved a few centimetres one way for the whole of it, and what the arms' clearance says of both arms on every second frame
+        private static bool FightAlone, ClubRises; private static List<AnimatedUnitView> _throwViews; private static float _riseFrom = -1f;
+        [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubRiseRecord1() => ClubRise(1, ("0", Vector3.zero), ("O3", new Vector3(-0.03f, 0f, 0f)), ("O6", new Vector3(-0.06f, 0f, 0f)));
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubRiseRecord2() => ClubRise(2, ("U3", new Vector3(0f, 0.03f, 0f)), ("U6", new Vector3(0f, 0.06f, 0f)), ("M3", new Vector3(0.03f, 0f, 0f)));
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubRiseRecord3() => ClubRise(3, ("F3", new Vector3(0f, 0f, 0.03f)), ("F6", new Vector3(0f, 0f, 0.06f)), ("D3", new Vector3(0f, -0.03f, 0f)));
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubRiseRecord4() => ClubRise(4, ("O3U3", new Vector3(-0.03f, 0.03f, 0f)), ("U3F3", new Vector3(0f, 0.03f, 0.03f)), ("O3F3", new Vector3(-0.03f, 0f, 0.03f)));
+        private IEnumerator ClubRise(int part, params (string Name, Vector3 By)[] ways)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var lines = new List<string> { "way,person,t,now,hold,hips,lean,planeR,clearR,excessR,planeL,clearL,excessL,off_cm" }; var seen = new HashSet<string>();
+            foreach (var (name, by) in ways)
+                for (var k = 0; k * 10 < ids.Length; k++)
+                {
+                    var these = ids.Skip(k * 10).Take(10).ToArray(); var failed = new List<string>(); var odd = false; _riseFrom = -1f;
+                    FightAlone = ClubRises = true; Fighter.SweepClub = by; BodySkin.PickOpen = true;
+                    var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                    every.Do = () =>
+                    {
+                        if (_throwViews == null || _riseFrom < 0f) return;
+                        odd = !odd; if (odd) return;
+                        foreach (var v in _throwViews)
+                        {
+                            if (v == null || v.Body == null || v.Fighter == null || v.Fighter.Weapon == null) continue;
+                            var c = v.Body.GetComponentInChildren<ArmClearance>(); if (c == null || Time.frameCount - c.HeldSolvedFrame > 1) continue;
+                            var o = c.HeldOut; seen.Add(name + v.Body.name);
+                            lines.Add(string.Join(",", name, v.Body.name, F(Time.time - _riseFrom), v.Fighter.Current, F(v.Fighter.HoldNow), F(v.Fighter.HoldBy.x), F(v.Fighter.HoldBy.y), F(o[1]), F(o[2]), F(o[3]), F(o[5]), F(o[6]), F(o[7]), F(v.Fighter.OffError * 100f)));
+                        }
+                    };
+                    var inner = Fixed(Gate(these, $"motion_gate_club10r_{part}_{k}_{name}", captures: false, failures: failed, assert: false));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { FightAlone = ClubRises = false; Fighter.SweepClub = Vector3.zero; BodySkin.PickOpen = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                    File.WriteAllLines(Path.Combine(dir, $"club10_record_{part}.csv"), lines);
+                    Debug.Log($"TEMP club pick 10's record: way {name}, ten {k}: {lines.Count - 1} lines so far");
+                }
+            Assert.That(seen.Count, Is.EqualTo(ways.Length * ids.Length), "everybody read every way");
+#else
+            yield break;
+#endif
+        }
+
         /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
         /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
@@ -918,6 +965,7 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (FightAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP club pick 10
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1174,6 +1222,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP club pick 10
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1443,11 +1492,21 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !ClubRises || w.Item2 == "club2"))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
                 yield return Wait(1.2f);
+                if (FightAlone) _throwViews = views;   // TEMP club pick 10
+                if (ClubRises)
+                {
+                    // (word for word as the gate plays it below, so its own reading of C1 stands beside the clearance's for every way)
+                    _riseFrom = Time.time; yield return Measure($"combat:cover:{arms}", 3.5f, v => Then(() => v.OnStance("crouch"), 0.1f));
+                    record($"combat:cover_up:{arms}", MotionProbe.K.Stand);
+                    foreach (var v in views) v?.OnStance("stand");
+                    yield return UpFromCover($"combat:cover_up:{arms}"); stop(); yield return Wait(1f); _riseFrom = -1f;
+                    foreach (var v in views) v?.OnEnd(); yield return Wait(0.5f); yield break;
+                }
                 yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", 3f, null);
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);
                 if (arms is "rifle" or "pistol")

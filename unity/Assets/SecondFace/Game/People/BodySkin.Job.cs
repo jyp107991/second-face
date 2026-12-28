@@ -178,7 +178,7 @@ namespace SecondFace.Game.People
             var q = Body != null && Body.quality != SkinQuality.Auto ? (int)Body.quality : (int)QualitySettings.skinWeights;
             var r = new SkinK
             {
-                N = k.N, Body = k.Body, HasW1 = k.HasW1 ? 1 : 0, HasX = k.HasX ? 1 : 0, HasFlank = k.HasFlank ? 1 : 0, Drawn = k.Drawn ? 1 : 0,
+                N = k.N, Body = k.Body, HasW1 = k.HasW1 ? 1 : 0, HasX = k.HasX ? 1 : 0, HasFlank = k.HasFlank ? 1 : 0, Drawn = k.Drawn ? 1 : 0, Open = PickOpen ? 1 : 0,
                 P0 = k.P0, P1 = k.P1, N0 = k.N0, N1 = k.N1, XP = k.XP, XNo = k.XNo, XD = k.XD, D0 = k.D0, D1 = k.D1, P = k.P, Nn = k.Nn,
                 W = k.W, W1 = k.W1, XW = k.XW, Off = k.Off, B0 = k.B0, B1 = k.B1, XN = k.XN, XB = k.XB, Flank = k.Flank, Flags = k.Flags,
                 Start = k.Start, UsedBones = k.UsedBones, M = k.M, Spacing = k.Spacing, Head = k.Head, Next = k.Next, Cell = k.Cell,
@@ -216,7 +216,7 @@ namespace SecondFace.Game.People
         /// EnsureDrawn, RunDrawn, Got, Depth), over NativeArrays, for Burst.</summary>
         internal struct SkinK
         {
-            public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax;
+            public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax, Open;
             public float FlankL, FlankR, Carrying;
             public float3 Hips, Right3;
             public NativeArray<float3> P0, P1, N0, N1, XP, XNo, XD, D0, D1, P, Nn, Q, QNoj, QN, AskedAt;
@@ -404,7 +404,7 @@ namespace SecondFace.Game.People
                 {
                     V = dV, Lo = hLo, Hi = hHi, Q = dq, Tri = dTri, Flip = dFlip, Left = hLeft, Right = hRight, Start = hStart, Cnt = hCount,
                     Order = hOrder, Weld = dWeld, FanStart = dFanStart, Fan = dFan, Off = dOff, VoteIn = dqV, Layered = dqL, Bare = dqB, Normal = dqN, Found = dqF,
-                    Hips = Hips, Right3 = Right3, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0,
+                    Hips = Hips, Right3 = Right3, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Open = Open,
                 }.Execute();
             }
 

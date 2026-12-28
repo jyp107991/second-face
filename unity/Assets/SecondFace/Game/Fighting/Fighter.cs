@@ -3058,6 +3058,11 @@ namespace SecondFace.Game.Fighting
 
         private static (double X, double Y, double Z) T(Vector3 v) => (v.x, v.y, v.z);
 
+        /// <summary>TEMP club pick 10's record (docs/qa/picks/club10.txt; never to land): the two-handed club's hold moved by this in the shoulders' frame (m); how high the hips are and how far the trunk leans, as the hold reads them.</summary>
+        public static Vector3 SweepClub;
+        public Vector2 HoldBy { get; private set; }
+        public float HoldNow => _holdW;
+
         /// <summary>A long gun's or a two-handed club's ready hold made for this body (Core <see cref="CombatMotion.ReadyHold"/>,
         /// <see cref="HandsIk.Hold"/>), in the frame of its own shoulders as the clip has them now (the line from the off
         /// shoulder's joint to the main one, level; up the world's): the main grip at the hold's share of this arm's reach
@@ -3083,6 +3088,8 @@ namespace SecondFace.Game.Fighting
             // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
             // seen to below)
             if (low == 0 && _takeStay > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
+            HoldBy = new Vector2(hips, lean);   // TEMP club pick 10's record
+            if (SweepClub != Vector3.zero && Held.Arms == Arms.Club2) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X + SweepClub.x / _right.Reach, hold.Grip.Y + SweepClub.y / _right.Reach, hold.Grip.Z + SweepClub.z / _right.Reach));
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
             var lags = Held.Arms == Arms.Rifle;

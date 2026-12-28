@@ -1,0 +1,12 @@
+CLUB PICK 10'S RECORD: WHERE THE TWO-HANDED CLUB'S HOLD WOULD HAVE TO BE ON THE WAY UP OUT OF COVER, AND IN IT. Written 00:47Z 2026-12-28, before the run. No form yet and no rule.
+
+Where the club stands: batch 6 leaves about 104 failing cells, 85 to 99 of them the club's, by its trials' parts. 54 are the blow's and wait for the recorded man's own shoulder. Club pick 9's stand-off (out by its rule 4, the elbow's snaps, which raise pick 2's glide takes away) closes 13; 25 stay in cover and on the way up out of it.
+Read once more in club pick 9's own frames (arm S), those 25 are three things:
+ - Women coming up: a burst of 0.1 to 0.4 s, 0.45 s after the word, the off arm 3 to 6 cm past the margin, eight of them; the stand-off, which belongs to the ready, has hardly begun to count there.
+ - Men coming up: seven, the off arm 1 to 2.6 cm past the margin over the whole second half of the way up, until the ready is reached, where all of them are clear. The stand-off never learns anything on them. Up there their hold goes over to the upright swordsman's by how far the trunk leans.
+ - The crouch: eight women and a man, both arms over the thighs.
+A stand-off learned in the ready reaches none of the three. Which way each wants is to be read off a record and not guessed.
+ClubRiseRecord1 to 4, on batch 7's tree with the arm's mend G (deep1.txt) on: all 79, the club down into cover and up again word for word as the gate plays it, the whole hold moved by 0; 3 and 6 cm toward the off side (O), up (U), ahead (F); 3 cm toward the main side (M) and down (D); 3 and 3 cm both ways (O3U3, U3F3, O3F3).
+club10_record_<part>.csv has for every second frame the state, how far the hold is in, how high the hips are and how far the trunk leans as the hold reads them, and for either arm the plane taken, whether it stood clear and how far past the margin it was; motion_gate_club10r_* the gate's own reading of the same passage.
+To be read from it: for each of the three passages the way that clears most of those who touch and loses nobody who is clear; whether that way can be told from the hips and the lean alone, or only from the body.
+What it cannot tell: how it looks. That is the pictures' part of a trial.
