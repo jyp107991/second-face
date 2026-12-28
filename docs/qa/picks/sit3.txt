@@ -1,0 +1,28 @@
+Sit pick 3 (V208): how people sit down, sit and get up, sitting up to talk. Written 2026-12-28 before any run of it.
+
+Sit pick 2's form (sit2.txt) is kept but for what its pictures showed; it was out by them alone, never measured. What is new:
+ 1. The way down and up (SeatFit.LateUpdate): the trunk's lean at its furthest is 38 degrees in all, from upright, along the line from the hips to the neck. Before,
+    38 were added to the capture's own, which for the men is some 25.
+ 2. In a gesture (SeatFit.Trunk) the trunk goes to 3 degrees forward of upright in the 0.4 s in which the gesture comes in, seven tenths of the turn at the waist and
+    the rest at the chest, and back as it ends. The gestures were captured standing; on a seated pelvis, tilted 22 back or 32 forward, they fell back or folded over.
+ 3. A gesture frees only a hand that it lifts: one whose wrist is more than 4 cm over its place on the thigh, until it is 2 cm under it. The other stays where it lies.
+ 4. The arms' clearance (ArmClearance.SittingDown, both copies) takes a body on its way into a sit for one that sits, not for one that stands at rest.
+The 38 degrees are van Lummel et al. 2018's (standing up, 27 older adults: 38, SD 7.6). The 3 degrees, the shares and the two heights are chosen, not measured on
+people: no source was looked for. Part 4 changes a file the clothes' data is stamped by: the trial runs on the data as it is, a batch that takes it builds its own.
+
+The pictures' run also writes sit3_wrists.csv: each wrist as the seat leaves it and as the frame ends, and the trunk's lean. It decides nothing; it shows whether
+part 4 was the cause it is taken for.
+
+Rules, read once when all eight parts have ended (sit pick 2's, word for word):
+ 1. Everybody is seated within 5 s and stands again within 5 s of being told to, on both seats.
+ 2. No cell of F1, F2 or F4 fails in round, down, still, look, talk, drink or up.
+ 3. Of the other cells at most 1 in 50 fail; every one is listed with its person, state and number.
+ 4. Still, the pelvis bone is within 1 cm of its height over the seat and within 1.5 cm of the place over the seat the form aims it at (sit1.txt's
+    note); from the first frame of going down to the last of coming up no ankle moves more than 1 cm.
+ 5. At the four seams (going down begins, seated, getting up begins, standing again) no hip, knee, chest, head or hand moves more than
+    3 cm in one frame of a sixtieth of a second (1.8 m/s), and nowhere on the way does the pelvis go faster than 1 m/s.
+ 6. Pictures, looked at before any count: twelve people at eight moments of the way down and up, in a gesture and after it, from the game's own
+    camera. The hands lie on the thighs as a person's do, palm down, no wrist bent as one cannot, no elbow thrown out, no hand in the cloth.
+ 7. A4: no cell fails in still, and at most 1 in 50 of the cells in look.
+All seven: into the batch after batch 9, with the townspeople's part (Sitters, Walkabout) on the game's branch. A cell that fails under
+rule 3 or 7 still has to be closed before the gate can be green.

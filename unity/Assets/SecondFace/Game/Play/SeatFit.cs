@@ -48,6 +48,7 @@ namespace SecondFace.Game.Play
         /// <summary>Between standing (0) and seated (1).</summary>
         public float In { get; private set; }
 
+        public Vector3 SeenL, SeenR; public float SeenW, SeenFree;   // TEMP sit pick 3's record
         private Animator _a;
         private Transform _hips, _spine, _chest, _neck, _armL, _armR, _footL, _footR, _toeL, _toeR, _mover;
         private BodySkin _skin; private SoleSkin _whole; private FootPlant _plant;
@@ -233,6 +234,7 @@ namespace SecondFace.Game.Play
             _busy = _gestures >= 0 && (_a.IsInTransition(_gestures) || !_a.GetCurrentAnimatorStateInfo(_gestures).IsName("none"));
             Trunk(p, fwd, right);
             Hands(p);
+            SeenL = _handL.Bone.position; SeenR = _handR.Bone.position; SeenFree = _free; SeenW = Ease((p - HandsFrom) / (1f - HandsFrom));   // TEMP sit pick 3's record
         }
 
         /// <summary>How far forward the trunk leans (degrees from upright, the line from the hips to the neck).</summary>
