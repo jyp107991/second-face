@@ -166,6 +166,7 @@ Shader "SecondFace/Person"
                 return o;
             }
 
+            float _WhyBand;   // TEMP (never to land): which part of the light is shown
             half4 Frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
                 clip(0.5h - i.cover);
@@ -325,7 +326,7 @@ Shader "SecondFace/Person"
                     normalWS = normalize(normalWS + eye * hair * max(0.0h, 0.35h - dot(normalWS, eye)));
                 }
                 // skin and cloth less, but they too: under a jaw the smoothed normals look away while the skin is still seen, and it mirrored what lies behind it, which is the throat (V191)
-                half3 seen = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                half3 seen = GetWorldSpaceNormalizeViewDir(i.positionWS); half3 rawN = normalWS;
                 normalWS = normalize(normalWS + seen * max(0.0h, 0.2h - dot(normalWS, seen)));
 
                 InputData input = (InputData)0;
@@ -347,13 +348,22 @@ Shader "SecondFace/Person"
                 surface.normalTS = normalTS;
                 surface.alpha = 1;
 
+                if (_WhyBand > 0.5 && _WhyBand < 1.5) surface.smoothness = 0;
+                if (_WhyBand > 2.5 && _WhyBand < 3.5) input.bakedGI = 0;
+                if (_WhyBand > 8.5 && _WhyBand < 9.5) surface.albedo = 0;
                 half4 colour = UniversalFragmentPBR(input, surface);
                 // sheen (P4.14 step 6): a weave's nap catches the light at grazing angles, the rougher the more
                 Light mainL = GetMainLight(input.shadowCoord);
                 half nv = saturate(dot(normalWS, input.viewDirectionWS));
                 // (cloth's: hair has its own band below, and the nap's paler colour greyed its edges)
                 half sheen = (1.0h - hair) * pow(1.0h - nv, 4.0h) * (1.0h - smoothness) * saturate(dot(normalWS, mainL.direction) + 0.4h);
+                if (_WhyBand > 1.5 && _WhyBand < 2.5) sheen = 0;
                 colour.rgb += (albedo.rgb * 0.5h + 0.5h) * sheen * mainL.color * mainL.shadowAttenuation * 0.3h;
+                if (_WhyBand > 3.5 && _WhyBand < 4.5) return half4(rawN * 0.5 + 0.5, 1);
+                if (_WhyBand > 4.5 && _WhyBand < 5.5) return half4(saturate(dot(rawN, seen)).xxx, 1);
+                if (_WhyBand > 5.5 && _WhyBand < 6.5) return half4(GlossyEnvironmentReflection(reflect(-input.viewDirectionWS, normalWS), 1.0h - smoothness, 1.0h), 1);
+                if (_WhyBand > 6.5 && _WhyBand < 7.5) return half4(mainL.shadowAttenuation.xxx, 1);
+                if (_WhyBand > 7.5 && _WhyBand < 8.5) return half4((albedo.rgb * 0.5h + 0.5h) * sheen * mainL.color * mainL.shadowAttenuation * 0.3h, 1);
                 if (hair > 0.001h)
                 {
                     // hair scatters light into its own shade: under a lock lifted a millimetre off the layer, the shadow map

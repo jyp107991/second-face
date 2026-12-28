@@ -100,6 +100,7 @@ namespace SecondFace.Tests
             // each face as the library has it, as the world shows it, and as a page's picture has it
             var eye = new GameObject("eye").AddComponent<Camera>();
             eye.CopyFrom(boot.Stage.Camera); eye.enabled = false; eye.fieldOfView = 16f; eye.nearClipPlane = 0.05f;
+            Debug.Log($"WhyBand: reflections {RenderSettings.defaultReflectionMode}, strength {RenderSettings.reflectionIntensity}, custom {(RenderSettings.customReflectionTexture != null ? RenderSettings.customReflectionTexture.name : "none")}, default texture {(ReflectionProbe.defaultTexture != null ? ReflectionProbe.defaultTexture.name + " " + ReflectionProbe.defaultTexture.width : "none")}, probes {Object.FindObjectsByType<ReflectionProbe>(FindObjectsSortMode.None).Length}, ambient {RenderSettings.ambientMode} {RenderSettings.ambientSkyColor} {RenderSettings.ambientEquatorColor} {RenderSettings.ambientGroundColor}, sky {RenderSettings.skybox.GetColor("_Zenith")} {RenderSettings.skybox.GetColor("_Horizon")} {RenderSettings.skybox.GetColor("_Ground")}, sun {RenderSettings.sun?.transform.forward} {RenderSettings.sun?.color} {RenderSettings.sun?.intensity}");
             var step = 0;
             foreach (var r in older.Take(8))
             {
@@ -108,6 +109,11 @@ namespace SecondFace.Tests
                 r.Person.Held = true;
                 for (var i = 0; i < 5; i++) yield return null;
                 var pictures = new List<Texture2D>();
+                {   // TEMP (never to land): the close-up part by part
+                    var hd = anim.GetBoneTransform(HumanBodyBones.Head); var to0 = hd.position + Vector3.up * 0.07f; eye.transform.position = to0 + r.Person.transform.forward * 1.5f + Vector3.up * 0.12f; eye.transform.LookAt(to0);
+                    for (var w = 0; w < 10; w++) { Shader.SetGlobalFloat("_WhyBand", w); var rw = CameraPicture.Take(eye, 512, 512); var pic = Read(rw); UiTests.Save(pic, $"why_{step + 1}_{w}"); Object.Destroy(pic); rw.Release(); Object.Destroy(rw); }
+                    Shader.SetGlobalFloat("_WhyBand", 0f);
+                }
                 foreach (var how in new[] { -1, TheirAge.Far, TheirAge.Close })
                 {
                     var aged = body.GetComponent<AgedFace>();
