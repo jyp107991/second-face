@@ -676,7 +676,10 @@ namespace SecondFace.Game.UI
 
         private static void SetFace(Chip c, Texture portrait)
         {
-            if (c.Set && c.Shown == portrait) return;
+            // (a picture gone with its body is "null" to Unity and still something to this card: compared so, a card used before by somebody whose picture is gone took "none yet" for no change,
+            // and stood blank, without their initials, until the new one was drawn)
+            if (portrait == null) portrait = null;
+            if (c.Set && ReferenceEquals(c.Shown, portrait)) return;
             c.Set = true;
             c.Shown = portrait;
             c.Initials.style.display = portrait != null ? DisplayStyle.None : DisplayStyle.Flex;

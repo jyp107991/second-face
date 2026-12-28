@@ -79,6 +79,28 @@ namespace SecondFace.Tests
             return BionicView.Card(new BionicPlan { Def = v, Ok = reason == null, Reason = reason, Ap = v.Ap, Drift = v.Drift, Episode = episode }, Strings.Get);
         }
 
+        /// <summary>A card of the turn order used again after its last face is gone shows the new one's initials until their picture is drawn (V201).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ACardUsedAgainShowsInitialsUntilTheFaceIsDrawn()
+        {
+            UiTests.Content();
+            Up(1600, 0);
+            var hud = new CombatHud(_ui);
+            _ui.Hud.Add(hud.Root);
+            yield return Frames(2);
+            var one = new CombatHud.Fighter { Name = "Kessler", Initials = CombatHud.InitialsOf("Kessler"), Hostile = true, Hp = 20, MaxHp = 30, Portrait = new RenderTexture(32, 32, 0) };
+            var all = new List<CombatHud.Fighter> { one };
+            hud.Frame(all, 1, p => null);
+            Assert.That(hud.Portraits, Is.EqualTo(1), "their face");
+            Object.DestroyImmediate(one.Portrait);
+            var next = new CombatHud.Fighter { Name = "Tanner", Initials = CombatHud.InitialsOf("Tanner"), Hostile = true, Hp = 20, MaxHp = 30 };
+            all[0] = next;
+            hud.Frame(all, 1, p => null);
+            yield return Frames(2);
+            Assert.That(hud.Portraits, Is.EqualTo(0), "the initials of whoever has the card now");
+            Assert.That(Said(hud.Root.Q("combat-chip-0")), Does.Contain("Ta"));
+        }
+
         [UnityTest, Timeout(600000)]
         public IEnumerator ThePanelSaysWhatEachCostsAndRisksAndFitsAPhone()
         {
