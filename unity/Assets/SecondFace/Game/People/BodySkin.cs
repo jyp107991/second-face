@@ -155,6 +155,8 @@ namespace SecondFace.Game.People
         /// <summary>Whether what is outermost over point <paramref name="i"/> is loose cloth: a shoulder cape hangs from the shoulders and moves
         /// aside for an arm, where a vest, a jacket or webbing is worn against the body and an arm lies on it.</summary>
         public bool Loose(int i) => _loose != null && i >= 0 && i < _loose.Length && _loose[i];
+        /// <summary>Whether any of it is worn.</summary>
+        public bool AnyLoose { get; private set; }
         private bool[] _loose; private int _wears;
         public const string LooseLayer = "cape";
         /// <summary>For the gate's report: how far the flank corrective moves point <paramref name="i"/> at full weight (m; 0 none).</summary>
@@ -346,7 +348,7 @@ namespace SecondFace.Game.People
                 if (layers != null && layers.TryGetValue(_set.Layers[k], out var t)) { worn |= 1u << k; thick[k] = t; }
             _worn = worn;
             if (_loose == null || _loose.Length != n) _loose = new bool[n];
-            _wears++;
+            _wears++; AnyLoose = false;
             for (var i = 0; i < n; i++)
             {
                 var m = _set.Mask[i] & worn;
@@ -359,7 +361,7 @@ namespace SecondFace.Game.People
                         var o = _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k];
                         if (o > off) { off = o; loose = _set.Layers[k] == LooseLayer; }
                     }
-                _off[i] = off; _loose[i] = loose;
+                _off[i] = off; _loose[i] = loose; AnyLoose |= loose;
             }
             // (the drawn body's corners stand out by the same rule: the layered surface is the drawn one, out by the clothes)
             if (_set.DN > 0)
@@ -781,6 +783,10 @@ namespace SecondFace.Game.People
         /// The drawn garment ends in a wall along that cut; between the triangle's corners its thickness ran down to nothing instead, and a
         /// belt that has no whole triangle of the body under it read 2 mm deep where the forearm lay 5.6 in it (Male_Adult_03, idle).</summary>
         [System.NonSerialized] public float Rim;
+        /// <summary>A loose garment that is cut across a triangle read by its corners' share, as in motion, not whole up to its cut (<see cref="ArmClearance.LooseHang"/>).</summary>
+        [System.NonSerialized] public bool Soft;
+        /// <summary>The answers for these points are asked afresh (<see cref="Soft"/> was changed under them).</summary>
+        internal void Forget(int from, int to) { if (_askedPose != null) for (var i = from; i < to && i < _askedPose.Length; i++) _askedPose[i] = 0; }
         /// <summary>How far beside a strip (webbing, a belt) an arm at rest still reads it (m): its points are up to 2 cm apart.</summary>
         public const float StripEdge = 0.01f;
         /// <summary>The drawn body's offsets: each corner's, each corner's of what is not loose, each strip's in front and at the sides.</summary>
@@ -929,7 +935,7 @@ namespace SecondFace.Game.People
             {
                 V = _dV, Lo = _hLo, Hi = _hHi, Q = _dq, Tri = _dTri, Flip = _dFlip, Left = _hLeft, Right = _hRight, Start = _hStart, Cnt = _hCount,
                 Order = _hOrder, Weld = _dWeld, FanStart = _dFanStart, Fan = _dFan, Off = _dOff, VoteIn = _dqV, Layered = _dqL, Bare = _dqB, Normal = _dqN, Found = _dqF,
-                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = _dRest, Strip = _dStrip, Box = _dBox, Cut = _dCut,
+                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = _dRest, Strip = _dStrip, Box = _dBox, Cut = _dCut, CutOn = Soft ? 0 : 1,
             }.Run();
         }
 
@@ -1075,7 +1081,7 @@ namespace SecondFace.Game.People
             [ReadOnly] public NativeArray<float> Off;
             [ReadOnly] public NativeArray<float3> Rest;
             [ReadOnly] public NativeArray<byte> Strip;
-            [ReadOnly] public NativeArray<float3> Cut;
+            [ReadOnly] public NativeArray<float3> Cut; public int CutOn;
             [ReadOnly] public NativeArray<float4> Box;
             public float Rim;
             /// <summary>Each asked point the vote (the skin points) reads inside.</summary>
@@ -1284,7 +1290,7 @@ namespace SecondFace.Game.People
                     if (Rim > 0f)
                     {
                         var h = Rest.Length; var edge = math.max(Off[h + c3.x], math.max(Off[h + c3.y], Off[h + c3.z]));
-                        var cut = Cut[bt];
+                        var cut = CutOn != 0 ? Cut[bt] : float3.zero;   // (none cut: by the corners' share, Soft)
                         if (cut.x == 0f) edge = math.max(off, edge);
                         else
                         {
@@ -1293,7 +1299,7 @@ namespace SecondFace.Game.People
                             var past = bb[(i + 1) % 3] / math.max(cut.y, 1e-3f) + bb[(i + 2) % 3] / math.max(cut.z, 1e-3f) > 1f;
                             if (past != (cut.x > 0f)) edge = math.max(edge, math.max(Off[c3.x], math.max(Off[c3.y], Off[c3.z])));
                         }
-                        off = math.lerp(off, edge, Rim);
+                        off = math.lerp(off, math.max(off, edge), Rim);   // (never less than the corners' share: a sleeve sank through cloth past the cut, docs/qa/picks/cape12.txt)
                     }
                     // (the strips by where on the triangle the nearest place is: they are narrower than it)
                     if (Strip[bt] != 0)
