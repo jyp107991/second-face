@@ -827,11 +827,11 @@ namespace SecondFace.Tests
             LogAssert.ignoreFailingMessages = true;
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
-            var who = new HashSet<string> { "Construction_Male_05", "Female_Adult_02", "Female_Adult_07", "Male_Adult_03" };
+            var who = new HashSet<string> { "Female_Adult_02", "Female_Adult_07" }; var watched = new Dictionary<string, int> { ["Female_Adult_02"] = 339, ["Female_Adult_07"] = 1877 };   // (record 2)
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var lines = new List<string> { "arm,person,frame,state,c1_cm,under,x,y,z,own_cm,near_cm,near_own_cm,near_part,near_share,near_off_cm," + string.Join(",", Enumerable.Range(0, 12).Select(q => "fore" + q)) + "," + string.Join(",", Enumerable.Range(0, 12).Select(q => "hand" + q))
-                + "," + string.Join(",", Enumerable.Range(0, 20).Select(q => "ease" + q)) + ",hang_l,hang_r,bend_l,bend_r,up_l,up_r,push_l,push_r,rest_l,rest_r,resting" };
+                + "," + string.Join(",", Enumerable.Range(0, 20).Select(q => "ease" + q)) + ",hang_l,hang_r,bend_l,bend_r,up_l,up_r,push_l,push_r,rest_l,rest_r,resting,plane0,plane1,plane2,drawn,ray0,ray1,ray2,near0,near1,near2,own_there" };
             for (var k = 0; k * 10 < ids.Length; k++)
             {
                 var ten = ids.Skip(k * 10).Take(10).ToArray(); if (!ten.Any(who.Contains)) continue;
@@ -872,7 +872,7 @@ namespace SecondFace.Tests
                             Vector3 lu = B(HumanBodyBones.LeftUpperArm), ll = B(HumanBodyBones.LeftLowerArm), lh = B(HumanBodyBones.LeftHand), ru = B(HumanBodyBones.RightUpperArm), rl = B(HumanBodyBones.RightLowerArm), rh = B(HumanBodyBones.RightHand);
                             lines.Add(string.Join(",", arm, p.Person.Replace("gate_", ""), Time.frameCount.ToString(inv), p.State, F(c1), under, tell, string.Join(",", c.ForearmDepth.Select(x => F(x * 100f))), string.Join(",", c.HandDepth.Select(x => F(x * 100f))),
                                 string.Join(",", c.Ease20.Select(F)), F(Vector3.Angle(lh - ll, Vector3.down)), F(Vector3.Angle(rh - rl, Vector3.down)), F(Vector3.Angle(ll - lu, lh - ll)), F(Vector3.Angle(rl - ru, rh - rl)), F(Vector3.Angle(ll - lu, Vector3.down)), F(Vector3.Angle(rl - ru, Vector3.down)),
-                                F(c.PushDeg[0]), F(c.PushDeg[1]), F(c.RestDeg[0]), F(c.RestDeg[1]), c.DiagResting ? "1" : "0"));
+                                F(c.PushDeg[0]), F(c.PushDeg[1]), F(c.RestDeg[0]), F(c.RestDeg[1]), c.DiagResting ? "1" : "0", p.Watch("layer_cape", watched[p.Person.Replace("gate_", "")], out var there), skin.Depth(there, out var dt, out _) ? F(dt * 100f) : "-9"));
                         }
                     };
                     var inner = Fixed(on.Gate(ten, $"motion_gate_ease_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));

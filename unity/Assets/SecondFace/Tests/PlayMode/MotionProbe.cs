@@ -1118,6 +1118,21 @@ namespace SecondFace.Tests
             return best;
         }
 
+        // TEMP ease record 2: one body point against one garment, whatever the reading made of it: its depth behind each of the three nearest points' planes, its distance to the drawn cloth (cm), and how often each of the three level rays crosses it
+        public string Watch(string garment, int vertex, out Vector3 at)
+        {
+            at = default; var s = _surfs.FirstOrDefault(x => x.Name == garment); var b = _surfs.FirstOrDefault(x => x.R == null);
+            if (s?.V == null || s.N == null || b?.V == null || vertex >= b.V.Length) return "-99,-99,-99,-1,-1,-1,-1,-1,-1,-1";
+            var p = at = b.V[vertex]; var near = s.Verts.OrderBy(j => (s.V[j] - p).sqrMagnitude).Take(3).ToArray(); var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var away = p - _hips.position; away.y = 0f; away = away.sqrMagnitude > 1e-6f ? away.normalized : _root.right; var hits = new List<string>();
+            foreach (var dir in new[] { away, Quaternion.AngleAxis(90f, Vector3.up) * away, Quaternion.AngleAxis(-90f, Vector3.up) * away })
+            {
+                var n = 0; for (var t = 0; t < s.Tris.Length; t += 3) if (Hit(p, dir, s.V[s.Tris[t]], s.V[s.Tris[t + 1]], s.V[s.Tris[t + 2]], 0.8f)) n++;
+                hits.Add(n.ToString(inv));
+            }
+            return string.Join(",", near.Select(j => (-Vector3.Dot(p - s.V[j], s.N[j]) * 100f).ToString("0.000", inv))) + "," + (DrawnDepth(p, s.V, s.Tris, s.Lo, s.Hi, 0.08f) * 100f).ToString("0.000", inv) + "," + string.Join(",", hits) + "," + string.Join(",", near.Select(j => j.ToString(inv)));
+        }
+
         /// <summary>Whether a point is inside a drawn surface: as <see cref="InBody"/> (level rays out from it, away from the
         /// body's middle and to either side, each counting the surface's crossings within 0.8 m, both faces; odd is in, two of three).</summary>
         private bool InSurf(Surf s, Vector3 p)

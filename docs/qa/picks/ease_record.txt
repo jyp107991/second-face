@@ -8,3 +8,10 @@ What is not known: what that contact is, and why the clearance leaves the forear
 What is recorded, in both idles, in every frame (sixty a second, the contact too): the drawn contact, where it is and on what, how deep the clearance's own reading has that very point and its own nearest point; how deep each forearm and each hand lies after each
 of the clearance's steps at rest; what the elbow's step asked for and why it was refused; the angles of both arms. The four people in the tens the verdict measures them in, today (A), and Female_Adult_07's ten with the 4 mm as well (G).
 EaseRecord -> test-results/ease_record.csv
+
+READ (run 52245169334, 4,320 rows). The belt: of Male_Adult_03's torso and thighs not one triangle lies whole under it, and the clearance lets its thickness run out to nothing inside each triangle its edge crosses, where the drawn belt stands at its full
+11 mm up to the edge: rim pick 1. Construction_Male_05's cape: the same at its edge, and what loose cloth gives. Female_Adult_02's cape: read rightly; what loose cloth gives lets it.
+Female_Adult_07's: body vertex 1877, on 6 frames of 360 at 0.55 cm, there in one frame and gone two later, while the clearance's own reading has 0.50 to 0.55 cm at that point in those frames. Not explained.
+
+RECORD 2. That one point (and Female_Adult_02's vertex 339 beside it, whose contact stands), against the cape, in every frame, whether the gate's reading found it or not: its depth behind each of the three nearest points' planes, its distance to the
+drawn cloth, how often each of the three level rays crosses the cloth, which three points were nearest, and what the clearance itself reads there. Today (A) and with the 4 mm (G). It answers one question: does the contact come and go, or only its being seen?
