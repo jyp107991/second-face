@@ -429,30 +429,20 @@ namespace SecondFace.Tests
             TestContext.WriteLine(string.Join("\n", says)); Assert.That(wrong, Is.Empty);
         }
 
-        /// <summary>Whoever has something to say and is up at half past nine at night in a place people live in, stands where a lamp reaches: a prize fight was
-        /// fought in the dark under four lamps that ended nine metres short of its ring (a map's tile is two metres, a lamp's reach is told in metres; 2026-12-28).</summary>
+        /// <summary>A prize fight is fought under its lamps, from the ring's middle to where the two of them come in: it was fought in the dark under four lamps that ended
+        /// nine metres short of the ring (V203; a map's tile is two metres, a lamp's reach is told in metres). (Elsewhere the night stays a night: what is about the player
+        /// is seen by Game NearLight, and the ways have their lamps.)</summary>
         [Test]
-        public void WhoeverTalksByNightStandsWhereALampReaches()
+        public void ThePrizeRingIsFoughtUnderItsLamps()
         {
-            var says = new List<string>(); var dark = new List<string>(); var read = 0;
-            foreach (var (id, (dress, plan, walk)) in Made)
+            const string id = "md_lantern"; Assert.That(Made.ContainsKey(id), Is.True); var (dress, plan, _) = Made[id]; var lamps = PlaceDress.Lamps(plan, dress.Things); var read = 0;
+            foreach (var spot in new[] { "ring", "ring_a", "ring_b" })
             {
-                var map = Registry.Maps[id]; if (!dress.Lit || map.Ambience?.Indoor == true || PlaceCells.All.Any(c => c.Map == id && c.Below)) continue;
-                var lamps = PlaceDress.Lamps(plan, dress.Things); int here = 0, unlit = 0;
-                foreach (var n in map.Npcs ?? new List<NpcPlacement>())
-                {
-                    if (!Registry.Npcs.TryGetValue(n.Def, out var def) || (n.Dialogue ?? def.Dialogue) == null) continue;
-                    var e = Core.Npc.Routine.Now(n, def, 21.5); if (Core.Npc.Routine.Hidden(e)) continue;
-                    var m = plan.Markers.FirstOrDefault(k => e?.Spot != null ? k.Id == e.Spot : k.Kind == "npc" && k.Id == (n.Id ?? n.Def)); if (m == null) continue;
-                    here++; read++; var light = 0f;
-                    foreach (var l in lamps) { var t = PlaceDress.Linear(l.P.Tint); light += Math.Max(t.R, Math.Max(t.G, t.B)) * PlaceDress.LitBy(l.P.R, l.P.A, l.P.X - m.X, l.P.Y, l.P.Z - m.Z); }
-                    if (light >= 1f) continue;
-                    unlit++; dark.Add($"{id} {n.Id ?? n.Def} at {m.Id}: {light:0.00} times the moon, the nearest lamp {lamps.Select(l => Math.Sqrt((l.P.X - m.X) * (l.P.X - m.X) + (l.P.Z - m.Z) * (l.P.Z - m.Z))).DefaultIfEmpty(99).Min():0.0} m off");
-                }
-                says.Add($"{id}: {here} up and out, {unlit} in the dark");
+                var m = plan.Markers.FirstOrDefault(k => k.Id == spot); Assert.That(m, Is.Not.Null, spot); read++; var light = 0f;
+                foreach (var l in lamps) { var t = PlaceDress.Linear(l.P.Tint); light += Math.Max(t.R, Math.Max(t.G, t.B)) * PlaceDress.LitBy(l.P.R, l.P.A, l.P.X - m.X, l.P.Y, l.P.Z - m.Z); }
+                TestContext.WriteLine($"{spot}: {light:0.0} times the moon"); Assert.That(light, Is.GreaterThan(2f), $"{spot}: times the moon, from {lamps.Count} lamps");
             }
-            TestContext.WriteLine(string.Join("\n", says)); TestContext.WriteLine(string.Join("\n", dark));
-            Assert.That(read, Is.GreaterThan(100), "people read"); Assert.That(dark, Is.Empty, $"{dark.Count} of {read}");
+            Assert.That(read, Is.EqualTo(3));
         }
 
         /// <summary>The lamps' light is laid over the picture lamp by lamp, each brightening what the last left (Shaders/DressLight). With what each knows of
