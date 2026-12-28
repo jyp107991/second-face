@@ -341,6 +341,20 @@ Which limits each state is held to (`HumanMotionGateTests.CombatLimits`), and C1
 | rise | the captured get-up after the ragdoll | C1 only: no real people's limits for rising are measured yet; reviewed by eye at the game's cameras |
 | carry | a long gun carried over a walk | §2.4 walking's own limits but W3 and A6 (the arms hold the weapon, as §2.2 frees them for a gesture); WG1, WG2 |
 
+**Sitting (2026-12-28).** Until then no state of the gate had anybody on a seat, and what the seated records judged left out the feet
+along the floor, so people passed who dragged them (V208). On a chair and on a stool, everyday states of their own:
+
+| State | What it is | Limits |
+|---|---|---|
+| `sit_chair:round`, `sit_stool:round` | stepping round until the back is to the seat | a turn's, but for the head's (T1): F1, F2, F4, C1 |
+| `:down`, `:up` | the way down onto the seat and up from it | as a gesture (§2.2) |
+| `:still`, `:look0`, `:look45`, `:look90`, `:look-45`, `:look-90` | seated, and looking at somebody | C1, F1, F2, F4; H1, H2, H3 and S1 as standing; A4 ≤ 3 cm (5): a hand that rests lies on something |
+| `:talk`, `:drink` | seated, with the hands | as a gesture |
+| `:after` | on their feet again | standing's own |
+
+The measures of an upright body's arms, legs and stance (A1 to A3, A5, A6, K1 to K5, F3) say nothing of a seated one and are not read
+there; the height and place of the pelvis over the seat and the feet's rest are read by the sitting trial's own rules (docs/qa/picks/sit1.txt).
+
 **The states added in batch 3 (2026-12-26).** `cover`, `cover_up`, `throw_more`, `after_throw` and `lower` were played by the game
 and never read by the gate: its count was too low by what they fail. Each is a set of its own, so no older set's number holds
 them; the ratchet first compares them with the verdict after the one that brings them. They are played after everything the gate
