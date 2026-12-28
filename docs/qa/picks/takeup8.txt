@@ -1,0 +1,39 @@
+TAKE-UP PICK 8: THE FREE HAND LED ROUND THE BODY TO THE CLUB (V114). Written 10:13Z 2026-12-28, before any run of it.
+
+What is wrong today: after every throw the two-handed club hangs in one hand for a second and jumps into both as the ready comes in (takeup5.txt, takeup6.txt: K).
+Why pick 7's form was out (rules 3 and 5), from its own frames (takeup7.txt, "WHY"): the straight way from the hanging hand to the grip leads through the trunk of a man who is still bent over, and the clearance pushed the arm out of it;
+and the hand held in the fighter's frame while it waited stood still as the trunk came down into the arm.
+
+ K  batch 7 as it stands.
+ B  the main hand takes the club up as in picks 6 and 7. The off arm is left to the clip until the ready comes in, so it goes with the trunk. Where the hand, its palm and its elbow are in the throw's last frame is kept in the fighter's own frame;
+    from the ready's first frame on the hand is held (one hold, at its full share from the start) at a place that goes from there to the grip in 0.6 s, round the body: by the angle about the fighter's middle and the distance from it, 5 cm further out on the way
+    (all of that by a fifth of the way, nothing of it at the grip). The elbow goes from its own place to the ready's over the same time.
+ Anything else ordered meanwhile (a blow, cover) goes on with the same way, as far as that state holds the club.
+Different in kind from N: no hold while waiting, a way round and not through, and a hold that the clearance answers with the elbow and not by moving the hand.
+
+Reckoned beforehand, on all 79 by the frames of picks 6 and 7 (takeup8_way.py; a reckoning, not a result): 2.4 m/s in the middle and 2.5 at most if it set off from where N held the hand; 1.4 and 1.6 from where the clip has it (28 cm from there), which is where B sets off.
+Against the places to which the clearance pushed N's arm the way lies inside on 27 people, by more than 1 cm on 4, by 1.5 cm at most. So rule 5 is the one that may fail.
+
+One launch, everybody, a throw and what follows it with the club (TakeEight1 to 4); pictures thirty a second of the same five people (TakeEightSeen).
+
+RULES, B against K: the seven of takeup7.txt, word for word (1 the club's depth; 2 the pictures; 3 the hands' speed, 3 m/s for the off hand on everybody; 4 on the grip 0.7 s into the ready; 5 C1; 6 the other measures; 7 the main hand's place).
+All hold: B goes into the next batch in final form. One fails: it is out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
+Reader: read_takeup8.py <folder with the four parts> (rule 1), then, after the pictures are judged and written down, the same with "rest" (3 to 7).
+
+THE PICTURES (TakeEightSeen, run 52273632896; judged 10:39Z 2026-12-28, before any figure of the trial was read, rule 1 included). Looked at: B, thirty a second, whole figures: on the three women every picture from 76 to 129, on the two men every picture from 88 to 151 (290 pictures); close up, on the women 104 to 121,
+on the men 130 to 147; the men's 131 to 142 once more larger, where the forearm passes the club; and K and pick 7's N beside B on Male_Adult_05, 129 to 144.
+ The club stays on the back until the main hand is in front of the thigh, is in the hand from the next picture on, comes up in front of the belt and stands there upright, clear of the trunk, the thigh and the face.
+ On the women the off hand rests out in front and closes on the grip in one go (110 to 119). On the men it hangs beside the hip, goes forward and down along the outside of the body while the trunk bends (130 to 137) and then in to the grip from the outside (138 to 143): one curve round the body, where N's hand came up between the trunk and the club.
+ No elbow flips: the men's comes from behind the trunk to the outside over about four pictures (136 to 140). The off hand does not come after the club, which stands still from 137 on. In these pictures the men's forearm passes behind the club and is not seen to go into it.
+To be said with it:
+ (1) Seen against the main hand the gap first widens (131 to 137: the trunk and the main hand go down, the off hand less so) and then closes. I read it as one curve and not as a swing out and back, because against the head and the shoulder the hand does not go further out; it is the point where another eye could judge otherwise.
+ (2) Picture 77 of the three women shows the club for that one picture lying across from the hand, as in picks 6 and 7 (the picture is taken before the frame's last step; the game does not draw it).
+ (3) The club goes from the back into the hand from one picture to the next, with no reach over the shoulder, as the long gun does today.
+RULE 2 HOLDS FOR B, with those three said.
+
+THE RESULT (read once, 10:39Z 2026-12-28; TakeEight1 to 4 of e695e0d2, runs 52273925650, 52274203192, 52274469051, 52274745102, each one test, passed; 79 people, 1,659 cells): ALL SEVEN RULES HOLD FOR B.
+ 1. Nobody's club is in the body or its clothes on the way. 2. Holds, as written above before any figure was read.
+ 3. The off hand is past 3 m/s on nobody (middle 1.4, most 1.6; today 6.5 and 11.1); the main hand on one, Medical_Female_03, 4.0 (known, allowed). 4. Nobody is off the grip 0.7 s into the ready.
+ 5. One contact closes (Police_Male_06 after the throw), none opens. 6. No cell of another measure opens or closes. 7. The main hand is within 0.2 cm of today's place on everybody.
+ Failing cells of the trial's states: 2 before, 1 after.
+B goes into the next batch in final form: the switch and the trial's own code come out, nothing of the way is changed.

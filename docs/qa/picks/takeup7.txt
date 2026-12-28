@@ -1,0 +1,53 @@
+TAKE-UP PICK 7: THE FREE HAND LED TO THE CLUB FROM WHERE IT HANGS (V114). Written 08:54Z 2026-12-28, before any run of it.
+
+What is wrong today: after every throw the two-handed club hangs in one hand for a second and jumps into both as the ready comes in (takeup5.txt, takeup6.txt: K).
+Why pick 6's forms were out (rule 3 only: the off hand past 3 m/s on 57 and 55 of 79 people), from their own frames, followed after the trial was read ($S/look/t6cause.py):
+ The fastest moment lies at the ready's first frames (0 to 0.03 s into it in the middle half of the people), 7 frames long at the middle, on 54 men and 3 women. The off hand's hold has a share of 0 there: nothing leads the hand yet. It is the clips' own way from the throw into the ready that moves it: the arm hangs at the side in the one (the hand at 0.91 m) and stands
+ half a metre in front in the other, and the one goes over into the other in 0.2 s, at 3.5 to 4 m/s. The hold comes on afterwards and has little left to do. So neither when the off hand sets off nor how long it takes was the cause, and M, which let it set off later, could mend nothing.
+
+ K  batch 7 as it stands.
+ N  the main hand takes the club up as in pick 6. The off hand is held where it hangs, in the fighter's own frame, from 0.1 s after the draw on (in full 0.3 s later, while the clip's arm is still), and as the ready comes in it is led from there to its grip in half a second, as in L. The clips' own way of that arm is not seen.
+ Anything else ordered meanwhile (a blow, cover) takes both hands as before, from where they are.
+ Reckoned from pick 6's frames before this was written (the way from the hanging hand to the grip, eased over 0.5 s, on all 79): 1.7 m/s in the middle, 1.9 at most. A reckoning, not a result.
+One launch, everybody, a throw and what follows it with the club (TakeSeven1 to 4); pictures thirty a second of the same five people (TakeSevenSeen).
+
+RULES, N against K: the seven of takeup6.txt, word for word, with L's times (rule 4: 0.7 s into the ready), and one more for the pictures, for what was weighed there:
+ 1. From the moment the club is drawn in the hand to a second into the ready nobody's lies deeper in the body or its clothes than 1 cm, or than the ready they come to holds it itself if that is deeper.
+The reader does not print the others before the pictures are judged and written down:
+ 2. The pictures: the club comes up as a person takes it up, and stands in one hand as a person holds it who is about to put the other to it; it does not go through the body, a thigh or the face; no elbow flips; the off hand meets it and does not chase it, and does not swing out and back on its way; the club leaves the back once and does not flicker. Every picture from the draw to the settled ready is looked at, of all five.
+ 3. From the draw to a second into the ready the off hand goes no faster than 3 metres a second against the body on anybody, over a thirtieth of a second; the main hand on one person at most (Medical_Female_03, known), and on nobody faster than 4.5.
+ 4. 0.7 s into the ready the off hand is within 2 cm of its grip on everybody.
+ 5. C1 closes at least as many cells as it opens, and none opens on more than 2 people in a state.
+ 6. All other measures: at most 3 cells open in all.
+ 7. A second into the ready the main hand is within 1 cm of where K's is, on everybody.
+All hold: N goes into the next batch in final form. One fails: it is out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
+Reader: read_takeup7.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 7).
+
+The first five runs (52261464223, 52261724396, 52262000089, 52262268625, 52262541812, from d8c02aee) measured nothing: a field of that name was there
+already and the code did not compile (52261464223 says so; the other four were stopped). The field has another name now, and nothing else is changed.
+The rules above stand as written; the parts are measured for the first time in the runs that follow.
+
+RULE 1 (read 2026-12-28 09:53Z; TakeSeven1 to 4 of 37d9e689, runs 52265936709, 52266214986, 52266488991, 52266786521, each one test, passed; 79 people): N holds: nobody's club is in the body or its clothes on the way.
+The reader's own slip, mended before anything was read: its file pattern still named pick 6's forms (K, L, M) and found none of N's files. No rule and no other line of it is changed.
+
+THE PICTURES (TakeSevenSeen, run 52265649629; judged before the reader was asked for the rest). Looked at: N, thirty a second, on the three women every picture from 76 to 129 (the draw is at 77, the ready comes in at 103), on the two men every
+picture from 92 to 154 (the draw between 93 and 94, the ready at 127 to 128): 288 pictures, whole figures; and 105 to 120 of the women and 129 to 144 of the men once more close up, where the off hand closes on the grip.
+ The club stays on the back until the main hand is in front of the thigh, is in the hand from the next picture on, comes up with the forearm in front of the belt and stands there upright, clear of the trunk, the thigh and the face, until the ready has come in.
+ The off hand rests where the throw left it (the women's held out in front, the men's hanging by the side, behind the trunk in the pictures from about 121 to 130) and goes from there to the grip in one go: down and in on the women (106 to 118), forward past the chest and under the main hand on the
+ men (131 to 141). It does not go out again, does not dip away as pick 6's did on the men, and does not come after the club, which stands still by then. No elbow flips in any of them.
+Three things to be said with it:
+ (1) On all three women picture 77 shows the club for that one picture lying across from the hand, before a thigh, and picture 78 has it on the back again. The game never shows that: the pictures are taken inside the frame, after the draw is ordered and before the step late in the frame that hangs the
+ club on the back. The record of every frame's end says so for everybody: in N the club is on the back from the first frame in which it belongs to the hand, for 29 frames, and leaves it once, on 79 of 79. The men's draw falls between two pictures. Pick 6's pictures have the same one at 77 on the same three
+ women (L looked at again), and its record does not mention it: I had not noticed it then. Its result is not touched by that (it was out by rule 3).
+ (2) The club goes from the back into the hand from one picture to the next, with no reach over the shoulder, as the long gun does in the game today (on the list for after v1).
+ (3) On the men the off hand comes to the grip from below, its fingers seen under the main hand for about three pictures (136 to 138) before they close: read as a hand that takes hold from underneath.
+RULE 2 HOLDS FOR N, with those three said.
+
+THE RESULT (read once, 2026-12-28 09:56Z; 79 people): N IS OUT IN THIS FORM, by rules 3 and 5.
+ 1 and 2 hold, as above. 3 FAILS: the off hand is past 3 m/s on 35 people, all men (Military_Male_03n 5.1 the most; the middle of everybody 2.9, where L had 3.9 and K has 6.5); the main hand on one (Medical_Female_03, 4.0, known), which the rule allows.
+ 4 holds (nobody off the grip 0.7 s into the ready). 5 FAILS: one contact closes (Police_Male_06 after the throw) and six open, all of them men's in throw_more. 6 holds (none opens). 7 holds (0.2 cm at most). 1,659 cells, 2 failing before, 7 after.
+Neither the rules nor the line of 3 m/s is moved, and N is not registered again as it is.
+WHY, from its own frames (docs/qa/picks/takeup7_cause.py):
+ a. The straight way from the hanging hand to the grip leads through the trunk of a man who is still bent over: a tenth of a second into the ready the hand's place on that line is up to 5.9 cm inside him (over 1 cm on 46 of 79 people, the wait counted in). The clearance pushes it out sideways, 6 cm in two hundredths of a second,
+    and it then runs round the trunk to make up its way: that is where the 3 to 5 m/s are (0.07 to 0.23 s into the ready). My reckoning beforehand knew the line and not the trunk.
+ b. While it waits the hand is held in the fighter's frame, and the trunk bends down and turns meanwhile: it comes up to 4.9 cm into the held arm before the ready is there (Construction_Male_02). The clip's own arm goes with the trunk and does not touch.
