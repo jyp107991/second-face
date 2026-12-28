@@ -19,3 +19,6 @@ RULES, read once when all eight have ended (1 to 3 are pick 2's as they stood):
  5. The pictures, looked at before any count is read: the wraps end in a clean line round the arm, no skin comes through them, and they read as wraps at every length.
 All five hold: R goes into batch 9 with its data, and then the batch's one verdict is run. One fails: R does not go in, and what fails is written here.
 Reader: docs/qa/picks/read_edge3.py <folders of both>.
+
+ITS DATA, 2026-12-28 19:34Z (run 52365725831, before any run of the trial). The build's own lines give, over 158 arms: 10.0 cm the shortest, 16.5 the middle, 18.0 the longest, 91 from 16 to under 18; Male_Adult_07 17.0 on both. On two people it differs from what was reckoned offline above: Female_Adult_15 15.8 on both arms
+(reckoned 16.8 and 10.2) and cap_Police_Male_03n 11.5 on both (reckoned 12.0 and 17.8): their wraps end at the same height left and right. 79 bodies' clothes and 70 bodies' arm points differ from batch 9's; nothing else of the build is taken.
