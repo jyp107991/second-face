@@ -38,6 +38,7 @@ Shader "SecondFace/Person"
         [Toggle(_SPECULARHIGHLIGHTS_OFF)] _SpecularHighlightsOff ("No highlight", Float) = 0
         _HairSheen ("Hair: a soft band of light along the strands (0 none)", Range(0, 1)) = 0
         _Grey ("Hair: the share of strands gone white (salt and pepper)", Range(0, 1)) = 0
+        [Toggle] _Curls ("Hair: one mass of curls, not single locks (V209)", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
     }
     SubShader
@@ -56,7 +57,7 @@ Shader "SecondFace/Person"
             half4 _BaseColor;
             half4 _Recolour;
             half4 _Dye0, _Dye1, _Dye2;
-            half _DyeOn, _PaintedHair;
+            half _DyeOn, _PaintedHair, _Curls;
             half _BumpScale, _Smoothness, _Cutoff, _Grime, _Wear, _RecolourLum, _RecolourIris, _Dyed, _HairSheen, _Grey, _EyeYears;
             half4 _EyeWhite;
             float4 _IrisAt;
@@ -81,7 +82,6 @@ Shader "SecondFace/Person"
         // the garment pushed out along its normals by its layer's stand-off
         float3 Inflated(Attributes v) { return v.positionOS.xyz + normalize(v.normalOS) * _Inflate; }
 
-        half Cut(float2 uv) { return SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a * _BaseColor.a - _Cutoff; }
         TEXTURE2D(_CoverMask); SAMPLER(sampler_cover_point_clamp);
         // 1 where an outer garment covers this vertex's body vertex (sampled per vertex, so a covered edge fades over
         // half a triangle, as the skin's hidden mask does)
@@ -112,6 +112,33 @@ Shader "SecondFace/Person"
             return lerp(lerp(lerp(Hash(i), Hash(i + float3(1, 0, 0)), f.x), lerp(Hash(i + float3(0, 1, 0)), Hash(i + float3(1, 1, 0)), f.x), f.y),
                         lerp(lerp(Hash(i + float3(0, 0, 1)), Hash(i + float3(1, 0, 1)), f.x), lerp(Hash(i + float3(0, 1, 1)), Hash(i + float3(1, 1, 1)), f.x), f.y), f.z);
         }
+
+        // V209: the library's long afro is some thirty flat strips standing round the head, their curls in the soft edge of a photograph. Each lit
+        // and shaded as a lock of its own and cut off hard at one alpha, they read as the panels of a torn cap. Such hair (_Curls) is one round
+        // mass: lit as one, no strip's shadow on the next, broken into curls by the texture's own place, and its edge thins out
+        float CurlHash(float2 p) { float3 q = frac(p.xyx * 0.1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
+        float CurlNoise(float2 x)
+        {
+            float2 i = floor(x), f = frac(x);
+            f = f * f * (3.0 - 2.0 * f);
+            return lerp(lerp(CurlHash(i), CurlHash(i + float2(1, 0)), f.x), lerp(CurlHash(i + float2(0, 1)), CurlHash(i + float2(1, 1)), f.x), f.y);
+        }
+        // (0 between the curls, 1 on them; where a curl is under a pixel, their middle)
+        half Curl(float2 uv)
+        {
+            float w = max(length(ddx(uv)), length(ddy(uv)));
+            float2 q = uv * 110.0 + 3.0 * float2(CurlNoise(uv * 47.0), CurlNoise(uv * 47.0 + 9.0));
+            float a = 1.0 - abs(2.0 * CurlNoise(q) - 1.0), b = 1.0 - abs(2.0 * CurlNoise(q * 2.3 + 5.0) - 1.0);
+            return (half)(lerp(0.5, a, saturate(1.5 - w * 110.0)) * 0.6 + lerp(0.5, b, saturate(1.5 - w * 250.0)) * 0.4);
+        }
+        // what is left of a point of the texture's alpha past the cut; drawn alike in every pass
+        half Left(half alpha, float2 uv, float2 pixel)
+        {
+            if (_Curls < 0.5h || _PaintedHair > 0.5h) return alpha - _Cutoff;
+            half thin = (half)frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
+            return alpha + (Curl(uv) - 0.5h) * 0.9h - lerp(0.3h, 0.6h, thin);
+        }
+        half Cut(float2 uv, float2 pixel) { return Left(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a * _BaseColor.a, uv, pixel); }
         ENDHLSL
 
         Pass
@@ -197,7 +224,7 @@ Shader "SecondFace/Person"
                     dyed = dyed * (1.0h - worn) + worn * grey * 0.32h;
                     albedo.rgb = lerp(albedo.rgb, dyed, saturate(wsum));
                 }
-                clip(albedo.a - _Cutoff);
+                clip(Left(albedo.a, i.uv, i.positionCS.xy));
                 half smoothness = _Smoothness;
                 // the hair painted on a head is lit as the locks laid over it are: lit as skin it took a grey shine they have not,
                 // and the locks lay on it as a hard dark edge (2026-12-26)
@@ -206,6 +233,14 @@ Shader "SecondFace/Person"
                 {
                     hair = SAMPLE_TEXTURE2D(_DyeMask, sampler_DyeMask, i.uv).r;
                     smoothness = lerp(smoothness, 0.22h, hair);
+                }
+                // how far this point belongs to a mass of curls: all of the strips, and of the head its scalp, not the photographed brows and beard
+                // (an ellipse of the texture round the face; the hairline lies just past it)
+                half mass = 0.0h;
+                if (_Curls > 0.5h)
+                {
+                    float2 face = (i.uv - float2(0.5, 0.55)) / float2(0.24, 0.31);
+                    mass = _PaintedHair > 0.5h ? hair * (half)smoothstep(0.95, 1.1, dot(face, face)) : 1.0h;
                 }
                 // a chosen colour with the texture's own light and dark (hair), or for the iris alone (eyes)
                 if (_Recolour.a > 0.001h)
@@ -295,6 +330,11 @@ Shader "SecondFace/Person"
                     clumpId = (half)Hash(float3(floor(cx), 5.3, 2.9));
                     albedo.rgb *= lerp(0.72h + 0.56h * strandId, 1.0h, strandFade) * lerp(0.82h + 0.36h * clumpId, 1.0h, clumpFade);
                 }
+                if (mass > 0.001h)
+                {
+                    half curl = Curl(i.uv);
+                    albedo.rgb *= lerp(1.0h, lerp(0.35h, 1.75h, saturate(curl * curl * 1.3h)), mass * (_PaintedHair > 0.5h ? 0.7h : 1.0h));
+                }
                 // sun and wear: paler and greyer
                 if (_Wear > 0.001h)
                 {
@@ -315,6 +355,7 @@ Shader "SecondFace/Person"
                 half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                 half3 nrm = IS_FRONT_VFACE(face, i.normalWS, -i.normalWS);
                 if (_HairSheen > 0.001h) nrm = LockNormal(nrm, i.positionWS);
+                if (mass > 0.001h) nrm = (half3)SafeNormalize(lerp((float3)nrm, SafeNormalize(GetWorldSpaceNormalizeViewDir(i.positionWS) + float3(0, 1, 0)), 0.8 * mass));
                 half3 bitangent = i.tangentWS.w * cross(nrm, i.tangentWS.xyz);
                 half3 normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, half3x3(i.tangentWS.xyz, bitangent, nrm)));
                 if (hair > 0.001h)
@@ -333,7 +374,8 @@ Shader "SecondFace/Person"
                 input.positionCS = i.positionCS;
                 input.normalWS = normalWS;
                 input.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.positionWS);
-                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS);
+                // (a mass of curls takes the shade of what stands beyond it, read a hand's breadth towards the sun, not of its own strips)
+                input.shadowCoord = TransformWorldToShadowCoord(i.positionWS + _MainLightPosition.xyz * (0.2 * mass));
                 input.fogCoord = i.fog;
                 input.bakedGI = SampleSH(normalWS);
                 input.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
@@ -428,7 +470,7 @@ Shader "SecondFace/Person"
                 return o;
             }
 
-            half4 Frag(Varyings i) : SV_Target { clip(min(Cut(i.uv), 0.5h - i.cover)); return 0; }
+            half4 Frag(Varyings i) : SV_Target { clip(min(Cut(i.uv, i.positionCS.xy), 0.5h - i.cover)); return 0; }
             ENDHLSL
         }
 
@@ -457,7 +499,7 @@ Shader "SecondFace/Person"
                 return o;
             }
 
-            half Frag(Varyings i) : SV_Target { clip(min(Cut(i.uv), 0.5h - i.cover)); return i.positionCS.z; }
+            half Frag(Varyings i) : SV_Target { clip(min(Cut(i.uv, i.positionCS.xy), 0.5h - i.cover)); return i.positionCS.z; }
             ENDHLSL
         }
 
@@ -490,7 +532,7 @@ Shader "SecondFace/Person"
 
             half4 Frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
             {
-                clip(min(Cut(i.uv), 0.5h - i.cover));
+                clip(min(Cut(i.uv, i.positionCS.xy), 0.5h - i.cover));
                 float3 n = IS_FRONT_VFACE(face, i.normalWS, -i.normalWS);
                 n = normalize(_HairSheen > 0.001h ? LockNormal((half3)n, i.positionWS) : n);
                 #if defined(_GBUFFER_NORMALS_OCT)
