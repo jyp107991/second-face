@@ -146,7 +146,7 @@ namespace SecondFace.Tests
                 fDeg = Mathf.Max(fDeg, d); fM = Mathf.Max(fM, m);
             }
             var over = fDeg > Deg || fM > M; if (over) w.Over++;
-            if (fDeg > SeenDeg || fM > SeenM) { w.Seen++; w.Longest = Mathf.Max(w.Longest, ++p.Seen); } else p.Seen = 0;
+            if (fDeg > SeenDeg || fM > SeenM) { if (w.Seen < 24) PartedLog.Add($"seen at the sequence's frame {w.Frames}, {p.Id}: {fDeg:0.00}° {fM * 1000f:0.0} mm; {Parted(p)}"); w.Seen++; w.Longest = Mathf.Max(w.Longest, ++p.Seen); } else p.Seen = 0;
             // the branch state: apart when an index the step chose differs
             var apart = p.CA.DiagResting != p.CB.DiagResting;
             for (var i = 0; i < p.CA.DiagAt.Length && !apart; i++) apart = p.CA.DiagAt[i] != p.CB.DiagAt[i];

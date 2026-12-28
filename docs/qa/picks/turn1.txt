@@ -17,3 +17,7 @@ THE RULES, read once, T against A, all 79, every state of the gate.
 If 2 fails only because as many close as open, the mend is right and does no harm but earns no place in v1: it waits. If all hold it goes into the next batch with a clothes build of its own (BodySkin.cs and ArmClearance.cs are in the skin's stamp).
 
 Runs: SkinTurnTests, ClearanceJobTests, PeopleCostTests.CostByTurns, HumanMotionGateTests.TurnOne1 to 8 (each ten whole, A then T). Reader: docs/qa/picks/read_turn1.py <folders>, written before them.
+READ 2026-12-28 16:05 UTC. RULE 1 DOES NOT HOLD, so T IS OUT IN THIS FORM, before any of the eight long parts was sent. ClearanceJobTests.TheJobStepsAsTheManagedStepDoes (run 52329026362): in the town the
+job and the managed step parted by what an eye could catch in 9 of 4,350 of the pairs' frames, where 8.7 may be (0.002 of them); without T it is 4 (run of strips pick 3's paired tree). One frame at a time, never two on
+end, together again at the end; the largest 5.47 degrees at Business_Female_02's left hand and 20.5 mm at Female_Adult_01's right hand (this one as before). They choose another way in 15 frames where they did in 12. In
+the fight nothing is to be seen, as before. The line is not moved. Which choice splits is not known: the test now names each such frame with all that differs in it, and is run once more for that alone, not for its number.
