@@ -111,7 +111,7 @@ namespace SecondFace.Tests
                 var pictures = new List<Texture2D>();
                 {   // TEMP (never to land): the close-up part by part
                     var hd = anim.GetBoneTransform(HumanBodyBones.Head); var to0 = hd.position + Vector3.up * 0.07f; eye.transform.position = to0 + r.Person.transform.forward * 1.5f + Vector3.up * 0.12f; eye.transform.LookAt(to0);
-                    for (var w = 0; w < 10; w++) { Shader.SetGlobalFloat("_WhyBand", w); var rw = CameraPicture.Take(eye, 512, 512); var pic = Read(rw); UiTests.Save(pic, $"why_{step + 1}_{w}"); Object.Destroy(pic); rw.Release(); Object.Destroy(rw); }
+                    for (var w = 0; w < 10; w++) { Shader.SetGlobalFloat("_WhyBand", w); var rw = CameraPicture.Take(eye, 512, 512); UiTests.Save(rw, $"why_{step + 1}_{w}"); rw.Release(); Object.Destroy(rw); }
                     Shader.SetGlobalFloat("_WhyBand", 0f);
                 }
                 foreach (var how in new[] { -1, TheirAge.Far, TheirAge.Close })
