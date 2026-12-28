@@ -18,3 +18,9 @@ RULES (R against A):
 All four: R goes into batch 7, whose tree is then measured whole again as a tree of its own. One fails: it is out in this form. Read once.
 Reader: docs/qa/picks/read_rim1.py <folder with the two parts>.
 What it does not touch: the two contacts in capes (Construction_Male_05, Female_Adult_02). They lie in what loose cloth gives to a resting arm (9.5 mm of 19).
+
+RULE 4, judged 2026-12-28 08:00Z on run 52249688547's 88 pictures (11 people, four sides, A and R), before either half of the counts had ended: HOLDS.
+ Compared by pixels first: two people's four sides are the same in both arms, the others differ along the arms and their shadows. All eleven were looked at whole, and the four that changed most (Male_Adult_03,
+ Female_Adult_15, Police_Male_07, cap_Police_Male_03n) enlarged, their hands beside the thigh once more by three. The arms hang as they did. Male_Adult_03's left sleeve lies clear of the belt, and the hand under it is
+ further out by about a centimetre, still beside the hem of his shirt. cap_Police_Male_03n's left hand is seen from its side from behind, where today it shows its back: it is turned less, not more. No side shows an arm in another place than the next.
+ What the pictures cannot show: a contact of half a centimetre, and what happens between the four moments. The counts say that.
