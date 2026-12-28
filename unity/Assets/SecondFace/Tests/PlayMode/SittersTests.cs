@@ -65,11 +65,14 @@ namespace SecondFace.Tests
             // the hours in which somebody of the town is due at a seat, and nobody
             var clock = boot.Stage.Clock; var due = new Dictionary<int, List<string>>();
             for (var h = 6; h < 24; h++)
-                due[h] = walk.People.Residents.Where(r => { var e = Routine.Now(r.Placement, r.Def, h + 0.2); return e != null && Sitting.Is(e.Spot) && !Routine.Hidden(e); }).Select(r => r.Id).ToList();
+                due[h] = walk.People.Residents.Where(r => { var e = Routine.Now(r.Placement, r.Def, h + 0.2); return e != null && Sitting.Is(e.Spot) && !Routine.Hidden(e) && seats.Any(m => m.Id == e.Spot && m.Map == r.Map.Id); }).Select(r => r.Id).ToList();
             Debug.Log("sitters|seats " + seats.Count + "|due by hour " + string.Join(" ", due.Select(d => $"{d.Key}:{d.Value.Count}")));
             Assert.That(due.Values.Any(d => d.Count > 0), Is.True, "somebody is due at a seat in some hour of the day");
             var hour = due.OrderByDescending(d => d.Value.Count).ThenBy(d => d.Key).First().Key;
-            var seat0 = seats[0].transform.position;
+            // (the seat of somebody due then, the nearest: the engine gives the markers in no order, and the first of them can stand in a place whose ground is not made yet)
+            var here = walk.Walker.transform.position;
+            var seat0 = due[hour].Select(id => walk.People.Resident(id)).Select(r => (R: r, Spot: Routine.Now(r.Placement, r.Def, hour + 0.2).Spot)).Select(x => seats.First(m => m.Id == x.Spot && m.Map == x.R.Map.Id).transform.position)
+                .OrderBy(at => Flat(at, here)).First();
             IEnumerator By(Vector3 at)
             {
                 Assert.That(NavMesh.SamplePosition(at + (seat0 - at).normalized * 0.01f + Vector3.forward * 2.5f, out var h, 4f, NavMesh.AllAreas), Is.True, "ground near the seat");
