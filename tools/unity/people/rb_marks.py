@@ -9,6 +9,8 @@ kept the badge's outline: a round blot on a sleeve still read as an emblem (cast
 holes that are not leather with the dye of the garment they lie in, and the colours are then written again from the baked ones.
 The garments are built from the masks: --masks is run with a build of the garments, never alone.
 
+The bake also took some cloth for skin and some skin for cloth (AS_SKIN, AS_CLOTH; V195): both are put right in the same two runs.
+
 Usage: python3 rb_marks.py --masks <people folder>   (in place), then
 Usage: python3 rb_marks.py [<people folder> [<out folder> [<body>,...]]]   (writes in place without an out folder; a second run on its
 own output changes the filled spots only by the JPEG's rounding, so it is run once, on the baked textures)"""
@@ -52,6 +54,28 @@ SPOTS = {
     'Female_Child_01': [('the label on the pocket', box(882, 658, 899, 676), CANVAS)],
     'cap_Military_Male_03n': [('the flag and the tape on one sleeve', [(142, 502), (222, 540), (186, 612), (112, 594)], CANVAS), ('the badge on the other', [(808, 556), (868, 530), (892, 594), (838, 612)], CANVAS)],
 }
+# cloth the bake took for skin and left undyed and pink (V195): where to look, and which garment's dye it is (0 the upper one's)
+AS_SKIN = {
+    'Female_Adult_05': ([('the left sleeve', [(0, 284), (136, 284), (150, 302), (226, 302), (226, 440), (290, 440), (290, 550), (0, 550)]), ('the right sleeve', [(1024, 284), (888, 284), (874, 302), (796, 302), (796, 440), (732, 440), (732, 550), (1024, 550)])], 0),
+    'Male_Adult_02': ([('the left sleeve', box(40, 640, 256, 860)), ('the right sleeve', box(768, 620, 984, 860))], 0),
+}
+# and skin it took for cloth: grey, dyed and even patched like the clothes (a knee's red, a palm's lines); 'ink' is a tattoo, which is drawn dark again
+AS_CLOTH = {
+    'Male_Adult_01': [('a knee', box(76, 646, 130, 710), 'skin')],
+    'Female_Adult_11': [('a knee', box(184, 792, 256, 856), 'skin'), ('the other', box(770, 800, 844, 852), 'skin')],
+    'Male_Adult_12': [('a palm', box(40, 876, 132, 1012), 'skin'), ('the other', box(892, 876, 984, 1012), 'skin')],
+    'Male_Adult_09': [('the lines on one arm', box(90, 756, 134, 830), 'ink')],
+}
+
+
+def pink(a):
+    """Texels with skin's colour, or a skin's and a cloth's mixed (a as 0..1)."""
+    return (a[..., 0] - a[..., 2] > 0.055) & (a[..., 0] > a[..., 1])
+
+
+def grey(a, spot, w):
+    """The texels of a spot of skin that were written as cloth."""
+    return (shape(spot, w, 0.1) > 0.5) & (a[..., 0] - a[..., 2] < 0.1)
 
 
 def shape(spot, w, soft):
@@ -124,6 +148,34 @@ def masks(src):
             if not holes.any(): continue
             a[holes, :3] = [255 if c == grp else 0 for c in range(3)]; n += int(holes.sum())
         if n: Image.fromarray(a, im.mode).save(f + '.tmp', 'PNG', optimize=True); os.replace(f + '.tmp', f); print(who, n, 'texels closed')
+    for who, (parts, grp) in AS_SKIN.items():
+        if not os.path.isdir(os.path.join(src, who)): continue
+        f = glob.glob(os.path.join(src, who, '*_body_dye.png'))[0]; im = Image.open(f); a = np.asarray(im).copy(); w = a.shape[0]
+        near = np.maximum.reduce([shape(q, w, 0.1) for _, q in parts]) > 0.5; holes = near & (a[..., grp] < 230) & (a[..., 2] < 60)       # (the patch's blue stays)
+        a[holes, :3] = [255 if c == grp else 0 for c in range(3)]
+        Image.fromarray(a, im.mode).save(f + '.tmp', 'PNG', optimize=True); os.replace(f + '.tmp', f); print(who, int(holes.sum()), 'texels of cloth taken for skin')
+    for who, parts in AS_CLOTH.items():
+        if not os.path.isdir(os.path.join(src, who)): continue
+        f = glob.glob(os.path.join(src, who, '*_body_dye.png'))[0]; im = Image.open(f); a = np.asarray(im).copy(); w = a.shape[0]
+        near = np.maximum.reduce([shape(q, w, 0.1) for _, q, _ in parts]) > 0.5; n = int((near & (a[..., :3].max(-1) > 90)).sum()); a[near, :3] = 0
+        Image.fromarray(a, im.mode).save(f + '.tmp', 'PNG', optimize=True); os.replace(f + '.tmp', f); print(who, n, 'texels of skin taken for cloth')
+
+
+def cloth_again(a, parts):
+    """The weave taken for skin, in the grey the bake writes cloth in: its own light and shade over the cloth's beside it."""
+    w = a.shape[0]; near = np.maximum.reduce([shape(q, w, 0.1) for _, q in parts]) > 0.5; l = a.mean(-1, keepdims=True)
+    skin = pink(a) & near; soft = nd.binary_dilation(skin, iterations=2) & near; core = nd.binary_erosion(skin, iterations=1); cloth = near & ~soft
+    # (the bake left a dark line round what it took for skin and small dark islands in it: they are drawn over with the weave beside them)
+    lab, k = nd.label(near & ~skin); size = np.bincount(lab.ravel()); islands = (size < 260)[lab] & (lab > 0); seam = near & ((nd.binary_dilation(skin, iterations=3) & ~nd.binary_erosion(skin, iterations=2)) | nd.binary_dilation(islands, iterations=2))
+    def slow(ok, s): v, n = smooth(l, ok, s); return v, n
+    base = np.full(l.shape, float(np.median(l[cloth]))); own = l.copy()
+    for s in (48, 24, 12):                                                                                  # (the cloth's level from as near as there is enough of it)
+        v, n = slow(cloth, s); t = np.clip((n - 0.1) / 0.2, 0, 1)[..., None]; base = base * (1 - t) + v * t
+    v, n = slow(core, 12); fine = np.where((n > 0.05)[..., None], l / np.maximum(v, 1e-3), 1.0)
+    edge = soft & ~core; fine[edge] = 1.0; out = np.clip(base * np.clip(fine, 0.7, 1.35), 0, 1)
+    seam |= nd.binary_dilation(core & (nd.gaussian_filter(fine[..., 0], 1.3) < 0.82), iterations=2) & near
+    v = np.where(soft[..., None], np.repeat(out, 3, -1), a); v = strokes(v, seam, near)[0]
+    return np.where(near[..., None], v, a), int(skin.sum())
 
 
 def main():
@@ -154,6 +206,21 @@ def main():
             to = p if len(sys.argv) < 3 else os.path.join(sys.argv[2], who, os.path.basename(p)); os.makedirs(os.path.dirname(to), exist_ok=True)
             Image.fromarray((np.clip(t, 0, 1) * 255 + 0.5).astype('uint8')).save(to + '.tmp', 'JPEG', quality=95, subsampling=0); os.replace(to + '.tmp', to)
         if len(sys.argv) > 2: os.path.exists(p := os.path.join(sys.argv[2], who, os.path.basename(f).replace('_color.jpg', '_dye.png'))) or m.save(p)
+    for who, (parts, _) in AS_SKIN.items():
+        if (only and who not in only) or not os.path.isdir(os.path.join(src, who)): continue
+        f = glob.glob(os.path.join(src, who, '*_body_color.jpg'))[0]; a, n = cloth_again(np.asarray(Image.open(f).convert('RGB'), float) / 255, parts)
+        to = f if len(sys.argv) < 3 else os.path.join(sys.argv[2], who, os.path.basename(f)); os.makedirs(os.path.dirname(to), exist_ok=True)
+        Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype('uint8')).save(to + '.tmp', 'JPEG', quality=95, subsampling=0); os.replace(to + '.tmp', to); print(who, n, 'texels of cloth out of skin')
+    for who, parts in AS_CLOTH.items():
+        if (only and who not in only) or not os.path.isdir(os.path.join(src, who)): continue
+        f = glob.glob(os.path.join(src, who, '*_body_color.jpg'))[0]; a = np.asarray(Image.open(f).convert('RGB'), float) / 255; w = a.shape[0]; n = 0
+        for what, q, how in parts:
+            hard = grey(a, q, w); n += int(hard.sum())
+            if how == 'ink': a[hard & (a.mean(-1) > 0.2)] = (0.17, 0.12, 0.10); continue
+            hard = nd.binary_dilation(hard, iterations=3); a, found = fill(a, hard, pink(a) & ~hard, np.zeros(hard.shape, bool))
+            if not found: print('  no calm skin beside', who, what)
+        to = f if len(sys.argv) < 3 else os.path.join(sys.argv[2], who, os.path.basename(f)); os.makedirs(os.path.dirname(to), exist_ok=True)
+        Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype('uint8')).save(to + '.tmp', 'JPEG', quality=95, subsampling=0); os.replace(to + '.tmp', to); print(who, n, 'texels of skin out of cloth')
     print(len(SPOTS), 'bodies,', sum(len(v) for v in SPOTS.values()), 'spots')
 
 
