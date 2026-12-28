@@ -104,13 +104,13 @@ namespace SecondFace.Game.World
             return boxes;
         }
 
-        /// <summary>Whether a point on the ground lies in one of them.</summary>
-        public static bool In(List<(Matrix4x4 Into, Vector3 Half)> boxes, Vector3 p)
+        /// <summary>Whether a point on the ground lies in one of them, or within <paramref name="more"/> of one (m).</summary>
+        public static bool In(List<(Matrix4x4 Into, Vector3 Half)> boxes, Vector3 p, float more = 0f)
         {
             foreach (var (into, half) in boxes)
             {
                 var q = into.MultiplyPoint3x4(p);
-                if (Mathf.Abs(q.x) < half.x && Mathf.Abs(q.y) < half.y && Mathf.Abs(q.z) < half.z) return true;
+                if (Mathf.Abs(q.x) < half.x + more && Mathf.Abs(q.y) < half.y && Mathf.Abs(q.z) < half.z + more) return true;
             }
             return false;
         }

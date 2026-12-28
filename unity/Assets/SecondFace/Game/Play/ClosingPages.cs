@@ -426,7 +426,7 @@ namespace SecondFace.Game.Play
             if (drawn != null && !drawn(x, z)) return false;
             // (from the shins, a kerb or a step is stood on, to the head: eight-sided, what both the square and the square turned halfway meet)
             var p = on(x, z); const float r = Epilogue.Body;
-            if (PlaceDressing.Underfoot(p) || LooseThings.In(things, p)) return false;
+            if (PlaceDressing.Underfoot(p) || LooseThings.In(things, p, Slit)) return false;
             var middle = p + Vector3.up; var half = new Vector3(r, 0.7f, r);
             var n = Physics.OverlapBoxNonAlloc(middle, half, _met, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             if (n == 0) return true;
@@ -436,6 +436,9 @@ namespace SecondFace.Game.Play
             return true;
         };
         private static readonly Collider[] _met = new Collider[64], _too = new Collider[64];
+        /// <summary>How much wider than its box a thing is kept off where the walked ground is not there to ask (m): a strip between two things narrower than twice
+        /// this is no ground once it is cut. Most likely why somebody stood between a bench and a planter, 76 cm from any ground (V198, 2026-12-28; not shown).</summary>
+        private const float Slit = 0.15f;
 
         // ---- the bodies -------------------------------------------------------------------------------------------------------
 
