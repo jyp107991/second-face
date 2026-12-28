@@ -788,7 +788,7 @@ namespace SecondFace.Core.World
             {
                 var (cx, cz) = plan.Centre(x, y);
                 var yaw = rot == null ? 0f : rad ? (float)(-rot.Value * 180 / Math.PI) : (float)(-rot.Value * 90);
-                // (shelves, screens and lockers with their fronts to the wall and their bare backs to the room: 87 on the maps, 2026-12-28, V183)
+                // (shelves, screens and lockers with their fronts to the wall and their bare backs to the room: 87 on the maps, 2026-12-28, V184)
                 if (!rad && PlaceKinds.HasFront(map.Id, kind, id) && ToTheWall(g, x, y, rot ?? 0)) yaw += 180f;
                 // (rolling stock stands in the line of the rail it is on)
                 if (PlaceKinds.For(map.Id, kind, id)?.Rail == true && plan.Line(cx, cz) is { } line) cz = line.Z;

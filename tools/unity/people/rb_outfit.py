@@ -21,6 +21,7 @@ Writes <out>/<body material>_color.jpg (skin as it was, garments neutral, kept d
 material>_dye.png (R, G, B: the three dye groups' weights; A: wear), <out>/outfit.json (the groups: what part of the
 body, the original colour, area, whether patterned; what was painted out), and with --preview <palette json or 'auto'>
 a dyed copy <out>/preview/<body material>_color.jpg for judging renders.
+What this leaves of lettering, badges and flags is taken off afterwards, by hand-listed spots: rb_marks.py (V185).
 Usage: python rb_outfit.py <map npz> <person dir (its textures)> <out dir> [--preview auto|<hex,hex,hex>] [--seed N]"""
 import sys, os, json, math, argparse
 import numpy as np
