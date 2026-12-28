@@ -1,0 +1,26 @@
+STRIPS PICK 2 (V187): the harness begins at its waist band. Written 2026-12-28 11:53Z, before any build or run of it.
+
+The form of strips pick 1 (strips1.txt: straps, waist band and belt cut along their own lines, the arms told where they lie), with one change: the shoulder straps begin at the waist band (5 mm under its
+upper edge, at the same thickness and in the same place, so that nothing shows between the two) where they began 6 cm under the chest's joint, 3.5 to 7 cm over the band. Nothing else is changed.
+
+Its rules, on a build of the garments over the joined tree (7fd2becf). They are pick 1's, but that a strap is read from the band:
+ 1. Read from the built garments, all 79 bodies: from the upper edge of the waist band to the shoulder no shoulder strap has a hole of more than 1 cm where the vest under it has none; belt and waist band go
+    round at least 97 of 100 parts of the way of what they lie on (trousers, vest) at their middle's height. The other layers are as they were, but where a closed mask or necks pick 1 changes them.
+ 2. LayersHideTests and LayersStandOffAsClothDoes (G1, G2) pass with their limits as they are; ClearanceJobTests passes; the arms' cost stays within 7.36 ms in a town and 4.07 in a fight.
+ 3. Pictures from the front, the back and a side of cap_Military_Male_05n, cap_Military_Male_02n, rel_MA15s, Business_Male_07, Construction_Male_03, Female_Adult_05, Business_Female_03 and
+    Medical_Female_01 in vest, webbing and belt: the straps run unbroken from the band over the shoulder and down the back to the band, the belt all the way round; nothing torn, nothing floating, no two
+    cloths flickering in one place.
+ 4. The whole check's second, third, fourth and eighth parts against the joined tree's own: no more than 3 cells open that the check's own line gives to the straps or the belt, none of them in an everyday
+    state, none of A1, A4, G1, G2.
+ One fails: it is out in this form. No limit and no thickness is changed for it.
+
+RULE 1, read from the built garments 12:18Z 2026-12-28 (build 52289547036 on df53a8a5; read_strips2.py): HOLDS. 79 bodies, 316 straps. From the band's upper edge to the shoulder 37 places on 13 bodies where a strap is open for more than 1 cm: at every one
+the vest under it is open too (an open collar, a neckline; one woman's bare back, where bridges of the vest of less than 1 cm lie between its openings). Where the vest is whole the longest hole of a strap is under 1 cm. Belt and waist band go round 100 of 100 parts on every body. Of the other layers only scarf, jacket, vest and cape differ, which necks pick 1 cuts afresh.
+
+RULE 2, read 13:13Z 2026-12-28 (runs 52294154202 and 52293876951 on 4a4fe4ac): FAILS. LayersHideTests.WhatIsWornHidesWhatIsUnderIt: body cloth in cloth 27,085 points before, 25,470 after; 2,632 cured, 19 opened, 57 holes: 76 where a fiftieth of the cured, 52, may be (main's garments: 3,166 cured, 3 opened, 43 holes: 46 of 63).
+LayersStandOffAsClothDoes and both ClearanceJobTests pass; the arms' cost is 6.5 ms a person in the town (bar 7.36).
+IT IS OUT IN THIS FORM.
+Why, seen at the holes themselves (Business_Female_01, rel_FA10k, both sides; the garments at rest read from the build, every cloth over one pixel listed): at the trunk's sides vest and harness are thinned, the vest from 10 to 4 mm, the harness from 17 to 5.5, and the scarf's lower edge under them stays 8 mm thick. There the scarf lies over the harness and hides it; a hand's breadth further in the harness lies over the scarf and hides that. Across the triangles where they change places both are hidden, and the ground shows through a slit a hair wide.
+An earlier note of mine laid it to the thinning on the slope of the shoulder; tried on the same data that mend changed nothing (208 holes, 209), so it is not that.
+Counted offline over all 79 by the test's own rule for a hole (which counts more than the test does, 43 opened and 208 holes for this build): with the scarf thinned at the sides as the vest is, 6 opened and 167 holes, none of them in harness, vest or scarf; what is left is the bare body at the boots' toes, as in main's garments. That is the next form (strips3.txt).
+Rules 3 and 4 are not judged; the parts of the whole check that were sent settle nothing any more and are not read.

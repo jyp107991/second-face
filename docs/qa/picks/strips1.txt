@@ -1,0 +1,32 @@
+STRIPS PICK 1 (V187): the harness's webbing and the belt cut along their own lines. Written 2026-12-28 after the code and before any build, compile or run of it.
+
+What was wrong. A garment is cut from the body's own triangles by its corners: kept, dropped, or cut where the garment's line passes between two corners. The shoulder straps are
+4 cm wide, the waist band 5, the belt 5.6; many of the trunk's triangles are larger. A triangle with all three corners beside the strap was dropped, though the strap ran through it.
+Read from the built garments of 78 bodies (the 79th is written in another scale): of 312 shoulder straps (front and back, left and right, followed at their middle from the band to the shoulder) 183 had a hole of more
+than 2 cm, the longest 36 cm; the belt went round 87 of 100 parts of the trousers' own way round at its height (the middle one of 77 bodies), under 90 on 44 of them, 14 at the least; one body had
+no belt at all; the waist band was under 90 on 21, 7 at the least. The pictures of the cast show the harness as loose slivers of webbing on the chest.
+
+What is new (S). RocketboxLayers: a strip is a box in the body's frame at rest (how far to either side, how high). Each triangle is cut against the box's own lines and what is inside is
+kept, whatever its corners do. The belt's box takes the front of the thighs' top too, which the legs' bones move. At the trunk's sides, under the arms, the webbing lies 5.5 mm off the skin where the vest
+under it lies 4 (both were 4: two cloths drawn in one place). No other thickness, width or height is changed.
+BodySkin: the arms are kept clear of what is worn by the drawn body's triangles and what lies over their corners. A strip's edge runs through the middle of triangles, so its corners do not say where
+it lies: now the nearest place on the triangle does, by the same box (1 cm wider for an arm at rest, as the belt's edge was read whole there: rim pick 1). In the same build: the holes that badges left in nine bodies' dye masks
+are closed (V185; seven when this was first written, at 11:16 UTC; the shoulder boards of cap_Pilot_Male_03n and cap_Police_Male_05n were found while its first build ran. That build was
+stopped unread and sent again with them. The rules below are as they were.)
+
+Done again offline on the built vests: no strap has a hole where the vest has none.
+
+Its rules, on a build of the garments over the joined tree (7fd2becf):
+ 1. Read from the built garments, all 79 bodies: no shoulder strap has a hole of more than 1 cm where the vest under it has none; belt and waist band go round at least 97 of 100 parts of the way of
+    what they lie on (trousers, vest) at their middle's height. The other layers are as they were, but where a closed mask changes them.
+ 2. LayersHideTests and LayersStandOffAsClothDoes (G1, G2) pass with their limits as they are; ClearanceJobTests passes (the two reckonings of the arms agree); the arms' cost stays within 7.36 ms in a
+    town and 4.07 in a fight.
+ 3. Pictures from the front, the back and a side of cap_Military_Male_05n, cap_Military_Male_02n, rel_MA15s, Business_Male_07, Construction_Male_03, Female_Adult_05, Business_Female_03 and Medical_Female_01 in vest,
+    webbing and belt: the straps run unbroken from the band over the shoulder and down the back, the belt all the way round; nothing torn, nothing floating, no two cloths flickering in one place.
+ 4. The whole check's second, third and eighth parts (11 of the 16 who wear the webbing in it) against the joined tree's own: no more than 3 cells open, none of them in an everyday state, none of A1, A4, G1, G2.
+ One fails: it is out in this form. No limit and no thickness is changed for it.
+
+READ 2026-12-28 11:53Z: OUT IN THIS FORM, by rule 1 (and so rule 3's "from the band"). Build 52284584496 on 12a6e5d4, 79 bodies; no picture was made, the tests and the gate were not run on it.
+The belt and the waist band go all the way round on 78 bodies (the 79th is written in another scale and was not read for this). The other layers' cut is as it was. The straps run without a hole
+of more than 1 cm from where they begin to the shoulder. But they begin 3.5 cm (women) to 7 cm (men) above the waist band: the form had it so, as the garment always had. My reckoning of the holes had
+begun at the strap's own lower end and could not see it. The second form (strips2.txt) begins at the band.
