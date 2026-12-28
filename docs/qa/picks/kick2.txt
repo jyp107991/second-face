@@ -18,3 +18,10 @@ RULES, read once, when all four parts have ended (read_kick2.py):
 5. The pictures, looked at before any count is read: it reads as one kick the body takes, nothing slides, no knee jerks, the gun stays in the shoulder and both hands on it, and it does not read weaker than A.
 6. CombatMotionPlayTests.EveryActionPlaysItsStateAndComesBackToTheStance and TheAimHoldsUntilQuietAndAShotNeverLeavesALoweringGun pass on this tree with the form on.
 All six hold: into the batch after batch 9, in the form of this branch's first commit. One fails: it is not in, and the cells stay listed with the cause the record found.
+
+RULE 5, THE PICTURES, judged 2026-12-28 before any count of the four parts was read (KickTwoSeen, 320 pictures of four people: Business_Female_02, Female_Adult_15, Medical_Male_02, rel_MA15s).
+What was looked at: small, whole, from the side: the single shot of Medical_Male_02 and Female_Adult_15 and the burst of all but Female_Adult_15; close up, of all four in the burst, A over K: shoulder, gun and working hand from the side and from the game's
+height at frames 0, 3, 6, 12, 24 and 27, legs and feet from the side at 0, 3, 6, 12, 24 and 36. The other frames, the off hand on the fore-end (outside these pictures' frame) and everybody else were not looked at.
+HOLDS in what was looked at: the body goes back as one, the butt stays in the shoulder and the hand on the grip, no sole slides and no knee jerks. It reads no weaker: between 3 and 18 frames after a round the shoulder comes back 6.9 to 7.6 points of the picture in K
+and 6.8 to 7.5 in A, the head 7.3 to 8.9 where it was 8.1 to 10.0.
+RULE 6 HOLDS: both tests pass with the form on (run 52395646899: 2 passed).
