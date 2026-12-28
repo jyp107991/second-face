@@ -11,13 +11,13 @@ namespace SecondFace.Core.Stats
         public sealed class AttributeInfo { public string Name; public string Short; public string Desc; }
         public static readonly Dictionary<string, AttributeInfo> AttributeInfos = new()
         {
-            ["brawn"] = new AttributeInfo { Name = "Brawn", Short = "BRN", Desc = "Raw strength. Carry weight, melee damage, heavy weapons, a little health." },
-            ["senses"] = new AttributeInfo { Name = "Senses", Short = "SNS", Desc = "Sight, hearing, instinct. Weapon range, spotting traps and hidden things, noticing what others miss." },
-            ["grit"] = new AttributeInfo { Name = "Grit", Short = "GRT", Desc = "Toughness and stamina. Health, healing, resistance to radiation and poison, long marches." },
-            ["presence"] = new AttributeInfo { Name = "Presence", Short = "PRS", Desc = "Force of personality. How people react to you, prices, followers." },
-            ["wits"] = new AttributeInfo { Name = "Wits", Short = "WIT", Desc = "Intelligence and memory. Skill points, science and medicine, seeing through lies." },
-            ["reflex"] = new AttributeInfo { Name = "Reflex", Short = "RFX", Desc = "Speed and coordination. Action points, initiative, firearms, stealth." },
-            ["fortune"] = new AttributeInfo { Name = "Fortune", Short = "FRT", Desc = "The world bending your way. Critical hits, odd encounters, finds, gambling." },
+            ["brawn"] = new AttributeInfo { Name = "Strength", Short = "STR", Desc = "Physical power. Affects carry weight, melee damage, heavy weapons and HP." },
+            ["senses"] = new AttributeInfo { Name = "Perception", Short = "PER", Desc = "Awareness. Affects weapon range and spotting traps, hidden objects and details." },
+            ["grit"] = new AttributeInfo { Name = "Constitution", Short = "CON", Desc = "Toughness. Affects HP, healing, and radiation and poison resistance." },
+            ["presence"] = new AttributeInfo { Name = "Charisma", Short = "CHA", Desc = "Force of personality. Affects reactions, prices and companions." },
+            ["wits"] = new AttributeInfo { Name = "Intelligence", Short = "INT", Desc = "Reasoning and memory. Affects skill points, Science and Medicine." },
+            ["reflex"] = new AttributeInfo { Name = "Dexterity", Short = "DEX", Desc = "Speed and coordination. Affects AP, initiative, Firearms and Stealth." },
+            ["fortune"] = new AttributeInfo { Name = "Luck", Short = "LCK", Desc = "Affects critical hits, random encounters, loot and gambling." },
         };
 
         public const int AttrMin = 1;
@@ -37,8 +37,8 @@ namespace SecondFace.Core.Stats
         public sealed class SkillInfo { public string Name; public string Group; public string Desc; }
         public static readonly Dictionary<string, SkillInfo> SkillInfos = new()
         {
-            ["firearms"] = new SkillInfo { Name = "Firearms", Group = "combat", Desc = "Pistols, rifles, shotguns, machine guns (heavy guns need Brawn)." },
-            ["arc"] = new SkillInfo { Name = "Arc Weapons", Group = "combat", Desc = "Pre-Burn energy weapons." },
+            ["firearms"] = new SkillInfo { Name = "Firearms", Group = "combat", Desc = "Pistols, rifles, shotguns and machine guns. Heavy guns also require Strength." },
+            ["arc"] = new SkillInfo { Name = "Energy Weapons", Group = "combat", Desc = "Pre-Burn energy weapons." },
             ["melee"] = new SkillInfo { Name = "Melee", Group = "combat", Desc = "Blades, clubs, spears, fists and grapples." },
             ["explosives"] = new SkillInfo { Name = "Explosives", Group = "combat", Desc = "Grenades, thrown weapons, mines, launchers; disarming bombs." },
             ["medicine"] = new SkillInfo { Name = "Medicine", Group = "active", Desc = "Healing, surgery, chems, diagnosing the sick." },
@@ -82,18 +82,18 @@ namespace SecondFace.Core.Stats
         /// <summary>Per skill: the verbs unlocked at 50 and at 100.</summary>
         public static readonly Dictionary<string, Mastery[]> Masteries = new()
         {
-            ["firearms"] = new[] { new Mastery { Name = "Steady Hands", Desc = "Aimed shots cost no extra AP with pistols and rifles.", Flag = "m_firearms_aim" }, new Mastery { Name = "Dead Eye", Desc = "Once per fight, a shot that cannot miss.", Flag = "m_firearms_deadeye" } },
-            ["arc"] = new[] { new Mastery { Name = "Overcharge", Desc = "Overcharge a cell for double damage at the risk of burning out the weapon.", Flag = "m_arc_overcharge" }, new Mastery { Name = "Arc Chain", Desc = "Arc hits leap to a second target in reach.", Flag = "m_arc_chain" } },
-            ["melee"] = new[] { new Mastery { Name = "Disarm", Desc = "Strike an enemy's weapon from their hands.", Flag = "m_melee_disarm" }, new Mastery { Name = "Riposte", Desc = "Missed melee attacks against you can be answered for free.", Flag = "m_melee_riposte" } },
-            ["explosives"] = new[] { new Mastery { Name = "Sapper", Desc = "Make charges and firebottles at a camp; your blasts do you and your companions half the harm.", Flag = "m_expl_sapper" }, new Mastery { Name = "Shaped Charge", Desc = "Your charges go through cover and half of any armour, and one of them opens any lock.", Flag = "m_expl_breach" } },
-            ["medicine"] = new[] { new Mastery { Name = "Triage", Desc = "Stabilise downed allies and treat crippled limbs in the field.", Flag = "m_med_triage" }, new Mastery { Name = "Surgeon", Desc = "Operate at a camp: fit boxed chrome, mend your own and take it out, with nobody to pay.", Flag = "m_med_surgeon" } },
-            ["mechanics"] = new[] { new Mastery { Name = "Jury-Rig", Desc = "Repair gear with parts from unrelated items.", Flag = "m_mech_jury" }, new Mastery { Name = "Machinist", Desc = "A repair kit makes a thing whole, gear wears half as fast in your hands, and any weapon can be reworked once at a camp for 15% more damage.", Flag = "m_mech_machinist" } },
-            ["science"] = new[] { new Mastery { Name = "Backchannel", Desc = "See everything old machines and their records hide, and open locks with Science when it is better than your Locks.", Flag = "m_sci_backchannel" }, new Mastery { Name = "Override", Desc = "Your Science answers for Mechanics and Locks with anything that is not a person, and your own chrome needs no upkeep and weighs half as much on the mind.", Flag = "m_sci_override" } },
-            ["security"] = new[] { new Mastery { Name = "Salvager", Desc = "A lock you open by skill gives you its parts: scrap and wire, and electronics from the good ones.", Flag = "m_sec_salvage" }, new Mastery { Name = "Trapsmith", Desc = "In a fight others start, two traps are already set on the ways to you.", Flag = "m_sec_rearm" } },
-            ["stealth"] = new[] { new Mastery { Name = "Plant", Desc = "Slip a charge into the pocket of an enemy who has not seen you. It goes off as their turn begins.", Flag = "m_stealth_plant" }, new Mastery { Name = "Vanish", Desc = "Break line of sight in a fight to slip back into hiding; once a fight, even in plain view.", Flag = "m_stealth_vanish" } },
-            ["speech"] = new[] { new Mastery { Name = "Read the Room", Desc = "See how each person present will react before you speak.", Flag = "m_speech_read" }, new Mastery { Name = "Last Word", Desc = "End most fights before they start, if you are heard.", Flag = "m_speech_lastword" } },
-            ["barter"] = new[] { new Mastery { Name = "Appraiser", Desc = "See the true value of things, in your pack and on the table; any trader will take anything from you.", Flag = "m_barter_appraise" }, new Mastery { Name = "Contracts", Desc = "Your name is good: jobs pay you a quarter more, and every board has one more paper up.", Flag = "m_barter_contracts" } },
-            ["survival"] = new[] { new Mastery { Name = "Tracker", Desc = "Follow the tracks by a road to every hidden place within a day's walk of it, and see an ambush before it sees you.", Flag = "m_surv_tracker" }, new Mastery { Name = "Wasteborn", Desc = "Live off the land: no food or water used at camps, and your company heals on the road as at rest.", Flag = "m_surv_wasteborn" } },
+            ["firearms"] = new[] { new Mastery { Name = "Steady Hands", Desc = "Aimed shots cost no extra AP with pistols and rifles.", Flag = "m_firearms_aim" }, new Mastery { Name = "Deadeye", Desc = "Once per combat, take a shot that cannot miss.", Flag = "m_firearms_deadeye" } },
+            ["arc"] = new[] { new Mastery { Name = "Overcharge", Desc = "Overcharge a cell for double damage. May break the weapon.", Flag = "m_arc_overcharge" }, new Mastery { Name = "Arc Chain", Desc = "Energy weapon hits chain to a second target in range.", Flag = "m_arc_chain" } },
+            ["melee"] = new[] { new Mastery { Name = "Disarm", Desc = "Knock an enemy's weapon out of their hands.", Flag = "m_melee_disarm" }, new Mastery { Name = "Riposte", Desc = "When a melee attack misses you, make a free counterattack.", Flag = "m_melee_riposte" } },
+            ["explosives"] = new[] { new Mastery { Name = "Sapper", Desc = "Craft charges and Firebottles at camp. Your explosives deal half damage to you and your companions.", Flag = "m_expl_sapper" }, new Mastery { Name = "Shaped Charge", Desc = "Your charges ignore cover and half of the target's armour. One charge opens any lock.", Flag = "m_expl_breach" } },
+            ["medicine"] = new[] { new Mastery { Name = "Triage", Desc = "Stabilise downed allies and treat crippled limbs outside of camp.", Flag = "m_med_triage" }, new Mastery { Name = "Surgeon", Desc = "Install, repair and remove your own implants at camp, free of charge.", Flag = "m_med_surgeon" } },
+            ["mechanics"] = new[] { new Mastery { Name = "Jury-Rig", Desc = "Repair gear with parts from unrelated items.", Flag = "m_mech_jury" }, new Mastery { Name = "Machinist", Desc = "Repair kits restore full condition, your gear degrades half as fast, and each weapon can be modified once at camp for +15% damage.", Flag = "m_mech_machinist" } },
+            ["science"] = new[] { new Mastery { Name = "Backchannel", Desc = "Reveals hidden terminal entries. Pick locks with Science if it is higher than your Security.", Flag = "m_sci_backchannel" }, new Mastery { Name = "Override", Desc = "Use Science in place of Mechanics and Security checks. Your implants need no maintenance and add half as much Drift.", Flag = "m_sci_override" } },
+            ["security"] = new[] { new Mastery { Name = "Salvager", Desc = "Picking a lock yields scrap and wire. Difficult locks also yield electronics.", Flag = "m_sec_salvage" }, new Mastery { Name = "Trapsmith", Desc = "When enemies start combat, two traps are already placed on the approaches to you.", Flag = "m_sec_rearm" } },
+            ["stealth"] = new[] { new Mastery { Name = "Plant", Desc = "Plant a charge on an enemy who has not detected you. It explodes at the start of their turn.", Flag = "m_stealth_plant" }, new Mastery { Name = "Vanish", Desc = "Re-enter stealth when out of enemy sight. Once per combat, works even in plain sight.", Flag = "m_stealth_vanish" } },
+            ["speech"] = new[] { new Mastery { Name = "Read the Room", Desc = "See how each person present will react before you speak.", Flag = "m_speech_read" }, new Mastery { Name = "Last Word", Desc = "Talk most enemies down before combat begins.", Flag = "m_speech_lastword" } },
+            ["barter"] = new[] { new Mastery { Name = "Appraiser", Desc = "Shows the true value of items. Any trader will buy any item.", Flag = "m_barter_appraise" }, new Mastery { Name = "Contracts", Desc = "Jobs pay 25% more, and every job board has one extra job.", Flag = "m_barter_contracts" } },
+            ["survival"] = new[] { new Mastery { Name = "Tracker", Desc = "Reveals hidden locations within a day's walk of a road. You always detect ambushes first.", Flag = "m_surv_tracker" }, new Mastery { Name = "Wasteborn", Desc = "Camps use no food or water, and your party heals while travelling as if resting.", Flag = "m_surv_wasteborn" } },
         };
 
         /// <summary>

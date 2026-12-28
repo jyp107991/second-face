@@ -191,7 +191,7 @@ namespace SecondFace.Core.World
             return w;
         }
 
-        /// <summary>What a piece's modifiers give, a line each in the game's words and units ("Clear sight +4 m"). (What its abilities do is
+        /// <summary>What a piece's modifiers give, a line each in the game's words and units ("+4 m Sight Range"). (What its abilities do is
         /// said by <see cref="Combat.BionicView.OfPiece"/>, from the rules' own numbers.)</summary>
         public static List<string> Gives(ChromeDef def, Combat.Words say)
         {
@@ -202,7 +202,7 @@ namespace SecondFace.Core.World
                 var amount = m.Add is double add ? (add > 0 ? "+" : "") + add.ToString("0.##", by) : m.Mul is double mul ? "×" + mul.ToString("0.##", by) : null;
                 if (amount == null) continue;
                 var colon = target.IndexOf(':'); var kind = colon < 0 ? "" : target.Substring(0, colon); var name = target.Substring(colon + 1);
-                list.Add(kind is "skill" or "attr" ? say(kind + "." + name) + " " + amount : say("gives." + name, amount));
+                list.Add(kind is "skill" or "attr" ? amount + " " + say(kind + "." + name) : say("gives." + name, amount));
             }
             return list;
         }

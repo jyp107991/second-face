@@ -862,7 +862,9 @@
 }
 .sf-pack__close { color: var(--plate-text); border-color: var(--plate-dim); }
 .sf-pack__close:enabled:hover { background-color: rgba(255, 255, 255, 0.06); }
-.sf-pack__body { flex-grow: 1; flex-direction: row; margin: 0 16px; }
+.sf-pack__tabs { flex-direction: row; flex-wrap: wrap; flex-shrink: 0; margin: 0 20px 6px 20px; }
+.sf-pack__tabs .sf-notebook__tab { padding: 0 12px; margin: 0 4px 0 0; }
+.sf-pack__body { flex-grow: 1; flex-direction: row; margin: 0 16px 12px 16px; }
 .sf-pack__doll {
     width: 300px;
     margin-right: 16px;
@@ -925,7 +927,6 @@
 .sf-pack__stats { margin-top: 6px; }
 .sf-pack__actions { flex-direction: row; flex-shrink: 0; padding: 10px 22px 14px 22px; border-top-width: 1px; border-color: rgba(201, 185, 148, 0.6); }
 .sf-pack__act { margin-right: 12px; }
-.sf-pack__foot { flex-direction: row; align-items: center; margin: 8px 20px 10px 20px; min-height: 36px; }
 .sf-pack__meter { font-size: var(--fs-20); color: var(--plate-text); }
 .sf-pack__meter--over { color: #E07A5F; }
 .sf-pack__meter-track {
@@ -939,6 +940,10 @@
 .sf-pack__meter-fill--over { background-color: var(--rust); }
 .sf-pack__message {
     flex-grow: 1;
+    flex-shrink: 1;
+    flex-basis: 0;
+    margin-right: 18px;
+    white-space: normal;
     -unity-font-definition: url("../Fonts/ChakraPetch-MediumItalic.asset");
     font-size: var(--fs-21);
     color: var(--plate-dim);

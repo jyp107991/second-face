@@ -27,16 +27,19 @@ namespace SecondFace.Core.Inventory
     /// </summary>
     public static class Pack
     {
-        public static readonly string[] Filters = { "all", "weapons", "wear", "aid", "papers", "other" };
+        public static readonly string[] Filters = { "all", "weapons", "wear", "aid", "ammo", "materials", "papers", "quest", "other" };
         private static readonly string[] Order = { "weapon", "armor", "ammo", "consumable", "tool", "misc", "junk", "note", "key" };
 
         /// <summary>The section an item category belongs to.</summary>
         public static string FilterOf(string category) => category switch
         {
-            "weapon" or "ammo" => "weapons",
+            "weapon" => "weapons",
+            "ammo" => "ammo",
             "armor" => "wear",
             "consumable" => "aid",
-            "note" or "key" => "papers",
+            "junk" => "materials",
+            "note" => "papers",
+            "key" => "quest",
             _ => "other",
         };
 

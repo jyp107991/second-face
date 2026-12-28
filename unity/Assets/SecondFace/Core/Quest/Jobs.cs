@@ -403,7 +403,7 @@ namespace SecondFace.Core.Quest
                             Next = $"said_{p.Id}_{tell.Result}", Fail = tell.Fail == null ? null : $"said_{p.Id}_{tell.Fail}",
                         });
                     }
-                    ask.Options.Add(new OptionDef { Id = at + "_later", Text = "(Not now.)", Exit = true });
+                    ask.Options.Add(new OptionDef { Id = at + "_later", Text = "(Decline.)", Exit = true });
                     d.Nodes[at] = ask;
                     foreach (var r in kv.Value.Tells.SelectMany(x => new[] { x.Result, x.Fail }).Where(x => x != null).Distinct())
                     {
@@ -428,12 +428,12 @@ namespace SecondFace.Core.Quest
                     Again = p.Brief,
                     Options = new List<OptionDef>
                     {
-                        new() { Id = "take_" + p.Id, Text = "(Take the paper down.)", Effects = new JArray { new JObject { ["job"] = p.Id } }, Next = "board" },
-                        new() { Id = "leave_" + p.Id, Text = "(Leave it on its nail.)", Next = "board", Repeat = true },
+                        new() { Id = "take_" + p.Id, Text = "(Accept the job.)", Effects = new JArray { new JObject { ["job"] = p.Id } }, Next = "board" },
+                        new() { Id = "leave_" + p.Id, Text = "(Decline.)", Next = "board", Repeat = true },
                     },
                 };
             }
-            hub.Options.Add(new OptionDef { Id = "away", Text = "(Walk away.)", Exit = true });
+            hub.Options.Add(new OptionDef { Id = "away", Text = "(Leave.)", Exit = true });
             return d;
         }
 

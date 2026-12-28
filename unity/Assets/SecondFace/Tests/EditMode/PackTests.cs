@@ -28,7 +28,8 @@ namespace SecondFace.Tests
             var all = Pack.Listed(inv, "all").Select(i => inv.Items[i].Def).ToList();
             Assert.That(all.Count, Is.EqualTo(inv.Items.Count));
             Assert.That(all.Take(2), Is.EquivalentTo(new[] { "w_pipe", "w_pistol9" }), "weapons first");
-            Assert.That(Pack.Listed(inv, "weapons").Select(i => inv.Items[i].Def), Is.EquivalentTo(new[] { "w_pipe", "w_pistol9", "a_9mm" }));
+            Assert.That(Pack.Listed(inv, "weapons").Select(i => inv.Items[i].Def), Is.EquivalentTo(new[] { "w_pipe", "w_pistol9" }));
+            Assert.That(Pack.Listed(inv, "ammo").Select(i => inv.Items[i].Def), Is.EquivalentTo(new[] { "a_9mm" }));
             Assert.That(Pack.Listed(inv, "wear").Select(i => inv.Items[i].Def), Is.EquivalentTo(new[] { "r_duster", "r_hood" }));
             Assert.That(Pack.Listed(inv, "aid").Select(i => inv.Items[i].Def), Is.EquivalentTo(new[] { "c_water", "c_bandage" }));
             Assert.That(Pack.Listed(inv, "papers"), Is.Empty);

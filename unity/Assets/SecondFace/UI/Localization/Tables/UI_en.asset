@@ -27,15 +27,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1233502208
-    m_Localized: "RAISING THE WORLD\u2026"
+    m_Localized: "LOADING WORLD\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 1233502209
-    m_Localized: CONTENT FAILED
+    m_Localized: "FAILED TO LOAD GAME DATA"
     m_Metadata:
       m_Items: []
   - m_Id: 1233502210
-    m_Localized: Notebook
+    m_Localized: "Journal"
     m_Metadata:
       m_Items: []
   - m_Id: 1233502211
@@ -43,15 +43,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 1233502212
-    m_Localized: Pack
+    m_Localized: "Inventory"
     m_Metadata:
       m_Items: []
   - m_Id: 1233502213
-    m_Localized: You
+    m_Localized: "Character"
     m_Metadata:
       m_Items: []
   - m_Id: 1233502214
-    m_Localized: Nothing pressing. Walk, ask, look.
+    m_Localized: "No active quest."
     m_Metadata:
       m_Items: []
   - m_Id: 1233502215
@@ -99,7 +99,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3219090948096
-    m_Localized: Look
+    m_Localized: "Examine"
     m_Metadata:
       m_Items: []
   - m_Id: 3219090948097
@@ -123,7 +123,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 3219090948102
-    m_Localized: Someone from the town
+    m_Localized: "Townsperson"
     m_Metadata:
       m_Items: []
   - m_Id: 14856992702464
@@ -131,11 +131,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256896
-    m_Localized: Leads
+    m_Localized: "Clues"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256897
-    m_Localized: People
+    m_Localized: "Characters"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256898
@@ -151,15 +151,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256901
-    m_Localized: Nothing written here yet.
+    m_Localized: "No entries yet."
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256902
-    m_Localized: Track this
+    m_Localized: "Track Quest"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256903
-    m_Localized: Stop tracking
+    m_Localized: "Untrack Quest"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256904
@@ -167,15 +167,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256905
-    m_Localized: optional
+    m_Localized: "Optional"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256906
-    m_Localized: day {0}
+    m_Localized: "Day {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256907
-    m_Localized: "Done"
+    m_Localized: "Completed"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256908
@@ -183,15 +183,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256909
-    m_Localized: what it adds up to
+    m_Localized: "Conclusion"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256910
-    m_Localized: received
+    m_Localized: "Received"
     m_Metadata:
       m_Items: []
   - m_Id: 14857026256911
-    m_Localized: sent
+    m_Localized: "Sent"
     m_Metadata:
       m_Items: []
   - m_Id: 18640007446528
@@ -199,7 +199,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972480
-    m_Localized: Where am I
+    m_Localized: "My Location"
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972481
@@ -211,7 +211,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972483
-    m_Localized: No known way there yet.
+    m_Localized: "No known route."
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972484
@@ -219,15 +219,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972485
-    m_Localized: on foot
+    m_Localized: "On foot"
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972486
-    m_Localized: by a line you can ride
+    m_Localized: "By transport"
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972487
-    m_Localized: Under an hour
+    m_Localized: "Under 1 hour"
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972488
@@ -243,7 +243,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095892082688
-    m_Localized: Pack
+    m_Localized: "Inventory"
     m_Metadata:
       m_Items: []
   - m_Id: 27095892082689
@@ -255,19 +255,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095892082691
-    m_Localized: Wear
+    m_Localized: "Apparel"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896276992
-    m_Localized: Aid
+    m_Localized: "Consumables"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896276993
-    m_Localized: Papers
+    m_Localized: "Documents"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896276994
-    m_Localized: Other
+    m_Localized: "Misc"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896276995
@@ -279,11 +279,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896276997
-    m_Localized: Carrying {0} of {1} kg
+    m_Localized: "Weight {0}/{1} kg"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896276998
-    m_Localized: Nothing here.
+    m_Localized: "No items."
     m_Metadata:
       m_Items: []
   - m_Id: 27095896276999
@@ -295,15 +295,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277001
-    m_Localized: Sling
+    m_Localized: "Equip as Secondary"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277002
-    m_Localized: Hold
+    m_Localized: "Draw"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277003
-    m_Localized: Take off
+    m_Localized: "Unequip"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277004
@@ -311,23 +311,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277005
-    m_Localized: AGAINST {0}
+    m_Localized: "COMPARED WITH {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277006
-    m_Localized: '{0}: worn.'
+    m_Localized: "{0} equipped."
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277007
-    m_Localized: '{0}: back in the pack.'
+    m_Localized: "{0} unequipped."
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277008
-    m_Localized: '{0}: {1} health back.'
+    m_Localized: "{0} used: +{1} HP."
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277009
-    m_Localized: '{0}: used.'
+    m_Localized: "{0} used."
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277010
@@ -339,31 +339,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277012
-    m_Localized: IN HAND
+    m_Localized: "PRIMARY"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277013
-    m_Localized: SLUNG
+    m_Localized: "SECONDARY"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277014
-    m_Localized: Nothing worn there.
+    m_Localized: "Empty slot."
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277015
-    m_Localized: on the head
+    m_Localized: "Equipped (head)"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277016
-    m_Localized: worn
+    m_Localized: "Equipped (body)"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277017
-    m_Localized: in hand
+    m_Localized: "Primary weapon"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277018
-    m_Localized: slung
+    m_Localized: "Secondary weapon"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277019
@@ -371,7 +371,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277020
-    m_Localized: Wear
+    m_Localized: "Apparel"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277021
@@ -379,7 +379,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277022
-    m_Localized: Aid
+    m_Localized: "Consumable"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277023
@@ -387,19 +387,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277024
-    m_Localized: Thing
+    m_Localized: "Misc"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277025
-    m_Localized: Salvage
+    m_Localized: "Material"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277026
-    m_Localized: Paper
+    m_Localized: "Document"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277027
-    m_Localized: Key
+    m_Localized: "Quest Item"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277028
@@ -407,7 +407,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277029
-    m_Localized: Action points
+    m_Localized: "AP Cost"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277030
@@ -415,23 +415,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277031
-    m_Localized: Magazine
+    m_Localized: "Magazine Size"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277032
-    m_Localized: Brawn needed
+    m_Localized: "Required Strength"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277033
-    m_Localized: Threshold
+    m_Localized: "Armour"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277034
-    m_Localized: Resistance
+    m_Localized: "Damage Resistance"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277035
-    m_Localized: Radiation guard
+    m_Localized: "Radiation Resistance"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277036
@@ -439,15 +439,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277037
-    m_Localized: Damage
+    m_Localized: "Damage Bonus"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277038
-    m_Localized: Pierces
+    m_Localized: "Armour Penetration"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277039
-    m_Localized: Health
+    m_Localized: "Healing"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277040
@@ -459,11 +459,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277042
-    m_Localized: Mends breaks
+    m_Localized: "Heals Crippled Limbs"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277043
-    m_Localized: Habit
+    m_Localized: "Addiction Chance"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277044
@@ -507,11 +507,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277054
-    m_Localized: arc
+    m_Localized: "electric"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277055
-    m_Localized: blast
+    m_Localized: "explosive"
     m_Metadata:
       m_Items: []
   - m_Id: 27095896277056
@@ -519,19 +519,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28154387611648
-    m_Localized: "THEIR GOODS \xB7 {0} TOLLS ON HAND"
+    m_Localized: "TRADER \u00b7 {0} TOLLS"
     m_Metadata:
       m_Items: []
   - m_Id: 28154421166080
-    m_Localized: "YOUR PACK \xB7 {0} TOLLS"
+    m_Localized: "YOUR INVENTORY \u00b7 {0} TOLLS"
     m_Metadata:
       m_Items: []
   - m_Id: 28154421166081
-    m_Localized: ON THE TABLE
+    m_Localized: "TRADE OFFER"
     m_Metadata:
       m_Items: []
   - m_Id: 28154421166082
-    m_Localized: Tap a thing to put it on the table.
+    m_Localized: "Tap an item to add it to the offer."
     m_Metadata:
       m_Items: []
   - m_Id: 28154421166083
@@ -539,11 +539,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28154421166084
-    m_Localized: They pay you {0} Tolls
+    m_Localized: "You receive {0} Tolls"
     m_Metadata:
       m_Items: []
   - m_Id: 28154421166085
-    m_Localized: Even
+    m_Localized: "Even trade"
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360384
@@ -551,11 +551,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360385
-    m_Localized: Agreed, {0}% your way for today; refused, {1}% dearer. {2}
+    m_Localized: "Success: prices {0}% better today. Failure: {1}% worse. {2}"
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360386
-    m_Localized: They will agree.
+    m_Localized: "Success is certain."
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360387
@@ -563,7 +563,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360388
-    m_Localized: You have haggled with them today.
+    m_Localized: "You have already haggled today."
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360389
@@ -571,7 +571,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360390
-    m_Localized: Deal
+    m_Localized: "Trade"
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360391
@@ -583,31 +583,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360393
-    m_Localized: They come down {0}% for today.
+    m_Localized: "Haggling succeeded: prices are {0}% better today."
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360394
-    m_Localized: 'They hold firm: {0}% dearer for today.'
+    m_Localized: "Haggling failed: prices are {0}% worse today."
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360395
-    m_Localized: won't buy
+    m_Localized: "Won't buy"
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360396
-    m_Localized: They don't deal in that.
+    m_Localized: "This trader does not buy that."
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360397
-    m_Localized: You are {0} Tolls short.
+    m_Localized: "You need {0} more Tolls."
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360398
-    m_Localized: They have only {0} Tolls on hand.
+    m_Localized: "The trader only has {0} Tolls."
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360399
-    m_Localized: Done.
+    m_Localized: "Trade complete."
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360400
@@ -615,23 +615,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360401
-    m_Localized: liked here
+    m_Localized: "Good reputation"
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360402
-    m_Localized: disliked here
+    m_Localized: "Bad reputation"
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360403
-    m_Localized: member's rate
+    m_Localized: "Member discount"
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360404
-    m_Localized: '{0}% down today'
+    m_Localized: "Discount {0}% today"
     m_Metadata:
       m_Items: []
   - m_Id: 28154425360405
-    m_Localized: '{0}% up today'
+    m_Localized: "Markup {0}% today"
     m_Metadata:
       m_Items: []
   - m_Id: 29035598299136
@@ -639,7 +639,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954361028608
-    m_Localized: Who
+    m_Localized: "Origin"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777344
@@ -659,19 +659,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777348
-    m_Localized: Begin
+    m_Localized: "Start Game"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777349
-    m_Localized: WHERE YOU COME FROM
+    m_Localized: "ORIGIN"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777350
-    m_Localized: Someone of your own
+    m_Localized: "Custom Character"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777351
-    m_Localized: Choose everything yourself.
+    m_Localized: "Start from scratch."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777352
@@ -683,23 +683,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777354
-    m_Localized: she
+    m_Localized: "She/her"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777355
-    m_Localized: he
+    m_Localized: "He/him"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777356
-    m_Localized: they
+    m_Localized: "They/them"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777357
-    m_Localized: Another face
+    m_Localized: "Randomise"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777358
-    m_Localized: An even face
+    m_Localized: "Reset"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777359
@@ -707,11 +707,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777360
-    m_Localized: Body one
+    m_Localized: "Body Type 1"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777361
-    m_Localized: Body two
+    m_Localized: "Body Type 2"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777362
@@ -719,7 +719,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777363
-    m_Localized: CLOTHES
+    m_Localized: "OUTFIT"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777364
@@ -739,15 +739,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777368
-    m_Localized: "THE STANDARD START \xB7 {0} POINTS"
+    m_Localized: "STANDARD ATTRIBUTES \u00b7 {0} POINTS"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777369
-    m_Localized: "A ROLLED START \xB7 {0} POINTS"
+    m_Localized: "ROLLED ATTRIBUTES \u00b7 {0} POINTS"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777370
-    m_Localized: '{0} left to spend'
+    m_Localized: "Points left: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777371
@@ -755,19 +755,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777372
-    m_Localized: Keep this roll
+    m_Localized: "Store Roll"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777373
-    m_Localized: Recall the kept (+{0})
+    m_Localized: "Recall Roll (+{0})"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777374
-    m_Localized: Standard start
+    m_Localized: "Reset to Standard"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777375
-    m_Localized: "TAGGED SKILLS \xB7 {0} OF {1}"
+    m_Localized: "PROFICIENCIES \u00b7 {0} OF {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777376
@@ -775,23 +775,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777377
-    m_Localized: WHO YOU ARE
+    m_Localized: "SUMMARY"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777378
-    m_Localized: No name yet.
+    m_Localized: "Unnamed"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777379
-    m_Localized: Choose a name.
+    m_Localized: "Enter a name."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777380
-    m_Localized: Spend every point.
+    m_Localized: "Spend all attribute points."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777381
-    m_Localized: Tag three skills.
+    m_Localized: "Choose three proficiencies."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777382
@@ -819,7 +819,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777388
-    m_Localized: Chin and jaw
+    m_Localized: "Chin & Jaw"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777389
@@ -831,79 +831,79 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777391
-    m_Localized: Head width
+    m_Localized: "Head Width"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777392
-    m_Localized: Head fullness
+    m_Localized: "Face Fullness"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777393
-    m_Localized: Head age
+    m_Localized: "Age"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777394
-    m_Localized: Forehead height
+    m_Localized: "Forehead Height"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777395
-    m_Localized: Oval
+    m_Localized: "Oval Face"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777396
-    m_Localized: Round
+    m_Localized: "Round Face"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777397
-    m_Localized: Square
+    m_Localized: "Square Face"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777398
-    m_Localized: Long
+    m_Localized: "Long Face"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777399
-    m_Localized: Triangular
+    m_Localized: "Triangular Face"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777400
-    m_Localized: Diamond
+    m_Localized: "Diamond Face"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777401
-    m_Localized: Brow height
+    m_Localized: "Brow Height"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777402
-    m_Localized: Brow angle
+    m_Localized: "Brow Angle"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777403
-    m_Localized: Eye size
+    m_Localized: "Eye Size"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777404
-    m_Localized: Eye spacing
+    m_Localized: "Eye Spacing"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777405
-    m_Localized: Eyelid fold
+    m_Localized: "Eyelid Fold"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777406
-    m_Localized: Eye bags
+    m_Localized: "Eye Bags"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777407
-    m_Localized: Nose width
+    m_Localized: "Nose Width"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777408
-    m_Localized: Nose length
+    m_Localized: "Nose Length"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777409
-    m_Localized: Bridge hump
+    m_Localized: "Bridge Hump"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777410
@@ -911,11 +911,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777411
-    m_Localized: Nose tip
+    m_Localized: "Nose Tip"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777412
-    m_Localized: Nose size
+    m_Localized: "Nose Size"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777413
@@ -923,35 +923,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777414
-    m_Localized: Cheek fullness
+    m_Localized: "Cheek Fullness"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777415
-    m_Localized: Mouth width
+    m_Localized: "Mouth Width"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777416
-    m_Localized: Upper lip
+    m_Localized: "Upper Lip"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777417
-    m_Localized: Lower lip
+    m_Localized: "Lower Lip"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777418
-    m_Localized: Mouth corners
+    m_Localized: "Mouth Corners"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777419
-    m_Localized: Chin forward
+    m_Localized: "Chin Protrusion"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777420
-    m_Localized: Chin width
+    m_Localized: "Chin Width"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777421
-    m_Localized: Chin height
+    m_Localized: "Chin Height"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777422
@@ -959,76 +959,71 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777423
-    m_Localized: Chin cleft
+    m_Localized: "Chin Cleft"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777424
-    m_Localized: Ear size
+    m_Localized: "Ear Size"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777425
-    m_Localized: Neck width
+    m_Localized: "Neck Width"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777426
-    m_Localized: Brawn
+    m_Localized: "Strength"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777427
-    m_Localized: Raw strength. Carry weight, melee damage, heavy weapons, a little
-      health.
+    m_Localized: "Physical power. Affects carry weight, melee damage and heavy weapons."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777428
-    m_Localized: Senses
+    m_Localized: "Perception"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777429
-    m_Localized: Sight, hearing, instinct. Weapon range, spotting traps and hidden
-      things, noticing what others miss.
+    m_Localized: "Awareness. Affects weapon range and spotting traps, hidden objects and details."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777430
-    m_Localized: Grit
+    m_Localized: "Constitution"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777431
-    m_Localized: Toughness and stamina. Health, healing, resistance to radiation
-      and poison, long marches.
+    m_Localized: "Toughness. Affects HP, healing, and radiation and poison resistance."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777432
-    m_Localized: Presence
+    m_Localized: "Charisma"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777433
-    m_Localized: Force of personality. How people react to you, prices, followers.
+    m_Localized: "Force of personality. Affects reactions, prices and companions."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777434
-    m_Localized: Wits
+    m_Localized: "Intelligence"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777435
-    m_Localized: Intelligence and memory. Skill points, science and medicine, seeing
-      through lies.
+    m_Localized: "Reasoning and memory. Affects skill points, Science and Medicine."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777436
-    m_Localized: Reflex
+    m_Localized: "Dexterity"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777437
-    m_Localized: Speed and coordination. Action points, initiative, firearms, stealth.
+    m_Localized: "Speed and coordination. Affects AP, initiative, Firearms and Stealth."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777438
-    m_Localized: Fortune
+    m_Localized: "Luck"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777439
-    m_Localized: The world bending your way. Critical hits, odd encounters, finds,
-      gambling.
+    m_Localized: "Affects critical hits, random encounters, loot and gambling."
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777440
@@ -1036,7 +1031,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777441
-    m_Localized: Arc Weapons
+    m_Localized: "Energy Weapons"
     m_Metadata:
       m_Items: []
   - m_Id: 34954398777442
@@ -1080,7 +1075,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 38589874683904
-    m_Localized: Look
+    m_Localized: "Appearance"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044032
@@ -1088,11 +1083,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044033
-    m_Localized: Lighter or darker
+    m_Localized: "Skin Tone"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044034
-    m_Localized: Rosier or warmer
+    m_Localized: "Undertone"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044035
@@ -1108,11 +1103,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044038
-    m_Localized: A SCAR
+    m_Localized: "SCAR"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044039
-    m_Localized: A TATTOO
+    m_Localized: "TATTOO"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044040
@@ -1120,39 +1115,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044041
-    m_Localized: Split brow
+    m_Localized: "Split Brow"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044042
-    m_Localized: Cheek slash
+    m_Localized: "Cheek Slash"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044043
-    m_Localized: Split lip
+    m_Localized: "Split Lip"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044044
-    m_Localized: Cut over the eye
+    m_Localized: "Eye Scar"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044045
-    m_Localized: Burn on the jaw
+    m_Localized: "Burned Jaw"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044046
-    m_Localized: Burn on the cheek
+    m_Localized: "Burned Cheek"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044047
-    m_Localized: Chin nick
+    m_Localized: "Chin Nick"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044048
-    m_Localized: Broken nose
+    m_Localized: "Broken Nose"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044049
-    m_Localized: Cistern number
+    m_Localized: "Cistern Number"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044050
@@ -1164,31 +1159,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044052
-    m_Localized: Chin lines
+    m_Localized: "Chin Lines"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044053
-    m_Localized: Brow dots
+    m_Localized: "Brow Dots"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044054
-    m_Localized: Temple spiral
+    m_Localized: "Temple Spiral"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044055
-    m_Localized: Jaw stripes
+    m_Localized: "Jaw Stripes"
     m_Metadata:
       m_Items: []
   - m_Id: 38589904044056
-    m_Localized: Eye band
+    m_Localized: "Eye Band"
     m_Metadata:
       m_Items: []
   - m_Id: 40968036663296
-    m_Localized: Leaner or heavier
+    m_Localized: "Weight"
     m_Metadata:
       m_Items: []
   - m_Id: 40968070217728
-    m_Localized: Softer or harder worked
+    m_Localized: "Muscle"
     m_Metadata:
       m_Items: []
   - m_Id: 40968070217729
@@ -1196,15 +1191,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 40968070217730
-    m_Localized: Cropped short
+    m_Localized: "Cropped"
     m_Metadata:
       m_Items: []
   - m_Id: 40968074412032
-    m_Localized: Tied in a bun
+    m_Localized: "Bun"
     m_Metadata:
       m_Items: []
   - m_Id: 40968074412033
-    m_Localized: A work braid
+    m_Localized: "Braid"
     m_Metadata:
       m_Items: []
   - m_Id: 40968074412034
@@ -1212,7 +1207,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241105936384
-    m_Localized: "SETTING YOU DOWN\u2026"
+    m_Localized: "LOADING AREA\u2026"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462336
@@ -1220,11 +1215,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462337
-    m_Localized: New game
+    m_Localized: "New Game"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462338
-    m_Localized: Load
+    m_Localized: "Load Game"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462339
@@ -1236,15 +1231,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462341
-    m_Localized: Back to it
+    m_Localized: "Resume"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462342
-    m_Localized: Save
+    m_Localized: "Save Game"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462343
-    m_Localized: Load
+    m_Localized: "Load Game"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462344
@@ -1252,7 +1247,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462345
-    m_Localized: To the title
+    m_Localized: "Main Menu"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462346
@@ -1264,31 +1259,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462348
-    m_Localized: Words
+    m_Localized: "Interface"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462349
-    m_Localized: Text size
+    m_Localized: "Text Size"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462350
-    m_Localized: Smaller
+    m_Localized: "Small"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462351
-    m_Localized: Standard
+    m_Localized: "Default"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462352
-    m_Localized: Larger
+    m_Localized: "Large"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462353
-    m_Localized: Largest
+    m_Localized: "Very Large"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462354
-    m_Localized: High contrast
+    m_Localized: "High Contrast"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462355
@@ -1304,23 +1299,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462358
-    m_Localized: How far a drag turns it
+    m_Localized: "Camera Sensitivity"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462359
-    m_Localized: Which way it turns
+    m_Localized: "Invert Camera"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462360
-    m_Localized: With the finger
+    m_Localized: "Off"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462361
-    m_Localized: Against the finger
+    m_Localized: "On"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462362
-    m_Localized: Play
+    m_Localized: "Gameplay"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462363
@@ -1340,15 +1335,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462367
-    m_Localized: "Difficulty changes how well enemies aim, how hard they hit, how cleverly they fight and how much of what they mean to do you are shown. What you find, what you can afford and what a check asks of you stay the same."
+    m_Localized: "Affects enemy accuracy, damage and tactics, and how much of their intent you can see. Loot, prices and skill checks do not change."
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462368
-    m_Localized: Combat speed
+    m_Localized: "Combat Speed"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462369
-    m_Localized: Skip lines already heard
+    m_Localized: "Skip Seen Dialogue"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462370
@@ -1356,19 +1351,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462371
-    m_Localized: Save
+    m_Localized: "Save Game"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462372
-    m_Localized: Load
+    m_Localized: "Load Game"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462373
-    m_Localized: Nothing saved yet.
+    m_Localized: "No saved games."
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462374
-    m_Localized: 'Empty: save here'
+    m_Localized: "Empty Slot"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462375
@@ -1396,39 +1391,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462381
-    m_Localized: Save over {0}? What it holds now will be gone.
+    m_Localized: "Overwrite {0}? This cannot be undone."
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462382
-    m_Localized: Save over it
+    m_Localized: "Overwrite"
     m_Metadata:
       m_Items: []
   - m_Id: 50241160462383
-    m_Localized: Keep it
+    m_Localized: "Cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 56837596889088
-    m_Localized: Photo mode
+    m_Localized: "Photo Mode"
     m_Metadata:
       m_Items: []
   - m_Id: 56837630443520
-    m_Localized: Photo
+    m_Localized: "Photo Mode"
     m_Metadata:
       m_Items: []
   - m_Id: 56837630443521
-    m_Localized: Light
+    m_Localized: "Time of Day"
     m_Metadata:
       m_Items: []
   - m_Id: 56837630443522
-    m_Localized: Face
+    m_Localized: "Expression"
     m_Metadata:
       m_Items: []
   - m_Id: 56837630443523
-    m_Localized: Still
+    m_Localized: "Neutral"
     m_Metadata:
       m_Items: []
   - m_Id: 56837630443524
-    m_Localized: Half a smile
+    m_Localized: "Smile"
     m_Metadata:
       m_Items: []
   - m_Id: 56837630443525
@@ -1436,7 +1431,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56837630443526
-    m_Localized: Hard
+    m_Localized: "Stern"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637824
@@ -1444,7 +1439,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637825
-    m_Localized: Worn out
+    m_Localized: "Tired"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637826
@@ -1460,19 +1455,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637829
-    m_Localized: Look at
+    m_Localized: "Focus"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637830
-    m_Localized: The whole of you
+    m_Localized: "Full Body"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637831
-    m_Localized: The face
+    m_Localized: "Close-Up"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637832
-    m_Localized: Frame
+    m_Localized: "Aspect Ratio"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637833
@@ -1484,7 +1479,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637835
-    m_Localized: Upright
+    m_Localized: "Portrait"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637836
@@ -1492,15 +1487,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637837
-    m_Localized: Take it
+    m_Localized: "Take Photo"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637838
-    m_Localized: Hide
+    m_Localized: "Hide UI"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637839
-    m_Localized: Show
+    m_Localized: "Show UI"
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637840
@@ -1508,23 +1503,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637841
-    m_Localized: Kept with your photographs.
+    m_Localized: "Photo saved."
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637842
-    m_Localized: That one did not keep.
+    m_Localized: "The photo could not be saved."
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637843
-    m_Localized: Saved.
+    m_Localized: "Game saved."
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637844
-    m_Localized: Not saved.
+    m_Localized: "Save failed."
     m_Metadata:
       m_Items: []
   - m_Id: 56837634637845
-    m_Localized: No quicksave yet.
+    m_Localized: "No quicksave found."
     m_Metadata:
       m_Items: []
   - m_Id: 63062392815616
@@ -1532,27 +1527,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 63062426370048
-    m_Localized: Take all
+    m_Localized: "Take All"
     m_Metadata:
       m_Items: []
   - m_Id: 63062426370049
-    m_Localized: Done
+    m_Localized: "Close"
     m_Metadata:
       m_Items: []
   - m_Id: 63062426370050
-    m_Localized: "Your pack \xB7 {0}"
+    m_Localized: "Inventory \u00b7 {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 63062426370051
-    m_Localized: Nothing left in it.
+    m_Localized: "Empty."
     m_Metadata:
       m_Items: []
   - m_Id: 63062426370052
-    m_Localized: Carrying {0} of {1} kg
+    m_Localized: "Weight {0}/{1} kg"
     m_Metadata:
       m_Items: []
   - m_Id: 63062426370053
-    m_Localized: "Locked. Your Security, {0}%, is not enough: it needs {1}%."
+    m_Localized: "Locked. Requires Security {1}% (you have {0}%)."
     m_Metadata:
       m_Items: []
   - m_Id: 63062426370054
@@ -1560,7 +1555,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 65160966684672
-    m_Localized: You cannot get to it from here.
+    m_Localized: "Out of reach."
     m_Metadata:
       m_Items: []
   - m_Id: 69111459987456
@@ -1572,7 +1567,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736193
-    m_Localized: The fire
+    m_Localized: "Campfire"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736194
@@ -1580,23 +1575,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736195
-    m_Localized: "{0} \xB7 day {1}, {2}"
+    m_Localized: "{0} \u00b7 Day {1}, {2}"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736196
-    m_Localized: "Health {0} of {1} \xB7 water {2} \xB7 food {3}"
+    m_Localized: "HP {0}/{1} \u00b7 Water {2} \u00b7 Food {3}"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736197
-    m_Localized: The open land
+    m_Localized: "Wilderness"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736198
-    m_Localized: Out past {0}
+    m_Localized: "Near {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736199
-    m_Localized: Not here. Find a fire, or the open sky.
+    m_Localized: "You cannot camp here. Find a campfire or open ground."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736200
@@ -1604,15 +1599,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736201
-    m_Localized: An hour
+    m_Localized: "1 hour"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736202
-    m_Localized: Four hours
+    m_Localized: "4 hours"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736203
-    m_Localized: A night
+    m_Localized: "8 hours"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736204
@@ -1620,24 +1615,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736205
-    m_Localized: A rest takes water, and a long sleep food; without them it does
-      half the good. The world keeps moving.
+    m_Localized: "Resting restores HP and uses water. Long rests also use food. Without them you recover half as much."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736206
-    m_Localized: You rest {0} hours.
+    m_Localized: "You rested for {0} hours."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736207
-    m_Localized: You rest {0} hours and get {1} health back.
+    m_Localized: "You rested for {0} hours. +{1} HP"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736208
-    m_Localized: 'No water: a poor sleep.'
+    m_Localized: "No water: reduced healing."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736209
-    m_Localized: Nothing to eat.
+    m_Localized: "No food: reduced healing."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736210
@@ -1645,7 +1639,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736211
-    m_Localized: Nobody here but you.
+    m_Localized: "You are alone."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736212
@@ -1653,56 +1647,55 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736213
-    m_Localized: Hunt (three hours)
+    m_Localized: "Hunt (3 hours)"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736214
-    m_Localized: Set snares (a wire, a scrap)
+    m_Localized: "Set Snares (1 wire, 1 scrap)"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736215
-    m_Localized: Check the snares
+    m_Localized: "Check Snares"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736216
-    m_Localized: Tracks everywhere; game comes to the water at dawn and dusk.
+    m_Localized: "Game is plentiful here. Best at dawn and dusk."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736217
-    m_Localized: Thin country. Dawn and dusk are the hours.
+    m_Localized: "Game is scarce here. Best at dawn and dusk."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736218
-    m_Localized: Nothing lives here to hunt.
+    m_Localized: "There is no game here."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736219
-    m_Localized: Your snares are out; they take days.
+    m_Localized: "Your snares are set. Check back in a few days."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736220
-    m_Localized: Snares need a wire and a scrap.
+    m_Localized: "Requires 1 wire and 1 scrap."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736221
-    m_Localized: Two snares on the runs by the water. They will take what comes,
-      in their own time.
+    m_Localized: "Snares set. Check back in a few days."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736222
-    m_Localized: One in the snares, dressed where it hung.
+    m_Localized: "Your snares caught something."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736223
-    m_Localized: '{0} in the snares, dressed where they hung.'
+    m_Localized: "Your snares caught {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736224
-    m_Localized: Too soon; the snares are empty. You take them up.
+    m_Localized: "The snares are still empty. You collect them."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736225
-    m_Localized: Empty snares and a fox's tracks round them. You take them up.
+    m_Localized: "Your snares caught nothing. You collect them."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736226
@@ -1714,15 +1707,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736228
-    m_Localized: Nothing raw to cook.
+    m_Localized: "Nothing to cook."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736229
-    m_Localized: You cook what you have.
+    m_Localized: "You cooked all your raw food."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736230
-    m_Localized: Mend
+    m_Localized: "Repair"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736231
@@ -1730,39 +1723,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736232
-    m_Localized: One repair kit.
+    m_Localized: "1 repair kit"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736233
-    m_Localized: '{0} repair kits.'
+    m_Localized: "{0} repair kits"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736234
-    m_Localized: Everything is as good as it gets.
+    m_Localized: "Nothing needs repair."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736235
-    m_Localized: No repair kit.
+    m_Localized: "No repair kits."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736236
-    m_Localized: '{0} mended to {1}%.'
+    m_Localized: "{0} repaired to {1}%."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736237
-    m_Localized: Write
+    m_Localized: "Letters"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736238
-    m_Localized: Write a letter
+    m_Localized: "Write Letter"
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736239
-    m_Localized: No one you would write to, or nothing to say yet.
+    m_Localized: "You have no one to write to."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736240
-    m_Localized: Letters need a caravan. Write from a town.
+    m_Localized: "Letters travel by caravan. Write from a town."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736241
@@ -1770,7 +1763,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736242
-    m_Localized: Your letter to {0} goes with the next caravan.
+    m_Localized: "Letter sent to {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736243
@@ -1778,7 +1771,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 69111497736244
-    m_Localized: Break camp
+    m_Localized: "Leave Camp"
     m_Metadata:
       m_Items: []
   - m_Id: 70084202971136
@@ -1786,7 +1779,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 73183474860032
-    m_Localized: On the ground
+    m_Localized: "On the Ground"
     m_Metadata:
       m_Items: []
   - m_Id: 73183525191680
@@ -1794,15 +1787,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 73183525191681
-    m_Localized: Drop all
+    m_Localized: "Drop All"
     m_Metadata:
       m_Items: []
   - m_Id: 73183525191682
-    m_Localized: '{0} left on the ground.'
+    m_Localized: "{0} dropped."
     m_Metadata:
       m_Items: []
   - m_Id: 85155515842560
-    m_Localized: A chair
+    m_Localized: "Chair"
     m_Metadata:
       m_Items: []
   - m_Id: 85155549396992
@@ -1814,11 +1807,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 130658110652416
-    m_Localized: Someone has seen you.
+    m_Localized: "You have been spotted."
     m_Metadata:
       m_Items: []
   - m_Id: 135988349616128
-    m_Localized: Steal all
+    m_Localized: "Steal All"
     m_Metadata:
       m_Items: []
   - m_Id: 135988391559168
@@ -1830,11 +1823,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 135988391559170
-    m_Localized: Nobody is watching.
+    m_Localized: "You are not being watched."
     m_Metadata:
       m_Items: []
   - m_Id: 135988391559171
-    m_Localized: '{0} saw you take it.'
+    m_Localized: "{0} saw you steal it."
     m_Metadata:
       m_Items: []
   - m_Id: 146507995398144
@@ -1866,7 +1859,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 146508049924102
-    m_Localized: Seat
+    m_Localized: "Buttocks"
     m_Metadata:
       m_Items: []
   - m_Id: 146508049924103
@@ -1878,31 +1871,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 146508049924105
-    m_Localized: Softer or firmer middle
+    m_Localized: "Core Definition"
     m_Metadata:
       m_Items: []
   - m_Id: 169359792521216
-    m_Localized: A BEARD
+    m_Localized: "FACIAL HAIR"
     m_Metadata:
       m_Items: []
   - m_Id: 169359830269952
-    m_Localized: Three days
+    m_Localized: "Light Stubble"
     m_Metadata:
       m_Items: []
   - m_Id: 169359830269953
-    m_Localized: A week
+    m_Localized: "Stubble"
     m_Metadata:
       m_Items: []
   - m_Id: 169359830269954
-    m_Localized: Three weeks
+    m_Localized: "Heavy Stubble"
     m_Metadata:
       m_Items: []
   - m_Id: 169359830269955
-    m_Localized: Cut short
+    m_Localized: "Short Beard"
     m_Metadata:
       m_Items: []
   - m_Id: 169359830269956
-    m_Localized: Grown full
+    m_Localized: "Full Beard"
     m_Metadata:
       m_Items: []
   - m_Id: 169359830269957
@@ -1914,7 +1907,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 670192275668992
-    m_Localized: Your people
+    m_Localized: "Ancestry"
     m_Metadata:
       m_Items: []
   - m_Id: 670192317612032
@@ -1954,11 +1947,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806339
-    m_Localized: Brows
+    m_Localized: "Eyebrows"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806340
-    m_Localized: Fine
+    m_Localized: "Thin"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806341
@@ -1966,11 +1959,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806342
-    m_Localized: Full
+    m_Localized: "Thick"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806343
-    m_Localized: Sparse
+    m_Localized: "Thin"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806344
@@ -1978,19 +1971,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806345
-    m_Localized: Heavy
+    m_Localized: "Thick"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806346
-    m_Localized: Hairline receding
+    m_Localized: "Receding Hairline"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806347
-    m_Localized: Heart
+    m_Localized: "Heart-Shaped Face"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806348
-    m_Localized: Forehead slope
+    m_Localized: "Forehead Slope"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806349
@@ -1998,39 +1991,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806350
-    m_Localized: Brow ridge
+    m_Localized: "Brow Ridge"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806351
-    m_Localized: Eye opening
+    m_Localized: "Eye Openness"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806352
-    m_Localized: Eye tilt
+    m_Localized: "Eye Tilt"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806353
-    m_Localized: Lid crease
+    m_Localized: "Lid Crease"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806354
-    m_Localized: Nostril flare
+    m_Localized: "Nostril Flare"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806355
-    m_Localized: Nose projection
+    m_Localized: "Nose Projection"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806356
-    m_Localized: Bridge width
+    m_Localized: "Bridge Width"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806357
-    m_Localized: Tip lift
+    m_Localized: "Nose Tip Angle"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806358
-    m_Localized: Nose profile
+    m_Localized: "Nose Profile"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806359
@@ -2038,55 +2031,55 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806360
-    m_Localized: Cheekbone height
+    m_Localized: "Cheekbone Height"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806361
-    m_Localized: Mouth forward
+    m_Localized: "Mouth Protrusion"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806362
-    m_Localized: Lower lip height
+    m_Localized: "Lower Lip Height"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806363
-    m_Localized: Cupid's bow
+    m_Localized: "Cupid's Bow"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806364
-    m_Localized: Smile lines
+    m_Localized: "Smile Lines"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806365
-    m_Localized: Jaw forward
+    m_Localized: "Jaw Protrusion"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806366
-    m_Localized: Ears out
+    m_Localized: "Ear Protrusion"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806367
-    m_Localized: Under the chin
+    m_Localized: "Double Chin"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806368
-    m_Localized: Set high or low
+    m_Localized: "Breast Height"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806369
-    m_Localized: Set wide or close
+    m_Localized: "Breast Spacing"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806370
-    m_Localized: Rounder or more pointed
+    m_Localized: "Breast Shape"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806371
-    m_Localized: Fuller below or above
+    m_Localized: "Breast Fullness"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806372
-    m_Localized: Taper to the waist
+    m_Localized: "Torso Taper"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806373
@@ -2094,11 +2087,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806374
-    m_Localized: Shorter or longer legs
+    m_Localized: "Leg Length"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806375
-    m_Localized: Coils, cropped close
+    m_Localized: "Short Coils"
     m_Metadata:
       m_Items: []
   - m_Id: 670192321806376
@@ -2106,39 +2099,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2475108686217216
-    m_Localized: 'Aimed: head'
+    m_Localized: "Aimed Shot: Head"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108711383040
-    m_Localized: 'Aimed: legs'
+    m_Localized: "Aimed Shot: Legs"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577344
-    m_Localized: Burst
+    m_Localized: "Burst Fire"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577345
-    m_Localized: Fight!
+    m_Localized: "Combat started"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577346
-    m_Localized: Your turn. {0} AP.
+    m_Localized: "Your turn: {0} AP"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577347
-    m_Localized: '{0}''s turn.'
+    m_Localized: "{0}'s turn"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577348
-    m_Localized: 'Move: {0} AP. Tap again to go.'
+    m_Localized: "Move: {0} AP. Tap again to confirm."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577349
-    m_Localized: Too far for the AP you have.
+    m_Localized: "Not enough AP."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577350
-    m_Localized: End turn
+    m_Localized: "End Turn"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577351
@@ -2146,7 +2139,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577352
-    m_Localized: Patch up
+    m_Localized: "Heal"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577353
@@ -2158,11 +2151,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577355
-    m_Localized: '{0} hits {1} for {2}.'
+    m_Localized: "{0} hits {1} for {2} damage."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577356
-    m_Localized: '{0} hits {1} hard: {2}!'
+    m_Localized: "{0} critically hits {1} for {2} damage!"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577357
@@ -2174,39 +2167,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577359
-    m_Localized: '{0} runs.'
+    m_Localized: "{0} flees."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577360
-    m_Localized: '{0} throws down their weapon.'
+    m_Localized: "{0} surrenders."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577361
-    m_Localized: The fight is over.
+    m_Localized: "Combat ended."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577362
-    m_Localized: You go down. Everything goes dark.
+    m_Localized: "You were defeated."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577363
-    m_Localized: They back off.
+    m_Localized: "The enemy backs down."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577364
-    m_Localized: Not yet. Knock still needs you.
+    m_Localized: "You cannot travel yet. You still have business in Knock."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577365
-    m_Localized: On the road to {0}
+    m_Localized: "Travelling to {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577366
-    m_Localized: Who you are
+    m_Localized: "Character"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577367
-    m_Localized: Before
+    m_Localized: "Previous"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577368
@@ -2214,12 +2207,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577369
-    m_Localized: Your skin, hair and eyes are your own. Shape the face on the face
-      page.
+    m_Localized: "Skin, hair and eyes come with the selected character. Adjust facial features on the Face page."
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577370
-    m_Localized: Shirt and jacket
+    m_Localized: "Top"
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577371
@@ -2227,7 +2219,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 2475108715577372
-    m_Localized: The rest
+    m_Localized: "Accents"
     m_Metadata:
       m_Items: []
   - m_Id: 6581994058530816
@@ -2235,7 +2227,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6581994087890944
-    m_Localized: '{0} waits.'
+    m_Localized: "{0} is waiting."
     m_Metadata:
       m_Items: []
   - m_Id: 6581994087890945
@@ -2251,47 +2243,47 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669889
-    m_Localized: The pit is yours.
+    m_Localized: "You won the pit fight."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669890
-    m_Localized: You wake on the pit floor.
+    m_Localized: "You lost the pit fight."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669891
-    m_Localized: The bout is called off.
+    m_Localized: "The fight was stopped."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669892
-    m_Localized: Your body
+    m_Localized: "Implants"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669893
-    m_Localized: On the table
+    m_Localized: "Procedure"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669894
-    m_Localized: You have {0} Tolls
+    m_Localized: "{0} Tolls"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669895
-    m_Localized: "Medicine {0} \u00b7 your Grit {1} \u00b7 {2}"
+    m_Localized: "Surgeon's Medicine {0} \u00b7 Your Constitution {1} \u00b7 {2}"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669896
-    m_Localized: steady
+    m_Localized: "stable"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669897
-    m_Localized: cool
+    m_Localized: "mild"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669898
-    m_Localized: cold
+    m_Localized: "severe"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669899
-    m_Localized: drifting
+    m_Localized: "critical"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669900
@@ -2303,11 +2295,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669902
-    m_Localized: Left arm
+    m_Localized: "Left Arm"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669903
-    m_Localized: Right arm
+    m_Localized: "Right Arm"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669904
@@ -2327,11 +2319,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669908
-    m_Localized: old
+    m_Localized: "pre-war"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669909
-    m_Localized: dark
+    m_Localized: "black market"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710261669910
@@ -2339,7 +2331,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864192
-    m_Localized: nothing fitted
+    m_Localized: "Empty slot"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864193
@@ -2347,15 +2339,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864194
-    m_Localized: '{0} due'
+    m_Localized: "Maintenance due: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864195
-    m_Localized: '{0} in {1} d'
+    m_Localized: "Maintenance in {1} d: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864196
-    m_Localized: not working
+    m_Localized: "Offline"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864197
@@ -2363,32 +2355,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864198
-    m_Localized: "Take out \xB7 {0} T"
+    m_Localized: "Remove \u00b7 {0} T"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864199
-    m_Localized: theirs
+    m_Localized: "For sale"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864200
-    m_Localized: yours
+    m_Localized: "Owned"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864201
-    m_Localized: replaces {0}
+    m_Localized: "Replaces {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864202
-    m_Localized: needs {0} every {1} d
+    m_Localized: "Requires {0} every {1} days"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864204
-    m_Localized: "{0} h on the table \xB7 risk {1}% \xB7 fee {2} T"
+    m_Localized: "Time {0} h \u00b7 Risk {1}% \u00b7 Fee {2} T"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864205
-    m_Localized: "{0} h on the table \xB7 risk {1}% \xB7 piece {2} T \xB7 fee {3}
-      T"
+    m_Localized: "Time {0} h \u00b7 Risk {1}% \u00b7 Implant {2} T \u00b7 Fee {3} T"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864206
@@ -2396,74 +2387,71 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864207
-    m_Localized: Fit
+    m_Localized: "Install"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864208
-    m_Localized: Nothing on the table. Bring a boxed piece, or ask what they have.
+    m_Localized: "Select an implant to install."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864209
-    m_Localized: The body may refuse a piece (the fee spent, the piece kept) or take
-      it badly (it goes in at 60%). Grit helps; a better surgeon helps more.
+    m_Localized: "On failure the implant is either rejected (you lose the fee but keep the implant) or installed at 60% condition. High Constitution and a skilled surgeon reduce the risk."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864210
-    m_Localized: Done
+    m_Localized: "Close"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864211
-    m_Localized: '{0} hours under the lamp. The {1} is in and it is yours.'
+    m_Localized: "{1} installed successfully ({0} hours)."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864212
-    m_Localized: '{0} hours, and a bad half hour in the middle of them. The {1} is
-      in, but it did not go in clean: it will need seeing to.'
+    m_Localized: "{1} installed with complications ({0} hours). It needs repair."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864213
-    m_Localized: '{0} works for {1} hours and the body will not have it. The {2}
-      comes out again. The fee is spent.'
+    m_Localized: "Your body rejected the {2} after {1} hours of surgery by {0}. The fee is lost."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864214
-    m_Localized: The {0} comes out and goes in a box.
+    m_Localized: "{0} removed and added to your inventory."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864215
-    m_Localized: That is {0} Tolls, and you have {1}.
+    m_Localized: "This costs {0} Tolls. You have {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864216
-    m_Localized: '{0} Tolls for that, and you have {1}.'
+    m_Localized: "The repair costs {0} Tolls. You have {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864217
-    m_Localized: '{0} Tolls to take it out, and you have {1}.'
+    m_Localized: "The removal costs {0} Tolls. You have {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864218
-    m_Localized: '{0} seen to: {1} Tolls.'
+    m_Localized: "{0} repaired for {1} Tolls."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864219
-    m_Localized: '{0} out and boxed: {1} Tolls.'
+    m_Localized: "{0} removed for {1} Tolls."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864220
-    m_Localized: Nothing there.
+    m_Localized: "This slot is empty."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864221
-    m_Localized: '{0}: fitted.'
+    m_Localized: "{0} installed."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864222
-    m_Localized: '{0}: fitted, with a complication.'
+    m_Localized: "{0} installed with complications."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864223
-    m_Localized: '{0}: rejected.'
+    m_Localized: "{0} rejected."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864224
@@ -2471,11 +2459,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864225
-    m_Localized: "First past {0} \xB7 {1} Tolls in the pot"
+    m_Localized: "First to {0} \u00b7 Pot: {1} Tolls"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864226
-    m_Localized: "First past {0} \xB7 for {1}"
+    m_Localized: "First to {0} \u00b7 Prize: {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864227
@@ -2483,11 +2471,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864228
-    m_Localized: "Your run \xB7 {0}"
+    m_Localized: "Your turn total: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864229
-    m_Localized: "{0}'s run \xB7 {1}"
+    m_Localized: "{0}'s turn total: {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864230
@@ -2507,40 +2495,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864234
-    m_Localized: Leave the table
+    m_Localized: "Leave Table"
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864235
-    m_Localized: 'Throw as often as you dare: a 1 loses the run and the turn. Bank
-      to keep it. First past {0} at the end of a round takes the pot.'
+    m_Localized: "Roll as often as you like, but a 1 ends your turn and loses its points. Bank to keep them. The first to reach {0} by the end of a round wins."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864236
-    m_Localized: '{0} puts {1} Tolls in the dust. So do you.'
+    m_Localized: "{0} bets {1} Tolls. You match the bet."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864237
-    m_Localized: '{0} names the stakes: {1}.'
+    m_Localized: "{0} puts up a prize: {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864238
-    m_Localized: '{0} throws a 1: dusted, {1} lost.'
+    m_Localized: "{0} rolls a 1 and loses {1} points."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864239
-    m_Localized: '{0} banks {1} ({2}).'
+    m_Localized: "{0} banks {1} (total {2})."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864240
-    m_Localized: Level at {0}. Another round.
+    m_Localized: "Tied at {0}. Another round."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864241
-    m_Localized: '{0} takes the pot: {1} Tolls.'
+    m_Localized: "{0} wins the pot: {1} Tolls."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864242
-    m_Localized: '{0} takes it: {1}.'
+    m_Localized: "{0} wins the prize: {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864243
@@ -2548,23 +2535,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864244
-    m_Localized: '{0} takes the pot.'
+    m_Localized: "{0} wins the pot."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864245
-    m_Localized: 'You win: {0}.'
+    m_Localized: "You win {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864246
-    m_Localized: '{0} wins: {1}.'
+    m_Localized: "{0} wins {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864247
-    m_Localized: You need {0} Tolls to sit down.
+    m_Localized: "You need {0} Tolls to play."
     m_Metadata:
       m_Items: []
   - m_Id: 6732710265864248
-    m_Localized: '{0} can''t cover the stake.'
+    m_Localized: "{0} cannot cover the bet."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751270998016
@@ -2572,11 +2559,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358144
-    m_Localized: Perks and gear
+    m_Localized: "Perks & Gear"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358145
-    m_Localized: Crippled arm
+    m_Localized: "Crippled Arm"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358146
@@ -2584,15 +2571,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358147
-    m_Localized: Point blank
+    m_Localized: "Point Blank"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358148
-    m_Localized: High ground
+    m_Localized: "High Ground"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358149
-    m_Localized: No low cover from above
+    m_Localized: "High Ground: Half Cover Ignored"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358150
@@ -2604,11 +2591,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358152
-    m_Localized: Target's stance
+    m_Localized: "Target Stance"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358153
-    m_Localized: Your stance
+    m_Localized: "Your Stance"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358154
@@ -2616,27 +2603,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358155
-    m_Localized: Someone in the way
+    m_Localized: "Obstructed"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358156
-    m_Localized: Their reflexes
+    m_Localized: "Target Dexterity"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358157
-    m_Localized: They are wary
+    m_Localized: "Evasion"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358158
-    m_Localized: Too heavy
+    m_Localized: "Low Strength"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358159
-    m_Localized: Aimed shot
+    m_Localized: "Aimed Shot"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358160
-    m_Localized: Burst
+    m_Localized: "Burst Fire"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358161
@@ -2648,15 +2635,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358163
-    m_Localized: Crippled eyes
+    m_Localized: "Crippled Eyes"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358164
-    m_Localized: Your condition
+    m_Localized: "Status Effects"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358165
-    m_Localized: Snap reaction
+    m_Localized: "Reaction Shot"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358166
@@ -2680,7 +2667,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358171
-    m_Localized: Pinned down
+    m_Localized: "Suppressed"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358172
@@ -2704,31 +2691,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358177
-    m_Localized: Crouched
+    m_Localized: "Crouching"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358178
-    m_Localized: Crippled arm
+    m_Localized: "Crippled Arm"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358179
-    m_Localized: Crippled leg
+    m_Localized: "Crippled Leg"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358180
-    m_Localized: Half blind
+    m_Localized: "Crippled Eyes"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358181
-    m_Localized: In the open
+    m_Localized: "No Cover"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358182
-    m_Localized: Low cover
+    m_Localized: "Half Cover"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358183
-    m_Localized: Full cover
+    m_Localized: "Full Cover"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358184
@@ -2736,11 +2723,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358185
-    m_Localized: Means to go for {0}
+    m_Localized: "Targeting {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358186
-    m_Localized: '{0} is watching this ground'
+    m_Localized: "In {0}'s overwatch area"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358187
@@ -2748,11 +2735,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358188
-    m_Localized: Cover fire
+    m_Localized: "Covering Fire"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358189
-    m_Localized: Suppress
+    m_Localized: "Suppressive Fire"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358190
@@ -2764,23 +2751,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358192
-    m_Localized: Drop flat
+    m_Localized: "Go Prone"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358193
-    m_Localized: Stand up
+    m_Localized: "Stand Up"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358194
-    m_Localized: Take prisoner
+    m_Localized: "Take Prisoner"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358195
-    m_Localized: Shoot it
+    m_Localized: "Shoot Object"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358196
-    m_Localized: Switch weapon
+    m_Localized: "Switch Weapon"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358197
@@ -2792,7 +2779,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358199
-    m_Localized: body
+    m_Localized: "torso"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358200
@@ -2844,7 +2831,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358212
-    m_Localized: Kills {0}%
+    m_Localized: "Kill chance {0}%"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358213
@@ -2852,11 +2839,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358214
-    m_Localized: The odds never go past 95%
+    m_Localized: "Hit chance is capped at 95%"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358215
-    m_Localized: The odds never fall under 5%
+    m_Localized: "Hit chance is never below 5%"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358216
@@ -2864,15 +2851,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358217
-    m_Localized: '{0} will fire first (cover fire)'
+    m_Localized: "{0} will react first (Covering Fire)"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358218
-    m_Localized: Not now
+    m_Localized: "Not available"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358219
-    m_Localized: Needs {0} AP
+    m_Localized: "Requires {0} AP"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358220
@@ -2884,23 +2871,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358222
-    m_Localized: Out of the fight
+    m_Localized: "Out of combat"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358223
-    m_Localized: No burst on this weapon
+    m_Localized: "This weapon has no burst fire"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358224
-    m_Localized: Not in the pit
+    m_Localized: "Not allowed in the pit"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358225
-    m_Localized: The weapon is broken
+    m_Localized: "Weapon broken"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358226
-    m_Localized: Too heavy to use
+    m_Localized: "Not enough Strength"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358227
@@ -2908,11 +2895,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358228
-    m_Localized: Needs a gun
+    m_Localized: "Requires a gun"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358229
-    m_Localized: Not enough rounds loaded
+    m_Localized: "Not enough ammo loaded"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358230
@@ -2924,39 +2911,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358232
-    m_Localized: No clear throw
+    m_Localized: "No clear throwing arc"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358233
-    m_Localized: Nothing to throw
+    m_Localized: "No throwables"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358234
-    m_Localized: No way there
+    m_Localized: "No path"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358235
-    m_Localized: Nothing to patch with
+    m_Localized: "No healing items"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358236
-    m_Localized: Walk closer first
+    m_Localized: "Move closer first"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358237
-    m_Localized: "Move {0} AP \xB7 then act"
+    m_Localized: "Move: {0} AP, can still act"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358238
-    m_Localized: "Dash {0} AP \xB7 no attack after"
+    m_Localized: "Dash: {0} AP, no attack after"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358239
-    m_Localized: Out of their sight
+    m_Localized: "Out of enemy sight"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358240
-    m_Localized: In the open to {0}
+    m_Localized: "Exposed to {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358241
@@ -2964,23 +2951,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358242
-    m_Localized: '{0} fires on the way ({1}%)'
+    m_Localized: "Triggers {0}'s overwatch ({1}%)"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358243
-    m_Localized: Through {0}
+    m_Localized: "Passes through {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358244
-    m_Localized: Near something that will blow
+    m_Localized: "Near an explosive"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358245
-    m_Localized: Tap again to go
+    m_Localized: "Tap again to confirm"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358246
-    m_Localized: Walk cancelled.
+    m_Localized: "Move cancelled."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358247
@@ -2988,11 +2975,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358248
-    m_Localized: a chem cloud
+    m_Localized: "toxic gas"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358249
-    m_Localized: live current
+    m_Localized: "electrified ground"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358250
@@ -3012,15 +2999,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358254
-    m_Localized: Catches {0} of them
+    m_Localized: "Hits {0} enemies"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358255
-    m_Localized: 'Catches {0} of yours: {1}'
+    m_Localized: "Friendly fire: hits {0} ({1})"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358256
-    m_Localized: May land {0} m off
+    m_Localized: "May scatter up to {0} m"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358257
@@ -3028,7 +3015,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358258
-    m_Localized: Throw put away.
+    m_Localized: "Throw cancelled."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358259
@@ -3056,51 +3043,51 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358265
-    m_Localized: Yields
+    m_Localized: "Surrenders"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358266
-    m_Localized: Breaks and runs
+    m_Localized: "Flees"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358267
-    m_Localized: Taken
+    m_Localized: "Captured"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358268
-    m_Localized: Caught off guard
+    m_Localized: "Surprised"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358269
-    m_Localized: 'Not seen: can be undone'
+    m_Localized: "Move can be undone"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358270
-    m_Localized: 'Seen: no undo'
+    m_Localized: "Cannot undo: you were spotted"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358271
-    m_Localized: 'Shot at: no undo'
+    m_Localized: "Cannot undo: you were attacked"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358272
-    m_Localized: 'The ground did something: no undo'
+    m_Localized: "Cannot undo: a hazard was triggered"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358273
-    m_Localized: No undo
+    m_Localized: "Cannot undo"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358274
-    m_Localized: No undo
+    m_Localized: "Cannot undo"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358275
-    m_Localized: Walk taken back.
+    m_Localized: "Move undone."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358276
-    m_Localized: Ends the turn
+    m_Localized: "Ends turn"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358277
@@ -3108,7 +3095,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358278
-    m_Localized: '{0} AP left. Press End turn again to end it.'
+    m_Localized: "{0} AP left. Tap End Turn again to confirm."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358279
@@ -3116,11 +3103,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358280
-    m_Localized: They ran
+    m_Localized: "Enemies Fled"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358281
-    m_Localized: A truce
+    m_Localized: "Truce"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358282
@@ -3128,27 +3115,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358283
-    m_Localized: Beaten
+    m_Localized: "Defeat"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358284
-    m_Localized: '{0} down'
+    m_Localized: "Enemies defeated: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358285
-    m_Localized: '{0} taken prisoner'
+    m_Localized: "Prisoners taken: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358286
-    m_Localized: '{0} got away'
+    m_Localized: "Enemies fled: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358287
-    m_Localized: '{0} slipped away after yielding'
+    m_Localized: "Prisoners escaped: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358288
-    m_Localized: '{0} of yours went down'
+    m_Localized: "Allies downed: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358289
@@ -3156,15 +3143,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358290
-    m_Localized: You catch them unawares.
+    m_Localized: "Surprise attack!"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358291
-    m_Localized: Means to throw
+    m_Localized: "Preparing to throw"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358292
-    m_Localized: Holding a shot
+    m_Localized: "On Overwatch"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358293
@@ -3176,7 +3163,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358295
-    m_Localized: Switch
+    m_Localized: "Swap"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358296
@@ -3184,7 +3171,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358297
-    m_Localized: Hold
+    m_Localized: "Overwatch"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358298
@@ -3192,11 +3179,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358299
-    m_Localized: Demand they yield
+    m_Localized: "Demand Surrender"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358300
-    m_Localized: Patch up
+    m_Localized: "Heal Ally"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358301
@@ -3208,39 +3195,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358303
-    m_Localized: Their turns
+    m_Localized: "Enemy Turns"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358304
-    m_Localized: Skip the show
+    m_Localized: "Skip"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358305
-    m_Localized: Show everything
+    m_Localized: "Show"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358306
-    m_Localized: "Colours in a fight"
+    m_Localized: "Colourblind Mode"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358307
-    m_Localized: "Standard"
+    m_Localized: "Off"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358308
-    m_Localized: "Clearer"
+    m_Localized: "On"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358309
-    m_Localized: "Clearer colours never ask you to tell red from green, or blue from yellow."
+    m_Localized: "Combat markers no longer rely on telling red from green or blue from yellow."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358310
-    m_Localized: "Sound"
+    m_Localized: "Audio"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358311
-    m_Localized: "Everything"
+    m_Localized: "Master Volume"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358312
@@ -3248,11 +3235,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358313
-    m_Localized: "The world around you"
+    m_Localized: "Ambience"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358314
-    m_Localized: "Steps, blows and shots"
+    m_Localized: "Sound Effects"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358315
@@ -3260,15 +3247,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358316
-    m_Localized: "Kept by the story"
+    m_Localized: "Checkpoint"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358317
-    m_Localized: "The end"
+    m_Localized: "Completed"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358318
-    m_Localized: "Go through"
+    m_Localized: "Enter"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358320
@@ -3276,39 +3263,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358321
-    m_Localized: "Not now: there is a fight on."
+    m_Localized: "You cannot read during combat."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358322
-    m_Localized: "Off the road you make out {0}, about {1} km away. You mark it on your map."
+    m_Localized: "You spot {0} about {1} km off the road. Added to your map."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358323
-    m_Localized: "Keep walking"
+    m_Localized: "Continue"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358324
-    m_Localized: "Carry on"
+    m_Localized: "Continue"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358325
-    m_Localized: "{1} of road left to {0}. Go on now?"
+    m_Localized: "Continue to {0}? {1} remaining."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358326
-    m_Localized: "Go on"
+    m_Localized: "Continue"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358327
-    m_Localized: "Not yet"
+    m_Localized: "Cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358328
-    m_Localized: "{0}: it has gone too long without upkeep."
+    m_Localized: "{0} needs maintenance."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358329
-    m_Localized: "Condition"
+    m_Localized: "Status"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358330
@@ -3328,47 +3315,47 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358334
-    m_Localized: "{0} of {1} XP to the next level"
+    m_Localized: "{0}/{1} XP to next level"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358335
-    m_Localized: "The highest level there is"
+    m_Localized: "Maximum level"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358336
-    m_Localized: "1 point to put in"
+    m_Localized: "1 skill point available"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358337
-    m_Localized: "{0} points to put in"
+    m_Localized: "{0} skill points available"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358338
-    m_Localized: "1 perk to choose"
+    m_Localized: "1 perk point available"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358339
-    m_Localized: "{0} perks to choose"
+    m_Localized: "{0} perk points available"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358340
-    m_Localized: "A perk comes with every {0} levels."
+    m_Localized: "You gain a perk every {0} levels."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358341
-    m_Localized: "You can take these back until you close the page."
+    m_Localized: "You can undo these choices until you close this page."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358342
-    m_Localized: "{0} levels up with you and chooses for themselves."
+    m_Localized: "{0} levels up automatically."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358343
-    m_Localized: "Condition"
+    m_Localized: "Status"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358344
-    m_Localized: "{0} of {1} health"
+    m_Localized: "HP {0}/{1}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358345
@@ -3380,47 +3367,47 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358347
-    m_Localized: "Chrome"
+    m_Localized: "Implants"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358348
-    m_Localized: "{0} without gear, chrome and injuries"
+    m_Localized: "Base {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358349
-    m_Localized: "Fighting"
+    m_Localized: "Combat"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358350
-    m_Localized: "Working"
+    m_Localized: "Technical"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358351
-    m_Localized: "People and the road"
+    m_Localized: "Social & Survival"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358352
-    m_Localized: "Tagged"
+    m_Localized: "Proficient"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358353
-    m_Localized: "Tagged: each point put in counts twice"
+    m_Localized: "Proficient: each point counts twice"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358354
-    m_Localized: "At {0}%: {1}. {2}"
+    m_Localized: "Mastery at {0}%: {1}. {2}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358355
-    m_Localized: "You can take"
+    m_Localized: "Available"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358356
-    m_Localized: "Taken"
+    m_Localized: "Acquired"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358357
-    m_Localized: "Not yet"
+    m_Localized: "Locked"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358358
@@ -3432,19 +3419,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358360
-    m_Localized: "Taken"
+    m_Localized: "Acquired"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358361
-    m_Localized: "Take this perk"
+    m_Localized: "Choose Perk"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358362
-    m_Localized: "Take the next rank"
+    m_Localized: "Upgrade Perk"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358363
-    m_Localized: "Put it back"
+    m_Localized: "Undo"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358364
@@ -3452,7 +3439,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358365
-    m_Localized: "Without {0}"
+    m_Localized: "Incompatible with {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358366
@@ -3460,7 +3447,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358368
-    m_Localized: "{0} off each hit, then {1}%"
+    m_Localized: "Armour {0} \u00b7 Damage Resistance {1}%"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358369
@@ -3468,39 +3455,39 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358370
-    m_Localized: "Head injury"
+    m_Localized: "Crippled head"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358371
-    m_Localized: "Eyes hurt: Senses \u22123"
+    m_Localized: "Crippled eyes: \u22123 Perception"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358372
-    m_Localized: "Body injury"
+    m_Localized: "Crippled torso"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358373
-    m_Localized: "Left arm crippled: worse aim"
+    m_Localized: "Crippled left arm: reduced accuracy"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358374
-    m_Localized: "Right arm crippled: worse aim"
+    m_Localized: "Crippled right arm: reduced accuracy"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358375
-    m_Localized: "Left leg crippled: 1 AP less"
+    m_Localized: "Crippled left leg: \u22121 AP"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358376
-    m_Localized: "Right leg crippled: 1 AP less"
+    m_Localized: "Crippled right leg: \u22121 AP"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358377
-    m_Localized: "Groin injury"
+    m_Localized: "Crippled groin"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358378
-    m_Localized: "Action points"
+    m_Localized: "Action Points"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358379
@@ -3508,15 +3495,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358380
-    m_Localized: "Critical chance"
+    m_Localized: "Critical Chance"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358381
-    m_Localized: "Damage stopped, without armour"
+    m_Localized: "Natural Defence"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358382
-    m_Localized: "Clear sight"
+    m_Localized: "Sight Range"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358383
@@ -3524,19 +3511,19 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358384
-    m_Localized: "Can carry"
+    m_Localized: "Carry Weight"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358385
-    m_Localized: "Radiation resisted"
+    m_Localized: "Radiation Resistance"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358386
-    m_Localized: "Poison resisted"
+    m_Localized: "Poison Resistance"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358387
-    m_Localized: "Companions at once"
+    m_Localized: "Party Size"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358388
@@ -3544,83 +3531,83 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358389
-    m_Localized: "+{0} XP. Level {1}: tap your portrait to choose what it gives you."
+    m_Localized: "+{0} XP. Level {1} reached! Tap your portrait to level up."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358390
-    m_Localized: "Tap the ground to walk there. Tap far off to jog."
+    m_Localized: "Tap the ground to move. Tap a distant point to run."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358391
-    m_Localized: "Drag with one finger to turn the view. Pinch with two to come closer."
+    m_Localized: "Drag with one finger to rotate the camera. Pinch to zoom."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358392
-    m_Localized: "Tap a person or a thing to see what you can do."
+    m_Localized: "Tap a person or object to see available actions."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358393
-    m_Localized: "Some answers need a skill. The number is what they need, and there are no dice: have it, and it works."
+    m_Localized: "Some dialogue options require a skill. If your skill meets the number shown, the check always succeeds."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358394
-    m_Localized: "The line at the top is what you are doing. Tap it to open your notebook."
+    m_Localized: "Your tracked quest is shown at the top of the screen. Tap it to open the Journal."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358395
-    m_Localized: "You have a weapon but nothing in hand. Open your pack to hold it."
+    m_Localized: "You have an unequipped weapon. Open the Inventory to equip it."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358396
-    m_Localized: "The map shows every place you have heard of. Tap one to see the way there and how long it takes."
+    m_Localized: "The Map shows every location you have discovered. Tap one to see the route and travel time."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358397
-    m_Localized: "You are carrying too much: you cannot jog or set out on a journey. Drop something from your pack, or sell it."
+    m_Localized: "You are over-encumbered: you cannot run or travel. Drop or sell something."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358398
-    m_Localized: "You are hurt. Use something from your pack, or make camp and rest. Sleep heals more with food and water."
+    m_Localized: "You are injured. Use a healing item, or make camp and rest. Resting with food and water restores more HP."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358399
-    m_Localized: "Radiation builds up until you treat it. From 200 rads it starts to weaken you."
+    m_Localized: "Radiation accumulates until treated. Above 200 rads it reduces your attributes."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358400
-    m_Localized: "The mark on your portrait means there is something to choose. Tap it."
+    m_Localized: "You have unspent points. Tap your portrait to spend them."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358401
-    m_Localized: "Sneaking is slow and quiet. The eye fills as someone notices you."
+    m_Localized: "Sneaking is slow and quiet. The eye icon fills as enemies detect you."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358402
-    m_Localized: "Tap a portrait to see how someone is and what they can do."
+    m_Localized: "Tap a companion's portrait to see their status and abilities."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358403
-    m_Localized: "Chrome needs looking after. Carry the supplies it uses, or it wears out and stops working."
+    m_Localized: "Implants need regular maintenance. Carry the required supplies or they will stop working."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358404
-    m_Localized: "Everything costs action points. Tap the ground to see a walk and its cost, then tap where it ends to go."
+    m_Localized: "Actions cost Action Points (AP). Tap the ground to preview a move and its cost, then tap again to confirm."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358405
-    m_Localized: "Tap someone to see what you can do to them, and your chances."
+    m_Localized: "Tap an enemy to see your attacks and hit chances."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358406
-    m_Localized: "Standing behind something makes you harder to hit. It protects you only from that side."
+    m_Localized: "Cover makes you harder to hit, but only from the side it protects."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358407
-    m_Localized: "Tips"
+    m_Localized: "Tutorial Tips"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358408
-    m_Localized: "A line the first time something new comes up. Turning them on again starts them over."
+    m_Localized: "Shows a tip the first time something new comes up. Turning tips back on resets them."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358409
@@ -3632,43 +3619,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358411
-    m_Localized: "How people move"
+    m_Localized: "Motion Capture"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358412
-    m_Localized: "How people look"
+    m_Localized: "Character Art"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358413
-    m_Localized: "The land and what is in it"
+    m_Localized: "Environment Art"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358414
-    m_Localized: "What is heard"
+    m_Localized: "Audio"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358415
-    m_Localized: "The letters"
+    m_Localized: "Fonts"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358416
-    m_Localized: "Made with"
+    m_Localized: "Built With"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358417
-    m_Localized: "Thank you to everyone who gives their work away for others to build on."
+    m_Localized: "Special thanks to everyone who shares their work for others to build on."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358418
-    m_Localized: "You are carrying too much to set out. Drop something, or sell it."
+    m_Localized: "You are over-encumbered and cannot travel. Drop or sell something."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358419
-    m_Localized: "Aim at the weapon"
+    m_Localized: "Aimed Shot: Weapon"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358420
-    m_Localized: "Fan the hammer"
+    m_Localized: "Fan the Hammer"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358421
@@ -3676,15 +3663,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358422
-    m_Localized: "Shove down"
+    m_Localized: "Knock Down"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358423
-    m_Localized: "Grab"
+    m_Localized: "Grapple"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358424
-    m_Localized: "Call a parley"
+    m_Localized: "Negotiate"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358425
@@ -3692,11 +3679,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358426
-    m_Localized: "Fanning"
+    m_Localized: "Fan the Hammer"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358427
-    m_Localized: "Behind someone held"
+    m_Localized: "Human Shield"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358428
@@ -3704,7 +3691,7 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358429
-    m_Localized: "{0}% condition, will jam"
+    m_Localized: "{0}% condition: may jam"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358430
@@ -3712,15 +3699,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358431
-    m_Localized: "Twists free"
+    m_Localized: "Breaks free"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358432
-    m_Localized: "Held"
+    m_Localized: "Grappled"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358433
-    m_Localized: "Placed"
+    m_Localized: "Planting"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358434
@@ -3728,23 +3715,23 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358435
-    m_Localized: "Needs Speech {0}"
+    m_Localized: "Requires Speech {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358436
-    m_Localized: "Needs a revolver"
+    m_Localized: "Requires a revolver"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358437
-    m_Localized: "Needs a melee weapon in hand"
+    m_Localized: "Requires a melee weapon"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358438
-    m_Localized: "Already down"
+    m_Localized: "Target is already down"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358439
-    m_Localized: "Already held"
+    m_Localized: "Target is already grappled"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358440
@@ -3760,115 +3747,115 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358443
-    m_Localized: "No clear run"
+    m_Localized: "No clear path"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358444
-    m_Localized: "One lies here already"
+    m_Localized: "A mine is already placed here"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358445
-    m_Localized: "They can see you"
+    m_Localized: "You are in an enemy's line of sight"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358446
-    m_Localized: "They do not listen"
+    m_Localized: "This enemy will not negotiate"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358447
-    m_Localized: "Lay {0}"
+    m_Localized: "Place {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358448
-    m_Localized: "They lower their guns. It is over."
+    m_Localized: "The enemy agrees to stand down."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358449
-    m_Localized: "You live off the land: a rest uses no water and no food."
+    m_Localized: "Forager: resting uses no food or water."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358450
-    m_Localized: "Set crippled limbs: {0}"
+    m_Localized: "Treat Crippled Limbs: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358451
-    m_Localized: "An hour with splints and cloth. Everyone can use what they have."
+    m_Localized: "Crippled limbs healed."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358452
-    m_Localized: "Load ammunition"
+    m_Localized: "Craft Ammunition"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358453
-    m_Localized: "Brew"
+    m_Localized: "Craft Chems"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358454
-    m_Localized: "{0} (takes {1})"
+    m_Localized: "{0} (requires {1})"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358455
-    m_Localized: "You make {0}."
+    m_Localized: "Crafted {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358456
-    m_Localized: "Strip for parts"
+    m_Localized: "Dismantle"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358457
-    m_Localized: "{0} (gives {1})"
+    m_Localized: "{0} (yields {1})"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358458
-    m_Localized: "No spare weapon or armour to strip."
+    m_Localized: "Nothing to dismantle."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358459
-    m_Localized: "{0} comes apart: {1}."
+    m_Localized: "{0} dismantled: {1}."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358460
-    m_Localized: "There are people on the road ahead. They have not seen you."
+    m_Localized: "You spot people on the road ahead. They have not noticed you."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358461
-    m_Localized: "Go round them"
+    m_Localized: "Avoid them"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358462
-    m_Localized: "Walk on up to them"
+    m_Localized: "Approach"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358463
-    m_Localized: "You gather what the way offers: {0}."
+    m_Localized: "Foraged along the way: {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358464
-    m_Localized: "You cannot keep more than one companion beside you. Who waits here?"
+    m_Localized: "Your party is full. Choose who stays behind."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358465
-    m_Localized: "You cannot keep more than {0} companions beside you. Who waits here?"
+    m_Localized: "Your party is full (maximum {0} companions). Choose who stays behind."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358466
-    m_Localized: "{0} waits here"
+    m_Localized: "Leave {0} here"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358467
-    m_Localized: "How they stand"
+    m_Localized: "Attitude"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358468
-    m_Localized: "Trust {0}, affection {1}."
+    m_Localized: "Trust {0} \u00b7 Affection {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358469
-    m_Localized: "They hold something against you."
+    m_Localized: "Holds a grudge against you."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358470
-    m_Localized: "They remember something you did for them."
+    m_Localized: "Remembers your help."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358471
@@ -3876,27 +3863,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358472
-    m_Localized: "failing costs you"
+    m_Localized: "failure has a cost"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358473
-    m_Localized: "You may try that once more, and it is {0} easier."
+    m_Localized: "You can retry this check. It is now {0} easier."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358474
-    m_Localized: "You hold out for more and get it: {0} Tolls on top."
+    m_Localized: "You negotiate a better deal: +{0} Tolls."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358475
-    m_Localized: "They tell you of a place on no map: {0}. You mark it on yours."
+    m_Localized: "New location discovered: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358476
-    m_Localized: "They tell you something worth knowing. {0} XP."
+    m_Localized: "Useful information: +{0} XP"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358477
-    m_Localized: "Dead eye"
+    m_Localized: "Deadeye"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358478
@@ -3904,27 +3891,27 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358479
-    m_Localized: "Strike the weapon away"
+    m_Localized: "Disarm"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358480
-    m_Localized: "Slip a charge on them"
+    m_Localized: "Plant Charge"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358481
-    m_Localized: "It cannot miss"
+    m_Localized: "Deadeye: Cannot Miss"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358482
-    m_Localized: "Carrying a charge"
+    m_Localized: "Charge Planted"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358483
-    m_Localized: "Nothing in their hands"
+    m_Localized: "Target is unarmed"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358484
-    m_Localized: "They carry one already"
+    m_Localized: "Target already has a charge"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358485
@@ -3932,83 +3919,83 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358486
-    m_Localized: "Keeps hold"
+    m_Localized: "Resisted"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358487
-    m_Localized: "Burnt out"
+    m_Localized: "Burned out"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358488
-    m_Localized: "The night does for broken limbs too: splinted, and set."
+    m_Localized: "Resting overnight also heals crippled limbs."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358489
-    m_Localized: "Water each time. Food from three hours on, and twice the usual for a night."
+    m_Localized: "Every rest uses water. Rests of 3 hours or more use food, and a full night uses double."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358490
-    m_Localized: "Operate on yourself"
+    m_Localized: "Self-Surgery"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358491
-    m_Localized: "Make charges"
+    m_Localized: "Craft Charges"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358492
-    m_Localized: "With no kit, {0} scrap mend a thing a little, up to {1}% of its condition."
+    m_Localized: "Without a repair kit, {0} scrap makes a partial repair, up to {1}% condition."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358493
-    m_Localized: "Rework {0} (takes {1})"
+    m_Localized: "Modify {0} (requires {1})"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358494
-    m_Localized: "Two hours with a file. {0} hits harder than it was made to."
+    m_Localized: "{0} modified: damage increased."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358495
-    m_Localized: "Worth {0} Tolls"
+    m_Localized: "Value: {0} Tolls"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358496
-    m_Localized: "Locked. Your Science, {0}%, is not enough: it needs {1}."
+    m_Localized: "Locked. Requires Science {1}% (you have {0}%)."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358497
-    m_Localized: "You take the lock apart: {0}."
+    m_Localized: "Lock dismantled: {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358498
-    m_Localized: "The lock holds. You carry something it would not hold against: {0}."
+    m_Localized: "The lock is too strong to pick. Use {0} to blow it open?"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358499
-    m_Localized: "Blow it open"
+    m_Localized: "Blow It Open"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358500
-    m_Localized: "Leave it"
+    m_Localized: "Cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358501
-    m_Localized: "The lock is gone. +{0} XP"
+    m_Localized: "Lock destroyed. +{0} XP"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358502
-    m_Localized: "{1} hours by your own hand, and the body will not have it. The {2} comes out again."
+    m_Localized: "Your body rejected the {2} after {1} hours of self-surgery."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358503
-    m_Localized: "{0} would like it"
+    m_Localized: "{0} approves"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358504
-    m_Localized: "{0} would not"
+    m_Localized: "{0} disapproves"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358505
-    m_Localized: "Two people come off the verge and stand in the road. The nearer one gives a name, {0}, as if you should know it. \"You set out in life with things that were not paid for. It has been written down. {1} Tolls, and we have never met.\""
+    m_Localized: "Two people step into the road ahead of you. \"You owe {1} Tolls,\" {0} says. \"We're here to collect.\""
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358506
@@ -4016,71 +4003,71 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358507
-    m_Localized: "(Pay the {0} Tolls.)"
+    m_Localized: "(Pay {0} Tolls.)"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358508
-    m_Localized: "\"Half, now, and you never have to find me again.\""
+    m_Localized: "\"Half now, and we're even.\""
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358509
-    m_Localized: "\"Then you will have to take it.\""
+    m_Localized: "\"You're not getting anything.\""
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358510
-    m_Localized: "{0} counts it twice, crosses something out, and stands aside."
+    m_Localized: "{0} counts the money and steps aside."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358511
-    m_Localized: "{0} looks at the other one, who shrugs. \"Half is more than most people have on them.\" The hand comes out."
+    m_Localized: "{0} checks with the other one, who shrugs. \"Fine. Half.\" {0} takes the money."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358512
-    m_Localized: "\"We are done,\" {0} says."
+    m_Localized: "\"We're done here,\" {0} says."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358513
-    m_Localized: "(Go on.)"
+    m_Localized: "(Leave.)"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358514
-    m_Localized: "The game stopped by itself last time."
+    m_Localized: "The game closed unexpectedly last time."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358515
-    m_Localized: "Share a report"
+    m_Localized: "Share Report"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358516
-    m_Localized: "Share a report of problems"
+    m_Localized: "Share Problem Report"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358517
-    m_Localized: "What went wrong while the game ran, for you to send to whoever asks for it. Nothing is sent by itself."
+    m_Localized: "A log of errors you can send to the developer. Nothing is sent automatically."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358518
-    m_Localized: "Shale pays the bounty: {0} Tolls."
+    m_Localized: "Bounty collected: {0} Tolls."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358519
-    m_Localized: "{0}: you are taken in as {1}."
+    m_Localized: "Joined {0}. Rank: {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358520
-    m_Localized: "{0}: you are made {1}."
+    m_Localized: "{0}: promoted to {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358521
-    m_Localized: "{0}: you are set back to {1}."
+    m_Localized: "{0}: demoted to {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358522
-    m_Localized: "{0}: you are thrown out. What the rank gave is gone."
+    m_Localized: "Expelled from {0}. Rank benefits lost."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358523
-    m_Localized: "{0}: you have left. What the rank gave is gone."
+    m_Localized: "You left {0}. Rank benefits lost."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358524
@@ -4088,15 +4075,15 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358525
-    m_Localized: "Next, {0}: {1}"
+    m_Localized: "Next rank: {0}. {1}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358526
-    m_Localized: "thrown out"
+    m_Localized: "Expelled"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358527
-    m_Localized: "left"
+    m_Localized: "Left"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358528
@@ -4104,99 +4091,99 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358529
-    m_Localized: "Tap for more"
+    m_Localized: "Tap for details"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358530
-    m_Localized: "{0} has nothing to say to you."
+    m_Localized: "{0} has nothing to say."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358531
-    m_Localized: "Some doors are easier after dark. Camp, or a bed, passes the hours."
+    m_Localized: "Some places are easier to enter at night. Rest at a camp or bed to pass the time."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358532
-    m_Localized: "The look and the battery"
+    m_Localized: "Graphics"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358533
-    m_Localized: "How much of it"
+    m_Localized: "Graphics Quality"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358534
-    m_Localized: "As the phone carries"
+    m_Localized: "Auto"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358535
-    m_Localized: "Less"
+    m_Localized: "Low"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358536
-    m_Localized: "Middling"
+    m_Localized: "Medium"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358537
-    m_Localized: "All of it"
+    m_Localized: "High"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358538
-    m_Localized: "Pictures a second"
+    m_Localized: "Frame Rate"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358539
-    m_Localized: "Less of the look and thirty pictures a second keep the phone cool and the battery longer. When it grows hot the game asks less of it by itself."
+    m_Localized: "Lower quality and 30 FPS reduce heat and battery use. If the device overheats, quality is lowered automatically."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358540
-    m_Localized: "Saved: {0}"
+    m_Localized: "Game saved: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358541
-    m_Localized: "Before the fight"
+    m_Localized: "Before Combat"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358542
-    m_Localized: "You went down"
+    m_Localized: "You Died"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358543
-    m_Localized: "Before the fight"
+    m_Localized: "Retry Combat"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358544
-    m_Localized: "How hard a fight is"
+    m_Localized: "Difficulty"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358545
-    m_Localized: "The door is shut fast, and nothing on this side will move it."
+    m_Localized: "This door is sealed. It cannot be opened from this side."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358546
-    m_Localized: "The hatch is dogged shut. It will not lift."
+    m_Localized: "The hatch is sealed."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358547
-    m_Localized: "The gate is barred. It opens for people it has been told about."
+    m_Localized: "The gate is barred. You do not have permission to enter."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358548
-    m_Localized: "The way down is blocked. Nobody goes through it as it stands."
+    m_Localized: "The way down is blocked."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358549
-    m_Localized: "The stair is closed off at its foot."
+    m_Localized: "The stairs are blocked."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358550
-    m_Localized: "The road is closed to you for now."
+    m_Localized: "This road is closed for now."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358551
-    m_Localized: "Hold to leave a mark; tap it to take it up."
+    m_Localized: "Hold to place a marker. Tap a marker to remove it."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358552
-    m_Localized: "Marked. It is on the compass and the map."
+    m_Localized: "Marker placed."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358553
@@ -4208,11 +4195,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358555
-    m_Localized: "Read"
+    m_Localized: "Analysed"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358556
-    m_Localized: "Jammed"
+    m_Localized: "Hacked"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358557
@@ -4220,79 +4207,79 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358558
-    m_Localized: "The shakes"
+    m_Localized: "Tremors"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358559
-    m_Localized: "Locked up"
+    m_Localized: "Locked Up"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358560
-    m_Localized: "Implants out"
+    m_Localized: "Implants Offline"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358561
-    m_Localized: "Read: half their armour"
+    m_Localized: "Analysed: Half Armour"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358562
-    m_Localized: "Your implants are out"
+    m_Localized: "Your implants are offline"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358563
-    m_Localized: "Somebody is in your implants"
+    m_Localized: "Your implants are hacked"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358564
-    m_Localized: "Used this turn"
+    m_Localized: "Already used this turn"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358565
-    m_Localized: "Scanning already"
+    m_Localized: "Already active"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358566
-    m_Localized: "Nothing here answers a link"
+    m_Localized: "No target can be hacked"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358567
-    m_Localized: "Nobody in reach"
+    m_Localized: "No target in range"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358568
-    m_Localized: "Read already"
+    m_Localized: "Already analysed"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358569
-    m_Localized: "Down already"
+    m_Localized: "Already disabled"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358570
-    m_Localized: "Too far to link"
+    m_Localized: "Out of hacking range"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358571
-    m_Localized: "Too far to bolt"
+    m_Localized: "Out of dash range"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358572
-    m_Localized: "Bionics"
+    m_Localized: "Implants"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358573
-    m_Localized: "Read"
+    m_Localized: "Analyse"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358574
-    m_Localized: "Link"
+    m_Localized: "Hack"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358575
-    m_Localized: "Break"
+    m_Localized: "Power Strike"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358576
-    m_Localized: "Aimed: body"
+    m_Localized: "Aimed Shot: Torso"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358577
@@ -4316,115 +4303,115 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358582
-    m_Localized: "{0} AP more now, {1} fewer next turn. Once a turn."
+    m_Localized: "+{0} AP this turn, \u2212{1} AP next turn. Once per turn."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358583
-    m_Localized: "Bolt"
+    m_Localized: "Dash"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358584
-    m_Localized: "Run up to {0} m, whatever the ground costs. Only a held shot within {1} m can catch you. Once a turn."
+    m_Localized: "Dash up to {0} m, ignoring terrain cost. Only Overwatch within {1} m can react. Once per turn."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358585
-    m_Localized: "Heat scan"
+    m_Localized: "Thermal Scan"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358586
-    m_Localized: "See bodies within {0} m through walls and smoke, and find the hidden, to the end of your next turn. Smoke and the dark never spoil your aim."
+    m_Localized: "Reveals everyone within {0} m, including hidden enemies, through walls and smoke until the end of your next turn. Smoke and darkness never reduce your hit chance."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358587
-    m_Localized: "Read"
+    m_Localized: "Analyse"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358588
-    m_Localized: "Your next aimed shot at them meets half their armour. Aimed shots crit {0}% more often at any time."
+    m_Localized: "Your next aimed shot at the target ignores half its armour. Passive: +{0}% critical chance on aimed shots."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358589
-    m_Localized: "Link"
+    m_Localized: "Hack"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358590
-    m_Localized: "A machine within {1} m loses its turn. Someone with networked implants loses them for a turn, any shot they hold, and {0} aim. Goes by Science."
+    m_Localized: "Disables a machine within {1} m for 1 turn. Against implanted enemies: disables their implants for 1 turn, cancels Overwatch and applies \u2212{0}% hit chance. Uses Science."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358591
-    m_Localized: "Break"
+    m_Localized: "Power Strike"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358592
-    m_Localized: "{0}\u2013{1} damage against half their armour. It costs them {2} AP next turn and any shot they hold."
+    m_Localized: "{0}\u2013{1} damage that ignores half the target's armour. The target loses {2} AP next turn and its Overwatch."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358593
-    m_Localized: "Load frame"
+    m_Localized: "Load-Bearing Frame"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358594
-    m_Localized: "No weapon is too heavy for you, and none pulls your aim."
+    m_Localized: "Removes Strength requirements and accuracy penalties from heavy weapons."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358595
-    m_Localized: "Filtered air"
+    m_Localized: "Air Filters"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358596
-    m_Localized: "Gas and chem clouds do not choke you."
+    m_Localized: "Immune to toxic gas."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358597
-    m_Localized: "Second heart"
+    m_Localized: "Second Heart"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358598
-    m_Localized: "Once a day, a blow that would put you down leaves you standing on {0} HP. It costs {1} Drift."
+    m_Localized: "Once per day, survive a lethal hit with {0} HP. Adds {1} Drift."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358599
-    m_Localized: "Once a day, a blow that would put you down leaves you standing on a few HP. It costs {0} Drift."
+    m_Localized: "Once per day, survive a lethal hit with a few HP. Adds {0} Drift."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358600
-    m_Localized: "Face recall"
+    m_Localized: "Facial Recognition"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358601
-    m_Localized: "A face you have seen is on file, with where and beside whom. It gives you things to say."
+    m_Localized: "Identifies faces you have seen before. Unlocks dialogue options."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358602
-    m_Localized: "Borrowed voice"
+    m_Localized: "Voice Modulator"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358603
-    m_Localized: "You can speak in a voice you have heard. It gives you things to say."
+    m_Localized: "Imitates voices you have heard. Unlocks dialogue options."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358604
-    m_Localized: "Drift {0}, {1}"
+    m_Localized: "Drift {0} ({1})"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358605
-    m_Localized: "In a fight: an episode at {0}% each turn, and more with every implant used."
+    m_Localized: "In combat: {0}% episode chance each turn, higher with every implant used."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358606
-    m_Localized: "Safe in a fight for {0} more. From 75 each turn risks an episode."
+    m_Localized: "{0} more Drift before episodes can occur in combat. They start at 75."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358607
-    m_Localized: "Days bring it down to {0}."
+    m_Localized: "Decreases to {0} over time."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358608
-    m_Localized: "It settles at {0} with what you carry."
+    m_Localized: "Baseline with your current implants: {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358609
-    m_Localized: "An episode is the shakes, a lock-up that takes half your AP, or your implants cutting out for a turn. It never does harm by itself."
+    m_Localized: "An episode causes Tremors, Locked Up (AP halved) or Implants Offline for 1 turn. It deals no damage."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358610
@@ -4432,35 +4419,35 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358611
-    m_Localized: "Drift {0} \u00b7 episode {1}%"
+    m_Localized: "Drift {0} \u00b7 Episode {1}%"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358612
-    m_Localized: "The shakes: {0} aim off, this turn."
+    m_Localized: "Tremors: \u2212{0}% hit chance this turn."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358613
-    m_Localized: "Locked up: half your AP gone."
+    m_Localized: "Locked Up: AP halved this turn."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358614
-    m_Localized: "Your implants cut out for a turn."
+    m_Localized: "Implants Offline for 1 turn."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358615
-    m_Localized: "{0}: tap who."
+    m_Localized: "{0}: select a target."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358616
-    m_Localized: "{0}: tap where. Tap again to go."
+    m_Localized: "{0}: select a destination. Tap again to confirm."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358617
-    m_Localized: "Tap again to use it."
+    m_Localized: "Tap again to confirm."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358618
-    m_Localized: "{0} is near enough to fire"
+    m_Localized: "{0} is in reaction range"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358619
@@ -4468,43 +4455,43 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358620
-    m_Localized: "Put away."
+    m_Localized: "Cancelled."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358621
-    m_Localized: "Found: {0}"
+    m_Localized: "Detected: {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358622
-    m_Localized: "Nobody hidden in reach."
+    m_Localized: "No hidden enemies in range."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358623
-    m_Localized: "Second heart"
+    m_Localized: "Second Heart"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358624
-    m_Localized: "Shut out"
+    m_Localized: "Hacked"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358625
-    m_Localized: "Not today"
+    m_Localized: "Survived"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358626
-    m_Localized: "Your Drift would settle at {0}, not {1}."
+    m_Localized: "Baseline Drift: {1} \u2192 {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358627
-    m_Localized: "The lock holds. Your arm is stronger than it is. Tearing it off adds {0} to your Drift, now {1}."
+    m_Localized: "The lock is too strong to pick. Tear it off with your arm implant? Adds {0} Drift (currently {1})."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358628
-    m_Localized: "Tear it off. Drift +{0}"
+    m_Localized: "Tear It Off (+{0} Drift)"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358629
-    m_Localized: "The lock comes away in your hand. +{0} XP"
+    m_Localized: "Lock torn off. +{0} XP"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358630
@@ -4512,103 +4499,103 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358631
-    m_Localized: "Unseen"
+    m_Localized: "Available"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358632
-    m_Localized: "Seen"
+    m_Localized: "Spotted"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358633
-    m_Localized: "Shot at"
+    m_Localized: "Attacked"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358634
-    m_Localized: "Too late"
+    m_Localized: "Unavailable"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358635
-    m_Localized: "goes with something else you have noticed"
+    m_Localized: "Can be combined"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358636
-    m_Localized: "picked out"
+    m_Localized: "Selected"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358637
-    m_Localized: "Pick this out"
+    m_Localized: "Select"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358638
-    m_Localized: "Put it back"
+    m_Localized: "Deselect"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358639
-    m_Localized: "Put them together"
+    m_Localized: "Combine Clues"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358640
-    m_Localized: "These belong together, and there is something still missing."
+    m_Localized: "These clues are connected, but one is still missing."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358641
-    m_Localized: "You turn them over for a while. They do not add up to anything you could say aloud."
+    m_Localized: "These clues are not connected."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358642
-    m_Localized: "Two things you have noticed belong together. In the notebook, under Leads, pick them out and put them together."
+    m_Localized: "Two of your clues are connected. Open the Journal, select both under Clues, and combine them."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358643
-    m_Localized: "Begin a new game? Every slot of your own is full, so its autosaves will take the place of {0}'s, {1} played, which is saved nowhere else."
+    m_Localized: "Start a new game? All save slots are full, so the autosaves of {0} ({1} played) will be overwritten. That game has no other save."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358644
-    m_Localized: "Begin anew"
+    m_Localized: "New Game"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358645
-    m_Localized: "Not yet"
+    m_Localized: "Cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358646
-    m_Localized: "The game was not saved. Leave all the same? What you have done since the last save will be gone."
+    m_Localized: "The game could not be saved. Quit to the main menu? Unsaved progress will be lost."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358647
-    m_Localized: "Leave"
+    m_Localized: "Quit"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358648
-    m_Localized: "Stay"
+    m_Localized: "Cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358649
-    m_Localized: "Your last game is kept in {0}."
+    m_Localized: "Your previous game was saved to {0}."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358650
-    m_Localized: "The game could not be saved. The phone may have no room left."
+    m_Localized: "The game could not be saved. Your device may be out of storage space."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358651
-    m_Localized: "Back to the game"
+    m_Localized: "OK"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358652
-    m_Localized: "Leave now? The person you are making will not be kept."
+    m_Localized: "Quit character creation? This character will not be saved."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358653
-    m_Localized: "Leave"
+    m_Localized: "Quit"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358654
-    m_Localized: "Go on"
+    m_Localized: "Cancel"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358655
-    m_Localized: "Not now. Finish what you are in the middle of."
+    m_Localized: "You cannot travel right now."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358656
@@ -4616,31 +4603,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358657
-    m_Localized: "Search the fallen"
+    m_Localized: "Loot Bodies"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358658
-    m_Localized: "The fallen"
+    m_Localized: "Bodies"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358659
-    m_Localized: "What {0} had"
+    m_Localized: "{0}'s body"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358660
-    m_Localized: "What {0} laid down"
+    m_Localized: "Dropped by {0}"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358661
-    m_Localized: "Their clothes stay on them."
+    m_Localized: "Clothing cannot be looted."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358662
-    m_Localized: "The water is too deep to cross here."
+    m_Localized: "The water is too deep to cross."
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358663
-    m_Localized: "Keep tracking this"
+    m_Localized: "Keep Tracking"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358664
@@ -4660,31 +4647,31 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358668
-    m_Localized: "Their own face"
+    m_Localized: "Reset"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358669
-    m_Localized: "How bright the picture is"
+    m_Localized: "Brightness"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358670
-    m_Localized: "Darker"
+    m_Localized: "Low"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358671
-    m_Localized: "As made"
+    m_Localized: "Default"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358672
-    m_Localized: "Brighter"
+    m_Localized: "High"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358673
-    m_Localized: "Brightest"
+    m_Localized: "Very High"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358674
-    m_Localized: "No opinion of you yet, good or bad."
+    m_Localized: "Neutral"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358675
@@ -4692,51 +4679,67 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358676
-    m_Localized: "Action points {0}"
+    m_Localized: "{0} AP"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358677
-    m_Localized: "Initiative {0}"
+    m_Localized: "{0} Initiative"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358678
-    m_Localized: "Can carry {0} kg"
+    m_Localized: "{0} kg Carry Weight"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358679
-    m_Localized: "Health {0}"
+    m_Localized: "{0} Max HP"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358680
-    m_Localized: "Damage stopped {0} a hit"
+    m_Localized: "{0} Armour"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358681
-    m_Localized: "Damage stopped {0}%"
+    m_Localized: "{0}% Damage Resistance"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358682
-    m_Localized: "Radiation resisted {0}%"
+    m_Localized: "{0}% Radiation Resistance"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358683
-    m_Localized: "Poison resisted {0}%"
+    m_Localized: "{0}% Poison Resistance"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358684
-    m_Localized: "Clear sight {0} m"
+    m_Localized: "{0} m Sight Range"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358685
-    m_Localized: "Hit chance at range {0}%"
+    m_Localized: "{0}% Ranged Hit Chance"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358686
-    m_Localized: "Melee damage {0}"
+    m_Localized: "{0} Melee Damage"
     m_Metadata:
       m_Items: []
   - m_Id: 6961751300358687
-    m_Localized: "Somebody is sitting there."
+    m_Localized: "This seat is taken."
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358688
+    m_Localized: "Ammo"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358689
+    m_Localized: "Materials"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358690
+    m_Localized: "Quest Items"
+    m_Metadata:
+      m_Items: []
+  - m_Id: 6961751300358691
+    m_Localized: "Implant"
     m_Metadata:
       m_Items: []
   references:

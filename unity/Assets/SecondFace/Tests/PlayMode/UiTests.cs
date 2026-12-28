@@ -267,7 +267,7 @@ namespace SecondFace.Tests
             Assert.That(hud.Compass.Shows(2), Is.False, "south is behind");
             Assert.That(_ui.CoversPanel(hud.MapButton.worldBound.center), Is.True);
             Assert.That(_ui.CoversPanel(new Vector2(w * 0.5f, h * 0.5f)), Is.False, "the middle of the screen is the world's");
-            Assert.That(hud.NotebookButton.Q<Label>().text, Is.EqualTo("Notebook"), "the button's word is bound to the table");
+            Assert.That(hud.NotebookButton.Q<Label>().text, Is.EqualTo("Journal"), "the button's word is bound to the table");
             Assert.That(hud.CampButton.Q<Label>().text, Is.EqualTo("Camp"), "camp beside the pack");
             Assert.That(hud.CampButton.worldBound.xMin, Is.GreaterThanOrEqualTo(hud.PackButton.worldBound.xMax), "after it");
             // the sneak (P6.3): its button after the camp, lit while sneaking; the eye at the top clear of the rest
@@ -514,7 +514,7 @@ namespace SecondFace.Tests
             }
             Assert.That(radial.VerbButton("talk").worldBound.center.y, Is.LessThan(radial.Centre.y - RadialMenu.Radius + 2f), "the first verb at the top");
             Assert.That(radial.VerbButton("steal").enabledSelf, Is.False, "a closed verb is dimmed");
-            Assert.That(radial.VerbButton("look").Q<Label>().text, Is.EqualTo("Look"));
+            Assert.That(radial.VerbButton("look").Q<Label>().text, Is.EqualTo("Examine"));
             Assert.That(_ui.CoversPanel(new Vector2(120f, 120f)), Is.True, "the ring takes every touch while open");
             Assert.That(Save(_rt, "ui_radial"), Is.GreaterThan(0.95f));
             radial.Choose("steal");
@@ -977,7 +977,7 @@ namespace SecondFace.Tests
             Assert.That(pack.Figure, Is.Not.Null);
             Assert.That(pack.FigureImage.image, Is.EqualTo(pack.Figure.Texture));
             Assert.That(Drawn(pack.Figure.Texture, Figure.Backdrop), Is.GreaterThan(0.06f), "the figure is drawn");
-            Assert.That(pack.Meter.text, Does.StartWith("Carrying"));
+            Assert.That(pack.Meter.text, Does.StartWith("Weight"));
 
             var pistol = inv.Items.FindIndex(i => i.Def == "w_pistol9");
             pack.Select(pistol);
@@ -1013,7 +1013,7 @@ namespace SecondFace.Tests
             Assert.That(pack.Use(inv.Items.FindIndex(i => i.Def == "c_bandage")), Is.True);
             Assert.That(g.Pc.Sheet.Hp, Is.GreaterThan(hp));
             Assert.That(Inv.CountItem(inv, "c_bandage"), Is.EqualTo(2));
-            Assert.That(pack.Message.text, Does.Contain("health back"));
+            Assert.That(pack.Message.text, Does.EndWith(" HP."));
             Assert.That(pack.Unequip("body"), Is.True);
             Assert.That(inv.EquippedAt("body"), Is.Null);
             Assert.That(pack.Figure.Wardrobe.Wearing.Values, Does.Not.Contain("mindfront_cardigan_long_open_front"));
@@ -1082,7 +1082,7 @@ namespace SecondFace.Tests
             Assert.That(screen.Yours[picks].ClassListContains("sf-cell--dim"), Is.True, "they do not deal in tools");
             screen.Sell(picks);
             Assert.That(screen.Deal.Sell, Is.Empty);
-            Assert.That(screen.Message.text, Is.EqualTo("They don't deal in that."));
+            Assert.That(screen.Message.text, Is.EqualTo(Strings.Get("barter.wont_deal")));
 
             var water = ms.Inv.Items.FindIndex(i => i.Def == "c_water");
             screen.Buy(water);
@@ -1101,7 +1101,7 @@ namespace SecondFace.Tests
             Assert.That(offer.Skill, Is.GreaterThanOrEqualTo(offer.Dc), "a trained trader meets a small deal's DC");
             Assert.That(screen.Pill.text, Is.EqualTo($"BARTER {offer.Skill} / {offer.Dc}"));
             Assert.That(screen.Pill.ClassListContains("sf-barter__pill--unmet"), Is.False);
-            Assert.That(screen.Terms.text, Does.EndWith("They will agree."));
+            Assert.That(screen.Terms.text, Does.EndWith(Strings.Get("barter.certain")));
             for (var i = 0; i < 3; i++) yield return null;
             Assert.That(Save(_rt, "ui_barter"), Is.GreaterThan(0.95f));
 
@@ -1109,7 +1109,7 @@ namespace SecondFace.Tests
             Assert.That(ms.HaggleDay, Is.EqualTo(screen.Day));
             Assert.That(screen.Totals.Net, Is.LessThan(t.Net), "the haggle moves the deal the player's way");
             Assert.That(screen.HaggleButton.enabledSelf, Is.False, "once a day");
-            Assert.That(screen.Message.text, Does.StartWith("They come down"));
+            Assert.That(screen.Message.text, Does.StartWith("Haggling succeeded"));
             yield return null;
             Save(_rt, "ui_barter_haggle");
 
@@ -1123,7 +1123,7 @@ namespace SecondFace.Tests
             for (var i = 0; i < ms.Inv.Items.Count; i++) screen.Buy(i, 99);
             Assert.That(screen.Totals.Net, Is.GreaterThan(inv.Tolls));
             Assert.That(screen.Strike(), Is.False, "too dear");
-            Assert.That(screen.Message.text, Does.StartWith("You are"));
+            Assert.That(screen.Message.text, Does.StartWith("You need"));
             Assert.That(_ui.Back(), Is.True);
             Assert.That(screen.IsOpen, Is.False);
             if (person != null) Object.Destroy(person);
@@ -1352,7 +1352,7 @@ namespace SecondFace.Tests
             Assert.That(chose, Is.EqualTo("continue"));
             Press(title.NewButton);
             Assert.That(chose, Is.EqualTo("new"));
-            Assert.That(title.Root.Q<Label>("title-status").text, Does.Contain("RAISING"));
+            Assert.That(title.Root.Q<Label>("title-status").text, Does.Contain("LOADING"));
             Assert.That(Save(_rt, "ui_title"), Is.GreaterThan(0.95f));
             Assert.That(_ui.Back(), Is.True);
             Assert.That(title.IsOpen, Is.True, "the back gesture leaves the title");
@@ -1555,7 +1555,7 @@ namespace SecondFace.Tests
             Assert.That(pack.Actions.Q<Button>("act-drop_all"), Is.Not.Null, "and the whole stack");
             Press(pack.Actions.Q<Button>("act-drop"));
             Assert.That(Inv.CountItem(inv, "c_bandage"), Is.EqualTo(2));
-            Assert.That(pack.Message.text, Does.EndWith("left on the ground."));
+            Assert.That(pack.Message.text, Does.EndWith("dropped."));
             Assert.That(pack.Chosen?.Def, Is.EqualTo("c_bandage"), "the rest of the stack still chosen");
             Press(pack.Actions.Q<Button>("act-drop_all"));
             Assert.That(Inv.CountItem(inv, "c_bandage"), Is.EqualTo(0));
@@ -1593,7 +1593,7 @@ namespace SecondFace.Tests
             Assert.That(Time.timeScale, Is.EqualTo(0f), "the world waits while camp is made");
             foreach (var name in new[] { "rest-1", "rest-4", "rest-8", "rest-until", "hunt", "traps-set", "cook", "mend-body", "write", "camp-break" })
                 Assert.That(camp.Root.Q<Button>(name), Is.Not.Null, name);
-            Assert.That(camp.Root.Q<Label>("camp-health").text, Does.Contain("Health 4 of"));
+            Assert.That(camp.Root.Q<Label>("camp-health").text, Does.Contain("HP 4/"));
             Assert.That(camp.Root.Q<Button>("rest-until").text, Is.EqualTo("Until evening (11 h)"), "by day, until the evening");
             Assert.That(Save(_rt, "ui_camp"), Is.GreaterThan(0.95f));
             var m0 = g.Minutes;
@@ -1603,7 +1603,7 @@ namespace SecondFace.Tests
             Assert.That(camp.Said, Does.StartWith("You rest 8 hours"));
             Press(camp.Root.Q<Button>("cook"));
             Assert.That(Inv.CountItem(inv, "c_meat"), Is.EqualTo(0), "the meat cooked");
-            Assert.That(camp.Said, Is.EqualTo("You cook what you have."));
+            Assert.That(camp.Said, Is.EqualTo(Strings.Get("camp.cooked")));
             Press(camp.Root.Q<Button>("mend-body"));
             Assert.That(inv.EquippedAt("body").Cond, Is.EqualTo(0.85).Within(1e-6), "mended");
             Assert.That(camp.Root.Q<Button>("mend-body"), Is.Null, "no kit left to mend with");

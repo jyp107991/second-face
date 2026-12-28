@@ -94,18 +94,30 @@ namespace SecondFace.Game.UI
             title.AddToClassList("sf-pack__title");
             Strings.Bind(title, "pack.title");
             head.Add(title);
+            // the categories in a row of their own: nine of them do not fit beside the title, and at the largest text they wrap
+            var tabs = new VisualElement { name = "tabs" };
+            tabs.AddToClassList("sf-pack__tabs");
             foreach (var f in Pack.Filters)
             {
                 var filter = f;
                 var tab = new Button(() => Show(filter)) { name = "tab-" + f };
                 tab.AddToClassList("sf-notebook__tab");
                 Strings.Bind(tab, "pack.filter." + f);
-                head.Add(tab);
+                tabs.Add(tab);
                 _tabs[f] = tab;
             }
-            var spacer = new VisualElement();
-            spacer.AddToClassList("sf-grow");
-            head.Add(spacer);
+            _meter = new Label { name = "meter" };
+            _meter.AddToClassList("sf-pack__meter");
+            head.Add(_meter);
+            var track = new VisualElement();
+            track.AddToClassList("sf-pack__meter-track");
+            _meterFill = new VisualElement();
+            _meterFill.AddToClassList("sf-pack__meter-fill");
+            track.Add(_meterFill);
+            head.Add(track);
+            _message = new Label { name = "message" };
+            _message.AddToClassList("sf-pack__message");
+            head.Add(_message);
             _tolls = new Label { name = "tolls" };
             _tolls.AddToClassList("sf-pack__tolls");
             head.Add(_tolls);
@@ -116,6 +128,7 @@ namespace SecondFace.Game.UI
             Strings.Bind(close, "pack.close");
             head.Add(close);
             safe.Add(head);
+            safe.Add(tabs);
 
             var body = new VisualElement();
             body.AddToClassList("sf-pack__body");
@@ -178,21 +191,6 @@ namespace SecondFace.Game.UI
             pages.Add(right);
             body.Add(pages);
 
-            var foot = new VisualElement();
-            foot.AddToClassList("sf-pack__foot");
-            _meter = new Label { name = "meter" };
-            _meter.AddToClassList("sf-pack__meter");
-            foot.Add(_meter);
-            var track = new VisualElement();
-            track.AddToClassList("sf-pack__meter-track");
-            _meterFill = new VisualElement();
-            _meterFill.AddToClassList("sf-pack__meter-fill");
-            track.Add(_meterFill);
-            foot.Add(track);
-            _message = new Label { name = "message" };
-            _message.AddToClassList("sf-pack__message");
-            foot.Add(_message);
-            safe.Add(foot);
             return root;
         }
 
@@ -350,7 +348,7 @@ namespace SecondFace.Game.UI
             var name = new Label(d.Name) { name = "card-name" };
             name.AddToClassList("sf-pack__card-name");
             names.Add(name);
-            var kind = new List<string> { Strings.Get("cat." + d.Category) };
+            var kind = new List<string> { Strings.Get("cat." + (d.Chrome != null ? "implant" : d.Category)) };
             if (it.Qty > 1) kind.Add(Strings.Get("pack.qty", it.Qty));
             if (SelectedSlot != null) kind.Add(Strings.Get("pack.worn." + SelectedSlot));
             var sub = new Label(string.Join(" · ", kind));

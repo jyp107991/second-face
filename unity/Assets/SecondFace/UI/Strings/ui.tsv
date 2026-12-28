@@ -4,139 +4,139 @@
 key	en
 title.name	THE SECOND FACE
 title.loading	LOADING…
-title.raising	RAISING THE WORLD…
-title.failed	CONTENT FAILED
-title.setting_down	SETTING YOU DOWN…
+title.raising	LOADING WORLD…
+title.failed	FAILED TO LOAD GAME DATA
+title.setting_down	LOADING AREA…
 title.continue	Continue
-title.new	New game
-title.new_over	Begin a new game? Every slot of your own is full, so its autosaves will take the place of {0}'s, {1} played, which is saved nowhere else.
-title.new_over_yes	Begin anew
-title.new_over_no	Not yet
-title.load	Load
+title.new	New Game
+title.new_over	Start a new game? All save slots are full, so the autosaves of {0} ({1} played) will be overwritten. That game has no other save.
+title.new_over_yes	New Game
+title.new_over_no	Cancel
+title.load	Load Game
 title.settings	Settings
 pause.title	Paused
-pause.resume	Back to it
-pause.save	Save
-pause.load	Load
+pause.resume	Resume
+pause.save	Save Game
+pause.load	Load Game
 pause.settings	Settings
-pause.quit	To the title
-pause.unsaved	The game was not saved. Leave all the same? What you have done since the last save will be gone.
-pause.unsaved_yes	Leave
-pause.unsaved_no	Stay
-pause.photo	Photo mode
-fell.title	You went down
-fell.again	Before the fight
-fell.settings	How hard a fight is
-photo.title	Photo
-photo.hour	Light
-photo.face	Face
-photo.face_still	Still
-photo.face_half_smile	Half a smile
+pause.quit	Main Menu
+pause.unsaved	The game could not be saved. Quit to the main menu? Unsaved progress will be lost.
+pause.unsaved_yes	Quit
+pause.unsaved_no	Cancel
+pause.photo	Photo Mode
+fell.title	You Died
+fell.again	Retry Combat
+fell.settings	Difficulty
+photo.title	Photo Mode
+photo.hour	Time of Day
+photo.face	Expression
+photo.face_still	Neutral
+photo.face_half_smile	Smile
 photo.face_grin	Grin
-photo.face_hard	Hard
+photo.face_hard	Stern
 photo.face_wary	Wary
-photo.face_worn	Worn out
+photo.face_worn	Tired
 photo.face_sneer	Sneer
 photo.face_squint	Squint
 photo.lens	Lens
-photo.look_at	Look at
-photo.body	The whole of you
-photo.face_close	The face
-photo.frame	Frame
+photo.look_at	Focus
+photo.body	Full Body
+photo.face_close	Close-Up
+photo.frame	Aspect Ratio
 photo.frame_screen	Screen
 photo.frame_wide	Wide
-photo.frame_portrait	Upright
+photo.frame_portrait	Portrait
 photo.frame_square	Square
-photo.take	Take it
-photo.hide	Hide
-photo.show	Show
+photo.take	Take Photo
+photo.hide	Hide UI
+photo.show	Show UI
 photo.done	Done
-photo.taken	Kept with your photographs.
-photo.not_taken	That one did not keep.
-hud.saved	Saved.
-hud.saved_as	Saved: {0}
-hud.not_saved	Not saved.
-hud.last_kept	Your last game is kept in {0}.
-hud.no_quicksave	No quicksave yet.
+photo.taken	Photo saved.
+photo.not_taken	The photo could not be saved.
+hud.saved	Game saved.
+hud.saved_as	Game saved: {0}
+hud.not_saved	Save failed.
+hud.last_kept	Your previous game was saved to {0}.
+hud.no_quicksave	No quicksave found.
 menu.back	Back
 settings.title	Settings
-settings.words	Words
-settings.text_size	Text size
-settings.text_0	Smaller
-settings.text_1	Standard
-settings.text_2	Larger
-settings.text_3	Largest
-settings.contrast	High contrast
-settings.colours	Colours in a fight
-settings.colours_usual	Standard
-settings.colours_clear	Clearer
-settings.colours_note	Clearer colours never ask you to tell red from green, or blue from yellow.
+settings.words	Interface
+settings.text_size	Text Size
+settings.text_0	Small
+settings.text_1	Default
+settings.text_2	Large
+settings.text_3	Very Large
+settings.contrast	High Contrast
+settings.colours	Colourblind Mode
+settings.colours_usual	Off
+settings.colours_clear	On
+settings.colours_note	Combat markers no longer rely on telling red from green or blue from yellow.
 settings.on	On
 settings.off	Off
 settings.camera	Camera
-settings.turn_speed	How far a drag turns it
-settings.invert_turn	Which way it turns
-settings.turn_natural	With the finger
-settings.turn_reversed	Against the finger
-settings.sound	Sound
-settings.volume	Everything
+settings.turn_speed	Camera Sensitivity
+settings.invert_turn	Invert Camera
+settings.turn_natural	Off
+settings.turn_reversed	On
+settings.sound	Audio
+settings.volume	Master Volume
 settings.volume_music	Music
-settings.volume_ambience	The world around you
-settings.volume_effects	Steps, blows and shots
+settings.volume_ambience	Ambience
+settings.volume_effects	Sound Effects
 settings.volume_off	Off
-settings.look	The look and the battery
-settings.brightness	How bright the picture is
-settings.brightness_0	Darker
-settings.brightness_1	As made
-settings.brightness_2	Brighter
-settings.brightness_3	Brightest
-settings.graphics	How much of it
-settings.graphics_auto	As the phone carries
-settings.graphics_low	Less
-settings.graphics_mid	Middling
-settings.graphics_high	All of it
-settings.frames	Pictures a second
-settings.look_note	Less of the look and thirty pictures a second keep the phone cool and the battery longer. When it grows hot the game asks less of it by itself.
-settings.play	Play
+settings.look	Graphics
+settings.brightness	Brightness
+settings.brightness_0	Low
+settings.brightness_1	Default
+settings.brightness_2	High
+settings.brightness_3	Very High
+settings.graphics	Graphics Quality
+settings.graphics_auto	Auto
+settings.graphics_low	Low
+settings.graphics_mid	Medium
+settings.graphics_high	High
+settings.frames	Frame Rate
+settings.look_note	Lower quality and 30 FPS reduce heat and battery use. If the device overheats, quality is lowered automatically.
+settings.play	Gameplay
 settings.difficulty	Difficulty
 settings.difficulty_story	Story
 settings.difficulty_normal	Normal
 settings.difficulty_hard	Hard
-settings.difficulty_note	Difficulty changes how well enemies aim, how hard they hit, how cleverly they fight and how much of what they mean to do you are shown. What you find, what you can afford and what a check asks of you stay the same.
-settings.combat_speed	Combat speed
-settings.skip_seen	Skip lines already heard
+settings.difficulty_note	Affects enemy accuracy, damage and tactics, and how much of their intent you can see. Loot, prices and skill checks do not change.
+settings.combat_speed	Combat Speed
+settings.skip_seen	Skip Seen Dialogue
 settings.autosave	Autosave
-saves.save_title	Save
-saves.load_title	Load
-saves.none	Nothing saved yet.
-saves.empty	Empty: save here
+saves.save_title	Save Game
+saves.load_title	Load Game
+saves.none	No saved games.
+saves.empty	Empty Slot
 saves.played	{0} played
 saves.hours	{0} h {1} min
 saves.minutes	{0} min
 saves.auto	Autosave
 saves.quick	Quicksave
-saves.story	Kept by the story
-saves.before_fight	Before the fight
-saves.finished	The end
+saves.story	Checkpoint
+saves.before_fight	Before Combat
+saves.finished	Completed
 saves.slot	Slot {0}
-saves.overwrite	Save over {0}? What it holds now will be gone.
-saves.overwrite_yes	Save over it
-saves.overwrite_no	Keep it
-saves.failed	The game could not be saved. The phone may have no room left.
-saves.failed_ok	Back to the game
-hud.notebook	Notebook
+saves.overwrite	Overwrite {0}? This cannot be undone.
+saves.overwrite_yes	Overwrite
+saves.overwrite_no	Cancel
+saves.failed	The game could not be saved. Your device may be out of storage space.
+saves.failed_ok	OK
+hud.notebook	Journal
 hud.map	Map
-hud.pack	Pack
-hud.you	You
-hud.quiet	Nothing pressing. Walk, ask, look.
+hud.pack	Inventory
+hud.you	Character
+hud.quiet	No active quest.
 hud.quest_where	{0} · {1}
 hud.waits	{0} ({1})
 hud.asleep	asleep until {0}
 hud.away	away until {0}
-hud.place_more	Tap for more
+hud.place_more	Tap for details
 hud.when	Day {0} · {1}
 verb.talk	Talk
-verb.look	Look
+verb.look	Examine
 verb.take	Take
 verb.search	Search
 verb.use	Use
@@ -144,75 +144,75 @@ verb.steal	Steal
 verb.give	Give
 verb.attack	Attack
 verb.open	Open
-verb.go	Go through
-way.shut.door	The door is shut fast, and nothing on this side will move it.
-way.shut.hatch	The hatch is dogged shut. It will not lift.
-way.shut.gate	The gate is barred. It opens for people it has been told about.
-way.shut.tunnel	The way down is blocked. Nobody goes through it as it stands.
-way.shut.stair	The stair is closed off at its foot.
-way.shut.road	The road is closed to you for now.
-loot.take_all	Take all
-loot.steal_all	Steal all
+verb.go	Enter
+way.shut.door	This door is sealed. It cannot be opened from this side.
+way.shut.hatch	The hatch is sealed.
+way.shut.gate	The gate is barred. You do not have permission to enter.
+way.shut.tunnel	The way down is blocked.
+way.shut.stair	The stairs are blocked.
+way.shut.road	This road is closed for now.
+loot.take_all	Take All
+loot.steal_all	Steal All
 loot.whose	{0}'s
 loot.seen	{0} can see you.
-loot.unseen	Nobody is watching.
-loot.seen_taking	{0} saw you take it.
+loot.unseen	You are not being watched.
+loot.seen_taking	{0} saw you steal it.
 loot.and_more	{0} and {1} more
-loot.done	Done
-fallen.search	Search the fallen
-fallen.all	The fallen
-fallen.had	What {0} had
-fallen.left	What {0} laid down
-fallen.clothes	Their clothes stay on them.
-loot.yours	Your pack · {0}
-loot.empty	Nothing left in it.
-loot.weight	Carrying {0} of {1} kg
-loot.locked	Locked. Your Security, {0}%, is not enough: it needs {1}%.
+loot.done	Close
+fallen.search	Loot Bodies
+fallen.all	Bodies
+fallen.had	{0}'s body
+fallen.left	Dropped by {0}
+fallen.clothes	Clothing cannot be looted.
+loot.yours	Inventory · {0}
+loot.empty	Empty.
+loot.weight	Weight {0}/{1} kg
+loot.locked	Locked. Requires Security {1}% (you have {0}%).
 loot.picked	Lock picked. +{0} XP
-loot.cannot_reach	You cannot get to it from here.
-people.someone	Someone from the town
-people.no_words	{0} has nothing to say to you.
+loot.cannot_reach	Out of reach.
+people.someone	Townsperson
+people.no_words	{0} has nothing to say.
 compass.n	N
 compass.e	E
 compass.s	S
 compass.w	W
 notebook.quests	Quests
-notebook.leads	Leads
-notebook.people	People
+notebook.leads	Clues
+notebook.people	Characters
 notebook.letters	Letters
 notebook.decisions	Decisions
 notebook.close	Close
-notebook.empty	Nothing written here yet.
-notebook.track	Track this
-notebook.untrack	Stop tracking
-notebook.keep	Keep tracking this
+notebook.empty	No entries yet.
+notebook.track	Track Quest
+notebook.untrack	Untrack Quest
+notebook.keep	Keep Tracking
 notebook.tracked	Tracked
-notebook.optional	optional
-notebook.day	day {0}
-notebook.done	Done
+notebook.optional	Optional
+notebook.day	Day {0}
+notebook.done	Completed
 notebook.failed	Failed
-notebook.conclusion	what it adds up to
-notebook.ripe	goes with something else you have noticed
-notebook.picked	picked out
-notebook.pick	Pick this out
-notebook.unpick	Put it back
-notebook.join	Put them together
-notebook.part	These belong together, and there is something still missing.
-notebook.nofit	You turn them over for a while. They do not add up to anything you could say aloud.
-notebook.received	received
-notebook.sent	sent
+notebook.conclusion	Conclusion
+notebook.ripe	Can be combined
+notebook.picked	Selected
+notebook.pick	Select
+notebook.unpick	Deselect
+notebook.join	Combine Clues
+notebook.part	These clues are connected, but one is still missing.
+notebook.nofit	These clues are not connected.
+notebook.received	Received
+notebook.sent	Sent
 map.title	Map
-map.centre	Where am I
+map.centre	My Location
 map.close	Close
 map.here	You are here.
-map.no_way	No known way there yet.
+map.no_way	No known route.
 map.travel	Travel
-map.hold	Hold to leave a mark; tap it to take it up.
-hud.marked	Marked. It is on the compass and the map.
-hud.too_deep	The water is too deep to cross here.
-map.on_foot	on foot
-map.by_ride	by a line you can ride
-map.under_hour	Under an hour
+map.hold	Hold to place a marker. Tap a marker to remove it.
+hud.marked	Marker placed.
+hud.too_deep	The water is too deep to cross.
+map.on_foot	On foot
+map.by_ride	By transport
+map.under_hour	Under 1 hour
 map.hours	About {0} hours
 map.days	About {0} days
 common.back	Back
@@ -221,64 +221,68 @@ common.no	No
 common.ok	OK
 common.cancel	Cancel
 verb.trade	Trade
-pack.title	Pack
+pack.title	Inventory
 pack.filter.all	All
 pack.filter.weapons	Weapons
-pack.filter.wear	Wear
-pack.filter.aid	Aid
-pack.filter.papers	Papers
-pack.filter.other	Other
+pack.filter.wear	Apparel
+pack.filter.aid	Consumables
+pack.filter.ammo	Ammo
+pack.filter.materials	Materials
+pack.filter.papers	Documents
+pack.filter.quest	Quest Items
+pack.filter.other	Misc
 pack.close	Close
 pack.tolls	{0} Tolls
-pack.carry	Carrying {0} of {1} kg
-pack.empty	Nothing here.
+pack.carry	Weight {0}/{1} kg
+pack.empty	No items.
 pack.qty	×{0}
 pack.equip	Equip
-pack.sling	Sling
-pack.hold	Hold
-pack.unequip	Take off
+pack.sling	Equip as Secondary
+pack.hold	Draw
+pack.unequip	Unequip
 pack.use	Use
-pack.against	AGAINST {0}
-pack.equipped	{0}: worn.
-pack.unequipped	{0}: back in the pack.
-pack.healed	{0}: {1} health back.
-pack.used	{0}: used.
+pack.against	COMPARED WITH {0}
+pack.equipped	{0} equipped.
+pack.unequipped	{0} unequipped.
+pack.healed	{0} used: +{1} HP.
+pack.used	{0} used.
 pack.read	Read
-pack.read_not	Not now: there is a fight on.
+pack.read_not	You cannot read during combat.
 pack.slot.head	HEAD
 pack.slot.body	BODY
-pack.slot.primary	IN HAND
-pack.slot.secondary	SLUNG
-pack.slot.empty	Nothing worn there.
-pack.worn.head	on the head
-pack.worn.body	worn
-pack.worn.primary	in hand
-pack.worn.secondary	slung
+pack.slot.primary	PRIMARY
+pack.slot.secondary	SECONDARY
+pack.slot.empty	Empty slot.
+pack.worn.head	Equipped (head)
+pack.worn.body	Equipped (body)
+pack.worn.primary	Primary weapon
+pack.worn.secondary	Secondary weapon
 cat.weapon	Weapon
-cat.armor	Wear
+cat.armor	Apparel
 cat.ammo	Ammunition
-cat.consumable	Aid
+cat.consumable	Consumable
+cat.implant	Implant
 cat.tool	Tool
-cat.misc	Thing
-cat.junk	Salvage
-cat.note	Paper
-cat.key	Key
+cat.misc	Misc
+cat.junk	Material
+cat.note	Document
+cat.key	Quest Item
 stat.damage	Damage
-stat.ap	Action points
+stat.ap	AP Cost
 stat.range	Range
-stat.magazine	Magazine
-stat.brawn	Brawn needed
-stat.dt	Threshold
-stat.dr	Resistance
-stat.rad	Radiation guard
+stat.magazine	Magazine Size
+stat.brawn	Required Strength
+stat.dt	Armour
+stat.dr	Damage Resistance
+stat.rad	Radiation Resistance
 stat.stealth	Stealth
-stat.dmg_mult	Damage
-stat.dt_pen	Pierces
-stat.heal	Health
+stat.dmg_mult	Damage Bonus
+stat.dt_pen	Armour Penetration
+stat.heal	Healing
 stat.rads	Radiation
 stat.effect	Effect
-stat.mend	Mends breaks
-stat.habit	Habit
+stat.mend	Heals Crippled Limbs
+stat.habit	Addiction Chance
 stat.condition	Condition
 stat.weight	Weight
 stat.value	Value
@@ -291,59 +295,59 @@ stat.toll	{0} Toll
 dmg.ballistic	ballistic
 dmg.blade	blade
 dmg.blunt	blunt
-dmg.energy	arc
-dmg.explosive	blast
+dmg.energy	electric
+dmg.explosive	explosive
 dmg.fire	fire
-barter.theirs	THEIR GOODS · {0} TOLLS ON HAND
-barter.yours	YOUR PACK · {0} TOLLS
-barter.table	ON THE TABLE
-barter.nothing	Tap a thing to put it on the table.
+barter.theirs	TRADER · {0} TOLLS
+barter.yours	YOUR INVENTORY · {0} TOLLS
+barter.table	TRADE OFFER
+barter.nothing	Tap an item to add it to the offer.
 barter.you_pay	You pay {0} Tolls
-barter.they_pay	They pay you {0} Tolls
-barter.even	Even
+barter.they_pay	You receive {0} Tolls
+barter.even	Even trade
 barter.check	BARTER {0} / {1}
-barter.terms	Agreed, {0}% your way for today; refused, {1}% dearer. {2}
-barter.certain	They will agree.
+barter.terms	Success: prices {0}% better today. Failure: {1}% worse. {2}
+barter.certain	Success is certain.
 barter.chance	{0}% chance.
-barter.spent	You have haggled with them today.
+barter.spent	You have already haggled today.
 barter.haggle	Haggle
-barter.deal	Deal
+barter.deal	Trade
 barter.clear	Clear
 barter.leave	Leave
-barter.haggled_win	They come down {0}% for today.
-barter.haggled_lose	They hold firm: {0}% dearer for today.
-barter.wont	won't buy
-barter.wont_deal	They don't deal in that.
-barter.short	You are {0} Tolls short.
-barter.no_cash	They have only {0} Tolls on hand.
-barter.done	Done.
+barter.haggled_win	Haggling succeeded: prices are {0}% better today.
+barter.haggled_lose	Haggling failed: prices are {0}% worse today.
+barter.wont	Won't buy
+barter.wont_deal	This trader does not buy that.
+barter.short	You need {0} more Tolls.
+barter.no_cash	The trader only has {0} Tolls.
+barter.done	Trade complete.
 barter.skill	Barter {0}
-barter.liked	liked here
-barter.disliked	disliked here
-barter.member	member's rate
-barter.today_down	{0}% down today
-barter.today_up	{0}% up today
-create.who	Who
+barter.liked	Good reputation
+barter.disliked	Bad reputation
+barter.member	Member discount
+barter.today_down	Discount {0}% today
+barter.today_up	Markup {0}% today
+create.who	Origin
 create.face	Face
 create.body	Body
 create.attributes	Attributes
 create.skills	Skills
-create.begin	Begin
-create.leave	Leave now? The person you are making will not be kept.
-create.leave_yes	Leave
-create.leave_no	Go on
-create.origin	WHERE YOU COME FROM
-create.own	Someone of your own
-create.own_note	Choose everything yourself.
+create.begin	Start Game
+create.leave	Quit character creation? This character will not be saved.
+create.leave_yes	Quit
+create.leave_no	Cancel
+create.origin	ORIGIN
+create.own	Custom Character
+create.own_note	Start from scratch.
 create.name	NAME
 create.pronouns	PRONOUNS
-create.pronoun.she	she
-create.pronoun.he	he
-create.pronoun.they	they
-create.another_face	Another face
-create.even_face	An even face
-create.own_face	Their own face
-create.heritage	Your people
+create.pronoun.she	She/her
+create.pronoun.he	He/him
+create.pronoun.they	They/them
+create.another_face	Randomise
+create.even_face	Reset
+create.own_face	Reset
+create.heritage	Ancestry
 create.heritage.north_european	North European
 create.heritage.mediterranean	Mediterranean
 create.heritage.west_african	West African
@@ -353,118 +357,118 @@ create.heritage.southeast_asian	Southeast Asian
 create.heritage.south_asian	South Asian
 create.heritage.latin_american	Latin American
 create.heritage.indigenous_american	Indigenous American
-create.brows	Brows
-create.brows.f0	Fine
+create.brows	Eyebrows
+create.brows.f0	Thin
 create.brows.f1	Natural
-create.brows.f2	Full
-create.brows.m0	Sparse
+create.brows.f2	Thick
+create.brows.m0	Thin
 create.brows.m1	Natural
-create.brows.m2	Heavy
-create.hairline	Hairline receding
+create.brows.m2	Thick
+create.hairline	Receding Hairline
 create.body_type	BODY TYPE
-create.body.f	Body one
-create.body.m	Body two
+create.body.f	Body Type 1
+create.body.m	Body Type 2
 create.height	Height
-create.clothes	CLOTHES
+create.clothes	OUTFIT
 create.dye.top	Shirt
 create.dye.legs	Trousers
 create.dye.over	Coat
 create.dye.head	Hat
-create.standard	THE STANDARD START · {0} POINTS
-create.rolled	A ROLLED START · {0} POINTS
-create.points_left	{0} left to spend
+create.standard	STANDARD ATTRIBUTES · {0} POINTS
+create.rolled	ROLLED ATTRIBUTES · {0} POINTS
+create.points_left	Points left: {0}
 create.roll	Roll
-create.keep	Keep this roll
-create.recall	Recall the kept (+{0})
-create.standard_start	Standard start
-create.tags	TAGGED SKILLS · {0} OF {1}
+create.keep	Store Roll
+create.recall	Recall Roll (+{0})
+create.standard_start	Reset to Standard
+create.tags	PROFICIENCIES · {0} OF {1}
 create.traits	TRAITS · {0} OF {1}
-create.summary	WHO YOU ARE
-create.unnamed	No name yet.
-create.missing.name	Choose a name.
-create.missing.points	Spend every point.
-create.missing.tags	Tag three skills.
+create.summary	SUMMARY
+create.unnamed	Unnamed
+create.missing.name	Enter a name.
+create.missing.points	Spend all attribute points.
+create.missing.tags	Choose three proficiencies.
 face.group.head	Head
 face.group.brows	Brows
 face.group.eyes	Eyes
 face.group.nose	Nose
 face.group.cheeks	Cheeks
 face.group.mouth	Mouth
-face.group.chin	Chin and jaw
+face.group.chin	Chin & Jaw
 face.group.ears	Ears
 face.group.neck	Neck
-face.head-scale-horiz	Head width
-face.head-fat	Head fullness
-face.head-age	Head age
-face.forehead-scale-vert	Forehead height
-face.head-oval	Oval
-face.head-round	Round
-face.head-square	Square
-face.head-rectangular	Long
-face.head-triangular	Triangular
-face.head-diamond	Diamond
-face.eyebrows-trans	Brow height
-face.eyebrows-angle	Brow angle
-face.eye-scale	Eye size
-face.eye-trans	Eye spacing
-face.eye-epicanthus	Eyelid fold
-face.eye-bag	Eye bags
-face.nose-scale-horiz	Nose width
-face.nose-scale-vert	Nose length
-face.nose-hump	Bridge hump
+face.head-scale-horiz	Head Width
+face.head-fat	Face Fullness
+face.head-age	Age
+face.forehead-scale-vert	Forehead Height
+face.head-oval	Oval Face
+face.head-round	Round Face
+face.head-square	Square Face
+face.head-rectangular	Long Face
+face.head-triangular	Triangular Face
+face.head-diamond	Diamond Face
+face.eyebrows-trans	Brow Height
+face.eyebrows-angle	Brow Angle
+face.eye-scale	Eye Size
+face.eye-trans	Eye Spacing
+face.eye-epicanthus	Eyelid Fold
+face.eye-bag	Eye Bags
+face.nose-scale-horiz	Nose Width
+face.nose-scale-vert	Nose Length
+face.nose-hump	Bridge Hump
 face.nose-nostrils-width	Nostrils
-face.nose-point-width	Nose tip
-face.nose-volume	Nose size
+face.nose-point-width	Nose Tip
+face.nose-volume	Nose Size
 face.cheek-bones	Cheekbones
-face.cheek-volume	Cheek fullness
-face.mouth-scale-horiz	Mouth width
-face.mouth-upperlip-volume	Upper lip
-face.mouth-lowerlip-volume	Lower lip
-face.mouth-angles	Mouth corners
-face.chin-prominent	Chin forward
-face.chin-width	Chin width
-face.chin-height	Chin height
+face.cheek-volume	Cheek Fullness
+face.mouth-scale-horiz	Mouth Width
+face.mouth-upperlip-volume	Upper Lip
+face.mouth-lowerlip-volume	Lower Lip
+face.mouth-angles	Mouth Corners
+face.chin-prominent	Chin Protrusion
+face.chin-width	Chin Width
+face.chin-height	Chin Height
 face.chin-bones	Jaw
-face.chin-cleft	Chin cleft
-face.ear-scale	Ear size
-face.neck-scale-horiz	Neck width
-face.head-invertedtriangular	Heart
-face.forehead-trans	Forehead slope
+face.chin-cleft	Chin Cleft
+face.ear-scale	Ear Size
+face.neck-scale-horiz	Neck Width
+face.head-invertedtriangular	Heart-Shaped Face
+face.forehead-trans	Forehead Slope
 face.forehead-temple	Temples
-face.brow-ridge	Brow ridge
-face.eye-height2	Eye opening
-face.eye-corner1	Eye tilt
-face.eye-eyefold	Lid crease
-face.nose-flaring	Nostril flare
-face.nose-scale-depth	Nose projection
-face.nose-width1	Bridge width
-face.nose-point	Tip lift
-face.nose-curve	Nose profile
+face.brow-ridge	Brow Ridge
+face.eye-height2	Eye Openness
+face.eye-corner1	Eye Tilt
+face.eye-eyefold	Lid Crease
+face.nose-flaring	Nostril Flare
+face.nose-scale-depth	Nose Projection
+face.nose-width1	Bridge Width
+face.nose-point	Nose Tip Angle
+face.nose-curve	Nose Profile
 face.cheek-inner	Midface
-face.cheek-trans	Cheekbone height
-face.mouth-trans	Mouth forward
-face.mouth-lowerlip-height	Lower lip height
-face.mouth-cupidsbow	Cupid's bow
-face.mouth-laugh-lines	Smile lines
-face.chin-prognathism	Jaw forward
-face.ear-flap	Ears out
-face.neck-double	Under the chin
-attr.brawn	Brawn
-attr.brawn.desc	Raw strength. Carry weight, melee damage, heavy weapons, a little health.
-attr.senses	Senses
-attr.senses.desc	Sight, hearing, instinct. Weapon range, spotting traps and hidden things, noticing what others miss.
-attr.grit	Grit
-attr.grit.desc	Toughness and stamina. Health, healing, resistance to radiation and poison, long marches.
-attr.presence	Presence
-attr.presence.desc	Force of personality. How people react to you, prices, followers.
-attr.wits	Wits
-attr.wits.desc	Intelligence and memory. Skill points, science and medicine, seeing through lies.
-attr.reflex	Reflex
-attr.reflex.desc	Speed and coordination. Action points, initiative, firearms, stealth.
-attr.fortune	Fortune
-attr.fortune.desc	The world bending your way. Critical hits, odd encounters, finds, gambling.
+face.cheek-trans	Cheekbone Height
+face.mouth-trans	Mouth Protrusion
+face.mouth-lowerlip-height	Lower Lip Height
+face.mouth-cupidsbow	Cupid's Bow
+face.mouth-laugh-lines	Smile Lines
+face.chin-prognathism	Jaw Protrusion
+face.ear-flap	Ear Protrusion
+face.neck-double	Double Chin
+attr.brawn	Strength
+attr.brawn.desc	Physical power. Affects carry weight, melee damage and heavy weapons.
+attr.senses	Perception
+attr.senses.desc	Awareness. Affects weapon range and spotting traps, hidden objects and details.
+attr.grit	Constitution
+attr.grit.desc	Toughness. Affects HP, healing, and radiation and poison resistance.
+attr.presence	Charisma
+attr.presence.desc	Force of personality. Affects reactions, prices and companions.
+attr.wits	Intelligence
+attr.wits.desc	Reasoning and memory. Affects skill points, Science and Medicine.
+attr.reflex	Dexterity
+attr.reflex.desc	Speed and coordination. Affects AP, initiative, Firearms and Stealth.
+attr.fortune	Luck
+attr.fortune.desc	Affects critical hits, random encounters, loot and gambling.
 skill.firearms	Firearms
-skill.arc	Arc Weapons
+skill.arc	Energy Weapons
 skill.melee	Melee
 skill.explosives	Explosives
 skill.medicine	Medicine
@@ -475,211 +479,211 @@ skill.stealth	Stealth
 skill.speech	Speech
 skill.barter	Barter
 skill.survival	Survival
-create.look	Look
+create.look	Appearance
 create.skin	SKIN
-create.tone	Lighter or darker
-create.undertone	Rosier or warmer
+create.tone	Skin Tone
+create.undertone	Undertone
 create.freckles	Freckles
 create.hair	HAIR
 create.eyes	EYES
-create.scar	A SCAR
-create.tattoo	A TATTOO
-create.beard	A BEARD
+create.scar	SCAR
+create.tattoo	TATTOO
+create.beard	FACIAL HAIR
 create.none	None
-scar.brow_cut	Split brow
-scar.cheek_slash	Cheek slash
-scar.lip_split	Split lip
-scar.eye_line	Cut over the eye
-scar.burn_jaw	Burn on the jaw
-scar.burn_cheek	Burn on the cheek
-scar.chin_nick	Chin nick
-scar.nose_break	Broken nose
-tattoo.nine_neck	Cistern number
+scar.brow_cut	Split Brow
+scar.cheek_slash	Cheek Slash
+scar.lip_split	Split Lip
+scar.eye_line	Eye Scar
+scar.burn_jaw	Burned Jaw
+scar.burn_cheek	Burned Cheek
+scar.chin_nick	Chin Nick
+scar.nose_break	Broken Nose
+tattoo.nine_neck	Cistern Number
 tattoo.tally_cheek	Tally
 tattoo.tear	Tear
-tattoo.chin_lines	Chin lines
-tattoo.brow_dots	Brow dots
-tattoo.temple_spiral	Temple spiral
-tattoo.jaw_stripes	Jaw stripes
-tattoo.eye_band	Eye band
-create.build	Leaner or heavier
-create.muscle	Softer or harder worked
+tattoo.chin_lines	Chin Lines
+tattoo.brow_dots	Brow Dots
+tattoo.temple_spiral	Temple Spiral
+tattoo.jaw_stripes	Jaw Stripes
+tattoo.eye_band	Eye Band
+create.build	Weight
+create.muscle	Muscle
 create.shape.body-shoulders	Shoulders
 create.shape.body-chest	Chest
 create.shape.body-bust	Bust
 create.shape.body-firm	Firmness
-create.shape.body-lift	Set high or low
-create.shape.body-spacing	Set wide or close
-create.shape.body-point	Rounder or more pointed
-create.shape.body-fullness	Fuller below or above
+create.shape.body-lift	Breast Height
+create.shape.body-spacing	Breast Spacing
+create.shape.body-point	Breast Shape
+create.shape.body-fullness	Breast Fullness
 create.shape.body-waist	Waist
 create.shape.body-belly	Belly
 create.shape.body-hips	Hips
-create.shape.body-seat	Seat
+create.shape.body-seat	Buttocks
 create.shape.body-arms	Arms
 create.shape.body-thighs	Thighs
-create.shape.body-tone	Softer or firmer middle
-create.shape.body-vshape	Taper to the waist
+create.shape.body-tone	Core Definition
+create.shape.body-vshape	Torso Taper
 create.shape.body-pecs	Pectorals
-create.shape.body-legs	Shorter or longer legs
+create.shape.body-legs	Leg Length
 hair.buzz	Shaved
-hair.sf_crop	Cropped short
-hair.sf_bun	Tied in a bun
-hair.sf_braid	A work braid
+hair.sf_crop	Cropped
+hair.sf_bun	Bun
+hair.sf_braid	Braid
 hair.sf_matted	Matted
-hair.sf_coils	Coils, cropped close
+hair.sf_coils	Short Coils
 hair.sf_cornrows	Cornrows
 hud.camp	Camp
 hud.sneak	Sneak
-stealth.seen	Someone has seen you.
+stealth.seen	You have been spotted.
 verb.camp	Camp
-camp.fire	The fire
+camp.fire	Campfire
 camp.title	Camp
-camp.where	{0} · day {1}, {2}
-camp.health	Health {0} of {1} · water {2} · food {3}
-camp.open_land	The open land
-camp.near	Out past {0}
-camp.not_here	Not here. Find a fire, or the open sky.
+camp.where	{0} · Day {1}, {2}
+camp.health	HP {0}/{1} · Water {2} · Food {3}
+camp.open_land	Wilderness
+camp.near	Near {0}
+camp.not_here	You cannot camp here. Find a campfire or open ground.
 camp.rest	Rest
-camp.rest_1	An hour
-camp.rest_4	Four hours
-camp.rest_8	A night
+camp.rest_1	1 hour
+camp.rest_4	4 hours
+camp.rest_8	8 hours
 camp.rest_morning	Until morning ({0} h)
 camp.rest_evening	Until evening ({0} h)
-camp.rest_hint	A rest takes water, and a long sleep food; without them it does half the good. The world keeps moving.
-camp.rested	You rest {0} hours.
-camp.rested_healed	You rest {0} hours and get {1} health back.
-camp.no_water	No water: a poor sleep.
-camp.no_food	Nothing to eat.
+camp.rest_hint	Resting restores HP and uses water. Long rests also use food. Without them you recover half as much.
+camp.rested	You rested for {0} hours.
+camp.rested_healed	You rested for {0} hours. +{1} HP
+camp.no_water	No water: reduced healing.
+camp.no_food	No food: reduced healing.
 camp.talk	Talk
-camp.alone	Nobody here but you.
+camp.alone	You are alone.
 camp.hunt	Hunt
-camp.hunt_go	Hunt (three hours)
-camp.traps_set	Set snares (a wire, a scrap)
-camp.traps_check	Check the snares
-camp.hunt_rich	Tracks everywhere; game comes to the water at dawn and dusk.
-camp.hunt_thin	Thin country. Dawn and dusk are the hours.
-camp.hunt_none	Nothing lives here to hunt.
-camp.traps_out	Your snares are out; they take days.
-camp.traps_need	Snares need a wire and a scrap.
-camp.traps_laid	Two snares on the runs by the water. They will take what comes, in their own time.
-camp.traps_one	One in the snares, dressed where it hung.
-camp.traps_caught	{0} in the snares, dressed where they hung.
-camp.traps_soon	Too soon; the snares are empty. You take them up.
-camp.traps_empty	Empty snares and a fox's tracks round them. You take them up.
+camp.hunt_go	Hunt (3 hours)
+camp.traps_set	Set Snares (1 wire, 1 scrap)
+camp.traps_check	Check Snares
+camp.hunt_rich	Game is plentiful here. Best at dawn and dusk.
+camp.hunt_thin	Game is scarce here. Best at dawn and dusk.
+camp.hunt_none	There is no game here.
+camp.traps_out	Your snares are set. Check back in a few days.
+camp.traps_need	Requires 1 wire and 1 scrap.
+camp.traps_laid	Snares set. Check back in a few days.
+camp.traps_one	Your snares caught something.
+camp.traps_caught	Your snares caught {0}.
+camp.traps_soon	The snares are still empty. You collect them.
+camp.traps_empty	Your snares caught nothing. You collect them.
 camp.cook	Cook
 camp.cook_go	Cook {0}
-camp.cook_none	Nothing raw to cook.
-camp.cooked	You cook what you have.
-camp.mend	Mend
+camp.cook_none	Nothing to cook.
+camp.cooked	You cooked all your raw food.
+camp.mend	Repair
 camp.mend_item	{0} ({1}%)
-camp.kit_one	One repair kit.
-camp.kits	{0} repair kits.
-camp.mend_none	Everything is as good as it gets.
-camp.no_kit	No repair kit.
-camp.mended	{0} mended to {1}%.
-camp.write	Write
-camp.write_go	Write a letter
-camp.write_none	No one you would write to, or nothing to say yet.
-camp.write_town	Letters need a caravan. Write from a town.
+camp.kit_one	1 repair kit
+camp.kits	{0} repair kits
+camp.mend_none	Nothing needs repair.
+camp.no_kit	No repair kits.
+camp.mended	{0} repaired to {1}%.
+camp.write	Letters
+camp.write_go	Write Letter
+camp.write_none	You have no one to write to.
+camp.write_town	Letters travel by caravan. Write from a town.
 camp.write_to	Write to
-camp.sent	Your letter to {0} goes with the next caravan.
+camp.sent	Letter sent to {0}.
 camp.back	Back
-camp.break	Break camp
-ground.title	On the ground
+camp.break	Leave Camp
+ground.title	On the Ground
 pack.drop	Drop
-pack.drop_all	Drop all
-pack.dropped	{0} left on the ground.
-seat.chair	A chair
-seat.taken	Somebody is sitting there.
+pack.drop_all	Drop All
+pack.dropped	{0} dropped.
+seat.chair	Chair
+seat.taken	This seat is taken.
 verb.sit	Sit
-beard.stubble_light	Three days
-beard.stubble	A week
-beard.stubble_heavy	Three weeks
-beard.short_beard	Cut short
-beard.full_beard	Grown full
+beard.stubble_light	Light Stubble
+beard.stubble	Stubble
+beard.stubble_heavy	Heavy Stubble
+beard.short_beard	Short Beard
+beard.full_beard	Full Beard
 beard.goatee	Goatee
 beard.moustache	Moustache
-verb.aim_head	Aimed: head
-verb.aim_legs	Aimed: legs
-verb.burst	Burst
-combat.start	Fight!
-combat.your_turn	Your turn. {0} AP.
-combat.their_turn	{0}'s turn.
-combat.move_cost	Move: {0} AP. Tap again to go.
-combat.too_far	Too far for the AP you have.
-combat.end_turn	End turn
+verb.aim_head	Aimed Shot: Head
+verb.aim_legs	Aimed Shot: Legs
+verb.burst	Burst Fire
+combat.start	Combat started
+combat.your_turn	Your turn: {0} AP
+combat.their_turn	{0}'s turn
+combat.move_cost	Move: {0} AP. Tap again to confirm.
+combat.too_far	Not enough AP.
+combat.end_turn	End Turn
 combat.reload	Reload
-combat.heal	Patch up
+combat.heal	Heal
 combat.ap	AP {0}/{1}
 combat.chance	{0}: {1}%
 combat.odds	{0}% · {1} AP
-combat.hit	{0} hits {1} for {2}.
-combat.crit	{0} hits {1} hard: {2}!
+combat.hit	{0} hits {1} for {2} damage.
+combat.crit	{0} critically hits {1} for {2} damage!
 combat.miss	{0} misses {1}.
 combat.down	{0} is down.
-combat.fled	{0} runs.
-combat.surrender	{0} throws down their weapon.
-combat.won	The fight is over.
-combat.lost	You go down. Everything goes dark.
-combat.truce	They back off.
+combat.fled	{0} flees.
+combat.surrender	{0} surrenders.
+combat.won	Combat ended.
+combat.lost	You were defeated.
+combat.truce	The enemy backs down.
 combat.reason.skill	Skill
-combat.reason.aim_mods	Perks and gear
-combat.reason.crippled_arm	Crippled arm
+combat.reason.aim_mods	Perks & Gear
+combat.reason.crippled_arm	Crippled Arm
 combat.reason.range	Range
-combat.reason.close	Point blank
-combat.reason.height	High ground
-combat.reason.height_denies	No low cover from above
+combat.reason.close	Point Blank
+combat.reason.height	High Ground
+combat.reason.height_denies	High Ground: Half Cover Ignored
 combat.reason.cover	Cover
 combat.reason.flanked	Flanked
-combat.reason.target_stance	Target's stance
-combat.reason.stance	Your stance
+combat.reason.target_stance	Target Stance
+combat.reason.stance	Your Stance
 combat.reason.smoke	Smoke
-combat.reason.obstructed	Someone in the way
-combat.reason.reflex	Their reflexes
-combat.reason.evasion	They are wary
-combat.reason.heavy	Too heavy
-combat.reason.aimed	Aimed shot
-combat.reason.burst	Burst
+combat.reason.obstructed	Obstructed
+combat.reason.reflex	Target Dexterity
+combat.reason.evasion	Evasion
+combat.reason.heavy	Low Strength
+combat.reason.aimed	Aimed Shot
+combat.reason.burst	Burst Fire
 combat.reason.dark	Darkness
 combat.reason.traits	Traits
-combat.reason.eyes	Crippled eyes
-combat.reason.status	Your condition
-combat.reason.reaction	Snap reaction
+combat.reason.eyes	Crippled Eyes
+combat.reason.status	Status Effects
+combat.reason.reaction	Reaction Shot
 combat.reason.inspired	Inspired
 combat.reason.difficulty	Difficulty
 combat.status.bleeding	Bleeding
 combat.status.burning	Burning
 combat.status.blinded	Blinded
-combat.status.suppressed	Pinned down
+combat.status.suppressed	Suppressed
 combat.status.choking	Choking
 combat.status.shocked	Shocked
 combat.status.adrenaline	Adrenaline
 combat.status.stunned	Stunned
 combat.status.prone	Prone
-combat.status.crouch	Crouched
-combat.status.crippled_arm	Crippled arm
-combat.status.crippled_leg	Crippled leg
-combat.status.crippled_eyes	Half blind
-combat.cover.none	In the open
-combat.cover.half	Low cover
-combat.cover.full	Full cover
+combat.status.crouch	Crouching
+combat.status.crippled_arm	Crippled Arm
+combat.status.crippled_leg	Crippled Leg
+combat.status.crippled_eyes	Crippled Eyes
+combat.cover.none	No Cover
+combat.cover.half	Half Cover
+combat.cover.full	Full Cover
 combat.flanked	Flanked
-combat.intent	Means to go for {0}
-combat.watching	{0} is watching this ground
+combat.intent	Targeting {0}
+combat.watching	In {0}'s overwatch area
 verb.overwatch	Overwatch
-verb.cover_fire	Cover fire
-verb.suppress	Suppress
+verb.cover_fire	Covering Fire
+verb.suppress	Suppressive Fire
 verb.throw	Throw
 verb.crouch	Crouch
-verb.prone	Drop flat
-verb.stand	Stand up
-verb.take_prisoner	Take prisoner
-verb.shoot_prop	Shoot it
-verb.swap	Switch weapon
+verb.prone	Go Prone
+verb.stand	Stand Up
+verb.take_prisoner	Take Prisoner
+verb.shoot_prop	Shoot Object
+verb.swap	Switch Weapon
 combat.part.head	head
 combat.part.eyes	eyes
-combat.part.torso	body
+combat.part.torso	torso
 combat.part.armL	left arm
 combat.part.armR	right arm
 combat.part.legL	legs
@@ -692,490 +696,490 @@ combat.card.free	Free
 combat.card.damage	{0}–{1} damage
 combat.card.damage_rounds	{0}–{1} damage ×{2}
 combat.card.crit	Crit {0}% · up to {1}
-combat.card.kill	Kills {0}%
+combat.card.kill	Kill chance {0}%
 combat.card.flank_crit	+{0}% crit
-combat.card.capped_high	The odds never go past 95%
-combat.card.capped_low	The odds never fall under 5%
+combat.card.capped_high	Hit chance is capped at 95%
+combat.card.capped_low	Hit chance is never below 5%
 combat.card.in_the_way	{0} is in the line of fire
-combat.card.answered	{0} will fire first (cover fire)
-combat.why.cannot	Not now
-combat.why.needs_ap	Needs {0} AP
+combat.card.answered	{0} will react first (Covering Fire)
+combat.why.cannot	Not available
+combat.why.needs_ap	Requires {0} AP
 combat.why.no_sight	No line of sight
 combat.why.out_of_reach	Out of reach
-combat.why.out_of_fight	Out of the fight
-combat.why.no_burst	No burst on this weapon
-combat.why.pit	Not in the pit
-combat.why.broken	The weapon is broken
-combat.why.heavy	Too heavy to use
+combat.why.out_of_fight	Out of combat
+combat.why.no_burst	This weapon has no burst fire
+combat.why.pit	Not allowed in the pit
+combat.why.broken	Weapon broken
+combat.why.heavy	Not enough Strength
 combat.why.no_ammo	Out of ammo: reload
-combat.why.needs_gun	Needs a gun
-combat.why.rounds	Not enough rounds loaded
+combat.why.needs_gun	Requires a gun
+combat.why.rounds	Not enough ammo loaded
 combat.why.out_of_range	Out of range
 combat.why.too_far_throw	Too far to throw
-combat.why.no_clear_throw	No clear throw
-combat.why.nothing_to_throw	Nothing to throw
-combat.why.no_way	No way there
-combat.why.no_heal	Nothing to patch with
-combat.why.walk_closer	Walk closer first
-combat.move.act	Move {0} AP · then act
-combat.move.dash	Dash {0} AP · no attack after
-combat.move.unseen	Out of their sight
-combat.move.open_to	In the open to {0}
+combat.why.no_clear_throw	No clear throwing arc
+combat.why.nothing_to_throw	No throwables
+combat.why.no_way	No path
+combat.why.no_heal	No healing items
+combat.why.walk_closer	Move closer first
+combat.move.act	Move: {0} AP, can still act
+combat.move.dash	Dash: {0} AP, no attack after
+combat.move.unseen	Out of enemy sight
+combat.move.open_to	Exposed to {0}
 combat.move.flanks	Flanks {0}
-combat.move.draws	{0} fires on the way ({1}%)
-combat.move.hazard	Through {0}
-combat.move.near_blast	Near something that will blow
-combat.move.tap_again	Tap again to go
-combat.move.cancelled	Walk cancelled.
+combat.move.draws	Triggers {0}'s overwatch ({1}%)
+combat.move.hazard	Passes through {0}
+combat.move.near_blast	Near an explosive
+combat.move.tap_again	Tap again to confirm
+combat.move.cancelled	Move cancelled.
 combat.ground.fire	fire
-combat.ground.chem	a chem cloud
-combat.ground.shock	live current
+combat.ground.chem	toxic gas
+combat.ground.shock	electrified ground
 combat.ground.smoke	smoke
 combat.ground.oil	oil
 combat.ground.water	water
 combat.throw.headline	{0} · {1} AP
-combat.throw.caught	Catches {0} of them
-combat.throw.allies	Catches {0} of yours: {1}
-combat.throw.scatter	May land {0} m off
+combat.throw.caught	Hits {0} enemies
+combat.throw.allies	Friendly fire: hits {0} ({1})
+combat.throw.scatter	May scatter up to {0} m
 combat.throw.aim	Tap the ground to aim. Tap again to throw.
-combat.throw.cancel	Throw put away.
+combat.throw.cancel	Throw cancelled.
 combat.float.miss	Miss
 combat.float.graze	Graze {0}
 combat.float.damage	{0}
 combat.float.crit	{0} Crit!
 combat.float.heal	+{0}
 combat.float.down	Down
-combat.float.yields	Yields
-combat.float.breaks	Breaks and runs
-combat.float.prisoner	Taken
-combat.float.surprised	Caught off guard
-combat.undo.ready	Not seen: can be undone
-combat.undo.seen	Seen: no undo
-combat.undo.shot	Shot at: no undo
-combat.undo.ground	The ground did something: no undo
-combat.undo.dice	No undo
-combat.undo.away	No undo
-combat.undo.done	Walk taken back.
-combat.undo.note.ready	Unseen
-combat.undo.note.seen	Seen
-combat.undo.note.shot	Shot at
-combat.undo.note.late	Too late
-combat.hold.ends_turn	Ends the turn
+combat.float.yields	Surrenders
+combat.float.breaks	Flees
+combat.float.prisoner	Captured
+combat.float.surprised	Surprised
+combat.undo.ready	Move can be undone
+combat.undo.seen	Cannot undo: you were spotted
+combat.undo.shot	Cannot undo: you were attacked
+combat.undo.ground	Cannot undo: a hazard was triggered
+combat.undo.dice	Cannot undo
+combat.undo.away	Cannot undo
+combat.undo.done	Move undone.
+combat.undo.note.ready	Available
+combat.undo.note.seen	Spotted
+combat.undo.note.shot	Attacked
+combat.undo.note.late	Unavailable
+combat.hold.ends_turn	Ends turn
 combat.none	None left
 combat.end_turn.ap_left	{0} AP left
-combat.end_turn.confirm	{0} AP left. Press End turn again to end it.
+combat.end_turn.confirm	{0} AP left. Tap End Turn again to confirm.
 combat.end.victory	Victory
-combat.end.fled	They ran
-combat.end.truce	A truce
+combat.end.fled	Enemies Fled
+combat.end.truce	Truce
 combat.end.defeat	Defeat
-combat.end.beaten	Beaten
-combat.end.tally_down	{0} down
-combat.end.tally_prisoners	{0} taken prisoner
-combat.end.tally_fled	{0} got away
-combat.end.tally_escaped	{0} slipped away after yielding
-combat.end.tally_ours_down	{0} of yours went down
+combat.end.beaten	Defeat
+combat.end.tally_down	Enemies defeated: {0}
+combat.end.tally_prisoners	Prisoners taken: {0}
+combat.end.tally_fled	Enemies fled: {0}
+combat.end.tally_escaped	Prisoners escaped: {0}
+combat.end.tally_ours_down	Allies downed: {0}
 combat.end.tally_xp	+{0} XP
-combat.surprise	You catch them unawares.
-combat.intent_throw	Means to throw
-combat.intent_hold	Holding a shot
+combat.surprise	Surprise attack!
+combat.intent_throw	Preparing to throw
+combat.intent_hold	On Overwatch
 combat.stance	Stance
 combat.throw	Throw
-combat.swap	Switch
+combat.swap	Swap
 combat.undo	Undo
-combat.overwatch	Hold
+combat.overwatch	Overwatch
 combat.focus	{0}
-verb.demand	Demand they yield
-verb.heal_ally	Patch up
+verb.demand	Demand Surrender
+verb.heal_ally	Heal Ally
 verb.stance	Stance
 verb.undo	Undo
-settings.combat_skip	Their turns
-settings.combat_skip_on	Skip the show
-settings.combat_skip_off	Show everything
-travel.not_yet	Not yet. Knock still needs you.
-travel.busy	Not now. Finish what you are in the middle of.
-travel.on_the_road	On the road to {0}
-road.made_out	Off the road you make out {0}, about {1} km away. You mark it on your map.
-road.next	Keep walking
-road.last	Carry on
-road.go_on	{1} of road left to {0}. Go on now?
-road.yes	Go on
-road.no	Not yet
-chrome.upkeep	{0}: it has gone too long without upkeep.
-create.person	Who you are
-create.person_prev	Before
+settings.combat_skip	Enemy Turns
+settings.combat_skip_on	Skip
+settings.combat_skip_off	Show
+travel.not_yet	You cannot travel yet. You still have business in Knock.
+travel.busy	You cannot travel right now.
+travel.on_the_road	Travelling to {0}
+road.made_out	You spot {0} about {1} km off the road. Added to your map.
+road.next	Continue
+road.last	Continue
+road.go_on	Continue to {0}? {1} remaining.
+road.yes	Continue
+road.no	Cancel
+chrome.upkeep	{0} needs maintenance.
+create.person	Character
+create.person_prev	Previous
 create.person_next	Next
-create.look_own	Your skin, hair and eyes are your own. Shape the face on the face page.
-create.dye.rb_top	Shirt and jacket
+create.look_own	Skin, hair and eyes come with the selected character. Adjust facial features on the Face page.
+create.dye.rb_top	Top
 create.dye.rb_legs	Trousers
-create.dye.rb_accent	The rest
-dialogue.waits	{0} waits.
+create.dye.rb_accent	Accents
+dialogue.waits	{0} is waiting.
 dialogue.someone	They
 dialogue.you	You
 reverie.title	A memory
-combat.pit_won	The pit is yours.
-combat.pit_lost	You wake on the pit floor.
-combat.pit_called	The bout is called off.
-surgery.body	Your body
-surgery.table	On the table
-surgery.tolls	You have {0} Tolls
-surgery.sheet	Medicine {0} · your Grit {1} · {2}
-surgery.drift.steady	steady
-surgery.drift.cool	cool
-surgery.drift.cold	cold
-surgery.drift.drifting	drifting
+combat.pit_won	You won the pit fight.
+combat.pit_lost	You lost the pit fight.
+combat.pit_called	The fight was stopped.
+surgery.body	Implants
+surgery.table	Procedure
+surgery.tolls	{0} Tolls
+surgery.sheet	Surgeon's Medicine {0} · Your Constitution {1} · {2}
+surgery.drift.steady	stable
+surgery.drift.cool	mild
+surgery.drift.cold	severe
+surgery.drift.drifting	critical
 surgery.slot.eyes	Eyes
 surgery.slot.neural	Neural
-surgery.slot.armL	Left arm
-surgery.slot.armR	Right arm
+surgery.slot.armL	Left Arm
+surgery.slot.armR	Right Arm
 surgery.slot.legs	Legs
 surgery.slot.spine	Spine
 surgery.slot.skin	Skin
 surgery.slot.organs	Organs
-surgery.grade.old	old
-surgery.grade.dark	dark
+surgery.grade.old	pre-war
+surgery.grade.dark	black market
 surgery.grade.concern	Concern-made
-surgery.empty	nothing fitted
+surgery.empty	Empty slot
 surgery.fitted	{0} · {1}%
-surgery.upkeep_due	{0} due
-surgery.upkeep_in	{0} in {1} d
-surgery.not_working	not working
+surgery.upkeep_due	Maintenance due: {0}
+surgery.upkeep_in	Maintenance in {1} d: {0}
+surgery.not_working	Offline
 surgery.repair	Repair · {0} T
-surgery.remove	Take out · {0} T
-surgery.theirs	theirs
-surgery.yours	yours
-surgery.replaces	replaces {0}
-gives.ap	Action points {0}
-gives.initiative	Initiative {0}
-gives.carry	Can carry {0} kg
-gives.maxHp	Health {0}
-gives.dt	Damage stopped {0} a hit
-gives.dr	Damage stopped {0}%
-gives.radResist	Radiation resisted {0}%
-gives.poisonResist	Poison resisted {0}%
-gives.sightRange	Clear sight {0} m
-gives.hit_ranged	Hit chance at range {0}%
-gives.dmg_melee	Melee damage {0}
-surgery.needs	needs {0} every {1} d
-surgery.drift_settles	Your Drift would settle at {0}, not {1}.
-surgery.terms	{0} h on the table · risk {1}% · fee {2} T
-surgery.terms_piece	{0} h on the table · risk {1}% · piece {2} T · fee {3} T
+surgery.remove	Remove · {0} T
+surgery.theirs	For sale
+surgery.yours	Owned
+surgery.replaces	Replaces {0}
+gives.ap	{0} AP
+gives.initiative	{0} Initiative
+gives.carry	{0} kg Carry Weight
+gives.maxHp	{0} Max HP
+gives.dt	{0} Armour
+gives.dr	{0}% Damage Resistance
+gives.radResist	{0}% Radiation Resistance
+gives.poisonResist	{0}% Poison Resistance
+gives.sightRange	{0} m Sight Range
+gives.hit_ranged	{0}% Ranged Hit Chance
+gives.dmg_melee	{0} Melee Damage
+surgery.needs	Requires {0} every {1} days
+surgery.drift_settles	Baseline Drift: {1} → {0}
+surgery.terms	Time {0} h · Risk {1}% · Fee {2} T
+surgery.terms_piece	Time {0} h · Risk {1}% · Implant {2} T · Fee {3} T
 surgery.total	{0} T
-surgery.fit	Fit
-surgery.nothing	Nothing on the table. Bring a boxed piece, or ask what they have.
-surgery.risk_note	The body may refuse a piece (the fee spent, the piece kept) or take it badly (it goes in at 60%). Grit helps; a better surgeon helps more.
-surgery.done	Done
-surgery.clean	{0} hours under the lamp. The {1} is in and it is yours.
-surgery.complication	{0} hours, and a bad half hour in the middle of them. The {1} is in, but it did not go in clean: it will need seeing to.
-surgery.rejected	{0} works for {1} hours and the body will not have it. The {2} comes out again. The fee is spent.
-surgery.boxed	The {0} comes out and goes in a box.
-surgery.cannot_pay	That is {0} Tolls, and you have {1}.
-surgery.cannot_repair	{0} Tolls for that, and you have {1}.
-surgery.cannot_remove	{0} Tolls to take it out, and you have {1}.
-surgery.repaired	{0} seen to: {1} Tolls.
-surgery.removed	{0} out and boxed: {1} Tolls.
-surgery.nothing_there	Nothing there.
-surgery.said_clean	{0}: fitted.
-surgery.said_complication	{0}: fitted, with a complication.
-surgery.said_rejected	{0}: rejected.
+surgery.fit	Install
+surgery.nothing	Select an implant to install.
+surgery.risk_note	On failure the implant is either rejected (you lose the fee but keep the implant) or installed at 60% condition. High Constitution and a skilled surgeon reduce the risk.
+surgery.done	Close
+surgery.clean	{1} installed successfully ({0} hours).
+surgery.complication	{1} installed with complications ({0} hours). It needs repair.
+surgery.rejected	Your body rejected the {2} after {1} hours of surgery by {0}. The fee is lost.
+surgery.boxed	{0} removed and added to your inventory.
+surgery.cannot_pay	This costs {0} Tolls. You have {1}.
+surgery.cannot_repair	The repair costs {0} Tolls. You have {1}.
+surgery.cannot_remove	The removal costs {0} Tolls. You have {1}.
+surgery.repaired	{0} repaired for {1} Tolls.
+surgery.removed	{0} removed for {1} Tolls.
+surgery.nothing_there	This slot is empty.
+surgery.said_clean	{0} installed.
+surgery.said_complication	{0} installed with complications.
+surgery.said_rejected	{0} rejected.
 dust.title	Dust
-dust.terms	First past {0} · {1} Tolls in the pot
-dust.terms_prize	First past {0} · for {1}
+dust.terms	First to {0} · Pot: {1} Tolls
+dust.terms_prize	First to {0} · Prize: {1}
 dust.you	You
-dust.run_yours	Your run · {0}
-dust.run_theirs	{0}'s run · {1}
+dust.run_yours	Your turn total: {0}
+dust.run_theirs	{0}'s turn total: {1}
 dust.wins	{0} wins
 dust.roll	Roll
 dust.bank	Bank
 dust.bank_run	Bank {0}
-dust.leave	Leave the table
-dust.rules	Throw as often as you dare: a 1 loses the run and the turn. Bank to keep it. First past {0} at the end of a round takes the pot.
-dust.log.stake	{0} puts {1} Tolls in the dust. So do you.
-dust.log.stake_prize	{0} names the stakes: {1}.
-dust.log.dusted	{0} throws a 1: dusted, {1} lost.
-dust.log.bank	{0} banks {1} ({2}).
-dust.log.level	Level at {0}. Another round.
-dust.log.pot	{0} takes the pot: {1} Tolls.
-dust.log.pot_prize	{0} takes it: {1}.
+dust.leave	Leave Table
+dust.rules	Roll as often as you like, but a 1 ends your turn and loses its points. Bank to keep them. The first to reach {0} by the end of a round wins.
+dust.log.stake	{0} bets {1} Tolls. You match the bet.
+dust.log.stake_prize	{0} puts up a prize: {1}.
+dust.log.dusted	{0} rolls a 1 and loses {1} points.
+dust.log.bank	{0} banks {1} (total {2}).
+dust.log.level	Tied at {0}. Another round.
+dust.log.pot	{0} wins the pot: {1} Tolls.
+dust.log.pot_prize	{0} wins the prize: {1}.
 dust.won_tolls	You win {0} Tolls.
-dust.lost_tolls	{0} takes the pot.
-dust.won_prize	You win: {0}.
-dust.lost_prize	{0} wins: {1}.
-dust.you_short	You need {0} Tolls to sit down.
-dust.they_short	{0} can't cover the stake.
-you.self	Condition
+dust.lost_tolls	{0} wins the pot.
+dust.won_prize	You win {0}.
+dust.lost_prize	{0} wins {1}.
+dust.you_short	You need {0} Tolls to play.
+dust.they_short	{0} cannot cover the bet.
+you.self	Status
 you.skills	Skills
 you.perks	Perks
 you.close	Close
 you.level	Level {0}
-you.xp	{0} of {1} XP to the next level
-you.top	The highest level there is
-you.point	1 point to put in
-you.points	{0} points to put in
-you.pick	1 perk to choose
-you.picks	{0} perks to choose
-you.no_picks	A perk comes with every {0} levels.
-you.kept	You can take these back until you close the page.
-you.companion	{0} levels up with you and chooses for themselves.
-you.condition	Condition
-you.health	{0} of {1} health
+you.xp	{0}/{1} XP to next level
+you.top	Maximum level
+you.point	1 skill point available
+you.points	{0} skill points available
+you.pick	1 perk point available
+you.picks	{0} perk points available
+you.no_picks	You gain a perk every {0} levels.
+you.kept	You can undo these choices until you close this page.
+you.companion	{0} levels up automatically.
+you.condition	Status
+you.health	HP {0}/{1}
 you.attributes	Attributes
 you.traits	Traits
-you.chrome	Chrome
-you.base	{0} without gear, chrome and injuries
-you.group.combat	Fighting
-you.group.active	Working
-you.group.social	People and the road
-you.tagged	Tagged
-you.tagged_long	Tagged: each point put in counts twice
-you.mastery	At {0}%: {1}. {2}
-you.perks_open	You can take
-you.perks_had	Taken
-you.perks_closed	Not yet
+you.chrome	Implants
+you.base	Base {0}
+you.group.combat	Combat
+you.group.active	Technical
+you.group.social	Social & Survival
+you.tagged	Proficient
+you.tagged_long	Proficient: each point counts twice
+you.mastery	Mastery at {0}%: {1}. {2}
+you.perks_open	Available
+you.perks_had	Acquired
+you.perks_closed	Locked
 you.no_perks	No perks yet.
 you.rank	Rank {0} of {1}
-you.had	Taken
-you.choose	Take this perk
-you.choose_more	Take the next rank
-you.leave	Put it back
+you.had	Acquired
+you.choose	Choose Perk
+you.choose_more	Upgrade Perk
+you.leave	Undo
 you.has	(you have {0})
-you.without	Without {0}
+you.without	Incompatible with {0}
 you.rads	Radiation: {0} rads
-you.armour	{0} off each hit, then {1}%
+you.armour	Armour {0} · Damage Resistance {1}%
 you.kg	{0} kg
-you.crippled.head	Head injury
-you.crippled.eyes	Eyes hurt: Senses −3
-you.crippled.torso	Body injury
-you.crippled.armL	Left arm crippled: worse aim
-you.crippled.armR	Right arm crippled: worse aim
-you.crippled.legL	Left leg crippled: 1 AP less
-you.crippled.legR	Right leg crippled: 1 AP less
-you.crippled.groin	Groin injury
-you.derived.ap	Action points
+you.crippled.head	Crippled head
+you.crippled.eyes	Crippled eyes: −3 Perception
+you.crippled.torso	Crippled torso
+you.crippled.armL	Crippled left arm: reduced accuracy
+you.crippled.armR	Crippled right arm: reduced accuracy
+you.crippled.legL	Crippled left leg: −1 AP
+you.crippled.legR	Crippled right leg: −1 AP
+you.crippled.groin	Crippled groin
+you.derived.ap	Action Points
 you.derived.initiative	Initiative
-you.derived.crit	Critical chance
-you.derived.armour	Damage stopped, without armour
-you.derived.sight	Clear sight
+you.derived.crit	Critical Chance
+you.derived.armour	Natural Defence
+you.derived.sight	Sight Range
 you.metres	{0} m
-you.derived.carry	Can carry
-you.derived.rads	Radiation resisted
-you.derived.poison	Poison resisted
-you.derived.companions	Companions at once
+you.derived.carry	Carry Weight
+you.derived.rads	Radiation Resistance
+you.derived.poison	Poison Resistance
+you.derived.companions	Party Size
 hud.xp	+{0} XP
-hud.level	+{0} XP. Level {1}: tap your portrait to choose what it gives you.
-tip.walk	Tap the ground to walk there. Tap far off to jog.
-tip.turn	Drag with one finger to turn the view. Pinch with two to come closer.
-tip.touch	Tap a person or a thing to see what you can do.
-tip.checks	Some answers need a skill. The number is what they need, and there are no dice: have it, and it works.
-tip.notebook	The line at the top is what you are doing. Tap it to open your notebook.
-tip.leads	Two things you have noticed belong together. In the notebook, under Leads, pick them out and put them together.
-tip.arm	You have a weapon but nothing in hand. Open your pack to hold it.
-tip.map	The map shows every place you have heard of. Tap one to see the way there and how long it takes.
-tip.laden	You are carrying too much: you cannot jog or set out on a journey. Drop something from your pack, or sell it.
-tip.hurt	You are hurt. Use something from your pack, or make camp and rest. Sleep heals more with food and water.
-tip.rads	Radiation builds up until you treat it. From 200 rads it starts to weaken you.
-tip.level	The mark on your portrait means there is something to choose. Tap it.
-tip.sneak	Sneaking is slow and quiet. The eye fills as someone notices you.
-tip.companion	Tap a portrait to see how someone is and what they can do.
-tip.chrome	Chrome needs looking after. Carry the supplies it uses, or it wears out and stops working.
-tip.night	Some doors are easier after dark. Camp, or a bed, passes the hours.
-tip.fight_points	Everything costs action points. Tap the ground to see a walk and its cost, then tap where it ends to go.
-tip.fight_target	Tap someone to see what you can do to them, and your chances.
-tip.fight_cover	Standing behind something makes you harder to hit. It protects you only from that side.
-settings.tips	Tips
-settings.tips_note	A line the first time something new comes up. Turning them on again starts them over.
+hud.level	+{0} XP. Level {1} reached! Tap your portrait to level up.
+tip.walk	Tap the ground to move. Tap a distant point to run.
+tip.turn	Drag with one finger to rotate the camera. Pinch to zoom.
+tip.touch	Tap a person or object to see available actions.
+tip.checks	Some dialogue options require a skill. If your skill meets the number shown, the check always succeeds.
+tip.notebook	Your tracked quest is shown at the top of the screen. Tap it to open the Journal.
+tip.leads	Two of your clues are connected. Open the Journal, select both under Clues, and combine them.
+tip.arm	You have an unequipped weapon. Open the Inventory to equip it.
+tip.map	The Map shows every location you have discovered. Tap one to see the route and travel time.
+tip.laden	You are over-encumbered: you cannot run or travel. Drop or sell something.
+tip.hurt	You are injured. Use a healing item, or make camp and rest. Resting with food and water restores more HP.
+tip.rads	Radiation accumulates until treated. Above 200 rads it reduces your attributes.
+tip.level	You have unspent points. Tap your portrait to spend them.
+tip.sneak	Sneaking is slow and quiet. The eye icon fills as enemies detect you.
+tip.companion	Tap a companion's portrait to see their status and abilities.
+tip.chrome	Implants need regular maintenance. Carry the required supplies or they will stop working.
+tip.night	Some places are easier to enter at night. Rest at a camp or bed to pass the time.
+tip.fight_points	Actions cost Action Points (AP). Tap the ground to preview a move and its cost, then tap again to confirm.
+tip.fight_target	Tap an enemy to see your attacks and hit chances.
+tip.fight_cover	Cover makes you harder to hit, but only from the side it protects.
+settings.tips	Tutorial Tips
+settings.tips_note	Shows a tip the first time something new comes up. Turning tips back on resets them.
 settings.credits	Credits
 credits.title	Credits
-credits.motion	How people move
-credits.people	How people look
-credits.world	The land and what is in it
-credits.sound	What is heard
-credits.type	The letters
-credits.made	Made with
-credits.thanks	Thank you to everyone who gives their work away for others to build on.
-travel.laden	You are carrying too much to set out. Drop something, or sell it.
-verb.aim_weapon	Aim at the weapon
-verb.fan	Fan the hammer
+credits.motion	Motion Capture
+credits.people	Character Art
+credits.world	Environment Art
+credits.sound	Audio
+credits.type	Fonts
+credits.made	Built With
+credits.thanks	Special thanks to everyone who shares their work for others to build on.
+travel.laden	You are over-encumbered and cannot travel. Drop or sell something.
+verb.aim_weapon	Aimed Shot: Weapon
+verb.fan	Fan the Hammer
 verb.charge	Charge
-verb.shove	Shove down
-verb.grab	Grab
-verb.parley	Call a parley
+verb.shove	Knock Down
+verb.grab	Grapple
+verb.parley	Negotiate
 verb.hide	Hide
-combat.reason.fan	Fanning
-combat.reason.shielded	Behind someone held
+combat.reason.fan	Fan the Hammer
+combat.reason.shielded	Human Shield
 combat.card.condition	{0}% condition
-combat.card.worn	{0}% condition, will jam
+combat.card.worn	{0}% condition: may jam
 combat.float.jammed	Jammed
-combat.float.twists_free	Twists free
-combat.status.grabbed	Held
-combat.status.placing	Placed
+combat.float.twists_free	Breaks free
+combat.status.grabbed	Grappled
+combat.status.placing	Planting
 combat.status.hidden	Hidden
-combat.why.needs_speech	Needs Speech {0}
-combat.why.needs_revolver	Needs a revolver
-combat.why.needs_blade	Needs a melee weapon in hand
-combat.why.already_down	Already down
-combat.why.already_held	Already held
+combat.why.needs_speech	Requires Speech {0}
+combat.why.needs_revolver	Requires a revolver
+combat.why.needs_blade	Requires a melee weapon
+combat.why.already_down	Target is already down
+combat.why.already_held	Target is already grappled
 combat.why.stand_first	Stand up first
 combat.why.too_close	Too close to charge
 combat.why.too_far_charge	Too far to charge
-combat.why.no_clear_run	No clear run
-combat.why.laid_here	One lies here already
-combat.why.in_sight	They can see you
-combat.why.deaf	They do not listen
-combat.mine.lay	Lay {0}
-combat.parleyed	They lower their guns. It is over.
-camp.rest_forager	You live off the land: a rest uses no water and no food.
-camp.set_limbs	Set crippled limbs: {0}
-camp.limbs_set	An hour with splints and cloth. Everyone can use what they have.
-camp.load	Load ammunition
-camp.brew	Brew
-camp.make_item	{0} (takes {1})
-camp.made	You make {0}.
-camp.strip	Strip for parts
-camp.strip_item	{0} (gives {1})
-camp.strip_none	No spare weapon or armour to strip.
-camp.stripped	{0} comes apart: {1}.
-road.spotted	There are people on the road ahead. They have not seen you.
-road.round	Go round them
-road.meet	Walk on up to them
-road.foraged	You gather what the way offers: {0}.
-party.full_one	You cannot keep more than one companion beside you. Who waits here?
-party.full	You cannot keep more than {0} companions beside you. Who waits here?
-party.waits	{0} waits here
-dialogue.regard	How they stand
-dialogue.regard_stands	Trust {0}, affection {1}.
-dialogue.regard_none	No opinion of you yet, good or bad.
-dialogue.regard_against	They hold something against you.
-dialogue.regard_for	They remember something you did for them.
+combat.why.no_clear_run	No clear path
+combat.why.laid_here	A mine is already placed here
+combat.why.in_sight	You are in an enemy's line of sight
+combat.why.deaf	This enemy will not negotiate
+combat.mine.lay	Place {0}
+combat.parleyed	The enemy agrees to stand down.
+camp.rest_forager	Forager: resting uses no food or water.
+camp.set_limbs	Treat Crippled Limbs: {0}
+camp.limbs_set	Crippled limbs healed.
+camp.load	Craft Ammunition
+camp.brew	Craft Chems
+camp.make_item	{0} (requires {1})
+camp.made	Crafted {0}.
+camp.strip	Dismantle
+camp.strip_item	{0} (yields {1})
+camp.strip_none	Nothing to dismantle.
+camp.stripped	{0} dismantled: {1}.
+road.spotted	You spot people on the road ahead. They have not noticed you.
+road.round	Avoid them
+road.meet	Approach
+road.foraged	Foraged along the way: {0}.
+party.full_one	Your party is full. Choose who stays behind.
+party.full	Your party is full (maximum {0} companions). Choose who stays behind.
+party.waits	Leave {0} here
+dialogue.regard	Attitude
+dialogue.regard_stands	Trust {0} · Affection {1}
+dialogue.regard_none	Neutral
+dialogue.regard_against	Holds a grudge against you.
+dialogue.regard_for	Remembers your help.
 dialogue.short	{0} short
-dialogue.costly	failing costs you
-dialogue.note_again	You may try that once more, and it is {0} easier.
-dialogue.note_more	You hold out for more and get it: {0} Tolls on top.
-dialogue.note_place	They tell you of a place on no map: {0}. You mark it on yours.
-dialogue.note_told	They tell you something worth knowing. {0} XP.
-verb.deadeye	Dead eye
+dialogue.costly	failure has a cost
+dialogue.note_again	You can retry this check. It is now {0} easier.
+dialogue.note_more	You negotiate a better deal: +{0} Tolls.
+dialogue.note_place	New location discovered: {0}
+dialogue.note_told	Useful information: +{0} XP
+verb.deadeye	Deadeye
 verb.overcharge	Overcharge
-verb.disarm	Strike the weapon away
-verb.plant	Slip a charge on them
-combat.reason.deadeye	It cannot miss
-combat.status.planted	Carrying a charge
-combat.why.nothing_in_hands	Nothing in their hands
-combat.why.planted	They carry one already
+verb.disarm	Disarm
+verb.plant	Plant Charge
+combat.reason.deadeye	Deadeye: Cannot Miss
+combat.status.planted	Charge Planted
+combat.why.nothing_in_hands	Target is unarmed
+combat.why.planted	Target already has a charge
 combat.float.disarmed	Disarmed
-combat.float.keeps_hold	Keeps hold
-combat.float.burnt_out	Burnt out
-camp.rest_set	The night does for broken limbs too: splinted, and set.
-camp.rest_hungry	Water each time. Food from three hours on, and twice the usual for a night.
-camp.operate	Operate on yourself
-camp.charges	Make charges
-camp.kit_scrap	With no kit, {0} scrap mend a thing a little, up to {1}% of its condition.
-camp.rework	Rework {0} (takes {1})
-camp.reworked	Two hours with a file. {0} hits harder than it was made to.
-pack.worth	Worth {0} Tolls
-loot.locked_science	Locked. Your Science, {0}%, is not enough: it needs {1}.
-loot.parts	You take the lock apart: {0}.
-loot.blow	The lock holds. You carry something it would not hold against: {0}.
-loot.blow_yes	Blow it open
-loot.blow_no	Leave it
-loot.blown	The lock is gone. +{0} XP
-loot.tear	The lock holds. Your arm is stronger than it is. Tearing it off adds {0} to your Drift, now {1}.
-loot.tear_yes	Tear it off. Drift +{0}
-loot.torn	The lock comes away in your hand. +{0} XP
-surgery.rejected_own	{1} hours by your own hand, and the body will not have it. The {2} comes out again.
-dialogue.takes_well	{0} would like it
-dialogue.takes_badly	{0} would not
-debt.met	Two people come off the verge and stand in the road. The nearer one gives a name, {0}, as if you should know it. "You set out in life with things that were not paid for. It has been written down. {1} Tolls, and we have never met."
+combat.float.keeps_hold	Resisted
+combat.float.burnt_out	Burned out
+camp.rest_set	Resting overnight also heals crippled limbs.
+camp.rest_hungry	Every rest uses water. Rests of 3 hours or more use food, and a full night uses double.
+camp.operate	Self-Surgery
+camp.charges	Craft Charges
+camp.kit_scrap	Without a repair kit, {0} scrap makes a partial repair, up to {1}% condition.
+camp.rework	Modify {0} (requires {1})
+camp.reworked	{0} modified: damage increased.
+pack.worth	Value: {0} Tolls
+loot.locked_science	Locked. Requires Science {1}% (you have {0}%).
+loot.parts	Lock dismantled: {0}.
+loot.blow	The lock is too strong to pick. Use {0} to blow it open?
+loot.blow_yes	Blow It Open
+loot.blow_no	Cancel
+loot.blown	Lock destroyed. +{0} XP
+loot.tear	The lock is too strong to pick. Tear it off with your arm implant? Adds {0} Drift (currently {1}).
+loot.tear_yes	Tear It Off (+{0} Drift)
+loot.torn	Lock torn off. +{0} XP
+surgery.rejected_own	Your body rejected the {2} after {1} hours of self-surgery.
+dialogue.takes_well	{0} approves
+dialogue.takes_badly	{0} disapproves
+debt.met	Two people step into the road ahead of you. "You owe {1} Tolls," {0} says. "We're here to collect."
 debt.firm	"No," {0} says. "All of it."
-debt.pay	(Pay the {0} Tolls.)
-debt.half	"Half, now, and you never have to find me again."
-debt.refuse	"Then you will have to take it."
-debt.paid	{0} counts it twice, crosses something out, and stands aside.
-debt.halved	{0} looks at the other one, who shrugs. "Half is more than most people have on them." The hand comes out.
-debt.over	"We are done," {0} says.
-debt.leave	(Go on.)
-title.stopped	The game stopped by itself last time.
-title.share	Share a report
-settings.report	Share a report of problems
-settings.report_note	What went wrong while the game ran, for you to send to whoever asks for it. Nothing is sent by itself.
-combat.bounty	Shale pays the bounty: {0} Tolls.
-rank.joined	{0}: you are taken in as {1}.
-rank.raised	{0}: you are made {1}.
-rank.lowered	{0}: you are set back to {1}.
-rank.expelled	{0}: you are thrown out. What the rank gave is gone.
-rank.left	{0}: you have left. What the rank gave is gone.
+debt.pay	(Pay {0} Tolls.)
+debt.half	"Half now, and we're even."
+debt.refuse	"You're not getting anything."
+debt.paid	{0} counts the money and steps aside.
+debt.halved	{0} checks with the other one, who shrugs. "Fine. Half." {0} takes the money.
+debt.over	"We're done here," {0} says.
+debt.leave	(Leave.)
+title.stopped	The game closed unexpectedly last time.
+title.share	Share Report
+settings.report	Share Problem Report
+settings.report_note	A log of errors you can send to the developer. Nothing is sent automatically.
+combat.bounty	Bounty collected: {0} Tolls.
+rank.joined	Joined {0}. Rank: {1}
+rank.raised	{0}: promoted to {1}
+rank.lowered	{0}: demoted to {1}
+rank.expelled	Expelled from {0}. Rank benefits lost.
+rank.left	You left {0}. Rank benefits lost.
 rank.row	{0}. {1}
-rank.next	Next, {0}: {1}
-notebook.expelled	thrown out
-notebook.left	left
+rank.next	Next rank: {0}. {1}
+notebook.expelled	Expelled
+notebook.left	Left
 combat.status.overclocked	Overclocked
 combat.status.scanning	Scanning
-combat.status.read	Read
-combat.status.linked	Jammed
+combat.status.read	Analysed
+combat.status.linked	Hacked
 combat.status.staggered	Staggered
-combat.status.shakes	The shakes
-combat.status.lockup	Locked up
-combat.status.cutout	Implants out
-combat.reason.read	Read: half their armour
-combat.why.cut_out	Your implants are out
-combat.why.jammed	Somebody is in your implants
-combat.why.used_turn	Used this turn
-combat.why.scanning	Scanning already
-combat.why.nothing_to_link	Nothing here answers a link
-combat.why.nobody_in_reach	Nobody in reach
-combat.why.read_already	Read already
-combat.why.linked_already	Down already
-combat.why.too_far_link	Too far to link
-combat.why.too_far_dash	Too far to bolt
-combat.bionics	Bionics
-verb.read	Read
-verb.link	Link
-verb.break	Break
-verb.aim_body	Aimed: body
+combat.status.shakes	Tremors
+combat.status.lockup	Locked Up
+combat.status.cutout	Implants Offline
+combat.reason.read	Analysed: Half Armour
+combat.why.cut_out	Your implants are offline
+combat.why.jammed	Your implants are hacked
+combat.why.used_turn	Already used this turn
+combat.why.scanning	Already active
+combat.why.nothing_to_link	No target can be hacked
+combat.why.nobody_in_reach	No target in range
+combat.why.read_already	Already analysed
+combat.why.linked_already	Already disabled
+combat.why.too_far_link	Out of hacking range
+combat.why.too_far_dash	Out of dash range
+combat.bionics	Implants
+verb.read	Analyse
+verb.link	Hack
+verb.break	Power Strike
+verb.aim_body	Aimed Shot: Torso
 bionic.cost	{0} AP · Drift +{1}
 bionic.drift	Drift +{0}
 bionic.risk	Episode {0}%
 bionic.risk.none	No episode risk
 bionic.overclock	Overclock
-bionic.overclock.does	{0} AP more now, {1} fewer next turn. Once a turn.
-bionic.dash	Bolt
-bionic.dash.does	Run up to {0} m, whatever the ground costs. Only a held shot within {1} m can catch you. Once a turn.
-bionic.scan	Heat scan
-bionic.scan.does	See bodies within {0} m through walls and smoke, and find the hidden, to the end of your next turn. Smoke and the dark never spoil your aim.
-bionic.read	Read
-bionic.read.does	Your next aimed shot at them meets half their armour. Aimed shots crit {0}% more often at any time.
-bionic.link	Link
-bionic.link.does	A machine within {1} m loses its turn. Someone with networked implants loses them for a turn, any shot they hold, and {0} aim. Goes by Science.
-bionic.break	Break
-bionic.break.does	{0}–{1} damage against half their armour. It costs them {2} AP next turn and any shot they hold.
-bionic.bearer	Load frame
-bionic.bearer.does	No weapon is too heavy for you, and none pulls your aim.
-bionic.lungs	Filtered air
-bionic.lungs.does	Gas and chem clouds do not choke you.
-bionic.heart	Second heart
-bionic.heart.does	Once a day, a blow that would put you down leaves you standing on {0} HP. It costs {1} Drift.
-bionic.heart.does_any	Once a day, a blow that would put you down leaves you standing on a few HP. It costs {0} Drift.
-bionic.faces	Face recall
-bionic.faces.does	A face you have seen is on file, with where and beside whom. It gives you things to say.
-bionic.voice	Borrowed voice
-bionic.voice.does	You can speak in a voice you have heard. It gives you things to say.
-drift.level	Drift {0}, {1}
-drift.risk	In a fight: an episode at {0}% each turn, and more with every implant used.
-drift.safe	Safe in a fight for {0} more. From 75 each turn risks an episode.
-drift.rest	Days bring it down to {0}.
-drift.settled	It settles at {0} with what you carry.
-drift.episode	An episode is the shakes, a lock-up that takes half your AP, or your implants cutting out for a turn. It never does harm by itself.
+bionic.overclock.does	+{0} AP this turn, −{1} AP next turn. Once per turn.
+bionic.dash	Dash
+bionic.dash.does	Dash up to {0} m, ignoring terrain cost. Only Overwatch within {1} m can react. Once per turn.
+bionic.scan	Thermal Scan
+bionic.scan.does	Reveals everyone within {0} m, including hidden enemies, through walls and smoke until the end of your next turn. Smoke and darkness never reduce your hit chance.
+bionic.read	Analyse
+bionic.read.does	Your next aimed shot at the target ignores half its armour. Passive: +{0}% critical chance on aimed shots.
+bionic.link	Hack
+bionic.link.does	Disables a machine within {1} m for 1 turn. Against implanted enemies: disables their implants for 1 turn, cancels Overwatch and applies −{0}% hit chance. Uses Science.
+bionic.break	Power Strike
+bionic.break.does	{0}–{1} damage that ignores half the target's armour. The target loses {2} AP next turn and its Overwatch.
+bionic.bearer	Load-Bearing Frame
+bionic.bearer.does	Removes Strength requirements and accuracy penalties from heavy weapons.
+bionic.lungs	Air Filters
+bionic.lungs.does	Immune to toxic gas.
+bionic.heart	Second Heart
+bionic.heart.does	Once per day, survive a lethal hit with {0} HP. Adds {1} Drift.
+bionic.heart.does_any	Once per day, survive a lethal hit with a few HP. Adds {0} Drift.
+bionic.faces	Facial Recognition
+bionic.faces.does	Identifies faces you have seen before. Unlocks dialogue options.
+bionic.voice	Voice Modulator
+bionic.voice.does	Imitates voices you have heard. Unlocks dialogue options.
+drift.level	Drift {0} ({1})
+drift.risk	In combat: {0}% episode chance each turn, higher with every implant used.
+drift.safe	{0} more Drift before episodes can occur in combat. They start at 75.
+drift.rest	Decreases to {0} over time.
+drift.settled	Baseline with your current implants: {0}.
+drift.episode	An episode causes Tremors, Locked Up (AP halved) or Implants Offline for 1 turn. It deals no damage.
 combat.drift	Drift {0}
-combat.drift.risk	Drift {0} · episode {1}%
-combat.episode.shakes	The shakes: {0} aim off, this turn.
-combat.episode.lockup	Locked up: half your AP gone.
-combat.episode.cutout	Your implants cut out for a turn.
-combat.bionic.tap_foe	{0}: tap who.
-combat.bionic.tap_ground	{0}: tap where. Tap again to go.
-combat.bionic.again	Tap again to use it.
-combat.bionic.caught	{0} is near enough to fire
+combat.drift.risk	Drift {0} · Episode {1}%
+combat.episode.shakes	Tremors: −{0}% hit chance this turn.
+combat.episode.lockup	Locked Up: AP halved this turn.
+combat.episode.cutout	Implants Offline for 1 turn.
+combat.bionic.tap_foe	{0}: select a target.
+combat.bionic.tap_ground	{0}: select a destination. Tap again to confirm.
+combat.bionic.again	Tap again to confirm.
+combat.bionic.caught	{0} is in reaction range
 combat.bionic.metres	{0} · {1} m
-combat.bionic.cancel	Put away.
-combat.bionic.found	Found: {0}
-combat.bionic.found_none	Nobody hidden in reach.
-combat.float.second_heart	Second heart
-combat.float.shut_out	Shut out
-combat.float.not_today	Not today
+combat.bionic.cancel	Cancelled.
+combat.bionic.found	Detected: {0}
+combat.bionic.found_none	No hidden enemies in range.
+combat.float.second_heart	Second Heart
+combat.float.shut_out	Hacked
+combat.float.not_today	Survived

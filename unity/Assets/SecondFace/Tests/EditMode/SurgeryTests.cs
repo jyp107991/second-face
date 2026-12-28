@@ -196,8 +196,8 @@ namespace SecondFace.Tests
         public void WhatAPieceGivesIsReadFromItsModsAndWhatItsAbilitiesDoFromTheRules()
         {
             var gives = Surgery.Gives(Registry.Chrome["ch_eye_scope"], Said);
-            Assert.That(gives, Does.Contain("Hit chance at range +8%"));
-            Assert.That(gives, Does.Contain("Clear sight +4 m"));
+            Assert.That(gives, Does.Contain("+8% Ranged Hit Chance"));
+            Assert.That(gives, Does.Contain("+4 m Sight Range"));
             foreach (var c in Registry.Chrome.Values)
                 Assert.That(Surgery.Gives(c, Said).Count, Is.EqualTo((c.Mods ?? new List<Modifier>()).Count(m => m.Add != null || m.Mul != null)), c.Id + ": a line for each, in the game's words");
             string Words(string key, params object[] args) => key + (args.Length > 0 ? "(" + string.Join(",", args) + ")" : "");

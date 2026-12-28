@@ -39,6 +39,9 @@ The whole cast is measured in eight parts side by side (`land=cast`, a little ov
 **Lane 2, the game (`wip/next4`; `wip/v1-int` before it).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main wip/next4` before a merge: none does), with main's batch 6
 merged in. It is merged into `main` when its Unity tests pass on GitHub. In it:
+- **The menus, item categories and rules speak the genre's standard terms** (the owner, 2026-12-28; V211): the words are listed in
+  `docs/TERMS.md` and held by `tests/terms.test.ts`; the story's text is not touched. The inventory has nine categories, each with a tab.
+  Next: the pages looked at in Unity, also at the largest text.
 - **The whole story can be finished** (P10, P11): a bot plays sixteen characters from the opening to the credits by the game's own
   rules (`StoryWalk`, `PacingTests`), the endings are shown (slides, a photograph, credits), about 20 world events that could never happen now do
   (their places were named as maps: Core `Here`). By the pacing table (sixteen simulated players, reading speed and minutes a fight

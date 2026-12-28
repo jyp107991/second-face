@@ -825,7 +825,7 @@ namespace SecondFace.Tests
             }
             Assert.That(walk.Loot != null && walk.Loot.IsOpen, Is.True, "walked over and opened");
             Assert.That(stooped, Is.True, "stooped for it");
-            Assert.That(walk.Loot.Root.Q<Label>("container").text, Is.EqualTo("On the ground"));
+            Assert.That(walk.Loot.Root.Q<Label>("container").text, Is.EqualTo(Strings.Get("ground.title")));
             walk.Loot.TakeAll();
             Assert.That(SecondFace.Core.Inventory.Inv.CountItem(inv, "c_water"), Is.EqualTo(water), "the water back");
             walk.Loot.Close();

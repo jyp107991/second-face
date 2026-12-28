@@ -538,12 +538,12 @@ namespace SecondFace.Tests
             var cards = BionicView.Cards(b, me, W);
             Assert.That(cards.Select(c => c.Id), Is.EqualTo(new[] { "overclock", "read" }));
             Assert.That((cards[0].Cost, cards[0].Risk, cards[0].Why), Is.EqualTo(("0 AP · Drift +6", "No episode risk", (string)null)));
-            Assert.That(cards[0].Does, Does.Contain("3 AP").And.Contain("1 fewer"));
+            Assert.That(cards[0].Does, Does.Contain("3 AP").And.Contain("−1 AP"));
             me.C.Sheet.Drift = 84;
             cards = BionicView.Cards(b, me, W);
             Assert.That(cards[0].Risk, Is.EqualTo($"Episode {Num.RoundInt(Chrome.EpisodeChance(90) * 100)}%"));
             b.UseBionic(me, "overclock"); me.C.Statuses.RemoveAll(x => x.Id != Status.Overclocked);
-            Assert.That(BionicView.Cards(b, me, W)[0].Why, Is.EqualTo("Used this turn"));
+            Assert.That(BionicView.Cards(b, me, W)[0].Why, Is.EqualTo("Already used this turn"));
             Assert.That(BionicView.Cards(b, foe, W), Is.Empty, "nothing for most people");
             // the radial over a foe has what reaches one, with its price, and the body to aim at once they are read
             List<string> Ids() => CombatActions.OnTarget(b, me, foe, W).Select(v => v.Action.Id).ToList();
@@ -551,7 +551,7 @@ namespace SecondFace.Tests
             var read = CombatActions.OnTarget(b, me, foe, W).First(v => v.Action.Id == "read").Action;
             Assert.That((read.Open, read.Note), Is.EqualTo((true, "1 AP\nDrift +3")));
             var plan = b.PlanBionic(me, "read", foe);
-            Assert.That((BionicView.Headline(plan, W), string.Join("|", BionicView.Lines(plan, W))), Is.EqualTo(("Read", "1 AP · Drift +3|No episode risk")));
+            Assert.That((BionicView.Headline(plan, W), string.Join("|", BionicView.Lines(plan, W))), Is.EqualTo(("Analyse", "1 AP · Drift +3|No episode risk")));
             Assert.That(Ids(), Has.No.Member("aim_body"));
             b.UseBionic(me, "read", foe);
             Assert.That(Ids(), Has.Member("aim_body"));
@@ -559,18 +559,18 @@ namespace SecondFace.Tests
             // a bolt on the ground: how far, the price, who is near enough to fire
             var legs = Me("w_pistol9", "a_9mm", "ch_legs_spring"); var guard = Foe(14.5, 17, "w_carbine556", "a_556"); var c = Fight("open", 3, legs, guard); guard.Watch = new Watch { Shots = 1 };
             var (head, lines) = BionicView.Dash(c.PlanDash(legs, 18.5, 14), MoveCard.From(c.PlanMove(legs, 18.5, 14), c.ThreatsAt(legs, 18.5, 14), W), W);
-            Assert.That(head, Does.StartWith("Bolt · ")); Assert.That(lines, Has.Member("foe is near enough to fire").And.Member("2 AP · Drift +4").And.Member("In the open to 1"));
+            Assert.That(head, Does.StartWith("Dash · ")); Assert.That(lines, Has.Member("foe is in reaction range").And.Member("2 AP · Drift +4").And.Member("Exposed to 1"));
             // what kept someone up is said over them
             var ev = new List<FloatEvent>();
             Floats.FromHit(new BattleHit { Attacker = legs, Defender = guard, Kind = "attack", Result = new AttackResult { Hits = { new HitResult { Hit = true, Damage = 9, Part = "torso", Saved = Wired.SecondHeart } } } }, ev, W);
-            Assert.That(ev.Select(e => e.Text), Is.EqualTo(new[] { "9", "Second heart" }));
+            Assert.That(ev.Select(e => e.Text), Is.EqualTo(new[] { "9", "Second Heart" }));
 
             // and outside a fight the body says how it stands: the level, the risk to come, what brings it down
             var s = me.C.Sheet; var at = Chrome.DriftBaseline(s, 5);
             s.Drift = 80; var (level, risk) = BionicView.Drift(s, at, W);
-            Assert.That(level, Is.EqualTo("Drift 80, drifting"));
+            Assert.That(level, Is.EqualTo("Drift 80 (critical)"));
             Assert.That(risk, Does.Contain($"{Num.RoundInt(Chrome.EpisodeChance(80) * 100)}%").And.Contain(at.ToString()));
-            s.Drift = 60; Assert.That(BionicView.Drift(s, at, W).Risk, Does.StartWith("Safe in a fight for 15 more."));
+            s.Drift = 60; Assert.That(BionicView.Drift(s, at, W).Risk, Does.StartWith("15 more Drift before episodes"));
             Assert.That(BionicView.Drift(Me(null, null).C.Sheet, 0, W).Risk, Is.Null);
             foreach (var def in Registry.Chrome.Values.Where(d => d.Abilities?.Count > 0)) Assert.That(BionicView.OfPiece(def, W).Count, Is.EqualTo(def.Abilities.Count), def.Id);
         }

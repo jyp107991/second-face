@@ -213,6 +213,11 @@ The owner wants to play unspoiled.
   everyone else. **Root causes, never iterations** (owner, 2026-11-17): every combat-animation failure is first traced to its
   cause with evidence (the clip on its own actor against the same measure, then retarget, runtime, prop and state machine),
   and each cause is removed once at its source; no rounds of tuning symptoms (`docs/COMBAT_ROOT_CAUSE.md`).
+- **The genre's standard terms** (owner, 2026-12-28, binding): "use common best practice terminology in games of this type
+  consistently and throughout, not genai text slop that sounds claude-y and breaks immersion"; the owner then made clear that
+  this is about "game menus, item categories etc", not the story's text. Menus, item categories, stats, perks, combat actions,
+  messages and tips use the words BG3, DOS2, Wasteland 3, XCOM 2 and Cyberpunk 2077 use, one word for one thing on every page.
+  The list and the rules are `docs/TERMS.md`; `tests/terms.test.ts` holds them.
 - **A new origin** (owner, 2026-10-29, binding): the player is NOT a shelter-dweller who ventures out for the first
   time (too derivative of Fallout, to the point of an IP breach). The opening gives the player character a life of
   their own and the people in it, so the player cares about them as much as about the hero, and it builds the world,
