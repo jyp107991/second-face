@@ -1,0 +1,22 @@
+BLADE PICK 2 (written 05:13Z 2026-12-28, before any run of it; branch wip/pick-blade2, never to land; on the tree of blade pick 1). The arm that strikes with a blade.
+
+THE CAUSE, read from blade record 1 (runs 52224091733 and 52224298098, ten people, every frame of the blows and the steps back). In all 71 frames of the blade's slash in which the gate reads more than 3 mm, the clearance's own reading of the striking arm is 0 at the end of its step, and the same reading taken once the frame is drawn finds the arm 0.5 to 3.4 cm in (in
+two of them, the last of a contact, it finds nothing of the points it counts and 1.5 cm just above them). So the arm is moved after the clearance, and what moves it is in the code: a slash's hand is drawn along an arc of our own (Fighter.Arc) in the last pass of the frame (order 30), after the arms' clearance (9 and 10). The ready hold, the pistol's, the rifle's aim and
+the off hand's were taken into the clearance's step on 2026-12-19, to be solved against the body; the arc was not. The thrust and the bare hands have no arc, and none of their arms touches. (The six frames of one woman's duck are another matter: her left arm, by the same reading, lies just above the points the rule counts, 0.64 of the way down where they begin at 0.65.)
+
+THE FORMS. In both the arc is handed to the clearance's step with the other holds, the same hand, the same path, the same weight: the hand goes where it went, and the elbow is looked for round the line from the shoulder to the hand until the arm is clear of the body, up to 30 degrees to either side, the nearest clear place first.
+ A  looked for afresh every frame, as every one-handed hold is today.
+ G  the elbow goes on from the place it had the frame before, by at most 900 degrees a second about that line (the pace the raised club's was given by club pick 11).
+
+HOW IT IS READ. As blade pick 1: a contact in every frame of the blows and the steps back, for all arms alike; so K (today's) fails more often than in the gate's own count.
+
+THE RULES, read once, A and G each against K, on all 79:
+1. Of K's contacts in the blade's blow (C1 past its limit) at least five in six close, and no contact opens in any state. K must have at least 6 there, else there is no reading.
+2. Frames of the blade's blow with a contact of more than half a centimetre: at most a fifth of K's; and nobody's deepest contact in any of these states grows by more than 3 mm.
+3. Of every other measure none opens.
+4. The elbow does not snap: over everybody's slashes, steps of the striking upper arm of more than 15 and of more than 20 degrees a frame are no more than K's by a twentieth, and nobody's largest step is more than 6 degrees over their own in K.
+5. The blow goes where it went: at the frame in which K's striking hand is farthest ahead it is within 2 cm, in every blow of everybody.
+6. Pictures, thirty a second, looked at before any count, of the six who fail in the gate and of Medical_Male_02: no arm jumps, flickers, folds behind the back or stands off as no striking arm would, and the blade goes the way it goes in K.
+All hold: the form goes into the batch then open, in final form. Both hold: the one with fewer frames in contact, at the same count the one with fewer steps over 15 degrees, at the same A. One rule fails: that form is out as it is. No limit and no measure is changed for it.
+
+Runs: BladeTwoSeen, BladeTwo1 to 4. Reader: docs/qa/picks/read_blade2.py, written before them and tried on made-up parts.

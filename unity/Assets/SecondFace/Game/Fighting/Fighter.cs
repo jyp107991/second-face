@@ -2926,6 +2926,7 @@ namespace SecondFace.Game.Fighting
             // of it out: nothing as it sets off, all of it half-way, nothing in the ready)
             if (_takes && _req[0].On) _req[0].Centre += Front * (4f * TakeUpOut * (1f - _holdW));
             if (_pistolW > 0f) PistolAim(_pistolW);
+            if (_arcW > 0f && PickArc != 0) Arc(_arcW, full, true);   // TEMP blade pick 2
             if (_fixW > 0f && !lowers && !goesUp) AimHold(_fixW);
             _aimHeld = _req[2].On ? _aimHoldW : 0f;
             if (_offW > 0f && _pistolW < 0.99f && _weapon != null && _w != null && _left != null)
@@ -2935,7 +2936,7 @@ namespace SecondFace.Game.Fighting
             }
             if (_clear != null)
             {
-                _clear.HoldClear(weapon && Held.Arms == Arms.Rifle);
+                _clear.HoldClear(weapon && Held.Arms == Arms.Rifle); _clear.HeldArc = PickArc == 2 && _arcW > 0f;   // TEMP blade pick 2
                 var crouch = (full != null && full.Gate == "crouch") || Crouched;
                 for (var i = 0; i < _req.Length; i++)
                 {
@@ -2968,7 +2969,7 @@ namespace SecondFace.Game.Fighting
             if (doneR || doneL) ClearanceSystem.NoteHeld(Current, _clear.HeldOut, doneR, doneL);
             if (!doneR) { Apply(_right, 0); Apply(_right, 1); }
             if (!doneL) Apply(_left, 3);
-            if (_arcW > 0f) Arc(_arcW, full);
+            if (_arcW > 0f && PickArc == 0) Arc(_arcW, full);
             if (!doneR) Apply(_right, 2);
             // (one corrector for one error: while the gun comes up and goes down the hold brings it onto its line by the arms, from 24 to
             // 12 degrees off; the trunk, turned by what the hold had not taken yet, swung out by up to 12 degrees and back within a few
@@ -3193,7 +3194,8 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>A one-handed slash on a captured hook's body: the weapon hand drawn along an arc from high on the right,
         /// across the front at the blow's moment, down to the left; the blade leading with its edge.</summary>
-        private void Arc(float w, MotionState s)
+        public static int PickArc;   // TEMP blade pick 2: 0 today's (drawn after the clearance), 1 handed to it with the holds (A), 2 and its elbow goes on from the plane it had (G)
+        private void Arc(float w, MotionState s, bool asks = false)
         {
             if (s == null || Set == null) return;
             var u = Progress(s.Name);
@@ -3214,6 +3216,7 @@ namespace SecondFace.Game.Fighting
             var spine = Vector3.ProjectOnPlane(-tangent, blade);
             if (spine.sqrMagnitude < 1e-4f) spine = Vector3.up;
             var weapon = Quaternion.LookRotation(blade, spine.normalized);
+            if (asks) { Req(1, w * Smooth(ramp), at, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), null); return; }
             _right.Reach_(at, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), w * Smooth(ramp));
         }
 

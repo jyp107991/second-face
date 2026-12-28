@@ -329,7 +329,7 @@ namespace SecondFace.Game.People
                             var half = (want + no) * 0.5f;
                             if (Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, half, ref tried) <= 0f) want = half; else no = half;
                         }
-                        deg = CM.MoveTowards(was, want, (clear || deep - least > WayKeep ? HeldRate : S.Release) * dt); deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, deg, ref tried); found = deep <= 0f;
+                        deg = CM.MoveTowards(was, want, (clear || deep - least > WayKeep ? (S.HeldKeep == 3 ? 900f : HeldRate) : S.Release) * dt); deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, deg, ref tried); found = deep <= 0f;
                     }
                 }
                 else for (var k = 0; k < 13; k++)
