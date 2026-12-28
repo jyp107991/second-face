@@ -88,7 +88,7 @@ namespace SecondFace.Tests
 
             void Sat(string when)
             {
-                Assert.That(Seated(one), Is.True, $"{when}: {one.Id} sits");
+                Assert.That(Seated(one), Is.True, $"{when}: {one.Id} sits (down {Sitters.Sits(one)}, in the sit {one.Animator.GetCurrentAnimatorStateInfo(0).IsTag(SeatTurn.Tag)}, changing {one.Animator.IsInTransition(0)}, near {one.Full}, seen {one.GetComponentsInChildren<Renderer>().Any(r => r.isVisible)})");
                 var hips = one.Animator.GetBoneTransform(HumanBodyBones.Hips).position;
                 Debug.Log($"sitters|{when}|{one.Id}|{seat.Id} on {seat.Ref}|hips {Flat(hips, seat.transform.position) * 100f:0} cm from its middle, {(hips.y - one.transform.position.y) * 100f:0} cm up|turned {Quaternion.Angle(one.transform.rotation, seat.transform.rotation):0.0}°");
                 Assert.That(Flat(hips, seat.transform.position), Is.LessThan(0.35f), $"{when}: the hips are over the seat");

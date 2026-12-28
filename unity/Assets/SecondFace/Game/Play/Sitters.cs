@@ -44,6 +44,8 @@ namespace SecondFace.Game.Play
             public bool Mine;   // (their hold is this one's, not a talk's)
             /// <summary>Not tried again before; got up by a word, whatever their routine has.</summary>
             public float Wait; public bool Leave;
+            /// <summary>The sit they were put into, and where in it.</summary>
+            public int State; public float Phase;
         }
 
         private readonly Dictionary<Townsperson, One> _all = new();
@@ -156,8 +158,8 @@ namespace SecondFace.Game.Play
                     if (kept && Flat(p.Target, stand) > 0.3f) { p.Target = stand; AtOnce(o); return true; }
                     // (sent on while the hours passed at once: they are where the routine has put them, and were not seen to get up)
                     if (!kept && !p.Held && Time.unscaledTime - _jumped < 1.5f) { Free(o, p.Target); return false; }
-                    if (o.Leave || !kept && !p.Held) Up(o);
-                    else Put(o, 1f);
+                    if (o.Leave || !kept && !p.Held) { Up(o); return true; }
+                    Keep(o); Put(o, 1f);
                     return true;
                 default:
                     Still(o);
@@ -205,7 +207,8 @@ namespace SecondFace.Game.Play
             Seated.Add(p);
             if (p.Ambient != null) p.Ambient.Only = Hands;
             o.From = o.Seat.transform.InverseTransformPoint(p.transform.position); o.Turn = p.transform.rotation;
-            if (atOnce) { a.Play(state, 0, Mathf.Repeat(Mathf.Abs(p.Id?.GetHashCode() ?? 0) * 0.001f, 1f)); o.Now = Is.Down; o.T = 1f; Put(o, 1f); }
+            o.State = state; o.Phase = Mathf.Repeat(Mathf.Abs(p.Id?.GetHashCode() ?? 0) * 0.001f, 1f);
+            if (atOnce) { a.Play(state, 0, o.Phase); o.Now = Is.Down; o.T = 1f; Put(o, 1f); }
             else { a.CrossFadeInFixedTime(state, Walker.SitTime * 0.8f, 0); o.Now = Is.Settling; o.T = 0f; }
             Still(o);
         }
@@ -214,6 +217,14 @@ namespace SecondFace.Game.Play
         private static void Still(One o)
         {
             if (o.Who.Animator != null && o.Who.Animator.TryGetComponent<FootPlant>(out var plant) && plant.enabled) plant.enabled = false;
+        }
+
+        /// <summary>Whoever is down is in the sit. Somebody sat down out of sight was not: an Animator nobody sees plays nothing until it is seen, and by then
+        /// their gestures had begun (<see cref="Ambient"/> begins as the player comes near, and starts the state they are in afresh): they stood in the chair.</summary>
+        private static void Keep(One o)
+        {
+            var a = o.Who.Animator;
+            if (a != null && a.isActiveAndEnabled && !a.IsInTransition(0) && !a.GetCurrentAnimatorStateInfo(0).IsTag(SeatTurn.Tag)) a.Play(o.State, 0, o.Phase);
         }
 
         private void Up(One o)
