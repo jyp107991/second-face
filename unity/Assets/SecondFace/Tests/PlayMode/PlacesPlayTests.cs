@@ -915,7 +915,9 @@ namespace SecondFace.Tests
                 {
                     var flag = (string)def.Shut["not"]?["flag"]; Assert.That(flag, Is.Not.Null, $"{map.Id} {def.Id}: shut until a flag is set");
                     walk.Game.Flags.Remove(flag);
-                    if (Here.Map(walk.Game) != map.Id) { Assert.That(walk.Move(new GotoOrder { Location = map.Id }), Is.True, map.Id); yield return null; }
+                    // (by the way in nearest the door: the ground is walked 80 m round the player, and the first way in lay 82 m off, 2026-12-28)
+                    var way = map.Spawns.OrderBy(s => (s.X - def.X) * (s.X - def.X) + (s.Y - def.Y) * (s.Y - def.Y)).First();
+                    if (Here.Map(walk.Game) != map.Id) { Assert.That(walk.Move(new GotoOrder { Location = map.Id, Spawn = way.Id }), Is.True, map.Id); yield return null; }
                     yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 420f);
                     yield return Quiet();
                     var gate = boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceGate>(true).First(g => g.Map == map.Id && g.Door == def.Id);
