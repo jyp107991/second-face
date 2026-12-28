@@ -24,3 +24,7 @@ RULES 1 TO 4, read once, all eight parts (79 people, 6,162 cells an arm; A fails
 RULE 5 WAS NOT MEASURED: the recorder it reads stood still in these runs (A is the same share of B in all eight parts and H equals B to the last digit).
 It is settled at the same line by a clock that runs, written 2026-12-28 before any run of it (TurnThreeCost): the verdict's first ten in the club's states, seven passes in one launch, A A H H A A H, the first not counted; each person's work is completed by itself and
 timed (ClearanceSystem.OneByOne). HOLDS if the middle one of H's three passes is at most a quarter over the middle one of A's three, in milliseconds a person a frame. Run once.
+
+RULE 5, read once (2026-12-28 23:06 UTC, run 52400385198, 19,190 frames of a person a pass, ms a person a frame): A 1.3093, 1.3179, 1.3114 (the pass not counted 1.3120), H 1.3116, 1.3118, 1.3165. The middle one of H is 1.3118 against A's 1.3114: 0.03 % over it, where 25 % may be. HOLDS.
+The form was on where it says so: 40 of the 780 cells read otherwise in H than in A, and each arm's passes repeat to the last digit.
+ALL FIVE RULES HOLD: it goes into batch 10 in its final form (414dddca). That it closes the three cells after a throw is still not shown by any trial; batch 10's verdict will say.
