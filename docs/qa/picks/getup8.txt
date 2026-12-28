@@ -37,3 +37,18 @@ RULE 5, THE PICTURES (run 52379588988: six falls, four arms, one side each, ever
  NV   one movement in all six; hands, arms and boots whole and over the ground in every picture; no part through another that can be seen; nobody rolls over. HOLDS.
  NVG  the same. HOLDS.
  From 3.3 s on the four arms are the same getting up, but for an arm that stands further out in NVG while it bears on the ground.
+
+READ ONCE, 2026-12-28 21:14Z (parts 52373780745, 52374062150, 52379017044, 52379293688: 632 falls in every arm, 632 judged):
+                                                        A        N        NV       NVG      asked of a form
+ 1. falls that fail C1                                  15       18       143      18       7 or fewer
+ 2. falls with a joint under 1 cm while going over      494      386      98       22       31 or fewer, none deeper than 3 cm (deepest: -62.1, -39.7, -0.9, -0.9)
+ 3. fastest joint, 98th of the falls (m/s)              35.8     34.2     23.9     71.9     17.9 or less
+    falls with a joint over 10 m/s                      387      373      147      194      96 or fewer
+ 4. falls with a joint under 1 cm afterwards            297      257      0        0        31 or fewer; 98th 10.95, 11.44, 11.44, 11.44 m/s (12.0 may be)
+ 6. other measures' failing cells                       none in any arm
+ 7. falls with the trunk's lowest joint under 3 cm      350      23       0        0        31 or fewer
+ 8. everybody gets up                                   all 632 in every arm
+N fails 1 to 4 (and 5), NV fails 1, 2 and 3, NVG fails 1 and 3. NO FORM HOLDS: none goes into a batch, and none is taken for being better than
+today's in most of the rows, as the rules said beforehand. V85 stays open. What the reading shows for the next form: the going over (V) is
+what keeps the body out of the ground; the arms' clearance, not told of the ground, leaves 143 contacts, told of it 18; and told of it the
+fastest joint is twice as fast as today's. Where in the going over that speed lies is to be found in these same files before another form is written.
