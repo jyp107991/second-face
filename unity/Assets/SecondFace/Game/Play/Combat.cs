@@ -979,7 +979,7 @@ namespace SecondFace.Game.Play
                 }
                 if (_preview?.Threats != null) foreach (var (foe, _) in _preview.Threats.Seen) if (foe == u) f.Sees = true;
                 if (_throwPlan != null) foreach (var (cu, ally, _) in _throwPlan.Caught) if (cu == u && ally) f.Caught = true;
-                if (_intents.TryGetValue(u, out var it) && it != null) f.Intent = it.C.Name;
+                if (_intents.TryGetValue(u, out var it) && it != null) f.Intent = it.C.IsPlayer ? Strings.Get("hud.you") : it.C.Name;   // (as the party's own row calls them)
             }
         }
 
