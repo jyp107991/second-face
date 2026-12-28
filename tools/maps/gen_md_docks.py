@@ -378,9 +378,9 @@ md_docks = {
     # the platform road, through the middle of the shed's two mouths, and the city's car at its end while it waits there
     'rails': [{'y': 6.5, 'from': 27, 'to': 64}],
     'stands': [{'id': 'dk_car', 'x': 61.3, 'y': 6.5, 'rot': 0, 'if': ALL(F('ln_car', 'carrick'), ANY(NOT(F('ln_calla')), F('ln_calla', 'freed')))},
-               # the city's lorry backed up to the buffer from the yard, its tailboard down for those who chose it and up for the rest (V205)
-               {'id': 'dk_car_down', 'x': 67.1, 'y': 6.5, 'rot': 0, 'if': ALL(PLATFORM_OPEN, F('a3_c9_how', 'consent'))},
-               {'id': 'dk_car_up', 'x': 67.1, 'y': 6.5, 'rot': 0, 'if': ALL(PLATFORM_OPEN, NOT(F('a3_c9_how', 'consent')))}],
+               # the city's lorry backed up to the shed's gate from the yard (it is higher than the gate), its tailboard down for those who chose it and up for the rest (V205)
+               {'id': 'dk_car_down', 'x': 68.8, 'y': 6.5, 'rot': 0, 'if': ALL(PLATFORM_OPEN, F('a3_c9_how', 'consent'))},
+               {'id': 'dk_car_up', 'x': 68.8, 'y': 6.5, 'rot': 0, 'if': ALL(PLATFORM_OPEN, NOT(F('a3_c9_how', 'consent')))}],
     'lights': [
         # the railhead: work lamps under the shed roof, the yard throat
         {'x': 38, 'y': 10, 'height': 4.4, 'color': 'hex:0xffd8a0', 'intensity': 2.4, 'range': 11}, {'x': 60, 'y': 10, 'height': 4.4, 'color': 'hex:0xffd8a0', 'intensity': 2.4, 'range': 11},

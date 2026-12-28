@@ -170,7 +170,8 @@ export interface MapDef {
   /** Settlement this map belongs to (prices, standing, news). */
   settlement?: string;
   /** Named tiles for schedules and scripts (e.g. 'bar', 'bed_03'). */
-  spots?: Record<string, { x: number; y: number }>;
+  /** (facing: which way whoever stands there does, as a placement's; else towards the counter, table or fire beside it) */
+  spots?: Record<string, { x: number; y: number; facing?: number }>;
   triggers?: TriggerDef[];
   /** Doors the story keeps shut for now (Unity port). */
   doors?: DoorDef[];

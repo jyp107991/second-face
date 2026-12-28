@@ -965,7 +965,7 @@ export const md_docks: MapDef = {
     },
     {
       id: "dk_car_down",
-      x: 67.1,
+      x: 68.8,
       y: 6.5,
       rot: 0,
       if: {
@@ -1012,7 +1012,7 @@ export const md_docks: MapDef = {
     },
     {
       id: "dk_car_up",
-      x: 67.1,
+      x: 68.8,
       y: 6.5,
       rot: 0,
       if: {

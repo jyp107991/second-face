@@ -46,21 +46,21 @@ export const md_lantern: MapDef = {
     "RaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
     "RaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
     "RkkkkkkkkkkkkkkkccccccccccccccccccccccccccccccccccccccccccccccckkkkkkkkR",
-    "RkkkkkkkkkkkkkkkcccccccccccFFFFFFFFmFFFFFFFFccccccccccccccccccckkkkkkkkR",
-    "RkkkkkkkkkkkkkkkcccccccccccFmmmmmmmmmmmmmmmFccccccccccccccccccckkkkkkkkR",
-    "RkkkkkkkkkkkkkkkcccccccccccFmmmmmmmmmmmmmmmFccccSSSSSSScSSSSSSSkkkkkkkkR",
-    "RkkkkkkkkkkkkkkkccSSSSSSSccFmmmmmmmmmmmmmmmFccccSoooooScSoooooSkkkkkkkkR",
-    "RkkkkkkkkkkkkkkkccSoooooSccFmmmmmmmmmmmmmmmFccccSoooooScSoooooSkkkkkkkkR",
-    "RkkkkkkkkkkkkkkkccSoooooSccFmmmmmmmmmmmmmmmFccccooooooScooooooSkkkkkkkkR",
-    "RkkkkkkkkkkkkkkkccSooooooccFmmmmmmmmmmmmmmmFccccSoooooScSoooooSkkkkkkkkR",
-    "RkkkkkkkkkkkkkkkccSoooooSccFmmmmmmmmmmmmmmmFccccSoooooScSoooooSkkkkkkkkR",
-    "RkkkkkkkkkkkkkkkccSoooooSccFmmmmmmmmmmmmmmmFccccSSSSSSScSSSSSSSkkkkkkkkR",
-    "RkkkkkkkkkkkkkkkccSSSSSSSccFmmmmmmmmmmmmmmmFccccccccccccccccccckkkkkkkkR",
-    "RkkkkkkkkkkkkkkkcccccccccccFmmmmmmmmmmmmmmmFccccccccccccccccccckkkkkkkkR",
-    "RkkkkkkkkkkkkkkkcccccccccccFmmmmmmmmmmmmmmmFccccccccccccccccccckkkkkkkkR",
-    "RkkkkkkkkkkkkkkkcccccccccccFmmmmmmmmmmmmmmmFccccccccccccccccccckkkkkkkkR",
-    "RkkkkkkkkkkkkkkkcccccccccccFmmmmmmmmmmmmmmmFccccccccccccccccccckkkkkkkkR",
-    "RkkkkkkkkkkkkkkkcccccccccccFFFFFFFFmFFFFFFFFccccccccccccccccccckkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccccccccccccccccccccccccccccccccccccccccccccccckkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccccccccccccccccccccccccccccccccccccccccccccccckkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccccccccccccccccccccccccccccccccSSSSSSScSSSSSSSkkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccSSSSSSSccccccFFFFmFFFFccccccccSoooooScSoooooSkkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccSoooooSccccccFmmmmmmmFccccccccSoooooScSoooooSkkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccSoooooSccccccFmmmmmmmFccccccccooooooScooooooSkkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccSooooooccccccFmmmmmmmFccccccccSoooooScSoooooSkkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccSoooooSccccccFmmmmmmmFccccccccSoooooScSoooooSkkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccSoooooSccccccFmmmmmmmFccccccccSSSSSSScSSSSSSSkkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccSSSSSSSccccccFmmmmmmmFccccccccccccccccccccccckkkkkkkkR",
+    "RkkkkkkkkkkkkkkkcccccccccccccccFmmmmmmmFccccccccccccccccccccccckkkkkkkkR",
+    "RkkkkkkkkkkkkkkkcccccccccccccccFFFFmFFFFccccccccccccccccccccccckkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccccccccccccccccccccccccccccccccccccccccccccccckkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccccccccccccccccccccccccccccccccccccccccccccccckkkkkkkkR",
+    "RkkkkkkkkkkkkkkkccccccccccccccccccccccccccccccccccccccccccccccckkkkkkkkR",
     "RkkkkkkkkkkkkkkkccccccccccccccccccccccccccccccccccccccccccccccckkkkkkkkR",
     "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR"
   ],
@@ -540,78 +540,68 @@ export const md_lantern: MapDef = {
     },
     {
       kind: "lamp_post",
-      x: 26,
-      y: 38
+      x: 32,
+      y: 43
     },
     {
       kind: "lamp_post",
-      x: 44,
-      y: 38
+      x: 38,
+      y: 43
     },
     {
       kind: "lamp_post",
-      x: 26,
-      y: 54
+      x: 32,
+      y: 49
     },
     {
       kind: "lamp_post",
-      x: 44,
-      y: 54
+      x: 38,
+      y: 49
     },
     {
-      kind: "lamp_post",
-      x: 33,
-      y: 44
+      kind: "crate",
+      x: 28,
+      y: 42
     },
     {
-      kind: "lamp_post",
-      x: 37,
+      kind: "crate",
+      x: 28,
+      y: 43
+    },
+    {
+      kind: "crate",
+      x: 28,
+      y: 49
+    },
+    {
+      kind: "crate",
+      x: 42,
+      y: 42
+    },
+    {
+      kind: "crate",
+      x: 42,
+      y: 43
+    },
+    {
+      kind: "crate",
+      x: 42,
       y: 48
     },
     {
       kind: "crate",
-      x: 25,
-      y: 41
-    },
-    {
-      kind: "crate",
-      x: 25,
-      y: 42
-    },
-    {
-      kind: "crate",
-      x: 25,
-      y: 50
-    },
-    {
-      kind: "crate",
-      x: 45,
-      y: 41
-    },
-    {
-      kind: "crate",
-      x: 45,
-      y: 42
-    },
-    {
-      kind: "crate",
-      x: 45,
-      y: 50
-    },
-    {
-      kind: "crate",
-      x: 45,
-      y: 51
+      x: 42,
+      y: 49
     },
     {
       kind: "barrel",
-      x: 29,
-      y: 54
+      x: 32,
+      y: 52
     },
     {
       kind: "barrel_rust",
-      x: 41,
-      y: 54
+      x: 38,
+      y: 40
     },
     {
       kind: "table",
@@ -884,52 +874,36 @@ export const md_lantern: MapDef = {
       flicker: 0.15
     },
     {
-      x: 33,
-      y: 44,
+      x: 32,
+      y: 43,
       height: 3.6,
       color: 0xf0f4ff,
-      intensity: 4.5,
-      range: 15
+      intensity: 12,
+      range: 20
     },
     {
-      x: 37,
-      y: 48,
+      x: 38,
+      y: 43,
       height: 3.6,
       color: 0xf0f4ff,
-      intensity: 4.5,
-      range: 15
+      intensity: 12,
+      range: 20
     },
     {
-      x: 26,
-      y: 38,
+      x: 32,
+      y: 49,
       height: 3.6,
       color: 0xf0f4ff,
-      intensity: 4.5,
-      range: 15
+      intensity: 12,
+      range: 20
     },
     {
-      x: 44,
-      y: 38,
+      x: 38,
+      y: 49,
       height: 3.6,
       color: 0xf0f4ff,
-      intensity: 4.5,
-      range: 15
-    },
-    {
-      x: 26,
-      y: 54,
-      height: 3.6,
-      color: 0xf0f4ff,
-      intensity: 4.5,
-      range: 15
-    },
-    {
-      x: 44,
-      y: 54,
-      height: 3.6,
-      color: 0xf0f4ff,
-      intensity: 4.5,
-      range: 15
+      intensity: 12,
+      range: 20
     },
     {
       x: 46,
@@ -997,7 +971,7 @@ export const md_lantern: MapDef = {
       id: "pit",
       x: 35,
       y: 37,
-      facing: 0
+      facing: 2
     },
     {
       id: "quay_n",
@@ -1326,7 +1300,7 @@ export const md_lantern: MapDef = {
       y: 42
     },
     pit_master: {
-      x: 26,
+      x: 30,
       y: 46
     },
     ring: {
@@ -1334,12 +1308,12 @@ export const md_lantern: MapDef = {
       y: 46
     },
     ring_a: {
-      x: 31,
-      y: 43
+      x: 33,
+      y: 44
     },
     ring_b: {
-      x: 39,
-      y: 49
+      x: 37,
+      y: 48
     },
     shack_cot: {
       x: 20,
@@ -1350,28 +1324,67 @@ export const md_lantern: MapDef = {
       y: 45
     },
     hand_a: {
-      x: 30,
-      y: 54
+      x: 33,
+      y: 51
     },
     hand_b: {
-      x: 41,
-      y: 38
+      x: 37,
+      y: 41
     },
     pit_crowd_a: {
-      x: 26,
-      y: 50
+      x: 30,
+      y: 48,
+      facing: 1
     },
     pit_crowd_b: {
-      x: 44,
-      y: 44
+      x: 40,
+      y: 45,
+      facing: 3
     },
     pit_crowd_c: {
-      x: 33,
-      y: 54
+      x: 37,
+      y: 51,
+      facing: 0
     },
     pit_crowd_d: {
+      x: 33,
+      y: 41,
+      facing: 2
+    },
+    pit_crowd_e: {
+      x: 40,
+      y: 46,
+      facing: 3
+    },
+    pit_crowd_f: {
+      x: 30,
+      y: 44,
+      facing: 1
+    },
+    pit_crowd_g: {
+      x: 32,
+      y: 41,
+      facing: 2
+    },
+    pit_crowd_h: {
+      x: 40,
+      y: 43,
+      facing: 3
+    },
+    pit_crowd_i: {
       x: 38,
-      y: 38
+      y: 51,
+      facing: 0
+    },
+    pit_crowd_j: {
+      x: 40,
+      y: 48,
+      facing: 3
+    },
+    pit_crowd_k: {
+      x: 39,
+      y: 41,
+      facing: 2
     },
     house_cot_a: {
       x: 50,
@@ -1385,7 +1398,7 @@ export const md_lantern: MapDef = {
   npcs: [
     {
       def: "npc_lr_01",
-      x: 26,
+      x: 30,
       y: 46,
       facing: 1
     },
@@ -1397,14 +1410,14 @@ export const md_lantern: MapDef = {
     },
     {
       def: "npc_lr_03",
-      x: 31,
-      y: 43,
+      x: 33,
+      y: 44,
       facing: 2
     },
     {
       def: "npc_lr_04",
-      x: 39,
-      y: 49,
+      x: 37,
+      y: 48,
       facing: 0
     },
     {
@@ -1469,14 +1482,14 @@ export const md_lantern: MapDef = {
     },
     {
       def: "npc_lr_h1",
-      x: 30,
-      y: 54,
+      x: 33,
+      y: 51,
       facing: 0
     },
     {
       def: "npc_lr_h2",
-      x: 41,
-      y: 38,
+      x: 37,
+      y: 41,
       facing: 2
     },
     {
@@ -1529,7 +1542,7 @@ export const md_lantern: MapDef = {
       y: 36,
       w: 19,
       h: 3,
-      text: "The pit: a sunk metal floor inside a chain fence, four white lamps, bleachers of crates, and a card on a post with tonight's names. The crowd stands three deep. The floor has been washed and it shows.",
+      text: "The pit: a sunk metal floor inside a chain fence, four white lamps, bleachers of crates, and a card on a post with tonight's names. On a fight night the crowd stands all round it. The floor has been washed and it shows.",
       effects: [
         {
           learn: "seen_pit"
@@ -1665,6 +1678,139 @@ export const md_lantern: MapDef = {
         "Don't put your hand in it.",
         "Something moved.",
         "Look at it. All upside down."
+      ]
+    },
+    {
+      count: 1,
+      roles: [
+        "labourer"
+      ],
+      life: "hard",
+      spots: [
+        "pit_crowd_e"
+      ],
+      hours: {
+        from: 17,
+        to: 3
+      },
+      barks: [
+        "He's dropping that left again.",
+        "Somebody wake the big one up!",
+        "I had him down for the third."
+      ]
+    },
+    {
+      count: 1,
+      roles: [
+        "trader"
+      ],
+      life: "hard",
+      spots: [
+        "pit_crowd_f"
+      ],
+      hours: {
+        from: 17,
+        to: 3
+      },
+      barks: [
+        "Hot chestnuts! They might be chestnuts!",
+        "Stand on a crate, one Toll!",
+        "You dropped it, you bought it."
+      ]
+    },
+    {
+      count: 1,
+      roles: [
+        "drifter"
+      ],
+      life: "hard",
+      spots: [
+        "pit_crowd_g"
+      ],
+      hours: {
+        from: 17,
+        to: 3
+      },
+      barks: [
+        "Is it over? Tell me when.",
+        "Was that a *tooth*?",
+        "I only came in for the light."
+      ]
+    },
+    {
+      count: 1,
+      roles: [
+        "labourer"
+      ],
+      life: "hard",
+      spots: [
+        "pit_crowd_h"
+      ],
+      hours: {
+        from: 17,
+        to: 3
+      },
+      barks: [
+        "That's my rent, that is.",
+        "Stay down! No! Get up!",
+        "Double it. Go on. Double it."
+      ]
+    },
+    {
+      count: 1,
+      roles: [
+        "street"
+      ],
+      life: "hard",
+      spots: [
+        "pit_crowd_i"
+      ],
+      hours: {
+        from: 17,
+        to: 3
+      },
+      barks: [
+        "I could do that. Easy.",
+        "Did you see his feet?",
+        "Next year it says my name."
+      ]
+    },
+    {
+      count: 1,
+      roles: [
+        "tech"
+      ],
+      life: "hard",
+      spots: [
+        "pit_crowd_j"
+      ],
+      hours: {
+        from: 17,
+        to: 3
+      },
+      barks: [
+        "That's a rib. I heard it.",
+        "Two stitches. Three. He's moved.",
+        "Who sold him that elbow?"
+      ]
+    },
+    {
+      count: 1,
+      roles: [
+        "settler"
+      ],
+      life: "hard",
+      spots: [
+        "pit_crowd_k"
+      ],
+      hours: {
+        from: 17,
+        to: 3
+      },
+      barks: [
+        "Mind my wool.",
+        "Knit one, and *ooh*, that hurt.",
+        "Four good lamps, and nobody reads."
       ]
     }
   ],

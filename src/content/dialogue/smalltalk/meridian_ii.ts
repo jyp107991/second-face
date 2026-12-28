@@ -52,6 +52,17 @@ export const LANTERN = place('md_lantern', {
       ],
       bye: [`I had some soup today.`, `Go and look at the actual canal.`],
     },
+    { // a man of twenty-two, at the pit's chain, a cutter's boy, who reads the breaks for the odds
+      open: `"Seventh rib," says the young man, and somebody behind him writes it down. "Left side. He'll be lifting that arm like a tray for a month." He sees you. "I can hear them. I'm with a cutter, days. You get an ear."`,
+      after: `"Quick," he says. "They're only holding on to each other. I've got till they let go."`,
+      back: `"You've got a bit of a click," he tells you. "No, I'm sure it's nothing. When you go up stairs?"`,
+      asks: [
+        [`Who's that writing it down?`, `"Mab's book-keeper. She likes to know what they'll be worth on Friday. And I get to see them after, for nothing, and set it, and he says that I've lovely hands. My own boss calls me 'you'."`],
+        [`Is there any metal in there?`, `"There's not supposed to be. The house checks for it, with a magnet on a stick. But there's a lad had an elbow done in glass, all the way through, and he went by the magnet like a lamb. It was only when it *broke*."`],
+        [`Does it bother you?`, `"It did at first. And then you've had your hand in one, and it's all packed in there so neatly, and he's been out here getting it hit." He shakes his head. "I'd keep mine in a box."`],
+      ],
+      bye: [`(Try not to click.)`, `It's when I go down stairs.`],
+    },
   ],
   trader: [
     { // a man of twenty-six, who sells the morning after
@@ -64,6 +75,17 @@ export const LANTERN = place('md_lantern', {
         [`Is there somewhere to sleep it off?`, `"It's the bench at the tram stop or it's the canal wall. The wall's warmer. Nobody sleeps on the Row, though. They lie down for a bit, and they get up as if they'd just had an idea."`],
       ],
       bye: [`I'll come back uglier.`, `Give my love to your nephew.`],
+    },
+    { // a man of thirty-two, who hires out the crates round the pit
+      open: `"That's a Toll, to stand on that," says the man, before you've stood on anything. "It's my crate. I carried it here. A foot off the ground, and you'll see it over anybody's hat. A Toll for the first round, and I'm not a monster, it's half for the second."`,
+      after: `"I can talk," he says, "but you're to talk from down there."`,
+      back: `"I've sold them all out but one," he tells you, "and the one's got a nail in it. I'm calling it the nail seat."`,
+      asks: [
+        [`What happens after the second round?`, `"There's never been one. I've got a price for it, though. I've got a price right up to the ninth." He looks at the pit, and his face goes soft. "Imagine that. *Nine*."`],
+        [`Don't they just stand on them for nothing?`, `"They do when I'm not looking. So I took the bottoms out of two of them. You hear it go, and you go over there, and you say, 'That'll be a Toll.' They generally pay. They can't get off."`],
+        [`Doesn't Mab mind?`, `"She gets a third. I didn't tell her that I was doing it, and I didn't offer. She came by on the first night and held her hand out. I don't know how she knew it was a third."`],
+      ],
+      bye: [`I'll stand on my toes.`, `(Look for the one with the nail.)`],
     },
   ],
   settler: [
@@ -111,6 +133,17 @@ export const LANTERN = place('md_lantern', {
       ],
       bye: [`I think that I'll be fine. And you?`, `Bet against me, please.`],
     },
+    { // a woman of twenty-four, on the pit's edge, who knits there for the lamps
+      open: `"I'm not with them," says the woman. She has a ball of grey wool in her coat pocket and a sock on four needles. "It's the light. You find me another four lamps like that, on this side of the canal, that's free. I've done nine pairs, this winter."`,
+      after: `"I'm turning a heel," she says. "So I may stop and swear at you. It's not you."`,
+      back: `"Hold that," she says, and you're holding a sock. "I thought so. You've got normal feet. It's no use to me, I need a big one."`,
+      asks: [
+        [`Who are they for?`, `She points a needle into the ring. "Them. They fight in their bare feet, on *metal*, and nobody had thought. I leave them on the post. I've never said, and they've never said. But the big one had his on, on Tuesday, and he went round the whole pit so that I'd see."`],
+        [`Don't you watch it?`, `"I can tell from the noise. When it goes quiet I drop a stitch. There's one in every pair. That one," and she finds it for you, under her thumb, "that's the night when the lad from the docks didn't get up."`],
+        [`Would you make me a pair?`, `"You'd have to get in there first," she says, quite seriously, and she looks at your boots.`],
+      ],
+      bye: [`(Give the sock back.)`, `Mind the heel.`],
+    },
   ],
   drifter: [
     { // a woman of thirty-six, outside the Gilt's door, who came for one night
@@ -135,6 +168,17 @@ export const LANTERN = place('md_lantern', {
       ],
       bye: [`Watch the knee.`, `I hope that you get your two.`],
       when: [{ if: F('lr_bout_won'), text: `"You did it!" says a small woman with strapped wrists. "You went and you *did* it, I was right here. I'd got twenty-eight." She doesn't know what to do with her face. "Did you see the knee? No? You did it without the knee?"` }],
+    },
+    { // a woman of twenty-four, at the pit's chain, who can't look and won't go
+      open: `"What's he doing now?" The girl has her back to the pit and her hands over her eyes, as if one of them mightn't be enough. "Is he up? Don't tell me. Is there blood? Is there a lot? No, tell me."`,
+      after: `"Keep talking," she says. "You keep looking at them, and keep talking."`,
+      back: `"It's you," she says, with her eyes shut. "You had a good voice for it. The last one just kept on saying 'Ooh.'"`,
+      asks: [
+        [`Why do you come?`, `"It's the only place with a crowd that doesn't move. I've been walking since the thaw, on my own. And here everybody breathes in at once, and I'm doing it too, and I'm stood right up against somebody, and nobody thinks that it's odd."`],
+        [`Where were you walking from?`, `"The coast. There was one house with a dog. I stopped a week for the dog." She opens two fingers, sees something, and shuts them. "Oh, his *ear*," she says.`],
+        [`You could turn round.`, `"I did once. He was looking straight at me, he was upside down. He said, 'Evening.' I think that he was being polite."`],
+      ],
+      bye: [`He's up. He's all right.`, `(Say 'Ooh.')`],
     },
   ],
   street: [
@@ -183,6 +227,17 @@ export const LANTERN = place('md_lantern', {
       ],
       bye: [`(Check your belt again.)`, `Dad?`],
     },
+    { // a man of nineteen, at the pit's chain, who means to be on the card
+      open: `"You look at that and you think, I could do that," says the lad. He's boxing the air a bit, and he keeps on hitting the fence. "Don't you? I've been practising. I've got a mattress. I've knocked that mattress all over."`,
+      after: `"Go on, I can listen and do this," he says. He hits himself on the chin.`,
+      back: `"I've got a name," he says. "For the card. I'm going to be The Hammer. There's already a Hammer. So I'm going to be The *Other* Hammer."`,
+      asks: [
+        [`Have you asked Mab?`, `"She felt my arm. She got hold of it, here, and she had a think, and she gave me a pie. She says that I can come back when I'm a different shape." He shows you the arm. "That's after nine pies."`],
+        [`Have you ever been hit?`, `"By a door." He sees that that isn't it. "It was quite a fast door."`],
+        [`What does your mother think?`, `"She thinks I'm at the mattress." He looks at the big one, who's breathing through what's left of his nose. "Does it hurt him, do you reckon? He never looks like it hurts him. I'd look like it hurt."`],
+      ],
+      bye: [`Eat the pies.`, `(Hold up your palm for him to hit.)`],
+    },
   ],
   labourer: [
     { // a man of forty-one, with a bucket, who keeps the teeth
@@ -196,6 +251,28 @@ export const LANTERN = place('md_lantern', {
       ],
       bye: [`(Stand on the dry bit.)`, `I'll try to keep mine.`],
       when: [{ if: F('lr_bout_won'), text: `"I've got something for you to see," says the man with the bucket. It's a scrap of paper with a date on it, and there's a tooth folded up in it. "That's his. That's *Anvil's*. I had to look up how to spell it. That's never been in the jar before."` }],
+    },
+    { // a man of sixty-two, at the pit's chain, stone deaf from the presses, who hears it through the fence
+      open: `The old man has got both his hands flat on the fence and his eyes shut. "Don't talk," he shouts. "I can't hear you anyway. I was forty years on the presses. I get it through the wire. That's a good one! Did you feel that?"`,
+      after: `He puts your hand on the fence, next to his. "THERE," he says.`,
+      back: `"The big one's got slower," he shouts, for everybody. "It used to go boom. It's more of a *bom*."`,
+      asks: [
+        [`(Point at the fighters, and shrug.)`, `"The one on the left, he's quick, he comes through like a sewing machine. And then there's a gap, and that's him thinking. You don't want gaps. I'd not put money on a man with a gap."`],
+        [`(Point at your ear.)`, `"The presses. You go home and it's still going, and then one night it isn't, and you lie there and you think, 'Oh, that's lovely.' And then your wife's stood there with her mouth going." He pats the fence. "She comes with me. She does the odds."`],
+        [`(Shout) DO YOU EVER WIN?`, `"Half past nine," he shouts.`],
+      ],
+      bye: [`(Take your hand off the fence.)`, `(Shout) ENJOY IT!`],
+    },
+    { // a man of thirty-seven, at the pit's chain, who always bets on the wrong one, for the other's sake
+      open: `"I've got next week's rent on him," says the man, and he nods at the ring, at the wrong one. "Everybody says he'll lose. Well, somebody's got to be on his side. It's not very nice for him, otherwise."`,
+      after: `"I'm just going to shout something encouraging," he says, and he does, and it doesn't help.`,
+      back: `"I lost it," he says. "But he looked up, you know, when he was on the floor. He looked right at me. He knew that there was somebody."`,
+      asks: [
+        [`Have you ever won?`, `"Once! They read my name out. I didn't know where you had to go for the money. I went and found the other lad after, the one who should have won it, and I bought him a dinner, and he cried. So it came out about even."`],
+        [`What does your wife say?`, `"She says, 'Did he see you?' And if I say yes, then she says, 'Well then.' And if I say no, I'm on the floor for the night, with him."`],
+        [`You could just clap.`, `He thinks about that for a long time. "No," he says. "They can tell."`],
+      ],
+      bye: [`(Clap for the wrong one.)`, `Did he see you?`],
     },
   ],
 });

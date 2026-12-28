@@ -3,7 +3,7 @@ using Newtonsoft.Json;
 
 namespace SecondFace.Core.Npc
 {
-    public sealed class Tile { [JsonProperty("x")] public int X; [JsonProperty("y")] public int Y; public Tile() { } public Tile(int x, int y) { X = x; Y = y; } }
+    public sealed class Tile { [JsonProperty("x")] public int X; [JsonProperty("y")] public int Y; [JsonProperty("facing")] public double? Facing; public Tile() { } public Tile(int x, int y) { X = x; Y = y; } }
 
     /// <summary>A time-of-day entry of an NPC's routine: where they are and what they do.</summary>
     public sealed class ScheduleEntry

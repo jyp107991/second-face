@@ -838,9 +838,9 @@ namespace SecondFace.Core.World
             }
             foreach (var (id, t) in map.Spots ?? new Dictionary<string, Npc.Tile>())
             {
-                Point("spot", id, t.X, t.Y);
+                Point("spot", id, t.X, t.Y, t.Facing);
                 var spot = plan.Markers[plan.Markers.Count - 1];
-                if (Headings.To(plan.Items, spot.X, spot.Z) is { } to) { spot.Yaw = to; spot.Turned = true; }
+                if (t.Facing == null && Headings.To(plan.Items, spot.X, spot.Z) is { } to) { spot.Yaw = to; spot.Turned = true; }
             }
             foreach (var p in map.Npcs ?? new List<NpcPlacement>()) Point("npc", p.Id ?? p.Def, p.X, p.Y, p.Facing, p.Def);
             foreach (var id in (map.Talk?.Keys ?? Enumerable.Empty<string>()).Concat(map.Containers?.Keys ?? Enumerable.Empty<string>()))

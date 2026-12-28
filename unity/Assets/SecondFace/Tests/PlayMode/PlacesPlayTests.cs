@@ -969,7 +969,7 @@ namespace SecondFace.Tests
             {
                 if (c["all"] is Newtonsoft.Json.Linq.JArray all) foreach (var a in all) Hold(a);
                 else if (c["any"] is Newtonsoft.Json.Linq.JArray any) Hold(any.First());
-                else if (c["not"] != null) walk.Game.Flags.Remove((string)c["not"]["flag"]);
+                else if (c["not"] is { } not) { if (Logic.Test(not, walk.Game)) walk.Game.Flags.Remove((string)not["flag"]); }   // (one that is something else already stays that)
                 else if (c["eq"] != null) walk.Game.Flags[(string)c["flag"]] = (string)c["eq"];
                 else walk.Game.Flags[(string)c["flag"]] = true;
             }
