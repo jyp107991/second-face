@@ -1,0 +1,8 @@
+SIT RECORD 2: the seated once more, fitted to their seat. Written 15:28Z 2026-12-28, before any run of it. A record of what is written already (Game/Play/SeatFit.cs, wip/next4 2768438a; here a TEMP copy), not a trial of a gate-hashed rule.
+
+All 79 as in record 1 (sitrec1.txt), the fit on: SitRecord3 and 4 on the maps' chair (48 cm), 5 and 6 on the dressing's stool (44 cm). Files motion_gate_sitchair_<k>.json and motion_gate_sitstool_<k>.json, and each body's own line in <file>_seat.csv.
+Asked, and written before it is read:
+ 1. F1 fails for nobody whose resting soles are read, still and looking round.
+ 2. C1 opens nowhere where record 1 had it closed: still, the five looks, talk, drink.
+ 3. The underside of a body without a long coat lies within 0 to 3 cm under the seat's top.
+What fails is mended in the fit, or a gesture is taken away; the gate's own state "sit" is written after that, with the numbers of this record beside it.

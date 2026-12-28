@@ -612,12 +612,13 @@ namespace SecondFace.Tests
 
         // ---------------------------------------------------------------- TEMP sit record (docs/qa/picks/sitrec1.txt; never to land)
         // everybody seated as the player is on a chair (Walker.Sit: women the chair's capture, men the stool's), read by the gate's own measures: still, looking round, and with each gesture over it
-        private static bool SitAlone;
+        private static bool SitAlone; private static int SitOn;   // (sit record 2: 0 no seat's height, 1 the maps' chair, 2 the dressing's stool)
         private static IEnumerator Sitting(List<Subject> people, CombatSet set, System.Action<string, MotionProbe.K?> record, System.Action stop, string report)
         {
             foreach (var s in people)
             {
                 var turn = s.A.GetComponent<SeatTurn>(); if (turn == null) turn = s.A.gameObject.AddComponent<SeatTurn>(); turn.Set = set;
+                if (SitOn == 1) SeatFit.OnChair(s.A); else if (SitOn == 2) SeatFit.OnStool(s.A);
                 var plant = s.A.GetComponent<FootPlant>(); if (plant != null) plant.enabled = false;
                 s.A.CrossFadeInFixedTime(Pace.Female(s.A) ? "sit" : "sit_stool", 0.5f, 0);
             }
@@ -658,7 +659,7 @@ namespace SecondFace.Tests
                 stop(); yield return Wait(1f);
             }
         }
-        private static IEnumerator SitRecord(HumanMotionGateTests on, int quarter)
+        private static IEnumerator SitRecord(HumanMotionGateTests on, int quarter, int seat = 0)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true; var all = 0;
@@ -668,10 +669,10 @@ namespace SecondFace.Tests
             for (var k = quarter * 4; k < quarter * 4 + 4; k++)
             {
                 var ids = everyone.Skip(k * 10).Take(10).ToArray(); if (ids.Length == 0) continue;
-                var measured = new int[1]; var failed = new List<string>(); SitAlone = true;
-                var inner = Fixed(on.Gate(ids, $"motion_gate_sit_{k}", captures: false, failures: failed, assert: false, measured: measured));
+                var measured = new int[1]; var failed = new List<string>(); SitAlone = true; SitOn = seat;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_sit{(seat == 1 ? "chair" : seat == 2 ? "stool" : "")}_{k}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
-                finally { SitAlone = false; }
+                finally { SitAlone = false; SitOn = 0; }
                 all += measured[0]; Debug.Log($"TEMP sit record: ten {k}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
             }
             Assert.That(all, Is.GreaterThan(0), "TEMP sit record: nothing was measured");
@@ -681,6 +682,10 @@ namespace SecondFace.Tests
         }
         [UnityTest, Timeout(18000000)] public IEnumerator SitRecord1() => SitRecord(this, 0);
         [UnityTest, Timeout(18000000)] public IEnumerator SitRecord2() => SitRecord(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitRecord3() => SitRecord(this, 0, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitRecord4() => SitRecord(this, 1, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitRecord5() => SitRecord(this, 0, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitRecord6() => SitRecord(this, 1, 2);
 
         // ---------------------------------------------------------------- TEMP lower pick 7 (docs/qa/picks/lower7.txt; never to land)
         // the long gun's part of the fight alone, a ten a part in the verdict's own tens and order: A as it is, O with the gun gone out ahead on its way down; every frame of the raise, the aim and the lowering written down
