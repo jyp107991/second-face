@@ -27,6 +27,8 @@ What is left, group by group with its cause and what mends it, is in `docs/qa/ne
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
+**(2026-12-28, 14:36Z: lane 1 has gone on. Batches 7 and 8 are measured whole, 30 failing cells, and land inside batch 9: read this section in `wip/batch9`'s copy of this file.)**
+
 **Next, batch 7 (`wip/batch7`), out of what holds its own rules** (each part's text in `docs/qa/picks/` on its branch):
 - in it, in final form: a weapon comes up at the pace its table says, and the off arm's elbow goes round evenly instead of jumping (V146, raise pick 2);
   the two-handed club's elbow holds still until the skin is near and the club stands up to 6 cm higher where somebody touches themselves (`club11.txt`: 23 cells closed, 1 opened); a man's arm stops as the club lands (`club13.txt`: all 47 in the blow);
