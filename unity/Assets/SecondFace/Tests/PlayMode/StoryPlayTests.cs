@@ -1095,8 +1095,18 @@ namespace SecondFace.Tests
             if (!Footing(at, out var hit)) { Row(true, "reach", $"{Here.Map(G)} {what}", "ground to walk on by it", "none within 4 m"); yield break; }
             var t = Now; var seen = Now; var sought = Now; var walked = Time.time;
             // (a minute, and half a minute of the game's own: a machine that draws a frame in 1.8 s gives the game a tenth of the minute, and the
-            // walker was called stuck while still on their way, 2026-12-27)
-            while (Now - t < 60f || Time.time - walked < 30f && Now - t < 300f)
+            // walker was called stuck while still on their way, 2026-12-27. And as long as the way itself takes: ten metres off can be forty round a fence, 2026-12-28)
+            var least = 30f;
+            {
+                var way = new NavMeshPath(); var from = Walk.Walker.transform.position;
+                if (NavMesh.CalculatePath(from, hit.position, NavMesh.AllAreas, way) && way.status == NavMeshPathStatus.PathComplete)
+                {
+                    var long_ = 0f; for (var i = 1; i < way.corners.Length; i++) long_ += Vector3.Distance(way.corners[i - 1], way.corners[i]);
+                    least = Mathf.Max(least, 5f + 1.3f * long_ / 1.4f);
+                    if (long_ > 25f && long_ > 3f * Flat(from, hit.position)) Row(false, "detour", $"{Here.Map(G)} {what}", "a way about as long as it is far", $"{long_:0} m on foot for {Flat(from, hit.position):0.0} m, from {WorldOrigin.ToWorld(from).x:0.0},{WorldOrigin.ToWorld(from).z:0.0}");
+                }
+            }
+            while (Now - t < 60f || Time.time - walked < least && Now - t < 300f)
             {
                 if (done != null && done()) yield break;
                 if (Asks) { var asked = Now; var then = Time.time; yield return Attend(); t += Now - asked; walked += Time.time - then; seen = Now; continue; }

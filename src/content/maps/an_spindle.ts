@@ -398,7 +398,8 @@ export const an_spindle: MapDef = {
       kind: "car_wreck",
       x: 9,
       y: 21,
-      rot: 1
+      rot: 1,
+      id: "an_sp_covered"
     },
     {
       kind: "sign",

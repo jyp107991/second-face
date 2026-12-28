@@ -81,10 +81,10 @@ namespace SecondFace.Tests
             {
                 ["windpump"] = "windpump", ["well"] = "well hand_pump", ["cage"] = "mine_cage", ["escalator"] = "escalator", ["bikes"] = "bike", ["cot"] = "cot", ["engine"] = "engine", ["tram"] = "tram",
                 ["handcar"] = "handcar", ["handcars"] = "handcar", ["barge"] = "barge", ["skiff"] = "skiff", ["launch"] = "launch", ["digger"] = "digger", ["winch"] = "winch", ["crane"] = "crane",
-                ["crane-arm"] = "crane_arm", ["lift"] = "lift", ["lifts"] = "lift", ["inverter"] = "inverter", ["kite"] = "kite", ["perch"] = "perch", ["saw"] = "saw_bench", ["pumps"] = "pumps hand_pump", ["truck"] = "car_wreck", ["car"] = "cable_car railcar stock_car lift",
+                ["crane-arm"] = "crane_arm", ["lift"] = "lift", ["lifts"] = "lift", ["inverter"] = "inverter", ["kite"] = "kite", ["perch"] = "perch", ["saw"] = "saw_bench", ["pumps"] = "pumps hand_pump", ["truck"] = "car_wreck", ["car"] = "cable_car railcar stock_car lift", ["hatch"] = "hatch_shut hatch_hand hatch_open", ["clock"] = "station_clock", ["lectern"] = "lectern", ["arch"] = "white_arch", ["gantry"] = "gantry", ["snare"] = "snare", ["grave"] = "grave cairn_small", ["graves"] = "open_graves",
             };
-            // (a gauge in a pipe, not a well to draw from; a hatch for trays)
-            var other = new HashSet<string> { "nw_dm_well", "hatch_lift" };
+            // (a gauge in a pipe, not a well to draw from; hatches for trays and goods; the one in a wall is a door)
+            var other = new HashSet<string> { "nw_dm_well", "hatch_lift", "mk_hatch", "shaft_hatch" };
             var wrong = new List<string>(); var n = 0;
             foreach (var map in Story())
                 foreach (var p in map.Props ?? new())

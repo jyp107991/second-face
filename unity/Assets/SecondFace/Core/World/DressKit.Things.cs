@@ -28,6 +28,10 @@ namespace SecondFace.Core.World
             "blocks", "beacon", "shaft", "mast", "fountain",
             // (in the place of a named prop's model: PlaceKinds.MadeOf)
             "recliner", "bike", "crane_arm", "pumps", "inverter",
+            "book_table", "hatch_shut", "hatch_hand", "hatch_open", "round_door", "white_arch", "gantry", "trunk_cab", "cable_trunk", "hopper", "renderer", "hook_board",
+            "drawer_wall", "cold_drawers", "brass_slot", "lectern", "orange_tree", "lens_lamp", "station_clock", "drum_tower", "cable_tower", "cairn_pole", "cairn_small",
+            "grave", "open_graves", "survey", "horn_speaker", "valve_wheel", "lever_bank", "gauge_panel", "crank_gen", "snare", "mast_head", "lattice_down", "big_stump",
+            "bell_post", "flag_pole", "drain", "buggy", "buggy_long", "car_cloth",
         };
 
         private sealed partial class Maker
@@ -49,6 +53,47 @@ namespace SecondFace.Core.World
                     case "crane_arm": CraneArm(); break;
                     case "pumps": PumpSet(true); break;
                     case "inverter": Inverter(); break;
+                    case "book_table": BookTable(); break;
+                    case "hatch_shut": HatchShut(); break;
+                    case "hatch_hand": HatchHand(); break;
+                    case "hatch_open": HatchOpen(); break;
+                    case "round_door": RoundDoor(); break;
+                    case "white_arch": WhiteArch(); break;
+                    case "gantry": Gantry(); break;
+                    case "trunk_cab": TrunkCab(); break;
+                    case "cable_trunk": CableTrunk(); break;
+                    case "hopper": Hopper(); break;
+                    case "renderer": Renderer(); break;
+                    case "hook_board": HookBoard(); break;
+                    case "drawer_wall": DrawerWall(); break;
+                    case "cold_drawers": ColdDrawers(); break;
+                    case "brass_slot": BrassSlot(); break;
+                    case "lectern": Lectern(); break;
+                    case "orange_tree": OrangeTree(); break;
+                    case "lens_lamp": LensLamp(); break;
+                    case "station_clock": StationClock(); break;
+                    case "drum_tower": DrumTower(); break;
+                    case "cable_tower": CableTower(); break;
+                    case "cairn_pole": CairnPole(); break;
+                    case "cairn_small": CairnSmall(); break;
+                    case "grave": Grave(); break;
+                    case "open_graves": OpenGraves(); break;
+                    case "survey": Survey(); break;
+                    case "horn_speaker": HornSpeaker(); break;
+                    case "valve_wheel": ValveWheel(); break;
+                    case "lever_bank": LeverBank(); break;
+                    case "gauge_panel": GaugePanel(); break;
+                    case "crank_gen": CrankGen(); break;
+                    case "snare": Snare(); break;
+                    case "mast_head": MastHead(); break;
+                    case "lattice_down": LatticeDown(); break;
+                    case "big_stump": BigStump(); break;
+                    case "bell_post": BellPost(); break;
+                    case "flag_pole": FlagPole(); break;
+                    case "drain": Drain(); break;
+                    case "buggy": Buggy(); break;
+                    case "buggy_long": BuggyLong(); break;
+                    case "car_cloth": CarCloth(); break;
                     case "porch_door": Porch(0); break;
                     case "porch_bench": Porch(1); break;
                     case "porch_store": Porch(2); break;

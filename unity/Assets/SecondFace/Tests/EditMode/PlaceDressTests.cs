@@ -300,8 +300,8 @@ namespace SecondFace.Tests
                     // (what a place gathers round comes at most six times in a map, far apart)
                     // (a landmark is the one large thing of its view and stands once in a place, so it may cost more than what is
                     // strewn by the hundred; the tractor is one of them: a farm's, one in a ruin, wheels and all)
-                    Assert.That(m.Triangles, Is.LessThan(DressKit.Hearts.Contains(kind) ? 2600 : 1500), kind);
-                    Assert.That(m.V.Concat(m.CutV).All(v => !float.IsNaN(v.X + v.Y + v.Z + v.Nx + v.U + v.V) && v.Y > -0.4f && v.Y < 5f), Is.True, kind);
+                    Assert.That(m.Triangles, Is.LessThan(DressKit.Hearts.Contains(kind) || kind == "car_cloth" ? 2600 : 1500), kind);
+                    Assert.That(m.V.Concat(m.CutV).All(v => !float.IsNaN(v.X + v.Y + v.Z + v.Nx + v.U + v.V) && v.Y > -0.4f && v.Y < (kind is "drum_tower" or "cable_tower" or "flag_pole" ? 7f : 5f)), Is.True, kind);
                 }
         }
 
@@ -803,10 +803,14 @@ namespace SecondFace.Tests
             Assert.That(made.V.Average(q => q.X), Is.EqualTo(10f).Within(0.01f)); Assert.That(made.V.Average(q => q.Z), Is.EqualTo(19f).Within(0.01f), "+x turns to −z");
             Assert.That(made.V.Max(q => q.Y), Is.EqualTo(1.8f).Within(0.01f)); Assert.That(made.V.All(q => q.Ny > 0.99f), Is.True);
             Assert.That(made.V.Select(q => (int)q.Slice).Distinct(), Is.EquivalentTo(new[] { (int)DressKit.Skin.Planks, (int)DressKit.Skin.Tin }));
-            foreach (var remade in new[] { "tent", "cot", "blanket", "car_wreck", "recliner", "bike", "crane_arm", "pumps", "inverter" })
+            foreach (var remade in new[] { "tent", "cot", "blanket", "car_wreck", "recliner", "bike", "crane_arm", "pumps", "inverter",
+                "book_table", "hatch_shut", "hatch_hand", "hatch_open", "round_door", "white_arch", "gantry", "trunk_cab", "cable_trunk", "hopper", "renderer", "hook_board",
+                "drawer_wall", "cold_drawers", "brass_slot", "lectern", "orange_tree", "lens_lamp", "station_clock", "drum_tower", "cable_tower", "cairn_pole", "cairn_small",
+                "grave", "open_graves", "survey", "horn_speaker", "valve_wheel", "lever_bank", "gauge_panel", "crank_gen", "snare", "mast_head", "lattice_down", "big_stump",
+                "bell_post", "flag_pole", "drain", "buggy", "buggy_long", "car_cloth" })
             {
                 var one = new DressKit.Made(); DressKit.Stand(new DressKit.Model { Name = remade, Slots = m.Slots, V = m.V, I = m.I }, 0, 0, 0, 0, 1, 1, 1, 0, one);
-                Assert.That(one.Triangles, Is.InRange(100, remade == "car_wreck" ? 2600 : 1500), remade);
+                Assert.That(one.Triangles, Is.InRange(100, remade is "car_wreck" or "car_cloth" ? 2600 : 1500), remade);
             }
         }
     }

@@ -487,6 +487,7 @@ namespace SecondFace.EditorTools
             go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             go.transform.localScale = Vector3.one * model.Scale * item.Scale;
             if (item.Id != null) go.name = item.Id;
+            if (model.As != null && model.Height == 0f) go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;   // (walked under: its posts are among the dressing's boxes)
         }
 
         /// <summary>The map's lights: realtime points, no shadows (BUILD_PLAN §6.A.6: ≤ 4 visible, the rest emissive).</summary>

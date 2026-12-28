@@ -73,15 +73,16 @@ namespace SecondFace.Core.World
             /// <summary>A car where it stopped: stripped, sunk on its rims, weeds up through it.</summary>
             private void CarWreck()
             {
-                const float L = CarLong, W = 2 * CarHalf; var kind = Pick(0, 0, 0, 1, 1, 2, 3, 3); var car = Cars[kind]; bool van = kind == 2, bed = kind == 3, burnt = Half(0.25);
+                const float L = CarLong, W = 2 * CarHalf; var kind = _covered ? 0 : Pick(0, 0, 0, 1, 1, 2, 3, 3); var car = Cars[kind]; bool van = kind == 2, bed = kind == 3, burnt = !_covered && Half(0.25);
                 float c0 = car.C0, c1 = car.C1, r0 = car.R0, r1 = car.R1, top = car.Top, ph = R(0, 9);
                 // (what has burnt is the rust sheet's own colours; the rest its paint, rusted from the sills up)
                 var skin = burnt ? Skin.Rust : Skin.Paint; var paint = burnt ? Shade(Pick(C(0xb4a8a0), C(0x9c8e86)), R(0.85f, 1.05f)) : Shade(Pick(Drums), R(0.72f, 1f)); var rust = Shade(C(0x86583f), R(0.85f, 1.1f));
                 var black = Shade(Dark, 0.7f); var trim = burnt ? C(0x4a3a30) : C(0x3a3632); var seat = burnt ? C(0x4a4038) : Pick(C(0x5a4a3c), C(0x4a4c4e), C(0x6a5a48));
                 float Dirt(float x, float y, float z) => burnt ? 0 : Clamp01((0.46f - y) * 3 + 0.7f * (0.5f + 0.5f * Sin(x * 5.1f + ph) * Cos(y * 7.3f + z * 2.1f + ph * 2) + 0.35f * Sin(x * 13 + ph * 3 + y * 9)) - 0.35f) * 0.9f;
-                bool bonnet = !van && Half(0.4), lid = kind == 0 && Half(0.15);
+                bool bonnet = !_covered && !van && Half(0.4), lid = kind == 0 && Half(0.15);
                 Push(0, R(-0.09f, -0.04f), 0, Turn.Roll(R(-2, 2)) * Turn.Pitch(R(-1.5f, 1.5f)));
 
+                if (_covered) BonnetCloth(car);
                 // --- the body: cross-sections along it, each from the sill up over the shoulder to the middle ---
                 var at = new SortedSet<float> { -L / 2, -L / 2 + 0.03f, -L / 2 + 0.09f, -L / 2 + 0.18f, c0, c1, -0.62f, -0.05f, 0.36f, L / 2 - 0.18f, L / 2 - 0.09f, L / 2 - 0.03f, L / 2 };
                 foreach (var w in new[] { WheelRear, WheelFront }) foreach (var d in new[] { -Arch - 0.001f, -Arch + 0.004f, -0.28f, -0.15f, 0, 0.15f, 0.28f, Arch - 0.004f, Arch + 0.001f }) at.Add(w + d);

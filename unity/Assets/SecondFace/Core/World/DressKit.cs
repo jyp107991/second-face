@@ -193,7 +193,7 @@ namespace SecondFace.Core.World
         /// <summary>A thing's reach from its middle, its height, its triangles, and whether it is walked round (for the planner
         /// and the tests).</summary>
         /// <summary>What stands on crossed braces: the only things in which boards cross.</summary>
-        public static readonly HashSet<string> Braced = new() { "water_tower", "hoist" };
+        public static readonly HashSet<string> Braced = new() { "water_tower", "hoist", "cable_tower" };
 
         /// <summary>Where two boards, beams or poles of a thing lie across one another in an X: they touch well inside both, at a
         /// slant, or squarely and by themselves (many squarely over many are joinery: a pallet, a stack; so is what crosses an upright: a

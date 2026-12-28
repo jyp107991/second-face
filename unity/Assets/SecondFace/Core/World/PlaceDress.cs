@@ -465,6 +465,12 @@ namespace SecondFace.Core.World
                 if (DressKit.Spans(t.Kind)) { var m = new DressKit.Made(); DressKit.Make(t, m); all.AddRange(m.Solids); continue; }
                 foreach (var s in FitOf(t.Kind, t.Seed).Solids) all.Add(Placed(t, s));
             }
+            // (a named thing people walk under, an arch or a gantry: its posts)
+            foreach (var i in _plan.Items)
+                if (PlaceKinds.For(_map, i.Kind, i.Id) is { As: not null, Height: 0f } own)
+                {
+                    var m = new DressKit.Made(); DressKit.Make(new DressKit.Thing { Kind = own.As, X = i.X, Z = i.Z, Yaw = i.Yaw, Scale = own.Scale * i.Scale }, m); all.AddRange(m.Solids);
+                }
             return all;
         }
 

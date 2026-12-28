@@ -198,7 +198,7 @@ props = [
     # the doctor's shack
     {'kind': 'table', 'x': 50, 'y': 37, 'id': 'an_doc_table'}, {'kind': 'cot', 'x': 47, 'y': 35, 'rot': 1}, {'kind': 'cot', 'x': 47, 'y': 39, 'rot': 1}, {'kind': 'shelf', 'x': 53, 'y': 35, 'rot': 3}, {'kind': 'stove', 'x': 53, 'y': 40},
     # the assessor's cloth is laid on this one
-    {'kind': 'car_wreck', 'x': 9, 'y': 21, 'rot': 1},
+    {'kind': 'car_wreck', 'x': 9, 'y': 21, 'rot': 1, 'id': 'an_sp_covered'},
     # the road signs
     {'kind': 'sign', 'x': 3, 'y': 21, 'rot': 1, 'id': 'an_sign_w'}, {'kind': 'sign', 'x': 60, 'y': 21, 'rot': 3, 'id': 'an_sign_e'},
     {'kind': 'rock', 'x': 58, 'y': 31}, {'kind': 'rock_small', 'x': 5, 'y': 45}, {'kind': 'rock', 'x': 60, 'y': 44}, {'kind': 'debris', 'x': 56, 'y': 29},
