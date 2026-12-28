@@ -45,6 +45,8 @@ namespace SecondFace.Game.People
         }
 
         private SkinNative _native;
+        /// <summary>TEMP turn pick 2: a held arm's points turned stiffly with the part they are filed under, as until 2026-12-28.</summary>
+        public static bool PickStiff;
         /// <summary>For the tests: where the job's step left point <paramref name="i"/> (world; the last step's).</summary>
         public Vector3 JobPoint(int i) => _native != null && _native.P.IsCreated && i >= 0 && i < _native.N ? new Vector3(_native.P[i].x, _native.P[i].y, _native.P[i].z) : Vector3.zero;
 
@@ -194,7 +196,7 @@ namespace SecondFace.Game.People
             var q = Body != null && Body.quality != SkinQuality.Auto ? (int)Body.quality : (int)QualitySettings.skinWeights;
             var r = new SkinK
             {
-                N = k.N, Body = k.Body, HasW1 = k.HasW1 ? 1 : 0, HasX = k.HasX ? 1 : 0, HasFlank = k.HasFlank ? 1 : 0, Drawn = k.Drawn ? 1 : 0,
+                Stiff = PickStiff ? 1 : 0, N = k.N, Body = k.Body, HasW1 = k.HasW1 ? 1 : 0, HasX = k.HasX ? 1 : 0, HasFlank = k.HasFlank ? 1 : 0, Drawn = k.Drawn ? 1 : 0,
                 P0 = k.P0, P1 = k.P1, N0 = k.N0, N1 = k.N1, XP = k.XP, XNo = k.XNo, XD = k.XD, D0 = k.D0, D1 = k.D1, P = k.P, Nn = k.Nn,
                 W = k.W, W1 = k.W1, XW = k.XW, Off = k.Off, B0 = k.B0, B1 = k.B1, XN = k.XN, XB = k.XB, Flank = k.Flank, Flags = k.Flags,
                 Start = k.Start, UsedBones = k.UsedBones, M = k.M, Spacing = k.Spacing, Head = k.Head, Next = k.Next, Cell = k.Cell,
@@ -232,7 +234,7 @@ namespace SecondFace.Game.People
         /// EnsureDrawn, RunDrawn, Got, Depth), over NativeArrays, for Burst.</summary>
         internal struct SkinK
         {
-            public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax;
+            public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax, Stiff;   // (Stiff: TEMP turn pick 2)
             public float FlankL, FlankR, Carrying, Rim;
             public float3 Hips, Right3;
             public NativeArray<float3> P0, P1, N0, N1, XP, XNo, XD, D0, D1, P, Nn, Q, QNoj, QN, AskedAt;
