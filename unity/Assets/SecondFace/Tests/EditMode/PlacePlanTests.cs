@@ -163,7 +163,7 @@ namespace SecondFace.Tests
                 && !w.Openings.Any(o => Math.Abs(Math.Min(w.Ax, w.Bx) + o.At - x) < o.Width / 2)), Is.False, "no wall across the great door");
         }
 
-        /// <summary>Shelves, screens, lockers, stoves and what has a shape of its own show the room their fronts, not their backs (87 did not, 2026-12-28).</summary>
+        /// <summary>Shelves, screens, lockers, stoves and what has a shape of its own show the room their fronts, not their backs.</summary>
         [Test]
         public void NothingLooksIntoTheWallItStandsAt()
         {
@@ -172,13 +172,14 @@ namespace SecondFace.Tests
             foreach (var map in _maps.Properties().Where(p => p.Value is JObject).Select(p => Map(p.Name)).Where(m => m.Props != null))
             {
                 var plan = PlacePlan.Build(map);
-                // (a wall's middle line lies two metres from the middle of the tile before it, the face of a thick one a metre)
+                // (a wall's middle line lies two metres from the middle of the tile before it, the face of a thick one a metre; a gateway or a door in it is no wall)
+                bool Open(PlacePlan.Wall w, float along) => w.Openings.Any(o => o.Kind != PlacePlan.OpeningKind.Window && Math.Abs((Math.Abs(w.Az - w.Bz) < 0.01f ? w.Ax < w.Bx ? along - w.Ax : w.Ax - along : w.Az < w.Bz ? along - w.Az : w.Az - along) - o.At) < o.Width / 2);
                 bool Wall(float x, float z) => plan.Masses.Any(m => x > m.X0 && x < m.X1 && z > m.Z0 && z < m.Z1)
-                    || plan.Walls.Any(w => Math.Abs(w.Az - w.Bz) < 0.01f ? Math.Abs(w.Az - z) < 0.3f && x > Math.Min(w.Ax, w.Bx) - 0.1f && x < Math.Max(w.Ax, w.Bx) + 0.1f
-                                                                        : Math.Abs(w.Ax - x) < 0.3f && z > Math.Min(w.Az, w.Bz) - 0.1f && z < Math.Max(w.Az, w.Bz) + 0.1f);
+                    || plan.Walls.Any(w => !Open(w, Math.Abs(w.Az - w.Bz) < 0.01f ? x : z) && (Math.Abs(w.Az - w.Bz) < 0.01f ? Math.Abs(w.Az - z) < 0.3f && x > Math.Min(w.Ax, w.Bx) - 0.1f && x < Math.Max(w.Ax, w.Bx) + 0.1f
+                                                                        : Math.Abs(w.Ax - x) < 0.3f && z > Math.Min(w.Az, w.Bz) - 0.1f && z < Math.Max(w.Az, w.Bz) + 0.1f));
                 foreach (var i in plan.Items.Where(i => PlaceKinds.HasFront(map.Id, i.Kind, i.Id)))
                 {
-                    var p = map.Props.First(q => q.Kind == i.Kind && q.Id == i.Id && Math.Abs(plan.Centre(q.X, q.Y).X - i.X) < 0.01f); if (p.Rad == true) continue;
+                    var p = map.Props.Where(q => q.Kind == i.Kind && q.Id == i.Id && Math.Abs(plan.Centre(q.X, q.Y).X - i.X) < 0.01f).OrderBy(q => Math.Abs(plan.Centre(q.X, q.Y).Z - i.Z)).First(); if (p.Rad == true) continue;
                     things++; if (Math.Abs(i.Yaw + (float)(p.Rot ?? 0) * 90f) > 90f) turned++;
                     var a = i.Yaw * Math.PI / 180; float fx = -(float)Math.Sin(a) * 2f, fz = -(float)Math.Cos(a) * 2f;
                     if (Wall(i.X + fx, i.Z + fz) && !Wall(i.X - fx, i.Z - fz)) wrong.Add($"{map.Id} {i.Id ?? i.Kind} at ({p.X}, {p.Y})");
