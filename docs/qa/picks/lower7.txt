@@ -1,0 +1,24 @@
+LOWER PICK 7: the long gun goes out ahead on its way down, for whom the way is too near. Written 15:07Z 2026-12-28, before any run of it.
+
+What it is for: two men's C1 in combat:lower:rifle (Male_Adult_07 0.58 cm, Medical_Male_02 1.30 where 0.5 may be, the joined tree's verdict). Record 1 (lastrec.txt): in 20 frames of the 120 the clearance tries every
+elbow plane and finds none clear; the hand is held on the gun, and the gun's way from the shoulder to the ready passes nearer the vest and the cape than either end of it. The ready's own distance (rifle pick 22) is learned
+in the ready and says nothing of the way there.
+
+Record 2 (lastrec2.txt, run 52309939951), read before this was registered: on Medical_Male_02 no plane is clear from frame 18 of the lowering to 54, the arm past its air by 0.1 cm at the first and 1.7 at the most (frames 43 to 45), and the
+drawn contact is over 0.3 cm from frame 33 to 52; on Male_Adult_07 none from 12 to 59, 0.1 to 1.9 cm (45 and 46), the contact from 42 to 50. So what sets O off comes 15 frames and 30 before what it is for. Nothing in O was changed for it.
+
+O   On the way down alone (the state rifle_lower, from the butt's leaving the shoulder to the ready), while the clearance found no clear plane last frame: the gun's hold, both its ends, goes ahead of the shoulders, at 1 cm a
+    second for every millimetre the arm is past the air it asks, 2 cm a second at the least and 20 at the most, never more than 10 cm (rifle pick 22's own limit). While it is clear on the way down the distance stays;
+    once down (or gone up again) it comes back at 10 cm a second, and the ready learns its own distance only after that. The off hand is kept within its reach as before. Nobody whose way is clear is changed.
+    (Fighter.KeepTheWayDown.)
+A   Batch 9 as it is.
+
+THE TRIAL: LowerSeven1 to 4, all 79 in the verdict's own tens and order, the long gun's part of the fight alone, A and O, every frame of the raise, the aim, the lowering and two seconds of the ready after it written down.
+Rules:
+ 1. Of A's cells that fail C1 in combat:lower:rifle at least half close, and none opens there.
+ 2. Over all the long gun's states: C1 opens no more cells than it closes and no more than 1 in one state; no more than 2 cells of all the other measures open.
+ 3. (lower pick 6's 1) From the lowering's first frame to two seconds into the ready no upper arm turns by more than 15 degrees in a frame, and on nobody is the greatest turn in a frame more than 2 degrees over A's.
+ 4. (lower pick 6's 3) In the lowering the off hand is never further than 2 cm from its grip, or than it was in that person's own A, whichever is more.
+ 5. Within two seconds of the ready's first frame the way's distance is back at nothing on everybody, and the ready's own distance (standoff) is within 0.5 cm of A's on everybody.
+Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish. All five hold: O goes into batch 9 (or the batch after it, if batch 9's verdict has begun). One fails: O is out in this
+form. No line is changed after its result is known. Reader: read_lower7.py.
