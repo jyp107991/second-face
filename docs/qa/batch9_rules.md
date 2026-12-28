@@ -1,6 +1,8 @@
 # Gate batch 9: the club in the women's hands, one jacket's sleeve, and garments that are whole
 
-Begun 2026-12-28 over the joined tree of batches 7 and 8 (`docs/qa/batch7_rules.md`), while that tree's last tests run. No limit and no measure is changed in it.
+Begun 2026-12-28 over the joined tree of batches 7 and 8 (`docs/qa/batch7_rules.md`), while that tree's last tests ran. No limit and no measure is changed in it.
+
+**The joined tree lands inside this batch and not before it** (2026-12-28 14:20Z). Its verdict stands at 30 of 71,961 and its app builds, but the editor's own suite on it (run 52291278175) has three failures that are not listed as known, and by the waiver policy tests stay green: the bodies' skin data were built before the last change of `ArmClearance.cs` (two tests; this batch's clothes build makes them anew, and its own verdict is read on them), and the record of standing feet still named seven clips no state has played since batch 4 (made again by its tool; 77 pools and 140 members, the ones the bake formed before, so no foot changes). What `main` is compared with is therefore batch 6's verdict: 104 cells, everyday 3, C1 `combat:cover` 5, C1 `combat:lower` 1.
 
 **What is in it** (each part's rules and readings: `docs/qa/picks/`)
 
