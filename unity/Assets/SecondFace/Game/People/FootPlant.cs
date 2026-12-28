@@ -1076,7 +1076,7 @@ namespace SecondFace.Game.People
             _given = true;
         }
 
-        private void Level()
+        public void Level(float share = 1f)
         {
             // (the chest held, not the spine: on these rigs the thighs hang from the spine, and holding it held the legs as they
             // were, K3 unchanged)
@@ -1090,7 +1090,7 @@ namespace SecondFace.Game.People
             var over = Mathf.Abs(tilt) - PelvisLevel;
             if (over <= 0f) return;
             // (about the forward axis a positive turn raises the right side: a right hip high is turned down, a low one up)
-            var q = Quaternion.AngleAxis(-Mathf.Sign(tilt) * over, fwd);
+            var q = Quaternion.AngleAxis(-Mathf.Sign(tilt) * over * share, fwd);
             var spineRot = spine.rotation;
             _hips.rotation = q * _hips.rotation;
             spine.rotation = spineRot;
