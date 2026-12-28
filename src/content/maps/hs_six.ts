@@ -212,11 +212,11 @@ export const hs_six: MapDef = {
     {
       x: 38,
       y: 15,
-      height: 1.2,
+      height: 1.5,
       color: 0xffb060,
-      intensity: 1.0,
-      range: 6,
-      flicker: 0.4
+      intensity: 1.7,
+      range: 9,
+      flicker: 0.25
     }
   ],
   spawns: [

@@ -160,7 +160,7 @@
 {"Kind":"talk","Map":"md_bridgeward","Id":"npc_bw_01","Tree":"d_bw_dagmar","Minutes":-1.0,"Said":["dagmar.hold.again","d_bw_dagmar.hold.0"]},
 {"Kind":"talk","Map":"ninebridge","Id":"npc_nb_12","Tree":"d_nb_clerk","Minutes":-1.0,"Said":["rook.case.new","d_nb_clerk.case_new.0"]},
 {"Kind":"look","Map":"md_docks","Id":"dk_crane6","Tree":"d_dk_cab","Minutes":378.0,"Said":["dk.cab.climb","dk.cab.read","d_dk_cab.tape.0"]},
-{"Kind":"talk","Map":"md_docks","Id":"npc_dk_02","Tree":"d_dk_connie","Minutes":-1.0,"Said":["dk.connie.hear","d_dk_connie.hear.0","dk.connie.callon2","d_dk_connie.callon.0","dk.connie.cab2","dk.connie.cab.thanks","dk.connie.bond2","d_dk_connie.bond.0","dk.connie.think2","d_dk_connie.think.0","d_dk_connie.again.8"]},
+{"Kind":"talk","Map":"md_docks","Id":"npc_dk_02","Tree":"d_dk_connie","Minutes":660.0,"Said":["dk.connie.hear","d_dk_connie.hear.0","dk.connie.callon2","d_dk_connie.callon.0","dk.connie.cab2","dk.connie.cab.thanks","dk.connie.bond2","d_dk_connie.bond.0","dk.connie.think2","d_dk_connie.think.0","d_dk_connie.again.8"]},
 {"Kind":"look","Map":"md_docks","Id":"dk_weighbridge","Tree":"d_dk_weighbridge","Minutes":-1.0,"Said":["dk.weigh.register","d_dk_weighbridge.register.0"]},
 {"Kind":"look","Map":"md_docks","Id":"dk_dahl_desk","Tree":"d_dk_act","Minutes":-1.0,"Said":["d_dk_act.read.0"]},
 {"Kind":"look","Map":"md_docks","Id":"dk_tide","Tree":"d_dk_tide","Minutes":-1.0,"Said":["dk.tide.rigs"],"Then":[
@@ -172,7 +172,7 @@
 {"Kind":"look","Map":"ds_stilts","Id":"ds_notice","Tree":"d_ds_notice","Minutes":-1.0,"Said":["d_ds_notice.n.0"]},
 {"Kind":"talk","Map":"ds_stilts","Id":"npc_ds_02_ebb","Tree":"d_ds_lua","Minutes":-1.0,"Said":["lua.sea","d_ds_lua.sea.0"]},
 {"Kind":"talk","Map":"ds_stilts","Id":"npc_ds_04","Tree":"d_ds_thorne","Minutes":-1.0,"Said":["th.trade"]},
-{"Kind":"talk","Map":"md_docks","Id":"npc_dk_04","Tree":"d_dk_oksana","Minutes":-1.0,"Said":["dk.ok.zoya","d_dk_oksana.zoya.0","dk.ok.sorry2","d_dk_oksana.sorry.0","dk.ok.tape","d_dk_oksana.tape.0","dk.ok.night2","d_dk_oksana.night.0","d_dk_oksana.again.6"]},
+{"Kind":"talk","Map":"md_docks","Id":"npc_dk_04","Tree":"d_dk_oksana","Minutes":660.0,"Said":["dk.ok.zoya","d_dk_oksana.zoya.0","dk.ok.sorry2","d_dk_oksana.sorry.0","dk.ok.tape","d_dk_oksana.tape.0","dk.ok.night2","d_dk_oksana.night.0","d_dk_oksana.again.6"]},
 {"Kind":"talk","Map":"md_docks","Id":"npc_dk_08","Tree":"d_dk_abena","Minutes":-1.0,"Said":["dk.ab.city","d_dk_abena.city.0","dk.ab.book2","d_dk_abena.book.0","dk.ab.signed2","d_dk_abena.signed.0","dk.ab.borrow","d_dk_abena.borrow.0","d_dk_abena.again.5"]},
 {"Kind":"look","Map":"md_docks","Id":"dk_barge_sign","Tree":"d_dk_barge","Minutes":-1.0,"Said":["d_dk_barge.timber.fare","barge.meridian.timber"],"Then":[
 {"Kind":"go","Place":"timber","Map":"nw_sawtown","Minutes":360.0}]},
@@ -212,8 +212,8 @@
 {"Kind":"talk","Map":"hs_skirts","Id":"npc_hs_02","Tree":"d_hs_maren","Minutes":-1.0,"Said":["maren.card","d_hs_maren.card.0","maren.six2","maren.down","d_hs_maren.leave.0","maren.book","d_hs_maren.book.1","maren.want2","d_hs_maren.demands.0","maren.proof","maren.proof.give","d_hs_maren.proof_given.0","maren.claim","d_hs_maren.claim.0"]},
 {"Kind":"talk","Map":"hs_skirts","Id":"npc_hs_02","Tree":"d_hs_maren","Minutes":-1.0,"Said":["maren.six2","d_hs_maren.six.2","maren.six2","maren.six.back","d_hs_maren.demands.0","maren.book","maren.book.wall","d_hs_maren.book_out.0","d_hs_maren.again.11"]},
 {"Kind":"look","Map":"rc_halt_w","Id":"rc_hw_ballast","Tree":"d_sq_ballast","Minutes":-1.0,"Said":["ballast.boots","d_sq_ballast.boots.0","ballast.tags","d_sq_ballast.tags.0","ballast.bones","d_sq_ballast.bones.0","d_sq_ballast.look.4"]},
-{"Kind":"talk","Map":"md_docks","Id":"npc_dk_02","Tree":"d_dk_connie","Minutes":-1.0,"Said":["dk.connie.truth","dk.connie.truth.later","dk.connie.black","dk.connie.black.yes","d_dk_connie.black_yes.0"]},
-{"Kind":"talk","Map":"md_docks","Id":"npc_dk_02","Tree":"d_dk_connie","Minutes":-1.0,"Said":["dk.connie.girl","d_dk_connie.girl.0","d_dk_connie.again.8"]},
+{"Kind":"talk","Map":"md_docks","Id":"npc_dk_02","Tree":"d_dk_connie","Minutes":660.0,"Said":["dk.connie.truth","dk.connie.truth.later","dk.connie.black","dk.connie.black.yes","d_dk_connie.black_yes.0"]},
+{"Kind":"talk","Map":"md_docks","Id":"npc_dk_02","Tree":"d_dk_connie","Minutes":660.0,"Said":["dk.connie.girl","d_dk_connie.girl.0","d_dk_connie.again.8"]},
 {"Kind":"talk","Map":"md_docks","Id":"npc_dk_11","Tree":"d_dk_espe","Minutes":-1.0,"Said":["dk.espe.truth","d_dk_espe.shown.1","d_dk_espe.again.4"]},
 {"Kind":"talk","Map":"ds_stilts","Id":"npc_ds_01","Tree":"d_ds_oona","Minutes":-1.0,"Said":["oona.need","d_ds_oona.need.0","oona.book2","d_ds_oona.book.0","oona.post2","d_ds_oona.post.0","oona.anchorage","d_ds_oona.anchorage.0","oona.rigs2","d_ds_oona.rigs.0","oona.call","d_ds_oona.call_sheen.0","sh.pressure","d_ds_oona.s_ev_pressure.0","sh.tally","d_ds_oona.s_ev_tally.0","sh.guild","d_ds_oona.s_adjourn.0"]},
 {"Kind":"talk","Map":"ds_stilts","Id":"npc_ds_01","Tree":"d_ds_oona","Minutes":-1.0,"Said":["oona.mateo","d_ds_oona.mateo.0","oona.call","d_ds_oona.call_sheen.0","sh.sea","ss.leave"]},

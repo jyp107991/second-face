@@ -380,7 +380,7 @@ hs_six = {
     'props': props6,
     'lights': [
         {'x': 4, 'y': 15, 'height': 2.6, 'color': 'hex:0xffe0a8', 'intensity': 1.6, 'range': 6}, {'x': 13, 'y': 15, 'height': 2.4, 'color': 'hex:0xffd090', 'intensity': 1.2, 'range': 6, 'flicker': 0.2},
-        {'x': 28, 'y': 13, 'height': 2.6, 'color': 'hex:0xffd090', 'intensity': 1.4, 'range': 8, 'flicker': 0.25}, {'x': 38, 'y': 15, 'height': 1.2, 'color': 'hex:0xffb060', 'intensity': 1.0, 'range': 6, 'flicker': 0.4},
+        {'x': 28, 'y': 13, 'height': 2.6, 'color': 'hex:0xffd090', 'intensity': 1.4, 'range': 8, 'flicker': 0.25}, {'x': 38, 'y': 15, 'height': 1.5, 'color': 'hex:0xffb060', 'intensity': 1.7, 'range': 9, 'flicker': 0.25},
     ],
     'spawns': spawns6,
     'talk': {
