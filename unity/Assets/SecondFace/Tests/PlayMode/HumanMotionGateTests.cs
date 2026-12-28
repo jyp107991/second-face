@@ -822,7 +822,7 @@ namespace SecondFace.Tests
         // (since 2026-12-26 every other measure's failing cells by the reading before that day too, told apart by their measure)
         private static readonly List<string> OldC1Fails = new();
 
-        // ---------------------------------------------------------------- TEMP cape pick 11 (docs/qa/picks/cape11.txt; never to land)
+        // ---------------------------------------------------------------- TEMP cape pick 12 (docs/qa/picks/cape12.txt; never to land)
         // everyday states alone, the whole cast in the places the verdict gives them, everybody in a cape: as before (A), the cape read up to where it is cut and 4 mm given (C), and as before again (B)
         private static bool? Capes;
         private static IEnumerator CapeOn(HumanMotionGateTests on, int k)
@@ -834,34 +834,34 @@ namespace SecondFace.Tests
             // (the form reads the cut from the clothes' own data: without it all three arms would be the same)
             foreach (var id in ids)
                 using (var z = new System.IO.Compression.GZipStream(new System.IO.MemoryStream(cat.Get(id).GetComponent<BodySkin>().Data.bytes), System.IO.Compression.CompressionMode.Decompress))
-                { var m4 = new[] { z.ReadByte(), z.ReadByte(), z.ReadByte(), z.ReadByte() }; Assert.That(string.Concat(m4.Select(x => (char)x)), Is.EqualTo("RBS8"), $"TEMP cape pick 11: {id}'s clothes are without the cape's cut"); }
+                { var m4 = new[] { z.ReadByte(), z.ReadByte(), z.ReadByte(), z.ReadByte() }; Assert.That(string.Concat(m4.Select(x => (char)x)), Is.EqualTo("RBS8"), $"TEMP cape pick 12: {id}'s clothes are without the cape's cut"); }
             // (tens of the same people in the same order: EveryPerson's)
                 foreach (var arm in new[] { "A", "C", "B" })
                 {
                     var ten = ids.Skip(k * 10).Take(10).ToArray(); if (ten.Length == 0) continue;
                     var measured = new int[1]; var failed = new List<string>(); Capes = true; SetCape(arm);
-                    var inner = Fixed(on.Gate(ten, $"motion_gate_cape11_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    var inner = Fixed(on.Gate(ten, $"motion_gate_cape12_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                     try { while (inner.MoveNext()) yield return inner.Current; }
                     finally { Capes = null; SetCape("C"); }
-                    all += measured[0]; Debug.Log($"TEMP cape pick 11: ten {k} {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                    all += measured[0]; Debug.Log($"TEMP cape pick 12: ten {k} {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits");
                 }
-            Assert.That(all, Is.GreaterThan(0), "TEMP cape pick 11: nothing was measured");
+            Assert.That(all, Is.GreaterThan(0), "TEMP cape pick 12: nothing was measured");
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator CapeEleven1() => CapeOn(this, 0);
-        [UnityTest, Timeout(18000000)] public IEnumerator CapeEleven2() => CapeOn(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator CapeEleven3() => CapeOn(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator CapeEleven4() => CapeOn(this, 3);
-        [UnityTest, Timeout(18000000)] public IEnumerator CapeEleven5() => CapeOn(this, 4);
-        [UnityTest, Timeout(18000000)] public IEnumerator CapeEleven6() => CapeOn(this, 5);
-        [UnityTest, Timeout(18000000)] public IEnumerator CapeEleven7() => CapeOn(this, 6);
-        [UnityTest, Timeout(18000000)] public IEnumerator CapeEleven8() => CapeOn(this, 7);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTwelve1() => CapeOn(this, 0);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTwelve2() => CapeOn(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTwelve3() => CapeOn(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTwelve4() => CapeOn(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTwelve5() => CapeOn(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTwelve6() => CapeOn(this, 5);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTwelve7() => CapeOn(this, 6);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeTwelve8() => CapeOn(this, 7);
         private static void SetCape(string arm) { BodySkin.PickToday = arm != "C"; ArmClearance.PickLoose = arm == "C" ? ArmClearance.LooseMost : float.MaxValue; }
 
         // rule 5's pictures: everybody of the gate's who wears a cape, and the four a cape touched deepest in cape pick 9, at ease from the game's camera at its closest, from four sides, all three ways. THE GATE IS RED: no picture of it is a pass
-        [UnityTest, Timeout(3600000)] public IEnumerator CapeElevenSeen() => Fixed(CapePictures());
+        [UnityTest, Timeout(3600000)] public IEnumerator CapeTwelveSeen() => Fixed(CapePictures());
         private static IEnumerator CapePictures()
         {
 #if UNITY_EDITOR
@@ -885,7 +885,7 @@ namespace SecondFace.Tests
             cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false; var taken = 0;
             RbDyes Of(string id) { var q = RbPeople.Of(id); return RbPeople.DyesFor(q, "gate_" + id, q?.Roles?.FirstOrDefault() ?? "settler", null); }
             var seen = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Where(id => (Of(id).Layers?.Contains("cape") ?? false) || id is "Female_Adult_01" or "Female_Adult_05" or "Female_Adult_14" or "Construction_Male_02").ToArray();
-            Debug.Log($"TEMP cape pick 11's pictures: {seen.Length} people: {string.Join(" ", seen)}");
+            Debug.Log($"TEMP cape pick 12's pictures: {seen.Length} people: {string.Join(" ", seen)}");
             foreach (var arm in new[] { "A", "C" })
             foreach (var who in seen)
             {
@@ -902,7 +902,7 @@ namespace SecondFace.Tests
                     for (var n = 0; n < 1; n++)
                     {
                         cam.transform.SetPositionAndRotation(Vector3.up * 0.9f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
-                        PlacesPlayTests.Shot(cam, $"cape11_{who}_{side}_{arm}", 960, 1200); taken++;
+                        PlacesPlayTests.Shot(cam, $"cape12_{who}_{side}_{arm}", 960, 1200); taken++;
                         yield return Wait(0.7f);
                     }
                 }
@@ -1053,7 +1053,7 @@ namespace SecondFace.Tests
                 var p = RbPeople.Of(ids[i]);
                 var worn = RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null);
                 if (Wrapped) worn.Layers = RbLayers.All.Where(l => l == "wraps" || worn.Layers.Contains(l)).ToArray();   // TEMP edge pick 3
-                if (Capes is { } caped) worn.Layers = RbLayers.All.Where(l => l == "cape" ? caped : worn.Layers.Contains(l) || (l == "vest" && !caped && !worn.Layers.Any(o => o is "vest" or "bomber" or "gaiter"))).ToArray();   // TEMP cape pick 11
+                if (Capes is { } caped) worn.Layers = RbLayers.All.Where(l => l == "cape" ? caped : worn.Layers.Contains(l) || (l == "vest" && !caped && !worn.Layers.Any(o => o is "vest" or "bomber" or "gaiter"))).ToArray();   // TEMP cape pick 12
                 RbDress.Apply(go, worn);
                 var a = go.GetComponentInChildren<Animator>();
                 Assert.That(a, Is.Not.Null, ids[i] + "'s animator");
@@ -1316,7 +1316,7 @@ namespace SecondFace.Tests
             Stop();
 
             // 8. fighting (§2.7)
-            if (CalmAlone || Capes != null) { }   // TEMP cape pick 11, edge pick 3: the everyday states alone
+            if (CalmAlone || Capes != null) { }   // TEMP cape pick 12, edge pick 3: the everyday states alone
             else if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");

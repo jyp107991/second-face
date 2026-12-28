@@ -27,3 +27,10 @@ RULE 5, THE PICTURES (run 52380765177: the eight people who wear a cape in the g
  body from the head to the shins, at half their size: one standing pose of each person, not a walk.
  The arms hang in both; no cape stands off a shoulder; nothing tears in C that is whole in A. The two can hardly be told apart. Seen in both alike, so not the form's: a sliver of Construction_Male_02's orange sleeve through the back of the cape at the armpit. HOLDS.
 RULE 6: ClearanceJobTests on this tree, the form on, its own data (run 52380474799): 2 of 2 passed. HOLDS.
+RULES 1 TO 4, read once, all eight parts (CapeEleven1 to 8, 79 people, 33,692 cells an arm; A fails in 28, C in 26, B in 28, and A and B are the same in every cell):
+ 1. HOLDS: Construction_Male_05 1.06 to 0.0 cm, Female_Adult_02 0.77 to 0.28, Female_Adult_07 passes, 0.37 at most.
+ 2. FAILS: 16 cells open. 14 are the upper arm's hang (A1, 20 degrees may be): cap_Police_Male_03n in 12 states, 19.1 to 21.2; Construction_Male_02 19.6 to 22.7; Construction_Male_05 16.7 to 20.03. Two are contacts: Female_Adult_04 after a wave
+    0.47 to 0.52, her jacket's sleeve on the body beside the hip and not in the cape; rel_MA15s in the jog, one frame of 2.5 cm, the jacket's sleeve under the cape at the shoulder.
+ 3. FAILS: Construction_Male_02 3.2 degrees further out, Construction_Male_05 2.7, where 2.5 may be.
+ 4. HOLDS: 18 of the 26 close.
+OUT IN THIS FORM. Not registered again as it is. What it shows: nothing holds an arm that is turned out for the cape within what a hanging arm may hang; and past the cape's cut the form read less than today's reading does, which took cloth away from under two sleeves (most likely their cause; not shown).
