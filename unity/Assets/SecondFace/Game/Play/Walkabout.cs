@@ -676,6 +676,29 @@ namespace SecondFace.Game.Play
         /// <summary>How near a thing must be to be used (metres, on the ground).</summary>
         public const float Reach = 2.5f;
 
+        /// <summary>The spot to stand on by somebody or something, or, where one would stand in a crate or a stool there, the nearest beside it that is as
+        /// near to them and can be walked to (V172).</summary>
+        private Vector3 Beside(Vector3 about, Vector3 spot)
+        {
+            const int All = UnityEngine.AI.NavMesh.AllAreas;
+            if (!UnityEngine.AI.NavMesh.SamplePosition(spot, out var hit, Walker.SampleRadius, All) || !PlaceDressing.Underfoot(hit.position)) return spot;
+            float Off(Vector3 p) { p -= about; p.y = 0f; return p.magnitude; }
+            var off = Off(hit.position); var best = spot; var least = float.MaxValue; var way = new UnityEngine.AI.NavMeshPath();
+            foreach (var r in new[] { 0.4f, 0.65f, 0.9f })
+            {
+                for (var k = 0; k < 12; k++)
+                {
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(hit.position + Quaternion.Euler(0f, k * 30f, 0f) * Vector3.forward * r, out var to, 0.2f, All)) continue;
+                    var cost = Mathf.Abs(Off(to.position) - off) + 0.2f * Vector3.Distance(Walker.transform.position, to.position);
+                    if (cost >= least || Off(to.position) > Reach - 0.3f || PlaceDressing.Underfoot(to.position)) continue;
+                    if (!UnityEngine.AI.NavMesh.CalculatePath(Walker.transform.position, to.position, All, way) || way.status != UnityEngine.AI.NavMeshPathStatus.PathComplete) continue;
+                    least = cost; best = to.position;
+                }
+                if (least < float.MaxValue) return best;
+            }
+            return spot;
+        }
+
         /// <summary>A thing used: the walker goes over and faces it (out of reach, it says so), then a container opens (or its lock holds) and a
         /// talking prop's conversation begins.</summary>
         public IEnumerator Use(Interactable thing, string verb, string placeId, MapDef map)
@@ -696,6 +719,7 @@ namespace SecondFace.Game.Play
             // a chair is sat on from its front (-z at its yaw); anything else is used from the walker's side of it
             var front = thing.transform.rotation * Vector3.back;
             var spot = verb == "sit" ? at + front * 0.75f : at + (away.sqrMagnitude > 0.01f ? away.normalized : thing.transform.forward) * 1.0f;
+            if (verb != "sit") spot = Beside(at, spot);
             var there = Walker.GoTo(spot); var bound = Bound();
             for (var t0 = Time.time; there && Walker != null && Walker.Goal != null && Time.time - t0 < 30f;)
             {
@@ -1704,7 +1728,7 @@ namespace SecondFace.Game.Play
                 var from = Off();
                 var away = Walker.transform.position - person.position; away.y = 0f;
                 var spot = person.position + (away.sqrMagnitude > 0.01f ? away.normalized : person.forward) * stand;
-                var goal = Walker.GoTo(spot) ? Walker.Goal : null; var bound = Bound();
+                var goal = Walker.GoTo(Beside(person.position, spot)) ? Walker.Goal : null; var bound = Bound();
                 while (Walker != null && person != null && era == _era && Walker.Goal != null && Time.time - t0 < most)
                 {
                     yield return null;

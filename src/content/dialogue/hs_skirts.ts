@@ -508,7 +508,7 @@ export const d_hs_bell: DialogueDef = {
       ],
     },
     again: {
-      text: [{ if: CAR_RUNS, text: '"The car runs. Your appointment stands." "…" Bell looks at the plant. "Anything else?"' }, { text: '"Contract Office." "…" Bell looks at the plant. "Anything else?"' }],
+      text: [{ if: CAR_RUNS, text: '"The car runs. Your appointment stands." Bell looks at the plant. "Anything else?"' }, { text: '"Contract Office." Bell looks at the plant. "Anything else?"' }],
       again: 'Bell, waiting to be told which form.',
       options: [
         { id: 'bell.car2', text: 'When does the car run?', if: { not: { seen: 'bell.car' } }, next: 'car' },

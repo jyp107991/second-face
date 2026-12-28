@@ -587,7 +587,7 @@ export const d_hc_yaw: DialogueDef = {
   ],
   nodes: {
     intro: {
-      text: 'A broad man with leaves in his collar, though none have fallen; he takes them off the trees with a long hooked pole before they are ready, and sweeps them before they know. Grey in his beard, earth in the creases of his hands. "Keeper," "…" he says, and looks at your boots. "Kojo. If you\'re the Board\'s, the beds are mine and the paths are yours. If you\'re not, you\'re standing on a bed."',
+      text: 'A broad man with leaves in his collar, though none have fallen; he takes them off the trees with a long hooked pole before they are ready, and sweeps them before they know. Grey in his beard, earth in the creases of his hands. "Keeper," he says, and looks at your boots. "Kojo. If you\'re the Board\'s, the beds are mine and the paths are yours. If you\'re not, you\'re standing on a bed."',
       again: 'Kojo, picking a leaf out of his collar.',
       effects: [{ set: 'hc_yaw_met' }, { quest: 'q_hc_garden', start: true }],
       options: [

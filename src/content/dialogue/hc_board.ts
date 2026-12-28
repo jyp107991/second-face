@@ -87,7 +87,7 @@ export const d_hc_soto: DialogueDef = {
     again: {
       text: [
         { if: TO_ANSWER, text: 'Soto looks up from a page. "You heard him." Not a question. "The Board would like its answer. So would I."' },
-        { text: '"Designate." "…" Soto stops what she is doing; she always stops what she is doing.' },
+        { text: '"Designate." Soto stops what she is doing; she always stops what she is doing.' },
       ],
       again: 'Soto, pen down.',
       options: [

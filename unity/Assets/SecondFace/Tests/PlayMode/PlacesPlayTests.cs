@@ -1302,6 +1302,24 @@ namespace SecondFace.Tests
                     if (whole < 200 || left < whole) bad.Add($"{name}: a counter before them dissolves");
                     Object.Destroy(counter); yield return null;
                 }
+                // at a page about something big the player has walked round to, its near side, which stands on the middle between the two, goes too; a talk between two
+                // sees through what stands close before either (V172)
+                foreach (var name in new[] { "SecondFace/Weathered", "SecondFace/City" })
+                {
+                    var side = Block(name, Shader.Find(name), far + new Vector3(0f, 2.2f, -0.8f), new Vector3(12f, 1.7f, 0.06f), null); var thing = far + new Vector3(0f, 0f, -1.6f);
+                    Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); yield return null;
+                    var hidden = Red();
+                    PlaceReveal.Apply(far, thing, cam.transform.position); yield return null;
+                    var one = Red();
+                    PlaceReveal.Apply(thing, far, cam.transform.position); yield return null;
+                    var other = Red();
+                    PlaceReveal.Apply(thing, far, cam.transform.position, true); yield return null;
+                    var both = Red();
+                    says.Add($"{name}, on the middle between two: {hidden} behind it, {one} at the player's page, {other} with the other a thing, {both} with the other a person");
+                    if (hidden > open / 5) bad.Add($"{name}: the thing's side does not hide them: the test is no test");
+                    if (one < open * 0.7f || both < open * 0.7f) bad.Add($"{name}: {one} and {both} of {open} seen through what stands on the middle between two");
+                    Object.Destroy(side); yield return null;
+                }
                 // in a fight everybody in it is seen, not the player alone, and a finger goes where the eye does: one who stands four metres aside, the player's place empty (V153)
                 foreach (var name in new[] { "SecondFace/Weathered", "SecondFace/City" })
                 {

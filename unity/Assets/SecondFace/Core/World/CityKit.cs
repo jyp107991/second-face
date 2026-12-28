@@ -2278,8 +2278,9 @@ namespace SecondFace.Core.World
                     for (var x = r.X0; x < r.X1 - 0.01f; x += PlacePlan.Tile)
                     {
                         var len = Math.Min(PlacePlan.Tile, r.X1 - x); var y = Floor(x + len / 2);
-                        foreach (var s in new[] { -1f, 1f }) Free("metal", x + len / 2, y, r.Z + s * RegionKit.Gauge, len, 0.06f, 0.08f, 0, rust, 0.8f);
-                        for (var u = 0.35f; u < len; u += 0.65f) Free("planks", x + u, y, r.Z, 0.22f, 0.024f, 2.1f, 0, timber, 1f);
+                        foreach (var s in new[] { -1f, 1f }) Free("metal", x + len / 2, y, r.Z + s * RegionKit.Gauge, len, 0.13f, 0.08f, 0, rust, 0.8f);
+                        // (their tops 3.5 cm over the floor: nearer, the two cut through each other on the screen)
+                        for (var u = 0.35f; u < len; u += 0.65f) Free("planks", x + u, y, r.Z, 0.22f, 0.07f, 2.1f, 0, timber, 1f);
                     }
                     Prism("metal", r.X1 + 0.6f, Floor(r.X1), r.Z, 0.07f, 1.62f, rust, 6);
                     Free("light", r.X1 + 0.6f, Floor(r.X1) + 1.72f, r.Z, 0.16f, 0.2f, 0.16f, 0, C(0xffb060), 1f);

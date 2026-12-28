@@ -90,6 +90,31 @@ namespace SecondFace.Game.World
             return most;
         }
 
+        private DressKit.Solid[] _low;
+        /// <summary>Whether somebody standing at a spot has their feet in something low that is not walked round (a stool, an open crate, jars): one goes
+        /// through such a thing in passing, but does not stand in it to read a page (V172).</summary>
+        public static bool Underfoot(Vector3 feet)
+        {
+            const float Foot = 0.16f;
+            foreach (var d in Standing)
+            {
+                if (d == null || !d._shown) continue;
+                if (d._low == null)
+                {
+                    var low = new List<DressKit.Solid>();
+                    for (var k = 0; k < d.Boxes.Length / PlaceDress.SolidBytes; k++) { var b = PlaceDress.UnpackSolid(d.Boxes, k); if (!b.Walk && !b.Soft) low.Add(b); }
+                    d._low = low.ToArray();
+                }
+                var p = d.transform.InverseTransformPoint(feet);
+                foreach (var b in d._low)
+                {
+                    float foot = b.Y - b.Sy / 2 - p.y, top = b.Y + b.Sy / 2 - p.y;
+                    if (foot < 0.5f && top > 0.2f && top < 1.2f && DressKit.Off(b, p.x, p.z) < Foot) return true;
+                }
+            }
+            return false;
+        }
+
         private void Awake()
         {
             _interiors = GetComponentInParent<PlaceInteriors>(true);

@@ -147,6 +147,7 @@ namespace SecondFace.Game.Play
         {
             if (Player == null) { PlaceReveal.Two = null; return; }
             PlaceReveal.Two = (Player.position, Other != null ? Other.position : Player.position);
+            PlaceReveal.OfThing = Other == null || Other.GetComponentInChildren<Animator>() == null;
         }
 
         private void OnDestroy() { if (EndedAt < 0f) PlaceReveal.Two = null; }

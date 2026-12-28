@@ -34,6 +34,8 @@ namespace SecondFace.Game.World
         /// <summary>The two who talk, by their feet: while set, the see-through opens round both of them, not the player alone (the
         /// conversation's camera sets it every frame and lets it go at its end).</summary>
         public static (Vector3 One, Vector3 Other)? Two;
+        /// <summary>The other of the two is a thing, not a person: what stands before them must not go, or the thing itself would (V172).</summary>
+        public static bool OfThing;
         /// <summary>The widest it opens for two who stand apart.</summary>
         public const float WidestTwo = 6f;
         /// <summary>Those in a fight, by their feet and how wide it opens round each at least (0: as round the player). Told every frame of the fight: a frame
@@ -75,15 +77,17 @@ namespace SecondFace.Game.World
                 Shader.SetGlobalVector(At, Vector4.zero); _first = Vector4.zero; _open = 0;
                 return;
             }
-            if (Two is { } two) Apply(two.One, two.Other, camera.transform.position); else Apply(world.Focus, camera.transform.position);
+            if (Two is { } two) Apply(two.One, two.Other, camera.transform.position, !OfThing); else Apply(world.Focus, camera.transform.position);
         }
 
         /// <summary>Opens the see-through round a person standing at <paramref name="feet"/> seen from <paramref name="camera"/>
         /// (tests call it directly).</summary>
         public static void Apply(Vector3 feet, Vector3 camera) => Apply(feet, feet, camera);
 
-        /// <summary>Opens it round two people: about the middle between them, wide enough for both.</summary>
-        public static void Apply(Vector3 one, Vector3 other, Vector3 camera)
+        /// <summary>Opens it round two: about the middle between them, wide enough for both, and round the one (and the other, where <paramref name="both"/>)
+        /// by themselves: what stands nearer to them than the middle does was left whole, and an engine they had walked round to hid the player at its own
+        /// page (V172).</summary>
+        public static void Apply(Vector3 one, Vector3 other, Vector3 camera, bool both = false)
         {
             var chest = (one + other) * 0.5f + Vector3.up * Chest;
             var d = Vector3.Distance(camera, chest);
@@ -91,8 +95,9 @@ namespace SecondFace.Game.World
             var half = Vector3.Distance(one, other) * 0.5f;
             if (r > 0f && half > 0.01f) r = Mathf.Max(r, Mathf.Min(half + MinRadius, WidestTwo));
             _first = new Vector4(chest.x, chest.y, chest.z, r); _eye = camera; _open = 0;
+            if (r > 0f && half > 0.01f) { Own(one); if (both) Own(other); }
             if (r > 0f && Time.frameCount - _told <= 1)
-                for (var i = 0; i < _fighting; i++)
+                for (var i = 0; i < _fighting && _open < Most; i++)
                 {
                     var at = _fighters[i].Feet + Vector3.up * Chest; var far = Vector3.Distance(camera, at);
                     if (far <= MaxCamera) _more[_open++] = new Vector4(at.x, at.y, at.z, Mathf.Max(_fighters[i].Wide, Mathf.Clamp(far * PerMetre, MinRadius, MaxRadius)));
@@ -101,6 +106,12 @@ namespace SecondFace.Game.World
             Shader.SetGlobalVector(From, camera);
             Shader.SetGlobalVectorArray(More, _more);
             Shader.SetGlobalFloat(Count, _open);
+        }
+
+        private static void Own(Vector3 feet)
+        {
+            var at = feet + Vector3.up * Chest;
+            _more[_open++] = new Vector4(at.x, at.y, at.z, Mathf.Clamp(Vector3.Distance(_eye, at) * PerMetre, MinRadius, MaxRadius));
         }
 
         /// <summary>Whether what is built at a point is dissolved now, more than half of it (as SeeThrough.hlsl reckons it for a wall).</summary>

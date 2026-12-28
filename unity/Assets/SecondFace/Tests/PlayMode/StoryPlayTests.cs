@@ -269,6 +269,7 @@ namespace SecondFace.Tests
         private IEnumerator Picture(string what)
         {
             if (Walk != null && Walk.Rig != null && Walk.Walker != null && !Walk.Telling && !(Walk.Combat != null && Walk.Combat.Active)) Walk.Rig.Follow(Walk.Walker.transform);
+            if (Walk != null && Walk.Walker != null && PlaceDressing.Underfoot(Walk.Walker.transform.position)) Row(false, "underfoot", Here.Map(G), "clear ground", $"standing in something low ({what})");
             yield return ScreenshotTests.CaptureWithUi($"story_{_name}_{what}", 1600, 900);
         }
         private string Number => _at.Split(' ')[0].PadLeft(3, '0');
