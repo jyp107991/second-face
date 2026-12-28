@@ -28,3 +28,13 @@ every picture from the club on the back to both hands on it looked at one by one
  No club in a body, a thigh or a face; it passes in front of the off forearm as the hand comes in, not through it, as far as the pictures show. No elbow flips. Nothing goes out and comes back as the ready comes in. The two men then bend into their guard with the club, evenly.
  K for comparison: the club hangs level or down from one hand for about a second, then jumps into both hands within two pictures.
  RULE 2 HOLDS.
+
+RESULT, read once 04:53Z 2026-12-28 (TakeFive1 to 4: 52223250212, 52223468206, 52223679674, 52223886321; all four passed; 79 people, both arms whole):
+ 1 holds: no club lies in anybody on the way, in K or T (0 of 79).
+ 2 holds (above).
+ 3 FAILS: 67 of 158 hands go past 3 m/s (the main hand 2.4 in the middle, 4.0 at most; the off hand 4.0 and 8.5). Today's: 7.3 and 7.7, 6.5 and 11.1.
+ 4 holds: 0 not on the grip.
+ 5 FAILS: C1 closes 1 and opens 12 (throw_more:club2 10, after_throw:club2 2), 10 in one state where 2 may be.
+ 6 holds: no other cell opens or closes.
+ 7 holds: 0.0 cm.
+T IS OUT IN THIS FORM. Today's way stays for v1: the club jumps into both hands within two pictures (V114). No limit is changed.
