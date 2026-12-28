@@ -13,8 +13,8 @@ namespace SecondFace.Game.Play
     /// let the hips down, and come up the same way (1.6 s at a preferred speed, the trunk some 38 degrees forward: van Lummel et al. 2018). So here:
     /// the body steps round to its place in front of the seat (<see cref="FootPlant"/> steps the feet), then the hips go down onto the seat's own
     /// height for this body with the feet on the very places they stood on, and stay there until it gets up. The captures give the trunk and the
-    /// arms alone, from their still stretch; the hands come to lie on this body's own thighs (the captures' lay on a chair's arms and on knees set
-    /// wide, and here on nothing). Sitting on the ground has no seat and is left to the walker as it was.
+    /// arms alone, from their still stretch; the hands come to lie on this body's own thighs (the captures' lay far out to the sides, most
+    /// likely on a chair's arms, and on knees set wide: here on nothing). Sitting on the ground has no seat and is left to the walker as it was.
     /// </summary>
     // (-21: after the seat's turn (-31) and the stance's width (-25), before the foot plant (-20), the head, the hands and the arms' clearance)
     [DefaultExecutionOrder(-21)]
