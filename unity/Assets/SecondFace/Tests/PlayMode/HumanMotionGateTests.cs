@@ -822,6 +822,35 @@ namespace SecondFace.Tests
         // (since 2026-12-26 every other measure's failing cells by the reading before that day too, told apart by their measure)
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP cape pick 9 (docs/qa/picks/cape9.txt; never to land)
+        // everyday states alone, the whole cast in the places the verdict gives them, everybody without a cape (O) and everybody in one (C)
+        private static bool? Capes;
+        private static IEnumerator CapeOn(HumanMotionGateTests on, int quarter)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray(); var all = 0;
+            for (var k = quarter * 2; k < quarter * 2 + 2; k++)   // (tens of the same people in the same order: EveryPerson's)
+                foreach (var arm in new[] { "O", "C" })
+                {
+                    var ten = ids.Skip(k * 10).Take(10).ToArray(); if (ten.Length == 0) continue;
+                    var measured = new int[1]; var failed = new List<string>(); Capes = arm == "C";
+                    var inner = Fixed(on.Gate(ten, $"motion_gate_cape9_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { Capes = null; }
+                    all += measured[0]; Debug.Log($"TEMP cape pick 9: ten {k} {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                }
+            Assert.That(all, Is.GreaterThan(0), "TEMP cape pick 9: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeNine1() => CapeOn(this, 0);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeNine2() => CapeOn(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeNine3() => CapeOn(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator CapeNine4() => CapeOn(this, 3);
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -865,7 +894,9 @@ namespace SecondFace.Tests
                 var go = Object.Instantiate(prefab, home, Quaternion.identity, root.transform);
                 go.name = "gate_" + ids[i];
                 var p = RbPeople.Of(ids[i]);
-                RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null));
+                var worn = RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null);
+                if (Capes is { } caped) worn.Layers = RbLayers.All.Where(l => l == "cape" ? caped : worn.Layers.Contains(l) || (l == "vest" && !caped && !worn.Layers.Any(o => o is "vest" or "bomber" or "gaiter"))).ToArray();   // TEMP cape pick 9
+                RbDress.Apply(go, worn);
                 var a = go.GetComponentInChildren<Animator>();
                 Assert.That(a, Is.Not.Null, ids[i] + "'s animator");
                 var asPlayer = ids.Length > 1 && i == ids.Length - 1 && report == "motion_gate";
@@ -1127,7 +1158,8 @@ namespace SecondFace.Tests
             Stop();
 
             // 8. fighting (§2.7)
-            if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
+            if (Capes != null) { }   // TEMP cape pick 9: the everyday states alone
+            else if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");
 

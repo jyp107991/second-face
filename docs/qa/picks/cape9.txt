@@ -1,0 +1,21 @@
+CAPE PICK 9: A CAPE IS WORN BY THOSE IT FITS. Written 14:12Z 2026-12-28, before any run of it.
+
+What it is for: the last two everyday cells (idle1, C1): Construction_Male_05's upper arm 1.03 cm and Female_Adult_02's 0.77 cm in the side of their shoulder capes, where 0.5 may be; and Female_Adult_07's, which is there and is seen in a few frames alone (0.46 cm in
+the middle and 0.60 at most of 360, cape pick 8's record).
+What went before: the give of the cloth (picks 7 and 8) closed the two and brought hers to light. Her arm turned further out does not leave the cloth: the cape's side stands where her arm hangs. It is the garment that does not fit the body.
+And a gap this shows: the gate measures each of the 79 in one outfit. Eight of them wear a cape there; in the game anybody whose trade wears one may draw it (settlers, traders, raiders, drifters, nomads, pilgrims), so what a cape does on the other 71 has never been measured.
+
+So every one of the 79 is measured at ease in a cape, and those it does not fit are never given one, in the game and in the gate alike, by one line where the clothes are given out (Core, RbPeople.DyesFor): townspeople, passers-by, companions, the player. Who loses it wears a vest where
+nothing else is over the shirt. No limit, no measure and no rule of the arms changes.
+O   everybody in their own clothes without a cape.
+C   the same with a cape over them.
+Both in one launch, the everyday states alone, all 79 in the gate's own places (CapeNine1 to 4).
+
+RULES:
+ 1. The list: whoever has an everyday cell of C1, C2 or A1 to A3 past its limit in C that is not past it in O, or a single frame of C1 at rest more than 0.5 cm deep in C and not in O. (The second half is for contacts such as Female_Adult_07's.) She is on it whatever these runs say of her.
+ 2. The list holds no more than 26 of the 79. If it holds more it is the cape's cut that is wrong and not its wearers: no list is made, and the cut is the next work.
+ 3. It is not only one people's or one sex's: of the women and of the men at least half may wear a cape.
+ 4. Every trade that wears capes keeps at least three bodies of each sex that has three, who may.
+ 5. With the list in, the batch's whole verdict has none of the two cells and opens no everyday cell on anybody whose clothes the list changed.
+Rules 1 to 4 are read once from these runs; one fails: no list goes in.
+What it does not touch: fights. A cape in a fight on a body the gate does not dress in one stays unmeasured, and is written down as that (docs/qa/new_states.md).
