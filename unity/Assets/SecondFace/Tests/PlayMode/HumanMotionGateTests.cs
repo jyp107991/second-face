@@ -833,9 +833,19 @@ namespace SecondFace.Tests
             var who = new[] { "Male_Adult_10", "Sports_Male_04" }; const string state = "combat:cover:unarmed";
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var read = new List<string> { "person,state,frame,side,heel_m,heel_cms,ball_m,ball_cms,low_m,ankle_x,ankle_z,counted" };
-            var body = new List<string> { "person,frame,state,order,now,now_at,next,next_at,side,pinned,stepping,t,tu,w,carry,leave,have_to,keep,hurry,pin_x,pin_z,from_x,from_z,to_x,to_z,foot_x,foot_y,foot_z" };
+            var body = new List<string> { "person,frame,state,order,now,now_at,next,next_at,side,pinned,stepping,t,tu,w,carry,leave,have_to,keep,hurry,pin_x,pin_z,from_x,from_z,to_x,to_z,foot_x,foot_y,foot_z,have_at,at_x,at_z,ball_x,ball_y,ball_z,toe_x,toe_y,toe_z,yaw,pitch,toe_yaw,leg_m,hip_m,hip_y,wmax,rise_h,rise_b" };
             var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance; var feet = new[] { typeof(Fighter).GetField("_fl", flags), typeof(Fighter).GetField("_fr", flags) }; var full = typeof(Fighter).GetField("_full", flags);
+            var balls = new[] { typeof(Fighter).GetField("_ballL", flags), typeof(Fighter).GetField("_ballR", flags) };   // TEMP last record 4
             var names = new Dictionary<int, string>(); foreach (var s in CombatMotion.States) foreach (var female in new[] { false, true }) names[Animator.StringToHash(s.AnimName(female))] = s.AnimName(female);
+            // (record 4: the ball as the fight holds it beside the ball as it is drawn, the toe joint, the foot's and the toes' own turn, and how far the ankle is from the hip against the leg's own length)
+            string More(Animator a, Fighter who4, int side, bool haveAt, Vector3 at, float riseH, float riseB, float w)
+            {
+                var foot = a.GetBoneTransform(side == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot); var toe = a.GetBoneTransform(side == 0 ? HumanBodyBones.LeftToes : HumanBodyBones.RightToes);
+                var up = a.GetBoneTransform(side == 0 ? HumanBodyBones.LeftUpperLeg : HumanBodyBones.RightUpperLeg); var lo = a.GetBoneTransform(side == 0 ? HumanBodyBones.LeftLowerLeg : HumanBodyBones.RightLowerLeg);
+                var ball = foot.TransformPoint((Vector3)balls[side].GetValue(who4)); var t = toe != null ? toe.position : ball; var line = ball - foot.position; var fall = Mathf.Atan2(-line.y, new Vector2(line.x, line.z).magnitude) * Mathf.Rad2Deg;
+                var leg = (lo.position - up.position).magnitude + (foot.position - lo.position).magnitude;
+                return System.FormattableString.Invariant($",{(haveAt ? 1 : 0)},{at.x:0.0000},{at.z:0.0000},{ball.x:0.0000},{ball.y:0.0000},{ball.z:0.0000},{t.x:0.0000},{t.y:0.0000},{t.z:0.0000},{foot.eulerAngles.y:0.00},{fall:0.00},{(toe != null ? toe.eulerAngles.y : 0f):0.00},{leg:0.0000},{(foot.position - up.position).magnitude:0.0000},{up.position.y:0.0000},{w:0.000},{riseH:0.0000},{riseB:0.0000}");
+            }
             void Take()
             {
                 if (_throwViews == null) return;
@@ -848,7 +858,7 @@ namespace SecondFace.Tests
                     {
                         object f = feet[side].GetValue(v.Fighter); T Get<T>(string n) => (T)f.GetType().GetField(n).GetValue(f); int B(string n) => Get<bool>(n) ? 1 : 0;
                         var bone = a.GetBoneTransform(side == 0 ? HumanBodyBones.LeftFoot : HumanBodyBones.RightFoot).position; var pin = Get<Vector3>("Pin"); var from = Get<Vector3>("From"); var to = Get<Vector3>("To");
-                        body.Add(System.FormattableString.Invariant($"{v.Body.name},{Time.frameCount},{p.State},{v.Fighter.Current},{Of(c)},{c.normalizedTime:0.0000},{(going ? Of(x) : "")},{(going ? a.GetAnimatorTransitionInfo(l).normalizedTime : 0f):0.000},{side},{B("Pinned")},{B("Stepping")},{Get<float>("T"):0.000},{Get<float>("TU"):0.000},{Get<float>("W"):0.000},{B("Carry")},{B("Leave")},{B("HaveTo")},{B("Keep")},{B("Hurry")},{pin.x:0.0000},{pin.z:0.0000},{from.x:0.0000},{from.z:0.0000},{to.x:0.0000},{to.z:0.0000},{bone.x:0.0000},{bone.y:0.0000},{bone.z:0.0000}"));
+                        body.Add(System.FormattableString.Invariant($"{v.Body.name},{Time.frameCount},{p.State},{v.Fighter.Current},{Of(c)},{c.normalizedTime:0.0000},{(going ? Of(x) : "")},{(going ? a.GetAnimatorTransitionInfo(l).normalizedTime : 0f):0.000},{side},{B("Pinned")},{B("Stepping")},{Get<float>("T"):0.000},{Get<float>("TU"):0.000},{Get<float>("W"):0.000},{B("Carry")},{B("Leave")},{B("HaveTo")},{B("Keep")},{B("Hurry")},{pin.x:0.0000},{pin.z:0.0000},{from.x:0.0000},{from.z:0.0000},{to.x:0.0000},{to.z:0.0000},{bone.x:0.0000},{bone.y:0.0000},{bone.z:0.0000}") + More(a, v.Fighter, side, Get<bool>("HaveAt"), Get<Vector3>("BallAt"), Get<float>("LiftH"), Get<float>("LiftB"), a.GetLayerWeight(l)));
                     }
                 }
             }

@@ -6,10 +6,11 @@ going, the pin, the step). A record: no rule hangs on it and nothing is changed 
 
 READ (run 52317422806, passed; reader read_lastrec3.py, which replays the gate's own rule on the written frames and gives its means: 3.89 and 3.80):
 The four counted frames over 10 cm/s are not four of 126 as written above: they are ONE of 126 and THREE of 50 to 66.
-The one of 126 is the right foot's landing in the sixth frame of the state. Fourteen of the nineteen read have it (126 to 130), the three women one of 132 with the left foot two frames later, two men one of 45. It is counted because the state is cut two frames
+The one of 126 is the left foot's landing in the sixth frame of the state. Fourteen of the nineteen read have it (126 to 130), the three women one of 132 with the right foot two frames later, two men one of 45. It is counted because the state is cut two frames
 before that foot lifts: a stance needs three frames, so no stance is known before the step, and a landing with none before it is not left out as a step's.
-The three are these two men's alone: the left foot's ball at 50 to 66 cm/s on the floor in the state's first three frames, its heel at 93 to 96, where the others have one frame of 14 to 16 or none. The ankle's pin moves 1.2 cm a frame
+The three are these two men's alone: the right foot's ball at 50 to 66 cm/s on the floor in the state's first three frames, its heel at 93 to 96, where the others have one frame of 14 to 16 or none. The ankle's pin moves 1.2 cm a frame
 meanwhile (0.65 to 0.74 m/s, in these two and in Male_Adult_08 alike), until the foot sets off on its own step in the eighth frame.
 CORRECTED 2026-12-28, the same hour: the first reading of this said that the pin follows the leaving guard's captured shuffle. That was not shown, and the code says otherwise: a held foot's pin is moved by Fighter.Hold, which keeps the ball where
 it stands while the foot turns about it, so a moving pin is the foot's turn into the cover's heading. What is known is only that the fight holds the ball still by its own reckoning while the ball the gate reads slides. Which of the two is off, the
 ball's place on these two bodies or the leg's reach (both feet rise from the third frame on), needs the ball's drawn place beside the one the fight holds: record 4.
+(Also corrected 2026-12-28: left and right were the wrong way round above; the file's side 0 is the left foot.)
