@@ -89,6 +89,11 @@ namespace SecondFace.Game.People
             public int4[] DB; public float4[] DW;
             public uint[] DMask; public byte[] DSide, DFlank, DFlip;
             public int3[] DTri;
+            /// <summary>RBS7: the strips over the drawn body (webbing, a belt: narrower than its triangles, so its corners do not say where they
+            /// lie): each one's layer, its box in the body's frame at rest (so far to either side, so high) and its thickness at the trunk's
+            /// sides; each corner's place there (across, up; z how far it faces sideways); and which of them each triangle holds a part of.</summary>
+            public int[] SLayer; public float4[] SBox; public float[] SSide;
+            public float3[] DRest; public byte[] DStrip;
             public int[] HLeft, HRight, HStart, HCount, HOrder;
         }
 
@@ -104,6 +109,16 @@ namespace SecondFace.Game.People
         private uint _worn;
         // ((a') item 1) this person's upper arms' points the gate's C1 measures (1), read once in the neutral pose (Bind); null: none read
         private byte[] _armLow;
+        // how far down the upper arm each of its points lies there (0 the shoulder, 1 the elbow), and how much further down a metre along its normal goes
+        private float[] _armAt, _armBy;
+        /// <summary>A point of the upper arm that is over the check's line on the skin and under it as it is clothed: a sleeve stands off along the
+        /// skin's normal, and near the elbow that carries it down the arm, into the part the check reads. It counts as low for a held arm and a
+        /// free one, in whatever pose (docs/qa/picks/sleeve2.txt, 2026-12-28: one woman's sleeve went into her side in eight states).</summary>
+        internal bool SleeveLow(int i) => _armLow != null && i < _armLow.Length && _armLow[i] == 0 && ArmLow(i);
+        /// <summary>The same for a worker's copy of the flags.</summary>
+        public const byte SleeveLowFlag = 8;
+        // the clothed point is read 3 mm off the cloth, as the arms' points are held
+        private bool ArmLow(int i) => _armLow == null || (i < _armLow.Length && (_armLow[i] != 0 || (_off[i] > 0f && _armAt[i] + _armBy[i] * (_off[i] + 0.003f) >= 0.65f)));
         /// <summary>Posed by <see cref="Pose"/> (world): each point on the surface (its layers' thickness out) and its normal.</summary>
         public Vector3[] P, N;
 
@@ -196,7 +211,7 @@ namespace SecondFace.Game.People
             hp.GetHumanPose(ref pose);
             for (var i = 0; i < pose.muscles.Length; i++) pose.muscles[i] = 0f;
             hp.SetHumanPose(ref pose);
-            var low = new byte[_set.W.Length];
+            var low = new byte[_set.W.Length]; _armAt = new float[low.Length]; _armBy = new float[low.Length];
             for (var side = 0; side < 2; side++)
             {
                 var part = side == 0 ? Part.UpperArmL : Part.UpperArmR;
@@ -211,6 +226,9 @@ namespace SecondFace.Game.People
                     var xn = _set.XN != null ? _set.XN[i] : 0;
                     for (var x = 0; x < xn && x < 2; x++) p += _bones[_set.XB[i * 2 + x]].localToWorldMatrix.MultiplyPoint3x4(_set.XP[i * 2 + x]) * _set.XW[i * 2 + x];
                     if (Mathf.Clamp01(Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-8f)) >= 0.65f) low[i] = 1;
+                    var nv = _bones[_set.B0[i]].localToWorldMatrix.MultiplyVector(_set.N0[i]) * w + _bones[_set.B1[i]].localToWorldMatrix.MultiplyVector(_set.N1[i]) * w1;
+                    for (var x = 0; x < xn && x < 2; x++) nv += _bones[_set.XB[i * 2 + x]].localToWorldMatrix.MultiplyVector(_set.XNo[i * 2 + x]) * _set.XW[i * 2 + x];
+                    _armAt[i] = Vector3.Dot(p - a, ab) / Mathf.Max(ab.sqrMagnitude, 1e-8f); _armBy[i] = Vector3.Dot(nv.normalized, ab) / Mathf.Max(ab.sqrMagnitude, 1e-8f);
                 }
             }
             hp.Dispose();
@@ -230,9 +248,10 @@ namespace SecondFace.Game.People
             using (var r = new BinaryReader(gz))
             {
                 var magic = new string(r.ReadChars(4));
-                if (magic != "RBS1" && magic != "RBS2" && magic != "RBS3" && magic != "RBS4" && magic != "RBS6") throw new InvalidDataException("not a body skin");
+                if (magic != "RBS1" && magic != "RBS2" && magic != "RBS3" && magic != "RBS4" && magic != "RBS6" && magic != "RBS7") throw new InvalidDataException("not a body skin");
                 var v2 = magic != "RBS1";   // each layer's thinning at the sides, and each point's facing sideways
-                var v6 = magic == "RBS6";   // the drawn body
+                var v7 = magic == "RBS7";   // the strips over the drawn body
+                var v6 = magic == "RBS6" || v7;   // the drawn body
                 var v4 = magic == "RBS4" || v6;   // every bone that moves a point
                 var v3 = magic == "RBS3" || v4;   // the flank correctives
                 var nl = r.ReadInt32();
@@ -295,6 +314,11 @@ namespace SecondFace.Game.People
                     var dt = r.ReadInt32(); s.DT = dt;
                     s.DTri = new int3[dt]; s.DFlip = new byte[dt];
                     for (var t = 0; t < dt; t++) { s.DTri[t] = new int3(r.ReadInt32(), r.ReadInt32(), r.ReadInt32()); s.DFlip[t] = r.ReadByte(); }
+                    int ns = v7 ? r.ReadByte() : 0;
+                    s.SLayer = new int[ns]; s.SBox = new float4[Mathf.Max(1, ns)]; s.SSide = new float[ns]; s.DRest = new float3[dn]; s.DStrip = new byte[dt];
+                    for (var e = 0; e < ns; e++) { s.SLayer[e] = r.ReadByte(); s.SBox[e] = new float4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); s.SSide[e] = r.ReadSingle(); }
+                    if (v7) for (var i = 0; i < dn; i++) s.DRest[i] = new float3(r.ReadSingle(), r.ReadSingle(), s.DSide[i] / 255f);
+                    if (v7) for (var t = 0; t < dt; t++) s.DStrip[t] = r.ReadByte();
                     DrawnTopology(s);
                 }
                 s.UsedBones = new int[used.Count];
@@ -335,15 +359,27 @@ namespace SecondFace.Game.People
             // (the drawn body's corners stand out by the same rule: the layered surface is the drawn one, out by the clothes)
             if (_set.DN > 0)
             {
-                if (_dOffM == null || _dOffM.Length != _set.DN) _dOffM = new float[_set.DN];
+                // (and beside it, over the same corners, the thickest that is not loose: its edge is read whole at rest, Rim)
+                var dn = _set.DN;
+                if (_dOffM == null || _dOffM.Length != DrawnOffs) _dOffM = new float[DrawnOffs];
+                // (and after them the strips', in front and at the sides; none is worn: 0)
+                for (var e = 0; e < _set.SLayer.Length; e++)
+                {
+                    var on = (worn >> _set.SLayer[e] & 1) != 0 ? thick[_set.SLayer[e]] : 0f;
+                    _dOffM[2 * dn + 2 * e] = on; _dOffM[2 * dn + 2 * e + 1] = Mathf.Min(on, _set.SSide[e]);
+                }
                 for (var i = 0; i < _set.DN; i++)
                 {
                     var m = _set.DMask[i] & worn;
-                    var off = 0f;
+                    float off = 0f, rim = 0f;
                     var side = _set.DSide[i] / 255f;
                     for (var k = 0; m != 0; k++, m >>= 1)
-                        if ((m & 1) != 0) off = Mathf.Max(off, _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k]);
-                    _dOffM[i] = off;
+                        if ((m & 1) != 0)
+                        {
+                            var o = _set.ThinSides[k] ? Mathf.Lerp(thick[k], Mathf.Min(thick[k], SideThick), side) : thick[k];
+                            off = Mathf.Max(off, o); if (_set.Layers[k] != LooseLayer) rim = Mathf.Max(rim, o);
+                        }
+                    _dOffM[i] = off; _dOffM[dn + i] = rim;
                 }
                 _dOffDirty = true;
             }
@@ -735,6 +771,15 @@ namespace SecondFace.Game.People
         /// <summary>The drawn reading answers for an asked point the vote reads deeper than this outside the body (m), and finds a
         /// triangle within <see cref="DrawnReach"/> of it (m).</summary>
         public const float DrawnBand = 0.025f, DrawnReach = 0.06f;
+        /// <summary>How far (0 to 1) what is worn is read at its full thickness over the whole of the triangle its edge is cut across (loose
+        /// cloth left out): with an arm's rest, none in motion.
+        /// The drawn garment ends in a wall along that cut; between the triangle's corners its thickness ran down to nothing instead, and a
+        /// belt that has no whole triangle of the body under it read 2 mm deep where the forearm lay 5.6 in it (Male_Adult_03, idle).</summary>
+        [System.NonSerialized] public float Rim;
+        /// <summary>How far beside a strip (webbing, a belt) an arm at rest still reads it (m): its points are up to 2 cm apart.</summary>
+        public const float StripEdge = 0.01f;
+        /// <summary>The drawn body's offsets: each corner's, each corner's of what is not loose, each strip's in front and at the sides.</summary>
+        private int DrawnOffs => 2 * _set.DN + 2 * _set.SLayer.Length;
         private bool DrawnOn => _set != null && _set.DN > 0 && _set.DT > 0;
         /// <summary>For reports: drawn readings asked, found within reach, inside, inside by the face and refused by the rays;
         /// the time the drawn body's posing and its readings have taken (ms) and how often it was posed.</summary>
@@ -744,10 +789,10 @@ namespace SecondFace.Game.People
         private Transform _hipsT;
         private float[] _dOffM; private bool _dOffDirty = true;
         private int _drawnAt = -1;
-        private NativeArray<float3> _dPos, _dDelta, _dV, _hLo, _hHi, _dq, _dqN;
-        private NativeArray<int4> _dB; private NativeArray<float4> _dW;
+        private NativeArray<float3> _dPos, _dDelta, _dV, _hLo, _hHi, _dq, _dqN, _dRest;
+        private NativeArray<int4> _dB; private NativeArray<float4> _dW, _dBox;
         private NativeArray<int> _dK, _dWeld, _dFanStart, _dFan, _hLeft, _hRight, _hStart, _hCount, _hOrder, _dqF;
-        private NativeArray<byte> _dFl, _dFlip, _dqV;
+        private NativeArray<byte> _dFl, _dFlip, _dqV, _dStrip;
         private NativeArray<int3> _dTri;
         private NativeArray<float4x4> _dM;
         private NativeArray<float> _dOff, _dqL, _dqB;
@@ -812,7 +857,7 @@ namespace SecondFace.Game.People
             {
                 _dPos.Dispose(); _dDelta.Dispose(); _dV.Dispose(); _hLo.Dispose(); _hHi.Dispose(); _dB.Dispose(); _dW.Dispose(); _dK.Dispose();
                 _dWeld.Dispose(); _dFanStart.Dispose(); _dFan.Dispose(); _hLeft.Dispose(); _hRight.Dispose(); _hStart.Dispose(); _hCount.Dispose();
-                _hOrder.Dispose(); _dFl.Dispose(); _dFlip.Dispose(); _dTri.Dispose(); _dM.Dispose(); _dOff.Dispose();
+                _hOrder.Dispose(); _dFl.Dispose(); _dFlip.Dispose(); _dTri.Dispose(); _dM.Dispose(); _dOff.Dispose(); _dRest.Dispose(); _dStrip.Dispose(); _dBox.Dispose();
             }
             if (_dq.IsCreated) { _dq.Dispose(); _dqN.Dispose(); _dqF.Dispose(); _dqL.Dispose(); _dqB.Dispose(); _dqV.Dispose(); }
             _drawnAt = -1; _dOffDirty = true;
@@ -840,10 +885,11 @@ namespace SecondFace.Game.People
                 _dFl = new NativeArray<byte>(s.DFlank, Allocator.Persistent); _dFlip = new NativeArray<byte>(s.DFlip, Allocator.Persistent);
                 _dTri = new NativeArray<int3>(s.DTri, Allocator.Persistent);
                 _dM = new NativeArray<float4x4>(s.DBind.Length, Allocator.Persistent);
-                _dOff = new NativeArray<float>(s.DN, Allocator.Persistent);
+                _dOff = new NativeArray<float>(DrawnOffs, Allocator.Persistent);
+                _dRest = new NativeArray<float3>(s.DRest, Allocator.Persistent); _dStrip = new NativeArray<byte>(s.DStrip, Allocator.Persistent); _dBox = new NativeArray<float4>(s.SBox, Allocator.Persistent);
                 _dOffDirty = true;
             }
-            if (_dOffDirty) { if (_dOffM != null && _dOffM.Length == s.DN) _dOff.CopyFrom(_dOffM); else for (var i = 0; i < s.DN; i++) _dOff[i] = 0f; _dOffDirty = false; }
+            if (_dOffDirty) { if (_dOffM != null && _dOffM.Length == DrawnOffs) _dOff.CopyFrom(_dOffM); else for (var i = 0; i < DrawnOffs; i++) _dOff[i] = 0f; _dOffDirty = false; }
             foreach (var b in s.DBones) _dM[b] = _bones[b].localToWorldMatrix * s.DBind[b];
             // the bones the GPU blends a vertex by: the renderer's own quality, else the project's (the editor's tier 4, the
             // phone's Vulkan tier 2)
@@ -878,7 +924,7 @@ namespace SecondFace.Game.People
             {
                 V = _dV, Lo = _hLo, Hi = _hHi, Q = _dq, Tri = _dTri, Flip = _dFlip, Left = _hLeft, Right = _hRight, Start = _hStart, Cnt = _hCount,
                 Order = _hOrder, Weld = _dWeld, FanStart = _dFanStart, Fan = _dFan, Off = _dOff, VoteIn = _dqV, Layered = _dqL, Bare = _dqB, Normal = _dqN, Found = _dqF,
-                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0,
+                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = _dRest, Strip = _dStrip, Box = _dBox,
             }.Run();
         }
 
@@ -1022,6 +1068,10 @@ namespace SecondFace.Game.People
             [ReadOnly] public NativeArray<byte> Flip;
             [ReadOnly] public NativeArray<int> Left, Right, Start, Cnt, Order, Weld, FanStart, Fan;
             [ReadOnly] public NativeArray<float> Off;
+            [ReadOnly] public NativeArray<float3> Rest;
+            [ReadOnly] public NativeArray<byte> Strip;
+            [ReadOnly] public NativeArray<float4> Box;
+            public float Rim;
             /// <summary>Each asked point the vote (the skin points) reads inside.</summary>
             [ReadOnly] public NativeArray<byte> VoteIn;
             public NativeArray<float> Layered, Bare;
@@ -1225,6 +1275,18 @@ namespace SecondFace.Game.People
                     }
                     var c3 = Tri[bt];
                     var off = bb.x * Off[c3.x] + bb.y * Off[c3.y] + bb.z * Off[c3.z];
+                    if (Rim > 0f) { var h = Rest.Length; off = math.lerp(off, math.max(off, math.max(Off[h + c3.x], math.max(Off[h + c3.y], Off[h + c3.z]))), Rim); }
+                    // (the strips by where on the triangle the nearest place is: they are narrower than it)
+                    if (Strip[bt] != 0)
+                    {
+                        var at = bb.x * Rest[c3.x] + bb.y * Rest[c3.y] + bb.z * Rest[c3.z]; var g = StripEdge * Rim; var from = 2 * Rest.Length;
+                        for (var e = 0; e < Box.Length; e++)
+                        {
+                            var b = Box[e]; var across = b.x < -1f ? 0f : math.abs(at.x);
+                            if ((Strip[bt] >> e & 1) == 0 || across < b.x - g || across > b.y + g || at.y < b.z - g || at.y > b.w + g) continue;
+                            off = math.max(off, math.lerp(Off[from + 2 * e], Off[from + 2 * e + 1], at.z));
+                        }
+                    }
                     var s = inside ? dist : -dist;
                     Bare[k] = s; Layered[k] = s + off; Found[k] = flags;
                     Normal[k] = dist > 1e-5f ? (inside ? (bq - p) / dist : (p - bq) / dist) : pn;

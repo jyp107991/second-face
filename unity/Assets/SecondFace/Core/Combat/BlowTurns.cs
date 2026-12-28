@@ -18,8 +18,8 @@ namespace SecondFace.Core.Combat
         {
             // (a man's one-two: the cross from where he stood as it began, and the jab on the same line; read off the clip laid over the game's own arcs, 2026-12-27)
             ["unarmed_onetwo/m"] = -7.7,
-            ["melee_slash/m"] = 6.5, ["melee_strike/m"] = 26.2, ["club2_strike/m"] = 7.1, ["club2_strike_b/m"] = 7.1,
-            ["unarmed_cross/f"] = 23.7, ["melee_slash/f"] = 8.6, ["melee_strike/f"] = 23.7, ["club2_strike/f"] = 9.3, ["club2_strike_b/f"] = 9.3,
+            ["melee_slash/m"] = 6.5, ["melee_strike/m"] = 26.2, ["club2_strike/m"] = 7.9, ["club2_strike_b/m"] = 7.9,
+            ["unarmed_cross/f"] = 23.7, ["melee_slash/f"] = 8.6, ["melee_strike/f"] = 23.7, ["club2_strike/f"] = 9.95, ["club2_strike_b/f"] = 9.95,
         };
     }
 }

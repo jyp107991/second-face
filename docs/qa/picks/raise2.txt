@@ -1,0 +1,39 @@
+RAISE PICK 2: RAISE PICK 1 WITH THE RAISE BEGUN WHERE IT IS TOLD TO. Written 23:07Z 2026-12-27, before any run of it.
+What it is for: the off elbow's snaps at both ends of the two-handed club's blow and in a long gun's raise (V146), and the gun that springs up as the raise sets in.
+Where it comes from. Raise pick 1's both forms are out (raise1.txt): the gun jumps by 19 degrees in the first frame of its way up, since the raise begins at 0.63 of its take and not at 0.42. Fighter.Issue hands the engine the take's own seconds; the engine counts the
+state's played time, and this state plays at 1.5.
+NT    batch 6's long gun as it stands: its lowering, the hands' calming, the take-up after a throw, the stance held clear and turned (rifle pick 22's NT), with today's raise.
+NTR   NT, and: a state that begins within its take begins there (Fighter.PickStart; the raise is the only such state); a long gun stays in both hands on its way up, as in raise pick 1 (Fighter.PickRaise). So the raise takes 0.95 s where today's takes 0.58, as the state table has always said.
+NTRB  NTR and club pick 7's glide of the off elbow (Fighter.PickBend).
+Not raise pick 1's forms: it stands on batch 6's stance and turn, which that did not have, and the way up begins at its beginning. Reckoned, not measured: the gun goes 74 degrees in 51 frames by the same law, 2.2 at its fastest in one, and stands still as the raise sets in.
+Read: everybody, the states of the two weapons held in both hands (RaiseTwo1 to 4, twenty people each), the three arms in one launch, every frame written down; pictures (RaiseTwoSeen), thirty a second as the gun comes up and in the blow.
+
+RULES. NTRB against NT (raise pick 1's seven, word for word, but for what is said in brackets):
+ 1. The snap is gone: on the way into a hold or out of it and in the raise the off upper arm turns more than 20 degrees from one frame to the next on at most one in twenty of the frames where NT's does, and more than 15 on no more frames than NT's. Over all frames of all states no more over 15 than NT either. (Club pick 7's line; the raise named in it,
+    since the hold now stays on through it.)
+ 2. The gun comes up evenly: its line's fastest turn from one frame to the next in the raise is for the middle person at most three quarters of NT's, and for nobody over 6 degrees.
+ 3. It is there in time: at the raise's last frame nobody's gun points further off the target than 3 degrees or than in that person's own NT, whichever is more.
+ 4. C1 closes at least as many cells as it opens, and opens on no more than 2 people in any state.
+ 5. All other measures: at most 3 cells open in all; none of them WG1 or WG2.
+ 6. The off hand: in nobody further from its grip than 2 cm or than in that person's own NT, whichever is more.
+ 7. The pictures, looked at before any count: the gun comes up in one movement with both hands on it, the stock goes through neither chest nor chin, no elbow jumps or locks; into the club's blow and out of it the elbow goes round and does not jump, it does not pass through the chest or stand up beside the head.
+ [Of 1 and 2: the raise is every frame from the last before it to its last one, the step into its first frame counted. Read first, as a check of the trial and no rule: a raise lasts 55 to 59 frames in NTR and NTRB and 33 to 37 in NT; else the start is not mended and the parts say nothing.]
+All seven hold: both go into the batch after batch 6. Any of 1 to 7 fails for NTRB, but 2 to 7 hold for NTR alone (its pictures without the club's): NTR goes in and the glide is out. Else both are out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
+Reader: read_raise2.py <folder holding raise2_1 .. raise2_4>, tried on raise pick 1's parts renamed (it finds there the jump the other left out).
+
+RULE 7, THE PICTURES (run 52187644813, 1,215 pictures; looked at 23:53Z 2026-12-27, before any count was read). HOLDS for NTR and for NTRB.
+ The raise, three people, every picture of it, thirty a second: today's gun springs up level by the fifth picture with the off hand off it, sinks again and is taken hold of afterwards. NTR's turns over in one movement from the low ready into the
+ aim, the off hand under the fore-end in every picture, the stock going up in front of the chest into the shoulder and staying below the chin; the off elbow swings out and in again over about ten pictures and locks in none. NTRB's raise is the same picture for picture.
+ The club's blow, two people, every picture on the way in and on the way out: NTRB differs from NT on the man in two pictures going in and one coming out, on the woman in two and one. There the off elbow is part of the way out where today's is
+ still in and jumps by the next picture. It passes through no chest and stands beside no head but where the club itself is over it, which is the blow's own and the same in NT.
+ What they cannot show: a jump inside a thirtieth of a second. Rules 1 and 2 count that.
+
+RESULT (runs 52187834587, 52188021282, 52188394269, 52188598547, all 79 people, 17,380 cells an arm; read once at 00:39Z 2026-12-28): ALL SEVEN RULES HOLD, for NTRB and for NTR.
+ Checked first: a raise lasts 57 frames in NTR and NTRB and 35 in NT: it begins at its beginning.
+ 1. Over 20 degrees a frame on the way into a hold, out of it and in the raise: 273 in NT, 5 in NTRB (13 allowed), all five as the club comes back into its ready. Over 15: 716 to 281; over 15 in all frames 822 to 387.
+ 2. The gun's fastest turn in the raise: the middle person's 15.7 degrees a frame to 2.5 (11.8 allowed), the most on anybody 18.1 to 3.3 (6 allowed).
+ 3. Off the target at the raise's last frame: nobody, in any arm (the same reading stands at 61 to 71 degrees as the raise begins).
+ 4. C1: two cells close (a lowering and the club's parry), none opens. NTR alone: one closes, none opens.
+ 5. Nothing else opens or closes. 6. Nobody's off hand is further from its grip than it may be. 7. Held before the counts (above).
+ Failing cells of these states: NT 106, NTR 105, NTRB 104.
+BOTH GO INTO THE BATCH AFTER BATCH 6: the raise from its beginning in both hands, and the off elbow's glide. What the glide leaves of V146: 5 frames in the club's ready.

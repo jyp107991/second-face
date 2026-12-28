@@ -1,0 +1,40 @@
+TAKE-UP PICK 5: THE TWO-HANDED CLUB TAKEN UP AS THE LONG GUN IS (V114). Written 04:11Z 2026-12-28, before any run of it.
+
+What is wrong: after every throw the club hangs in one hand for a second and then jumps into both as the ready comes in: the main hand goes at up to 7.3 m/s and the off hand at up to 10.4 (all 79 people, over 3 m/s on everyone; pick 3's frames of today's way).
+The long gun's way of being taken up (pick 4: on the back until the hand is up, 5 cm out in front half-way, 3 cm ahead of the ready until the ready comes in) is in batch 6. For the club pick 3's form was out: its off hand still went past 3 m/s on 65 people
+and 19 contacts opened, 18 of them while it was taken up.
+What is known of why (one man's frames of pick 3 followed one by one, Male_Adult_12): from the draw to 0.45 s the off hand comes up evenly, 2 to 3 cm a frame; from 0.47 to 0.58 s, passing the hip with the arm half given to the hold, it goes 5, 7, 3, then 4 back, 9, 5, 3, 5, and from 0.6 s it is even again.
+The hand goes to and fro though the main hand and the club go evenly. Most likely the rule that keeps arms out of the body chooses now one way past the hip and now another; pick 3 did not record its choices, so this is not shown. What has changed since pick 3: that rule now keeps to last frame's answer (WM, batch 6), the elbow goes round evenly instead of being switched
+(raise pick 2, batch 7), the club comes to a place 3 cm ahead of the ready's (pick 4's own cure for the same contacts of the long gun), and it is held 6 cm higher, its elbows keeping the plane they have until an arm is at the skin (club pick 11's EU6, batch 7).
+Whether that is enough is not known and is what this trial is for. The rule's own choices (which way, how much clear, how deep) are written down for every frame, so that a failure says its cause.
+ K  batch 7 as it stands (EU6 by its trial's own switches; the men's blow of club pick 13, in batch 7 as well, touches no throw and is not in this tree).   T  the same, and the club taken up as the long gun is, with the long gun's own numbers. Tried once.
+One launch, everybody, a throw and what follows it with the club (TakeFive1 to 4); pictures thirty a second of five people (TakeFiveSeen: Female_Adult_01, Female_Adult_12, Medical_Female_03, Male_Adult_05, Business_Male_07).
+
+RULES, T against K:
+ 1. From the moment the club is drawn in the hand to half a second into the ready nobody's lies deeper in the body or its clothes than 1 cm, or than the ready they come to holds it itself if that is deeper.
+The reader does not print the others before the pictures are judged and written down:
+ 2. The pictures: the club comes up as a person takes it up; it does not go through the body, a thigh or the face; no elbow flips; the off hand meets it and does not chase it; it leaves the back once and does not flicker; it does not visibly go out and come back again as the ready comes in.
+ 3. From the draw to half a second into the ready neither hand goes faster than 3 metres a second against the body on anybody, over a thirtieth of a second.
+ 4. In the ready's first frame the off hand is within 2 cm of its grip on everybody.
+ 5. C1 closes at least as many cells as it opens, and none opens on more than 2 people in a state.
+ 6. All other measures: at most 3 cells open in all.
+ 7. A second into the ready the main hand is within 1 cm of where K's is, on everybody.
+All hold: T goes into batch 7. One fails: it is out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
+Reader: read_takeup5.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 7). Tried on pick 3's club rows, renamed: it gives that trial's own numbers back (65 hands past 3 m/s, 19 contacts opened); that no club lies in anybody there is a reading, not a gap: elsewhere in the same frames one does, by up to 3.2 cm.
+
+RULE 2, THE PICTURES, JUDGED 04:42Z 2026-12-28, before any count was read (TakeFiveSeen 52223039431, thirty a second, the five people named; the two ways' pictures differ from about 2.5 s to 4.7 s;
+every picture from the club on the back to both hands on it looked at one by one on all five):
+ T: the empty hand comes forward and up in front of the thigh, the club leaves the back once, in one picture, and is in that hand in the next (as the long gun does), upright; it goes 3 to 5 pictures up in front, the off hand comes in from outside and closes on it, and from there it stands.
+ No club in a body, a thigh or a face; it passes in front of the off forearm as the hand comes in, not through it, as far as the pictures show. No elbow flips. Nothing goes out and comes back as the ready comes in. The two men then bend into their guard with the club, evenly.
+ K for comparison: the club hangs level or down from one hand for about a second, then jumps into both hands within two pictures.
+ RULE 2 HOLDS.
+
+RESULT, read once 04:53Z 2026-12-28 (TakeFive1 to 4: 52223250212, 52223468206, 52223679674, 52223886321; all four passed; 79 people, both arms whole):
+ 1 holds: no club lies in anybody on the way, in K or T (0 of 79).
+ 2 holds (above).
+ 3 FAILS: 67 of 158 hands go past 3 m/s (the main hand 2.4 in the middle, 4.0 at most; the off hand 4.0 and 8.5). Today's: 7.3 and 7.7, 6.5 and 11.1.
+ 4 holds: 0 not on the grip.
+ 5 FAILS: C1 closes 1 and opens 12 (throw_more:club2 10, after_throw:club2 2), 10 in one state where 2 may be.
+ 6 holds: no other cell opens or closes.
+ 7 holds: 0.0 cm.
+T IS OUT IN THIS FORM. Today's way stays for v1: the club jumps into both hands within two pictures (V114). No limit is changed.

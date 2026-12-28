@@ -470,6 +470,9 @@ namespace SecondFace.Game.Fighting
 
         private const float OnBackFor = 0.5f;   // s, from the draw
         private Transform _backAt; private bool _onBack;
+        /// <summary>Whether what is held is taken up into the ready after a throw: a long gun by both hands (docs/qa/picks/takeup4.txt), a two-handed club by the main hand, to which the off hand comes
+        /// as the ready comes in (docs/qa/picks/takeup8.txt).</summary>
+        private bool TakenUp => Held.Arms == Arms.Rifle || Held.Arms == Arms.Club2;
         /// <summary>
         /// (V114, take-up pick 4: docs/qa/picks/takeup4.txt) A long gun taken up after a throw belongs to the hand from the draw and is drawn on the back until the hand is up: the throwing hand is still down by the
         /// thigh then, and the gun hung from it through the hip.
@@ -592,7 +595,10 @@ namespace SecondFace.Game.Fighting
             if (!restart && Is(state) && s.Loop) { Bring(layer, f); return true; }
             var length = Set != null ? Set.Length(state, Female) : 1f;
             var same = layer == _full && SameState(s);
-            _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.From) * length);
+            // (the engine counts the offset in the state's own played time, which its speed and the fight's pace shorten: handed the take's seconds, the raise, played at 1.5, began at 0.63 of its
+            // take and not at 0.42, a third of its way gone in one frame; docs/qa/picks/raise2.txt)
+            var pace = Mathf.Max(0.01f, s.Speed * (Rate > 0.01f ? Rate : 1f));
+            _a.CrossFadeInFixedTime(s.AnimName(Female), f, layer, (from ?? s.From) * length / pace);
             Bring(layer, f);
             if (layer == _full)
             {
@@ -914,10 +920,33 @@ namespace SecondFace.Game.Fighting
         private int _clockFrame = -1;
         private void Tick() { if (_clockFrame == Time.frameCount) return; _clockFrame = Time.frameCount; _clock += Time.deltaTime; }
 
+        /// <summary>(club picks 13 and 16, docs/qa/picks/club13.txt, club16.txt) What a two-handed blow lands on stops it, and the body behind it: from the first frame of its way back
+        /// to a stance the take plays on at the state's share of its speed (<see cref="MotionState.Stops"/>). Set anew every frame, for an order sets the rate; a way on
+        /// to anything but a stance goes at its own pace.</summary>
+        private void StopsAsItLands()
+        {
+            var share = 1f;
+            if (_full >= 0)
+            {
+                var c = _a.GetCurrentAnimatorStateInfo(_full);
+                if (Names.TryGetValue(c.shortNameHash, out var n) && CombatMotion.State(n) is { } s && s.Stops < 1f)
+                {
+                    var back = _a.IsInTransition(_full)
+                        ? Names.TryGetValue(_a.GetNextAnimatorStateInfo(_full).shortNameHash, out var next) && CombatMotion.State(next) is { Loop: true }
+                        : c.normalizedTime + Time.deltaTime * s.Speed * Rate / Mathf.Max(0.01f, Set != null ? Set.Length(n, Female) : 1f) >= s.Cut;   // (it begins within this frame)
+                    if (back) share = s.Stops;
+                }
+            }
+            if (share < 1f || _stopped) _a.SetFloat(RateId, Rate * share);
+            _stopped = share < 1f;
+        }
+        private bool _stopped;
+
         private void Update()
         {
             Tick();
             if (!Ready || !Standstill.On(_a)) return;
+            StopsAsItLands();
             if (_sheatheDue) { _sheatheDue = false; if (_fullWant < 0.5f) Sheathe(); }
             var dt = Time.deltaTime;
             if (_drawnAgain) { _fullW = _fullWant; _armsW = _armsWant; }   // (K3, L3) after a cull: the layers at their weights (no signal read at Update)
@@ -2840,10 +2869,15 @@ namespace SecondFace.Game.Fighting
         private const float TakeUpAfter = 0.1f, OffHandAfter = 0.1f, TakeUpTime = 0.6f;   // s: from the draw to the main hand's setting off, from that to the off hand's, and what either takes
         private const float TakeUpOut = 0.05f;    // m: how far out in front of the body the hands' way goes, half-way up
         private const float TakeUpStay = 0.03f, StayLets = 0.25f;   // m the gun stands ahead of the ready's own place until the ready comes in, and s for it to come back
+        private const float JoinTime = 0.6f, JoinOut = 0.05f;   // s the off hand takes to a two-handed club that the main hand has taken up; m its way goes out round the body
+        private float _joins = -1f;            // s since the ready came in with the off hand not on the club yet; below 0: it is, or is not to be
         private float _taking, _takeStay; private bool _takes;   // (s since the draw, in a throw)
+        // (docs/qa/picks/takeup8.txt) where the off hand was at the throw's last frame, its elbow (from the shoulder) and its palm, in the fighter's own frame: it is led to its grip from there, round the body
+        private Vector3 _joinSpot, _joinElbow; private Quaternion _joinPalm;
+        private float JoinShare => _joins >= 0f ? Smooth(Mathf.Clamp01(_joins / JoinTime)) : 1f;
         private float Taken(float after) => Smooth(Mathf.Clamp01((_taking - after) / TakeUpTime));
-        // (how far a lowered gun has come from the aim's hold to the ready's; 1 in every other state. The aim's hold at the last frame's end; the lowering going on)
-        private float _fall = 1f, _aimHeld; private bool _lowering;
+        // (how far a gun on its way down has come from the aim's hold to the ready's, or on its way up has still to go; 1 in every other state. The aim's hold at the last frame's end; the lowering going on, the raising)
+        private float _fall = 1f, _aimHeld; private bool _lowering, _raising;
         // (which way the line of the shoulders points, degrees about up: as the lowering began, last frame, and how far it has turned since)
         private float _rideFrom, _lastShoulders, _ride;
         private Vector3 _elbowHeld;   // (where the gun arm's elbow stood off its shoulder as the lowering began, before the shoulders' own turn since)
@@ -2879,11 +2913,16 @@ namespace SecondFace.Game.Fighting
             // arm was drawn out straight and fell 4-11 cm short of its grip, and the gun arm, free, was pushed out of the chest by 15 degrees in one frame and by 5
             // in the next, the gun and the other hand after it; V97)
             var lowers = holds && Held.Arms == Arms.Rifle && _w.HasButt && Current == "rifle_lower";
+            var raises = holds && _haveAim && Held.Arms == Arms.Rifle && _w.HasButt && Current == "rifle_raise"; var goesUp = raises;
             if (lowers)
             {
                 if (!_lowering) { _fall = 1f - _aimHeld; _holdW = Mathf.Max(_holdW, _aimHeld); }
                 _fall = Mathf.Max(_fall, (float)LongGunStance.Fall(Progress("rifle_lower")));
             }
+            // (a long gun on its way up: both hands stay on it. With the ready gone the arms were the clip's within 0.15 s, whose hands mime a gun held level across the body: the gun sprang up by
+            // 35 degrees, and the off elbow went a quarter of the way round its arm in single frames of up to 36. On the target the hold lets go of a gun that lies where the aim holds it; docs/qa/picks/raise2.txt)
+            else if (raises) _fall = Mathf.Min(_fall, 1f - (float)LongGunStance.Rise(Progress("rifle_raise")));
+            else if (_raising && full != null && full.Gate == "aim" && _holdW > 0f) { raises = true; _fall = 0f; }
             else _fall = Mathf.MoveTowards(_fall, 1f, step);
             // (the gun goes round with the shoulders as it comes down: the recorded man turns 7 degrees with it by 0.4 s and 42 by 0.7. Held on the target meanwhile it drew
             // away from the off hand, which stood up to 18 cm off its grip at 0.7 s and was caught up with in two frames; docs/qa/picks/lower3.txt)
@@ -2893,17 +2932,31 @@ namespace SecondFace.Game.Fighting
                 if (lowers && !_lowering) _rideFrom = _lastShoulders;
                 _ride = _fall < 1f ? Mathf.DeltaAngle(_rideFrom, now) : 0f; _lastShoulders = now;
                 if (lowers && !_lowering) _elbowHeld = Quaternion.AngleAxis(-_ride, Vector3.up) * (_right.Lower.position - _right.Upper.position);
+                if (raises) { _rideFrom = now; _ride = 0f; _elbowHeld = _right.Lower.position - _right.Upper.position; }   // (up: the gun goes to its line on the target from the shoulder as it turns, the elbow to where the aim's take has it)
             }
-            _lowering = lowers;
-            _holdW = Mathf.MoveTowards(_holdW, lowers ? 1f : holds ? Want(HandsIk.Hold) : 0f, step);
+            _lowering = lowers; _raising = raises;
+            _holdW = Mathf.MoveTowards(_holdW, lowers || goesUp ? 1f : holds ? Want(HandsIk.Hold) : 0f, step);
             _offW = Mathf.MoveTowards(_offW, weapon && (_w.HasOff || Held.Arms == Arms.Pistol) ? Mathf.Max(Want(HandsIk.OffHand), holds ? Want(HandsIk.Hold) : 0f) : 0f, step);
             // (a long gun back in the hand after a throw is taken up into the ready while the thrower comes back onto their feet. The recording's hands know nothing of it and hang on for its last second;
-            // the hold began when it was over and brought both hands half a metre in 0.15 s, at 6 metres a second. A two-handed club waits for its elbow: taken up so, its off hand snapped; take-up pick 3)
-            _takes = holds && Held.Arms == Arms.Rifle && full != null && full.Gate == "throw";
+            // the hold began when it was over and brought both hands half a metre in 0.15 s, at 6 metres a second)
+            _takes = holds && TakenUp && full != null && full.Gate == "throw";
             _takeStay = _takes ? TakeUpStay : Mathf.MoveTowards(_takeStay, 0f, TakeUpStay / StayLets * dt * Rate);
             _taking = _takes ? _taking + dt * Rate : 0f;
             KeepOnBack(_takes && _taking < OnBackFor);
             if (_takes) { _holdW = Taken(TakeUpAfter); _offW = Taken(TakeUpAfter + OffHandAfter); }
+            // (docs/qa/picks/takeup6.txt) A two-handed club is taken up by the main hand alone, and the off hand comes to it as the body stands up into the ready. The thrower is still bent over then: across that trunk
+            // the off arm had no room, it was pushed 5 to 6 cm out of it on the way up, let go of within a tenth of a second and lay 2 to 3 cm in the clothes until the ready came (takeup5.txt)
+            if (_takes && Held.Arms == Arms.Club2)
+            {
+                _offW = 0f; _joins = 0f;   // (the arm is the clip's until then: it goes with the trunk, which comes up beside it)
+            }
+            else if (_joins >= 0f)
+            {
+                // on its way, whatever is ordered now: held in the ready from its first frame on, in another state as far as that one holds the club
+                _joins = weapon && Held.Arms == Arms.Club2 ? _joins + dt * Rate : -1f;
+                if (_joins >= 0f && holds && full != null && full.Gate == "ready") _offW = 1f;
+                if (_joins >= JoinTime) _joins = -1f;
+            }
             _pistolW = Mathf.MoveTowards(_pistolW, weapon && _haveAim ? Want(HandsIk.PistolAim) : 0f, step);
             _arcW = Mathf.MoveTowards(_arcW, weapon && Current == "melee_slash" ? Smooth(_fullW) : 0f, step);
             _fixW = Mathf.MoveTowards(_fixW, weapon && (_haveAim || Current == "rifle_aim") && Held.Arms == Arms.Rifle && full != null && full.Gate == "aim" ? Smooth(_fullW) : 0f, step);
@@ -2916,16 +2969,18 @@ namespace SecondFace.Game.Fighting
             // of it out: nothing as it sets off, all of it half-way, nothing in the ready)
             if (_takes && _req[0].On) _req[0].Centre += Front * (4f * TakeUpOut * (1f - _holdW));
             if (_pistolW > 0f) PistolAim(_pistolW);
-            if (_fixW > 0f && !lowers) AimHold(_fixW);
+            // (a slash's hand goes along its arc with the clearance knowing it: laid on after it, as it was until 2026-12-28, the arm went 0.5 to 3.4 cm into the body where the arc passes it, docs/qa/picks/blade2.txt)
+            if (_arcW > 0f) Arc(_arcW, full);
+            if (_fixW > 0f && !lowers && !goesUp) AimHold(_fixW);
             _aimHeld = _req[2].On ? _aimHoldW : 0f;
             if (_offW > 0f && _pistolW < 0.99f && _weapon != null && _w != null && _left != null)
             {
                 _offReqW = _offW * (1f - _pistolW);
-                if ((_holdW > 0.5f || _takes) && _left.Ready) _offReqPole = OffPole();
+                _offReqPole = OffBend();
             }
             if (_clear != null)
             {
-                _clear.HoldClear(weapon && Held.Arms == Arms.Rifle);
+                _clear.HoldClear(weapon && Held.Arms == Arms.Rifle, weapon && Held.Arms == Arms.Club2);
                 var crouch = (full != null && full.Gate == "crouch") || Crouched;
                 for (var i = 0; i < _req.Length; i++)
                 {
@@ -2938,13 +2993,14 @@ namespace SecondFace.Game.Fighting
                 if (_offReqW > 1e-4f && _right.Ready && _left.Ready)
                 {
                     var (at, turn) = InMain(); var g = CombatMotion.OffGrip(Held.Model);
-                    _clear.HoldOffOnMain(4, _offReqW, at, turn,
-                        _w.HasOff ? _w.GripOff : Hand.V(CombatMotion.PistolSupportAt), Quaternion.LookRotation(Hand.V(g.Across), Hand.V(g.Palm)),
+                    var grip = _w.HasOff ? _w.GripOff : Hand.V(CombatMotion.PistolSupportAt); var palm = Quaternion.LookRotation(Hand.V(g.Across), Hand.V(g.Palm));
+                    if (_joins >= 0f) (grip, palm) = OnItsWay(at, turn, grip, palm);
+                    _clear.HoldOffOnMain(4, _offReqW, at, turn, grip, palm,
                         Quaternion.Inverse(_left.Frame), Vector3.Scale(_left.Centre, _left.Bone.lossyScale), _offReqPole, crouch);
                 }
             }
             _packWatch.Stop();
-            if (_holdW > 0f || _pistolW > 0f || _fixW > 0f || _offReqW > 0f) ClearanceSystem.PackMs.Add((float)_packWatch.Elapsed.TotalMilliseconds);
+            if (_holdW > 0f || _pistolW > 0f || _arcW > 0f || _fixW > 0f || _offReqW > 0f) ClearanceSystem.PackMs.Add((float)_packWatch.Elapsed.TotalMilliseconds);
         }
 
         private void Hands(float dt)
@@ -2958,7 +3014,6 @@ namespace SecondFace.Game.Fighting
             if (doneR || doneL) ClearanceSystem.NoteHeld(Current, _clear.HeldOut, doneR, doneL);
             if (!doneR) { Apply(_right, 0); Apply(_right, 1); }
             if (!doneL) Apply(_left, 3);
-            if (_arcW > 0f) Arc(_arcW, full);
             if (!doneR) Apply(_right, 2);
             // (one corrector for one error: while the gun comes up and goes down the hold brings it onto its line by the arms, from 24 to
             // 12 degrees off; the trunk, turned by what the hold had not taken yet, swung out by up to 12 degrees and back within a few
@@ -2966,19 +3021,25 @@ namespace SecondFace.Game.Fighting
             _trunkW = Current != "rifle_aim" ? 0f : Mathf.MoveTowards(_trunkW, 1f, Time.deltaTime * Rate / Mathf.Max(1e-3f, (float)CombatMotion.State("rifle_aim").Fade));
             var trunk = _fixW * Smooth(_trunkW);
             if (trunk > 0f) AimFix(trunk);
-            if (!doneL && _offReqW > 0f) OffHand(_offReqW, _holdW);
+            if (!doneL && _offReqW > 0f) OffHand(_offReqW);
             // the fingers round what they hold
             var grip = Mathf.Max(Smooth(_fullW), Smooth(_armsW));
             if (weapon) _right.Close(CombatMotion.MainGrip(Held.Model), grip);
             else if (_thrown != null) _right.Close(CombatMotion.HammerGrip, 1f);
-            if (_offW > 0f || _pistolW > 0f) _left.Close(CombatMotion.OffGrip(Held.Model), Mathf.Max(_offW, _pistolW));
+            if (_offW > 0f || _pistolW > 0f) _left.Close(CombatMotion.OffGrip(Held.Model), Mathf.Max(_offW * JoinShare, _pistolW));
             if (_fistW > 0f) { _right.Close(CombatMotion.Fist, _fistW); _left.Close(CombatMotion.Fist, _fistW); }
             // what the tests and the gate read: the main grip on the palm, the off hand on its grip
             if (weapon)
             {
                 MainError = (_weapon.transform.position - _right.CentreNow).magnitude;
-                if (_offW > 0.98f || _pistolW > 0.98f) OffError = (OffPoint() - _left.CentreNow).magnitude;
+                if ((_offW > 0.98f && _joins < 0f) || _pistolW > 0.98f) OffError = (OffPoint() - _left.CentreNow).magnitude;
                 if (_aimHoldW > 0.98f && _w.HasButt) { var t = _weapon.transform; ButtError = (t.position + t.rotation * _w.Butt - Pocket()).magnitude; }
+            }
+            // (as this frame is drawn: the off hand sets off from it in the next, if the throw is over then)
+            if (_takes && Held.Arms == Arms.Club2 && _left != null && _left.Ready)
+            {
+                var of = Body != null ? Body : transform; _joinSpot = of.InverseTransformPoint(_left.CentreNow); _joinPalm = Quaternion.Inverse(of.rotation) * _left.FrameNow;
+                _joinElbow = Quaternion.Inverse(of.rotation) * (_left.Lower.position - _left.Upper.position);
             }
         }
 
@@ -3002,17 +3063,68 @@ namespace SecondFace.Game.Fighting
             return (_right.Centre, _right.Frame * Quaternion.Inverse(Quaternion.LookRotation(Hand.V(g.Across), Hand.V(g.Palm))));
         }
 
-        private void OffHand(float w, float hold = 0f)
+        private void OffHand(float w)
         {
             if (_weapon == null || _w == null || _left == null || !_right.Ready) return;
             var (at, turn) = InMain();
             var held = _right.Bone.rotation * turn;
-            var centre = _right.Bone.TransformPoint(at) + held * (_w.HasOff ? _w.GripOff : Hand.V(CombatMotion.PistolSupportAt));
-            var palm = Hand.PalmOn(held, CombatMotion.OffGrip(Held.Model));
-            // in the ready hold the elbow bends down and out (the stopgap's own arm is straight: its bend says nothing)
-            Vector3? pole = null;
-            if (hold > 0.5f && _left.Ready) pole = OffPole();
-            _left.Reach_(centre, palm, w, pole);
+            var grip = _w.HasOff ? _w.GripOff : Hand.V(CombatMotion.PistolSupportAt); var g = CombatMotion.OffGrip(Held.Model); var on = Quaternion.LookRotation(Hand.V(g.Across), Hand.V(g.Palm));
+            if (_joins >= 0f) (grip, on) = OnItsWay(at, turn, grip, on);
+            var centre = _right.Bone.TransformPoint(at) + held * grip;
+            var palm = held * on;
+            // in the ready hold the elbow bends down and out (the stopgap's own arm is straight: its bend says nothing), and glides there and back as the hold comes in and goes
+            _left.Reach_(centre, palm, w, _offReqPole);
+        }
+
+        /// <summary>Where the main hand will have the weapon this frame, by its own hold and the share of it (the weapon's place in that hand: <see cref="InMain"/>).</summary>
+        private (Vector3 At, Quaternion Turn) WeaponToBe(Vector3 at, Quaternion turn)
+        {
+            Vector3 pos = _right.Bone.position; var rot = _right.Bone.rotation;
+            if (_req[0].On) { var (p, r) = _right.BoneFor(_req[0].Centre, _req[0].Palm); pos = Vector3.Lerp(pos, p, _req[0].W); rot = Quaternion.Slerp(rot, r, _req[0].W); }
+            return (pos + rot * Vector3.Scale(at, _right.Bone.lossyScale), rot * turn);
+        }
+
+        /// <summary>The off hand's place and palm on its way to the club, as the solver takes them (the weapon's own space): from where the throw left it (<see cref="_joinSpot"/>) round the body to
+        /// its grip, by the angle about the fighter's middle and the distance from it, <see cref="JoinOut"/> further out on the way. The straight way leads through the trunk of somebody who is still bent
+        /// over: the arm was pushed out of it, 6 cm in two frames, and hurried round to make up for it at 3 to 5 m/s (docs/qa/picks/takeup7.txt).</summary>
+        private (Vector3 Grip, Quaternion Palm) OnItsWay(Vector3 at, Quaternion turn, Vector3 grip, Quaternion palm)
+        {
+            var of = Body != null ? Body : transform; var (pos, rot) = WeaponToBe(at, turn); var s = JoinShare;
+            var to = of.InverseTransformPoint(pos + rot * grip); var from = _joinSpot;
+            float a0 = Mathf.Atan2(from.x, from.z) * Mathf.Rad2Deg, a = (a0 + Mathf.DeltaAngle(a0, Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg) * s) * Mathf.Deg2Rad;
+            var r = Mathf.Lerp(new Vector2(from.x, from.z).magnitude, new Vector2(to.x, to.z).magnitude, s) + JoinOut * Smooth(Mathf.Clamp01(s / 0.2f)) * Smooth(Mathf.Clamp01((1f - s) / 0.5f));
+            var p = new Vector3(r * Mathf.Sin(a), Mathf.Lerp(from.y, to.y, s), r * Mathf.Cos(a));
+            var q = Quaternion.Slerp(_joinPalm, Quaternion.Inverse(of.rotation) * (rot * palm), s); var back = Quaternion.Inverse(rot);
+            return (back * (of.TransformPoint(p) - pos), back * (of.rotation * q));
+        }
+
+        private float _bendTurn; private int _bendFrame = -9;
+        /// <summary>The share of the hold in which the hand itself is on its way to or from the weapon's place, the elbow's bend still the move's own; over the rest of it the bend goes round.</summary>
+        private const float BendFrom = 1f / 3f;
+
+        /// <summary>Where the off elbow points while the ready hold comes in or goes (null: as the move bends it): round the line from its shoulder to the grip, from the move's own bend to the
+        /// hold's (<see cref="OffPole"/>), by the hold's share. It was the one below half of the hold and the other above it, and the elbow snapped from one to the other in a
+        /// single frame, at both ends of every blow (docs/qa/picks/club7.txt, raise2.txt).</summary>
+        private Vector3? OffBend()
+        {
+            if (!_left.Ready || (_holdW <= BendFrom && _joins < 0f)) return null;
+            var want = OffPole();
+            if (_holdW >= 1f && _joins < 0f) return want;
+            // (the line: to where the grip will be, by the main hand's own target and share of the way there; the weapon is in the hand as the clip has it)
+            var a = _left.Upper.position; var grip = OffPoint();
+            if (_req[0].On && _right.Ready)
+            {
+                var (at, turn) = InMain(); var (pos, rot) = _right.BoneFor(_req[0].Centre, _req[0].Palm);
+                grip = Vector3.Lerp(grip, pos + rot * Vector3.Scale(at, _right.Bone.lossyScale) + rot * turn * (_w.HasOff ? _w.GripOff : Hand.V(CombatMotion.PistolSupportAt)), _req[0].W);
+            }
+            // (on its way to the club after a throw: from the elbow the throw left, over the hand's own share)
+            if (_joins >= 0f && _right.Ready) { var (at, turn) = InMain(); var g = CombatMotion.OffGrip(Held.Model); var (pos, rot) = WeaponToBe(at, turn); grip = pos + rot * OnItsWay(at, turn, _w.HasOff ? _w.GripOff : Vector3.zero, Quaternion.LookRotation(Hand.V(g.Across), Hand.V(g.Palm))).Grip; }
+            var line = grip - a; var own = _joins >= 0f ? (Body != null ? Body : transform).rotation * _joinElbow : _left.Lower.position - a; var ready = want - a;
+            var now = Vector3.SignedAngle(Vector3.ProjectOnPlane(own, line), Vector3.ProjectOnPlane(ready, line), line);
+            // (once on its way it goes on the way it began, though the other way round should become the shorter)
+            _bendTurn = _bendFrame == Time.frameCount - 1 ? _bendTurn + Mathf.DeltaAngle(_bendTurn, now) : now; _bendFrame = Time.frameCount;
+            var share = _joins >= 0f ? JoinShare : (_holdW - BendFrom) / (1f - BendFrom);
+            return a + Vector3.Lerp(Quaternion.AngleAxis(_bendTurn * share, line) * own, Quaternion.AngleAxis(-_bendTurn * (1f - share), line) * ready, share);
         }
 
         /// <summary>Where the off elbow points in the ready hold: down and out; while the gun comes down, on its way there from where the aim had it.</summary>
@@ -3048,7 +3160,15 @@ namespace SecondFace.Game.Fighting
             if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
             // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
             // seen to below)
-            if (low == 0 && _takeStay > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
+            if (low == 0 && _takeStay > 0f && TakenUp) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
+            // (docs/qa/picks/club10.txt, club11.txt) The club a few centimetres higher in all its holds, standing and crouched alike: the way that frees arms and binds none (79 people read). For whom that is
+            // not enough, to the off side too, for each body its own: ahead there is no room, the arms are nearly out. That belongs to the standing hold and comes and goes with it, by how high the hips are
+            if (Held.Arms == Arms.Club2)
+            {
+                if (w > 0.99f && !_takes && _joins < 0f) LearnTheClub();
+                var up = Mathf.Clamp01((float)((hips - CombatMotion.ClubHipsCrouchF) / (CombatMotion.ClubHipsReadyF - CombatMotion.ClubHipsCrouchF)));
+                hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X - _clubOut * up / _right.Reach, hold.Grip.Y + (ClubHigher + (Female ? ClubLowHigherF * (1f - up) : 0f)) / _right.Reach, hold.Grip.Z));
+            }
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
             var lags = Held.Arms == Arms.Rifle;
@@ -3105,6 +3225,22 @@ namespace SecondFace.Game.Fighting
         /// 9.7 cm (docs/qa/picks/rifle22.txt).</summary>
         private readonly float[] _standOff = new float[2];
         private Transform _neckBone;   // (ReadyHold: the trunk's lean)
+        /// <summary>How much higher than its table's hold the two-handed club is held (m).</summary>
+        private const float ClubHigher = 0.06f;
+        /// <summary>And how much higher still a woman holds it in the crouch, clear of her thighs (m; docs/qa/picks/club16.txt).</summary>
+        private const float ClubLowHigherF = 0.06f;
+        /// <summary>How far to the off side the two-handed club's ready stands, for this body's trunk and clothes (m; docs/qa/picks/club10.txt, club11.txt). Learned while the ready
+        /// stands whole, as fast as the long gun's; what clears by it stays. At the most 6 cm: further out the other arm begins to touch.</summary>
+        private float _clubOut, _clubFor; private int _clubFrame = -9;
+        private const float ClubOutMost = 0.06f;
+        private void LearnTheClub()
+        {
+            if (CombatMotion.State(Current)?.Gate != "ready" || _clear == null || !_clear.HeldSolvedR || !_clear.HeldSolvedL || Time.frameCount - _clear.HeldSolvedFrame > 1) return;
+            var whole = _fullW > 0.99f && !_a.IsInTransition(_full);
+            _clubFor = whole ? (_clubFrame >= Time.frameCount - 1 ? _clubFor : 0f) + Time.deltaTime : 0f; _clubFrame = Time.frameCount;
+            var o = _clear.HeldOut; var past = Mathf.Max(o[2] < 0.5f ? o[3] : 0f, o[6] < 0.5f ? o[7] : 0f);   // (cm, the main arm's or the off arm's)
+            if (past > 0f && _clubFor >= StandSettles) _clubOut = Mathf.MoveTowards(_clubOut, ClubOutMost, Mathf.Clamp(past * 0.3f, 0.01f, 0.1f) * Time.deltaTime);
+        }
         private const float StandOffMost = 0.1f, StandSettles = 0.25f;   // m; s the ready has stood whole, nothing of another state left in it
         private bool _standKnown; private float _readyFor; private int _readyFrame = -9;
         /// <summary>The distance is the ready's own: learned the first time the body comes into it, and after that only while it stands whole in it. The gun slows as the arm comes
@@ -3157,7 +3293,8 @@ namespace SecondFace.Game.Fighting
         }
 
         /// <summary>A one-handed slash on a captured hook's body: the weapon hand drawn along an arc from high on the right,
-        /// across the front at the blow's moment, down to the left; the blade leading with its edge.</summary>
+        /// across the front at the blow's moment, down to the left; the blade leading with its edge. Asked for with the other holds: the elbow is looked for
+        /// where the arm is clear of the body.</summary>
         private void Arc(float w, MotionState s)
         {
             if (s == null || Set == null) return;
@@ -3179,7 +3316,7 @@ namespace SecondFace.Game.Fighting
             var spine = Vector3.ProjectOnPlane(-tangent, blade);
             if (spine.sqrMagnitude < 1e-4f) spine = Vector3.up;
             var weapon = Quaternion.LookRotation(blade, spine.normalized);
-            _right.Reach_(at, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), w * Smooth(ramp));
+            Req(1, w * Smooth(ramp), at, Hand.PalmOn(weapon, CombatMotion.MainGrip(Held.Model)), null);
         }
 
         /// <summary>Where a long gun's butt sits in the aim (m at a 0.935 m hip height, scaled to the body): its shoulder's

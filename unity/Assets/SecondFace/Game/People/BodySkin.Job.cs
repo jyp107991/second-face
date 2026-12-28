@@ -26,7 +26,7 @@ namespace SecondFace.Game.People
             public NativeArray<float3> Z3; public NativeArray<int4> Zi4; public NativeArray<float4> Z4; public NativeArray<int> Zi; public NativeArray<byte> Zb;
             public NativeArray<int3> Zi3; public NativeArray<float4x4> Zm; public NativeArray<float> Zf;
             public NativeArray<float3> Z3b, Z3c, Z3d, Z3e, Z3f, Z3g; public NativeArray<int> Zib, Zic, Zid, Zie, Zif, Zig, Zih, Zii, Zij, Zik; public NativeArray<byte> Zbb, Zbc;
-            public NativeArray<float> Zfb, Zfc;
+            public NativeArray<float> Zfb, Zfc; public NativeArray<float3> Z3h; public NativeArray<float4> Z4b; public NativeArray<byte> Zbd;
             public NativeArray<int> Clock;    // the pose counter, the drawn body's pose, whether the spacing is measured
             public bool HasW1, HasX, HasFlank, Drawn;
             public int Wears = -1;   // (which of Wear's readings the flags hold)
@@ -40,7 +40,7 @@ namespace SecondFace.Game.People
                 D(ref QNearj); D(ref QNear); D(ref AskedPose); D(ref AskIdx); D(ref Runs); D(ref DBones); D(ref DqIdx); D(ref Cell); D(ref M);
                 D(ref DBind); D(ref Count); D(ref Clock);
                 D(ref Z3); D(ref Zi4); D(ref Z4); D(ref Zi); D(ref Zb); D(ref Zi3); D(ref Zm); D(ref Zf); D(ref Z3b); D(ref Z3c); D(ref Z3d); D(ref Z3e); D(ref Z3f); D(ref Z3g);
-                D(ref Zib); D(ref Zic); D(ref Zid); D(ref Zie); D(ref Zif); D(ref Zig); D(ref Zih); D(ref Zii); D(ref Zij); D(ref Zik); D(ref Zbb); D(ref Zbc); D(ref Zfb); D(ref Zfc);
+                D(ref Zib); D(ref Zic); D(ref Zid); D(ref Zie); D(ref Zif); D(ref Zig); D(ref Zih); D(ref Zii); D(ref Zij); D(ref Zik); D(ref Zbb); D(ref Zbc); D(ref Zfb); D(ref Zfc); D(ref Z3h); D(ref Z4b); D(ref Zbd);
             }
         }
 
@@ -107,19 +107,31 @@ namespace SecondFace.Game.People
             return k;
         }
 
+        private void Low(SkinNative k, Part part)
+        {
+            for (var i = Begin(part); i < End(part); i++)
+                k.Flags[i] = (byte)(k.Flags[i] & ~(ArmLowFlag | SleeveLowFlag) | (ArmLow(i) ? ArmLowFlag : 0) | (SleeveLow(i) ? SleeveLowFlag : 0));
+        }
+
         /// <summary>Before the job: what the managed side changes between frames (the clothes' offsets, the drawn body's arrays and
         /// offsets), copied in.</summary>
         internal void ToNative(SkinNative k)
         {
             NativeArray<float>.Copy(_off, 0, k.Off, 0, k.N);
-            if (k.Wears != _wears) { k.Wears = _wears; for (var i = 0; i < k.N; i++) k.Flags[i] = (byte)(Loose(i) ? k.Flags[i] | LooseFlag : k.Flags[i] & ~LooseFlag); }
+            if (k.Wears != _wears)
+            {
+                k.Wears = _wears;
+                for (var i = 0; i < k.N; i++) k.Flags[i] = (byte)(Loose(i) ? k.Flags[i] | LooseFlag : k.Flags[i] & ~LooseFlag);
+                // (whoever changes clothes changes which of the arms' points count)
+                Low(k, Part.UpperArmL); Low(k, Part.UpperArmR);
+            }
             // (the managed reckoning may have run since: its pose counter and its spacing carried over)
             k.Clock[0] = _pose;
             if (k.Clock[2] == 0 && _spacing != null && _spacing.Length == k.Body) { k.Spacing.CopyFrom(_spacing); k.Clock[2] = 1; }
             if (k.Drawn)
             {
                 if (!_dPos.IsCreated) { var was = _drawnAt; EnsureDrawnArrays(); _drawnAt = was; }
-                if (_dOffDirty) { if (_dOffM != null && _dOffM.Length == _set.DN) _dOff.CopyFrom(_dOffM); else for (var i = 0; i < _set.DN; i++) _dOff[i] = 0f; _dOffDirty = false; }
+                if (_dOffDirty) { if (_dOffM != null && _dOffM.Length == DrawnOffs) _dOff.CopyFrom(_dOffM); else for (var i = 0; i < DrawnOffs; i++) _dOff[i] = 0f; _dOffDirty = false; }
                 DrawnQueries(k.N);
             }
         }
@@ -167,7 +179,8 @@ namespace SecondFace.Game.People
             _dFl = new NativeArray<byte>(s.DFlank, Allocator.Persistent); _dFlip = new NativeArray<byte>(s.DFlip, Allocator.Persistent);
             _dTri = new NativeArray<int3>(s.DTri, Allocator.Persistent);
             _dM = new NativeArray<float4x4>(s.DBind.Length, Allocator.Persistent);
-            _dOff = new NativeArray<float>(s.DN, Allocator.Persistent);
+            _dOff = new NativeArray<float>(DrawnOffs, Allocator.Persistent);
+            _dRest = new NativeArray<float3>(s.DRest, Allocator.Persistent); _dStrip = new NativeArray<byte>(s.DStrip, Allocator.Persistent); _dBox = new NativeArray<float4>(s.SBox, Allocator.Persistent);
             _dOffDirty = true;
         }
 
@@ -194,18 +207,18 @@ namespace SecondFace.Game.People
                     k.Z3 = One<float3>(); k.Z3b = One<float3>(); k.Z3c = One<float3>(); k.Z3d = One<float3>(); k.Z3e = One<float3>(); k.Z3f = One<float3>(); k.Z3g = One<float3>();
                     k.Zi4 = One<int4>(); k.Z4 = One<float4>(); k.Zi3 = One<int3>(); k.Zm = One<float4x4>(); k.Zf = One<float>(); k.Zfb = One<float>(); k.Zfc = One<float>();
                     k.Zi = One<int>(); k.Zib = One<int>(); k.Zic = One<int>(); k.Zid = One<int>(); k.Zie = One<int>(); k.Zif = One<int>(); k.Zig = One<int>(); k.Zih = One<int>(); k.Zii = One<int>(); k.Zij = One<int>(); k.Zik = One<int>();
-                    k.Zb = One<byte>(); k.Zbb = One<byte>(); k.Zbc = One<byte>();
+                    k.Zb = One<byte>(); k.Zbb = One<byte>(); k.Zbc = One<byte>(); k.Z3h = One<float3>(); k.Z4b = One<float4>(); k.Zbd = One<byte>();
                 }
                 r.dPos = k.Z3; r.dDelta = k.Z3b; r.dV = k.Z3c; r.hLo = k.Z3d; r.hHi = k.Z3e; r.dq = k.Z3f; r.dqN = k.Z3g;
                 r.dB = k.Zi4; r.dW = k.Z4; r.dTri = k.Zi3; r.dM = k.Zm; r.dOff = k.Zf; r.dqL = k.Zfb; r.dqB = k.Zfc;
                 r.dK = k.Zi; r.dWeld = k.Zib; r.dFanStart = k.Zic; r.dFan = k.Zid; r.hLeft = k.Zie; r.hRight = k.Zif; r.hStart = k.Zig; r.hCount = k.Zih; r.hOrder = k.Zii; r.dqF = k.Zij;
-                r.dFl = k.Zb; r.dFlip = k.Zbb; r.dqV = k.Zbc;
+                r.dFl = k.Zb; r.dFlip = k.Zbb; r.dqV = k.Zbc; r.dRest = k.Z3h; r.dBox = k.Z4b; r.dStrip = k.Zbd;
             }
             if (k.Drawn)
             {
                 r.dPos = _dPos; r.dDelta = _dDelta; r.dV = _dV; r.hLo = _hLo; r.hHi = _hHi; r.dB = _dB; r.dW = _dW; r.dK = _dK; r.dWeld = _dWeld;
                 r.dFanStart = _dFanStart; r.dFan = _dFan; r.hLeft = _hLeft; r.hRight = _hRight; r.hStart = _hStart; r.hCount = _hCount; r.hOrder = _hOrder;
-                r.dFl = _dFl; r.dFlip = _dFlip; r.dTri = _dTri; r.dM = _dM; r.dOff = _dOff; r.dq = _dq; r.dqN = _dqN; r.dqF = _dqF; r.dqL = _dqL; r.dqB = _dqB; r.dqV = _dqV;
+                r.dFl = _dFl; r.dFlip = _dFlip; r.dTri = _dTri; r.dM = _dM; r.dOff = _dOff; r.dq = _dq; r.dqN = _dqN; r.dqF = _dqF; r.dqL = _dqL; r.dqB = _dqB; r.dqV = _dqV; r.dRest = _dRest; r.dBox = _dBox; r.dStrip = _dStrip;
             }
             return r;
         }
@@ -217,7 +230,7 @@ namespace SecondFace.Game.People
         internal struct SkinK
         {
             public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax;
-            public float FlankL, FlankR, Carrying;
+            public float FlankL, FlankR, Carrying, Rim;
             public float3 Hips, Right3;
             public NativeArray<float3> P0, P1, N0, N1, XP, XNo, XD, D0, D1, P, Nn, Q, QNoj, QN, AskedAt;
             public NativeArray<float> W, W1, XW, Off, Spacing, QDj, QD;
@@ -229,10 +242,10 @@ namespace SecondFace.Game.People
             public NativeArray<long> Count;
             public NativeArray<int> Clock;
             // the drawn body
-            public NativeArray<float3> dPos, dDelta, dV, hLo, hHi, dq, dqN;
-            public NativeArray<int4> dB; public NativeArray<float4> dW;
+            public NativeArray<float3> dPos, dDelta, dV, hLo, hHi, dq, dqN, dRest;
+            public NativeArray<int4> dB; public NativeArray<float4> dW, dBox;
             public NativeArray<int> dK, dWeld, dFanStart, dFan, hLeft, hRight, hStart, hCount, hOrder, dqF;
-            public NativeArray<byte> dFl, dFlip, dqV;
+            public NativeArray<byte> dFl, dFlip, dqV, dStrip;
             public NativeArray<int3> dTri;
             public NativeArray<float4x4> dM;
             public NativeArray<float> dOff, dqL, dqB;
@@ -404,7 +417,7 @@ namespace SecondFace.Game.People
                 {
                     V = dV, Lo = hLo, Hi = hHi, Q = dq, Tri = dTri, Flip = dFlip, Left = hLeft, Right = hRight, Start = hStart, Cnt = hCount,
                     Order = hOrder, Weld = dWeld, FanStart = dFanStart, Fan = dFan, Off = dOff, VoteIn = dqV, Layered = dqL, Bare = dqB, Normal = dqN, Found = dqF,
-                    Hips = Hips, Right3 = Right3, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0,
+                    Hips = Hips, Right3 = Right3, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = dRest, Strip = dStrip, Box = dBox,
                 }.Execute();
             }
 

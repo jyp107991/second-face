@@ -38,6 +38,9 @@ namespace SecondFace.Tests
 
         /// <summary>The people a tester plays (docs/QA.md, pass two), each to the story's end: one no check is ever met by, one who walks
         /// away from everybody twice before listening, one who never has a coin, one who goes for a weapon, and all of it in one.</summary>
+#if UNITY_5_3_OR_NEWER
+        [Timeout(3600000)]   // (plays whole games or fights: past the editor's 180 s on a GitHub runner, 2026-12-28; no check rests on its time)
+#endif
         [Test]
         public void NobodysTemperOrPurseLeavesTheStoryWithNoWayOn([Values("luckless", "curt", "penniless", "violent", "merciful", "worst")] string who, [Values(1, 2, 3)] int seed)
         {

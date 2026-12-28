@@ -39,7 +39,72 @@ namespace SecondFace.EditorTools
         {
             public float Hips, Waist, Chest, ChestTop, Neck, NeckTop, Knee, Ankle;
             public Vector3 ShoulderL, ShoulderR, WristL, WristR, HandL, HandR, KneeL, KneeR, AnkleL, AnkleR;
-            public float NeckZ;   // the neck's axis, at its foot
+            public float NeckZ, HeadZ;   // the neck's axis, at its foot and at its top
+            public bool Hood;            // a hood or a thick collar lies on the shoulders behind the neck
+            public float WrapL = 0.14f, WrapR = 0.14f;   // how far up from the wrist each arm is wrapped (WrapCut)
+        }
+
+        /// <summary>How far up from its wrist an arm's wraps end (m), 10 to 19 cm as the body has it: where the cut lies on what the arm feels with. A forearm's vertices may stand 8 cm apart, and the
+        /// arm is held clear of the body by them (<see cref="BodySkin"/>): cut half way between two, 14 cm up on everybody, the wraps' edge stood on the flat between them with nothing near that
+        /// felt it, and one man's stood 0.7 cm in his belt (C1, Male_Adult_07, 2026-12-28, docs/qa/picks/edge3.txt). Taken is the length whose cut has no corner far from a vertex that is wrapped.</summary>
+        private static float WrapCut(V[] v, List<int> tris, bool[] hair, Joints j, int side)
+        {
+            var wrist = side < 0 ? j.WristL : j.WristR; var best = 0.14f; var least = float.MaxValue;
+            float Up(int i) => Vector3.Distance(v[i].P, wrist);
+            var fore = Enumerable.Range(0, v.Length).Where(i => !hair[i] && v[i].F == Fam.Forearm && v[i].Side == side).ToArray();
+            var pairs = new HashSet<(int, int)>();
+            for (var t = 0; t < tris.Count; t++)
+            {
+                int a = tris[t], b = tris[t % 3 == 2 ? t - 2 : t + 1];
+                if (v[a].F == Fam.Forearm && v[b].F == Fam.Forearm && v[a].Side == side && v[b].Side == side && !hair[a] && !hair[b]) pairs.Add(Up(a) <= Up(b) ? (a, b) : (b, a));
+            }
+            for (var k = 0; k <= 36; k++)
+            {
+                var up = 0.10f + 0.0025f * k; var far = 0f; var on = fore.Where(i => Up(i) < up && Up(i) > up - 0.06f).Select(i => v[i].P).ToArray(); if (on.Length == 0) continue;
+                foreach (var (a, b) in pairs)
+                {
+                    if (Up(a) >= up || Up(b) < up) continue;
+                    float lo = 0f, hi = 1f; for (var it = 0; it < 6; it++) { var m = 0.5f * (lo + hi); if (Vector3.Distance(Vector3.Lerp(v[a].P, v[b].P, m), wrist) < up) lo = m; else hi = m; }
+                    var at = Vector3.Lerp(v[a].P, v[b].P, lo); var gap = float.MaxValue; foreach (var q in on) gap = Mathf.Min(gap, (q - at).sqrMagnitude);
+                    far = Mathf.Max(far, gap);
+                }
+                if (far > 0f && (far < least - 1e-7f || (far < least + 1e-7f && Mathf.Abs(up - 0.14f) < Mathf.Abs(best - 0.14f)))) { least = far; best = up; }
+            }
+            return best;
+        }
+
+        /// <summary>How far a point of the forearm lies under the end of its wraps (m; negative: above it).</summary>
+        private static float UnderWrap(V v, Joints j) => v.Side < 0 ? j.WrapL - Vector3.Distance(v.P, j.WristL) : j.WrapR - Vector3.Distance(v.P, j.WristR);
+
+        // ---- a garment's opening round the neck (V98). It was drawn where one bone's share of the body gives way to the next, which is a
+        // ragged line; now it is drawn by the body's shape. Only bare skin is cut by a slanting line: what the body wears there itself
+        // (collars, lapels, a hood) is part of the garment made from it, and keeps its own edges.
+
+        /// <summary>Of the neck: whatever the neck's bone moves, and of the head's what lies round the neck: skin, and a collar behind it (what
+        /// hangs there in front of the neck's axis is an earring).</summary>
+        private static bool OfTheNeck(V v, Joints j)
+        {
+            if (v.F != Fam.Head) return v.F == Fam.Neck;
+            if (!v.Skin && v.P.z >= j.NeckZ) return false;
+            var z = Mathf.LerpUnclamped(j.NeckZ, j.HeadZ, (v.P.y - j.Neck) / (j.NeckTop - j.Neck));
+            return new Vector2(v.P.x, v.P.z - z).magnitude < 0.10f;
+        }
+
+        /// <summary>Under the scarf's edge: 4 cm under the head's joint at the throat, 1 cm under it at the nape.</summary>
+        private static bool UnderTheJaw(V v, Joints j) =>
+            v.P.y <= j.NeckTop - 0.042f + 0.03f * Mathf.Clamp((j.HeadZ + 0.07f - v.P.z) / 0.13f, -0.5f, 1.5f);
+
+        /// <summary>Under a jacket's or a cape's edge: 2 cm under the neck's joint in front, 3 cm over it behind.</summary>
+        private static bool UnderTheThroat(V v, Joints j) =>
+            v.P.y <= j.Neck - 0.02f + 0.05f * Mathf.Clamp((j.NeckZ + 0.06f - v.P.z) / 0.12f, -0.3f, 1.3f);
+
+        /// <summary>Inside a round neckline: half as wide as <paramref name="wide"/> 3 cm over the neck's joint and higher, closed at
+        /// <paramref name="front"/> before the neck and at <paramref name="back"/> behind it.</summary>
+        private static bool InTheNeckline(V v, Joints j, float wide, float front, float back)
+        {
+            var top = j.Neck + 0.03f; var low = v.P.z > j.NeckZ ? front : back;
+            var u = Mathf.Clamp((top - v.P.y) / Mathf.Max(top - low, 0.001f), 0f, 1f);
+            return Mathf.Abs(v.P.x) < wide * Mathf.Sqrt(1f - u * u);
         }
 
         private sealed class Def
@@ -52,6 +117,51 @@ namespace SecondFace.EditorTools
             public Func<V, Joints, float> ThickAt;   // optional per-vertex thickness (boots: thin at the foot, a shaft over the trousers)
             public bool ThinSides;   // thinner at the torso's sides, as BodySkin.SideThick (its side panels under the arms)
             public float Tile = 0.3f;
+            /// <summary>Webbing and belts: where they run (instead of <see cref="Keep"/>, which then says only which of the body's points lie
+            /// under them), over the triangles with a corner of <see cref="Of"/>, and how thick they are where the trunk's side faces the arm.
+            /// They are narrower than the triangles they are cut from. Kept by corners, a triangle whose corners all lay beside the strap was
+            /// left out whole: 183 of the 312 shoulder straps of 78 people had a hole of more than 2 cm, up to 36, and one had no belt (V187).</summary>
+            public Func<Joints, Strip[]> Strips;
+            public Fam[] Of;
+            public float SideThick;
+        }
+
+        /// <summary>A strip of the body at rest: so far to either side of its middle, and so high (m).</summary>
+        private readonly struct Strip
+        {
+            public readonly float X0, X1, Y0, Y1;
+            public Strip(float x0, float x1, float y0, float y1) { X0 = x0; X1 = x1; Y0 = y0; Y1 = y1; }
+            public Strip Wider(float by) => new(X0 - by, X1 + by, Y0 - by, Y1 + by);
+        }
+        private const float Everywhere = 10f;   // (a band all the way round: from -10 to 10 m of the middle)
+
+        /// <summary>The part of a triangle that lies in a strip, on the body's one side (1 or -1; the middle's own band asks for 1 alone):
+        /// its corners there and the cuts of its edges along the strip's own lines (<paramref name="cut"/>: from, to, how far, which line).</summary>
+        private static List<int> Within(int a, int b, int c, Strip s, int side, Func<int, Vector3> at, Func<int, int, float, int, int> cut)
+        {
+            float To(int i, int line)
+            {
+                var p = at(i); var x = s.X0 <= -Everywhere ? 0f : side * p.x;
+                return line switch { 0 => x - s.X0, 1 => s.X1 - x, 2 => p.y - s.Y0, _ => s.Y1 - p.y };
+            }
+            var poly = new List<int> { a, b, c };
+            for (var line = 0; line < 4 && poly.Count >= 3; line++)
+            {
+                var next = new List<int>();
+                for (var i = 0; i < poly.Count; i++)
+                {
+                    int p = poly[i], q = poly[(i + 1) % poly.Count];
+                    float dp = To(p, line), dq = To(q, line);
+                    if (dp >= 0f) next.Add(p);
+                    if (dp >= 0f == dq >= 0f) continue;
+                    // (the edge's two triangles cut it the same way round, at the same point)
+                    int lo = Mathf.Min(p, q), hi = Mathf.Max(p, q);
+                    float dl = To(lo, line), dh = To(hi, line);
+                    next.Add(cut(lo, hi, dl / (dl - dh), (line << 1) | (side > 0 ? 1 : 0)));
+                }
+                poly = next;
+            }
+            return poly.Count >= 3 ? poly : null;
         }
 
         /// <summary>Which points are hair that hangs under the jaw, over the neck, the shoulders or the back. It is drawn on the head's own
@@ -90,37 +200,46 @@ namespace SecondFace.EditorTools
             // a neck gaiter worn down: the neck and a bib on the upper chest and back, its end 2 cm under the vest's neckline (at 2 cm
             // below the chest's top it ended 1 cm over it, and the shirt was a bright line between them on all 79: V94, 2026-12-27)
             new() { Id = "gaiter", Cloth = RbLayerSet.Fabric.Knit, Colour = RbLayerSet.Dye.Accent, Thick = 0.008f,
-                Keep = (v, j) => (v.F == Fam.Neck && v.P.y <= j.NeckTop - 0.03f)
-                                 || ((v.F is Fam.Torso or Fam.Shoulder) && Mathf.Abs(v.P.x) <= 0.11f && (v.P.z > 0f ? v.P.y >= j.ChestTop - 0.05f : v.P.y >= j.Neck - 0.03f)) },
+                Keep = (v, j) => (OfTheNeck(v, j) || ((v.F is Fam.Torso or Fam.Shoulder) && InTheNeckline(v, j, 0.115f, j.ChestTop - 0.05f, j.Neck - 0.045f)))
+                                 && (!v.Skin || UnderTheJaw(v, j)) },
             // a work jacket: torso to the waist, sleeves to the wrist, a stand collar; its hem as low as the vest's, over the trousers'
             // top (at 4 cm below the waist it ended above it, and the shirt was a line all round on all 79: V94, 2026-12-27)
             new() { Id = "bomber", Cloth = RbLayerSet.Fabric.Twill, Colour = RbLayerSet.Dye.Shell, Thick = 0.009f, ThinSides = true,
                 ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.009f, Mathf.Min(0.009f, BodySkin.SideThick), BodySkin.SideShare(v.N.x)) : 0.009f,
-                Keep = (v, j) => ((v.F is Fam.Torso or Fam.Shoulder) && v.P.y >= j.Waist - 0.06f) || v.F == Fam.UpperArm
-                                 || (v.F == Fam.Forearm && Vector3.Distance(v.P, v.Side < 0 ? j.WristL : j.WristR) > 0.025f) || (v.F == Fam.Neck && v.P.y <= j.Neck + 0.04f) },
+                Keep = (v, j) => (((v.F is Fam.Torso or Fam.Shoulder) || OfTheNeck(v, j)) && v.P.y >= j.Waist - 0.06f && (!v.Skin || UnderTheThroat(v, j)))
+                                 || v.F == Fam.UpperArm || (v.F == Fam.Forearm && Vector3.Distance(v.P, v.Side < 0 ? j.WristL : j.WristR) > 0.025f) },
             // a harness vest: torso and shoulders, sleeveless, a round neck at the front, to the waist
             // (1 cm off the body, under the belt worn over it: at 1.3 cm the belt's 1.1 lay under it, G2; the belt made thicker
             // stood the hips' skin out under resting hands instead, A4 1 -> 6 on a man, 2026-11-16)
             new() { Id = "vest", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Shell, Thick = 0.010f, ThinSides = true,
                 ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.010f, Mathf.Min(0.010f, BodySkin.SideThick), BodySkin.SideShare(v.N.x)) : 0.010f,
-                Keep = (v, j) => (v.F is Fam.Torso or Fam.Shoulder) && v.P.y >= j.Waist - 0.06f && !(v.P.y > j.ChestTop - 0.03f && Mathf.Abs(v.P.x) < 0.075f && v.P.z > 0f)
+                // (a hood is not cut in two by the neckline: with one the vest's back goes up under the hair as the hood does)
+                Keep = (v, j) => (v.F is Fam.Torso or Fam.Shoulder or Fam.Neck) && v.P.y >= j.Waist - 0.06f
+                                 && (!InTheNeckline(v, j, 0.075f, j.ChestTop - 0.03f, j.Neck - 0.012f) || (j.Hood && !v.Skin && v.P.z < j.NeckZ))
                                  && Vector3.Distance(v.P, v.P.x < 0 ? j.ShoulderL : j.ShoulderR) > 0.05f },
             // its webbing: two shoulder straps front and back and a band at the waist
             new() { Id = "straps", Cloth = RbLayerSet.Fabric.Webbing, Colour = RbLayerSet.Dye.Dark, Thick = 0.017f, Tile = 0.15f, ThinSides = true,
-                ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.017f, Mathf.Min(0.017f, BodySkin.SideThick), BodySkin.SideShare(v.N.x)) : 0.017f,
+                // (at the sides 1.5 mm over the vest: at the vest's own 4 the two were drawn in one place)
+                SideThick = BodySkin.SideThick + 0.0015f, Of = new[] { Fam.Torso, Fam.Shoulder },
+                // (from the band on: they began 3.5 to 7 cm over it and hung in the air there, strips pick 1)
+                Strips = j => new[] { new Strip(0.075f, 0.115f, j.Waist + 0.02f, Everywhere), new Strip(-Everywhere, Everywhere, j.Waist - 0.025f, j.Waist + 0.025f) },
+                ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.017f, BodySkin.SideThick + 0.0015f, BodySkin.SideShare(v.N.x)) : 0.017f,
                 Keep = (v, j) => (v.F is Fam.Torso or Fam.Shoulder) && v.P.y >= j.Waist - 0.06f
-                                 && ((Mathf.Abs(Mathf.Abs(v.P.x) - 0.095f) < 0.02f && v.P.y >= j.Chest - 0.06f) || Mathf.Abs(v.P.y - (j.Waist + 0.0f)) < 0.025f) },
+                                 && ((Mathf.Abs(Mathf.Abs(v.P.x) - 0.095f) < 0.02f && v.P.y >= j.Waist) || Mathf.Abs(v.P.y - (j.Waist + 0.0f)) < 0.025f) },
             // a shoulder cape: the shoulders, the upper chest, the back to below the shoulder blades, the top of the arms
             new() { Id = "cape", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Accent, Thick = 0.019f,
-                Keep = (v, j) => v.F == Fam.Shoulder || ((v.F is Fam.Torso) && (v.P.y >= j.ChestTop - 0.06f || (v.P.z < -0.02f && v.P.y >= j.Chest - 0.08f)))
-                                 || (v.F == Fam.UpperArm && Vector3.Distance(v.P, v.P.x < 0 ? j.ShoulderL : j.ShoulderR) < 0.13f) || (v.F == Fam.Neck && v.P.y <= j.Neck + 0.02f) },
+                Keep = (v, j) => ((v.F == Fam.Shoulder || OfTheNeck(v, j) || (v.F == Fam.Torso && (v.P.y >= j.ChestTop - 0.06f || (v.P.z < -0.02f && v.P.y >= j.Chest - 0.08f)))) && (!v.Skin || UnderTheThroat(v, j)))
+                                 || (v.F == Fam.UpperArm && Vector3.Distance(v.P, v.P.x < 0 ? j.ShoulderL : j.ShoulderR) < 0.13f) },
             // a belt at the hips, over the trousers (6 mm) and its own 5 mm of leather (at 1.7 cm off the skin it stood the
             // resting hand and the arm out where they hang past it, A1/A4, 2026-11-06)
             new() { Id = "belt", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.011f, Tile = 0.2f,
+                // (as wide round the front of the thighs' top, which the legs' bones move: it is the hips' height that says where a belt is)
+                SideThick = 0.011f, Of = new[] { Fam.Torso, Fam.Thigh }, Strips = j => new[] { new Strip(-Everywhere, Everywhere, j.Hips + 0.007f, j.Hips + 0.063f) },
                 Keep = (v, j) => v.F == Fam.Torso && Mathf.Abs(v.P.y - (j.Hips + 0.035f)) < 0.028f },
-            // arm wraps: the forearm's lower half and the palm, the fingers bare
+            // arm wraps: the forearm's lower half and the palm, the fingers bare; the last turn tucked flat (as a bandage's end is)
             new() { Id = "wraps", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Linen, Thick = 0.004f, Tile = 0.15f,
-                Keep = (v, j) => (v.F == Fam.Forearm && Vector3.Distance(v.P, v.Side < 0 ? j.WristL : j.WristR) < 0.14f) || v.F == Fam.Hand },
+                Keep = (v, j) => (v.F == Fam.Forearm && UnderWrap(v, j) > 0f) || v.F == Fam.Hand,
+                ThickAt = (v, j) => v.F == Fam.Forearm ? Mathf.Lerp(0.001f, 0.004f, Mathf.InverseLerp(0f, 0.02f, UnderWrap(v, j))) : 0.004f },
             // shin guards: the front of the shin, knee to boot, over the trousers and the boot's shaft
             new() { Id = "shins", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.015f, Tile = 0.2f,
                 Keep = (v, j) => (v.F is Fam.Shin or Fam.Thigh) && v.P.y >= j.Ankle + 0.1f && v.P.y <= j.Knee + 0.06f
@@ -222,7 +341,7 @@ namespace SecondFace.EditorTools
                 NeckTop = Local(B(HumanBodyBones.Head).position).y,
                 ShoulderL = Local(B(HumanBodyBones.LeftUpperArm).position), ShoulderR = Local(B(HumanBodyBones.RightUpperArm).position),
                 WristL = Local(B(HumanBodyBones.LeftHand).position), WristR = Local(B(HumanBodyBones.RightHand).position),
-                NeckZ = Local(B(HumanBodyBones.Neck).position).z,
+                NeckZ = Local(B(HumanBodyBones.Neck).position).z, HeadZ = Local(B(HumanBodyBones.Head).position).z,
                 KneeL = Local(B(HumanBodyBones.LeftLowerLeg).position), KneeR = Local(B(HumanBodyBones.RightLowerLeg).position),
                 AnkleL = Local(B(HumanBodyBones.LeftFoot).position), AnkleR = Local(B(HumanBodyBones.RightFoot).position),
             };
@@ -267,6 +386,8 @@ namespace SecondFace.EditorTools
                 var skin = !inBody[i] || dye == null || i >= uv.Length || Sum(dye, uv[i]) < 0.15f;
                 V[i] = new V { P = p, N = n, F = f, Side = side != 0 ? side : (p.x < 0 ? -1 : 1), Skin = skin };
             }
+            // a hood or a thick collar behind the neck: cloth more than 9.5 cm behind its axis (eight of the 79 bodies)
+            j.Hood = V.Any(v => !v.Skin && Mathf.Abs(v.P.x) < 0.06f && v.P.y > j.Neck - 0.02f && v.P.y < j.Neck + 0.08f && j.NeckZ - v.P.z > 0.095f);
             // bare legs and arms: most of the lower shin's or the forearm's surface is skin
             float Share(Func<V, bool> where) { var all = V.Where(where).ToList(); return all.Count == 0 ? 0f : all.Count(v => v.Skin) / (float)all.Count; }
             var bareLegs = Share(v => v.F == Fam.Shin && v.P.y > j.Ankle + 0.1f && v.P.y < j.Knee - 0.05f) > 0.5f;
@@ -285,6 +406,7 @@ namespace SecondFace.EditorTools
             }
             var hair = HangingHair(tris, inHead, V, j);
             for (var t = tris.Count - 3; t >= 0; t -= 3) if (hair[tris[t]] || hair[tris[t + 1]] || hair[tris[t + 2]]) tris.RemoveRange(t, 3);
+            j.WrapL = WrapCut(V, tris, hair, j, -1); j.WrapR = WrapCut(V, tris, hair, j, 1);
             var meshScale = Mathf.Max(1e-4f, smr.transform.lossyScale.y);
             var invRoot = Quaternion.Inverse(root.rotation);
 
@@ -325,7 +447,34 @@ namespace SecondFace.EditorTools
                         cuts[(a, b)] = k;
                         return k;
                     }
-                    for (var t = 0; t + 2 < tris.Count; t += 3)
+                    var lines = new Dictionary<(int, int, int, int), int>();
+                    var strips = def.Strips?.Invoke(j) ?? Array.Empty<Strip>();
+                    for (var e = 0; e < strips.Length; e++)
+                    {
+                        int CutAt(int a, int b, float t, int line)
+                        {
+                            if (lines.TryGetValue((a, b, line, e), out var k)) return k;
+                            k = xPos.Count;
+                            xPos.Add(Vector3.Lerp(xPos[a], xPos[b], t)); xNor.Add(Vector3.Lerp(xNor[a], xNor[b], t).normalized); xBw.Add(MixWeights(xBw[a], xBw[b], t)); xV.Add(Mix(xV[a], xV[b], t));
+                            if (xL != null && xR != null) { xL.Add(Vector3.Lerp(xL[a], xL[b], t)); xR.Add(Vector3.Lerp(xR[a], xR[b], t)); }
+                            lines[(a, b, line, e)] = k;
+                            return k;
+                        }
+                        for (var side = strips[e].X0 <= -Everywhere ? 1 : -1; side <= 1; side += 2)
+                            for (var t = 0; t + 2 < tris.Count; t += 3)
+                            {
+                                if (!def.Of.Contains(V[tris[t]].F) && !def.Of.Contains(V[tris[t + 1]].F) && !def.Of.Contains(V[tris[t + 2]].F)) continue;
+                                var part = Within(tris[t], tris[t + 1], tris[t + 2], strips[e], side, i => xV[i].P, CutAt);
+                                if (part == null) continue;
+                                for (var i = 1; i + 1 < part.Count; i++)
+                                {
+                                    var (p, q, r) = (xV[part[0]].P, xV[part[i]].P, xV[part[i + 1]].P);
+                                    if (Vector3.Cross(q - p, r - p).magnitude < 1e-8f) continue;   // (a sliver of a corner on the line)
+                                    kept.Add(part[0]); kept.Add(part[i]); kept.Add(part[i + 1]);
+                                }
+                            }
+                    }
+                    for (var t = 0; t + 2 < tris.Count && strips.Length == 0; t += 3)
                     {
                         int a = tris[t], b = tris[t + 1], c = tris[t + 2];
                         var n = (keep[a] ? 1 : 0) + (keep[b] ? 1 : 0) + (keep[c] ? 1 : 0);
@@ -353,7 +502,7 @@ namespace SecondFace.EditorTools
                 // layer the body's point it is a copy of (0xFFFF: one its border was cut at)
                 w.Write("UND1".ToCharArray()); w.Write(pos.Length);
                 for (var l = 0; l < Defs.Length; l++) { w.Write(covers[l]); w.Write(sources[l].Length); foreach (var i in sources[l]) w.Write((ushort)(i < pos.Length ? i : 0xFFFF)); }
-                Debug.Log($"RocketboxLayers: {id}: {string.Join(", ", report)}; bare legs {bareLegs}, bare arms {bareArms}");
+                Debug.Log($"RocketboxLayers: {id}: {string.Join(", ", report)}; wraps {j.WrapL * 100f:0.0} and {j.WrapR * 100f:0.0} cm up; bare legs {bareLegs}, bare arms {bareArms}");
             }
             var outPath = $"{dir}/{id}_layers.bytes";
             File.WriteAllBytes(outPath, ms.ToArray());
@@ -363,7 +512,7 @@ namespace SecondFace.EditorTools
             set.BareLegs = bareLegs; set.BareArms = bareArms;
             set.Fabrics = cloths;
             set.Built = RbLayerSet.Version;
-            Skin(go, anim, smr, dir, id, keeps, flL, flR);
+            Skin(go, anim, smr, dir, id, keeps, flL, flR, V, j);
             return true;
         }
 
@@ -432,7 +581,7 @@ namespace SecondFace.EditorTools
             return r;
         }
 
-        private static void Skin(GameObject go, Animator anim, SkinnedMeshRenderer smr, string dir, string id, List<bool[]> keeps, Vector3[] flL, Vector3[] flR)
+        private static void Skin(GameObject go, Animator anim, SkinnedMeshRenderer smr, string dir, string id, List<bool[]> keeps, Vector3[] flL, Vector3[] flR, V[] still, Joints joints)
         {
             var mesh = smr.sharedMesh;
             var root = anim.transform;
@@ -854,7 +1003,7 @@ namespace SecondFace.EditorTools
             using (var gz = new GZipStream(ms, System.IO.Compression.CompressionLevel.Optimal, true))
             using (var w = new BinaryWriter(gz))
             {
-                w.Write("RBS6".ToCharArray());
+                w.Write("RBS7".ToCharArray());
                 w.Write(Defs.Length);
                 foreach (var def in Defs) { w.Write(def.Id); w.Write((byte)(def.ThinSides ? 1 : 0)); }
                 for (var p = 0; p < 9; p++) w.Write(byPart[p].Count);
@@ -929,7 +1078,7 @@ namespace SecondFace.EditorTools
                         w.Write((byte)ws.Length);
                         foreach (var (b, wt) in ws) { w.Write((byte)b); w.Write(wt); }
                         uint mask = 0;
-                        for (var k = 0; k < keeps.Count && k < 32; k++) if (keeps[k][v]) mask |= 1u << k;
+                        for (var k = 0; k < keeps.Count && k < 32; k++) if (keeps[k][v] && Defs[k].Strips == null) mask |= 1u << k;
                         w.Write(mask);
                         var b0 = bw[v].boneIndex0;
                         var nw = (bones[b0].localToWorldMatrix * bp[b0]).MultiplyVector(nor[v]);
@@ -941,6 +1090,29 @@ namespace SecondFace.EditorTools
                     }
                     w.Write(dTris.Count);
                     foreach (var (a, b, c, flip) in dTris) { w.Write(a); w.Write(b); w.Write(c); w.Write((byte)(flip ? 1 : 0)); }
+                    // RBS7: the strips (Def.Strips) that lie on it: each one's layer, its box and its thickness at the trunk's sides; each
+                    // corner's place in the body's frame at rest (across, up), by which a place on a triangle is told to lie in a box; and
+                    // which of them each triangle holds a part of (or has one within a centimetre: BodySkin.StripEdge)
+                    var strips = new List<(int Layer, Strip Box)>();
+                    for (var k = 0; k < Defs.Length; k++) if (Defs[k].Strips != null) foreach (var x in Defs[k].Strips(joints)) strips.Add((k, x));
+                    w.Write((byte)strips.Count);
+                    foreach (var (k, x) in strips) { w.Write((byte)k); w.Write(x.X0); w.Write(x.X1); w.Write(x.Y0); w.Write(x.Y1); w.Write(Defs[k].SideThick); }
+                    foreach (var v in dList) { w.Write(still[v].P.x); w.Write(still[v].P.y); }
+                    foreach (var (a, b, c, _) in dTris)
+                    {
+                        byte on = 0;
+                        for (var e = 0; e < strips.Count; e++)
+                        {
+                            var (k, x) = strips[e];
+                            if (!Defs[k].Of.Contains(still[dList[a]].F) && !Defs[k].Of.Contains(still[dList[b]].F) && !Defs[k].Of.Contains(still[dList[c]].F)) continue;
+                            var cuts = new List<Vector3>();   // (asked only whether anything is left: its cuts are numbered from below)
+                            Vector3 Where(int i) => i >= 0 ? still[i].P : cuts[-1 - i];
+                            int New(int p, int q, float t, int line) { cuts.Add(Vector3.Lerp(Where(p), Where(q), t)); return -cuts.Count; }
+                            for (var side = x.X0 <= -Everywhere ? 1 : -1; side <= 1; side += 2)
+                                if (Within(dList[a], dList[b], dList[c], x.Wider(BodySkin.StripEdge), side, Where, New) != null) on |= (byte)(1 << e);
+                        }
+                        w.Write(on);
+                    }
                     drawnLog = $"; drawn body {dList.Count} vertices, {dTris.Count} triangles, {usedBones.Count} bones";
                 }
             }

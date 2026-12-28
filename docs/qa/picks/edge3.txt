@@ -1,0 +1,39 @@
+EDGE PICK 3: THE WRAPS END WHERE THE ARM FEELS. Written 2026-12-28 before any run of it and before its data are built.
+
+Why there is a third. The fault and its cause: edge1.txt. Picks 1 and 2 gave the forearm more points to feel with, at the edge of its wraps. Pick 2's points have a price its rules had not asked for: ClearanceJobTests, on a tree whose data hold them (wip/pick-turn2, run 52358227463), has two copies of
+one man in wraps, alike to a millionth of a radian, hold their arms up to 4.9 degrees and 2 cm apart, in 241 of 4,350 frames where 4 did without the points and 9 may be. (That test had been read for pick 2 with the points switched off, by a mistake of mine: see edge2.txt.) That it is the points that do it is being
+asked of batch 9 with nothing but them in it (run 52362716643). If it passes there, pick 2 stands as it is registered and this one is not needed.
+
+R   the cut is moved to the points, and not points to the cut. How far up from the wrist an arm is wrapped is the body's own, 10 to 19 cm and not 14 on everybody: the length whose cut has no corner far from a vertex of the body that is wrapped and that the arm feels with (WrapCut). And the last 2 cm are tucked flat, from
+    4 mm down to 1 mm at the end, as a bandage's last turn is. The arm gets no new point; the few of its points that come under the wraps or out from under them count the wraps' 4 mm or not, as everywhere. No limit, no measure and no rule of the arms changes.
+    By the body data (bodies.py, all 79, both arms): the farthest corner of the cut is 5.7 cm from such a vertex on the middle body as it is now and 9.6 at most; 1.2 and 2.9 with R. The wraps come out 10 to 19 cm long, 93 of 158 arms from 16 to under 18; Male_Adult_07's 17 cm on both arms, his corners within 6 mm.
+A   batch 9 as it is: edge pick 2's own launches of the same people and states without its points (the arm A of EdgeTwo1 to 8; the first of its launch, as R is).
+
+RUNS: EdgeThree1 to 4: all 79 in their own gate clothes and wraps, the everyday states. EdgeThree5 to 8: the 16 who wear wraps in the gate, in their own clothes, every state. EdgeThreeSeen: 20 people, the end of the wraps on both arms from two sides. ClearanceJobTests, LayersHideTests.
+
+RULES, read once when all eight have ended (1 to 3 are pick 2's as they stood):
+ 1. In their own clothes all 13 of Male_Adult_07's cells close, and no everyday cell of any measure opens on any of the 16.
+ 2. In their own clothes in the fights: C1 opens no more cells than it closes and at most 1 in any state; at most 2 cells of all other measures together open.
+ 3. All 79 in wraps, at ease: C1 fails in fewer cells than A's, or in none if A's are none; at most 2 cells of all measures together open.
+ 4. ClearanceJobTests passes whole on R's own data (this time with the form on: it has no switch), and LayersHideTests passes with its limits as they are.
+ 5. The pictures, looked at before any count is read: the wraps end in a clean line round the arm, no skin comes through them, and they read as wraps at every length.
+All five hold: R goes into batch 9 with its data, and then the batch's one verdict is run. One fails: R does not go in, and what fails is written here.
+Reader: docs/qa/picks/read_edge3.py <folders of both>.
+
+ITS DATA, 2026-12-28 19:34Z (run 52365725831, before any run of the trial). The build's own lines give, over 158 arms: 10.0 cm the shortest, 16.5 the middle, 18.0 the longest, 91 from 16 to under 18; Male_Adult_07 17.0 on both. On two people it differs from what was reckoned offline above: Female_Adult_15 15.8 on both arms
+(reckoned 16.8 and 10.2) and cap_Police_Male_03n 11.5 on both (reckoned 12.0 and 17.8): their wraps end at the same height left and right. 79 bodies' clothes and 70 bodies' arm points differ from batch 9's; nothing else of the build is taken.
+
+RULE 5, THE PICTURES (run 52373197220), judged 2026-12-28 20:11Z, before any count of the trial was read. All 80 seen on sheets at 480 of their 700 pixels, and sixteen places cut out of them at full size (the end of the wraps on Construction_Male_02 and _06, Male_Adult_07 and _08, Medical_Male_02 and _03, cap_PM02m, Wood_Male_01, Female_Adult_08 and _15, Medical_Female_03; the wrist on
+Medical_Female_03 and Sports_Female_02).
+ The upper end is one closed line round the arm wherever it is in sight, on bare arms, on sleeves and under a rolled cuff, at every length from about 10 cm (Construction_Male_06, Wood_Male_01) to 18; it follows the sleeve closely and no skin comes through. On three it is a step or a dip and not a level line where the sleeve under it has an edge of its own
+ (Construction_Male_06's right arm, cap_PM02m's left, Wood_Male_01's cuff placket): it reads as cloth laid over that edge. On four people the wraps' upper end is not in sight, a jacket's sleeve lies over it (Male_Adult_09, Sports_Female_02, cap_DM01s, cap_Police_Male_03n). THE RULE HOLDS.
+ Two things at the OTHER end, the wrist, which R does not touch, are listed under V98 and not laid to R: on Medical_Female_03's both wrists a scrap of the coat's own cuff stands out through the wraps beside the thumb, and Sports_Female_02's sweater ends in a ragged edge over the glove. Whether they were there before R no picture at hand shows.
+
+RULE 4, ITS FIRST HALF (ClearanceJobTests, run 52369980725, on R's own data, 2026-12-28): both tests pass. At ease 21 of 4,350 pairs of frames are past the bounds, 2 past what an eye could catch (8.7 may be), 1 on end (6 may be); in fights 723 of 3,750 past the bounds and none to the eye; from the same memory 1 to 2 to the eye. Pick 2's points gave 241.
+ITS SECOND HALF: LayersHideTests (run 52373495071, on R's own data) passes with its limits as they are. RULE 4 HOLDS.
+
+READ ONCE, 2026-12-28 20:49Z, all eight parts in (E3_1 to E3_8, each part's one test passed; the A arms are pick 2's), by read_edge3.py:
+ RULE 1. The 16 in their own clothes, everyday: 6,638 cells in both; A fails 13, all Male_Adult_07's C1; R fails none of any measure; 13 closed, none opened. HOLDS.
+ RULE 2. The 16 in the fights: 7,761 cells in both; C1 fails 3 in A and the same 3 in R; of the other measures A fails one (Medical_Male_02's elbow in a burst, 86.5 degrees) and R none. HOLDS.
+ RULE 3. All 79 in wraps at ease: 33,692 cells in both; C1 fails 45 in A and 2 in R, 43 closed, none opened; no other measure fails in either. HOLDS.
+ALL FIVE RULES HOLD: R goes into batch 9 with its clothes data (wip/batch9-next, 8552802d and b8c2025e).

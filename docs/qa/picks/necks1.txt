@@ -1,0 +1,37 @@
+NECKS PICK 1 (V98): scarf, jacket, vest and cape open round the neck by the body's shape. Written 2026-12-28 11:53Z, before any build or run of it. It goes into one build with strips pick 2 and is judged apart.
+
+What was wrong. A garment ended where one bone's share of the body gives way to the next, neck to head. That border is a ragged line. Read from the bodies at rest, the edge on bare skin lay 0.7 cm off its own
+plane on the middle one of 78 bodies (90 of 100 of its points), 0.6 for the jacket, 0.8 for the cape. The vest had a square window at the front and at its corners pieces of itself on the bare throat. The
+scarf's bib was a square and on some bodies had a slit of skin across it. In the game's own pictures the edges look worse than these drawings do; what else tears them there is not known.
+
+What is new (N). RocketboxLayers: on bare skin the scarf ends along a line that slants round the neck, 4 cm under the head's joint at the throat and 1 cm under it at the nape; jacket and cape along one that
+runs from 2 cm under the neck's joint in front to 3 cm over it behind. The vest has a round neckline, and the scarf's bib is as round and lies 2 cm under it or more. What the body itself wears round its neck (collars, lapels,
+a hood) is not cut by those lines: it stays part of the garment made from it. With a hood or a thick collar (eight bodies: cloth more than 9.5 cm behind the neck's axis) the vest's back is not opened, for that
+cut the hood in two. Earrings are left out. No thickness is changed, no armhole and no hem (the first hems trial had those in it, and the thinner belt).
+
+Drawn offline on 24 bodies, some from the front, some from the side or the back: the edges are clean but beside the hanging hair of two women (Female_Adult_03, Female_Adult_08), where cloth still stands out (the leaving out of earrings came after the drawings and is not drawn); the new edge on skin lies 0.01 cm off its plane on the middle body, and 5 of 78 are over 1 cm for the scarf:
+people with long or tied hair, which that drawing does not tell from skin as well as the builder does.
+
+Its rules, on the same build as strips pick 2:
+ 1. Read from the built garments, all 79 bodies: where scarf, jacket and cape end on bare skin round the neck, 90 of 100 of the edge's points lie within 0.3 cm of the edge's own plane on at least 74 bodies for
+    each; whoever is over it is drawn and looked at, and is not torn.
+ 2. LayersHideTests and LayersStandOffAsClothDoes (G1, G2) pass with their limits as they are.
+ 3. Pictures at a talk's distance and from the game's camera of Construction_Female_01, Female_Adult_04, Female_Adult_08, Female_Adult_13, cap_Fire_Male_07n, Male_Adult_04, cap_Military_Male_03n and
+    Business_Male_07 in scarf and vest, scarf and jacket, and a cape: no torn edge, no square, no slit of skin in or under the scarf, no hood cut in two, no cloth on hair or earrings, no shirt between vest and scarf.
+ 4. The whole check's second, third, fourth and eighth parts against the joined tree's own: no more than 3 cells open that the check's own line gives to none of straps and belt, none of them in an everyday
+    state, none of A1, A4, G1, G2.
+ One fails: it is out in this form. No limit and no thickness is changed for it.
+
+RULE 1, read from the built garments 12:18Z 2026-12-28 (the same build; read_necks1.py): HOLDS. Within 0.3 cm of the edge's own plane: scarf 77, jacket 78, cape 77 of the 78 bodies read (Female_Adult_14 is written in another scale and is not read); today's garments
+by the same reader 49, 26 and 42. On 43 bodies the jacket and on 57 the cape end on fewer than 6 points of bare skin: their own collar carries the edge.
+Told openly: this is the reader's third form. The first took every free edge near the neck, where a garment meets the body's own collar or hair too (15, 40 and 23 bodies); the second only bare skin, but one plane through all of a garment's edges there, the
+one round the neck and the ones of its open front and sides (65, 73, 72); the third gives each edge its own plane, as the rule says ("the edge's own plane"). The line of 0.3 cm and the 74 bodies are as registered.
+Over it and looked at: Construction_Male_06's scarf (0.41 cm; the edge round the neck is clean, at its outer ends on the shoulder small pieces stand off the lapel) and Business_Female_03's cape (0.40 cm; its edge wavers at the nape, without a tooth or a hole).
+
+RULE 2, read 13:13Z 2026-12-28 (runs 52294154202 and 52293876951 on 4a4fe4ac): FAILS. LayersHideTests.WhatIsWornHidesWhatIsUnderIt: body cloth in cloth 27,085 points before, 25,470 after; 2,632 cured, 19 opened, 57 holes: 76 where a fiftieth of the cured, 52, may be (main's garments: 3,166 cured, 3 opened, 43 holes: 46 of 63).
+LayersStandOffAsClothDoes and both ClearanceJobTests pass; the arms' cost is 6.5 ms a person in the town (bar 7.36).
+IT IS OUT IN THIS FORM.
+Why, seen at the holes themselves (Business_Female_01, rel_FA10k, both sides; the garments at rest read from the build, every cloth over one pixel listed): at the trunk's sides vest and harness are thinned, the vest from 10 to 4 mm, the harness from 17 to 5.5, and the scarf's lower edge under them stays 8 mm thick. There the scarf lies over the harness and hides it; a hand's breadth further in the harness lies over the scarf and hides that. Across the triangles where they change places both are hidden, and the ground shows through a slit a hair wide.
+An earlier note of mine laid it to the thinning on the slope of the shoulder; tried on the same data that mend changed nothing (208 holes, 209), so it is not that.
+Counted offline over all 79 by the test's own rule for a hole (which counts more than the test does, 43 opened and 208 holes for this build): with the scarf thinned at the sides as the vest is, 6 opened and 167 holes, none of them in harness, vest or scarf; what is left is the bare body at the boots' toes, as in main's garments. That is the next form (strips3.txt).
+Rules 3 and 4 are not judged; the parts of the whole check that were sent settle nothing any more and are not read.

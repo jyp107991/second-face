@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fda4a04fb9695ad04d9a8139cc44df8c, type: 3}
   m_Name: CombatSet
   m_EditorClassIdentifier: SecondFace.Game::SecondFace.Game.Fighting.CombatSet
-  Version: 14
+  Version: 16
   Controller: {fileID: 9100000, guid: d48b81ce77cb2e95c8b00171183ffc6e, type: 2}
   Weapons:
   - Id: bat
@@ -1570,7 +1570,7 @@ MonoBehaviour:
     Events:
     - impact
     Times:
-    - 0.65625
+    - 0.625
     DownL:
     - 0
     - 1
@@ -1624,7 +1624,7 @@ MonoBehaviour:
     Events:
     - impact
     Times:
-    - 0.65625
+    - 0.625
     DownL:
     - 0
     - 1
@@ -9068,7 +9068,7 @@ MonoBehaviour:
       PitchR: f1GuP5JOsj/PnYg/RGhzP2fsez/G3l4/bX0fP5N5HT+/9xQ/kx7NPrkesT0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAiZC0PhcyKz9POUE/OfptP9Otnj+7Xdw/ouIOQHdPEkD/tQ9AGg4ZQA==
     YawL: xm/qP8ZM0j/Gm80/xjHMP3Tqzj/QzOc/RywUQNsSSkCbu4tAqNyuQIcRtUCMFtNAzGG5QOidWcD6Un3BbdrMwW0C9MGH79/B4oWxwVxgicEubHLBrh9zwcH2bcHAnmfBqKJcwXY4U8Edl07By4NHwQ==
     YawR: KUQBwbIxAcGpAwDB+Xj+wMly/MDvPPnAPQz2wLvF8MCwh+zAntrowJEX48BPx+HAzyziwHcO4MC039rA9J7hwDRw/sD6kwjBRlYIwdJOB8E9pQXBnE8Cwf5C+sDYJO7Ar2zgwHRp08ATncXAv665wA==
-  TurnStamp: 109b98151d348c12
+  TurnStamp: 364fde0feb5deaae
   Seats:
   - Name: sit
     Length: 8.766667

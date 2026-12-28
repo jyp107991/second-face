@@ -390,7 +390,7 @@ namespace SecondFace.Game.People
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
             ElbowMargin = ElbowMargin, RestCap = RestCap,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
-            KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0, HeldKeep = _heldKeeps ? 1 : 0,
+            KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0, HeldKeep = _heldKeeps ? 1 : _heldClub ? 2 : 0,
         };
 
         private State ToState() => new()
@@ -441,8 +441,9 @@ namespace SecondFace.Game.People
         private static float4 Q4(Quaternion q) => new(q.x, q.y, q.z, q.w);
         /// <summary>(3a) This frame's held arms start (none): call before <see cref="HoldArm"/>.</summary>
         /// <param name="keeps">The held arms' elbows go on from where they were: a long gun's alone (with the club's quick moves they were left behind: docs/qa/picks/lower5.txt).</param>
-        public void HoldClear(bool keeps = false) { for (var i = 0; i < _held.Length; i++) _held[i] = default; _heldFrame = Time.frameCount; _heldKeeps = keeps; }
-        private bool _heldKeeps;
+        /// <param name="club">They are on the two-handed club: each elbow keeps its plane until the arm is at the skin (docs/qa/picks/club11.txt).</param>
+        public void HoldClear(bool keeps = false, bool club = false) { for (var i = 0; i < _held.Length; i++) _held[i] = default; _heldFrame = Time.frameCount; _heldKeeps = keeps; _heldClub = club; }
+        private bool _heldKeeps, _heldClub;
         /// <summary>(3a) An arm held by IK this frame (slot: the main hand 0-2, the off hand 3-4, in the order they apply): the wrist
         /// and the hand bone's rotation (Limbs.cs Hand.BoneFor), its weight, the elbow's pole (null: the pose's own plane).</summary>
         public void HoldArm(int slot, float w, Vector3 wrist, Quaternion rot, Vector3? pole, bool crouched, float aims = 0f)

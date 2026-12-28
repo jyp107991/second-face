@@ -86,6 +86,7 @@ namespace SecondFace.Tests
                     }
                 Assert.That(s.Cut, Is.InRange(0.05f, 1f), s.Name + ": its cut");
                 Assert.That(s.From, Is.LessThan(s.Cut), s.Name + ": entered before it is cut");
+                Assert.That(s.Stops, Is.InRange(0.25f, 1f), s.Name + ": what a take keeps of its speed on its way back");
             }
             // every beat's state exists for every weapon
             foreach (Arms a in System.Enum.GetValues(typeof(Arms)))
