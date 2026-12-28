@@ -21,17 +21,21 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
 `inputs[what]=tests|build|all`, `inputs[filter]=...` (docs/PORT.md). Push every step the hour it is made.
 
-**Lane 1, the people (the motion gate).** `main` holds the verdict of **batches 7 and 8 in one** (2026-12-28): red, **30 failing cells of 71,961, where batch 6 had 104**; everyday states 2, where they were 3.
-What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part read against its line, in `docs/qa/batch7_rules.md`. The waiver of before is paid. Two new rows stand in
-`motion_waivers.json` (C1 combat:cover, 5 to 6, and C1 combat:lower, 1 to 2, one cell each): **both have to be back at 5 and at 1 by the second verdict from this one, or that batch does not land.**
+**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 6** (2026-12-28): red, **104 failing cells of 71,961**, everyday states 3. This branch carries batches 7 and 8 in one (measured whole:
+**30**, everyday 2). They do not land by themselves: three of the editor's own tests were red on that tree (the skin's data older than its code, and the standing-feet record naming clips no fighter plays), and the waiver
+policy asks for green tests. Both are mended in **batch 9 (`wip/batch9`)**, which holds them and lands them with its own verdict.
+What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; what batch 9 is made of, its thirty cells one by one and the lines it lands by, in `docs/qa/batch9_rules.md`.
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**Next, batch 9, out of what holds its own rules** (each part's text in `docs/qa/picks/` on its branch):
-- being built: harness and belts whole on every body (`strips2.txt`) and a clean edge round the neck for scarf, jacket, vest and cape (`necks1.txt`), on `wip/pick-strips`;
+**Batch 9, in order** (each part's text in `docs/qa/picks/` on its branch):
+1. in it, in final form: harness and belts whole on every body and a clean edge round the neck (`strips3.txt`), one woman's jacket sleeve (`sleeve2.txt`), the club's low hold and blow (`club16.txt`), six dye masks (V195);
+2. one clothes build for all of it (`land=generate`), its data committed, `stampcheck` at 0 out of date; the step table's row for the women's club blow;
+3. on trial, taken in if they hold in time: who may wear a cape (`cape9.txt`, `wip/pick-cape9`), the long gun's way down for two men (`lower7.txt`, `wip/pick-lower7`); two records being read (`wip/last-record`: two men's feet
+   as they crouch from the fist guard, one man's forearm after a throw);
+4. one verdict, the app's build, the editor's tests, every test's own result read; `motion_waivers.json` brought in line with `main`; then `main`.
 - apart: the three children (V175, `wip/children`: 1 of 1,185 everyday cells fails), measured as a ninth part;
-- to be registered: the strip of a jacket's sleeve that no point of the game's keeps clear (8 cells, all one woman's);
-- no form yet: the women's guard with the club, met in its blow (8 of 9 cells; the ninth is the sleeve's), elbows on thighs in the crouch, two men's wraps at the long gun (2), two men's feet out of the fist guard (2), an upper arm at rest in a cape (2);
+- the batch after it: the townsfolk sit (V197, `sitrec1.txt`), as states of the gate first;
 - later: the garments' other edges (V98), seated on the ground (V127).
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
