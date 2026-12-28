@@ -1,0 +1,9 @@
+SIT RECORD 1: everybody seated, by the gate's own measures. Written 14:33Z 2026-12-28, before any run of it. A record: nothing is decided by it alone and no form is on trial.
+
+Why: no townsperson ever sits. A routine's or a place's sitting spot is answered with standing (Core Extras.SpotActivity), beside 251 chairs in the places' maps; the plan has the townsfolk at their seats since P6.2 and it was left
+for later. Only the player sits. Before anybody is seated in the game the state is read as every other state is (docs/PEOPLE_MOTION.md: every person in every state the game shows).
+What is read, all 79, as the player is seated on a chair (Walker.Sit: women the chair's capture, men the stool's; the seats' turns on; feet not planted; arms' clearance on):
+ sit:still 12 s; sit:look0, 45, 90, -45, -90, the head to somebody there; sit:<gesture>, each of the standing person's gestures over it.
+ C1 (0.5 cm), F1, and a standing person's head (H1 to H3) and shoulders (S1) by a gesture's limits. No measure of real people sitting has been taken for these: the head's and shoulders' numbers are told, C1 and F1 are the owner's rule.
+ And for each body where the hips, the underside, the knees and the feet are over the floor, against the height of the chair's seat.
+What follows from it: if C1 and F1 fail in more than a few cells, what must be mended before the townsfolk sit; which gestures can be played seated and which cannot; for whom the chair is too high or too low.

@@ -376,6 +376,7 @@ namespace SecondFace.Tests
             if (state.EndsWith(":jog")) return JogLimits;
             if (state.StartsWith("walk:") || state.StartsWith("bend:")) return WalkLimits;
             if (state == "talk") return TalkLimits;
+            if (state.StartsWith("sit:")) return new[] { C1, F1, L("H1", -25f, 15f, -30f, 20f), L("H2", -Inf, 30f, -Inf, 45f), L("H3", -Inf, 10f, -Inf, 15f), L("S1", -Inf, 10f, -Inf, 10f) };   // TEMP sit record
             return StandLimits;
         }
 
@@ -608,6 +609,138 @@ namespace SecondFace.Tests
         // (set by Fixed() at the hand-over and cleared after the gate: true only in the deterministic regime, the only runs whose
         // results stand as a verdict)
         private static bool _deterministic;
+
+        // ---------------------------------------------------------------- TEMP sit record (docs/qa/picks/sitrec1.txt; never to land)
+        // everybody seated as the player is on a chair (Walker.Sit: women the chair's capture, men the stool's), read by the gate's own measures: still, looking round, and with each gesture over it
+        private static bool SitAlone;
+        private static IEnumerator Sitting(List<Subject> people, CombatSet set, System.Action<string, MotionProbe.K?> record, System.Action stop, string report)
+        {
+            foreach (var s in people)
+            {
+                var turn = s.A.GetComponent<SeatTurn>(); if (turn == null) turn = s.A.gameObject.AddComponent<SeatTurn>(); turn.Set = set;
+                var plant = s.A.GetComponent<FootPlant>(); if (plant != null) plant.enabled = false;
+                s.A.CrossFadeInFixedTime(Pace.Female(s.A) ? "sit" : "sit_stool", 0.5f, 0);
+            }
+            yield return Wait(2.5f);
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => (x * 100f).ToString("0.0", inv);
+            var lines = new List<string> { "person,sit,hips_cm,under_cm,knee_l,knee_r,ankle_l,ankle_r,hips_back,feet_front" };
+            foreach (var s in people)
+            {
+                Vector3 At(HumanBodyBones b) => s.A.GetBoneTransform(b).position - s.Go.transform.position;
+                var hips = At(HumanBodyBones.Hips); var each = new List<string>(); var baked = new Mesh(); var verts = new List<Vector3>();
+                foreach (var r in s.Go.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    if (!r.enabled || !r.gameObject.activeInHierarchy) continue;
+                    var under = 9f; r.BakeMesh(baked, true); baked.GetVertices(verts); var m = r.transform.localToWorldMatrix;
+                    foreach (var v in verts) { var p = m.MultiplyPoint3x4(v) - s.Go.transform.position; if (new Vector2(p.x - hips.x, p.z - hips.z).magnitude < 0.15f) under = Mathf.Min(under, p.y); }
+                    each.Add(r.name + ":" + F(under));
+                }
+                Object.Destroy(baked);
+                Vector3 fl = At(HumanBodyBones.LeftFoot), fr = At(HumanBodyBones.RightFoot);
+                lines.Add(string.Join(",", s.Id, Pace.Female(s.A) ? "sit" : "sit_stool", F(hips.y), string.Join(";", each), F(At(HumanBodyBones.LeftLowerLeg).y), F(At(HumanBodyBones.RightLowerLeg).y), F(fl.y), F(fr.y), F(Vector3.Dot(hips, s.Go.transform.forward)), F(Vector3.Dot((fl + fr) * 0.5f, s.Go.transform.forward))));
+            }
+            File.WriteAllLines(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", report + "_seat.csv")), lines);
+            record("sit:still", MotionProbe.K.Stand); yield return Wait(12f); stop();
+            foreach (var angle in new[] { 0, 45, 90, -45, -90 })
+            {
+                foreach (var s in people) { s.Mark.position = s.Go.transform.position + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * 1.3f + Vector3.up * 1.6f; if (s.Gaze != null) s.Gaze.Target = s.Mark; }
+                yield return Wait(1.2f); record("sit:look" + angle, MotionProbe.K.Stand); yield return Wait(4f); stop();
+            }
+            foreach (var s in people) if (s.Gaze != null) s.Gaze.Target = null;
+            yield return Wait(1f);
+            foreach (var g in Gestures)
+            {
+                foreach (var s in people) if (s.Ambient != null) s.Ambient.Gesture(g);
+                record("sit:" + g, MotionProbe.K.Gesture);
+                foreach (var s in people) if (!Ambient.Can(s.A, g)) s.Probe.Kind = null;
+                yield return Wait(0.5f);
+                for (int n = Frames(15f), f0 = 0; f0 < n && people.Any(s => Playing(s.A)); f0++) yield return null;
+                stop(); yield return Wait(1f);
+            }
+        }
+        private static IEnumerator SitRecord(HumanMotionGateTests on, int quarter)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true; var all = 0;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var everyone = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            Directory.CreateDirectory(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")));
+            for (var k = quarter * 4; k < quarter * 4 + 4; k++)
+            {
+                var ids = everyone.Skip(k * 10).Take(10).ToArray(); if (ids.Length == 0) continue;
+                var measured = new int[1]; var failed = new List<string>(); SitAlone = true;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_sit_{k}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { SitAlone = false; }
+                all += measured[0]; Debug.Log($"TEMP sit record: ten {k}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP sit record: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator SitRecord1() => SitRecord(this, 0);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitRecord2() => SitRecord(this, 1);
+
+        // ---------------------------------------------------------------- TEMP lower pick 7 (docs/qa/picks/lower7.txt; never to land)
+        // the long gun's part of the fight alone, a ten a part in the verdict's own tens and order: A as it is, O with the gun gone out ahead on its way down; every frame of the raise, the aim and the lowering written down
+        private static bool RifleAlone; private static List<AnimatedUnitView> _rifleViews;
+        [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        private sealed class ArmsNow { public Transform[] L, R; public Vector3 WasL, WasR; public int Frame = -9; public float Lowered = -9f; }
+        private static IEnumerator LowerSeven(HumanMotionGateTests on, int quarter)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var everyone = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir); var all = 0;
+            for (var k = quarter * 2; k < quarter * 2 + 2; k++)
+                foreach (var arm in new[] { "A", "O" })
+                {
+                    var ids = everyone.Skip(k * 10).Take(10).ToArray(); if (ids.Length == 0) continue;
+                    var lines = new List<string> { "arm,person,t,state,at,step_l,step_r,elbow_l,elbow_r,off_cm,gun_pitch,standoff_cm,wayout_cm,clear,past_cm" };
+                    var measured = new int[1]; var failed = new List<string>(); Fighter.PickOut = arm == "O"; RifleAlone = true;
+                    var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                    var bones = new Dictionary<AnimatedUnitView, ArmsNow>();
+                    every.Do = () =>
+                    {
+                        if (_rifleViews == null) return;
+                        foreach (var v in _rifleViews)
+                        {
+                            if (v == null || v.Body == null || v.Fighter == null || v.Fighter.Weapon == null) continue;
+                            var f = v.Fighter; var now = f.Current;
+                            if (!bones.TryGetValue(v, out var b))
+                            {
+                                var a = v.Body.GetComponentInChildren<Animator>();
+                                bones[v] = b = new ArmsNow { L = new[] { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand }.Select(a.GetBoneTransform).ToArray(),
+                                    R = new[] { HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand }.Select(a.GetBoneTransform).ToArray() };
+                            }
+                            Vector3 l = (b.L[1].position - b.L[0].position).normalized, r = (b.R[1].position - b.R[0].position).normalized;
+                            var on1 = b.Frame == Time.frameCount - 1; var stepL = on1 ? Vector3.Angle(b.WasL, l) : 0f; var stepR = on1 ? Vector3.Angle(b.WasR, r) : 0f;
+                            b.WasL = l; b.WasR = r; b.Frame = Time.frameCount; if (now == "rifle_lower") b.Lowered = Time.time;
+                            if (!(now is "rifle_raise" or "rifle_aim" or "rifle_lower" || now == "rifle_idle" && Time.time - b.Lowered < 2f)) continue;
+                            var o = f.HeldSaid;
+                            lines.Add(string.Join(",", arm, v.Body.name, F(Time.time), now, F(f.Progress(now)), F(stepL), F(stepR), F(Vector3.Angle(b.L[0].position - b.L[1].position, b.L[2].position - b.L[1].position)),
+                                F(Vector3.Angle(b.R[0].position - b.R[1].position, b.R[2].position - b.R[1].position)), F(f.OffError * 100f), F(Mathf.Asin(Mathf.Clamp(f.Weapon.forward.y, -1f, 1f)) * Mathf.Rad2Deg), F(f.StandOff * 100f),
+                                F(f.WayOut * 100f), F(o.Clear), F(o.Past)));
+                        }
+                    };
+                    var inner = Fixed(on.Gate(ids, $"motion_gate_lower7_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { Fighter.PickOut = false; RifleAlone = false; _rifleViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                    all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"lower7_{k}_{arm}_frames.csv"), lines);
+                    Debug.Log($"TEMP lower pick 7: ten {k} {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                }
+            Assert.That(all, Is.GreaterThan(0), "TEMP lower pick 7: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator LowerSeven1() => LowerSeven(this, 0);
+        [UnityTest, Timeout(18000000)] public IEnumerator LowerSeven2() => LowerSeven(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator LowerSeven3() => LowerSeven(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator LowerSeven4() => LowerSeven(this, 3);
 
         private static IEnumerator Fixed(IEnumerator inner)
         {
@@ -918,6 +1051,8 @@ namespace SecondFace.Tests
                 }
             }
 
+            if (SitAlone) { yield return Sitting(people, assets.Combat, (st, k) => Record(st, k), Stop, report); goto fought; }   // TEMP sit record
+            if (RifleAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP lower pick 7
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1174,6 +1309,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP lower pick 7
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1443,10 +1579,11 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !RifleAlone || w.Item2 == "rifle"))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                if (RifleAlone) _rifleViews = views;   // TEMP lower pick 7
                 yield return Wait(1.2f);
                 yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", 3f, null);
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);
@@ -1529,10 +1666,11 @@ namespace SecondFace.Tests
                 yield return Wait(0.5f);
             }
             // (batch 3) after everything the gate played before, so that nothing it judged is moved: cover and the throw with every other weapon
-            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") })
+            foreach (var (item, arms) in new[] { ("w_carbine556", "rifle"), ("w_pistol9", "pistol"), ("w_machete", "melee"), ((string)null, "unarmed"), ("w_sledge", "club2") }.Where(w => !RifleAlone || w.Item2 == "rifle"))
             {
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
+                if (RifleAlone) _rifleViews = views;   // TEMP lower pick 7
                 yield return Wait(1.2f);
                 if (arms != "rifle")
                 {
