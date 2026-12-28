@@ -207,6 +207,8 @@ namespace SecondFace.Tests
                 var d = RbPeople.DyesFor(p, n.Id, n.Role, n.Faction);
                 if (d.Layers.Contains("straps")) Assert.That(d.Layers, Does.Contain("vest"), $"{n.Id}: straps go on a vest");
                 Assert.That(d.Layers, Is.EqualTo(RbLayers.All.Where(l => d.Layers.Contains(l)).ToArray()), $"{n.Id}: put on in their order, once each");
+                // (its colour is worn on a jacket or a vest, and a cape hides both)
+                if (RbWritten.Coated(n.Id)) Assert.That((d.Layers.Contains("bomber") || d.Layers.Contains("vest")) && !d.Layers.Contains("cape"), Is.True, $"{n.Id}: the coat they are written in: {string.Join(" ", d.Layers)}");
                 if (n.Faction == "choir") { choir++; Assert.That(d.Layers.Contains("gaiter") && Grey(d.Accent), Is.True, $"{n.Id}: the grey scarf"); }
                 if (n.Faction == "tollmen" && n.Role == "guard")
                 {

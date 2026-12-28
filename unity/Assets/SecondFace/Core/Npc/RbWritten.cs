@@ -22,7 +22,7 @@ namespace SecondFace.Core.Npc
 
         private static readonly Dictionary<string, Dress> People = new()
         {
-            ["npc_w_wheel"] = new Dress { Shell = 0x6b665c },
+            ["npc_w_wheel"] = new Dress { Shell = 0x6b665c, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_bw_04"] = new Dress { Accent = 0x7d8084, With = new[] { "gaiter" } },
             ["npc_cr_01"] = new Dress { Top = 0x9a9da3, Legs = 0x6e7278 },
             ["npc_cr_09"] = new Dress { Top = 0xe2dfd5, Shell = 0xcfcabd },
@@ -42,11 +42,14 @@ namespace SecondFace.Core.Npc
             ["npc_rc_w2"] = new Dress { Top = 0xa8663a },
             ["npc_rr_17"] = new Dress { Top = 0x8f9297 },
             ["npc_rr_19"] = new Dress { Top = 0x28282c, Legs = 0x2f2f34, Accent = 0x1f1f23, Shell = 0x37383d },
-            ["npc_tm_05"] = new Dress { Top = 0x777b80, Shell = 0xd9d6cc },
+            ["npc_tm_05"] = new Dress { Top = 0x777b80, Shell = 0xd9d6cc, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_tm_w2"] = new Dress { Top = 0x7f8388, Shell = 0x66645b },
             ["npc_a3_02"] = new Dress { Shell = 0x5f7898, With = new[] { "bomber" }, Without = new[] { "vest" } },
-            ["npc_a3_31"] = new Dress { Top = 0xb4afa2, Shell = 0xa9a498 },
+            ["npc_a3_31"] = new Dress { Top = 0xb4afa2 },
         };
+
+        /// <summary>Whether somebody is written in a coat, a jacket or a smock: a colour for the outer garment of their own.</summary>
+        public static bool Coated(string id) => id != null && People.TryGetValue(id, out var w) && w.Shell >= 0;
 
         /// <summary>Who has an entry of their own.</summary>
         public static IEnumerable<string> Named => People.Keys;
