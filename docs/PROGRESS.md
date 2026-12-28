@@ -28,8 +28,8 @@ What is left, group by group with its cause and what mends it, is in `docs/qa/ne
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
 **Batch 10, in order** (`wip/batch10b`, over batch 9; what it lands by is written: `docs/qa/batch10_rules.md`; each part's text in `docs/qa/picks/` on its own branch):
-1. in: the three children, the long gun's way down (`lower8.txt`), a standing foot in the crouch (`feet28.txt`), a club's held arm read where its skin is (`turn3.txt`);
-2. on trial, taken in only if every rule of theirs holds: the cape (`cape12.txt`, `wip/pick-cape12`), the long gun's kick as real shooters take it (`kick2.txt`, `wip/pick-kick2`), the way up from a fall gathered by the physics first
+1. in: the three children, the long gun's way down (`lower8.txt`), a standing foot in the crouch (`feet28.txt`), a club's held arm read where its skin is (`turn3.txt`), the long gun's kick as real shooters take it (`kick2.txt`);
+2. on trial, taken in only if every rule of theirs holds: the cape (`cape12.txt`, `wip/pick-cape12`), the way up from a fall gathered by the physics first
    (`getup10.txt`, `wip/pick-getup10`), sitting down, sitting and getting up as states of the gate (`sit5.txt`, `wip/pick-sit5`; sit pick 4 goes into nothing: its seated women looked with child). Their runs are at GitHub's; each is read once, whole, by its own reader (`docs/qa/picks/read_*.py`);
 3. the verdict comes in nine parts (the children are the ninth);
 4. one clothes build for all of it (`land=generate`), its data committed, `stampcheck` at 0 out of date;
