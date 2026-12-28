@@ -701,7 +701,7 @@ namespace SecondFace.Game
             // the tracked quest's next objective (the walkabout's own game: conversations can start the content's quests)
             var g = Walkabout.Game;
             // the place the player is in, by its own map's name (it read "Shale" everywhere, Knock's square included, T35)
-            _hudState.Place = PlaceName(g.LocationId);
+            _hudState.Place = SecondFace.Core.World.Here.Walked(g);
             // the player's own face in the party strip (a letter stood there, T36), drawn once a walker
             var me = Walkabout.Walker.gameObject;
             if (_hudFace != me && _hudState.Party.Count > 0) { _hudFace = me; _hudState.Party[0].Portrait = Play.FacePictures.Of(me); }
