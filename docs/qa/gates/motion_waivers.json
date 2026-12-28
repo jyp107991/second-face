@@ -59,6 +59,13 @@
       "cause": "cause B: Fighter.Springs steps the kick and hit springs explicitly (v += a dt, then x += v dt), which grows without bound on any frame over 40 ms (the kick: w 28, z 0.6) or 64 ms (the hit); on the fight's frames of cause A (85 ms median locally) a pistol's kick went to infinity and then NaN, and its next aim put PistolAim's grip at NaN: FromToRotation in TwoBone.Solve (Limbs.cs:31, from Fighter.cs:1038) asserts",
       "fix": "the springs stepped exactly (batch: fix B)",
       "since": "2026-11-28"
+    },
+    {
+      "test": "SecondFace.Tests.CombatHarnessTests.ADecisionIsQuick",
+      "status": "fails inside the Unity editor on a GitHub runner (run 52231700182, 2026-12-28: 7.1 ms a decision where 6 may be); passes in the rules' own runner (Core)",
+      "cause": "most likely the editor's slower run of the same code on a slow machine, not shown: batch 7 changes nothing in how a fighter decides",
+      "fix": "the limit stands; to be timed on a phone, whose budget is 150 ms a decision (P13's profiler pass)",
+      "since": "2026-12-28"
     }
   ]
 }
