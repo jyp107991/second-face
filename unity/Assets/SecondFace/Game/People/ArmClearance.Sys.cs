@@ -377,6 +377,8 @@ namespace SecondFace.Game.People
 
         private int _heldAtL, _heldAtR; private float _heldPlaneL, _heldPlaneR;   // (a held arm's elbow goes on from last frame: State.HeldAtL, HeldPlaneL)
         private float4 _warmL, _warmR; private float3 _clipUpL, _clipUpR, _clipHandL, _clipHandR;   // (an arm goes on from last frame: State.WarmL, ClipUpL and the others)
+        /// <summary>TEMP club pick 15 (docs/qa/picks/club15.txt): how far to either side of its natural plane the elbow of an arm on the two-handed club is looked for (degrees; as it is: 30).</summary>
+        public static float PickClubWide = 30f;
         private Settings SettingsNow() => new()
         {
             RestGap = RestGap, RestMax = RestMax, RestRate = RestRate, Margin = Margin,
@@ -390,7 +392,7 @@ namespace SecondFace.Game.People
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
             ElbowMargin = ElbowMargin, RestCap = RestCap,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
-            KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0, HeldKeep = _heldKeeps ? 1 : _heldClub ? 2 : 0,
+            KeepHand = KeepHand ? 1 : 0, ElbowFirst = ElbowFirst ? 1 : 0, ElbowForearm = ElbowForearm ? 1 : 0, TraceStages = TraceStages ? 1 : 0, HeldKeep = _heldKeeps ? 1 : _heldClub ? 2 : 0, HeldWide = PickClubWide,
         };
 
         private State ToState() => new()

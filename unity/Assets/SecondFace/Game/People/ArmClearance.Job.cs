@@ -28,7 +28,7 @@ namespace SecondFace.Game.People
             public float SkinMargin, MoveMargin, AimAir, RestGive, SkinGap, SkinRange, Release, FlankFull, FlankNone, SwingFull, SwingNone, RestFlex, RestFront,
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
-                ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
+                ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap, HeldWide;   // TEMP club pick 15: HeldWide
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldKeep;
         }
 
@@ -316,10 +316,10 @@ namespace SecondFace.Game.People
                     {
                         // at the skin: to the nearest plane that is not, the natural side first; if there is none, to the least deep, and only for what flesh and cloth do not give anyway
                         var want = was; var least = deep; var near = false; var home = was > 0f ? -1f : 1f; var no = was;
-                        for (var k = 1; k <= 24; k++)
+                        for (var k = 1; k <= (int)(S.HeldWide * 0.8f + 0.5f); k++)   // TEMP club pick 15 (30: 24)
                         {
                             var by = ((k & 1) == 1 ? home : -home) * 5f; var before = was + by * ((k + 1) / 2 - 1); var g = before + by;
-                            if (CM.Abs(g) > 30f) { if (CM.Abs(before) >= 30f) continue; g = CM.Clamp(g, -30f, 30f); }
+                            if (CM.Abs(g) > S.HeldWide) { if (CM.Abs(before) >= S.HeldWide) continue; g = CM.Clamp(g, -S.HeldWide, S.HeldWide); }
                             var d = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, g, ref tried);
                             if (d <= HeldGive) { want = g; no = before; near = true; break; }
                             if (d < least) { least = d; want = g; }
@@ -369,7 +369,7 @@ namespace SecondFace.Game.People
                         deg = CM.MoveTowards(was, want, (clear || deep - least > WayKeep ? HeldRate : S.Release) * dt); deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, deg, ref tried); found = deep <= 0f;
                     }
                 }
-                else for (var k = 0; k < 13; k++)
+                else for (var k = 0; k < (S.HeldKeep == 2 ? (int)(S.HeldWide * 0.4f + 1.5f) : 13); k++)   // TEMP club pick 15 (30: 13)
                 {
                     deg = k == 0 ? 0f : ((k + 1) / 2) * 5f * ((k & 1) == 1 ? 1f : -1f);
                     deep = Plane(first, upper, lower, hand, from, to, h0, wrist, rot, q, deg, ref tried);

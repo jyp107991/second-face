@@ -816,22 +816,22 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
-        // ---------------------------------------------------------------- TEMP club pick 14 (docs/qa/picks/club14.txt; never to land)
-        // the club's states, the women: K the joined tree as it stands; S the two-handed blow lands a thirtieth of a second sooner, the body goes back to the guard from there, and the take plays on at half its speed under the way back
-        private static void ClubFourteenArm(string arm) { Fighter.PickCut = arm == "S" ? 0.63f : 0f; Fighter.PickSlow = arm == "S" ? 0.5f : 1f; }
-        private static IEnumerator ClubFourteen(HumanMotionGateTests on, int part)
+        // ---------------------------------------------------------------- TEMP club pick 15 (docs/qa/picks/club15.txt; never to land)
+        // the club's states, everybody: K the joined tree as it stands; W45 and W60 the elbow of an arm on the club looked for 45 and 60 degrees to either side and not 30; SW45 and SW60 the same with club pick 14's shorter blow for the women (the men have none of it)
+        private static void ClubFifteenArm(string arm) { Fighter.PickCut = arm[0] == 'S' ? 0.63f : 0f; Fighter.PickSlow = arm[0] == 'S' ? 0.5f : 1f; ArmClearance.PickClubWide = arm.EndsWith("45") ? 45f : arm.EndsWith("60") ? 60f : 30f; }
+        private static IEnumerator ClubFifteen(HumanMotionGateTests on, int part)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
-            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(p => p.Contains("Female") || p.Contains("rel_FA")).OrderBy(s => s).Skip((part - 1) * 13).Take(13).ToArray();
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(p => (p.Contains("Female") || p.Contains("rel_FA")) == part <= 2).OrderBy(s => s).Skip((part - 1) % 2 * (part <= 2 ? 13 : 27)).Take(part <= 2 ? 13 : 27).ToArray();
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
-            const string pick = "club14"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            const string pick = "club15"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,hold,off_error,sh_x,sh_y,sh_z,el_x,el_y,el_z,msh_x,msh_y,msh_z,mel_x,mel_y,mel_z,plane,clear,excess_cm,mplane,mclear,mexcess_cm,cq_x,cq_y,cq_z,cq_w,grip_x,grip_y,grip_z,dir_x,dir_y,dir_z" };
-            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "K", "S" })
+            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in part <= 2 ? new[] { "K", "W45", "W60", "SW45", "SW60" } : new[] { "K", "W45", "W60" })
             {
                 var some = ids.Skip(ten).Take(10).ToArray();
-                var measured = new int[1]; var failed = new List<string>(); ClubFourteenArm(arm); FightAlone = ClubAlone = true;
+                var measured = new int[1]; var failed = new List<string>(); ClubFifteenArm(arm); FightAlone = ClubAlone = true;
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
                 var bones = new Dictionary<AnimatedUnitView, (Transform Up, Transform Low, Transform Chest, MotionProbe Probe, Transform MUp, Transform MLow, ArmClearance Clear)>();
                 every.Do = () =>
@@ -854,24 +854,28 @@ namespace SecondFace.Tests
                             h == null ? ",,,,," : string.Join(",", F(h[5]), F(h[6]), F(h[7]), F(h[1]), F(h[2]), F(h[3])), F(q.x), F(q.y), F(q.z), F(q.w), F(g.x), F(g.y), F(g.z), F(d.x), F(d.y), F(d.z)));
                     }
                 };
-                var inner = Fixed(on.Gate(some, $"motion_gate_{pick}_{part}{(ten == 0 ? "a" : "b")}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                var inner = Fixed(on.Gate(some, $"motion_gate_{pick}_{part}{"abc"[ten / 10]}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
-                finally { ClubFourteenArm("K"); FightAlone = ClubAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                finally { ClubFifteenArm("K"); FightAlone = ClubAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
-                Debug.Log($"TEMP club pick 14: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                Debug.Log($"TEMP club pick 15: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP club pick 14: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+            Assert.That(all, Is.GreaterThan(0), "TEMP club pick 15: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator ClubFourteen1() => ClubFourteen(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator ClubFourteen2() => ClubFourteen(this, 2);
-        [UnityTest, Timeout(3600000)]
-        public IEnumerator ClubFourteenSeen() => Fixed(Seen("club14", new[] { "K", "S" }.Select(m => (m, (System.Action)(() => ClubFourteenArm(m)))).ToArray(),
-            new[] { "Female_Adult_15", "Medical_Female_03", "Female_Adult_01", "Female_Adult_02", "Business_Female_03" }.SelectMany(who => new[] {
-                ("blow", who, "w_sledge", 4f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ABlow(v))),
-                ("two", who, "w_sledge", 4.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => TwoBlows(v))) }).ToArray()));
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubFifteen1() => ClubFifteen(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubFifteen2() => ClubFifteen(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubFifteen3() => ClubFifteen(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubFifteen4() => ClubFifteen(this, 4);
+        private static IEnumerator ClubFifteenSeen(params string[] who) => Fixed(Seen("club15", new[] { "K", "W45", "W60", "SW45", "SW60" }.Select(m => (m, (System.Action)(() => ClubFifteenArm(m)))).ToArray(),
+            who.SelectMany(w => new[] {
+                ("blow", w, "w_sledge", 3f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ABlow(v))),
+                ("down", w, "w_sledge", 6f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => DownAndUp(v))) }).ToArray()));
+        [UnityTest, Timeout(3600000)] public IEnumerator ClubFifteenSeen1() => ClubFifteenSeen("Female_Adult_15", "Medical_Female_03", "cap_Fire_Male_07n");
+        [UnityTest, Timeout(3600000)] public IEnumerator ClubFifteenSeen2() => ClubFifteenSeen("Business_Female_03", "Female_Adult_02");
+        private static IEnumerator DownAndUp(AnimatedUnitView v) { yield return Wait(1f); v.OnStance("crouch"); yield return Wait(2.6f); v.OnStance("stand"); }
 
         private static IEnumerator ReadyDownAndUp(AnimatedUnitView v) { yield return Wait(1.5f); v.OnStance("crouch"); yield return Wait(5f); v.OnStance("stand"); }
         private static IEnumerator ABlow(AnimatedUnitView v) { yield return Wait(1f); yield return v.OnStrike(v.Body.position + v.Body.forward * 0.96f, true); yield return Wait(2f); }
