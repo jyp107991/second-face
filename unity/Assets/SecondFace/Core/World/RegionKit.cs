@@ -19,6 +19,9 @@ namespace SecondFace.Core.World
     /// </summary>
     public static class RegionKit
     {
+        /// <summary>Half the way between the rails; the top of a rail over the ground.</summary>
+        public const float Gauge = 0.72f, RailTop = 0.24f;
+
         // --- the climates and looks ------------------------------------------------------------------------------------
 
         /// <summary>What settles on a region's surfaces: the colour lying on top faces (snow, salt, ash) and how much of it, the
@@ -703,9 +706,6 @@ namespace SecondFace.Core.World
             }
 
             private bool Doorway(int k) => _floor[k] != null && _map.Layout[k / _n].Length > k % _n && _map.Legend[_map.Layout[k / _n][k % _n].ToString()].Wall == null;
-
-            /// <summary>Half the way between the rails; the top of a rail over the ground.</summary>
-            public const float Gauge = 0.72f, RailTop = 0.24f;
 
             /// <summary>The top of the stones between the sleepers (3 cm under the sleepers' own tops, as a bed is packed and as far as two floors must be apart not to flicker, NoFloorLiesInAnother:
             /// until 2026-12-27 they lay 12 cm under, and a foot between two sleepers sank that far, V93), half the way across them, and how far out their shoulder runs.</summary>
