@@ -609,6 +609,67 @@ namespace SecondFace.Tests
         // results stand as a verdict)
         private static bool _deterministic;
 
+        // ---------------------------------------------------------------- TEMP turn pick 1 (docs/qa/picks/turn1.txt; never to land)
+        // the whole gate twice over each ten of the verdict's own: A with the arms' points turned stiffly with the part they are filed under, T each as its skin hangs; and every step of an upper arm or a forearm of more than ten degrees a frame
+        [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        private static IEnumerator TurnOne(HumanMotionGateTests on, int k)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip(k * 10).Take(10).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture;
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir); var all = 0;
+            foreach (var arm in new[] { "A", "T" })
+            {
+                var lines = new List<string> { "arm,person,state,t,bone,step" }; var measured = new int[1]; var failed = new List<string>(); BodySkin.PickStiff = arm == "A";
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                GameObject root = null; var arms = new List<(MotionProbe Who, Transform[] B, Vector3[] Was)>(); var frame = -9; long counted = 0;
+                every.Do = () =>
+                {
+                    if (root == null)
+                    {
+                        arms.Clear(); root = GameObject.Find("motion gate"); if (root == null) return;
+                    }
+                    if (arms.Count < ids.Length)
+                    {
+                        arms.Clear();
+                        foreach (var p in root.GetComponentsInChildren<MotionProbe>())
+                        {
+                            var a = p.GetComponent<Animator>(); if (a == null || !a.isHuman) continue;
+                            arms.Add((p, new[] { HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand }.Select(a.GetBoneTransform).ToArray(), new Vector3[4]));
+                        }
+                        frame = -9;
+                    }
+                    var on1 = frame == Time.frameCount - 1; frame = Time.frameCount;
+                    foreach (var (who, b, was) in arms)
+                        for (var s = 0; s < 4; s++)
+                        {
+                            var j = s < 2 ? s : s + 1; if (b[j] == null || b[j + 1] == null) continue;
+                            var d = (b[j + 1].position - b[j].position).normalized; var step = on1 ? Vector3.Angle(was[s], d) : 0f; was[s] = d; counted++;
+                            if (step > 10f) lines.Add(string.Join(",", arm, who.Person, who.State, Time.time.ToString("0.000", inv), s, step.ToString("0.00", inv)));
+                        }
+                };
+                var inner = Fixed(on.Gate(ids, $"motion_gate_turn1_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { BodySkin.PickStiff = false; if (every != null) Object.Destroy(every.gameObject); }
+                lines.Add($"{arm},bones counted,,{counted},,"); all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"turn1_{k}_{arm}_steps.csv"), lines);
+                Debug.Log($"TEMP turn pick 1: ten {k} {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP turn pick 1: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+        [UnityTest, Timeout(18000000)] public IEnumerator TurnOne1() => TurnOne(this, 0);
+        [UnityTest, Timeout(18000000)] public IEnumerator TurnOne2() => TurnOne(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator TurnOne3() => TurnOne(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator TurnOne4() => TurnOne(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator TurnOne5() => TurnOne(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator TurnOne6() => TurnOne(this, 5);
+        [UnityTest, Timeout(18000000)] public IEnumerator TurnOne7() => TurnOne(this, 6);
+        [UnityTest, Timeout(18000000)] public IEnumerator TurnOne8() => TurnOne(this, 7);
+
         private static IEnumerator Fixed(IEnumerator inner)
         {
             var keep = Time.captureDeltaTime;

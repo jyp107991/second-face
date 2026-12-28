@@ -508,8 +508,10 @@ namespace SecondFace.Game.People
         /// wrist: each as the drawn skin takes it. Until 2026-12-28 all that is filed under the forearm was turned with it, stiff, and nothing that is filed
         /// under the upper arm: a point in the crook of the elbow whose skin hangs from the upper arm was believed 2.7 cm out of the chest at 30 degrees
         /// (docs/qa/picks/turn1.txt; a quarter of the points between the upper arm's middle and the wrist share their skin so).</summary>
-        public void TurnFore(Part first, Vector3 pivot, Quaternion q) => Go(_withFore, first, pivot, q);
-        public void TurnHand(Part first, Vector3 pivot, Quaternion q) => Go(_withHand, first, pivot, q);
+        public void TurnFore(Part first, Vector3 pivot, Quaternion q) { if (PickStiff) { Turn(Begin(first + 1), End(first + 2), pivot, q); return; } Go(_withFore, first, pivot, q); }
+        public void TurnHand(Part first, Vector3 pivot, Quaternion q) { if (PickStiff) { Turn(Begin(first + 2), End(first + 2), pivot, q); return; } Go(_withHand, first, pivot, q); }
+        /// <summary>TEMP turn pick 1: the points turned stiffly with the part they are filed under, as until 2026-12-28.</summary>
+        public static bool PickStiff;
         private void Go(byte[] with, Part first, Vector3 pivot, Quaternion q)
         {
             // (the upper arm's too: turned since the pose, its points went with it as one)

@@ -68,6 +68,15 @@ namespace SecondFace.Tests
             done(n > 0 ? ms / n : double.NaN, frames > 0 ? (double)people / frames : 0, frames);
         }
 
+        /// <summary>TEMP turn pick 1 (never to land): the whole reading, the points turned stiffly (A) and as the skin hangs (T), in turn on one machine; its own verdict is not what is read here.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator CostByTurns([Values("1A", "2T", "3T", "4A", "5A", "6T")] string turn)
+        {
+            SecondFace.Game.People.BodySkin.PickStiff = turn[1] == 'A';
+            Debug.Log($"CostByTurns {turn} begins");
+            yield return TheArmsClearanceFitsItsShareOfTheFrame();
+        }
+
         [UnityTest, Timeout(1800000)]
         public IEnumerator TheArmsClearanceFitsItsShareOfTheFrame()
         {

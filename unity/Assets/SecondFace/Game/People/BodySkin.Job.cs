@@ -191,7 +191,7 @@ namespace SecondFace.Game.People
             var q = Body != null && Body.quality != SkinQuality.Auto ? (int)Body.quality : (int)QualitySettings.skinWeights;
             var r = new SkinK
             {
-                N = k.N, Body = k.Body, HasW1 = k.HasW1 ? 1 : 0, HasX = k.HasX ? 1 : 0, HasFlank = k.HasFlank ? 1 : 0, Drawn = k.Drawn ? 1 : 0,
+                Stiff = PickStiff ? 1 : 0, N = k.N, Body = k.Body, HasW1 = k.HasW1 ? 1 : 0, HasX = k.HasX ? 1 : 0, HasFlank = k.HasFlank ? 1 : 0, Drawn = k.Drawn ? 1 : 0,
                 P0 = k.P0, P1 = k.P1, N0 = k.N0, N1 = k.N1, XP = k.XP, XNo = k.XNo, XD = k.XD, D0 = k.D0, D1 = k.D1, P = k.P, Nn = k.Nn,
                 W = k.W, W1 = k.W1, XW = k.XW, Off = k.Off, B0 = k.B0, B1 = k.B1, XN = k.XN, XB = k.XB, Flank = k.Flank, Flags = k.Flags, WithFore = k.WithFore, WithHand = k.WithHand,
                 Start = k.Start, UsedBones = k.UsedBones, M = k.M, Spacing = k.Spacing, Head = k.Head, Next = k.Next, Cell = k.Cell,
@@ -229,7 +229,7 @@ namespace SecondFace.Game.People
         /// EnsureDrawn, RunDrawn, Got, Depth), over NativeArrays, for Burst.</summary>
         internal struct SkinK
         {
-            public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax;
+            public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax, Stiff;   // (Stiff: TEMP turn pick 1)
             public float FlankL, FlankR, Carrying, Rim;
             public float3 Hips, Right3;
             public NativeArray<float3> P0, P1, N0, N1, XP, XNo, XD, D0, D1, P, Nn, Q, QNoj, QN, AskedAt;
@@ -352,8 +352,8 @@ namespace SecondFace.Game.People
             }
 
             /// <summary>BodySkin.TurnFore, BodySkin.TurnHand (after the bones are turned: their matrices are the new ones).</summary>
-            public void TurnFore(Part first, float3 pivot, float4 q) { for (int i = Begin(first), to = End(first + 2); i < to; i++) if (WithFore[i] == 2) TurnAt(i, pivot, q); else if (WithFore[i] == 1) PoseAt(i); }
-            public void TurnHand(Part first, float3 pivot, float4 q) { for (int i = Begin(first), to = End(first + 2); i < to; i++) if (WithHand[i] == 2) TurnAt(i, pivot, q); else if (WithHand[i] == 1) PoseAt(i); }
+            public void TurnFore(Part first, float3 pivot, float4 q) { if (Stiff != 0) { Turn(Begin(first + 1), End(first + 2), pivot, q); return; } for (int i = Begin(first), to = End(first + 2); i < to; i++) if (WithFore[i] == 2) TurnAt(i, pivot, q); else if (WithFore[i] == 1) PoseAt(i); }
+            public void TurnHand(Part first, float3 pivot, float4 q) { if (Stiff != 0) { Turn(Begin(first + 2), End(first + 2), pivot, q); return; } for (int i = Begin(first), to = End(first + 2); i < to; i++) if (WithHand[i] == 2) TurnAt(i, pivot, q); else if (WithHand[i] == 1) PoseAt(i); }
 
             /// <summary>BodySkin.DepthRange.</summary>
             public void DepthRange(int from, int to, int stride = 1)

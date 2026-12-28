@@ -1,0 +1,19 @@
+TURN PICK 1: AN ARM'S POINTS GO WHERE ITS SKIN GOES
+Registered 2026-12-28, before any run of it (branch wip/pick-turn1: the mend by itself in 84dad588; the trial's switch on top never lands). The gate is red (104 of 71,961 on main; 30 in the joined tree). It stands on batch 9 (fc818110).
+
+WHY. The arms' clearance turns a forearm about the elbow and a hand about the wrist many times a frame and asks how near the arm's skin points then stand to the body. It turned all the points filed under the forearm with it, and none of the upper arm's. The drawn skin hangs from both bones: in the crook
+of the elbow a point filed under the forearm may hang from the upper arm alone. Found on cap_MA17k (after a throw with the club, last record 2): point 3005, 9.2 cm from the elbow, wholly the upper arm's. Offline, on that pose: a bend of 10, 20, 30 and 45 degrees puts it 0.91, 1.81, 2.70 and 4.0 cm from its
+skin, and the clearance read the arm 0.4 to 0.7 cm clear where the skin was 0.8 to 1.4 cm in. Over the 79 bodies: 24 % of the forearm's and lower upper arm's points on average are misplaced by an elbow's turn by more than a tenth of it, 21 % by a wrist's. So the clearance may read clear what touches, and
+touching what is clear, on anybody whose elbow it bends. That it is the cause of any other cell is not shown.
+
+THE FORMS. A: as batch 9 (stiff). T: each point goes as its own skin: wholly with the turned bone, not at all, or, where it hangs from both sides of the joint, posed again from the bones. (A blend by the shares was tried offline and stands up to 0.95 cm off at 30 degrees: not used.)
+
+THE RULES, read once, T against A, all 79, every state of the gate.
+1. SkinTurnTests.AnArmsPointsGoWhereItsSkinGoes passes on all 79 (0.2 mm), and ClearanceJobTests passes: the job and the managed step go the same way.
+2. C1: fewer cells fail in T than in A; in the everyday states none opens; in the fight's states at most one opens for every two that close.
+3. Every other measure: at most 2 cells open in all, none in the everyday states, and none of the hands' hold (WG1, WG2) at all; the total of failing cells is less than A's.
+4. The arms do not jump: steps of an upper arm or a forearm of more than 15 and of more than 20 degrees a frame are no more than A's by a twentieth or by 3, whichever is more; nobody's largest step is more than 6 degrees over their own largest in A, unless it is under 15.
+5. The cost, by turns on one machine (CostByTurns 1A 2T 3T 4A 5A 6T): the mean of T's three is at most 5 % over A's in the town and in the fight, main thread and workers taken together.
+If 2 fails only because as many close as open, the mend is right and does no harm but earns no place in v1: it waits. If all hold it goes into the next batch with a clothes build of its own (BodySkin.cs and ArmClearance.cs are in the skin's stamp).
+
+Runs: SkinTurnTests, ClearanceJobTests, PeopleCostTests.CostByTurns, HumanMotionGateTests.TurnOne1 to 8 (each ten whole, A then T). Reader: docs/qa/picks/read_turn1.py <folders>, written before them.
