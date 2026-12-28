@@ -255,14 +255,14 @@ namespace SecondFace.Game.Play
         }
 
         /// <summary>Which way is over a thigh: up when it lies, forward when it stands.</summary>
-        private Vector3 Top(Vector3 along) => Vector3.ProjectOnPlane(Vector3.up + _facing * Vector3.forward, along).normalized;
+        private Vector3 Upward(Vector3 along) => Vector3.ProjectOnPlane(Vector3.up + _facing * Vector3.forward, along).normalized;
         private const float NearHip = 0.45f, NearKnee = 0.85f;
 
         /// <summary>The cloth's height over the thigh's bone on top of it, near the hip and near the knee (m), from the body's own points as they are now.</summary>
         private Vector2 Cloth(BodySkin.Part part, Vector3 hip, Vector3 knee)
         {
             var along = knee - hip; var len = along.magnitude; if (len < 0.1f) return new Vector2(0.085f, 0.07f);
-            along /= len; var top = Top(along); var r = Vector2.zero;
+            along /= len; var top = Upward(along); var r = Vector2.zero;
             for (var i = _skin.Begin(part); i < _skin.End(part); i++)
             {
                 var d = _skin.P[i] - hip; var s = Vector3.Dot(d, along) / len; d -= along * (s * len);
@@ -281,7 +281,7 @@ namespace SecondFace.Game.Play
         {
             if (w <= 1e-3f) return;
             var u = knee - hip; var len = u.magnitude; if (len < 0.1f) return;
-            u /= len; var top = Top(u); var slope = (cloth.y - cloth.x) / ((NearKnee - NearHip) * len);
+            u /= len; var top = Upward(u); var slope = (cloth.y - cloth.x) / ((NearKnee - NearHip) * len);
             var inward = Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(_facing * Vector3.right * (hand.Left ? 1f : -1f), top), u).normalized;
             Vector3 Wrist(float s) => hip + u * (s * len) + top * (cloth.x + slope * (s - NearHip) * len + WristOver) - inward * 0.015f;
             var most = 0.94f * hand.Arm; var from = hand.Upper.position;
