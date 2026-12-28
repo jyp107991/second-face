@@ -18,3 +18,8 @@ All hold: the form goes into the batch then open, in final form. One fails: it i
 C itself would fail rule 1 (it closes five of the seven). What is expected of D and not shown: that a free arm goes clear once the point is read.
 
 Runs: SleeveTwoSeen, SleeveTwoRead, SleeveTwoCalm. Reader: docs/qa/picks/read_sleeve2.py <folder with both runs' test-results>, written before them.
+
+RULE 5, the pictures, judged 13:06Z 2026-12-28 before any count was opened (run 52297223405: 3,800 pictures, 1,900 pairs of K and D): HOLDS.
+How it was looked at: every pair was compared point by point by a script. On the man no picture of any scene differs. On the woman the scenes differ by at most 2,864 of 288,000 points (the blow), all about the two elbows and what the arms carry.
+Looked at by eye, close up, K over D: 54 pairs of hers, nine a scene and eighteen of the way down and up, at and round the greatest differences (down 108 to 124, 140 to 440 and 460 to 480; blow 72 to 142; step back 30 to 120; bare hands 160 to 176, 270, 276, 384, 390; blade 160 to 172, 276, 384 to 390): an elbow lies a little further off the body, no arm stands off, none is bent as an arm is not. The other pictures were not looked at one by one.
+For flicker: how much each picture of hers changes from the one before, over all five scenes: D as K within 0.6 of 100 in every scene; the most any one picture changes over K's own is 511 points.
