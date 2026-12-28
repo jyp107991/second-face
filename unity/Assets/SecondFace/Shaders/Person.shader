@@ -32,6 +32,7 @@ Shader "SecondFace/Person"
         _RecolourLum ("The texture's mean luminance", Float) = 0.2
         [Toggle] _RecolourIris ("Only the iris", Float) = 0
         _EyeYears ("The eye's years (the white yellower and duller)", Range(0, 1)) = 0
+        _IrisAt ("Where the iris is painted on a head (u, v, its radius; read with _PaintedHair)", Vector) = (0.2632, 0.0679, 0.0175, 0)
         _EyeWhite ("The white against the skin, a linear multiplier (Core Looks.EyeWhite)", Vector) = (1, 1, 1, 1)
         [Toggle(_ENVIRONMENTREFLECTIONS_OFF)] _EnvironmentReflectionsOff ("No sky reflection", Float) = 0
         [Toggle(_SPECULARHIGHLIGHTS_OFF)] _SpecularHighlightsOff ("No highlight", Float) = 0
@@ -58,6 +59,7 @@ Shader "SecondFace/Person"
             half _DyeOn, _PaintedHair;
             half _BumpScale, _Smoothness, _Cutoff, _Grime, _Wear, _RecolourLum, _RecolourIris, _Dyed, _HairSheen, _Grey, _EyeYears;
             half4 _EyeWhite;
+            float4 _IrisAt;
             float _Inflate, _CoverRows;
         CBUFFER_END
 
@@ -249,6 +251,16 @@ Shader "SecondFace/Person"
                     albedo.rgb = lerp(albedo.rgb, colour * detail, w);
                 }
                 half eyeOcclusion = 1.0h;
+                // an eye painted on its head's own picture, as the library's people have it (V157): lit as skin is, the room's broad reflection lay over the whole iris and a brown one
+                // read a pale grey. The iris alone is lit as the older people's below: glossy, and the reflection shaded by the lids. It fades out as its radius falls from three
+                // pixels to one (a small sharp light there would flicker): from the game's own height nothing changes
+                if (_PaintedHair > 0.5h)
+                {
+                    float2 px = fwidth(i.uv);
+                    half iris = (half)((1.0 - smoothstep(0.96, 1.12, distance(i.uv, _IrisAt.xy) / _IrisAt.z)) * saturate(_IrisAt.z / max(max(px.x, px.y), 1e-6) * 0.5 - 0.5));
+                    smoothness = lerp(smoothness, 0.85h, iris);
+                    eyeOcclusion = lerp(1.0h, 0.25h, iris);
+                }
                 if (_RecolourIris > 0.5h)
                 {
                     // the white of the eye as photographs show it (R4): never paper white, shaded towards where the lids and
