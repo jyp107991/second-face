@@ -750,7 +750,7 @@ export const d_hs_tomas: DialogueDef = {
 };
 
 export const d_hs_clean: DialogueDef = {
-  id: 'd_hs_clean', owner: 'npc_hs_g2', start: [{ if: yielded({ flag: 'hs_shift', eq: 'revolt' }, 'npc_hs_g1', 'npc_hs_g2', 'npc_hs_g3', 'npc_hs_g4', 'npc_hs_g5'), node: 'yielded' }, { node: 'face' }],
+  id: 'd_hs_clean', owner: 'npc_hs_g2', start: [{ if: yielded({ flag: 'hs_shift', eq: 'revolt' }, 'npc_hs_g1', 'npc_hs_g2', 'npc_hs_g3', 'npc_hs_g4', 'npc_hs_g5', 'npc_hs_g6'), node: 'yielded' }, { node: 'face' }],
   nodes: {
     yielded: {
       text: `"Don't tell the lens," says the guard, and nods at it, on the shoulder. "If it catches me doing nothing it's a day's pay."`,

@@ -126,7 +126,7 @@ export const d_dk_tide: DialogueDef = {
   nodes: {
     stairs: {
       text: [
-        { if: AFTERNOON, text: 'The tide boat at the water stairs, flat and tarred, with salt sacks and a crate of smoked fish coming off it hand to hand, and Mele Tui at the tiller watching the water before she watches you. "Down the delta on the ebb at five," she says. "Stilts, six. Rigs, twelve. Mind your hands on the gunwale."' },
+        { if: AFTERNOON, text: 'The tide boat at the water stairs, flat and tarred, with salt sacks and a crate of smoked fish coming off it hand to hand, and Mele Tui on the bottom step watching the water before she watches you. "Down the delta on the ebb at five," she says. "Stilts, six. Rigs, twelve. Mind your hands on the gunwale."' },
         { text: 'The water stairs: worn granite down into the Basin, green to the third step, iron rings in the wall for boats. A slate on the ring post, chalked: TIDE BOAT — IN ON THE FLOOD — DOWN THE DELTA AT 5 — STILTS 6 — RIGS 12 — M.T.' },
       ],
       again: 'The water stairs, and the slate on the ring post: DOWN THE DELTA AT 5.',

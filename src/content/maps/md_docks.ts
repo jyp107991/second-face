@@ -785,15 +785,15 @@ export const md_docks: MapDef = {
     {
       kind: "sign",
       x: 61,
-      y: 46,
+      y: 48,
       rot: 0,
       id: "dk_tide"
     },
     {
       kind: "wagon",
       x: 64,
-      y: 52,
-      rot: 1,
+      y: 51,
+      rot: 0,
       id: "dk_tideboat"
     },
     {
@@ -2145,6 +2145,21 @@ export const md_docks: MapDef = {
             }
           }
         ]
+      }
+    },
+    {
+      def: "npc_ds_08",
+      id: "npc_ds_08_dk",
+      x: 62,
+      y: 49,
+      facing: 0,
+      schedule: [],
+      dialogue: "d_dk_tide",
+      if: {
+        hour: {
+          from: 13,
+          to: 17
+        }
       }
     },
     {

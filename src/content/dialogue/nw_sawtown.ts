@@ -273,7 +273,7 @@ export const d_nw_cillian: DialogueDef = {
   start: [{ if: { flag: 'nw_cillian_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A red-headed faller with a black eye a week old and one boot split at the toe from kicking stumps. "Somebody should do something," he says, to you, to the nearest stump, to the hill. "Mikkel was my friend. And they cut hooks on our timber and Berit pays them for it, and Arvid just hones that axe." He kicks the stump with the other boot. "Somebody should do something."',
+      text: 'A faller in a hard hat with a black eye a week old and one boot split at the toe from kicking stumps. "Somebody should do something," he says, to you, to the nearest stump, to the hill. "Mikkel was my friend. And they cut hooks on our timber and Berit pays them for it, and Arvid just hones that axe." He kicks the stump with the other boot. "Somebody should do something."',
       again: 'Cillian, kicking the stump.',
       effects: [{ set: 'nw_cillian_met' }],
       options: [

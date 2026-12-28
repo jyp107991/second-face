@@ -1549,8 +1549,12 @@ export const hs_skirts: MapDef = {
       y: 14
     },
     clean_cage: {
-      x: 11,
-      y: 16
+      x: 10,
+      y: 15
+    },
+    clean_cage_b: {
+      x: 10,
+      y: 13
     },
     clean_cage_night: {
       x: 13,
@@ -2192,9 +2196,20 @@ export const hs_skirts: MapDef = {
     },
     {
       def: "npc_hs_g1",
-      x: 11,
-      y: 16,
-      facing: 2,
+      x: 10,
+      y: 15,
+      facing: 1,
+      if: {
+        not: {
+          flag: "hs_shift"
+        }
+      }
+    },
+    {
+      def: "npc_hs_g6",
+      x: 10,
+      y: 13,
+      facing: 1,
       if: {
         not: {
           flag: "hs_shift"

@@ -215,7 +215,7 @@ export const d_bw_jax: DialogueDef = {
   ],
   nodes: {
     yielded: {
-      text: `"You said to go back," says Jax. "I could have just gone back." There is gold in his hair and a good deal of the street. "Pip's going to ask me how it went."`,
+      text: `"You said to go back," says Jax. "I could have just gone back." There is gold on his knuckles and a good deal of the street on the rest of him. "Pip's going to ask me how it went."`,
       again: `"I was going to go back," says Jax.`,
       options: [
         { id: 'jax.y.pip', text: 'What will you tell him?', if: { not: { dead: 'npc_lr_06' } }, next: 'y_pip', once: true },
@@ -227,7 +227,7 @@ export const d_bw_jax: DialogueDef = {
     y_dozens: { text: `"Dozens," says Jax. He says it over to himself, two or three times. He is already standing up straighter.`, options: [{ text: '(Leave him to it.)', exit: true }] },
     y_why: { text: `"The Crown wants a road to the Docks, and whoever has the near end of the bridge when they build it has the toll," says Jax. "Pip's mother sits on the committee." He rubs his nose. "I never wanted a toll. I wanted somebody to say that I could stand somewhere."`, effects: [{ learn: 'bw_vane_road' }, { lead: 'l_bw_tenured_road' }], options: [{ text: 'Something else.', next: 'yielded' }, bye] },
     intro: {
-      text: 'A Gilt at the chain with gold in his hair and a pistol he keeps touching, like a man checking a pocket. "Jax. Gilt. The chain says works, and from here to the fire barrel it means ours." He looks east, at the bridge, the way a boy looks at a thing he has been promised. "Pip says the bridge is next. Pip says the runner says."',
+      text: 'A Gilt at the chain with gold on his knuckles and a pistol he keeps touching, like a man checking a pocket. "Jax. Gilt. The chain says works, and from here to the fire barrel it means ours." He looks east, at the bridge, the way a boy looks at a thing he has been promised. "Pip says the bridge is next. Pip says the runner says."',
       effects: [{ set: 'jax_met' }, { learn: 'jax_seen' }],
       options: [
         { id: 'jax.down', text: 'The chain comes down. When?', if: { all: [{ member: 'gilt' }, OPEN, { not: { flag: 'bw_fight_rustmouths' } }] }, next: 'down' },

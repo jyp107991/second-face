@@ -291,7 +291,7 @@ export const d_lr_pip: DialogueDef = {
     y_no: { text: `"Good," says Pip. "I didn't like it. You don't think of it as a thing that's going to happen to *you*."`, options: [{ text: 'Something else.', next: 'yielded' }, { text: '(Leave him.)', exit: true }] },
     y_gilt: { text: `"Crown kids who came down the Loop and didn't go back up," he says. "We fence what the Crown loses, and we fit what the Concern won't licence. It's a lot of fun, mostly." He touches his mouth and looks at his finger. "Mother thinks I'm at a salon."`, effects: [{ learn: 'gilt_what' }], options: [{ text: 'Something else.', next: 'yielded' }, { text: '(Leave him.)', exit: true }] },
     intro: {
-      text: 'A boy of twenty-two at the bar with gold in his hair and gold at his wrist, which is a watch, and gold behind his left eye, which is not. "Pip Aldous. Gilt." He says it like a family name, which it has replaced. "You\'re not Row and you\'re not Crown. That makes you trade. Chrome, coin or trouble?"',
+      text: 'A boy of twenty-two at the bar with gold on his knuckles and gold at his wrist, which is a watch, and gold behind his left eye, which is not. "Pip Aldous. Gilt." He says it like a family name, which it has replaced. "You\'re not Row and you\'re not Crown. That makes you trade. Chrome, coin or trouble?"',
       effects: [{ set: 'pip_met' }, { learn: 'pip_seen' }, { learn: 'gilt_seen' }],
       options: [
         { id: 'pip.gilt', text: 'What are the Gilt?', next: 'gilt', once: true },
@@ -307,7 +307,7 @@ export const d_lr_pip: DialogueDef = {
     chain: { text: '"Bridgeward\'s a Rustmouth street. Was. Is." He shrugs the eye. "The chain says works and means ours, and the Rustmouths have a chain at their end that says the same. Between the chains it\'s dark. Nobody walks it. When somebody does, it\'ll be a war or a wedding."', effects: [{ learn: 'turf_heard' }, { learn: 'bridgeward_heard' }], options: [bye] },
     run: { text: '"The kind the wardens want back." He finishes the glass. "Bring me a thing with a warden\'s tag on it and I\'ll give you a name to say at the chain. Runner. It\'s a start. Everything on this row\'s a start."', effects: [{ set: 'gilt_invite' }, { learn: 'gilt_invite' }], options: [bye] },
     ledger: { text: 'He turns it over and finds the warden\'s stamp and laughs, once, gold. "That\'s the thing. That\'s exactly the thing." He puts it under the bar. "Runner. Say it at the chain; Jax will know what it means, because I\'ll tell him." He pours you something that costs more than the bar. "Welcome to the Gilt. Don\'t die before I\'ve got the use of you."', effects: [{ take: 'k_bw_toll_ledger' }, { enlist: 'gilt', rank: 'runner' }, { set: 'gilt_runner' }, { xp: 80 }, { rep: { faction: 'gilt', respect: 12 } }, { decision: { id: 'bw_gilt_runner', text: 'I brought Pip Aldous the Rustmouths\' warden-stamped ledger and became a Gilt runner.' } }], options: [bye] },
-    pale: { text: 'He looks at your hands and then does not look at you at all. "Pale." The stool turns. "We don\'t trade with the hand. Drink, if you like. Then go."', again: 'His back, and the gold in his hair.', options: [bye] },
+    pale: { text: 'He looks at your hands and then does not look at you at all. "Pale." The stool turns. "We don\'t trade with the hand. Drink, if you like. Then go."', again: 'His back, and the gold round his glass.', options: [bye] },
     fight: { text: 'Nothing.', again: 'The Gilt are off their stools with their gold out. Nobody is talking.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };

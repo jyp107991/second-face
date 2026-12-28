@@ -216,6 +216,7 @@ namespace SecondFace.Core.Npc
             ["npc_hs_g3"] = "cap_Pilot_Male_03n",
             ["npc_hs_g4"] = "Business_Male_05",
             ["npc_hs_g5"] = "Business_Male_03",
+            ["npc_hs_g6"] = "Business_Male_01",
             ["npc_kn_buyer"] = "Wood_Male_01",
             ["npc_kn_corin"] = "cap_PM02m",
             ["npc_kn_dace"] = "Construction_Male_06",

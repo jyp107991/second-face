@@ -127,7 +127,7 @@ export const d_rc_ida: DialogueDef = {
   start: [{ if: { flag: 'rc_ida_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman with cropped grey hair and an old burn up one forearm, and brass filings all down her front. "Szalai. I keep the engines." She does not ask what you want. "Engine. Singular, this season. Dorcas is on her pit. She\'s not dead. She\'s sulking."',
+      text: 'A woman in a scuffed hard hat with an old burn up one forearm, and brass filings all down her front. "Szalai. I keep the engines." She does not ask what you want. "Engine. Singular, this season. Dorcas is on her pit. She\'s not dead. She\'s sulking."',
       again: 'Ida, brass filings down her front.',
       effects: [{ set: 'rc_ida_met' }, { quest: 'q_rc_engine', start: true }],
       options: [

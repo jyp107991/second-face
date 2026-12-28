@@ -154,10 +154,10 @@ export const hs_six: MapDef = {
       y: 9
     },
     {
-      kind: "sign",
+      kind: "debris",
       x: 40,
       y: 15,
-      rot: 1,
+      rot: 3,
       id: "hs_six_fall"
     },
     {
@@ -210,13 +210,13 @@ export const hs_six: MapDef = {
       flicker: 0.25
     },
     {
-      x: 38,
-      y: 15,
-      height: 1.5,
+      x: 39,
+      y: 17,
+      height: 1.3,
       color: 0xffb060,
-      intensity: 1.7,
-      range: 9,
-      flicker: 0.25
+      intensity: 2.4,
+      range: 11,
+      flicker: 0.2
     }
   ],
   spawns: [

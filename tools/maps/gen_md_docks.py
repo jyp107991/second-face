@@ -210,7 +210,7 @@ props = [
     # the barge quay, the fish steps, the water stairs, the fuel berth
     {'kind': 'wagon', 'x': 28, 'y': 50, 'rot': 1, 'id': 'dk_barge'}, {'kind': 'sign', 'x': 24, 'y': 46, 'rot': 0, 'id': 'dk_barge_sign'}, {'kind': 'crate', 'x': 34, 'y': 46}, {'kind': 'crate', 'x': 35, 'y': 46},
     {'kind': 'counter', 'x': 46, 'y': 46, 'rot': 0}, {'kind': 'barrel', 'x': 43, 'y': 46}, {'kind': 'sign', 'x': 50, 'y': 46, 'rot': 0, 'id': 'dk_fish_sign'},
-    {'kind': 'sign', 'x': 61, 'y': 46, 'rot': 0, 'id': 'dk_tide'}, {'kind': 'wagon', 'x': 64, 'y': 52, 'rot': 1, 'id': 'dk_tideboat'}, {'kind': 'lamp_post', 'x': 67, 'y': 46},
+    {'kind': 'sign', 'x': 61, 'y': 48, 'rot': 0, 'id': 'dk_tide'}, {'kind': 'wagon', 'x': 64, 'y': 51, 'rot': 0, 'id': 'dk_tideboat'}, {'kind': 'lamp_post', 'x': 67, 'y': 46},
     {'kind': 'tank', 'x': 74, 'y': 45, 'id': 'dk_fuel'}, {'kind': 'pipe_h', 'x': 72, 'y': 46}, {'kind': 'barrel_rust', 'x': 77, 'y': 46},
     # the Boxes: Constance's, Oksana's, the cookshop, the bunk to let
     {'kind': 'cot', 'x': 65, 'y': 31, 'rot': 1}, {'kind': 'stove', 'x': 69, 'y': 31}, {'kind': 'table', 'x': 68, 'y': 32},
@@ -275,6 +275,8 @@ npcs = [
     # (they face the line, between it and the Bond's gate; the last of them stays for the fight)
     {'def': 'npc_dk_h1', 'x': 49, 'y': 36, 'facing': 0, 'schedule': [], 'if': BLACK},
     {'def': 'npc_dk_h2', 'x': 48, 'y': 36, 'facing': 0, 'schedule': [], 'if': BLACK},
+    # (the tide boat is in from one to five, and the page tells of who takes the fares)
+    {'def': 'npc_ds_08', 'id': 'npc_ds_08_dk', 'x': 62, 'y': 49, 'facing': 0, 'schedule': [], 'dialogue': 'd_dk_tide', 'if': HOURS(13, 17)},
     {'def': 'npc_dk_h3', 'x': 50, 'y': 36, 'facing': 0, 'schedule': [], 'if': ALL(F('dk_crane', 'black'), ANY(NOT(F('dk_black')), F('dk_breakers_fight')), HOURS(4, 10))},
     # the line they face, on the white paint with their arms folded: Constance in the middle, Oksana at the end; and Platt well behind the three
     *({'def': f'npc_dk_l{n}', 'x': x, 'y': 38, 'facing': 2, 'schedule': [], 'if': BLACK} for n, x in ((1, 45), (2, 46), (3, 47), (4, 49), (5, 50))),

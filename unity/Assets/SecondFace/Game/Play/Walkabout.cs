@@ -1637,9 +1637,14 @@ namespace SecondFace.Game.Play
                 return id == "pc" || !string.IsNullOrEmpty(id) && id != def.Owner && Registry.Npcs.ContainsKey(id) ? SpeakerName(id, def, talk.Name) : talk.Name;
             }
             var panel = new DialoguePanel(runner, Named, _ => Seen() ? FaceOf(Whose()) : null) { Thing = true, Someone = Seen };
-            Closer(panel, thing.transform);
+            // (somebody near answers: it is them the player speaks with, the two are seen and turn to each other, as in any talk. A porter spoke from ten metres
+            // off while the view kept to a rusted lift, 2026-12-28, V178)
+            var says = Whose() is { } first && By(first) && Standing(first) is { } near && !Combat.Hostile(Game, near) ? near : null;
+            if (says != null && says.TryGetComponent<Interactable>(out var them)) _speaking = them;
+            Closer(panel, says != null ? says.transform : thing.transform);
             TimeFollows(panel);
             Conversation = ui.Open(panel);
+            if (says != null) StartCoroutine(Attends(says, panel, false));
             return true;
         }
 

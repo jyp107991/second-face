@@ -186,7 +186,7 @@ props = [
 spots = {
     # Number Six
     'picket': {'x': 13, 'y': 17}, 'picket_b': {'x': 15, 'y': 18}, 'picket_sit': {'x': 10, 'y': 18}, 'picket_pair_a': {'x': 17, 'y': 18}, 'picket_pair_b': {'x': 18, 'y': 18},
-    'cage_man': {'x': 11, 'y': 14}, 'clean_cage': {'x': 11, 'y': 16}, 'clean_cage_night': {'x': 13, 'y': 15},
+    'cage_man': {'x': 11, 'y': 14}, 'clean_cage': {'x': 10, 'y': 15}, 'clean_cage_b': {'x': 10, 'y': 13}, 'clean_cage_night': {'x': 13, 'y': 15},
     'dysart': {'x': 15, 'y': 5}, 'lamp_room': {'x': 7, 'y': 7}, 'pim_pithead': {'x': 7, 'y': 10}, 'pithead_work': {'x': 18, 'y': 9}, 'pithead_work_b': {'x': 9, 'y': 17},
     'rosa': {'x': 16, 'y': 12}, 'lampblack_kes': {'x': 19, 'y': 14}, 'lampblack_sit': {'x': 19, 'y': 15}, 'lampblack_pair_a': {'x': 16, 'y': 15}, 'lampblack_pair_b': {'x': 17, 'y': 15},
     # the Lodge
@@ -239,7 +239,7 @@ npcs = [
     {'def': 'npc_hs_16', 'x': 13, 'y': 52, 'facing': 0},
     {'def': 'npc_hs_17', 'x': 52, 'y': 31, 'facing': 3},
     # the greys: the cage while the pit is shut, the station's gate, the freight gate by night, the Weighhouse door
-    {'def': 'npc_hs_g1', 'x': 11, 'y': 16, 'facing': 2, 'if': {'not': {'flag': 'hs_shift'}}},
+    {'def': 'npc_hs_g1', 'x': 10, 'y': 15, 'facing': 1, 'if': {'not': {'flag': 'hs_shift'}}}, {'def': 'npc_hs_g6', 'x': 10, 'y': 13, 'facing': 1, 'if': {'not': {'flag': 'hs_shift'}}},
     {'def': 'npc_hs_g2', 'x': 65, 'y': 17, 'facing': 2},
     {'def': 'npc_hs_g3', 'x': 77, 'y': 17, 'facing': 2},
     {'def': 'npc_hs_g4', 'x': 58, 'y': 26, 'facing': 3, 'if': {'not': {'flag': 'hs_lisle_gone'}}},
@@ -364,7 +364,7 @@ props6 = [
     {'kind': 'sign', 'x': 12, 'y': 13, 'rot': 2, 'id': 'hs_six_board'}, {'kind': 'chair', 'x': 15, 'y': 13, 'rot': 2}, {'kind': 'sign', 'x': 16, 'y': 14, 'rot': 1, 'id': 'hs_six_door'},
     {'kind': 'pump', 'x': 9, 'y': 19}, {'kind': 'debris', 'x': 20, 'y': 16}, {'kind': 'crate', 'x': 25, 'y': 14}, {'kind': 'lamp_post', 'x': 28, 'y': 13},
     {'kind': 'sign', 'x': 37, 'y': 8, 'rot': 0, 'id': 'hs_six_pillars'}, {'kind': 'debris', 'x': 37, 'y': 6}, {'kind': 'debris', 'x': 42, 'y': 6}, {'kind': 'debris', 'x': 38, 'y': 10}, {'kind': 'debris', 'x': 43, 'y': 9},
-    {'kind': 'sign', 'x': 40, 'y': 15, 'rot': 1, 'id': 'hs_six_fall'}, {'kind': 'debris', 'x': 39, 'y': 13}, {'kind': 'debris', 'x': 39, 'y': 17}, {'kind': 'rock_small', 'x': 34, 'y': 22}, {'kind': 'crate', 'x': 28, 'y': 26},
+    {'kind': 'debris', 'x': 40, 'y': 15, 'rot': 3, 'id': 'hs_six_fall'}, {'kind': 'debris', 'x': 39, 'y': 13}, {'kind': 'debris', 'x': 39, 'y': 17}, {'kind': 'rock_small', 'x': 34, 'y': 22}, {'kind': 'crate', 'x': 28, 'y': 26},
 ]
 spots6 = {'cage_bottom': {'x': 5, 'y': 15}, 'heading': {'x': 22, 'y': 15}, 'fall_dig': {'x': 39, 'y': 15}, 'fall_dig_b': {'x': 38, 'y': 14}, 'pillars': {'x': 37, 'y': 7}}
 spawns6 = [{'id': 'start', 'x': 5, 'y': 15, 'facing': 1}, {'id': 'cage', 'x': 5, 'y': 15, 'facing': 1}]
@@ -380,7 +380,7 @@ hs_six = {
     'props': props6,
     'lights': [
         {'x': 4, 'y': 15, 'height': 2.6, 'color': 'hex:0xffe0a8', 'intensity': 1.6, 'range': 6}, {'x': 13, 'y': 15, 'height': 2.4, 'color': 'hex:0xffd090', 'intensity': 1.2, 'range': 6, 'flicker': 0.2},
-        {'x': 28, 'y': 13, 'height': 2.6, 'color': 'hex:0xffd090', 'intensity': 1.4, 'range': 8, 'flicker': 0.25}, {'x': 38, 'y': 15, 'height': 1.5, 'color': 'hex:0xffb060', 'intensity': 1.7, 'range': 9, 'flicker': 0.25},
+        {'x': 28, 'y': 13, 'height': 2.6, 'color': 'hex:0xffd090', 'intensity': 1.4, 'range': 8, 'flicker': 0.25}, {'x': 39, 'y': 17, 'height': 1.3, 'color': 'hex:0xffb060', 'intensity': 2.4, 'range': 11, 'flicker': 0.2},
     ],
     'spawns': spawns6,
     'talk': {
