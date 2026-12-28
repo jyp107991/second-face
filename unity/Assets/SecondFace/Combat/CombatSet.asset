@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fda4a04fb9695ad04d9a8139cc44df8c, type: 3}
   m_Name: CombatSet
   m_EditorClassIdentifier: SecondFace.Game::SecondFace.Game.Fighting.CombatSet
-  Version: 15
+  Version: 16
   Controller: {fileID: 9100000, guid: d48b81ce77cb2e95c8b00171183ffc6e, type: 2}
   Weapons:
   - Id: bat
