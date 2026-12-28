@@ -1,0 +1,31 @@
+Sit pick 1 (V208): how people sit down, sit and get up. Written 2026-12-28 before any run of it.
+
+What was wrong (runs 52343857180 and 52344169378, the seated records' traces): the body was carried and turned to its seat in 0.6 s
+with the foot rule off, so the feet slid; getting up set the player down on the standing place in one frame; and the seated captures
+hold a leg's movement in a loop of 5.0 s (men, both feet drawn 18 to 20 cm back and out again) and 8.8 s (women, the right leg laid
+over the left and taken off again).
+
+The form (SeatFit, FootPlant.Stood/Over/Legs/Stand, Walker): the body steps round to its place with the foot rule on; both feet then
+stay where they stand; the hips go back over the first half of the way and down to the seat's height for this body, 1.6 s each way,
+the trunk leaning at most 38 degrees; seated, trunk and arms go to and fro over the capture's still stretch; up is the same way back.
+Real people: 1.60 s median (1.40 to 1.90) to stand up at their own pace, the trunk's range 38 +- 7.6 degrees (van Lummel et al. 2018,
+27 older adults, PMC5948784). No source was found for the time of sitting down, nor for whether the feet stay put: both are taken from
+standing up. Women's crossed legs are left out of this form.
+
+New states of the gate, on a chair and on a stool, for everybody: round, down, still, look0/45/90/-45/-90, talk, drink, up, after.
+Limits, all of them the gate's own as they stand, none changed: round the turn's but T1 (nobody is spoken to); after the standing
+ones; still and look: C1, F1, F2, F4 and the standing head and shoulders (H1, H2, H3, S1); down, up, talk, drink: a gesture's. Left out
+seated, and why: the arms' and the knees' own standing measures (A1 to A6, K1 to K5) and the stance's (F3w, F3a, F3s, F5), which
+describe an upright body.
+
+Rules, read once when all eight parts have ended:
+ 1. Everybody is seated within 5 s and stands again within 5 s of being told to, on both seats.
+ 2. No cell of F1, F2 or F4 fails in round, down, still, look, talk, drink or up.
+ 3. Of the other cells at most 1 in 50 fail; every one is listed with its person, state and number.
+ 4. Still, the pelvis bone is within 1 cm of its height over the seat and within 1.5 cm of the seat's middle; from the first frame of
+    going down to the last of coming up no ankle moves more than 1 cm.
+ 5. At the four seams (going down begins, seated, getting up begins, standing again) no hip, knee, chest, head or hand moves more than
+    3 cm in one frame of a sixtieth of a second (1.8 m/s), and nowhere on the way does the pelvis go faster than 1 m/s.
+ 6. Pictures, looked at before any count: twelve people at eight moments of the way down and up, from the game's own camera.
+All six: into the batch after batch 9, with the townspeople's part (Sitters, Walkabout) on the game's branch. A cell that fails under
+rule 3 still has to be closed before the gate can be green.

@@ -10,8 +10,8 @@ namespace SecondFace.Game.Play
 {
     /// <summary>
     /// The people of a place sit where their routine has them sit (V197): at a spot named so (Core <see cref="Sitting"/>) each has a seat, a chair
-    /// near it or a stool on it (the place's "sit" markers). They walk to its front as the routine walks them, turn and sit as the player does
-    /// (<see cref="Walker.Sit"/>); put there by the clock (a rest, a load, a place come near) they sit at once. They stay down while they are spoken
+    /// near it or a stool on it (the place's "sit" markers). They walk to its front as the routine walks them, step round and let themselves down as the
+    /// player does (<see cref="SeatFit"/>); put there by the clock (a rest, a load, a place come near) they sit at once. They stay down while they are spoken
     /// to, and look at whoever speaks; they get up when their routine sends them on, when a word has them come over, and before a fight. The routine
     /// itself (<see cref="Townsfolk"/>) knows only that they stand near enough to where it wants them.
     /// </summary>
@@ -30,7 +30,7 @@ namespace SecondFace.Game.Play
 
         public Walkabout Walkabout;
 
-        private enum Is { Coming, Nearing, Settling, Down, Rising }
+        private enum Is { Coming, Nearing, Settling, Down, Rising, Clear }
         private sealed class One
         {
             public Townsperson Who;
@@ -39,13 +39,11 @@ namespace SecondFace.Game.Play
             public Is Now;
             /// <summary>Where they stand before the seat, in the seat's own frame (the world may be moved under them).</summary>
             public Vector3 Stand;
-            public Vector3 From; public Quaternion Turn;
-            public float T, Since;
+            public float Since;
             public bool Mine;   // (their hold is this one's, not a talk's)
             /// <summary>Not tried again before; got up by a word, whatever their routine has.</summary>
             public float Wait; public bool Leave;
-            /// <summary>The sit they were put into, and where in it.</summary>
-            public int State; public float Phase;
+            public SeatFit Fit;
         }
 
         private readonly Dictionary<Townsperson, One> _all = new();
@@ -57,7 +55,6 @@ namespace SecondFace.Game.Play
         private readonly List<Townsperson> _gone = new();
         private float _at;
         private static readonly HashSet<Townsperson> Seated = new();
-        private static readonly int Locomotion = Animator.StringToHash("Locomotion");
 
         /// <summary>Whether this person, or whoever this belongs to, sits just now (or is about to be down, or up).</summary>
         public static bool Sits(Component c) => c != null && Seated.Count > 0 && c.GetComponentInParent<Townsperson>() is { } p && Seated.Contains(p);
@@ -148,9 +145,10 @@ namespace SecondFace.Game.Play
                     Let(o); Down(o, false);
                     return true;
                 case Is.Settling:
-                    o.T += Time.deltaTime / Walker.SitTime;
-                    Put(o, Mathf.SmoothStep(0f, 1f, o.T));
-                    if (o.T >= 1f) o.Now = Is.Down;
+                    if (Combat.Holds(p.Agent)) { Free(o); return false; }
+                    // (from the first of the way down the seat has the feet)
+                    if (o.Fit.At is SeatFit.Stage.Down or SeatFit.Stage.Seated) Still(o);
+                    if (o.Fit.At == SeatFit.Stage.Seated) o.Now = Is.Down;
                     return true;
                 case Is.Down:
                     Still(o);
@@ -158,15 +156,17 @@ namespace SecondFace.Game.Play
                     if (kept && Flat(p.Target, stand) > 0.3f) { p.Target = stand; AtOnce(o); return true; }
                     // (sent on while the hours passed at once: they are where the routine has put them, and were not seen to get up)
                     if (!kept && !p.Held && Time.unscaledTime - _jumped < 1.5f) { Free(o, p.Target); return false; }
-                    if (o.Leave || !kept && !p.Held) { Up(o); return true; }
-                    Keep(o); Put(o, 1f);
+                    if (o.Leave || !kept && !p.Held) { o.Fit.Rise(); o.Now = Is.Rising; }
+                    return true;
+                case Is.Rising:
+                    if (o.Fit.At != SeatFit.Stage.None) { Still(o); return true; }
+                    // on their feet, a short step before the seat: over it their own legs take them to where the ground is theirs
+                    if (p.Animator.TryGetComponent<FootPlant>(out var plant)) plant.enabled = p.Full;
+                    o.Now = Is.Clear;
                     return true;
                 default:
-                    Still(o);
-                    o.T += Time.deltaTime / (Walker.SitTime * 0.8f);
-                    var k = Mathf.SmoothStep(0f, 1f, o.T);
-                    p.transform.position = Vector3.Lerp(SeatAt(o), Floor(stand, p), k);
-                    if (o.T < 1f) return true;
+                    p.transform.position = Vector3.MoveTowards(p.transform.position, Floor(stand, p), Walker.AsidePace * Time.deltaTime);
+                    if (Flat(p.transform.position, stand) > 0.01f) return true;
                     Free(o);
                     return false;
             }
@@ -192,45 +192,30 @@ namespace SecondFace.Game.Play
             Down(o, true);
         }
 
-        /// <summary>Sits them down: the body goes to the seat as the motion blends in, as the player's does.</summary>
+        /// <summary>Sits them down as the player is sat down (<see cref="SeatFit"/>).</summary>
         private void Down(One o, bool atOnce)
         {
             var p = o.Who; var a = p.Animator;
             // (a chair's sit is a woman's capture, CMU 114: a man takes the stool's, CMU 13, until a man's is captured)
-            var state = Animator.StringToHash(Pace.Female(a) ? "sit" : "sit_stool");
-            if (!a.HasState(0, state)) { o.Now = Is.Coming; return; }
+            var state = Pace.Female(a) ? "sit" : "sit_stool";
             if (!a.TryGetComponent<SeatTurn>(out _)) a.gameObject.AddComponent<SeatTurn>();
             if (o.Seat.Ref == "stool") SeatFit.OnStool(a); else SeatFit.OnChair(a);
+            o.Fit = SeatFit.Of(a);
+            if (!a.HasState(0, Animator.StringToHash(state)) || o.Fit == null || !o.Fit.Can) { o.Now = Is.Coming; o.Wait = Time.time + 10f; return; }
             if (p.Agent.enabled && p.Agent.isOnNavMesh) { p.Agent.ResetPath(); p.Agent.velocity = Vector3.zero; }
             p.Agent.updatePosition = false; p.Agent.updateRotation = false;
             p.PaceSpeed = 0f;
             Seated.Add(p);
             if (p.Ambient != null) p.Ambient.Only = Hands;
-            o.From = o.Seat.transform.InverseTransformPoint(p.transform.position); o.Turn = p.transform.rotation;
-            o.State = state; o.Phase = Mathf.Repeat(Mathf.Abs(p.Id?.GetHashCode() ?? 0) * 0.001f, 1f);
-            if (atOnce) { a.Play(state, 0, o.Phase); o.Now = Is.Down; o.T = 1f; Put(o, 1f); }
-            else { a.CrossFadeInFixedTime(state, Walker.SitTime * 0.8f, 0); o.Now = Is.Settling; o.T = 0f; }
-            Still(o);
+            o.Fit.Sit(p.transform, state, SeatAt(o), o.Seat.transform.eulerAngles.y, atOnce);
+            o.Now = atOnce ? Is.Down : Is.Settling;
+            if (atOnce) Still(o);
         }
 
-        /// <summary>Seated, their feet rest where the capture put them (<see cref="Walker"/>: feet held to the floor in a sit pull the hips off the seat).</summary>
+        /// <summary>Seated, the seat has their feet (the routine switches the planting on as the player comes near: <see cref="PeopleService"/>).</summary>
         private static void Still(One o)
         {
             if (o.Who.Animator != null && o.Who.Animator.TryGetComponent<FootPlant>(out var plant) && plant.enabled) plant.enabled = false;
-        }
-
-        /// <summary>Whoever is down is in the sit. Somebody sat down out of sight was not: an Animator nobody sees plays nothing until it is seen, and by then
-        /// their gestures had begun (<see cref="Ambient"/> begins as the player comes near, and starts the state they are in afresh): they stood in the chair.</summary>
-        private static void Keep(One o)
-        {
-            var a = o.Who.Animator;
-            if (a != null && a.isActiveAndEnabled && !a.IsInTransition(0) && !a.GetCurrentAnimatorStateInfo(0).IsTag(SeatTurn.Tag)) a.Play(o.State, 0, o.Phase);
-        }
-
-        private void Up(One o)
-        {
-            o.Who.Animator.CrossFadeInFixedTime(Locomotion, Walker.SitTime * 0.6f, 0);
-            o.Now = Is.Rising; o.T = 0f;
         }
 
         /// <summary>On their feet before the seat and their routine's again.</summary>
@@ -239,12 +224,12 @@ namespace SecondFace.Game.Play
             var p = o.Who;
             if (o.Now is Is.Coming) return;
             if (o.Now == Is.Nearing) { Let(o); return; }
+            if (o.Fit != null) o.Fit.Leave();
             if (p.Ambient != null) p.Ambient.Only = null;
             p.PaceSpeed = null;
             if (p.Animator != null && p.Animator.TryGetComponent<FootPlant>(out var plant)) plant.enabled = p.Full;
             if (at is { } there && NavMesh.SamplePosition(there, out var hit, 4f, NavMesh.AllAreas)) p.transform.position = Floor(hit.position, p);
             else if (o.Seat != null) p.transform.position = Floor(o.Seat.transform.TransformPoint(o.Stand), p);
-            if (at != null && p.Animator != null && p.gameObject.activeInHierarchy) p.Animator.Play(Locomotion, 0);
             if (p.Agent == null) return;
             if (p.Agent.enabled && p.Agent.isOnNavMesh) p.Agent.Warp(p.transform.position);
             p.Agent.updatePosition = true; p.Agent.updateRotation = true;
@@ -272,19 +257,12 @@ namespace SecondFace.Game.Play
         public void UpNow(Townsperson p)
         {
             if (p == null || !_all.TryGetValue(p, out var o)) return;
-            if (o.Now is Is.Settling or Is.Down or Is.Rising && p.Animator != null && p.gameObject.activeInHierarchy) p.Animator.CrossFadeInFixedTime(Locomotion, 0.25f, 0);
             Free(o);
             _all.Remove(p); Seated.Remove(p);
         }
 
-        private void Put(One o, float k)
-        {
-            var p = o.Who; var s = o.Seat.transform;
-            var from = s.TransformPoint(o.From);
-            p.transform.SetPositionAndRotation(k >= 1f ? SeatAt(o) : Vector3.Lerp(from, SeatAt(o), k), k >= 1f ? s.rotation : Quaternion.Slerp(o.Turn, s.rotation, k));
-        }
-
-        /// <summary>The hips over the seat, on a chair a hand's breadth forward of its middle, at the height of the floor they stand on before it.</summary>
+        /// <summary>The body's place on the seat (on a chair 6 cm forward of its middle: what <see cref="SeatFit"/> counts from), at the height of the floor
+        /// they stand on before it.</summary>
         private static Vector3 SeatAt(One o)
         {
             var s = o.Seat.transform; var at = s.position + s.forward * (o.Seat.Ref == "stool" ? 0f : 0.06f);
