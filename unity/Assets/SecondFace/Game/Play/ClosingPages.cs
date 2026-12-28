@@ -226,7 +226,7 @@ namespace SecondFace.Game.Play
             View(o, place, who.Count, along);
             List<(float X, float Z)> About() => folk.Where(p => p != null).Select(p => p.transform.position - at).Where(d => d.x * d.x + d.z * d.z < 64f && Mathf.Abs(d.y) < 2f).Select(d => (d.x, d.z)).ToList();
             var others = About();
-            var stands = walkable != null ? (System.Func<float, float, bool>)((x, z) => Walks(at, x, z)) : Epilogue.Near(Free(Drawn(o, place, marker), (x, z) => On(at + new Vector3(x, 0f, z))));
+            var stands = walkable != null ? (System.Func<float, float, bool>)((x, z) => Walks(at, x, z)) : Epilogue.Near(Free(Drawn(o, place, marker), (x, z) => On(at + new Vector3(x, 0f, z)), LooseThings.About(at, Epilogue.Reach + 1f)));
             var whole = w.Nav == null || (walkable != null && w.Nav.Settled);
             var set = Epilogue.Arrange(who.Count, _yaw + 180f, stands, Epilogue.Seed(o), others);
             // (off the walked ground by less than their own half-width they stand on its edge, else on the floor where they are)
@@ -419,13 +419,14 @@ namespace SecondFace.Game.Play
         /// <summary>The drawing's rule, and nothing solid where a body would stand: the drawing knows the walls and nothing of what the
         /// place is furnished with, which stands there long before the ground about it is walked (somebody came up 76 cm off it, 2026-12-27).
         /// A body's whole width counts from its shins up, as the walked ground is cut: asked with a capsule, round at the knee, a bench's seat was
-        /// let within 25 cm of the middle of a body, and the gap behind it was ground to stand on (2026-12-28).</summary>
-        private static System.Func<float, float, bool> Free(System.Func<float, float, bool> drawn, System.Func<float, float, Vector3> on) => (x, z) =>
+        /// let within 25 cm of the middle of a body, and the gap behind it was ground to stand on (2026-12-28). Furniture that is drawn only the physics
+        /// does not know at all: it is kept off by the same boxes the walked ground will be cut by (<see cref="LooseThings.About"/>).</summary>
+        private static System.Func<float, float, bool> Free(System.Func<float, float, bool> drawn, System.Func<float, float, Vector3> on, List<(Matrix4x4 Into, Vector3 Half)> things) => (x, z) =>
         {
             if (drawn != null && !drawn(x, z)) return false;
             // (from the shins, a kerb or a step is stood on, to the head: eight-sided, what both the square and the square turned halfway meet)
             var p = on(x, z); const float r = Epilogue.Body;
-            if (PlaceDressing.Underfoot(p)) return false;
+            if (PlaceDressing.Underfoot(p) || LooseThings.In(things, p)) return false;
             var middle = p + Vector3.up; var half = new Vector3(r, 0.7f, r);
             var n = Physics.OverlapBoxNonAlloc(middle, half, _met, Quaternion.identity, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
             if (n == 0) return true;

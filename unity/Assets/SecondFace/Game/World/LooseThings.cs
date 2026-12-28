@@ -92,6 +92,29 @@ namespace SecondFace.Game.World
                 if (box.size.y <= Tall && Stands(thing, box) > PlaceReach.Over) Round(sources, Matrix4x4.TRS(thing.position + thing.rotation * box.center, thing.rotation, Vector3.one), box.size);
         }
 
+        /// <summary>The boxes nobody's middle comes into about a spot, as the walked ground there will be cut by them once it is made: for whoever must know before it is. Most
+        /// furniture is drawn only and has no collider, so asking the physics finds none of it (V198: somebody stood between a bench and a planter, 2026-12-28).</summary>
+        public static List<(Matrix4x4 Into, Vector3 Half)> About(Vector3 at, float reach)
+        {
+            var sources = PlaceNav.WorldSources(new Bounds(at, new Vector3(2 * reach, 8f, 2 * reach)));
+            AddTo(sources);
+            var boxes = new List<(Matrix4x4, Vector3)>();
+            foreach (var s in sources)
+                if (s.shape == NavMeshBuildSourceShape.ModifierBox && s.area == DeepWater.NotWalkable) boxes.Add((s.transform.inverse, s.size / 2));
+            return boxes;
+        }
+
+        /// <summary>Whether a point on the ground lies in one of them.</summary>
+        public static bool In(List<(Matrix4x4 Into, Vector3 Half)> boxes, Vector3 p)
+        {
+            foreach (var (into, half) in boxes)
+            {
+                var q = into.MultiplyPoint3x4(p);
+                if (Mathf.Abs(q.x) < half.x && Mathf.Abs(q.y) < half.y && Mathf.Abs(q.z) < half.z) return true;
+            }
+            return false;
+        }
+
         /// <summary>How high a thing stands over what it is put down on: what lies under its foot is in the ground. Pipes let half into the floor stand 19 cm and were
         /// taken for 38: six in a row shut a room of the first place, the quiet way out of it with it (2026-12-27).</summary>
         private static float Stands(Transform thing, in Bounds box) => thing.up.y > 0.98f && box.min.y < 0f ? Mathf.Min(box.size.y, box.max.y) : box.size.y;
