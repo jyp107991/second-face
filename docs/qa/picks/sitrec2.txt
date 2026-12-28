@@ -13,3 +13,10 @@ PART 1 OF 4 READ (SitRecord3, run 52325977171: 40 people on the chair, 13 of the
  2. Holds so far: C1 opens nowhere. A wave touches on 1 of the 40, the other talk on 1, where 24 and 15 of 79 did in record 1.
 The mend: the lowest point of the whole shoe as it is drawn (SoleSkin.Lowest, as the fight's feet; wip/next4 2550a8df, copied here). The other three parts were already running with the four marks: their contacts are read, their feet are not taken as an answer. All four are run again
 with the mend (SitRecord3 to 6), with the same three questions; those are the record's answer.
+
+ALL FOUR READ (SitRecord3 to 6 with the mend, runs 52332202770, 52333147219, 52333458196, 52333772461: all 79 on the chair and all 79 on the stool, 5,664 cells each):
+ 1. Holds: F1 fails 0 of 474 cells on the chair and 0 of 474 on the stool; the soles between 0.1 cm under the floor and 1.8 cm over it.
+ 2. Holds: C1 opens nowhere where record 1 had it closed. Of the gestures it does not ask about: a wave touches on 3 of 79 on the chair and 1 on the stool (24 in record 1), the other talk on 0 and 1 (15), arguing on 0 and 1 (1).
+ 3. Does not hold: the pelvis stood at one height over the seat for everybody, and the underside hangs 7 to 15 cm under it. Eleven women on the chair and more on the stool sat over the seat, by 2.6 and 3.1 cm at the most; the heavier men 3 to 5.5 cm down in it. Two men whose body's own mesh is a long coat are not read.
+The mend: each body's own depth, the mean of the two seats, less 1.5 cm that flesh and cloth give (Core Sitting.PelvisOf on wip/next4; copied here). Written before it is measured: half the cast on each seat is run again (SitRecord3 on the chair, SitRecord6 on the stool) with the
+same three questions, the two men in coats left out of the third.
