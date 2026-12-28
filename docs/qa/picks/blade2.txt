@@ -1,4 +1,4 @@
-BLADE PICK 2 (written 05:13Z 2026-12-28, before any run of it; branch wip/pick-blade2, never to land; on the tree of blade pick 1). The arm that strikes with a blade.
+BLADE PICK 2 (written 05:07Z 2026-12-28, before any run of it; branch wip/pick-blade2, never to land; on the tree of blade pick 1). The arm that strikes with a blade.
 
 THE CAUSE, read from blade record 1 (runs 52224091733 and 52224298098, ten people, every frame of the blows and the steps back). In all 71 frames of the blade's slash in which the gate reads more than 3 mm, the clearance's own reading of the striking arm is 0 at the end of its step, and the same reading taken once the frame is drawn finds the arm 0.5 to 3.4 cm in (in
 two of them, the last of a contact, it finds nothing of the points it counts and 1.5 cm just above them). So the arm is moved after the clearance, and what moves it is in the code: a slash's hand is drawn along an arc of our own (Fighter.Arc) in the last pass of the frame (order 30), after the arms' clearance (9 and 10). The ready hold, the pistol's, the rifle's aim and
