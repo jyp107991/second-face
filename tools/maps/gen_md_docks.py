@@ -215,7 +215,7 @@ props = [
     # the Boxes: Constance's, Oksana's, the cookshop, the bunk to let
     {'kind': 'cot', 'x': 65, 'y': 31, 'rot': 1}, {'kind': 'stove', 'x': 69, 'y': 31}, {'kind': 'table', 'x': 68, 'y': 32},
     {'kind': 'cot', 'x': 73, 'y': 31, 'rot': 1}, {'kind': 'cot', 'x': 77, 'y': 31, 'rot': 1}, {'kind': 'table', 'x': 75, 'y': 32, 'id': 'dk_tin_shelf'},
-    {'kind': 'counter', 'x': 66, 'y': 39, 'rot': 0}, {'kind': 'stove', 'x': 65, 'y': 41}, {'kind': 'table', 'x': 69, 'y': 39}, {'kind': 'chair', 'x': 69, 'y': 40, 'rot': 0}, {'kind': 'sign', 'x': 68, 'y': 36, 'rot': 0, 'id': 'dk_cookshop'},
+    {'kind': 'counter', 'x': 66, 'y': 39, 'rot': 0, 'id': 'dk_espe_counter'}, {'kind': 'stove', 'x': 65, 'y': 41, 'id': 'dk_espe_stove'}, {'kind': 'table', 'x': 69, 'y': 39}, {'kind': 'chair', 'x': 69, 'y': 40, 'rot': 0}, {'kind': 'sign', 'x': 68, 'y': 36, 'rot': 0, 'id': 'dk_cookshop'},
     {'kind': 'bed', 'x': 76, 'y': 40, 'rot': 1, 'id': 'dk_bunk_bed'}, {'kind': 'locker', 'x': 77, 'y': 38, 'id': 'dk_bunk_locker'}, {'kind': 'sign', 'x': 76, 'y': 36, 'rot': 0, 'id': 'dk_bunk'},
     # lamps along the quay
     {'kind': 'lamp_post', 'x': 23, 'y': 33}, {'kind': 'lamp_post', 'x': 42, 'y': 28}, {'kind': 'lamp_post', 'x': 62, 'y': 35}, {'kind': 'lamp_post', 'x': 33, 'y': 44}, {'kind': 'lamp_post', 'x': 53, 'y': 45},

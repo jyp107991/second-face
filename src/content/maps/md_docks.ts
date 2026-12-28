@@ -855,12 +855,14 @@ export const md_docks: MapDef = {
       kind: "counter",
       x: 66,
       y: 39,
-      rot: 0
+      rot: 0,
+      id: "dk_espe_counter"
     },
     {
       kind: "stove",
       x: 65,
-      y: 41
+      y: 41,
+      id: "dk_espe_stove"
     },
     {
       kind: "table",

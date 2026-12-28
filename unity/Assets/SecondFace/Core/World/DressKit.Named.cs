@@ -458,6 +458,38 @@ namespace SecondFace.Core.World
                 Pole(0.3f, 0.87f, -0.03f, 0.33f, 0.62f, -0.03f, 0.005f, Skin.Plain, Dark, 4); Box(0.33f, 0.6f, -0.03f, 0.02f, 0.07f, 0.02f, Skin.Plain, chalk); Under(0, 0.05f, 0.4f, 0.4f); Solid(0, 1f, 0.05f, 0.3f, 2f, 0.2f);
             }
 
+            /// <summary>A counter made from a door laid on two drums: its panels, its hinges and its knob still on it, bowls and a loaf where people eat.</summary>
+            private void DoorCounter()
+            {
+                var paint = Pick(C(0x5f7a74), C(0x7a6a4c), C(0x6d4a40)); const float H = 0.94f; Box(0, H, -0.04f, 2.02f, 0.045f, 0.78f, Skin.Planks, paint, along: true);
+                foreach (var s in new[] { -1, 1 })
+                {
+                    Lathe(s * 0.66f, 0, -0.04f, new[] { (0.28f, 0f), (0.285f, 0.3f), (0.275f, 0.32f), (0.285f, 0.34f), (0.285f, 0.6f), (0.275f, 0.62f), (0.28f, H - 0.024f) }, 12, s < 0 ? Skin.Rust : Skin.Paint, s < 0 ? Own : Shade(Pick(Drums), 0.8f)); Under(s * 0.66f, -0.04f, 0.6f, 0.6f);
+                    for (var k = 0; k < 2; k++) { Box(s * 0.48f, H + 0.024f, -0.23f + k * 0.38f, 0.8f, 0.006f, 0.26f, Skin.Planks, Shade(paint, 0.78f), along: true); Box(s * 0.48f, H + 0.028f, -0.23f + k * 0.38f, 0.7f, 0.006f, 0.17f, Skin.Planks, Shade(paint, 1.08f), along: true); }
+                    Box(s * 0.7f, H, 0.355f, 0.11f, 0.05f, 0.016f, Skin.Steel, Iron);
+                }
+                Lathe(0.93f, H + 0.022f, -0.36f, new[] { (0.018f, 0f), (0.018f, 0.03f), (0.034f, 0.045f), (0.03f, 0.075f) }, 8, Skin.Steel, C(0x9a8248));
+                for (var k = 0; k < 3; k++) Lathe(-0.72f, H + 0.03f + k * 0.035f, 0.12f, new[] { (0.045f, 0f), (0.085f, 0.055f) }, 10, Skin.Tin, C(0x9c9a92), k == 2, 0.03f, Dark);
+                Lathe(0.1f, H + 0.03f, -0.22f, new[] { (0.045f, 0f), (0.09f, 0.06f) }, 10, Skin.Tin, C(0xb0aca0), true, 0.015f, C(0xa8602c)); Pole(0.14f, H + 0.07f, -0.2f, 0.27f, H + 0.13f, -0.13f, 0.006f, Skin.Steel, Iron, 4);
+                Box(0.52f, H + 0.036f, 0.1f, 0.36f, 0.02f, 0.24f, Skin.Planks, Wood()); Lump(0.5f, H + 0.045f, 0.1f, 0.13f, 0.06f, 0.075f, 0, Skin.Plain, C(0x9a6a3c), 8, 3);
+                Solid(0, 0.5f, -0.04f, 1.96f, 1f, 0.72f);
+            }
+
+            /// <summary>A stove made from a drum on bricks, a fire behind its door, and on it a pot the size of a child, its lid pushed back and a ladle in it; the flue goes up behind.</summary>
+            private void DrumStove()
+            {
+                foreach (var s in new[] { -1, 1 }) Box(s * 0.17f, 0.05f, 0, 0.12f, 0.1f, 0.42f, Skin.Brick, C(0xa8705a));
+                Lathe(0, 0.1f, 0, new[] { (0.28f, 0f), (0.285f, 0.24f), (0.275f, 0.26f), (0.285f, 0.28f), (0.285f, 0.5f), (0.28f, 0.66f) }, 14, Skin.Rust, Own); Cyl(0, 0.76f, 0, 0.3f, 0.02f, 14, Skin.Steel, Iron);
+                Box(0, 0.32f, -0.272f, 0.27f, 0.25f, 0.04f, Skin.Steel, Iron); Box(0, 0.32f, -0.29f, 0.2f, 0.18f, 0.016f, Skin.Plain, Dark); var was = _life; _life = 1.5f; Box(0, 0.29f, -0.3f, 0.17f, 0.09f, 0.01f, Skin.Plain, C(0xff7a20)); _life = was;
+                for (var k = 0; k < 3; k++) Box(-0.06f + k * 0.06f, 0.32f, -0.307f, 0.014f, 0.17f, 0.01f, Skin.Steel, Iron);
+                var tin = C(0x8d8f8c); Lathe(0, 0.78f, 0, new[] { (0.3f, 0f), (0.325f, 0.05f), (0.33f, 0.6f), (0.345f, 0.62f), (0.345f, 0.645f) }, 16, Skin.Tin, tin, true, 0.05f, C(0xa8602c));
+                foreach (var s in new[] { -1, 1 }) Tube(new[] { (s * 0.33f, 1.24f, -0.07f), (s * 0.4f, 1.26f, -0.06f), (s * 0.4f, 1.26f, 0.06f), (s * 0.33f, 1.24f, 0.07f) }, 0.013f, 5, Skin.Steel, Iron);
+                Push(0.02f, 1.44f, 0.12f, Turn.Pitch(-9)); Lathe(0, 0, 0, new[] { (0.34f, 0f), (0.33f, 0.02f), (0.05f, 0.05f) }, 16, Skin.Tin, Shade(tin, 0.9f)); Lathe(0, 0.05f, 0, new[] { (0.02f, 0f), (0.035f, 0.03f) }, 7, Skin.Steel, Iron); Pop();
+                Pole(-0.12f, 1.3f, -0.2f, -0.2f, 1.72f, -0.3f, 0.011f, Skin.Steel, C(0xb0aca0), 5);
+                Cyl(0, 0.3f, 0.36f, 0.06f, 2.2f, 8, Skin.Tin, C(0x6a6a68)); Box(0, 0.5f, 0.3f, 0.11f, 0.11f, 0.14f, Skin.Tin, C(0x6a6a68)); Cyl(0, 2.48f, 0.36f, 0.095f, 0.05f, 8, Skin.Tin, C(0x6a6a68));
+                Blot(Mark.Soot, 0, -0.35f, 1.4f, 1.2f, C(0x1a1614), 0.5f); Lamp(0, -0.5f, 3.4f, C(0xff9040), 0.8f, 0.9f); Under(0, 0, 0.66f, 0.66f); Solid(0, 0.75f, 0.02f, 0.62f, 1.5f, 0.62f);
+            }
+
             /// <summary>The ladder up a crane's leg inside its cage of hoops, a chain and a padlock across its foot. (It leans as the leg does.)</summary>
             private void CageLadder()
             {
