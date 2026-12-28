@@ -44,7 +44,7 @@ namespace SecondFace.Tests
             private void Count(Battle b)
             {
                 if (_lines > b.Log.Count) _lines = 0;
-                for (; _lines < b.Log.Count; _lines++) if (b.Log[_lines] is "You's hands begin to shake." or "You locks up." or "You's implants cut out.") Episodes++;
+                for (; _lines < b.Log.Count; _lines++) if (b.Log[_lines].StartsWith("Drift episode: You", StringComparison.Ordinal)) Episodes++;
             }
 
             public void Over(BattleUnit u, Battle b)

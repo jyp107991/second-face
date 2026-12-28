@@ -46,4 +46,6 @@ text (dialogue, journal entries, letters, item descriptions) keeps its voice; th
 ## Where they are
 `unity/Assets/SecondFace/UI/Strings/ui.tsv` (then `python3 tools/unity/strings_table.py`), `Core/Stats/Rules.cs` (attributes, skills,
 masteries), `src/content/rules/` (perks, traits) and `src/content/factions/` (ranks; then `npm run export`).
+The combat log is written in the code (`Core/Combat/Battle*.cs`, `Statuses.cs`, `Rules.cs`): who does what to whom, then the number
+("X takes 6 fire damage."), in the same names as the buttons ("X uses Covering Fire.").
 `tests/terms.test.ts` holds the words that must not come back.

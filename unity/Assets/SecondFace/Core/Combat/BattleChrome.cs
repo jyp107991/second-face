@@ -115,7 +115,7 @@ namespace SecondFace.Core.Combat
             var s = Status.Add(c, kind, 1, power);
             // (one that begins with the turn ends with it, as does a lock-up paid for on the spot; the others last through their next)
             if (starts || (kind == Status.LockUp && !ahead)) s.Fresh = false;
-            lines?.Add(kind == Status.Shakes ? $"{c.Name}'s hands begin to shake." : kind == Status.LockUp ? $"{c.Name} locks up." : $"{c.Name}'s implants cut out.");
+            lines?.Add(kind == Status.Shakes ? $"Drift episode: {c.Name} has tremors." : kind == Status.LockUp ? $"Drift episode: {c.Name} locks up." : $"Drift episode: {c.Name}'s implants go offline.");
             return kind;
         }
     }
@@ -273,14 +273,14 @@ namespace SecondFace.Core.Combat
                     // (put on anew: the turn it is used in never counts against it)
                     Status.Remove(u.C, Status.Overclocked);
                     Status.Add(u.C, Status.Overclocked, 1, Wired.OverclockDebt);
-                    Say($"{u.C.Name} overclocks.");
+                    Say($"{u.C.Name} uses Overclock.");
                     break;
                 case "scan":
                     Status.Add(u.C, Status.Scanning, 1);
-                    Say($"{u.C.Name} scans for heat.");
+                    Say($"{u.C.Name} uses Thermal Scan.");
                     foreach (var f in EnemiesOf(u).Where(f => (f.Hidden || f.C.Unseen) && Distance(u, f) <= p.Def.Range).ToList())
                     {
-                        Say($"{u.C.Name} has seen {f.C.Name}.");
+                        Say($"{u.C.Name} spots {f.C.Name}.");
                         Reveal(f);
                         r.Found.Add(f);
                     }
@@ -289,15 +289,15 @@ namespace SecondFace.Core.Combat
                     Face(u, t.PX, t.PZ, aims: true);
                     Status.Remove(t.C, Status.Read);
                     Status.Add(t.C, Status.Read, 2, 0, u.C.Id);
-                    Say($"{u.C.Name} reads {t.C.Name}.");
+                    Say($"{u.C.Name} analyses {t.C.Name}.");
                     break;
                 case "link":
                     Face(u, t.PX, t.PZ);
                     r.Took = Rng.Next() * 100 < p.Chance;
-                    if (!r.Took) { Say($"{t.C.Name} shuts {u.C.Name} out."); break; }
+                    if (!r.Took) { Say($"{t.C.Name} resists {u.C.Name}'s hack."); break; }
                     t.Watch = null;
-                    if (IsMachine(t)) { t.C.Stunned = true; Say($"{u.C.Name} shuts {t.C.Name} down."); }
-                    else { Status.Add(t.C, Status.Linked, 1, 0, u.C.Id); Say($"{u.C.Name} reaches into {t.C.Name}'s implants."); }
+                    if (IsMachine(t)) { t.C.Stunned = true; Say($"{u.C.Name} hacks {t.C.Name}: offline."); }
+                    else { Status.Add(t.C, Status.Linked, 1, 0, u.C.Id); Say($"{u.C.Name} hacks {t.C.Name}'s implants."); }
                     break;
                 case "break":
                     r.Hit = Swing(u, t, p.Chance ?? 0);
@@ -323,10 +323,10 @@ namespace SecondFace.Core.Combat
                 h.Killed = hit.Result.Killed = t.C.Sheet.Hp <= 0;
                 t.Watch = null;
                 if (!h.Killed) Status.Add(t.C, Status.Staggered, 1, Wired.StaggerAp, u.C.Id);
-                hit.Result.Messages.Add($"{u.C.Name}'s arm breaks through {t.C.Name}'s guard ({h.Damage}).");
+                hit.Result.Messages.Add($"{u.C.Name} hits {t.C.Name} with Power Strike for {h.Damage}.");
                 if (h.Killed) hit.Result.Messages.Add($"{t.C.Name} is killed.");
             }
-            else hit.Result.Messages.Add($"{u.C.Name}'s arm finds only air.");
+            else hit.Result.Messages.Add($"{u.C.Name} misses with Power Strike.");
             foreach (var m in hit.Result.Messages) Say(m);
             AfterHit(hit);
             OrderRounds(hit, true);
@@ -420,7 +420,7 @@ namespace SecondFace.Core.Combat
             _dash = (u, d.Use, u.C.Ap);
             // (oil on the way counts twice, and a path measured by the body's own ground may be a little longer)
             u.C.Ap = (int)Math.Ceiling(d.Metres * 2.5 / MetresPerAp) + 3;
-            Say($"{u.C.Name} bolts.");
+            Say($"{u.C.Name} dashes.");
             return d;
         }
 

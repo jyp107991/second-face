@@ -401,7 +401,7 @@ namespace SecondFace.Core.Combat
             att.Unseen = false;
             int rounds = burst ? w.Burst.Rounds : opts.Aimed == Fan ? w.Magazine ?? 1 : 1;
             if (w.Magazine != null && item != null) rounds = Math.Min(rounds, item.Loaded ?? 0);
-            if (rounds <= 0) { res.Messages.Add("Click. Empty."); return res; }
+            if (rounds <= 0) { res.Messages.Add("Out of ammo."); return res; }
 
             if (item != null && item.Cond != null && item.Cond < 0.3 && rng.Chance((0.3 - item.Cond.Value) * 0.5))
             {

@@ -78,7 +78,7 @@ namespace SecondFace.Core.Combat
             var was = t.C.Stance;
             t.C.Stance = Stances.Prone; t.Watch = null;
             fall = OrderPlay(t, StanceClip(was, Stances.Prone));
-            Say($"{u.C.Name} shoves {t.C.Name} to the ground.");
+            Say($"{u.C.Name} knocks {t.C.Name} down.");
             return true;
         }
 
@@ -106,11 +106,11 @@ namespace SecondFace.Core.Combat
             Reveal(u);
             Face(u, t.PX, t.PZ);
             held = Rng.Next() * 100 < GrabChance(u.C, t.C);
-            if (!held) { Say($"{t.C.Name} twists out of {u.C.Name}'s hands."); return true; }
+            if (!held) { Say($"{t.C.Name} escapes {u.C.Name}'s grapple."); return true; }
             Status.Add(t.C, Status.Grabbed, 99, Sheet.Attr(u.C.Sheet, "brawn"), u.C.Id);
             t.C.HeldBy = u.C; u.C.Holds = t.C;
             t.Watch = null;
-            Say($"{u.C.Name} has hold of {t.C.Name}.");
+            Say($"{u.C.Name} grapples {t.C.Name}.");
             return true;
         }
 
@@ -125,7 +125,7 @@ namespace SecondFace.Core.Combat
                 if (t != null && u.InFight && !u.C.Stunned && t.InFight && !t.Surrendered && Distance(u, t) <= Near + 0.4) continue;
                 var who = u.C.Holds.Name;
                 Status.LetGo(u.C.Holds);
-                if (t != null && t.InFight && !t.Surrendered) Say($"{who} is free.");
+                if (t != null && t.InFight && !t.Surrendered) Say($"{who} is no longer grappled.");
             }
         }
 
@@ -215,7 +215,7 @@ namespace SecondFace.Core.Combat
             u.C.Ap -= c.Ap;
             Spend(u.C, itemId);
             Mines.Add(new Mine { Item = itemId, X = u.PX, Z = u.PZ, By = u });
-            Say($"{u.C.Name} lays {Items.Def(itemId).Name} on the ground.");
+            Say($"{u.C.Name} places {Items.Def(itemId).Name}.");
             return true;
         }
 
@@ -243,7 +243,7 @@ namespace SecondFace.Core.Combat
             Mines.Remove(m);
             var w = Items.Def(m.Item).Weapon;
             var r = new ThrowResult { Item = m.Item, Kind = ThrowKind(w), AimX = m.X, AimZ = m.Z, X = m.X, Z = m.Z, Radius = ThrowRadius(m.By.C, w) };
-            Say($"{u.C.Name} walks onto {Items.Def(m.Item).Name}.");
+            Say($"{u.C.Name} triggers {Items.Def(m.Item).Name}.");
             Detonate(r, w, m.By);
             ClearTurnCaches();
             return r;
@@ -288,7 +288,7 @@ namespace SecondFace.Core.Combat
             if (Watchers(u).Any()) u.C.Used.Add("vanish");
             u.Hidden = u.C.Unseen = true;
             _lastSeen[u] = (u.PX, u.PZ);
-            Say($"{u.C.Name} slips out of sight.");
+            Say($"{u.C.Name} is hidden.");
             return true;
         }
 
@@ -306,7 +306,7 @@ namespace SecondFace.Core.Combat
             var l = new List<BattleUnit>();
             foreach (var f in EnemiesOf(u).Where(f => !f.Surrendered).ToList())
             {
-                if (Notices(u, f)) { if (f.C.Unseen && !Trying) { if (f.Hidden) Say($"{u.C.Name} has seen {f.C.Name}."); Reveal(f); } l.Add(f); }
+                if (Notices(u, f)) { if (f.C.Unseen && !Trying) { if (f.Hidden) Say($"{u.C.Name} spots {f.C.Name}."); Reveal(f); } l.Add(f); }
                 else if (!f.Hidden) l.Add(f);
                 else search ??= _lastSeen.TryGetValue(f, out var at) ? at : (f.PX, f.PZ);
             }
@@ -353,7 +353,7 @@ namespace SecondFace.Core.Combat
             if (!c.Ok) { if (u.C.IsPlayer) Say(c.Reason); return false; }
             u.C.Ap -= ParleyCost(u);
             u.C.Used.Add("parley");
-            Say($"{u.C.Name} calls for a parley. The shooting stops.");
+            Say($"{u.C.Name} negotiates a truce.");
             Parleyed = true;
             Truce();
             return true;
@@ -399,7 +399,7 @@ namespace SecondFace.Core.Combat
             next.C.Sheet.Hp = Math.Max(0, next.C.Sheet.Hp - d);
             CombatRules.Spared(next.C);
             hit.Splash.Add((next, d));
-            Say($"The arc leaps to {next.C.Name} ({d}).");
+            Say($"The arc chains to {next.C.Name} for {d} damage.");
             Hurt(next, att, d);
             if (!next.Alive) Killed(next, att);
             return true;
@@ -430,10 +430,10 @@ namespace SecondFace.Core.Combat
             blow = OrderPlay(u, CombatMotion.Strike(ArmsOf(u), u.Female, u.Blows++));
             var name = Items.Def(CombatRules.WeaponOf(t.C).item.Def).Name;
             loose = Rng.Next() * 100 < DisarmChance(u.C, t.C);
-            if (!loose) { Say($"{t.C.Name} keeps hold of {name}."); return true; }
+            if (!loose) { Say($"{t.C.Name} resists and keeps {name}."); return true; }
             Inv.Unequip(t.C.Inv, t.C.Inv.Active);
             t.Watch = null;
-            Say($"{u.C.Name} strikes {name} from {t.C.Name}'s hands.");
+            Say($"{u.C.Name} disarms {t.C.Name}: {name} dropped.");
             return true;
         }
 
@@ -459,7 +459,7 @@ namespace SecondFace.Core.Combat
             var w = Items.Def(item).Weapon;
             Spend(u.C, item);
             Status.Add(t.C, Status.Planted, 1, Num.RoundInt(Rng.Int(w.Dmg[0], w.Dmg[1]) * PlantedMul * (1 + 0.25 * Demolitions(u.C))), u.C.Id);
-            Say($"{u.C.Name} slips {Items.Def(item).Name} into {t.C.Name}'s pocket.");
+            Say($"{u.C.Name} plants {Items.Def(item).Name} on {t.C.Name}.");
             return true;
         }
 
@@ -490,7 +490,7 @@ namespace SecondFace.Core.Combat
                 if (Units.Any(o => o.InFight && Tactics.Dist(o.PX, o.PZ, at.X, at.Z) <= TripRadius + 0.3) || Mines.Any(m => Tactics.Dist(m.X, m.Z, at.X, at.Z) < 1)) continue;
                 Mines.Add(new Mine { Item = TrapItem, X = at.X, Z = at.Z, By = p, Rigged = true });
             }
-            if (Mines.Any(m => m.Rigged)) Say("The ways in are trapped.");
+            if (Mines.Any(m => m.Rigged)) Say("Traps are set at the approaches.");
         }
     }
 }

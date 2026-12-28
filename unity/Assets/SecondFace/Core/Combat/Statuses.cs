@@ -114,12 +114,12 @@ namespace SecondFace.Core.Combat
                 var dmg = 0;
                 switch (s.Id)
                 {
-                    case Bleeding: dmg = Math.Max(1, s.Power); lines.Add($"{c.Name} bleeds ({dmg})."); break;
-                    case Burning: dmg = Math.Max(1, rng.Int(3, 6) - d.Dt / 2); lines.Add($"{c.Name} burns ({dmg})."); break;
-                    case Choking: dmg = Math.Max(1, Num.RoundInt(rng.Int(3, 5) * (1 - Math.Min(80, d.PoisonResist) / 100.0))); lines.Add($"{c.Name} chokes ({dmg})."); break;
-                    case Planted: dmg = Math.Max(1, s.Power - d.Dt / 2); Remove(c, Planted); lines.Add($"The charge on {c.Name} goes off ({dmg})."); break;
+                    case Bleeding: dmg = Math.Max(1, s.Power); lines.Add($"{c.Name} takes {dmg} bleeding damage."); break;
+                    case Burning: dmg = Math.Max(1, rng.Int(3, 6) - d.Dt / 2); lines.Add($"{c.Name} takes {dmg} burning damage."); break;
+                    case Choking: dmg = Math.Max(1, Num.RoundInt(rng.Int(3, 5) * (1 - Math.Min(80, d.PoisonResist) / 100.0))); lines.Add($"{c.Name} takes {dmg} choking damage."); break;
+                    case Planted: dmg = Math.Max(1, s.Power - d.Dt / 2); Remove(c, Planted); lines.Add($"The charge on {c.Name} explodes for {dmg} damage."); break;
                     case Grabbed: Struggle(rng, c, s, lines); break;
-                    case Shocked: dmg = Math.Max(1, rng.Int(4, 8)); lines.Add($"{c.Name} is shocked ({dmg})."); break;
+                    case Shocked: dmg = Math.Max(1, rng.Int(4, 8)); lines.Add($"{c.Name} takes {dmg} electric damage."); break;
                 }
                 if (dmg <= 0) continue;
                 total += dmg;
@@ -143,7 +143,7 @@ namespace SecondFace.Core.Combat
                 return;
             }
             c.Stunned = true;
-            lines.Add($"{c.Name} cannot get loose.");
+            lines.Add($"{c.Name} fails to break free.");
         }
 
         /// <summary>A hold let go, on both sides of it.</summary>

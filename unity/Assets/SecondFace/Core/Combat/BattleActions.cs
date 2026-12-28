@@ -226,7 +226,7 @@ namespace SecondFace.Core.Combat
                         CombatRules.Spared(o.C);
                         Status.Add(o.C, Status.Burning, 3, 0, from);
                         r.Hits.Add((o, d)); r.Statuses.Add((o, Status.Burning));
-                        Say($"{o.C.Name} is caught in the flames ({d}).");
+                        Say($"{o.C.Name} takes {d} fire damage.");
                         Hurt(o, by, d);
                         if (!o.Alive) Killed(o, by);
                     }
@@ -235,7 +235,7 @@ namespace SecondFace.Core.Combat
                 }
                 case "smoke":
                     Surfaces.Cloud("smoke", x, z, R, SurfaceGrid.SmokeRounds, from);
-                    Say("Smoke spreads.");
+                    Say("The area is covered in smoke.");
                     break;
                 case "chem":
                     Surfaces.Cloud("chem", x, z, R, SurfaceGrid.ChemRounds, from);
@@ -286,8 +286,8 @@ namespace SecondFace.Core.Combat
             var dmgDone = Math.Max(1, Num.RoundInt((raw - dd.Dt * plate / 2.0) * (1 - Math.Min(90, dd.Dr) * plate / 100.0)));
             o.C.Sheet.Hp = Math.Max(0, o.C.Sheet.Hp - dmgDone);
             CombatRules.Spared(o.C);
-            Say($"{o.C.Name} is caught in the blast ({dmgDone}).");
-            if (o.Alive && d <= R / 2 && o.C.Stance != Stances.Prone && Rng.Chance(0.5)) { o.C.Stance = Stances.Prone; Say($"{o.C.Name} is thrown down."); }
+            Say($"{o.C.Name} takes {dmgDone} explosive damage.");
+            if (o.Alive && d <= R / 2 && o.C.Stance != Stances.Prone && Rng.Chance(0.5)) { o.C.Stance = Stances.Prone; Say($"{o.C.Name} is knocked down."); }
             Hurt(o, by, dmgDone);
             if (!o.Alive) Killed(o, by);
             return dmgDone;
@@ -308,7 +308,7 @@ namespace SecondFace.Core.Combat
         {
             if (p.Destroyed) return;
             p.Destroyed = true; p.Hp = 0;
-            Say($"The {p.Kind} goes up!");
+            Say($"The {p.Kind} explodes!");
             var from = by?.C.Id;
             var R = p.Radius;
             var hit = new BattleHit { Attacker = by, BlastX = p.X, BlastZ = p.Z, Blast = R, Kind = "blast" };
@@ -329,7 +329,7 @@ namespace SecondFace.Core.Combat
         /// <summary>A chem cloud's cell bursts into flame: whoever stands within two metres is caught.</summary>
         private void BurstChem(double x, double z, BattleUnit by)
         {
-            Say("The chem cloud bursts into flame!");
+            Say("The gas cloud ignites!");
             foreach (var o in Units.Where(o => o.Alive && !(o.Fled && !o.Surrendered)).ToList()) BlastHit(o, x, z, 2, new[] { 6, 12 }, by, "chem");
         }
 
@@ -348,7 +348,7 @@ namespace SecondFace.Core.Combat
             var d = Math.Max(1, Rng.Int(4, 8) - Sheet.Derived(o.C.Sheet).Dt / 2);
             o.C.Sheet.Hp = Math.Max(0, o.C.Sheet.Hp - d);
             CombatRules.Spared(o.C);
-            Say($"Current runs through {o.C.Name} ({d}).");
+            Say($"{o.C.Name} takes {d} electric damage.");
             if (o.Alive && Rng.Chance(0.3)) { o.C.Stunned = true; Say($"{o.C.Name} is stunned."); }
             Hurt(o, by, d);
             if (!o.Alive) Killed(o, by);
@@ -415,8 +415,8 @@ namespace SecondFace.Core.Combat
             var was = u.C.Stance;
             u.C.Stance = stance;
             play = OrderPlay(u, StanceClip(was, stance));
-            if (stance == Stances.Prone && Status.Has(u.C, Status.Burning) && (Surfaces.Peek(u.PX, u.PZ)?.Fire ?? 0) == 0) { Status.Doused(u.C); Say($"{u.C.Name} rolls the flames out."); }
-            Say(stance == Stances.Prone ? $"{u.C.Name} drops flat." : stance == Stances.Crouch ? $"{u.C.Name} crouches." : $"{u.C.Name} stands.");
+            if (stance == Stances.Prone && Status.Has(u.C, Status.Burning) && (Surfaces.Peek(u.PX, u.PZ)?.Fire ?? 0) == 0) { Status.Doused(u.C); Say($"{u.C.Name} puts out the fire."); }
+            Say(stance == Stances.Prone ? $"{u.C.Name} goes prone." : stance == Stances.Crouch ? $"{u.C.Name} crouches." : $"{u.C.Name} stands.");
             return true;
         }
 
@@ -434,7 +434,7 @@ namespace SecondFace.Core.Combat
         private void SetWatch(BattleUnit u, Watch w)
         {
             u.Watch = w;
-            Say(w.Mode == Watch.Cover ? $"{u.C.Name} gives cover." : w.Mode == Watch.Guard ? $"{u.C.Name} stands guard." : w.Mode == Watch.Ambush ? $"{u.C.Name} lies in wait." : $"{u.C.Name} watches.");
+            Say(w.Mode == Watch.Cover ? $"{u.C.Name} uses Covering Fire." : w.Mode == Watch.Guard ? $"{u.C.Name} is on guard." : w.Mode == Watch.Ambush ? $"{u.C.Name} sets an ambush." : $"{u.C.Name} is on Overwatch.");
         }
 
         /// <summary>Overwatch (C3): the rest of the turn held for one shot at the first enemy who moves in sight within the
@@ -508,7 +508,7 @@ namespace SecondFace.Core.Combat
             CombatRules.MoraleEvent(def.C, "suppressed");
             att.Watch = new Watch { Mode = Watch.Suppress, Target = def };
             att.C.Ap = 0;
-            Say($"{att.C.Name} pins {def.C.Name} down.");
+            Say($"{att.C.Name} suppresses {def.C.Name}.");
             var hit = new BattleHit { Attacker = att, Defender = def, Weapon = w, Kind = "suppress", Result = new AttackResult { RoundsFired = rounds }, Facing = Face(att, def.PX, def.PZ, aims: true) };
             History.Add(hit);
             return hit;
@@ -517,7 +517,7 @@ namespace SecondFace.Core.Combat
         // ---- morale's ends (C9) -----------------------------------------------------------------------------------------
 
         /// <summary>The unit's nerve breaks: it runs for an exit (or, where the field has none, out of the fight at its move).</summary>
-        public void Flee(BattleUnit u) { if (!u.Fleeing) { u.Fleeing = true; Say($"{u.C.Name} breaks and runs."); } }
+        public void Flee(BattleUnit u) { if (!u.Fleeing) { u.Fleeing = true; Say($"{u.C.Name} panics and flees."); } }
 
         /// <summary>The field has somewhere to run to for this unit.</summary>
         public bool HasExits(BattleUnit u) => (Geometry?.Exits(u)?.Count ?? 0) > 0;
@@ -541,7 +541,7 @@ namespace SecondFace.Core.Combat
             if (Distance(captor, p) > 2.0 || captor.C.Ap < 2) return false;
             captor.C.Ap -= 2;
             p.Prisoner = true;
-            Say($"{captor.C.Name} takes {p.C.Name} prisoner.");
+            Say($"{captor.C.Name} captures {p.C.Name}.");
             return true;
         }
 
@@ -579,12 +579,12 @@ namespace SecondFace.Core.Combat
                 case "suppress": { var h = Suppress(u, a.Target); if (h != null) { r.Hits.Add(h); r.Done = true; } break; }
                 case "stance": r.Done = SetStance(u, a.Stance, out r.Play); break;
                 case "reload": r.Done = Reload(u, out r.Play); break;
-                case "swap": r.Done = Swap(u); if (r.Done) Say($"{u.C.Name} switches to {(CombatRules.WeaponOf(u.C).item is Inventory.ItemInst wi ? Items.Def(wi.Def).Name : "bare hands")}."); break;
+                case "swap": r.Done = Swap(u); if (r.Done) Say($"{u.C.Name} switches to {(CombatRules.WeaponOf(u.C).item is Inventory.ItemInst wi ? Items.Def(wi.Def).Name : "unarmed")}."); break;
                 case "heal": r.Done = UseItem(u, a.Item ?? HealItems(u.C).FirstOrDefault() ?? HealItem, now); break;
                 case "heal_ally": r.Done = UseItemOn(u, a.Target, a.Item ?? HealItems(u.C).FirstOrDefault(), now); break;
                 case "capture": r.Done = TakePrisoner(u, a.Target); break;
                 case "shout": r.Done = Shout(u); break;
-                case "surrender": Surrender(u); Say($"{u.C.Name} throws down their weapon."); r.Done = true; break;
+                case "surrender": Surrender(u); Say($"{u.C.Name} surrenders."); r.Done = true; break;
                 case "flee": Flee(u); r.Done = true; break;
                 case "overclock": case "scan": case "read": case "link": case "break":
                     if (a.Kind == "break" && PlanBionic(u, a.Kind, a.Target).Ok) StepIn(u, a.Target);
