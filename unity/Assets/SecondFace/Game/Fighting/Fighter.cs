@@ -1618,6 +1618,7 @@ namespace SecondFace.Game.Fighting
         // A long gun's kick, for each degree of it (author.py's model gave its size, 0.36 cm of the gun straight back; who takes it is from real shooters, docs/qa/picks/kick2.txt:
         // of a standing shooter's rifle going 10.0 cm back the body's own middle goes 7.6, and the line of the shoulders turns 5.2 degrees; nine shooters, ninety shots, J. R. Smith,
         // University of Cape Town, 1991)
+        public static bool PickOldKick;   // TEMP kick pick 2 (docs/qa/picks/kick2.txt; never to land): the kick as it was
         private const float KickBack = 0.0027f;       // m the whole body goes back over its feet
         private const float KickTurn = 0.185f;        // degrees the trunk turns about the vertical, the gun's side back
         private const float KickShoulder = 0.195f;    // degrees the gun's shoulder goes back on the chest: what is left
@@ -2857,12 +2858,13 @@ namespace SecondFace.Game.Fighting
             {
                 var r = RightAx;
                 var head = _head != null ? _head.rotation : Quaternion.identity;
-                RockBack(KickBack * _recoil);
+                if (!PickOldKick) RockBack(KickBack * _recoil);
+                else if (_chest != null) _chest.rotation = Quaternion.AngleAxis(-_recoil, r) * _chest.rotation;   // TEMP kick pick 2
                 // (from the lowest trunk bone above the legs, as a hit's turn below)
                 var trunk = _lean != null ? _lean : _chest;
-                if (trunk != null) trunk.rotation = Quaternion.AngleAxis(KickTurn * _recoil, Vector3.up) * trunk.rotation;
+                if (trunk != null && !PickOldKick) trunk.rotation = Quaternion.AngleAxis(KickTurn * _recoil, Vector3.up) * trunk.rotation;
                 if (_head != null) _head.rotation = Quaternion.AngleAxis(-0.4f * _recoil, _gaze != null ? head * _gaze.FaceReference * Vector3.right : r) * head;
-                if (_shoulderR != null) _shoulderR.rotation = Quaternion.AngleAxis(KickShoulder * _recoil, Vector3.up) * _shoulderR.rotation;
+                if (_shoulderR != null) _shoulderR.rotation = Quaternion.AngleAxis((PickOldKick ? 1.2f : KickShoulder) * _recoil, Vector3.up) * _shoulderR.rotation;
                 _recoil *= Mathf.Exp(-dt * Rate / 0.1f);
             }
             else _recoil = 0f;

@@ -1,0 +1,20 @@
+KICK RECORD 1: WHAT BRINGS THE HAND TO THE CHEST AS A LONG GUN FIRES
+Written 2026-12-28, before its run (branch wip/pick-kick1, on wip/batch10; TEMP code only, never lands). A record, not a trial: no form is on it and nothing goes in by it.
+
+WHY. In a burst from the aim (C1, combat:aim:rifle_burst, five samples a person) two men come near the limit of 0.5 cm in every verdict: Medical_Male_02 0.50 in the joined tree, 0.62 in batch 6's, 0.72 on batch 9's clothes (lower pick 8's arm A), the wraps of his forearm under his vest at 1.30 m; rel_MA15s 0.48 in the joined tree, 0.30 to 0.54 on batch 9's.
+In the still aim the first reads 0.21 and the second 0. So it is the kick that does it, or the frame it is caught in. The kick (Fighter.Recoil, authored, not captured) turns the chest back by k degrees and the gun's shoulder round by 1.2 k, k up to about 4.5 degrees at the third round; the butt stays in the pocket and the hand on the grip, so gun and hand go back with the shoulder
+while the front of the trunk lower down goes back less. Which of the two turns brings the hand in, and by how much, is not known.
+
+WHAT IS RECORDED. Every frame of the still aim, the shot and the burst of the nineteen people of the verdict's tens 7 and 8, four times over: A as it is; C the chest's share alone (the shoulder's left out); S the shoulder's share alone; N neither. The kick's degrees, the deepest drawn contact and where it is, the gun's, shoulder's, elbow's and wrist's places, and what the
+clearance said of both arms. Files kick_<ten>_<arm>_frames.csv and the measures motion_gate_kick_<ten>_<arm>.json. HumanMotionGateTests.KickRecord.
+What it is to answer: how far gun and hand go back in A; how deep the contact is in each of the four; and whether N is free of it (if it is not, the kick is not the cause).
+
+READ 2026-12-28 (run 52357027208; both tens, all four arms, nineteen people). The deepest drawn contact in the burst, and in how many of its 36 frames it is over 0.5 cm:
+                     as it is    chest alone   shoulder alone   neither
+  Medical_Male_02    1.61 (10)    0.38 (0)       1.34 (7)       0.20 (0)
+  Medical_Male_01    0.75 (1)     0              0.38 (0)       0
+  rel_MA15s          0.55 (3)     0              0.17 (0)       0
+  Medical_Male_03    0.21         0.10           0              0
+  the other fifteen  0 in all four
+Without the kick all are free of it: the kick is the cause, and most of it is the shoulder's own turn on the chest. It takes the forearm back and across onto the front of a vest or a jacket at 1.30 to 1.35 m; the chest turns about its bone at that very height, so the front there does not give.
+How far the gun goes for each degree of the kick (323 frames, middles): 0.36 cm straight back, 0.19 across, 0.30 down; 0.18 of the way back from either turn alone. (The degrees written down are those left after the frame's own settling, a factor of exp(1/6) = 1.18 under those the pose was turned by, which the chest's turn seen confirms, 1.181; the figures here are for a degree as applied.)
