@@ -220,6 +220,7 @@ namespace SecondFace.Game.People
                 r.dFanStart = _dFanStart; r.dFan = _dFan; r.hLeft = _hLeft; r.hRight = _hRight; r.hStart = _hStart; r.hCount = _hCount; r.hOrder = _hOrder;
                 r.dFl = _dFl; r.dFlip = _dFlip; r.dTri = _dTri; r.dM = _dM; r.dOff = _dOff; r.dq = _dq; r.dqN = _dqN; r.dqF = _dqF; r.dqL = _dqL; r.dqB = _dqB; r.dqV = _dqV; r.dRest = _dRest; r.dBox = _dBox; r.dStrip = _dStrip; r.dCut = _dCut; r.CutOn = PickToday ? 0 : 1;
             }
+            r.AnyLoose = AnyLoose ? 1 : 0;
             return r;
         }
 
@@ -229,7 +230,7 @@ namespace SecondFace.Game.People
         /// EnsureDrawn, RunDrawn, Got, Depth), over NativeArrays, for Burst.</summary>
         internal struct SkinK
         {
-            public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax;
+            public int N, Body, HasW1, HasX, HasFlank, Drawn, KMax, AnyLoose;
             public float FlankL, FlankR, Carrying, Rim;
             public float3 Hips, Right3;
             public NativeArray<float3> P0, P1, N0, N1, XP, XNo, XD, D0, D1, P, Nn, Q, QNoj, QN, AskedAt;
@@ -243,7 +244,7 @@ namespace SecondFace.Game.People
             public NativeArray<int> Clock;
             // the drawn body
             public NativeArray<float3> dPos, dDelta, dV, hLo, hHi, dq, dqN, dRest;
-            public NativeArray<int4> dB; public NativeArray<float4> dW, dBox; public NativeArray<float3> dCut; public int CutOn;   // TEMP cape pick 11
+            public NativeArray<int4> dB; public NativeArray<float4> dW, dBox; public NativeArray<float3> dCut; public int CutOn;   // TEMP cape pick 12
             public NativeArray<int> dK, dWeld, dFanStart, dFan, hLeft, hRight, hStart, hCount, hOrder, dqF;
             public NativeArray<byte> dFl, dFlip, dqV, dStrip;
             public NativeArray<int3> dTri;
@@ -265,6 +266,8 @@ namespace SecondFace.Game.People
             }
             public float FlankMove(int i) => HasFlank != 0 && i >= 0 && i < N && Flank[i] != 0 ? CM.Mag(D0[i]) : 0f;
             private int PoseNow => Clock[0];
+            /// <summary>(BodySkin.Forget)</summary>
+            public void Forget(int from, int to) { for (var i = from; i < to; i++) AskedPose[i] = 0; }
 
             private static int3 CellOf(float3 p) => new((int)math.floor((double)(p.x / Cell_)), (int)math.floor((double)(p.y / Cell_)), (int)math.floor((double)(p.z / Cell_)));
             private const float Cell_ = BodySkin.Cell;

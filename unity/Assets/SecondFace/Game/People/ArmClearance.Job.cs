@@ -217,6 +217,7 @@ namespace SecondFace.Game.People
                 if (clipR) SkinClear(BodySkin.Part.UpperArmR, false, dt);
                 if (St.RestW > 0.99f)
                 {
+                    Drape(BodySkin.Part.UpperArmL); Drape(BodySkin.Part.UpperArmR);
                     SetHand(BodySkin.Part.UpperArmL, St.RestW, Outward(-1));
                     SetHand(BodySkin.Part.UpperArmR, St.RestW, Outward(1));
                     Stage(BodySkin.Part.UpperArmL, 4); Stage(BodySkin.Part.UpperArmR, 4);
@@ -524,6 +525,25 @@ namespace SecondFace.Game.People
             }
 
             // ---------------------------------------------------------------- Keep / Back
+            /// <summary>(<see cref="ArmClearance.LooseHang"/>)</summary>
+            private void Drape(BodySkin.Part first)
+            {
+                int upper = U(first), lower = Lo(first);
+                if (upper < 0 || lower < 0 || Sk.AnyLoose == 0 || Sk.CutOn == 0) return;
+                var down = new float3(0f, -1f, 0f);
+                var ua = CM.Sub(Pos(lower), Pos(upper)); var over = CM.Angle(ua, down) - LooseHang; var ax = CM.Cross(ua, down);
+                if (over <= 0f || CM.SqrMag(ax) < 1e-8f) return;
+                int from = Sk.Begin(first), to = Sk.End(first + 2);
+                Sk.CutOn = 0; Sk.Forget(from, to); Keep(upper, lower, from, to, 2);
+                for (var k = 0; k < 4; k++)
+                {
+                    TurnArm(upper, first, over * (1f - 0.25f * k), ax);
+                    if (SkinNeed(upper, first, false, true, S.ElbowFirst != 0 && S.ElbowForearm != 0).x <= 0.01f) break;
+                    Back(upper, lower, from, to, 2);
+                }
+                Sk.CutOn = 1; Sk.Forget(from, to);
+            }
+
             private void Keep(int upper, int lower, int from, int to, int slot)
             {
                 KeptRot[slot * 2] = Rot(upper); KeptRot[slot * 2 + 1] = Rot(lower);
@@ -559,7 +579,7 @@ namespace SecondFace.Game.People
                 if (cloth > 0f && near >= 0) g += cloth * Sk.OffAt(near) * CM.Max(0f, CM.Dot(Sk.Nn[near], n));
                 var s = -CM.Dot(Sk.Nn[i], n);
                 if (sleeve > 0f) g += Sk.OffAt(i) * (s >= 0f ? sleeve * s : s);
-                return CM.Min(g, Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? S.LooseMost : 0f);
+                return CM.Min(g, Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? Sk.CutOn == 0 ? float.MaxValue : S.LooseMost : 0f);
             }
             private float HandGap(BodySkin.Part first)
             {
