@@ -17,3 +17,10 @@ THE RULES, read once, each form against K, over all the club's states.
 Of U6 and U9 the one that holds all its rules and closes more goes in; of equals U6. The men get W45 if its rules 1 to 3 hold. What fails is out in that form.
 
 Runs: ClubSixteenSeen1 and 2 (pictures first), ClubSixteen1 and 2 (the women, three forms), 3 and 4 (the men, two). Reader: docs/qa/picks/read_club16.py <folder with the parts>, written before them.
+
+RULE 5, JUDGED 13:52Z 2026-12-28, before any count was read (runs 52305318727 and 52305611061). It holds for U6 and for U9.
+Looked at, K, U6 and U9 side by side: of Female_Adult_15 and Medical_Female_03 fourteen moments of going down, crouching and coming up, seven of the blow, and twelve pictures one after the other at two places; of Business_Female_03,
+Female_Adult_02 and Sports_Female_02 twelve moments of going down and up and twelve of the blow. The other pictures were not looked at one by one; in all of those going down and up the club's place was followed by its colour, picture by
+picture: its largest step is 17 to 25 pixels in every form, K among them. The pictures are the game's camera, from her front and above; none is level with her face.
+In the crouch the hands stand below the chin in both forms, some 6 and 9 cm nearer to it than in K, and neither they nor the club lie over the face; no elbow stands higher than its shoulder in guard or crouch; no arm looks twisted; nothing
+jumps on the way down or up; the crouch reads as K's does, with the club drawn in a little. The blow of both is club pick 14's: the club comes back to the guard from the moment it lands, where K's follows it down to the ground.
