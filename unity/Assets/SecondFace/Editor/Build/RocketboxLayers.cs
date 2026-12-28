@@ -52,6 +52,51 @@ namespace SecondFace.EditorTools
             public Func<V, Joints, float> ThickAt;   // optional per-vertex thickness (boots: thin at the foot, a shaft over the trousers)
             public bool ThinSides;   // thinner at the torso's sides, as BodySkin.SideThick (its side panels under the arms)
             public float Tile = 0.3f;
+            /// <summary>Webbing and belts: where they run (instead of <see cref="Keep"/>, which then says only which of the body's points lie
+            /// under them), over the triangles with a corner of <see cref="Of"/>, and how thick they are where the trunk's side faces the arm.
+            /// They are narrower than the triangles they are cut from. Kept by corners, a triangle whose corners all lay beside the strap was
+            /// left out whole: 183 of the 312 shoulder straps of 78 people had a hole of more than 2 cm, up to 36, and one had no belt (V187).</summary>
+            public Func<Joints, Strip[]> Strips;
+            public Fam[] Of;
+            public float SideThick;
+        }
+
+        /// <summary>A strip of the body at rest: so far to either side of its middle, and so high (m).</summary>
+        private readonly struct Strip
+        {
+            public readonly float X0, X1, Y0, Y1;
+            public Strip(float x0, float x1, float y0, float y1) { X0 = x0; X1 = x1; Y0 = y0; Y1 = y1; }
+            public Strip Wider(float by) => new(X0 - by, X1 + by, Y0 - by, Y1 + by);
+        }
+        private const float Everywhere = 10f;   // (a band all the way round: from -10 to 10 m of the middle)
+
+        /// <summary>The part of a triangle that lies in a strip, on the body's one side (1 or -1; the middle's own band asks for 1 alone):
+        /// its corners there and the cuts of its edges along the strip's own lines (<paramref name="cut"/>: from, to, how far, which line).</summary>
+        private static List<int> Within(int a, int b, int c, Strip s, int side, Func<int, Vector3> at, Func<int, int, float, int, int> cut)
+        {
+            float To(int i, int line)
+            {
+                var p = at(i); var x = s.X0 <= -Everywhere ? 0f : side * p.x;
+                return line switch { 0 => x - s.X0, 1 => s.X1 - x, 2 => p.y - s.Y0, _ => s.Y1 - p.y };
+            }
+            var poly = new List<int> { a, b, c };
+            for (var line = 0; line < 4 && poly.Count >= 3; line++)
+            {
+                var next = new List<int>();
+                for (var i = 0; i < poly.Count; i++)
+                {
+                    int p = poly[i], q = poly[(i + 1) % poly.Count];
+                    float dp = To(p, line), dq = To(q, line);
+                    if (dp >= 0f) next.Add(p);
+                    if (dp >= 0f == dq >= 0f) continue;
+                    // (the edge's two triangles cut it the same way round, at the same point)
+                    int lo = Mathf.Min(p, q), hi = Mathf.Max(p, q);
+                    float dl = To(lo, line), dh = To(hi, line);
+                    next.Add(cut(lo, hi, dl / (dl - dh), (line << 1) | (side > 0 ? 1 : 0)));
+                }
+                poly = next;
+            }
+            return poly.Count >= 3 ? poly : null;
         }
 
         /// <summary>Which points are hair that hangs under the jaw, over the neck, the shoulders or the back. It is drawn on the head's own
@@ -107,7 +152,10 @@ namespace SecondFace.EditorTools
                                  && Vector3.Distance(v.P, v.P.x < 0 ? j.ShoulderL : j.ShoulderR) > 0.05f },
             // its webbing: two shoulder straps front and back and a band at the waist
             new() { Id = "straps", Cloth = RbLayerSet.Fabric.Webbing, Colour = RbLayerSet.Dye.Dark, Thick = 0.017f, Tile = 0.15f, ThinSides = true,
-                ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.017f, Mathf.Min(0.017f, BodySkin.SideThick), BodySkin.SideShare(v.N.x)) : 0.017f,
+                // (at the sides 1.5 mm over the vest: at the vest's own 4 the two were drawn in one place)
+                SideThick = BodySkin.SideThick + 0.0015f, Of = new[] { Fam.Torso, Fam.Shoulder },
+                Strips = j => new[] { new Strip(0.075f, 0.115f, Mathf.Max(j.Chest - 0.06f, j.Waist + 0.025f), Everywhere), new Strip(-Everywhere, Everywhere, j.Waist - 0.025f, j.Waist + 0.025f) },
+                ThickAt = (v, j) => v.F == Fam.Torso ? Mathf.Lerp(0.017f, BodySkin.SideThick + 0.0015f, BodySkin.SideShare(v.N.x)) : 0.017f,
                 Keep = (v, j) => (v.F is Fam.Torso or Fam.Shoulder) && v.P.y >= j.Waist - 0.06f
                                  && ((Mathf.Abs(Mathf.Abs(v.P.x) - 0.095f) < 0.02f && v.P.y >= j.Chest - 0.06f) || Mathf.Abs(v.P.y - (j.Waist + 0.0f)) < 0.025f) },
             // a shoulder cape: the shoulders, the upper chest, the back to below the shoulder blades, the top of the arms
@@ -117,6 +165,8 @@ namespace SecondFace.EditorTools
             // a belt at the hips, over the trousers (6 mm) and its own 5 mm of leather (at 1.7 cm off the skin it stood the
             // resting hand and the arm out where they hang past it, A1/A4, 2026-11-06)
             new() { Id = "belt", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.011f, Tile = 0.2f,
+                // (as wide round the front of the thighs' top, which the legs' bones move: it is the hips' height that says where a belt is)
+                SideThick = 0.011f, Of = new[] { Fam.Torso, Fam.Thigh }, Strips = j => new[] { new Strip(-Everywhere, Everywhere, j.Hips + 0.007f, j.Hips + 0.063f) },
                 Keep = (v, j) => v.F == Fam.Torso && Mathf.Abs(v.P.y - (j.Hips + 0.035f)) < 0.028f },
             // arm wraps: the forearm's lower half and the palm, the fingers bare
             new() { Id = "wraps", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Linen, Thick = 0.004f, Tile = 0.15f,
@@ -325,7 +375,34 @@ namespace SecondFace.EditorTools
                         cuts[(a, b)] = k;
                         return k;
                     }
-                    for (var t = 0; t + 2 < tris.Count; t += 3)
+                    var lines = new Dictionary<(int, int, int, int), int>();
+                    var strips = def.Strips?.Invoke(j) ?? Array.Empty<Strip>();
+                    for (var e = 0; e < strips.Length; e++)
+                    {
+                        int CutAt(int a, int b, float t, int line)
+                        {
+                            if (lines.TryGetValue((a, b, line, e), out var k)) return k;
+                            k = xPos.Count;
+                            xPos.Add(Vector3.Lerp(xPos[a], xPos[b], t)); xNor.Add(Vector3.Lerp(xNor[a], xNor[b], t).normalized); xBw.Add(MixWeights(xBw[a], xBw[b], t)); xV.Add(Mix(xV[a], xV[b], t));
+                            if (xL != null && xR != null) { xL.Add(Vector3.Lerp(xL[a], xL[b], t)); xR.Add(Vector3.Lerp(xR[a], xR[b], t)); }
+                            lines[(a, b, line, e)] = k;
+                            return k;
+                        }
+                        for (var side = strips[e].X0 <= -Everywhere ? 1 : -1; side <= 1; side += 2)
+                            for (var t = 0; t + 2 < tris.Count; t += 3)
+                            {
+                                if (!def.Of.Contains(V[tris[t]].F) && !def.Of.Contains(V[tris[t + 1]].F) && !def.Of.Contains(V[tris[t + 2]].F)) continue;
+                                var part = Within(tris[t], tris[t + 1], tris[t + 2], strips[e], side, i => xV[i].P, CutAt);
+                                if (part == null) continue;
+                                for (var i = 1; i + 1 < part.Count; i++)
+                                {
+                                    var (p, q, r) = (xV[part[0]].P, xV[part[i]].P, xV[part[i + 1]].P);
+                                    if (Vector3.Cross(q - p, r - p).magnitude < 1e-8f) continue;   // (a sliver of a corner on the line)
+                                    kept.Add(part[0]); kept.Add(part[i]); kept.Add(part[i + 1]);
+                                }
+                            }
+                    }
+                    for (var t = 0; t + 2 < tris.Count && strips.Length == 0; t += 3)
                     {
                         int a = tris[t], b = tris[t + 1], c = tris[t + 2];
                         var n = (keep[a] ? 1 : 0) + (keep[b] ? 1 : 0) + (keep[c] ? 1 : 0);
@@ -363,7 +440,7 @@ namespace SecondFace.EditorTools
             set.BareLegs = bareLegs; set.BareArms = bareArms;
             set.Fabrics = cloths;
             set.Built = RbLayerSet.Version;
-            Skin(go, anim, smr, dir, id, keeps, flL, flR);
+            Skin(go, anim, smr, dir, id, keeps, flL, flR, V, j);
             return true;
         }
 
@@ -432,7 +509,7 @@ namespace SecondFace.EditorTools
             return r;
         }
 
-        private static void Skin(GameObject go, Animator anim, SkinnedMeshRenderer smr, string dir, string id, List<bool[]> keeps, Vector3[] flL, Vector3[] flR)
+        private static void Skin(GameObject go, Animator anim, SkinnedMeshRenderer smr, string dir, string id, List<bool[]> keeps, Vector3[] flL, Vector3[] flR, V[] still, Joints joints)
         {
             var mesh = smr.sharedMesh;
             var root = anim.transform;
@@ -854,7 +931,7 @@ namespace SecondFace.EditorTools
             using (var gz = new GZipStream(ms, System.IO.Compression.CompressionLevel.Optimal, true))
             using (var w = new BinaryWriter(gz))
             {
-                w.Write("RBS6".ToCharArray());
+                w.Write("RBS7".ToCharArray());
                 w.Write(Defs.Length);
                 foreach (var def in Defs) { w.Write(def.Id); w.Write((byte)(def.ThinSides ? 1 : 0)); }
                 for (var p = 0; p < 9; p++) w.Write(byPart[p].Count);
@@ -929,7 +1006,7 @@ namespace SecondFace.EditorTools
                         w.Write((byte)ws.Length);
                         foreach (var (b, wt) in ws) { w.Write((byte)b); w.Write(wt); }
                         uint mask = 0;
-                        for (var k = 0; k < keeps.Count && k < 32; k++) if (keeps[k][v]) mask |= 1u << k;
+                        for (var k = 0; k < keeps.Count && k < 32; k++) if (keeps[k][v] && Defs[k].Strips == null) mask |= 1u << k;
                         w.Write(mask);
                         var b0 = bw[v].boneIndex0;
                         var nw = (bones[b0].localToWorldMatrix * bp[b0]).MultiplyVector(nor[v]);
@@ -941,6 +1018,29 @@ namespace SecondFace.EditorTools
                     }
                     w.Write(dTris.Count);
                     foreach (var (a, b, c, flip) in dTris) { w.Write(a); w.Write(b); w.Write(c); w.Write((byte)(flip ? 1 : 0)); }
+                    // RBS7: the strips (Def.Strips) that lie on it: each one's layer, its box and its thickness at the trunk's sides; each
+                    // corner's place in the body's frame at rest (across, up), by which a place on a triangle is told to lie in a box; and
+                    // which of them each triangle holds a part of (or has one within a centimetre: BodySkin.StripEdge)
+                    var strips = new List<(int Layer, Strip Box)>();
+                    for (var k = 0; k < Defs.Length; k++) if (Defs[k].Strips != null) foreach (var x in Defs[k].Strips(joints)) strips.Add((k, x));
+                    w.Write((byte)strips.Count);
+                    foreach (var (k, x) in strips) { w.Write((byte)k); w.Write(x.X0); w.Write(x.X1); w.Write(x.Y0); w.Write(x.Y1); w.Write(Defs[k].SideThick); }
+                    foreach (var v in dList) { w.Write(still[v].P.x); w.Write(still[v].P.y); }
+                    foreach (var (a, b, c, _) in dTris)
+                    {
+                        byte on = 0;
+                        for (var e = 0; e < strips.Count; e++)
+                        {
+                            var (k, x) = strips[e];
+                            if (!Defs[k].Of.Contains(still[dList[a]].F) && !Defs[k].Of.Contains(still[dList[b]].F) && !Defs[k].Of.Contains(still[dList[c]].F)) continue;
+                            var cuts = new List<Vector3>();   // (asked only whether anything is left: its cuts are numbered from below)
+                            Vector3 Where(int i) => i >= 0 ? still[i].P : cuts[-1 - i];
+                            int New(int p, int q, float t, int line) { cuts.Add(Vector3.Lerp(Where(p), Where(q), t)); return -cuts.Count; }
+                            for (var side = x.X0 <= -Everywhere ? 1 : -1; side <= 1; side += 2)
+                                if (Within(dList[a], dList[b], dList[c], x.Wider(BodySkin.StripEdge), side, Where, New) != null) on |= (byte)(1 << e);
+                        }
+                        w.Write(on);
+                    }
                     drawnLog = $"; drawn body {dList.Count} vertices, {dTris.Count} triangles, {usedBones.Count} bones";
                 }
             }
