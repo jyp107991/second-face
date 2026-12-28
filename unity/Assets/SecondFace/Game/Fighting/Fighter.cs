@@ -1591,19 +1591,41 @@ namespace SecondFace.Game.Fighting
             _hips.position += mid - (_upL.position + _upR.position) * 0.5f;
             _chest.rotation = Quaternion.AngleAxis(trunk, up) * chest;
             _upL.rotation = tL; _upR.rotation = tR;
-            StandDrop = Mathf.Max(Down(_upL, _loL, _footL, aL, sL), Down(_upR, _loR, _footR, aR, sR));
+            StandDrop = Mathf.Max(Down(_upL, _loL, _footL, aL, sL, up), Down(_upR, _loR, _footR, aR, sR, up));
             _hips.position -= up * StandDrop;
             TwoBone.Solve(_upL, _loL, _footL, aL, 1f, TwoBone.OwnBend(_upL, _loL, _footL, aL));
             TwoBone.Solve(_upR, _loR, _footR, aR, 1f, TwoBone.OwnBend(_upR, _loR, _footR, aR));
             _footL.rotation = fL; _footR.rotation = fR;
-
-            float Down(Transform hip, Transform knee, Transform foot, Vector3 ankle, float was)
-            {
-                var most = Mathf.Max(was, 0.9995f * (Vector3.Distance(hip.position, knee.position) + Vector3.Distance(knee.position, foot.position)));
-                var to = hip.position - ankle; var h = Vector3.Dot(to, up); var flat = (to - up * h).sqrMagnitude;
-                return to.magnitude <= most ? 0f : Mathf.Max(0f, h - Mathf.Sqrt(Mathf.Max(0f, most * most - flat)));
-            }
         }
+
+        /// <summary>How far down a hip joint has to come for its leg, no longer than it <paramref name="was"/> (or all but straight), to reach its ankle (m).</summary>
+        private static float Down(Transform hip, Transform knee, Transform foot, Vector3 ankle, float was, Vector3 up)
+        {
+            var most = Mathf.Max(was, 0.9995f * (Vector3.Distance(hip.position, knee.position) + Vector3.Distance(knee.position, foot.position)));
+            var to = hip.position - ankle; var h = Vector3.Dot(to, up); var flat = (to - up * h).sqrMagnitude;
+            return to.magnitude <= most ? 0f : Mathf.Max(0f, h - Mathf.Sqrt(Mathf.Max(0f, most * most - flat)));
+        }
+
+        /// <summary>The whole body pushed back <paramref name="by"/> (m) over its feet, which stand: each leg solved onto its own ankle in its own bend, the feet's
+        /// turn kept, as in <see cref="OverTheFeet"/>.</summary>
+        private void RockBack(float by)
+        {
+            if (by <= 1e-5f || _hips == null || _upL == null || _upR == null || _loL == null || _loR == null || _footL == null || _footR == null) return;
+            Vector3 aL = _footL.position, aR = _footR.position; Quaternion fL = _footL.rotation, fR = _footR.rotation;
+            float sL = Vector3.Distance(_upL.position, aL), sR = Vector3.Distance(_upR.position, aR);
+            _hips.position -= Front * by;
+            _hips.position -= Vector3.up * Mathf.Max(Down(_upL, _loL, _footL, aL, sL, Vector3.up), Down(_upR, _loR, _footR, aR, sR, Vector3.up));
+            TwoBone.Solve(_upL, _loL, _footL, aL, 1f, TwoBone.OwnBend(_upL, _loL, _footL, aL));
+            TwoBone.Solve(_upR, _loR, _footR, aR, 1f, TwoBone.OwnBend(_upR, _loR, _footR, aR));
+            _footL.rotation = fL; _footR.rotation = fR;
+        }
+
+        // A long gun's kick, for each degree of it (author.py's model gave its size, 0.36 cm of the gun straight back; who takes it is from real shooters, docs/qa/picks/kick2.txt:
+        // of a standing shooter's rifle going 10.0 cm back the body's own middle goes 7.6, and the line of the shoulders turns 5.2 degrees; nine shooters, ninety shots, J. R. Smith,
+        // University of Cape Town, 1991)
+        private const float KickBack = 0.0027f;       // m the whole body goes back over its feet
+        private const float KickTurn = 0.185f;        // degrees the trunk turns about the vertical, the gun's side back
+        private const float KickShoulder = 0.195f;    // degrees the gun's shoulder goes back on the chest: what is left
 
         /// <summary>This body's turn of the hips in the long gun's aim (<see cref="LongGunStance.HipsInTheAim"/>): from its own hip joints in the aim's
         /// clip, the median over the loop, once a set; none where the clip has none baked for this skeleton.</summary>
@@ -2858,19 +2880,21 @@ namespace SecondFace.Game.Fighting
             Spring(ref _hitA.y, ref _hitV.y, HitOmega, HitDamp, dt);
             Spring(ref _hitA.z, ref _hitV.z, HitOmega, HitDamp, dt);
             Spring(ref _kick, ref _kickV, KickOmega, KickDamp, dt);
-            // a long gun's recoil (author.py's model: the kick k pitches the chest back k°, the head forward 0.6 k°, the stock's
-            // shoulder back 1.2 k°, settling as exp(-t / 0.1 s))
-            // (H3 aim:rifle_burst, 2026-12-22) the neck gives the head back all of the chest's turn but a nod of 0.4 k° about the face's
-            // own right. Turned back about the body's right, it left that 0.4 k° about the body's axis: the face stands 25-28° off it in a
-            // long gun's aim, so 0.17-0.19 k° of it was a lean to one side, put on after the gaze (order 0) had held the lean to the
-            // stance's limit (K11: 16.00° at the gaze, 16.53° after this, nine women).
+            // a long gun's recoil (a kick k settling as exp(-t / 0.1 s)): the body goes back with the gun as one, the trunk turns with it and the shoulder gives a little. (As author.py had it, the chest
+            // pitched back k° and the shoulder 1.2 k° over a trunk that stood still: the gun sank 0.3 cm a degree and the hand went 0.36 back and 0.2 across into the vest's front, C1,
+            // up to 1.6 cm in a burst; docs/qa/picks/kickrec1.txt)
+            // (H3 aim:rifle_burst, 2026-12-22) the head nods back 0.4 k° about the face's own right. About the body's, 0.17-0.19 k° of it was a lean to one side (the face stands
+            // 25-28° off it in a long gun's aim), put on after the gaze (order 0) had held the lean to the stance's limit (K11: 16.00° at the gaze, 16.53° after this, nine women).
             if (_recoil > 0.01f)
             {
                 var r = RightAx;
                 var head = _head != null ? _head.rotation : Quaternion.identity;
-                if (_chest != null) _chest.rotation = Quaternion.AngleAxis(-_recoil, r) * _chest.rotation;
+                RockBack(KickBack * _recoil);
+                // (from the lowest trunk bone above the legs, as a hit's turn below)
+                var trunk = _lean != null ? _lean : _chest;
+                if (trunk != null) trunk.rotation = Quaternion.AngleAxis(KickTurn * _recoil, Vector3.up) * trunk.rotation;
                 if (_head != null) _head.rotation = Quaternion.AngleAxis(-0.4f * _recoil, _gaze != null ? head * _gaze.FaceReference * Vector3.right : r) * head;
-                if (_shoulderR != null) _shoulderR.rotation = Quaternion.AngleAxis(1.2f * _recoil, Vector3.up) * _shoulderR.rotation;
+                if (_shoulderR != null) _shoulderR.rotation = Quaternion.AngleAxis(KickShoulder * _recoil, Vector3.up) * _shoulderR.rotation;
                 _recoil *= Mathf.Exp(-dt * Rate / 0.1f);
             }
             else _recoil = 0f;
