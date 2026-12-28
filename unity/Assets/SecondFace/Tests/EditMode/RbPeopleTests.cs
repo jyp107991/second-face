@@ -234,7 +234,7 @@ namespace SecondFace.Tests
         public void PeopleWearWhatIsWrittenOfThem()
         {
             static bool Grey(int c) { var (_, a, b) = RbPeople.Lab(c); return System.Math.Sqrt(a * a + b * b) < 9; }
-            int choir = 0, guild = 0, grey = 0, greys = 0;
+            int choir = 0, guild = 0, grey = 0, greys = 0, town = 0;
             foreach (var n in Registry.Npcs.Values)
             {
                 var p = RbPeople.Named(n, Routine.Male(n.Look));
@@ -255,10 +255,16 @@ namespace SecondFace.Tests
                     Assert.That(d.Layers.Contains("bomber") && d.Layers.Contains("gaiter") && d.Layers.Contains("boots"), Is.True, $"{n.Id}: the guild's coat and scarf");
                 if (n.Faction == "concern" && n.Role == "corp" && !n.Id.StartsWith("npc_hc_"))
                     Assert.That(d.Layers.Contains("boots") && d.Layers.Contains("gaiter") && Grey(d.Accent), Is.True, $"{n.Id}: boots and a scarf");
+                // (and in the city: its clerks, its accountants and the club's lads; the machines wear nothing)
+                if (n.Role == "corp" && (n.Faction == "wardens" || string.IsNullOrEmpty(n.Faction)) && !n.Id.StartsWith("bench_") || n.Faction == "gilt" && n.Role == "gilded")
+                {
+                    var bare = n.Id is "npc_ar_01" or "npc_md_nine" or "npc_nw_04" or "npc_ar_voice"; town++;
+                    Assert.That(d.Layers.Contains("bomber") && d.Layers.Contains("gaiter") && d.Layers.Contains("boots"), Is.EqualTo(!bare), $"{n.Id}: a coat and a scarf over an office's clothes");
+                }
                 if (n.Faction == "concern" && n.Role == "corp" && n.Name.EndsWith("uard")) { greys++; Assert.That(d.Layers.Contains("vest"), Is.True, $"{n.Id}: a guard's kit"); }
                 if ((n.Faction is "wardens" or "concern") && (n.Role is "guard" or "corp") && n.Id != "npc_sq_10") { grey++; Assert.That(Grey(d.Top), Is.True, $"{n.Id}: in grey"); }
             }
-            Assert.That(choir, Is.GreaterThan(15)); Assert.That(guild, Is.GreaterThan(25)); Assert.That(grey, Is.GreaterThan(50)); Assert.That(greys, Is.GreaterThan(14));
+            Assert.That(choir, Is.GreaterThan(15)); Assert.That(guild, Is.GreaterThan(25)); Assert.That(grey, Is.GreaterThan(50)); Assert.That(greys, Is.GreaterThan(14)); Assert.That(town, Is.GreaterThan(15));
             foreach (var id in RbWritten.Named) Assert.That(Registry.Npcs.ContainsKey(id), Is.True, $"{id} is of the cast");
         }
     }
