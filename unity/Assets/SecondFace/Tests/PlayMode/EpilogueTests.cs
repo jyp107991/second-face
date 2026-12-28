@@ -55,10 +55,10 @@ namespace SecondFace.Tests
 
         private static IEnumerator Boot(System.Action<Bootstrap> done)
         {
+            if (Object.FindAnyObjectByType<Bootstrap>() != null) yield return BootTests.Clear();
             if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             Walkabout.StartAt = "shale";
-            if (Object.FindAnyObjectByType<Bootstrap>() != null) yield return BootTests.Clear();
             Bootstrap boot = null; yield return BootTests.Open(b => boot = b);
             yield return Until(() => boot.Title != null, 120f);
             Assert.That(boot.Title, Is.Not.Null, "the title");

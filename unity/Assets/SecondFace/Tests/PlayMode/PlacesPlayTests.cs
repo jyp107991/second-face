@@ -1058,6 +1058,10 @@ namespace SecondFace.Tests
                         }
                     }
                     if (!found) wrong.Add($"{map.Id} {p.Id}: no ground about it"); else walk.Walker.Agent.Warp(stand.position);
+                    // (after a jump the ground is made once more round the player, and the things near them with it: the picture waits for both, and they stand where they were sent)
+                    yield return Until(() => false, 0.3f); yield return Until(() => walk.Nav.Settled, 60f);
+                    if (found && Vector3.Distance(walk.Walker.transform.position, stand.position) > 0.5f) walk.Walker.Agent.Warp(stand.position);
+                    yield return Until(() => boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceDressing>().All(d => d.Settled), 60f);
                     if (under && !(NavMesh.SamplePosition(at, out var mid, 0.6f, NavMesh.AllAreas) && Mathf.Abs(mid.position.x - at.x) < 0.25f && Mathf.Abs(mid.position.z - at.z) < 0.25f)) wrong.Add($"{map.Id} {p.Id}: nobody walks under it");
                     if (thing.GetComponentsInChildren<MeshRenderer>().Any(r => r.enabled && r.gameObject.activeInHierarchy && !given.Contains(r))) wrong.Add($"{map.Id} {p.Id}: the kit's object is drawn, not the shape");
                     walk.Rig.TurnTo(thing.eulerAngles.y + 25f, true); walk.Rig.FocusOn(at + Vector3.up * Mathf.Min(1.2f, made.Height / 2f), Mathf.Clamp(6f + made.Height * 1.6f, OrbitRig.MinDistance, OrbitRig.MaxDistance));

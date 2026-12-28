@@ -36,10 +36,11 @@ namespace SecondFace.Tests
 
         internal static IEnumerator NewGame(System.Action<Bootstrap> done, bool Capture = false)
         {
+            // (the last game cleared away first: that takes its session off too, and the new one would save among the real saves)
+            if (Object.FindAnyObjectByType<Bootstrap>() != null) yield return BootTests.Clear();
             if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             Walkabout.StartAt = Walkabout.StartPlace;
-            if (Object.FindAnyObjectByType<Bootstrap>() != null) yield return BootTests.Clear();
             Bootstrap boot = null; yield return BootTests.Open(b => boot = b);
             Assert.That(boot, Is.Not.Null);
             var t0 = Time.realtimeSinceStartup;

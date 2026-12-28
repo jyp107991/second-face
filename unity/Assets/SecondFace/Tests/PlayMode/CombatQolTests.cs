@@ -58,10 +58,10 @@ namespace SecondFace.Tests
         /// <summary>A new game at Shale, from the title through creation, until the walker stands on the NavMesh.</summary>
         private static IEnumerator Boot(System.Action<Bootstrap> done)
         {
+            if (Object.FindAnyObjectByType<Bootstrap>() != null) yield return BootTests.Clear();
             if (Directory.Exists(SavesDir)) Directory.Delete(SavesDir, true);
             Bootstrap.MakeSession = () => new Session(new DirectoryBackend(SavesDir));
             Walkabout.StartAt = "shale";
-            if (Object.FindAnyObjectByType<Bootstrap>() != null) yield return BootTests.Clear();
             Bootstrap boot = null; yield return BootTests.Open(b => boot = b);
             Assert.That(boot, Is.Not.Null, "the Boot scene's Bootstrap");
             var t0 = Time.realtimeSinceStartup;
