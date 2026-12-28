@@ -22,3 +22,8 @@ RULES, read once when all eight parts have ended:
 All six: the form goes into the batch after batch 9, with a clothes build of that batch's own. One fails: it is out in this form, and the two cells are listed as what they are.
 If edge pick 3 is out, its tree falls away but not this trial: the wraps are a forearm's matter; the form is then built again on whatever batch 9 becomes, and the batch's verdict reads it.
 Reader: docs/qa/picks/read_cape11.py <folders of the eight parts>.
+
+RULE 5, THE PICTURES (run 52380765177: the eight people who wear a cape in the gate and four given one over their own clothes, four sides, arms A and C: 96 pictures), judged 2026-12-28 20:58Z, before any count of the trial was read. All 96 seen side by side, A beside C, cut to the
+ body from the head to the shins, at half their size: one standing pose of each person, not a walk.
+ The arms hang in both; no cape stands off a shoulder; nothing tears in C that is whole in A. The two can hardly be told apart. Seen in both alike, so not the form's: a sliver of Construction_Male_02's orange sleeve through the back of the cape at the armpit. HOLDS.
+RULE 6: ClearanceJobTests on this tree, the form on, its own data (run 52380474799): 2 of 2 passed. HOLDS.
