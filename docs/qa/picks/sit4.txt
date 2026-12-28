@@ -16,3 +16,9 @@ Rules, read once when all eight parts have ended (sit pick 3's, word for word):
  7. A4: no cell fails in still, and at most 1 in 50 of the cells in look.
 All seven: into the batch after batch 9, with the townspeople's part (Sitters, Walkabout) on the game's branch. A cell that fails under
 rule 3 or 7 still has to be closed before the gate can be green.
+
+RULE 6, JUDGED BEFORE ANY COUNT (2026-12-28 22:54 UTC, run 52400902611, all 120 pictures: twelve people, ten moments each). Looked at: all 120 small, the talking and the moment after it at two thirds of their size, and the hands of all twelve
+close up while seated still (moment 5) and while talking. HOLDS in what was looked at.
+  The legs stay where they are while people talk, soles on the floor (what put sit pick 3 out). Both hands lie palm down on the thighs when seated still; talking, five of the six men lift the left hand off the thigh and the other stays laid, the women's stay on
+  or just over the thigh. No wrist bent as one cannot, no elbow thrown out, no hand in the cloth. The trunk comes up straight to talk and goes back after it, the women's a little back from upright, the men's forward over the knees.
+  Seen beside the rules: three women's bellies (Female_Adult_01, Female_Adult_08, Sports_Female_02) stand out round while seated, more than when they stand: the spine curls and the body's skin is pushed together there. Not a fault of this form's own rules; noted for docs/qa/v1.md.
