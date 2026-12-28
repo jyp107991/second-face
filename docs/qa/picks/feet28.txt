@@ -1,0 +1,18 @@
+FEET PICK 28: IN THE CROUCH A STANDING FOOT TURNS ABOUT THE POINT IT STANDS ON, REGISTERED 2026-12-28 BEFORE ANY RUN OF IT
+
+What fails: F4 combat:cover:unarmed for Male_Adult_10 (mean 3.89 cm/s where 3 may be) and Sports_Male_04 (3.80); the causes are in lastrec4.txt (wip/last-record). Feet pick 27 (feet27.txt) is out: its form S closed both cells and opened none, but it was on in every state, and outside the
+crouch the feet crept more (the men's rise out of cover +0.20 cm/s, the other states +0.08). The cause it mends was recorded in the crouch: the take turns the standing foot by 7 to 40 degrees a second there, on a foot tilted onto an edge.
+
+THE FORM C (Fighter.cs, commit b1fb698a, with nothing of the trial in it): S as it was, while the fighter is on the way down into the crouch or in it (cover_down, cover_hold, cover_hold_long), men and women; in every other state the foot turns about its marked ball as today. The hips
+are left alone (H is out). A is the game as it is; B is A once more, last in the launch: what two arms of one launch differ by without any form.
+
+THE TRIAL: HumanMotionGateTests.FeetTwentyEight1 to 8 on wip/batch10's tree (batch 9's clothes with the wraps' edge, lower pick 8), the fight's states alone, all 79 by the verdict's tens, A then C then B; the hips' largest step in every state written down.
+
+THE RULES, read once when all eight parts have ended, C against A, on all 79. Every failing cell counts that the gate counts.
+ 1. Both cells close, and no other cell of F4 opens.
+ 2. In all other measures at most 1 cell opens, none of WG1 or WG2, and the failing cells are fewer than A's.
+ 3. The feet stand no worse elsewhere: the mean over all people's F4 cells of the mean speed is no higher than A's by 0.02 cm/s, and that of F1's lowest and highest reading by 0.1 cm. (Feet pick 27's line, unchanged.)
+ 4. The hips do not jump: in no person's cover_* state is their largest step in a sixtieth of a second more than 0.5 cm over the larger of A's and B's.
+All four hold: C goes into batch 10. One fails: C is out, it is not registered again as it is, and the two cells are listed as what they are.
+A cell that opens in B against A too is no work of the form's, but it counts all the same.
+Reader: docs/qa/picks/read_feet28.py <folders>, written before the runs.

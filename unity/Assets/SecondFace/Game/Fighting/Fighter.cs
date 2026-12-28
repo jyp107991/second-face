@@ -2347,7 +2347,7 @@ namespace SecondFace.Game.Fighting
             if (!f.Stepping && !f.Carry)
             {
                 f.Locked = false;
-                var sole = Crouching && toes != null && onToes != null && onToes.Length > 0;
+                var sole = PickStand && Crouching && toes != null && onToes != null && onToes.Length > 0;
                 if (sole && f.HaveSole)
                 {
                     var on = Lowest(want, rot, toe, foot, toes, onToes);
@@ -2385,6 +2385,8 @@ namespace SecondFace.Game.Fighting
             else { f.BallAt = b; f.HaveAt = true; f.Locked = true; }
         }
 
+        /// <summary>TEMP feet pick 28 (never to land): the form, off unless the trial turns it on.</summary>
+        public static bool PickStand;
         /// <summary>On the way down into the crouch, or in it.</summary>
         private bool Crouching => Current is "cover_down" or "cover_hold" or "cover_hold_long";
 
