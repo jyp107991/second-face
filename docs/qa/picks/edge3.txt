@@ -1,0 +1,21 @@
+EDGE PICK 3: THE WRAPS END WHERE THE ARM FEELS. Written 2026-12-28 before any run of it and before its data are built.
+
+Why there is a third. The fault and its cause: edge1.txt. Picks 1 and 2 gave the forearm more points to feel with, at the edge of its wraps. Pick 2's points have a price its rules had not asked for: ClearanceJobTests, on a tree whose data hold them (wip/pick-turn2, run 52358227463), has two copies of
+one man in wraps, alike to a millionth of a radian, hold their arms up to 4.9 degrees and 2 cm apart, in 241 of 4,350 frames where 4 did without the points and 9 may be. (That test had been read for pick 2 with the points switched off, by a mistake of mine: see edge2.txt.) That it is the points that do it is being
+asked of batch 9 with nothing but them in it (run 52362716643). If it passes there, pick 2 stands as it is registered and this one is not needed.
+
+R   the cut is moved to the points, and not points to the cut. How far up from the wrist an arm is wrapped is the body's own, 10 to 19 cm and not 14 on everybody: the length whose cut has no corner far from a vertex of the body that is wrapped and that the arm feels with (WrapCut). And the last 2 cm are tucked flat, from
+    4 mm down to 1 mm at the end, as a bandage's last turn is. The arm gets no new point; the few of its points that come under the wraps or out from under them count the wraps' 4 mm or not, as everywhere. No limit, no measure and no rule of the arms changes.
+    By the body data (bodies.py, all 79, both arms): the farthest corner of the cut is 5.7 cm from such a vertex on the middle body as it is now and 9.6 at most; 1.2 and 2.9 with R. The wraps come out 10 to 19 cm long, 93 of 158 arms from 16 to under 18; Male_Adult_07's 17 cm on both arms, his corners within 6 mm.
+A   batch 9 as it is: edge pick 2's own launches of the same people and states without its points (the arm A of EdgeTwo1 to 8; the first of its launch, as R is).
+
+RUNS: EdgeThree1 to 4: all 79 in their own gate clothes and wraps, the everyday states. EdgeThree5 to 8: the 16 who wear wraps in the gate, in their own clothes, every state. EdgeThreeSeen: 20 people, the end of the wraps on both arms from two sides. ClearanceJobTests, LayersHideTests.
+
+RULES, read once when all eight have ended (1 to 3 are pick 2's as they stood):
+ 1. In their own clothes all 13 of Male_Adult_07's cells close, and no everyday cell of any measure opens on any of the 16.
+ 2. In their own clothes in the fights: C1 opens no more cells than it closes and at most 1 in any state; at most 2 cells of all other measures together open.
+ 3. All 79 in wraps, at ease: C1 fails in fewer cells than A's, or in none if A's are none; at most 2 cells of all measures together open.
+ 4. ClearanceJobTests passes whole on R's own data (this time with the form on: it has no switch), and LayersHideTests passes with its limits as they are.
+ 5. The pictures, looked at before any count is read: the wraps end in a clean line round the arm, no skin comes through them, and they read as wraps at every length.
+All five hold: R goes into batch 9 with its data, and then the batch's one verdict is run. One fails: R does not go in, and what fails is written here.
+Reader: docs/qa/picks/read_edge3.py <folders of both>.

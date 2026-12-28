@@ -822,6 +822,100 @@ namespace SecondFace.Tests
         // (since 2026-12-26 every other measure's failing cells by the reading before that day too, told apart by their measure)
         private static readonly List<string> OldC1Fails = new();
 
+        // ---------------------------------------------------------------- TEMP edge pick 3 (docs/qa/picks/edge3.txt; never to land)
+        // the wraps cut where the arm feels: the new data alone (R), read against edge pick 2's launches of the same people without its points (A)
+        private static bool Wrapped, CalmAlone;
+        private static IEnumerator EdgeOn(HumanMotionGateTests on, string stem, IEnumerable<string[]> groups, bool wrapped, bool calm)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
+            var all = 0; var k = 0;
+            foreach (var ten in groups)
+            {
+                foreach (var arm in new[] { "R" })
+                {
+                    var measured = new int[1]; var failed = new List<string>(); Wrapped = wrapped; CalmAlone = calm;
+                    var inner = Fixed(on.Gate(ten, $"motion_gate_edge3_{stem}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { Wrapped = CalmAlone = false; }
+                    all += measured[0]; Debug.Log($"TEMP edge pick 3: {stem}{k} {arm}: {ten.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+                }
+                k++;
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP edge pick 3: nothing was measured");
+#else
+            yield break;
+#endif
+        }
+#if UNITY_EDITOR
+        private static string[] EdgeCast => AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset").People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+#else
+        private static string[] EdgeCast => System.Array.Empty<string>();
+#endif
+        // everybody in their own clothes and wraps, at ease
+        private static IEnumerable<string[]> EdgeTens(int quarter) => Enumerable.Range(quarter * 2, 2).Select(k => EdgeCast.Skip(k * 10).Take(10).ToArray()).Where(x => x.Length > 0);
+        // whoever wears wraps in the gate, in every state
+        private static readonly string[] EdgeWearers = { "Construction_Male_02", "Construction_Male_06", "Construction_Male_07", "Female_Adult_08", "Female_Adult_17", "Male_Adult_02", "Male_Adult_05", "Male_Adult_07",
+            "Male_Adult_08", "Male_Adult_09", "Medical_Male_01", "Medical_Male_02", "Medical_Male_03", "Sports_Female_02", "Wood_Male_01", "cap_PM02m" };
+        private static IEnumerable<string[]> EdgeFour(int q) => new[] { EdgeWearers.Skip(q * 4).Take(4).ToArray() };
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeThree1() => EdgeOn(this, "calm0_", EdgeTens(0), true, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeThree2() => EdgeOn(this, "calm1_", EdgeTens(1), true, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeThree3() => EdgeOn(this, "calm2_", EdgeTens(2), true, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeThree4() => EdgeOn(this, "calm3_", EdgeTens(3), true, true);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeThree5() => EdgeOn(this, "own0_", EdgeFour(0), false, false);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeThree6() => EdgeOn(this, "own1_", EdgeFour(1), false, false);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeThree7() => EdgeOn(this, "own2_", EdgeFour(2), false, false);
+        [UnityTest, Timeout(18000000)] public IEnumerator EdgeThree8() => EdgeOn(this, "own3_", EdgeFour(3), false, false);
+        [UnityTest, Timeout(3600000)] public IEnumerator EdgeThreeSeen() => Fixed(WrapPictures());
+        private static IEnumerator WrapPictures()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null, Is.True, "TEMP pictures: the catalogue and the set");
+            yield return BootTests.Clear();
+            foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) { c.enabled = false; c.tag = "Untagged"; }
+            var root = new GameObject("seen");
+            var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(60f, 1f, 60f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            flat.GetComponent<Renderer>().sharedMaterial.color = new Color(0.58f, 0.55f, 0.5f);
+            Physics.SyncTransforms();
+            var sun = new GameObject("sun").AddComponent<Light>();
+            sun.transform.SetParent(root.transform); sun.type = LightType.Directional; sun.intensity = 1.6f; sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(45f, 150f, 0f);
+            RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
+            var cam = new GameObject("seen camera") { tag = "MainCamera" }.AddComponent<Camera>(); cam.transform.SetParent(root.transform);
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false; var taken = 0;
+            RbDyes Of(string id) { var q = RbPeople.Of(id); return RbPeople.DyesFor(q, "gate_" + id, q?.Roles?.FirstOrDefault() ?? "settler", null); }
+            // (who wears wraps in the gate, and four whose two arms are cut most unlike or whose cut stands furthest from a vertex; the end of the wraps on each arm from two sides, near as no player comes)
+            var seen = EdgeWearers.Concat(new[] { "Female_Adult_15", "cap_Police_Male_03n", "cap_DM01s", "Medical_Female_03" }).Distinct().Where(id => cat.Get(id) != null).ToArray();
+            Debug.Log($"TEMP edge pick 3's pictures: {seen.Length} people: {string.Join(" ", seen)}");
+            foreach (var who in seen)
+            {
+                var p = RbPeople.Of(who); var go = Object.Instantiate(cat.Get(who), Vector3.zero, Quaternion.identity, root.transform); go.name = "gate_" + who;
+                var worn = Of(who); worn.Layers = RbLayers.All.Where(l => l == "wraps" || (l != "cape" && worn.Layers.Contains(l))).ToArray(); RbDress.Apply(go, worn);
+                var a = go.GetComponentInChildren<Animator>(); var amb = PeopleService.Animate(a, assets.Locomotion, who, p?.Male ?? false);
+                if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                yield return Wait(3f);
+                for (var side = 0; side < 4; side++)
+                {
+                    var left = side < 2; var arm = a.GetBoneTransform(left ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm); var hand = a.GetBoneTransform(left ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand);
+                    var at = Vector3.Lerp(hand.position, arm.position, 0.55f); var rot = Quaternion.Euler(20f, (left ? 90f : 270f) + (side % 2 == 0 ? 35f : -35f), 0f);
+                    cam.fieldOfView = 12f; cam.transform.SetPositionAndRotation(at - rot * Vector3.forward * 2f, rot);
+                    PlacesPlayTests.Shot(cam, $"edge3_{who}_{side}", 700, 700); taken++;
+                    yield return Wait(0.3f);
+                }
+                Object.Destroy(go); yield return Wait(0.3f);
+            }
+            Object.Destroy(root); Assert.That(taken, Is.EqualTo(4 * seen.Length));
+#else
+            yield break;
+#endif
+        }
+
         private IEnumerator Gate(string[] ids, string report, bool captures, List<string> failures = null, bool assert = true, int[] measured = null)
         {
             OldC1Fails.Clear();
@@ -865,7 +959,9 @@ namespace SecondFace.Tests
                 var go = Object.Instantiate(prefab, home, Quaternion.identity, root.transform);
                 go.name = "gate_" + ids[i];
                 var p = RbPeople.Of(ids[i]);
-                RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null));
+                var worn = RbPeople.DyesFor(p, "gate_" + ids[i], p?.Roles?.FirstOrDefault() ?? "settler", null);
+                if (Wrapped) worn.Layers = RbLayers.All.Where(l => l == "wraps" || worn.Layers.Contains(l)).ToArray();   // TEMP edge pick 3
+                RbDress.Apply(go, worn);
                 var a = go.GetComponentInChildren<Animator>();
                 Assert.That(a, Is.Not.Null, ids[i] + "'s animator");
                 var asPlayer = ids.Length > 1 && i == ids.Length - 1 && report == "motion_gate";
@@ -1127,7 +1223,8 @@ namespace SecondFace.Tests
             Stop();
 
             // 8. fighting (§2.7)
-            if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
+            if (CalmAlone) { }   // TEMP edge pick 3: the everyday states alone
+            else if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");
 
