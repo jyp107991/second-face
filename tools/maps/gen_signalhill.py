@@ -130,18 +130,18 @@ signalhill = {
         'station_locker': {'name': 'Station Locker', 'items': [['j_electronics', 2], ['t_lamp', 1], ['c_tin', 1]], 'lock': 35},
     },
     'spots': {
-        'camp_fire': {'x': 20, 'y': 30}, 'camp_watch': {'x': 31, 'y': 33}, 'camp_pipes': {'x': 20, 'y': 32}, 'camp_tent_a': {'x': 17, 'y': 28}, 'camp_tent_b': {'x': 17, 'y': 31},
+        'camp_fire': {'x': 20, 'y': 30}, 'camp_edge': {'x': 33, 'y': 32}, 'camp_watch': {'x': 31, 'y': 33}, 'camp_pipes': {'x': 20, 'y': 32}, 'camp_tent_a': {'x': 17, 'y': 28}, 'camp_tent_b': {'x': 17, 'y': 31},
         # Act 3: the keepers' places once the mast is raised
         'hill_watch': {'x': 20, 'y': 15}, 'mast_feed': {'x': 36, 'y': 7}, 'station_bed': {'x': 23, 'y': 10},
     },
     'npcs': [
-        {'def': 'npc_sg_01', 'x': 22, 'y': 30, 'facing': 2, 'if': {'all': [{'not': {'dead': 'signalhill/npc_sg_01'}}, {'not': A3}]}},
+        {'def': 'npc_sg_01', 'x': 33, 'y': 32, 'facing': 2, 'if': {'all': [{'not': {'dead': 'signalhill/npc_sg_01'}}, {'not': A3}]}},
         {'def': 'npc_sg_02', 'x': 31, 'y': 33, 'facing': 2, 'if': {'all': [{'not': {'dead': 'signalhill/npc_sg_02'}}, {'not': A3}]}},
         {'def': 'npc_sg_03', 'x': 19, 'y': 32, 'facing': 1, 'if': {'all': [{'not': {'dead': 'signalhill/npc_sg_03'}}, {'not': A3}]}},
         # Act 3 (B6d): the Hollow with Tally's Act 3 tree; once the mast is theirs Brick watches the track and Thanh sits at the
         # switch (outside: he does not go in the station); the hill given to Knock, they walk west; given to the Wheel, Sefa's
         # son keeps the station from the day after
-        {'def': 'npc_sg_01', 'id': 'npc_sg_01_a3', 'x': 22, 'y': 30, 'facing': 2, 'dialogue': 'd_a3_hollow', 'if': {'all': [A3, *ALIVE('npc_sg_01'), {'not': GONE}]}},
+        {'def': 'npc_sg_01', 'id': 'npc_sg_01_a3', 'x': 22, 'y': 30, 'facing': 2, 'dialogue': 'd_a3_hollow', 'schedule': [{'from': 6, 'to': 23, 'spot': 'camp_fire', 'activity': 'idle'}, {'from': 23, 'to': 6, 'spot': 'camp_tent_a', 'activity': 'sleep'}], 'if': {'all': [A3, *ALIVE('npc_sg_01'), {'not': GONE}]}},
         {'def': 'npc_sg_02', 'id': 'npc_sg_02_a3', 'x': 31, 'y': 33, 'facing': 2, 'if': {'all': [A3, *ALIVE('npc_sg_02'), {'not': GONE}, {'not': KEPT('hollow')}]}},
         {'def': 'npc_sg_03', 'id': 'npc_sg_03_a3', 'x': 19, 'y': 32, 'facing': 1, 'if': {'all': [A3, *ALIVE('npc_sg_03'), {'not': GONE}, {'not': KEPT('hollow')}]}},
         {'def': 'npc_sg_02', 'id': 'npc_sg_02_mast', 'x': 20, 'y': 15, 'facing': 2, 'schedule': [{'from': 6, 'to': 22, 'spot': 'hill_watch', 'activity': 'patrol'}, {'from': 22, 'to': 6, 'spot': 'camp_tent_b', 'activity': 'sleep'}],
@@ -153,7 +153,7 @@ signalhill = {
     ],
     'triggers': [
         {'id': 'arrive', 'x': 14, 'y': 48, 'w': 21, 'h': 7, 'text': 'Signal Hill. A mast on the skyline with a red light that still blinks, slow as a pulse, and a track that goes up to it in switchbacks cut by somebody who meant them to last.', 'effects': [{'learn': 'seen_signalhill'}]},
-        {'id': 'camp', 'x': 30, 'y': 34, 'w': 7, 'h': 4, 'once': False, 'if': {'not': {'flag': 'sg_camp_passed'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_sg_camp', 'name': 'The camp'}}]},
+        {'id': 'camp', 'x': 30, 'y': 34, 'w': 7, 'h': 3, 'once': False, 'if': {'not': {'flag': 'sg_camp_passed'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_sg_camp', 'name': 'The camp'}}]},
         {'id': 'gully', 'x': 4, 'y': 42, 'w': 3, 'h': 4, 'once': False, 'if': {'not': {'flag': 'sg_camp_passed'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_sg_gully', 'name': 'The gully'}}]},
         {'id': 'a3_arrive', 'x': 14, 'y': 48, 'w': 21, 'h': 7, 'if': A3, 'text': 'Signal Hill again. The red lamp on the skyline still blinks, slow as a pulse, and on the wind from the top, very faint, a voice is reading something.', 'effects': [{'quest': 'q_a3_mast', 'start': True}]},
         {'id': 'top', 'x': 8, 'y': 3, 'w': 33, 'h': 12, 'text': 'The top of Signal Hill. The Sallow lies under you like a map of itself: the highway, the salt pans, a line of dead windpumps to the south-east, and down the road to the south a grey smear that is Shale.', 'effects': [{'set': 'sg_station'}, {'learn': 'loc_lm_sallow_02'}, {'learn': 'loc_drywells'}, {'lead': 'l_windpumps'}]},

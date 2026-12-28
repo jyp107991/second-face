@@ -195,7 +195,7 @@ md_precinct = {
         'md_refugee_crate': {'name': 'A Family\'s Crate', 'items': [['c_dirtywater', 2], ['j_cloth', 1]]},
     },
     'spots': {
-        'gate_post': {'x': 16, 'y': 29}, 'gate_booth': {'x': 17, 'y': 23}, 'gate_e': {'x': 19, 'y': 31}, 'gate_w': {'x': 12, 'y': 29},
+        'gate_post': {'x': 14, 'y': 30}, 'gate_booth': {'x': 17, 'y': 23}, 'gate_e': {'x': 19, 'y': 31}, 'gate_w': {'x': 12, 'y': 29},
         'crowd_a': {'x': 6, 'y': 29}, 'crowd_b': {'x': 5, 'y': 31}, 'crowd_pair_a': {'x': 4, 'y': 40}, 'crowd_pair_b': {'x': 5, 'y': 40}, 'crowd_sit': {'x': 7, 'y': 44}, 'crowd_fire': {'x': 5, 'y': 42},
         'lowe_desk': {'x': 20, 'y': 14}, 'station_counter': {'x': 19, 'y': 17}, 'station_door': {'x': 21, 'y': 21}, 'cell_a': {'x': 16, 'y': 13}, 'cell_b': {'x': 16, 'y': 18},
         'nine_desk': {'x': 33, 'y': 17}, 'records_counter': {'x': 32, 'y': 20}, 'records_door': {'x': 33, 'y': 23},
@@ -213,7 +213,7 @@ md_precinct = {
         {'def': 'npc_md_01', 'x': 20, 'y': 14, 'facing': 0, 'if': {'not': {'any': [{'flag': 'a3_summoned'}, {'dead': 'npc_md_01_apron'}, LONG_NIGHT, COLUMN_OUT]}}},
         {'def': 'npc_md_nine', 'x': 33, 'y': 17, 'facing': 0, 'if': {'any': [{'not': {'flag': 'nine_joined'}}, {'all': [{'flag': 'nine_left'}, {'not': {'inParty': 'npc_md_nine'}}]}]}},
         # B6l: at the Spire's close in Lowe's place once the card has come and he is dead; never here once killed on Knock's apron
-        {'def': 'npc_md_12', 'x': 16, 'y': 29, 'facing': 3, 'if': {'not': {'any': [{'dead': 'npc_md_12_apron'}, {'all': [{'any': [{'flag': 'a3_summoned'}, COLUMN_OUT]}, {'any': [{'dead': 'npc_md_01'}, {'dead': 'npc_md_01_apron'}]}]}]}}},
+        {'def': 'npc_md_12', 'x': 14, 'y': 30, 'facing': 3, 'if': {'not': {'any': [{'dead': 'npc_md_12_apron'}, {'all': [{'any': [{'flag': 'a3_summoned'}, COLUMN_OUT]}, {'any': [{'dead': 'npc_md_01'}, {'dead': 'npc_md_01_apron'}]}]}]}}},
         {'def': 'npc_md_13', 'x': 17, 'y': 23, 'facing': 0},
         {'def': 'npc_md_14', 'x': 30, 'y': 40, 'facing': 0},
         {'def': 'npc_md_15', 'x': 16, 'y': 40, 'facing': 0},

@@ -11,7 +11,8 @@ export const SIGNALHILL_NPCS: NpcDef[] = [
     level: 4, ...SG, ...turned('npc_sg_01'), courage: 55, dialogue: 'd_sg_tally', attrs: { wits: 7, senses: 7 }, skills: { barter: 40, survival: 40, firearms: 30 }, tolls: 22,
     merchant: { buys: ['junk'], cash: 22, restockDays: 5, markup: 1.2, stock: [['j_wiring', 6], ['j_scrap', 4], ['j_electronics', 1], ['c_dirtywater', 3]] },
     equip: ['w_zip38', 'r_hood'], inventory: [['a_38', 6], ['c_jerky', 1]],
-    schedule: [{ from: 6, to: 23, spot: 'camp_fire', activity: 'idle' }, { from: 23, to: 6, spot: 'camp_tent_a', activity: 'sleep' }],
+    // (by day at the terrace's edge, over the track she closes; at the fire once the mast calls, in Act 3)
+    schedule: [{ from: 6, to: 23, spot: 'camp_edge', activity: 'idle' }, { from: 23, to: 6, spot: 'camp_tent_a', activity: 'sleep' }],
     barks: ['Copper\'s ours. Voice is nobody\'s.', 'You hear it at night, up there. Same words. Same order.', 'Don\'t go up with a light. It talks louder when there\'s a light.'],
   },
   {

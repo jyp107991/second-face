@@ -462,6 +462,10 @@ export const signalhill: MapDef = {
       x: 20,
       y: 30
     },
+    camp_edge: {
+      x: 33,
+      y: 32
+    },
     camp_watch: {
       x: 31,
       y: 33
@@ -494,8 +498,8 @@ export const signalhill: MapDef = {
   npcs: [
     {
       def: "npc_sg_01",
-      x: 22,
-      y: 30,
+      x: 33,
+      y: 32,
       facing: 2,
       if: {
         all: [
@@ -559,6 +563,20 @@ export const signalhill: MapDef = {
       y: 30,
       facing: 2,
       dialogue: "d_a3_hollow",
+      schedule: [
+        {
+          from: 6,
+          to: 23,
+          spot: "camp_fire",
+          activity: "idle"
+        },
+        {
+          from: 23,
+          to: 6,
+          spot: "camp_tent_a",
+          activity: "sleep"
+        }
+      ],
       if: {
         all: [
           {
@@ -874,7 +892,7 @@ export const signalhill: MapDef = {
       x: 30,
       y: 34,
       w: 7,
-      h: 4,
+      h: 3,
       once: false,
       if: {
         not: {
