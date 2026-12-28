@@ -132,6 +132,21 @@ namespace SecondFace.Tests
             Assert.That(none, Is.Empty, "no face in the table for them (run tools/unity/people/cast_faces.py)");
         }
 
+        /// <summary>No jacket over a child's own heavy sweatshirt (it held the arms out), and something over it all the same.</summary>
+        [Test]
+        public void NoJacketGoesOverAHeavySweatshirt()
+        {
+            var jackets = 0;
+            foreach (var p in RbPeople.Children)
+                for (var k = 0; k < 200; k++)
+                {
+                    var on = RbPeople.DyesFor(p, $"child_{k}", p.Roles[k % p.Roles.Length], null).Layers;
+                    Assert.That(on.Contains("gaiter") || on.Contains("cape") || on.Contains("bomber"), Is.True, $"{p.Id} {k}: something over their own top");
+                    if (p.Id == "Male_Child_01") Assert.That(on, Does.Not.Contain("bomber"), $"{p.Id} {k}"); else if (on.Contains("bomber")) jackets++;
+                }
+            Assert.That(jackets, Is.GreaterThan(40), "the others wear theirs");
+        }
+
         /// <summary>Whoever is written under sixteen stands in one of the library's children, of their own sex, no two of a place in the same one, and
         /// nobody grown does (V175: they stood on the old modelled bodies); over their own clothes no webbing and no plates.</summary>
         [Test]

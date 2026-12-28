@@ -75,13 +75,18 @@ namespace SecondFace.Core.Npc
         /// second pair of trousers over their own (they stood 6 mm off narrow hips and held a boy's arms out). A child in shorts wears the long ones all the same (RbLayerSet).</summary>
         private static readonly (string Layer, double Chance)[] Young = { ("boots", 1.0), ("gaiter", 0.5), ("bomber", 0.35), ("cape", 0.3), ("belt", 0.35), ("wraps", 0.35) };
 
-        /// <summary>The layers for a child, each by its chance, one of them over the torso (<see cref="For"/>'s rule).</summary>
-        public static string[] ForChild(Rng rng)
+        /// <summary>The children whose own top is a loose, heavy sweatshirt: no jacket goes over it. A jacket's 4 mm at the ribs lay just where the upper arm rests and held it out past 20 degrees.</summary>
+        private static readonly HashSet<string> Thick = new() { "Male_Child_01" };
+
+        /// <summary>The layers for a child on this body, each by its chance, one of them over the torso (<see cref="For"/>'s rule).</summary>
+        public static string[] ForChild(Rng rng, string body = null)
         {
             var on = new HashSet<string>();
             foreach (var (layer, chance) in Young) if (rng.Chance(chance)) on.Add(layer);
+            var thick = body != null && Thick.Contains(body);
+            if (thick && on.Remove("bomber")) on.Add("gaiter");
             if (on.Contains("bomber")) on.Remove("cape");
-            if (!on.Contains("bomber") && !on.Contains("cape") && !on.Contains("gaiter")) on.Add(rng.Pick(new[] { "bomber", "cape", "gaiter" }));
+            if (!on.Contains("bomber") && !on.Contains("cape") && !on.Contains("gaiter")) on.Add(rng.Pick(thick ? new[] { "gaiter", "cape", "gaiter" } : new[] { "bomber", "cape", "gaiter" }));
             return All.Where(on.Contains).ToArray();
         }
 
@@ -221,7 +226,7 @@ namespace SecondFace.Core.Npc
             d.Wear = rng.Range(wear[0], wear[1]);
             // the layers over the body's own clothes, their canvas apart from both garments under it, their leather
             var lr = new Rng(Bodies.Seed("layers:" + id));
-            d.Layers = p?.Style == "child" ? RbLayers.ForChild(lr) : RbLayers.For(role, lr);
+            d.Layers = p?.Style == "child" ? RbLayers.ForChild(lr, p.Id) : RbLayers.For(role, lr);
             d.Shell = palette[lr.Int(0, palette.Count - 1)];
             for (var k = 0; k < 6 && !(Apart(d.Shell, d.Top) && Apart(d.Shell, d.Legs)); k++) d.Shell = palette[lr.Int(0, palette.Count - 1)];
             // a small palette with nothing apart from both: the canvas tones of any trade (waxed olive, sand, rust, charcoal)
