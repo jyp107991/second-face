@@ -29,3 +29,24 @@ and each was looked up in the part of the trial that had what is now in this tre
 3. The one waiver is paid: C1 `combat:strike` at 58 or under (about 12).
 4. Every key that comes out worse is listed in `motion_waivers.json` with its cause, or as unknown.
 5. The rules' tests pass, the picked tests of its parts pass (`CombatMotionPlayTests.TheFightsFeetStandOnTheGroundAndStepBetweenStances` fails as it does on main), and the app builds from this tree.
+
+# The joined tree (batches 7 and 8 in one)
+
+Batch 7 alone was measured whole on 2026-12-28 (06:41:41Z, on 5f5e543e, run 52232925087): **40 cells fail where 104 did**, inside its line of 42. By the waiver policy it may not land: three keys come out worse (C1 `combat:cover` 5 to 6, `combat:lower` 1 to 2, `combat:rise` 0 to 1), and while any key is worse the everyday states must fall, which they do not (3 and 3). The third of those keys the check itself did not see: it took a set of which nothing failed before for one that had not been measured (`tools/qa/gate_ratchet.mjs`, mended with this: the same measures' code measures the same sets).
+
+**What is in the tree** (`wip/prep8`): all of batch 7, and
+
+| Part | What it changes | Read on | What it closes |
+|---|---|---|---|
+| the blade's blow (blade2, A) | the slash's hand is drawn along its arc within the clearance's step, so that the elbow of the arm that strikes is looked for round it until the arm is clear | all 79 | the 6 of the blade's blow |
+| a worn thing's edge (rim1, R) | an arm at rest reads a garment at its full thickness up to the edge where it is cut | all 79, the everyday states | 1 everyday (Male_Adult_03 at ease, his forearm on his belt) |
+| the club after a throw (takeup8, B) | the club comes off the back into the main hand, and the off hand goes round the body to it as one hold (V114) | all 79, after a throw | 1 (Police_Male_06 after a throw) |
+| no measure reads it | fourteen people wear the coat they are introduced in (V154; `RbWritten`) | the rules' tests | nothing |
+
+**What it lands by** (written 2026-12-28 before its own verdict was sent, and not changed after it):
+
+1. About 32 cells fail (40, less 6, 1 and 1). More than 42 is found first, before anything lands. Two more after a throw (Female_Adult_02, cap_Fire_Male_07n) read nothing in the trial of the club's take-up, with and without it: they hang on what went before and may be there or not.
+2. The everyday states fall, to 2 or under, and none opens there. With one key worse and three everyday cells left it does not land.
+3. The one waiver is paid: C1 `combat:strike` at 58 or under (about 12: 9 of the women's blow with the club, 3 of one woman's step back).
+4. Every key that comes out worse is listed in `motion_waivers.json` with its cause, or as unknown. Expected: C1 `combat:cover`, C1 `combat:lower`, C1 `combat:rise`, one cell each.
+5. The rules' tests pass, `CombatMotionPlayTests` and `ClearanceJobTests` pass (`TheFightsFeetStandOnTheGroundAndStepBetweenStances` fails as it does on main), and the app builds from this tree.

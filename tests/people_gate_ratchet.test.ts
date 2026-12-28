@@ -34,7 +34,16 @@ describe('the motion gate ratchet', () => {
     const strict = { ...spec, remeasured: { W3: 'made stricter (test)' } };
     const now = { set: 'full', measures: 'm2', byMeasure: { W3: 9, 'K1 combat:peek': 4 } };
     expect(worse(base, now, strict)).toEqual([]);
-    expect(worse(base, { ...now, measures: 'm1' }, strict).map((w) => w.key)).toEqual(['W3']);
+    expect(worse(base, { ...now, measures: 'm1' }, strict).map((w) => w.key)).toEqual(['W3', 'K1 combat:peek']);
+  });
+
+  it('compares a set that was clean before: a verdict keeps only the keys that fail (2026-12-28: a man getting up, 0 to 1, went unseen)', () => {
+    const now = { set: 'full', measures: 'm1', date: 'now', byMeasure: { ...base.byMeasure, W3: 1, 'C1 combat:rise': 1 } };
+    expect(worse(base, now, spec)).toEqual([{ key: 'C1 combat:rise', was: 0, now: 1 }]);
+    const r = judge(base, now, spec, [], ['before', 'now']);
+    expect(r.totals.now.all).toBe(r.totals.before.all);
+    expect(r.problems.some((p: string) => p.includes('C1 combat:rise 0 -> 1'))).toBe(true);
+    expect(worse(base, { ...now, measures: 'm2' }, spec)).toEqual([]);
   });
 
   it('leaves out a new measure (introduced) while the measures differ, from the keys and the totals; then compares it', () => {
