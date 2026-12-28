@@ -1,0 +1,24 @@
+TAKE-UP PICK 7: THE FREE HAND LED TO THE CLUB FROM WHERE IT HANGS (V114). Written 08:54Z 2026-12-28, before any run of it.
+
+What is wrong today: after every throw the two-handed club hangs in one hand for a second and jumps into both as the ready comes in (takeup5.txt, takeup6.txt: K).
+Why pick 6's forms were out (rule 3 only: the off hand past 3 m/s on 57 and 55 of 79 people), from their own frames, followed after the trial was read ($S/look/t6cause.py):
+ The fastest moment lies at the ready's first frames (0 to 0.03 s into it in the middle half of the people), 7 frames long at the middle, on 54 men and 3 women. The off hand's hold has a share of 0 there: nothing leads the hand yet. It is the clips' own way from the throw into the ready that moves it: the arm hangs at the side in the one (the hand at 0.91 m) and stands
+ half a metre in front in the other, and the one goes over into the other in 0.2 s, at 3.5 to 4 m/s. The hold comes on afterwards and has little left to do. So neither when the off hand sets off nor how long it takes was the cause, and M, which let it set off later, could mend nothing.
+
+ K  batch 7 as it stands.
+ N  the main hand takes the club up as in pick 6. The off hand is held where it hangs, in the fighter's own frame, from 0.1 s after the draw on (in full 0.3 s later, while the clip's arm is still), and as the ready comes in it is led from there to its grip in half a second, as in L. The clips' own way of that arm is not seen.
+ Anything else ordered meanwhile (a blow, cover) takes both hands as before, from where they are.
+ Reckoned from pick 6's frames before this was written (the way from the hanging hand to the grip, eased over 0.5 s, on all 79): 1.7 m/s in the middle, 1.9 at most. A reckoning, not a result.
+One launch, everybody, a throw and what follows it with the club (TakeSeven1 to 4); pictures thirty a second of the same five people (TakeSevenSeen).
+
+RULES, N against K: the seven of takeup6.txt, word for word, with L's times (rule 4: 0.7 s into the ready), and one more for the pictures, for what was weighed there:
+ 1. From the moment the club is drawn in the hand to a second into the ready nobody's lies deeper in the body or its clothes than 1 cm, or than the ready they come to holds it itself if that is deeper.
+The reader does not print the others before the pictures are judged and written down:
+ 2. The pictures: the club comes up as a person takes it up, and stands in one hand as a person holds it who is about to put the other to it; it does not go through the body, a thigh or the face; no elbow flips; the off hand meets it and does not chase it, and does not swing out and back on its way; the club leaves the back once and does not flicker. Every picture from the draw to the settled ready is looked at, of all five.
+ 3. From the draw to a second into the ready the off hand goes no faster than 3 metres a second against the body on anybody, over a thirtieth of a second; the main hand on one person at most (Medical_Female_03, known), and on nobody faster than 4.5.
+ 4. 0.7 s into the ready the off hand is within 2 cm of its grip on everybody.
+ 5. C1 closes at least as many cells as it opens, and none opens on more than 2 people in a state.
+ 6. All other measures: at most 3 cells open in all.
+ 7. A second into the ready the main hand is within 1 cm of where K's is, on everybody.
+All hold: N goes into the next batch in final form. One fails: it is out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
+Reader: read_takeup7.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 7).
