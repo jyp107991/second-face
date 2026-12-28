@@ -99,7 +99,7 @@ namespace SecondFace.Core.Npc
                 // (the club's own lads: a dark coat, boots and its gold at the throat; they were in a waiter's shirt and tie)
                 case "gilt" when role == "gilded": foreach (var l in Clerk) Wear(ref d, With: l); d.Accent = One(GiltScarf, "scarf"); d.Shell = One(TownCoat, "coat"); break;
                 // (whoever keeps accounts or a trade in the city's streets for no house: written in a good coat, never a bare suit)
-                case null or "" when role == "corp": foreach (var l in Clerk) Wear(ref d, With: l); d.Accent = One(TownScarf, "scarf"); d.Shell = One(TownCoat, "coat"); break;
+                case null or "" when role == "corp" && id.StartsWith("npc_", System.StringComparison.Ordinal) && !Unit(id): foreach (var l in Clerk) Wear(ref d, With: l); d.Accent = One(TownScarf, "scarf"); d.Shell = One(TownCoat, "coat"); break;
                 case "concern" when role is "guard" or "corp":
                     d.Top = One(ConcernGrey, "coat"); d.Shell = One(PrecinctOver, "over");
                     // (the greys carry guns: a guard's kit over the grey, clean as it is; the Concern's people off the hill have boots and a scarf for the road)
