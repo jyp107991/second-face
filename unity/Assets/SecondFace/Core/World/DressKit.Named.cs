@@ -237,8 +237,16 @@ namespace SecondFace.Core.World
             {
                 var glaze = C(0x3f6f8a); Lathe(0, 0, 0, new[] { (0.72f, 0f), (0.72f, 0.035f), (0.68f, 0.05f) }, 14, Skin.Rubble, C(0xe6e2d8)); Lathe(0, 0.04f, 0, new[] { (0.3f, 0f), (0.42f, 0.2f), (0.46f, 0.42f), (0.43f, 0.56f), (0.49f, 0.6f), (0.49f, 0.66f) }, 14, Skin.Paint, glaze, true, 0.07f, C(0x4a3626));
                 Pipe(new[] { (0f, 0.6f, 0f), (0.03f, 0.95f, 0.02f), (-0.02f, 1.25f, 0f), (0.02f, 1.5f, 0.02f) }, 0.06f, 7, Skin.Bark, C(0x6f5a44)); foreach (var (x, z) in new[] { (0.3f, 0.1f), (-0.28f, 0.16f), (0.02f, -0.3f) }) Pipe(new[] { (0f, 1.2f, 0f), (x * 0.6f, 1.42f, z * 0.6f), (x, 1.7f, z) }, 0.028f, 5, Skin.Bark, C(0x6f5a44));
-                foreach (var (x, y, z, r) in new[] { (0f, 1.86f, 0f, 0.46f), (0.32f, 1.72f, 0.08f, 0.34f), (-0.32f, 1.74f, 0.14f, 0.35f), (0.02f, 1.7f, -0.3f, 0.35f), (0f, 2.14f, 0.04f, 0.3f) }) Lump(x, y, z, r, r * 0.82f, r, R(0, 90), Skin.Leaf, Shade(C(0x4f7a38), R(0.9f, 1.1f)), 9, 5, 0.2f);
-                for (var k = 0; k < 13; k++) { double a = R(0, 6.28f), b = R(-0.5f, 0.9f); var c = (float)Math.Cos(b); Lathe((float)Math.Cos(a) * c * 0.67f, 1.76f + (float)Math.Sin(b) * 0.5f, (float)Math.Sin(a) * c * 0.67f, new[] { (0.012f, 0f), (0.045f, 0.03f), (0.045f, 0.06f), (0.012f, 0.09f) }, 6, Skin.Plain, Shade(C(0xe8862a), R(0.92f, 1.08f))); }
+                var crown = new[] { (0f, 1.86f, 0f, 0.46f), (0.32f, 1.72f, 0.08f, 0.34f), (-0.32f, 1.74f, 0.14f, 0.35f), (0.02f, 1.7f, -0.3f, 0.35f), (0f, 2.14f, 0.04f, 0.3f) };
+                foreach (var (x, y, z, r) in crown) Lump(x, y, z, r * 0.9f, r * 0.74f, r * 0.9f, R(0, 90), Skin.Clipped, Shade(C(0x46702f), R(0.9f, 1.1f)), 9, 5, 0.2f);
+                // (the crown is the clipped green of the hedges, its edge broken by sprigs: a sprig's own skin is cut out of its card, and laid over a lump it stood on grey, 2026-12-28)
+                for (var k = 0; k < 30; k++) { double a = R(0, 6.28f), b = R(-0.55f, 1.3f); var c = (float)Math.Cos(b); var w = R(0.34f, 0.5f); Card((float)Math.Cos(a) * c * 0.52f, 1.62f + (float)Math.Sin(b) * 0.46f, (float)Math.Sin(a) * c * 0.52f, w, w * R(0.8f, 1f), R(0, 360), Skin.Leaf, Shade(C(0x5a8a3e), R(0.85f, 1.2f)), _r.Int(0, 3), R(-25, 25)); }
+                for (var k = 0; k < 13; k++)
+                {
+                    // (each hangs on one of the crown's rounds, on the side away from the trunk)
+                    var (x, y, z, r) = crown[k < 10 ? 1 + k % 3 : k == 10 ? 0 : 4]; double a = (Math.Abs(x) + Math.Abs(z) > 0.1f ? Math.Atan2(z, x) + R(-1.1f, 1.1f) : R(0, 6.28f)), b = R(-0.35f, 0.75f); var c = (float)Math.Cos(b);
+                    Lathe(x + (float)Math.Cos(a) * c * r * 0.98f, y - 0.05f + (float)Math.Sin(b) * r * 0.82f, z + (float)Math.Sin(a) * c * r * 0.98f, new[] { (0.012f, 0f), (0.045f, 0.03f), (0.045f, 0.06f), (0.012f, 0.09f) }, 6, Skin.Plain, Shade(C(0xe8862a), R(0.92f, 1.08f)));
+                }
                 Under(0, 0, 1, 1, 0.5f); Solid(0, 0.35f, 0, 0.92f, 0.7f, 0.92f); Solid(0, 1.8f, 0, 0.9f, 0.9f, 0.9f, 0, false);
             }
 
