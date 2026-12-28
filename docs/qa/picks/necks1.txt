@@ -21,3 +21,9 @@ Its rules, on the same build as strips pick 2:
  4. The whole check's second, third, fourth and eighth parts against the joined tree's own: no more than 3 cells open that the check's own line gives to none of straps and belt, none of them in an everyday
     state, none of A1, A4, G1, G2.
  One fails: it is out in this form. No limit and no thickness is changed for it.
+
+RULE 1, read from the built garments 12:18Z 2026-12-28 (the same build; read_necks1.py): HOLDS. Within 0.3 cm of the edge's own plane: scarf 77, jacket 78, cape 77 of the 78 bodies read (Female_Adult_14 is written in another scale and is not read); today's garments
+by the same reader 49, 26 and 42. On 43 bodies the jacket and on 57 the cape end on fewer than 6 points of bare skin: their own collar carries the edge.
+Told openly: this is the reader's third form. The first took every free edge near the neck, where a garment meets the body's own collar or hair too (15, 40 and 23 bodies); the second only bare skin, but one plane through all of a garment's edges there, the
+one round the neck and the ones of its open front and sides (65, 73, 72); the third gives each edge its own plane, as the rule says ("the edge's own plane"). The line of 0.3 cm and the 74 bodies are as registered.
+Over it and looked at: Construction_Male_06's scarf (0.41 cm; the edge round the neck is clean, at its outer ends on the shoulder small pieces stand off the lapel) and Business_Female_03's cape (0.40 cm; its edge wavers at the nape, without a tooth or a hole).

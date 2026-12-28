@@ -13,3 +13,6 @@ Its rules, on a build of the garments over the joined tree (7fd2becf). They are 
  4. The whole check's second, third, fourth and eighth parts against the joined tree's own: no more than 3 cells open that the check's own line gives to the straps or the belt, none of them in an everyday
     state, none of A1, A4, G1, G2.
  One fails: it is out in this form. No limit and no thickness is changed for it.
+
+RULE 1, read from the built garments 12:18Z 2026-12-28 (build 52289547036 on df53a8a5; read_strips2.py): HOLDS. 79 bodies, 316 straps. From the band's upper edge to the shoulder 37 places on 13 bodies where a strap is open for more than 1 cm: at every one
+the vest under it is open too (an open collar, a neckline; one woman's bare back, where bridges of the vest of less than 1 cm lie between its openings). Where the vest is whole the longest hole of a strap is under 1 cm. Belt and waist band go round 100 of 100 parts on every body. Of the other layers only scarf, jacket, vest and cape differ, which necks pick 1 cuts afresh.
