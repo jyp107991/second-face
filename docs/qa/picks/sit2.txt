@@ -1,0 +1,27 @@
+Sit pick 2 (V208): how people sit down, sit and get up, with the hands on their own thighs. Written 2026-12-28 before any run of it.
+
+Sit pick 1's form (sit1.txt) is kept whole; it was out by its pictures alone, never measured: seated, everybody's hands hung in the air, because
+the captures' hands lay on a chair's arms and on knees set wide.
+
+What is new (SeatFit.Hands, Cloth, Lay): from halfway down each wrist goes to a place over its own thigh, 0.60 of the way from the hip to the
+knee for those who sit with the trunk forward (the men's capture) and 0.44 for those who sit back (the women's), up to 0.07 either way by the
+person, never further than 0.94 of the arm's length; 3 cm over the cloth, which is felt on the body's own points as they are posed, as the hands
+set off and once more when seated. The palm is down, turned mostly by the forearm, the fingers 16 to 38 degrees inward of the thigh's line. The
+hands leave the thighs for a gesture and as the body rises. The shares and the angles are chosen, not measured on people: no source was looked for.
+
+One measure is read that sit pick 1 left out: A4, how far a hand is from the body, in still and look: 3 cm at the 98th percentile, 5 at the
+most (standing it is 6 and 10, for a hand that hangs beside the thigh).
+
+Rules, read once when all eight parts have ended (the first six are sit pick 1's, word for word in what they ask):
+ 1. Everybody is seated within 5 s and stands again within 5 s of being told to, on both seats.
+ 2. No cell of F1, F2 or F4 fails in round, down, still, look, talk, drink or up.
+ 3. Of the other cells at most 1 in 50 fail; every one is listed with its person, state and number.
+ 4. Still, the pelvis bone is within 1 cm of its height over the seat and within 1.5 cm of the place over the seat the form aims it at (sit1.txt's
+    note); from the first frame of going down to the last of coming up no ankle moves more than 1 cm.
+ 5. At the four seams (going down begins, seated, getting up begins, standing again) no hip, knee, chest, head or hand moves more than
+    3 cm in one frame of a sixtieth of a second (1.8 m/s), and nowhere on the way does the pelvis go faster than 1 m/s.
+ 6. Pictures, looked at before any count: twelve people at eight moments of the way down and up, in a gesture and after it, from the game's own
+    camera. The hands lie on the thighs as a person's do, palm down, no wrist bent as one cannot, no elbow thrown out, no hand in the cloth.
+ 7. A4: no cell fails in still, and at most 1 in 50 of the cells in look.
+All seven: into the batch after batch 9, with the townspeople's part (Sitters, Walkabout) on the game's branch. A cell that fails under
+rule 3 or 7 still has to be closed before the gate can be green.
