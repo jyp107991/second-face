@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using NUnit.Framework;
 using SecondFace.Game.People;
+using SecondFace.Game.Play;
 using UnityEngine;
 using UnityEngine.TestTools;
 #if UNITY_EDITOR
