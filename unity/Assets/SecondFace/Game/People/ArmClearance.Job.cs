@@ -28,7 +28,7 @@ namespace SecondFace.Game.People
             public float SkinMargin, MoveMargin, AimAir, RestGive, SkinGap, SkinRange, Release, FlankFull, FlankNone, SwingFull, SwingNone, RestFlex, RestFront,
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
-                ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
+                ClothGive, SleeveGive, LooseMost, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldKeep;
         }
 
@@ -84,7 +84,7 @@ namespace SecondFace.Game.People
         /// <summary>The outputs the gate's report and trace read, as one block (offsets below).</summary>
         internal const int ODiag = 0, OHandDepth = 20, OForearmDepth = 32, OStageA1 = 44, OHold = 58, OHoldFlank = 66, OPushDeg = 68, ORestDepth = 70,
             ORestBodyY = 72, ORestDeg = 74, OPushDepth = 76, OSwingDeg = 78, OSwingTrace = 80, ORestOutDeg = 100, OOutRetryCm = 102, OStrideEndDeg = 104,
-            OFlank = 106, OHeld = 108, OFloats = 116;
+            OFlank = 106, OHeld = 108, OEase = 116, OFloats = 136;   // TEMP ease record: OEase
         internal const int IDiagAt = 0, IPushPart = 8, IRestPart = 10, IRestBody = 12, IHeld = 14, IInts = 16;
 
         [BurstCompile(CompileSynchronously = true, FloatMode = FloatMode.Strict, FloatPrecision = FloatPrecision.Standard)]
@@ -556,7 +556,7 @@ namespace SecondFace.Game.People
                 if (cloth > 0f && near >= 0) g += cloth * Sk.OffAt(near) * CM.Max(0f, CM.Dot(Sk.Nn[near], n));
                 var s = -CM.Dot(Sk.Nn[i], n);
                 if (sleeve > 0f) g += Sk.OffAt(i) * (s >= 0f ? sleeve * s : s);
-                return Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? g : CM.Min(g, 0f);
+                return CM.Min(g, Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? S.LooseMost : 0f);
             }
             private float HandGap(BodySkin.Part first)
             {
@@ -1172,10 +1172,13 @@ namespace SecondFace.Game.People
                 if (left) St.ElbowTurnedL = 0; else St.ElbowTurnedR = 0;
                 Diag(left ? 5 : 11, _pushed);
                 if (!elbowFirst) return;
+                // TEMP ease record: 0 passes that turned, 1 the first need (deg), 2 why the first pass's whole share was refused (1 hang, 2 bent too far, 3 too straight, 4 the hand's gap), 3 hang, 4 bend, 5 the hand's gap before, 6 after, 7 the need left, 8 the shoulder's need left at the end, 9 abduction
+                var oe = OEase + (left ? 0 : 10); if (S.TraceStages != 0) for (var q = 0; q < 10; q++) OutF[oe + q] = 0f;
                 for (var ePass = 0; ePass < 2; ePass++)
                 {
                     var rE = SkinNeedAbout(Pos(lower), Sk.Begin(elbowForearm ? first + 1 : first + 2), Sk.End(first + 2), first);
                     var nE = rE.x; var axE = rE.yzw;
+                    if (S.TraceStages != 0 && ePass == 0) OutF[oe + 1] = nE;
                     if (nE <= 0.01f) break;
                     var eUa = CM.Norm(CM.Sub(Pos(lower), Pos(upper)));
                     var eFa0 = CM.Sub(Pos(handT), Pos(lower));
@@ -1186,20 +1189,23 @@ namespace SecondFace.Game.People
                         var eShare = si == 0 ? 1f : si == 1 ? 0.5f : 0.25f;
                         var eFa = CM.Rotate(CM.AngleAxis(nE * eShare, axE), eFa0);
                         var eHang = CM.Angle(eFa, new float3(0f, -1f, 0f)); var eBend = CM.Angle(eUa, eFa);
+                        if (S.TraceStages != 0 && ePass == 0 && si == 0) { OutF[oe + 3] = eHang; OutF[oe + 4] = eBend; OutF[oe + 5] = gh0 * 100f; OutF[oe + 2] = eHang > S.HangMax + 3f && eHang > CM.Angle(eFa0, new float3(0f, -1f, 0f)) ? 1f : eBend > S.BendMax + 4f ? 2f : eBend < S.BendFloor ? 3f : 0f; }
                         if (eHang > S.HangMax + 3f && eHang > CM.Angle(eFa0, new float3(0f, -1f, 0f))) continue;
                         if (eBend > S.BendMax + 4f || eBend < S.BendFloor) continue;
                         TurnForearm(lower, first, nE * eShare, axE);
                         if (elbowForearm && gh0 > -0.5f)
                         {
                             var gh1 = HandGap(first);
+                            if (S.TraceStages != 0 && ePass == 0 && si == 0) { OutF[oe + 6] = gh1 * 100f; if (gh1 <= -0.5f || gh1 > CM.Max(gh0, 0f) + S.ElbowHandGrow) OutF[oe + 2] = 4f; }
                             if (gh1 <= -0.5f || gh1 > CM.Max(gh0, 0f) + S.ElbowHandGrow) { TurnForearm(lower, first, -nE * eShare, axE); continue; }
                         }
-                        eTurned = true;
+                        eTurned = true; if (S.TraceStages != 0) OutF[oe] += 1f;
                         if (left) St.ElbowTurnedL = 1; else St.ElbowTurnedR = 1;
                         break;
                     }
                     if (!eTurned) break;
                 }
+                if (S.TraceStages != 0) { OutF[oe + 7] = SkinNeedAbout(Pos(lower), Sk.Begin(elbowForearm ? first + 1 : first + 2), Sk.End(first + 2), first).x; OutF[oe + 9] = left ? St.AbdL : St.AbdR; }
                 Stage(first, 2);
                 var restDone = 0f;
                 if (S.TraceStages != 0) { var k0 = left ? 0 : 1; OutI[IRestPart + k0] = -1; OutF[ORestDeg + k0] = 0f; OutF[ORestDepth + k0] = 0f; OutI[IRestBody + k0] = -1; OutF[ORestBodyY + k0] = 0f; }
@@ -1223,7 +1229,7 @@ namespace SecondFace.Game.People
                     }
                 }
                 Diag(left ? 5 : 11, _pushed + restDone);
-                if (S.TraceStages != 0) OutF[ORestDeg + (left ? 0 : 1)] = restDone;
+                if (S.TraceStages != 0) { OutF[ORestDeg + (left ? 0 : 1)] = restDone; OutF[oe + 8] = SkinNeed(upper, first).x; }
                 Stage(first, 3);
             }
 

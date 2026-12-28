@@ -1,0 +1,10 @@
+EASE RECORD. A record, no trial: nothing is chosen by it.
+
+Batch 7 measures 40 cells where main has 104, and does not land: two sets got one cell more each, and then the everyday count has to fall, which it does not (3 and 3).
+The three are all idle1, C1: Construction_Male_05 1.03 cm and Female_Adult_02 0.77 cm in their shoulder capes, Male_Adult_03 0.56 cm (a forearm on his belt). 0.5 may be.
+What is known of the capes: a loose cape gives an arm at rest half of its thickness, 9.5 mm. With 4 mm (cape pick 7, out) both closed, and Female_Adult_07's idle1 opened: a contact of 0.54 cm that is there today too, in one reading of 51.
+What is not known: what that contact is, and why the clearance leaves the forearm on the belt though its own report has it 0.7 cm deep there.
+
+What is recorded, in both idles, in every frame (sixty a second, the contact too): the drawn contact, where it is and on what, how deep the clearance's own reading has that very point and its own nearest point; how deep each forearm and each hand lies after each
+of the clearance's steps at rest; what the elbow's step asked for and why it was refused; the angles of both arms. The four people in the tens the verdict measures them in, today (A), and Female_Adult_07's ten with the 4 mm as well (G).
+EaseRecord -> test-results/ease_record.csv

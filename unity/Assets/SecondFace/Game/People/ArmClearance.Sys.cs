@@ -386,7 +386,7 @@ namespace SecondFace.Game.People
             UpperForward = UpperForward, BackMax = BackMax, BackRate = BackRate, BendMin = BendMin, BendMax = BendMax, HandHang = HandHang, HandTaper = HandTaper,
             SetMax = SetMax, HandInMax = HandInMax, HandInGap = HandInGap, BendFloor = BendFloor, HangMax = HangMax, PoleOut = PoleOut, FlexMore = FlexMore,
             ElbowRest = ElbowRest, UpperAim = UpperAim, PoleIn = PoleIn, UpperMax = UpperMax, RestFrontMax = RestFrontMax, FrontRate = FrontRate,
-            ClothGive = ClothGive, SleeveGive = SleeveGive, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
+            ClothGive = ClothGive, SleeveGive = SleeveGive, LooseMost = PickLoose, UpperGive = UpperGive, SwingSoft = SwingSoft, SwingKeep = SwingKeep, PushRetry = PushRetry,
             OutRetryIn = OutRetryIn, PalmMax = PalmMax, PalmRate = PalmRate, MoveElbowMax = MoveElbowMax, ElbowHandGrow = ElbowHandGrow,
             ElbowMargin = ElbowMargin, RestCap = RestCap,
             SwingFirst = SwingFirst ? 1 : 0, StrideEnd = StrideEnd ? 1 : 0, OutRetry = OutRetry ? 1 : 0, RestOutRetry = RestOutRetry ? 1 : 0,
@@ -422,7 +422,7 @@ namespace SecondFace.Game.People
         private void CopyOutputsIn(JobData d)
         {
             void F1(float[] a, int at) { for (var i = 0; i < a.Length; i++) d.OutF[at + i] = a[i]; }
-            F1(Diag, ODiag); F1(HandDepth, OHandDepth); F1(ForearmDepth, OForearmDepth); F1(StageA1, OStageA1); F1(Hold, OHold); F1(HoldFlank, OHoldFlank);
+            F1(Diag, ODiag); F1(HandDepth, OHandDepth); F1(ForearmDepth, OForearmDepth); F1(StageA1, OStageA1); F1(Hold, OHold); F1(HoldFlank, OHoldFlank); F1(Ease20, OEase);
             F1(PushDeg, OPushDeg); F1(RestDepth, ORestDepth); F1(RestBodyY, ORestBodyY); F1(RestDeg, ORestDeg); F1(PushDepth, OPushDepth); F1(SwingDeg, OSwingDeg);
             F1(SwingTrace, OSwingTrace); F1(RestOutDeg, ORestOutDeg); F1(OutRetryCm, OOutRetryCm); F1(StrideEndDeg, OStrideEndDeg);
             for (var i = 0; i < 8; i++) d.OutI[IDiagAt + i] = DiagAt[i];
@@ -468,7 +468,7 @@ namespace SecondFace.Game.People
         private void CopyOutputsOut(JobData d)
         {
             void F1(float[] a, int at) { for (var i = 0; i < a.Length; i++) a[i] = d.OutF[at + i]; }
-            F1(Diag, ODiag); F1(HandDepth, OHandDepth); F1(ForearmDepth, OForearmDepth); F1(StageA1, OStageA1); F1(Hold, OHold); F1(HoldFlank, OHoldFlank);
+            F1(Diag, ODiag); F1(HandDepth, OHandDepth); F1(ForearmDepth, OForearmDepth); F1(StageA1, OStageA1); F1(Hold, OHold); F1(HoldFlank, OHoldFlank); F1(Ease20, OEase);
             F1(PushDeg, OPushDeg); F1(RestDepth, ORestDepth); F1(RestBodyY, ORestBodyY); F1(RestDeg, ORestDeg); F1(PushDepth, OPushDepth); F1(SwingDeg, OSwingDeg);
             F1(SwingTrace, OSwingTrace); F1(RestOutDeg, ORestOutDeg); F1(OutRetryCm, OOutRetryCm); F1(StrideEndDeg, OStrideEndDeg);
             for (var i = 0; i < 8; i++) DiagAt[i] = d.OutI[IDiagAt + i];

@@ -77,6 +77,10 @@ namespace SecondFace.Game.People
         /// of a resting frame: before the clearance, after the shoulder, after the elbow, after the shoulder's remainder,
         /// after the hand is set at its gap, after the forearm's hang is kept (left 0-5, right 6-11).</summary>
         public float[] HandDepth = new float[12];
+        /// <summary>TEMP ease record: why a resting elbow was not turned (left 0-9, right 10-19; see the job's elbow stage).</summary>
+        public float[] Ease20 = new float[20];
+        /// <summary>TEMP ease record (cape pick 7's G): the most a loose cape gives to an arm at rest (m).</summary>
+        public static float PickLoose = float.MaxValue;
         /// <summary>Set by the gate's trace only: the steps' depths are measured (in the game they are not).</summary>
         public bool TraceStages;
         /// <summary>For the gate's trace (with <see cref="TraceStages"/>): what holds a resting elbow out, each side (left 0-3,

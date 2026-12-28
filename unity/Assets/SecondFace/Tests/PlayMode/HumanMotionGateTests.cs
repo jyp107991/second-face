@@ -816,6 +816,78 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
+        // ---------------------------------------------------------------- TEMP ease record (docs/qa/picks/ease_record.txt; never to land)
+        // the four people whose arms lie in their clothes at ease, both idles, in the places the verdict gives them: every frame's drawn contact beside what the clearance did about it. A today; G cape pick 7's
+        private static bool IdleAlone;
+        [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        [UnityTest, Timeout(18000000)] public IEnumerator EaseRecord() => EaseRec(this);
+        private static IEnumerator EaseRec(HumanMotionGateTests on)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var who = new HashSet<string> { "Construction_Male_05", "Female_Adult_02", "Female_Adult_07", "Male_Adult_03" };
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var lines = new List<string> { "arm,person,frame,state,c1_cm,under,x,y,z,own_cm,near_cm,near_own_cm,near_part,near_share,near_off_cm," + string.Join(",", Enumerable.Range(0, 12).Select(q => "fore" + q)) + "," + string.Join(",", Enumerable.Range(0, 12).Select(q => "hand" + q))
+                + "," + string.Join(",", Enumerable.Range(0, 20).Select(q => "ease" + q)) + ",hang_l,hang_r,bend_l,bend_r,up_l,up_r,push_l,push_r,rest_l,rest_r,resting" };
+            for (var k = 0; k * 10 < ids.Length; k++)
+            {
+                var ten = ids.Skip(k * 10).Take(10).ToArray(); if (!ten.Any(who.Contains)) continue;
+                foreach (var arm in ten.Contains("Female_Adult_07") ? new[] { "A", "G" } : new[] { "A" })
+                {
+                    var measured = new int[1]; var failed = new List<string>(); IdleAlone = true; ArmClearance.PickLoose = arm == "G" ? 0.004f : float.MaxValue;
+                    var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                    var seen = new List<(MotionProbe P, ArmClearance C, Animator A)>();
+                    every.Do = () =>
+                    {
+                        if (seen.Count == 0 || seen.Any(x => x.P == null))
+                        {
+                            seen.Clear();
+                            foreach (var p in Object.FindObjectsByType<MotionProbe>(FindObjectsSortMode.None))
+                                if (p.Person != null && who.Contains(p.Person.Replace("gate_", "")) && p.GetComponentInChildren<ArmClearance>() is { } c && p.GetComponentInChildren<Animator>() is { } a) seen.Add((p, c, a));
+                        }
+                        foreach (var (p, c, a) in seen)
+                        {
+                            var on1 = p.Kind != null && p.State != null && p.State.StartsWith("idle"); p.BakeHz = 60f; c.TraceStages = true;
+                            if (!on1 || c.Skin == null || !c.Skin.Ready) continue;
+                            var c1 = p.Samples.TryGetValue(p.State, out var m) && m.TryGetValue("C1", out var l) && l.Count > 0 ? l[l.Count - 1] : 0f;
+                            var skin = c.Skin; skin.Pose(); var at = p.DrawnPoint; var root = p.transform; var tell = "0,0,0,-1,-1,-1,none,-1,-1"; var under = "none";
+                            if (p.DrawnWhere != null)
+                            {
+                                under = p.DrawnWhere.Replace(",", ";"); var o = root.InverseTransformPoint(at); var own = skin.Depth(at, out var d0, out _) ? d0 * 100f : -9f;
+                                int near = -1; var best = float.MaxValue;
+                                foreach (var first in new[] { BodySkin.Part.UpperArmL, BodySkin.Part.UpperArmR }) for (var i = skin.Begin(first); i < skin.End(first + 2); i++) { var dd = (skin.P[i] - at).sqrMagnitude; if (dd < best) { best = dd; near = i; } }
+                                var nd = near >= 0 && skin.Depth(skin.P[near], out var d1, out _) ? d1 * 100f : -9f; var share = -1f;
+                                if (near >= 0)
+                                {
+                                    var leftSide = skin.PartOf(near) is BodySkin.Part.UpperArmL or BodySkin.Part.ForearmL or BodySkin.Part.HandL;
+                                    var sh = a.GetBoneTransform(leftSide ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm).position; var el = a.GetBoneTransform(leftSide ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm).position;
+                                    share = Vector3.Dot(skin.P[near] - sh, el - sh) / Mathf.Max(1e-6f, (el - sh).sqrMagnitude);
+                                }
+                                tell = string.Join(",", F(o.x), F(o.y), F(o.z), F(own), F(Mathf.Sqrt(best) * 100f), F(nd), near >= 0 ? skin.PartOf(near).ToString() : "none", F(share), near >= 0 ? F(skin.Off(near) * 100f) : "-1");
+                            }
+                            Vector3 B(HumanBodyBones b) => a.GetBoneTransform(b).position;
+                            Vector3 lu = B(HumanBodyBones.LeftUpperArm), ll = B(HumanBodyBones.LeftLowerArm), lh = B(HumanBodyBones.LeftHand), ru = B(HumanBodyBones.RightUpperArm), rl = B(HumanBodyBones.RightLowerArm), rh = B(HumanBodyBones.RightHand);
+                            lines.Add(string.Join(",", arm, p.Person.Replace("gate_", ""), Time.frameCount.ToString(inv), p.State, F(c1), under, tell, string.Join(",", c.ForearmDepth.Select(x => F(x * 100f))), string.Join(",", c.HandDepth.Select(x => F(x * 100f))),
+                                string.Join(",", c.Ease20.Select(F)), F(Vector3.Angle(lh - ll, Vector3.down)), F(Vector3.Angle(rh - rl, Vector3.down)), F(Vector3.Angle(ll - lu, lh - ll)), F(Vector3.Angle(rl - ru, rh - rl)), F(Vector3.Angle(ll - lu, Vector3.down)), F(Vector3.Angle(rl - ru, Vector3.down)),
+                                F(c.PushDeg[0]), F(c.PushDeg[1]), F(c.RestDeg[0]), F(c.RestDeg[1]), c.DiagResting ? "1" : "0"));
+                        }
+                    };
+                    var inner = Fixed(on.Gate(ten, $"motion_gate_ease_{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                    try { while (inner.MoveNext()) yield return inner.Current; }
+                    finally { IdleAlone = false; ArmClearance.PickLoose = float.MaxValue; if (every != null) Object.Destroy(every.gameObject); }
+                    File.WriteAllLines(Path.Combine(dir, "ease_record.csv"), lines);
+                    Debug.Log($"TEMP ease record: ten {k} {arm}: {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                }
+            }
+            Assert.That(lines.Count, Is.GreaterThan(1000));
+#else
+            yield break;
+#endif
+        }
+
         /// <summary>The cells C1's reading before Q7 and Q8 ("C1o", MotionProbe) fails, by the same limit, in the gate's run now
         /// ("&lt;person&gt; &lt;state&gt; C1: ..."): never judged, written beside the verdict (oldReadings) so that a measure batch shows it moved
         /// nobody, and its open waivers are held to the reading they were made on (tools/qa/gate_ratchet.mjs).</summary>
@@ -943,6 +1015,7 @@ namespace SecondFace.Tests
                 yield return Wait(6f);
                 Stop();
             }
+            if (IdleAlone) goto fought;   // TEMP ease record
             // (what the foot plant and the arm clearance did, for the report: a goal the foot did not reach, a body without
             // its torso measured)
             foreach (var s in people)
@@ -1174,6 +1247,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
+            fought: ;   // TEMP ease record
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
