@@ -1021,7 +1021,7 @@ namespace SecondFace.Tests
             IEnumerator Quiet() { for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; } }
             foreach (var map in Registry.Maps.Values.OrderBy(m => m.Id, StringComparer.Ordinal).ToList())
             {
-                var its = (map.Props ?? new List<SecondFace.Core.Scene.PropPlacement>()).Where(p => p.Id != null && PlaceKinds.For(map.Id, p.Kind, p.Id) is { As: not null } m && DressKit.Named.Contains(m.As)).ToList();
+                var its = (map.Props ?? new List<SecondFace.Core.Scene.PropPlacement>()).Where(p => p.Id != null && (p.Id.EndsWith("_tram", StringComparison.Ordinal) || PlaceKinds.For(map.Id, p.Kind, p.Id) is { As: not null } m && DressKit.Named.Contains(m.As))).ToList();   // (and the Loop's trams, which are a model of their own)
                 if (its.Count == 0) continue;
                 Assert.That(walk.Move(new GotoOrder { Location = map.Id }), Is.True, map.Id); yield return null;
                 yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 420f);
@@ -1065,7 +1065,8 @@ namespace SecondFace.Tests
                     if (found && Vector3.Distance(walk.Walker.transform.position, stand.position) > 0.5f) walk.Walker.Agent.Warp(stand.position);
                     yield return Until(() => boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceDressing>().All(d => d.Settled), 60f);
                     if (under && !(NavMesh.SamplePosition(at, out var mid, 0.6f, NavMesh.AllAreas) && Mathf.Abs(mid.position.x - at.x) < 0.25f && Mathf.Abs(mid.position.z - at.z) < 0.25f)) wrong.Add($"{map.Id} {p.Id}: nobody walks under it");
-                    if (thing.GetComponentsInChildren<MeshRenderer>().Any(r => r.enabled && r.gameObject.activeInHierarchy && !given.Contains(r))) wrong.Add($"{map.Id} {p.Id}: the kit's object is drawn, not the shape");
+                    if (made.As != null && thing.GetComponentsInChildren<MeshRenderer>().Any(r => r.enabled && r.gameObject.activeInHierarchy && !given.Contains(r))) wrong.Add($"{map.Id} {p.Id}: the kit's object is drawn, not the shape");
+                    if (made.As == null && made.Path != PlaceKinds.Own["tram"].Path) wrong.Add($"{map.Id} {p.Id}: another model stands for it");
                     walk.Rig.TurnTo(thing.eulerAngles.y + 25f, true); walk.Rig.FocusOn(at + Vector3.up * Mathf.Min(1.2f, made.Height / 2f), Mathf.Clamp(6f + made.Height * 1.6f, OrbitRig.MinDistance, OrbitRig.MaxDistance));
                     yield return Until(() => false, 1f); yield return Quiet(); yield return Until(() => false, 1.5f); walk.Rig.Snap(); yield return null;
                     Shot(Camera.main, $"named_{made.As}_{p.Id}", 1280, 720);
