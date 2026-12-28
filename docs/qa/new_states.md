@@ -1,26 +1,24 @@
 # The fight's states the gate reads since batch 3
 
 `cover`, `cover_up`, `throw_more`, `after_throw` and `lower` were always played by the game and never read by the gate before batch 3. This is
-what they fail by batch 5's verdict of 2026-12-27 (run 52075540887 on 5ec40e0e: 79 people, 25 women and 54 men, 71,961 cells, 478 failing, 739 by
-the limits of before): **233 cells** of these states (629 before), 238 of the fight's states the gate had always judged (240 before) and 7 everyday (7).
+everything that fails by batch 6's verdict of 2026-12-28 (run 52198957617 on 1a760030: 79 people, 25 women and 54 men, 71,961 cells, 104 failing where batch 5
+had 478): **28 cells** of these states (233 before), 73 of the fight's older states (238 before) and 3 everyday (7).
 
-| What | Cells (batch 4) | Who | Cause | What mends it |
+| What | Cells (batch 5) | Who | Cause | What mends it |
 |---|---|---|---|---|
-| `lower` C1 | 69 (69) | 14 women, 54 men (68 with the long gun) | The game lets go of the aim as the lowering begins, so both arms are the recording's, which goes through this trunk (V97) | The gun carried down in both hands. Its first form (lower pick 2) failed: the gun stayed on the target while the body turned away. Next: it goes round with the shoulders (lower pick 3) |
-| `after_throw` F3w | 50 (80) | 25 women, with the pistol and the two-handed club | The left foot steps first and lands beside the right for a quarter of a second; with the other weapons the right goes first and passes (`docs/qa/picks/after1.txt`) | The order of the feet, to be tried now |
-| `cover_up` F4 | 44 (141) | 15 women | What the step's edges leave: 2 to 7 frames of a creeping ball of the foot on the way up | Being traced |
-| `cover_up` C1 | 34 (34) | 14 women, 8 men (20 with the club) | The women's hold of the club from the main shoulder alone; small contacts of a forearm with other weapons | The women's club waits for a woman's own capture of the hold; the rest one by one |
-| `cover` C1 | 17 (17) | 7 women, 1 man | The women's one hold of the club for standing and crouching; forearms at a crouching thigh | as above |
-| `after_throw` C1 | 9 (9) | 5 women, 4 men | The same person's own ready, held after the throw (club 6, rifle 3) | The stances' own mends |
-| `cover` F3w | 3 (3) | 2 women | The recording turns each foot 22 degrees on its heel, the game on its ball: the heels come in by 2 cm after the feet have landed | A foot in the air turns to where the recording will have it (swivel pick 1, being measured). Due with the next verdict |
-| `cover` F4 | 3 (66) | 1 woman, 2 men | As `cover_up` | Being traced |
-| `throw_more` C1 | 2 (2) | cap_Fire_Male_07n | His left arm near the elbow, 24 cm from the shoulder, goes 0.6 to 1.2 cm into his vest at the flank | His arm's way through the throw. Due with the next verdict |
-| `cover` Kb | 2 (2) | Business_Female_03 | Knee folded to 148.0 against 148 | By a tenth of a degree: listed, not chased |
-| `after_throw` F4, `throw_more` H3 | 0 (156, 50) | | | Mended: N and the step's edges; the frames between two moves |
+| `strike2` C1 | 58 (54) | 9 women, 49 men (club2 58) | Once the blow is spent the off arm reaches straight across the chest (0.98 of its length and more), with no elbow left to clear it; nothing tried on the arm, the chest or the grip alone closes it (`docs/qa/picks/clubcut1.txt`) | The body goes back to the guard as the club lands (club pick 12, on trial) |
+| `cover_up` C1 | 14 (34) | 7 women, 7 men (club2 14) | The two-handed club on the way up: women's off arm in a burst 0.4 to 0.8 s after the word, seven men's over the second half of the way (`docs/qa/picks/club9.txt`); with other weapons a forearm, small | An elbow that holds still until the skin itself is near, and a hold 6 cm higher (club pick 11, on trial) |
+| `after_throw` C1 | 6 (9) | 5 women, 1 man (club2 6) | The same person's own ready, held after the throw | as `ready` |
+| `strike` C1 | 6 (4) | 2 women, 4 men (melee 6) | An upper arm brushes a vest, a cape or a gaiter at one or two instants of a blade's blow, 1.6 to 3.3 cm where the cap is 1.5 (on two women the striking arm's, as it crosses the chest) | The arms' way in that blow, a trial of its own |
+| `cover` C1 | 5 (17) | 4 women, 1 man (club2 5) | The two-handed club in the crouch: both arms over the thighs | as above |
+| `ready` C1 | 5 (10) | 5 women (club2 5) | The two-handed club held close in front of a vest or a cape | as above |
+| `everyday` C1 | 3 (6) | 1 woman, 2 men | An upper arm at rest in a shoulder cape (two), a hand or forearm in a belt (one, 0.56 cm where 0.5 may be) | The capes' mend is out (`docs/qa/picks/cape7.txt`); one by one |
+| `dodge` C1 | 3 (0) | Sports_Female_02, cap_Fire_Male_07n (unarmed_block 1, club2_block 1, melee_block 1) | An arm at a vest and a sleeve at its own jacket, in one of 16 readings of the step back (0.5 to 0.8 cm) | Small contacts, one by one |
+| `cover` F4 | 2 (3) | Male_Adult_10, Sports_Male_04 (unarmed 2) | The mean slide of the feet, 3.8 and 3.9 cm/s where 3 may be: one or two frames of a foot's quick step out of the fist guard count among some 240 | To be traced |
+| `lower` C1 | 1 (69) | Medical_Male_02 (rifle 1) | Wraps under a vest touch as the gun comes down (1.3 cm) | One by one |
+| `aim` C1 | 1 (1) | Medical_Male_02 (rifle_burst 1) | Wraps against the body during the burst (0.6 cm) | One by one |
 
-The older fights' 238: the long gun's ready turned off its aim (FY1 and FY2, 79 people each: after the lowering), the second blow with the club (C1 `strike2` 54,
-49 of them men), `ready` C1 10, `strike` C1 4, `reload`, `hit` C1 and `aim` A1 3 each, `rise`, `aim` C1 and `crouch` Kb 1 each. Everyday 7: C1 6 (one woman,
-three men) and A4 of Construction_Male_03 at ease (his forearms lie in his belt and are kept out of it; the belt is thinner in the garments' next build; due with the next verdict).
+Closed whole by batch 6: `ready` FY1 (79), `ready` FY2 (79), `after_throw` F3w (50), `cover_up` F4 (44), `aim` A1 (3), `reload` C1 (3), `hit` C1 (3), `cover` F3w (3), `cover` Kb (2), `throw_more` C1 (2), `crouch` Kb (1), `rise` C1 (1), `everyday` A4 (1).
 
 **Three questions about the measures** were put to the owner on 2026-12-26 ("apply best practice") and were decided in `docs/qa/motion_calibration.md` §15; batch 5 put them in (`docs/qa/batch5_rules.md`): whether a step's lifting off and
 landing count as sliding in a state that lasts two or three seconds (about 330 cells here); whose limits judge the instants in which one
