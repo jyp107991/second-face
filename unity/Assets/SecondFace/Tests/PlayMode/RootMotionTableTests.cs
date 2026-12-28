@@ -419,6 +419,8 @@ namespace SecondFace.Tests
             var res = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results"));
             Directory.CreateDirectory(res);
             File.WriteAllText(Path.Combine(res, "root_motion_steps.txt"), txt.ToString());
+            // (a run on a runner hands back its results and nothing else: the two tables with them)
+            foreach (var its in new[] { outPath, pathsOut }) File.Copy(its, Path.Combine(res, Path.GetFileName(its)), true);
             Debug.Log($"RootMotionTable: {rows.Count} clips written to {outPath}; not probed: {string.Join(", ", missing)}");
             Assert.That(missing, Is.Empty, "every clip probed on its own humanoid actor with toes");
             Assert.That(pathWrong, Is.Empty, "every applied window's path in 1/60 s steps: " + string.Join("; ", pathWrong.Take(10)));
