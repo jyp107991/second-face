@@ -18,3 +18,17 @@ THE RULES, read once, C against K (as it is), the four people in every state of 
 All hold: the form goes into the batch then open, in final form. One fails: it is out in this form. No limit and no thickness is changed for it, and the line of 0.65 is not moved.
 
 Runs: SleeveOneSeen, SleeveOneRead. Reader: docs/qa/picks/read_sleeve1.py, written before them.
+
+RULE 5, the pictures (run 52293312592, judged 12:37Z 2026-12-28, before any count of SleeveOneRead was read): HOLDS. 2,112 pictures were made; looked at were, of both people and both forms, every ninth picture of the way down and up, every fifth of the
+blow and every fourth of the step back, small; and of Sports_Female_02 close up the seven pictures round six moments: for each of the three, where the two forms differ most (59, 54, 26) and where a picture of C stands out from both its neighbours most beyond what K's does (234, 33, 31).
+Sports_Female_02: her off elbow stands a little further out in C, along the same path; no picture out of line with its neighbours, no arm held off as nobody would. cap_Police_Male_05n: no point of any of his pictures differs by more than 25 of 255 levels between the two forms: in these three
+states the form does nothing for him, so his pictures say nothing about it. The other pictures were compared by that count alone, not looked at.
+
+RULES 1 TO 4, read once 12:38Z 2026-12-28 (run 52293027293, read_sleeve1.py; 1,939 cells a form, the four people):
+ 1. FAILS. K fails on her in 8; C closes 5 where 7 are needed (dodge club2_block, ready, cover, cover_up and after_throw with the club), 3 are left: dodge melee_block 0.51 and unarmed_block 0.76 (both to the last digit as in K) and the club's blow 3.02 to 2.96. None opens on any of the four.
+ 2. holds: no other measure opens or closes.
+ 3. holds: steps over 15 degrees 61 and 63, over 20 10 and 10, of 66,364; nobody's largest changes (24.9, 17.8, 17.3, 17.9).
+ 4. holds: none.
+C IS OUT IN THIS FORM.
+WHY THE THREE STAY. The cause written above is true of the held arms, whose five all close. A free arm, as in a parry without the club, does not read the mark at all: it asks the same question a second time in its own way (ArmClearance.Job.cs SkinNeed and InDepth: the clothed point's share of the way to
+the elbow in the pose of the moment, under 0.65), so C changes nothing there, to the last digit. And the club's blow is not a matter of this point: the arm is carried into the trunk by the swing's end (club pick 14).
