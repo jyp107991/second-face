@@ -235,8 +235,12 @@ namespace SecondFace.Game.People
             if (_hasSpeed && _animator.GetFloat(SpeedId) > 0.1f && !(_plant != null && _plant.Halted)) return false;
             if (_gestureLayer >= 0 && _animator.GetLayerWeight(_gestureLayer) > 0.05f) return false;
             var state = _animator.GetCurrentAnimatorStateInfo(0);
-            return !state.IsTag("sit") && !state.IsName("pickup") && !state.IsName("sneak");
+            return !state.IsTag("sit") && !state.IsName("pickup") && !state.IsName("sneak") && !SittingDown(_animator);
         }
+
+        /// <summary>On the way into a sit: until that blend has ended the state is still the one it comes from, and the arms of somebody letting
+        /// themselves down were drawn to a standing person's hang all the way to the seat (docs/qa/picks/sit3.txt).</summary>
+        internal static bool SittingDown(Animator a) => a.runtimeAnimatorController != null && a.IsInTransition(0) && a.GetNextAnimatorStateInfo(0).IsTag("sit");
 
         /// <summary>Draws a hanging arm in to rest at the body's side (and lets it go again, at the same rate, about the axis
         /// it was drawn in on).</summary>

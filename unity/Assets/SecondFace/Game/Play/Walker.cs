@@ -16,7 +16,7 @@ namespace SecondFace.Game.Play
     public sealed class Walker : MonoBehaviour, WorldOrigin.IRebase
     {
         /// <summary>The floating origin's rebase (§19.1): the walk's goal and the seat's stand point move with the world.</summary>
-        public void OnRebase(Vector3 d) { if (Goal is { } g) Goal = g + d; _standAt += d; }
+        public void OnRebase(Vector3 d) { if (Goal is { } g) Goal = g + d; _standAt += d; }   // (the way back onto the mesh is a difference: it stays)
 
         public const float WalkSpeed = 1.4f, JogSpeed = 3.2f, JogBeyond = 22f, SampleRadius = 4f;
         /// <summary>How fast the player's body gets up to pace and slows to a stop (m/s²), as the townsfolk's: at 10 it went
@@ -35,10 +35,16 @@ namespace SecondFace.Game.Play
         /// <summary>Sitting (on a chair, on the ground): the agent holds still and the body is placed by hand; any walk
         /// gets it up first.</summary>
         public bool Seated { get; private set; }
-        private Vector3 _standAt;
+        private Vector3 _standAt, _aside;
         private Coroutine _seating;
+        private SeatFit _fit;          // the chair or stool it sits on, from the first step round to it until it stands again
+        private bool _rising;
+        /// <summary>Getting up from a seat, or walking off its last hand's breadth back onto the mesh: a walk asked for now waits for the first.</summary>
+        public bool Rising => _rising;
+        /// <summary>How fast the body comes back over its agent after it stood up beside it (m/s): the feet step along.</summary>
+        public const float AsidePace = 0.6f;
         /// <summary>Where it stands, or would stand up to while seated (what a save keeps).</summary>
-        public Vector3 Footing => Seated ? _standAt : transform.position;
+        public Vector3 Footing => Seated || _rising ? _standAt : transform.position;
 
         /// <summary>In a sneak (P6.3): crouched, at the captured crouched walk's pace (<see cref="SneakSpeed"/>).</summary>
         public bool Sneaking { get; private set; }
@@ -134,6 +140,7 @@ namespace SecondFace.Game.Play
                 return;
             }
             if (Seated) Stand();
+            if (_rising) return;   // (it is getting up: it walks once it stands)
             if (!Agent.isOnNavMesh && !Settle()) return;
             _steering = true;
             Goal = null;
@@ -172,8 +179,17 @@ namespace SecondFace.Game.Play
             if (Agent.isOnNavMesh) { Agent.ResetPath(); Agent.velocity = Vector3.zero; }
             Goal = null;
             _steering = false;
-            if (!Seated) _standAt = transform.position;
-            Seated = true;
+            if (!Seated && !_rising) _standAt = transform.position;
+            Seated = true; _rising = false; _aside = Vector3.zero;
+            // (on a chair or a stool the feet stay where they stand and the hips are let down: SeatFit has the body until it stands again)
+            var fit = state == "sit_ground" ? null : SeatFit.Of(Animator);
+            if (fit != null && fit.Can)
+            {
+                Agent.updatePosition = false; Agent.updateRotation = false;
+                if (Agent.isOnNavMesh) Agent.isStopped = true;
+                _fit = fit; fit.Sit(transform, state, seat, yaw);
+                return;
+            }
             Planting(false, state != "sit_ground");
             Agent.updatePosition = false;
             Agent.updateRotation = false;
@@ -186,6 +202,7 @@ namespace SecondFace.Game.Play
         {
             if (!Seated) return;
             Seated = false;
+            if (_fit != null) { _rising = true; _fit.Rise(); return; }   // (the rest once it stands: Up)
             if (_seating != null) StopCoroutine(_seating);
             _seating = null;
             if (Animator != null) Animator.CrossFadeInFixedTime(Locomotion, SitTime * 0.6f, 0);
@@ -194,6 +211,23 @@ namespace SecondFace.Game.Play
             Agent.updatePosition = true;
             Agent.updateRotation = true;
             Planting(true, true);
+        }
+
+        /// <summary>It stands: the agent is put back where it came from and the body, a hand's breadth beside it, comes over it on its feet.</summary>
+        private void Up()
+        {
+            _rising = false; _fit = null;
+            var at = transform.position; var facing = transform.rotation; var goal = Goal;
+            if (Agent.isOnNavMesh)
+            {
+                // (a warp drops the way it was given while it got up: a tap sends it on)
+                if (Vector3.Distance(Agent.nextPosition, _standAt) > 0.05f) { Agent.Warp(_standAt); if (goal is { } g) Agent.SetDestination(g); }
+                Agent.isStopped = false;
+            }
+            transform.SetPositionAndRotation(at, facing);
+            _aside = at - _standAt; _aside.y = 0f;
+            Agent.updateRotation = true;
+            if (_aside.sqrMagnitude < 1e-4f) { _aside = Vector3.zero; Agent.updatePosition = true; }
         }
 
         /// <summary>Foot planting on or off: a seated body rests its feet where the capture put them (the humanoid IK is
@@ -223,7 +257,7 @@ namespace SecondFace.Game.Play
             finally { WorldOrigin.Release(hold); }
         }
 
-                private IEnumerator MovingBody(Vector3 to, Quaternion facing)
+        private IEnumerator MovingBody(Vector3 to, Quaternion facing)
         {
             var from = transform.position;
             var turn = transform.rotation;
@@ -259,7 +293,14 @@ namespace SecondFace.Game.Play
                 if (Animator != null && !LegsByStep) SecondFace.Game.People.Pace.Set(Animator, PaceSpeed ?? 0f, Sneaking, PaceDamp);   // (L1)
                 return;
             }
-            if (!Agent.isOnNavMesh && !Seated) Settle();
+            if (_rising && (_fit == null || _fit.At == SeatFit.Stage.None)) Up();
+            if (_aside != Vector3.zero && !Seated)
+            {
+                _aside = Vector3.MoveTowards(_aside, Vector3.zero, AsidePace * Time.deltaTime);
+                if (Agent.isOnNavMesh) transform.position = Agent.nextPosition + _aside;
+                if (_aside == Vector3.zero) Agent.updatePosition = true;
+            }
+            if (!Agent.isOnNavMesh && !Seated && !_rising) Settle();
             if (Goal is { } g && Agent.isOnNavMesh && !Agent.pathPending && Agent.remainingDistance <= Agent.stoppingDistance + 0.05f) Goal = null;
             // (L1, ruled 2026-12-04) not while a fight's move steps the body: its step sets the legs in its own frame
             if (Animator != null && !LegsByStep)
