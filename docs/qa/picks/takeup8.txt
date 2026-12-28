@@ -30,3 +30,10 @@ To be said with it:
  (2) Picture 77 of the three women shows the club for that one picture lying across from the hand, as in picks 6 and 7 (the picture is taken before the frame's last step; the game does not draw it).
  (3) The club goes from the back into the hand from one picture to the next, with no reach over the shoulder, as the long gun does today.
 RULE 2 HOLDS FOR B, with those three said.
+
+THE RESULT (read once, 10:39Z 2026-12-28; TakeEight1 to 4 of e695e0d2, runs 52273925650, 52274203192, 52274469051, 52274745102, each one test, passed; 79 people, 1,659 cells): ALL SEVEN RULES HOLD FOR B.
+ 1. Nobody's club is in the body or its clothes on the way. 2. Holds, as written above before any figure was read.
+ 3. The off hand is past 3 m/s on nobody (middle 1.4, most 1.6; today 6.5 and 11.1); the main hand on one, Medical_Female_03, 4.0 (known, allowed). 4. Nobody is off the grip 0.7 s into the ready.
+ 5. One contact closes (Police_Male_06 after the throw), none opens. 6. No cell of another measure opens or closes. 7. The main hand is within 0.2 cm of today's place on everybody.
+ Failing cells of the trial's states: 2 before, 1 after.
+B goes into the next batch in final form: the switch and the trial's own code come out, nothing of the way is changed.
