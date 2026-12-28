@@ -41,7 +41,40 @@ namespace SecondFace.EditorTools
             public Vector3 ShoulderL, ShoulderR, WristL, WristR, HandL, HandR, KneeL, KneeR, AnkleL, AnkleR;
             public float NeckZ, HeadZ;   // the neck's axis, at its foot and at its top
             public bool Hood;            // a hood or a thick collar lies on the shoulders behind the neck
+            public float WrapL = 0.14f, WrapR = 0.14f;   // how far up from the wrist each arm is wrapped (WrapCut)
         }
+
+        /// <summary>How far up from its wrist an arm's wraps end (m), 10 to 19 cm as the body has it: where the cut lies on what the arm feels with. A forearm's vertices may stand 8 cm apart, and the
+        /// arm is held clear of the body by them (<see cref="BodySkin"/>): cut half way between two, 14 cm up on everybody, the wraps' edge stood on the flat between them with nothing near that
+        /// felt it, and one man's stood 0.7 cm in his belt (C1, Male_Adult_07, 2026-12-28, docs/qa/picks/edge3.txt). Taken is the length whose cut has no corner far from a vertex that is wrapped.</summary>
+        private static float WrapCut(V[] v, List<int> tris, bool[] hair, Joints j, int side)
+        {
+            var wrist = side < 0 ? j.WristL : j.WristR; var best = 0.14f; var least = float.MaxValue;
+            float Up(int i) => Vector3.Distance(v[i].P, wrist);
+            var fore = Enumerable.Range(0, v.Length).Where(i => !hair[i] && v[i].F == Fam.Forearm && v[i].Side == side).ToArray();
+            var pairs = new HashSet<(int, int)>();
+            for (var t = 0; t < tris.Count; t++)
+            {
+                int a = tris[t], b = tris[t % 3 == 2 ? t - 2 : t + 1];
+                if (v[a].F == Fam.Forearm && v[b].F == Fam.Forearm && v[a].Side == side && v[b].Side == side && !hair[a] && !hair[b]) pairs.Add(Up(a) <= Up(b) ? (a, b) : (b, a));
+            }
+            for (var k = 0; k <= 36; k++)
+            {
+                var up = 0.10f + 0.0025f * k; var far = 0f; var on = fore.Where(i => Up(i) < up && Up(i) > up - 0.06f).Select(i => v[i].P).ToArray(); if (on.Length == 0) continue;
+                foreach (var (a, b) in pairs)
+                {
+                    if (Up(a) >= up || Up(b) < up) continue;
+                    float lo = 0f, hi = 1f; for (var it = 0; it < 6; it++) { var m = 0.5f * (lo + hi); if (Vector3.Distance(Vector3.Lerp(v[a].P, v[b].P, m), wrist) < up) lo = m; else hi = m; }
+                    var at = Vector3.Lerp(v[a].P, v[b].P, lo); var gap = float.MaxValue; foreach (var q in on) gap = Mathf.Min(gap, (q - at).sqrMagnitude);
+                    far = Mathf.Max(far, gap);
+                }
+                if (far > 0f && (far < least - 1e-7f || (far < least + 1e-7f && Mathf.Abs(up - 0.14f) < Mathf.Abs(best - 0.14f)))) { least = far; best = up; }
+            }
+            return best;
+        }
+
+        /// <summary>How far a point of the forearm lies under the end of its wraps (m; negative: above it).</summary>
+        private static float UnderWrap(V v, Joints j) => v.Side < 0 ? j.WrapL - Vector3.Distance(v.P, j.WristL) : j.WrapR - Vector3.Distance(v.P, j.WristR);
 
         // ---- a garment's opening round the neck (V98). It was drawn where one bone's share of the body gives way to the next, which is a
         // ragged line; now it is drawn by the body's shape. Only bare skin is cut by a slanting line: what the body wears there itself
@@ -203,9 +236,10 @@ namespace SecondFace.EditorTools
                 // (as wide round the front of the thighs' top, which the legs' bones move: it is the hips' height that says where a belt is)
                 SideThick = 0.011f, Of = new[] { Fam.Torso, Fam.Thigh }, Strips = j => new[] { new Strip(-Everywhere, Everywhere, j.Hips + 0.007f, j.Hips + 0.063f) },
                 Keep = (v, j) => v.F == Fam.Torso && Mathf.Abs(v.P.y - (j.Hips + 0.035f)) < 0.028f },
-            // arm wraps: the forearm's lower half and the palm, the fingers bare
+            // arm wraps: the forearm's lower half and the palm, the fingers bare; the last turn tucked flat (as a bandage's end is)
             new() { Id = "wraps", Cloth = RbLayerSet.Fabric.Canvas, Colour = RbLayerSet.Dye.Linen, Thick = 0.004f, Tile = 0.15f,
-                Keep = (v, j) => (v.F == Fam.Forearm && Vector3.Distance(v.P, v.Side < 0 ? j.WristL : j.WristR) < 0.14f) || v.F == Fam.Hand },
+                Keep = (v, j) => (v.F == Fam.Forearm && UnderWrap(v, j) > 0f) || v.F == Fam.Hand,
+                ThickAt = (v, j) => v.F == Fam.Forearm ? Mathf.Lerp(0.001f, 0.004f, Mathf.InverseLerp(0f, 0.02f, UnderWrap(v, j))) : 0.004f },
             // shin guards: the front of the shin, knee to boot, over the trousers and the boot's shaft
             new() { Id = "shins", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.015f, Tile = 0.2f,
                 Keep = (v, j) => (v.F is Fam.Shin or Fam.Thigh) && v.P.y >= j.Ankle + 0.1f && v.P.y <= j.Knee + 0.06f
@@ -372,6 +406,7 @@ namespace SecondFace.EditorTools
             }
             var hair = HangingHair(tris, inHead, V, j);
             for (var t = tris.Count - 3; t >= 0; t -= 3) if (hair[tris[t]] || hair[tris[t + 1]] || hair[tris[t + 2]]) tris.RemoveRange(t, 3);
+            j.WrapL = WrapCut(V, tris, hair, j, -1); j.WrapR = WrapCut(V, tris, hair, j, 1);
             var meshScale = Mathf.Max(1e-4f, smr.transform.lossyScale.y);
             var invRoot = Quaternion.Inverse(root.rotation);
 
@@ -467,7 +502,7 @@ namespace SecondFace.EditorTools
                 // layer the body's point it is a copy of (0xFFFF: one its border was cut at)
                 w.Write("UND1".ToCharArray()); w.Write(pos.Length);
                 for (var l = 0; l < Defs.Length; l++) { w.Write(covers[l]); w.Write(sources[l].Length); foreach (var i in sources[l]) w.Write((ushort)(i < pos.Length ? i : 0xFFFF)); }
-                Debug.Log($"RocketboxLayers: {id}: {string.Join(", ", report)}; bare legs {bareLegs}, bare arms {bareArms}");
+                Debug.Log($"RocketboxLayers: {id}: {string.Join(", ", report)}; wraps {j.WrapL * 100f:0.0} and {j.WrapR * 100f:0.0} cm up; bare legs {bareLegs}, bare arms {bareArms}");
             }
             var outPath = $"{dir}/{id}_layers.bytes";
             File.WriteAllBytes(outPath, ms.ToArray());
