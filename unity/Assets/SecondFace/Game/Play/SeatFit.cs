@@ -26,7 +26,7 @@ namespace SecondFace.Game.Play
 
         private Animator _a;
         private Transform _hips, _upL, _upR, _loL, _loR, _footL, _footR, _toeL, _toeR;
-        private BodySkin _skin;
+        private BodySkin _skin; private SoleSkin _whole;
 
         /// <summary>From now on this body sits on a seat of this height (0: on none, on the ground).</summary>
         public static void On(Animator a, float top, float along)
@@ -51,13 +51,15 @@ namespace SecondFace.Game.Play
             _hips = B(HumanBodyBones.Hips);
             _upL = B(HumanBodyBones.LeftUpperLeg); _loL = B(HumanBodyBones.LeftLowerLeg); _footL = B(HumanBodyBones.LeftFoot); _toeL = B(HumanBodyBones.LeftToes);
             _upR = B(HumanBodyBones.RightUpperLeg); _loR = B(HumanBodyBones.RightLowerLeg); _footR = B(HumanBodyBones.RightFoot); _toeR = B(HumanBodyBones.RightToes);
-            TryGetComponent(out _skin);
+            TryGetComponent(out _skin); TryGetComponent(out _whole);
         }
 
-        /// <summary>The lowest point of each sole over the floor (m), as the body is posed now.</summary>
+        /// <summary>The lowest point of each sole over the floor (m), as the body is posed now: of the whole shoe as it is drawn (<see cref="SoleSkin"/>). By the four
+        /// marks of a flat foot, five of the 13 women read first stood up to 3.8 cm in the floor with a foot tilted onto its edge or its toes (docs/qa/picks/sitrec2.txt).</summary>
         public (float L, float R) Soles()
         {
             var floor = _a.transform.position.y;
+            if (_whole != null && _whole.Ready && _whole.Lowest(out var l, out var r)) return (l - floor, r - floor);
             return (Low(_footL, _toeL, _skin != null ? _skin.SoleL : null) - floor, Low(_footR, _toeR, _skin != null ? _skin.SoleR : null) - floor);
         }
 

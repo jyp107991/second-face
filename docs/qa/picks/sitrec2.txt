@@ -6,3 +6,10 @@ Asked, and written before it is read:
  2. C1 opens nowhere where record 1 had it closed: still, the five looks, talk, drink.
  3. The underside of a body without a long coat lies within 0 to 3 cm under the seat's top.
 What fails is mended in the fit, or a gesture is taken away; the gate's own state "sit" is written after that, with the numbers of this record beside it.
+
+PART 1 OF 4 READ (SitRecord3, run 52325977171: 40 people on the chair, 13 of them women):
+ 1. Does not hold: F1 fails 28 of 240 cells, all of five women (Business_Female_04, Female_Adult_01, _03, _07, _09), the lowest 3.8 cm under the floor. Cause: the fit set the foot down by the four marks of a flat sole (heel, its back, ball, toe tip); these women's resting foot is tilted, and the
+    shoe's own edge lies under all four.
+ 2. Holds so far: C1 opens nowhere. A wave touches on 1 of the 40, the other talk on 1, where 24 and 15 of 79 did in record 1.
+The mend: the lowest point of the whole shoe as it is drawn (SoleSkin.Lowest, as the fight's feet; wip/next4 2550a8df, copied here). The other three parts were already running with the four marks: their contacts are read, their feet are not taken as an answer. All four are run again
+with the mend (SitRecord3 to 6), with the same three questions; those are the record's answer.
