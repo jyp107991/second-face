@@ -25,16 +25,17 @@ Ninety years ago the Burn ended one world. What grew over it is lawless, inventi
 
 A stranger dies in front of you. In their coat is a photograph: a ruined city, a date forty-one years gone, and a face. It is yours, older.
 
-THE SECOND FACE is a single-player, turn-based role-playing game seen from above. You make a person, choose who travels with you, and follow the photograph across deserts, drowned towns, salvage camps and one enormous surviving city.
+THE SECOND FACE is a single-player, turn-based RPG with an overhead camera. Create a character, build a party, and follow the photograph across deserts, drowned towns, salvage camps and one enormous surviving city.
 
-- One open world, with no loading screens between its places.
-- Tactical fights: cover, height, flanks, overwatch, thrown fire, and enemies who use them too. You see the odds and the reasons for them before you act.
-- Quests with more than one way through: talk, sneak, build, pay or fight.
-- People who remember. Your name is worth something different in every town.
-- Companions with their own reasons, who may disagree with you, leave, or fall in love.
-- Bionics that are rare, costly and strange.
-- Your own face, sculpted by you.
-- No clock on the story. Nothing fails because you took your time.
+- One open world with no loading screens between locations.
+- Turn-based tactical combat: cover, flanking, high ground, Overwatch, throwables, status effects and explosive objects, against enemies who use them too. Hit chance is shown with every modifier before you act.
+- Quests with multiple solutions: talk, sneak, hack, craft, pay or fight.
+- Local reputation. Every town and faction judges you by what you did there.
+- Companions with their own quests, who can disagree with you, leave, or fall in love.
+- Attributes, skills, perks and traits; crafting, repair and barter.
+- Rare implants with powerful abilities and a cost to your mind.
+- A full character creator, down to the shape of your face.
+- No time limits. No quest fails because you took your time.
 
 Plays offline. No advertisements, no purchases inside the game, no account, nothing collected.
 
