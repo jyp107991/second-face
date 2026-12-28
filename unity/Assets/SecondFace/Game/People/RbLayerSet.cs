@@ -223,8 +223,14 @@ namespace SecondFace.Game.People
 
         private readonly List<Texture2D> _covers = new();
 
+        /// <summary>What is worn over what, from the body out. One order for the whole of a garment: by how far each lies off the body at
+        /// the point, harness and scarf changed places at the trunk's sides, where the harness is thinned and the scarf is not, and along the
+        /// line where they did both were hidden and the ground showed through (V187, 2026-12-28).</summary>
+        private static readonly string[] Worn = { "wraps", "cargo", "gaiter", "bomber", "vest", "belt", "boots", "shins", "straps", "cape" };
+        private static bool Over(string outer, string inner) => System.Array.IndexOf(Worn, outer) > System.Array.IndexOf(Worn, inner);
+
         /// <summary>What is worn hides what lies under it: a layer is a copy of the body's own triangles a centimetre further out, so where
-        /// it has all of them the body's are not drawn, nor a thinner layer's. Drawn, they came through it wherever cloth is laid double
+        /// it has all of them the body's are not drawn, nor those of what is worn under it. Drawn, they came through it wherever cloth is laid double
         /// (a lapel, a pocket's flap, a collar: its edge turns the copy aside): more than 5 cm2 through the vest on 24 of the 79 bodies,
         /// through the jacket on 33, the cape on 45 (V94, 2026-12-27).</summary>
         private void Cover(SkinnedMeshRenderer body, HashSet<string> want, IReadOnlyDictionary<string, Layer> all)
@@ -249,8 +255,7 @@ namespace SecondFace.Game.People
                 for (var k = 0; k < own.Length; k++)
                 {
                     var i = on[a].From[k]; if (i >= n) continue;
-                    var off = on[a].Cover[i] & ~Whole;
-                    for (var b = 0; b < on.Count && !own[k]; b++) { var c = on[b].Cover[i]; own[k] = b != a && c >= Whole && ((c & ~Whole) > off || (c & ~Whole) == off && b > a); }
+                    for (var b = 0; b < on.Count && !own[k]; b++) { var c = on[b].Cover[i]; own[k] = b != a && c >= Whole && Over(on[b].Id, on[a].Id); }
                 }
                 (mask, rows) = Mask(own); r.GetPropertyBlock(mpb);
                 mpb.SetTexture(CoverMaskId, mask);

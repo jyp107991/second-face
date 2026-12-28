@@ -1,0 +1,19 @@
+STRIPS PICK 3 AND NECKS PICK 2 (V187, V98): what is worn over hides what is worn under. Written 13:22Z 2026-12-28, before any run of it.
+
+The garments are those of strips pick 2 and necks pick 1, as built (build 52289547036; nothing is built again, no thickness and no limit is changed). One rule of the drawing changes, in RbLayerSet: a garment's point
+was hidden where another garment lay further off the body at that very point; now where another is worn over it, in one order for the whole garment: wraps, trousers, scarf, jacket, vest, belt, boots, shin guards,
+harness, cape. (It is the order of their own thicknesses, a boot's at its shaft.) So no two can hide each other along the line where they change places, which is what failed both picks before (strips2.txt, rule 2).
+Offline, by the test's own rule for a hole, all 79 at rest: opened 2 and holes 155 where the build before had 43 and 208 and main's garments 74 and 206; cured the same 6,119.
+
+Its rules:
+ 1. Rule 1 of strips pick 2 and of necks pick 1 were read from this very build and hold; they are not read again.
+ 2. LayersHideTests and LayersStandOffAsClothDoes (G1, G2) pass with their limits as they are; ClearanceJobTests passes; the arms' cost stays within 7.36 ms in a town and 4.07 in a fight.
+ 3. Pictures, judged before rule 4 is read: rule 3 of both picks, word for word: front, back and a side of cap_Military_Male_05n, cap_Military_Male_02n, rel_MA15s, Business_Male_07, Construction_Male_03,
+    Female_Adult_05, Business_Female_03 and Medical_Female_01 in vest, webbing and belt: the straps run unbroken from the band over the shoulder and down the back to the band, the belt all the way round; nothing
+    torn, nothing floating, no two cloths flickering in one place. At a talk's distance and from the game's camera Construction_Female_01, Female_Adult_04, Female_Adult_08, Female_Adult_13, cap_Fire_Male_07n,
+    Male_Adult_04, cap_Military_Male_03n and Business_Male_07 in scarf and vest, scarf and jacket, and a cape: no torn edge, no square, no slit of skin in or under the scarf, no hood cut in two, no cloth on hair or
+    earrings, no shirt between vest and scarf.
+ 4. The whole check's second, third, fourth and eighth parts against the joined tree's own (verdict of 7fd2becf): no more than 3 cells open that the check's own line gives to straps or belt, no more than 3 others,
+    none of them in an everyday state, none of A1, A4, G1, G2. These parts were run on the build before this change (52294435611, 52295840953, 52296117645, 52296397339 on 4a4fe4ac) and have never been read. The
+    check reads the garments as they are built and not which of their points are drawn (MotionProbe, the shells of RbLayerSet.Read), so they are this form's too; they are read once, after rule 3.
+One fails: it is out in this form.
