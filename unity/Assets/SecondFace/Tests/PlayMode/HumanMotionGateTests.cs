@@ -1330,7 +1330,7 @@ namespace SecondFace.Tests
 #endif
         }
 
-        // ---------------------------------------------------------------- TEMP sit pick 3 (docs/qa/picks/sit3.txt; never to land)
+        // ---------------------------------------------------------------- TEMP sit pick 4 (docs/qa/picks/sit4.txt; never to land)
         private static bool SeatsAlone; private static List<string> SeatRows;
         private static readonly HumanBodyBones[] SeatJoints = { HumanBodyBones.Hips, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
             HumanBodyBones.Chest, HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
@@ -1364,14 +1364,14 @@ namespace SecondFace.Tests
                 }
             }
         }
-        private static IEnumerator SitThree(HumanMotionGateTests on, int k)
+        private static IEnumerator SitFour(HumanMotionGateTests on, int k)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((k - 1) * 10).Take(10).ToArray();
             var measured = new int[1]; var failed = new List<string>(); SeatsAlone = true;
-            var inner = Fixed(on.Gate(ids, $"motion_gate_sit3_{k}", captures: false, failures: failed, assert: false, measured: measured));
+            var inner = Fixed(on.Gate(ids, $"motion_gate_sit4_{k}", captures: false, failures: failed, assert: false, measured: measured));
             try { while (inner.MoveNext()) yield return inner.Current; }
             finally { SeatsAlone = false; }
             Debug.Log($"TEMP sit pick 2: part {k}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
@@ -1380,15 +1380,15 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator SitThree1() => SitThree(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitThree2() => SitThree(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitThree3() => SitThree(this, 3);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitThree4() => SitThree(this, 4);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitThree5() => SitThree(this, 5);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitThree6() => SitThree(this, 6);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitThree7() => SitThree(this, 7);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitThree8() => SitThree(this, 8);
-        [UnityTest, Timeout(3600000)] public IEnumerator SitThreeSeen() => Fixed(SitSeen());
+        [UnityTest, Timeout(18000000)] public IEnumerator SitFour1() => SitFour(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitFour2() => SitFour(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitFour3() => SitFour(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitFour4() => SitFour(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitFour5() => SitFour(this, 5);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitFour6() => SitFour(this, 6);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitFour7() => SitFour(this, 7);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitFour8() => SitFour(this, 8);
+        [UnityTest, Timeout(3600000)] public IEnumerator SitFourSeen() => Fixed(SitSeen());
         /// <summary>Twelve people let themselves down and come up again, at eight moments of it, from the game's own pitch.</summary>
         private static IEnumerator SitSeen()
         {
@@ -1431,7 +1431,7 @@ namespace SecondFace.Tests
                 void Shot(string at)
                 {
                     cam.transform.SetPositionAndRotation(Vector3.up * 0.75f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
-                    PlacesPlayTests.Shot(cam, $"seen_sit3_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
+                    PlacesPlayTests.Shot(cam, $"seen_sit4_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
                 }
                 // (where each wrist is as the seat leaves it, and as the frame ends: what comes between is somebody else's)
                 IEnumerator Note()
@@ -1467,9 +1467,9 @@ namespace SecondFace.Tests
                 Object.Destroy(go); Object.Destroy(block); yield return null;
             }
             var into = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(into);
-            File.WriteAllLines(Path.Combine(into, "sit3_wrists.csv"), rows);
+            File.WriteAllLines(Path.Combine(into, "sit4_wrists.csv"), rows);
             Object.Destroy(root);
-            Assert.That(taken, Is.EqualTo(120), "TEMP sit pick 3: pictures");
+            Assert.That(taken, Is.EqualTo(120), "TEMP sit pick 4: pictures");
 #else
             yield break;
 #endif

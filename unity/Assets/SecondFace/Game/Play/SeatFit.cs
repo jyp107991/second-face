@@ -48,7 +48,7 @@ namespace SecondFace.Game.Play
         /// <summary>Between standing (0) and seated (1).</summary>
         public float In { get; private set; }
 
-        public Vector3 SeenL, SeenR; public float SeenW, SeenFree;   // TEMP sit pick 3's record
+        public Vector3 SeenL, SeenR; public float SeenW, SeenFree;   // TEMP sit pick 4's record
         private Animator _a;
         private Transform _hips, _spine, _chest, _neck, _armL, _armR, _footL, _footR, _toeL, _toeR, _mover;
         private BodySkin _skin; private SoleSkin _whole; private FootPlant _plant;
@@ -226,15 +226,16 @@ namespace SecondFace.Game.Play
                 Turn(_hips, lean * OfPelvis, right); Turn(_chest, lean * (1f - OfPelvis), right);
                 Turn(_neck, -lean * NeckBack, right); Turn(_armL, -lean * ArmsBack, right); Turn(_armR, -lean * ArmsBack, right);
             }
+            // (the trunk before the legs: on these skeletons the thighs hang from the spine; turned after them it took them along, feet off the floor)
+            _busy = _gestures >= 0 && (_a.IsInTransition(_gestures) || !_a.GetCurrentAnimatorStateInfo(_gestures).IsName("none"));
+            Trunk(p, fwd, right);
             // as high as both legs stand straight, and from there down to the seat
             var need = _plant.Over(_pinL, _pinR); var high = float.IsInfinity(need) ? _hips.position.y : _hips.position.y - need;
             var low = _seat.y + Top + Pelvis + (Top >= Sitting.ChairTop ? Sitting.OverChair : 0f);
             var at = _hips.position; at.y = Mathf.Lerp(high, low, down); _hips.position = at;
             _plant.Legs(_pinL, _yawL, _pinR, _yawR);
-            _busy = _gestures >= 0 && (_a.IsInTransition(_gestures) || !_a.GetCurrentAnimatorStateInfo(_gestures).IsName("none"));
-            Trunk(p, fwd, right);
             Hands(p);
-            SeenL = _handL.Bone.position; SeenR = _handR.Bone.position; SeenFree = _free; SeenW = Ease((p - HandsFrom) / (1f - HandsFrom));   // TEMP sit pick 3's record
+            SeenL = _handL.Bone.position; SeenR = _handR.Bone.position; SeenFree = _free; SeenW = Ease((p - HandsFrom) / (1f - HandsFrom));   // TEMP sit pick 4's record
         }
 
         /// <summary>How far forward the trunk leans (degrees from upright, the line from the hips to the neck).</summary>

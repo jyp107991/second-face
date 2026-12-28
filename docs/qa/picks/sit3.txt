@@ -26,3 +26,9 @@ Rules, read once when all eight parts have ended (sit pick 2's, word for word):
  7. A4: no cell fails in still, and at most 1 in 50 of the cells in look.
 All seven: into the batch after batch 9, with the townspeople's part (Sitters, Walkabout) on the game's branch. A cell that fails under
 rule 3 or 7 still has to be closed before the gate can be green.
+
+RULE 6, JUDGED 2026-12-28 before any count (SitThreeSeen, run 52398191120, 120 pictures: twelve people, ten moments; all looked at small, the hands of all twelve close up seated and on the way down, the talking of four close up beside sit pick 2's).
+FAILS. Of the twelve, ten who talk have their legs off the floor: four women's stretch out before them with the feet in the air, the men's fold back under the seat. Two women's legs are right in the picture taken, their trunk hardly turned.
+Cause, in the code: SeatFit.Trunk turned the spine after the legs were placed, and on these skeletons the thighs hang from the spine (FootPlant.Level's note and docs/COMBAT_ROOT_CAUSE.md had said so).
+What holds: the trunks sit upright in the talk; the way down and up reads as a person's; the hands lie on the thighs, palm down, on all twelve, before and after the talk, with no wrist, elbow or cloth out of place.
+OUT IN THIS FORM. The eight parts were never sent. The wrists' record: the arms' own part ends with a laid hand 2 to 10 cm from where the seat laid it (the middle over a person's frames); there is no such record of the form before, so whether part 4 was the cause it is taken for is not shown.

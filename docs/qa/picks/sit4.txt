@@ -1,0 +1,18 @@
+Sit pick 4 (V208): how people sit down, sit and get up, sitting up to talk with their feet on the floor. Written 2026-12-28 before any run of it.
+
+Sit pick 3's form (sit3.txt) with one change: in a gesture the trunk is turned before the legs are placed, not after (SeatFit.LateUpdate), since the thighs hang from the spine. Nothing else, no number.
+As there, the trial runs on the clothes' data as it is; a batch that takes the form builds its own.
+
+Rules, read once when all eight parts have ended (sit pick 3's, word for word):
+ 1. Everybody is seated within 5 s and stands again within 5 s of being told to, on both seats.
+ 2. No cell of F1, F2 or F4 fails in round, down, still, look, talk, drink or up.
+ 3. Of the other cells at most 1 in 50 fail; every one is listed with its person, state and number.
+ 4. Still, the pelvis bone is within 1 cm of its height over the seat and within 1.5 cm of the place over the seat the form aims it at (sit1.txt's
+    note); from the first frame of going down to the last of coming up no ankle moves more than 1 cm.
+ 5. At the four seams (going down begins, seated, getting up begins, standing again) no hip, knee, chest, head or hand moves more than
+    3 cm in one frame of a sixtieth of a second (1.8 m/s), and nowhere on the way does the pelvis go faster than 1 m/s.
+ 6. Pictures, looked at before any count: twelve people at eight moments of the way down and up, in a gesture and after it, from the game's own
+    camera. The hands lie on the thighs as a person's do, palm down, no wrist bent as one cannot, no elbow thrown out, no hand in the cloth.
+ 7. A4: no cell fails in still, and at most 1 in 50 of the cells in look.
+All seven: into the batch after batch 9, with the townspeople's part (Sitters, Walkabout) on the game's branch. A cell that fails under
+rule 3 or 7 still has to be closed before the gate can be green.
