@@ -107,12 +107,24 @@ namespace SecondFace.Game.People
             return k;
         }
 
+        private void Low(SkinNative k, Part part)
+        {
+            for (var i = Begin(part); i < End(part); i++)
+                k.Flags[i] = (byte)(k.Flags[i] & ~(ArmLowFlag | SleeveLowFlag) | (ArmLow(i) ? ArmLowFlag : 0) | (SleeveLow(i) ? SleeveLowFlag : 0));
+        }
+
         /// <summary>Before the job: what the managed side changes between frames (the clothes' offsets, the drawn body's arrays and
         /// offsets), copied in.</summary>
         internal void ToNative(SkinNative k)
         {
             NativeArray<float>.Copy(_off, 0, k.Off, 0, k.N);
-            if (k.Wears != _wears) { k.Wears = _wears; for (var i = 0; i < k.N; i++) k.Flags[i] = (byte)(Loose(i) ? k.Flags[i] | LooseFlag : k.Flags[i] & ~LooseFlag); }
+            if (k.Wears != _wears)
+            {
+                k.Wears = _wears;
+                for (var i = 0; i < k.N; i++) k.Flags[i] = (byte)(Loose(i) ? k.Flags[i] | LooseFlag : k.Flags[i] & ~LooseFlag);
+                // (whoever changes clothes changes which of the arms' points count)
+                Low(k, Part.UpperArmL); Low(k, Part.UpperArmR);
+            }
             // (the managed reckoning may have run since: its pose counter and its spacing carried over)
             k.Clock[0] = _pose;
             if (k.Clock[2] == 0 && _spacing != null && _spacing.Length == k.Body) { k.Spacing.CopyFrom(_spacing); k.Clock[2] = 1; }
