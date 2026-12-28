@@ -24,3 +24,11 @@ Runs: BladeOneSeen, BladeOne1 to 4. Reader: docs/qa/picks/read_blade1.py, writte
 
 RULE 6, THE PICTURES, judged 04:10Z 2026-12-28, before any count (run 52215022441; six people's slash, two people's step back, thirty pictures a second, 908 of each arm): HOLDS, AND SAYS SOMETHING ELSE.
 K's and M's pictures are the same, picture by picture, in all eight scenes (no picture differs by more than 13 pixels of its 72,000 at a quarter of its size): no arm jumps, flickers or stands off where K's does not, and the blade goes the way it goes in K, because nobody is moved at all. So whatever M closes, it did not do it on these people in these scenes: the counts say whether it did anything anywhere.
+
+THE COUNTS, read once 04:20Z 2026-12-28 (four parts, all 79; output of read_blade1.py). K 14 failing of 7,459 (the blade's blow 9, the club's ready 5), M the same 14.
+ 1. of K's 9 contacts in the blows and steps back none closes, none opens. FAILS (6 had to).
+ 2. frames with a contact over 0.5 cm: 104 and 104. FAILS (52 at most).
+ 3. nothing else opens. holds.  4. steps of an upper arm over 15 and 20 degrees a frame: 875 and 250 in both. holds.  5. the striking hand at its farthest is where it was in all 474 blows. holds.  6. (pictures) held, both arms the same.
+M IS OUT IN THIS FORM. It did nothing: of 146,940 frames of a blow or a step back the rule's own reading had an arm more than 2 mm in on 6 in K (4 in M, turned out in all 4).
+In every frame of the nine contacts that reading is 0 for the arm that strikes, while the gate has the point just past 65 % of the way down its upper arm 1.6 to 3.3 cm under a vest, a cape, a scarf or the skin, for 2 to 5 frames running.
+So the arm is not turned too little: it is not seen, or the rule is not run on it, or it is moved after it. Which of the three is not shown by these frames; a record of its own asks that (blade record 1).
