@@ -20,3 +20,10 @@ What fails is out in that form; no other number between them is tried because on
 What is expected and not shown: that W60 frees the crouch's two women, and that the blow needs S as well, since without it the arm is 3 to 6 cm in at the swing's end.
 
 Runs: ClubFifteenSeen1 and 2 (pictures first), ClubFifteen1 and 2 (the women, five forms), 3 and 4 (the men, three). Reader: docs/qa/picks/read_club15.py <folder with the parts>, written before them.
+
+RULE 5, the pictures, judged 13:15Z 2026-12-28 before any count was opened (runs 52298874468 and 52299140607 on 56e46bdf; five people, two scenes, thirty pictures a second): HOLDS for W45, W60, SW45 and SW60, for the women and for the man.
+Looked at by eye, close up, the forms under K:
+- down into the crouch and up, K, W45 and W60, nine moments each: Female_Adult_15 (0, 90, 100, 112, 130, 164, 200, 240, 290), Medical_Female_03 (0, 70, 100, 110, 122, 164, 200, 240, 290), Business_Female_03 (0, 100, 148, 186, 220, 260, 270, 290, 340), Female_Adult_02 (0, 100, 150, 186, 220, 242, 264, 290, 340), cap_Fire_Male_07n (0, 68, 76, 100, 150, 220, 268, 270, 290). (In this scene the S forms are the W forms point for point.)
+- the blow, all five forms for the four women and K, W45, W60 for the man, nine moments each from 60 to 142 or 180; and the raised club with the hands in view, the four women, K, W45 and W60, 70 to 102.
+- picture after picture where a form moves most over K: Medical_Female_03 156 to 172, Female_Adult_02 256 to 272, Business_Female_03 262 to 278 (down and up), Female_Adult_15 62 to 78 (blow).
+Seen: the off elbow lies further out, most in W60; in guard and crouch it is never higher than its shoulder; with the club raised it points out as a batter's does; no arm jumps, flutters or is twisted; the S forms straighten up as the club comes back and look no odder than K. The other pictures were compared with K by a script only: the change from one picture to the next is within 2 of 100 of K's over every scene for the W forms; the largest of any one picture over K's is 884 points of 288,000.
