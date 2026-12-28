@@ -17,4 +17,4 @@ THE RULES, read once, C against K (as it is), the four people in every state of 
 5. Pictures, thirty a second, looked at before any count, of Sports_Female_02 and cap_Police_Male_05n with the two-handed club (down into the crouch and up, a blow, a step back): no arm jumps, flickers or stands off as nobody would hold it.
 All hold: the form goes into the batch then open, in final form. One fails: it is out in this form. No limit and no thickness is changed for it, and the line of 0.65 is not moved.
 
-Runs: SleeveOneSeen, SleeveOne. Reader: docs/qa/picks/read_sleeve1.py, written before them.
+Runs: SleeveOneSeen, SleeveOneRead. Reader: docs/qa/picks/read_sleeve1.py, written before them.

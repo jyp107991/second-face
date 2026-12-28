@@ -820,7 +820,7 @@ namespace SecondFace.Tests
         // every state of the fight, the four whose jacket's sleeve reaches over the line the check counts from while the skin under it does not: K as it is; C the mark read on the clothed point
         private static void SleeveOneArm(string arm) => BodySkin.PickSleeve = arm == "C";
         [UnityTest, Timeout(18000000)]
-        public IEnumerator SleeveOne()
+        public IEnumerator SleeveOneRead()
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
