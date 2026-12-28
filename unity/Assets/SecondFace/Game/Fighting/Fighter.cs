@@ -720,6 +720,17 @@ namespace SecondFace.Game.Fighting
             _a.Update(0f);
         }
 
+        /// <summary>The bones as a state's first frame has them, written now, for whoever reads them and puts the body back (<see cref="Ragdoll.Gather"/>).</summary>
+        public void PoseFirst(string state)
+        {
+            var s = CombatMotion.State(state);
+            if (!Ready || s == null) return;
+            _a.SetInteger(ArmsId, (int)Held.Arms);
+            _a.Play(s.AnimName(Female), _full, s.From);
+            _a.SetLayerWeight(_full, 1f); _a.SetLayerWeight(_armsLayer, 0f);
+            _a.Update(0f);
+        }
+
         private void Bring(int layer, float fade)
         {
             var rate = 1f / Mathf.Max(0.05f, fade);

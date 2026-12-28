@@ -822,7 +822,7 @@ namespace SecondFace.Tests
         // (since 2026-12-26 every other measure's failing cells by the reading before that day too, told apart by their measure)
         private static readonly List<string> OldC1Fails = new();
 
-        // ---------------------------------------------------------------- TEMP get-up pick 8 (docs/qa/picks/getup8.txt; never to land)
+        // ---------------------------------------------------------------- TEMP get-up pick 8 (docs/qa/picks/getup9.txt; never to land)
         // eight falls each, bare-handed, the whole cast: A as it is; N a body on the ground bears on what lies lowest; NV with it, pick 4's going over (the arms with the trunk, everything over
         // the ground); NVG and the arms' clearance told of the ground
         private static bool Trunk(HumanBodyBones b) => b is HumanBodyBones.Head or HumanBodyBones.Neck or HumanBodyBones.LeftUpperArm or HumanBodyBones.RightUpperArm or HumanBodyBones.Chest or HumanBodyBones.Hips;
@@ -836,7 +836,21 @@ namespace SecondFace.Tests
         private static IEnumerator RiseWatch(Subject s, AnimatedUnitView v, string state)
         {
             RiseRec rec = null; if (RiseRec.Log != null) { rec = RiseRec.Of(s.A); rec.Begin($"{_riseArm},{s.Id},{state}"); }
-            var rag = s.A.GetComponent<Ragdoll>(); var rest = RiseLimbs.Select(l => Vector3.Distance(s.A.GetBoneTransform(l.A).position, s.A.GetBoneTransform(l.B).position)).ToArray();
+            var rag = s.A.GetComponent<Ragdoll>();
+            // (pick 9) while the body gathers itself: how deep, how fast, and how far from the pose when it is over
+            var gl = 9f; var glAt = ""; var gf = 0f; var gfAt = ""; var gn = 0; var shortest0 = -1f; Vector3[] gw = null;
+            for (var t = 0f; t < 3f && rag != null && !rag.Gathering && !rag.Blending; t += Time.deltaTime) yield return null;
+            while (rag != null && rag.Gathering)
+            {
+                var gat = RiseEnds.Select(b => s.A.GetBoneTransform(b)).Select(b => b != null ? b.position : Vector3.up).ToArray(); gn++; shortest0 = rag.Short;
+                for (var i = 0; i < gat.Length; i++)
+                {
+                    if (gat[i].y < gl) { gl = gat[i].y; glAt = RiseEnds[i].ToString(); }
+                    if (gw != null && Time.deltaTime > 0f) { var f = Vector3.Distance(gat[i], gw[i]) / Time.deltaTime; if (f > gf) { gf = f; gfAt = RiseEnds[i].ToString(); } }
+                }
+                gw = gat; yield return null;
+            }
+            var rest = RiseLimbs.Select(l => Vector3.Distance(s.A.GetBoneTransform(l.A).position, s.A.GetBoneTransform(l.B).position)).ToArray();
             for (var t = 0f; t < 3f && !(rag != null && rag.Blending); t += Time.deltaTime) yield return null;
             var low = 9f; var lowAt = ""; var trunk = 9f; var trunkAt = ""; float shortest = 1f, longest = 1f, fast = 0f; var fastAt = ""; Vector3[] was = null; var n = 0;
             while (rag != null && rag.Blending)
@@ -867,48 +881,48 @@ namespace SecondFace.Tests
                     if (was != null && Time.deltaTime > 0f) { var f = Vector3.Distance(p, was[i]) / Time.deltaTime; if (f > fastAfter) { fastAfter = f; fastAfterAt = RiseEnds[i].ToString(); } was[i] = p; }
                 }
             }
-            _riseLog?.Add(System.FormattableString.Invariant($"{_riseArm},{s.Id},{state},{played},{n},{low * 100f:0.0},{lowAt},{shortest:0.000},{longest:0.000},{fast:0.00},{fastAt},{lay.Item1:0.00},{lay.Item2:0.00},{after * 100f:0.0},{afterAt},{fastAfter:0.00},{fastAfterAt},{trunk * 100f:0.0},{trunkAt},{(s.A.TryGetComponent<OverGround>(out var og) ? og.LiftedAfter * 100f : 0f):0.0}"));
+            _riseLog?.Add(System.FormattableString.Invariant($"{_riseArm},{s.Id},{state},{played},{n},{low * 100f:0.0},{lowAt},{shortest:0.000},{longest:0.000},{fast:0.00},{fastAt},{lay.Item1:0.00},{lay.Item2:0.00},{after * 100f:0.0},{afterAt},{fastAfter:0.00},{fastAfterAt},{trunk * 100f:0.0},{trunkAt},{(s.A.TryGetComponent<OverGround>(out var og) ? og.LiftedAfter * 100f : 0f):0.0},{gn},{gl * 100f:0.0},{glAt},{gf:0.00},{gfAt},{shortest0:0.0}"));
         }
-        private static void GetUpArm(string arm) { Fighter.PickLies = arm.Contains("N"); Ragdoll.PickBlend = arm.Contains("V") ? 2 : 0; OverGround.PickTrunk = arm.Contains("V"); OverGround.PickTold = arm.Contains("G"); }
-        private static readonly string[] RiseArms = { "A", "N", "NV", "NVG" };
-        private static IEnumerator GetUpEight(HumanMotionGateTests on, int part)
+        private static void GetUpArm(string arm) { var p = arm.Contains("P"); Fighter.PickLies = p || arm.Contains("N"); Ragdoll.PickBlend = p || arm.Contains("V") ? 2 : 0; OverGround.PickTrunk = p || arm.Contains("V"); OverGround.PickTold = arm.Contains("G"); Ragdoll.PickGather = p; }   // (P, PG: get-up pick 9)
+        private static readonly string[] RiseArms = { "A", "P", "PG" };   // (get-up pick 9)
+        private static IEnumerator GetUpNine(HumanMotionGateTests on, int part)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;   // (an error line is counted by the reader, never the end of the run)
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var mine = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s, System.StringComparer.Ordinal).Where((_, i) => i % 4 == part - 1).ToArray();
             var all = 0; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
-            _riseLog = new List<string> { "arm,person,state,played,frames,lowest_cm,lowest_at,shortest_limb,longest_limb,fastest_ms,fastest_at,front_up,right_up,after_cm,after_at,after_ms,after_ms_at,trunk_cm,trunk_at,lifted_after_cm" };
+            _riseLog = new List<string> { "arm,person,state,played,frames,lowest_cm,lowest_at,shortest_limb,longest_limb,fastest_ms,fastest_at,front_up,right_up,after_cm,after_at,after_ms,after_ms_at,trunk_cm,trunk_at,lifted_after_cm,gather_frames,gather_cm,gather_at,gather_ms,gather_ms_at,short_deg" };
             for (int at = 0, k = 0; at < mine.Length; at += 10, k++)
             foreach (var arm in RiseArms)
             {
                 var ids = mine.Skip(at).Take(10).ToArray(); var measured = new int[1]; var failed = new List<string>();
                 GetUpArm(arm); RiseAlone = true; _riseArm = arm;
-                StreamWriter log = null; if (part == 1 && k == 0) { log = new StreamWriter(Path.Combine(dir, $"getup8_frames_{arm}.csv")); log.WriteLine(RiseRec.Head); RiseRec.Log = log; }
-                var inner = Fixed(on.Gate(ids, $"motion_gate_getup8_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                StreamWriter log = null; if (part == 1 && k == 0) { log = new StreamWriter(Path.Combine(dir, $"getup9_frames_{arm}.csv")); log.WriteLine(RiseRec.Head); RiseRec.Log = log; }
+                var inner = Fixed(on.Gate(ids, $"motion_gate_getup9_{part}{k}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
                 finally { GetUpArm("N"); RiseAlone = false; RiseRec.Log = null; log?.Dispose(); }
-                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"getup8_{part}.csv"), _riseLog);
-                Debug.Log($"TEMP get-up pick 8: part {part}.{k}, arm {arm}: {ids.Length} people, {measured[0]} measures");
+                all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"getup9_{part}.csv"), _riseLog);
+                Debug.Log($"TEMP get-up pick 9: part {part}.{k}, arm {arm}: {ids.Length} people, {measured[0]} measures");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP get-up pick 8: nothing was measured");
-            Assert.That(_riseLog.Count - 1, Is.EqualTo(mine.Length * 8 * RiseArms.Length), "TEMP get-up pick 8: every fall of everybody in every arm");
-            var lay = _riseLog.Skip(1).Where(l => l.Split(',')[3].Length == 0).ToArray(); Assert.That(lay, Is.Empty, "TEMP get-up pick 8: falls nobody got up from");
+            Assert.That(all, Is.GreaterThan(0), "TEMP get-up pick 9: nothing was measured");
+            Assert.That(_riseLog.Count - 1, Is.EqualTo(mine.Length * 8 * RiseArms.Length), "TEMP get-up pick 9: every fall of everybody in every arm");
+            var lay = _riseLog.Skip(1).Where(l => l.Split(',')[3].Length == 0).ToArray(); Assert.That(lay, Is.Empty, "TEMP get-up pick 9: falls nobody got up from");
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator GetUpEight1() => GetUpEight(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator GetUpEight2() => GetUpEight(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator GetUpEight3() => GetUpEight(this, 3);
-        [UnityTest, Timeout(18000000)] public IEnumerator GetUpEight4() => GetUpEight(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator GetUpNine1() => GetUpNine(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator GetUpNine2() => GetUpNine(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator GetUpNine3() => GetUpNine(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator GetUpNine4() => GetUpNine(this, 4);
         [UnityTest, Timeout(3600000)]
-        public IEnumerator GetUpEightSeen() { SeenFrom = 2f; try { var all = GetUpEightAll(); while (all.MoveNext()) yield return all.Current; } finally { SeenFrom = 1f; GetUpArm("N"); } }
-        private IEnumerator GetUpEightAll() => Fixed(Seen("getup8", RiseArms.Select(m => (m, (System.Action)(() => GetUpArm(m)))).ToArray(),
+        public IEnumerator GetUpNineSeen() { SeenFrom = 2f; try { var all = GetUpNineAll(); while (all.MoveNext()) yield return all.Current; } finally { SeenFrom = 1f; GetUpArm("N"); } }
+        private IEnumerator GetUpNineAll() => Fixed(Seen("getup9", RiseArms.Select(m => (m, (System.Action)(() => GetUpArm(m)))).ToArray(),
             new (string, string, string, float, System.Func<AnimatedUnitView, Runner, IEnumerator>)[] {
-                ("ahead", "Male_Adult_05", null, 6f, (v, r) => FallAndRise(v, Vector3.forward * 8f)), ("behind", "Female_Adult_11", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
-                ("behind", "Business_Female_02", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)), ("behind", "Male_Adult_04", null, 6f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
-                ("right", "cap_Police_Male_04n", null, 6f, (v, r) => FallAndRise(v, Vector3.right * 8f)), ("left", "Female_Adult_04", null, 6f, (v, r) => FallAndRise(v, Vector3.left * 8f)) }));
+                ("ahead", "Male_Adult_05", null, 7f, (v, r) => FallAndRise(v, Vector3.forward * 8f)), ("behind", "Female_Adult_11", null, 7f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
+                ("behind", "Business_Female_02", null, 7f, (v, r) => FallAndRise(v, Vector3.back * 8f)), ("behind", "Male_Adult_04", null, 7f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
+                ("right", "cap_Police_Male_04n", null, 7f, (v, r) => FallAndRise(v, Vector3.right * 8f)), ("left", "Female_Adult_04", null, 7f, (v, r) => FallAndRise(v, Vector3.left * 8f)) }));
         private static float SeenFrom = 1f;   // (how far off the pictures are taken, times the game's nearest: a fall ends a body's length from where it began)
         private static IEnumerator Seen(string pick, (string Name, System.Action Set)[] arms, (string Name, string Who, string Item, float Seconds, System.Func<AnimatedUnitView, Runner, IEnumerator> Plays)[] scenes)
         {
@@ -1587,8 +1601,11 @@ namespace SecondFace.Tests
             IEnumerator Rise(AnimatedUnitView v)
             {
                 v.OnRise();
+                // (TEMP pick 9: while the body gathers itself, a state of its own; the getting up is the same stretch in every arm)
+                var probe = RiseAlone ? people[views.IndexOf(v)].Probe : null; var named = probe?.State; var lying = RiseAlone ? v.Fighter.Animator.GetComponent<Ragdoll>() : null;
+                if (lying != null && lying.Gathering) probe.State = named.Replace("unarmed", "gather");
                 yield return null;
-                for (var t = 0f; t < 20f && v.Rising; t += Time.deltaTime) yield return null;
+                for (var t = 0f; t < 20f && v.Rising; t += Time.deltaTime) { if (probe != null && probe.State != named && !lying.Gathering) probe.State = named; yield return null; }
             }
             IEnumerator Shot(string name, int k)
             {
@@ -1605,7 +1622,7 @@ namespace SecondFace.Tests
                 cam.enabled = false;
             }
 
-            if (RiseAlone)   // TEMP get-up pick 8: two falls from each side
+            if (RiseAlone)   // TEMP get-up pick 9: two falls from each side
             {
                 var sides = new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right };
                 for (var n = 0; n < 8; n++)
@@ -1614,7 +1631,8 @@ namespace SecondFace.Tests
                     foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, null), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
                     yield return Wait(1f + 0.13f * n);
                     foreach (var v in views) v?.OnFall(v.Body.position + sides[n % 4] * 8f);
-                    yield return Wait(2.5f);
+                    yield return Wait(2f);
+                    record($"combat:rise:lay_{n + 1}", MotionProbe.K.Stand); yield return Wait(0.5f); stop();   // (as it lies: what a gathering arm is compared with)
                     var state = $"combat:rise:unarmed_{n + 1}";
                     for (var k = 0; k < people.Count; k++) if (views[k] != null) { _riseLay[people[k].Id] = (views[k].Fighter.FrontUp(), (people[k].A.GetBoneTransform(HumanBodyBones.RightUpperArm).position - people[k].A.GetBoneTransform(HumanBodyBones.LeftUpperArm).position).normalized.y); runner.StartCoroutine(RiseWatch(people[k], views[k], state)); }
                     yield return Measure(state, 0f, Rise);

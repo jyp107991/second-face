@@ -1,0 +1,28 @@
+GET-UP PICK 9 (V85): THE LYING BODY GATHERS ITSELF. Registered 2026-12-28, before any run of it. Branch wip/pick-getup9, on pick 8's (whose forms N, NV, NVG are out).
+
+THE CAUSE (picks 1 to 8). Nobody falls the way the actor of the recording lay. Every form until now took the arms from however the physics had left them into the recording's first
+pose by a way of its own: straight through the body and the ground (as it is), round them by rule (picks 2 to 8), and the rule changed its mind between two frames or put the arm
+into what it had not been told of. The body in between, its ground and its joints are what the physics knows, and it was switched off before the way began.
+
+THE FORM (P). `Ragdoll.Gather`: when somebody is to get up, the body stays the physics' for one second more. Its joints are turned towards the first pose of the recording it will
+play, each against the part it hangs from, at six times a second of the way left and at most 4 rad/s (the trunk, rolled over whichever way the body points, 2.5 rad/s); the ground, the
+joints' ranges and the body's own parts stay in the way. Then it is handed over as before, over 0.35 s in place of 0.7. The recording from the side is from the right side: a body on
+its left comes round to its back or its front, whichever is nearer. With it pick 8's N (a lying body bears on what lies lowest) and pick 4's going over for what is left of the way.
+PG: the same, and the arms' clearance told of the ground (pick 6).
+
+THE TRIAL. `GetUpNine1..4`: all 79, eight falls each (632 an arm), bare-handed, arms A (as the game is), P, PG. `combat:rise:lay_<n>` is the last half second as the body lies,
+`combat:rise:gather_<n>` the second of gathering, `combat:rise:unarmed_<n>` the getting up from the hand-over, the same stretch in every arm. getup9_<part>.csv holds the same watch as
+pick 8 over the going over and after it, and the gathering's lowest and fastest joint and how far (degrees) the furthest part still was from its pose at the end.
+
+THE RULES, read once when all four parts have ended, each form against A. What is asked of the going over is asked of the gathering and the going over together:
+ 1. falls that fail C1 in the getting up: at most half of A's.
+ 2. falls with a joint's middle under 1 cm over the ground: at most 1 in 20; none more than 3 cm under it.
+ 3. the fastest joint, 98th of the falls: at most half of A's; falls with a joint over 10 m/s: at most a quarter of A's.
+ 4. after it to the end: a joint under 1 cm in at most 1 fall in 20; the fastest joint's 98th at most 1.1 times A's.
+ 5. PICTURES (GetUpNineSeen), looked at before any count is read: one movement, nobody rolled or dragged as by a string, hands, arms and boots whole and over the ground.
+ 6. the gate's other measures over the same falls fail in no more cells than in A.
+ 7. the trunk's lowest joint under 3 cm in at most 1 fall in 20.
+ 8. everybody gets up.
+ 9. in the gathering an arm goes no deeper into the body than it lay: C1's 98th over the gathering at most 0.5 cm over that of the lying, in all but 1 fall in 20.
+All nine: into batch 10, the first of P, PG that holds. A form that betters A without meeting the lines is not taken. The second it takes longer is part of the form, and is
+judged with the pictures (rule 5).

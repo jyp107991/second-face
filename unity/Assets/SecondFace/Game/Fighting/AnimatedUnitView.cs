@@ -673,6 +673,13 @@ namespace SecondFace.Game.Fighting
                 yield break;
             }
             var state = CombatMotion.Rise(Fighter.FrontUp(), (Unit?.C?.Stance ?? "stand") == "crouch" && !_ended);
+            if (Ragdoll.PickGather)
+            {
+                // (the captured getting up from the side is from the right side: a body on its left comes round to its back or its front, whichever is nearer)
+                if (state == "rise_side" && !rag.OnRight) state = Fighter.FrontUp() >= 0f ? "rise_back" : "rise_front";
+                rag.Gather(() => Fighter.PoseFirst(state));
+                for (var t = 0f; t < Ragdoll.GatherSeconds && rag.Gathering; t += Time.deltaTime) yield return null;
+            }
             var lyingHips = hips.position;
             var lyingDir = head.position - hips.position; lyingDir.y = 0f;
             rag.StandUp();

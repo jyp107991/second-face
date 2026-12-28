@@ -57,7 +57,7 @@ namespace SecondFace.Game.People
             PoseNow();
             Build();
             if (_parts.Count == 0) return;
-            _blendT = -1f;
+            _blendT = -1f; Gathering = false;
             if (_over != null) _over.enabled = false;
             var fell = Fallen;
             Fallen = true;
@@ -93,10 +93,76 @@ namespace SecondFace.Game.People
             _animator.cullingMode = keep;
         }
 
+        // ---- the body gathers itself (docs/qa/picks/getup9.txt)
+        /// <summary>TEMP get-up pick 9.</summary>
+        public static bool PickGather;
+        /// <summary>How long a lying body takes to come into the pose its getting up begins in (s), and how long the rest of the way then has.</summary>
+        public const float GatherSeconds = 1f, GatheredBlend = 0.35f;
+        /// <summary>The share of the way left that a joint wants to go in a second, and the fastest a limb and the trunk turn at it (rad/s): someone gathering an arm in, or rolling onto their back.</summary>
+        private const float GatherRate = 6f, LimbMost = 4f, TrunkMost = 2.5f;
+        public bool Gathering { get; private set; }
+        private bool _gathered; private Vector3 _way;
+        private readonly List<(Part P, bool World, Quaternion To)> _gather = new();
+        private float Over => PickGather && _gathered ? GatheredBlend : BlendSeconds;
+        /// <summary>The body lies on its right side rather than on its left (the captured getting up from the side is from the right).</summary>
+        public bool OnRight => Bone(HumanBodyBones.RightUpperArm).position.y < Bone(HumanBodyBones.LeftUpperArm).position.y;
+        private Vector3 Way() { var w = (Bone(HumanBodyBones.Head).position - _parts[0].T.position); w.y = 0f; return w; }
+
+        /// <summary>
+        /// The lying body comes, still the physics', into the pose its getting up begins in (<paramref name="pose"/> writes that pose on the bones): every joint is turned towards it and the trunk rolled
+        /// over to it, whichever way the body points, and the ground and the body's own parts stay in the way of its limbs. Taken over by the animation from however it had fallen, an arm had to go through
+        /// the trunk, or the ground, or in one frame from one side of them to the other (V85).
+        /// </summary>
+        public void Gather(System.Action pose)
+        {
+            if (!Fallen || _parts.Count == 0) return;
+            var all = GetComponentsInChildren<Transform>(true); var at = new Vector3[all.Length]; var turn = new Quaternion[all.Length];
+            for (var i = 0; i < all.Length; i++) { at[i] = all[i].localPosition; turn[i] = all[i].localRotation; }
+            var keep = _animator.cullingMode; _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            Standstill.Forget(_animator);
+            _animator.enabled = true;
+            pose();
+            _animator.enabled = false;
+            _animator.cullingMode = keep;
+            _way = Way(); _gather.Clear();
+            foreach (var p in _parts)
+            {
+                var trunk = p.Up == null || p.Bone is HumanBodyBones.Spine or HumanBodyBones.Chest;
+                _gather.Add((p, trunk, trunk ? p.T.rotation : Quaternion.Inverse(p.Up.transform.rotation) * p.T.rotation));
+            }
+            for (var i = 0; i < all.Length; i++) { all[i].localPosition = at[i]; all[i].localRotation = turn[i]; }
+            Physics.SyncTransforms();
+            Gathering = true;
+        }
+
+        /// <summary>The way from a part's turn to where it is to come (the axis times the angle, radians).</summary>
+        private Vector3 Left((Part P, bool World, Quaternion To) g, Quaternion round)
+        {
+            var d = (g.World ? round : g.P.Up.rotation) * g.To * Quaternion.Inverse(g.P.Body.rotation);
+            if (d.w < 0f) d = new Quaternion(-d.x, -d.y, -d.z, -d.w);
+            var v = new Vector3(d.x, d.y, d.z); var s = v.magnitude;
+            return s < 1e-5f ? Vector3.zero : v * (2f * Mathf.Atan2(s, d.w) / s);
+        }
+        private Quaternion Round() { var w = Way(); return w.sqrMagnitude > 1e-4f && _way.sqrMagnitude > 1e-4f ? Quaternion.AngleAxis(Vector3.SignedAngle(_way, w, Vector3.up), Vector3.up) : Quaternion.identity; }
+        /// <summary>The furthest any part still is from its pose (degrees).</summary>
+        public float Short { get { var most = 0f; var round = Round(); if (Gathering) foreach (var g in _gather) most = Mathf.Max(most, Left(g, round).magnitude * Mathf.Rad2Deg); return most; } }
+
+        private void FixedUpdate()
+        {
+            if (!Gathering) return;
+            var round = Round();
+            foreach (var g in _gather)
+            {
+                var want = Vector3.ClampMagnitude(Left(g, round) * GatherRate, g.World ? TrunkMost : LimbMost) + (g.World ? Vector3.zero : g.P.Up.angularVelocity);
+                g.P.Body.AddTorque((want - g.P.Body.angularVelocity) * (g.World ? 0.3f : 0.5f), ForceMode.VelocityChange);
+            }
+        }
+
         /// <summary>Back on their feet: under the hips, facing their way, the lying pose blended into the animation.</summary>
         public void StandUp()
         {
             if (!Fallen) return;
+            if (PickGather) _gathered = Gathering; Gathering = false;
             var hips = _parts[0].T;
             // where to stand: the ground under the hips; which way: the hips' forward flattened (face up or down)
             var at = hips.position;
@@ -222,9 +288,9 @@ namespace SecondFace.Game.People
             _blendT += Time.deltaTime;
             // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
             // the pose last drawn: corrected again, the correction piled up (Drawn): the blend's time runs on unwritten; the first frame drawn again is at its target (the Animator's pose)
-            if (_animator != null && !Drawn.Written(_animator)) { _blendSkipped = true; if (_blendT >= BlendSeconds) { _blendT = -1f; _blendSkipped = false; Others(true); } return; }
-            if (_blendSkipped) { _blendSkipped = false; _blendT = Mathf.Max(_blendT, BlendSeconds); }   // (L4) drawn again within the blend: at its target
-            var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, BlendSeconds));
+            if (_animator != null && !Drawn.Written(_animator)) { _blendSkipped = true; if (_blendT >= Over) { _blendT = -1f; _blendSkipped = false; Others(true); } return; }
+            if (_blendSkipped) { _blendSkipped = false; _blendT = Mathf.Max(_blendT, Over); }   // (L4) drawn again within the blend: at its target
+            var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, Over));
             w = w * w * (3f - 2f * w);
             // from the lying pose (world) to what the animator just wrote
             if (PickBlend == 0)
