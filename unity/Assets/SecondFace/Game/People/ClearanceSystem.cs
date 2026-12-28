@@ -31,6 +31,8 @@ namespace SecondFace.Game.People
         /// <summary>For the reports and the cost test: the main thread's time for the job's people (ms, summed over frames), the
         /// worker threads' time in the step itself (ms, summed), and the person-frames they covered.</summary>
         public static double MainMs, JobsMs;
+        /// <summary>TEMP turn pick 3's cost (docs/qa/picks/turn3.txt; never to land): each person's work done by itself, one after another, and timed by a clock of its own (ms, people).</summary>
+        public static bool OneByOne; public static double OneMs; public static long OneN;
         public static long PersonFrames;
 
         internal static ProfilerMarker StepMarker => ClearanceMarker.Step;
@@ -109,6 +111,7 @@ namespace SecondFace.Game.People
                 var why = a.JobWhyNot();
                 if (why != null) { a.NoteFallback(why); continue; }
                 if (!a.Prepare(out var job)) { a.NoteFallback("the job's arrays not made (no skin's or no profile's)"); continue; }
+                if (OneByOne) { var t1 = System.Diagnostics.Stopwatch.GetTimestamp(); job.Complete(); OneMs += (System.Diagnostics.Stopwatch.GetTimestamp() - t1) * 1000.0 / System.Diagnostics.Stopwatch.Frequency; OneN++; }   // TEMP turn pick 3's cost
                 handles[n++] = job;
                 _taken.Add(a);
             }

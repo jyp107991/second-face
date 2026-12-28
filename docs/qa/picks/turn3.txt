@@ -17,3 +17,10 @@ THE RULES, read once when all eight parts have ended, H against A (and B, A once
 All five: into batch 10. One fails: out, and not registered again as it is.
 
 Runs: HeldSkinTests, ClearanceJobTests, HumanMotionGateTests.TurnThree1 to 8 (each a ten of the verdict's own; A, H, B; the club alone). Reader: docs/qa/picks/read_turn3.py <folders>, written before them.
+
+RULES 1 TO 4, read once, all eight parts (79 people, 6,162 cells an arm; A fails in 1, H in none, B in 1): ALL FOUR HOLD.
+ 1. Both tests pass. 2. Construction_Male_03's crouched hold 0.58 to 0.0 cm, nothing opens. 3. Nothing opens; 0 failing cells against 1. 4. Steps over 15 degrees 2,302 (2,306 in A and in B), over 20 995 (993, 993); nobody's largest is more than 6 over their own.
+ The three cells after a throw that fail in batch 9's verdict pass in A here too: this trial does not show that the form closes them.
+RULE 5 WAS NOT MEASURED: the recorder it reads stood still in these runs (A is the same share of B in all eight parts and H equals B to the last digit).
+It is settled at the same line by a clock that runs, written 2026-12-28 before any run of it (TurnThreeCost): the verdict's first ten in the club's states, seven passes in one launch, A A H H A A H, the first not counted; each person's work is completed by itself and
+timed (ClearanceSystem.OneByOne). HOLDS if the middle one of H's three passes is at most a quarter over the middle one of A's three, in milliseconds a person a frame. Run once.

@@ -659,6 +659,30 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
+        // (rule 5 by a clock that runs: the verdict's first ten in the club's states, seven passes in one launch, the first not counted; each person's work completed by itself)
+        [UnityTest, Timeout(18000000)] public IEnumerator TurnThreeCost() => TurnCost(this);
+        private static IEnumerator TurnCost(HumanMotionGateTests on)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Take(10).ToArray();
+            var inv = System.Globalization.CultureInfo.InvariantCulture; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var lines = new List<string> { "pass,arm,people_frames,ms_each" }; var pass = 0;
+            foreach (var arm in new[] { "A", "A", "H", "H", "A", "A", "H" })
+            {
+                var measured = new int[1]; var failed = new List<string>(); BodySkin.PickStiff = arm != "H"; FightAlone = ClubAlone = true; ClearanceSystem.OneByOne = true; double ms0 = ClearanceSystem.OneMs; long n0 = ClearanceSystem.OneN;
+                var inner = Fixed(on.Gate(ids, $"motion_gate_turn3cost_{pass}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { BodySkin.PickStiff = false; FightAlone = ClubAlone = false; _fightViews = null; ClearanceSystem.OneByOne = false; }
+                long n = ClearanceSystem.OneN - n0; var each = (ClearanceSystem.OneMs - ms0) / System.Math.Max(1L, n);
+                Assert.That(n, Is.GreaterThan(10000L), "TEMP turn pick 3's cost: the work was timed"); Assert.That(measured[0], Is.GreaterThan(0), "TEMP turn pick 3's cost: the pass was measured");
+                lines.Add(string.Format(inv, "{0},{1},{2},{3:0.000000}", pass, arm, n, each)); Debug.Log("TEMP turn pick 3's cost: " + lines[lines.Count - 1]); File.WriteAllLines(Path.Combine(dir, "turn3_cost.csv"), lines); pass++;
+            }
+#else
+            yield break;
+#endif
+        }
         [UnityTest, Timeout(18000000)] public IEnumerator TurnThree1() => TurnThree(this, 0);
         [UnityTest, Timeout(18000000)] public IEnumerator TurnThree2() => TurnThree(this, 1);
         [UnityTest, Timeout(18000000)] public IEnumerator TurnThree3() => TurnThree(this, 2);
