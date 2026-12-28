@@ -21,23 +21,18 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
 `inputs[what]=tests|build|all`, `inputs[filter]=...` (docs/PORT.md). Push every step the hour it is made.
 
-**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 5** (2026-12-27): red, **478 failing cells of 71,961, where batch 4 had
-876** (739 by the limits of before: 261 pass by the three limits the owner had put right by best practice, `docs/qa/motion_calibration.md` §15); everyday states 7, as
-before. What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part read against its line, in `docs/qa/batch5_rules.md`.
-Three rows are left in `motion_waivers.json` (A4, C1 combat:throw_more, F3w combat:cover): **each has to be back at its old value by the next verdict, or that batch does not land.**
+**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 6** (2026-12-28): red, **104 failing cells of 71,961, where batch 5 had 478**; everyday states 3, where they were 7.
+What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; how each part read against its line, in `docs/qa/batch6_rules.md`. The three waivers of before are paid. One new row stands in
+`motion_waivers.json` (C1 combat:strike, 58 to 67: the club's blow, the blade's blow and the step back together): **it has to be back at 58 by the second verdict from this one (batch 8's), or that batch does not land.**
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**Next, batch 6, out of what holds its own rules:**
-- the garments' new edges and the thinner belt (V98, `docs/qa/picks/hems.txt` on `wip/hems`; mends A4), and no garment cut from hair (V103, `hair1.txt` on `wip/hair-cloth`);
-- a foot in the air turning to where the recording will have it (`swivel1.txt` on `wip/pick-swivel1`; mends F3w combat:cover);
-- the long gun's lowering (V97, 69 cells). Its first form, the gun carried down in both hands but held on the target, failed three of its five rules (`lower2.txt`): the body turns away
-  and the front hand cannot follow. Next form: the gun goes round with the shoulders (lower pick 3 on `wip/pick-lower3`), and with it the hands that jump in a held stance (V75);
-- one man's arm in his vest in a throw (C1 combat:throw_more) and women's narrow stance after a throw (F3w, 50 cells: the order of the feet, `after1.txt` on `wip/after-throw`): no form written yet.
-**Then** the long gun's ready turned onto its aim (158 cells), over the lowering that holds.
-Out by their own rules: the held club of the men's cut (H), the lowering left early (L), the lowering held on the target (R), the wide first step out of a throw (feet pick 13), elbows of a held
-weapon (elbow pick 2), women leaving cover (feet pick 16), the long gun's ready in its first form (rifle pick 16), getting up with the arms told of the ground
-(get-up pick 6, by one fall of 160).
+**Next, batch 7 (`wip/batch7`), out of what holds its own rules** (each part's text in `docs/qa/picks/` on its branch):
+- in it, in final form: a weapon comes up at the pace its table says, and the off arm's elbow goes round evenly instead of jumping (V146, raise pick 2);
+- on trial: the two-handed club's elbow holds still until the skin is near, with the hold as it is or 6 cm higher (`club11.txt`, 30 cells); the blow comes down into the guard as the club lands (`club12.txt`, 58 cells);
+  after them the club taken up in both hands after a throw (V114);
+- no form yet: an arm in the blade's blow (6 cells) and in the step back (3), an arm at rest in a cape or a belt (3), two men's feet out of the fist guard (2), one man's wraps at the long gun (2);
+- later: the garments' edges (V98), seated on the ground (V127).
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into

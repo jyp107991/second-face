@@ -30,3 +30,21 @@ Written 19:45Z 2026-12-27, before anything of this batch was measured whole. The
 C1 7 (`cover_up` 6, `cover` 1), F4 `cover_up` 4, Kb 3, F3w `cover` 2 (the third is green in the trial with and without it). So about 104 is what the parts say, not 117. The lines stay as they are written: more than 135 is found first.
 
 **What this batch must not be used for:** no part that is out by its own rules comes in with it, and no line above is changed after the verdict.
+
+## The verdict (2026-12-28, run 52198957617 on 1a760030, all 79 people, 71,961 cells)
+
+**104 fail where batch 5's verdict had 478** (384 closed, 10 opened): everyday 3 where they were 7, fights 101 where they were 471.
+
+| Line | Read | |
+|---|---|---|
+| 1. About 117 fail; more than 135 is found first | 104: what the parts, read cell by cell before it was measured, had said | holds |
+| 2. Everyday from 7 to 3, none opens | 3 (Construction_Male_06's three and A4 are closed); none opened | holds |
+| 3. The three waivers paid: A4 0, C1 `combat:throw_more` at most 1, F3w `combat:cover` 0 | 0, 0 and 0 | holds |
+| 4. Every key that comes out worse is listed with its cause | one key, C1 `combat:strike`, 58 to 67: the check counts the club's blow (54 to 58), the blade's blow (4 to 6) and the step back (0 to 3) together. Its row in `motion_waivers.json` names the cause of each, and says where one is most likely and not shown | holds |
+| 5. Its own tests, the build and the rules' tests | the rules' tests 918 of 918 that run (4 left out as always); the picked tests of its parts pass, the one that does not is listed in `motion_waivers.json` (`CombatMotionPlayTests.TheFightsFeetStandOnTheGroundAndStepBetweenStances`); the build of this tree is running (52212558669), and `main` is not pushed before it has ended well | open until the build has ended |
+
+Ten cells opened, all C1. Line 4 had named the kinds and the trials had seen eight of the ten: the club's blow of four women and the blade's blow of a fifth (feet pick 21, rule 4: her shorter way up out of cover moves
+the instants the later states are read at, one frame in seven; most likely, not shown), and WM's three (one man's step back with the club, two men's blow with a blade). The other two are one touch of one woman's jacket sleeve in the
+step back, which her trials read as anything from 0.00 to 0.76 cm by which frame falls on it. None of the ten is deeper than 2 cm.
+
+Of the 104 left, 89 are the two-handed club's (58 in its blow), 6 the blade's blow and the rest one or two people each: 3 everyday, 2 sliding feet, 2 at the long gun, 2 in the step back.

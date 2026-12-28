@@ -2,36 +2,20 @@
   "about": "The motion gate's waivers (the owner's waiver policy, 2026-11-18; CLAUDE.md §2; docs/PEOPLE_MOTION.md §1.9). A batch commits on a whole-cast verdict of its own tree when its failing cells fall, overall and within the everyday states, and every key worse than the verdict it replaces is listed here: key (as the verdict keys it, aliases folded: '<measure>' or '<measure> combat:<set>'), before (its count in the verdict it replaces), after (no less than its count now), cause (or \"unknown\"), fix (the item that brings it back), since (the date of the verdict it was waived on). A waived key ratchets from its new value and must be back at or below its pre-waiver value within two batches, or the next batch is blocked. tools/qa/gate_ratchet.mjs judges it; npm run check enforces it.",
   "waivers": [
     {
-      "key": "A4",
-      "before": 0,
-      "after": 1,
-      "cause": "Construction_Male_03 at ease (idle1): his hand hangs 6.25 cm off his thigh where 6.0 may be. The clothes' rule at rest (L) keeps his forearm out of his belt, in which it lay 1.3 cm deep before, with his hand 2.31 cm off. (Batch 4's row blamed his vest at the upper arm; the gate's own lines name the belt, 0.93 m up)",
-      "fix": "the belt 8 mm off the skin over the sides of the hips instead of 11 (docs/qa/picks/hems.txt rule 4), with the garments' next build, in batch 6",
-      "since": "2026-12-27T07:25:49Z"
-    },
-    {
-      "key": "C1 combat:throw_more",
-      "before": 1,
-      "after": 2,
-      "cause": "one of the ten cells named in docs/qa/batch4_rules.md for the men's recorded one-two (docs/qa/picks/fists3.txt): cap_Fire_Male_07n throw_more:unarmed, 0.55 cm where 0.5 may be. His left upper arm brushes his vest by about a centimetre at one instant of every throw, on main too (at most 0.95 to 1.17 cm there with a pistol, a blade or bare hands); contact is read on one frame in seven, 37 in this state, and here two of them fall on that instant",
-      "fix": "the left upper arm against the vest in a throw, for this man: named in the small contacts listed afresh after this batch, to be closed before the second verdict from now",
-      "since": "2026-12-27T07:25:49Z"
-    },
-    {
-      "key": "F3w combat:cover",
-      "before": 0,
-      "after": 3,
-      "cause": "the woman's way down into a crouch turns each foot 22 degrees on its heel just after the game sets it down; the game holds a standing foot by its ball and brings it round slowly, so the heels come in towards each other by about 2 cm while she sinks (docs/qa/picks/swivel1.txt). (Batch 4's row blamed the quarter of a second a landed foot stands, J; the record without J is narrower still)",
-      "fix": "a foot is set down the way it is about to stand (swivel pick 1, registered 2026-12-27), in batch 6",
-      "since": "2026-12-27T07:25:49Z"
+      "key": "C1 combat:strike",
+      "before": 58,
+      "after": 67,
+      "cause": "this key counts the blows, the two-handed club's blow and the step back together (motion_gate_inputs.json, aliases): 54 + 4 + 0 before, 58 + 6 + 3 now. (1) The two-handed club's blow, on its first 54 as before: once it is spent the off arm reaches straight across the chest with no elbow left to clear it (docs/qa/picks/clubcut1.txt). Four women more (Female_Adult_02, 03, 08, Medical_Female_01), an arm 0.7 to 0.9 cm under a cape, a gaiter or a vest at 1.02 to 1.06 m where 0.5 may be; feet pick 21 saw the same four open. Most likely, not shown: her way up out of cover is a fifth to a quarter shorter in this batch, so what the gate measures after it falls on other moments, and contact is read on one frame in seven (V92). (2) The blade's blow: an upper arm brushes a vest, a cape or a gaiter, 1.6 to 3.3 cm at one or two instants of 43, where the cap is 1.5; on two women it is the striking arm's, for one frame as it crosses the chest (docs/qa/picks/deep1.txt's record), on the men not yet told apart. Three people more, one less (Medical_Male_02). cap_Pilot_Male_03n (1.45 before, 1.58 now) and cap_Police_Male_05n (0.82, 1.74) by the calming of the free arms' way (WM), which opened these two in every one of its trials (docs/qa/picks/way5.txt, way7.txt) while it closed 26 others; Female_Adult_15 (0.00, 1.94) most likely by the time of the readings, not shown: feet pick 21 saw her open with the shorter way up out of cover, the free arms' way being the same in both its arms. (3) The step back: three cells of two people, one of 16 readings each. cap_Fire_Male_07n (club, 0.28 before, 0.79 now; an arm under his vest at 1.05 m) by the calming of the free arms' way (WM), as in its trials (docs/qa/picks/way5.txt). Sports_Female_02 (blade 0.51, bare hands 0.76; her jacket's sleeve at its own side, 0.8 m up): the same touch is read as 0.00, 0.05, 0.28, 0.51 or 0.76 cm in trials of one and the same step back, by which frame falls on it, 0.76 already in feet pick 19's own unchanged arm; 0.05 and 0.28 in the verdict before",
+      "fix": "(1) the body goes back to the guard as the club lands (club pick 12, on trial, registered 2026-12-28), in batch 7 if its rules hold; (2) the arms' way in the blade's blow, a trial of its own in batch 7 or 8; (3) the two arms in the step back (block), with the blade's blow: small contacts one by one, batch 7 or 8",
+      "since": "2026-12-28T03:00:11Z"
     }
   ],
   "failing_tests": [
     {
       "test": "SecondFace.Tests.CombatMotionPlayTests.TheFightsFeetStandOnTheGroundAndStepBetweenStances",
-      "status": "fails (local run on this batch's tree before the foot plant's catch, 2026-11-27; CI on the batch's commit to confirm; on main too, CI 45941601536)",
-      "cause": "the aim's straighter knee 8.3-8.5° where its clip (CMU 79_96) holds 1.7 (27.6° on main's CI; the standing leg as the other foot steps between the ready's and the aim's stances, items 5b and 15); the lower sole 0.0-1.6 (long gun), 1.7-1.8 (pistol) and 1.9-2.3 cm (fists) over its ground against 1 (0.0-1.5 on main's CI)",
-      "fix": "docs/COMBAT_ROOT_CAUSE.md 5b, 15 and 17, open; with item 20",
+      "status": "fails (batch 6's tree b6aee755, run 52192537772, 2026-12-28; on main too)",
+      "cause": "a planted foot moves faster than 10 cm/s on more frames than the 2 % allowed: 7.9 and 6.2 % with the long gun (Male_Adult_08, Female_Adult_01), 8.5 and 7.1 with a pistol, 11.9 and 11.1 with bare fists; on main 5.6 to 11.4. The other fault this row named, the woman's lower sole up to 2.3 cm off her ground, is still there on main and gone on this tree",
+      "fix": "open: docs/COMBAT_ROOT_CAUSE.md 5b, 15 and 17",
       "since": "2026-11-27T04:34:21Z"
     },
     {
@@ -43,9 +27,9 @@
     },
     {
       "test": "SecondFace.Tests.PeopleMotionTests.SeatedArmsStayOutOfTheBody",
-      "status": "fails (new on this tree, 2026-11-27: a pre-existing defect the new test found)",
-      "cause": "ArmClearance off while seated (Walker.Planting(false)): the sits' own hands sink into the drawn thighs, the ground sit 7.0-7.1 cm, the chair 0.7-2.2 cm (after the sits' turn; 1.3-8.5 before), the stool 0.0-0.1",
-      "fix": "a seated clearance that holds the hands on the lap's surface (docs/PROGRESS.md: later items, first)",
+      "status": "fails (new on 2026-11-27: a pre-existing defect the new test found; on batch 6's tree the chair and the stool are mended, the seat on the ground is not)",
+      "cause": "on the ground the sit's own hands lie on the shins, and 24 of 79 wrists would leave them if the clearance held them out (docs/qa/picks/seat4.txt): today's stays there",
+      "fix": "the ground sit's own arms (docs/PROGRESS.md, batch 7)",
       "since": "2026-11-28T00:54:41Z"
     },
     {
