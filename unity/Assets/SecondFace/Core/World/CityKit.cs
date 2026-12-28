@@ -691,7 +691,7 @@ namespace SecondFace.Core.World
                     boxes[(p.Cell, key)] = boxes.TryGetValue((p.Cell, key), out var o) ? (Math.Min(o.X0, b.X0), Math.Min(o.Z0, b.Z0), Math.Max(o.X1, b.X1), Math.Max(o.Z1, b.Z1)) : (b.X0, b.Z0, b.X1, b.Z1);
             }
             var surfaces = plan.Ground.Where(g => g != null && g != "water").Distinct().Count();
-            var props = plan.Items.Where(i => !Overrides.Contains(i.Kind)).Select(i => (i.X, i.Z)).Concat(c.Props.Select(p => (p.X, p.Z)))
+            var props = plan.Items.Where(i => !Makes(i.Kind, i.Id)).Select(i => (i.X, i.Z)).Concat(c.Props.Select(p => (p.X, p.Z)))
                 .Concat(c.Yards.Select(v => (v.X, v.Z))).ToList();
             var yardSet = new HashSet<(float, float)>(c.Yards.Select(v => (v.X, v.Z)));
             var worst = 0;
@@ -716,6 +716,9 @@ namespace SecondFace.Core.World
 
         /// <summary>Map props the city makes itself (street lights, lightboxes) instead of the frontier kit's.</summary>
         public static readonly HashSet<string> Overrides = new() { "lamp_post", "sign" };
+        /// <summary>Whether the city makes this one: a street light or a lit sign, but never what a page names and describes (a bell on its
+        /// post, a gantry, a drain: PlaceKinds.MadeOf), which was written as a sign or a lamp post for want of a kind of its own.</summary>
+        public static bool Makes(string kind, string id) => Overrides.Contains(kind) && PlaceKinds.MadeOf(id) == null;
 
         // --- the maker ---------------------------------------------------------------------------------------------------
 
@@ -2344,7 +2347,7 @@ namespace SecondFace.Core.World
                 for (var k = 0; k < _p.Items.Count; k++)
                 {
                     var it = _p.Items[k];
-                    if (!Overrides.Contains(it.Kind)) continue;
+                    if (!Makes(it.Kind, it.Id)) continue;
                     var y = it.Room >= 0 ? FloorTop(_p.Rooms[it.Room]) : 0f;
                     _building = it.Room;
                     _item = k;

@@ -144,7 +144,7 @@ namespace SecondFace.Core.World
             ["lever_bank"] = new(Furnish + "machine.fbx", -0.76f, -0.34f, 0.76f, 0.45f, 1.6f, made: "lever_bank"),
             ["gauge_panel"] = new(Furnish + "shelf.fbx", -0.72f, -0.16f, 0.72f, 0.2f, 1.62f, made: "gauge_panel"),
             ["crank_gen"] = new(Furnish + "table.fbx", -0.6f, -0.44f, 0.76f, 0.44f, 1, made: "crank_gen"),
-            ["snare"] = new(Furnish + "campfire.fbx", -0.62f, -0.58f, 0.62f, 0.58f, 0.6f, made: "snare"),
+            ["snare"] = new(Furnish + "blanket.fbx", -0.62f, -0.58f, 0.62f, 0.58f, 0.6f, made: "snare"),
             ["mast_head"] = new(Furnish + "planter.fbx", -0.6f, -0.6f, 0.7f, 0.45f, 2.5f, made: "mast_head"),
             ["lattice_down"] = new(Furnish + "debris.fbx", -1.25f, -1, 1.2f, 1, 0.7f, made: "lattice_down"),
             ["big_stump"] = new(Furnish + "planter.fbx", -0.85f, -0.85f, 0.85f, 0.85f, 0.6f, made: "big_stump"),

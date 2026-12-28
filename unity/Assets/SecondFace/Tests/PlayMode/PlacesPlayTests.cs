@@ -1047,10 +1047,15 @@ namespace SecondFace.Tests
                     n++; var at = thing.position; var under = made.Height == 0f;
                     // the player two steps before its front, or wherever about it there is ground
                     var stand = new NavMeshHit(); var found = false;
-                    for (var k = 0; k < 12 && !found; k++)
+                    for (var go = 0; go < 2 && !found; go++)
                     {
-                        var a = (k + 1) / 2 * (k % 2 == 0 ? 30f : -30f); var off = Quaternion.Euler(0f, thing.eulerAngles.y + a, 0f) * Vector3.back * (Mathf.Max(-made.Z0, made.X1) + 1f);
-                        found = NavMesh.SamplePosition(at + off, out stand, 0.8f, NavMesh.AllAreas) && Mathf.Abs(stand.position.y - at.y) < 1.2f;
+                        // (the walked ground is made round the player alone, 80 m each way: for a thing further off it is made round the thing first, as for whoever is set down somewhere new)
+                        if (go == 1) { var made0 = walk.Nav.Builds; walk.Nav.Rebuild(at); yield return Until(() => walk.Nav.Builds > made0, 60f); }
+                        for (var k = 0; k < 12 && !found; k++)
+                        {
+                            var a = (k + 1) / 2 * (k % 2 == 0 ? 30f : -30f); var off = Quaternion.Euler(0f, thing.eulerAngles.y + a, 0f) * Vector3.back * (Mathf.Max(-made.Z0, made.X1) + 1f);
+                            found = NavMesh.SamplePosition(at + off, out stand, 0.8f, NavMesh.AllAreas) && Mathf.Abs(stand.position.y - at.y) < 1.2f;
+                        }
                     }
                     if (!found) wrong.Add($"{map.Id} {p.Id}: no ground about it"); else walk.Walker.Agent.Warp(stand.position);
                     if (under && !(NavMesh.SamplePosition(at, out var mid, 0.6f, NavMesh.AllAreas) && Mathf.Abs(mid.position.x - at.x) < 0.25f && Mathf.Abs(mid.position.z - at.z) < 0.25f)) wrong.Add($"{map.Id} {p.Id}: nobody walks under it");

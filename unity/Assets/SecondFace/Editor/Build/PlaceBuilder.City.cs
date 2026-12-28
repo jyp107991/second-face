@@ -161,7 +161,7 @@ namespace SecondFace.EditorTools
             for (var k = 0; k < plan.Items.Count; k++)
             {
                 var item = plan.Items[k];
-                if (CityKit.Overrides.Contains(item.Kind) || city.Afloat.Contains(k)) { if (item.Id != null) Answers(Child(props, item.Id), city, k); continue; }
+                if (CityKit.Makes(item.Kind, item.Id) || city.Afloat.Contains(k)) { if (item.Id != null) Answers(Child(props, item.Id), city, k); continue; }
                 var y = city.ItemY.TryGetValue(k, out var dy) ? dy : item.Room >= 0 ? FloorTop(plan.Rooms[item.Room]) : 0f;
                 Prop(props, plan, item, new Vector3(item.X, y, item.Z), item.Yaw, unknown);
             }

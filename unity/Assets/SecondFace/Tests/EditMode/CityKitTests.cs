@@ -90,6 +90,24 @@ namespace SecondFace.Tests
             Assert.That(bridgeward.Blocks.Average(b => b.Top), Is.LessThan(precinct.Blocks.Average(b => b.Top)), "Bridgeward is lower than the Precinct");
         }
 
+        /// <summary>What a page names and describes is never made a street light or a lit sign by the city (a bell on its post, a gantry and a
+        /// drain were, being written as a lamp post and two signs: seen on the walk to every named thing, 2026-12-28).</summary>
+        [Test]
+        public void TheCityMakesNoLampOfWhatAPageDescribes()
+        {
+            var n = 0;
+            foreach (var id in Maps)
+            {
+                var (plan, city) = Build(id);
+                for (var k = 0; k < plan.Items.Count; k++)
+                {
+                    if (PlaceKinds.MadeOf(plan.Items[k].Id) == null) continue;
+                    n++; var its = k; Assert.That(city.Pieces.Any(p => p.Item == its), Is.False, $"{id}: {plan.Items[k].Id} is made a {plan.Items[k].Kind} of the city's");
+                }
+            }
+            Assert.That(n, Is.GreaterThanOrEqualTo(3), "the bell, the gantry and the drain are among them");
+        }
+
         [Test]
         public void TheSameMapBuildsTheSameCity()
         {
