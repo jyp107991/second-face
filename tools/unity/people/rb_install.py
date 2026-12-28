@@ -37,7 +37,7 @@ def write_if_changed(path, data):
 def put_fbx(src, dst):
     """The person's FBX from src to dst, its thighs riding the pelvis (rb_thigh_ride.ride_bytes). Deterministic: dst's bytes (and
     its .meta's) depend only on src's bytes and the .meta found beside dst; installing twice changes nothing. Returns a report."""
-    raw = open(src, 'rb').read()
+    raw = open(src, 'rb').read().replace(b'Bip02', b'Bip01')   # (the library's children hang on a Bip02, everybody else on a Bip01)
     meta_path = dst + '.meta'
     meta = open(meta_path, encoding='utf-8', newline='').read() if os.path.exists(meta_path) else None
     m = re.search(r'\n  userData: ground ([0-9a-f]{64})\n', meta) if meta is not None else None
@@ -68,7 +68,7 @@ def put_image(src, dst, size, keep_alpha=False, png=False):
 
 
 n = 0; total = 0
-for p in cat['people']:
+for p in cat['people'] + cat.get('children', []):
     if p.get('out') or not p.get('roles') or not p.get('body_mat'): continue
     if only and p['id'] not in only: continue
     src = os.path.join(A.scratch, p['source'])

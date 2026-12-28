@@ -71,6 +71,19 @@ namespace SecondFace.Core.Npc
         /// <summary>Leather and boot tones: worn browns, oxblood, black, sun-bleached tan.</summary>
         public static readonly int[] Leathers = { 0x3b2a1e, 0x4a3324, 0x5c3f2a, 0x2a2420, 0x1e1b19, 0x4d2620, 0x6e5338, 0x3a3226 };
 
+        /// <summary>What a child wears over their own clothes, whatever their people do: handed-down cloth and a scarf, no webbing, no plates.</summary>
+        private static readonly (string Layer, double Chance)[] Young = { ("cargo", 0.35), ("boots", 1.0), ("gaiter", 0.5), ("bomber", 0.35), ("cape", 0.3), ("belt", 0.35), ("wraps", 0.35) };
+
+        /// <summary>The layers for a child, each by its chance, one of them over the torso (<see cref="For"/>'s rule).</summary>
+        public static string[] ForChild(Rng rng)
+        {
+            var on = new HashSet<string>();
+            foreach (var (layer, chance) in Young) if (rng.Chance(chance)) on.Add(layer);
+            if (on.Contains("bomber")) on.Remove("cape");
+            if (!on.Contains("bomber") && !on.Contains("cape") && !on.Contains("gaiter")) on.Add(rng.Pick(new[] { "bomber", "cape", "gaiter" }));
+            return All.Where(on.Contains).ToArray();
+        }
+
         /// <summary>The layers for a person of a trade, each by its chance, with what each needs under it kept (straps go on a vest).</summary>
         public static string[] For(string role, Rng rng)
         {
@@ -95,11 +108,18 @@ namespace SecondFace.Core.Npc
     /// </summary>
     public static class RbPeople
     {
+        /// <summary>The grown people. Whoever is under <see cref="Grown"/> stands in one of <see cref="Children"/> (V175).</summary>
         public static IReadOnlyList<RbPerson> All => RbPeopleData.All;
+        /// <summary>The library's children: a girl and two boys of about eleven.</summary>
+        public static IReadOnlyList<RbPerson> Children => RbPeopleData.Children;
+        /// <summary>Everybody the library has, grown or not (whose bodies are built, and whose are not).</summary>
+        public static IEnumerable<RbPerson> Everyone => RbPeopleData.All.Concat(RbPeopleData.Children);
+        /// <summary>From this age somebody stands in a grown body: the youngest of those look twenty-two, the children eleven.</summary>
+        public const double Grown = 16;
         private static Dictionary<string, RbPerson> _byId;
         public static RbPerson Of(string id)
         {
-            _byId ??= All.ToDictionary(p => p.Id);
+            _byId ??= Everyone.ToDictionary(p => p.Id);
             return id != null && _byId.TryGetValue(id, out var p) ? p : null;
         }
 
@@ -134,19 +154,19 @@ namespace SecondFace.Core.Npc
             return 0;
         }
 
-        /// <summary>The Rocketbox person for someone (null when none fits: a child, whom the library does not have).</summary>
+        /// <summary>The Rocketbox person for someone: of the grown, or for a child one of the library's children.</summary>
         /// <param name="avoid">People already standing for others in the same place.</param>
         public static RbPerson Pick(string id, bool male, double age, string role, string people, ICollection<string> avoid = null)
         {
-            if (age < 16) return null;
+            var from = age < Grown ? Children : All;
             people = Bodies.People(people);
             var rng = new Rng(Bodies.Seed("rb:" + id));
             RbPerson best = null;
             var bestScore = double.NegativeInfinity;
             // a body whose clothes do not stand for the trade is never chosen while one that does is free (a blazer on a
             // hamlet's wool-trader, a medic's whites on a raider); only when the library has none of that trade for this sex
-            var strict = role != null && All.Any(p => p.Male == male && Array.IndexOf(p.Roles, role) >= 0 && (avoid == null || !avoid.Contains(p.Id)));
-            foreach (var p in All)
+            var strict = role != null && from.Any(p => p.Male == male && Array.IndexOf(p.Roles, role) >= 0 && (avoid == null || !avoid.Contains(p.Id)));
+            foreach (var p in from)
             {
                 if (p.Male != male || p.Roles.Length == 0) continue;
                 var fits = role == null || Array.IndexOf(p.Roles, role) >= 0;
@@ -200,7 +220,7 @@ namespace SecondFace.Core.Npc
             d.Wear = rng.Range(wear[0], wear[1]);
             // the layers over the body's own clothes, their canvas apart from both garments under it, their leather
             var lr = new Rng(Bodies.Seed("layers:" + id));
-            d.Layers = RbLayers.For(role, lr);
+            d.Layers = p?.Style == "child" ? RbLayers.ForChild(lr) : RbLayers.For(role, lr);
             d.Shell = palette[lr.Int(0, palette.Count - 1)];
             for (var k = 0; k < 6 && !(Apart(d.Shell, d.Top) && Apart(d.Shell, d.Legs)); k++) d.Shell = palette[lr.Int(0, palette.Count - 1)];
             // a small palette with nothing apart from both: the canvas tones of any trade (waxed olive, sand, rust, charcoal)

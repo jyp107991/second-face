@@ -132,6 +132,41 @@ namespace SecondFace.Tests
             Assert.That(none, Is.Empty, "no face in the table for them (run tools/unity/people/cast_faces.py)");
         }
 
+        /// <summary>Whoever is written under sixteen stands in one of the library's children, of their own sex, no two of a place in the same one, and
+        /// nobody grown does (V175: they stood on the old modelled bodies); over their own clothes no webbing and no plates.</summary>
+        [Test]
+        public void AChildStandsInAChildsBody()
+        {
+            var children = RbPeople.Children.Select(p => p.Id).ToHashSet();
+            Assert.That(children.Count, Is.EqualTo(3));
+            Assert.That(RbPeople.All.Any(p => children.Contains(p.Id)), Is.False, "the children are a list of their own");
+            var young = Registry.Npcs.Values.Where(d => d.Look?.Age is < RbPeople.Grown).ToList();
+            Assert.That(young.Count, Is.GreaterThan(10), "the named children");
+            foreach (var d in young)
+            {
+                var p = RbPeople.Named(d, Routine.Male(d.Look));
+                Assert.That(p, Is.Not.Null, d.Id);
+                Assert.That(children, Does.Contain(p.Id), d.Id);
+                Assert.That(p.Male, Is.EqualTo(Routine.Male(d.Look)), d.Id);
+                Assert.That(Ageing.YearsOn(d.Look.Age, p), Is.EqualTo(0), d.Id);
+                var on = RbPeople.DyesFor(p, d.Id, d.Role, null).Layers;
+                Assert.That(on, Does.Contain("boots"), d.Id);
+                Assert.That(on.Intersect(new[] { "vest", "straps", "shins" }), Is.Empty, d.Id);
+                Assert.That(on.Intersect(new[] { "bomber", "cape", "gaiter" }), Is.Not.Empty, d.Id);
+            }
+            foreach (var map in Registry.Maps.Values.Where(m => m.Npcs != null))
+            {
+                var here = map.Npcs.Select(n => n.Def).Where(id => id != null).Distinct().Select(id => young.Find(d => d.Id == id)).Where(d => d != null).Select(d => RbPeople.Named(d, Routine.Male(d.Look)).Id).ToList();
+                Assert.That(here.Distinct().Count(), Is.EqualTo(here.Count), map.Id);
+            }
+            foreach (var male in new[] { false, true })
+                for (var i = 0; i < 40; i++)
+                {
+                    Assert.That(children, Does.Not.Contain(RbPeople.Pick($"npc_t_grown_{i}", male, 16 + i, "settler", "north_european").Id));
+                    Assert.That(children, Does.Contain(RbPeople.Pick($"npc_t_young_{i}", male, 5 + i % 11, "street", i % 2 == 0 ? "west_african" : "mediterranean").Id));
+                }
+        }
+
         /// <summary>Somebody of the crowd carries a name of the people they look to be of, one nobody of the story has and nobody beside them.</summary>
         [Test]
         public void TheCrowdsNamesAreOfTheirPeople()

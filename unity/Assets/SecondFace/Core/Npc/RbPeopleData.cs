@@ -85,5 +85,13 @@ namespace SecondFace.Core.Npc
             new RbPerson { Id = "cap_PM01i", Male = true, Age = 30, People = "north_european", Style = "formal", Roles = new[] { "corp", "gilded" }, Own = new[] { 0x242520, 0x1d1e19, -1 }, OwnKind = new string[] { null, null, null }, Face = true },
             new RbPerson { Id = "cap_PM02m", Male = true, Age = 55, People = "north_european", Style = "work", Roles = new[] { "labourer", "settler", "fisher", "drifter", "nomad", "tech", "raider" }, Own = new[] { 0x2d321e, 0x423226, 0xc1a077 }, OwnKind = new string[] { null, "leather", null }, Face = true },
         };
+
+        /// <summary>The library's children, apart from the grown: whoever is written under 16 stands in one of them, and nobody else does.</summary>
+        public static readonly RbPerson[] Children =
+        {
+            new RbPerson { Id = "Female_Child_01", Male = false, Age = 11, People = "north_european", Style = "child", Roles = new[] { "settler", "street", "labourer", "fisher", "drifter", "nomad", "pilgrim", "trader" }, Own = new[] { 0xba07a2, 0x97a2ae, 0xbebebe }, OwnKind = new string[] { null, null, null }, Face = false },
+            new RbPerson { Id = "Male_Child_01", Male = true, Age = 11, People = "mediterranean", Style = "child", Roles = new[] { "settler", "street", "labourer", "fisher", "drifter", "nomad", "pilgrim", "trader" }, Own = new[] { 0x1c598f, 0x617179, -1 }, OwnKind = new string[] { null, "denim", null }, Face = false },
+            new RbPerson { Id = "Male_Child_02", Male = true, Age = 11, People = "west_african", Style = "child", Roles = new[] { "settler", "street", "labourer", "fisher", "drifter", "nomad", "pilgrim", "trader" }, Own = new[] { 0x9c5235, 0x494139, -1 }, OwnKind = new string[] { null, null, null }, Face = false },
+        };
     }
 }

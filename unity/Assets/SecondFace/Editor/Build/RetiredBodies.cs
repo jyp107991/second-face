@@ -47,7 +47,7 @@ namespace SecondFace.EditorTools
         {
             if (a == null) return "no " + Asset;
             if (a.Rocketbox == null) return "no Rocketbox catalogue";
-            var none = RbPeople.All.Where(p => a.Rocketbox.Get(p.Id) == null).Select(p => p.Id).ToArray();
+            var none = RbPeople.Everyone.Where(p => a.Rocketbox.Get(p.Id) == null).Select(p => p.Id).ToArray();
             if (none.Length > 0) return "no body for " + string.Join(", ", none.Take(5));
             return a.Rocketbox.Get(Woman) == null || a.Rocketbox.Get(Man) == null ? $"no {Woman} or {Man}" : null;
         }

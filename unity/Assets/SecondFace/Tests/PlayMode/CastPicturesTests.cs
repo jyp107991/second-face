@@ -39,7 +39,7 @@ namespace SecondFace.Tests
             var catalog = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/SecondFace/People/Locomotion.controller");
             Assert.That(catalog != null && controller != null, Is.True, "the cast's catalogue and the locomotion controller");
-            var built = catalog.Ids(); var avoid = new HashSet<string>(RbPeople.All.Where(q => !built.Contains(q.Id)).Select(q => q.Id));
+            var built = catalog.Ids(); var avoid = new HashSet<string>(RbPeople.Everyone.Where(q => !built.Contains(q.Id)).Select(q => q.Id));
             RbPerson BodyOf(NpcDef def)
             {
                 var male = Routine.Male(def.Look); var rb = RbPeople.Named(def, male);

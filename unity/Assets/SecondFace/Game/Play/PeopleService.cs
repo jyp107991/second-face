@@ -229,8 +229,8 @@ namespace SecondFace.Game.Play
                     // (first somebody whose face none of them has: the 79 bodies have 53. A big place has more people than that, and then the body alone
                     // is their own; nor are the clothes of their trade given up for it)
                     var worn = new HashSet<string>(avoid.Select(RbCastData.FaceOf));
-                    foreach (var q in RbPeople.All) if (!built.Contains(q.Id)) avoid.Add(q.Id);
-                    var apart = new HashSet<string>(RbPeople.All.Select(q => q.Id).Where(q => avoid.Contains(q) || worn.Contains(RbCastData.FaceOf(q))));
+                    foreach (var q in RbPeople.Everyone) if (!built.Contains(q.Id)) avoid.Add(q.Id);
+                    var apart = new HashSet<string>(RbPeople.Everyone.Select(q => q.Id).Where(q => avoid.Contains(q) || worn.Contains(RbCastData.FaceOf(q))));
                     p = RbPeople.Pick(r.Id, r.Male, r.Def.Look?.Age ?? 35.0, r.Def.Role, r.Def.Look?.Ancestry, apart);
                     if (p == null || apart.Contains(p.Id) || r.Def.Role != null && System.Array.IndexOf(p.Roles, r.Def.Role) < 0)
                         p = RbPeople.Pick(r.Id, r.Male, r.Def.Look?.Age ?? 35.0, r.Def.Role, r.Def.Look?.Ancestry, avoid);

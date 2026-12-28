@@ -59,6 +59,16 @@
    "settler",
    "tech",
    "corp"
+  ],
+  "child": [
+   "settler",
+   "street",
+   "labourer",
+   "fisher",
+   "drifter",
+   "nomad",
+   "pilgrim",
+   "trader"
   ]
  },
  "people": [
@@ -5602,6 +5612,152 @@
     }
    ],
    "body_mat": "m009_body"
+  }
+ ],
+ "children": [
+  {
+   "id": "Female_Child_01",
+   "source": "rblib/Female_Child_01",
+   "sex": "f",
+   "age": 11,
+   "people": "north_european",
+   "body": "Female_Child_01",
+   "face": "Female_Child_01",
+   "sculpt": false,
+   "style": "child",
+   "roles": [
+    "settler",
+    "street",
+    "labourer",
+    "fisher",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "trader"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      43.1,
+      73.5,
+      -35.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      66.1,
+      -1.5,
+      -7.3
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      77.1,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "cf001_body"
+  },
+  {
+   "id": "Male_Child_01",
+   "source": "rblib/Male_Child_01",
+   "sex": "m",
+   "age": 11,
+   "people": "mediterranean",
+   "body": "Male_Child_01",
+   "face": "Male_Child_01",
+   "sculpt": false,
+   "style": "child",
+   "roles": [
+    "settler",
+    "street",
+    "labourer",
+    "fisher",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "trader"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      36.7,
+      0.8,
+      -35.3
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      46.7,
+      -4.5,
+      -6.1
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "cm001_body"
+  },
+  {
+   "id": "Male_Child_02",
+   "source": "rblib/Male_Child_02",
+   "sex": "m",
+   "age": 11,
+   "people": "west_african",
+   "body": "Male_Child_02",
+   "face": "Male_Child_02",
+   "sculpt": false,
+   "style": "child",
+   "roles": [
+    "settler",
+    "street",
+    "labourer",
+    "fisher",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "trader"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      43.4,
+      28.2,
+      30.5
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      28.2,
+      1.5,
+      6.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "cm012_body"
   }
  ],
  "counts": {
