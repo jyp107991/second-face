@@ -10,7 +10,7 @@ Begun 2026-12-28 23:02Z over batch 9's measured tree (`docs/qa/batch9_rules.md`:
 | the long gun coming down (lower8, B) | the gun goes out ahead from the first frame of its way down while the elbow finds no clear way | in; closes both men's cells on all 79 |
 | the crouch's standing foot (feet28, C) | it turns about the point of its toes it stands on | in; closes both men's F4 |
 | the shoulder cape (cape12) | the arm reads a cape never less than before and hangs no further out for it than 19 degrees | on trial |
-| the club's held arm (turn3, H) | the points of the arm go as its skin does | rules 1 to 4 hold; its cost is being timed |
+| the club's held arm (turn3, H) | the points of the arm go as its skin does | in; all five rules hold on all 79 (Construction_Male_03's crouched hold 0.58 to 0.0 cm, nothing opens, 0.03 % dearer); that it closes the cells after a throw no trial has shown |
 | the long gun's kick (kick2, K) | the kick moves the body back and turns the trunk, by a measured shooter's shares | on trial |
 | getting up from a fall (getup10, P or PG) | the physics gathers the lying body before the animation has it | on trial |
 | sitting down, sitting, getting up (V208, sit5) | feet planted, the pelvis on the seat, hands on one's own thighs; a new state of the gate for everybody, on a chair and on a stool | on trial |

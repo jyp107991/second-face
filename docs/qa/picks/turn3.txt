@@ -1,0 +1,30 @@
+TURN PICK 3: ON THE CLUB A HELD ARM IS READ WHERE ITS SKIN IS
+Registered 2026-12-28 19:36Z, before any run (branch wip/pick-turn3, on batch 9 as it stands, fc818110, without edge pick 2's points).
+
+WHY. Turn pick 2 (turn2.txt) read every held arm where its bones have it. It closed four contacts under the club and one on the way up from a fall, opened none, and was out: two men's elbows rose past the limit in the aim of a long gun, since every long gun's hold was measured and set by the stiff reading. What it closed under a club and what it opened under a long gun do
+not meet: the clearance knows which of the two it holds.
+What is known of the club's own states from that trial, and is no result of this one: the largest steps of the arms were the same in both arms of it to 0.2 degrees on everybody, and none of the club's cells opened.
+
+THE FORM (H; the commit before this one by itself, ArmClearance.Job.cs and BodySkin.Job.cs). In ReachArm, where the hold is a club's (HeldKeep 2): the three bones are turned and then the arm's points are posed from them, each from all the bones it hangs from. Every other hold keeps the stiff turn, line for line as it was.
+No clothes build is needed: neither file is in the skin's stamp.
+
+THE RULES, read once when all eight parts have ended, H against A (and B, A once more), all 79, every state of the club in the fight.
+1. HeldSkinTests passes on all 79 (0.5 mm on a club), and its log shows another hold more than 1 mm off, so that the test can see the fault it asks for; ClearanceJobTests passes whole on this tree, with the form on.
+2. C1: fewer cells fail in H than in A; at most one opens for every two that close; and of the three cells turn pick 2 was written for (cap_MA17k after a throw, Construction_Male_03 and _06 in the crouch), those that fail in A close, all but one at most.
+3. Every other measure: at most 2 cells open in all, none of them the hands' hold (WG1, WG2); the total of failing cells is less than A's.
+4. The arms do not jump: steps of an upper arm or a forearm of more than 15 and of more than 20 degrees a frame are no more than the larger of A's and B's by a twentieth or by 3, whichever is more; nobody's largest step is more than 6 degrees over their own largest in A and B, unless it is under 15.
+5. The cost: the clearance on the workers, a person a frame over the club's states, is at most a quarter over the mean of A and B. (A club is one of five kinds of hold: a quarter for whoever holds one is a twentieth for a fight that has them all in equal numbers, which is what turn pick 2 was allowed.)
+All five: into batch 10. One fails: out, and not registered again as it is.
+
+Runs: HeldSkinTests, ClearanceJobTests, HumanMotionGateTests.TurnThree1 to 8 (each a ten of the verdict's own; A, H, B; the club alone). Reader: docs/qa/picks/read_turn3.py <folders>, written before them.
+
+RULES 1 TO 4, read once, all eight parts (79 people, 6,162 cells an arm; A fails in 1, H in none, B in 1): ALL FOUR HOLD.
+ 1. Both tests pass. 2. Construction_Male_03's crouched hold 0.58 to 0.0 cm, nothing opens. 3. Nothing opens; 0 failing cells against 1. 4. Steps over 15 degrees 2,302 (2,306 in A and in B), over 20 995 (993, 993); nobody's largest is more than 6 over their own.
+ The three cells after a throw that fail in batch 9's verdict pass in A here too: this trial does not show that the form closes them.
+RULE 5 WAS NOT MEASURED: the recorder it reads stood still in these runs (A is the same share of B in all eight parts and H equals B to the last digit).
+It is settled at the same line by a clock that runs, written 2026-12-28 before any run of it (TurnThreeCost): the verdict's first ten in the club's states, seven passes in one launch, A A H H A A H, the first not counted; each person's work is completed by itself and
+timed (ClearanceSystem.OneByOne). HOLDS if the middle one of H's three passes is at most a quarter over the middle one of A's three, in milliseconds a person a frame. Run once.
+
+RULE 5, read once (2026-12-28 23:06 UTC, run 52400385198, 19,190 frames of a person a pass, ms a person a frame): A 1.3093, 1.3179, 1.3114 (the pass not counted 1.3120), H 1.3116, 1.3118, 1.3165. The middle one of H is 1.3118 against A's 1.3114: 0.03 % over it, where 25 % may be. HOLDS.
+The form was on where it says so: 40 of the 780 cells read otherwise in H than in A, and each arm's passes repeat to the last digit.
+ALL FIVE RULES HOLD: it goes into batch 10 in its final form (414dddca). That it closes the three cells after a throw is still not shown by any trial; batch 10's verdict will say.

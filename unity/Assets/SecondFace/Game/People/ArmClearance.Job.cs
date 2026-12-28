@@ -479,6 +479,15 @@ namespace SecondFace.Game.People
                 var lS = CM.QMul(CM.FromToRotation(CM.Sub(nc, nb), CM.Sub(CM.Add(a, CM.Mul(dir, dist)), nb)), CM.QMul(qU, l0));
                 var uF = q.W < 0.9999f ? CM.Slerp(u0, uS, q.W) : uS;
                 var lF = q.W < 0.9999f ? CM.Slerp(l0, lS, q.W) : lS;
+                // (2026-12-28, docs/qa/picks/turn3.txt) On the club the arm's skin is read where these bones have it. Until then each bone took the points filed under it along, stiffly: from the
+                // clip's arm to the hold's an elbow bends by tens of degrees, its corner hangs from both bones, and a point there was believed up to 2.7 cm from where it is drawn.
+                // Every other hold (a long gun's above all) was measured and set by the stiff reading and keeps it: read as drawn, two men's elbows rose past the limit in the aim (turn2.txt).
+                if (S.HeldKeep == 2)
+                {
+                    SetRot(upper, uF); SetRot(lower, lF); SetRot(hand, CM.Slerp(Rot(hand), handRot, q.W));
+                    Sk.PoseArm(first);
+                    return;
+                }
                 SetRot(upper, uF); Sk.Turn(Sk.Begin(first), Sk.End(first + 2), a, CM.QMul(uF, CM.Inverse(u0)));
                 var l1 = Rot(lower);
                 SetRot(lower, lF); Sk.Turn(Sk.Begin(first + 1), Sk.End(first + 2), Pos(lower), CM.QMul(lF, CM.Inverse(l1)));
