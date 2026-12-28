@@ -25,3 +25,8 @@ Its rules, on a build of the garments over the joined tree (7fd2becf):
     webbing and belt: the straps run unbroken from the band over the shoulder and down the back, the belt all the way round; nothing torn, nothing floating, no two cloths flickering in one place.
  4. The whole check's second, third and eighth parts (11 of the 16 who wear the webbing in it) against the joined tree's own: no more than 3 cells open, none of them in an everyday state, none of A1, A4, G1, G2.
  One fails: it is out in this form. No limit and no thickness is changed for it.
+
+READ 2026-12-28 11:53Z: OUT IN THIS FORM, by rule 1 (and so rule 3's "from the band"). Build 52284584496 on 12a6e5d4, 79 bodies; no picture was made, the tests and the gate were not run on it.
+The belt and the waist band go all the way round on 78 bodies (the 79th is written in another scale and was not read for this). The other layers' cut is as it was. The straps run without a hole
+of more than 1 cm from where they begin to the shoulder. But they begin 3.5 cm (women) to 7 cm (men) above the waist band: the form had it so, as the garment always had. My reckoning of the holes had
+begun at the strap's own lower end and could not see it. The second form (strips2.txt) begins at the band.
