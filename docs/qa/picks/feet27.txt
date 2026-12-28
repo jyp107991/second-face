@@ -1,0 +1,34 @@
+FEET PICK 27: A MAN'S STANDING FOOT ON THE WAY INTO COVER, REGISTERED 2026-12-28 BEFORE ANY RUN OF IT
+
+What fails (the joined tree's verdict, run 52280677693): F4 combat:cover:unarmed for Male_Adult_10 (mean 3.89 cm/s where 3 may be) and Sports_Male_04 (3.80). Read frame by frame (docs/qa/picks/lastrec4.txt on wip/last-record): the right
+foot, two causes, both in every man recorded; the two men only show them most, because their foot is low enough to count as standing.
+ 1. In the first six frames, still in the guard, the crossfade takes the hips up and forward while the foot has not set off. The leg is straight already, its heel as high as it goes, and the foot is drawn after the hips at 16 to 66 cm/s.
+    Worth, by the gate's own rule replayed on the record: 3.89 to 3.16 and 3.80 to 3.09 with those frames held still.
+ 2. From frame 20 on the held foot keeps its marked ball still while the take turns the foot by 7 to 40 degrees a second; the point of the toes' skin that is on the ground is another one, some centimetres off, and is swept at 1.4 to 6.2 cm/s.
+    Worth about 0.5, reckoned, not shown.
+
+THE FORMS (Fighter.cs, commit 675d7f05, with nothing of the trial in it):
+ S   a standing foot turns about the point of its toes' own skin that is lowest now: that point stays where it was the frame before (Hold).
+ SH  with S, the hips come down by what a standing foot's leg lacks once its heel is as high as it goes, by 5 cm at most (the 16 men recorded need up to 4.5 there), at 0.6 m/s down and 0.15 m/s back (Lack).
+ A   as it is.
+
+THE TRIAL: HumanMotionGateTests.FeetTwentySeven1 to 8, the fight's states alone, all 79 by the verdict's tens, A then S then SH; the hips' largest step and give in every state written down (feet27_<k>_<arm>_hips.csv).
+
+THE RULES, for S and for SH each, read once, against A, on all 79. Every failing cell counts that the gate counts.
+ 1. Both cells close, and no other cell of F4 opens.
+ 2. In all other measures at most 1 cell opens, none of WG1 or WG2, and the failing cells are fewer than A's.
+ 3. The feet stand no worse elsewhere: the mean over all people's F4 cells of the mean speed is no higher than A's by 0.02 cm/s, and that of F1's lowest and highest reading by 0.1 cm.
+ 4. The hips do not jump: in no person's state is their largest step in a sixtieth of a second more than 0.5 cm over that of the same state in A.
+ 5. Nobody is let down where they stand: in the states held for long (every state whose name ends in _idle, _hold or _aim) the 98th hundredth of the give is 1 cm or less for everybody.
+If both hold, S alone goes in if it closes both cells, else SH. If only one holds, that one. If neither does, neither is registered again as it is, no number is tried anew, and the two cells are listed as what they are.
+The one that holds goes into the batch after batch 9 (Fighter.cs is a hashed file; batch 9's verdict is not held up for it).
+Reader: docs/qa/picks/read_feet27.py <folders>, written before the runs.
+In the same commit, not on trial: when the world is re-centred the feet's places BallAt, To, CarryTo and the drawn places move with it (they were left behind); no state of the gate re-centres the world.
+
+READ ONCE (2026-12-28 18:26Z; the last two 52348140889 and 52349053778, all eight parts passed; 38,269 cells an arm, 79 people): BOTH FORMS ARE OUT, by their own rules. No line is moved.
+ S   1 holds (both cells close: 3.89 to 2.57 and 3.80 to 2.45; no other F4 opens). 2 holds (failing 9 to 6, nothing opens; a man's contact as he rises closed too). 3 FAILS: the mean F4 is 0.053 cm/s higher where 0.02 may be. 4 FAILS: 18 states' largest
+     hip step more than 0.5 cm over A's, the most 7.9 cm in a woman's ready with the club. 5 holds (it gives nothing).
+ SH  1 FAILS (Male_Adult_10 reads 3.06; 33 other men's feet open in the same state). 2, 3 and 4 fail with it.
+What the numbers show, looked at afterwards: S brings the feet down where its cause was recorded, in the men's crouch (-0.10 cm/s on average over their states into cover, -0.00 crouched with the long gun; the women -0.04 and -0.05), and up everywhere else: coming up out of
+cover +0.20 for the men, after a throw, on guard and the like +0.08. Why: most likely the foot's place moves a little every frame when it turns about another point than the marked ball, so that the slow following of the take (2 cm/s at most) finds more to follow; not shown.
+What rule 4 read: S touches no hip. S and SH differ from A in the same states, and SH, which does move the hips, reads less there than S. So most likely that rule read what the second and third arm of one launch differ by from its first; not shown, and nothing hangs on it, since 3 fails too.
