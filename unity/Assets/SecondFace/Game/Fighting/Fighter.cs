@@ -942,11 +942,38 @@ namespace SecondFace.Game.Fighting
         }
         private bool _stopped;
 
+        /// <summary>TEMP club pick 14 (never to land): from this share of a two-handed blow's take on its body goes back to the guard, as the state's own way out does later (0: as built).</summary>
+        public static float PickCut;
+        /// <summary>TEMP club pick 14 (never to land): as its way back begins the blow's take plays on at this share of its speed (1: as built): what it lands on stops it.</summary>
+        public static float PickSlow = 1f;
+        private bool _slowed;
+        /// <summary>TEMP club pick 12: how far the ready's hold has the hands (0 to 1).</summary>
+        public float HoldNow => _holdW;
+        private void CutsSoon()
+        {
+            if (PickCut <= 0f || _full < 0 || !Female) return;   // (club pick 14: women alone; a man's blow is as built)
+            var going = _a.IsInTransition(_full); var c = _a.GetCurrentAnimatorStateInfo(_full);
+            // (every frame of the way back, for an order sets the rate anew; whatever else the body is told to do goes at its own pace)
+            if (going || _slowed)
+            {
+                var on = going && PickSlow < 1f && Names.TryGetValue(c.shortNameHash, out var was) && was.StartsWith("club2_strike", System.StringComparison.Ordinal)
+                    && Names.TryGetValue(_a.GetNextAnimatorStateInfo(_full).shortNameHash, out var next) && CombatMotion.State(next) is { Loop: true };
+                if (on || _slowed) _a.SetFloat(RateId, on ? Rate * PickSlow : Rate);
+                _slowed = on; if (going) return;
+            }
+            if (c.normalizedTime < PickCut || !Names.TryGetValue(c.shortNameHash, out var n) || !n.StartsWith("club2_strike", System.StringComparison.Ordinal)) return;
+            var s = CombatMotion.State(n); var to = CombatMotion.State(CombatMotion.Next(s, Held.Arms, Crouched));
+            if (to == null) return;
+            _a.CrossFadeInFixedTime(to.AnimName(Female), s.BackFor(Female), _full);
+            if (PickSlow < 1f) { _slowed = true; _a.SetFloat(RateId, Rate * PickSlow); }
+        }
+
         private void Update()
         {
             Tick();
             if (!Ready || !Standstill.On(_a)) return;
             StopsAsItLands();
+            CutsSoon();   // TEMP club pick 14
             if (_sheatheDue) { _sheatheDue = false; if (_fullWant < 0.5f) Sheathe(); }
             var dt = Time.deltaTime;
             if (_drawnAgain) { _fullW = _fullWant; _armsW = _armsWant; }   // (K3, L3) after a cull: the layers at their weights (no signal read at Update)

@@ -1,0 +1,24 @@
+CLUB PICK 14: THE WOMEN'S TWO-HANDED BLOW IS STOPPED BY WHAT IT LANDS ON, AS THE MEN'S IS
+Registered 12:25Z 2026-12-28, before any run of it. The gate is red (104 of 71,961 on main; 30 in the joined tree, wip/prep8). The women alone (25). Arms: K is the joined tree as it stands; S is this.
+
+WHY. Of the joined tree's 30 failing cells 8 are women's off arm in this blow (Female_Adult_01, _02, _03, _04, _08, _15, Medical_Female_01, _03: 0.64 to 4.25 cm; a ninth, Sports_Female_02's, is her jacket's sleeve and sleeve pick 1's). Club pick 12 tried an earlier way back for them and failed, and laid what was left to the guard they stand in. That was so then: since club pick 11 the guard
+holds the off arm clear, and these 8 are the blow's own. Read frame by frame from club pick 11's record (EU6, three blows each): the arm is clear or within the clearance's own 0.6 cm up to 0.67 to 0.87 s, then sinks in to 1.5 to 5.9 cm at 0.95 s, the last picture before the take is left, and is out again within a tenth of a second on the way back. The club has landed at 0.70 s; the rest is the
+recorded man's swing carried on through air, his arm drawn across a trunk that turns on. It is what club pick 13 mended for the men (47 of 47 closed, none opened).
+docs/qa/new_states.md's line that lays these cells to the guard is out of date and is put right with this.
+
+WHAT S DOES. Club pick 13's form, for the women: the take is left at 0.63 of its length (0.672 s) where it is left at 0.9 (0.96 s), the blow lands on its twentieth picture (0.667 s) and not on its twenty-first (0.70), and from the moment the way back begins the take plays on under it at half its speed. The way back is the women's own, 0.45 s. No number is chosen afresh and none is tried in other sizes.
+In the trial it is done by the code (Fighter.PickCut, Fighter.PickSlow); in the game the cut, the beat and the half speed are the state's own.
+
+WHAT A RECKONING SAYS. The arm's depth from K's own frames, the take's at half speed and the guard's blended over 0.45 s: at the deepest 0.5, -0.3, -0.4, 0.6, -1.0, 0.9, -0.4 and 1.3 cm where K has 4.4, 1.8, 1.7, 3.8, 1.5, 5.9, 1.8 and 4.9 by the same reading (the clearance's own, which lies 1.1 to 1.8 cm over the gate's); of the other 17 women nobody over 0.3. The chest on the way back,
+blended the same way: 134 degrees a second at the median and at the most, K 199 and 199. A prediction, not a result.
+
+THE RULES, read once, S against K on all 25 women (club pick 13's own, the counts for the smaller number of people as club pick 12 had them for women):
+1. At least two thirds of K's contacts in the blow close, and at most 1 contact opens anywhere among the club's states.
+2. Of every other measure at most 1 cell opens, none of them WG1 or WG2.
+3. In the blow's state neither upper arm makes more steps over 15 or over 20 degrees a frame than in K.
+4. On the way back the chest turns no faster than on K's way back, at the most and at the median (a twentieth is allowed).
+5. Pictures, thirty a second, looked at before any count: the blow is seen to go through (wound up over the shoulder, brought down to the height of a chest before it goes back), it does not stop in mid-air or jump, the body does not snap up, the club goes through no leg and no face, and the second of two blows starts from the guard as well as K's does.
+All hold: it goes into the batch then open for the women, in final form (the cut, the clip's beat, the controller, the half speed; BlowTurns' row and StepInPlayTests.AtTheBeatTheBlowReachesTheBody are read again there). One fails: it is out in this form.
+No limit and no measure is changed for it. The men's blow stays as it is.
+
+Runs: ClubFourteenSeen, ClubFourteen1 and 2. Reader: docs/qa/picks/read_club14.py, written before them and tried on club pick 12's parts, the women's, renamed.

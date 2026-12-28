@@ -479,6 +479,7 @@ namespace SecondFace.Game.Fighting
             Asked(play);
             var impact = Fighter.Set != null ? Fighter.Set.Beat(state, Fighter.Female, "impact") : -1f;
             if (impact < 0f) impact = 0.45f;
+            if (Fighter.PickCut > 0f && Fighter.Female && state.StartsWith("club2_strike", System.StringComparison.Ordinal)) impact = 0.625f;   // TEMP club pick 14: its twentieth picture, where the club's end is at its fastest
             yield return Fighter.Until(state, impact, 2.5f);
             // (the blow lands here: the fight plays the hit on its target; the strike follows through and goes back to the
             // guard by itself)
