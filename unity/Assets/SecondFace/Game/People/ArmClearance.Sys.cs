@@ -296,7 +296,7 @@ namespace SecondFace.Game.People
                 Moving = _hasSpeed && _animator.GetFloat(SpeedId) > 0.1f ? 1 : 0,
                 Halted = _plant != null && _plant.Halted ? 1 : 0,
                 NoController = _animator.runtimeAnimatorController == null ? 1 : 0,
-                SitOrPick = state0.IsTag("sit") || state0.IsName("pickup") || state0.IsName("sneak") ? 1 : 0,
+                SitOrPick = state0.IsTag("sit") || state0.IsName("pickup") || state0.IsName("sneak") || SittingDown(_animator) ? 1 : 0,
             };
             for (var i = 0; i < d.Bones.Length; i++)
             {

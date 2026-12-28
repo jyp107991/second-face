@@ -1,0 +1,29 @@
+Sit pick 4 (V208): how people sit down, sit and get up, sitting up to talk with their feet on the floor. Written 2026-12-28 before any run of it.
+
+Sit pick 3's form (sit3.txt) with one change: in a gesture the trunk is turned before the legs are placed, not after (SeatFit.LateUpdate), since the thighs hang from the spine. Nothing else, no number.
+As there, the trial runs on the clothes' data as it is; a batch that takes the form builds its own.
+
+Rules, read once when all eight parts have ended (sit pick 3's, word for word):
+ 1. Everybody is seated within 5 s and stands again within 5 s of being told to, on both seats.
+ 2. No cell of F1, F2 or F4 fails in round, down, still, look, talk, drink or up.
+ 3. Of the other cells at most 1 in 50 fail; every one is listed with its person, state and number.
+ 4. Still, the pelvis bone is within 1 cm of its height over the seat and within 1.5 cm of the place over the seat the form aims it at (sit1.txt's
+    note); from the first frame of going down to the last of coming up no ankle moves more than 1 cm.
+ 5. At the four seams (going down begins, seated, getting up begins, standing again) no hip, knee, chest, head or hand moves more than
+    3 cm in one frame of a sixtieth of a second (1.8 m/s), and nowhere on the way does the pelvis go faster than 1 m/s.
+ 6. Pictures, looked at before any count: twelve people at eight moments of the way down and up, in a gesture and after it, from the game's own
+    camera. The hands lie on the thighs as a person's do, palm down, no wrist bent as one cannot, no elbow thrown out, no hand in the cloth.
+ 7. A4: no cell fails in still, and at most 1 in 50 of the cells in look.
+All seven: into the batch after batch 9, with the townspeople's part (Sitters, Walkabout) on the game's branch. A cell that fails under
+rule 3 or 7 still has to be closed before the gate can be green.
+
+RULE 6, JUDGED BEFORE ANY COUNT (2026-12-28 22:54 UTC, run 52400902611, all 120 pictures: twelve people, ten moments each). Looked at: all 120 small, the talking and the moment after it at two thirds of their size, and the hands of all twelve
+close up while seated still (moment 5) and while talking. HOLDS in what was looked at.
+  The legs stay where they are while people talk, soles on the floor (what put sit pick 3 out). Both hands lie palm down on the thighs when seated still; talking, five of the six men lift the left hand off the thigh and the other stays laid, the women's stay on
+  or just over the thigh. No wrist bent as one cannot, no elbow thrown out, no hand in the cloth. The trunk comes up straight to talk and goes back after it, the women's a little back from upright, the men's forward over the knees.
+  Seen beside the rules: three women's bellies (Female_Adult_01, Female_Adult_08, Sports_Female_02) stand out round while seated, more than when they stand: the spine curls and the body's skin is pushed together there. Not a fault of this form's own rules; noted for docs/qa/v1.md.
+
+LOOKED AT CLOSER (2026-12-28 22:58 UTC, five of the six women standing beside seated, moments 1 and 5): all five, not three, look with child once seated. That was put too mildly above. The women's capture sits on a pelvis tipped some 30 degrees forward of the way it
+stands, with the chest some 35 back: the small of the back bends the wrong way by more than 50 degrees and pushes the belly out. Real people's pelvis turns back as they sit, by 16.4 degrees (SD 8.8) in 143 healthy adults of 18 to 30, and the small of the back flattens by 24.7 (Sun et al.,
+Global Spine J 2022, https://pmc.ncbi.nlm.nih.gov/articles/PMC9344504). The men's capture has the pelvis 21 back. No rule here asks for it, but the owner's do: people are to look like people. SO THIS FORM GOES INTO NOTHING, whatever its count. Parts 1 to 3 had been sent and
+are read for what they show of the rest; 4 to 8 are not sent. The mend and its own rules: sit5.txt.

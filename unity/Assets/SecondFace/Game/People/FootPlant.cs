@@ -165,6 +165,9 @@ namespace SecondFace.Game.People
         public Vector2 GoalError { get; private set; }
         public Vector3 Offsets => new(0f, 0f, _sink);
         /// <summary>Where each foot is now (tests read them): left, right.</summary>
+        /// <summary>Which way is up for the pelvis as this body stands at rest (in the pelvis' own frame): what its tilt is told by.</summary>
+        public Vector3 HipsUp { get; private set; }
+
         public (Vector3, Vector3) Probed => (_footL != null ? _footL.position : Vector3.zero, _footR != null ? _footR.position : Vector3.zero);
 
         private void Awake()
@@ -191,6 +194,7 @@ namespace SecondFace.Game.People
             _ankleR = Mathf.Clamp(_footR.position.y - y, 0.03f, 0.2f);
             var inv = Quaternion.Inverse(transform.rotation);
             _restL = inv * _footL.rotation; _restR = inv * _footR.rotation;
+            HipsUp = Quaternion.Inverse(_hips.rotation) * transform.up;
             _headingL = Heading(inv * Ahead(_footL, _toeL));
             _headingR = Heading(inv * Ahead(_footR, _toeR));
             SolePoints(_footL, _toeL, y, out _heelL, out _ballL, out _tipL);
@@ -495,7 +499,8 @@ namespace SecondFace.Game.People
             // (down as fast as up while a foot steps: turning, the bearing leg's planted foot fell out of its reach as the body
             // turned over it, and it hung 1-3 cm up for ten frames while the hips came down at 25, F1 in the turn)
             var rate = standing || caught ? (standing && _bear >= 0 ? BearRate : 25f) : 3f;
-            _sink = again ? want : Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-rate * dt));   // (L4) drawn again: at its target
+            _sink = again || _given ? want : Mathf.Lerp(_sink, want, 1f - Mathf.Exp(-rate * dt));   // (L4) drawn again: at its target; as after a seat
+            _given = false;
             _hips.position += Vector3.up * _sink;
             Diag[8] = _sink; Diag[9] = _low; Diag[10] = eL; Diag[11] = eR;
 
@@ -1025,7 +1030,57 @@ namespace SecondFace.Game.People
             return reach > flat ? up.position.y - (target.y + Mathf.Sqrt(reach * reach - flat * flat)) : float.NegativeInfinity;
         }
 
-        private void Level()
+        // ---- the feet of somebody who sits down or gets up (SeatFit, V208): they stay where they stood, and this rule lends its own legs
+        private bool _given;   // the pins were handed over: the hips at their height at once on the first frame
+
+        /// <summary>Where each foot stands now (its ankle's place and its heading, world); false while one of them steps or is not down.</summary>
+        public bool Stood(out Vector3 l, out float yawL, out Vector3 r, out float yawR)
+        {
+            l = _l.Pin; r = _r.Pin; yawL = _l.PinYaw; yawR = _r.PinYaw;
+            return _ready && enabled && _plant >= 1f && _l.Planted && _r.Planted && !_l.Stepping && !_r.Stepping && Finite(l) && Finite(r);
+        }
+
+        /// <summary>How far the hips must come down (m, from where they are now; negative: may rise) for both legs to reach the ground at these
+        /// two places nearly straight, as this rule stands people; -infinity where neither can.</summary>
+        public float Over(Vector3 l, Vector3 r)
+        {
+            if (!_ready) return float.NegativeInfinity;
+            var scale = Mathf.Max(0.01f, transform.lossyScale.y) / _bindScale;
+            return Mathf.Max(LegNeed(_upL, _loL, _footL, transform.position.y, _ankleL * scale, new Foot { Planted = true, Pin = l }),
+                LegNeed(_upR, _loR, _footR, transform.position.y, _ankleR * scale, new Foot { Planted = true, Pin = r }));
+        }
+
+        /// <summary>Both legs onto the ground at two places, the soles flat, each knee over its foot, wherever the hips are.</summary>
+        public void Legs(Vector3 l, float yawL, Vector3 r, float yawR)
+        {
+            if (!_ready) return;
+            var scale = Mathf.Max(0.01f, transform.lossyScale.y) / _bindScale;
+            Leg(_upL, _loL, _footL, _toeL, l, yawL, _ankleL * scale, _restL, _headingL, _toeRestL);
+            Leg(_upR, _loR, _footR, _toeR, r, yawR, _ankleR * scale, _restR, _headingR, _toeRestR);
+        }
+
+        private void Leg(Transform up, Transform lo, Transform foot, Transform toe, Vector3 at, float yaw, float ankle, Quaternion rest, float restHeading, Quaternion toeRest)
+        {
+            var g = GroundAt(at, out var normal);
+            if (!float.IsNaN(g)) at.y = g + ankle;
+            if (!Finite(at)) return;
+            Solve(up, lo, foot, Reachable(up, lo, foot, at, StanceStraight), Toward(yaw));
+            foot.rotation = Flat(rest, restHeading, yaw, normal);
+            if (toe != null) toe.localRotation = toeRest;
+        }
+
+        /// <summary>This rule goes on from feet that stand at these two places (called as it is switched on again): nothing is eased in, no
+        /// foot is set down afresh.</summary>
+        public void Stand(Vector3 l, float yawL, Vector3 r, float yawR)
+        {
+            if (!_ready || !Finite(l) || !Finite(r)) return;
+            _l = new Foot { Planted = true, Pin = l, PinYaw = yawL }; _r = new Foot { Planted = true, Pin = r, PinYaw = yawR };
+            _plant = 1f; _wasStanding = true; _stopL = _stopR = false; _bear = -1; _bearT = 0f; _haveEnd = false; _haveLast = false; _haveDipWas = false; _unplant = 0f;
+            _lockL = default; _lockR = default; _was = transform.position; _haveWas = true; _bodySpeed = 0f; _accel = 0f; _halted = false; _haltFrames = 0;
+            _given = true;
+        }
+
+        public void Level(float share = 1f)
         {
             // (the chest held, not the spine: on these rigs the thighs hang from the spine, and holding it held the legs as they
             // were, K3 unchanged)
@@ -1039,7 +1094,7 @@ namespace SecondFace.Game.People
             var over = Mathf.Abs(tilt) - PelvisLevel;
             if (over <= 0f) return;
             // (about the forward axis a positive turn raises the right side: a right hip high is turned down, a low one up)
-            var q = Quaternion.AngleAxis(-Mathf.Sign(tilt) * over, fwd);
+            var q = Quaternion.AngleAxis(-Mathf.Sign(tilt) * over * share, fwd);
             var spineRot = spine.rotation;
             _hips.rotation = q * _hips.rotation;
             spine.rotation = spineRot;
