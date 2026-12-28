@@ -24,8 +24,15 @@ namespace SecondFace.Game.Play
 
         /// <summary>How long letting oneself down and getting up take (s).</summary>
         public const float DownTime = 1.6f, UpTime = 1.6f;
-        /// <summary>The trunk's lean at its furthest, how much of it the pelvis takes (the chest the rest), what the neck and the arms give back.</summary>
+        /// <summary>The trunk's lean at its furthest, the capture's own with it (the men's sit bent forward by some 25 degrees), how much of what is
+        /// added the pelvis takes (the chest the rest), what the neck and the arms give back.</summary>
         public const float Lean = 38f, LeanAt = 0.55f, OfPelvis = 0.6f, NeckBack = 0.6f, ArmsBack = 0.85f;
+        /// <summary>The trunk in a gesture. The gestures were captured standing, on an upright pelvis; a seated one is tilted (the women's capture
+        /// some 32 degrees forward, the men's 22 back), and the trunk that rode on it folded over or fell back. Whoever talks sits up instead: the
+        /// trunk as far forward as the standing talker's.</summary>
+        public const float Upright = 3f, OfSpine = 0.7f;
+        /// <summary>How far over its place on the thigh a gesture has to lift a wrist before that hand leaves it, and where it comes back (m).</summary>
+        public const float Lifts = 0.04f, Lowers = -0.02f;
         /// <summary>How far in front of the seated hips the feet stand (m), and how fast somebody shuffles back to there (m/s).</summary>
         public const float Feet = 0.32f, Shuffle = 0.35f;
         /// <summary>Where a wrist lies along the thigh (0 the hip, 1 the knee) with the trunk forward (the men's capture) and back (the women's), how far a
@@ -42,13 +49,13 @@ namespace SecondFace.Game.Play
         public float In { get; private set; }
 
         private Animator _a;
-        private Transform _hips, _chest, _neck, _armL, _armR, _footL, _footR, _toeL, _toeR, _mover;
+        private Transform _hips, _spine, _chest, _neck, _armL, _armR, _footL, _footR, _toeL, _toeR, _mover;
         private BodySkin _skin; private SoleSkin _whole; private FootPlant _plant;
         private Vector3 _seat, _stand, _from, _pinL, _pinR; private Quaternion _turn, _facing;
         private float _yawL, _yawR, _t, _roundTime, _theta; private string _state; private bool _upAfter;
         private Transform _thighL, _thighR, _kneeL, _kneeR; private Hand _handL, _handR; private HandPose _fingers; private int _gestures = -1;
         // (the cloth's height over each thigh's bone, near the hip and near the knee: as it lies now, and as it was last felt)
-        private Vector2 _overL, _overR, _feltL, _feltR; private int _felt; private float _free;
+        private Vector2 _overL, _overR, _feltL, _feltR; private int _felt; private float _free, _freeL, _freeR, _pitch; private bool _busy;
         private static readonly int Locomotion = Animator.StringToHash("Locomotion");
 
         public static SeatFit Of(Animator a) => a != null && a.TryGetComponent<SeatFit>(out var fit) ? fit : null;
@@ -78,7 +85,7 @@ namespace SecondFace.Game.Play
             _a = GetComponent<Animator>();
             if (_a == null || !_a.isHuman) { _hips = null; return; }
             Transform B(HumanBodyBones b) => _a.GetBoneTransform(b);
-            _hips = B(HumanBodyBones.Hips); _chest = B(HumanBodyBones.Chest); _neck = B(HumanBodyBones.Neck);
+            _hips = B(HumanBodyBones.Hips); _spine = B(HumanBodyBones.Spine); _chest = B(HumanBodyBones.Chest); _neck = B(HumanBodyBones.Neck);
             _armL = B(HumanBodyBones.LeftUpperArm); _armR = B(HumanBodyBones.RightUpperArm);
             _footL = B(HumanBodyBones.LeftFoot); _toeL = B(HumanBodyBones.LeftToes); _footR = B(HumanBodyBones.RightFoot); _toeR = B(HumanBodyBones.RightToes);
             TryGetComponent(out _skin); TryGetComponent(out _whole); TryGetComponent(out _plant); TryGetComponent(out _fingers);
@@ -113,7 +120,7 @@ namespace SecondFace.Game.Play
         /// <paramref name="atOnce"/>: found seated (a place peopled out of sight).</summary>
         public void Sit(Transform mover, string state, Vector3 seat, float yaw, bool atOnce = false)
         {
-            _mover = mover; _state = state; _seat = seat; _facing = Quaternion.Euler(0f, yaw, 0f); _turn = mover.rotation; _from = mover.position; _upAfter = false; _felt = 0; _free = 0f;
+            _mover = mover; _state = state; _seat = seat; _facing = Quaternion.Euler(0f, yaw, 0f); _turn = mover.rotation; _from = mover.position; _upAfter = false; _felt = 0; _free = _freeL = _freeR = 0f; _pitch = state == "sit" ? -15f : 25f;
             _stand = seat + _facing * Vector3.forward * (Along + Feet); _stand.y = _from.y; _t = 0f; _theta = 0f; In = 0f;
             var way = _stand - _from; way.y = 0f;
             _roundTime = Mathf.Max(Mathf.Lerp(0.5f, 1.05f, Quaternion.Angle(_turn, _facing) / 180f), way.magnitude / Shuffle);
@@ -212,8 +219,8 @@ namespace SecondFace.Game.Play
             var own = _hips.position + (_stand - _mover.position); var over = _seat + fwd * Along;
             _hips.position = new Vector3(Mathf.Lerp(own.x, over.x, back), own.y, Mathf.Lerp(own.z, over.z, back));
             var q = p < LeanAt ? 0.5f * p / LeanAt : 0.5f + 0.5f * (p - LeanAt) / (1f - LeanAt);
-            var s = Mathf.Sin(q * Mathf.PI); var lean = Lean * s * s;
-            if (lean > 0.01f)
+            var s = Mathf.Sin(q * Mathf.PI); var lean = s * s * (Lean - Pitch(fwd));
+            if (Mathf.Abs(lean) > 0.01f)
             {
                 Turn(_hips, lean * OfPelvis, right); Turn(_chest, lean * (1f - OfPelvis), right);
                 Turn(_neck, -lean * NeckBack, right); Turn(_armL, -lean * ArmsBack, right); Turn(_armR, -lean * ArmsBack, right);
@@ -223,17 +230,34 @@ namespace SecondFace.Game.Play
             var low = _seat.y + Top + Pelvis + (Top >= Sitting.ChairTop ? Sitting.OverChair : 0f);
             var at = _hips.position; at.y = Mathf.Lerp(high, low, down); _hips.position = at;
             _plant.Legs(_pinL, _yawL, _pinR, _yawR);
+            _busy = _gestures >= 0 && (_a.IsInTransition(_gestures) || !_a.GetCurrentAnimatorStateInfo(_gestures).IsName("none"));
+            Trunk(p, fwd, right);
             Hands(p);
         }
 
-        /// <summary>The hands on the thighs, but for a gesture's length: they come there as the body reaches the seat and leave as it rises.</summary>
+        /// <summary>How far forward the trunk leans (degrees from upright, the line from the hips to the neck).</summary>
+        private float Pitch(Vector3 fwd)
+        {
+            if (_neck == null) return 0f;
+            var d = _neck.position - _hips.position; return Mathf.Atan2(Vector3.Dot(d, fwd), d.y) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>In a gesture the trunk goes from how it sat to upright, and back after it.</summary>
+        private void Trunk(float p, Vector3 fwd, Vector3 right)
+        {
+            _free = Mathf.MoveTowards(_free, _busy ? 1f : 0f, Time.deltaTime * 2.5f);
+            if (_free <= 0f) { if (At == Stage.Seated) _pitch = Pitch(fwd); return; }
+            // (as a gesture fades out its trunk gives way to the sit's own, so the last of this has nothing left to do)
+            var to = Mathf.Lerp(_pitch, Upright, Ease(_free)); var share = Mathf.Clamp01(_free * 4f) * Ease(p);
+            for (var k = 0; k < 2; k++) { var by = share * (to - Pitch(fwd)); Turn(_spine, OfSpine * by, right); Turn(_chest, (1f - OfSpine) * by, right); if (share < 0.999f) break; }
+        }
+
+        /// <summary>The hands on the thighs, but for one a gesture lifts: they come there as the body reaches the seat and leave as it rises.</summary>
         private void Hands(float p)
         {
             if (!_handL.Ready || !_handR.Ready || _thighL == null || _kneeL == null || _thighR == null || _kneeR == null) return;
-            var busy = _gestures >= 0 && (_a.IsInTransition(_gestures) || !_a.GetCurrentAnimatorStateInfo(_gestures).IsName("none"));
-            _free = Mathf.MoveTowards(_free, busy ? 1f : 0f, Time.deltaTime * 2.5f);
-            var w = Ease((p - HandsFrom) / (1f - HandsFrom)) * (1f - Ease(_free));
-            if (_fingers != null) _fingers.Curl = Mathf.Lerp(1f, LapCurl, w);
+            var w = Ease((p - HandsFrom) / (1f - HandsFrom));
+            if (_fingers != null) _fingers.Curl = Mathf.Lerp(1f, LapCurl, w * (1f - Ease(Mathf.Max(_freeL, _freeR))));
             if (p <= HandsFrom) return;
             // (felt twice: as the hands set off, and seated)
             var want = At == Stage.Seated ? 2 : 1;
@@ -250,8 +274,8 @@ namespace SecondFace.Game.Play
             var n = 7; foreach (var c in _mover.name) n = (n * 31 + c) % 100003;
             float Own(int k) => (n / k % 100) / 99f;
             var share = _state == "sit" ? WristBack : WristFore;
-            Lay(_handL, _thighL.position, _kneeL.position, _overL, share + WristOwn * (2f * Own(1) - 1f), Mathf.Lerp(16f, 38f, Own(7)), w);
-            Lay(_handR, _thighR.position, _kneeR.position, _overR, share + WristOwn * (2f * Own(13) - 1f), Mathf.Lerp(16f, 38f, Own(29)), w);
+            Lay(_handL, _thighL.position, _kneeL.position, _overL, share + WristOwn * (2f * Own(1) - 1f), Mathf.Lerp(16f, 38f, Own(7)), w, ref _freeL);
+            Lay(_handR, _thighR.position, _kneeR.position, _overR, share + WristOwn * (2f * Own(13) - 1f), Mathf.Lerp(16f, 38f, Own(29)), w, ref _freeR);
         }
 
         /// <summary>Which way is over a thigh: up when it lies, forward when it stands.</summary>
@@ -277,7 +301,7 @@ namespace SecondFace.Game.Play
 
         /// <summary>One hand on its thigh, palm down, the fingers <paramref name="turn"/> degrees inward of the thigh's line; no further down it than the arm
         /// reaches with a bend left in the elbow.</summary>
-        private void Lay(Hand hand, Vector3 hip, Vector3 knee, Vector2 cloth, float share, float turn, float w)
+        private void Lay(Hand hand, Vector3 hip, Vector3 knee, Vector2 cloth, float share, float turn, float w, ref float free)
         {
             if (w <= 1e-3f) return;
             var u = knee - hip; var len = u.magnitude; if (len < 0.1f) return;
@@ -291,6 +315,9 @@ namespace SecondFace.Game.Play
                 for (var k = 0; k < 14; k++) { var mid = 0.5f * (near + far); if ((Wrist(mid) - from).magnitude > most) far = mid; else near = mid; }
                 share = near;
             }
+            // (a gesture's hand that hangs would hang beside the seat: it stays where it lay, and only one that is lifted goes)
+            var lifted = _busy && hand.Bone.position.y - Wrist(share).y > (free > 0f ? Lowers : Lifts);
+            free = Mathf.MoveTowards(free, lifted ? 1f : 0f, Time.deltaTime * 2.5f); w *= 1f - Ease(free); if (w <= 1e-3f) return;
             var a = turn * Mathf.Deg2Rad; var fingers = (u * Mathf.Cos(a) + inward * Mathf.Sin(a) + top * (slope * Mathf.Cos(a))).normalized;
             var across = Vector3.ProjectOnPlane(inward * Mathf.Cos(a) - u * Mathf.Sin(a), fingers).normalized;
             var palm = Vector3.Cross(fingers, across); if (Vector3.Dot(palm, top) > 0f) palm = -palm;
