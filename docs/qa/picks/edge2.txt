@@ -27,7 +27,8 @@ READ 2026-12-28 19:28Z. E IS OUT, BY RULE 4.
  2. holds: in the fights C1 opens none and closes none (3 fail in both); of the other measures one closes (Medical_Male_02's burst, A1) and none opens.
  3. holds, at its line: all 79 in wraps at ease, C1 fails in 5 cells where 45 did; 42 close, 2 open, and 2 may (Female_Adult_07 idle1 0.59, cap_Fire_Male_07n talk 0.56).
  4. FAILS: on batch 9 with E's points and nothing else (wip/batch9e, run 52362716643) ClearanceJobTests finds the same as on wip/pick-turn2: 241 of 4,350 pair-frames past what an eye could catch where 8.7 may be, 34 on end where 6 may be.
-    Without the points it passes (run 52347540922). So the points do it: with them the arms of people in wraps come upon two ways out that are nearly as good as each other, and which of them is taken hangs on the last figure of a number.
+    Without the points it passes (run 52347540922). So the points do it. The two copies of the code decide apart 85 times (the test's own count), first on a man in wraps.
+    Most likely, and not shown: the new points give an arm two ways out that are nearly as good as each other, and the last figure of a number decides between them.
  5. holds, as counted before.
 What it does show: the cause was right. His arm did not feel the corners of his own wraps; given points there, it keeps them out. E is not registered again as it is, and its data (wip/batch9e) go into nothing.
 Edge pick 3 (docs/qa/picks/edge3.txt, wip/pick-edge3) gives the arm no new point: the wraps end where it has some.
