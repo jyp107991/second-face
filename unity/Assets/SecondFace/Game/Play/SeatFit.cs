@@ -225,13 +225,14 @@ namespace SecondFace.Game.Play
                 Turn(_hips, lean * OfPelvis, right); Turn(_chest, lean * (1f - OfPelvis), right);
                 Turn(_neck, -lean * NeckBack, right); Turn(_armL, -lean * ArmsBack, right); Turn(_armR, -lean * ArmsBack, right);
             }
+            // (the trunk before the legs: on these skeletons the thighs hang from the spine; turned after them it took them along, feet off the floor)
+            _busy = _gestures >= 0 && (_a.IsInTransition(_gestures) || !_a.GetCurrentAnimatorStateInfo(_gestures).IsName("none"));
+            Trunk(p, fwd, right);
             // as high as both legs stand straight, and from there down to the seat
             var need = _plant.Over(_pinL, _pinR); var high = float.IsInfinity(need) ? _hips.position.y : _hips.position.y - need;
             var low = _seat.y + Top + Pelvis + (Top >= Sitting.ChairTop ? Sitting.OverChair : 0f);
             var at = _hips.position; at.y = Mathf.Lerp(high, low, down); _hips.position = at;
             _plant.Legs(_pinL, _yawL, _pinR, _yawR);
-            _busy = _gestures >= 0 && (_a.IsInTransition(_gestures) || !_a.GetCurrentAnimatorStateInfo(_gestures).IsName("none"));
-            Trunk(p, fwd, right);
             Hands(p);
         }
 
