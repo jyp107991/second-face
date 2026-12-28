@@ -10,11 +10,11 @@ export const md_lantern: MapDef = {
     "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
     "RccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccR",
     "RcmmmmmmmmmmmccccccccccccccccccccccccccccccccccccccccccccccccccccccccccR",
-    "RcmmMMMmMMMmmcccccccccccccccccccccccccccccccccccBBBBBBBBBBBBBBBccccccccR",
-    "RcmmMmmmmmMmmcccBBBBBBBBBBBBBcccBBBBBBBBBBBBBcccBtttttttttttttBccccccccR",
-    "RcmmMmmmmmMmmcccBtttttttttttBcccBoooooooooooBcccBtttttttttttttBccccccccR",
-    "RcmmMmmmmmMmmcccBtttttttttttBcccBoooooooooooBcccBtttttttttttttBcMMMMMMMR",
-    "RcmmMMMmMMMmmcccBtttttttttttBcccBoooooooooooBcccBtttttttttttttBcMmmmmmMR",
+    "RcmmmmmmmmmmmcccccccccccccccccccccccccccccccccccBBBBBBBBBBBBBBBccccccccR",
+    "RcmmmmmmmmmmmcccBBBBBBBBBBBBBcccBBBBBBBBBBBBBcccBtttttttttttttBccccccccR",
+    "RcmmmmmmmmmmmcccBtttttttttttBcccBoooooooooooBcccBtttttttttttttBccccccccR",
+    "RcmmmmmmmmmmmcccBtttttttttttBcccBoooooooooooBcccBtttttttttttttBcMMMMMMMR",
+    "RcmmmmmmmmmmmcccBtttttttttttBcccBoooooooooooBcccBtttttttttttttBcMmmmmmMR",
     "RcmmmmmmmmmmmcccBtttttttttttBcccBoooooooooooBcccBtttttttttttttBcMmmmmmMR",
     "RcccccccccccccccBtttttttttttBcccBoooooooooooBcccBtttttttttttttBcMmmmmmMR",
     "RcccccccccccccccBtttttttttttBcccBoooooooooooBcccBtttttttttttttBcmmmmmmMR",
@@ -121,22 +121,22 @@ export const md_lantern: MapDef = {
     {
       kind: "machine",
       x: 6,
-      y: 5,
-      rot: 1,
+      y: 4,
+      rot: 0,
       id: "lr_tram"
     },
     {
       kind: "sign",
       x: 11,
-      y: 4,
-      rot: 3,
+      y: 6,
+      rot: 0,
       id: "lr_loop_sign"
     },
     {
       kind: "chair",
-      x: 2,
-      y: 5,
-      rot: 1
+      x: 4,
+      y: 7,
+      rot: 2
     },
     {
       kind: "lamp_post",
@@ -690,6 +690,13 @@ export const md_lantern: MapDef = {
       y: 40
     }
   ],
+  rails: [
+    {
+      y: 4,
+      from: 1,
+      to: 12
+    }
+  ],
   lights: [
     {
       x: 14,
@@ -1129,7 +1136,7 @@ export const md_lantern: MapDef = {
   spots: {
     tram: {
       x: 7,
-      y: 5
+      y: 6
     },
     loop_wait: {
       x: 3,

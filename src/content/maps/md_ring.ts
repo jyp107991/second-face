@@ -131,9 +131,16 @@ export const md_ring: MapDef = {
     {
       kind: "machine",
       x: 62,
-      y: 4,
-      rot: 1,
+      y: 2,
+      rot: 0,
       id: "dr_tram"
+    },
+    {
+      kind: "machine",
+      x: 58,
+      y: 2,
+      rot: 2,
+      id: "dr_buffer"
     },
     {
       kind: "sign",
@@ -574,6 +581,13 @@ export const md_ring: MapDef = {
       x: 54,
       y: 20,
       rot: 3
+    }
+  ],
+  rails: [
+    {
+      y: 2,
+      from: 58,
+      to: 69
     }
   ],
   lights: [

@@ -60,7 +60,6 @@ building(34, 20, 39, 23, 'M', 'm', [(36, 23)])
 # the food hall west of the mall, a brick shell with a counter line; the Loop platform north-west
 building(3, 15, 13, 22, 'B', 't', [(13, 18), (13, 19)])
 fill(2, 2, 12, 8, 'm')
-building(4, 3, 10, 7, 'M', 'm', [(7, 7), (7, 3)])
 # the fixer's stair: a brick stub south-west with a door onto the square
 building(3, 35, 11, 42, 'B', 't', [(11, 38)])
 # the standpipe square, south: concrete, the standpipe in the middle
@@ -76,7 +75,7 @@ rows = [''.join(r) for r in g]
 
 props = [
     # the west street: the Loop platform's tram, the board, benches; the food hall's counters and pots
-    {'kind': 'machine', 'x': 6, 'y': 23, 'rot': 1, 'id': 'mk_tram'}, {'kind': 'sign', 'x': 11, 'y': 4, 'rot': 3, 'id': 'mk_loop_sign'}, {'kind': 'chair', 'x': 5, 'y': 5, 'rot': 1}, {'kind': 'chair', 'x': 9, 'y': 5, 'rot': 3}, {'kind': 'lamp_post', 'x': 12, 'y': 9},
+    {'kind': 'machine', 'x': 6, 'y': 4, 'rot': 0, 'id': 'mk_tram'}, {'kind': 'sign', 'x': 11, 'y': 6, 'rot': 0, 'id': 'mk_loop_sign'}, {'kind': 'chair', 'x': 4, 'y': 7, 'rot': 2}, {'kind': 'chair', 'x': 9, 'y': 7, 'rot': 2}, {'kind': 'lamp_post', 'x': 12, 'y': 9},
     {'kind': 'counter', 'x': 8, 'y': 17, 'rot': 3}, {'kind': 'counter', 'x': 8, 'y': 18, 'rot': 3}, {'kind': 'counter', 'x': 8, 'y': 19, 'rot': 3}, {'kind': 'stove', 'x': 5, 'y': 16}, {'kind': 'stove', 'x': 5, 'y': 20}, {'kind': 'barrel', 'x': 4, 'y': 21}, {'kind': 'table', 'x': 11, 'y': 16}, {'kind': 'chair', 'x': 11, 'y': 17, 'rot': 0}, {'kind': 'table', 'x': 11, 'y': 21}, {'kind': 'crate', 'x': 4, 'y': 18, 'id': 'mk_food_crate'},
     {'kind': 'sign', 'x': 14, 'y': 17, 'rot': 1, 'id': 'mk_food_sign'},
     # the mall's doors and the ring street: lamps, drums, a wrecked tram
@@ -116,6 +115,7 @@ md_market = {
         'C': {'wall': 'concrete', 'floor': 'tile', 'wallHeight': 2.6},
     },
     'props': props,
+    'rails': [{'y': 4, 'from': 1, 'to': 12}],
     'lights': [
         {'x': 12, 'y': 9, 'height': 3.2, 'color': 'hex:0xe8f0ff', 'intensity': 2.2, 'range': 9}, {'x': 15, 'y': 26, 'height': 3.2, 'color': 'hex:0xffd0a0', 'intensity': 2.4, 'range': 10}, {'x': 57, 'y': 31, 'height': 3.2, 'color': 'hex:0xffd0a0', 'intensity': 2.4, 'range': 10},
         {'x': 34, 'y': 12, 'height': 3.2, 'color': 'hex:0xffd0a0', 'intensity': 2.2, 'range': 9}, {'x': 39, 'y': 45, 'height': 3.2, 'color': 'hex:0xffd0a0', 'intensity': 2.2, 'range': 9}, {'x': 61, 'y': 25, 'height': 3.2, 'color': 'hex:0xffd0a0', 'intensity': 2.2, 'range': 9},
@@ -155,7 +155,7 @@ md_market = {
         'mk_food_crate': {'name': 'Kitchen Crate', 'items': [['c_tin', 2], ['c_algae', 3]], 'lock': 15},
     },
     'spots': {
-        'platform': {'x': 7, 'y': 5}, 'platform_sit': {'x': 5, 'y': 5}, 'wen_counter': {'x': 7, 'y': 18}, 'food_sit_a': {'x': 11, 'y': 17}, 'food_sit_b': {'x': 11, 'y': 20}, 'food_lean': {'x': 12, 'y': 18},
+        'platform': {'x': 7, 'y': 6}, 'platform_sit': {'x': 4, 'y': 7}, 'wen_counter': {'x': 7, 'y': 18}, 'food_sit_a': {'x': 11, 'y': 17}, 'food_sit_b': {'x': 11, 'y': 20}, 'food_lean': {'x': 12, 'y': 18},
         'hatch': {'x': 36, 'y': 22}, 'court': {'x': 36, 'y': 28}, 'court_pair_a': {'x': 33, 'y': 29}, 'court_pair_b': {'x': 34, 'y': 29}, 'court_lean': {'x': 40, 'y': 26}, 'escalator_sit': {'x': 31, 'y': 26},
         'cloth_stall': {'x': 21, 'y': 18}, 'tea_stall': {'x': 47, 'y': 21}, 'gossip_a_sit': {'x': 43, 'y': 18}, 'gossip_b_sit': {'x': 49, 'y': 18}, 'paper_stall': {'x': 22, 'y': 36}, 'fence_sit': {'x': 27, 'y': 38}, 'drums_sit': {'x': 46, 'y': 40}, 'scrap_work': {'x': 51, 'y': 38},
         'chrome_stall': {'x': 22, 'y': 5}, 'chrome_cot': {'x': 20, 'y': 7}, 'gun_stall': {'x': 48, 'y': 5}, 'gun_back': {'x': 50, 'y': 4},

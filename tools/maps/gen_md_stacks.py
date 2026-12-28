@@ -55,7 +55,6 @@ fill(g, 1, 1, 62, 3, 'C')
 fill(g, 1, 30, 62, 46, 'C')
 # the Loop deck, north-west, under Eight's face
 fill(g, 2, 4, 14, 10, 'm')
-building(g, 4, 5, 10, 9, 'M', 'm', [(7, 9), (7, 5)])
 # the street: asphalt with a strip of concrete pavement along Seven's face; the lift yard east
 fill(g, 1, 28, 62, 29, 'c')
 fill(g, 50, 12, 62, 27, 'k')
@@ -69,7 +68,7 @@ fill(g, 16, 40, 26, 44, 'c')                               # the market's floor 
 rows = [''.join(r) for r in g]
 
 props = [
-    {'kind': 'machine', 'x': 6, 'y': 7, 'rot': 1, 'id': 'st_tram'}, {'kind': 'sign', 'x': 12, 'y': 6, 'rot': 3, 'id': 'st_loop_sign'}, {'kind': 'chair', 'x': 2, 'y': 7, 'rot': 1}, {'kind': 'lamp_post', 'x': 13, 'y': 10},
+    {'kind': 'machine', 'x': 6, 'y': 6, 'rot': 0, 'id': 'st_tram'}, {'kind': 'sign', 'x': 11, 'y': 8, 'rot': 0, 'id': 'st_loop_sign'}, {'kind': 'chair', 'x': 4, 'y': 9, 'rot': 2}, {'kind': 'lamp_post', 'x': 13, 'y': 10},
     {'kind': 'sign', 'x': 31, 'y': 28, 'rot': 0, 'id': 'st_block_sign'}, {'kind': 'lamp_post', 'x': 20, 'y': 27}, {'kind': 'lamp_post', 'x': 44, 'y': 27}, {'kind': 'fire_barrel', 'x': 8, 'y': 24}, {'kind': 'crate', 'x': 24, 'y': 12}, {'kind': 'crate', 'x': 25, 'y': 12}, {'kind': 'car_wreck', 'x': 40, 'y': 16, 'rot': 1},
     # the lift yard: the shaft's foot, cables, a dead car
     {'kind': 'machine', 'x': 56, 'y': 18, 'rot': 0, 'id': 'st_lift_motor'}, {'kind': 'pipe_h', 'x': 54, 'y': 22}, {'kind': 'pipe_h', 'x': 55, 'y': 22}, {'kind': 'debris', 'x': 58, 'y': 24}, {'kind': 'tire_pile', 'x': 52, 'y': 14}, {'kind': 'sign', 'x': 51, 'y': 19, 'rot': 1, 'id': 'st_lift_sign'},
@@ -91,6 +90,7 @@ md_stacks = {
         'M': {'wall': 'metal', 'floor': 'metal', 'wallHeight': 2.8},
     },
     'props': props,
+    'rails': [{'y': 6, 'from': 1, 'to': 14}],
     'lights': [
         L(13, 10, '0xe8f0ff', 2.4, 10), L(20, 27, '0xffd0a0', 2.4, 10), L(44, 27, '0xffd0a0', 2.4, 10), L(8, 24, '0xff9a40', 1.6, 5, 0.8, 0.35),
         L(56, 20, '0x80b0e0', 1.6, 8, 3.2, 0.3),
@@ -114,7 +114,7 @@ md_stacks = {
         'st_office_locker': {'name': 'Committee Locker', 'items': [['c_water', 4], ['j_wiring', 2]], 'tolls': 90, 'lock': 45},
     },
     'spots': {
-        'tram': {'x': 7, 'y': 7}, 'deck_wait': {'x': 3, 'y': 7}, 'street_fire': {'x': 9, 'y': 24}, 'street_pair_a': {'x': 24, 'y': 20}, 'street_pair_b': {'x': 25, 'y': 20}, 'street_lean': {'x': 44, 'y': 20}, 'yard_sit': {'x': 57, 'y': 24},
+        'tram': {'x': 7, 'y': 8}, 'deck_wait': {'x': 3, 'y': 8}, 'street_fire': {'x': 9, 'y': 24}, 'street_pair_a': {'x': 24, 'y': 20}, 'street_pair_b': {'x': 25, 'y': 20}, 'street_lean': {'x': 44, 'y': 20}, 'yard_sit': {'x': 57, 'y': 24},
         'stall': {'x': 19, 'y': 41}, 'stall_sit': {'x': 22, 'y': 43}, 'lobby_bench_a': {'x': 36, 'y': 34}, 'lobby_bench_b': {'x': 40, 'y': 34}, 'lobby_pair_a': {'x': 24, 'y': 35}, 'lobby_pair_b': {'x': 25, 'y': 35}, 'board_read': {'x': 29, 'y': 33},
         'office_desk': {'x': 43, 'y': 39}, 'office_cot': {'x': 45, 'y': 43},
     },

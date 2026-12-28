@@ -103,7 +103,7 @@ props = [
     {'kind': 'counter', 'x': 15, 'y': 22, 'rot': 0}, {'kind': 'counter', 'x': 16, 'y': 22, 'rot': 0}, {'kind': 'locker', 'x': 18, 'y': 23, 'id': 'md_booth_locker'},
     # the avenue: lamps, a tram on the rail, benches (chairs), a water-ration post
     {'kind': 'lamp_post', 'x': 24, 'y': 26}, {'kind': 'lamp_post', 'x': 36, 'y': 33}, {'kind': 'lamp_post', 'x': 48, 'y': 26}, {'kind': 'lamp_post', 'x': 56, 'y': 33},
-    {'kind': 'machine', 'x': 64, 'y': 26, 'rot': 1, 'id': 'md_tram'}, {'kind': 'sign', 'x': 59, 'y': 25, 'rot': 2, 'id': 'md_loop_sign'}, {'kind': 'chair', 'x': 61, 'y': 21, 'rot': 0}, {'kind': 'chair', 'x': 65, 'y': 21, 'rot': 0},
+    {'kind': 'machine', 'x': 64, 'y': 26, 'rot': 0, 'id': 'md_tram'}, {'kind': 'sign', 'x': 59, 'y': 25, 'rot': 2, 'id': 'md_loop_sign'}, {'kind': 'chair', 'x': 61, 'y': 21, 'rot': 0}, {'kind': 'chair', 'x': 65, 'y': 21, 'rot': 0},
     {'kind': 'pump', 'x': 38, 'y': 34, 'id': 'md_standpipe'}, {'kind': 'sign', 'x': 36, 'y': 34, 'rot': 0, 'id': 'md_ration_board'},
     # the warden station: desks, the armoury locker, the cells' cots
     {'kind': 'table', 'x': 20, 'y': 13, 'id': 'md_lowe_desk'}, {'kind': 'chair', 'x': 19, 'y': 13, 'rot': 1}, {'kind': 'chair', 'x': 21, 'y': 13, 'rot': 3}, {'kind': 'shelf', 'x': 24, 'y': 11, 'rot': 3}, {'kind': 'locker', 'x': 24, 'y': 19, 'id': 'md_armoury'},
@@ -143,6 +143,7 @@ md_precinct = {
         'F': {'wall': 'fence', 'floor': 'tile', 'wallHeight': 2.2},
     },
     'props': props,
+    'rails': [{'y': 26, 'from': 58, 'to': 70}],
     # the city's lorry in the gate road, until the player has gone home one way or another (V205; a3_conds.ts HOME_OPEN)
     'stands': [{'id': 'md_gate_car', 'x': 4.4, 'y': 32.3, 'rot': 2, 'if': {'all': [{'flag': 'a3_order_read'}, {'not': {'flag': 'a3_route_home'}}, {'not': {'flag': 'a3_at_knock'}}]}}],
     'lights': [

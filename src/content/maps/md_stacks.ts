@@ -12,11 +12,11 @@ export const md_stacks: MapDef = {
     "RCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCR",
     "RCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCR",
     "RammmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
-    "RammMMMmMMMmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
-    "RammMmmmmmMmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
-    "RammMmmmmmMmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
-    "RammMmmmmmMmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
-    "RammMMMmMMMmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
+    "RammmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
+    "RammmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
+    "RammmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
+    "RammmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
+    "RammmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
     "RammmmmmmmmmmmmaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
     "RaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
     "RaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaakkkkkkkkkkkkkR",
@@ -101,22 +101,22 @@ export const md_stacks: MapDef = {
     {
       kind: "machine",
       x: 6,
-      y: 7,
-      rot: 1,
+      y: 6,
+      rot: 0,
       id: "st_tram"
     },
     {
       kind: "sign",
-      x: 12,
-      y: 6,
-      rot: 3,
+      x: 11,
+      y: 8,
+      rot: 0,
       id: "st_loop_sign"
     },
     {
       kind: "chair",
-      x: 2,
-      y: 7,
-      rot: 1
+      x: 4,
+      y: 9,
+      rot: 2
     },
     {
       kind: "lamp_post",
@@ -302,6 +302,13 @@ export const md_stacks: MapDef = {
       id: "st_lift_panel"
     }
   ],
+  rails: [
+    {
+      y: 6,
+      from: 1,
+      to: 14
+    }
+  ],
   lights: [
     {
       x: 13,
@@ -472,11 +479,11 @@ export const md_stacks: MapDef = {
   spots: {
     tram: {
       x: 7,
-      y: 7
+      y: 8
     },
     deck_wait: {
       x: 3,
-      y: 7
+      y: 8
     },
     street_fire: {
       x: 9,

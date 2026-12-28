@@ -171,7 +171,7 @@ namespace SecondFace.Core.World
             ["hs_car"] = "cable_car", ["hc_car"] = "cable_car", ["hs_cablehouse"] = "winch", ["tm_cage"] = "mine_cage", ["tm_lv_cage"] = "mine_cage", ["tm_bucket"] = "winch", ["tm_digger"] = "digger",
             // the Line: engines, handcars, rolling stock
             ["rc_fw_handcar"] = "handcar", ["rc_hw_handcar"] = "handcar", ["rc_yd_dorcas"] = "engine", ["rc_yd_sixty"] = "engine", ["an_shunter"] = "engine", ["dk_engine"] = "engine",
-            ["rc_yd_van"] = "stock_car", ["rc_hw_car"] = "railcar", ["dk_car"] = "railcar", ["dk_buffer"] = "buffer_stop", ["rc_yd_car"] = "railcar", ["rc_kt_car"] = "railcar", ["rc_kt_stock"] = "stock_car", ["dr_tram"] = "tram", ["dk_tram"] = "tram",
+            ["rc_yd_van"] = "stock_car", ["rc_hw_car"] = "railcar", ["dk_car"] = "railcar", ["dk_buffer"] = "buffer_stop", ["dr_buffer"] = "buffer_stop", ["mk_tram"] = "tram", ["lr_tram"] = "tram", ["st_tram"] = "tram", ["bw_tram"] = "tram", ["md_tram"] = "tram", ["rc_yd_car"] = "railcar", ["rc_kt_car"] = "railcar", ["rc_kt_stock"] = "stock_car", ["dr_tram"] = "tram", ["dk_tram"] = "tram",
             // the water: what floats
             ["ds_tideboat"] = "launch", ["ds_curlew"] = "launch", ["ds_sow"] = "barge", ["ds_launch"] = "launch", ["ds_skiff"] = "skiff", ["dk_barge"] = "barge", ["dk_barge_sign"] = "slate_post", ["dk_cab"] = "cage_ladder", ["dk_weighbridge"] = "weighbridge", ["dk_espe_counter"] = "door_counter", ["dk_espe_stove"] = "drum_stove", ["dk_tideboat"] = "launch",
             ["dk_crane1"] = "crane", ["dk_crane2"] = "crane", ["dk_crane6"] = "crane", ["dk_cradle"] = "winch",

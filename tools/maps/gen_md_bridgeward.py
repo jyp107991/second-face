@@ -57,7 +57,6 @@ building(6, 3, 30, 19, 'S', 'c', [(18, 19), (19, 19), (30, 11)])
 fill(34, 3, 46, 19, 'c')
 building(36, 5, 44, 12, 'B', 't', [(40, 12)])
 fill(56, 3, 68, 10, 'm')
-building(58, 4, 64, 8, 'M', 'm', [(61, 8), (61, 4)])
 # south: the Dogs' old haunt, the Pale's stair house, the Rustmouths' yard and hall
 building(5, 37, 21, 49, 'S', 'c', [(13, 37)])
 building(30, 38, 36, 44, 'C', 'm', [(33, 38)])
@@ -81,7 +80,7 @@ props = [
     {'kind': 'windpump', 'x': 40, 'y': 16, 'id': 'bw_mast'}, {'kind': 'sign', 'x': 35, 'y': 14, 'rot': 1, 'id': 'bw_tower_sign'}, {'kind': 'terminal', 'x': 38, 'y': 7, 'rot': 0, 'id': 'bw_shrine'}, {'kind': 'terminal', 'x': 42, 'y': 7, 'rot': 0}, {'kind': 'terminal', 'x': 40, 'y': 6, 'rot': 0},
     {'kind': 'blanket', 'x': 38, 'y': 10}, {'kind': 'blanket', 'x': 42, 'y': 10}, {'kind': 'chair', 'x': 40, 'y': 10, 'rot': 2}, {'kind': 'crate', 'x': 37, 'y': 11}, {'kind': 'fire_barrel', 'x': 44, 'y': 15}, {'kind': 'planter', 'x': 35, 'y': 4},
     # the Loop deck
-    {'kind': 'machine', 'x': 60, 'y': 6, 'rot': 1, 'id': 'bw_tram'}, {'kind': 'sign', 'x': 65, 'y': 5, 'rot': 3, 'id': 'bw_loop_sign'}, {'kind': 'lamp_post', 'x': 57, 'y': 10},
+    {'kind': 'machine', 'x': 61, 'y': 5, 'rot': 0, 'id': 'bw_tram'}, {'kind': 'sign', 'x': 65, 'y': 7, 'rot': 0, 'id': 'bw_loop_sign'}, {'kind': 'lamp_post', 'x': 57, 'y': 10},
     # the Dogs' old haunt: the chained door, the marks inside, the cache
     {'kind': 'sign', 'x': 13, 'y': 36, 'rot': 0, 'id': 'bw_haunt_door'}, {'kind': 'stove', 'x': 11, 'y': 41}, {'kind': 'wagon', 'x': 39, 'y': 33, 'rot': 0}, {'kind': 'car_wreck', 'x': 9, 'y': 41, 'rot': 1}, {'kind': 'car_wreck', 'x': 16, 'y': 45, 'rot': 3}, {'kind': 'table', 'x': 12, 'y': 42}, {'kind': 'chair', 'x': 12, 'y': 43, 'rot': 0}, {'kind': 'cot', 'x': 18, 'y': 40, 'rot': 1},
     {'kind': 'locker', 'x': 7, 'y': 47, 'id': 'bw_haunt_cache'}, {'kind': 'barrel_rust', 'x': 19, 'y': 47}, {'kind': 'blanket', 'x': 8, 'y': 39}, {'kind': 'sign', 'x': 15, 'y': 40, 'rot': 2, 'id': 'bw_haunt_wall'},
@@ -107,6 +106,7 @@ md_bridgeward = {
         'C': {'wall': 'concrete', 'floor': 'metal', 'wallHeight': 3, 'roof': 'flat'},
     },
     'props': props,
+    'rails': [{'y': 5, 'from': 57, 'to': 70}],
     'lights': [
         {'x': 10, 'y': 22, 'height': 3.4, 'color': 'hex:0xffb060', 'intensity': 2.6, 'range': 11, 'flicker': 0.2}, {'x': 26, 'y': 35, 'height': 3.4, 'color': 'hex:0xffb060', 'intensity': 2.6, 'range': 11, 'flicker': 0.2}, {'x': 40, 'y': 22, 'height': 3.4, 'color': 'hex:0xffb060', 'intensity': 2.6, 'range': 11, 'flicker': 0.2},
         {'x': 22, 'y': 29, 'height': 0.8, 'color': 'hex:0xff9a40', 'intensity': 1.6, 'range': 5, 'flicker': 0.35},
@@ -148,7 +148,7 @@ md_bridgeward = {
         'toll_booth': {'x': 48, 'y': 20}, 'toll_a': {'x': 48, 'y': 25}, 'toll_b': {'x': 48, 'y': 30}, 'bridge_view': {'x': 59, 'y': 28}, 'bridge_edge': {'x': 61, 'y': 27},
         'chop_counter': {'x': 25, 'y': 15}, 'chop_work': {'x': 13, 'y': 10}, 'chop_cot': {'x': 21, 'y': 17},
         'tower_yard': {'x': 40, 'y': 14}, 'shrine': {'x': 40, 'y': 8}, 'shrine_sit': {'x': 40, 'y': 9}, 'listener_a': {'x': 38, 'y': 9}, 'listener_b': {'x': 42, 'y': 9}, 'tower_fire': {'x': 43, 'y': 14},
-        'tram': {'x': 61, 'y': 6}, 'deck_wait': {'x': 57, 'y': 7},
+        'tram': {'x': 61, 'y': 7}, 'deck_wait': {'x': 57, 'y': 7},
         'haunt_table': {'x': 12, 'y': 41}, 'haunt_cot': {'x': 17, 'y': 40}, 'haunt_door': {'x': 13, 'y': 35},
         'hatch': {'x': 33, 'y': 40}, 'hatch_chair': {'x': 31, 'y': 41}, 'pale_door': {'x': 33, 'y': 37},
         'boss': {'x': 52, 'y': 45}, 'hand': {'x': 50, 'y': 46}, 'hall_cot': {'x': 55, 'y': 48}, 'yard_a': {'x': 43, 'y': 40}, 'yard_b': {'x': 59, 'y': 44}, 'yard_fire': {'x': 43, 'y': 50},

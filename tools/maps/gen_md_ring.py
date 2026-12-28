@@ -78,7 +78,7 @@ rows = [''.join(r) for r in g]
 
 props = [
     # Clover halt: the tram, the board, the turnstile and its lens, a lamp
-    {'kind': 'machine', 'x': 62, 'y': 4, 'rot': 1, 'id': 'dr_tram'}, {'kind': 'sign', 'x': 57, 'y': 3, 'rot': 1, 'id': 'dr_loop_sign'}, {'kind': 'terminal', 'x': 66, 'y': 3, 'rot': 3, 'id': 'dr_turnstile'},
+    {'kind': 'machine', 'x': 62, 'y': 2, 'rot': 0, 'id': 'dr_tram'}, {'kind': 'machine', 'x': 58, 'y': 2, 'rot': 2, 'id': 'dr_buffer'}, {'kind': 'sign', 'x': 57, 'y': 3, 'rot': 1, 'id': 'dr_loop_sign'}, {'kind': 'terminal', 'x': 66, 'y': 3, 'rot': 3, 'id': 'dr_turnstile'},
     {'kind': 'lamp_post', 'x': 56, 'y': 7}, {'kind': 'chair', 'x': 59, 'y': 7, 'rot': 0}, {'kind': 'debris', 'x': 55, 'y': 2},
     # the gate road: the Ring's sign, wrecks, a fire barrel
     {'kind': 'sign', 'x': 59, 'y': 50, 'rot': 1, 'id': 'dr_road_sign'}, {'kind': 'car_wreck', 'x': 65, 'y': 40, 'rot': 0}, {'kind': 'fire_barrel', 'x': 60, 'y': 30}, {'kind': 'debris', 'x': 64, 'y': 20}, {'kind': 'lamp_post', 'x': 59, 'y': 15},
@@ -118,6 +118,7 @@ md_ring = {
         'M': {'wall': 'metal', 'floor': 'metal', 'wallHeight': 2.8},
     },
     'props': props,
+    'rails': [{'y': 2, 'from': 58, 'to': 69}],
     'lights': [
         {'x': 56, 'y': 7, 'height': 3.4, 'color': 'hex:0xe8f0ff', 'intensity': 2.2, 'range': 10}, {'x': 66, 'y': 3, 'height': 1.6, 'color': 'hex:0xff5050', 'intensity': 1.4, 'range': 4},
         {'x': 59, 'y': 15, 'height': 3.2, 'color': 'hex:0xffb060', 'intensity': 2.0, 'range': 9, 'flicker': 0.3}, {'x': 60, 'y': 30, 'height': 0.8, 'color': 'hex:0xff9a40', 'intensity': 1.6, 'range': 5, 'flicker': 0.35},

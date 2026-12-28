@@ -295,7 +295,7 @@ export const md_precinct: MapDef = {
       kind: "machine",
       x: 64,
       y: 26,
-      rot: 1,
+      rot: 0,
       id: "md_tram"
     },
     {
@@ -712,6 +712,13 @@ export const md_precinct: MapDef = {
       x: 7,
       y: 32,
       id: "caravan_post"
+    }
+  ],
+  rails: [
+    {
+      y: 26,
+      from: 58,
+      to: 70
     }
   ],
   stands: [

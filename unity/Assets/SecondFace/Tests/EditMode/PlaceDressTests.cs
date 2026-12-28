@@ -445,6 +445,23 @@ namespace SecondFace.Tests
             Assert.That(read, Is.EqualTo(3));
         }
 
+        /// <summary>No lamp's light is one colour alone: under a green sign a face, its clothes and the ground were one green (V192). Bulbs and fires keep their warm light.</summary>
+        [Test]
+        public void NoLampLightsAFaceInOneColourAlone()
+        {
+            var wrong = new List<string>(); int read = 0, signs = 0;
+            foreach (var (id, (dress, plan, _)) in Made)
+                foreach (var l in PlaceDress.Lamps(plan, dress.Things))
+                {
+                    read++; var t = l.P.Tint; if (t.R >= t.G && t.G >= t.B && t.G > t.R * 0.42f) continue;   // (warm)
+                    var c = PlaceDress.Linear(t); signs++; var least = Math.Min(c.R, Math.Min(c.G, c.B)) / Math.Max(c.R, Math.Max(c.G, c.B));
+                    if (least < PlaceDress.White * 0.95f) wrong.Add($"{id} at {l.P.X:0}, {l.P.Z:0}: {t}, the weakest colour {least:0.00} of the strongest");
+                }
+            TestContext.WriteLine($"{read} lamps, {signs} of a sign's colours"); Assert.That(signs, Is.GreaterThan(30)); Assert.That(wrong, Is.Empty);
+            var bulb = new Rgb(1f, 0.69f, 0.38f); Assert.That(PlaceDress.Thrown(bulb).MaxDiff(bulb), Is.EqualTo(0f));
+            var green = PlaceDress.Thrown(new Rgb(0.25f, 1f, 0.6f)); Assert.That(green.G, Is.EqualTo(1f).Within(0.002f)); Assert.That(green.R, Is.LessThan(green.B)); Assert.That(green.B, Is.LessThan(green.G));
+        }
+
         /// <summary>The lamps' light is laid over the picture lamp by lamp, each brightening what the last left (Shaders/DressLight). With what each knows of
         /// those before it that comes to their sum and no more: no ground burns out white where lamps stand together (it did, over a thousand times
         /// the moon's light at a market's kitchen), and what was lit stays lit.</summary>

@@ -991,9 +991,11 @@ namespace SecondFace.Tests
                     yield return Until(() => !NavMesh.SamplePosition(ground, out _, 1f, NavMesh.AllAreas), 5f);
                     Assert.That(NavMesh.SamplePosition(ground, out _, 1f, NavMesh.AllAreas), Is.False, $"{def.Id}: nobody walks through it");
                     Assert.That(gate.GetComponentsInChildren<MeshRenderer>().Any(r => r.enabled && r.sharedMaterials.All(m => m != null)), Is.True, $"{def.Id} is drawn");
-                    // the player before its front, a few steps off
-                    var front = ground + gate.transform.rotation * new Vector3(-2.5f, 0f, -box.size.z / 2 - 3f);
-                    Assert.That(NavMesh.SamplePosition(front, out var stand, 2.5f, NavMesh.AllAreas), Is.True, $"{def.Id}: ground before it"); walk.Walker.Agent.Warp(stand.position);
+                    // the player a few steps off: before its front, or where that is taken behind it or at an end (a wagon's front may face what it is drawn up to)
+                    var stand = default(NavMeshHit); var found = false;
+                    foreach (var off in new[] { new Vector3(-2.5f, 0f, -box.size.z / 2 - 3f), new Vector3(2.5f, 0f, box.size.z / 2 + 3f), new Vector3(-box.size.x / 2 - 3f, 0f, 0f), new Vector3(box.size.x / 2 + 3f, 0f, 0f) })
+                        if (NavMesh.SamplePosition(ground + gate.transform.rotation * off, out stand, 2.5f, NavMesh.AllAreas)) { found = true; break; }
+                    Assert.That(found, Is.True, $"{def.Id}: ground about it"); walk.Walker.Agent.Warp(stand.position);
                     yield return Until(() => false, 1f); yield return Quiet(); yield return Until(() => false, 2.5f);
                     Shot(Camera.main, $"stand_{def.Id}", 1600, 900);
                     bool In(Vector3 at) { var l = gate.transform.InverseTransformPoint(at) - box.center; return Mathf.Abs(l.x) < box.size.x / 2 && Mathf.Abs(l.z) < box.size.z / 2; }

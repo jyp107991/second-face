@@ -500,7 +500,7 @@ namespace SecondFace.EditorTools
                 go.transform.localPosition = new Vector3(l.X, l.Height + (l.Room >= 0 ? FloorTop(plan.Rooms[l.Room]) : 0f), l.Z);
                 var light = go.AddComponent<Light>();
                 light.type = LightType.Point;
-                light.color = new Color(((l.Color >> 16) & 255) / 255f, ((l.Color >> 8) & 255) / 255f, (l.Color & 255) / 255f);
+                var thrown = PlaceDress.Thrown(new Rgb(((l.Color >> 16) & 255) / 255f, ((l.Color >> 8) & 255) / 255f, (l.Color & 255) / 255f)); light.color = new Color(thrown.R, thrown.G, thrown.B);
                 light.intensity = l.Intensity;
                 light.range = l.Range;
                 light.shadows = LightShadows.None;

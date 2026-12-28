@@ -10,11 +10,11 @@ export const md_market: MapDef = {
     "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
     "RccaaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaaR",
     "RcmmmmmmmmmmmcccccMMMMMMMMMcccccccccccccccccMMMMMMMMMcccccccaaaaaaaaaaaR",
-    "RcmmMMMmMMMmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
-    "RcmmMmmmmmMmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
-    "RcmmMmmmmmMmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
-    "RcmmMmmmmmMmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
-    "RcmmMMMmMMMmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
+    "RcmmmmmmmmmmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
+    "RcmmmmmmmmmmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
+    "RcmmmmmmmmmmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
+    "RcmmmmmmmmmmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
+    "RcmmmmmmmmmmmcccccMmmmmmmmMcccccccccccccccccMmmmmmmmMcccccccaaaaaaaaaaaR",
     "RcmmmmmmmmmmmcccccMMMMmMMMMcccccccccccccccccMMMMmMMMMcccccccaaaaaaaaaaaR",
     "RccaaaaaaaacccccccccccccccccccccccccccccccccccccccccccccccccaaaaaaaaaaaR",
     "RaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaR",
@@ -111,28 +111,28 @@ export const md_market: MapDef = {
     {
       kind: "machine",
       x: 6,
-      y: 23,
-      rot: 1,
+      y: 4,
+      rot: 0,
       id: "mk_tram"
     },
     {
       kind: "sign",
       x: 11,
-      y: 4,
-      rot: 3,
+      y: 6,
+      rot: 0,
       id: "mk_loop_sign"
     },
     {
       kind: "chair",
-      x: 5,
-      y: 5,
-      rot: 1
+      x: 4,
+      y: 7,
+      rot: 2
     },
     {
       kind: "chair",
       x: 9,
-      y: 5,
-      rot: 3
+      y: 7,
+      rot: 2
     },
     {
       kind: "lamp_post",
@@ -622,6 +622,13 @@ export const md_market: MapDef = {
       id: "jobs_board"
     }
   ],
+  rails: [
+    {
+      y: 4,
+      from: 1,
+      to: 12
+    }
+  ],
   lights: [
     {
       x: 12,
@@ -995,11 +1002,11 @@ export const md_market: MapDef = {
   spots: {
     platform: {
       x: 7,
-      y: 5
+      y: 6
     },
     platform_sit: {
-      x: 5,
-      y: 5
+      x: 4,
+      y: 7
     },
     wen_counter: {
       x: 7,

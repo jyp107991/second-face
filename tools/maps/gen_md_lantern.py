@@ -44,7 +44,6 @@ fill(0, 32, 0, 35, 'a'); fill(W - 1, 16, W - 1, 20, 'a')   # the market street i
 fill(1, 15, 70, 21, 'a')
 fill(1, 22, 70, 23, 'c')
 fill(2, 2, 12, 8, 'm')
-building(4, 3, 10, 7, 'M', 'm', [(7, 7), (7, 3)])        # the Loop's tram
 building(16, 4, 28, 14, 'B', 't', [(22, 14)])             # the Coinage: the Gilt's bar
 building(32, 4, 44, 12, 'B', 'o', [(38, 12)])             # the Dust hall
 building(48, 3, 62, 14, 'B', 't', [(55, 14)])             # the Velvet
@@ -70,7 +69,7 @@ rows = [''.join(r) for r in g]
 
 props = [
     # the Loop stop
-    {'kind': 'machine', 'x': 6, 'y': 5, 'rot': 1, 'id': 'lr_tram'}, {'kind': 'sign', 'x': 11, 'y': 4, 'rot': 3, 'id': 'lr_loop_sign'}, {'kind': 'chair', 'x': 2, 'y': 5, 'rot': 1}, {'kind': 'lamp_post', 'x': 12, 'y': 9},
+    {'kind': 'machine', 'x': 6, 'y': 4, 'rot': 0, 'id': 'lr_tram'}, {'kind': 'sign', 'x': 11, 'y': 6, 'rot': 0, 'id': 'lr_loop_sign'}, {'kind': 'chair', 'x': 4, 'y': 7, 'rot': 2}, {'kind': 'lamp_post', 'x': 12, 'y': 9},
     # the Coinage: a bar counter, stools, a stash, the gold tube over the door
     {'kind': 'sign', 'x': 23, 'y': 15, 'rot': 2, 'id': 'lr_bar_sign'}, {'kind': 'counter', 'x': 23, 'y': 7, 'rot': 0}, {'kind': 'counter', 'x': 24, 'y': 7, 'rot': 0}, {'kind': 'counter', 'x': 25, 'y': 7, 'rot': 0},
     {'kind': 'chair', 'x': 22, 'y': 9, 'rot': 0}, {'kind': 'chair', 'x': 25, 'y': 9, 'rot': 0}, {'kind': 'table', 'x': 19, 'y': 11}, {'kind': 'chair', 'x': 18, 'y': 11, 'rot': 1}, {'kind': 'shelf', 'x': 26, 'y': 5, 'rot': 0}, {'kind': 'locker', 'x': 17, 'y': 5, 'id': 'lr_bar_stash'}, {'kind': 'barrel', 'x': 27, 'y': 12},
@@ -114,6 +113,7 @@ md_lantern = {
         'F': {'wall': 'fence', 'floor': 'concrete', 'wallHeight': 0.9},
     },
     'props': props,
+    'rails': [{'y': 4, 'from': 1, 'to': 12}],
     'lights': [
         # the north street: salvaged tubes, every colour that still lights
         {'x': 14, 'y': 17, 'height': 3.4, 'color': 'hex:0xff60c0', 'intensity': 3.8, 'range': 14, 'flicker': 0.15}, {'x': 30, 'y': 17, 'height': 3.4, 'color': 'hex:0x40e0ff', 'intensity': 3.8, 'range': 14, 'flicker': 0.15},
@@ -161,7 +161,7 @@ md_lantern = {
         'lr_pit_chest': {'name': 'The Pit Chest', 'items': [['c_bandage', 3], ['c_knitkit', 1]], 'tolls': 60, 'lock': 35},
     },
     'spots': {
-        'tram': {'x': 7, 'y': 5}, 'loop_wait': {'x': 3, 'y': 6},
+        'tram': {'x': 7, 'y': 6}, 'loop_wait': {'x': 3, 'y': 6},
         'bar_counter': {'x': 24, 'y': 6}, 'bar_stool': {'x': 22, 'y': 8}, 'bar_stool_b': {'x': 25, 'y': 8}, 'bar_lean': {'x': 19, 'y': 10}, 'bar_cot': {'x': 26, 'y': 12}, 'gilt_a': {'x': 20, 'y': 6}, 'gilt_b': {'x': 18, 'y': 12}, 'gilt_door': {'x': 22, 'y': 16},
         'dust_table': {'x': 38, 'y': 8}, 'dust_sit': {'x': 35, 'y': 10}, 'dust_cage': {'x': 42, 'y': 6}, 'dust_cot': {'x': 34, 'y': 6},
         'velvet': {'x': 55, 'y': 5}, 'velvet_sit_a': {'x': 52, 'y': 9}, 'velvet_sit_b': {'x': 58, 'y': 9}, 'velvet_cot': {'x': 60, 'y': 5}, 'velvet_door': {'x': 55, 'y': 16},

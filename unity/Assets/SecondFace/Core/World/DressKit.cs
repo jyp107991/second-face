@@ -581,7 +581,7 @@ namespace SecondFace.Core.World
             private void Lamp(float x, float z, float r, Rgb tint, float a = 1, float h = 1.6f)
             {
                 var p = _t.Go(x * _scale, 0, z * _scale);
-                _m.Pools.Add(new Pool { X = _x + p.X, Y = _ground + h, Z = _z + p.Z, R = r, Tint = tint, A = a });
+                _m.Pools.Add(new Pool { X = _x + p.X, Y = _ground + h, Z = _z + p.Z, R = r, Tint = PlaceDress.Thrown(tint), A = a });
             }
             private void Glow(float x, float y, float z, float s, Rgb tint, float glow = 1) { var was = _life; _life = glow; Box(x, y, z, s, s, s, Skin.Plain, tint); _life = was; }
         }

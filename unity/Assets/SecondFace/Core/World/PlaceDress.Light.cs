@@ -29,6 +29,20 @@ namespace SecondFace.Core.World
         private static float Linear(float c) => c <= 0.04045f ? c / 12.92f : (float)Math.Pow((c + 0.055f) / 1.055f, 2.4f);
         public static Rgb Linear(Rgb c) => new(Linear(c.R), Linear(c.G), Linear(c.B));
 
+        /// <summary>The white in a coloured sign's light, as a share of its strongest colour.</summary>
+        public const float White = 0.16f;
+
+        /// <summary>The light a lamp of a colour throws (both as a screen has them). A sign's tube is one colour, and its light was that colour alone: under a green or a red one a face, its clothes and
+        /// the ground had one colour with nothing left to tell them apart by (V192). A sign's light has a sixth of white in it; the tube itself stays as it is. A bulb's and a fire's warm light, red before
+        /// green before blue, is left alone.</summary>
+        public static Rgb Thrown(Rgb tint)
+        {
+            if (tint.R >= tint.G && tint.G >= tint.B && tint.G > tint.R * 0.42f) return tint;
+            var l = Linear(tint); var most = Math.Max(l.R, Math.Max(l.G, l.B)); if (most <= 0f) return tint;
+            float On(float c) { c = c * (1 - White) + most * White; return c <= 0.0031308f ? c * 12.92f : 1.055f * (float)Math.Pow(c, 1 / 2.4) - 0.055f; }
+            return new Rgb(On(l.R), On(l.G), On(l.B));
+        }
+
         /// <summary>What so many times the moonlit ground come to, laid together.</summary>
         public static float Together(float times) => times <= Adds ? times : Adds + (MostLight - Adds) * (1 - (float)Math.Exp(-(times - Adds) / (MostLight - Adds)));
 
@@ -60,7 +74,7 @@ namespace SecondFace.Core.World
                 // (a point light of the engine: by the square of the distance, to nothing at its reach; here as strong as it is at its foot)
                 float h = Math.Max(0.5f, l.Height), r = Math.Min(25f, l.Range), end = 1 - h * h * h * h / (l.Range * l.Range * l.Range * l.Range); if (h >= r || end <= 0) continue;
                 var foot = end * end / (h * h) * l.Intensity / Sky.MoonLit; var one = LitBy(r, 1f, 0, h, 0); if (one <= 0) continue;
-                all.Add(new LampLight { Given = true, P = new DressKit.Pool { X = l.X, Y = h, Z = l.Z, R = r, Tint = new Rgb((l.Color >> 16 & 255) / 255f, (l.Color >> 8 & 255) / 255f, (l.Color & 255) / 255f), A = foot / one } });
+                all.Add(new LampLight { Given = true, P = new DressKit.Pool { X = l.X, Y = h, Z = l.Z, R = r, Tint = Thrown(new Rgb((l.Color >> 16 & 255) / 255f, (l.Color >> 8 & 255) / 255f, (l.Color & 255) / 255f)), A = foot / one } });
             }
             foreach (var t in things)
             {

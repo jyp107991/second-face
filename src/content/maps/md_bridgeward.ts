@@ -11,11 +11,11 @@ export const md_bridgeward: MapDef = {
     "RkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkR",
     "RkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkR",
     "RkkkkkSSSSSSSSSSSSSSSSSSSSSSSSSkkkccccccccccccckkkkkkkkkmmmmmmmmmmmmmkkR",
-    "RkkkkkScccccccccccccccccccccccSkkkccccccccccccckkkkkkkkkmmMMMmMMMmmmmkkR",
-    "RkkkkkScccccccccccccccccccccccSkkkccBBBBBBBBBcckkkkkkkkkmmMmmmmmMmmmmkkR",
-    "RkkkkkScccccccccccccccccccccccSkkkccBtttttttBcckkkkkkkkkmmMmmmmmMmmmmkkR",
-    "RkkkkkScccccccccccccccccccccccSkkkccBtttttttBcckkkkkkkkkmmMmmmmmMmmmmkkR",
-    "RkkkkkScccccccccccccccccccccccSkkkccBtttttttBcckkkkkkkkkmmMMMmMMMmmmmkkR",
+    "RkkkkkScccccccccccccccccccccccSkkkccccccccccccckkkkkkkkkmmmmmmmmmmmmmkkR",
+    "RkkkkkScccccccccccccccccccccccSkkkccBBBBBBBBBcckkkkkkkkkmmmmmmmmmmmmmkkR",
+    "RkkkkkScccccccccccccccccccccccSkkkccBtttttttBcckkkkkkkkkmmmmmmmmmmmmmkkR",
+    "RkkkkkScccccccccccccccccccccccSkkkccBtttttttBcckkkkkkkkkmmmmmmmmmmmmmkkR",
+    "RkkkkkScccccccccccccccccccccccSkkkccBtttttttBcckkkkkkkkkmmmmmmmmmmmmmkkR",
     "RkkkkkScccccccccccccccccccccccSkkkccBtttttttBcckkkkkkkkkmmmmmmmmmmmmmkkR",
     "RkkkkkScccccccccccccccccccccccSkkkccBtttttttBcckkkkkkkkkmmmmmmmmmmmmmkkR",
     "RkkkkkScccccccccccccccccccccccckkkccBtttttttBcckkkkkkkkkkkkkkkkkkkkkkkkR",
@@ -391,16 +391,16 @@ export const md_bridgeward: MapDef = {
     },
     {
       kind: "machine",
-      x: 60,
-      y: 6,
-      rot: 1,
+      x: 61,
+      y: 5,
+      rot: 0,
       id: "bw_tram"
     },
     {
       kind: "sign",
       x: 65,
-      y: 5,
-      rot: 3,
+      y: 7,
+      rot: 0,
       id: "bw_loop_sign"
     },
     {
@@ -575,6 +575,13 @@ export const md_bridgeward: MapDef = {
       x: 46,
       y: 48,
       rot: 1
+    }
+  ],
+  rails: [
+    {
+      y: 5,
+      from: 57,
+      to: 70
     }
   ],
   lights: [
@@ -992,7 +999,7 @@ export const md_bridgeward: MapDef = {
     },
     tram: {
       x: 61,
-      y: 6
+      y: 7
     },
     deck_wait: {
       x: 57,
