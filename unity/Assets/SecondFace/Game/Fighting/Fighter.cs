@@ -917,10 +917,22 @@ namespace SecondFace.Game.Fighting
         private int _clockFrame = -1;
         private void Tick() { if (_clockFrame == Time.frameCount) return; _clockFrame = Time.frameCount; _clock += Time.deltaTime; }
 
+        /// <summary>TEMP club pick 12 (never to land): from this share of a two-handed blow's take on its body goes back to the guard, as the state's own way out does later (0: as built).</summary>
+        public static float PickCut;
+        private void CutsSoon()
+        {
+            if (PickCut <= 0f || _full < 0 || _a.IsInTransition(_full)) return;
+            var c = _a.GetCurrentAnimatorStateInfo(_full);
+            if (c.normalizedTime < PickCut || !Names.TryGetValue(c.shortNameHash, out var n) || !n.StartsWith("club2_strike", System.StringComparison.Ordinal)) return;
+            var s = CombatMotion.State(n); var to = CombatMotion.State(CombatMotion.Next(s, Held.Arms, Crouched));
+            if (to != null) _a.CrossFadeInFixedTime(to.AnimName(Female), s.BackFor(Female), _full);
+        }
+
         private void Update()
         {
             Tick();
             if (!Ready || !Standstill.On(_a)) return;
+            CutsSoon();   // TEMP club pick 12
             if (_sheatheDue) { _sheatheDue = false; if (_fullWant < 0.5f) Sheathe(); }
             var dt = Time.deltaTime;
             if (_drawnAgain) { _fullW = _fullWant; _armsW = _armsWant; }   // (K3, L3) after a cull: the layers at their weights (no signal read at Update)

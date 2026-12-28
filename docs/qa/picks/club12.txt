@@ -1,0 +1,24 @@
+CLUB PICK 12: THE TWO-HANDED BLOW COMES DOWN INTO THE GUARD
+Registered 02:35Z 2026-12-28, before any run of it. The gate is red (478 of 71,961 on main). Arms: K is batch 7 as it stands; C is this.
+
+WHY. The two-handed blow is 53 of the 85 cells the club leaves (club pick 10's K), 47 of them men's. The arm goes into the ribs only after the blow has landed: on the man looked at (clubcut1's record) the off arm is clear until 0.60 s, 0.5 cm in the skin at 0.70 s, where the blow is said to land, and 5 cm at 0.93 s, just before the
+take is left. The man recorded (CMU 02_07) cut through air and let his hands go down past his hip. A club that lands on somebody stops there. Nothing tried on the arm alone closes it: the shoulder, the chest, the grip, the hands back while the body still turns (docs/qa/picks/clubcut1.txt).
+
+WHAT C DOES. The body goes back to the guard as the club lands, and not a quarter of a second later: the take is left at 0.672 s (0.63 of it) where it is left at 0.96 s (0.9). The way back is the one the state has: 0.25 s for a man, 0.45 s for a woman, both hands taken over by the guard's hold in 0.15 s as today, so the club comes
+down into the guard. The blow lands on the take's twentieth picture (0.667 s) and not on its twenty-first (0.70 s): 60 cm out from the grip the club is at its fastest there (5.5 m/s against 5.2) and 1.43 m over the ground, a standing person's shoulder. From movement to landing that is 0.66 s, inside the recorded 0.54 to 0.99 s.
+In the trial the way back is begun by the code (Fighter.PickCut); in the game it would be the state's own cut, its clip's beat and the controller's way out.
+
+WHAT AN OFFLINE REPLAY SAYS (clubcut1's record, every second person, the whole body blended to its ready and the hands to the hold): of 29 men 25 close by the line nearest to the gate's own (1.4 cm of the clearance's reading; 19 by the stricter 0.5), none opens; from 0.70 s on 20, from 0.75 s 11, from 0.633 s 26. Of 11 women 4 of 8 fall under the lower line and none rises over it; by the higher line 1 of 3 closes and 2 open.
+A prediction, not a result.
+
+THE RULES, read once, men and women apart (each sex gets it if its own rules hold), C against K on all 79:
+1. Men: at least two thirds of K's contacts in the blow close, and at most 2 contacts open anywhere among the club's states. Women: at least 2 close, more than open, and at most 1 opens.
+2. Of every other measure at most 2 cells open among the men and 1 among the women, none of them WG1 or WG2.
+3. In the blow's state neither upper arm makes more steps over 15 or over 20 degrees a frame than in K.
+4. On the way back the chest turns no faster than on K's way back, at the most and at the median (a twentieth is allowed).
+5. Pictures, thirty a second, looked at before any count: the blow is seen to go through (wound up over the shoulder, brought down to the height of a chest before it goes back), it does not stop in mid-air or jump, the body does not snap up, the club goes through no leg and no face, and the second of two blows starts
+   from the guard as well as K's does.
+All hold for a sex: it goes into batch 7 for it, in final form (the cut, the clip's beat, the controller; BlowTurns' row and StepInPlayTests.AtTheBeatTheBlowReachesTheBody are read again there, for the club is 4 cm nearer and turned about a degree less at its new beat). One fails: it is out in this form for that sex.
+No limit and no measure is changed for it.
+
+Runs: ClubTwelveSeen, ClubTwelve1 to 4. Reader: docs/qa/picks/read_club12.py, written before them and tried on club pick 10's parts renamed.
