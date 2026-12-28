@@ -901,6 +901,58 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>A door the story keeps shut (V169): it stands in its doorway and nobody walks through, a tap on it begins its talk; when its
+        /// flag is set it swings open on its hinge and the way is free. Pictures of both.</summary>
+        [UnityTest, Timeout(1800000)]
+        public IEnumerator ADoorIsShutUntilTheStoryOpensIt()
+        {
+            Bootstrap boot = null;
+            yield return Boot(b => boot = b);
+            var walk = boot.Walkabout;
+            IEnumerator Quiet() { for (var i = 0; i < 5; i++) { if (walk.Conversation != null && walk.Conversation.IsOpen) walk.Conversation.Close(); yield return null; } }
+            foreach (var map in Registry.Maps.Values.Where(m => m.Doors is { Count: > 0 }).OrderBy(m => m.Id, StringComparer.Ordinal).ToList())
+                foreach (var def in map.Doors)
+                {
+                    var flag = (string)def.Shut["not"]?["flag"]; Assert.That(flag, Is.Not.Null, $"{map.Id} {def.Id}: shut until a flag is set");
+                    walk.Game.Flags.Remove(flag);
+                    if (Here.Map(walk.Game) != map.Id) { Assert.That(walk.Move(new GotoOrder { Location = map.Id }), Is.True, map.Id); yield return null; }
+                    yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 420f);
+                    yield return Quiet();
+                    var gate = boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceGate>(true).First(g => g.Map == map.Id && g.Door == def.Id);
+                    yield return Until(() => gate.Shut && walk.Thing(map.Id, def.Id) != null, 5f);
+                    Assert.That(gate.Shut, Is.True, "shut"); Assert.That(Mathf.Abs(gate.Turned), Is.LessThan(0.1f), "in its doorway");
+                    // (from a metre and a half before it to as far behind it, on the ground walked)
+                    Vector3 Side(float ahead) => gate.transform.parent.TransformPoint(gate.transform.localPosition + Quaternion.Euler(0f, gate.transform.localEulerAngles.y - gate.Turned, 0f) * (gate.Middle + new Vector3(0f, 0f, ahead)));
+                    float Way()
+                    {
+                        if (!NavMesh.SamplePosition(Side(-1.5f), out var a, 0.8f, NavMesh.AllAreas) || !NavMesh.SamplePosition(Side(1.5f), out var b, 0.8f, NavMesh.AllAreas)) return -1f;
+                        var path = new NavMeshPath(); if (!NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) return float.PositiveInfinity;
+                        var sum = 0f; for (var k = 1; k < path.corners.Length; k++) sum += Vector3.Distance(path.corners[k - 1], path.corners[k]); return sum;
+                    }
+                    yield return Until(() => float.IsPositiveInfinity(Way()), 5f);
+                    Assert.That(float.IsPositiveInfinity(Way()), Is.True, $"no way through it: {Way():0.0} m");
+                    Assert.That(PlaceCovers.Open(Side(-1.5f) + Vector3.up * 1.4f, Side(1.5f) + Vector3.up * 1.4f), Is.False, "nor a shot");
+                    // tapped: the walker comes to it and it says its piece
+                    Assert.That(walk.Walker.Agent.Warp(NavMesh.SamplePosition(Side(-4f), out var stand, 2f, NavMesh.AllAreas) ? stand.position : Side(-1.5f)), Is.True, "set down before it");
+                    yield return Until(() => false, 0.5f); yield return Quiet();
+                    walk.Thing(map.Id, def.Id).Choose("look");
+                    yield return Until(() => walk.Conversation != null && walk.Conversation.IsOpen, 30f);
+                    Assert.That(walk.Conversation != null && walk.Conversation.IsOpen, Is.True, "its talk begins");
+                    yield return Until(() => false, 1.5f); Shot(Camera.main, $"door_{def.Id}_shut", 1600, 900);
+                    yield return Quiet();
+                    yield return Until(() => false, 1.5f); Shot(Camera.main, $"door_{def.Id}_shut_walk", 1600, 900);
+                    walk.Game.Flags[flag] = true;
+                    yield return Until(() => !gate.Shut, 2f); Assert.That(gate.Shut, Is.False, "the story opens it");
+                    yield return Until(() => Mathf.Abs(gate.Turned - gate.Swing) < 0.1f, 5f); Assert.That(gate.Turned, Is.EqualTo(gate.Swing).Within(0.1f), "swung open");
+                    yield return Until(() => Way() is > 0f and < 4f, 5f); Assert.That(Way(), Is.InRange(2f, 4f), "the way through");
+                    Assert.That(walk.Thing(map.Id, def.Id), Is.Null, "nothing left to tap there");
+                    Shot(Camera.main, $"door_{def.Id}_open", 1600, 900);
+                    yield return Quiet(); walk.Walker.GoTo(Side(1.5f)); yield return Until(() => walk.Walker.Goal == null, 15f); yield return Until(() => false, 1f); yield return Quiet();
+                    var off = walk.Walker.transform.position - Side(1.5f); off.y = 0f; Assert.That(off.magnitude, Is.LessThan(0.8f), "walked through");
+                    Shot(Camera.main, $"door_{def.Id}_through", 1600, 900);
+                }
+        }
+
         // ---- what stops a shot, in a fight -------------------------------------------------------------------------
 
         /// <summary>In three built places (a frontier town, a timber town, a district of the city), a fight's own answers at a

@@ -470,6 +470,10 @@ export const drywells: MapDef = {
       dialogue: "d_dw_console",
       name: "The schedule console"
     },
+    dw_door: {
+      dialogue: "d_dw_door",
+      name: "The door"
+    },
     dw_panel: {
       dialogue: "d_dw_panel",
       name: "The pressure panel"
@@ -718,6 +722,19 @@ export const drywells: MapDef = {
       facing: 1,
       if: {
         flag: "dw_sold"
+      }
+    }
+  ],
+  doors: [
+    {
+      id: "dw_door",
+      x: 43,
+      y: 11,
+      rot: 3,
+      shut: {
+        not: {
+          flag: "dw_control_open"
+        }
       }
     }
   ],

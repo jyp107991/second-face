@@ -64,6 +64,13 @@ export function validateContent(c: ContentBundle): string[] {
       if (!propIds.has(cid)) errs.push(`${where}: container "${cid}" has no prop with that id`);
       for (const [item] of cdef.items) if (c.items && !c.items[item]) errs.push(`${where}: container "${cid}" unknown item ${item}`);
     }
+    for (const d of map.doors ?? []) {
+      const walled = (x: number, y: number) => !!map.legend[map.layout[y]?.[x]]?.wall;
+      const across = [walled(d.x - 1, d.y) && walled(d.x + 1, d.y), walled(d.x, d.y - 1) && walled(d.x, d.y + 1)];
+      if (!grid.get(d.x, d.y)?.walkable || across[0] === across[1]) errs.push(`${where}: door "${d.id}" at ${d.x},${d.y} is not in a one-tile doorway`);
+      else if (across[0] !== (d.rot % 2 === 0)) errs.push(`${where}: door "${d.id}" faces along its own wall`);
+      if (!map.talk?.[d.id]) errs.push(`${where}: door "${d.id}" has no talk`);
+    }
     for (const p of map.npcs ?? []) {
       if (c.npcs && !c.npcs[p.def]) errs.push(`${where}: unknown npc ${p.def}`);
       for (const e of p.schedule ?? c.npcs?.[p.def]?.schedule ?? []) if (e.spot && !map.spots?.[e.spot]) errs.push(`${where}: npc ${p.def} schedule spot ${e.spot} missing from map.spots`);

@@ -188,6 +188,18 @@ namespace SecondFace.Core.Scene
         public sealed class OwnIf { [JsonProperty("k")] public int K; [JsonProperty("if")] public JObject If; }
     }
 
+    /// <summary>A door of the map's own, in a one-tile doorway of a wall: shut while its condition holds, open after.</summary>
+    public sealed class DoorDef
+    {
+        /// <summary>Its <see cref="MapDef.Talk"/> entry (what is said at it while it is shut).</summary>
+        [JsonProperty("id")] public string Id;
+        [JsonProperty("x")] public int X;
+        [JsonProperty("y")] public int Y;
+        /// <summary>The way its front faces, in quarter turns as a prop's.</summary>
+        [JsonProperty("rot")] public int Rot;
+        [JsonProperty("shut")] public JObject Shut;
+    }
+
     /// <summary>An authored place: rows of legend characters, props, lights, spawns, exits, people and scripts.</summary>
     public class MapDef
     {
@@ -211,6 +223,8 @@ namespace SecondFace.Core.Scene
         /// <summary>Named tiles for schedules and scripts.</summary>
         [JsonProperty("spots")] public Dictionary<string, Tile> Spots;
         [JsonProperty("triggers")] public List<TriggerDef> Triggers;
+        /// <summary>Doors the story keeps shut for now.</summary>
+        [JsonProperty("doors")] public List<DoorDef> Doors;
         /// <summary>Props (by id) that open a conversation when used: terminals, a sealed door, a body to examine.</summary>
         [JsonProperty("talk")] public Dictionary<string, TalkDef> Talk;
         /// <summary>Under a roof or under the ground: the field map opens but you cannot set out from here.</summary>

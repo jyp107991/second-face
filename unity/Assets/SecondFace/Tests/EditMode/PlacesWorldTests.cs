@@ -314,6 +314,43 @@ namespace SecondFace.Tests
             }
         }
 
+        /// <summary>A door of a map's own hangs in its doorway: a leaf that fills it from its hinge, faces the way the map says, and swings to the other
+        /// side; its trim is on the wall, clear of the way through (V169).</summary>
+        [Test]
+        public void AMapsOwnDoorFillsItsDoorway()
+        {
+            var n = 0;
+            foreach (var map in Story().Where(m => m.Doors is { Count: > 0 }))
+            {
+                var plan = PlaceWorks.Plan(map); var doors = PlaceGates.Doors(map, plan);
+                Assert.That(doors.Select(d => d.Def.Id), Is.EquivalentTo(map.Doors.Select(d => d.Id)), map.Id);
+                foreach (var d in doors)
+                {
+                    n++; var (cx, cz) = plan.Centre(d.Def.X, d.Def.Y);
+                    (float X, float Z) At(float along, float ahead, float turned)
+                    {
+                        // (Unity's turn about y: x goes to (cos, -sin), z to (sin, cos))
+                        var a = (d.Yaw + turned) * Math.PI / 180; return ((float)(d.X + along * Math.Cos(a) + ahead * Math.Sin(a)), (float)(d.Z - along * Math.Sin(a) + ahead * Math.Cos(a)));
+                    }
+                    var mid = At(d.Width / 2, 0, 0); Assert.That(new[] { mid.X, mid.Z }, Is.EqualTo(new[] { cx, cz }).Within(0.02f), $"{map.Id} {d.Def.Id}: its middle is the doorway's");
+                    var front = At(d.Width / 2, -1, 0); var way = new[] { (0, -1), (1, 0), (0, 1), (-1, 0) }[d.Def.Rot % 4];
+                    Assert.That(new[] { front.X - mid.X, front.Z - mid.Z }, Is.EqualTo(new float[] { way.Item1, way.Item2 }).Within(0.01f), $"{map.Id} {d.Def.Id}: its front");
+                    var open = At(d.Width, 0, PlaceGates.Swing); Assert.That((open.X - mid.X) * way.Item1 + (open.Z - mid.Z) * way.Item2, Is.LessThan(-1f), $"{map.Id} {d.Def.Id}: it opens away from its front");
+                    foreach (var p in d.Pieces)
+                    {
+                        Assert.That(p.X - p.SX / 2, Is.GreaterThanOrEqualTo(-0.001f), $"{map.Id} {d.Def.Id}"); Assert.That(p.X + p.SX / 2, Is.LessThanOrEqualTo(d.Width + 0.001f), $"{map.Id} {d.Def.Id}");
+                        Assert.That(p.Y - p.SY / 2, Is.GreaterThanOrEqualTo(-0.001f), $"{map.Id} {d.Def.Id}"); Assert.That(p.Y + p.SY / 2, Is.LessThanOrEqualTo(d.Height + 0.001f), $"{map.Id} {d.Def.Id}");
+                    }
+                    Assert.That(d.Pieces.Max(p => p.SX * p.SY), Is.GreaterThan(0.93f * d.Width * d.Height), $"{map.Id} {d.Def.Id}: it fills the doorway");
+                    foreach (var p in d.Trim)
+                        Assert.That(Math.Abs(p.X - cx) >= (p.SX + (way.Item1 != 0 ? 0.3f : d.Width)) / 2 - 0.01f || Math.Abs(p.Z - cz) >= (p.SZ + (way.Item1 != 0 ? d.Width : 0.3f)) / 2 - 0.01f || p.Y - p.SY / 2 >= d.Y + d.Height - 0.01f,
+                            Is.True, $"{map.Id} {d.Def.Id}: its trim keeps clear of the way");
+                    Assert.That(plan.Doorway(d.Def.X, d.Def.Y)?.Opening.Door, Is.EqualTo(d.Def.Id));
+                }
+            }
+            Assert.That(n, Is.GreaterThan(0));
+        }
+
         [Test]
         public void AnExitTakesTheWalkerOnceAndNeverFromWhereItSetThemDown()
         {

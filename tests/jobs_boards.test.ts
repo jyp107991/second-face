@@ -17,7 +17,7 @@ describe('the boards of the towns', () => {
   });
 
   it('whatever can be read is written, and stands in the map', () => {
-    const wrong = talks.filter(({ map, prop, t }) => !map.props?.some((p) => p.id === prop) || !(t.dialogue in DIALOGUES || t.dialogue.startsWith('d_jobs_')));
+    const wrong = talks.filter(({ map, prop, t }) => !(map.props?.some((p) => p.id === prop) || map.doors?.some((d) => d.id === prop)) || !(t.dialogue in DIALOGUES || t.dialogue.startsWith('d_jobs_')));
     expect(wrong.map((x) => `${x.map.id}.${x.prop}: ${x.t.dialogue}`)).toEqual([]);
   });
 });

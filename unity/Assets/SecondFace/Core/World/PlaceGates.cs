@@ -117,6 +117,72 @@ namespace SecondFace.Core.World
             g.X = alongX ? middle : at; g.Z = alongX ? at : middle; g.W = alongX ? width : 0.5f; g.D = alongX ? 0.5f : width; g.H = h;
         }
 
+        /// <summary>A door of the map's own (<see cref="MapDef.Doors"/>): a steel leaf on its hinge in its doorway, and the trim round it on the wall.</summary>
+        public sealed class Leaf
+        {
+            public DoorDef Def;
+            /// <summary>In its hinge's own metres: x along the leaf, y up from its sill, its front at −z.</summary>
+            public readonly List<CityKit.Piece> Pieces = new();
+            /// <summary>In the map's.</summary>
+            public readonly List<CityKit.Piece> Trim = new();
+            /// <summary>The hinge (metres of the map; its yaw in Unity's degrees).</summary>
+            public float X, Y, Z, Yaw;
+            public float Width, Height;
+        }
+
+        /// <summary>How far such a door swings, away from its front (degrees about its hinge).</summary>
+        public const float Swing = -96f;
+
+        /// <summary>The map's own doors that stand in a doorway of its plan.</summary>
+        public static List<Leaf> Doors(MapDef map, PlacePlan plan)
+        {
+            var list = new List<Leaf>();
+            foreach (var d in map.Doors ?? new List<DoorDef>())
+            {
+                if (plan.Doorway(d.X, d.Y) is not { } way) continue;
+                var (w, o) = way;
+                float yaw = -90f * (((d.Rot % 4) + 4) % 4), turn = yaw * (float)Math.PI / 180f, ax = (float)Math.Cos(turn), az = -(float)Math.Sin(turn);
+                float cx = w.Ax + (w.Bx - w.Ax) * o.At / w.Length, cz = w.Az + (w.Bz - w.Az) * o.At / w.Length;
+                var floor = w.Room >= 0 ? CityKit.FloorTop(plan.Rooms[w.Room]) : 0f;
+                var leaf = new Leaf { Def = d, X = cx - ax * o.Width / 2, Y = floor, Z = cz - az * o.Width / 2, Yaw = yaw, Width = o.Width, Height = o.Top };
+                void Put(string key, float x, float y, float z, float sx, float sy, float sz, Rgb tint, float wear = 0.8f) =>
+                    leaf.Pieces.Add(new CityKit.Piece { Key = key, X = x, Y = y, Z = z, SX = sx, SY = sy, SZ = sz, Tint = tint, A = wear, Bottom = true });
+                var steel = C(0x6f7a74); var rail = C(0x565f5b); var iron = C(0x3a3d3f); var brass = C(0xc09a48); var paint = C(0xd8cda8);
+                float wide = o.Width - 0.05f, mid = o.Width / 2, high = o.Top - 0.03f;
+                Put("metal", mid, high / 2 + 0.01f, 0, wide, high, 0.06f, steel, 1f);
+                foreach (var side in new[] { -1f, 1f })
+                {
+                    // rails round it, a kick plate gone to rust, the lock's brass and its lever
+                    foreach (var s in new[] { -1f, 1f }) Put("metal", mid + s * (wide / 2 - 0.05f), high / 2 + 0.01f, side * 0.035f, 0.1f, high, 0.016f, rail);
+                    foreach (var y in new[] { 0.36f, 1.32f, high - 0.05f }) Put("metal", mid, y, side * 0.035f, wide - 0.2f, 0.1f, 0.016f, rail);
+                    Put("metal", mid, 0.17f, side * 0.034f, wide - 0.2f, 0.28f, 0.012f, C(0x7a5238), 1f);
+                    Put("metal", wide - 0.02f, 1.02f, side * 0.047f, 0.075f, 0.26f, 0.012f, brass, 0.4f);
+                    Put("metal", wide - 0.02f, 0.965f, side * 0.054f, 0.014f, 0.04f, 0.004f, C(0x101010), 0f);
+                    Put("metal", wide - 0.02f, 1.08f, side * 0.07f, 0.03f, 0.03f, 0.05f, brass, 0.4f);
+                    Put("metal", wide - 0.085f, 1.08f, side * 0.095f, 0.16f, 0.026f, 0.022f, brass, 0.4f);
+                }
+                foreach (var y in new[] { 0.25f, 1.05f, high - 0.2f }) Put("metal", 0.025f, y, -0.035f, 0.05f, 0.16f, 0.05f, iron);
+                // the number, worn to a shape: what the stencil left of a 4 (below where a wall is cut away before the player)
+                const float face = -0.0325f, thin = 0.005f;
+                Put("painted", mid + 0.075f, 0.86f, face, 0.07f, 0.5f, thin, paint, 1f);
+                Put("painted", mid - 0.02f, 0.80f, face, 0.115f, 0.065f, thin, paint, 1f);
+                Put("painted", mid - 0.13f, 0.80f, face, 0.06f, 0.065f, thin, paint, 1f);
+                Put("painted", mid + 0.14f, 0.80f, face, 0.05f, 0.065f, thin, paint, 1f);
+                Put("painted", mid - 0.13f, 0.93f, face, 0.06f, 0.13f, thin, paint, 1f);
+                Put("painted", mid - 0.085f, 1.045f, face, 0.055f, 0.08f, thin, paint, 1f);
+                // the trim: outside the gap, a little proud of the wall
+                var t = CityKit.Thickness(w.Kind) + 0.08f; var alongX = Math.Abs(ax) > 0.5f;
+                void Round(float s, float y, float len, float tall) => leaf.Trim.Add(new CityKit.Piece
+                {
+                    Key = "metal", X = cx + ax * s, Y = floor + y, Z = cz + az * s, SX = alongX ? len : t, SY = tall, SZ = alongX ? t : len, Tint = iron, A = 0.8f, Bottom = true,
+                });
+                foreach (var s in new[] { -1f, 1f }) Round(s * (o.Width / 2 + 0.05f), o.Top / 2, 0.1f, o.Top);
+                Round(0, o.Top + 0.06f, o.Width + 0.2f, 0.12f);
+                list.Add(leaf);
+            }
+            return list;
+        }
+
         /// <summary>The side a way is entered from: the nearest spawn's.</summary>
         private static int Open(PlaceExits.Area a, PlacePlan plan)
         {

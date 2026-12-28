@@ -124,6 +124,18 @@ export interface ContainerDef {
   yoursIf?: Cond;
 }
 
+/** A door of the map's own, in a one-tile doorway of a wall: shut while its condition holds, open after. */
+export interface DoorDef {
+  /** Its `talk` entry (what is said at it while it is shut). */
+  id: string;
+  /** The doorway's tile. */
+  x: number;
+  y: number;
+  /** The way its front faces, in quarter turns as a prop's `rot` (0 south, 1 east, 2 north, 3 west). */
+  rot: number;
+  shut: Cond;
+}
+
 export interface MapDef {
   id: string;
   name: string;
@@ -145,7 +157,9 @@ export interface MapDef {
   /** Named tiles for schedules and scripts (e.g. 'bar', 'bed_03'). */
   spots?: Record<string, { x: number; y: number }>;
   triggers?: TriggerDef[];
-  /** Props (by id) that open a conversation when used: terminals, a sealed door, a body to examine. */
+  /** Doors the story keeps shut for now (Unity port). */
+  doors?: DoorDef[];
+  /** Props and `doors` (by id) that open a conversation when used: terminals, a sealed door, a body to examine. */
   talk?: Record<string, { dialogue: string; name: string }>;
   /** Under a roof or under the ground: the field map opens but you cannot set out from here. */
   interior?: boolean;

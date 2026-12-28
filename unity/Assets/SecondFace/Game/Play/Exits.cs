@@ -125,6 +125,7 @@ namespace SecondFace.Game.Play
             foreach (var g in gates)
             {
                 if (g == null) continue;
+                if (!string.IsNullOrEmpty(g.Door)) { Door(g); continue; }
                 var area = Registry.Maps.TryGetValue(g.Way.Substring(0, g.Way.IndexOf('#')), out var map) ? PlaceExits.Of(map).Find(a => a.Key == g.Way) : null;
                 var shut = area != null && !Open(area);
                 if (g.gameObject.activeSelf != shut) g.gameObject.SetActive(shut);
@@ -137,6 +138,14 @@ namespace SecondFace.Game.Play
                 it.Id = w.Area.Key;
                 it.Title = !string.IsNullOrEmpty(w.Area.Exit.Label) ? w.Area.Exit.Label : Registry.Maps[w.Area.Exit.To.Location].Name;
             }
+        }
+
+        /// <summary>A map's own door shut or open as the story has it, heard as it moves.</summary>
+        private void Door(PlaceGate g)
+        {
+            var def = Registry.Maps.TryGetValue(g.Map, out var map) ? map.Doors?.Find(d => d.Id == g.Door) : null;
+            if (def == null) return;
+            if (g.Stand(Logic.Test(def.Shut, Walkabout.Game))) Sound.SoundService.Now?.Moment(g.Shut ? "gate_close" : "gate_open", g.transform.TransformPoint(g.Middle));
         }
 
         private static bool Near(Way w, PlaceMarker m)

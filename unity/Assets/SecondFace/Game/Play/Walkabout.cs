@@ -643,6 +643,17 @@ namespace SecondFace.Game.Play
                 if (verb is "look" or "open") _things[(map?.Id ?? placeId) + "/" + m.Id] = it;
                 n++;
             }
+            // the map's own doors: while one is shut it is looked at, and says its piece
+            foreach (var g in place.GetComponentsInChildren<PlaceGate>(true))
+            {
+                if (string.IsNullOrEmpty(g.Door) || g.Tap != null || !Registry.Maps.TryGetValue(g.Map, out var map) || map.Talk == null || !map.Talk.TryGetValue(g.Door, out var t)) continue;
+                g.Tap = new GameObject("tap"); g.Tap.transform.SetParent(g.transform, false); g.Tap.transform.localPosition = g.Middle;
+                var it = Interactable.Add(g.Tap, g.Door, t.Name, 0.6f, 2f, "look");
+                it.Stands(g.transform);
+                it.Chosen += (thing, v) => StartCoroutine(Use(thing, v, map.Id, map));
+                _things[map.Id + "/" + g.Door] = it;
+                n++;
+            }
             _equipped[place] = n;
         }
 

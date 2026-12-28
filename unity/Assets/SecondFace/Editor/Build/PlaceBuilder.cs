@@ -309,7 +309,7 @@ namespace SecondFace.EditorTools
                 var city = PlaceWorks.District(map, plan, id, layout);
                 CityLayer(parent, plan, city, dress, cell, meshDir, prefix, stored, unknown);
                 Give(parent); Opens(parent);
-                Gates(parent, map, plan, layout, meshDir, prefix, stored);
+                Gates(parent, map, plan, layout, meshDir, prefix, stored); Leaves(parent, map, plan, meshDir, prefix, stored);
                 SolidUnderfoot(parent, meshDir, prefix, stored);
                 Sun(parent, meshDir, prefix, stored);
                 summary.Add($"{what}, the {city.Style.Id} kit: {city.Pieces.Count} pieces, {city.Towers.Count} towers, {city.Pools.Count} pools, a view about {CityKit.EstimateDraws(city)} draws");
@@ -320,7 +320,7 @@ namespace SecondFace.EditorTools
             var region = look != null ? RegionKit.Build(plan, map, look, PlaceWorks.Seed(map), cell) : null;
             Layer(parent, map, plan, region, dress, cell, ruin, meshDir, prefix, stored, unknown, new Hasher(Stable(prefix + id)));
             Give(parent); Opens(parent);
-            Gates(parent, map, plan, layout, meshDir, prefix, stored);
+            Gates(parent, map, plan, layout, meshDir, prefix, stored); Leaves(parent, map, plan, meshDir, prefix, stored);
             SolidUnderfoot(parent, meshDir, prefix, stored);
             Sun(parent, meshDir, prefix, stored);
             summary.Add(region == null ? what : $"{what}, {look.Id}: {region.Pieces.Count} pieces, {region.Extras.Count} things about, {region.Tracks.Count} tracks, {region.Holes.Count} holes");
@@ -688,7 +688,7 @@ namespace SecondFace.EditorTools
             {
                 var at = a + dir * o.At;
                 var face = Quaternion.LookRotation(-outN, Vector3.up);   // the kit's front (−z) to the outside
-                if (o.Kind == PlacePlan.OpeningKind.Door && !scrap)
+                if (o.Kind == PlacePlan.OpeningKind.Door && !scrap && o.Door == null)   // (the map's own door: Regions.Leaves)
                 {
                     var open = rng.Range((int)(o.At * 10) + 11, 0f, 1f) < 0.45f ? rng.Range((int)(o.At * 10) + 13, 35f, 75f) : 0f;
                     fittings.Add((Frontier + "plank_door.fbx", at + outN * (t / 2 - 0.06f) + Vector3.up * lift, face, w.Room, open));

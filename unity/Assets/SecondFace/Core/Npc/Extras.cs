@@ -229,27 +229,40 @@ namespace SecondFace.Core.Npc
             return "idle";   // sitting, leaning, standing
         }
 
-        /// <summary>A first-name pool for a body's ancestry (the mix of <see cref="Bodies"/>).</summary>
-        /// <summary>The tile somebody was given by lot, or the nearest of the area's where a person can stand. (Some passers-by were given a wall, open
+        /// <summary>The tile somebody was given by lot, or the nearest of the area's where a person can stand and be walked to
+        /// (never inside a locked cage, or where the area has no such tile, any one can stand on). (Some passers-by were given a wall, open
         /// water or a chair: with no walked ground under them the engine set them on what lay above or below at every new build of it, the water's
         /// bed 2.2 m under a quay and a roof 3.3 m over a room, V165.)</summary>
         private static Tile Standing(MapDef map, Area area, Tile drawn)
         {
-            Tile best = null; var least = int.MaxValue;
+            Tile best = null; var least = int.MaxValue; var walked = Walked(map);
             for (var y = area.Y; y < area.Y + Math.Max(1, area.H); y++)
                 for (var x = area.X; x < area.X + Math.Max(1, area.W); x++)
                 {
-                    var far = (x - drawn.X) * (x - drawn.X) + (y - drawn.Y) * (y - drawn.Y);
+                    var far = (x - drawn.X) * (x - drawn.X) + (y - drawn.Y) * (y - drawn.Y) + (walked.Contains((x, y)) ? 0 : 1 << 20);
                     if (far < least && Stands(map, x, y)) { least = far; best = new Tile(x, y); }
                 }
             return best ?? drawn;
         }
 
+        /// <summary>The tiles of a map one can come to from where one enters it, over dry floors and through its doorways.</summary>
+        private static HashSet<(int X, int Y)> Walked(MapDef map)
+        {
+            var on = new HashSet<(int X, int Y)>(); var next = new Queue<(int X, int Y)>();
+            void Try(int x, int y) { if (Floor(map, x, y) && on.Add((x, y))) next.Enqueue((x, y)); }
+            foreach (var s in map.Spawns ?? new List<SpawnDef>()) Try(s.X, s.Y);
+            while (next.Count > 0) { var (x, y) = next.Dequeue(); Try(x + 1, y); Try(x - 1, y); Try(x, y + 1); Try(x, y - 1); }
+            return on;
+        }
+
+        /// <summary>Whether a tile is a dry floor.</summary>
+        private static bool Floor(MapDef map, int x, int y) => map.Layout != null && y >= 0 && y < map.Layout.Count && x >= 0 && x < map.Layout[y].Length
+            && map.Legend != null && map.Legend.TryGetValue(map.Layout[y][x].ToString(), out var tile) && tile.Wall == null && tile.Blocks != true && tile.Floor != null && tile.Floor != "water";
+
         /// <summary>Whether a tile's middle is a floor, dry, and clear of the map's things.</summary>
         public static bool Stands(MapDef map, int x, int y)
         {
-            if (map.Layout == null || y < 0 || y >= map.Layout.Count || x < 0 || x >= map.Layout[y].Length) return false;
-            if (map.Legend == null || !map.Legend.TryGetValue(map.Layout[y][x].ToString(), out var tile) || tile.Wall != null || tile.Blocks == true || tile.Floor == null || tile.Floor == "water") return false;
+            if (!Floor(map, x, y)) return false;
             if (map.Props == null) return true;
             foreach (var p in map.Props)
             {
@@ -262,6 +275,7 @@ namespace SecondFace.Core.Npc
             return true;
         }
 
+        /// <summary>A first-name pool for a body's ancestry (the mix of <see cref="Bodies"/>).</summary>
         private static string Pool(PlayerLook look, Rng rng)
         {
             double Get(string k) => look.Shape.TryGetValue(k, out var v) ? v : 0;

@@ -259,6 +259,35 @@ namespace SecondFace.EditorTools
             }
         }
 
+        /// <summary>The map's own doors (Core <see cref="PlaceGates.Doors"/>): each a leaf on its hinge that swings when the story opens it, and holds
+        /// the way, the shots and the eyes while it is shut.</summary>
+        private static void Leaves(Transform parent, MapDef map, PlacePlan plan, string meshDir, string prefix, HashSet<string> stored)
+        {
+            var doors = PlaceGates.Doors(map, plan);
+            if (doors.Count == 0) return;
+            var under = Child(parent, "doors");
+            Material M(string key) => _climate != null ? Regional(key, true) : CityMaterial(key);
+            var trim = new CityGeo();
+            foreach (var d in doors) foreach (var p in d.Trim) trim.Add(p);
+            CityRenderer(under, "trim", trim, $"{meshDir}/{prefix}doors.asset", stored, true, M);
+            foreach (var d in doors)
+            {
+                var geo = new CityGeo();
+                foreach (var p in d.Pieces) geo.Add(p);
+                CityRenderer(under, d.Def.Id, geo, $"{meshDir}/{prefix}door_{d.Def.Id}.asset", stored, true, M);
+                var go = under.Find(d.Def.Id).gameObject;
+                go.transform.SetLocalPositionAndRotation(new Vector3(d.X, d.Y, d.Z), Quaternion.Euler(0f, d.Yaw, 0f));
+                var gate = go.AddComponent<PlaceGate>(); gate.Map = map.Id; gate.Door = d.Def.Id; gate.Swing = PlaceGates.Swing; gate.Middle = new Vector3(d.Width / 2, 0f, 0f);
+                go.AddComponent<NavMeshModifier>().ignoreFromBuild = true;
+                var block = go.AddComponent<NavMeshObstacle>();
+                block.shape = NavMeshObstacleShape.Box;
+                block.center = new Vector3(d.Width / 2, d.Height / 2, 0f); block.size = new Vector3(d.Width, d.Height, 0.6f);
+                block.carving = true; block.carveOnlyStationary = false;
+                var cover = Child(go.transform, "cover").gameObject; cover.layer = PlaceCovers.Layer;
+                var box = cover.AddComponent<BoxCollider>(); box.center = new Vector3(d.Width / 2, d.Height / 2, 0f); box.size = new Vector3(d.Width, d.Height, 0.08f);
+            }
+        }
+
         /// <summary>A map's tiles as rectangles (metres), rows first.</summary>
         private static List<RegionKit.Rectangle> Rectangles(PlacePlan plan, Func<int, bool> on)
         {

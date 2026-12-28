@@ -111,6 +111,7 @@ drywells = {
     ],
     'talk': {
         'dw_console': {'dialogue': 'd_dw_console', 'name': 'The schedule console'},
+        'dw_door': {'dialogue': 'd_dw_door', 'name': 'The door'},
         'dw_panel': {'dialogue': 'd_dw_panel', 'name': 'The pressure panel'},
         'dw_valve': {'dialogue': 'd_dw_valve', 'name': 'The bypass valve'},
         'diary_table': {'dialogue': 'd_dw_diary_table', 'name': 'The table'},
@@ -134,6 +135,7 @@ drywells = {
         {'def': 'npc_dw_05', 'x': 24, 'y': 13, 'facing': 2, 'if': HERE},
         {'def': 'npc_dw_06', 'x': 48, 'y': 10, 'facing': 1, 'if': {'flag': 'dw_sold'}},
     ],
+    'doors': [{'id': 'dw_door', 'x': 43, 'y': 11, 'rot': 3, 'shut': {'not': {'flag': 'dw_control_open'}}}],
     'triggers': [
         {'id': 'arrive', 'x': 1, 'y': 21, 'w': 6, 'h': 6, 'text': 'Dry Wells. Three wells with nothing in them, a water tower with something in it, and a pump station that was built to outlast the town and has.', 'effects': [{'learn': 'seen_drywells'}]},
         {'id': 'approach', 'x': 21, 'y': 21, 'w': 6, 'h': 6, 'once': False, 'if': {'not': {'flag': 'dw_admitted'}}, 'effects': [{'event': 'dialogue', 'data': {'tree': 'd_dw_approach', 'name': 'The approach'}}]},

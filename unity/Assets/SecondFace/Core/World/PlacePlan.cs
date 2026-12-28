@@ -36,6 +36,8 @@ namespace SecondFace.Core.World
             /// <summary>The opening's centre, metres along its wall from A.</summary>
             public float At;
             public float Width, Sill, Top;
+            /// <summary>The map's own door in it (<see cref="MapDef.Doors"/>; null: a leaf of the builder's).</summary>
+            public string Door;
         }
 
         /// <summary>A straight wall on its centreline from A to B (the centres of its end tiles).</summary>
@@ -299,6 +301,20 @@ namespace SecondFace.Core.World
             public string Kind(int i, int j) => In(i, j) ? Kinds[j * N + i] : null;
         }
 
+        /// <summary>The doorway at a tile and the wall it is in (null: none).</summary>
+        public (Wall Wall, Opening Opening)? Doorway(int i, int j)
+        {
+            var (x, z) = Centre(i, j);
+            foreach (var w in Walls)
+                foreach (var o in w.Openings)
+                {
+                    if (o.Kind != OpeningKind.Door || w.Length <= 0f) continue;
+                    float dx = w.Ax + (w.Bx - w.Ax) * o.At / w.Length - x, dz = w.Az + (w.Bz - w.Az) * o.At / w.Length - z;
+                    if (dx * dx + dz * dz < 0.25f) return (w, o);
+                }
+            return null;
+        }
+
         /// <summary>Reads a map. <paramref name="seed"/> picks the windows (the map's own seed when 0).</summary>
         public static PlacePlan Build(MapDef map, int seed = 0, Reads reads = Reads.Town)
         {
@@ -313,6 +329,7 @@ namespace SecondFace.Core.World
             Runs(plan, g, Cell.High, doorways);
             Runs(plan, g, Cell.Low, gates);
             Windows(plan, seed);
+            foreach (var d in map.Doors ?? new List<DoorDef>()) if (plan.Doorway(d.X, d.Y) is { } way) way.Opening.Door = d.Id;
             GroundOf(plan, g);
             Things(plan, map);
             return plan;
