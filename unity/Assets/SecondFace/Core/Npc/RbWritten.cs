@@ -47,7 +47,7 @@ namespace SecondFace.Core.Npc
             ["npc_cr_09"] = new Dress { Top = 0xe2dfd5, Shell = 0xcfcabd },
             ["npc_ar_04"] = new Dress { Top = 0x868b90 },
             ["npc_hs_04"] = new Dress { Legs = 0x3c3e43 },
-            ["npc_hs_05"] = new Dress { Legs = 0x4c4f54 },
+            ["npc_hs_05"] = new Dress { Legs = 0x4c4f54, Shell = 0x5e5a52, With = new[] { "bomber" } },
             ["npc_hs_07"] = new Dress { Top = 0xe6e4dd, Shell = 0xd6d3ca },
             ["npc_hs_16"] = new Dress { With = new[] { "wraps" } },
             ["npc_sq_10"] = new Dress { Top = 0x978f84, Legs = 0x4a4640 },
