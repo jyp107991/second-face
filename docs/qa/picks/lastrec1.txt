@@ -1,0 +1,8 @@
+LAST RECORD. A record, no trial: no form, no rule; nothing is chosen or judged by it.
+
+Of the 30 cells the joined tree leaves (verdict of 2026-12-28T11:57:19Z), eight are one woman's sleeve point (sleeve pick 1), eight the women's club blow (club pick 14) and most of the club crouch's are elbows on thighs (club record 3). Four have no known cause:
+cap_MA17k after a throw with the club 0.84 cm (left forearm at his side, 1.15 m); cap_Fire_Male_07n in the crouch with the club 0.97 (at his side, 1.18 m); Male_Adult_07 0.58 and Medical_Male_02 1.30 as the long gun comes down (arm wraps under a cape and under a vest, 1.29 m).
+
+What is recorded, for these four in the tens the verdict measures them in, in every state with the club and in the lowering of the long gun, in every frame (sixty a second, the contact too): the drawn contact, where it is and on what; how deep the
+clearance's own reading has that very point and its own nearest point, on which part and with how much cloth; the hold's weight and what the held arms' solver answered; what the free arm's steps did; both arms' joints and the chest.
+It answers: does the clearance see the contact, may it act there, and if it does, what stops it. LastRecord -> test-results/last_record.csv

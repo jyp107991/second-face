@@ -820,6 +820,68 @@ namespace SecondFace.Tests
         // the two-handed club down into cover and up again on all 79, the hold moved a few centimetres one way for the whole of it, and what the arms' clearance says of both arms on every second frame
         private static bool FightAlone, ClubRises; private static List<AnimatedUnitView> _throwViews; private static float _riseFrom = -1f;
         [DefaultExecutionOrder(10002)] private sealed class EveryFrame : MonoBehaviour { public System.Action Do; private void LateUpdate() => Do?.Invoke(); }
+        // TEMP last record (docs/qa/picks/lastrec1.txt; never to land): four people whose contacts have no known cause, in the tens the verdict measures them in; every frame's drawn contact beside what the clearance did about it
+        [UnityTest, Timeout(18000000)] public IEnumerator LastRecord() => LastRec(this);
+        private static IEnumerator LastRec(HumanMotionGateTests on)
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).ToArray();
+            var who = new HashSet<string> { "cap_MA17k", "cap_Fire_Male_07n", "Male_Adult_07", "Medical_Male_02" };
+            var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.000", inv);
+            var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            var lines = new List<string> { "person,frame,t,state,now,c1_cm,under,x,y,z,own_cm,near_cm,near_own_cm,near_part,near_share,near_off_cm,hold,heldR,heldL,h0,h1,h2,h3,h4,h5,h6,h7,push_l,push_r,rest_l,rest_r,shl,ell,hal,shr,elr,har,chest" };
+            var seenAll = new HashSet<string>();
+            for (var k = 0; k * 10 < ids.Length; k++)
+            {
+                var ten = ids.Skip(k * 10).Take(10).ToArray(); if (!ten.Any(who.Contains)) continue;
+                var measured = new int[1]; var failed = new List<string>(); FightAlone = true;
+                var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
+                every.Do = () =>
+                {
+                    if (_throwViews == null) return;
+                    foreach (var v in _throwViews)
+                    {
+                        if (v == null || v.Body == null || v.Fighter == null || !who.Contains(v.Body.name.Replace("gate_", ""))) continue;
+                        var p = v.Body.GetComponentInChildren<MotionProbe>(); var c = v.Body.GetComponentInChildren<ArmClearance>(); var a = v.Body.GetComponentInChildren<Animator>(); if (p == null || c == null || a == null) continue;
+                        if (string.IsNullOrEmpty(p.State) || !(p.State.EndsWith(":lower:rifle") || p.State.EndsWith(":club2"))) continue;
+                        p.BakeHz = 60f; var skin = c.Skin; if (skin == null || !skin.Ready) continue;
+                        var c1 = p.Samples.TryGetValue(p.State, out var m) && m.TryGetValue("C1", out var l) && l.Count > 0 ? l[l.Count - 1] : 0f;
+                        skin.Pose(); var at = p.DrawnPoint; var root = p.transform; var tell = "0,0,0,-1,-1,-1,none,-1,-1"; var under = "none";
+                        if (p.DrawnWhere != null)
+                        {
+                            under = p.DrawnWhere.Replace(",", ";"); var o = root.InverseTransformPoint(at); var own = skin.Depth(at, out var d0, out _) ? d0 * 100f : -9f;
+                            int near = -1; var best = float.MaxValue;
+                            foreach (var first in new[] { BodySkin.Part.UpperArmL, BodySkin.Part.UpperArmR }) for (var i = skin.Begin(first); i < skin.End(first + 2); i++) { var dd = (skin.P[i] - at).sqrMagnitude; if (dd < best) { best = dd; near = i; } }
+                            var nd = near >= 0 && skin.Depth(skin.P[near], out var d1, out _) ? d1 * 100f : -9f; var share = -1f;
+                            if (near >= 0)
+                            {
+                                var leftSide = skin.PartOf(near) is BodySkin.Part.UpperArmL or BodySkin.Part.ForearmL or BodySkin.Part.HandL;
+                                var sh = a.GetBoneTransform(leftSide ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm).position; var el = a.GetBoneTransform(leftSide ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm).position;
+                                share = Vector3.Dot(skin.P[near] - sh, el - sh) / Mathf.Max(1e-6f, (el - sh).sqrMagnitude);
+                            }
+                            tell = string.Join(",", F(o.x), F(o.y), F(o.z), F(own), F(Mathf.Sqrt(best) * 100f), F(nd), near >= 0 ? skin.PartOf(near).ToString() : "none", F(share), near >= 0 ? F(skin.Off(near) * 100f) : "-1");
+                        }
+                        string B(HumanBodyBones b) { var q = root.InverseTransformPoint(a.GetBoneTransform(b).position); return F(q.x) + ";" + F(q.y) + ";" + F(q.z); }
+                        var chest = a.GetBoneTransform(HumanBodyBones.UpperChest) ?? a.GetBoneTransform(HumanBodyBones.Chest); var r = Quaternion.Inverse(root.rotation) * chest.rotation; seenAll.Add(v.Body.name);
+                        lines.Add(string.Join(",", p.Person.Replace("gate_", ""), Time.frameCount.ToString(inv), F(Time.time), p.State, v.Fighter.Current ?? "", F(c1), under, tell, F(v.Fighter.HoldNow), c.HeldSolvedR ? "1" : "0", c.HeldSolvedL ? "1" : "0",
+                            string.Join(",", c.HeldOut.Take(8).Select(F)), F(c.PushDeg[0]), F(c.PushDeg[1]), F(c.RestDeg[0]), F(c.RestDeg[1]),
+                            B(HumanBodyBones.LeftUpperArm), B(HumanBodyBones.LeftLowerArm), B(HumanBodyBones.LeftHand), B(HumanBodyBones.RightUpperArm), B(HumanBodyBones.RightLowerArm), B(HumanBodyBones.RightHand), F(r.x) + ";" + F(r.y) + ";" + F(r.z) + ";" + F(r.w)));
+                    }
+                };
+                var inner = Fixed(on.Gate(ten, $"motion_gate_last_{k}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                File.WriteAllLines(Path.Combine(dir, "last_record.csv"), lines);
+                Debug.Log($"TEMP last record: ten {k}: {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+            }
+            Assert.That(seenAll.Count, Is.EqualTo(who.Count), "all four seen"); Assert.That(lines.Count, Is.GreaterThan(1000));
+#else
+            yield break;
+#endif
+        }
+
         [UnityTest, Timeout(18000000)] public IEnumerator ClubCrouchRecord1() => ClubRise(1, ("0", new Vector3(0.0f, 0.0f, 0.0f)), ("U3", new Vector3(0.0f, 0.03f, 0.0f)), ("U6", new Vector3(0.0f, 0.06f, 0.0f)));
         [UnityTest, Timeout(18000000)] public IEnumerator ClubCrouchRecord2() => ClubRise(2, ("U9", new Vector3(0.0f, 0.09f, 0.0f)), ("U12", new Vector3(0.0f, 0.12f, 0.0f)), ("F6", new Vector3(0.0f, 0.0f, 0.06f)));
         [UnityTest, Timeout(18000000)] public IEnumerator ClubCrouchRecord3() => ClubRise(3, ("U3F3", new Vector3(0.0f, 0.03f, 0.03f)), ("U6F3", new Vector3(0.0f, 0.06f, 0.03f)), ("U6F6", new Vector3(0.0f, 0.06f, 0.06f)));

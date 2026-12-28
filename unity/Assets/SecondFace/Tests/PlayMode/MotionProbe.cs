@@ -20,6 +20,8 @@ namespace SecondFace.Tests
     {
         public enum K { Stand, Gesture, Turn, Walk }
 
+        /// <summary>TEMP last record: this frame's deepest drawn contact, told in words, and where it is.</summary>
+        public string DrawnWhere; public Vector3 DrawnPoint;
         public string Person;
         public string State;
         public K? Kind;
@@ -1100,7 +1102,7 @@ namespace SecondFace.Tests
                 }
             }
             // the measure: the deepest confirmed candidate's depth under its surface (deepest planes first, as C1 before)
-            var best = 0f; string where = null;
+            var best = 0f; string where = null; DrawnWhere = null;   // TEMP last record
             _dCand.Sort((x, y) => y.Plane.CompareTo(x.Plane));
             foreach (var (q, src, i, plane) in _dCand)
             {
@@ -1108,9 +1110,10 @@ namespace SecondFace.Tests
                 var s = _surfs[q]; var p = _surfs[src].V[i];
                 var depth = DrawnDepth(p, s.V, s.Tris, s.Lo, s.Hi, plane + 0.05f);
                 if (depth <= best || !InSurf(s, p)) continue;
-                best = depth;
+                best = depth; DrawnPoint = p;   // TEMP last record
                 where = $"{_surfs[src].Name} vertex {i} {depth * 100f:0.0} cm under {s.Name} ({plane * 100f:0.0} cm behind its nearest vertices' planes) at {(p.y - _root.position.y):0.00} m";
             }
+            if (where != null) DrawnWhere = where;   // TEMP last record
             _dCand.Clear();
             if (best > 0.005f && where != null && (!WorstDrawn.TryGetValue(State, out var w) || w.Item1 < best)) WorstDrawn[State] = (best, where);
             return best;
