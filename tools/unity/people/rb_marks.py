@@ -24,7 +24,12 @@ MEDIC = [('the word on the back', box(402, 292, 612, 338), CANVAS), ('the badge 
          ('the badge on the sleeve', box(852, 528, 900, 596), CANVAS)]
 SLEEVES_A = [('the flag and the tape on one sleeve', [(150, 510), (212, 530), (203, 632), (136, 622)], CANVAS), ('the flag and the badge on the other', [(813, 531), (878, 514), (895, 618), (826, 632)], CANVAS)]
 SLEEVES_B = [('the flag and the tape on one sleeve', [(150, 528), (212, 550), (203, 650), (134, 640)], CANVAS), ('the flag and the badge on the other', [(813, 548), (878, 532), (893, 632), (824, 648)], CANVAS)]
+# (on a smooth shirt: shading alone, there is no calm piece of it as large as a shoulder board; what was taken had a pocket's flap in it)
+PLAIN = {'the rank on one shoulder', 'the rank on the other'}
+BOARDS = [('the rank on one shoulder', [(288, 486), (313, 484), (332, 467), (352, 480), (382, 510), (382, 548), (364, 582), (342, 584), (312, 612), (302, 580), (304, 546), (288, 536)], CANVAS),
+          ('the rank on the other', [(738, 484), (711, 484), (692, 467), (672, 480), (642, 510), (642, 548), (660, 582), (682, 584), (712, 612), (722, 580), (720, 546), (738, 536)], CANVAS)]
 SPOTS = {
+    'cap_Pilot_Male_03n': BOARDS, 'cap_Police_Male_05n': BOARDS,
     'Medical_Male_02': MEDIC, 'Medical_Female_03': MEDIC,
     'cap_Fire_Male_07n': [('the badge on one sleeve', box(138, 566, 196, 664), CANVAS), ('the badge on the other', box(838, 566, 910, 664), CANVAS)],
     'cap_Police_Male_01n': [('the flag on one sleeve', box(114, 511, 182, 560), CANVAS), ('the badge on the other', ('o', 870, 538, 33, 33), CANVAS)],
@@ -56,19 +61,20 @@ def smooth(a, ok, s):
     n = nd.gaussian_filter(ok.astype(float), s); return np.stack([nd.gaussian_filter(a[..., c] * ok, s) for c in range(a.shape[-1])], -1) / np.maximum(n, 1e-6)[..., None], n
 
 
-def fill(a, hard, cloth, spots):
+def fill(a, hard, cloth, spots, plain=False):
     """a with the texels of hard filled, worked out on the piece of the texture round the spot."""
     ys, xs = np.nonzero(hard); m = max(ys.max() - ys.min(), xs.max() - xs.min(), 40) * 2
-    q = (slice(max(ys.min() - m, 0), ys.max() + m), slice(max(xs.min() - m, 0), xs.max() + m)); out = a.copy(); out[q], found = piece(a[q], hard[q], cloth[q] & ~spots[q]); return out, found
+    q = (slice(max(ys.min() - m, 0), ys.max() + m), slice(max(xs.min() - m, 0), xs.max() + m)); out = a.copy(); out[q], found = piece(a[q], hard[q], cloth[q] & ~spots[q], plain); return out, found
 
 
-def piece(a, hard, cloth):
+def piece(a, hard, cloth, plain=False):
     """Slow shading from round about, the weave of a piece of the same cloth near by that is as coarse as the cloth at the
     spot's edge, without a seam in it, and not the smear between the texture's islands (which varies in one direction only)."""
     ok = cloth & ~hard; slow = np.zeros_like(a); left = np.ones(hard.shape, bool)
     for s in (3, 6, 12, 24, 48, 96):                       # near the edge from the nearest cloth, further in from wider round
         v, n = smooth(a, ok, s); take = left & (n > 0.12); slow[take] = v[take]; left &= ~take
     slow = np.where(hard[..., None], np.stack([nd.gaussian_filter(np.where(hard, slow[..., c], a[..., c]), 5) for c in range(a.shape[-1])], -1), a)
+    if plain: return slow, True
     fine = a - smooth(a, ok, 4)[0]; ys, xs = np.nonzero(hard); y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1; h, w = y1 - y0, x1 - x0
     best, at = 1e9, None; H, W = hard.shape; f = fine.mean(-1); e = np.abs(f)
     ring = nd.binary_dilation(hard, iterations=14) & ~nd.binary_dilation(hard, iterations=2) & ok; ref = float(np.median(nd.uniform_filter(e, 9)[ring])) if ring.any() else 0.01
@@ -114,7 +120,7 @@ def main():
             for img in ('colour', 'normal'):
                 t = a if img == 'colour' else b; w = t.shape[0]; d = dyed(w); s = shape(spot, w, 1.0 * w / 1024); hard = s > 0.02
                 grp = int(np.argmax(d[hard].sum(0))); cloth = d[..., grp] > 0.9                                  # the garment the spot lies on
-                v, found = fill(t, hard, cloth, nd.binary_dilation(every[w], iterations=3))
+                v, found = fill(t, hard, cloth, nd.binary_dilation(every[w], iterations=3), what in PLAIN)
                 if img == 'colour':
                     v = np.repeat(v.mean(-1, keepdims=True), 3, -1); bare = 1 - np.clip(d.sum(-1, keepdims=True), 0, 1)     # neutral, as the bake writes dyed cloth
                     v = v * (1 - bare) + bare * np.array(hole) * (v / 0.46)
