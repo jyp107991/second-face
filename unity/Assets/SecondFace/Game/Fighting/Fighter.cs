@@ -919,6 +919,8 @@ namespace SecondFace.Game.Fighting
 
         /// <summary>TEMP club pick 12 (never to land): from this share of a two-handed blow's take on its body goes back to the guard, as the state's own way out does later (0: as built).</summary>
         public static float PickCut;
+        /// <summary>TEMP club pick 12: how far the ready's hold has the hands (0 to 1).</summary>
+        public float HoldNow => _holdW;
         private void CutsSoon()
         {
             if (PickCut <= 0f || _full < 0 || _a.IsInTransition(_full)) return;
