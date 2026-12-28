@@ -28,23 +28,25 @@ namespace SecondFace.Core.World
 
         /// <summary>The pelvis over the seat for one body (m): as far as its own underside hangs under the bone, less what gives. By one height for everybody a woman
         /// of slight build sat 3 cm over her stool and a heavy man 5 cm down in his chair (docs/qa/picks/sitrec2.txt).</summary>
-        public static float PelvisOf(string body) => body != null && Depths.TryGetValue(body, out var d) ? Math.Min(0.145f, Math.Max(0.055f, d - Gives)) : Pelvis;
+        public static float PelvisOf(string body) => body != null && Depths.TryGetValue(body, out var d) ? Math.Min(0.15f, Math.Max(0.055f, d - Gives)) : Pelvis;
 
-        // How far the underside of each body hangs under its pelvis bone as it sits (cm): read on all 79 seated, the mean of a chair and a stool (sit record 2,
-        // runs 52332202770, 52333147219, 52333458196 and 52333772461, 2026-12-28; two men are left out whose body's own mesh is a long coat).
+        // How far the underside of each body hangs under its pelvis bone as it sits (cm): the mean of a chair and a stool, read on everybody with the women's
+        // pelvis tilted back and the feet where the form has them (SitFiveDepth, runs 52404317591 and 52404847105 for the children, 2026-12-28;
+        // docs/qa/picks/sit5.txt). Twelve have the mean of the others of their sex: under them hangs a skirt, a tunic or a coat, not the body.
         private static readonly Dictionary<string, float> Depths = Read(
-            "Business_Female_01:10.8 Business_Female_02:9.8 Business_Female_03:11.6 Business_Female_04:7.9 Business_Male_01:13.2 Business_Male_02:14.1 " +
-            "Business_Male_03:15.2 Business_Male_04:13.9 Business_Male_05:15.0 Business_Male_06:13.5 Business_Male_07:13.8 Construction_Female_01:9.3 " +
-            "Construction_Male_02:14.0 Construction_Male_03:12.7 Construction_Male_05:13.0 Construction_Male_06:13.1 Construction_Male_07:12.5 " +
-            "Construction_Male_08:12.6 Female_Adult_01:8.4 Female_Adult_02:9.4 Female_Adult_03:8.8 Female_Adult_04:11.1 Female_Adult_05:8.8 Female_Adult_07:8.8 " +
-            "Female_Adult_08:7.5 Female_Adult_09:12.8 Female_Adult_11:10.0 Female_Adult_12:9.3 Female_Adult_13:7.1 Female_Adult_14:10.4 Female_Adult_15:12.1 " +
-            "Female_Adult_17:11.1 Gardener_Male_01:13.6 Male_Adult_01:13.6 Male_Adult_02:13.1 Male_Adult_03:13.2 Male_Adult_04:13.9 Male_Adult_05:14.7 " +
-            "Male_Adult_06:13.2 Male_Adult_07:12.7 Male_Adult_08:12.6 Male_Adult_09:13.6 Male_Adult_10:12.4 Male_Adult_11:12.1 Male_Adult_12:13.0 Male_Adult_13:12.8 " +
-            "Male_Adult_14:11.8 Male_Adult_16:12.6 Male_Adult_20:11.8 Medical_Female_01:10.8 Medical_Female_02:13.8 Medical_Female_03:13.2 Medical_Male_02:14.6 " +
-            "Police_Male_06:12.7 Police_Male_07:12.6 Sports_Female_02:9.7 Sports_Male_04:12.5 Wood_Male_01:11.9 cap_DM01s:14.0 cap_Fire_Male_07n:14.0 cap_MA17k:15.0 " +
-            "cap_Military_Male_02n:14.2 cap_Military_Male_03n:13.9 cap_Military_Male_05n:14.0 cap_PM01i:15.2 cap_PM02m:14.7 cap_Pilot_Male_03n:13.1 " +
-            "cap_Police_Male_01n:11.8 cap_Police_Male_03n:13.0 cap_Police_Male_04n:15.2 cap_Police_Male_05n:12.7 cap_Security_Male_01n:11.9 rel_FA06k:13.8 " +
-            "rel_FA10k:7.9 rel_MA15s:14.2 rel_MA19k:12.5 rel_MA21pk:15.0");
+            "Business_Female_01:13.7 Business_Female_02:13.7 Business_Female_03:12.8 Business_Female_04:11.8 Business_Male_01:14.5 Business_Male_02:14.3 " +
+            "Business_Male_03:15.5 Business_Male_04:14.5 Business_Male_05:15.3 Business_Male_06:15.1 Business_Male_07:14.6 Construction_Female_01:14.9 " +
+            "Construction_Male_02:15.4 Construction_Male_03:13.1 Construction_Male_05:14.3 Construction_Male_06:15.7 Construction_Male_07:13.4 " +
+            "Construction_Male_08:13.9 Female_Adult_01:12.4 Female_Adult_02:12.8 Female_Adult_03:12.8 Female_Adult_04:13.3 Female_Adult_05:12.7 Female_Adult_07:12.6 " +
+            "Female_Adult_08:12.2 Female_Adult_09:12.8 Female_Adult_11:12.8 Female_Adult_12:12.7 Female_Adult_13:11.8 Female_Adult_14:12.6 Female_Adult_15:12.8 " +
+            "Female_Adult_17:12.6 Female_Child_01:14.1 Gardener_Male_01:14.9 Male_Adult_01:14.8 Male_Adult_02:14.0 Male_Adult_03:13.5 Male_Adult_04:14.7 " +
+            "Male_Adult_05:15.8 Male_Adult_06:13.4 Male_Adult_07:13.7 Male_Adult_08:12.7 Male_Adult_09:14.3 Male_Adult_10:13.4 Male_Adult_11:13.0 Male_Adult_12:13.5 " +
+            "Male_Adult_13:13.7 Male_Adult_14:12.8 Male_Adult_16:13.2 Male_Adult_20:12.5 Male_Child_01:14.3 Male_Child_02:15.1 Medical_Female_01:12.8 " +
+            "Medical_Female_02:12.8 Medical_Female_03:12.8 Medical_Male_01:14.3 Medical_Male_02:15.8 Medical_Male_03:14.3 Police_Male_06:13.7 Police_Male_07:13.0 " +
+            "Sports_Female_02:13.6 Sports_Male_04:13.3 Wood_Male_01:12.8 cap_DM01s:15.4 cap_Fire_Male_07n:15.1 cap_MA17k:15.3 cap_Military_Male_02n:15.7 " +
+            "cap_Military_Male_03n:14.6 cap_Military_Male_05n:15.4 cap_PM01i:15.5 cap_PM02m:15.8 cap_Pilot_Male_03n:13.8 cap_Police_Male_01n:13.8 " +
+            "cap_Police_Male_03n:13.8 cap_Police_Male_04n:16.1 cap_Police_Male_05n:13.8 cap_Security_Male_01n:13.8 rel_FA06k:12.8 rel_FA10k:11.9 rel_MA15s:15.7 " +
+            "rel_MA19k:13.6 rel_MA21pk:15.4");
         private static Dictionary<string, float> Read(string rows) => rows.Split(' ').Select(r => r.Split(':'))
             .ToDictionary(r => r[0], r => float.Parse(r[1], System.Globalization.CultureInfo.InvariantCulture) / 100f);
         /// <summary>Whether a body's own depth was read.</summary>
