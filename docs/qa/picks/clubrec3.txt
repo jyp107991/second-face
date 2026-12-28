@@ -8,3 +8,9 @@ clubrec3_<part>.csv: for every second frame how far the hold is in, the hips' he
 Read from it: which way closes these and opens nobody; how much of it who needs. Then a form with rules, or the statement that there is none.
 
 Runs: ClubCrouchRecord1 to 4.
+
+READ 13:16Z 2026-12-28 (runs 52296671859, 52296943518, 52298053010, 52298323191 on 2a9f6b9e; all 79, 1,817 cells a way, down into cover and up with the club). Today's hold fails 10 of them: the seven above, Female_Adult_15 on the way up as well, and cap_Fire_Male_07n on the way up as well; one is the sleeve's (Sports_Female_02, the same in every way).
+Closed and opened by the hold's place, C1 only (no other measure changes in any way):
+  women: U3 closes 4 of 6, U6 all 6 (Business_Female_03 1.47 to 0.18), U9 and U12 all 6 at 0.00, F6 4, U3F3 2, U6F3, U6F6, U9F3 and U9F6 all 6, U6O3 5. NONE opens on any woman in any way.
+  men: every way opens some but U6O3 (none; closes 1): U3 6, U6 2, U9 2, U12 8, F6 12, U3F3 10, U6F3 1, U6F6 2, U9F3 2, U9F6 2. Construction_Male_03 (0.501) closes with any of them; cap_Fire_Male_07n's side stays in all.
+So: the women's crouched hold wants to be 6 cm higher, or 9 for room to spare, and the men's stays. No form is registered here: club pick 15 (the elbow's range) may close the same six by itself, and one change is better than two. If it does not, the women's U6 and U9 are the next forms, with rules and pictures of their own.
