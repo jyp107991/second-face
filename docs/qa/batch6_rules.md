@@ -26,4 +26,7 @@ Written 19:45Z 2026-12-27, before anything of this batch was measured whole. The
 4. The waiver policy as for any batch: every key that comes out worse is listed with its cause. The trials name the ones to look for: C1 `combat:strike2` and `throw_more` where a blow's contact is read on one frame in seven (V92, feet21.txt), C1 `dodge` and `strike` by WM's three.
 5. The tests of its own parts, the build and the rules' tests are green; what stays red is what is listed in `motion_waivers.json`.
 
+**Counted before the verdict (2026-12-28, from the parts of feet pick 26, read cell by cell against batch 5's):** the women's way into cover closes 16 cells of the 478, where line 1 above counted 3 (F3w `cover`):
+C1 7 (`cover_up` 6, `cover` 1), F4 `cover_up` 4, Kb 3, F3w `cover` 2 (the third is green in the trial with and without it). So about 104 is what the parts say, not 117. The lines stay as they are written: more than 135 is found first.
+
 **What this batch must not be used for:** no part that is out by its own rules comes in with it, and no line above is changed after the verdict.
