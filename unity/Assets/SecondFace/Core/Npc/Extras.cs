@@ -179,7 +179,7 @@ namespace SecondFace.Core.Npc
                 string spot = null;
                 Tile at = null;
                 if (spots.Count > 0 && (def.Area == null || k < spots.Count)) spot = spots[k % spots.Count];
-                else if (def.Area != null) at = new Tile(def.Area.X + rng.Int(0, Math.Max(0, def.Area.W - 1)), def.Area.Y + rng.Int(0, Math.Max(0, def.Area.H - 1)));
+                else if (def.Area != null) at = Standing(map, def.Area, new Tile(def.Area.X + rng.Int(0, Math.Max(0, def.Area.W - 1)), def.Area.Y + rng.Int(0, Math.Max(0, def.Area.H - 1))));
                 var activity = spot != null ? SpotActivity(spot) : "patrol";
                 var schedule = new List<ScheduleEntry>();
                 if (def.Hours != null)
@@ -230,6 +230,37 @@ namespace SecondFace.Core.Npc
         }
 
         /// <summary>A first-name pool for a body's ancestry (the mix of <see cref="Bodies"/>).</summary>
+        /// <summary>The tile somebody was given by lot, or the nearest of the area's where a person can stand. (Some passers-by were given a wall, open
+        /// water or a chair: with no walked ground under them the engine set them on what lay above or below at every new build of it, the water's
+        /// bed 2.2 m under a quay and a roof 3.3 m over a room, V165.)</summary>
+        private static Tile Standing(MapDef map, Area area, Tile drawn)
+        {
+            Tile best = null; var least = int.MaxValue;
+            for (var y = area.Y; y < area.Y + Math.Max(1, area.H); y++)
+                for (var x = area.X; x < area.X + Math.Max(1, area.W); x++)
+                {
+                    var far = (x - drawn.X) * (x - drawn.X) + (y - drawn.Y) * (y - drawn.Y);
+                    if (far < least && Stands(map, x, y)) { least = far; best = new Tile(x, y); }
+                }
+            return best ?? drawn;
+        }
+
+        /// <summary>Whether a tile's middle is a floor, dry, and clear of the map's things.</summary>
+        public static bool Stands(MapDef map, int x, int y)
+        {
+            if (map.Layout == null || y < 0 || y >= map.Layout.Count || x < 0 || x >= map.Layout[y].Length) return false;
+            if (map.Legend == null || !map.Legend.TryGetValue(map.Layout[y][x].ToString(), out var tile) || tile.Wall != null || tile.Blocks == true || tile.Floor == null || tile.Floor == "water") return false;
+            foreach (var p in map.Props ?? new List<PropPlacement>())
+            {
+                if (p.X == x && p.Y == y) return false;
+                if (PlaceKinds.For(map.Id, p.Kind, p.Id) is not { Height: > 0 } m) continue;   // (a crane's portal is walked under)
+                float hx = Math.Max(Math.Abs(m.X0), Math.Abs(m.X1)), hz = Math.Max(Math.Abs(m.Z0), Math.Abs(m.Z1));
+                if (p.Rad == true) hx = hz = Math.Max(hx, hz); else if (((int)(p.Rot ?? 0) & 1) == 1) (hx, hz) = (hz, hx);
+                if (Math.Abs(x - p.X) * PlacePlan.Tile < hx + PlaceReach.Radius && Math.Abs(y - p.Y) * PlacePlan.Tile < hz + PlaceReach.Radius) return false;
+            }
+            return true;
+        }
+
         private static string Pool(PlayerLook look, Rng rng)
         {
             double Get(string k) => look.Shape.TryGetValue(k, out var v) ? v : 0;

@@ -21,7 +21,7 @@ export const d_sg_camp: DialogueDef = {
   nodes: {
     intro: {
       comes: true,
-      text: 'Three of them come off the terrace at once: a big one with a pipe, a kid with something in each hand, and a woman with a zip gun and a hood who does the talking. "Track\'s closed. Hill\'s ours — the copper\'s ours. Whatever you\'re here for, it\'s on the other side of us."',
+      text: 'Three of them come off the terrace at once: a big one with a pipe, a kid with something in each hand, and a woman with a zip gun and rag wound to her elbows who does the talking. "Track\'s closed. Hill\'s ours — the copper\'s ours. Whatever you\'re here for, it\'s on the other side of us."',
       again: 'The three of them are still between you and the hill. "Still closed," the woman says. "Still ours."',
       passives: [
         { attr: 'senses', dc: 7, text: 'They are thin. The copper has not bought much yet.', effects: [{ learn: 'hollow_thin' }] },

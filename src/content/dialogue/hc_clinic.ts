@@ -371,7 +371,7 @@ export const d_hc_abena: DialogueDef = {
   id: 'd_hc_abena', owner: 'npc_hc_16', start: [{ if: { flag: 'hc_abena_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'A woman in an orderly\'s whites with little glass vials clinking in her pockets, walking the corridor as if she were counting her own steps. Cornrows tight to the head, Skirts hands. "Holdfast at six," she says, to nobody, and then sees you. "You\'re not staff."',
+      text: 'A woman in an orderly\'s whites with little glass vials clinking in her pockets, walking the corridor as if she were counting her own steps. Hair scraped back tight, Skirts hands. "Holdfast at six," she says, to nobody, and then sees you. "You\'re not staff."',
       again: 'Abena, her pockets clinking.',
       effects: [{ set: 'hc_abena_met' }],
       options: [{ id: 'abena.door', text: 'What\'s behind the service door?', next: 'door' }, bye],

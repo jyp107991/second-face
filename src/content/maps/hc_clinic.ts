@@ -61,7 +61,7 @@ export const hc_clinic: MapDef = {
   props: [
     {
       kind: "terminal",
-      x: 2,
+      x: 1,
       y: 15,
       rot: 1,
       id: "hc_lift_clinic"

@@ -1544,7 +1544,7 @@ export const an_pemberton: MapDef = {
       kind: "terminal",
       x: 26,
       y: 14,
-      rot: 2,
+      rot: 0,
       id: "an_inverter"
     },
     {

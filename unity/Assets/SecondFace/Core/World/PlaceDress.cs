@@ -125,12 +125,12 @@ namespace SecondFace.Core.World
                 Wall = L("bunk crate", "workbench locker", "bunk bunk stool", "pipe_wall cable", "crate cartons", "shelf jerrycans", "locker bucket", "planters planters", "bench cartons", "washing_wall bucket", "drums cable", "aircon crate", "mattress crate", "desk cartons"),
                 Island = L("table bench bench", "pallet_load crate", "planters planters bench", "table stool stool", "crate cartons crate", "washing"),
                 Small = L("bucket", "cartons", "litter", "bottles", "stool"), Marks = L("m_stripes", "m_number", "m_stain", "m_arrow", "m_puddle") },
-            new() { Id = "clean", Pitches = L("lounge", "green"), Quay = L("trough", "bench trough"), Heart = L("basin"), Hall = L("basin"), Scenes = L("desk; monitors planters locker; cartons stool; m_number", "table; stool stool bench planters; cartons; m_arrow", "planters; bench planters; stool; m_number"),
+            new() { Id = "clean", Pitches = L("lounge", "green"), Quay = L("trough", "bench trough"), Heart = L("basin"), Hall = L("basin"), Scenes = L("desk; monitors planters locker; cartons stool", "table; stool stool bench planters; cartons", "planters; bench planters; stool"),   // (no painted arrow or number on a ward's or an office's floor: V163)
                 Bays = "curtain", BayEvery = 2f, Over = "span_cable", OverEvery = 0f, Awnings = 0f, Colours = 6, Fill = 0.42f, Apart = 6.5f, Smalls = 1.5f, Marked = 2, Green = 0, Lamp = "tube_lamp", LampEvery = 14,
                 Wall = L("planters planters", "bench planters", "locker locker", "desk cartons", "shelf", "aircon", "monitors", "crate cartons"),
                 Island = L("planters bench", "table stool stool", "desk monitors", "planters planters", "bed_garden bench"),
-                Small = L("planters", "stool", "cartons"), Marks = L("m_number", "m_arrow", "m_stripes") },
-            new() { Id = "rich", Pitches = L("lounge", "parterre", "cafe", "pergola", "grove", "green"), Quay = L("trough trough", "lamp_fine trough", "bench trough", "trough lamp_fine trough"), Heart = L("fountain", "basin"), Hall = L("basin"), Scenes = L("parasol; planters bench planters; stool; m_leaves", "bed_garden; bench planters bed_garden; planters; m_leaves", "table; bench planters stool parasol; stool; m_number"),
+                Small = L("planters", "stool", "cartons"), Marks = L("m_stain") },
+            new() { Id = "rich", Pitches = L("lounge", "parterre", "cafe", "pergola", "grove", "green"), Quay = L("trough trough", "lamp_fine trough", "bench trough", "trough lamp_fine trough"), Heart = L("fountain", "basin"), Hall = L("basin"), Scenes = L("parasol; planters bench planters; stool; m_leaves", "bed_garden; bench planters bed_garden; planters; m_leaves", "table; bench planters stool parasol; stool; m_leaves"),
                 Bays = "curtain", BayEvery = 3f, Over = "span_lamps|span_lamps|span_flags", OverEvery = 12f, Awnings = 0.3f, Colours = 6, Fill = 0.8f, Apart = 5.6f, Smalls = 0.6f, Marked = 1, Green = 0, Lamp = "lamp_fine", LampEvery = 9,
                 Wall = L("trough trough", "bench trough", "a_sign trough", "trough trough trough", "neon_stand trough", "trough lamp_fine trough"),
                 Island = L("parasol trough", "trough bench", "trough trough bench", "parasol trough", "trough trough"),
@@ -380,6 +380,8 @@ namespace SecondFace.Core.World
         private readonly bool _below, _hangs;   // (under the ground; under a ceiling there, which a lamp can hang from)
         /// <summary>Whose cloths and paints the place has (<see cref="DressKit.Cloths"/>).</summary>
         public int Palette => Themes[_theme].Colours;
+        /// <summary>A place whose floors are swept and nobody's yard: its wards, offices and terraces.</summary>
+        public bool Fine => _theme is "rich" or "clean";
 
         /// <summary>The narrow decks two tiles broad: only what stands against their rails (<see cref="Quays"/>).</summary>
         private readonly bool[] _deck;
@@ -986,7 +988,7 @@ namespace SecondFace.Core.World
         /// <summary>The story's own things that stand alone get what goes with them, close by.</summary>
         private void Company()
         {
-            var fine = _theme is "rich" or "clean";
+            var fine = Fine;
             foreach (var i in _plan.Items)
             {
                 var k = _walk.At(i.X, i.Z); if (k < 0 || _yard[k]) continue; var theme = At(k); var ruined = Ruined.Contains(theme.Id); if ((ruined && Left.TryGetValue(i.Kind, out var words) || With.TryGetValue(i.Kind, out words)) == false) continue;

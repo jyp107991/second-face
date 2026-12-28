@@ -116,7 +116,8 @@ namespace SecondFace.Game.World
             if (at.w <= 0f || p.y < at.y - 0.5f) return false;
             var to = (Vector3)at - _eye; var span = to.magnitude; if (span < 0.5f) return false;
             var d = p - _eye; var along = Vector3.Dot(d, to / span);
-            return along > 0f && along <= span - 0.6f && (d - to / span * along).magnitude < at.w * Mathf.Lerp(0.45f, 1f, along / span) * 0.825f;
+            if (along > span - 0.6f && (p.y < at.y || (at.x - p.x) * to.x + (at.z - p.z) * to.z < 0.22f * new Vector2(to.x, to.z).magnitude)) return false;
+            return along > 0f && (d - to / span * along).magnitude < at.w * Mathf.Lerp(0.45f, 1f, along / span) * 0.825f;
         }
 
         private static readonly System.Collections.Generic.Dictionary<Material, bool> _opens = new();

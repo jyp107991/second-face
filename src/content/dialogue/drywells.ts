@@ -20,7 +20,7 @@ export const d_dw_approach: DialogueDef = {
   start: [{ if: { flag: 'dw_fight' }, node: 'hostile' }, { node: 'halt' }],
   nodes: {
     halt: {
-      text: 'A rifle shot takes the top off the sandbag beside you, and then a voice from behind the fire barrel, flat as the ground: "Far enough. That was the one I had to spare." A woman in a hood with a bolt rifle, older than her voice. Somewhere behind her a kid is whistling, and stops.',
+      text: 'A rifle shot takes the top off the sandbag beside you, and then a voice from behind the fire barrel, flat as the ground: "Far enough. That was the one I had to spare." A woman with a scarf up to her chin and a bolt rifle, older than her voice. Somewhere behind her a kid is whistling, and stops.',
       again: 'The rifle on the fire barrel hasn\'t moved. "Still far enough," the voice says. "Say what you came to say from there."',
       passives: [
         { attr: 'senses', dc: 7, text: 'She worked the bolt and did not chamber. The next one is a bluff or a prayer, and she counted it out loud for a reason.', effects: [{ learn: 'dw_sable_short' }] },

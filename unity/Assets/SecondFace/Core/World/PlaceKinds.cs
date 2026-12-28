@@ -105,6 +105,7 @@ namespace SecondFace.Core.World
             ["bike"] = new(Furnish + "machine.fbx", -1.06f, -0.5f, 1.06f, 0.3f, 1.12f, made: "bike"),
             ["crane_arm"] = new(Furnish + "machine.fbx", -1.92f, -0.72f, 1.8f, 0.72f, 2.86f, made: "crane_arm"),
             ["pumps"] = new(Furnish + "machine.fbx", -1.35f, -0.6f, 1.71f, 0.5f, 2.02f, scale: 1.7f, made: "pumps"),
+            ["inverter"] = new(Furnish + "machine.fbx", -0.95f, -0.4f, 0.95f, 0.97f, 1.9f, made: "inverter"),
         };
 
         /// <summary>A named prop that stands for something its kind has no word for.</summary>
@@ -122,7 +123,7 @@ namespace SecondFace.Core.World
             ["nw_st_saw"] = "saw_bench", ["nw_ll_winch"] = "winch",
             // the machines
             ["an_perch"] = "perch", ["an_hangar_kite"] = "kite", ["an_lt"] = "server_rack", ["a3_vault_core"] = "server_rack",
-            ["cr_lift"] = "lift", ["cr_service_lift"] = "lift", ["ar_lift"] = "lift",
+            ["cr_lift"] = "lift", ["cr_service_lift"] = "lift", ["ar_lift"] = "lift", ["hc_lift"] = "lift", ["hc_lift_clinic"] = "lift", ["hc_lift_board"] = "lift", ["hc_lift_works"] = "lift", ["an_inverter"] = "inverter",
             // indoors
             ["hc_keeperchair"] = "recliner", ["ds_kai"] = "cot", ["hc_trunk"] = "server_rack",
             // what a thing's name says it is, where its map had no word for it but a machine, a tank, a screen or a sign

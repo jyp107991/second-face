@@ -37,7 +37,7 @@ export const d_map: DialogueDef = {
     first: {
       text: 'The first block gives. Five marks, then five, then four, then a number: REESE JONAH. SHALE. And a span, from a date that is — you check it twice — the day the stranger died at your door: within the month. Beside the pin, in the margin, a smaller mark you have seen painted on his dust mask: half a sun.',
       interject: [
-        { companion: WREN, if: { not: { knows: 'wren_page' } }, text: '"So that\'s how it gives." Wren is reading over your shoulder, which she has never once asked leave to do. Her hand has gone inside her hood, and it stays there.' },
+        { companion: WREN, if: { not: { knows: 'wren_page' } }, text: '"So that\'s how it gives." Wren is reading over your shoulder, which she has never once asked leave to do. Her hand has gone inside her vest, and it stays there.' },
         { companion: WREN, text: '"Five, then five, then four." Wren is reading over your shoulder. "Same as the page. Same hand, then."' },
       ],
       effects: DECODE_FIRST,

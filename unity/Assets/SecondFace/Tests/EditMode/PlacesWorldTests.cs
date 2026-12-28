@@ -81,10 +81,10 @@ namespace SecondFace.Tests
             {
                 ["windpump"] = "windpump", ["well"] = "well hand_pump", ["cage"] = "mine_cage", ["escalator"] = "escalator", ["bikes"] = "bike", ["cot"] = "cot", ["engine"] = "engine", ["tram"] = "tram",
                 ["handcar"] = "handcar", ["handcars"] = "handcar", ["barge"] = "barge", ["skiff"] = "skiff", ["launch"] = "launch", ["digger"] = "digger", ["winch"] = "winch", ["crane"] = "crane",
-                ["crane-arm"] = "crane_arm", ["kite"] = "kite", ["perch"] = "perch", ["saw"] = "saw_bench", ["pumps"] = "pumps hand_pump", ["truck"] = "car_wreck", ["car"] = "cable_car railcar stock_car lift",
+                ["crane-arm"] = "crane_arm", ["lift"] = "lift", ["lifts"] = "lift", ["inverter"] = "inverter", ["kite"] = "kite", ["perch"] = "perch", ["saw"] = "saw_bench", ["pumps"] = "pumps hand_pump", ["truck"] = "car_wreck", ["car"] = "cable_car railcar stock_car lift",
             };
-            // (a gauge in a pipe, not a well to draw from)
-            var other = new HashSet<string> { "nw_dm_well" };
+            // (a gauge in a pipe, not a well to draw from; a hatch for trays)
+            var other = new HashSet<string> { "nw_dm_well", "hatch_lift" };
             var wrong = new List<string>(); var n = 0;
             foreach (var map in Story())
                 foreach (var p in map.Props ?? new())
@@ -118,6 +118,25 @@ namespace SecondFace.Tests
             }
             TestContext.WriteLine($"{points} points on {Story().Count()} maps");
             Assert.That(off, Is.Empty);
+        }
+
+        /// <summary>Nobody in a crowd is sent to stand in a wall, in water or on a chair (V165: whoever had no walked ground under them was set on what lay
+        /// above or below at every new build of it).</summary>
+        [Test]
+        public void APasserByIsSentWhereSomebodyCanStand()
+        {
+            var off = new List<string>(); var n = 0;
+            foreach (var map in Story().Where(m => m.Extras is { Count: > 0 }))
+            {
+                var sent = SecondFace.Core.Npc.Extras.Of(map).Where(x => x.Spot == null && x.At != null).ToList(); if (sent.Count == 0) continue;
+                var walk = PlaceWorks.Walk(map, out var plan, PlaceOf(map.Id)?.Region, _layout); var home = Home(map, plan, walk);
+                foreach (var x in sent)
+                {
+                    n++; float px = (x.At.X + 0.5f) * PlacePlan.Tile - plan.Width / 2, pz = plan.Depth / 2 - (x.At.Y + 0.5f) * PlacePlan.Tile;
+                    if (!SecondFace.Core.Npc.Extras.Stands(map, x.At.X, x.At.Y) || !walk.Round(px, pz, PlaceReach.StandWithin).Contains(home)) off.Add($"{map.Id} {x.Def.Id} at {x.At.X},{x.At.Y}");
+                }
+            }
+            Assert.That(off, Is.Empty); Assert.That(n, Is.GreaterThan(60), "passers-by sent about an area");
         }
 
         /// <summary>The stretch of walk the player comes in on: outside a place's edge, or a cell's first spawn.</summary>

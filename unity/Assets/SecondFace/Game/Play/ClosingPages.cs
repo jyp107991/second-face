@@ -193,7 +193,9 @@ namespace SecondFace.Game.Play
             WorldOrigin.Rebase(WorldOrigin.ShiftFor(WorldOrigin.ToUnity(world)));
             _anchor.position = WorldOrigin.ToUnity(world);
             if (w.People != null) w.People.Focus = _anchor;
-            if (w.Nav != null) w.Nav.Target = _anchor;
+            // (the walked ground is made once its place stands: begun at once it was made two or three times over while the place was still coming in, each a
+            // whole one since V152, and on the runner all eleven pages of an ending came up unfinished, V167)
+            if (w.Nav != null) w.Nav.Target = null;
             if (stage.Clock != null) stage.Clock.SetHour(Epilogue.Hour(o.Light) ?? Epilogue.Hour(null).Value);
             if (stage.Sky != null) { stage.Sky.Force = Epilogue.Weather(o.Weather) ?? WeatherKind.Clear; stage.Sky.Apply(); }
             var built = place != null && w.Built(place);
@@ -209,6 +211,7 @@ namespace SecondFace.Game.Play
             }
             _anchor.position = at;
             stage.World.Focus = at;
+            if (w.Nav != null) w.Nav.Target = _anchor;
             while (w.Nav != null && !w.Nav.Settled && Left > 3f) yield return null;
             while (w.People != null && w.People.Settling && Left > 3f) yield return null;
             var walkable = w.Nav != null && w.Nav.Ready && NavMesh.SamplePosition(at, out var hit, 2f, NavMesh.AllAreas) ? hit.position : (Vector3?)null;

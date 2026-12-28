@@ -616,7 +616,7 @@ export const d_rc_gerrit: DialogueDef = {
   start: [{ if: { flag: 'rc_gerrit_met' }, node: 'again' }, { node: 'intro' }],
   nodes: {
     intro: {
-      text: 'An old man with a bald brown head and a white beard to his chest, with tea in it. "Gerrit. I keep the east length. Have done fifty years." He looks east. "Somebody\'s been at my fishplates. Two joints on the east length, bolts backed off. A rail\'s width from coming apart under a train." He wipes the beard. "I walk it every morning. I find it every morning. I tighten it every morning."',
+      text: 'An old man with white hair cropped to the skull and a white beard with tea in it. "Gerrit. I keep the east length. Have done fifty years." He looks east. "Somebody\'s been at my fishplates. Two joints on the east length, bolts backed off. A rail\'s width from coming apart under a train." He wipes the beard. "I walk it every morning. I find it every morning. I tighten it every morning."',
       again: 'Gerrit, looking east.',
       effects: [{ set: 'rc_gerrit_met' }, { learn: 'rc_bolts_heard' }, { quest: 'q_rc_east', start: true }],
       options: [

@@ -1176,6 +1176,28 @@ namespace SecondFace.Tests
                     if (seen < open * 0.8f) bad.Add($"{name}: {seen} of {open} seen through it");
                     Object.Destroy(wall); yield return null;
                 }
+                // a thin side a hand before them (a cable car's, 2026-12-28) is no less a wall; a counter as near, up to their belt, stays whole
+                int Drawn() => PixelsOf(cam, 256, 256).Count(p => p.r + p.g + p.b > 0.06f);
+                foreach (var name in new[] { "SecondFace/Weathered", "SecondFace/City" })
+                {
+                    var side = Block(name, Shader.Find(name), far + new Vector3(0f, 2.5f, -0.33f), new Vector3(12f, 5f, 0.06f), null);
+                    Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); yield return null;
+                    var hidden = Red();
+                    PlaceReveal.Apply(far, cam.transform.position); yield return null;
+                    var seen = Red(); var through = PlaceReveal.Opened(far + new Vector3(0f, 1.8f, -0.36f)); var low = PlaceReveal.Opened(far + new Vector3(0f, 1.1f, -0.36f));
+                    says.Add($"{name}, a hand before them: {hidden} behind it, {seen} dissolved, the finger {(through ? "through" : "stopped")}, at the belt {(low ? "through" : "stopped")}");
+                    if (hidden > open / 10) bad.Add($"{name}: the side does not hide them: the test is no test");
+                    if (seen < open * 0.6f || !through || low) bad.Add($"{name}: {seen} of {open} seen through a side a hand before them");
+                    Object.Destroy(side); yield return null;
+                    var counter = Block(name, Shader.Find(name), far + new Vector3(0f, 0.5f, -0.6f), new Vector3(3f, 1f, 0.5f), null);
+                    Shader.SetGlobalVector("_SF_RevealAt", Vector4.zero); yield return null;
+                    var whole = Drawn();
+                    PlaceReveal.Apply(far, cam.transform.position); yield return null;
+                    var left = Drawn();
+                    says.Add($"{name}, a counter: {whole} drawn, {left} with the opening");
+                    if (whole < 200 || left < whole) bad.Add($"{name}: a counter before them dissolves");
+                    Object.Destroy(counter); yield return null;
+                }
                 // in a fight everybody in it is seen, not the player alone, and a finger goes where the eye does: one who stands four metres aside, the player's place empty (V153)
                 foreach (var name in new[] { "SecondFace/Weathered", "SecondFace/City" })
                 {

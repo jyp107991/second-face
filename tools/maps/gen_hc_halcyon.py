@@ -220,7 +220,7 @@ props += [
     P('counter', 56, 4, 0), P('counter', 57, 4, 0), P('counter', 58, 4, 0), P('shelf', 55, 3, 2),
     P('table', 60, 6), P('chair', 61, 6, 3), P('table', 64, 6), P('chair', 65, 6, 3), P('table', 60, 9), P('chair', 59, 9, 1), P('table', 66, 9), P('chair', 67, 9, 3), P('planter', 68, 3),
     P('bed', 55, 15, 1), P('table', 59, 16), P('shelf', 60, 18, 3), P('bed', 68, 15, 3), P('table', 64, 16), P('planter', 65, 18),
-    P('terminal', 62, 25, 2, 'hc_lift'), P('planter', 55, 25), P('planter', 69, 25), P('chair', 57, 30, 0), P('chair', 66, 30, 0), P('sign', 58, 24, 2, 'hc_floors'),
+    P('terminal', 62, 25, 0, 'hc_lift'), P('planter', 55, 25), P('planter', 69, 25), P('chair', 57, 30, 0), P('chair', 66, 30, 0), P('sign', 58, 24, 2, 'hc_floors'),
 ]
 
 spots = {
@@ -353,7 +353,7 @@ building(c, 23, 20, 46, 34, 'C', 't', [])                  # the service ward (t
 building(c, 39, 27, 46, 34, 'C', 't', [(39, 30)])          # the listening room, inside the ward
 rows2 = [''.join(r) for r in c]
 props2 = [
-    P('terminal', 2, 15, 1, 'hc_lift_clinic'), P('planter', 7, 15), P('chair', 4, 20, 0), P('sign', 6, 15, 2, 'hc_clinic_board'),
+    P('terminal', 1, 15, 1, 'hc_lift_clinic'), P('planter', 7, 15), P('chair', 4, 20, 0), P('sign', 6, 15, 2, 'hc_clinic_board'),
     P('bed', 11, 4, 1), P('bed', 11, 8, 1), P('bed', 11, 12, 1), P('bed', 28, 4, 3), P('bed', 28, 8, 3), P('bed', 28, 12, 3), P('machine', 13, 4), P('machine', 26, 8),
     P('sign', 19, 3, 2, 'hc_charts'), P('chair', 17, 10, 0), P('planter', 20, 13),
     P('table', 35, 6), P('chair', 35, 5, 2), P('terminal', 38, 4, 3, 'hc_qadir_files'), P('shelf', 31, 4, 1), P('shelf', 31, 9, 1), P('planter', 38, 13),
@@ -425,7 +425,7 @@ fill(b, 25, 8, 50, 33, 't')                      # the hall, open to the gallery
 building(b, 37, 1, 50, 7, 'C', 'w', [])                    # the Chair's room (through its door)
 rows3 = [''.join(r) for r in b]
 props3 = [
-    P('terminal', 2, 15, 1, 'hc_lift_board'), P('planter', 7, 15), P('planter', 7, 20),
+    P('terminal', 1, 15, 1, 'hc_lift_board'), P('planter', 7, 15), P('planter', 7, 20),
     P('sign', 12, 13, 2, 'hc_portraits'), P('sign', 18, 13, 2), P('sign', 22, 21, 0), P('planter', 23, 14),
     P('table', 14, 5), P('chair', 14, 4, 2), P('chair', 13, 7, 0), P('shelf', 10, 3, 1), P('shelf', 19, 3, 3), P('planter', 18, 10), P('terminal', 11, 9, 1),
     P('table', 13, 27), P('table', 14, 27), P('table', 15, 27), P('table', 13, 28), P('table', 14, 28), P('table', 15, 28),
@@ -497,7 +497,7 @@ building(k, 9, 1, 46, 11, 'M', 'g', [])                    # the clean room behi
 building(k, 9, 20, 46, 30, 'M', 'g', [])                   # the grid core (through its door)
 rows4 = [''.join(r) for r in k]
 props4 = [
-    P('terminal', 2, 13, 1, 'hc_lift_works'), P('sign', 6, 13, 2),
+    P('terminal', 1, 13, 1, 'hc_lift_works'), P('sign', 6, 13, 2),
     P('sign', 20, 12, 2, 'hc_line'), P('sign', 34, 12, 2), P('chair', 16, 15, 2), P('chair', 26, 15, 2), P('table', 40, 16), P('terminal', 42, 16, 3), P('shelf', 45, 18, 3),
     P('machine', 12, 4), P('machine', 16, 4), P('machine', 20, 4), P('machine', 24, 4), P('machine', 28, 4), P('machine', 32, 4), P('machine', 36, 4), P('machine', 40, 4), P('machine', 44, 4),
     P('machine', 12, 8), P('machine', 20, 8), P('machine', 28, 8), P('machine', 36, 8), P('machine', 44, 8),

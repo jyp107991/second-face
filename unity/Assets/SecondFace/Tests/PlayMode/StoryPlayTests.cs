@@ -69,6 +69,10 @@ namespace SecondFace.Tests
         /// the street forty-four metres under the one they talked to there (V151).</summary>
         [UnityTest, Timeout(3600000), Category("Heavy")] public IEnumerator TheUpperCity() => Play(1, 1, "md_crown");
 
+        /// <summary>The second route's arrival at the docks, by itself: the ground was made anew just after the player had been set down, they stood 20 cm
+        /// higher at once, and one who fished at the quay's edge stood 2.2 metres under it for forty frames (run 52206779324).</summary>
+        [UnityTest, Timeout(3600000), Category("Heavy")] public IEnumerator TheDocks() => Play(1, 2, "md_docks");
+
         /// <summary>A game loaded where the player's enemies stand about them, its fight on at once, over and over: every body has a place (in
         /// a story played so, one of them had none from the fight's first frame on, and its legs were solved for nothing in every frame after).</summary>
         [UnityTest, Timeout(3600000)]
@@ -183,7 +187,7 @@ namespace SecondFace.Tests
         private IEnumerator Play(int which, int story = 1, string only = null)
         {
             LogAssert.ignoreFailingMessages = true;   // (what the game says goes wrong is counted, and the story goes on)
-            _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = _fingers = _missed = 0; _watched = null;   // (one object plays them all)
+            _rows.Clear(); _log.Clear(); _list.Clear(); _logged.Clear(); _faults = _late = _fingers = _missed = _closing = 0; _watched = null;   // (one object plays them all)
             _plan = StoryPlan.Read(File.ReadAllText(StoryPlan.PathOf(story)));
             if (which >= _plan.Stretches.Count) { Assert.Ignore("the story has no such stretch"); yield break; }
             _name = (story == 1 ? "" : story + "_") + _plan.Stretches[which].Name; _t0 = Time.realtimeSinceStartup; _left = Left(); var stood = _stood;
@@ -336,8 +340,8 @@ namespace SecondFace.Tests
             }
         }
         private bool _failed;
-        /// <summary>How many of the talks the story had next have opened.</summary>
-        private int _onward;
+        /// <summary>How many of the talks the story had next have opened; and of the closing pages (no ending has thirty).</summary>
+        private int _onward, _closing;
 
         /// <summary>The time spent in fights so far (s; the one on now with it): they have a limit of their own.</summary>
         private float Fighting => _fights + (_fightAt is { } at ? Now - at : 0f);
@@ -397,7 +401,7 @@ namespace SecondFace.Tests
                         if (p == null) continue;
                         var now = p.transform.position;
                         if (_them.TryGetValue(p, out var then) && WorldOrigin.Rebases == _rebases && Mathf.Abs(now.y - then.y) > 2f && Flat(now, then) < 1.5f && _said++ < 40)
-                            Of.Row(true, "level", $"{Here.Map(walk.Game)}, {p.Id}, frame {Time.frameCount}", $"{then.y:0.0} m up", $"{now.y:0.0} m, {Flat(now, then):0.0} m off; {string.Join(" | ", _trail)}");
+                            Of.Row(true, "level", $"{Here.Map(walk.Game)}, {p.Id}, frame {Time.frameCount}", $"{then.y:0.0} m up", $"{now.y:0.0} m, {Flat(now, then):0.0} m off; {Underfoot(walk, now)}; {string.Join(" | ", _trail)}");
                         _them[p] = now;
                     }
                 }
@@ -410,7 +414,18 @@ namespace SecondFace.Tests
                     Of.Row(fell, "level", $"{Here.Map(walk.Game)}, frame {Time.frameCount} of {Time.unscaledDeltaTime:0.00} s", $"{WorldOrigin.ToWorld(_was).y:0.0} m up",
                         $"{WorldOrigin.ToWorld(at).y:0.0} m, {Flat(at, _was):0.0} m off; the mesh built {builds} times ({builds - _builds} since the frame before), {mesh} at the old height; the agent {stand}, the walker {(who.enabled ? "on" : "off")}, {talk}; {string.Join(" | ", _trail)}");
                 }
+                if (builds != _builds && _said < 40) Of.Row(false, "ground", $"{Here.Map(walk.Game)}, frame {Time.frameCount}", $"build {builds}", Underfoot(walk, at));
                 _who = who; _was = at; _rebases = WorldOrigin.Rebases; _builds = builds;
+            }
+
+            /// <summary>What the walked ground was made of when a build landed: the places standing, how much land, and what lies under the player.</summary>
+            private static string Underfoot(Walkabout walk, Vector3 at)
+            {
+                var places = UnityEngine.Object.FindObjectsByType<PlaceNav>(FindObjectsSortMode.None).Select(p => p.name).OrderBy(x => x, StringComparer.Ordinal);
+                var land = walk.Nav.Streamer != null ? walk.Nav.Streamer.Built.Count() : 0;
+                var under = Physics.RaycastAll(at + Vector3.up * 0.6f, Vector3.down, 8f, ~0, QueryTriggerInteraction.Ignore).OrderBy(h => h.distance).Take(4)
+                    .Select(h => $"{h.collider.name} {h.point.y - at.y:+0.00;-0.00;0.00}");
+                return $"{string.Join(" ", places)}; {land} pieces of land; under the player at {WorldOrigin.ToWorld(at).y:0.00} m: {string.Join(", ", under)}";
             }
         }
 
@@ -1163,6 +1178,8 @@ namespace SecondFace.Tests
             {
                 _heard.Add(heard);
                 // (the ending is read to its last page: the plan skips from the second or third)
+                // (each closing page has its own time too: the plan knows of three, and the eleventh of the second route's was up when the fourth's four minutes were)
+                if (tree == Epilogue.Tree && ++_closing <= 30) _onward++;
                 if (_ahead.Find(a => a.Tree == tree) is { } meant) { if (tree != Epilogue.Tree) lines.AddRange(meant.Said); _ahead.Remove(meant); _onward++; }
                 // (it comes sooner than the story has it, met on the way: with the answers it is to be given then)
                 else if (Later(tree) is { } later) lines.AddRange(later.Said);

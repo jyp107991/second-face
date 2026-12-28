@@ -1192,7 +1192,7 @@ export const hc_terrace: MapDef = {
       kind: "terminal",
       x: 62,
       y: 25,
-      rot: 2,
+      rot: 0,
       id: "hc_lift"
     },
     {

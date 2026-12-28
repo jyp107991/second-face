@@ -9,7 +9,7 @@ float4 _SF_RevealMore[12];
 float _SF_RevealCount;
 
 // How far one opening has dissolved a point: 0 none, 1 whole.
-// low: from how far over (or under) the chest it dissolves; gap: how much of the line before them is left; wide: its radius' share.
+// low: from how far over (or under) the chest it dissolves; gap: how much of the line before them is left (but for what stands close before them over their chest); wide: its radius' share.
 float OneOpening(float4 at, float3 p, float low, float gap, float wide)
 {
     if (at.w <= 0.0 || p.y < at.y + low) return 0.0;
@@ -18,7 +18,10 @@ float OneOpening(float4 at, float3 p, float low, float gap, float wide)
     if (span < 0.5) return 0.0;
     float3 dir = to / span, d = p - _SF_RevealFrom.xyz;
     float along = dot(d, dir);
-    if (along <= 0.0 || along > span - gap) return 0.0;
+    if (along <= 0.0) return 0.0;
+    // (a sheet or a car's side a hand before them hides them as well as a wall a step off: from the chest up it goes too, where it stands
+    // on the camera's side of them and clear of their own body; a counter or a crate stays, V166)
+    if (along > span - gap && (p.y < at.y + max(low, 0.0) || dot(at.xz - p.xz, dir.xz) < 0.22 * length(dir.xz))) return 0.0;
     float radius = at.w * lerp(0.45, 1.0, saturate(along / span)) * wide;
     return 1.0 - smoothstep(radius * 0.65, radius, length(d - dir * along));
 }

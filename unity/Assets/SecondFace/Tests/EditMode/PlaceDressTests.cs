@@ -619,6 +619,17 @@ namespace SecondFace.Tests
             Assert.That(wrong.Take(20), Is.Empty);
         }
 
+        /// <summary>A bay's number, an arrow and a hatched edge are painted for carts and cars: on a ward's floor and an office's they stood too (the second
+        /// route's third stretch, 2026-12-28).</summary>
+        [Test]
+        public void NoRoadSignIsPaintedOnASweptFloor()
+        {
+            var fine = Made.Where(m => m.Value.Dress.Fine).ToList();
+            Assert.That(fine.Count, Is.GreaterThan(3), "swept places");
+            Assert.That(Made.Values.Any(m => !m.Dress.Fine && m.Dress.Things.Any(t => t.Kind == "m_arrow")), "arrows elsewhere");
+            Assert.That(fine.SelectMany(m => m.Value.Dress.Things.Where(t => t.Kind is "m_arrow" or "m_number" or "m_stripes").Select(t => $"{m.Key}: {t.Kind} at {t.X:0}, {t.Z:0}")), Is.Empty);
+        }
+
         [Test]
         public void NoMarkerStandsInWhatStopsAShot()
         {
@@ -792,7 +803,7 @@ namespace SecondFace.Tests
             Assert.That(made.V.Average(q => q.X), Is.EqualTo(10f).Within(0.01f)); Assert.That(made.V.Average(q => q.Z), Is.EqualTo(19f).Within(0.01f), "+x turns to −z");
             Assert.That(made.V.Max(q => q.Y), Is.EqualTo(1.8f).Within(0.01f)); Assert.That(made.V.All(q => q.Ny > 0.99f), Is.True);
             Assert.That(made.V.Select(q => (int)q.Slice).Distinct(), Is.EquivalentTo(new[] { (int)DressKit.Skin.Planks, (int)DressKit.Skin.Tin }));
-            foreach (var remade in new[] { "tent", "cot", "blanket", "car_wreck", "recliner", "bike", "crane_arm", "pumps" })
+            foreach (var remade in new[] { "tent", "cot", "blanket", "car_wreck", "recliner", "bike", "crane_arm", "pumps", "inverter" })
             {
                 var one = new DressKit.Made(); DressKit.Stand(new DressKit.Model { Name = remade, Slots = m.Slots, V = m.V, I = m.I }, 0, 0, 0, 0, 1, 1, 1, 0, one);
                 Assert.That(one.Triangles, Is.InRange(100, remade == "car_wreck" ? 2600 : 1500), remade);

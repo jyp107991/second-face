@@ -838,7 +838,7 @@ export const d_a3_handlers: DialogueDef = {
   start: [{ if: NOT(KNOWS('a3_handlers_met')), node: 'first' }, { node: 'hub' }],
   nodes: {
     first: {
-      text: 'The guild\'s two hound handlers, on the flat east of the stand with their leads wrapped twice round their gauntlets: Ansgar Wilmot, broad and grey-eyed, and Ebun Nkemelu, younger, her cornrows tied back. On the end of each lead, a good way back in the shade, something low and grey that does not move and does not sleep. "Don\'t look her in the lens," Ansgar says. "She doesn\'t like it. I don\'t like it."',
+      text: 'The guild\'s two hound handlers, on the flat east of the stand with their leads wrapped twice round their gauntlets: Ansgar Wilmot, broad and grey-eyed, and Ebun Nkemelu, younger, her black hair loose. On the end of each lead, a good way back in the shade, something low and grey that does not move and does not sleep. "Don\'t look her in the lens," Ansgar says. "She doesn\'t like it. I don\'t like it."',
       again: 'The handlers, and the grey things on the leads.',
       effects: [{ learn: 'a3_handlers_met' }],
       interject: [{ companion: KES, text: 'Kes has stopped walking. Her hand is at the back of her neck, over the port. "Those answer the same box I do," she says, very low. "Don\'t let them near me."' }],

@@ -433,7 +433,7 @@ props += [
     # perches at the rows' ends where the kites sit to charge
     {'kind': 'machine', 'x': 52, 'y': 4, 'rot': 3, 'id': 'an_perch'}, {'kind': 'machine', 'x': 52, 'y': 25, 'rot': 3}, {'kind': 'machine', 'x': 3, 'y': 28, 'rot': 1}, {'kind': 'machine', 'x': 3, 'y': 7, 'rot': 1},
     # the inverter house
-    {'kind': 'terminal', 'x': 26, 'y': 14, 'rot': 2, 'id': 'an_inverter'}, {'kind': 'machine', 'x': 30, 'y': 14, 'rot': 2}, {'kind': 'pipe_h', 'x': 31, 'y': 16}, {'kind': 'crate', 'x': 25, 'y': 17},
+    {'kind': 'terminal', 'x': 26, 'y': 14, 'rot': 0, 'id': 'an_inverter'}, {'kind': 'machine', 'x': 30, 'y': 14, 'rot': 2}, {'kind': 'pipe_h', 'x': 31, 'y': 16}, {'kind': 'crate', 'x': 25, 'y': 17},
     # the dead picker's camp in the lee of a row
     {'kind': 'tent', 'x': 40, 'y': 37, 'rot': 0}, {'kind': 'debris', 'x': 43, 'y': 36, 'id': 'an_notebook'}, {'kind': 'crate', 'x': 38, 'y': 37}, {'kind': 'rock_small', 'x': 45, 'y': 37},
     {'kind': 'sign', 'x': 2, 'y': 17, 'rot': 1, 'id': 'an_pem_sign'}, {'kind': 'rock', 'x': 14, 'y': 37}, {'kind': 'debris', 'x': 18, 'y': 14},

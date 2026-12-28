@@ -517,7 +517,7 @@ export const d_a3_hollow: DialogueDef = {
       options: [{ text: '(Go on.)', next: 'hub' }],
     },
     turn: {
-      text: 'Tally does not answer straight away. She looks at the lamp, and at Brick, and down the track behind you. "Every radio," she says. "Then this is the loudest hill between here and the city, and the only one. Everybody who wants things quiet comes up our track. The city\'s wardens. Guild riders. The Concern\'s people, who don\'t use tracks." She pulls the hood back up. "We\'re three, and we came for copper. If you want us standing on a target, it costs. Sixty, for water and cartridges, because they\'ll come. Or leave it be, and nobody climbs our track for it at all."',
+      text: 'Tally does not answer straight away. She looks at the lamp, and at Brick, and down the track behind you. "Every radio," she says. "Then this is the loudest hill between here and the city, and the only one. Everybody who wants things quiet comes up our track. The city\'s wardens. Guild riders. The Concern\'s people, who don\'t use tracks." She winds the rag tight at her wrist. "We\'re three, and we came for copper. If you want us standing on a target, it costs. Sixty, for water and cartridges, because they\'ll come. Or leave it be, and nobody climbs our track for it at all."',
       again: '"Sixty to stand on a target," Tally says. "Or leave it be."',
       effects: [{ learn: 'a3_hollow_price' }],
       interject: [

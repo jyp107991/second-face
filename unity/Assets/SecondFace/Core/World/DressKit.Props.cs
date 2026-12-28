@@ -32,7 +32,7 @@ namespace SecondFace.Core.World
         }
 
         /// <summary>Those made here instead of from the kit's model, in its place and its size.</summary>
-        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck", "recliner", "bike", "crane_arm", "pumps" };
+        private static readonly HashSet<string> Remade = new() { "tent", "cot", "blanket", "porch_door", "porch_bench", "porch_store", "door_awning", "car_wreck", "recliner", "bike", "crane_arm", "pumps", "inverter" };
         /// <summary>Those a place has all of one paint.</summary>
         private static readonly HashSet<string> Alike = new() { "lamp_post", "fence_post", "fence_wire", "locker", "pipe_straight", "railing" };
 
@@ -150,6 +150,30 @@ namespace SecondFace.Core.World
                 foreach (var s in new[] { -1, 1 }) { Box(0.14f, 0.52f, s * 0.32f, 0.05f, 0.26f, 0.035f, Skin.Steel, frame); Box(0.06f, 0.665f, s * 0.33f, 0.52f, 0.05f, 0.09f, Skin.Canvas, pad, 0.9f, bottom: true); }
                 Tube(new[] { (0.3f, 0.34f, 0.18f), (0.36f, 0.12f, 0.34f), (0.42f, 0.02f, 0.46f), (0.56f, 0.02f, 0.49f) }, 0.014f, 5, Skin.Plain, Dark);
                 Under(0, 0, 1.7f, 0.66f, 0.6f); Solid(0, 0.36f, 0, 1.86f, 0.7f, 0.76f); Solid(0.68f, 0.82f, 0, 0.68f, 0.7f, 0.6f);
+            }
+
+            /// <summary>A pre-war power cabinet the height of a man, its front at −z, its cable trunk back to the wall behind it: two doors with louvres, a row of
+            /// green lamps still lit, a dial, a label, and a padlock long since rusted to a lump.</summary>
+            private void Inverter()
+            {
+                var grey = Shade(Pick(C(0x8f9a94), C(0x7f8a8c), C(0x9a978a)), R(0.9f, 1.04f)); const float F = -0.283f;
+                Box(0, 0.06f, 0, 1.24f, 0.12f, 0.64f, Skin.Concrete, C(0xaaa498)); Box(0, 0.98f, 0.01f, 1.16f, 1.72f, 0.55f, Skin.Paint, grey); Box(0, 1.865f, 0, 1.24f, 0.05f, 0.66f, Skin.Paint, Shade(grey, 0.88f));
+                Box(0, 1.45f, 0.62f, 0.5f, 0.24f, 0.68f, Skin.Steel, Shade(Iron, 1.1f), bottom: true);
+                foreach (var s in new[] { -1, 1 })
+                {
+                    Box(s * 0.285f, 0.98f, -0.272f, 0.55f, 1.6f, 0.02f, Skin.Paint, Shade(grey, R(0.95f, 1.06f)));
+                    for (var j = 0; j < 7; j++) Box(s * 0.285f, 0.3f + j * 0.055f, F, 0.4f, 0.02f, 0.012f, Skin.Plain, Dark);
+                    foreach (var y in new[] { 0.45f, 1.5f }) Box(s * 0.565f, y, F, 0.03f, 0.12f, 0.02f, Skin.Steel, Iron);
+                    // (from every row of the array, and out again to every perch)
+                    for (var k = 0; k < 3; k++) Tube(new[] { (s * 0.58f, 0.34f - k * 0.06f, -0.1f + k * 0.11f), (s * 0.7f, 0.26f - k * 0.07f, -0.1f + k * 0.12f), (s * 0.78f, 0.03f, -0.12f + k * 0.14f), (s * 0.92f, 0.03f, -0.14f + k * 0.16f) }, 0.026f, 5, Skin.Plain, Shade(Dark, R(0.8f, 1.3f)));
+                }
+                Box(0, 0.98f, F, 0.014f, 1.58f, 0.01f, Skin.Plain, Dark);
+                Box(-0.285f, 1.56f, F, 0.38f, 0.12f, 0.012f, Skin.Plain, Dark); for (var k = 0; k < 5; k++) Glow(-0.429f + k * 0.072f, 1.56f, F - 0.009f, 0.028f, C(0x58e07a), 1.3f);
+                Box(0.285f, 1.55f, F, 0.2f, 0.17f, 0.014f, Skin.Plain, Dark); Box(0.285f, 1.55f, F - 0.005f, 0.17f, 0.14f, 0.012f, Skin.Plain, Pale); Box(0.3f, 1.55f, F - 0.012f, 0.008f, 0.09f, 0.004f, Skin.Plain, C(0xb0402f));
+                Box(0.285f, 1.24f, F, 0.38f, 0.12f, 0.008f, Skin.Plain, Shade(Pale, 0.92f)); for (var k = 0; k < 3; k++) Box(0.285f, 1.275f - k * 0.034f, F - 0.005f, 0.32f - k * 0.05f, 0.012f, 0.004f, Skin.Plain, Dark);
+                Box(-0.285f, 1.26f, F, 0.17f, 0.15f, 0.008f, Skin.Plain, C(0xd8a62c)); Box(-0.285f, 1.26f, F - 0.005f, 0.03f, 0.1f, 0.004f, Skin.Plain, Dark);
+                Box(0, 1.0f, F - 0.008f, 0.24f, 0.045f, 0.02f, Skin.Steel, Iron); Box(0.02f, 0.93f, F - 0.022f, 0.085f, 0.1f, 0.05f, Skin.Rust, C(0x8a5a3e), 0.85f, bottom: true);
+                Under(0, 0, 1.2f, 0.6f, 0.6f); Solid(0, 0.94f, 0, 1.22f, 1.86f, 0.62f); Solid(0, 1.45f, 0.62f, 0.5f, 0.24f, 0.68f);
             }
 
             /// <summary>A rider's motorbike on its stand, along x, the front at +x: fat tyres, a bare engine, a fuel can chained on each
