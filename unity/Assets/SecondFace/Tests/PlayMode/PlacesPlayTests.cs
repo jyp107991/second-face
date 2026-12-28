@@ -1024,7 +1024,8 @@ namespace SecondFace.Tests
                 Assert.That(walk.Move(new GotoOrder { Location = map.Id }), Is.True, map.Id); yield return null;
                 yield return Until(() => walk.Placed && walk.Ready && walk.Nav.Settled, 420f);
                 boot.Stage.Clock.SetHour(12); boot.Stage.Sky.Force = WeatherKind.Clear; yield return Quiet();
-                var all = boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<Transform>(true);
+                // (asked anew for each: the place's own parts come and go while the walk stands there)
+                Transform Named(string id) => boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == id);
                 // (no ground in its thick walls and its rock, V183)
                 foreach (var floors in boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceFloors>(true))
                 {
@@ -1041,7 +1042,7 @@ namespace SecondFace.Tests
                 var given = new HashSet<Renderer>(boot.Stage.Streamer.PlaceSpawner.Instance(walk.Game.LocationId).GetComponentsInChildren<PlaceDressing>(true).Where(d => d.Given != null).SelectMany(d => d.Given));
                 foreach (var p in its)
                 {
-                    var made = PlaceKinds.For(map.Id, p.Kind, p.Id); var thing = all.FirstOrDefault(x => x.name == p.Id);
+                    var made = PlaceKinds.For(map.Id, p.Kind, p.Id); var thing = Named(p.Id);
                     if (thing == null) { wrong.Add($"{map.Id} {p.Id}: nothing of that name"); continue; }
                     n++; var at = thing.position; var under = made.Height == 0f;
                     // the player two steps before its front, or wherever about it there is ground
@@ -1057,6 +1058,14 @@ namespace SecondFace.Tests
                     walk.Rig.TurnTo(thing.eulerAngles.y + 25f, true); walk.Rig.FocusOn(at + Vector3.up * Mathf.Min(1.2f, made.Height / 2f), Mathf.Clamp(6f + made.Height * 1.6f, OrbitRig.MinDistance, OrbitRig.MaxDistance));
                     yield return Until(() => false, 1f); yield return Quiet(); yield return Until(() => false, 1.5f); walk.Rig.Snap(); yield return null;
                     Shot(Camera.main, $"named_{made.As}_{p.Id}", 1280, 720);
+                    // (and that the picture shows it: the thing and whoever went to it stand where they were, are drawn, and are in the frame)
+                    var now = Named(p.Id); var me = walk.Walker.transform.position; var seen = Camera.main.WorldToViewportPoint((now != null ? now.position : at) + Vector3.up * Mathf.Min(1.2f, made.Height / 2f)); var mine = Camera.main.WorldToViewportPoint(me + Vector3.up);
+                    var drawn = walk.Walker.GetComponentsInChildren<Renderer>().Any(r => r.enabled && !r.forceRenderingOff && r.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly);
+                    TestContext.WriteLine($"{map.Id} {p.Id} {made.As}: at {at}, now {(now != null ? now.position.ToString() : "gone")}, in the frame at {seen}; the player at {me} (sent to {stand.position}), {mine}, drawn {drawn}; map {Here.Map(walk.Game)}");
+                    if (Here.Map(walk.Game) != map.Id) { wrong.Add($"{map.Id} {p.Id}: whoever goes to it is in {Here.Map(walk.Game)}"); break; }
+                    if (now == null || Vector3.Distance(now.position, at) > 0.3f) wrong.Add($"{map.Id} {p.Id}: not where it was");
+                    if (seen.z <= 0f || seen.x < 0.1f || seen.x > 0.9f || seen.y < 0.1f || seen.y > 0.9f) wrong.Add($"{map.Id} {p.Id}: not in the frame");
+                    if (found && (!drawn || Vector3.Distance(me, stand.position) > 2f)) wrong.Add($"{map.Id} {p.Id}: the player is not before it (drawn {drawn}, {Vector3.Distance(me, stand.position):0.0} m off)");
                     walk.Rig.ClearFocus();
                 }
             }

@@ -4,9 +4,12 @@ logos or uniform-as-such). The outfit bake (rb_outfit.py) painted most of them o
 
 A spot is filled from the cloth round it: the slow shading carried in from its edge, the weave taken from the calmest
 piece of the same cloth beside it; the normal map likewise, so that nothing stays pressed into the cloth either. Where the
-bake left a badge undyed (a hole in the dye mask, which is not touched: the garments are built from it), the hole is
-written as undyed canvas, a sewn patch, or as dark leather on a belt.
+bake left a badge undyed (a hole in the dye mask), the hole is written as undyed canvas, or as dark leather on a belt. That
+kept the badge's outline: a round blot on a sleeve still read as an emblem (cast pictures, 2026-12-28). So --masks closes the
+holes that are not leather with the dye of the garment they lie in, and the colours are then written again from the baked ones.
+The garments are built from the masks: --masks is run with a build of the garments, never alone.
 
+Usage: python3 rb_marks.py --masks <people folder>   (in place), then
 Usage: python3 rb_marks.py [<people folder> [<out folder> [<body>,...]]]   (writes in place without an out folder; a second run on its
 own output changes the filled spots only by the JPEG's rounding, so it is run once, on the baked textures)"""
 import glob, os, sys
@@ -84,7 +87,21 @@ def piece(a, hard, cloth):
     return out, at is not None
 
 
+def masks(src):
+    """The holes the badges left in the dye masks, closed with the dye of the garment they lie in (the alpha, V109's mark, as it is)."""
+    for who, spots in SPOTS.items():
+        f = glob.glob(os.path.join(src, who, '*_body_dye.png'))[0]; im = Image.open(f); a = np.asarray(im).copy(); w = a.shape[0]; n = 0
+        for _, spot, hole in spots:
+            if hole == LEATHER: continue
+            near = shape(spot, w, 1.0 * w / 1024) > 0.02; grp = int(np.argmax(a[near][:, :3].astype(int).sum(0)))
+            holes = near & (a[..., :3].astype(int).sum(-1) < 230)
+            if not holes.any(): continue
+            a[holes, :3] = [255 if c == grp else 0 for c in range(3)]; n += int(holes.sum())
+        if n: Image.fromarray(a, im.mode).save(f + '.tmp', 'PNG', optimize=True); os.replace(f + '.tmp', f); print(who, n, 'texels closed')
+
+
 def main():
+    if len(sys.argv) > 2 and sys.argv[1] == '--masks': return masks(sys.argv[2])
     src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '../../../unity/Assets/SecondFace/People/Rocketbox')
     only = sys.argv[3].split(",") if len(sys.argv) > 3 else None
     for who, spots in SPOTS.items():
