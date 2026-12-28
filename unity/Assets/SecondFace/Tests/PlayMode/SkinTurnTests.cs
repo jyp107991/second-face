@@ -27,18 +27,21 @@ namespace SecondFace.Tests
         {
 #if UNITY_EDITOR
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<SecondFace.Game.World.WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
 #else
-            RocketboxCatalog cat = null;
+            RocketboxCatalog cat = null; SecondFace.Game.World.WorldAssets assets = null;
 #endif
-            if (cat == null) { Assert.Ignore("the cast's catalogue is not built"); yield break; }
-            var wrong = new List<string>(); var read = 0; float worst = 0f, stiffest = 0f; double stiff = 0; long points = 0;
+            if (cat == null || assets == null || assets.Locomotion == null) { Assert.Ignore("the cast's catalogue or the world's assets are not built"); yield break; }
+            var wrong = new List<string>(); int read = 0, all = 0; var without = new List<string>(); float worst = 0f, stiffest = 0f; double stiff = 0; long points = 0;
             foreach (var e in cat.People.Where(e => e != null && e.Prefab != null))
             {
                 var go = Object.Instantiate(e.Prefab); _made.Add(go); go.name = "turned_" + e.Id;
                 var p = RbPeople.Of(e.Id); RbDress.Apply(go, RbPeople.DyesFor(p, go.name, p?.Roles?.FirstOrDefault() ?? "settler", null));
-                var a = go.GetComponentInChildren<Animator>(); var c = a.GetComponent<ArmClearance>();
+                // (made as the game makes a townsperson: the prefab alone has no clearance)
+                var a = go.GetComponentInChildren<Animator>(); SecondFace.Game.Play.PeopleService.Animate(a, assets.Locomotion, e.Id, p?.Male ?? true); a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var c = a.GetComponent<ArmClearance>(); all++;
                 yield return null; yield return null;
-                if (c == null || !c.SkinReady) { Object.Destroy(go); continue; }
+                if (c == null || !c.SkinReady) { without.Add(e.Id); Object.Destroy(go); continue; }
                 c.enabled = false; a.enabled = false; read++;
                 var sk = c.Skin; var most = 0f; var at = "";
                 foreach (var (first, upperBone, foreBone, handBone) in new[] { (BodySkin.Part.UpperArmL, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand),
@@ -65,7 +68,7 @@ namespace SecondFace.Tests
                 Object.Destroy(go);
             }
             Debug.Log($"SkinTurnTests: {read} people, {points} points, at most {worst * 1000f:0.000} mm from the skin; turned stiffly they would have stood up to {stiffest * 100f:0.0} cm from it, {stiff / System.Math.Max(1, points) * 1000.0:0.0} mm on average");
-            Assert.That(read, Is.GreaterThan(0), "somebody has a skin to read");
+            Assert.That(without, Is.Empty, "without a skin to read: " + string.Join(", ", without)); Assert.That(read, Is.EqualTo(all).And.GreaterThan(0), "everybody was read");
             Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
     }
