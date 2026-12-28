@@ -200,7 +200,8 @@ namespace SecondFace.Tests
         /// <summary>Stepping round to a seat: the turn's, but for the one who spoke (T1); and sitting: the feet, the arms against the body, the
         /// standing head and shoulders. The measures of an upright body's arms, knees and stance say nothing of a seated one (docs/qa/picks/sit1.txt).</summary>
         private static readonly Lim[] SitRoundLimits = { F4, F1, F2, C1 };
-        private static readonly Lim[] SitLimits = { C1, F1, F2, F4, L("H1", -15f, 8f, -25f, 12f), L("H2", -Inf, 30f, -Inf, 45f), L("H3", -Inf, 10f, -Inf, 15f), L("S1", -Inf, 6f, -Inf, 10f) };
+        // (A4 here: a hand that rests lies on something. Within 3 cm of the body's own surface, where one hanging beside it may be 6 cm off)
+        private static readonly Lim[] SitLimits = { C1, F1, F2, F4, L("A4", -Inf, 3f, -Inf, 5f), L("H1", -15f, 8f, -25f, 12f), L("H2", -Inf, 30f, -Inf, 45f), L("H3", -Inf, 10f, -Inf, 15f), L("S1", -Inf, 6f, -Inf, 10f) };
 
         private static readonly Lim[] WalkLimits =
         {
