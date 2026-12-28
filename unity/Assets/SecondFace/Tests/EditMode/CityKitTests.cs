@@ -482,7 +482,7 @@ namespace SecondFace.Tests
             foreach (var (id, level) in new[] { ("dk_barge", -0.8f), ("dk_tideboat", -0.1f) })
             {
                 var k = plan.Items.FindIndex(it => it.Id == id); var item = plan.Items[k]; var model = PlaceKinds.For(plan.Id, item.Kind, id);
-                Assert.That(model.Afloat, Is.True, id); Assert.That(city.Afloat, Does.Not.Contain(k), $"{id}: the kit makes another in its place"); Assert.That(city.ItemY[k], Is.EqualTo(level).Within(0.001f), $"{id} on its water");
+                Assert.That(model.Afloat, Is.True, id); Assert.That(city.Afloat.Contains(k), Is.False, $"{id}: the kit makes another in its place"); Assert.That(city.ItemY[k], Is.EqualTo(level).Within(0.001f), $"{id} on its water");
                 if (id != "dk_barge") continue;
                 Assert.That(Math.Abs(item.Yaw % 180), Is.LessThan(0.1f), "along the staging"); var at = city.ItemAt[k]; var edge = plan.Centre(28, 49.5).Item2;
                 Assert.That(edge - at.Z - model.Z1, Is.InRange(0.05f, 0.4f), "against it");
