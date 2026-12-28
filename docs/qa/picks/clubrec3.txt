@@ -1,0 +1,10 @@
+CLUB RECORD 3: HOW HIGH THE TWO-HANDED CLUB HAS TO BE HELD IN THE CROUCH FOR AN ELBOW TO COME OFF ITS THIGH
+Written 12:27Z 2026-12-28, before the run. No form, no rule; nothing is judged by it and nothing is changed by it. On the joined tree (wip/prep8), 30 failing cells.
+
+Why: six of the 30 are the crouch's with the club (cover 5 and cover_up 2, one woman's sleeve apart, which is sleeve pick 1's). Business_Female_03 (1.35 and 1.28 cm), Female_Adult_02 (0.92, 0.90), Female_Adult_15 (0.51): the off arm's elbow on the thigh at 0.37 to 0.41 m, and in the clearance's own words no plane of the elbow is clear there
+(2.3, 1.4 and 1.2 cm short at the median once the crouch stands). Construction_Male_03 (0.501; once 0.7) at 0.48 m, cap_Fire_Male_07n (0.97) at his side at 1.18 m. Club pick 10's record tried the hold up to 6 cm from where it then was; 6 cm higher is what club pick 11 took in. On the two women every way up and ahead helped and none was enough.
+What is written down: all 79, down into cover and up again word for word as the gate plays it, the crouch's hold moved by U (up) 0, 3, 6, 9 and 12 cm from today's, F (ahead) 6, both together (U3F3, U6F3, U6F6, U9F3, U9F6), and U6O3 (3 to the off side). It comes and goes with the crouch, by how high the hips are, as the standing hold's stand-off does: the ready is not touched.
+clubrec3_<part>.csv: for every second frame how far the hold is in, the hips' height and the trunk's lean as the hold reads them, for either arm the plane taken, whether it stood clear and how far past the margin; motion_gate_clubrec3_* the gate's own reading of the same passage.
+Read from it: which way closes these and opens nobody; how much of it who needs. Then a form with rules, or the statement that there is none.
+
+Runs: ClubCrouchRecord1 to 4.

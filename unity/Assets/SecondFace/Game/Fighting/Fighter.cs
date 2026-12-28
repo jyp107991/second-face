@@ -915,6 +915,10 @@ namespace SecondFace.Game.Fighting
         /// a threshold met within that hair fell a frame apart: a step's hurry in hit:rifle, all nine women, two picks of one tree (p72d5,
         /// p72d5r). Each frame's step is added once, by whichever reads it first in the frame, so a play asked before this Update reads
         /// the same time as one asked after it.</summary>
+        /// <summary>TEMP club record 3 (docs/qa/picks/clubrec3.txt; never to land): the two-handed club's crouched hold moved by this in the shoulders' frame (m); how high the hips are and how far the trunk leans, as the hold reads them.</summary>
+        public static Vector3 SweepClub;
+        public Vector2 HoldBy { get; private set; }
+        public float HoldNow => _holdW;
         private float Now { get { Tick(); return (float)_clock; } }
         private double _clock;
         private int _clockFrame = -1;
@@ -3168,6 +3172,8 @@ namespace SecondFace.Game.Fighting
                 if (w > 0.99f && !_takes && _joins < 0f) LearnTheClub();
                 var up = Mathf.Clamp01((float)((hips - CombatMotion.ClubHipsCrouchF) / (CombatMotion.ClubHipsReadyF - CombatMotion.ClubHipsCrouchF)));
                 hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X - _clubOut * up / _right.Reach, hold.Grip.Y + ClubHigher / _right.Reach, hold.Grip.Z));
+                HoldBy = new Vector2(hips, lean); var low3 = (1f - up) / _right.Reach;   // TEMP club record 3: the crouch's alone, coming and going with it
+                if (SweepClub != Vector3.zero) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X + SweepClub.x * low3, hold.Grip.Y + SweepClub.y * low3, hold.Grip.Z + SweepClub.z * low3));
             }
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
             // rode them drew the gun arm's forearm 1.6 cm into it for the first frames of every hit; 13-29 of 79 people)
