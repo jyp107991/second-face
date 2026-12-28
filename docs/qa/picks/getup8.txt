@@ -60,4 +60,5 @@ falls have no such record). Frames with a joint over 10 m/s, by the step of the 
   NVG  47 frames in 38 falls: 22 at 1.7 s; the fastest, 50 to 56 m/s, are all the right hand between 0.37 and 0.6 s, and come in whole at the arms'
        clearance (before it the same hand goes 4 to 21 m/s): told of the ground it goes over to another way round the body from one frame to the next.
 So the next form has to keep one way round for an arm from the first frame of the going over to its last; and what happens at 1.7 s is a second fault of
-its own, there with every way of going over, and not yet looked into.
+its own, there with every way of going over: it is V102's (the right knee, StanceWidth on a leg that still lies along the body;
+docs/qa/picks/getup7.txt holds its cause and why its first mend is out).
