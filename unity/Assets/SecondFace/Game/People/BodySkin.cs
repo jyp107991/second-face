@@ -106,6 +106,9 @@ namespace SecondFace.Game.People
         private byte[] _armLow;
         // TEMP sleeve pick 1 (docs/qa/picks/sleeve1.txt): the mark read on the point as it is clothed, 3 mm off, and not on the bare skin; how far down the arm the skin lies and how much further a metre along its normal goes
         public static bool PickSleeve;
+        /// <summary>TEMP sleeve pick 2 (docs/qa/picks/sleeve2.txt): a point the clothed reading adds to the mark counts as low for a free arm too, in whatever pose (on a worker's copy of the flags alone).</summary>
+        public const byte SleeveLowFlag = 8; public static bool PickSleeveFree;
+        internal bool SleeveLow(int i) => PickSleeveFree && _armLow != null && i < _armLow.Length && _armLow[i] == 0 && ArmLow(i);
         private float[] _armAt, _armBy;
         private bool ArmLow(int i) => _armLow == null || (i < _armLow.Length && (_armLow[i] != 0 || (PickSleeve && _off[i] > 0f && _armAt[i] + _armBy[i] * (_off[i] + 0.003f) >= 0.65f)));
         /// <summary>Posed by <see cref="Pose"/> (world): each point on the surface (its layers' thickness out) and its normal.</summary>

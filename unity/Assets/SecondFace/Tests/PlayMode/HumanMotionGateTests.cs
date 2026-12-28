@@ -816,21 +816,21 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
-        // ---------------------------------------------------------------- TEMP sleeve pick 1 (docs/qa/picks/sleeve1.txt; never to land)
-        // every state of the fight, the four whose jacket's sleeve reaches over the line the check counts from while the skin under it does not: K as it is; C the mark read on the clothed point
-        private static void SleeveOneArm(string arm) => BodySkin.PickSleeve = arm == "C";
+        // ---------------------------------------------------------------- TEMP sleeve pick 2 (docs/qa/picks/sleeve2.txt; never to land)
+        // every state of the fight, the four whose jacket's sleeve reaches over the line the check counts from while the skin under it does not: K as it is; D the mark read on the clothed point, for the held arms and the free ones
+        private static void SleeveTwoArm(string arm) => BodySkin.PickSleeve = BodySkin.PickSleeveFree = arm == "D";
         [UnityTest, Timeout(18000000)]
-        public IEnumerator SleeveOneRead()
+        public IEnumerator SleeveTwoRead()
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
             var ids = new[] { "Sports_Female_02", "cap_Police_Male_01n", "cap_Police_Male_05n", "cap_Security_Male_01n" };
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
-            const string pick = "sleeve1"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            const string pick = "sleeve2"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,c1_cm,held_r,held_l,el_lx,el_ly,el_lz,el_rx,el_ry,el_rz,up_lx,up_ly,up_lz,up_rx,up_ry,up_rz,h0,h1,h2,h3,h4,h5,h6,h7" };
-            foreach (var arm in new[] { "K", "C" })
+            foreach (var arm in new[] { "K", "D" })
             {
-                var measured = new int[1]; var failed = new List<string>(); SleeveOneArm(arm); FightAlone = true;
+                var measured = new int[1]; var failed = new List<string>(); SleeveTwoArm(arm); FightAlone = true;
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
                 var bones = new Dictionary<AnimatedUnitView, (Transform UpL, Transform LowL, Transform UpR, Transform LowR, Transform Chest, MotionProbe Probe, ArmClearance Clear)>(); var read = new Dictionary<string, int>();
                 every.Do = () =>
@@ -857,21 +857,46 @@ namespace SecondFace.Tests
                 };
                 var inner = Fixed(Gate(ids, $"motion_gate_{pick}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
-                finally { SleeveOneArm("K"); FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                finally { SleeveTwoArm("K"); FightAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_frames.csv"), lines);
-                Debug.Log($"TEMP sleeve pick 1: arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                Debug.Log($"TEMP sleeve pick 2: arm {arm}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP sleeve pick 1: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+            Assert.That(all, Is.GreaterThan(0), "TEMP sleeve pick 2: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
 #else
             yield break;
 #endif
         }
         [UnityTest, Timeout(3600000)]
-        public IEnumerator SleeveOneSeen() => Fixed(Seen("sleeve1", new[] { "K", "C" }.Select(m => (m, (System.Action)(() => SleeveOneArm(m)))).ToArray(),
+        public IEnumerator SleeveTwoSeen() => Fixed(Seen("sleeve2", new[] { "K", "D" }.Select(m => (m, (System.Action)(() => SleeveTwoArm(m)))).ToArray(),
             new[] { "Sports_Female_02", "cap_Police_Male_05n" }.SelectMany(who => new[] {
                 ("down", who, "w_sledge", 9f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ReadyDownAndUp(v))),
                 ("blow", who, "w_sledge", 4.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ABlow(v))),
-                ("aside", who, "w_sledge", 4f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => AStepAside(v))) }).ToArray()));
+                ("aside", who, "w_sledge", 4f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => AStepAside(v))),
+                ("bare", who, null, 7f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => BlowsThatMiss(v))),
+                ("blade", who, "w_machete", 7f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => BlowsThatMiss(v))) }).ToArray()));
+        private static IEnumerator BlowsThatMiss(AnimatedUnitView v) { yield return Wait(1f); for (var k = 0; k < 3; k++) { v.OnMiss(v.Body.position + v.Body.forward * 0.96f, true); yield return Wait(1.8f); } }
+
+        // the same four in the everyday states: a free arm's points count there too
+        private static bool CalmAlone;
+        [UnityTest, Timeout(18000000)]
+        public IEnumerator SleeveTwoCalm()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var ids = new[] { "Sports_Female_02", "cap_Police_Male_01n", "cap_Police_Male_05n", "cap_Security_Male_01n" }; var all = 0;
+            foreach (var arm in new[] { "K", "D" })
+            {
+                var measured = new int[1]; var failed = new List<string>(); SleeveTwoArm(arm); CalmAlone = true;
+                var inner = Fixed(Gate(ids, $"motion_gate_sleeve2_calm_{arm}", captures: false, failures: failed, assert: false, measured: measured));
+                try { while (inner.MoveNext()) yield return inner.Current; }
+                finally { SleeveTwoArm("K"); CalmAlone = false; }
+                all += measured[0]; Debug.Log($"TEMP sleeve pick 2: calm {arm}: {measured[0]} measures, {failed.Count} past their limits");
+            }
+            Assert.That(all, Is.GreaterThan(0), "TEMP sleeve pick 2: nothing was measured");
+#else
+            yield break;
+#endif
+        }
 
         private static IEnumerator ReadyDownAndUp(AnimatedUnitView v) { yield return Wait(1.5f); v.OnStance("crouch"); yield return Wait(5f); v.OnStance("stand"); }
         private static IEnumerator ABlow(AnimatedUnitView v) { yield return Wait(1f); yield return v.OnStrike(v.Body.position + v.Body.forward * 0.96f, true); yield return Wait(2f); }
@@ -1057,7 +1082,7 @@ namespace SecondFace.Tests
                 }
             }
 
-            if (FightAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP sleeve pick 1
+            if (FightAlone) { yield return Fighting(people, root, runner, assets.Combat, false, (st, k) => Record(st, k), Stop, Place); goto fought; }   // TEMP sleeve pick 2
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
             {
@@ -1268,6 +1293,7 @@ namespace SecondFace.Tests
 
             // 8. fighting (§2.7)
             if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
+                if (!CalmAlone)   // TEMP sleeve pick 2
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");
 
@@ -1314,7 +1340,7 @@ namespace SecondFace.Tests
                 Object.Destroy(cam.gameObject);
             }
 
-            fought: ;   // TEMP sleeve pick 1
+            fought: ;   // TEMP sleeve pick 2
             // the verdict
             var fails = failures ?? new List<string>();
             var table = new List<Dictionary<string, object>>();
@@ -1589,7 +1615,7 @@ namespace SecondFace.Tests
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
                 yield return Wait(1.2f);
-                if (FightAlone) _throwViews = views;   // TEMP sleeve pick 1
+                if (FightAlone) _throwViews = views;   // TEMP sleeve pick 2
                 yield return Measure($"combat:{(arms is "unarmed" or "melee" ? "guard" : "ready")}:{arms}", 3f, null);
                 if (arms is "unarmed" or "rifle") yield return Shot("ready_" + arms, 0);
                 if (arms is "rifle" or "pistol")
@@ -1676,7 +1702,7 @@ namespace SecondFace.Tests
                 views.Clear();
                 foreach (var s in people) views.Add(CombatViews.ForBody(GateUnit(s.Id, item), s.Go.transform, runner, fx, set, Female(s.Id), theirs: false));
                 yield return Wait(1.2f);
-                if (FightAlone) _throwViews = views;   // TEMP sleeve pick 1
+                if (FightAlone) _throwViews = views;   // TEMP sleeve pick 2
                 if (arms != "rifle")
                 {
                     yield return Measure($"combat:cover:{arms}", 3.5f, v => Then(() => v.OnStance("crouch"), 0.1f));

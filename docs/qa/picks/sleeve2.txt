@@ -1,0 +1,20 @@
+SLEEVE PICK 2 (written 2026-12-28 before any run of it; branch wip/pick-sleeve2, never to land; on the joined tree 0083738d). The strip of a jacket's sleeve that nothing keeps clear, on the free arms too.
+
+WHERE IT COMES FROM. Sleeve pick 1's C is out by its rule 1: it closed five of Sports_Female_02's eight contacts where seven were asked. The five are all of a held arm; two of the three left are of a free arm (as she ducks from a blow with the blade in hand 0.51 cm, with bare hands 0.76; the check calls both "block", which is what a man does there) and stood to the last digit, because a free arm asks
+whether a point lies low enough on the upper arm in a second place, by the clothed point's share of the way to the elbow in the pose of the moment, which C did not touch. The eighth is the club's blow: the swing's end carries the arm into the trunk, whatever is read; that is club pick 14's matter.
+
+THE FORM.
+ D  C as it was (the held arms' mark is set for a point whose skin or whose clothed place, with the 3 mm the arm is kept off by, lies at 0.65 or beyond), and the points it adds count as low for a free arm as well, in every pose (ArmClearance SkinNeed and InDepth). No other point, no limit, no measure and no pace changes.
+
+WHO IT TOUCHES. The same four of the 79 (Sports_Female_02, cap_Police_Male_01n, cap_Police_Male_05n, cap_Security_Male_01n), one or two points an arm; now in the everyday states too. For the other 75 no mark changes.
+
+THE RULES, read once, D against K (as it is), the four people in every state of the fight (SleeveTwoRead) and in every everyday state (SleeveTwoCalm):
+1. Of the contacts K reads past the limit on Sports_Female_02 (C1) in fights, the club's blow (strike2) left out, all but one close; K must have at least 6 there, else there is no reading. The blow is told, not counted. No contact opens on any of the four, in fights or in the everyday states.
+2. Of every other measure none opens, in fights or in the everyday states.
+3. The arm does not snap: over all frames of the fights, steps of an upper arm of more than 15 and of more than 20 degrees a frame (against the chest) are no more than K's by a twentieth or by 3, whichever is more, and nobody's largest step is more than 6 degrees over their own in K.
+4. Nobody's deepest contact in any state grows by more than 3 mm.
+5. Pictures, thirty a second, looked at before any count, of Sports_Female_02 and cap_Police_Male_05n: with the two-handed club down into the crouch and up, a blow, a step back; three blows that miss with bare hands and three with the blade in hand (she ducks, he slips aside or wards off): no arm jumps, flickers or stands off as nobody would hold it.
+All hold: the form goes into the batch then open, in final form. One fails: it is out in this form. No limit and no thickness is changed for it, and the line of 0.65 is not moved.
+C itself would fail rule 1 (it closes five of the seven). What is expected of D and not shown: that a free arm goes clear once the point is read.
+
+Runs: SleeveTwoSeen, SleeveTwoRead, SleeveTwoCalm. Reader: docs/qa/picks/read_sleeve2.py <folder with both runs' test-results>, written before them.

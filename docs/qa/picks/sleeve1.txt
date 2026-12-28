@@ -30,5 +30,5 @@ RULES 1 TO 4, read once 12:38Z 2026-12-28 (run 52293027293, read_sleeve1.py; 1,9
  3. holds: steps over 15 degrees 61 and 63, over 20 10 and 10, of 66,364; nobody's largest changes (24.9, 17.8, 17.3, 17.9).
  4. holds: none.
 C IS OUT IN THIS FORM.
-WHY THE THREE STAY. The cause written above is true of the held arms, whose five all close. A free arm, as in a parry without the club, does not read the mark at all: it asks the same question a second time in its own way (ArmClearance.Job.cs SkinNeed and InDepth: the clothed point's share of the way to
+WHY THE THREE STAY. The cause written above is true of the held arms, whose five all close. A free arm, as when she ducks from a blow without the club (the check's "block"), does not read the mark at all: it asks the same question a second time in its own way (ArmClearance.Job.cs SkinNeed and InDepth: the clothed point's share of the way to
 the elbow in the pose of the moment, under 0.65), so C changes nothing there, to the last digit. And the club's blow is not a matter of this point: the arm is carried into the trunk by the swing's end (club pick 14).

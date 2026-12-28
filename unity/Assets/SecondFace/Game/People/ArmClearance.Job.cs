@@ -907,7 +907,7 @@ namespace SecondFace.Game.People
                     if (nearElbow && i >= forearm && CM.SqrMag(CM.Sub(p, elbowAt)) >= 0.0144f) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
                     if (St.RestW > 0.99f && i < hand && Sk.Near >= 0) d -= Give(i, n, S.ClothGive, S.SleeveGive);
-                    var high = i < forearm && CM.Dot(CM.Sub(p, shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen * upperLen;
+                    var high = i < forearm && CM.Dot(CM.Sub(p, shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen * upperLen && (Sk.Flags[i] & BodySkin.SleeveLowFlag) == 0;   // TEMP sleeve pick 2
                     if (high && St.RestW < 0.99f) continue;
                     if (high) d -= S.UpperGive;
                     var m = i >= forearm ? CM.Lerp(S.SkinMargin + S.MoveMargin, -S.RestGive * CM.Clamp01(-CM.Dot(Sk.Nn[i], n)), St.RestW) : CM.Lerp(S.SkinMargin + S.MoveMargin, 0f, St.RestW);
@@ -982,7 +982,7 @@ namespace SecondFace.Game.People
                 var deep = 0f;
                 for (var i = from; i < to; i++)
                 {
-                    if (i < forearm && CM.Dot(CM.Sub(Sk.P[i], shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen2) continue;
+                    if (i < forearm && CM.Dot(CM.Sub(Sk.P[i], shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen2 && (Sk.Flags[i] & BodySkin.SleeveLowFlag) == 0) continue;   // TEMP sleeve pick 2
                     if (Sk.Got(i, out var d, out _) && d > deep) deep = d;
                 }
                 return deep;
