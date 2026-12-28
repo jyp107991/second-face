@@ -816,22 +816,22 @@ namespace SecondFace.Tests
 
         private static int Frames(float seconds) => Time.captureDeltaTime > 0f ? Mathf.Max(1, Mathf.RoundToInt(seconds / Time.captureDeltaTime)) : int.MaxValue;
 
-        // ---------------------------------------------------------------- TEMP club pick 12 (docs/qa/picks/club12.txt; never to land)
-        // the club's states, everybody: K batch 7 as it stands; C the two-handed blow lands a thirtieth of a second sooner, where the club's end is at its fastest, and the body goes back to the guard from there
-        private static void ClubTwelveArm(string arm) => Fighter.PickCut = arm == "C" ? 0.63f : 0f;
-        private static IEnumerator ClubTwelve(HumanMotionGateTests on, int part)
+        // ---------------------------------------------------------------- TEMP club pick 13 (docs/qa/picks/club13.txt; never to land)
+        // the club's states, the men: K batch 7 as it stands; S the two-handed blow lands a thirtieth of a second sooner, the body goes back to the guard from there, and the take plays on at half its speed under the way back
+        private static void ClubThirteenArm(string arm) { Fighter.PickCut = arm == "S" ? 0.63f : 0f; Fighter.PickSlow = arm == "S" ? 0.5f : 1f; }
+        private static IEnumerator ClubThirteen(HumanMotionGateTests on, int part)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
-            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((part - 1) * 20).Take(20).ToArray();
+            var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).Where(p => !p.Contains("Female") && !p.Contains("rel_FA")).OrderBy(s => s).Skip((part - 1) * 14).Take(14).ToArray();
             var inv = System.Globalization.CultureInfo.InvariantCulture; string F(float x) => x.ToString("0.0000", inv);
-            const string pick = "club12"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
+            const string pick = "club13"; var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(dir);
             var all = 0; var lines = new List<string> { "arm,person,frame,t,state,now,hold,off_error,sh_x,sh_y,sh_z,el_x,el_y,el_z,msh_x,msh_y,msh_z,mel_x,mel_y,mel_z,plane,clear,excess_cm,mplane,mclear,mexcess_cm,cq_x,cq_y,cq_z,cq_w,grip_x,grip_y,grip_z,dir_x,dir_y,dir_z" };
-            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "K", "C" })
+            for (var ten = 0; ten < ids.Length; ten += 10) foreach (var arm in new[] { "K", "S" })
             {
                 var some = ids.Skip(ten).Take(10).ToArray();
-                var measured = new int[1]; var failed = new List<string>(); ClubTwelveArm(arm); FightAlone = ClubAlone = true;
+                var measured = new int[1]; var failed = new List<string>(); ClubThirteenArm(arm); FightAlone = ClubAlone = true;
                 var every = new GameObject("TEMP every frame").AddComponent<EveryFrame>(); Object.DontDestroyOnLoad(every.gameObject);
                 var bones = new Dictionary<AnimatedUnitView, (Transform Up, Transform Low, Transform Chest, MotionProbe Probe, Transform MUp, Transform MLow, ArmClearance Clear)>();
                 every.Do = () =>
@@ -856,22 +856,22 @@ namespace SecondFace.Tests
                 };
                 var inner = Fixed(on.Gate(some, $"motion_gate_{pick}_{part}{(ten == 0 ? "a" : "b")}_{arm}", captures: false, failures: failed, assert: false, measured: measured));
                 try { while (inner.MoveNext()) yield return inner.Current; }
-                finally { ClubTwelveArm("K"); FightAlone = ClubAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
+                finally { ClubThirteenArm("K"); FightAlone = ClubAlone = false; _throwViews = null; if (every != null) Object.Destroy(every.gameObject); }
                 all += measured[0]; File.WriteAllLines(Path.Combine(dir, $"{pick}_{part}_frames.csv"), lines);
-                Debug.Log($"TEMP club pick 12: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
+                Debug.Log($"TEMP club pick 13: part {part}, arm {arm}: {some.Length} people, {measured[0]} measures, {failed.Count} past their limits, {lines.Count} lines");
             }
-            Assert.That(all, Is.GreaterThan(0), "TEMP club pick 12: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
+            Assert.That(all, Is.GreaterThan(0), "TEMP club pick 13: nothing was measured"); Assert.That(lines.Count, Is.GreaterThan(2000));
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator ClubTwelve1() => ClubTwelve(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator ClubTwelve2() => ClubTwelve(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator ClubTwelve3() => ClubTwelve(this, 3);
-        [UnityTest, Timeout(18000000)] public IEnumerator ClubTwelve4() => ClubTwelve(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubThirteen1() => ClubThirteen(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubThirteen2() => ClubThirteen(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubThirteen3() => ClubThirteen(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator ClubThirteen4() => ClubThirteen(this, 4);
         [UnityTest, Timeout(3600000)]
-        public IEnumerator ClubTwelveSeen() => Fixed(Seen("club12", new[] { "K", "C" }.Select(m => (m, (System.Action)(() => ClubTwelveArm(m)))).ToArray(),
-            new[] { "Male_Adult_05", "Construction_Male_02", "Business_Male_07", "Female_Adult_12", "Medical_Female_03" }.SelectMany(who => new[] {
+        public IEnumerator ClubThirteenSeen() => Fixed(Seen("club13", new[] { "K", "S" }.Select(m => (m, (System.Action)(() => ClubThirteenArm(m)))).ToArray(),
+            new[] { "Male_Adult_05", "Construction_Male_02", "Business_Male_07", "cap_Police_Male_05n", "Medical_Male_02" }.SelectMany(who => new[] {
                 ("blow", who, "w_sledge", 4f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => ABlow(v))),
                 ("two", who, "w_sledge", 4.5f, (System.Func<AnimatedUnitView, Runner, IEnumerator>)((v, r) => TwoBlows(v))) }).ToArray()));
 
