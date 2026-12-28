@@ -324,6 +324,9 @@ Shader "SecondFace/Person"
                     half3 eye = GetWorldSpaceNormalizeViewDir(i.positionWS);
                     normalWS = normalize(normalWS + eye * hair * max(0.0h, 0.35h - dot(normalWS, eye)));
                 }
+                // skin and cloth less, but they too: under a jaw the smoothed normals look away while the skin is still seen, and it mirrored what lies behind it, which is the throat (V191)
+                half3 seen = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                normalWS = normalize(normalWS + seen * max(0.0h, 0.2h - dot(normalWS, seen)));
 
                 InputData input = (InputData)0;
                 input.positionWS = i.positionWS;

@@ -93,6 +93,10 @@ Shader "SecondFace/Sky"
                 half disc = (half)smoothstep(cos(_SunSize * 1.15), cos(_SunSize), cs) * (half)step(-0.02, y);
                 col = lerp(col, _SunGlow.rgb * 6.0h, disc * (1.0h - (half)_Clouds * 0.85h) * sunUp);
 
+                // under the haze the ground, as this hour lights it: nobody sees it there, but the reflections are made of this dome, and with haze all
+                // the way down whatever faces the ground mirrored a bright sky from below (V191: a pale band under a jaw, light edges on people seen from above)
+                col = lerp(col, _Ground.rgb, (half)smoothstep(-0.08, -0.35, y));
+
                 // the night: stars in a fixed field (they drift with nothing; there is no calendar) and the moon
                 if (_Stars > 0.001)
                 {
