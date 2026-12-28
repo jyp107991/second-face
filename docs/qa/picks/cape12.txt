@@ -24,3 +24,6 @@ RULE 5, JUDGED 2026-12-28 22:42 UTC, before any count (CapeTwelveSeen, run 52399
 Looked at: all 96 small, side by side; the upper body of four people (Construction_Male_02 and 05, Female_Adult_02, Male_Adult_16) closer, from all four sides, A and C.
 HOLDS in what was looked at. The arms hang beside the body in C as in A, at most a little further out; no cape stands off a shoulder; no edge or cloth is torn in C that is whole in A.
 In both: a sliver of the orange sleeve shows through the cape at the back of Construction_Male_02's armpit (V98), and small notches where the cape's front meets the arm on the men.
+
+RULE 6, FIRST RUN (52399557736, 2026-12-28 22:50 UTC): ClearanceJobTests passes, 2 of 2. But none of its people wears a cape for certain, so what is new in both copies (Drape) may never have run in it, and what the rule asks is that the two stay together.
+It is not taken as holding on that. Two people in a cape were put into the test (Construction_Male_05 and cap_Police_Male_03n, whose arms pick 11 held out), and it is run again; that run is the one that counts.
