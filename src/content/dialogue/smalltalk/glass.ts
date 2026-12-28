@@ -191,38 +191,27 @@ export const OPENFIELD = place('openfield', {
     },
   ],
   settler: [
-    { // a girl of seven
-      open: `"I can do the sky-song," she says. "Do you want all of it, or only the loud bit?"`,
-      after: `"I can do it quieter," she offers. "But it isn't as good."`,
-      back: `"I've got a new loud bit," says the small girl. "It wasn't in it. I put it in."`,
+    { // a boy of seven
+      open: `"I can do the sky-song," he says. "Do you want all of it, or only the loud bit?"`,
+      after: `"I can do it quieter," he offers. "But it isn't as good."`,
+      back: `"I've got a new loud bit," says the small boy. "It wasn't in it. I put it in."`,
       asks: [
-        [`Only the loud bit.`, `It's loud. Over on the far side of the green somebody drops a bucket. "There's another loud bit," she says, "but you've got to wait for it."`],
+        [`Only the loud bit.`, `It's loud. Over on the far side of the green somebody drops a bucket. "There's another loud bit," he says, "but you've got to wait for it."`],
         [`Who taught you that?`, `"Nobody. It was already on when I got here."`],
-        { if: ILL, q: `Which trough do I drink from?`, a: `"The one with the moss on. The other one's cleaner," she says, "but you mustn't."` },
+        { if: ILL, q: `Which trough do I drink from?`, a: `"The one with the moss on. The other one's cleaner," he says, "but you mustn't."` },
       ],
       bye: [`I'm saving it for later.`, `That was very loud.`],
     },
-    { // a girl of twelve
-      open: `"I'm not allowed to talk to strangers," she says. "Petra says so. But you've been stood there for a minute now, so you're not one. It's about a minute."`,
-      after: `"You're all right," she decides again. "What?"`,
-      back: `"You were gone for ages. You'll have to stand there again," the girl says. "It doesn't keep." She counts you in, under her breath.`,
+    { // a boy of twelve
+      open: `"I'm not allowed to talk to strangers," he says. "Petra says so. But you've been stood there for a minute now, so you're not one. It's about a minute."`,
+      after: `"You're all right," he decides again. "What?"`,
+      back: `"You were gone for ages. You'll have to stand there again," the boy says. "It doesn't keep." He counts you in, under his breath.`,
       asks: [
         [`What do you want to do, when you're older?`, `"Go over the planks at the bridge, with my eyes shut. I've been practising, on the wall of the yard. I've only fallen off on the side that doesn't matter."`],
-        { if: ILL, q: `Is somebody ill here?`, a: `"Wyn. She had a drink out of the wrong trough, and now her hands go. She said that it tasted of pennies." She thinks. "How does she know what a penny tastes of? I asked her that, and she wouldn't say."` },
-        [`Are you two sisters?`, `"No! She just stands next to me." The smaller one is standing next to her. "She's been doing it since the spring. I don't mind it."`],
+        { if: ILL, q: `Is somebody ill here?`, a: `"Wyn. She had a drink out of the wrong trough, and now her hands go. She said that it tasted of pennies." He thinks. "How does she know what a penny tastes of? I asked her that, and she wouldn't say."` },
+        [`Are you two brothers?`, `"No! He just stands next to me." The smaller one is standing next to him. "He's been doing it since the spring. I don't mind it."`],
       ],
       bye: [`I'll be a stranger again, then.`, `Keep your eyes open. On the wall.`],
-    },
-    { // a girl of eleven
-      open: `"I'm not playing," she says. "I'm the one who says who's out."`,
-      after: `"I'm still watching them," she says, and she is. Without turning her head: "Out! Go on, what?"`,
-      back: `"You're still out," she says. "I haven't forgotten. It's just that nobody's thought of a way to get you back in."`,
-      asks: [
-        [`Who's out?`, `"You are. You've been out ever since you came in at the gate. It's all right, you're allowed to watch."`],
-        [`What's the game?`, `"Wardens. Somebody stands still and says your name, and if she gets it right then you're caught. So we've all got different ones on. I'm Elder Mason."`],
-        [`Where does Elder Mason think you are?`, `"Hoeing," says the girl. She slides down a little on the bench.`],
-      ],
-      bye: [`(Go, being out.)`, `Good day to you, Elder Mason.`],
     },
   ],
   drifter: [

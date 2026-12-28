@@ -445,7 +445,7 @@ knock = {
     ],
     'extras': [
         {'count': 5, 'roles': ['settler', 'settler', 'labourer', 'drifter'], 'life': 'hard', 'area': {'x': 17, 'y': 19, 'w': 20, 'h': 8}, 'hours': {'from': 7, 'to': 18}, 'barks': ['Get your goats off the apron, Afua!', 'Where did I put that shuttle?', 'Wool for water. Same as my mother.', "My back's telling me it'll be hot.", "Who's had my good bucket?"]},
-        {'count': 2, 'roles': ['settler'], 'ages': [8, 13], 'area': {'x': 12, 'y': 26, 'w': 16, 'h': 10}, 'hours': {'from': 8, 'to': 18}, 'barks': ['Race you to the tank!', 'Put your ear there. It hums.', "You're it! You're it!", "I'm not tired. I'm not."]},
+        {'count': 2, 'roles': ['settler'], 'ages': [8, 13], 'area': {'x': 12, 'y': 26, 'w': 16, 'h': 10}, 'hours': {'from': 8, 'to': 18}, 'barks': ['Race you to the tank!', 'Put your ear there. It hums.', "You're it! You're it!", "I'm not tired. I'm not."], 'own': [{'k': 1, 'male': True}]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xcdb48c', 'fogDensity': 0.012, 'dust': 0.6, 'grade': 0.75, 'mood': 'peaceful', 'sound': 'wind'},
 }

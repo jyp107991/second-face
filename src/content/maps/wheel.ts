@@ -551,6 +551,16 @@ export const wheel: MapDef = {
         "Mam says the horses first.",
         "I can see a town!",
         "Not it!"
+      ],
+      own: [
+        {
+          k: 2,
+          if: {
+            not: {
+              flag: "a3_open"
+            }
+          }
+        }
       ]
     }
   ]

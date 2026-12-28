@@ -154,7 +154,7 @@ export const SHORE_NPCS: NpcDef[] = [
   },
   {
     // a Sink boy roped for his mother's debt, on his way to the barges
-    id: 'npc_ds_w_boy', name: 'Ishmael Sesay', look: { seed: 5232, frame: 'broad', age: 13, ancestry: 'west_african', over: { hair: { style: 'paint_buzz', color: 0x100c09 }, weathering: 0.5 } }, role: 'street',
+    id: 'npc_ds_w_boy', name: 'Ishmael Sarti', look: { seed: 5232, frame: 'broad', age: 13, ancestry: 'mediterranean', over: { hair: { style: 'paint_buzz', color: 0x100c09 }, weathering: 0.5 } }, role: 'street',
     level: 1, team: 'neutral', settlement: 'hamlet_shore', courage: 20, dialogue: 'd_ds_ishmael', attrs: { reflex: 6 }, skills: { stealth: 25 }, tolls: 0,
     barks: ['My mam\'s paper. Not mine.', 'I can mend a net. I learned today. Look.'],
   },

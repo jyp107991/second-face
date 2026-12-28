@@ -3199,7 +3199,7 @@ export const openfield: MapDef = {
       ]
     },
     {
-      count: 3,
+      count: 2,
       roles: [
         "pilgrim",
         "settler"
@@ -3230,6 +3230,16 @@ export const openfield: MapDef = {
         "You're standing on a bean.",
         "I counted nine lizards.",
         "It's my go with the bucket!"
+      ],
+      own: [
+        {
+          k: 0,
+          male: true
+        },
+        {
+          k: 1,
+          male: true
+        }
       ]
     },
     {

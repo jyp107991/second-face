@@ -182,10 +182,11 @@ namespace SecondFace.Core.Scene
         [JsonProperty("talk")] public string Talk;
         /// <summary>There only while this holds (a picket until the strike is settled).</summary>
         [JsonProperty("if")] public JObject If;
-        /// <summary>Those among them with a condition of their own instead (none: always there).</summary>
+        /// <summary>Those among them with a condition of their own instead (none: always there), or with a sex of their own instead of the lot's
+        /// (they then keep the others' condition if they have none).</summary>
         [JsonProperty("own")] public List<OwnIf> Own;
 
-        public sealed class OwnIf { [JsonProperty("k")] public int K; [JsonProperty("if")] public JObject If; }
+        public sealed class OwnIf { [JsonProperty("k")] public int K; [JsonProperty("if")] public JObject If; [JsonProperty("male")] public bool? Male; }
     }
 
     /// <summary>A door of the map's own, in a one-tile doorway of a wall: shut while its condition holds, open after.</summary>

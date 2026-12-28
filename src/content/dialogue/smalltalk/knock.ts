@@ -84,17 +84,17 @@ export const KNOCK = place('c9_mouth', {
       bye: [`I'll do it on the way back.`, `All right. Once.`],
       when: [{ if: COLUMN_HERE, text: `"We're not to knock. It's in an order. The grey one read it out to us, and he said please." She looks very good, suddenly. "So we all do it on the yard tank instead. It's much louder."`, then: `"I did it on the tank," she says, "and they *all* came out. The grey one dropped his pencil." She looks over at the door, and down at her knuckles. "I'm still counting you," she says. "You'll owe it three, by the time that we're let."` }],
     },
-    { // a girl of ten
+    { // a boy of ten
       open: `"Guess what I've got." Two hands, one on top of the other, and a whisker of something coming out between the thumbs. "It isn't dead. You can't look, {name}, you've got to guess."`,
-      after: `"You can hold him, if you don't breathe on him." She doesn't offer him. "What?"`,
-      back: `"He got out," she says, quite calmly; and then, not at all calmly, "Don't stand there. Don't stand there!"`,
+      after: `"You can hold him, if you don't breathe on him." The boy doesn't offer him. "What?"`,
+      back: `"He got out," the boy says, quite calmly; and then, not at all calmly, "Don't stand there. Don't stand there!"`,
       asks: [
         [`A beetle?`, `"He's called Factor. It's because he takes things and doesn't give them back. He's had a whole corner of your Maud's algae cake. He's the only one who likes it."`],
         [`Where did you find him?`, `"In the rocks, where the mast fell down. We're not let go in there. So I didn't go in, I only put my arm in."`],
-        [`Is Nita looking for you?`, `"She says that I can't hear the door hum. I can. It goes 'mmmm'. She says it's me that's doing it." A silence. Very faintly, with her mouth shut: "Mmmm."`],
+        [`Is Nita looking for you?`, `"She says that I can't hear the door hum. I can. It goes 'mmmm'. She says it's me that's doing it." A silence. Very faintly, with his mouth shut: "Mmmm."`],
       ],
       bye: [`Keep hold of him.`, `Say good night to Factor for me.`],
-      when: [{ if: BURNED, text: `"You haven't got a bed," she says. She has been thinking about it. "You can have my blanket, {name}. Not the good one. The good one's Factor's. He's a beetle."` }],
+      when: [{ if: BURNED, text: `"You haven't got a bed," he says. He has been thinking about it. "You can have my blanket, {name}. Not the good one. The good one's Factor's. He's a beetle."` }],
     },
   ],
 });

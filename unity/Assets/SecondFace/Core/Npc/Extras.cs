@@ -125,7 +125,7 @@ namespace SecondFace.Core.Npc
         public static bool There(ExtrasDef def, int k, GameState g)
         {
             var own = def.Own?.FirstOrDefault(o => o.K == k);
-            return Logic.Test(own != null ? own.If : def.If, g);
+            return Logic.Test(own != null && (own.If != null || own.Male == null) ? own.If : def.If, g);
         }
 
         /// <summary>Every extra a map asks for, less those whom the world as it stands has sent away.</summary>
@@ -161,8 +161,15 @@ namespace SecondFace.Core.Npc
                 var age = def.Ages != null && def.Ages.Count >= 2 ? Math.Round(rng.Range(def.Ages[0], def.Ages[1])) : Math.Round(17 + 50 * rng.Next() * rng.Next() + 10 * rng.Next());
                 var male = rng.Chance(MaleShare(role));
                 var look = Bodies.For(id, male, age, role, community: community, fit: false, avoid: faces);
-                if (faces != null) faces.UnionWith(Cast.FacesOf(look));
                 var people = Pool(look, rng);
+                // (written to be a girl or a boy, where the library has no other body free: only then, and after the lot's own draws, so that
+                // everybody else stays who they were)
+                if (def.Own?.FirstOrDefault(o => o.K == k)?.Male is { } written && written != male)
+                {
+                    male = written;
+                    look = Bodies.For(id, male, age, role, community: community, fit: false, avoid: faces);
+                }
+                if (faces != null) faces.UnionWith(Cast.FacesOf(look));
                 var pool = Names[people];
                 var names = male ? pool.M : pool.F;
                 var name = rng.Pick(names);

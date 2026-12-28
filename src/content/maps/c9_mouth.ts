@@ -5088,6 +5088,12 @@ export const c9_mouth: MapDef = {
         "Put your ear there. It hums.",
         "You're it! You're it!",
         "I'm not tired. I'm not."
+      ],
+      own: [
+        {
+          k: 1,
+          male: true
+        }
       ]
     }
   ],

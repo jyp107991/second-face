@@ -137,7 +137,7 @@ Meridian and the shore crosses the drowned delta on the old dikes (`ds_wade`, th
 Passing: a sea fog on the dike (an hour); the tide over the causeway (wading); the tide line of pre-war plastic (once);
 a lamp moving on the drowned roofs at night while the false light is open (a lead). Stopping on `ds_wade`: eelers on the
 dike (Winona Crabbe: eels for water, the sheen far up the channels, the night barge); the guild's debt-press with a roped
-Sink boy, Ishmael Sesay (buy his paper for 40, Speech 50 on the paper, fight the two press-men, or walk on; freed he works
+Sink boy, Ishmael Sarti (buy his paper for 40, Speech 50 on the paper, fight the two press-men, or walk on; freed he works
 the Netlofts, `ds_press_boy`).
 
 ## Cast (frame narrow for women, broad for men; hair gritty and true to ancestry; no religious dress)
@@ -157,7 +157,7 @@ before him; want: forty people alive on a steel island; fear: the turbine stoppi
 will not: leave Hum) · **Leila Farouk** (24, npc_ds_11, his daughter, the engineer; wants Meridian, stays if Hum has a
 future) · **Ewan Tulloch** (64, npc_ds_12, Lean's lamp-keeper, a drinker) · **Sun-hee Park** (33, npc_ds_13, Hum's diver).
 The guild at Blackcap: **Silas Venn** (45, npc_ds_g1, bargemaster) · **Marek Zielinski** (38, npc_ds_g2, the guild's diver;
-guilt) · a guild hand (npc_ds_g3). The road: **Winona Crabbe** (61, npc_ds_w_eeler) · **Ishmael Sesay** (15, npc_ds_w_boy) and
+guilt) · a guild hand (npc_ds_g3). The road: **Winona Crabbe** (61, npc_ds_w_eeler) · **Ishmael Sarti** (13, npc_ds_w_boy) and
 two press-men (npc_ds_w_press_a/b).
 
 ## Companions (interjections; approval for reasons the player sees)

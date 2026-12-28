@@ -69,6 +69,6 @@ export const bench_crowd: MapDef = {
     { count: 3, roles: ['settler'], spots: ['queue_a', 'queue_b', 'queue_c'] },
     // And the rest drift about the square; children among them.
     { count: 16, roles: ['settler', 'settler', 'labourer', 'drifter', 'trader', 'pilgrim', 'street'], area: { x: 3, y: 9, w: 38, h: 16 } },
-    { count: 4, roles: ['settler'], ages: [11, 15], area: { x: 8, y: 12, w: 28, h: 12 }, barks: ['Race you to the well!', 'Mam says don\'t.', 'Did you see the kite?'] },
+    { count: 4, roles: ['settler'], ages: [18, 30], area: { x: 8, y: 12, w: 28, h: 12 }, barks: ['Race you to the well!', 'Did you see the kite?'] },
   ],
 };

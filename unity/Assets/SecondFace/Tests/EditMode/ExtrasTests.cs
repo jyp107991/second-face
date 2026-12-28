@@ -1,7 +1,9 @@
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using SecondFace.Core.Content;
 using SecondFace.Core.Npc;
+using SecondFace.Core.Scene;
 using SecondFace.Core.State;
 
 namespace SecondFace.Tests
@@ -35,6 +37,36 @@ namespace SecondFace.Tests
                 total += extras.Count;
             }
             Assert.That(total, Is.GreaterThanOrEqualTo(200), "the content's extras, all of them");
+        }
+
+        /// <summary>Whoever is under sixteen stands in one of the library's children, and it has one girl and two boys (V175): no map has more of
+        /// either at a time, its named children among them, so that no two are doubles and none is left without a body.</summary>
+        [Test]
+        public void APlaceHasNoMoreChildrenThanTheLibraryHasBodies()
+        {
+            var seen = 0; var wrong = new List<string>();
+            try
+            {
+                foreach (var last in new[] { false, true })
+                {
+                    var g = States.NewGame("shale", 0, 0);
+                    if (last) g.Flags["a3_open"] = true;   // (the last act brings some of them elsewhere)
+                    Extras.Playing = () => g;
+                    foreach (var map in Registry.Maps.Values)
+                    {
+                        // (a named one with conditions of their own counts as there: only what is ruled out by the act is not)
+                        var named = (map.Npcs ?? new List<NpcPlacement>()).Where(p => p.Def != null && (last || p.If == null || !p.If.ToString().Contains("a3_open")))
+                            .Select(p => p.Def).Distinct().Select(id => Registry.Npcs.TryGetValue(id, out var d) ? d : null).Where(d => d?.Look?.Age < 16).Select(d => (d.Id, Male: Routine.Male(d.Look)));
+                        var crowd = map.Extras == null ? new List<Extra>() : Extras.Of(map);
+                        var all = named.Concat(crowd.Where(x => x.Def.Look.Age < 16).Select(x => (x.Def.Id, x.Male))).ToList();
+                        seen += all.Count;
+                        if (all.Count(c => !c.Male) > 1 || all.Count(c => c.Male) > 2) wrong.Add($"{map.Id}{(last ? " in the last act" : "")}: {string.Join(", ", all.Select(c => c.Id + (c.Male ? " (boy)" : " (girl)")))}");
+                    }
+                }
+            }
+            finally { Extras.Playing = null; }
+            Assert.That(seen, Is.GreaterThan(20), "the places' children, looked at");
+            Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
         }
 
         [Test]

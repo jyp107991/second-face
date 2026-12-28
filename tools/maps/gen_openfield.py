@@ -261,7 +261,7 @@ openfield = {
     ],
     'extras': [
         {'count': 4, 'roles': ['pilgrim', 'settler', 'labourer'], 'faction': 'choir', 'area': {'x': 6, 'y': 3, 'w': 51, 'h': 11}, 'spots': ['field_a_work', 'field_b_work', 'field_c_work', 'field_e_work', 'field_lean'], 'hours': {'from': 6, 'to': 19}, 'barks': ["Mind your feet. There's glass.", 'More for the bucket.', "Sing or don't. The beans don't mind.", "Who's got the good hoe?", "It'll be cooler in an hour."]},
-        {'count': 3, 'roles': ['pilgrim', 'settler'], 'faction': 'choir', 'ages': [6, 14], 'area': {'x': 26, 'y': 18, 'w': 13, 'h': 8}, 'spots': ['green_pair_a', 'green_pair_b', 'green_sit', 'shrine_sit'], 'hours': {'from': 7, 'to': 20}, 'barks': ['I can see the planks from here!', "You're standing on a bean.", 'I counted nine lizards.', "It's my go with the bucket!"]},
+        {'count': 2, 'roles': ['pilgrim', 'settler'], 'faction': 'choir', 'ages': [6, 14], 'area': {'x': 26, 'y': 18, 'w': 13, 'h': 8}, 'spots': ['green_pair_a', 'green_pair_b', 'green_sit', 'shrine_sit'], 'hours': {'from': 7, 'to': 20}, 'barks': ['I can see the planks from here!', "You're standing on a bean.", 'I counted nine lizards.', "It's my go with the bucket!"], 'own': [{'k': 0, 'male': True}, {'k': 1, 'male': True}]},
         {'count': 2, 'roles': ['pilgrim', 'drifter'], 'life': 'hard', 'area': {'x': 50, 'y': 38, 'w': 11, 'h': 11}, 'spots': ['camp_sit', 'camp_fire'], 'barks': ['They fed us first. First!', 'Is that bread?', 'I could sleep standing up.', "Take your boots off. Nobody'll take them."]},
     ],
     'ambience': {'indoor': False, 'fogColor': 'hex:0xc2c4a6', 'fogDensity': 0.012, 'dust': 0.15, 'grade': 0.4, 'mood': 'peaceful', 'sound': 'birds'},
