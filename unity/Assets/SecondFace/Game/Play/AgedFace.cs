@@ -20,7 +20,7 @@ namespace SecondFace.Game.Play
     {
         private static readonly int BaseMap = Shader.PropertyToID("_BaseMap"), BumpMap = Shader.PropertyToID("_BumpMap");
         private static readonly int LinesId = Shader.PropertyToID("_Lines"), HairId = Shader.PropertyToID("_Hair"), FrameId = Shader.PropertyToID("_Frame"), TintId = Shader.PropertyToID("_Tint");
-        private static readonly int SkinId = Shader.PropertyToID("_Skin"), WhiteId = Shader.PropertyToID("_White"), LodId = Shader.PropertyToID("_Lod"), HairLumId = Shader.PropertyToID("_HairLum");
+        private static readonly int SkinId = Shader.PropertyToID("_Skin"), WhiteId = Shader.PropertyToID("_White"), LodId = Shader.PropertyToID("_Lod"), HairLumId = Shader.PropertyToID("_HairLum"), LongId = Shader.PropertyToID("_Long");
         private static readonly int ScarId = Shader.PropertyToID("_Scar"), ScarAtId = Shader.PropertyToID("_ScarAt"), ScarBareId = Shader.PropertyToID("_ScarBare");
         private static readonly int InkId = Shader.PropertyToID("_Ink"), InkAtId = Shader.PropertyToID("_InkAt");
         private const int Colour = 0, Normal = 1, Cards = 2;
@@ -169,6 +169,7 @@ namespace SecondFace.Game.Play
             var ink = FaceMarks.Map(Tattoo, out var inkAt, out _);
             if (scar != null) { mat.SetTexture(ScarId, scar); mat.SetVector(ScarAtId, scarAt); mat.SetFloat(ScarBareId, bare); }
             if (ink != null) { mat.SetTexture(InkId, ink); mat.SetVector(InkAtId, inkAt); }
+            mat.SetFloat(LongId, _made.Exists(m => m.Pass == Cards) ? 1f : 0f);
             var active = RenderTexture.active;
             foreach (var (from, to, pass) in _made)
             {

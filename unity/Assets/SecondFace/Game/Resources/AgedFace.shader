@@ -30,7 +30,8 @@ Shader "Hidden/SecondFace/Aged Face"
         float4 _Tint;                   // the colour the lines take
         float _Skin, _White, _HairLum;  // how much of the lines; the share gone white; the hair's own middle luminance (linear)
         float _Lod;                     // the photograph's mip that is as small as what is drawn
-        float4 _MainTex_TexelSize;
+        float4 _MainTex_TexelSize, _Hair_TexelSize;
+        float _Long;                    // 1: they have cut-out hair besides (long, or an afro)
 
         float3 Lines(float2 uv)
         {
@@ -59,32 +60,38 @@ Shader "Hidden/SecondFace/Aged Face"
             return lerp(c, c * float3(1.12, 1.03, 1.05) + lum * float3(0.12, 0.05, 0.065), s.a);
         }
 
-        float3 Whitened(float3 c, float hair)
+        static const float3 Luma = float3(0.2126, 0.7152, 0.0722);
+        float Bright(float2 uv, float lod) { return dot(tex2Dlod(_MainTex, float4(uv, 0, lod)).rgb, Luma); }
+        float Across(float n) { return max(_Lod, log2(max(_MainTex_TexelSize.z, n) / n)); }   // the mip in which the photograph is n points across
+
+        // A point of hair gone white: the white of the library's own old heads (0.2 linear, warm), as light or dark as the hair is
+        // hereabouts, and each strand as much lighter or darker than its neighbours as real pale hair has them (the library's
+        // fair heads: a spread of 0.18 to 0.28 in the logarithm; dark hair's own 0.3 to 0.6 is drawn in). Told by the hair's own middle brightness alone, every point
+        // at a hairline, much brighter than that, came to the same grey: a flat painted rim with a hard edge (all 79 heads, 2026-12-28).
+        // about: how bright it is hereabouts; full: how much of it is hair and how much the skin under it.
+        float3 Whitened(float3 c, float hair, float3 under, float full, float about)
         {
-            float lum = dot(c, float3(0.2126, 0.7152, 0.0722));
-            float r = clamp(lum / max(_HairLum, 0.004), 0.08, 6.0);
-            float w = saturate(_White + (min(sqrt(r), 2.0) - 1.0) * 1.4 * _White * (1.0 - _White));
-            // (the library's own white heads: 0.21 linear in the middle, a warm white)
-            float3 t = max(float3(0.24, 0.21, 0.178) * clamp(pow(r, 0.55), 0.3, 1.3), lum * float3(1.03, 1.0, 0.93));
-            return _White > 0 ? lerp(c, t, w * hair) : c;
+            float h = max(_HairLum, 0.004), d = clamp(dot(c, Luma) / max(about, 0.0001), 0.3, 2.4);
+            float3 tone = max(float3(0.225, 0.197, 0.167) * pow(clamp(about / h, 0.4, 3.0), 0.3), about * float3(1.03, 1.0, 0.93));
+            float3 to = lerp(under, tone, full) * pow(d, 0.65);
+            float w = saturate(_White + (min(sqrt(d), 1.6) - 1.0) * 1.6 * _White * (1.0 - _White));   // (the lighter strands first)
+            return _White > 0 ? lerp(c, to, w * hair * smoothstep(0.0, 0.25, full)) : c;
         }
 
-        float Bright(float2 uv, float lod) { return dot(tex2Dlod(_MainTex, float4(uv, 0, lod)).rgb, float3(0.2126, 0.7152, 0.0722)); }
-
-        // On the head itself the hair's edge, a brow and a short beard are part skin in the photograph, which whitened as a pale strand
-        // stands round the face as a grey rim (on a dark face most): there only the hair's share of the point goes white, told by how far
-        // it lies between the person's own skin and their hair. Not in full hair, by what is round the point; nor on a head of
-        // fair hair, which is hardly darker than the skin (their mask alone tells it).
+        // On the head itself the hair's edge, a brow and a short beard are part skin in the photograph: told by how far it lies, as the eye
+        // sees it, between the person's own skin and their hair. Not on a head of fair hair, which is hardly darker than the skin, nor
+        // inside long hair, whose lights are no skin: there the mask alone tells it.
         float3 WhitenedOnSkin(float3 c, float2 uv, float hair)
         {
-            float3 full = Whitened(c, hair);
-            float coarse = max(_Lod, log2(max(_MainTex_TexelSize.z, 64.0) / 64.0)), h = max(_HairLum, 0.004);   // the photograph 64 across
+            float h = max(_HairLum, 0.004), about = max(Bright(uv, Across(128.0)), 0.0001), coarse = Across(64.0);
             float x = Bright(float2(0.427, 0.652), coarse), y = Bright(float2(0.573, 0.652), coarse), z = Bright(float2(0.5, 0.78), coarse);
-            float skin = max(min(x, y), min(max(x, y), z)), lum = dot(c, float3(0.2126, 0.7152, 0.0722)), apart = max(skin - h, 0.001);   // (the middle of two cheeks and the brow)
-            float share = saturate((skin - lum) / apart);
-            float edge = smoothstep(0.45, 0.7, 1.0 - h / max(skin, 0.004)) * smoothstep(1.0, 2.2, lum / h) * (1.0 - smoothstep(0.72, 0.92, saturate((skin - Bright(uv, coarse)) / apart)));
-            float3 part = c + share * hair * _White * (float3(0.24, 0.21, 0.178) - c * (h / max(lum, 0.0001)));
-            return _White > 0 ? lerp(full, part, edge) : c;
+            float skin = max(min(x, y), min(max(x, y), z)), eye = sqrt(max(skin, 0.0001));   // (the middle of two cheeks and the brow)
+            float full = saturate((eye - sqrt(about)) / max(eye - sqrt(h), 0.05));
+            full = max(full, 1.0 - smoothstep(0.45, 0.7, 1.0 - h / max(skin, 0.004)));
+            full = max(full, _Long * smoothstep(0.88, 0.99, tex2Dlod(_Hair, float4(uv, 0, log2(max(_Hair_TexelSize.z, 64.0) / 64.0))).r));
+            float3 plain = float3(1.5, 0.9, 0.55);   // (a skin's own warmth, where the photograph is too dark to say)
+            float3 under = skin * 0.5 * (c / max(dot(c, Luma), 0.0001) + plain / dot(plain, Luma));
+            return Whitened(c, hair, under, full, about);
         }
         ENDCG
 
@@ -145,7 +152,7 @@ Shader "Hidden/SecondFace/Aged Face"
             float4 Frag(v2f_img i) : SV_Target
             {
                 float4 c = tex2Dlod(_MainTex, float4(i.uv, 0, _Lod));
-                return float4(Whitened(c.rgb, tex2Dlod(_Hair, float4(i.uv, 0, 0)).g), c.a);
+                return float4(Whitened(c.rgb, tex2Dlod(_Hair, float4(i.uv, 0, 0)).g, 0, 1, Bright(i.uv, Across(128.0))), c.a);
             }
             ENDCG
         }
