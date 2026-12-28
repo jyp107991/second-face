@@ -27,3 +27,12 @@ THE RULES, read once when all four parts have ended, each form against A. What i
  9. in the gathering an arm goes no deeper into the body than it lay: C1's 98th over the gathering at most 0.5 cm over that of the lying, in all but 1 fall in 20.
 All nine: into batch 10, the first of P, PG that holds. A form that betters A without meeting the lines is not taken. The second it takes longer is part of the form, and is
 judged with the pictures (rule 5).
+
+RULE 5, JUDGED 2026-12-28 22:43 UTC, before any count (GetUpTenSeen, run 52394806416, 864 pictures: six falls of six people, every sixth frame from 138 to 420, A, P and PG).
+Looked at: the six falls in P and PG at twelve moments from 150 to 420, small; the hand-over (186 to 252, ten moments) of five of them closer in both forms, and of Female_Adult_04 at six moments; A for four falls, 138 to 246, small. The rest was not opened.
+HOLDS for P and for PG in what was looked at. A limb or two comes in, then the trunk and the legs settle onto the back, the front or the side, and the person rises out of it. Nobody slides over the ground or is turned by the head;
+no hand, arm or boot was seen in the ground or in the body. In A legs and arms sink out of sight in the ground at 174 (Male_Adult_04) and hands come off their arms.
+Not so good: the body lies still for some twelve frames between the two (198 to 210). The log says why: the joints do not finish. The furthest part was still 48 to 147 degrees short at the hand-over
+(at the start 97 to 157), so the hand-over does more of the way than was meant. Which part it is was not logged.
+The flash of the rising pose in A at 150 is most likely the picture's own (taken between the hand-over and that frame's LateUpdate); not shown.
+The four parts are sent.
