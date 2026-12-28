@@ -35,3 +35,6 @@ So: one job, one machine, the town's part of the same test six times over, the h
  - not above it by a twentieth: the reading of 8.066 was the machine's and is void both ways, as the seats' readings were; the form goes on to rule 4 with this written beside it, and it is told to the owner.
  - the three B among themselves apart by more than a fifth: the job says nothing; nothing is concluded, and the form waits.
 It is run once. Rule 4's four runs stay unread until then.
+
+THE COST LINE SETTLED (run 52308660535, six tests, all passed, read once 14:09Z): 7.263 B, 7.074 W, 7.363 W, 7.341 B, 7.313 B, 7.395 W. The three B lie 1.1 % apart. W 7.277 against B 7.306: 0.4 % less, where a twentieth more may be. The reading of 8.066 was the
+machine's and is void both ways; the form goes on to rule 4 with this written beside it, and it is told to the owner. (On this machine B, the build as it was before, reads 7.31: a hundredth under the line of 7.36. The line is close for every tree, not for this form.)
