@@ -3088,6 +3088,14 @@ namespace SecondFace.Game.Fighting
             // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
             // seen to below)
             if (low == 0 && _takeStay > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
+            // (club pick 10, docs/qa/picks/club10.txt) The club a few centimetres higher in all its holds, standing and crouched alike: the way that frees arms and binds none (79 people read). For whom that is not enough, to the off side too, for each body its own:
+            // ahead there is no room, the arms are nearly out. That belongs to the standing hold and comes and goes with it, by how high the hips are
+            if (PickHigh > 0f && Held.Arms == Arms.Club2)
+            {
+                if (w > 0.99f) LearnTheClub();
+                var up = Mathf.Clamp01((float)((hips - CombatMotion.ClubHipsCrouchF) / (CombatMotion.ClubHipsReadyF - CombatMotion.ClubHipsCrouchF)));
+                hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X - _clubOut * up / _right.Reach, hold.Grip.Y + PickHigh / _right.Reach, hold.Grip.Z));
+            }
             HoldBy = new Vector2(hips, lean);   // TEMP club pick 10's record
             if (SweepClub != Vector3.zero && Held.Arms == Arms.Club2) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X + SweepClub.x / _right.Reach, hold.Grip.Y + SweepClub.y / _right.Reach, hold.Grip.Z + SweepClub.z / _right.Reach));
             // (a long gun on the shoulders the CLIP has: a blow's spring rocks them back over a belly that stays where it is, and a hold that
@@ -3146,6 +3154,21 @@ namespace SecondFace.Game.Fighting
         /// 9.7 cm (docs/qa/picks/rifle22.txt).</summary>
         private readonly float[] _standOff = new float[2];
         private Transform _neckBone;   // (ReadyHold: the trunk's lean)
+        /// <summary>TEMP switch of club pick 10: how much higher the two-handed club is held (m); with it goes the stand-off to the off side.</summary>
+        public static float PickHigh;
+        /// <summary>(club picks 9 and 10: docs/qa/picks/club9.txt, club10.txt) How far to the off side the two-handed club's ready stands, for this body's trunk and clothes (m).
+        /// Learned while the ready stands whole, as fast as the long gun's; what clears by it stays. At the most 6 cm: further out the other arm begins to touch.</summary>
+        private float _clubOut, _clubFor; private int _clubFrame = -9;
+        private const float ClubOutMost = 0.06f;
+        public float ClubOut => _clubOut;
+        private void LearnTheClub()
+        {
+            if (CombatMotion.State(Current)?.Gate != "ready" || _clear == null || !_clear.HeldSolvedR || !_clear.HeldSolvedL || Time.frameCount - _clear.HeldSolvedFrame > 1) return;
+            var whole = _fullW > 0.99f && !_a.IsInTransition(_full);
+            _clubFor = whole ? (_clubFrame >= Time.frameCount - 1 ? _clubFor : 0f) + Time.deltaTime : 0f; _clubFrame = Time.frameCount;
+            var o = _clear.HeldOut; var past = Mathf.Max(o[2] < 0.5f ? o[3] : 0f, o[6] < 0.5f ? o[7] : 0f);   // (cm, the main arm's or the off arm's)
+            if (past > 0f && _clubFor >= StandSettles) _clubOut = Mathf.MoveTowards(_clubOut, ClubOutMost, Mathf.Clamp(past * 0.3f, 0.01f, 0.1f) * Time.deltaTime);
+        }
         private const float StandOffMost = 0.1f, StandSettles = 0.25f;   // m; s the ready has stood whole, nothing of another state left in it
         private bool _standKnown; private float _readyFor; private int _readyFrame = -9;
         /// <summary>The distance is the ready's own: learned the first time the body comes into it, and after that only while it stands whole in it. The gun slows as the arm comes
