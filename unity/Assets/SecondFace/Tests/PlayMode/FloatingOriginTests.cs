@@ -26,8 +26,11 @@ namespace SecondFace.Tests
     /// origin in its local place (the containers); a fight begins re-centred and ends with the world whole; the streamer's preparations in
     /// flight land where the world now is. How alike the people stand at the box's edge is FloatingOriginPrecisionTests'.
     /// </summary>
-    public class FloatingOriginTests
+    public class FloatingOriginTests : IPrebuildSetup
     {
+        /// <summary>The places stand as the app has them (run by itself, it played in the committed copies, however old).</summary>
+        public void Setup() => new PlacesPlayTests().Setup();
+
         private static readonly string[] Bodies = { "Female_Adult_01", "Business_Female_02", "Male_Adult_08", "Construction_Male_03" };
         private static readonly HumanBodyBones[] Chain =
         {

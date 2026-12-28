@@ -17,8 +17,11 @@ namespace SecondFace.Tests
     /// <summary>The people of a place sit where their hours have them sit (<see cref="Sitters"/>, V197), in the town of the first act as it is played: put there by the
     /// clock they sit at once; coming from elsewhere they walk to the seat, turn and sit, without a jump; they stay down while their hours last, nobody else takes the
     /// seat; they are on their feet before a fight, and stand again when their hours send them on. Pictures at the game's own camera.</summary>
-    public class SittersTests
+    public class SittersTests : IPrebuildSetup
     {
+        /// <summary>The town stands as the app has it, with its seats.</summary>
+        public void Setup() => new PlacesPlayTests().Setup();
+
         [UnityTearDown]
         public IEnumerator CleanUp() { yield return BootTests.Clear(); }
 

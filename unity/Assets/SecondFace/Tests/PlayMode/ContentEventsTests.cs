@@ -29,8 +29,11 @@ namespace SecondFace.Tests
     /// by its terms; the surgeon's table opens from their word and fits a piece, the hours passed; a game of Dust is played
     /// for its stake, their throws played out on the table, and the pot paid.
     /// </summary>
-    public class ContentEventsTests
+    public class ContentEventsTests : IPrebuildSetup
     {
+        /// <summary>The places stand as the app has them (run by itself, it played in the committed copies, however old).</summary>
+        public void Setup() => new PlacesPlayTests().Setup();
+
         [UnityTearDown]
         public IEnumerator CleanUp()
         {

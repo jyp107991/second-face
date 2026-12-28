@@ -17,8 +17,11 @@ namespace SecondFace.Tests
     /// <summary>The fallen searched, in the game (what they have: EditMode FallenTests). A fight in Shale with several of its people: one
     /// falls, the rest give up. One button by the result opens one page with everything; a tap on the body opens what is on it, a bundle lies
     /// where a weapon was laid down, and a game saved in the middle of it finds the rest as it was left.</summary>
-    public class FallenSearchTests
+    public class FallenSearchTests : IPrebuildSetup
     {
+        /// <summary>The places stand as the app has them (run by itself, it played in the committed copies, however old).</summary>
+        public void Setup() => new PlacesPlayTests().Setup();
+
         [UnityTearDown]
         public IEnumerator TearDown() { yield return BootTests.Clear(); }
 

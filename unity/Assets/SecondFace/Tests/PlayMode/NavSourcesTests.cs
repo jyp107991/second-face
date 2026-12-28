@@ -25,8 +25,11 @@ namespace SecondFace.Tests
     /// round them at every build: the fight's paths then hung on where the armed had stood at the last one. Each test runs the old
     /// scene-wide collection beside the new one as its own control, so it shows that its set-up is one the old way got wrong.
     /// </summary>
-    public class NavSourcesTests
+    public class NavSourcesTests : IPrebuildSetup
     {
+        /// <summary>The places stand as the app has them (run by itself, it played in the committed copies, however old).</summary>
+        public void Setup() => new PlacesPlayTests().Setup();
+
         private readonly List<Object> _made = new();
         private T Made<T>(T o) where T : Object { _made.Add(o); return o; }
         private readonly List<NavMeshDataInstance> _meshes = new();

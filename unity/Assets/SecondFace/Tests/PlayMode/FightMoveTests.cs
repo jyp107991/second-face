@@ -15,8 +15,11 @@ namespace SecondFace.Tests
     /// (the routine's stopping distance) and the battle put the unit where the body stopped, so the same fight from the same save and seed
     /// went its own way every time. Now the battle plans from the unit's own place and takes the planned goal, and the body walks all the
     /// way onto it.</summary>
-    public class FightMoveTests
+    public class FightMoveTests : IPrebuildSetup
     {
+        /// <summary>The places stand as the app has them (run by itself, it played in the committed copies, however old).</summary>
+        public void Setup() => new PlacesPlayTests().Setup();
+
         [UnityTearDown]
         public IEnumerator TearDown() { Combat.Recentres = true; yield return BootTests.Clear(); }
 
