@@ -250,7 +250,8 @@ namespace SecondFace.Core.Npc
         {
             if (map.Layout == null || y < 0 || y >= map.Layout.Count || x < 0 || x >= map.Layout[y].Length) return false;
             if (map.Legend == null || !map.Legend.TryGetValue(map.Layout[y][x].ToString(), out var tile) || tile.Wall != null || tile.Blocks == true || tile.Floor == null || tile.Floor == "water") return false;
-            foreach (var p in map.Props ?? new List<PropPlacement>())
+            if (map.Props == null) return true;
+            foreach (var p in map.Props)
             {
                 if (p.X == x && p.Y == y) return false;
                 if (PlaceKinds.For(map.Id, p.Kind, p.Id) is not { Height: > 0 } m) continue;   // (a crane's portal is walked under)
