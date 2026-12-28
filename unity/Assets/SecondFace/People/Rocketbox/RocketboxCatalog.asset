@@ -105,6 +105,8 @@ MonoBehaviour:
     Prefab: {fileID: 1668165757860636402, guid: d959d7edaa51099f9a469bb3dc96323a, type: 3}
   - Id: Female_Adult_17
     Prefab: {fileID: 7073111157124497972, guid: 2ca5c0b3fb950665fa1552a6a57a7d05, type: 3}
+  - Id: Female_Child_01
+    Prefab: {fileID: 5198058471211884773, guid: c97aa5d6fb464250b88db538d802617e, type: 3}
   - Id: Gardener_Male_01
     Prefab: {fileID: 8554933639368380745, guid: d25a98884f72c325480ef93a50ed1b42, type: 3}
   - Id: Male_Adult_01
@@ -139,6 +141,10 @@ MonoBehaviour:
     Prefab: {fileID: 1605132753614989008, guid: d26374ee7bc54b90395ab2993e32d8a7, type: 3}
   - Id: Male_Adult_20
     Prefab: {fileID: 4766675841806616541, guid: 95e1979a20295d9f4a462cb405f224a4, type: 3}
+  - Id: Male_Child_01
+    Prefab: {fileID: 5031497863562534969, guid: 8e2107b5efdcd7141bbe261c20469e80, type: 3}
+  - Id: Male_Child_02
+    Prefab: {fileID: 6940883236622756423, guid: 5f8ddf33e4ca6b9da9551211f4571b6c, type: 3}
   - Id: Medical_Female_01
     Prefab: {fileID: 6952417948147481825, guid: ff95cd4ce10f007a4bc11b70b9bbaf37, type: 3}
   - Id: Medical_Female_02

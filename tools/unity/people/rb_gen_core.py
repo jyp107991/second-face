@@ -20,14 +20,12 @@ def srgb(lab):
     return (v[0] << 16) | (v[1] << 8) | v[2]
 
 
-rows = []
-for p in d['people']:
-    if p.get('out') or not p.get('roles'): continue
+def row(p):
     dye = p.get('dye') or [None, None, None]
     own = [srgb(g['lab']) if g else -1 for g in dye]
     kind = [('"%s"' % g['own']) if g and g.get('own') else 'null' for g in dye]
     roles = ', '.join('"%s"' % r for r in p['roles'])
-    rows.append('            new RbPerson { Id = "%s", Male = %s, Age = %d, People = %s, Style = "%s", Roles = new[] { %s }, '
+    return ('            new RbPerson { Id = "%s", Male = %s, Age = %d, People = %s, Style = "%s", Roles = new[] { %s }, '
                 'Own = new[] { %s }, OwnKind = new string[] { %s }, Face = %s },' % (
                     p['id'], 'true' if p['sex'] == 'm' else 'false', int(p.get('age') or 35),
                     ('"%s"' % p['people']) if p.get('people') else 'null', p['style'], roles,
@@ -41,5 +39,11 @@ namespace SecondFace.Core.Npc
         {
 %s
         };
+
+        /// <summary>The library's children, apart from the grown: whoever is written under 16 stands in one of them, and nobody else does.</summary>
+        public static readonly RbPerson[] Children =
+        {
+%s
+        };
     }
-}''' % '\n'.join(rows))
+}''' % tuple('\n'.join(row(p) for p in some if not p.get('out') and p.get('roles')) for some in (d['people'], d.get('children', []))))

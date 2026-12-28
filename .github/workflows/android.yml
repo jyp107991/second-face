@@ -277,7 +277,7 @@ jobs:
           pick = os.environ['FILTER']
           if os.environ['LAND'] == 'cast':
               # (the whole cast's verdict in one launch took 3 h 17 min to over 4 h, by the machine, and was cut off by its own limit, 2026-12-26)
-              out = [{'name': f'cast{k}', 'filter': f'SecondFace.Tests.HumanMotionGateTests.EveryPersonPart{k}', 'more': [], 'refs': ['']} for k in range(1, 9)]
+              out = [{'name': f'cast{k}', 'filter': f'SecondFace.Tests.HumanMotionGateTests.EveryPersonPart{k}', 'more': [], 'refs': ['']} for k in range(1, 10)]
           elif pick:
               more = [x for x in os.environ['LAUNCHES'].split('|') if x]
               refs = os.environ['REFS'].split('|')

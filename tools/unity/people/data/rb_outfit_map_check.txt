@@ -1,0 +1,5 @@
+rb_outfit_map_np.py against the maps Blender made for the bodies in the game (2026-12-28), read off what comes of them: the dye mask
+rb_outfit_np makes from each at 1024, texel by texel, channel by channel (never as RGBA: a resize weighs by the wear in alpha).
+
+Male_Adult_04    99.83 % of the texels in the same dye group; mean wear 40.4 against the installed 40.7
+Female_Adult_02  99.80 % of the texels in the same dye group; mean wear 37.0 against the installed 36.2

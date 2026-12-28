@@ -129,8 +129,9 @@ fixed seed (20261222), in `Assets/SecondFace/Textures/Dress/`: `ground`, `marks`
   by byte range for review only (`tools/unity/people/ava/`): a few Black people's neutral frames, rendered beside
   Rocketbox's for the owner (`docs/evidence/unity/p4/research/qa_black_sources_*.jpg`); nothing of it is in the game.
 - **Microsoft Rocketbox Avatar Library** (Microsoft, MIT; github.com/microsoft/Microsoft-Rocketbox): rigged people with
-  photographed faces, under evaluation as the base for the game's people (`unity/Assets/ThirdParty/Rocketbox`, licence
-  beside them; `docs/PEOPLE_RESEARCH.md` §7).
+  photographed faces, the base of the game's people (`unity/Assets/SecondFace/People/Rocketbox`;
+  `docs/PEOPLE_RESEARCH.md` §7), its children Female_Child_01, Male_Child_01 and Male_Child_02 among them (2026-12-28;
+  Female_Child_02 left out for its religious dress).
 
 ## The fight's motion and weapons (COMBAT.md WP2, 2026-11-17; `Assets/SecondFace/Combat/`)
 - **ACCAD Open Motion Project** — "Open Motion Project by ACCAD/The Ohio State University is licensed under a Creative

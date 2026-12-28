@@ -146,7 +146,7 @@ namespace SecondFace.Game.Play
             p.Animator = body.GetComponentInChildren<Animator>();
             p.Ambient = p.Animator != null ? p.Animator.GetComponent<Ambient>() : null;
             var agent = body.AddComponent<NavMeshAgent>();
-            agent.radius = 0.28f; agent.height = 1.8f; agent.speed = WalkSpeed; agent.acceleration = 6f; agent.angularSpeed = 360f;
+            agent.radius = 0.28f; agent.height = 1.8f; agent.speed = SecondFace.Game.People.Pace.Own(WalkSpeed, SecondFace.Game.People.Pace.Hip(p.Animator)); agent.acceleration = 6f; agent.angularSpeed = 360f;
             agent.stoppingDistance = 0.4f; agent.autoBraking = true;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;   // none when far (PeopleService)
             agent.avoidancePriority = 60;
