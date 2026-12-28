@@ -22,3 +22,7 @@ The reader does not print the others before the pictures are judged and written 
  7. A second into the ready the main hand is within 1 cm of where K's is, on everybody.
 All hold: N goes into the next batch in final form. One fails: it is out in this form. No limit is changed. Each part is measured once; again only if it did not finish. Read once.
 Reader: read_takeup7.py <folder with the four parts> (rule 1), then the same with "rest" (3 to 7).
+
+The first five runs (52261464223, 52261724396, 52262000089, 52262268625, 52262541812, from d8c02aee) measured nothing: a field of that name was there
+already and the code did not compile (52261464223 says so; the other four were stopped). The field has another name now, and nothing else is changed.
+The rules above stand as written; the parts are measured for the first time in the runs that follow.
