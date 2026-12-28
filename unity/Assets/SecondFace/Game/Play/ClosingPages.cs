@@ -465,7 +465,7 @@ namespace SecondFace.Game.Play
                 rb = RbPeople.Named(def, male);
                 if (rb == null || !built.Contains(rb.Id))
                 {
-                    var avoid = new HashSet<string>(RbPeople.All.Where(q => !built.Contains(q.Id)).Select(q => q.Id));
+                    var avoid = new HashSet<string>(RbPeople.Everyone.Where(q => !built.Contains(q.Id)).Select(q => q.Id));
                     rb = RbPeople.Pick(id, male, def.Look?.Age ?? 35.0, def.Role, def.Look?.Ancestry, avoid);
                     if (rb != null && avoid.Contains(rb.Id)) rb = null;
                 }

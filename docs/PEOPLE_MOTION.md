@@ -91,7 +91,10 @@ It is binding. It sits beside the face and skin gate (`docs/PEOPLE_QA.md`) and i
    (`EveryPersonPart1`-`8`), and the whole run puts their results together and writes the one verdict (Android's
    workflow, `land: cast`). A part counts only under the hash of the very tree the verdict is of, and only if it was
    measured to its end: one with nothing measured is measured again. Each part of a tree is measured once: it is run again
-   only when it did not finish, never for its numbers.
+   only when it did not finish, never for its numbers. **The children (2026-12-28, V175):** whoever is written under 16 stands
+   in one of the library's three children, who are a ninth part of their own (`EveryPersonPart9`), so that the grown keep
+   their parts and neighbours. They are measured in the everyday states alone, by the limits of their sex, for none of
+   them is ever in a fight; a limit of a child's own would need a source on real children, as every limit does.
    **Green means the whole cast** (`EveryPersonStandsAndMovesLikePeople`, every body of the
    catalogue, one verdict): the quick ten are a working check and never count as green. **The waiver policy** (owner,
    2026-11-18, replacing "no commit makes people worse"; CLAUDE.md §2): integrate often and never hold a large batch

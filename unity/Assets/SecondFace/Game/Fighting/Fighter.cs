@@ -40,8 +40,12 @@ namespace SecondFace.Game.Fighting
         public void OnRebase(Vector3 d)
         {
             _aimAt += d;   // (cleared or not: a gun on its way down still comes from where it aimed)
-            _fl.Pin += d; _fl.From += d; _fl.Was += d; _fr.Pin += d; _fr.From += d; _fr.Was += d;
+            Moved(ref _fl, d); Moved(ref _fr, d);
+            _drawnAnkL += d; _drawnAnkR += d; _drawnBallL += Flat(d); _drawnBallR += Flat(d);
         }
+
+        // (every place of a foot in the world: where it steps to and where its ball and its sole stood were missed until 2026-12-28)
+        private static void Moved(ref Foot f, Vector3 d) { f.Pin += d; f.From += d; f.Was += d; f.To += d; f.CarryTo += d; f.BallAt += d; f.SoleAnk += d; }
 
         public CombatSet Set;
         public bool Female;
@@ -223,6 +227,7 @@ namespace SecondFace.Game.Fighting
         private struct Foot { public bool Pinned, Stepping; public Vector3 Pin, From; public float T, TU, W, LiftH, LiftB, Lay, Pitch; public Vector3 Was; public bool HaveWas;
             public bool Hurry, Carry, HaveBall, HeelFirst, Leave, HaveTo; public Vector3 CarryTo, BallOff, To; public float CarryT0, CarryT1;
             public Vector3 BallAt, Loose; public bool HaveAt, Locked, Down, Freed; public float DownFrom, FreedFor, Clear;
+            public Vector3 SoleAnk; public Quaternion SoleRot, SoleToe; public bool HaveSole;   // (feet pick 28: how it stood the frame before, Hold)
             public float Head, Head0, HeadClip, HeadDrawn, HeadRoot; public bool HaveHead, HeadPinned, HeadStepped, Keep; public float Stood; }   // (K1; R3; P1b': Leave, this frame's prediction, for traces; item 4: To)
         private Foot _fl, _fr;
         /// <summary>(W, 2026-12-26) The full layer is on its way back to a stance the body will not come to: a play has been let go this frame that the Animator takes
@@ -1884,10 +1889,10 @@ namespace SecondFace.Game.Fighting
             // (the take-pitch rule, ruled 2026-12-19) each pinned foot at the take's own pitch of it, then a stepped or carried foot's shape
             Level(ref _fl, pitchL, _footL, _toeL, _tipL, _haveTipL, _upL, _loL, _heelL, _ballL, gL, dt, ref wantL, ref rotL, ref toeL, _soles?.FootL, _soles?.ToesL);
             Level(ref _fr, pitchR, _footR, _toeR, _tipR, _haveTipR, _upR, _loR, _heelR, _ballR, gR, dt, ref wantR, ref rotR, ref toeR, _soles?.FootR, _soles?.ToesR);
-            Hold(ref _fl, _footL, _ballL, drawn, _drawnBallL, ref wantL, rotL); Hold(ref _fr, _footR, _ballR, drawn, _drawnBallR, ref wantR, rotR);
+            Hold(ref _fl, _footL, _ballL, drawn, _drawnBallL, ref wantL, rotL, _toeL, toeL, _soles?.ToesL); Hold(ref _fr, _footR, _ballR, drawn, _drawnBallR, ref wantR, rotR, _toeR, toeR, _soles?.ToesR);
             Shape(_fl, _footL, _heelL, _ballL, ref wantL, ref rotL); Shape(_fr, _footR, _heelR, _ballR, ref wantR, ref rotR);
             // (D) the hips give where a leg on its foot's place would fold deeper than the take folds it
-            var fold = Female && Current is ("cover_down" or "cover_hold" or "cover_hold_long")
+            var fold = Female && Crouching
                 ? Mathf.Max(Fold(_fl, _clipKnees.x, _upL, _loL, _footL, wantL), Fold(_fr, _clipKnees.y, _upR, _loR, _footR, wantR)) : 0f;
             _fold = (_fl.HaveWas || _fr.HaveWas) && !_drawnAgain ? Mathf.Lerp(_fold, fold, 1f - Mathf.Exp(-25f * dt)) : fold;   // (eased as the sink)
             if (_fold > 1e-5f) _hips.position += Vector3.up * (_fold * w);
@@ -2164,7 +2169,7 @@ namespace SecondFace.Game.Fighting
                 else if (!loaded && (far > Replant * k || leave) && !fresh && !o.Stepping && !otherLifted && !soon) Step(ref f, haveTo ? to : stand, ballOff, haveTo || settles);   // (P1b (b); item 4)
                 else if (loaded && far > reach && !fresh && !o.Stepping && !otherLifted && !wait && !soon) Step(ref f, haveTo ? to : stand, ballOff, haveTo || settles);   // (item 4)
                 // the clip's own planted foot creeping or swaying: followed, never faster than a planted foot is allowed (F4)
-                else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; f.BallAt += c; }
+                else { var c = Vector3.ClampMagnitude(drift, 0.02f * dt); f.Pin += c; f.BallAt += c; f.SoleAnk += c; }
             }
             f.LiftH = f.LiftB = 0f; var air = -1f;
             if (f.Carry)
@@ -2304,7 +2309,7 @@ namespace SecondFace.Game.Fighting
         /// some 22 degrees on the heel just after the game has set them down; the game holds a foot by its ball, turned it there on the floor, and the heels came in by
         /// 2 to 4 cm (F3w in cover). A body that has turned on the spot since takes its feet along as before.
         /// </summary>
-        private bool Lies(in Foot f) => Female && Current is ("cover_down" or "cover_hold" or "cover_hold_long") && Mathf.Abs(Mathf.DeltaAngle(f.HeadRoot, transform.eulerAngles.y)) < 1f;
+        private bool Lies(in Foot f) => Female && Crouching && Mathf.Abs(Mathf.DeltaAngle(f.HeadRoot, transform.eulerAngles.y)) < 1f;
 
         /// <summary>(J) Every step and carry turns its foot in the air, by its travel, from the heading it stood at (<see cref="Heading"/>), and lands it there.</summary>
         private static void KeepsHeading(ref Foot f)
@@ -2331,18 +2336,30 @@ namespace SecondFace.Game.Fighting
         /// landing on its ball, comes down on the spot the ball is over once <see cref="LandAt"/> of the travel is done. The pin was the
         /// ankle's (K1 a turned the loaded foot only, by the take's baked yaw only, while F4 read the ankle): the drawn foot's yaw of 0.5-2
         /// degrees a frame about a still ankle swept the ball at 10-27 cm/s (29.5 held frames of the women's crouch, 10.9 of the men's).</summary>
-        private void Hold(ref Foot f, Transform foot, Vector3 ball, bool haveDrawn, Vector3 drawnBall, ref Vector3 want, Quaternion rot)
+        /// <remarks>(S, docs/qa/picks/feet28.txt) In the crouch a foot that stands does not turn about the ball as it is marked on a flat foot but about the point of its toes' own skin that is on the ground: on
+        /// a foot tilted onto an edge that is another point up to some centimetres off, and the take's turning of the foot, 7 to 40 degrees a second in a man's crouch, swept it at 1.4 to 6.2 cm/s
+        /// while the marked ball stood still. Whatever point is lowest now stays where it was the frame before. (Upright they crept more about the toes than about the ball: feet27.txt.)</remarks>
+        private void Hold(ref Foot f, Transform foot, Vector3 ball, bool haveDrawn, Vector3 drawnBall, ref Vector3 want, Quaternion rot, Transform toes, Quaternion toe, Vector3[] onToes)
         {
-            if (foot == null || !f.Pinned || f.W < 1f) { f.HaveAt = false; f.Locked = false; return; }
+            if (foot == null || !f.Pinned || f.W < 1f) { f.HaveAt = false; f.Locked = false; f.HaveSole = false; return; }
             var b = Flat(want + Off(foot, ball, rot));
             var have = f.HaveAt || haveDrawn; var at = f.HaveAt ? f.BallAt : drawnBall;
             if (!f.Stepping && !f.Carry)
             {
                 f.Locked = false;
-                if (have && (at - b).sqrMagnitude < 0.0025f) { want += at - b; f.Pin += at - b; b = at; }
+                var sole = Crouching && toes != null && onToes != null && onToes.Length > 0;
+                if (sole && f.HaveSole)
+                {
+                    var on = Lowest(want, rot, toe, foot, toes, onToes);
+                    var s = Flat(ToeAt(f.SoleAnk, f.SoleRot, f.SoleToe, foot, toes, on) - ToeAt(want, rot, toe, foot, toes, on));
+                    if (s.sqrMagnitude < 0.0025f) { want += s; f.Pin += s; b += s; }
+                }
+                else if (have && (at - b).sqrMagnitude < 0.0025f) { want += at - b; f.Pin += at - b; b = at; }
                 f.BallAt = b; f.HaveAt = true;
+                f.SoleAnk = want; f.SoleRot = rot; f.SoleToe = toe; f.HaveSole = sole;
                 return;
             }
+            f.HaveSole = false;
             var u = f.Carry ? Mathf.InverseLerp(f.CarryT0, f.CarryT1, Now) : Mathf.Clamp01(f.T);
             if (f.Down)
             {
@@ -2366,6 +2383,21 @@ namespace SecondFace.Game.Fighting
             if (f.HeelFirst) { f.BallAt = b; f.HaveAt = true; return; }
             if (f.Locked) { var s = f.BallAt - b; want += s; f.Pin += s; f.To += s; f.CarryTo += s; }
             else { f.BallAt = b; f.HaveAt = true; f.Locked = true; }
+        }
+
+        /// <summary>On the way down into the crouch, or in it.</summary>
+        private bool Crouching => Current is "cover_down" or "cover_hold" or "cover_hold_long";
+
+        /// <summary>(S) A point of the toes' own skin (in their bone's frame) with the ankle at a place, the foot and the toes turned so.</summary>
+        private static Vector3 ToeAt(Vector3 ankle, Quaternion rot, Quaternion toe, Transform foot, Transform toes, Vector3 point)
+            => ankle + Off(foot, foot.InverseTransformPoint(toes.position), rot) + toe * Vector3.Scale(point, toes.lossyScale);
+
+        /// <summary>(S) The point of the toes' own skin (<see cref="SoleSkin.ToesL"/>) that is lowest so.</summary>
+        private static Vector3 Lowest(Vector3 ankle, Quaternion rot, Quaternion toe, Transform foot, Transform toes, Vector3[] points)
+        {
+            var best = points[0]; var low = float.MaxValue; var scale = toes.lossyScale;
+            foreach (var p in points) { var y = (toe * Vector3.Scale(p, scale)).y; if (y < low) { low = y; best = p; } }
+            return best;
         }
 
         /// <summary>(release) How long until the full layer's take sets a foot its record lifts down again (s; far off if it does not).</summary>
@@ -3156,8 +3188,9 @@ namespace SecondFace.Game.Fighting
             // goes out ahead of the shoulders until one does. The hold knew the arm's length and not the body it stands before: the gun arm's
             // forearm lay 0.5-3.1 cm in the front of the clothes of 13 of the 79 in every ready. Kept: a body is no thinner the next time)
             var low = crouched || Crouched ? 1 : 0;
-            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && !_takes) LearnTheReady();
-            if (low == 0 && _standOff[low] > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _standOff[low] / _right.Reach));
+            if (Held.Arms == Arms.Rifle && low == 0) KeepTheWayDown();
+            if (Held.Arms == Arms.Rifle && low == 0 && w > 0.99f && _fall >= 1f && !_takes && _wayOut <= 0f) LearnTheReady();
+            if (low == 0 && _standOff[low] + _wayOut > 0f && Held.Arms == Arms.Rifle) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + (_standOff[low] + _wayOut) / _right.Reach));
             // (taken up after a throw the gun comes to a place a little ahead of this one: the thrower's shoulders are still turned, and the ready's own place lay in the vest there. The off arm's reach is
             // seen to below)
             if (low == 0 && _takeStay > 0f && TakenUp) hold = new CombatMotion.ReadyHold(hold.Pitch, hold.Across, (hold.Grip.X, hold.Grip.Y, hold.Grip.Z + _takeStay / _right.Reach));
@@ -3200,7 +3233,7 @@ namespace SecondFace.Game.Fighting
             {
                 // (on its way down: from the aim's hold, the butt in the shoulder and the muzzle on the target and round with the shoulders, to this one, by as much as the actor has let it
                 // fall; never further from the off shoulder than the ready keeps it, the more so the nearer it is)
-                var line0 = Quaternion.AngleAxis(_ride, Vector3.up) * OnTheTarget().Turn; var aimed = Pocket() - line0 * _w.Butt;
+                var line0 = Quaternion.AngleAxis(_ride, Vector3.up) * OnTheTarget().Turn; var aimed = Pocket() - line0 * _w.Butt + fwd * _wayOut;
                 grip = Vector3.Lerp(aimed, grip, _fall); weapon = Quaternion.Slerp(line0, weapon, _fall);
                 // (the elbow goes with the gun: held where the aim had it, round with the shoulders, until the gun comes down. The recording's drops from the first tenths of a second on;
                 // our gun stays in the shoulder until 0.7 s, and the elbow gone before it folded the arm into the chest of 47 of the 79: docs/qa/picks/lowrec1.txt)
@@ -3257,6 +3290,18 @@ namespace SecondFace.Game.Fighting
             else if (_readyFor >= StandSettles) _standKnown = true;
         }
         public float StandOff => _standOff[Crouched ? 1 : 0];
+
+        /// <summary>How much further ahead the long gun goes on its way down from the aim, for the moment (m; docs/qa/picks/lower8.txt): the ready's own distance says nothing of the way
+        /// there, which passes nearer a thick vest or a cape than its end does, and nearest while the gun still lies at the shoulder and the body has begun to turn. While the clearance finds no
+        /// plane that stands clear for the elbow the gun goes out, as fast as the arm is deep; once down it comes back.</summary>
+        private float _wayOut;
+        private void KeepTheWayDown()
+        {
+            var known = _clear != null && _clear.HeldSolvedR && Time.frameCount - _clear.HeldSolvedFrame <= 1;
+            var past = known && _lowering && _fall < 1f && _clear.HeldOut[2] < 0.5f ? _clear.HeldOut[3] : 0f;   // (cm)
+            if (past > 0f) _wayOut = Mathf.MoveTowards(_wayOut, StandOffMost, Mathf.Clamp(past * 0.3f, 0.05f, 0.3f) * Time.deltaTime);
+            else if (!_lowering || _fall >= 1f) _wayOut = Mathf.MoveTowards(_wayOut, 0f, 0.1f * Time.deltaTime);
+        }
 
         // (the hold laid last frame, whose weapon it was: CombatMotion.HoldTowards goes on from it)
         private CombatMotion.ReadyHold? _laid; private int _laidFrame = -9; private string _laidOf;

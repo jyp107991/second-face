@@ -658,8 +658,13 @@ namespace SecondFace.Tests
         [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart6() => Fixed(EveryPerson(5));
         [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart7() => Fixed(EveryPerson(6));
         [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart8() => Fixed(EveryPerson(7));
+        // (the children, V175: a part of their own, so that the grown keep the parts and the neighbours they are measured with)
+        [UnityTest, Timeout(7200000), Category("Heavy")] public IEnumerator EveryPersonPart9() => Fixed(EveryPerson(8));
 
-        /// <summary>The whole cast in chunks of ten; or one of them alone (<paramref name="only"/>), which leaves its result and no verdict.</summary>
+        /// <summary>A child of the library's: measured in the everyday states alone, for no child of this game is ever in a fight.</summary>
+        private static bool Young(string id) => RbPeople.Children.Any(p => p.Id == id);
+
+        /// <summary>The whole cast in chunks of ten, the children in one after the grown; or one of them alone (<paramref name="only"/>), which leaves its result and no verdict.</summary>
         private IEnumerator EveryPerson(int only = -1)
         {
 #if UNITY_EDITOR
@@ -674,7 +679,8 @@ namespace SecondFace.Tests
             // when every chunk is there under that one hash (Chunks.Assemble)
             var dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results"));
             Directory.CreateDirectory(dir);
-            var batches = Enumerable.Range(0, (ids.Length + 9) / 10).Select(k => ids.Skip(k * 10).Take(10).ToArray()).ToArray();
+            var grown = ids.Where(id => !Young(id)).ToArray(); var young = ids.Where(Young).ToArray();
+            var batches = Enumerable.Range(0, (grown.Length + 9) / 10).Select(k => grown.Skip(k * 10).Take(10).ToArray()).Concat(young.Length > 0 ? new[] { young } : new string[0][]).ToArray();
             // (a run outside the deterministic regime is a working check: its chunks carry a stamp no verdict run's can equal
             // (GateClock.Stamp), so Chunks.Assemble never takes them into a verdict, and they live in files of their own, so they never
             // overwrite a verdict run's chunks; the stamp and the files of a run in the regime are as they always were)
@@ -933,7 +939,9 @@ namespace SecondFace.Tests
             foreach (var s in people)
             {
                 var hip = Pace.Hip(s.A); var set = Pace.ClipsOf(s.A);
-                foreach (var (state, v) in new[] { ("pace:walk", Townsfolk.WalkSpeed), ("pace:walk", Walker.WalkSpeed), ("pace:jog", Walker.JogSpeed) })
+                // (a child is never led, never keeps up with the player and never runs in this game: their own walk is the one pace they have)
+                var paces = Young(s.Id) ? new[] { ("pace:walk", Pace.Own(Townsfolk.WalkSpeed, hip)) } : new[] { ("pace:walk", Townsfolk.WalkSpeed), ("pace:walk", Walker.WalkSpeed), ("pace:jog", Walker.JogSpeed) };
+                foreach (var (state, v) in paces)
                 {
                     var (speed, rate) = Pace.For(v, hip, set, Pace.Female(s.A));
                     var gait = set.FirstOrDefault(c => Mathf.Abs(c.Speed - speed) < 1e-4f).Name;
@@ -1022,12 +1030,13 @@ namespace SecondFace.Tests
             Camera walkCam = null;
             foreach (var (name, v, sneak, accel) in new[] { ("sneak", 0.85f, true, 6f), ("walk", Townsfolk.WalkSpeed, false, 6f), ("walk_player", Walker.WalkSpeed, false, Walker.Acceleration), ("jog", Walker.JogSpeed, false, Walker.Acceleration) })
             {
+                if (name != "walk" && people.All(s => Young(s.Id))) continue;   // (the children: as at the paces)
                 Place(new Vector3(0f, 0f, -30f), 0f);
                 foreach (var s in people) { s.A.SetBool("Sneak", sneak); s.A.SetFloat("Speed", 0f); }
                 yield return Wait(1.2f);
                 Record("walk:" + name, MotionProbe.K.Walk);
-                // each at the game's pace for the state, whoever walks it (the same for both sexes)
-                var vOf = people.Select(s => v).ToArray();
+                // each at the game's pace for the state, whoever walks it (the same for both sexes; a child at a child's)
+                var vOf = people.Select(s => Young(s.Id) ? Pace.Own(v, Pace.Hip(s.A)) : v).ToArray();
                 var speedOf = new float[people.Count]; var travelledOf = new float[people.Count];
                 var lengthOf = vOf.Select(x => Mathf.Min(45f, x * 7f)).ToArray();
                 var frames = 0; var nextFrame = 0f;
@@ -1138,7 +1147,8 @@ namespace SecondFace.Tests
             Stop();
 
             // 8. fighting (§2.7)
-            if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
+            if (people.All(s => Young(s.Id))) Debug.Log("HumanMotionGate: children: the everyday states alone");
+            else if (assets.Combat != null && people.Count > 0 && Fighter.HasLayers(people[0].A))
                 yield return Fighting(people, root, runner, assets.Combat, captures, (st, k) => Record(st, k), Stop, Place);
             else Debug.LogWarning("HumanMotionGate: the fight's motion is not built: its states are not measured (Second Face/Build the fight's motion and weapons)");
 

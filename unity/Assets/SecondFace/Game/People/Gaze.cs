@@ -23,7 +23,13 @@ namespace SecondFace.Game.People
         /// look-at turned the upper chest 7.4-7.6° on the pelvis for a 20° look (and 5° for one straight ahead, drawing the
         /// idle's raised face level), carrying a broad man's hanging arm across his belly (A1 21.7, 2026-11-18).</summary>
         public float BodyWeight = 0f;
-        public float MaxYaw = 20f, MaxUp = 10f, MaxDown = 14f;
+        public float MaxYaw = 20f, MaxUp = 8f, MaxDown = 14f;
+        /// <summary>How much further up or down than the head the eyes go to what is looked at (degrees; the eyes take a look of up to
+        /// about 30° by themselves). Before it they stopped where the head does: a child who spoke with a grown person looked at their
+        /// chest, and the head went up by 9.1° where a person at ease raises it by 8 (H1, V175, 2026-12-28).</summary>
+        public float EyesFurther = 12f;
+        /// <summary>The most the head goes up along an aimed weapon's sights (<see cref="Sight"/>, by its weight), degrees.</summary>
+        public float SightUp = 10f;
         /// <summary>The most the head is let lean to one side (a clip's tilt beyond it is taken out), degrees.</summary>
         public float MaxRoll = 6f;
         /// <summary>The most the head is let turn on the chest (docs/PEOPLE_MOTION.md H2: the eyes take a look up to about
@@ -34,8 +40,8 @@ namespace SecondFace.Game.People
         /// how much of the look it takes (0-1). While a pistol is aimed the fighter gives the line its hands build the sights on
         /// (Fighter's PistolAim, from the eyes to the target) at the aim's own weight: the face looks the way the sights do, with
         /// the head upright (TC 3-22.9 para 6-21: the shooter's observation held to the sector, the head upright), the whole way
-        /// at full weight (not <see cref="HeadWeight"/> of it), and held within <see cref="MaxYaw"/>, <see cref="MaxUp"/> and
-        /// <see cref="MaxDown"/> like any other look. Before it, the head was drawn level at 0.9 of the way and 10% of the
+        /// at full weight (not <see cref="HeadWeight"/> of it), and held within <see cref="MaxYaw"/>, <see cref="SightUp"/> and
+        /// <see cref="MaxDown"/>. Before it, the head was drawn level at 0.9 of the way and 10% of the
         /// captured aim's own raised head was left on a face that did not look where the gun did (H1 aim_pistol, 2026-12-19).</summary>
         public Vector3 Sight;
         public float SightWeight;
@@ -146,7 +152,7 @@ namespace SecondFace.Game.People
 
         /// <summary>Where the face is to look from <paramref name="from"/>: towards <see cref="Target"/>, or level ahead, held
         /// within <see cref="MaxYaw"/> of the body's front and <see cref="MaxUp"/> / <see cref="MaxDown"/>.</summary>
-        private Vector3 Aim(Vector3 from, out float reach)
+        private Vector3 Aim(Vector3 from, out float reach, float further = 0f)
         {
             var front = transform.forward; front.y = 0f;
             front = front.sqrMagnitude > 1e-6f ? front.normalized : Vector3.forward;
@@ -163,7 +169,7 @@ namespace SecondFace.Game.People
             var yaw = flat.sqrMagnitude > 1e-6f ? Vector3.SignedAngle(front, flat, Vector3.up) : 0f;
             var pitch = Mathf.Atan2(to.y, Mathf.Max(flat.magnitude, 1e-4f)) * Mathf.Rad2Deg;
             yaw = Mathf.Clamp(yaw, -MaxYaw, MaxYaw);
-            pitch = Mathf.Clamp(pitch, -MaxDown, MaxUp);
+            pitch = Mathf.Clamp(pitch, -MaxDown - further, Mathf.Lerp(MaxUp, SightUp, s) + further);
             var dir = Quaternion.AngleAxis(yaw, Vector3.up) * front;
             return dir * Mathf.Cos(pitch * Mathf.Deg2Rad) + Vector3.up * Mathf.Sin(pitch * Mathf.Deg2Rad);
         }
@@ -199,7 +205,7 @@ namespace SecondFace.Game.People
             if (layer != 0 || _animator == null) return;
             var head = _animator.GetBoneTransform(HumanBodyBones.Head);
             if (head == null) return;
-            var dir = Aim(head.position, out var reach);
+            var dir = Aim(head.position, out var reach, EyesFurther);
             // (the eyes only, and the trunk by BodyWeight: the head is turned in LateUpdate, Look)
             _animator.SetLookAtWeight(1f, BodyWeight, 0f, 1f, 0f);
             _animator.SetLookAtPosition(head.position + dir * reach);
