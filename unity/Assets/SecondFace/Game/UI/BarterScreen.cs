@@ -20,6 +20,8 @@ namespace SecondFace.Game.UI
         public string Settlement;
         /// <summary>The merchant's portrait (their initial when null).</summary>
         public Texture Face;
+        /// <summary>Asked for the portrait again while there is none (null: never; <see cref="FaceBox"/>).</summary>
+        public Func<Texture> AskFace;
         /// <summary>The haggle's dice (the game's own when null).</summary>
         public Rng Rng;
     }
@@ -83,13 +85,7 @@ namespace SecondFace.Game.UI
             who.AddToClassList("sf-barter__who");
             _faceBox = new VisualElement { name = "face" };
             _faceBox.AddToClassList("sf-barter__face");
-            if (_m.Face != null) _faceBox.Add(new Image { image = _m.Face, scaleMode = ScaleMode.ScaleAndCrop, pickingMode = PickingMode.Ignore });
-            else
-            {
-                var initial = new Label(string.IsNullOrEmpty(_m.Name) ? "?" : _m.Name.Substring(0, 1));
-                initial.AddToClassList("sf-barter__initial");
-                _faceBox.Add(initial);
-            }
+            FaceBox.Put(_faceBox, _m.Name, "sf-barter__initial", _m.Face, _m.AskFace);
             who.Add(_faceBox);
             var names = new VisualElement();
             names.AddToClassList("sf-barter__names");

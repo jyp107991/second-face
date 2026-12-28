@@ -198,7 +198,7 @@ namespace SecondFace.Game.UI
             // (someone still being dressed as they are spoken to: their letter, then their face when it is there)
             var view = _view;
             if (!Thing && _initial.text != "" && _initial.style.display == DisplayStyle.Flex)
-                _face.schedule.Execute(() => { if (_view == view) Faced(speaker); }).Every(250).Until(() => _view != view || _initial.style.display == DisplayStyle.None);
+                _face.schedule.Execute(() => { if (_view == view) Faced(speaker); }).Every(100).Until(() => _view != view || _initial.style.display == DisplayStyle.None);
 
             _passives.Clear();
             // what the last choice came to beyond its words (a second try, more paid, something told)
