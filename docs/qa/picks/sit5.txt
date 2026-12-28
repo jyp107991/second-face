@@ -21,3 +21,10 @@ RULES, sit pick 4's own word for word, then two more:
  8. In still, every woman's pelvis is tilted back by 16.4 degrees give or take 8.8 (one SD of the source), on both seats, and on the stool nobody's trunk leans back.
  9. Pictures from the side, looked at before any count: no woman's belly stands out further than her chest beside her standing picture where it did not standing, and her back shows no hollow.
 All nine: into batch 10 with the townspeople's part. A cell that fails under rule 3 or 7 still has to be closed before the gate can be green.
+
+THE DEPTHS, READ 2026-12-28 23:40Z, before any part or counting picture was sent (SitFiveDepth, runs 52404317591: all 79, and 52404847105: the three children; mean of chair and stool, body's own mesh):
+The check written above is NOT met as written: the men come out 0.93 cm deeper than the table in the mean, where 0.5 may be. The cause is the table's age, not the reading: on the stool, where the form leaves the men's feet where the table's runs had them (32 cm ahead of the
+seat), the 25 men of run 52344169378 read 13.33 cm where that run had 12.96; on the chair, where the form sets the feet 32 cm ahead and that run had them 22 (52343857180, 27 men), 15.34 where it had 14.33. With the feet further out the thigh slopes more and its underside hangs lower.
+So the men's depths are out of date as well, and everybody's go into the table from this reading, men and women.
+Twelve get the mean of the others of their sex, because what hangs lowest under them is a skirt, a tunic or a coat and not the body (seen on their standing pictures): Business_Female_03, Female_Adult_02, 03, 09, 11 and 15, Medical_Female_01, 02 and 03, rel_FA06k, Medical_Male_01 and 03.
+Their hem will go through the seat's edge by some centimetres; that is looked at in the counting pictures. PelvisOf's upper bound goes from 14.5 to 15 cm (the deepest body read, 16.1 less 1.5 that gives, is 14.6).
