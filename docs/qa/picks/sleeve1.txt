@@ -1,0 +1,20 @@
+SLEEVE PICK 1 (written 12:06Z 2026-12-28, before any run of it; branch wip/pick-sleeve1, never to land; on the joined tree 0083738d). The strip of a jacket's sleeve that nothing keeps clear.
+
+THE CAUSE. Eight of the 30 cells that fail on the joined tree are one woman's (Sports_Female_02), all in fights, and every one of them is the same single point: vertex 1010 of her jacket, under the jacket's own trunk. The check counts an upper arm's surface from 0.65 of the way from the shoulder to the elbow. That vertex is one of
+the game's own skin points moved out along its normal by the jacket's 9 mm (the nearest skin point lies 0.90 cm under it, the same normal): the skin lies at 0.6460 of the way, the sleeve over it at 0.6500. The clearance of a held arm (ArmClearance.Job.cs, Deep) reads the upper arm's points that carry a mark, and the mark is
+set once from the bare skin (BodySkin.ArmLowInNeutral). So the point is left out, its sleeve is counted, and the next point down that is kept clear lies 3.7 cm further on. Everything else in the clearance reads the points as they are clothed; this mark alone does not. (Read from her body's data at rest; that the arm goes clear once the point is read is what is tried here.)
+
+THE FORM.
+ C  the mark is set for a point whose skin or whose clothed place, with the 3 mm the arm is kept off by, lies at 0.65 or beyond. Whoever changes clothes has it set again. No other point, no limit, no measure and no pace changes.
+
+WHO IT TOUCHES. Of the 79 as the check dresses them, four have such points, all in the jacket (docs/qa/picks/sleeveline.py): Sports_Female_02 one on each arm, cap_Police_Male_05n two on each, cap_Police_Male_01n and cap_Security_Male_01n one on the left. For the other 75 no mark changes, so nothing can. In the game anybody may wear the jacket.
+
+THE RULES, read once, C against K (as it is), the four people in every state of the fight:
+1. Of the contacts K reads past the limit on Sports_Female_02 (C1) at least five in six close; K must have at least 6 there, else there is no reading. No contact opens on any of the four.
+2. Of every other measure none opens.
+3. The arm does not snap: over all frames, steps of an upper arm of more than 15 and of more than 20 degrees a frame (against the chest) are no more than K's by a twentieth or by 3, whichever is more, and nobody's largest step is more than 6 degrees over their own in K.
+4. Nobody's deepest contact in any state grows by more than 3 mm.
+5. Pictures, thirty a second, looked at before any count, of Sports_Female_02 and cap_Police_Male_05n with the two-handed club (down into the crouch and up, a blow, a step back): no arm jumps, flickers or stands off as nobody would hold it.
+All hold: the form goes into the batch then open, in final form. One fails: it is out in this form. No limit and no thickness is changed for it, and the line of 0.65 is not moved.
+
+Runs: SleeveOneSeen, SleeveOne. Reader: docs/qa/picks/read_sleeve1.py, written before them.

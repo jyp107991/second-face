@@ -112,7 +112,9 @@ namespace SecondFace.Game.People
         internal void ToNative(SkinNative k)
         {
             NativeArray<float>.Copy(_off, 0, k.Off, 0, k.N);
-            if (k.Wears != _wears) { k.Wears = _wears; for (var i = 0; i < k.N; i++) k.Flags[i] = (byte)(Loose(i) ? k.Flags[i] | LooseFlag : k.Flags[i] & ~LooseFlag); }
+            if (k.Wears != _wears) { k.Wears = _wears; for (var i = 0; i < k.N; i++) k.Flags[i] = (byte)(Loose(i) ? k.Flags[i] | LooseFlag : k.Flags[i] & ~LooseFlag);
+                // TEMP sleeve pick 1: whoever changes clothes changes which of the arms' points count
+                foreach (var part in new[] { Part.UpperArmL, Part.UpperArmR }) for (var i = Begin(part); i < End(part); i++) k.Flags[i] = (byte)(ArmLow(i) ? k.Flags[i] | ArmLowFlag : k.Flags[i] & ~ArmLowFlag); }
             // (the managed reckoning may have run since: its pose counter and its spacing carried over)
             k.Clock[0] = _pose;
             if (k.Clock[2] == 0 && _spacing != null && _spacing.Length == k.Body) { k.Spacing.CopyFrom(_spacing); k.Clock[2] = 1; }
