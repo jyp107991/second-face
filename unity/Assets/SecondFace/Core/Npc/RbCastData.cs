@@ -286,6 +286,7 @@ namespace SecondFace.Core.Npc
             ["npc_nb_09"] = "Business_Female_01",
             ["npc_nb_10"] = "Male_Adult_03",
             ["npc_nb_11"] = "Male_Adult_04",
+            ["npc_nb_12"] = "Business_Male_06",
             ["npc_nb_g1"] = "cap_Police_Male_01n",
             ["npc_nb_g2"] = "cap_Police_Male_05n",
             ["npc_nb_g3"] = "cap_Military_Male_05n",

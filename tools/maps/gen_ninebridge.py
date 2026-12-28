@@ -206,7 +206,9 @@ ninebridge = {
         {'def': 'npc_nb_03', 'x': 27, 'y': 17, 'facing': 2, 'if': {'any': [{'not': {'flag': 'odile_joined'}}, {'all': [{'any': [{'flag': 'odile_left'}, {'flag': 'odile_gone'}]}, {'not': {'inParty': 'npc_nb_03'}}]}]}},
         {'def': 'npc_nb_04', 'x': 20, 'y': 21, 'facing': 3},
         {'def': 'npc_nb_05', 'x': 10, 'y': 36, 'facing': 1},
-        {'def': 'npc_nb_06', 'x': 37, 'y': 20, 'facing': 3},
+        # the floor's desk: another clerk has it once the first has been sold off it
+        {'def': 'npc_nb_06', 'x': 37, 'y': 20, 'facing': 3, 'if': {'not': {'flag': 'nb_rook_reported'}}},
+        {'def': 'npc_nb_12', 'x': 37, 'y': 20, 'facing': 3, 'if': {'flag': 'nb_rook_reported'}},
         {'def': 'npc_nb_07', 'x': 42, 'y': 23, 'facing': 3},
         {'def': 'npc_nb_08', 'x': 59, 'y': 12, 'facing': 3, 'if': {'not': {'flag': 'nb_sable_settled'}}},
         {'def': 'npc_nb_09', 'x': 40, 'y': 16, 'facing': 2},

@@ -54,6 +54,14 @@ export const NINEBRIDGE_NPCS: NpcDef[] = [
     barks: ['Paper is paper until it\'s signed. Then it\'s the future.', 'The ledgers close at nine. The ledgers never close.', 'Don\'t touch the board.'],
   },
   {
+    // whoever has the floor's desk once the other clerk has gone from it
+    id: 'npc_nb_12', name: 'The New Clerk', look: { seed: 6112, frame: 'broad', age: 29, ancestry: 'mediterranean', over: { hair: { style: 'short04', color: 0x2a2018 } } }, role: 'trader',
+    level: 2, ...NB, courage: 20, dialogue: 'd_nb_clerk', attrs: { wits: 6, senses: 5, presence: 3 }, skills: { barter: 20, science: 15 }, tolls: 25,
+    inventory: [['c_water', 1]],
+    schedule: [{ from: 7, to: 21, spot: 'hall_desk', activity: 'work' }, sleep('hall_desk', 21, 7)],
+    barks: ['Lots are on the board. I think that\'s all of them.', 'Which of these does the thumb go on?', 'She left the pens. They\'re good pens.'],
+  },
+  {
     id: 'npc_nb_07', name: 'Captain Marlow Dent', look: { seed: 6107, frame: 'broad', age: 39, ancestry: 'west_african', over: { hair: { style: 'paint_fade', color: 0x120e0b }, scars: ['cheek_slash'] } }, role: 'guard',
     level: 7, ...NB, hostileIf: { flag: 'nb_fight' }, courage: 80, dialogue: 'd_nb_captain', attrs: { brawn: 7, reflex: 7, presence: 7, grit: 7 }, skills: { firearms: 55, melee: 45, speech: 30 }, tolls: 60,
     equip: ['w_carbine556', 'r_riot'], inventory: [['a_556', 18], ['c_water', 1], ['c_bandage', 1]],

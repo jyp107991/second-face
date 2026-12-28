@@ -158,7 +158,7 @@
 {"Kind":"talk","Map":"md_bridgeward","Id":"npc_bw_04","Tree":"d_bw_verity","Minutes":-1.0,"Said":["verity.keep.again","d_bw_verity.keep.0"]},
 {"Kind":"talk","Map":"md_bridgeward","Id":"npc_bw_01","Tree":"d_bw_dagmar","Minutes":-1.0,"Said":["dagmar.sit.again","d_bw_dagmar.sit_ok.0"]},
 {"Kind":"talk","Map":"md_bridgeward","Id":"npc_bw_01","Tree":"d_bw_dagmar","Minutes":-1.0,"Said":["dagmar.hold.again","d_bw_dagmar.hold.0"]},
-{"Kind":"talk","Map":"ninebridge","Id":"npc_nb_06","Tree":"d_nb_clerk","Minutes":-1.0,"Said":["rook.case.new","d_nb_clerk.case_new.0"]},
+{"Kind":"talk","Map":"ninebridge","Id":"npc_nb_12","Tree":"d_nb_clerk","Minutes":-1.0,"Said":["rook.case.new","d_nb_clerk.case_new.0"]},
 {"Kind":"look","Map":"md_docks","Id":"dk_crane6","Tree":"d_dk_cab","Minutes":378.0,"Said":["dk.cab.climb","dk.cab.read","d_dk_cab.tape.0"]},
 {"Kind":"talk","Map":"md_docks","Id":"npc_dk_02","Tree":"d_dk_connie","Minutes":-1.0,"Said":["dk.connie.hear","d_dk_connie.hear.0","dk.connie.callon2","d_dk_connie.callon.0","dk.connie.cab2","dk.connie.cab.thanks","dk.connie.bond2","d_dk_connie.bond.0","dk.connie.think2","d_dk_connie.think.0","d_dk_connie.again.8"]},
 {"Kind":"look","Map":"md_docks","Id":"dk_weighbridge","Tree":"d_dk_weighbridge","Minutes":-1.0,"Said":["dk.weigh.register","d_dk_weighbridge.register.0"]},

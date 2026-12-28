@@ -1897,9 +1897,14 @@ namespace SecondFace.Game.Play
             _speaking = who;
             // (whose face it is is asked for each time: a town brought again is still being dressed when they are spoken to)
             GameObject Face() => who != null && who.GetComponentInChildren<Animator>() != null ? who.gameObject : null;
+            // (a talk several people share is written as its owner's. The owner away, or one of two of the same name, it is whoever is spoken with:
+            // a second guard's page showed the first one's face, or a letter where none stood, 2026-12-28)
+            var absent = !string.IsNullOrEmpty(def.Owner) && def.Owner != "narrator" && def.Owner != npc.Id
+                && (Standing(def.Owner) == null || Registry.Npcs.TryGetValue(def.Owner, out var owner) && owner.Name == npc.Name) ? def.Owner : null;
+            string Who(string id) => id != null && id == absent ? npc.Id : id;
             var panel = new DialoguePanel(runner,
-                id => Registry.Npcs.TryGetValue(id, out var n) && !string.IsNullOrEmpty(n.Name) ? n.Name : who.Title,
-                id => FaceOf(id, id == who.Id || id == npc.Id || !Registry.Npcs.ContainsKey(id ?? "") ? Face() : null));
+                id => Registry.Npcs.TryGetValue(Who(id), out var n) && !string.IsNullOrEmpty(n.Name) ? n.Name : who.Title,
+                id => FaceOf(Who(id), Who(id) == who.Id || Who(id) == npc.Id || !Registry.Npcs.ContainsKey(id ?? "") ? Face() : null));
             Closer(panel, who.transform);
             TimeFollows(panel);
             Conversation = ui.Open(panel);

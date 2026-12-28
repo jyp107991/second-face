@@ -1447,7 +1447,21 @@ export const ninebridge: MapDef = {
       def: "npc_nb_06",
       x: 37,
       y: 20,
-      facing: 3
+      facing: 3,
+      if: {
+        not: {
+          flag: "nb_rook_reported"
+        }
+      }
+    },
+    {
+      def: "npc_nb_12",
+      x: 37,
+      y: 20,
+      facing: 3,
+      if: {
+        flag: "nb_rook_reported"
+      }
     },
     {
       def: "npc_nb_07",

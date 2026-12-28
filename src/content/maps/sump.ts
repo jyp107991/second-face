@@ -837,13 +837,37 @@ export const sump: MapDef = {
       def: "npc_sp_g1",
       x: 23,
       y: 10,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          any: [
+            {
+              flag: "sp_united"
+            },
+            {
+              flag: "sp_tanner_won"
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_sp_g2",
       x: 28,
       y: 10,
-      facing: 2
+      facing: 2,
+      if: {
+        not: {
+          any: [
+            {
+              flag: "sp_united"
+            },
+            {
+              flag: "sp_grel_won"
+            }
+          ]
+        }
+      }
     },
     {
       def: "npc_sp_w1",

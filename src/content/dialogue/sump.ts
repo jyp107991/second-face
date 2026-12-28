@@ -94,8 +94,8 @@ export const d_sp_mouth: DialogueDef = {
     sneak_no: { text: 'A sandbag shifts under your boot with a sound like a sigh. "Nobody," says the one who was nearly asleep, without opening his eyes.', effects: [{ time: 30 }], options: [bye] },
     drain: { text: 'The drain behind the crane-arm is a pipe a child fits and you nearly do, and it comes out in the throat past the turn, where the chalk ends and the stencils start.', options: [{ text: '(Down.)', exit: true }] },
     in: { text: 'They stand aside, one each way. "Lamp past the turn goes out. Don\'t say we didn\'t say."', options: [{ text: '(Down.)', exit: true }] },
-    united: { text: 'The sandbags are still there. The men are not; they are digging together, and the hole is open to anyone the Sump does not mind.', effects: OPEN, options: [{ text: '(Down.)', exit: true }] },
-    won: { text: 'One man at the sandbags now, and a gap beside him where the other one stood. He looks at your gun and then at the gap, and then he moves over into it, and the way down is open.', effects: OPEN, options: [{ text: '(Down.)', exit: true }] },
+    united: { speaker: 'narrator', text: 'The sandbags are still there. The men are not; they are digging together, and the hole is open to anyone the Sump does not mind.', effects: OPEN, options: [{ text: '(Down.)', exit: true }] },
+    won: { speaker: 'narrator', text: 'One man at the sandbags now, and a gap beside him where the other one stood. He looks at your gun and then at the gap, and then he moves over into it, and the way down is open.', effects: OPEN, options: [{ text: '(Down.)', exit: true }] },
     fight: { text: 'Nothing.', again: 'Nobody at the sandbags is talking now.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };

@@ -976,8 +976,8 @@ export const d_nb_clerk: DialogueDef = {
       ],
       options: [{ text: '(Let her go.)', exit: true }],
     },
-    reported: { text: 'The desk is empty. The ledgers are in the Grand Factor\'s office now, and a new clerk with no ink on him is learning the board. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { id: 'rook.trade.new', text: 'What does the floor take, from people with no coin?', if: SELL_ASK, next: 'desk' }, { text: '(Nothing.)', exit: true }] },
-    fight: { text: 'The clerk keeps her hands on the desk, where you can see them. The two ledgers are under them.', again: 'Her hands haven\'t moved.', options: [{ text: '(Nothing.)', exit: true }] },
+    reported: { text: 'There is a new clerk at the desk, with no ink on him yet, learning the board. The ledgers lie where they lay. Lot nine on the block this morning was young and knew her numbers.', again: 'The new clerk, learning the board. He does not know your face, and nobody tells him.', options: [{ id: 'rook.case.new', text: '(Put the sealed case on the desk.) From the board at Old Market.', if: GIG_CASE, effects: GIG_CASE_DONE, next: 'case_new' }, { id: 'rook.trade.new', text: 'What does the floor take, from people with no coin?', if: SELL_ASK, next: 'desk' }, { text: '(Nothing.)', exit: true }] },
+    fight: { text: [{ if: { flag: 'nb_rook_reported' }, text: 'The new clerk keeps his hands on the desk, where you can see them. The two ledgers are under them.' }, { text: 'The clerk keeps her hands on the desk, where you can see them. The two ledgers are under them.' }], again: 'The hands on the desk haven\'t moved.', options: [{ text: '(Nothing.)', exit: true }] },
   },
 };
 
@@ -1021,16 +1021,16 @@ export const d_nb_ledgers: DialogueDef = {
       ],
     },
     day: {
-      text: 'Two ledgers under the clerk\'s hands, face down. She does not move them and she does not look up.',
-      again: 'The ledgers, face down, and her hands on them.',
+      text: [{ if: { flag: 'nb_rook_reported' }, text: 'Two ledgers under the new clerk\'s hands, face down. He has been told what they are, and he sits as if they might wake.' }, { text: 'Two ledgers under the clerk\'s hands, face down. She does not move them and she does not look up.' }],
+      again: 'The ledgers, face down, and the clerk\'s hands on them.',
       options: [
-        { id: 'ledgers.nose', text: '(Turn one over while she writes.)', check: { skill: 'stealth', dc: 55, mods: [{ if: { knows: 'nb_ledgers_desk' }, dc: -5, why: 'you know which of the two to turn' }] }, next: 'read', fail: 'caught_day' },
+        { id: 'ledgers.nose', text: '(Turn one over while the clerk writes.)', check: { skill: 'stealth', dc: 55, mods: [{ if: { knows: 'nb_ledgers_desk' }, dc: -5, why: 'you know which of the two to turn' }] }, next: 'read', fail: 'caught_day' },
         { text: '(Leave them.)', exit: true },
       ],
     },
     night: {
-      text: 'The clerk is asleep across the two ledgers with her cheek on the open page. The other is under her elbow.',
-      again: 'She sleeps on. The lower ledger is still under her elbow.',
+      text: [{ if: { flag: 'nb_rook_reported' }, text: 'The new clerk is asleep across the two ledgers with his cheek on the open page. The other is under his elbow.' }, { text: 'The clerk is asleep across the two ledgers with her cheek on the open page. The other is under her elbow.' }],
+      again: 'The clerk sleeps on, an elbow on the lower ledger.',
       options: [
         { id: 'ledgers.night', text: '(Ease the lower one out and read by the board\'s green.)', check: { skill: 'stealth', dc: 40 }, next: 'read', fail: 'caught_night' },
         { text: '(Leave them.)', exit: true },
@@ -1041,8 +1041,8 @@ export const d_nb_ledgers: DialogueDef = {
       effects: [{ give: 'k_exchange_line' }, { set: 'nb_ledgers_read' }, ...TRUTH('ledgers')],
       options: [{ text: '(Put it back.)', exit: true }],
     },
-    caught_day: { text: 'Her hand comes down flat on the page before yours reaches it. "Accounts aren\'t lots." The guard at the door has turned round. "Floor\'s closed to you today."', effects: [{ set: 'nb_floor_ok', value: false }, { rep: { faction: 'tollmen', respect: -5 } }, { memory: { npc: 'npc_nb_06', tag: 'grabbed_ledger', valence: -15, strength: 60 } }], options: [{ text: '(Go.)', exit: true }] },
-    caught_night: { text: 'She wakes the way clerks wake, all at once and quietly. "Don\'t." A whisper. "He\'ll hear. Go out the north door and I never saw you, and don\'t come back tonight."', effects: [{ set: 'nb_floor_ok', value: false }, { memory: { npc: 'npc_nb_06', tag: 'night_ledger', valence: -10, strength: 50 } }], options: [{ text: '(Go.)', exit: true }] },
+    caught_day: { text: [{ if: { flag: 'nb_rook_reported' }, text: 'His hand comes down flat on the page before yours reaches it, and he looks more frightened of it than you are. "Guard," he says, and the guard at the door has already turned round. "Floor\'s closed to you today."' }, { text: 'Her hand comes down flat on the page before yours reaches it. "Accounts aren\'t lots." The guard at the door has turned round. "Floor\'s closed to you today."' }], effects: [{ set: 'nb_floor_ok', value: false }, { rep: { faction: 'tollmen', respect: -5 } }, { memory: { npc: 'npc_nb_06', tag: 'grabbed_ledger', valence: -15, strength: 60 } }], options: [{ text: '(Go.)', exit: true }] },
+    caught_night: { text: [{ if: { flag: 'nb_rook_reported' }, text: 'He wakes all at once, with the print of the page on his cheek. "I wasn\'t asleep," he says, to whoever he thinks you are, and then he sees who you are. "Go. North door. I never saw you, and I wasn\'t asleep."' }, { text: 'She wakes the way clerks wake, all at once and quietly. "Don\'t." A whisper. "He\'ll hear. Go out the north door and I never saw you, and don\'t come back tonight."' }], effects: [{ set: 'nb_floor_ok', value: false }, { memory: { npc: 'npc_nb_06', tag: 'night_ledger', valence: -10, strength: 50 } }], options: [{ text: '(Go.)', exit: true }] },
     done: { text: 'Two ledgers. You have what was in them.', again: 'Two ledgers, and nothing in them you need now.', options: [{ text: '(Leave them.)', exit: true }] },
   },
 };

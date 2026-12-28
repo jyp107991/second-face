@@ -138,7 +138,9 @@ sump = {
         {'def': 'npc_sp_02', 'x': 46, 'y': 11, 'facing': 3},
         {'def': 'npc_sp_03', 'x': 32, 'y': 34, 'facing': 0, 'if': {'not': {'flag': 'sp_runner_gone'}}},
         {'def': 'npc_sp_04', 'x': 24, 'y': 16, 'facing': 0},
-        {'def': 'npc_sp_g1', 'x': 23, 'y': 10, 'facing': 2}, {'def': 'npc_sp_g2', 'x': 28, 'y': 10, 'facing': 2},
+        # the two at the sandbags: gone from them once both rims dig together, and one alone once the other's side has lost
+        {'def': 'npc_sp_g1', 'x': 23, 'y': 10, 'facing': 2, 'if': {'not': {'any': [{'flag': 'sp_united'}, {'flag': 'sp_tanner_won'}]}}},
+        {'def': 'npc_sp_g2', 'x': 28, 'y': 10, 'facing': 2, 'if': {'not': {'any': [{'flag': 'sp_united'}, {'flag': 'sp_grel_won'}]}}},
         {'def': 'npc_sp_w1', 'x': 10, 'y': 16, 'facing': 1}, {'def': 'npc_sp_w2', 'x': 5, 'y': 7, 'facing': 1},
         {'def': 'npc_sp_t1', 'x': 41, 'y': 16, 'facing': 3}, {'def': 'npc_sp_t2', 'x': 44, 'y': 22, 'facing': 3},
     ],
