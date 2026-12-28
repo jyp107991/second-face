@@ -45,6 +45,8 @@ namespace SecondFace.Game.People
         }
 
         private SkinNative _native;
+        /// <summary>For the tests: where the job's step left point <paramref name="i"/> (world; the last step's).</summary>
+        public Vector3 JobPoint(int i) => _native != null && _native.P.IsCreated && i >= 0 && i < _native.N ? new Vector3(_native.P[i].x, _native.P[i].y, _native.P[i].z) : Vector3.zero;
 
         private static NativeArray<float3> F3(Vector3[] a, int n)
         {
@@ -271,41 +273,48 @@ namespace SecondFace.Game.People
             private const float Cell_ = BodySkin.Cell;
             private static int HashOf(int x, int y, int z) => (int)(((uint)(x * 73856093) ^ (uint)(y * 19349663) ^ (uint)(z * 83492791)) & (Buckets - 1));
 
+            /// <summary>One point as the drawn skin has it, from the bones as the step has them now.</summary>
+            private void PoseAt(int i)
+            {
+                if ((Flags[i] & IdleFlag) != 0) { var f = Start[(int)PartOf(i)]; P[i] = P[f]; Nn[i] = Nn[f]; return; }   // (an edge's point without its garment)
+                var w = W[i];
+                var w1 = HasW1 != 0 ? W1[i] : 1f - w;
+                var m0 = M[B0[i]]; var m1 = M[B1[i]];
+                var p = CM.Add(CM.Mul(CM.Point(m0, P0[i]), w), CM.Mul(CM.Point(m1, P1[i]), w1));
+                var nv = CM.Add(CM.Mul(CM.Vec(m0, N0[i]), w), CM.Mul(CM.Vec(m1, N1[i]), w1));
+                int xn = HasX != 0 ? XN[i] : 0;
+                for (var x = 0; x < xn && x < 2; x++)
+                {
+                    var mx = M[XB[i * 2 + x]];
+                    var wx = XW[i * 2 + x];
+                    p = CM.Add(p, CM.Mul(CM.Point(mx, XP[i * 2 + x]), wx));
+                    nv = CM.Add(nv, CM.Mul(CM.Vec(mx, XNo[i * 2 + x]), wx));
+                }
+                var nn = CM.Norm(nv);
+                if (HasFlank != 0 && Flank[i] != 0)
+                {
+                    var fw = Flank[i] == 1 ? FlankL : FlankR;
+                    if (fw > 0f)
+                    {
+                        var dd = CM.Add(CM.Mul(CM.Vec(m0, D0[i]), w), CM.Mul(CM.Vec(m1, D1[i]), w1));
+                        for (var x = 0; x < xn && x < 2; x++) dd = CM.Add(dd, CM.Mul(CM.Vec(M[XB[i * 2 + x]], XD[i * 2 + x]), XW[i * 2 + x]));
+                        p = CM.Add(p, CM.Mul(dd, fw));
+                    }
+                }
+                P[i] = CM.Add(p, CM.Mul(nn, Off[i]));
+                Nn[i] = nn;
+            }
+
+            /// <summary>An arm's points where its skin is drawn, from its bones as they are now (<paramref name="first"/>: its upper arm's part). A bone turned stiffly
+            /// takes the points filed under it along, and the elbow's own corner hangs from two: see ArmClearance.ReachArm.</summary>
+            public void PoseArm(Part first) { for (int i = Begin(first), to = End(first + 2); i < to; i++) PoseAt(i); }
+
             /// <summary>BodySkin.Pose (the point loop, the spacing measured once, the filing; Mirror needs nothing here: the depth
             /// reads the live arrays, whose body points do not move until the next pose).</summary>
             public void Pose()
             {
                 if (!Ready) return;
-                for (var i = 0; i < N; i++)
-                {
-                    if ((Flags[i] & IdleFlag) != 0) { var f = Start[(int)PartOf(i)]; P[i] = P[f]; Nn[i] = Nn[f]; continue; }   // (an edge's point without its garment)
-                    var w = W[i];
-                    var w1 = HasW1 != 0 ? W1[i] : 1f - w;
-                    var m0 = M[B0[i]]; var m1 = M[B1[i]];
-                    var p = CM.Add(CM.Mul(CM.Point(m0, P0[i]), w), CM.Mul(CM.Point(m1, P1[i]), w1));
-                    var nv = CM.Add(CM.Mul(CM.Vec(m0, N0[i]), w), CM.Mul(CM.Vec(m1, N1[i]), w1));
-                    int xn = HasX != 0 ? XN[i] : 0;
-                    for (var x = 0; x < xn && x < 2; x++)
-                    {
-                        var mx = M[XB[i * 2 + x]];
-                        var wx = XW[i * 2 + x];
-                        p = CM.Add(p, CM.Mul(CM.Point(mx, XP[i * 2 + x]), wx));
-                        nv = CM.Add(nv, CM.Mul(CM.Vec(mx, XNo[i * 2 + x]), wx));
-                    }
-                    var nn = CM.Norm(nv);
-                    if (HasFlank != 0 && Flank[i] != 0)
-                    {
-                        var fw = Flank[i] == 1 ? FlankL : FlankR;
-                        if (fw > 0f)
-                        {
-                            var dd = CM.Add(CM.Mul(CM.Vec(m0, D0[i]), w), CM.Mul(CM.Vec(m1, D1[i]), w1));
-                            for (var x = 0; x < xn && x < 2; x++) dd = CM.Add(dd, CM.Mul(CM.Vec(M[XB[i * 2 + x]], XD[i * 2 + x]), XW[i * 2 + x]));
-                            p = CM.Add(p, CM.Mul(dd, fw));
-                        }
-                    }
-                    P[i] = CM.Add(p, CM.Mul(nn, Off[i]));
-                    Nn[i] = nn;
-                }
+                for (var i = 0; i < N; i++) PoseAt(i);
                 for (var h = 0; h < Buckets; h++) Head[h] = -1;
                 if (Clock[2] == 0) { MeasureSpacing(); Clock[2] = 1; }
                 for (var i = 0; i < Body; i++)
