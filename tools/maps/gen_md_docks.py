@@ -242,7 +242,7 @@ spots = {
     'grigor': {'x': 47, 'y': 47}, 'fish_work': {'x': 45, 'y': 48}, 'oksana': {'x': 44, 'y': 47}, 'fish_sit': {'x': 49, 'y': 48},
     'stairs': {'x': 63, 'y': 48}, 'stairs_lean': {'x': 65, 'y': 48}, 'fuel_work': {'x': 72, 'y': 48},
     'connie': {'x': 67, 'y': 32}, 'connie_bed': {'x': 66, 'y': 32}, 'oksana_home': {'x': 75, 'y': 33}, 'oksana_bed': {'x': 74, 'y': 32},
-    'espe': {'x': 66, 'y': 38}, 'mirela': {'x': 70, 'y': 41}, 'cook_sit': {'x': 68, 'y': 40}, 'bunk': {'x': 75, 'y': 39},
+    'espe': {'x': 66, 'y': 38}, 'mirela': {'x': 67, 'y': 40}, 'cook_sit': {'x': 68, 'y': 40}, 'bunk': {'x': 75, 'y': 39},
     'boxes_pair_a': {'x': 71, 'y': 35}, 'boxes_pair_b': {'x': 72, 'y': 35}, 'boxes_lean': {'x': 71, 'y': 29}, 'boxes_sit': {'x': 77, 'y': 35},
     'kwabena_day': {'x': 10, 'y': 21}, 'abena_day': {'x': 12, 'y': 19}, 'thorne': {'x': 70, 'y': 21},
 }
@@ -262,7 +262,7 @@ npcs = [
     {'def': KWABENA, 'x': 20, 'y': 9, 'facing': 3, 'if': NOT(F('dk_hulls', 'cleared'))},
     {'def': ABENA, 'x': 21, 'y': 7, 'facing': 3, 'if': NOT(F('dk_hulls', 'cleared'))},
     # the girl off the through: at the back of the cookshop until she goes (returned east, or away down the delta or south)
-    {'def': MIRELA, 'x': 70, 'y': 41, 'facing': 3, 'if': NOT(ANY(F('dk_girl', 'returned'), F('dk_girl', 'shore'), F('dk_girl', 'choir')))},
+    {'def': MIRELA, 'x': 67, 'y': 40, 'facing': 3, 'if': NOT(ANY(F('dk_girl', 'returned'), F('dk_girl', 'shore'), F('dk_girl', 'choir')))},
     {'def': 'npc_dk_10', 'x': 47, 'y': 47, 'facing': 2},
     {'def': 'npc_dk_11', 'x': 66, 'y': 38, 'facing': 3},
     {'def': 'npc_dk_12', 'x': 44, 'y': 10, 'facing': 2},

@@ -31,7 +31,7 @@ namespace SecondFace.Core.World
             "book_table", "hatch_shut", "hatch_hand", "hatch_open", "round_door", "white_arch", "gantry", "trunk_cab", "cable_trunk", "hopper", "renderer", "hook_board",
             "drawer_wall", "cold_drawers", "brass_slot", "lectern", "orange_tree", "lens_lamp", "station_clock", "drum_tower", "cable_tower", "cairn_pole", "cairn_small",
             "grave", "open_graves", "survey", "horn_speaker", "valve_wheel", "lever_bank", "gauge_panel", "crank_gen", "snare", "mast_head", "lattice_down", "big_stump",
-            "bell_post", "flag_pole", "drain", "slate_post", "cage_ladder", "weighbridge", "door_counter", "drum_stove", "buggy", "buggy_long", "car_cloth", "lorry", "lorry_down", "tent_grey", "camp_fly",
+            "bell_post", "flag_pole", "drain", "slate_post", "cage_ladder", "weighbridge", "door_counter", "drum_stove", "buggy", "buggy_long", "car_cloth", "lorry", "lorry_down", "tent_grey", "camp_fly", "portraits",
         };
 
         private sealed partial class Maker
@@ -103,6 +103,7 @@ namespace SecondFace.Core.World
                     case "lorry_down": LorryDown(); break;
                     case "tent_grey": TentGrey(); break;
                     case "camp_fly": CampFly(); break;
+                    case "portraits": Portraits(); break;
                     case "porch_door": Porch(0); break;
                     case "porch_bench": Porch(1); break;
                     case "porch_store": Porch(2); break;

@@ -642,6 +642,36 @@ namespace SecondFace.Core.World
                 Under(0, 0.1f, 1.6f, 0.9f, 0.5f); Under(2.22f, 0.18f, 1.2f, 1.2f, 0.6f); Solid(0, 0.4f, -0.1f, 1.6f, 0.8f, 1.5f); Solid(2.22f, 0.42f, 0.18f, 1.12f, 0.84f, 1.2f); foreach (var x in new[] { -X, X }) foreach (var z in new[] { -Z, Z }) Solid(x, 0.9f, z, 0.08f, 1.8f, 0.08f);
             }
 
+            /// <summary>A studio's screen of finished portraits: three framed heads and shoulders on a rail between two footed posts, painted loosely, to be seen from above and not read.</summary>
+            private void Portraits()
+            {
+                var steel = Shade(Iron, 0.8f); const float Post = 1.42f, Wide = 0.68f, Tall = 0.94f, Low = 0.98f;
+                foreach (var s in new[] { -1, 1 }) { Pole(s * Post, 0.03f, 0, s * Post, 2.1f, 0, 0.022f, Skin.Steel, steel, 5); Box(s * Post, 0.02f, 0, 0.07f, 0.04f, 0.56f, Skin.Steel, steel); }
+                foreach (var y in new[] { Low - 0.06f, 2.0f }) Pole(-Post, y, 0.02f, Post, y, 0.02f, 0.016f, Skin.Steel, steel, 5);
+                var grounds = new[] { C(0x3a4a44), C(0x5a3a34), C(0x34465c) }; var skins = new[] { C(0xd8ab88), C(0x8a5a40), C(0xc8946c) };
+                var hairs = new[] { C(0xc8c4bc), C(0x4a4644), C(0x9a948c) }; var coats = new[] { C(0x7c2f38), C(0xd8d2c2), C(0x2c2f3a) };
+                for (var k = 0; k < 3; k++)
+                {
+                    float x = (k - 1) * 0.92f, y = Low + Tall / 2; var gilt = k == 1 ? C(0x3c3027) : C(0x9a7a44);
+                    Box(x, y, 0, Wide, Tall, 0.03f, Skin.Planks, C(0x4a3e32));
+                    foreach (var s in new[] { -1, 1 }) { Box(x + s * Wide / 2, y, -0.012f, 0.055f, Tall + 0.055f, 0.05f, Skin.Planks, gilt); Box(x, y + s * Tall / 2, -0.012f, Wide, 0.055f, 0.05f, Skin.Planks, gilt); }
+                    var ground = grounds[k]; var skin = skins[k]; var hair = hairs[k]; var coat = coats[k]; float turn = (k - 1) * 0.03f + 0.015f, full = k == 0 ? 0.05f : 0f, high = k == 2 ? 0.02f : 0.045f;
+                    Box(x, y, -0.017f, Wide - 0.05f, Tall - 0.05f, 0.012f, Skin.Plain, ground);
+                    // shoulders, neck, hair and face, each a little before the last (nearer, they would cut through each other on the screen)
+                    Sheet(8, 1, (u, v) => (x + (2 * u - 1) * 0.29f, Low + 0.03f + v * 0.36f * Bow(u, 0.45f), -0.034f), 0.6f, 0.4f, Skin.Plain, (u, v) => Shade(coat, 1.12f - 0.4f * u));
+                    foreach (var s in new[] { -1, 1 }) { Push(x + turn / 2 + s * 0.045f, Low + 0.3f, -0.042f, Turn.Roll(s * -24)); Box(0, 0, 0, 0.03f, 0.2f, 0.008f, Skin.Plain, Shade(coat, 0.7f)); Pop(); }
+                    Box(x + turn / 2, Low + 0.42f, -0.044f, 0.09f, 0.16f, 0.012f, Skin.Plain, Shade(skin, 0.74f));
+                    Oval(x + turn * 0.7f, Low + 0.62f - full / 2, 0.118f + full * 0.4f, 0.13f + high + full / 2, -0.052f, 6, 5, (u, v) => Shade(hair, 0.8f + 0.35f * v - 0.2f * u));
+                    Oval(x + turn, Low + 0.585f, 0.092f, 0.128f, -0.066f, 5, 8, (u, v) => Shade(skin, (1.16f - 0.4f * u) * (v > 0.5f && v < 0.7f ? 0.8f : v > 0.2f && v < 0.3f ? 0.86f : 1f)));
+                }
+                Under(0, 0, 2.9f, 0.4f, 0.45f); Solid(0, 1.05f, 0, 2.96f, 2.1f, 0.5f);
+                float Bow(float u, float to) => (float)Math.Pow(Math.Max(0, 1 - (2 * u - 1) * (2 * u - 1)), to);
+                void Oval(float cx, float cy, float rx, float ry, float z, int nu, int nv, Func<float, float, Rgb> tint)
+                {
+                    Sheet(nu, nv, (u, v) => (cx + (2 * u - 1) * rx * Bow(v, 0.5f), cy + (2 * v - 1) * ry, z), rx * 2, ry * 2, Skin.Plain, tint);
+                }
+            }
+
             /// <summary>A dead car, a white cloth laid square over its bonnet.</summary>
             private void CarCloth() { _covered = true; CarWreck(); _covered = false; }
             private bool _covered;

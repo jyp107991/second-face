@@ -162,6 +162,7 @@ namespace SecondFace.Core.World
             ["car_cloth"] = new(Furnish + "car_wreck.fbx", -2.15f, -0.95f, 2.15f, 0.95f, 1.45f, made: "car_cloth"),
             ["lorry"] = new(Furnish + "car_wreck.fbx", -4.57f, -1.25f, 4.55f, 1.25f, 3.3f, made: "lorry"), ["lorry_down"] = new(Furnish + "car_wreck.fbx", -4.6f, -1.25f, 4.55f, 1.25f, 3.3f, made: "lorry_down"),
             ["tent_grey"] = new(Furnish + "tent.fbx", -1.3f, -0.96f, 1.27f, 0.96f, 1.5f, made: "tent_grey"), ["camp_fly"] = new(Furnish + "table.fbx", -1.42f, -1.17f, 2.87f, 1.17f, 2.15f, made: "camp_fly"),
+            ["portraits"] = new(Furnish + "shelf.fbx", -1.5f, -0.3f, 1.5f, 0.3f, 2.12f, made: "portraits"),
         };
 
         /// <summary>A named prop that stands for something its kind has no word for.</summary>
@@ -196,7 +197,7 @@ namespace SecondFace.Core.World
             ["dr_mule"] = "buggy_long", ["an_sp_covered"] = "car_cloth",
             // what comes with a scene and goes again (V205)
             ["md_gate_car"] = "lorry", ["dk_car_up"] = "lorry", ["dk_car_down"] = "lorry_down", ["c9_car"] = "lorry_down", ["c9_tent_a"] = "tent_grey", ["c9_tent_b"] = "tent_grey", ["c9_tent_c"] = "tent_grey", ["c9_camp_fly"] = "camp_fly",
-            ["of_wagon_a"] = "wagon", ["of_wagon_b"] = "wagon", ["of_wagon_c"] = "wagon",
+            ["cr_prints_a"] = "portraits", ["cr_prints_b"] = "portraits", ["of_wagon_a"] = "wagon", ["of_wagon_b"] = "wagon", ["of_wagon_c"] = "wagon",
         };
 
         private static Model Named(string own) => Own.TryGetValue(own, out var m) ? m : Props[own];

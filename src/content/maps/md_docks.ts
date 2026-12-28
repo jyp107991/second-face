@@ -1926,8 +1926,8 @@ export const md_docks: MapDef = {
       y: 38
     },
     mirela: {
-      x: 70,
-      y: 41
+      x: 67,
+      y: 40
     },
     cook_sit: {
       x: 68,
@@ -2111,8 +2111,8 @@ export const md_docks: MapDef = {
     },
     {
       def: "npc_dk_09",
-      x: 70,
-      y: 41,
+      x: 67,
+      y: 40,
       facing: 3,
       if: {
         not: {

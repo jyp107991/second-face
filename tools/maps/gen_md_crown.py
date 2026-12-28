@@ -75,7 +75,7 @@ props = [
     # the salon: House Ashby-Crane
     {'kind': 'sign', 'x': 20, 'y': 21, 'rot': 1, 'id': 'cr_salon_sign'}, {'kind': 'table', 'x': 10, 'y': 21, 'id': 'cr_salon_table'}, {'kind': 'chair', 'x': 9, 'y': 21, 'rot': 1}, {'kind': 'chair', 'x': 11, 'y': 21, 'rot': 3}, {'kind': 'shelf', 'x': 4, 'y': 19, 'rot': 1}, {'kind': 'shelf', 'x': 4, 'y': 24, 'rot': 1}, {'kind': 'planter', 'x': 17, 'y': 27}, {'kind': 'cot', 'x': 16, 'y': 18, 'rot': 1},
     # the studio: the sitter's chair, the renderer, the archive
-    {'kind': 'sign', 'x': 44, 'y': 20, 'rot': 3, 'id': 'cr_studio_sign'}, {'kind': 'chair', 'x': 48, 'y': 22, 'rot': 1, 'id': 'cr_sitter'}, {'kind': 'terminal', 'x': 55, 'y': 19, 'rot': 0, 'id': 'cr_renderer'}, {'kind': 'machine', 'x': 57, 'y': 19, 'rot': 0}, {'kind': 'locker', 'x': 59, 'y': 25, 'id': 'cr_archive'},
+    {'kind': 'sign', 'x': 44, 'y': 20, 'rot': 3, 'id': 'cr_studio_sign'}, {'kind': 'chair', 'x': 48, 'y': 22, 'rot': 1, 'id': 'cr_sitter'}, {'kind': 'debris', 'x': 51, 'y': 20, 'rot': 0, 'id': 'cr_prints_a'}, {'kind': 'debris', 'x': 53, 'y': 22, 'rot': 3, 'id': 'cr_prints_b'}, {'kind': 'terminal', 'x': 55, 'y': 19, 'rot': 0, 'id': 'cr_renderer'}, {'kind': 'machine', 'x': 57, 'y': 19, 'rot': 0}, {'kind': 'locker', 'x': 59, 'y': 25, 'id': 'cr_archive'},
     {'kind': 'shelf', 'x': 46, 'y': 19, 'rot': 1}, {'kind': 'table', 'x': 52, 'y': 25}, {'kind': 'planter', 'x': 59, 'y': 18},
     # the kitchens: counters, the stove, the service lift
     {'kind': 'counter', 'x': 49, 'y': 34, 'rot': 0}, {'kind': 'counter', 'x': 50, 'y': 34, 'rot': 0}, {'kind': 'counter', 'x': 51, 'y': 34, 'rot': 0}, {'kind': 'stove', 'x': 46, 'y': 34}, {'kind': 'crate', 'x': 46, 'y': 39}, {'kind': 'crate', 'x': 47, 'y': 39}, {'kind': 'barrel', 'x': 58, 'y': 33},

@@ -412,6 +412,20 @@ export const md_crown: MapDef = {
       id: "cr_sitter"
     },
     {
+      kind: "debris",
+      x: 51,
+      y: 20,
+      rot: 0,
+      id: "cr_prints_a"
+    },
+    {
+      kind: "debris",
+      x: 53,
+      y: 22,
+      rot: 3,
+      id: "cr_prints_b"
+    },
+    {
       kind: "terminal",
       x: 55,
       y: 19,
