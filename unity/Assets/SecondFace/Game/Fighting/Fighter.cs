@@ -2934,7 +2934,7 @@ namespace SecondFace.Game.Fighting
             }
             if (_clear != null)
             {
-                _clear.HoldClear(weapon && Held.Arms == Arms.Rifle);
+                _clear.HoldClear(weapon && Held.Arms == Arms.Rifle, weapon && Held.Arms == Arms.Club2);
                 var crouch = (full != null && full.Gate == "crouch") || Crouched;
                 for (var i = 0; i < _req.Length; i++)
                 {
