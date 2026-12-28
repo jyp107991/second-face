@@ -21,6 +21,10 @@ namespace SecondFace.Core.Npc
             PrecinctGrey = { 0x8a8f94, 0x7d8388, 0x969ba0 }, PrecinctOver = { 0x50565d, 0x575d64, 0x454b51 }, ConcernGrey = { 0x9a9da1, 0xa6a9ad, 0x8f9297 };
 
         private static readonly int[] GuildCloth = { 0x6b6252, 0x5f5a48, 0x70614a }, GuildLegs = { 0x4a4238, 0x3d3a34, 0x53483a }, ConcernScarf = { 0x5c6066, 0x666a70, 0x54585e };
+        private static readonly int[] TownCoat = { 0x33383f, 0x453a34, 0x3a4038, 0x4a4447 }, TownScarf = { 0x6d5a4a, 0x55606a, 0x6a4a48, 0x5d6250 }, GiltScarf = { 0xb08a3c, 0xa37c34, 0xbd9646 };
+        private static readonly string[] Clerk = { "boots", "gaiter", "bomber" };
+        /// <summary>A machine of the Precinct's: its plating is drawn on it (Game/Play/MachineShell.cs), and it wears no clothes over that.</summary>
+        private static bool Unit(string id) => id is "npc_ar_01" or "npc_md_nine" or "npc_nw_04" or "npc_ar_voice";
         private static readonly string[] Factor = { "boots", "gaiter", "bomber", "belt" }, Greys = { "boots", "gaiter", "vest", "straps", "belt", "shins" };
 
         /// <summary>One of the company's guards by their number in the cast (npc_hs_g3, npc_dk_c1): their trade is the company's, as its clerks' is.</summary>
@@ -34,12 +38,16 @@ namespace SecondFace.Core.Npc
         private static readonly Dictionary<string, Dress> People = new()
         {
             ["npc_w_wheel"] = new Dress { Shell = 0x6b665c, With = new[] { "bomber" }, Without = new[] { "cape" } },
+            ["npc_lr_09"] = new Dress { Shell = 0x7a2f3a, With = new[] { "bomber" } },
+            ["npc_bw_10"] = new Dress { Shell = 0x8d8577 },
+            ["npc_dr_04"] = new Dress { Shell = 0x2b3440 },
+            ["npc_st_09"] = new Dress { Shell = 0xa39a88 },
             ["npc_bw_04"] = new Dress { Accent = 0x7d8084, With = new[] { "gaiter" } },
             ["npc_cr_01"] = new Dress { Top = 0x9a9da3, Legs = 0x6e7278 },
             ["npc_cr_09"] = new Dress { Top = 0xe2dfd5, Shell = 0xcfcabd },
             ["npc_ar_04"] = new Dress { Top = 0x868b90 },
             ["npc_hs_04"] = new Dress { Legs = 0x3c3e43 },
-            ["npc_hs_05"] = new Dress { Legs = 0x4c4f54 },
+            ["npc_hs_05"] = new Dress { Legs = 0x4c4f54, Shell = 0x5e5a52, With = new[] { "bomber" } },
             ["npc_hs_07"] = new Dress { Top = 0xe6e4dd, Shell = 0xd6d3ca },
             ["npc_hs_16"] = new Dress { With = new[] { "wraps" } },
             ["npc_sq_10"] = new Dress { Top = 0x978f84, Legs = 0x4a4640 },
@@ -83,7 +91,15 @@ namespace SecondFace.Core.Npc
                     foreach (var l in Factor) Wear(ref d, With: l);
                     if (role == "corp") d.Top = One(GuildCloth, "jacket");
                     d.Legs = One(GuildLegs, "legs"); d.Accent = One(GuildRed, "scarf"); d.Shell = One(GuildGreen, "coat"); break;
-                case "wardens" when role is "guard" or "corp": d.Top = One(PrecinctGrey, "coat"); d.Shell = One(PrecinctOver, "over"); break;
+                // (the Precinct's clerks and ushers wear its grey as a coat with a scarf in it, over what an office left them; its machines wear nothing)
+                case "wardens" when role is "guard" or "corp":
+                    d.Top = One(PrecinctGrey, "coat"); d.Shell = One(PrecinctOver, "over");
+                    if (role == "corp" && !Unit(id)) { foreach (var l in Clerk) Wear(ref d, With: l); d.Accent = One(ConcernScarf, "scarf"); }
+                    break;
+                // (the club's own lads: a dark coat, boots and its gold at the throat; they were in a waiter's shirt and tie)
+                case "gilt" when role == "gilded": foreach (var l in Clerk) Wear(ref d, With: l); d.Accent = One(GiltScarf, "scarf"); d.Shell = One(TownCoat, "coat"); break;
+                // (whoever keeps accounts or a trade in the city's streets for no house: written in a good coat, never a bare suit)
+                case null or "" when role == "corp": foreach (var l in Clerk) Wear(ref d, With: l); d.Accent = One(TownScarf, "scarf"); d.Shell = One(TownCoat, "coat"); break;
                 case "concern" when role is "guard" or "corp":
                     d.Top = One(ConcernGrey, "coat"); d.Shell = One(PrecinctOver, "over");
                     // (the greys carry guns: a guard's kit over the grey, clean as it is; the Concern's people off the hill have boots and a scarf for the road)
