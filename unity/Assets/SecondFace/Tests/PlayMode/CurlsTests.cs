@@ -72,7 +72,9 @@ namespace SecondFace.Tests
                     }
                     // the hair is what the two draw otherwise; its seams are its near-black points, against the middle of the hair as it is now
                     var hair = Enumerable.Range(0, px[0].Length).Where(i => Apart(px[0][i], px[1][i]) > 8).ToList();
-                    Assert.That(hair.Count, Is.GreaterThan(3000), $"view {v}: the hair is seen");
+                    // (from further off and through a wider lens a head is smaller in the picture, by the square of both)
+                    var near = Mathf.Pow(6f * 5f / (far * wide), 2f);
+                    Assert.That(hair.Count, Is.GreaterThan(Mathf.RoundToInt(3000 * near)), $"view {v}: the hair is seen");
                     var median = hair.Select(i => Light(px[1][i])).OrderBy(x => x).ElementAt(hair.Count / 2);
                     float Dark(int k) => hair.Count(i => Light(px[k][i]) < 0.4f * median) / (float)hair.Count;
                     float was = Dark(0), now = Dark(1); read++;
