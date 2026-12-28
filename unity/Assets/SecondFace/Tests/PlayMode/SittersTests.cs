@@ -123,6 +123,8 @@ namespace SecondFace.Tests
                 // (V199) the pelvis at the height of its own seat, and what rests of the soles on the floor
                 var fit = one.Animator.GetComponent<SeatFit>(); Assert.That(fit, Is.Not.Null, $"{when}: fitted to the seat");
                 var top = seat.Ref == "stool" ? Sitting.StoolTop : Sitting.ChairTop; var (l, r) = fit.Soles();
+                var under = one.Animator.transform.position; var ray = Physics.Raycast(under + one.Animator.transform.forward * 0.32f + Vector3.up * 0.45f, Vector3.down, out var floor, 1.2f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+                Debug.Log($"sitters|{when}|the floor before the seat {(ray ? ((floor.point.y - under.y) * 100f).ToString("0.0") + " cm from the body's zero, " + floor.collider.name : "not found")}|the walkable ground {(NavMesh.SamplePosition(under, out var mesh, 1f, NavMesh.AllAreas) ? ((mesh.position.y - under.y) * 100f).ToString("0.0") : "none")} cm");
                 Debug.Log($"sitters|{when}|soles {l * 100f:0.0} and {r * 100f:0.0} cm over the floor|pelvis {(hips.y - one.Animator.transform.position.y - top) * 100f:0.0} cm over the seat");
                 Assert.That(hips.y - one.Animator.transform.position.y - top, Is.EqualTo(fit.Pelvis).Within(0.015f), $"{when}: at its seat's height");
                 Assert.That(Mathf.Min(l, r), Is.InRange(-0.01f, 0.01f), $"{when}: a sole on the floor");

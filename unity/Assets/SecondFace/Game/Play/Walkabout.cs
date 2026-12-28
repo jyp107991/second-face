@@ -782,7 +782,7 @@ namespace SecondFace.Game.Play
                 // walker stands on (a place's markers lie at its ground; a room's floor is higher)
                 if (Sitters != null && Sitters.Taken(at)) { Said?.Invoke(Strings.Get("seat.taken")); yield break; }   // (somebody was quicker)
                 var seat = at + front * 0.06f;
-                seat.y = Walker.transform.position.y;
+                seat.y = Sitters.OnFloor(Walker.transform.position).y;
                 // (a chair's sit is a woman's capture, CMU 114: a man takes the stool's, CMU 13, until a man's is captured)
                 SeatFit.OnChair(Walker.Animator);
                 Walker.Sit(SecondFace.Game.People.Pace.Female(Walker.Animator) ? "sit" : "sit_stool", seat, thing.transform.eulerAngles.y + 180f);

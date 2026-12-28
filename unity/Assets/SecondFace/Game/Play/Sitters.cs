@@ -266,7 +266,17 @@ namespace SecondFace.Game.Play
         private static Vector3 SeatAt(One o)
         {
             var s = o.Seat.transform; var at = s.position + s.forward * (o.Seat.Ref == "stool" ? 0f : 0.06f);
-            at.y = Floor(s.TransformPoint(o.Stand), o.Who).y;
+            at.y = OnFloor(Floor(s.TransformPoint(o.Stand), o.Who)).y;
+            return at;
+        }
+
+        /// <summary>A place to stand, at the height of the floor under it as the feet find it (<see cref="FootPlant"/>'s own ray). The walkable ground is
+        /// made in steps of half a voxel and lies up to some centimetres over the floor: a seat counted from it had the body 3.8 cm over its stool, the
+        /// feet that far under the body's own zero (run 52399023119, 2026-12-28).</summary>
+        public static Vector3 OnFloor(Vector3 at)
+        {
+            const float Over = 0.45f;
+            if (Physics.Raycast(at + Vector3.up * Over, Vector3.down, out var hit, Over * 2.5f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) at.y = hit.point.y;
             return at;
         }
 
