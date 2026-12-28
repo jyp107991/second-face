@@ -45,6 +45,12 @@ SPOTS = {
     'Male_Adult_09': [('the picture on the chest', [(458, 548), (608, 548), (600, 610), (560, 650), (505, 684), (458, 650)], CANVAS), ('its corner at the hem', [(560, 850), (648, 780), (648, 850)], CANVAS)],
     'Female_Adult_12': [('the stitched badge on the chest', ('o', 572, 613, 41, 40), CANVAS), ('its end past the cord', ('o', 612, 603, 17, 17), CANVAS)],
     'Construction_Male_02': [('the tag at the pocket', box(655, 575, 672, 602), CANVAS)],
+    # (found on the cast sheets and on all 79 fronts laid side by side, 2026-12-28)
+    'Female_Adult_08': [('a dark blot a print left on the chest', ('o', 488, 513, 14, 14), CANVAS), ('another', ('o', 514, 507, 15, 14), CANVAS), ('the largest', ('o', 545, 541, 24, 23), CANVAS),
+                        ('its end', ('o', 561, 558, 7, 9), CANVAS), ('its specks', ('o', 554, 600, 12, 8), CANVAS)],
+    'Female_Adult_17': [("a maker's name in thread on the chest", box(531, 569, 571, 593), CANVAS)],
+    'Construction_Male_03': [('the red tag at the pocket', box(463, 627, 483, 660), CANVAS)], 'Construction_Male_05': [('the red tag at the pocket', box(644, 576, 667, 595), CANVAS)],
+    'Construction_Male_06': [('the red tag at the pocket', box(465, 626, 481, 641), CANVAS)],
     'Police_Male_06': [('the badge at the belt', ('o', 178, 33, 15, 21), LEATHER)],
     'Police_Male_07': [('the badge at the belt', ('o', 202, 34, 15, 20), LEATHER)],
     'rel_MA19k': [('the badge at the belt', ('o', 202, 34, 15, 20), LEATHER)],
