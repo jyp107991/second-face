@@ -1,0 +1,29 @@
+GET-UP PICK 10 (V85): THE LYING BODY GATHERS ITSELF WITH A PERSON'S STRENGTH. Registered 2026-12-28, before any run of it. Branch wip/pick-getup10, on pick 9's.
+
+THE CAUSE (pick 9's pictures and docs/qa/picks/getup9.txt's end). For the second in which the lying body was to come into the first pose of its getting up it hardly stirred: each part was pushed
+by its own weight's worth, and an arm has a forearm and a hand to take along over the ground. All of the way was left for the third of a second after it.
+
+THE FORM (P). As pick 9, but for how the joints pull. While the body gathers itself every part hangs from the one before it by a spring as well (a ConfigurableJoint's slerp drive), the pelvis by one
+against the ground; its rest goes from the turn it lay in to the one wanted, from rest to rest, in 0.8 s, and 0.2 s are left for settling. The springs (N m a radian, and the most they pull, N m):
+pelvis 600, 120; spine and chest 400, 150; upper arm 120, 60; forearm 80, 40; hand 10, 8; thigh 300, 150; shank 200, 120; foot and head 60, 40; damping 0.12 s of the spring. These are chosen, about what
+a person's joints can do; no source was looked for. The ground, the joints' ranges and the body's own parts stay in the way as before.
+PG: the same, and the arms' clearance told of the ground (pick 6).
+
+Tried offline first (MuJoCo, sixteen parts of the same weights, twelve falls on the back, the ways of `lie.py` and `spring.py`, not kept in the repository): the furthest part from its pose 129 degrees at the start,
+10 after the second (12 at the worst); at half and at twice these strengths 14 and 8; no joint faster than 2.0 m/s. It has no limit on a spring's pull, no ranges of the joints and one pose, so it shows the
+cause and the size of the springs, and not how the game's bodies will do.
+
+THE TRIAL. `GetUpTen1..4`: all 79, eight falls each (632 an arm), bare-handed, arms A (as the game is), P, PG; states, files and watch as pick 9's (getup10_<part>.csv).
+
+THE RULES, read once when all four parts have ended, each form against A. What is asked of the going over is asked of the gathering and the going over together:
+ 1. falls that fail C1 in the getting up: at most half of A's.
+ 2. falls with a joint's middle under 1 cm over the ground: at most 1 in 20; none more than 3 cm under it.
+ 3. the fastest joint, 98th of the falls: at most half of A's; falls with a joint over 10 m/s: at most a quarter of A's.
+ 4. after it to the end: a joint under 1 cm in at most 1 fall in 20; the fastest joint's 98th at most 1.1 times A's.
+ 5. PICTURES (GetUpTenSeen), looked at before any count is read: one movement, nobody rolled or dragged as by a string, hands, arms and boots whole and over the ground.
+ 6. the gate's other measures over the same falls fail in no more cells than in A.
+ 7. the trunk's lowest joint under 3 cm in at most 1 fall in 20.
+ 8. everybody gets up.
+ 9. in the gathering an arm goes no deeper into the body than it lay: C1's 98th over the gathering at most 0.5 cm over that of the lying, in all but 1 fall in 20.
+All nine: into batch 10, the first of P, PG that holds. A form that betters A without meeting the lines is not taken. The second it takes longer is part of the form, and is
+judged with the pictures (rule 5).

@@ -28,7 +28,7 @@ namespace SecondFace.Tests
         public const float Step = 1f / 60f;
 
         /// <summary>The gate's entries: only a launch whose test filter names these alone runs on the gate's clock.</summary>
-        public static readonly string[] Entries = { "PeopleStandAndMoveLikePeople", "GetUpNine1", "GetUpNine2", "GetUpNine3", "GetUpNine4", "GetUpNineSeen", "PickedPeopleStandAndMove", "EveryPersonStandsAndMovesLikePeople", "EveryPersonPart1", "EveryPersonPart2", "EveryPersonPart3", "EveryPersonPart4",
+        public static readonly string[] Entries = { "PeopleStandAndMoveLikePeople", "GetUpTen1", "GetUpTen2", "GetUpTen3", "GetUpTen4", "GetUpTenSeen", "PickedPeopleStandAndMove", "EveryPersonStandsAndMovesLikePeople", "EveryPersonPart1", "EveryPersonPart2", "EveryPersonPart3", "EveryPersonPart4",
             "EveryPersonPart5", "EveryPersonPart6", "EveryPersonPart7", "EveryPersonPart8" };
 
         /// <summary>What a gate run outside the regime says (the hand-over warning; the chunks' stamp).</summary>

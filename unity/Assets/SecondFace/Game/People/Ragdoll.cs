@@ -57,7 +57,7 @@ namespace SecondFace.Game.People
             PoseNow();
             Build();
             if (_parts.Count == 0) return;
-            _blendT = -1f; Gathering = false;
+            _blendT = -1f; Gathering = false; Slack();
             if (_over != null) _over.enabled = false;
             var fell = Fallen;
             Fallen = true;
@@ -93,13 +93,13 @@ namespace SecondFace.Game.People
             _animator.cullingMode = keep;
         }
 
-        // ---- the body gathers itself (docs/qa/picks/getup9.txt)
-        /// <summary>TEMP get-up pick 9.</summary>
+        // ---- the body gathers itself (docs/qa/picks/getup10.txt)
+        /// <summary>TEMP get-up pick 10.</summary>
         public static bool PickGather;
         /// <summary>How long a lying body takes to come into the pose its getting up begins in (s), and how long the rest of the way then has.</summary>
         public const float GatherSeconds = 1f, GatheredBlend = 0.35f;
         /// <summary>The share of the way left that a joint wants to go in a second, and the fastest a limb and the trunk turn at it (rad/s): someone gathering an arm in, or rolling onto their back.</summary>
-        private const float GatherRate = 6f, LimbMost = 4f, TrunkMost = 2.5f;
+        private const float GatherMove = 0.8f;   // (the way itself; what is left of the second they settle)
         public bool Gathering { get; private set; }
         private bool _gathered; private Vector3 _way;
         private readonly List<(Part P, bool World, Quaternion To)> _gather = new();
@@ -127,13 +127,14 @@ namespace SecondFace.Game.People
             _way = Way(); _gather.Clear();
             foreach (var p in _parts)
             {
-                var trunk = p.Up == null || p.Bone is HumanBodyBones.Spine or HumanBodyBones.Chest;
+                var trunk = p.Up == null;
                 _gather.Add((p, trunk, trunk ? p.T.rotation : Quaternion.Inverse(p.Up.transform.rotation) * p.T.rotation));
             }
             for (var i = 0; i < all.Length; i++) { all[i].localPosition = at[i]; all[i].localRotation = turn[i]; }
             Physics.SyncTransforms();
-            Gathering = true;
+            Gathering = true; _short0 = Short; Pull();
         }
+        private float _short0;
 
         /// <summary>The way from a part's turn to where it is to come (the axis times the angle, radians).</summary>
         private Vector3 Left((Part P, bool World, Quaternion To) g, Quaternion round)
@@ -147,14 +148,50 @@ namespace SecondFace.Game.People
         /// <summary>The furthest any part still is from its pose (degrees).</summary>
         public float Short { get { var most = 0f; var round = Round(); if (Gathering) foreach (var g in _gather) most = Mathf.Max(most, Left(g, round).magnitude * Mathf.Rad2Deg); return most; } }
 
+        // (each joint a spring of about a person's strength: N m a radian, and the most it pulls, N m; the pelvis against the ground)
+        private static (float Spring, float Most) Strength(HumanBodyBones b) => b switch
+        {
+            HumanBodyBones.Hips => (600f, 120f),
+            HumanBodyBones.Spine or HumanBodyBones.Chest => (400f, 150f),
+            HumanBodyBones.LeftUpperArm or HumanBodyBones.RightUpperArm => (120f, 60f),
+            HumanBodyBones.LeftLowerArm or HumanBodyBones.RightLowerArm => (80f, 40f),
+            HumanBodyBones.LeftHand or HumanBodyBones.RightHand => (10f, 8f),
+            HumanBodyBones.LeftUpperLeg or HumanBodyBones.RightUpperLeg => (300f, 150f),
+            HumanBodyBones.LeftLowerLeg or HumanBodyBones.RightLowerLeg => (200f, 120f),
+            _ => (60f, 40f),
+        };
+        private readonly List<(ConfigurableJoint J, Quaternion From)> _muscles = new(); private float _gatherT;
+
+        /// <summary>The joints begin to pull, at rest in the lying pose: one spring to each part, beside the joint that keeps it within its range.</summary>
+        private void Pull()
+        {
+            Slack(); _gatherT = 0f;
+            foreach (var g in _gather)
+            {
+                var j = g.P.T.gameObject.AddComponent<ConfigurableJoint>();
+                j.connectedBody = g.P.Up; j.enablePreprocessing = false;
+                j.axis = Vector3.right; j.secondaryAxis = Vector3.up;
+                j.xMotion = j.yMotion = j.zMotion = ConfigurableJointMotion.Free;
+                j.angularXMotion = j.angularYMotion = j.angularZMotion = ConfigurableJointMotion.Free;
+                j.rotationDriveMode = RotationDriveMode.Slerp;
+                var (spring, most) = Strength(g.P.Bone);
+                j.slerpDrive = new JointDrive { positionSpring = spring, positionDamper = spring * 0.12f, maximumForce = most };
+                _muscles.Add((j, g.World ? g.P.Body.rotation : Quaternion.Inverse(g.P.Up.rotation) * g.P.Body.rotation));
+            }
+        }
+        private void Slack() { foreach (var (j, _) in _muscles) if (j != null) Destroy(j); _muscles.Clear(); }
+
         private void FixedUpdate()
         {
             if (!Gathering) return;
+            _gatherT += Time.fixedDeltaTime; var x = Mathf.Clamp01(_gatherT / GatherMove); var e = x * x * x * (10f + x * (6f * x - 15f));
             var round = Round();
-            foreach (var g in _gather)
+            for (var i = 0; i < _gather.Count && i < _muscles.Count; i++)
             {
-                var want = Vector3.ClampMagnitude(Left(g, round) * GatherRate, g.World ? TrunkMost : LimbMost) + (g.World ? Vector3.zero : g.P.Up.angularVelocity);
-                g.P.Body.AddTorque((want - g.P.Body.angularVelocity) * (g.World ? 0.3f : 0.5f), ForceMode.VelocityChange);
+                var (g, m) = (_gather[i], _muscles[i]); if (m.J == null) continue;
+                // (a joint's target is told the other way about: from the wanted turn back to the one it was made in)
+                m.J.targetRotation = Quaternion.Inverse(Quaternion.Slerp(m.From, g.World ? round * g.To : g.To, e)) * m.From;
+                g.P.Body.WakeUp();
             }
         }
 
@@ -162,7 +199,8 @@ namespace SecondFace.Game.People
         public void StandUp()
         {
             if (!Fallen) return;
-            if (PickGather) _gathered = Gathering; Gathering = false;
+            if (PickGather) { _gathered = Gathering; if (Gathering) Debug.Log($"TEMP get-up pick 10 gathered: {transform.root.name}/{name} {_short0:0} {Short:0} degrees"); }
+            Gathering = false; Slack();
             var hips = _parts[0].T;
             // where to stand: the ground under the hips; which way: the hips' forward flattened (face up or down)
             var at = hips.position;
