@@ -1,0 +1,31 @@
+CLUB PICK 6: THE OFF SHOULDER GOES WITH ITS ARM WHILE BOTH HANDS HOLD THE CLUB (H). Written 16:12Z 2026-12-27, before any run of it.
+
+Why: club pick 5's C (club5.txt, READ: out) closed 10 of the holds' cells of C1 and opened none there, the men up out of cover from 7 to 3; all 20 it opened are in the second blow, and of the 742 more frames in which the off arm turned over 15 degrees 408 are in the blow, 264 in the half second
+after it and 52 on the way down into cover. It went by the arm as last drawn at up to 225 degrees a second: a frame late in a blow, and quick enough to chase the arm's every change of way.
+What is new: it is on in the holds alone (Fighter's own weight of the hold, gone 0.15 s into a blow), and as fast as the same fighters' collar bones go over an arm that holds: 44 degrees a second (the 98th percentile while the elbow goes 10 to 25 cm a second about the trunk; middle 8), let go into a
+blow at 115 (the 90th while it goes over a metre a second). How far it goes is pick 5's own line (14 fighters, 56 takes; CombatMotion.CollarForward), untouched. The women's crouched hold (pick 5's W) is not in it: it is out.
+Arms: EM  lower pick 5's tree with its E and WM.   H  the same with H. One launch for both.
+Read: all 79, the club's states alone (ClubSix1 to 4), by batch 5's limits; pictures of four people down and up again and in a blow and back (ClubSixSeen).
+If way pick 7 fails and WM is out, this is no result, and H waits for its own launch over what replaces it. Whether E holds does not matter to it: no state of the club has a long gun in it.
+
+RULES, H against EM. "The holds" are the club's states but the blow and the dodge (combat:strike2:club2, combat:dodge_block:club2).
+ 1. In the holds at least 8 cells of C1 close, and of the men's that fail in combat:cover_up:club2 at least half.
+ 2. C1 opens at most one cell for every four it closes, in no state on more than 2 people, and in the blow no more than it closes there.
+ 3. All other measures: at most 3 cells open in all; none of them WG1 or WG2.
+ 4. The off hand: in nobody further from its grip than 2 cm or than in that person's own EM, whichever is more.
+ 5. No jerk: the off upper arm, in the chest's own frame, turns more than 15 degrees in a frame on at most a twentieth more frames than in EM, and more than 10 on at most a tenth more. (Pick 5's line for the first was none more at all, and it had more than twice as many. A twentieth is about 30
+    of some 600: the arm's changes of way fall a frame earlier or later when its shoulder has moved, and which of two arms has a few more of them says nothing.)
+ 6. The pictures, looked at before any count: the shoulder stands forward without a point or a fold of the shirt torn; into the blow and out of it no step in the shoulder that EM has not.
+All hold: it goes into the batch after batch 6 (or into batch 6 if that has not been measured by then and WM is in it). One fails: it is out in this form. No limit and no thickness is changed for it. The second blow's cells are counted and told: their own mend waits for the take's markers. Each part is
+measured once; again only if it did not finish. Read once.
+Reader: read_club6.py.
+
+NOT READ over lower pick 5 (written 17:34Z 2026-12-27, before any count or picture of it was opened): the line above that whether E holds does not matter here was wrong. E's memory was on every held arm, the club's too, and E is out by its rule 7, for three contacts with this very club (lower5.txt).
+Lower pick 6's F takes its place: the memory on a long gun's holds alone (lower6.txt on wip/pick-lower5), so that no state of the club has it. The runs over E were stopped. ClubSix1 to 4 and its pictures are sent again over F, every rule above word for word; read once. Whether F holds does not matter to it now; if way pick 7's WM is out it is no result.
+
+THE PICTURES (rule 6), judged 19:19Z 2026-12-27 before any count over F was opened (run 52150571531; four people, the blow 61 pictures and the way down and up 71, today's EM beside H; looked at where the two differ most and where H changes most from one picture to the next beyond EM):
+the off shoulder stands forward without a point, no fold of a shirt, vest or scarf is torn, and in the blow, into it and out of it, no step is seen that EM has not (at most 0.1 of 255 in the mean of a picture). RULE 6 HOLDS by its words.
+Seen beside it and not asked by it: on the way down Medical_Female_03's off arm turns in and out again twice (pictures 21 to 23 and 25 to 27); EM's does the same at the same moments, less. Rule 5 counts such turns.
+
+READ ONCE, WHOLE, 19:20Z 2026-12-27 (runs 52150785146, 52151223452, 52151427194, 52151646595; 79 people, 6,162 cells, EM fails 99, H 90): 1. closes 9 in the holds, 4 of the 7 men's up from cover: holds. 2. opens none: holds. 3. none: holds. 4. holds. 5. THE OFF UPPER ARM TURNS OVER 15 DEGREES FROM ONE FRAME TO THE NEXT IN 823 FRAMES WHERE EM DOES IN 678, a fifth more where a twentieth may be: FAILS (over 10 degrees 1,355 against 1,333, within its tenth). 6. held.
+H IS OUT IN THIS FORM, and is not registered again as it is. The holds' cells stay as they are.

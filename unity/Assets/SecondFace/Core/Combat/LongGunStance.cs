@@ -60,6 +60,9 @@ namespace SecondFace.Core.Combat
         /// brings it down (rifle_lower_cmu, 2.067 s: still on the target until 0.7 s, a sixth of the way at 0.8, half at 0.9). He lets it fall ten degrees past
         /// the ready and catches it; ours comes to rest there, by 1.1 s.</summary>
         public static double Fall(double t) => Smooth((t * 2.067 - 0.7) / 0.4);
+        /// <summary>How far a long gun has come from the ready's line to the aim's at the normalized time <paramref name="t"/> of the raise's clip, as its actor brings it up (rifle_raise_cmu, 2.67 s: from where the raise
+        /// sets in, at 0.42 of it, his gun waits a moment, turns onto the target with his shoulders and is there at the clip's cut).</summary>
+        public static double Rise(double t) => Smooth((t - 0.47) / 0.48);
         private static double Through(MotionState s, double t) => Smooth((t - s.From) / Math.Max(1e-6, s.Cut - s.From));
 
         /// <summary>The turn and the hip line's in a state at its normalized time <paramref name="t"/>: the aim's in the aim, the ready's in the
