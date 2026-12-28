@@ -24,3 +24,10 @@ Female_Adult_02 and Sports_Female_02 twelve moments of going down and up and twe
 picture: its largest step is 17 to 25 pixels in every form, K among them. The pictures are the game's camera, from her front and above; none is level with her face.
 In the crouch the hands stand below the chin in both forms, some 6 and 9 cm nearer to it than in K, and neither they nor the club lie over the face; no elbow stands higher than its shoulder in guard or crouch; no arm looks twisted; nothing
 jumps on the way down or up; the crouch reads as K's does, with the club drawn in a little. The blow of both is club pick 14's: the club comes back to the guard from the moment it lands, where K's follows it down to the ground.
+
+THE RESULT (read once, 14:02Z 2026-12-28; runs 52305899382, 52306187882, 52306476761 and 52306756477, one test each, passed; 25 women and 54 men, 6,162 cells in K).
+ Women, U6: 1 holds (all 11 of K's contacts close, 6 in the blow, the others in the crouch and on the way up from it; none opens). 2 holds (no other cell opens). 3 holds (150 steps of an upper arm over 15 degrees a frame where K has 148, none over 20 in either; nobody more than 6 over their own). 4 holds (the chest comes back
+  at 164 degrees a second in the middle and 168 at the most, K's at 199). 5 holds, as judged above.
+ Women, U9: the same in every line. Equal, so U6 goes in: the smaller change.
+ Men, W45: 1 holds (2 of 4 contacts close, none opens; Construction_Male_03, 0.58 cm, and Construction_Male_06, 0.69, stay, both in the crouch). 2 holds. 3 holds (290 steps over 15, K 290; none over 20). Its pictures are club pick 15's.
+U6 FOR THE WOMEN AND W45 FOR THE MEN GO INTO BATCH 9.
