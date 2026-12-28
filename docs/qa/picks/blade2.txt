@@ -20,3 +20,9 @@ THE RULES, read once, A and G each against K, on all 79:
 All hold: the form goes into the batch then open, in final form. Both hold: the one with fewer frames in contact, at the same count the one with fewer steps over 15 degrees, at the same A. One rule fails: that form is out as it is. No limit and no measure is changed for it.
 
 Runs: BladeTwoSeen, BladeTwo1 to 4. Reader: docs/qa/picks/read_blade2.py, written before them and tried on made-up parts.
+
+THE PICTURES, JUDGED FIRST (2026-12-28 05:35Z, run 52229289338, 2,541 pictures, before any count was read): rule 6 holds for A and
+for G on all seven. By pixels the three arms are the same but for the arc: the women's pictures 68-72 and 80-84, the men's 80-94 and
+112-126 (sixtieths of a second); A and G differ from each other in one to three pictures a person. There the striking arm goes out
+and comes back in one sweep in both forms; the hand comes in a picture or two earlier than today's, the elbow a little further out.
+No arm jumps, flickers, folds behind the back or stands off the body.
