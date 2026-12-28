@@ -23,3 +23,13 @@ Runs: ClubThirteenSeen, ClubThirteen1 to 4. Reader: docs/qa/picks/read_club13.py
 
 RULE 5, THE PICTURES, judged 03:57Z 2026-12-28, before any count (run 52216423580; five men, thirty pictures a second, one blow and two blows, 2,570 pictures): HOLDS.
 Up to picture 52 of the blow the two arms' pictures are the same. In every one of the five the club is wound up over the shoulder, comes down past the height of the chest to that of the hip (pictures 49 to 52), and from the next picture goes back in one movement of four to five pictures to the guard, with the body: no picture stands still in mid-air and none jumps (the largest change from one picture to the next is the same in both arms and lies in the wind-up, and none of S's on the way back is larger than K's own). The back rises no higher on the way back than the guard it goes to. The club passes no leg and no face. The second blow starts from the same guard as K's.
+
+READ ONCE, 03:57Z 2026-12-28 (runs 52216634188, 52216846102, 52217050564, 52217250115; all 54 men; one part of the reader's output each, every part's test passed): ALL FIVE RULES HOLD. S GOES INTO BATCH 7 FOR THE MEN.
+Of 4,212 club cells of the men K fails 56 (the blow 47, the way up out of the crouch 7, the crouch 1, after a throw 1), S fails 8 (the way up 7, the crouch 1).
+1. 47 of 47 contacts in the blow close, none opens: holds. (The one after a throw closes too; no form was made for it.)
+2. Of the other measures none opens: holds.
+3. Steps of an upper arm over 15 degrees a frame in the blow: S 483, K 486; over 20: none in either: holds.
+4. The chest on the way back: S 151 degrees a second at the median and at the most, K 160 and 164: holds.
+5. The pictures: hold (above).
+Told: the club's far part comes down to 1.45 m at the median while the blow plays, where K's goes on to 0.27 m: the blow stops at the height of the chest it lands on.
+The final form: the cut, the clip's beat, the controller's way back, the half speed under it from its first frame, for the men only; the turn before the blow (BlowTurns) is read afresh there.
