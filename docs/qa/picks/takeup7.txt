@@ -42,3 +42,12 @@ Three things to be said with it:
  (2) The club goes from the back into the hand from one picture to the next, with no reach over the shoulder, as the long gun does in the game today (on the list for after v1).
  (3) On the men the off hand comes to the grip from below, its fingers seen under the main hand for about three pictures (136 to 138) before they close: read as a hand that takes hold from underneath.
 RULE 2 HOLDS FOR N, with those three said.
+
+THE RESULT (read once, 2026-12-28 09:56Z; 79 people): N IS OUT IN THIS FORM, by rules 3 and 5.
+ 1 and 2 hold, as above. 3 FAILS: the off hand is past 3 m/s on 35 people, all men (Military_Male_03n 5.1 the most; the middle of everybody 2.9, where L had 3.9 and K has 6.5); the main hand on one (Medical_Female_03, 4.0, known), which the rule allows.
+ 4 holds (nobody off the grip 0.7 s into the ready). 5 FAILS: one contact closes (Police_Male_06 after the throw) and six open, all of them men's in throw_more. 6 holds (none opens). 7 holds (0.2 cm at most). 1,659 cells, 2 failing before, 7 after.
+Neither the rules nor the line of 3 m/s is moved, and N is not registered again as it is.
+WHY, from its own frames (docs/qa/picks/takeup7_cause.py):
+ a. The straight way from the hanging hand to the grip leads through the trunk of a man who is still bent over: a tenth of a second into the ready the hand's place on that line is up to 5.9 cm inside him (over 1 cm on 46 of 79 people, the wait counted in). The clearance pushes it out sideways, 6 cm in two hundredths of a second,
+    and it then runs round the trunk to make up its way: that is where the 3 to 5 m/s are (0.07 to 0.23 s into the ready). My reckoning beforehand knew the line and not the trunk.
+ b. While it waits the hand is held in the fighter's frame, and the trunk bends down and turns meanwhile: it comes up to 4.9 cm into the held arm before the ready is there (Construction_Male_02). The clip's own arm goes with the trunk and does not touch.
