@@ -12,11 +12,11 @@ had 478): **28 cells** of these states (233 before), 73 of the fight's older sta
 | `strike` C1 | 6 (4) | 2 women, 4 men (melee 6) | An upper arm brushes a vest, a cape or a gaiter at one or two instants of a blade's blow, 1.6 to 3.3 cm where the cap is 1.5 (on two women the striking arm's, as it crosses the chest) | The arms' way in that blow, a trial of its own |
 | `cover` C1 | 5 (17) | 4 women, 1 man (club2 5) | The two-handed club in the crouch: both arms over the thighs | as above |
 | `ready` C1 | 5 (10) | 5 women (club2 5) | The two-handed club held close in front of a vest or a cape | as above |
-| `everyday` C1 | 3 (6) | 1 woman, 2 men | An upper arm at rest in a shoulder cape (two), a hand or forearm in a belt (one, 0.56 cm where 0.5 may be) | The capes' mend is out (`docs/qa/picks/cape7.txt`); one by one |
+| `everyday` C1 | 3 (6) | 1 woman, 2 men | An upper arm at rest in a shoulder cape (two), a hand or forearm in a belt (one, 0.56 cm where 0.5 may be) | The capes: picks 7 to 10 are out, pick 11 (the arm told of the cape's true edge) on trial since 2026-12-28; the belt's closes with the cloth of batches 7 and 8; batch 9's whole belts opened 13 on another man: his wraps' end is on trial (`edge3.txt`) |
 | `dodge` C1 | 3 (0) | Sports_Female_02, cap_Fire_Male_07n (unarmed_block 1, club2_block 1, melee_block 1) | An arm at a vest and a sleeve at its own jacket, in one of 16 readings of the step back (0.5 to 0.8 cm) | Small contacts, one by one |
 | `cover` F4 | 2 (3) | Male_Adult_10, Sports_Male_04 (unarmed 2) | The mean slide of the feet, 3.8 and 3.9 cm/s where 3 may be: one or two frames of a foot's quick step out of the fist guard count among some 240 | To be traced |
 | `lower` C1 | 1 (69) | Medical_Male_02 (rifle 1) | Wraps under a vest touch as the gun comes down (1.3 cm) | One by one |
-| `aim` C1 | 1 (1) | Medical_Male_02 (rifle_burst 1) | Wraps against the body during the burst (0.6 cm) | One by one |
+| `aim` C1 | 1 (1) | Medical_Male_02 (rifle_burst 1) | Wraps against the body during the burst (0.6 cm) | Found 2026-12-28 (`docs/qa/picks/kickrec1.txt` on wip/pick-kick2): the kick itself, mostly the shoulder's own turn on the chest; a kick taken by the whole body, as real shooters take it, is on trial (`kick2.txt`) |
 
 Closed whole by batch 6: `ready` FY1 (79), `ready` FY2 (79), `after_throw` F3w (50), `cover_up` F4 (44), `aim` A1 (3), `reload` C1 (3), `hit` C1 (3), `cover` F3w (3), `cover` Kb (2), `throw_more` C1 (2), `crouch` Kb (1), `rise` C1 (1), `everyday` A4 (1).
 
