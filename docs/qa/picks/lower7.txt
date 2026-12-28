@@ -22,3 +22,10 @@ Rules:
  5. Within two seconds of the ready's first frame the way's distance is back at nothing on everybody, and the ready's own distance (standoff) is within 0.5 cm of A's on everybody.
 Fewer than 79 people read is not a result. Each part is measured once; again only if it did not finish. All five hold: O goes into batch 9 (or the batch after it, if batch 9's verdict has begun). One fails: O is out in this
 form. No line is changed after its result is known. Reader: read_lower7.py.
+
+THE RESULT (read once, 15:42Z 2026-12-28; runs 52322261657, 52322578743, 52322899945 and 52323216790, one test each, passed; 79 people, 11,218 cells in each form).
+ 1 FAILS: of A's one failing contact on the way down (Medical_Male_02, 1.522 cm) none closes; it is 1.522 in O too. 2 holds (nothing opens anywhere). 3 holds (the greatest turn of an upper arm 12.6 degrees a frame; nobody more than 0.94 over their own in A). 4 and 5 hold.
+O IS OUT.
+Why it did nothing: the wrist is deepest (1.9 cm past the air asked, by the clearance's own reading) at 0.16 to 0.36 of the lowering, while the gun is still held level at the shoulder and the fall has not begun; O goes out only once it has. When the gun does go out (1.5 cm at the most) the worst is over.
+Male_Adult_07's contact (0.58 cm in the joined tree's verdict) is not among A's here: the tree is batch 9's.
+Not registered again as it is. Another form would have to act from the lowering's first frame; and the clearance's reading of the arm is itself in question until turn pick 1 is read.
