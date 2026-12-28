@@ -515,7 +515,7 @@ namespace SecondFace.Tests
                         var one = new Rgb(1, 1, 1); Rgb laid = one, added = one;
                         foreach (var i in near)
                         {
-                            var s = By(i); added += s; if (all[i].Given) { laid *= one + s; continue; }
+                            var s = By(i); added += s; if (all[i].Given) { laid += s; continue; }   // (the engine's own: they add, and come first)
                             var were = one; foreach (var o in known[i]) if (o >= 0) were += By(o); laid = PlaceDress.Laid(laid, were, were + s);
                         }
                         if (Most(laid) > 2) lit++; if (Most(added) > 2) sum++; if (Most(laid) > most) { most = Most(laid); at = (x, z); }

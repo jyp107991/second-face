@@ -124,7 +124,7 @@ namespace SecondFace.Core.World
                         float x = i * Every, z = j * Every, s = LitBy(p.R, p.A, p.X - x, p.Y, p.Z - z); if (s <= 0) continue;
                         if (!laid.TryGetValue((i, j), out var was)) was = new Rgb(1, 1, 1);
                         Rgb now;
-                        if (lamp.Given) now = new Rgb(was.R * (1 + s * tint.R), was.G * (1 + s * tint.G), was.B * (1 + s * tint.B));
+                        if (lamp.Given) now = was + tint * s;   // (the engine's own lights add up, and come first: multiplied, a ring's four corners came to 20 times the moon in its middle, where they make 5)
                         else
                         {
                             float r = 1, g = 1, b = 1;
