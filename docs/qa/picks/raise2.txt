@@ -27,3 +27,13 @@ RULE 7, THE PICTURES (run 52187644813, 1,215 pictures; looked at 23:53Z 2026-12-
  The club's blow, two people, every picture on the way in and on the way out: NTRB differs from NT on the man in two pictures going in and one coming out, on the woman in two and one. There the off elbow is part of the way out where today's is
  still in and jumps by the next picture. It passes through no chest and stands beside no head but where the club itself is over it, which is the blow's own and the same in NT.
  What they cannot show: a jump inside a thirtieth of a second. Rules 1 and 2 count that.
+
+RESULT (runs 52187834587, 52188021282, 52188394269, 52188598547, all 79 people, 17,380 cells an arm; read once at 00:39Z 2026-12-28): ALL SEVEN RULES HOLD, for NTRB and for NTR.
+ Checked first: a raise lasts 57 frames in NTR and NTRB and 35 in NT: it begins at its beginning.
+ 1. Over 20 degrees a frame on the way into a hold, out of it and in the raise: 273 in NT, 5 in NTRB (13 allowed), all five as the club comes back into its ready. Over 15: 716 to 281; over 15 in all frames 822 to 387.
+ 2. The gun's fastest turn in the raise: the middle person's 15.7 degrees a frame to 2.5 (11.8 allowed), the most on anybody 18.1 to 3.3 (6 allowed).
+ 3. Off the target at the raise's last frame: nobody, in any arm (the same reading stands at 61 to 71 degrees as the raise begins).
+ 4. C1: two cells close (a lowering and the club's parry), none opens. NTR alone: one closes, none opens.
+ 5. Nothing else opens or closes. 6. Nobody's off hand is further from its grip than it may be. 7. Held before the counts (above).
+ Failing cells of these states: NT 106, NTR 105, NTRB 104.
+BOTH GO INTO THE BATCH AFTER BATCH 6: the raise from its beginning in both hands, and the off elbow's glide. What the glide leaves of V146: 5 frames in the club's ready.
