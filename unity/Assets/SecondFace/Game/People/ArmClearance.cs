@@ -764,7 +764,7 @@ namespace SecondFace.Game.People
             if (Mathf.Abs(a) < 0.01f) return;
             var q = Quaternion.AngleAxis(a, fwd);
             hand.rotation = q * hand.rotation;
-            _skin.Turn(_skin.Begin(first + 2), _skin.End(first + 2), hand.position, q);
+            _skin.TurnHand(first, hand.position, q);
         }
 
         /// <summary>At rest the hand is set at <see cref="SkinGap"/> off the leg as it really hangs: its gap measured on its own
@@ -893,7 +893,7 @@ namespace SecondFace.Game.People
                 {
                     var q = Quaternion.AngleAxis(full * share, axis.normalized);
                     hand.rotation = q * hand.rotation;
-                    _skin.Turn(_skin.Begin(first + 2), _skin.End(first + 2), hand.position, q);
+                    _skin.TurnHand(first, hand.position, q);
                     var into = false;
                     _skin.DepthRange(_skin.Begin(first + 2), _skin.End(first + 2));
                     for (int i = _skin.Begin(first + 2), to = _skin.End(first + 2); i < to && !into; i++)
@@ -901,7 +901,7 @@ namespace SecondFace.Game.People
                     if (!into) { a = full * share; break; }
                     var back = Quaternion.Inverse(q);
                     hand.rotation = back * hand.rotation;
-                    _skin.Turn(_skin.Begin(first + 2), _skin.End(first + 2), hand.position, back);
+                    _skin.TurnHand(first, hand.position, back);
                 }
                 if (a <= 0f) return;
                 done += a;
@@ -1223,7 +1223,7 @@ namespace SecondFace.Game.People
             TurnForearm(lower, first, 0.5f * now, axis);
             var q = Quaternion.AngleAxis(0.5f * now, axis);
             hand.rotation = q * hand.rotation;
-            _skin.Turn(_skin.Begin(first + 2), _skin.End(first + 2), hand.position, q);
+            _skin.TurnHand(first, hand.position, q);
         }
 
         /// <summary>Turns an upper arm at the shoulder, and its points with it.</summary>
@@ -1241,7 +1241,7 @@ namespace SecondFace.Game.People
             if (Mathf.Abs(degrees) <= 0.001f || axis.sqrMagnitude < 1e-8f) return;
             var q = Quaternion.AngleAxis(degrees, axis.normalized);
             lower.rotation = q * lower.rotation;
-            _skin.Turn(_skin.Begin(first + 1), _skin.End(first + 2), lower.position, q);
+            _skin.TurnFore(first, lower.position, q);
         }
 
         /// <summary>The nearest a set of the arm's points comes to the body's surface (m; negative: inside), or

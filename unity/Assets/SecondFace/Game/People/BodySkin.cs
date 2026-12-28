@@ -109,6 +109,9 @@ namespace SecondFace.Game.People
         private uint _worn;
         // ((a') item 1) this person's upper arms' points the gate's C1 measures (1), read once in the neutral pose (Bind); null: none read
         private byte[] _armLow;
+        // (docs/qa/picks/turn1.txt, 2026-12-28) how the drawn skin moves each of the arms' points with the forearm's bones (the hand's with them) and with the
+        // hand's alone: 0 not at all, 1 in part, 2 wholly; and which of the body's bones are the arms' (1 the upper arm, 2 the forearm, 3 the hand and its fingers)
+        private byte[] _withFore, _withHand, _ofArm;
         // how far down the upper arm each of its points lies there (0 the shoulder, 1 the elbow), and how much further down a metre along its normal goes
         private float[] _armAt, _armBy;
         /// <summary>A point of the upper arm that is over the check's line on the skin and under it as it is clothed: a sleeve stands off along the
@@ -187,6 +190,39 @@ namespace SecondFace.Game.People
             var anim = GetComponent<Animator>() ?? GetComponentInParent<Animator>();
             _hipsT = anim != null && anim.isHuman ? anim.GetBoneTransform(HumanBodyBones.Hips) : null;
             _armLow = anim != null && anim.isHuman && anim.avatar != null && anim.avatar.isHuman ? ArmLowInNeutral(anim) : null;
+            Follows(anim);
+        }
+
+        /// <summary>Reads which of the arms' points go with a turned forearm and a turned hand. A point is filed by the bone it lies nearest, and its skin may
+        /// hang from another: in the crook of an elbow a point of the forearm's moves with the upper arm, wholly or in part.</summary>
+        private void Follows(Animator anim)
+        {
+            var n = _set.W.Length; _withFore = new byte[n]; _withHand = new byte[n]; _ofArm = new byte[_bones.Length];
+            foreach (var (first, foreBone, handBone) in new[] { (Part.UpperArmL, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand), (Part.UpperArmR, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand) })
+            {
+                var human = anim != null && anim.isHuman; var fore = human ? anim.GetBoneTransform(foreBone) : null; var hand = human ? anim.GetBoneTransform(handBone) : null;
+                // (a body without them: its points go with the part they are filed under)
+                if (fore == null || hand == null)
+                {
+                    for (var i = Begin(first + 1); i < End(first + 2); i++) { _withFore[i] = 2; _withHand[i] = (byte)(i >= Begin(first + 2) ? 2 : 0); }
+                    continue;
+                }
+                foreach (var b in _set.UsedBones) if (_bones[b].IsChildOf(hand)) _ofArm[b] = 3; else if (_bones[b].IsChildOf(fore)) _ofArm[b] = 2; else if (fore.parent != null && _bones[b].IsChildOf(fore.parent)) _ofArm[b] = 1;
+                for (var i = Begin(first); i < End(first + 2); i++)
+                {
+                    float all = 0f, withFore = 0f, withHand = 0f;
+                    void Of(int b, float w)
+                    {
+                        all += w;
+                        if (_ofArm[b] >= 2 && _bones[b].IsChildOf(fore)) withFore += w;
+                        if (_ofArm[b] == 3 && _bones[b].IsChildOf(hand)) withHand += w;
+                    }
+                    var w0 = _set.W[i]; Of(_set.B0[i], w0); Of(_set.B1[i], _set.W1 != null ? _set.W1[i] : 1f - w0);
+                    for (var x = 0; _set.XN != null && x < _set.XN[i] && x < 2; x++) Of(_set.XB[i * 2 + x], _set.XW[i * 2 + x]);
+                    _withFore[i] = (byte)(withFore <= 0.001f * all ? 0 : withFore >= 0.999f * all ? 2 : 1);
+                    _withHand[i] = (byte)(withHand <= 0.001f * all ? 0 : withHand >= 0.999f * all ? 2 : 1);
+                }
+            }
         }
 
         /// <summary>((a') item 1, ruled 2026-12-19) Which of the upper arms' points the gate's C1 measures, as MotionProbe chooses its
@@ -399,40 +435,43 @@ namespace SecondFace.Game.People
             PoseMs += _poseCost.Elapsed.TotalMilliseconds; Poses++;
         }
 
+        /// <summary>One point as the drawn skin has it, from the bones' matrices as they were last read.</summary>
+        private void PoseAt(int i)
+        {
+            var w = _set.W[i];
+            var w1 = _set.W1 != null ? _set.W1[i] : 1f - w;
+            ref var m0 = ref _m[_set.B0[i]];
+            ref var m1 = ref _m[_set.B1[i]];
+            var p = m0.MultiplyPoint3x4(_set.P0[i]) * w + m1.MultiplyPoint3x4(_set.P1[i]) * w1;
+            var nv = m0.MultiplyVector(_set.N0[i]) * w + m1.MultiplyVector(_set.N1[i]) * w1;
+            var xn = _set.XN != null ? _set.XN[i] : 0;
+            for (var x = 0; x < xn && x < 2; x++)
+            {
+                ref var mx = ref _m[_set.XB[i * 2 + x]];
+                var wx = _set.XW[i * 2 + x];
+                p += mx.MultiplyPoint3x4(_set.XP[i * 2 + x]) * wx;
+                nv += mx.MultiplyVector(_set.XNo[i * 2 + x]) * wx;
+            }
+            var nn = nv.normalized;
+            if (_set.FlankSide != null && _set.FlankSide[i] != 0)
+            {
+                var fw = _set.FlankSide[i] == 1 ? FlankL : FlankR;
+                if (fw > 0f)
+                {
+                    var dd = m0.MultiplyVector(_set.D0[i]) * w + m1.MultiplyVector(_set.D1[i]) * w1;
+                    for (var x = 0; x < xn && x < 2; x++) dd += _m[_set.XB[i * 2 + x]].MultiplyVector(_set.XD[i * 2 + x]) * _set.XW[i * 2 + x];
+                    p += dd * fw;
+                }
+            }
+            P[i] = p + nn * _off[i];
+            N[i] = nn;
+        }
+
         private void PoseCore()
         {
             foreach (var b in _set.UsedBones) _m[b] = _bones[b].localToWorldMatrix;
             var n = _set.W.Length;
-            for (var i = 0; i < n; i++)
-            {
-                var w = _set.W[i];
-                var w1 = _set.W1 != null ? _set.W1[i] : 1f - w;
-                ref var m0 = ref _m[_set.B0[i]];
-                ref var m1 = ref _m[_set.B1[i]];
-                var p = m0.MultiplyPoint3x4(_set.P0[i]) * w + m1.MultiplyPoint3x4(_set.P1[i]) * w1;
-                var nv = m0.MultiplyVector(_set.N0[i]) * w + m1.MultiplyVector(_set.N1[i]) * w1;
-                var xn = _set.XN != null ? _set.XN[i] : 0;
-                for (var x = 0; x < xn && x < 2; x++)
-                {
-                    ref var mx = ref _m[_set.XB[i * 2 + x]];
-                    var wx = _set.XW[i * 2 + x];
-                    p += mx.MultiplyPoint3x4(_set.XP[i * 2 + x]) * wx;
-                    nv += mx.MultiplyVector(_set.XNo[i * 2 + x]) * wx;
-                }
-                var nn = nv.normalized;
-                if (_set.FlankSide != null && _set.FlankSide[i] != 0)
-                {
-                    var fw = _set.FlankSide[i] == 1 ? FlankL : FlankR;
-                    if (fw > 0f)
-                    {
-                        var dd = m0.MultiplyVector(_set.D0[i]) * w + m1.MultiplyVector(_set.D1[i]) * w1;
-                        for (var x = 0; x < xn && x < 2; x++) dd += _m[_set.XB[i * 2 + x]].MultiplyVector(_set.XD[i * 2 + x]) * _set.XW[i * 2 + x];
-                        p += dd * fw;
-                    }
-                }
-                P[i] = p + nn * _off[i];
-                N[i] = nn;
-            }
+            for (var i = 0; i < n; i++) PoseAt(i);
             for (var h = 0; h < Buckets; h++) _head[h] = -1;
             var body = _set.Start[(int)Part.ThighR + 1];
             if (_spacing == null || _spacing.Length != body) Spacing(body);
@@ -461,11 +500,21 @@ namespace SecondFace.Game.People
         /// <summary>Turns a range of points (one arm's, after its bone is turned) about a pivot.</summary>
         public void Turn(int from, int to, Vector3 pivot, Quaternion q)
         {
-            for (var i = from; i < to; i++)
-            {
-                P[i] = pivot + q * (P[i] - pivot);
-                N[i] = q * N[i];
-            }
+            for (var i = from; i < to; i++) TurnAt(i, pivot, q);
+        }
+        private void TurnAt(int i, Vector3 pivot, Quaternion q) { P[i] = pivot + q * (P[i] - pivot); N[i] = q * N[i]; }
+
+        /// <summary>An arm's points (<paramref name="first"/>: its upper arm's part) after its forearm's bone is turned about the elbow, or its hand's about the
+        /// wrist: each as the drawn skin takes it. Until 2026-12-28 all that is filed under the forearm was turned with it, stiff, and nothing that is filed
+        /// under the upper arm: a point in the crook of the elbow whose skin hangs from the upper arm was believed 2.7 cm out of the chest at 30 degrees
+        /// (docs/qa/picks/turn1.txt; a quarter of the points between the upper arm's middle and the wrist share their skin so).</summary>
+        public void TurnFore(Part first, Vector3 pivot, Quaternion q) => Go(_withFore, first, pivot, q);
+        public void TurnHand(Part first, Vector3 pivot, Quaternion q) => Go(_withHand, first, pivot, q);
+        private void Go(byte[] with, Part first, Vector3 pivot, Quaternion q)
+        {
+            // (the upper arm's too: turned since the pose, its points went with it as one)
+            foreach (var b in _set.UsedBones) if (_ofArm[b] != 0) _m[b] = _bones[b].localToWorldMatrix;
+            for (int i = Begin(first), to = End(first + 2); i < to; i++) if (with[i] == 2) TurnAt(i, pivot, q); else if (with[i] == 1) PoseAt(i);
         }
 
         private void Spacing(int body)

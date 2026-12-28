@@ -17,7 +17,7 @@ namespace SecondFace.Game.People
             public object Of; public int N, Body, BoneCount;
             public NativeArray<float3> P0, P1, N0, N1, XP, XNo, XD, D0, D1, P, Nn, Q, QNoj, QN, AskedAt;
             public NativeArray<float> W, W1, XW, Off, Spacing, QDj, QD;
-            public NativeArray<byte> B0, B1, XN, XB, Flank, Flags;
+            public NativeArray<byte> B0, B1, XN, XB, Flank, Flags, WithFore, WithHand;
             public NativeArray<int> Start, UsedBones, Head, Next, QNearj, QNear, AskedPose, AskIdx, Runs, DBones, DqIdx;
             public NativeArray<int3> Cell;
             public NativeArray<float4x4> M, DBind;
@@ -36,7 +36,7 @@ namespace SecondFace.Game.People
                 void D<T>(ref NativeArray<T> a) where T : struct { if (a.IsCreated) a.Dispose(); }
                 D(ref P0); D(ref P1); D(ref N0); D(ref N1); D(ref XP); D(ref XNo); D(ref XD); D(ref D0); D(ref D1); D(ref P); D(ref Nn); D(ref Q);
                 D(ref QNoj); D(ref QN); D(ref AskedAt); D(ref W); D(ref W1); D(ref XW); D(ref Off); D(ref Spacing); D(ref QDj); D(ref QD);
-                D(ref B0); D(ref B1); D(ref XN); D(ref XB); D(ref Flank); D(ref Flags); D(ref Start); D(ref UsedBones); D(ref Head); D(ref Next);
+                D(ref WithFore); D(ref WithHand); D(ref B0); D(ref B1); D(ref XN); D(ref XB); D(ref Flank); D(ref Flags); D(ref Start); D(ref UsedBones); D(ref Head); D(ref Next);
                 D(ref QNearj); D(ref QNear); D(ref AskedPose); D(ref AskIdx); D(ref Runs); D(ref DBones); D(ref DqIdx); D(ref Cell); D(ref M);
                 D(ref DBind); D(ref Count); D(ref Clock);
                 D(ref Z3); D(ref Zi4); D(ref Z4); D(ref Zi); D(ref Zb); D(ref Zi3); D(ref Zm); D(ref Zf); D(ref Z3b); D(ref Z3c); D(ref Z3d); D(ref Z3e); D(ref Z3f); D(ref Z3g);
@@ -76,7 +76,7 @@ namespace SecondFace.Game.People
             k.P0 = F3(s.P0, n); k.P1 = F3(s.P1, n); k.N0 = F3(s.N0, n); k.N1 = F3(s.N1, n);
             k.W = F1(s.W, n); k.W1 = F1(s.W1, n); k.B0 = B1(s.B0, n); k.B1 = B1(s.B1, n);
             k.XN = B1(s.XN, n); k.XB = B1(s.XB, n * 2); k.XW = F1(s.XW, n * 2); k.XP = F3(s.XP, n * 2); k.XNo = F3(s.XNo, n * 2); k.XD = F3(s.XD, n * 2);
-            k.Flank = B1(s.FlankSide, n); k.D0 = F3(s.D0, n); k.D1 = F3(s.D1, n); k.Flags = B1(s.Flags, n);
+            k.Flank = B1(s.FlankSide, n); k.D0 = F3(s.D0, n); k.D1 = F3(s.D1, n); k.Flags = B1(s.Flags, n); k.WithFore = B1(_withFore, n); k.WithHand = B1(_withHand, n);
             // ((a') item 1) this person's upper arms' points the gate's C1 measures (read in the neutral pose; without a humanoid
             // avatar to read it in, every upper arm's point)
             foreach (var part in new[] { Part.UpperArmL, Part.UpperArmR })
@@ -193,7 +193,7 @@ namespace SecondFace.Game.People
             {
                 N = k.N, Body = k.Body, HasW1 = k.HasW1 ? 1 : 0, HasX = k.HasX ? 1 : 0, HasFlank = k.HasFlank ? 1 : 0, Drawn = k.Drawn ? 1 : 0,
                 P0 = k.P0, P1 = k.P1, N0 = k.N0, N1 = k.N1, XP = k.XP, XNo = k.XNo, XD = k.XD, D0 = k.D0, D1 = k.D1, P = k.P, Nn = k.Nn,
-                W = k.W, W1 = k.W1, XW = k.XW, Off = k.Off, B0 = k.B0, B1 = k.B1, XN = k.XN, XB = k.XB, Flank = k.Flank, Flags = k.Flags,
+                W = k.W, W1 = k.W1, XW = k.XW, Off = k.Off, B0 = k.B0, B1 = k.B1, XN = k.XN, XB = k.XB, Flank = k.Flank, Flags = k.Flags, WithFore = k.WithFore, WithHand = k.WithHand,
                 Start = k.Start, UsedBones = k.UsedBones, M = k.M, Spacing = k.Spacing, Head = k.Head, Next = k.Next, Cell = k.Cell,
                 Q = k.Q, QDj = k.QDj, QNoj = k.QNoj, QNearj = k.QNearj, QD = k.QD, QN = k.QN, QNear = k.QNear, AskedAt = k.AskedAt, AskedPose = k.AskedPose,
                 AskIdx = k.AskIdx, Runs = k.Runs, Count = k.Count, Clock = k.Clock, DBones = k.DBones, DBind = k.DBind, DqIdx = k.DqIdx,
@@ -234,7 +234,7 @@ namespace SecondFace.Game.People
             public float3 Hips, Right3;
             public NativeArray<float3> P0, P1, N0, N1, XP, XNo, XD, D0, D1, P, Nn, Q, QNoj, QN, AskedAt;
             public NativeArray<float> W, W1, XW, Off, Spacing, QDj, QD;
-            public NativeArray<byte> B0, B1, XN, XB, Flank, Flags;
+            public NativeArray<byte> B0, B1, XN, XB, Flank, Flags, WithFore, WithHand;
             public NativeArray<int> Start, UsedBones, Head, Next, QNearj, QNear, AskedPose, AskIdx, Runs, DBones, DqIdx;
             public NativeArray<int3> Cell;
             /// <summary>Each of the renderer's bones' localToWorldMatrix, as the step has them now (it sets them).</summary>
@@ -270,40 +270,43 @@ namespace SecondFace.Game.People
             private const float Cell_ = BodySkin.Cell;
             private static int HashOf(int x, int y, int z) => (int)(((uint)(x * 73856093) ^ (uint)(y * 19349663) ^ (uint)(z * 83492791)) & (Buckets - 1));
 
+            /// <summary>One point as the drawn skin has it, from the bones as they are now.</summary>
+            private void PoseAt(int i)
+            {
+                var w = W[i];
+                var w1 = HasW1 != 0 ? W1[i] : 1f - w;
+                var m0 = M[B0[i]]; var m1 = M[B1[i]];
+                var p = CM.Add(CM.Mul(CM.Point(m0, P0[i]), w), CM.Mul(CM.Point(m1, P1[i]), w1));
+                var nv = CM.Add(CM.Mul(CM.Vec(m0, N0[i]), w), CM.Mul(CM.Vec(m1, N1[i]), w1));
+                int xn = HasX != 0 ? XN[i] : 0;
+                for (var x = 0; x < xn && x < 2; x++)
+                {
+                    var mx = M[XB[i * 2 + x]];
+                    var wx = XW[i * 2 + x];
+                    p = CM.Add(p, CM.Mul(CM.Point(mx, XP[i * 2 + x]), wx));
+                    nv = CM.Add(nv, CM.Mul(CM.Vec(mx, XNo[i * 2 + x]), wx));
+                }
+                var nn = CM.Norm(nv);
+                if (HasFlank != 0 && Flank[i] != 0)
+                {
+                    var fw = Flank[i] == 1 ? FlankL : FlankR;
+                    if (fw > 0f)
+                    {
+                        var dd = CM.Add(CM.Mul(CM.Vec(m0, D0[i]), w), CM.Mul(CM.Vec(m1, D1[i]), w1));
+                        for (var x = 0; x < xn && x < 2; x++) dd = CM.Add(dd, CM.Mul(CM.Vec(M[XB[i * 2 + x]], XD[i * 2 + x]), XW[i * 2 + x]));
+                        p = CM.Add(p, CM.Mul(dd, fw));
+                    }
+                }
+                P[i] = CM.Add(p, CM.Mul(nn, Off[i]));
+                Nn[i] = nn;
+            }
+
             /// <summary>BodySkin.Pose (the point loop, the spacing measured once, the filing; Mirror needs nothing here: the depth
             /// reads the live arrays, whose body points do not move until the next pose).</summary>
             public void Pose()
             {
                 if (!Ready) return;
-                for (var i = 0; i < N; i++)
-                {
-                    var w = W[i];
-                    var w1 = HasW1 != 0 ? W1[i] : 1f - w;
-                    var m0 = M[B0[i]]; var m1 = M[B1[i]];
-                    var p = CM.Add(CM.Mul(CM.Point(m0, P0[i]), w), CM.Mul(CM.Point(m1, P1[i]), w1));
-                    var nv = CM.Add(CM.Mul(CM.Vec(m0, N0[i]), w), CM.Mul(CM.Vec(m1, N1[i]), w1));
-                    int xn = HasX != 0 ? XN[i] : 0;
-                    for (var x = 0; x < xn && x < 2; x++)
-                    {
-                        var mx = M[XB[i * 2 + x]];
-                        var wx = XW[i * 2 + x];
-                        p = CM.Add(p, CM.Mul(CM.Point(mx, XP[i * 2 + x]), wx));
-                        nv = CM.Add(nv, CM.Mul(CM.Vec(mx, XNo[i * 2 + x]), wx));
-                    }
-                    var nn = CM.Norm(nv);
-                    if (HasFlank != 0 && Flank[i] != 0)
-                    {
-                        var fw = Flank[i] == 1 ? FlankL : FlankR;
-                        if (fw > 0f)
-                        {
-                            var dd = CM.Add(CM.Mul(CM.Vec(m0, D0[i]), w), CM.Mul(CM.Vec(m1, D1[i]), w1));
-                            for (var x = 0; x < xn && x < 2; x++) dd = CM.Add(dd, CM.Mul(CM.Vec(M[XB[i * 2 + x]], XD[i * 2 + x]), XW[i * 2 + x]));
-                            p = CM.Add(p, CM.Mul(dd, fw));
-                        }
-                    }
-                    P[i] = CM.Add(p, CM.Mul(nn, Off[i]));
-                    Nn[i] = nn;
-                }
+                for (var i = 0; i < N; i++) PoseAt(i);
                 for (var h = 0; h < Buckets; h++) Head[h] = -1;
                 if (Clock[2] == 0) { MeasureSpacing(); Clock[2] = 1; }
                 for (var i = 0; i < Body; i++)
@@ -340,12 +343,17 @@ namespace SecondFace.Game.People
             /// <summary>BodySkin.Turn.</summary>
             public void Turn(int from, int to, float3 pivot, float4 q)
             {
-                for (var i = from; i < to; i++)
-                {
-                    P[i] = CM.Add(pivot, CM.Rotate(q, CM.Sub(P[i], pivot)));
-                    Nn[i] = CM.Rotate(q, Nn[i]);
-                }
+                for (var i = from; i < to; i++) TurnAt(i, pivot, q);
             }
+            private void TurnAt(int i, float3 pivot, float4 q)
+            {
+                P[i] = CM.Add(pivot, CM.Rotate(q, CM.Sub(P[i], pivot)));
+                Nn[i] = CM.Rotate(q, Nn[i]);
+            }
+
+            /// <summary>BodySkin.TurnFore, BodySkin.TurnHand (after the bones are turned: their matrices are the new ones).</summary>
+            public void TurnFore(Part first, float3 pivot, float4 q) { for (int i = Begin(first), to = End(first + 2); i < to; i++) if (WithFore[i] == 2) TurnAt(i, pivot, q); else if (WithFore[i] == 1) PoseAt(i); }
+            public void TurnHand(Part first, float3 pivot, float4 q) { for (int i = Begin(first), to = End(first + 2); i < to; i++) if (WithHand[i] == 2) TurnAt(i, pivot, q); else if (WithHand[i] == 1) PoseAt(i); }
 
             /// <summary>BodySkin.DepthRange.</summary>
             public void DepthRange(int from, int to, int stride = 1)

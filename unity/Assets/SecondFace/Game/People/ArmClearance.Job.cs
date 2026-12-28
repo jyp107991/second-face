@@ -481,9 +481,9 @@ namespace SecondFace.Game.People
                 var lF = q.W < 0.9999f ? CM.Slerp(l0, lS, q.W) : lS;
                 SetRot(upper, uF); Sk.Turn(Sk.Begin(first), Sk.End(first + 2), a, CM.QMul(uF, CM.Inverse(u0)));
                 var l1 = Rot(lower);
-                SetRot(lower, lF); Sk.Turn(Sk.Begin(first + 1), Sk.End(first + 2), Pos(lower), CM.QMul(lF, CM.Inverse(l1)));
+                SetRot(lower, lF); Sk.TurnFore(first, Pos(lower), CM.QMul(lF, CM.Inverse(l1)));
                 var h1 = Rot(hand); var hF = CM.Slerp(h1, handRot, q.W);
-                SetRot(hand, hF); Sk.Turn(Sk.Begin(first + 2), Sk.End(first + 2), Pos(hand), CM.QMul(hF, CM.Inverse(h1)));
+                SetRot(hand, hF); Sk.TurnHand(first, Pos(hand), CM.QMul(hF, CM.Inverse(h1)));
             }
 
             // ---------------------------------------------------------------- Flank (the weights; the blend shapes are the main thread's)
@@ -520,7 +520,7 @@ namespace SecondFace.Game.People
                 if (CM.Abs(degrees) <= 0.001f || CM.SqrMag(axis) < 1e-8f) return;
                 var q = CM.AngleAxis(degrees, CM.Norm(axis));
                 SetRot(lower, CM.QMul(q, Rot(lower)));
-                Sk.Turn(Sk.Begin(first + 1), Sk.End(first + 2), Pos(lower), q);
+                Sk.TurnFore(first, Pos(lower), q);
             }
 
             // ---------------------------------------------------------------- Keep / Back
@@ -766,7 +766,7 @@ namespace SecondFace.Game.People
                 TurnForearm(lower, first, 0.5f * now, axis);
                 var q = CM.AngleAxis(0.5f * now, axis);
                 SetRot(hand, CM.QMul(q, Rot(hand)));
-                Sk.Turn(Sk.Begin(first + 2), Sk.End(first + 2), Pos(hand), q);
+                Sk.TurnHand(first, Pos(hand), q);
             }
 
             private void HangHand(int hand, int side, BodySkin.Part first, float w, float3 fwd, float3 outward)
@@ -781,7 +781,7 @@ namespace SecondFace.Game.People
                 if (CM.Abs(a) < 0.01f) return;
                 var q = CM.AngleAxis(a, fwd);
                 SetRot(hand, CM.QMul(q, Rot(hand)));
-                Sk.Turn(Sk.Begin(first + 2), Sk.End(first + 2), Pos(hand), q);
+                Sk.TurnHand(first, Pos(hand), q);
             }
 
             // ---------------------------------------------------------------- SetHand, KeepHang, HandIn
@@ -874,7 +874,7 @@ namespace SecondFace.Game.People
                         var share = si == 0 ? 1f : si == 1 ? 0.5f : 0.25f;
                         var q = CM.AngleAxis(full * share, CM.Norm(axis));
                         SetRot(hand, CM.QMul(q, Rot(hand)));
-                        Sk.Turn(Sk.Begin(first + 2), Sk.End(first + 2), Pos(hand), q);
+                        Sk.TurnHand(first, Pos(hand), q);
                         var into = false;
                         Sk.DepthRange(Sk.Begin(first + 2), Sk.End(first + 2));
                         for (int i = Sk.Begin(first + 2), to = Sk.End(first + 2); i < to && !into; i++)
@@ -882,7 +882,7 @@ namespace SecondFace.Game.People
                         if (!into) { a = full * share; break; }
                         var back = CM.Inverse(q);
                         SetRot(hand, CM.QMul(back, Rot(hand)));
-                        Sk.Turn(Sk.Begin(first + 2), Sk.End(first + 2), Pos(hand), back);
+                        Sk.TurnHand(first, Pos(hand), back);
                     }
                     if (a <= 0f) return;
                     done += a;
