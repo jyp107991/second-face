@@ -27,16 +27,16 @@ What is left, group by group with its cause and what mends it, is in `docs/qa/ne
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**Batch 10, in order** (over batch 9; each part's text in `docs/qa/picks/` on its branch; a rehearsal of the whole join is `wip/batch10-join`, never to land as it is):
-1. held on all 79, to go in: the long gun's way down (`lower8.txt`, `wip/pick-lower8`), a standing foot in the crouch (`feet28.txt`, `wip/pick-feet28`);
-2. on trial, taken in only if every rule of theirs holds: the cape read to its true edge (`cape11.txt`), a club's held arm read where its skin is (`turn3.txt`), the long gun's kick as real shooters take it (`kick2.txt`),
-   the way up from a fall gathered by the physics first (`getup10.txt`), sitting down, sitting and getting up as states of the gate (`sit2.txt`);
-3. the three children (V175, `wip/children`), measured as a ninth part;
+**Batch 10, in order** (`wip/batch10b`, over batch 9; what it lands by is written: `docs/qa/batch10_rules.md`; each part's text in `docs/qa/picks/` on its own branch):
+1. in: the three children, the long gun's way down (`lower8.txt`), a standing foot in the crouch (`feet28.txt`), a club's held arm read where its skin is (`turn3.txt`);
+2. on trial, taken in only if every rule of theirs holds: the cape (`cape12.txt`, `wip/pick-cape12`), the long gun's kick as real shooters take it (`kick2.txt`, `wip/pick-kick2`), the way up from a fall gathered by the physics first
+   (`getup10.txt`, `wip/pick-getup10`), sitting down, sitting and getting up as states of the gate (`sit5.txt`, `wip/pick-sit5`; sit pick 4 goes into nothing: its seated women looked with child). Their runs are at GitHub's; each is read once, whole, by its own reader (`docs/qa/picks/read_*.py`);
+3. the verdict comes in nine parts (the children are the ninth);
 4. one clothes build for all of it (`land=generate`), its data committed, `stampcheck` at 0 out of date;
 5. one verdict, the app's build, the editor's tests, every test's own result read; `motion_waivers.json` brought in line (C1 `combat:lower` is due with it, `combat:aim`, `combat:after_throw` and `combat:rise` with the verdict after; the everyday states must fall below 2 if any key is worse); then `main`.
 - later: the garments' other edges (V98), seated on the ground (V127).
 
-**Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
+**Lane 2, the game (`wip/v1-int`, carried on as `wip/next4` and, with batch 10 merged in, `wip/next4-b10`: work there).** Everything of P10–P13 that touches no file the gate's verdict covers
 (`docs/qa/gates/motion_gate_inputs.json`; check with `git diff --name-only main...wip/v1-int` before a merge). It is merged into
 `main` when its Unity tests pass on GitHub. In it:
 - **The whole story can be finished** (P10, P11): a bot plays sixteen characters from the opening to the credits by the game's own
