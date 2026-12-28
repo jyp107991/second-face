@@ -1,0 +1,24 @@
+CAPE PICK 8: AN ARM AT REST IS CLEARED WHERE ITS SKIN REALLY IS, AND A LOOSE CAPE GIVES IT AT MOST 4 mm. Written 08:29Z 2026-12-28, before any run of it.
+
+What it is for: two of the three everyday cells that fail on batch 7 (idle1, C1): Construction_Male_05's upper arm 1.03 cm and Female_Adult_02's 0.77 cm in their shoulder capes, where 0.5 may be.
+What went before: cape pick 7 gave the same 4 mm and closed both; it went out because one cell opened, Female_Adult_07's idle1 (0.54 cm). No other number was to be tried, and none is: what is new is the reading.
+Her contact (ease record 2, wip/ease-record 2562c1c0, run 52252876538, 360 frames of idle1, today and with the 4 mm): it does not come and go. The point (body vertex 1877, on the upper arm a sixth of its length above the elbow) lies in the drawn cape in every one of the
+360 frames by all three rays, 0.46 cm in the middle and 0.60 at most; the gate sees it in 6 of them, those in which the nearest three points of the cape all face it. With the 4 mm the clearance holds the point at 0.55 cm by its own reading, frame after frame (0.549 to
+0.562 wherever it pushes), where it means to leave 0.40: 1.5 mm are missing between what it clears and what is there.
+The cause as I take it (rule 1 tests it): the clearance poses the arm's points from the bones once, and from then on turns them stiffly with the joint it turns: the forearm's with the elbow, the upper arm's not. The skin above the elbow follows both bones: of the 15 points of her
+left upper arm 12 do, some by half. So the point the clearance clears is not where the drawn one comes to lie.
+
+A   today (batch 7, 0358e2de).
+X   at rest (the arm's rest whole, the states where a person stands at ease) a turned arm's points are posed from its bones by the skin's own weights after every turn, the upper arm's too; and loose cloth gives a resting arm at most 4 mm.
+    Moving, gesturing, fighting and holding: the same to the last bit.
+Both in one launch, the everyday states alone, all 79 in the gate's own places (CapeEight1 to 4); pictures of everybody of the 79 who wears a cape, four sides, both ways, and with them how far the clearance's points lie from the skin's (CapeEightSeen).
+
+RULES (X against A):
+ 1. The cause is the one named: in A Female_Adult_07's upper arm's points lie 1 mm or more from the skin's; in X nobody's of an arm's points, of those pictured, lies further than 0.1 mm from it.
+ 2. Both contacts named above close.
+ 3. No everyday cell opens, of any measure, on anybody.
+ 4. Nobody's upper arm hangs further out by more than 2.5 degrees (A1's mean, standing idle, in either idle).
+ 5. The pictures, judged before any count: the arms hang, no cape is held off the shoulder like a wing, nothing tears.
+All five: X goes into the batch at hand, whose tree is then measured whole again as a tree of its own. One fails: it is out in this form. Read once.
+Reader: docs/qa/picks/read_cape8.py <folder with the four parts> <CapeEightSeen's playmode.log>.
+What it does not touch: Male_Adult_03's belt (rim pick 1).
