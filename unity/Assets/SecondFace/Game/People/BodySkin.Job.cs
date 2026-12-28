@@ -121,7 +121,8 @@ namespace SecondFace.Game.People
             if (k.Wears != _wears)
             {
                 k.Wears = _wears;
-                for (var i = 0; i < k.N; i++) k.Flags[i] = (byte)(Loose(i) ? k.Flags[i] | LooseFlag : k.Flags[i] & ~LooseFlag);
+                for (var i = 0; i < k.N; i++) k.Flags[i] = (byte)(k.Flags[i] & ~(LooseFlag | IdleFlag) | (Loose(i) ? LooseFlag : 0));
+                foreach (var i in _idle) k.Flags[i] |= IdleFlag;
                 // (whoever changes clothes changes which of the arms' points count)
                 Low(k, Part.UpperArmL); Low(k, Part.UpperArmR);
             }
@@ -277,6 +278,7 @@ namespace SecondFace.Game.People
                 if (!Ready) return;
                 for (var i = 0; i < N; i++)
                 {
+                    if ((Flags[i] & IdleFlag) != 0) { var f = Start[(int)PartOf(i)]; P[i] = P[f]; Nn[i] = Nn[f]; continue; }   // (an edge's point without its garment)
                     var w = W[i];
                     var w1 = HasW1 != 0 ? W1[i] : 1f - w;
                     var m0 = M[B0[i]]; var m1 = M[B1[i]];

@@ -496,6 +496,9 @@ namespace SecondFace.EditorTools
         /// obliquely the depth grows along the arm's own plane, and a vertex the cell's point stood for 0.35 cm off in that plane
         /// lay 0.32 cm deeper than it, C1, Business_Male_01, 2026-11-26.)</summary>
         private const float ArmStandOut = 0.0025f;
+        /// <summary>The garment whose cut edge the forearm feels, and how far (m) a corner of the cut may lie from the nearest point that knows of it.</summary>
+        private const string EdgeOf = "wraps";
+        private const float EdgeWithin = 0.0075f;
         /// <summary>The covered test's cell and reach (m): a surface over a point, facing its way, this near hides it.</summary>
         private const float CovCell = 0.04f, CovReach = 0.05f;
 
@@ -953,12 +956,71 @@ namespace SecondFace.EditorTools
                 var best = 0; for (var k = 1; k < 10; k++) if (s[k] > s[best]) best = k;
                 gateBody[i] = best <= 2 || s[best] - s[0] <= 1e-6f || s[best] - s[1] <= 1e-6f || s[best] - s[2] <= 1e-6f;
             }
+            // the edge of what an arm wears (the wraps', 14 cm above the wrist): the garment is cut there, between the body's vertices, and
+            // its cut corners stand its thickness off the flat of a triangle that may be 8 cm long, with no point of the arm nearer that knows
+            // of it. The arm was held clear by its points and the edge stood 0.7 cm in a belt (C1, Male_Adult_07, 2026-12-28,
+            // docs/qa/picks/edge2.txt). So many of the cut corners on the forearm are points of the arm, of that garment alone (BodySkin.EdgeFlag),
+            // that none of them is more than EdgeWithin from a point that knows it, the farthest first (all of them were 25 to 63 % more points on
+            // an arm, edge pick 1): they count while the garment is worn. The hand's own points are dense enough
+            var edge = new List<(int I, SkinPart Part)>();
+            {
+                bool Fore(SkinPart p) => p is SkinPart.ForearmL or SkinPart.HandL or SkinPart.ForearmR or SkinPart.HandR;
+                var cutAt = new List<(int A, int B, float T, int Def, SkinPart Part)>();
+                for (var k = 0; k < Defs.Length && k < 32; k++)
+                {
+                    if (Defs[k].Id != EdgeOf) continue;
+                    var seen = new HashSet<(int, int)>(); var have = new List<Vector3>();
+                    for (var p = SkinPart.UpperArmL; p <= SkinPart.HandR; p++)
+                        foreach (var i in cells.Where(c => c.Key.Item4 == p).Select(c => c.Value.I).Concat(standOut.Where(o => o.Part == p).Select(o => o.I))) if (keeps[k][i]) have.Add(world[i]);
+                    var knew = have.Count;
+                    for (var t = 0; t + 2 < covTris.Count; t += 3)
+                        for (var e = 0; e < 3; e++)
+                        {
+                            int a = covTris[t + e], b = covTris[t + (e + 1) % 3];
+                            if (a >= still.Length || b >= still.Length || keeps[k][a] == keeps[k][b]) continue;
+                            if (!keeps[k][a]) (a, b) = (b, a);   // a kept, b not
+                            if (!Fore(partOf[a]) || !Fore(partOf[b]) || !seen.Add((a, b))) continue;
+                            float lo = 0f, hi = 1f;   // (as the garment's own cut finds it)
+                            for (var it = 0; it < 6; it++) { var m = 0.5f * (lo + hi); if (Defs[k].Keep(Mix(still[a], still[b], m), joints)) lo = m; else hi = m; }
+                            var at = Vector3.Lerp(world[a], world[b], lo);
+                            if (have.Any(q => (q - at).sqrMagnitude <= ArmStandOut * ArmStandOut)) continue;
+                            have.Add(at); cutAt.Add((a, b, lo, k, lo < 0.5f ? partOf[a] : partOf[b]));
+                        }
+                    cutAt.RemoveAll(c => c.Part is not (SkinPart.ForearmL or SkinPart.ForearmR));
+                    var own = have.GetRange(0, knew); var place = cutAt.Select(c => Vector3.Lerp(world[c.A], world[c.B], c.T)).ToArray(); var take = new bool[place.Length];
+                    var gap = place.Select(at => own.Count == 0 ? float.MaxValue : own.Min(q => Vector3.Distance(q, at))).ToArray();
+                    while (gap.Length > 0)
+                    {
+                        var far = 0; for (var c = 1; c < gap.Length; c++) if (gap[c] > gap[far]) far = c;
+                        if (gap[far] <= EdgeWithin) break;
+                        take[far] = true; for (var c = 0; c < gap.Length; c++) gap[c] = Mathf.Min(gap[c], Vector3.Distance(place[c], place[far]));
+                    }
+                    cutAt = cutAt.Where((_, c) => take[c]).ToList();
+                }
+                if (cutAt.Count > 0)
+                {
+                    var was = pos.Length; var now = was + cutAt.Count;
+                    Array.Resize(ref pos, now); Array.Resize(ref nor, now); Array.Resize(ref bw, now); Array.Resize(ref world, now);
+                    if (flL != null) Array.Resize(ref flL, now); if (flR != null) Array.Resize(ref flR, now);
+                    var wider = new List<bool[]>(); foreach (var x in keeps) { var y = x; Array.Resize(ref y, now); wider.Add(y); } keeps = wider;
+                    for (var c = 0; c < cutAt.Count; c++)
+                    {
+                        var (a, b, at, k, part) = cutAt[c]; var i = was + c;
+                        pos[i] = Vector3.Lerp(pos[a], pos[b], at); nor[i] = Vector3.Lerp(nor[a], nor[b], at).normalized; bw[i] = MixWeights(bw[a], bw[b], at); world[i] = Vector3.Lerp(world[a], world[b], at);
+                        if (flL != null) flL[i] = Vector3.Lerp(flL[a], flL[b], at); if (flR != null) flR[i] = Vector3.Lerp(flR[a], flR[b], at);
+                        keeps[k][i] = true;
+                        edge.Add((i, part));
+                    }
+                }
+            }
+            var edges = new HashSet<int>(edge.Select(x => x.I));
             boneSrc = anim;
             if (copy != null) UnityEngine.Object.DestroyImmediate(copy);
             var byPart = new List<int>[9];
             for (var p = 0; p < 9; p++) byPart[p] = new List<int>();
             foreach (var (key, (i, _)) in cells) byPart[(int)key.Item4].Add(i);
             foreach (var (i, part) in standOut) byPart[(int)part].Add(i);
+            foreach (var (i, part) in edge) byPart[(int)part].Add(i);   // (the last of their part: the highest indices)
             if (System.Environment.GetEnvironmentVariable("SKIN_DIAG") is { Length: > 0 } diag) SkinDiag(diag, id, lp, use, fate, partOf, byPart, cells.Count);
             for (var p = 0; p < 9; p++) byPart[p].Sort();
             var female = mats.Any(m => m != null && m.name.ToLowerInvariant().TrimStart('s').StartsWith("f") && m.name.ToLowerInvariant().EndsWith("_body"));
@@ -995,7 +1057,7 @@ namespace SecondFace.EditorTools
                         // low: the hips' and thighs' side, from 25 cm under the hip joints to 15 cm over them
                         var y = root.InverseTransformPoint(world[i]).y;
                         var low = p <= (int)SkinPart.ThighR && y < hipsY + 0.15f && y > hipsY - 0.45f;
-                        w.Write((byte)(low ? BodySkin.LowFlag : 0));
+                        w.Write((byte)((low ? BodySkin.LowFlag : 0) | (edges.Contains(i) ? BodySkin.EdgeFlag : 0)));
                         uint mask = 0;
                         for (var k = 0; k < keeps.Count && k < 32; k++) if (keeps[k][i]) mask |= 1u << k;
                         w.Write(mask);

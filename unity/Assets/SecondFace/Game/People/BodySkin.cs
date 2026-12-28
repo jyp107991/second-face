@@ -56,6 +56,11 @@ namespace SecondFace.Game.People
         public const byte ArmLowFlag = 2;
         /// <summary>On a worker's copy of the flags alone: loose cloth is outermost there (<see cref="Loose"/>).</summary>
         public const byte LooseFlag = 4;
+        /// <summary>A point of the arm at the edge of one garment (the wraps' on the forearm): where the garment is cut, between the skin's own
+        /// points. It is there while that garment is worn; else it stands in for its part's first point and changes nothing.</summary>
+        public const byte EdgeFlag = 16;
+        /// <summary>On a worker's copy of the flags alone: an edge's point whose garment is not worn.</summary>
+        public const byte IdleFlag = 32;
 
         private sealed class Set
         {
@@ -154,6 +159,12 @@ namespace SecondFace.Game.People
         /// aside for an arm, where a vest, a jacket or webbing is worn against the body and an arm lies on it.</summary>
         public bool Loose(int i) => _loose != null && i >= 0 && i < _loose.Length && _loose[i];
         private bool[] _loose; private int _wears;
+        private readonly List<int> _idle = new();
+        /// <summary>The arms' points at a garment's edge (<see cref="EdgeFlag"/>), and whether each is there now.</summary>
+        public IEnumerable<(int I, bool There)> Edges()
+        {
+            for (var i = 0; _set != null && i < _set.Flags.Length; i++) if ((_set.Flags[i] & EdgeFlag) != 0) yield return (i, !_idle.Contains(i));
+        }
         private const string LooseLayer = "cape";
         /// <summary>For the gate's report: how far the flank corrective moves point <paramref name="i"/> at full weight (m; 0 none).</summary>
         public float FlankMove(int i) => _set != null && _set.FlankSide != null && i >= 0 && i < _set.FlankSide.Length && _set.FlankSide[i] != 0 ? _set.D0[i].magnitude : 0f;
@@ -356,6 +367,10 @@ namespace SecondFace.Game.People
                     }
                 _off[i] = off; _loose[i] = loose;
             }
+            // (an edge's point without its garment: its part's first point over again, which is none of them)
+            _idle.Clear();
+            for (var i = _set.Start[(int)Part.UpperArmL]; i < n; i++)
+                if ((_set.Flags[i] & EdgeFlag) != 0 && (_set.Mask[i] & worn) == 0) { var f = _set.Start[(int)PartOf(i)]; _off[i] = _off[f]; _loose[i] = _loose[f]; _idle.Add(i); }
             // (the drawn body's corners stand out by the same rule: the layered surface is the drawn one, out by the clothes)
             if (_set.DN > 0)
             {
@@ -433,6 +448,7 @@ namespace SecondFace.Game.People
                 P[i] = p + nn * _off[i];
                 N[i] = nn;
             }
+            foreach (var i in _idle) { var f = _set.Start[(int)PartOf(i)]; P[i] = P[f]; N[i] = N[f]; }
             for (var h = 0; h < Buckets; h++) _head[h] = -1;
             var body = _set.Start[(int)Part.ThighR + 1];
             if (_spacing == null || _spacing.Length != body) Spacing(body);
