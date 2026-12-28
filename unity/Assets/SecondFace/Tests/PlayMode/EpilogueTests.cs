@@ -140,6 +140,7 @@ namespace SecondFace.Tests
             Assert.That(c.Still.Holding, Is.False, what + ": the last picture has gone");
             Assert.That(c.Bodies.Count, Is.EqualTo(c.Wanted), what + ": everyone the page wants");
             Assert.That(w.Walker.gameObject.activeInHierarchy, Is.False, what + ": the walker is laid by");
+            Assert.That(boot.Tip?.Showing, Is.Null, what + ": no tip over it");
             Assert.That(boot.Stage.Clock.Hour, Is.EqualTo(Epilogue.Hour(o.Light).Value).Within(0.05), what + ": the hour");
             Assert.That(boot.Stage.Sky.Force, Is.EqualTo(Epilogue.Weather(o.Weather)), what + ": the weather");
             Assert.That(cam.fieldOfView, Is.EqualTo(28f).Within(0.1f), what);

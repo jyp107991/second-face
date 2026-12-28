@@ -749,7 +749,7 @@ namespace SecondFace.Game
                 _turned += Mathf.Abs(Mathf.DeltaAngle(_turnedFrom, yaw));
             }
             _walkedBegun = true; _walkedFrom = at; _turnedFrom = yaw;
-            if (!Session.Settings.Tips) { _tip?.Hide(); return; }
+            if (!Session.Settings.Tips || Walkabout.Telling) { _tip?.Hide(); return; }   // (none over the closing pages: nothing is left there to learn)
             var talk = Walkabout.Conversation != null && Walkabout.Conversation.IsOpen ? Walkabout.Conversation : null;
             var fight = Walkabout.Combat != null && Walkabout.Combat.Active;
             var open = UI.Top != null;
