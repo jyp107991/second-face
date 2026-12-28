@@ -27,5 +27,8 @@ Rules, read once when all eight parts have ended:
  5. At the four seams (going down begins, seated, getting up begins, standing again) no hip, knee, chest, head or hand moves more than
     3 cm in one frame of a sixtieth of a second (1.8 m/s), and nowhere on the way does the pelvis go faster than 1 m/s.
  6. Pictures, looked at before any count: twelve people at eight moments of the way down and up, from the game's own camera.
+    (Note on rule 4, 2026-12-28, while no part had been sent: the trial has no chair standing in it. "The seat's middle" is read as the
+    place over the seat this form aims the pelvis at, SeatFit's own: on a chair 10 cm behind the body's place, whose seat has its middle
+    6 cm behind it; on a stool at the body's place. "Still" is the state of that name, eight seconds from half a second after sitting down.)
 All six: into the batch after batch 9, with the townspeople's part (Sitters, Walkabout) on the game's branch. A cell that fails under
 rule 3 still has to be closed before the gate can be green.

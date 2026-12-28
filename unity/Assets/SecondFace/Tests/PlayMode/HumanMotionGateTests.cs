@@ -1354,7 +1354,7 @@ namespace SecondFace.Tests
                     }
                     var now = rows.ToString().TrimEnd('\n');
                     var moving = fit.At is SeatFit.Stage.Wait or SeatFit.Stage.Down or SeatFit.Stage.Up;
-                    if (moving || since[i] < 30 && fit.At != SeatFit.Stage.Round || fit.At == SeatFit.Stage.Seated && since[i] % 30 == 0)
+                    if (moving || since[i] == 0 || since[i] < 30 && fit.At != SeatFit.Stage.Round || fit.At == SeatFit.Stage.Seated && since[i] % 30 == 0)
                     {
                         if (kept[i] != null) SeatRows.Add(kept[i]);
                         SeatRows.Add(now); kept[i] = null;
