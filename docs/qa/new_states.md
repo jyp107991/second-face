@@ -1,22 +1,22 @@
 # The fight's states the gate reads since batch 3
 
 `cover`, `cover_up`, `throw_more`, `after_throw` and `lower` were always played by the game and never read by the gate before batch 3. This is
-everything that fails by the verdict of batches 7 and 8 in one, 2026-12-28 (run 52280677693 on 7fd2becf: 79 people, 25 women and 54 men, 71,961 cells, 30 failing where batch 6
-had 104): **15 cells** of these states (28 before), 13 of the fight's older states (73 before) and 2 everyday (3).
+everything that fails by the verdict of batch 9, 2026-12-28 (run 52383223100 on 32544fe8: 79 people, 25 women and 54 men, 71,961 cells, 15 failing where batch 6
+had 104): **8 cells** of these states (28 before), 5 of the fight's older states (73) and 2 everyday (3).
 
 | What | Cells (batch 6) | Who | Cause | What mends it |
 |---|---|---|---|---|
-| `strike2` C1 | 9 (58) | 9 women (club2 9) | The end of the blow itself: after the club has landed the recorded swing goes on through air and draws the off arm into her side, until the take is left (`docs/qa/picks/club14.txt`; that it was the guard, as said here before, was true before club pick 11): 1.02 to 1.09 m up, 0.6 to 4.3 cm, under a cape, a vest or a gaiter; on one of them her jacket's sleeve | Club pick 16, in batch 9: the blow stops where it lands, as the men's does; the sleeve with sleeve pick 2 |
-| `cover` C1 | 6 (5) | 4 women, 2 men (club2 6) | The crouch with the club: elbows on thighs (four, 0.50 to 1.35 cm), one man's arm at his side (0.97), one woman's sleeve (0.59) | One by one; the sleeve apart |
-| `cover_up` C1 | 3 (14) | 3 women (club2 3) | Two of these women's elbows and the one sleeve, on the way up | with `cover` |
-| `dodge` C1 | 3 (3) | Sports_Female_02 (unarmed_block 1, club2_block 1, melee_block 1) | Her jacket's sleeve: one point just past the line from which the check counts, 3.7 cm short of the nearest point the game keeps clear (0.5 to 0.8 cm) | The game keeps the arm clear from a little above the line: a trial to be registered |
-| `after_throw` C1 | 2 (6) | Sports_Female_02, cap_MA17k (club2 2) | The same sleeve (0.83 cm); a forearm at his side (0.84), new, cause not known | The sleeve; one by one |
-| `cover` F4 | 2 (2) | Male_Adult_10, Sports_Male_04 (unarmed 2) | One or two frames of a foot's quick step out of the fist guard count as planted | To be traced |
-| `lower` C1 | 2 (1) | Medical_Male_02, Male_Adult_07 (rifle 2) | Arm wraps under a vest (1.3 cm) and at a cape (0.58) as the gun comes down | One trial for both |
-| `everyday` C1 | 2 (3) | Construction_Male_05, Female_Adult_02 | An upper arm at rest in a shoulder cape (1.0 and 0.8 cm) | The capes' mends are out (`docs/qa/picks/cape7.txt`, `cape8.txt`); no form |
-| `ready` C1 | 1 (5) | Sports_Female_02 (club2 1) | The same sleeve (0.54 cm) | The sleeve |
+| `after_throw` C1 | 3 (6) | Business_Male_05, cap_MA17k, rel_MA21pk (club2 3) | 0.84 cm each: an arm that holds a club is kept clear by a stiff turn of its points, which are not where its skin then lies (`docs/qa/picks/turn3.txt`) | Turn pick 3, on trial |
+| `rise` C1 | 3 (0) | Medical_Female_02 2.36, Sports_Female_02 2.64, cap_Military_Male_02n 1.68 cm in one frame of 47 (the cap is 1.5) | The trunk goes over an arm on the way up from a fall (V85); about 1 fall in 40, so a matter of the fall | Get-up pick 10, on trial |
+| `lower` C1 | 2 (1) | Medical_Male_02 1.49, Male_Adult_07 0.575 (rifle 2) | The body begins to turn while the gun still lies level at the shoulder, and the off arm has no clear way past the trunk (`docs/qa/picks/lower8.txt`) | Lower pick 8: holds, closes both |
+| `aim` C1 | 2 (1) | Medical_Male_02 1.58, rel_MA15s 0.535 (rifle_burst 2) | The kick pitches the chest onto the arm (`docs/qa/picks/kickrec1.txt`) | Kick pick 2, on trial |
+| `cover` F4 | 2 (2) | Male_Adult_10 3.89, Sports_Male_04 3.80 cm/s where 3 may be (unarmed 2) | As they crouch from the fist guard the take turns the standing foot, tilted onto an edge, by 7 to 40 degrees a second (`docs/qa/picks/feet28.txt`) | Feet pick 28: holds, closes both |
+| `cover` C1 | 1 (5) | Construction_Male_03 0.56 (club2 1) | As `after_throw` | Turn pick 3, on trial |
+| `everyday` C1 | 2 (3) | Construction_Male_05 1.06, Female_Adult_02 0.77 (idle1) | An upper arm at rest in a shoulder cape | Cape pick 11, on trial |
 
-Closed whole: `strike` C1 (6, the blade's blow) and `aim` C1 (1). Eight of the 30 are the one point of the one woman's sleeve.
+Closed whole since batch 6: `strike` (67), `cover_up` (14), `ready` (5). Two batches (7 and 8) were joined into this one and never landed by themselves; by their joined verdict 30 failed.
+Of those 22 are closed here and 8 are left; 7 opened: the three getting up, two after a throw (Business_Male_05, rel_MA21pk) and the two bursts. All but the getting up had been foreseen in
+`docs/qa/batch9_rules.md`.
 
 **Three questions about the measures** were put to the owner on 2026-12-26 ("apply best practice") and were decided in `docs/qa/motion_calibration.md` §15; batch 5 put them in (`docs/qa/batch5_rules.md`): whether a step's lifting off and
 landing count as sliding in a state that lasts two or three seconds (about 330 cells here); whose limits judge the instants in which one

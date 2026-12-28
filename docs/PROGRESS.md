@@ -21,21 +21,19 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
 `inputs[what]=tests|build|all`, `inputs[filter]=...` (docs/PORT.md). Push every step the hour it is made.
 
-**Lane 1, the people (the motion gate).** `main` holds the verdict of **batch 6** (2026-12-28): red, **104 failing cells of 71,961**, everyday states 3. This branch carries batches 7 and 8 in one (measured whole:
-**30**, everyday 2). They do not land by themselves: three of the editor's own tests were red on that tree (the skin's data older than its code, and the standing-feet record naming clips no fighter plays), and the waiver
-policy asks for green tests. Both are mended in **batch 9 (`wip/batch9`)**, which holds them and lands them with its own verdict.
-What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; what batch 9 is made of, its thirty cells one by one and the lines it lands by, in `docs/qa/batch9_rules.md`.
+**Lane 1, the people (the motion gate).** `main` holds **batch 6**: red, **104 failing cells of 71,961**, everyday states 3. **Batch 9** (`wip/batch9`, batches 7 and 8 inside it) is measured: **15**, everyday 2. It does not land by itself:
+three keys are worse than in the joined tree's verdict (30, everyday 2) and the everyday states did not fall, which the waiver policy asks for. It goes in with batch 10.
+What is left, group by group with its cause and what mends it, is in `docs/qa/new_states.md`; what batch 9 is made of and what came of the lines it lands by, in `docs/qa/batch9_rules.md`.
 
 The whole cast is measured in eight parts side by side (`land=cast`, a little over an hour) and each part is measured once.
 
-**Batch 9, in order** (each part's text in `docs/qa/picks/` on its branch):
-1. in it, in final form: harness and belts whole on every body and a clean edge round the neck (`strips3.txt`), one woman's jacket sleeve (`sleeve2.txt`), the club's low hold and blow (`club16.txt`), six dye masks (V195);
-2. one clothes build for all of it (`land=generate`), its data committed, `stampcheck` at 0 out of date; the step table's row for the women's club blow;
-3. on trial, taken in if they hold in time: who may wear a cape (`cape9.txt`, `wip/pick-cape9`), the long gun's way down for two men (`lower7.txt`, `wip/pick-lower7`); two records being read (`wip/last-record`: two men's feet
-   as they crouch from the fist guard, one man's forearm after a throw);
-4. one verdict, the app's build, the editor's tests, every test's own result read; `motion_waivers.json` brought in line with `main`; then `main`.
-- apart: the three children (V175, `wip/children`: 1 of 1,185 everyday cells fails), measured as a ninth part;
-- the batch after it: the townsfolk sit (V197, `sitrec1.txt`), as states of the gate first;
+**Batch 10, in order** (over batch 9; each part's text in `docs/qa/picks/` on its branch; a rehearsal of the whole join is `wip/batch10-join`, never to land as it is):
+1. held on all 79, to go in: the long gun's way down (`lower8.txt`, `wip/pick-lower8`), a standing foot in the crouch (`feet28.txt`, `wip/pick-feet28`);
+2. on trial, taken in only if every rule of theirs holds: the cape read to its true edge (`cape11.txt`), a club's held arm read where its skin is (`turn3.txt`), the long gun's kick as real shooters take it (`kick2.txt`),
+   the way up from a fall gathered by the physics first (`getup10.txt`), sitting down, sitting and getting up as states of the gate (`sit2.txt`);
+3. the three children (V175, `wip/children`), measured as a ninth part;
+4. one clothes build for all of it (`land=generate`), its data committed, `stampcheck` at 0 out of date;
+5. one verdict, the app's build, the editor's tests, every test's own result read; `motion_waivers.json` brought in line (C1 `combat:lower` is due with it, `combat:aim`, `combat:after_throw` and `combat:rise` with the verdict after; the everyday states must fall below 2 if any key is worse); then `main`.
 - later: the garments' other edges (V98), seated on the ground (V127).
 
 **Lane 2, the game (`wip/v1-int`).** Everything of P10–P13 that touches no file the gate's verdict covers
