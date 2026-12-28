@@ -28,3 +28,12 @@ Looked at, one blow: Female_Adult_15 in K and S, every second picture from 28 to
 Seen: the swing is as in K until the club lands: over the shoulder, down in front, the hands at the height of the hips and the club's end by the knees (picture 52). From there K folds the body over and drives the club's end to the ground (pictures 54 to 62); in S the club turns back in the next picture, is level in 54 and in the guard's slant by 56, and the body straightens evenly until about 66. No picture where it stands still at the bottom, none where club, arm or body jumps, no snap upright.
 The club passes before the face on its way up, as in K, and enters neither face nor hair in the enlarged pictures; at the landing it is a hand's breadth and more before the skirts and legs. The second blow starts from the settled guard in both (S has stood in it longer: from about 66, K from about 74).
 Rule 5 holds.
+
+RULES 1 TO 4, read once 12:50Z 2026-12-28 (runs 52294992345 and 52295268202, all 25 women, 1,950 cells a form):
+ 1. FAILS: of K's 6 contacts in the blow 3 close (Female_Adult_01, 02, 04) where 4 are needed. None opens. Left: Female_Adult_15 3.5 to 1.6 cm, Medical_Female_03 3.8 to 1.4, Sports_Female_02 2.9 to 2.3 (her sleeve's point that nothing keeps clear: sleeve pick 2).
+ 2. holds: no other measure opens or closes.
+ 3. holds: steps of an upper arm over 15 degrees 148 and 148, over 20 none in either.
+ 4. holds: the chest on the way back 164 at the median and 168 at most, K 199 and 199.
+S IS OUT IN THIS FORM.
+WHAT IS LEFT IN THE BLOW, frame by frame (club14_*_frames.csv): the club rises from the moment the way back begins (the grip 1.16 m, then up), yet the off arm sinks on for three frames more: Female_Adult_15 1.1 cm past the clearance's margin at 0.683 s, 1.9, 2.6, 3.1 at 0.733 s, then out within two frames; Medical_Female_03 1.5 to 2.8.
+In all of these frames and for 0.05 s before them the elbow stands at the end of its search, 28.75 and 30 degrees from its natural plane, with no clear one found. The same end is reached in the settled crouch by the two women who touch there. The search has looked 30 degrees to either side since it was written, for every weapon, and no trial has asked whether that is enough for a club: club pick 15.
