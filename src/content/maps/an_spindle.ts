@@ -829,7 +829,7 @@ export const an_spindle: MapDef = {
       def: "npc_an_07",
       x: 26,
       y: 7,
-      facing: 2,
+      facing: 1,
       if: {
         all: [
           {

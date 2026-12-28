@@ -74,6 +74,8 @@ namespace SecondFace.Game.Play
         public Together Together { get; private set; }
         /// <summary>Those of a place who sit (V197).</summary>
         public Sitters Sitters { get; private set; }
+        /// <summary>Those who stand at their posts, and which way (V206).</summary>
+        public Posts Posts { get; private set; }
         /// <summary>The container open now (null when none).</summary>
         public LootScreen Loot { get; private set; }
         /// <summary>Things on the ground: the bundles in the world (P6.1).</summary>
@@ -435,6 +437,7 @@ namespace SecondFace.Game.Play
             if (!TryGetComponent<TheirAge>(out _)) gameObject.AddComponent<TheirAge>().Walkabout = this;
             if (Together == null) { Together = gameObject.AddComponent<Together>(); Together.Walkabout = this; }
             if (Sitters == null) { Sitters = gameObject.AddComponent<Sitters>(); Sitters.Walkabout = this; Combat.Starting += Sitters.AllUp; }
+            if (Posts == null) { Posts = gameObject.AddComponent<Posts>(); Posts.Walkabout = this; }
             if (Triggers == null) { Triggers = gameObject.AddComponent<Triggers>(); Triggers.Walkabout = this; }
             if (Exits == null) { Exits = gameObject.AddComponent<Exits>(); Exits.Walkabout = this; }
             if (Pad == null)

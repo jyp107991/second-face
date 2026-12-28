@@ -1862,7 +1862,7 @@ export const hs_skirts: MapDef = {
       def: "npc_hs_01",
       x: 54,
       y: 22,
-      facing: 2,
+      facing: 3.25,
       if: {
         all: [
           {
@@ -1993,7 +1993,7 @@ export const hs_skirts: MapDef = {
       def: "npc_hs_06",
       x: 7,
       y: 10,
-      facing: 2
+      facing: 0
     },
     {
       def: "npc_hs_07",

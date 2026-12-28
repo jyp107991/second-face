@@ -218,7 +218,7 @@ md_stacks_9 = {
     },
     'npcs': [
         {'def': 'npc_st_06', 'x': 23, 'y': 10, 'facing': 2},
-        {'def': 'npc_st_08', 'x': 19, 'y': 24, 'facing': 0},
+        {'def': 'npc_st_08', 'x': 19, 'y': 24, 'facing': 1},
         {'def': 'npc_st_n1', 'x': 5, 'y': 25, 'facing': 1},
     ],
     'triggers': [

@@ -156,7 +156,7 @@ md_sink = {
         {'x': 10, 'y': 12, 'height': 1.2, 'color': 'hex:0xff9a40', 'intensity': 1.2, 'range': 4, 'flicker': 0.3}, {'x': 5, 'y': 38, 'height': 1.2, 'color': 'hex:0xffb070', 'intensity': 1.0, 'range': 4, 'flicker': 0.3}, {'x': 5, 'y': 48, 'height': 1.2, 'color': 'hex:0xffb070', 'intensity': 1.0, 'range': 4, 'flicker': 0.3},
     ],
     'spawns': [
-        {'id': 'start', 'x': 36, 'y': 2, 'facing': 0}, {'id': 'from_precinct', 'x': 36, 'y': 2, 'facing': 0}, {'id': 'from_market', 'x': 66, 'y': 2, 'facing': 0},
+        {'id': 'start', 'x': 36, 'y': 2, 'facing': 2}, {'id': 'from_precinct', 'x': 36, 'y': 2, 'facing': 2}, {'id': 'from_market', 'x': 66, 'y': 2, 'facing': 0},
         {'id': 'clinic', 'x': 36, 'y': 46, 'facing': 0}, {'id': 'pumps', 'x': 15, 'y': 25, 'facing': 3},
     ],
     'exits': [
@@ -195,11 +195,11 @@ md_sink = {
     'npcs': [
         # the spring flood (B3.11): if the Spire's hearing closed the season with the relief still diverted, Ocho is on the
         # tally wall and Anju keeps his table
-        {'def': 'npc_sk_01', 'x': 34, 'y': 47, 'facing': 1, 'if': {'not': {'flag': 'sk_flooded'}}},
+        {'def': 'npc_sk_01', 'x': 34, 'y': 47, 'facing': 2.5, 'if': {'not': {'flag': 'sk_flooded'}}},
         {'def': 'npc_sk_02', 'x': 39, 'y': 46, 'facing': 3, 'if': {'not': {'flag': 'sk_flooded'}}},
         {'def': 'npc_sk_02', 'id': 'npc_sk_02_table', 'x': 34, 'y': 47, 'facing': 1, 'if': {'flag': 'sk_flooded'}},
         # the Court's old copyist, come down to see her own name on the wall when her book went to the catalogue (B3.11)
-        {'def': 'npc_ar_04', 'id': 'npc_ar_04_tally', 'x': 19, 'y': 3, 'facing': 0, 'schedule': [{'from': 21, 'to': 7, 'activity': 'away'}], 'if': {'flag': 'ca_squatter', 'eq': 'catalogued'}},
+        {'def': 'npc_ar_04', 'id': 'npc_ar_04_tally', 'x': 19, 'y': 3, 'facing': 1.25, 'schedule': [{'from': 21, 'to': 7, 'activity': 'away'}], 'if': {'flag': 'ca_squatter', 'eq': 'catalogued'}},
         {'def': 'npc_sk_03', 'x': 9, 'y': 24, 'facing': 1},
         {'def': 'npc_sk_04', 'x': 21, 'y': 3, 'facing': 2},
         {'def': 'npc_sk_05', 'x': 55, 'y': 47, 'facing': 3},

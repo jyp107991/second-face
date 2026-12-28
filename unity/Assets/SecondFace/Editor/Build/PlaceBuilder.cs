@@ -516,7 +516,7 @@ namespace SecondFace.EditorTools
                 var go = Child(markers, $"{m.Kind}_{m.Id}").gameObject;
                 go.transform.SetLocalPositionAndRotation(new Vector3(m.X, 0, m.Z), Quaternion.Euler(0, m.Yaw, 0));
                 var pm = go.AddComponent<PlaceMarker>();
-                pm.Kind = m.Kind; pm.Id = m.Id; pm.Ref = m.Ref; pm.Size = new Vector2(m.W, m.D); pm.Map = plan.Id;
+                pm.Kind = m.Kind; pm.Id = m.Id; pm.Ref = m.Ref; pm.Size = new Vector2(m.W, m.D); pm.Map = plan.Id; pm.Turned = m.Turned;
                 if (m.Kind == "spawn") pm.Shut = PlaceSight.Shut(plan, city, m.X, m.Z);
             }
             // (where whoever sits at a spot of the place does: its front is +z, as the sitter's own)

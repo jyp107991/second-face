@@ -1132,7 +1132,7 @@ export const ds_stilts: MapDef = {
       def: "npc_ds_01",
       x: 16,
       y: 22,
-      facing: 1
+      facing: 3
     },
     {
       def: "npc_ds_02",
@@ -1278,7 +1278,7 @@ export const ds_stilts: MapDef = {
       def: "npc_ds_09",
       x: 47,
       y: 7,
-      facing: 2
+      facing: 0
     },
     {
       def: "npc_sq_06",

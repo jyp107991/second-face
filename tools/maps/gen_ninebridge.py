@@ -199,7 +199,7 @@ ninebridge = {
     },
     'npcs': [
         # at Openfield while the Long Night is on, and not at her desk once it has killed her
-        {'def': 'npc_nb_01', 'x': 39, 'y': 18, 'facing': 0, 'if': {'all': [{'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}]}}, {'not': {'flag': 'ln_sarr', 'eq': 'dead'}}]}},
+        {'def': 'npc_nb_01', 'x': 39, 'y': 18, 'facing': 2, 'if': {'all': [{'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}]}}, {'not': {'flag': 'ln_sarr', 'eq': 'dead'}}]}},
         {'def': 'npc_nb_02', 'x': 55, 'y': 12, 'facing': 2},
         # a night he said he would be up: awake by the fire on the east bank, until the thing is settled one way or another
         {'def': 'npc_nb_02', 'id': 'npc_nb_02_night', 'x': 54, 'y': 27, 'facing': 2, 'schedule': [], 'if': {'all': [{'hour': {'from': 23, 'to': 6}}, {'flag': 'nb_fen_help'}, {'not': {'flag': 'nb_sable_fen'}}, {'not': {'flag': 'nb_sable_bought'}}, {'not': {'flag': 'nb_sable_settled'}}]}},
@@ -209,9 +209,9 @@ ninebridge = {
         # the floor's desk: another clerk has it once the first has been sold off it
         {'def': 'npc_nb_06', 'x': 37, 'y': 20, 'facing': 3, 'if': {'not': {'flag': 'nb_rook_reported'}}},
         {'def': 'npc_nb_12', 'x': 37, 'y': 20, 'facing': 3, 'if': {'flag': 'nb_rook_reported'}},
-        {'def': 'npc_nb_07', 'x': 42, 'y': 23, 'facing': 3},
+        {'def': 'npc_nb_07', 'x': 42, 'y': 23, 'facing': 1},
         {'def': 'npc_nb_08', 'x': 59, 'y': 12, 'facing': 3, 'if': {'not': {'flag': 'nb_sable_settled'}}},
-        {'def': 'npc_nb_09', 'x': 40, 'y': 16, 'facing': 2},
+        {'def': 'npc_nb_09', 'x': 40, 'y': 16, 'facing': 0},
         {'def': 'npc_nb_10', 'x': 35, 'y': 27, 'facing': 0},
         {'def': 'npc_nb_11', 'x': 25, 'y': 17, 'facing': 2},
         {'def': 'npc_nb_g1', 'x': 22, 'y': 18, 'facing': 3}, {'def': 'npc_nb_g2', 'x': 36, 'y': 26, 'facing': 2}, {'def': 'npc_nb_g3', 'x': 51, 'y': 21, 'facing': 3}, {'def': 'npc_nb_g4', 'x': 38, 'y': 16, 'facing': 0},

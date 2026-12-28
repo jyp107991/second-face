@@ -1052,7 +1052,7 @@ export const md_ring: MapDef = {
       def: "npc_dr_05",
       x: 18,
       y: 4,
-      facing: 2,
+      facing: 0,
       if: {
         not: {
           flag: "dr_leven_burned"
@@ -1063,7 +1063,7 @@ export const md_ring: MapDef = {
       def: "npc_dr_06",
       x: 52,
       y: 22,
-      facing: 2
+      facing: 0
     },
     {
       def: "npc_dr_07",

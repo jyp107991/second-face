@@ -12,6 +12,8 @@ namespace SecondFace.Game.World
         /// <summary>What it refers to: an exit's destination, a person's definition.</summary>
         public string Ref;
         public Vector2 Size;
+        /// <summary>Whoever stands here stands the way it is turned (Core <see cref="Core.World.Headings"/>).</summary>
+        public bool Turned;
         /// <summary>The map it comes from (a place may hold two: a shelter under its mouth).</summary>
         public string Map;
         /// <summary>Of the view from behind one who comes in here, how much something tall stands before, at each heading (spawns; Core PlaceSight).</summary>

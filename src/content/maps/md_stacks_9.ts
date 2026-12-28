@@ -668,7 +668,7 @@ export const md_stacks_9: MapDef = {
       def: "npc_st_08",
       x: 19,
       y: 24,
-      facing: 0
+      facing: 1
     },
     {
       def: "npc_st_n1",

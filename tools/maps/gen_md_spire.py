@@ -304,10 +304,10 @@ md_spire = {
     },
     'npcs': [
         {'def': 'npc_ar_01', 'x': 8, 'y': 8, 'facing': 2, 'if': NOT(F('a3_pnr'))},
-        {'def': 'npc_ar_02', 'x': 13, 'y': 23, 'facing': 3},
+        {'def': 'npc_ar_02', 'x': 13, 'y': 23, 'facing': 1.5},
         {'def': 'npc_ar_03', 'x': 51, 'y': 13, 'facing': 2},
-        {'def': 'npc_ar_04', 'x': 6, 'y': 4, 'facing': 2, 'if': {'not': COPYIST_MOVED}},
-        {'def': 'npc_ar_04', 'id': 'npc_ar_04_register', 'x': 5, 'y': 11, 'facing': 1, 'schedule': [{'from': 7, 'to': 20, 'spot': 'register', 'activity': 'work'}, {'from': 20, 'to': 7, 'spot': 'copyist_cot', 'activity': 'sleep'}], 'if': {'flag': 'ca_squatter', 'eq': 'living'}},
+        {'def': 'npc_ar_04', 'x': 6, 'y': 4, 'facing': 3.5, 'if': {'not': COPYIST_MOVED}},
+        {'def': 'npc_ar_04', 'id': 'npc_ar_04_register', 'x': 5, 'y': 11, 'facing': 3, 'schedule': [{'from': 7, 'to': 20, 'spot': 'register', 'activity': 'work'}, {'from': 20, 'to': 7, 'spot': 'copyist_cot', 'activity': 'sleep'}], 'if': {'flag': 'ca_squatter', 'eq': 'living'}},
         {'def': 'npc_ar_05', 'x': 55, 'y': 10, 'facing': 2},
         {'def': 'npc_ar_06', 'x': 37, 'y': 21, 'facing': 2},
         {'def': 'npc_ar_07', 'x': 6, 'y': 18, 'facing': 0, 'if': {'not': {'flag': 'prec_forecast_fine', 'eq': 'void'}}},

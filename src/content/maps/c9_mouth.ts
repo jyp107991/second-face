@@ -1353,7 +1353,7 @@ export const c9_mouth: MapDef = {
       def: "npc_kn_maud",
       x: 12,
       y: 18,
-      facing: 2,
+      facing: 0,
       if: {
         all: [
           {
@@ -2003,7 +2003,7 @@ export const c9_mouth: MapDef = {
       id: "npc_kn_dace_a3",
       x: 17,
       y: 19,
-      facing: 3,
+      facing: 1,
       dialogue: "d_a3_dace",
       schedule: [
         {
@@ -3339,7 +3339,7 @@ export const c9_mouth: MapDef = {
       def: "npc_a3_g15",
       x: 21,
       y: 36,
-      facing: 0,
+      facing: 2,
       schedule: [],
       if: {
         all: [

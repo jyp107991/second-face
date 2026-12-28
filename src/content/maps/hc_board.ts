@@ -567,7 +567,7 @@ export const hc_board: MapDef = {
       def: "npc_hc_02",
       x: 14,
       y: 6,
-      facing: 2,
+      facing: 0,
       if: {
         not: {
           all: [

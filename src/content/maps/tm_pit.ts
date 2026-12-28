@@ -1011,7 +1011,7 @@ export const tm_pit: MapDef = {
       id: "npc_tm_06_col",
       x: 14,
       y: 4,
-      facing: 2,
+      facing: 0,
       schedule: [],
       dialogue: "d_tm_family",
       if: {
@@ -1095,7 +1095,7 @@ export const tm_pit: MapDef = {
       def: "npc_tm_g1",
       x: 24,
       y: 15,
-      facing: 0,
+      facing: 1,
       schedule: [],
       dialogue: "d_tm_clean",
       if: {

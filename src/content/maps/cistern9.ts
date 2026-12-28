@@ -1451,7 +1451,7 @@ export const cistern9: MapDef = {
       id: "npc_c9_06_a3",
       x: 7,
       y: 26,
-      facing: 1,
+      facing: 2.5,
       dialogue: "d_a3_teague",
       if: {
         all: [
@@ -1532,7 +1532,7 @@ export const cistern9: MapDef = {
       id: "npc_c9_r3_a3",
       x: 3,
       y: 25,
-      facing: 2,
+      facing: 3.5,
       dialogue: "d_a3_c9_r3",
       if: {
         all: [

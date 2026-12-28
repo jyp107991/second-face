@@ -223,7 +223,7 @@ npcs = [
     {'def': 'npc_an_05', 'x': 14, 'y': 34, 'facing': 1},
     {'def': 'npc_an_06', 'x': 27, 'y': 38, 'facing': 0},
     # the Concern's man in the school's east room, until he is put out, has what he came for, or is dead
-    {'def': 'npc_an_07', 'x': 26, 'y': 7, 'facing': 2, 'if': SORLIE_HERE},
+    {'def': 'npc_an_07', 'x': 26, 'y': 7, 'facing': 1, 'if': SORLIE_HERE},
     {'def': 'npc_an_g1', 'x': 26, 'y': 9, 'facing': 2, 'schedule': [], 'if': SORLIE_HERE},
     # the school's children; the Concern's Recovery of Property on the road, until it is settled
     {'def': 'npc_sq_08', 'x': 10, 'y': 14, 'facing': 1}, {'def': 'npc_sq_09', 'x': 20, 'y': 7, 'facing': 0},

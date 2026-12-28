@@ -89,7 +89,7 @@ namespace SecondFace.Game.Play
             m.transform.localPosition = new Vector3((float)right, 0f, (float)on);
             // (towards the traveller)
             var to = -m.transform.localPosition; to.y = 0f;
-            if (to.sqrMagnitude > 0.01f) m.transform.localRotation = Quaternion.LookRotation(to);
+            if (to.sqrMagnitude > 0.01f) { m.transform.localRotation = Quaternion.LookRotation(to); m.Turned = true; }
         }
 
         /// <summary>The ground is in: everyone's post set on it.</summary>

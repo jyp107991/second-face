@@ -1211,7 +1211,7 @@ export const md_market: MapDef = {
       def: "npc_mk_07",
       x: 43,
       y: 17,
-      facing: 0
+      facing: 1.5
     },
     {
       def: "npc_mk_08",

@@ -350,7 +350,7 @@ FREED = {'any': [{'flag': 'rc_stock', 'eq': 'bought'}, {'flag': 'rc_stock', 'eq'
 npcs = [
     {'def': 'npc_rc_09', 'x': 13, 'y': 7, 'facing': 2},
     {'def': 'npc_rc_02', 'x': 24, 'y': 8, 'facing': 2, 'if': {'all': [CHELA_HERE, {'not': CHELA_AT_OPENFIELD}]}},
-    {'def': 'npc_rc_03', 'x': 22, 'y': 9, 'facing': 2, 'if': ABE_HERE},
+    {'def': 'npc_rc_03', 'x': 22, 'y': 9, 'facing': 0, 'if': ABE_HERE},
     {'def': 'npc_rc_10', 'x': 40, 'y': 23, 'facing': 0},
     {'def': 'npc_rc_11', 'x': 35, 'y': 15, 'facing': 2, 'schedule': [{'from': 22, 'to': 5, 'activity': 'away'}], 'if': {'all': [FREED, {'not': {'all': [{'flag': 'ln_called'}, {'not': {'flag': 'ln_done'}}, {'flag': 'ln_came_twelve'}]}}]}},
     {'def': 'npc_rc_12', 'x': 22, 'y': 15, 'facing': 2, 'schedule': [{'from': 22, 'to': 6, 'activity': 'away'}], 'if': {'any': [FREED, {'flag': 'rc_joaquin', 'eq': 'home'}]}},
@@ -434,7 +434,7 @@ spots = {
 npcs = [
     {'def': 'npc_rc_13', 'x': 11, 'y': 7, 'facing': 2, 'if': {'not': {'any': [{'flag': 'rc_east', 'eq': 'told'}, {'flag': 'rc_imani', 'eq': 'gone'}]}}},
     {'def': 'npc_rc_14', 'x': 20, 'y': 8, 'facing': 2},
-    {'def': 'npc_rc_15', 'x': 25, 'y': 15, 'facing': 2},
+    {'def': 'npc_rc_15', 'x': 25, 'y': 15, 'facing': 3.5},
     {'def': 'npc_sq_05', 'id': 'sq_perrine_he', 'x': 24, 'y': 22, 'facing': 2, 'if': {'flag': 'rc_shares', 'eq': 'run'}},   # she went down with the empty tin (P13)
 ]
 spawns = [

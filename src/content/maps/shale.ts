@@ -1635,7 +1635,7 @@ export const shale: MapDef = {
       id: "npc_kn_linnet_shale",
       x: 14,
       y: 16,
-      facing: 2,
+      facing: 0,
       schedule: [
         {
           from: 0,

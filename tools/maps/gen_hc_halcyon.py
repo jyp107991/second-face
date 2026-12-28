@@ -255,8 +255,8 @@ npcs = [
     {'def': 'npc_hc_19', 'x': 63, 'y': 9, 'facing': 3},
     {'def': 'npc_st_09', 'id': 'npc_st_09_hc', 'x': 59, 'y': 7, 'facing': 1, 'dialogue': 'd_hc_latch', 'schedule': [], 'if': {'all': [{'knows': 'latch_heard'}, {'not': {'hour': {'from': 17, 'to': 21}}}]}},
     # the greys on the hill: two inside the arch, two at the road's post, one in the gardens, one at the lifts
-    {'def': 'npc_hc_g1', 'x': 35, 'y': 42, 'facing': 2},
-    {'def': 'npc_hc_g2', 'x': 39, 'y': 42, 'facing': 2},
+    {'def': 'npc_hc_g1', 'x': 35, 'y': 42, 'facing': 0},
+    {'def': 'npc_hc_g2', 'x': 39, 'y': 42, 'facing': 0},
     {'def': 'npc_hc_g3', 'x': 7, 'y': 39, 'facing': 3},
     {'def': 'npc_hc_g4', 'x': 7, 'y': 41, 'facing': 3, 'if': {'flag': 'hs_gate_shut'}},
     {'def': 'npc_hc_g5', 'x': 26, 'y': 28, 'facing': 0},
@@ -443,7 +443,7 @@ spots3 = {
 }
 npcs3 = [
     # B6l: down at the Spire's close as the Concern's officer from the Ledger's card
-    {'def': 'npc_hc_02', 'x': 14, 'y': 6, 'facing': 2, 'if': {'not': {'all': [{'flag': 'a3_summoned'}, {'flag': 'hc_soto_met'}]}}},
+    {'def': 'npc_hc_02', 'x': 14, 'y': 6, 'facing': 0, 'if': {'not': {'all': [{'flag': 'a3_summoned'}, {'flag': 'hc_soto_met'}]}}},
     {'def': 'npc_hc_01', 'x': 37, 'y': 11, 'facing': 2, 'if': AT_BALL},
     {'def': 'npc_hc_01', 'id': 'npc_hc_01_room', 'x': 45, 'y': 4, 'facing': 3, 'schedule': [], 'if': IN_ROOM},
     {'def': 'npc_hc_17', 'x': 30, 'y': 15, 'facing': 1},

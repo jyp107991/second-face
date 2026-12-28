@@ -1110,7 +1110,7 @@ export const md_spire: MapDef = {
       def: "npc_ar_02",
       x: 13,
       y: 23,
-      facing: 3
+      facing: 1.5
     },
     {
       def: "npc_ar_03",
@@ -1122,7 +1122,7 @@ export const md_spire: MapDef = {
       def: "npc_ar_04",
       x: 6,
       y: 4,
-      facing: 2,
+      facing: 3.5,
       if: {
         not: {
           any: [
@@ -1147,7 +1147,7 @@ export const md_spire: MapDef = {
       id: "npc_ar_04_register",
       x: 5,
       y: 11,
-      facing: 1,
+      facing: 3,
       schedule: [
         {
           from: 7,

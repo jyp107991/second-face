@@ -97,7 +97,7 @@ namespace SecondFace.Game.Play
             var along = root.forward * ((Along - Vector3.Dot(from, root.forward)) * w);
             var toL = _footL.position + along + Vector3.up * (-lowL * w); var toR = _footR.position + along + Vector3.up * (-lowR * w);
             Quaternion turnL = _footL.rotation, turnR = _footR.rotation;
-            _hips.position += along + Vector3.up * ((Top + Pelvis - from.y) * w);
+            _hips.position += along + Vector3.up * ((Top + Pelvis + (Top >= Sitting.ChairTop ? Sitting.OverChair : 0f) - from.y) * w);
             var overL = _loL.position - _upL.position; var overR = _loR.position - _upR.position;
             if (restL) { TwoBone.Solve(_upL, _loL, _footL, toL, 1f); _footL.rotation = turnL; }
             if (restR) { TwoBone.Solve(_upR, _loR, _footR, toR, 1f); _footR.rotation = turnR; }

@@ -272,10 +272,10 @@ cistern9['npcs'] += [
     {'def': 'npc_c9_02', 'id': 'npc_c9_02_a3', 'x': 5, 'y': 15, 'facing': 1, 'dialogue': 'd_a3_pell', 'if': RESIDENTS_IN},
     {'def': 'npc_c9_03', 'id': 'npc_c9_03_a3', 'x': 34, 'y': 4, 'facing': 2, 'dialogue': 'd_a3_tamsin', 'if': {'all': [RESIDENTS_IN, TAM_INSIDE]}},
     {'def': 'npc_c9_04', 'id': 'npc_c9_04_a3', 'x': 18, 'y': 3, 'facing': 0, 'dialogue': 'd_a3_bram', 'if': RESIDENTS_IN},
-    {'def': 'npc_c9_06', 'id': 'npc_c9_06_a3', 'x': 7, 'y': 26, 'facing': 1, 'dialogue': 'd_a3_teague', 'if': RESIDENTS_IN},
+    {'def': 'npc_c9_06', 'id': 'npc_c9_06_a3', 'x': 7, 'y': 26, 'facing': 2.5, 'dialogue': 'd_a3_teague', 'if': RESIDENTS_IN},
     {'def': 'npc_c9_r1', 'id': 'npc_c9_r1_a3', 'x': 40, 'y': 5, 'facing': 2, 'dialogue': 'd_a3_c9_r1', 'if': RESIDENTS_IN},
     {'def': 'npc_c9_r2', 'id': 'npc_c9_r2_a3', 'x': 11, 'y': 26, 'facing': 3, 'dialogue': 'd_a3_c9_r2', 'if': RESIDENTS_IN},
-    {'def': 'npc_c9_r3', 'id': 'npc_c9_r3_a3', 'x': 3, 'y': 25, 'facing': 2, 'dialogue': 'd_a3_c9_r3', 'if': RESIDENTS_IN},
+    {'def': 'npc_c9_r3', 'id': 'npc_c9_r3_a3', 'x': 3, 'y': 25, 'facing': 3.5, 'dialogue': 'd_a3_c9_r3', 'if': RESIDENTS_IN},
     {'def': 'npc_c9_r4', 'id': 'npc_c9_r4_a3', 'x': 25, 'y': 15, 'facing': 0, 'dialogue': 'd_a3_c9_r4', 'if': RESIDENTS_IN},
 ]
 cistern9['props'].append({'kind': 'terminal', 'x': 1, 'y': 3, 'rot': 1, 'id': 'hatch_lift'})

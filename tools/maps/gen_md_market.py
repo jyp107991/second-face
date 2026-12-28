@@ -171,7 +171,7 @@ md_market = {
         {'def': 'npc_mk_04', 'x': 48, 'y': 5, 'facing': 2},
         {'def': 'npc_mk_05', 'x': 6, 'y': 39, 'facing': 0},
         {'def': 'npc_mk_06', 'x': 22, 'y': 36, 'facing': 2},
-        {'def': 'npc_mk_07', 'x': 43, 'y': 17, 'facing': 0},
+        {'def': 'npc_mk_07', 'x': 43, 'y': 17, 'facing': 1.5},
         {'def': 'npc_mk_08', 'x': 63, 'y': 38, 'facing': 3},
         {'def': 'npc_mk_09', 'x': 36, 'y': 51, 'facing': 0},
         {'def': 'npc_mk_10', 'x': 27, 'y': 38, 'facing': 0},

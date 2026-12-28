@@ -870,13 +870,13 @@ export const md_sink: MapDef = {
       id: "start",
       x: 36,
       y: 2,
-      facing: 0
+      facing: 2
     },
     {
       id: "from_precinct",
       x: 36,
       y: 2,
-      facing: 0
+      facing: 2
     },
     {
       id: "from_market",
@@ -1203,7 +1203,7 @@ export const md_sink: MapDef = {
       def: "npc_sk_01",
       x: 34,
       y: 47,
-      facing: 1,
+      facing: 2.5,
       if: {
         not: {
           flag: "sk_flooded"
@@ -1236,7 +1236,7 @@ export const md_sink: MapDef = {
       id: "npc_ar_04_tally",
       x: 19,
       y: 3,
-      facing: 0,
+      facing: 1.25,
       schedule: [
         {
           from: 21,

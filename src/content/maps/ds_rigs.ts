@@ -589,7 +589,7 @@ export const ds_rigs: MapDef = {
       def: "npc_ds_10",
       x: 44,
       y: 12,
-      facing: 2,
+      facing: 0.75,
       if: {
         all: [
           {

@@ -1890,13 +1890,13 @@ export const hc_terrace: MapDef = {
       def: "npc_hc_g1",
       x: 35,
       y: 42,
-      facing: 2
+      facing: 0
     },
     {
       def: "npc_hc_g2",
       x: 39,
       y: 42,
-      facing: 2
+      facing: 0
     },
     {
       def: "npc_hc_g3",

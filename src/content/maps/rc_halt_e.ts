@@ -408,7 +408,7 @@ export const rc_halt_e: MapDef = {
       def: "npc_rc_15",
       x: 25,
       y: 15,
-      facing: 2
+      facing: 3.5
     },
     {
       def: "npc_sq_05",

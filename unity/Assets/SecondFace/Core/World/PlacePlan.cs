@@ -141,6 +141,8 @@ namespace SecondFace.Core.World
         {
             public string Kind, Id, Ref;
             public float X, Z, W, D, Yaw;
+            /// <summary>Its heading is meant: whoever stands there stands so (<see cref="Headings"/>).</summary>
+            public bool Turned;
         }
 
         public string Id;
@@ -817,7 +819,7 @@ namespace SecondFace.Core.World
             void Point(string kind, string id, double x, double y, double? facing = null, string reference = null)
             {
                 var (cx, cz) = plan.Centre(x, y);
-                plan.Markers.Add(new Marker { Kind = kind, Id = id, Ref = reference, X = cx, Z = cz, Yaw = facing == null ? 0f : (float)(-facing.Value * 90) });
+                plan.Markers.Add(new Marker { Kind = kind, Id = id, Ref = reference, X = cx, Z = cz, Yaw = facing == null ? 0f : Headings.Yaw(facing.Value), Turned = facing != null });
             }
             void Area(string kind, string id, int x, int y, int w, int h, string reference = null)
             {
@@ -834,7 +836,12 @@ namespace SecondFace.Core.World
                 var on = Enumerable.Range(0, w * h).All(k => Walled(t.X + k % w, t.Y + k / w));
                 if (on) Area("trigger", t.Id, t.X - 1, t.Y - 1, w + 2, h + 2); else Area("trigger", t.Id, t.X, t.Y, w, h);
             }
-            foreach (var (id, t) in map.Spots ?? new Dictionary<string, Npc.Tile>()) Point("spot", id, t.X, t.Y);
+            foreach (var (id, t) in map.Spots ?? new Dictionary<string, Npc.Tile>())
+            {
+                Point("spot", id, t.X, t.Y);
+                var spot = plan.Markers[plan.Markers.Count - 1];
+                if (Headings.To(plan.Items, spot.X, spot.Z) is { } to) { spot.Yaw = to; spot.Turned = true; }
+            }
             foreach (var p in map.Npcs ?? new List<NpcPlacement>()) Point("npc", p.Id ?? p.Def, p.X, p.Y, p.Facing, p.Def);
             foreach (var id in (map.Talk?.Keys ?? Enumerable.Empty<string>()).Concat(map.Containers?.Keys ?? Enumerable.Empty<string>()))
                 if (byId.TryGetValue(id, out var item))

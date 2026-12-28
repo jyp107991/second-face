@@ -1018,7 +1018,7 @@ export const md_crown: MapDef = {
       def: "npc_cr_01",
       x: 26,
       y: 7,
-      facing: 2,
+      facing: 0,
       if: {
         not: {
           flag: "cr_celestine_dead"
@@ -1079,7 +1079,7 @@ export const md_crown: MapDef = {
       def: "npc_cr_06",
       x: 38,
       y: 25,
-      facing: 3
+      facing: 0
     },
     {
       def: "npc_cr_02",

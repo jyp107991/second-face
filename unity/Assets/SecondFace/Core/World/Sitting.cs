@@ -22,6 +22,9 @@ namespace SecondFace.Core.World
         public const float Pelvis = 0.10f;
         /// <summary>How far into the seat's top the underside comes (m): flesh and cloth give.</summary>
         public const float Gives = 0.015f;
+        /// <summary>How much higher everybody's pelvis is put over the chair than over the stool (m): with one depth for both, half the cast read on each sat 2.0 cm
+        /// down in the chair and 1.3 cm in the stool (sit record 2, runs 52343857180 and 52344169378).</summary>
+        public const float OverChair = 0.005f;
 
         /// <summary>The pelvis over the seat for one body (m): as far as its own underside hangs under the bone, less what gives. By one height for everybody a woman
         /// of slight build sat 3 cm over her stool and a heavy man 5 cm down in his chair (docs/qa/picks/sitrec2.txt).</summary>

@@ -228,7 +228,7 @@ A3_NPCS = [
     {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_column', 'x': 21, 'y': 7, 'facing': 1, 'dialogue': 'd_a3_linnet',
      'schedule': sched((6, 22, 'cadet_post', 'work'), (22, 6, 'camp_tent_c', 'sleep')), 'if': {'all': [COLUMN_CAMP, LINNET_COLUMN]}},
     {'def': 'npc_kn_linnet', 'id': 'npc_kn_linnet_dogs', 'x': 47, 'y': 33, 'facing': 3, 'dialogue': 'd_a3_linnet', 'schedule': [], 'if': {'all': [A3, LINNET_DOGS, {'not': {'flag': 'a3_linnet_down'}}]}},
-    {'def': 'npc_kn_dace', 'id': 'npc_kn_dace_a3', 'x': 17, 'y': 19, 'facing': 3, 'dialogue': 'd_a3_dace',
+    {'def': 'npc_kn_dace', 'id': 'npc_kn_dace_a3', 'x': 17, 'y': 19, 'facing': 1, 'dialogue': 'd_a3_dace',
      'schedule': sched((7, 14, 'dace_boards', 'work'), (14, 19, 'dace_square', 'idle'), (19, 23, 'dace_shack', 'idle'), (23, 7, 'dace_shack', 'sleep')),
      'if': {'all': [A3, {'not': {'all': [GUILD_IN, {'not': DACE_FREE}]}}]}},
     {'def': 'npc_kn_dace', 'id': 'npc_kn_dace_guild', 'x': 43, 'y': 1, 'facing': 2, 'dialogue': 'd_a3_dace', 'schedule': [], 'if': {'all': [A3, GUILD_IN, {'not': DACE_FREE}]}},
@@ -275,7 +275,7 @@ A3_NPCS = [
     {'def': 'npc_c9_03', 'id': 'npc_c9_03_door', 'x': 27, 'y': 42, 'facing': 0, 'dialogue': 'd_a3_tam_door', 'schedule': [],
      'if': {'all': [COLUMN_HERE, {'flag': 'a3_tam_door'}, {'flag': 'tam_left', 'eq': 'door'}, {'not': {'flag': 'a3_tamsin_dead'}}]}},
     # (B6j) the slope above the door, once the muster's letters are answered: Shale's militia on the west bank, the Dogs on the east
-    {'def': 'npc_a3_g15', 'x': 21, 'y': 36, 'facing': 0, 'schedule': [], 'if': {'all': [COLUMN_HERE, {'flag': 'a3_ally_shale'}]}},
+    {'def': 'npc_a3_g15', 'x': 21, 'y': 36, 'facing': 2, 'schedule': [], 'if': {'all': [COLUMN_HERE, {'flag': 'a3_ally_shale'}]}},
     {'def': 'npc_a3_g16', 'x': 23, 'y': 36, 'facing': 0, 'schedule': [], 'if': {'all': [COLUMN_HERE, {'flag': 'a3_ally_shale'}]}},
     {'def': 'npc_a3_g17', 'x': 42, 'y': 35, 'facing': 3, 'schedule': [], 'if': {'all': [COLUMN_HERE, {'flag': 'a3_ally_dogs'}]}},
     {'def': 'npc_a3_g18', 'x': 44, 'y': 34, 'facing': 3, 'schedule': [], 'if': {'all': [COLUMN_HERE, {'flag': 'a3_ally_dogs'}]}},
@@ -416,7 +416,7 @@ knock = {
     'npcs': [
         # Maud and the household
         # (the night the stranger comes she comes down in her nightdress, by the door, until the player goes to bed)
-        {'def': 'npc_kn_maud', 'x': 12, 'y': 18, 'facing': 2, 'if': {'not': {'all': [{'flag': 'kn_stranger_dead'}, {'not': {'flag': 'kn_outriders'}}]}}},
+        {'def': 'npc_kn_maud', 'x': 12, 'y': 18, 'facing': 0, 'if': {'not': {'all': [{'flag': 'kn_stranger_dead'}, {'not': {'flag': 'kn_outriders'}}]}}},
         {'def': 'npc_kn_maud', 'id': 'maud_night', 'x': 24, 'y': 38, 'facing': 0, 'schedule': [], 'if': {'all': [{'flag': 'kn_stranger_dead'}, {'not': {'flag': 'kn_outriders'}}]}},
         {'def': 'npc_kn_linnet', 'x': 9, 'y': 21, 'facing': 1, 'if': {'all': [{'any': [{'not': {'flag': 'kn_linnet_away'}}, {'flag': 'kn_linnet_home'}]}, {'not': GONE_TO_SHALE}]}},
         {'def': 'npc_kn_linnet', 'id': 'linnet_post', 'x': 34, 'y': 6, 'facing': 1, 'schedule': [], 'if': {'all': [{'flag': 'kn_linnet_away'}, {'not': {'flag': 'kn_linnet_home'}}]}},

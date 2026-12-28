@@ -600,7 +600,7 @@ export const rc_halt_w: MapDef = {
       def: "npc_rc_03",
       x: 22,
       y: 9,
-      facing: 2,
+      facing: 0,
       if: {
         all: [
           {

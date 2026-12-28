@@ -1329,7 +1329,7 @@ export const ninebridge: MapDef = {
       def: "npc_nb_01",
       x: 39,
       y: 18,
-      facing: 0,
+      facing: 2,
       if: {
         all: [
           {
@@ -1467,7 +1467,7 @@ export const ninebridge: MapDef = {
       def: "npc_nb_07",
       x: 42,
       y: 23,
-      facing: 3
+      facing: 1
     },
     {
       def: "npc_nb_08",
@@ -1484,7 +1484,7 @@ export const ninebridge: MapDef = {
       def: "npc_nb_09",
       x: 40,
       y: 16,
-      facing: 2
+      facing: 0
     },
     {
       def: "npc_nb_10",

@@ -1211,7 +1211,7 @@ export const md_lantern: MapDef = {
     },
     velvet: {
       x: 55,
-      y: 7
+      y: 5
     },
     velvet_sit_a: {
       x: 52,
@@ -1411,7 +1411,7 @@ export const md_lantern: MapDef = {
       def: "npc_lr_05",
       x: 66,
       y: 10,
-      facing: 3
+      facing: 0
     },
     {
       def: "npc_lr_06",
@@ -1428,7 +1428,7 @@ export const md_lantern: MapDef = {
     {
       def: "npc_lr_08",
       x: 55,
-      y: 7,
+      y: 5,
       facing: 2
     },
     {

@@ -1486,7 +1486,7 @@ export const md_precinct: MapDef = {
       def: "npc_md_nine",
       x: 33,
       y: 17,
-      facing: 0,
+      facing: 2,
       if: {
         any: [
           {
@@ -1612,7 +1612,7 @@ export const md_precinct: MapDef = {
       def: "npc_md_16",
       x: 46,
       y: 40,
-      facing: 0
+      facing: 1
     },
     {
       def: "npc_md_17",

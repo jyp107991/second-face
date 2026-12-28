@@ -251,13 +251,13 @@ spots = {
 BLACK = ALL(F('dk_crane', 'black'), NOT(F('dk_black')), HOURS(4, 10))
 DAHL, CONNIE, PLATT, OKSANA, ROUX, IMOGEN, KWABENA, ABENA, MIRELA = (f'npc_dk_{n:02d}' for n in range(1, 10))
 npcs = [
-    {'def': DAHL, 'x': 74, 'y': 19, 'facing': 2},
-    {'def': CONNIE, 'x': 48, 'y': 37, 'facing': 2, 'if': NOT(BLACK)},
+    {'def': DAHL, 'x': 74, 'y': 19, 'facing': 0},
+    {'def': CONNIE, 'x': 48, 'y': 37, 'facing': 3.5, 'if': NOT(BLACK)},
     # the night gang-master
     {'def': PLATT, 'x': 56, 'y': 37, 'facing': 3, 'if': NOT(BLACK)},
     {'def': OKSANA, 'x': 44, 'y': 47, 'facing': 2, 'if': NOT(BLACK)},
     # at Openfield with the Grand Factor's wagons while the Long Night is on
-    {'def': ROUX, 'x': 56, 'y': 20, 'facing': 2, 'if': NOT(ALL(F('ln_called'), NOT(F('ln_done'))))},
+    {'def': ROUX, 'x': 56, 'y': 20, 'facing': 0.5, 'if': NOT(ALL(F('ln_called'), NOT(F('ln_done'))))},
     {'def': IMOGEN, 'x': 23, 'y': 25, 'facing': 3, 'if': NOT(F('dk_hulls'))},
     {'def': KWABENA, 'x': 20, 'y': 9, 'facing': 3, 'if': NOT(F('dk_hulls', 'cleared'))},
     {'def': ABENA, 'x': 21, 'y': 7, 'facing': 3, 'if': NOT(F('dk_hulls', 'cleared'))},
@@ -267,7 +267,7 @@ npcs = [
     {'def': 'npc_dk_11', 'x': 66, 'y': 38, 'facing': 3},
     {'def': 'npc_dk_12', 'x': 44, 'y': 10, 'facing': 2},
     {'def': 'npc_dk_13', 'x': 39, 'y': 32, 'facing': 3},
-    {'def': 'npc_dk_14', 'x': 7, 'y': 38, 'facing': 2, 'if': NOT(F('dk_hulls', 'cleared'))},
+    {'def': 'npc_dk_14', 'x': 7, 'y': 38, 'facing': 3.5, 'if': NOT(F('dk_hulls', 'cleared'))},
     # the guild's guards on the Customs House steps and the quay; the Concern's at the Bond's gate and inside it
     {'def': 'npc_dk_g1', 'x': 62, 'y': 23, 'facing': 3}, {'def': 'npc_dk_g2', 'x': 44, 'y': 43, 'facing': 1},
     {'def': 'npc_dk_c1', 'x': 52, 'y': 35, 'facing': 2}, {'def': 'npc_dk_c2', 'x': 52, 'y': 24, 'facing': 2},
@@ -282,7 +282,7 @@ npcs = [
     *({'def': f'npc_dk_l{n}', 'x': x, 'y': 38, 'facing': 2, 'schedule': [], 'if': BLACK} for n, x in ((1, 45), (2, 46), (3, 47), (4, 49), (5, 50))),
     {'def': CONNIE, 'id': 'npc_dk_02_line', 'x': 48, 'y': 38, 'facing': 2, 'schedule': [], 'if': BLACK},
     {'def': OKSANA, 'id': 'npc_dk_04_line', 'x': 51, 'y': 38, 'facing': 2, 'schedule': [], 'if': BLACK},
-    {'def': PLATT, 'id': 'npc_dk_03_line', 'x': 54, 'y': 34, 'facing': 0, 'schedule': [], 'if': BLACK},
+    {'def': PLATT, 'id': 'npc_dk_03_line', 'x': 54, 'y': 34, 'facing': 3, 'schedule': [], 'if': BLACK},
     # a factor the shore put off: sent back to a desk under the Harbour Master (B5b, Oil on the Water)
     {'def': 'npc_ds_04', 'id': 'npc_ds_04_carrick', 'x': 70, 'y': 21, 'facing': 3, 'dialogue': 'd_dk_thorne', 'if': F('ds_thorne', 'fled')},
     # the Long Night (B5d): the city's warden car run straight through on the guild's green, at the buffer, waiting for the van
@@ -291,7 +291,7 @@ npcs = [
     {'def': 'npc_ln_e2', 'x': 57, 'y': 9, 'facing': 1, 'if': ALL(F('ln_car', 'carrick'), NOT(F('ln_calla')))},
     # Act 3 (B6b): Nine hidden from its recall in the forward hold of the north hull, the cradle's people keeping it, until fetched
     # (B6k: or until the Ledger's card has come, when it walks in to the Spire's close written off: B6l's NINE_WALKIN)
-    {'def': 'npc_md_nine', 'id': 'npc_md_nine_hulls', 'x': 10, 'y': 5, 'facing': 1, 'schedule': [], 'dialogue': 'd_a3_nine_hid',
+    {'def': 'npc_md_nine', 'id': 'npc_md_nine_hulls', 'x': 10, 'y': 5, 'facing': 2, 'schedule': [], 'dialogue': 'd_a3_nine_hid',
      'if': ALL(F('a3_nine_hid', 'hulls'), NOT({'inParty': 'npc_md_nine'}), NOT(F('a3_nine_fetched')), NOT(ANY(F('nine_left'), F('nine_gone'), F('nine_disposed'), F('a3_nine_struck'))), NOT(F('a3_summoned')))},
 ]
 

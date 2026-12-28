@@ -1971,13 +1971,13 @@ export const md_docks: MapDef = {
       def: "npc_dk_01",
       x: 74,
       y: 19,
-      facing: 2
+      facing: 0
     },
     {
       def: "npc_dk_02",
       x: 48,
       y: 37,
-      facing: 2,
+      facing: 3.5,
       if: {
         not: {
           all: [
@@ -2058,7 +2058,7 @@ export const md_docks: MapDef = {
       def: "npc_dk_05",
       x: 56,
       y: 20,
-      facing: 2,
+      facing: 0.5,
       if: {
         not: {
           all: [
@@ -2161,7 +2161,7 @@ export const md_docks: MapDef = {
       def: "npc_dk_14",
       x: 7,
       y: 38,
-      facing: 2,
+      facing: 3.5,
       if: {
         not: {
           flag: "dk_hulls",
@@ -2482,7 +2482,7 @@ export const md_docks: MapDef = {
       id: "npc_dk_03_line",
       x: 54,
       y: 34,
-      facing: 0,
+      facing: 3,
       schedule: [],
       if: {
         all: [
@@ -2581,7 +2581,7 @@ export const md_docks: MapDef = {
       id: "npc_md_nine_hulls",
       x: 10,
       y: 5,
-      facing: 1,
+      facing: 2,
       schedule: [],
       dialogue: "d_a3_nine_hid",
       if: {

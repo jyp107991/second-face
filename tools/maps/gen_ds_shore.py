@@ -219,7 +219,7 @@ spots = {
 
 LUA, YEW, THORNE, MATEO = 'npc_ds_02', 'npc_ds_03', 'npc_ds_04', 'npc_ds_05'
 npcs = [
-    {'def': 'npc_ds_01', 'x': 16, 'y': 22, 'facing': 1},
+    {'def': 'npc_ds_01', 'x': 16, 'y': 22, 'facing': 3},
     # Lua at the Ebb Steps on the day her boy goes out; after, at her loft, until she leaves the shore
     {'def': LUA, 'id': 'npc_ds_02_ebb', 'x': 39, 'y': 53, 'facing': 2, 'schedule': [], 'if': NOT(F('ds_lua_met'))},
     {'def': LUA, 'x': 7, 'y': 34, 'facing': 2, 'if': ALL(F('ds_lua_met'), NOT(F('ds_lua_gone')))},
@@ -230,7 +230,7 @@ npcs = [
     {'def': 'npc_ds_06', 'x': 15, 'y': 34, 'facing': 2},
     {'def': 'npc_ds_07', 'x': 16, 'y': 35, 'facing': 2, 'if': NOT(F('ds_rui', 'put_off'))},
     {'def': 'npc_ds_08', 'x': 66, 'y': 11, 'facing': 2},
-    {'def': 'npc_ds_09', 'x': 47, 'y': 7, 'facing': 2},
+    {'def': 'npc_ds_09', 'x': 47, 'y': 7, 'facing': 0},
     {'def': 'npc_sq_06', 'x': 63, 'y': 12, 'facing': 2},   # the tide boat's ropes (P13)
     {'def': 'npc_ds_14', 'x': 63, 'y': 47, 'facing': 2, 'if': NOT(ANY(F('ds_coker_dead'), F('ds_coker_off')))},
     {'def': 'npc_ds_14', 'id': 'npc_ds_14_alone', 'x': 64, 'y': 49, 'facing': 2, 'schedule': [{'from': 19, 'to': 6, 'spot': 'amara_bed', 'activity': 'sleep'}], 'if': F('ds_coker_dead')},
@@ -360,7 +360,7 @@ spots = {
 }
 
 npcs = [
-    {'def': 'npc_ds_10', 'x': 44, 'y': 12, 'facing': 2, 'if': ALL(NOT(F('ds_hamid', 'left')), NOT(F('ds_hamid', 'dead')))},
+    {'def': 'npc_ds_10', 'x': 44, 'y': 12, 'facing': 0.75, 'if': ALL(NOT(F('ds_hamid', 'left')), NOT(F('ds_hamid', 'dead')))},
     {'def': 'npc_ds_11', 'x': 31, 'y': 13, 'facing': 2, 'if': NOT(F('ds_hamid', 'left'))},
     {'def': 'npc_ds_12', 'x': 7, 'y': 17, 'facing': 2, 'if': NOT(F('ds_ewan_dead'))},
     {'def': 'npc_sq_07', 'x': 8, 'y': 16, 'facing': 3, 'if': NOT(F('ds_hamid', 'left'))},   # the lamp girl (P13)
