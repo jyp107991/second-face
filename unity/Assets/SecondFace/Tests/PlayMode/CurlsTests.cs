@@ -61,7 +61,7 @@ namespace SecondFace.Tests
                 var sheet = new Texture2D(Size * views.Length, Size * 2, TextureFormat.RGB24, false);
                 for (var v = 0; v < views.Length; v++)
                 {
-                    var (yaw, pitch, far, wide) = views[v]; var px = new Color32[2][]; var chin = 0f;
+                    var (yaw, pitch, far, wide) = views[v]; var px = new Color32[2][]; var chin = 0f; var eyes = 0f;
                     for (var k = 0; k < 2; k++)
                     {
                         for (var s = 0; s < skins.Length; s++) skins[s].sharedMaterials = k == 0 ? asWas[s] : own[s];
@@ -69,6 +69,7 @@ namespace SecondFace.Tests
                         CastPicturesTests.Copy(square, sheet, Size * v, Size * (1 - k));
                         px[k] = sheet.GetPixels(Size * v, Size * (1 - k), Size, Size).Select(c => (Color32)c).ToArray();
                         chin = Studio.Camera.WorldToViewportPoint(middle.Value + Vector3.down * 0.04f).y * Size;
+                        eyes = Studio.Camera.WorldToViewportPoint(middle.Value).x * Size;
                     }
                     // the hair is what the two draw otherwise; its seams are its near-black points, against the middle of the hair as it is now
                     var hair = Enumerable.Range(0, px[0].Length).Where(i => Apart(px[0][i], px[1][i]) > 8).ToList();
@@ -78,8 +79,9 @@ namespace SecondFace.Tests
                     var median = hair.Select(i => Light(px[1][i])).OrderBy(x => x).ElementAt(hair.Count / 2);
                     float Dark(int k) => hair.Count(i => Light(px[k][i]) < 0.4f * median) / (float)hair.Count;
                     float was = Dark(0), now = Dark(1); read++;
-                    // (the face from below the eyes: a few points may differ where a strand hangs before the ear or its shadow lies on the cheek)
-                    var face = v > 1 ? 0 : hair.Count(i => i / Size < chin && Mathf.Abs(i % Size - Size / 2) < Size / 8);
+                    // (the face from below the eyes, under them and not under the picture's middle: a head turned aside has its hair at the neck there; a few points may differ
+                    // where a strand hangs before the ear or its shadow lies on the cheek)
+                    var face = v > 1 ? 0 : hair.Count(i => i / Size < chin && Mathf.Abs(i % Size - eyes) < Size / 12f);
                     Debug.Log($"CurlsTests: {ages[n]} years, view {v}: {hair.Count} points of hair, seams {was:0.000} of them, now {now:0.000}; {face} points of the face otherwise");
                     if (now > 0.25f * was && now > 0.05f) wrong.Add($"{ages[n]} years, view {v}: the seams are {now:0.000} of the hair where they were {was:0.000}");
                     if (face > 400) wrong.Add($"{ages[n]} years, view {v}: {face} points of the face are drawn otherwise");
