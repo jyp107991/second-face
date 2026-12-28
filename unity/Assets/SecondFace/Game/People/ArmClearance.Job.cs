@@ -482,7 +482,7 @@ namespace SecondFace.Game.People
                 // (2026-12-28, docs/qa/picks/turn3.txt) On the club the arm's skin is read where these bones have it. Until then each bone took the points filed under it along, stiffly: from the
                 // clip's arm to the hold's an elbow bends by tens of degrees, its corner hangs from both bones, and a point there was believed up to 2.7 cm from where it is drawn.
                 // Every other hold (a long gun's above all) was measured and set by the stiff reading and keeps it: read as drawn, two men's elbows rose past the limit in the aim (turn2.txt).
-                if (S.HeldKeep == 2)
+                if (S.HeldKeep == 2 && Sk.Stiff == 0)   // (Stiff: TEMP turn pick 3)
                 {
                     SetRot(upper, uF); SetRot(lower, lF); SetRot(hand, CM.Slerp(Rot(hand), handRot, q.W));
                     Sk.PoseArm(first);

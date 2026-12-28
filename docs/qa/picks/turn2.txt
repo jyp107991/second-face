@@ -1,0 +1,31 @@
+TURN PICK 2: AN ARM THAT HOLDS SOMETHING IS READ WHERE ITS SKIN IS
+Registered 2026-12-28, before any run of it (branch wip/pick-turn2: the mend by itself in be42f8a6; the trial's switch on top never lands). The gate is red (104 of 71,961 on main; 30 in the joined tree). It stands on wip/batch10 as it is today (batch 9, edge pick 2's points, lower pick 8's way out of the lowering); A and H stand on the same, so
+whether edge pick 2 holds or not does not change what is read here.
+
+WHY. The stiff turn (turn1.txt): a bone of the arm took the skin points filed under it along, and in the elbow's corner a point hangs from both bones. Turn pick 1 mended it wherever the clearance turns an arm, was right on all 79 to 0.001 mm, and went out by its first rule: at rest the job and its managed twin parted in 9 frames where 8.7 may be. Its record says
+what may follow: the mend kept to the arms that hold something, where the twin test sees nothing part. That is this form.
+What it is hoped to close: cap_MA17k, C1, combat:after_throw:club2 (0.84 cm in the joined tree), for which the cause was shown offline; and Construction_Male_03 and Construction_Male_06, C1, combat:cover:club2 (0.58 and 0.69 cm in club pick 16's final form): there the search reads the arm clear in every frame with 3 to 5 mm of air left while the drawn elbow is
+0.7 to 0.8 cm in the thigh, and the deepest drawn points hang from both bones (0.57/0.43 and 0.5/0.5). That these two are the same fault is most likely, not shown.
+
+THE FORMS. A: wip/batch10 (stiff). H: ArmClearance.ReachArm, which puts a held arm on its hold in one plane of the elbow after another, poses the arm's points from its bones as it leaves them (SkinK.PoseArm) in place of three stiff turns. Nothing else goes another way: a free arm, an arm at rest, a stride and the hands of townspeople never reach it, and the push of an
+arm that still blends into its hold (TurnArm, three small turns) stays as it was.
+
+THE RULES, read once when all eight parts have ended, H against A, all 79, every state of the fight.
+1. HeldSkinTests.AHeldArmIsReadWhereItIsDrawn passes on all 79 (0.5 mm), and ClearanceJobTests passes whole.
+2. C1: fewer cells fail in H than in A; at most one opens for every two that close; and of the three cells above, those that fail in A close, all but one at most.
+3. Every other measure: at most 2 cells open in all, none of them the hands' hold (WG1, WG2); the total of failing cells is less than A's.
+4. The arms do not jump: steps of an upper arm or a forearm of more than 15 and of more than 20 degrees a frame are no more than A's by a twentieth or by 3, whichever is more; nobody's largest step is more than 6 degrees over their own largest in A, unless it is under 15.
+5. The cost, by turns on one machine (CostByTurns 1A 2H 3H 4A 5A 6H): the mean of H's three is at most 5 % over A's in the town and in the fight, main thread and workers taken together.
+All five: into batch 10 (neither file it changes is in the skin's stamp: no clothes build is needed). One fails: out, and not registered again as it is.
+
+Runs: HeldSkinTests, ClearanceJobTests, PeopleCostTests.CostByTurns, HumanMotionGateTests.TurnTwo1 to 8 (each a ten of the verdict's own, A then H, the fights alone). Reader: docs/qa/picks/read_turn2.py <folders>, written before them.
+
+READ 2026-12-28 19:32Z, all eight parts, 79 people, the same 38,269 cells in both arms. H IS OUT IN THIS FORM, BY RULES 3 AND 4.
+ 1. HeldSkinTests holds (79 of 79, at most 0.000 mm, run 52357931263). ClearanceJobTests failed on this tree (241 pair-frames, 34 on end, run 52358227463); wip/batch9e, which has edge pick 2's points and not H, fails with the same two numbers (run 52362716643). So those points do it, and what H alone does to that test is not known.
+ 2. holds: C1 fails in 1 cell where 6 did; five close and none opens. Of the three cells the two that failed in A close (cap_MA17k after a throw 0.84 to 0, Construction_Male_03 in the crouch 0.56 to 0); Construction_Male_06 did not fail in A (0.24) and reads 0.
+ 3. FAILS: four cells of A1 (the elbow's height with a long gun) open where two may: Medical_Male_02 in the aim, the shot and the burst (medians 69.4, 78.1 and 78.9 degrees to 89.9, 91.5 and 92.5), Construction_Male_07 in the burst (98th in 100 84.8 to 86.6). No WG1 or WG2 opens; 7 cells fail in all where 8 did.
+ 4. FAILS by its last line: steps over 15 degrees 9,215 where 9,390 were and over 20 3,620 where 3,830 were (that part holds), but eight and more people's largest step is over 6 degrees above their own in A.
+    It goes both ways: of the pairs of person, state and bone the largest step is over 15 degrees greater in H in 73 and greater in A in 108, most of both on the way up from a fall or between states. So the line reads mostly how a body fell. It stays as written all the same; rule 3 decides without it.
+ 5. not read: its run was taken out of the queue unsent, since nothing hangs on it any more.
+Medical_Male_02 wears wraps, and both arms had edge pick 2's points, which go into nothing. Whether his elbow would rise without them is not known. H is not registered again as it is.
+What it does show: reading a held arm where it is drawn closes the after-throw contacts and the crouch's. The cause was right.
