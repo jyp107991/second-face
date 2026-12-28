@@ -140,6 +140,7 @@ namespace SecondFace.Game.Play
                 return;
             }
             if (Seated) Stand();
+            if (_rising) return;   // (it is getting up: it walks once it stands)
             if (!Agent.isOnNavMesh && !Settle()) return;
             _steering = true;
             Goal = null;
@@ -216,8 +217,13 @@ namespace SecondFace.Game.Play
         private void Up()
         {
             _rising = false; _fit = null;
-            var at = transform.position; var facing = transform.rotation;
-            if (Agent.isOnNavMesh) { Agent.Warp(_standAt); Agent.isStopped = false; }
+            var at = transform.position; var facing = transform.rotation; var goal = Goal;
+            if (Agent.isOnNavMesh)
+            {
+                // (a warp drops the way it was given while it got up: a tap sends it on)
+                if (Vector3.Distance(Agent.nextPosition, _standAt) > 0.05f) { Agent.Warp(_standAt); if (goal is { } g) Agent.SetDestination(g); }
+                Agent.isStopped = false;
+            }
             transform.SetPositionAndRotation(at, facing);
             _aside = at - _standAt; _aside.y = 0f;
             Agent.updateRotation = true;
@@ -251,7 +257,7 @@ namespace SecondFace.Game.Play
             finally { WorldOrigin.Release(hold); }
         }
 
-                private IEnumerator MovingBody(Vector3 to, Quaternion facing)
+        private IEnumerator MovingBody(Vector3 to, Quaternion facing)
         {
             var from = transform.position;
             var turn = transform.rotation;
