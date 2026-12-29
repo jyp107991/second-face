@@ -233,6 +233,8 @@ The owner wants to play unspoiled.
   the quests. Part of v1. The design and its tests: `docs/PLAYSTYLES.md`.
 - **Characters differ as people** (owner, 2026-12-29, binding): diversity "in the sense of different personalities, roles, histories etc", "but in ways that are plausible and coherent with the overall tone of a cyberpunk
   post apocalyptic world". Every difference has a cause in this world; no quirks for their own sake. Part of v1. The design and its tests: `docs/CAST.md`.
+- **No cliff in depth** (owner, 2026-12-29, binding): "we cannot have things fall off a cliff in depth, there must be greater immersion and meaningful interactivity built in and dispersed": over all groups of people, all places, all hours and all ways of
+  playing. First villains, romances and how people react to the player, rather than more characters. The rule, the targets and the tests: `docs/CAST.md` §9.
 - **Side quests and activities worth doing** (owner, 2026-12-29): they pay by effort in money or in learning: "skills can be leveling up attributes/skills or teaching unique things"; activities are
   fun and rewarding from the player's side first, and come out of our own world: not "derivative of fallout and cyberpunk";
   "some can be purely for fun, some can be real world inspired like poker/gambling, some can be mainly for the reward", "a diversity of experiences with mechanics that are engaging and deep and ultimately worthwhile"; "underground cage fighting should be in there as players enjoy brawling".

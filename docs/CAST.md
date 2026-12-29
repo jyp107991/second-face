@@ -28,7 +28,7 @@ Words are all that is written for a person, speech and the description round it;
 | **All with a name or a post** | **562** | 397 talk: 1,100, 460 | 7 | | | |
 
 Beside them 457 nameless passers-by. Lovers outside the party: none. Overlaps: 58 people trade in all and 68 trade or heal; 100 people give a quest, in all groups.
-**What it shows.** (1) A cliff: seven people have 27 % of all that is said; 12 adversaries have a fifth to a quarter of a companion's words each. (2) Of the 397, 306 have one conversation, and 221 have only one or two ways of opening. (3) The world hardly notices who one is: 30 people react to where the player comes from, 53 to somebody's death. (4) Love is thin: beside some 1,000 to 1,500 words in three of the four (a rough reading of the scenes that ask for it), and affection moves at ten points in the whole game. (5) Three of the 12 adversaries are talked to once. (6) A trader is a shop with a greeting. **What is strong:** the seven companions cut in at some 2,000 places in other people's talk, and their approval moves at some 2,600.
+**What it shows.** (1) A cliff: seven people have 27 % of all that is said; 12 adversaries have a fifth to a quarter of a companion's words each. (2) Of the 397, 306 have one conversation, and 221 have only one or two ways of opening. (3) The world hardly notices who one is: 30 people react to where the player comes from, 53 to somebody's death. (Corrected the same day: 302 do react to at least one thing done elsewhere, but the smaller the person, the fewer: §9a.) (4) Love is thin: beside some 1,000 to 1,500 words in three of the four (a rough reading of the scenes that ask for it), and affection moves at ten points in the whole game. (5) Three of the 12 adversaries are talked to once. (6) A trader is a shop with a greeting. **What is strong:** the seven companions cut in at some 2,000 places in other people's talk, and their approval moves at some 2,600.
 **How sure.** Words and counts are read from the data. Who is a main adversary is the builder's judgement (`story/CAST_GROUPS_SECRET.json`). Half of all told text is the narrator's (433,000 words), of which only 21,000 quoted words could be given to a person, so people in group scenes are somewhat undercounted.
 
 **Beside other games** (published or fan-counted; search summaries unless marked read; blanks were not found)
@@ -96,3 +96,88 @@ terms' work and gives way here only. The rules on looks, dress and the locked pe
 
 ## 8. Order of work
 The table of the 80 and the sheets; the companions' voices checked first, since they are heard most; the 30 act by act; the 50 with their ties and small scenes; the blind reading after each act, not at the end.
+
+## 9. No cliff: depth and things to do, spread over everybody (owner, 2026-12-29, binding)
+The owner: "in general we cannot have things fall off a cliff in depth, there must be greater immersion and meaningful interactivity built in and dispersed". It stands over §4 and §6 where they differ: new meetings, scenes and ends are written; the plot's course, the endings, ids and what is written already stay. Nothing of it is built. Public numbers only; who and what is in `story/`.
+
+### 9a. Why it falls off today
+- What the player does is written down and seldom used. Talks write 273 different memories into 78 people; 17 are read again, by 6 people. 214 different pieces of news go round between towns; talks ask for news in 13 places.
+- Through the story's own marks people do notice things done elsewhere: 302 of the 397. But a companion knows some 55 such things, a main adversary 30, a giver of a side quest 5, a trader 2, a resident 1.
+- 136 of the 397 have a talk in which nothing changes anything. All 1,384 remarks are fixed: they are the same on the first day and the last.
+- It is uneven over the map too. The share of a place's people with three or more things that matter goes from 14 to 60 %; Meridian, the biggest place, has 20.
+
+### 9b. The rule
+**Something matters** if it gives the player what they can use (a thing, a price, a skill, a fact, a way in, a hand in a fight), or changes what somebody does later, or is brought up later by somebody. A long tale that does none of this does not count, however well told.
+1. **By group:** in things that matter, no group has less than half of the group above it.
+2. **By person:** everybody who talks has at least one thing that matters, and nobody has less than half of their group's mean. Whoever is tapped answers.
+3. **By place:** in every place at least two people in five have three or more; Meridian's districts are counted one by one.
+4. **By hour and way of playing:** in every hour of play somebody brings up something the player did, and fighting, stealth, craft and talk each find people for whom they matter (`PLAYSTYLES.md`).
+
+| Group | Things that matter, each: today, goal | Meetings, each: today, goal | Words added, each |
+|---|---|---|---|
+| Companions who can be loved (4) | 61, 65 | 7, 9 | 5,000 |
+| Other companions (3) | 36, 50 | 7, 8 | 1,500 |
+| Main adversaries (12) | 15, 28 | 3, 5 | 3,500 |
+| Main story, others (43) | 8, 15 | 3, 4 | 600 |
+| Givers of side quests (62) | 4, 9 | 1, 2 or 3 | 600 |
+| Lesser opponents (23) | 5, 8 | 2, 2 | 300 |
+| Others in side quests (69) | 3, 5 | 1, 2 | 300 |
+| Traders and healers (48) | 1, 5 | 1, 2 | 400 |
+| Residents with a talk (133) | 1, 3 | 1, 2 | 200 |
+| Residents with remarks only (72) | 0, 2 | 0, 1 | 120 |
+| Enemies and guards (93) | 0, 1 | shared lines | 5,000 in all |
+
+Together some 240,000 words, a quarter more than there are, two loves outside the party (9e), the noticing (9c) and people with each other (9i) included. All numbers are first targets.
+
+### 9c. People notice (everybody; first, because it lifts all groups at once)
+Greetings and remarks get conditions, and the one that fits the moment most closely is said, once; the plain ones stay as what is left. Valve's games and Hades work on this principle [p][q], Disco Elysium does it with small things on a large scale [r].
+- First what is there already: the 273 memories, the 214 pieces of news, trust, standing, where the player comes from, who travels with them. Then some 150 deeds, small ones too: a debt paid for a stranger, a theft in the next street, coming back hurt, wearing what belonged to somebody.
+- **They can only know what they could know:** they saw it, somebody who was there told them, or the news has reached the town (the game keeps count of that already).
+- At most one such line in a talk, never a list of the player's deeds. People have their own day: at least half of what they say is about that.
+- It shows in what they do too: a door left open, a price, a hand on a holster, a seat offered.
+
+### 9d. Main adversaries: somebody one knows before they are an enemy
+Each is met at least four times: on business before there is enmity; after the player has cost or helped them; when they want something from the player; and at the reckoning, with at least two ends besides killing. In between their hand is felt through people, letters and prices. Each has a second plan for when the first is spoiled, so that spoiling it is seen. Each is right about something. They come when the player's story brings them, never by the calendar.
+
+### 9e. Love
+- Five steps, each played and not only told: noticing; something shared that costs one of them something; a real disagreement; a decision; a life together after it. It grows from what the two have done, never from gifts. It can cool, fail and be mended, and the other one acts of their own accord: comes to the fire, stays away, asks.
+- Affection moves at ten places in the whole game today; at least 25 for each of the four. Others notice, and take sides.
+- **Two loves outside the party,** people who are in the game already and have a life and work where they live: three to four meetings each, an end of their own. Opt-in as always.
+
+### 9f. The end of a quest is not the end of a person
+Every giver, and everybody a quest changed, has a second meeting in which one sees and hears what came of it, good or bad, and something small that follows from it: a favour, a warning, a debt, a door.
+
+### 9g. Traders and residents: one want, one tie, one use
+- **Trader:** one thing nobody else has, one favour they ask, one thing they will not sell or not to everybody, and what they hear over the counter. Prices follow how one stands with them.
+- **Resident:** something they want, somebody they are tied to, and one use: teaches, guides, vouches, hides one, lends, warns, buys what others will not, sits down to a game (`SIDE_CONTENT.md`). It comes out of their work and place (§2, §3), so no two in a place have the same.
+- **Ask, show, pay, press:** with anybody, but offered only when that person has something to say about what the player knows or carries. No empty choices.
+
+### 9h. Enemies and guards
+One can speak before a fight, pay, bluff, name who sent one, let them give up, and meet again somebody one has spared (with `COMBAT_AI.md`). Guards go by the drawn weapon, the hour, the pass and the company, in lines shared by post and not by person.
+
+### 9i. People have each other
+- Some 60 pairs who are tied (debt, kin, grudge, love) have a short exchange one can walk in on: a quarrel, a meal, a debt called in. Two to four lines, once, and the player may step in where it matters. Nothing of the kind was found in the game today.
+- Companions begin talks themselves: on the road, about a place, about each other, about what the player has just done; some 40 such lines each.
+- Consequences are lived: somebody moves away, shuts the shop, takes another's post, comes looking for the player.
+
+### 9j. The builder's own hostile reading (no other reviewer has seen it)
+| Danger | Answer |
+|---|---|
+| A quarter more words is a quarter more filler | Counted are things that matter, not words. The words above are ceilings; a talk that does its work in fewer is done |
+| Everybody talks about the player: false in another way | 9c's limits: only what they could know, one a talk, half of the talk their own |
+| One hand writes 400 people | The sheets (§4) and the blind reading (§7.3) come before the lines |
+| More branches, more broken stories | What people notice never sets a mark the plot reads; only 9d to 9f touch quests, and those are walked again by the sixteen simulated players |
+| Half of it arrives | Every group is raised a step before any is raised two. If it has to be shorter, all steps are shorter; no group is left out |
+| The owner is spoiled by looking at it | The sample below has no story in it |
+
+### 9k. Order
+(1) **A sample for the owner:** one trader and one resident of Shale who belong to no story, before and after, to be read or played in ten minutes. If they do not feel like people, the method changes before it is spread. (2) People notice, with what is recorded already. (3) Main adversaries and love. (4) Givers, story people and everybody in a quest: the second meeting. (5) Traders, residents, guards, those who have only remarks, and the pairs of 9i. Written place by place with the place cards (`OPEN_WORLD.md` §2m), so that a place and its people are made together.
+
+### 9l. Proven, or not done
+1. `tools/cast/census.py` counts the rule of 9b by group, person and place, and fails when it is broken.
+2. The simulated players write down when somebody notices something: at least one an hour in every hour, for each of the four ways of playing.
+3. The blind reading of §7.3, with ten residents among those asked about.
+4. Somebody who has not written them reads twenty small people and says for each what they want and what they are good for: eighteen right.
+5. The owner's word on the sample.
+
+[p] https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf , https://emshort.blog/2012/03/16/gdc-2012-talk-on-dynamic-dialogue/ [q] https://www.gameshub.com/news/features/hades-greg-kasavin-breaks-down-supergiants-unique-approach-to-narrative-262459-2193/ [r] https://gamedeveloper.com/business/understanding-the-meaningless-micro-reactive-and-marvellous-writing-of-i-disco-elysium-i- (search summaries, pages not read)
