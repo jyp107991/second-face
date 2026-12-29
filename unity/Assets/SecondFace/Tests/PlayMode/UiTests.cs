@@ -1619,7 +1619,7 @@ namespace SecondFace.Tests
             Assert.That(Save(_rt, "ui_camp_write"), Is.GreaterThan(0.95f));
             Press(letter);
             Assert.That(g.World.Letters.Any(l => l.Id == "let_ines_shale"), Is.True, "sent");
-            Assert.That(camp.Said, Does.StartWith("Your letter to"));
+            Assert.That(camp.Said, Does.StartWith("Letter sent to"));
             Assert.That(camp.Root.Q<Button>("rest-8"), Is.Not.Null, "back to the camp's page");
             Press(camp.Root.Q<Button>("camp-break"));
             Assert.That(camp.IsOpen, Is.False);
