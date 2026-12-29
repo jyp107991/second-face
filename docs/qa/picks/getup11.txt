@@ -22,5 +22,6 @@ THE RULES, read once when both parts have ended.
  4. The limbs keep their length to 5 in 100 in 95 of 100 falls (the easing of one lying pose into the other).
  5. Time: from the blow to the still lying at most 2.5 s, from the word to rise to the feet at most 7 s, in every fall.
  6. Everybody goes down by it (no limp body), lies with the head no higher than 45 cm, gets up, and stands (hips at least 0.75 m over the ground).
- 7. What the fight does besides is as it was: CombatMotionPlayTests, CombatPlayTests and the party's tests give the same results as on wip/batch10b.
+ 7. What the fight does besides is as it was: CombatMotionPlayTests, FightMoveTests, PartyTests, FallenSearchTests, DeadWeightTests, RagdollFaceTests and PeopleMotionTests.ARagdollFallsSettlesAndStandsAgain
+    give the same results as on wip/batch10b.
 All eight: into batch 10. A line is not moved after it is read.
