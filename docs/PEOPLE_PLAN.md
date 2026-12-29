@@ -64,6 +64,10 @@ shards): the plan never moves shells.
 - *Quality gate*: every style on three heads, close-up and at game distance, beside photographs, before it enters the
   library; the owner sees the first five styles before the rest are made.
 
+**Superseded again, 2026-12-29** (owner, on the grown hair described in the next paragraph: "hair is fucking ridiculous"): everybody made for the game wears the library's own photographed hair. The person's own face is put inside the
+hairline of the head that brings the hair (same sex), or the hair is lifted off whole and fitted (a man's locs, afro or crop on a woman). 85 of the 91 were changed over on 2026-12-29; the other six had their model's own hair already. What the library has no photograph of (box braids, cornrows, puffs) nobody wears.
+`tools/unity/people/hair/README.md`. **What follows is the record of the way that was rejected.**
+
 **Superseded for Black hair, 2026-12-29** (owner: "black hair needs work", "modern styles are absolutely not reflected"): hair is now grown from the head itself. The hairdo moulded into the library's head is pressed onto a
 scalp fitted to that person, which starts from their own skin at the hairline; the scalp is drawn with its partings and its fade; braids, twists, locs and cornrows are real strands on it, hung by gravity clear of the face
 and shoulders; coils stand on it as small cards. Fifteen people and styles made on eleven heads. Tool: `tools/unity/people/hair/` (branch `wip/main-faces`). Still to do: fuller cover on top seen from the game's

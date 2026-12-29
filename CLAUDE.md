@@ -172,7 +172,8 @@ The owner wants to play unspoiled.
   same day with its finished files, and a check fails while anything on it is missing from the game.** Details: `docs/COMPANIONS.md` §2.
 - **Black hair in the styles people really wear today; women's hair varied** (owner, 2026-12-29, binding): "black hair needs work", "modern styles are absolutely not reflected"; "haircuts for women are also far too homogeneous". For hair this stands over
   "never a styled modern cut" in the grooming rule above: tapers and fades, short twists, waves, box braids, cornrows, locs, puffs, Bantu knots, naturals, each true to ancestry and kept the way people who live rough keep it. No bob, bangs or salon gloss still holds.
-  Hair is grown from each head's own scalp by our own tool, never painted on and never another maker's model. Tool and styles: `tools/unity/people/hair/README.md` (branch `wip/main-faces` until it lands); the plan: `docs/PEOPLE_PLAN.md` §3.
+  **Hair is real photographed hair** (owner, 2026-12-29, binding, on the strands our own tool had drawn and grown: "hair is fucking ridiculous"): everybody wears the Rocketbox library's own photographed hair with its own hairline, taken from
+  another head of the library that suits their ancestry, cut shorter or darker where needed. No drawn, painted or grown hair. Tool and who wears what: `tools/unity/people/hair/README.md` (branch `wip/main-faces` until it lands).
 - **Aesthetics locked; autonomous to v1** (owner, 2026-11-05, binding): "looks good enough apart from lore inconsistent
   outfits. lock in aesthetics and then go fully autonomous into building to v1 complete first version of game. dont stop
   until you have something i can play and test. make sure you review output before you give to me - play as a player and
