@@ -18,7 +18,7 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 
 ## 0a. PAUSED BY THE OWNER, 2026-12-29 ~02:55 UTC: until further notice
 **Do no work on the game until the owner says to go on** ("make note of where build stands and what it outstanding until fully playable complete v1, then pause build until further notice as i have other things to use usage
-for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6 ("never stop the work") until they lift it. When they do, start at "What is outstanding", item 1.
+for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6 ("never stop the work") until they lift it. When they do, follow "The one list" below, from A.
 
 ### Where the build stands
 - **Gate: red, 104 of 71,961 cells on `main`** (verdict of 2026-12-28 03:00 UTC, 3 of them everyday). `wip/batch9` (7f3c2ad3) holds a whole-cast verdict of **15**, 2 of them everyday. It is not landed: by the waiver policy it goes in only
@@ -28,7 +28,24 @@ for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6
 - **Batch 10 is `wip/batch10b` (142041b8)**, built over batch 9: the three children, the long gun's lowering, the feet out of cover, the club's turn, the gun's kick. Its landing lines: `docs/qa/batch10_rules.md`.
 - **An early test build was offered on 2026-12-28 21:05 UTC** (the game as it stands, with its known faults, before the gate is green). The owner has not answered. Only their yes lifts the lock for that one build.
 
-### What is outstanding until a complete, playable v1, in order
+### The one list to v1 (2026-12-29; everything, in the order of work; it stands over the orders of the two lists after it, which hold the details)
+A. **Enemy AI** (`COMBAT_AI.md`, steps 1 to 4; Rust Dogs and wardens first). L
+B. **Finish and join:** sitting, getting up, capes, cloth, heads, children; batch 10; the game's branch into `main` (items 1 to 7). M, hard to foresee
+C. **Quick gains:** the first hour's clear way and its fight that restarts; what exists put where it is earned (`ITEMS.md` §5, `SIDE_CONTENT.md` §2). S
+D. **Balance, weapons, armour, loot** (`BALANCE.md`, then `ITEMS.md`), with teachers and manuals, and what enemies carry (`COMBAT_AI.md` step 5). L
+E. **The open world, first part:** people on the roads, encounters on foot (item 8 a, b). M
+F. **Characters** (the companions and the 30) **with the missing ways through the main quests** (`CAST.md`, `PLAYSTYLES.md`), and the tempers of enemies (`COMBAT_AI.md` step 6). L
+G. **Poker**, then **six named quarry**. M each
+H. **The open world, second part:** things to find, the places' edges, animals (item 8 c, d, e). L
+I. **Side quests:** a second way through each, the 50 lesser people, the quest under a false name, three machine puzzles, people who join the camp. L
+J. **Cage fighting**, with two town quarrels settled in it. L
+K. **The machine judge**, if its paper test holds. L
+L. **Sound:** a pass, and a person's ear. S
+M. **Faults, the whole game tested, the owner's phone** (items 13, 14): playable v1. L
+N. **Store release** (item 15).
+After D, F and I every fight and the money are balanced again. If it has to be shorter: K, then I, then the animals of H go to after v1.
+
+### What is outstanding until a complete, playable v1: the details
 1. **Sitting (V208; the owner: "they look unnatural sitting leaning forward with arms held out").** At rest it is right now (the library's own seated animations). Left: the women's elbows on the way down, and two men's arms while they
    talk on a chair. The mend is worked out and tried offline: end of `docs/qa/picks/sit10.txt` on `wip/pick-sit10`. Next: write it as sit pick 11, register, pictures first, then its measured parts.
 2. **Getting up after a fight (V85, V212).** Recorded fall, lying and getting up are written on `wip/pick-getup11` (bd186e94) with their rules (`docs/qa/picks/getup11.txt`); Core tests pass, Unity has not compiled it yet. Next:
