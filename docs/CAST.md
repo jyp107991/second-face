@@ -229,7 +229,7 @@ Shared by the party game, the simulation, the narrative game and the action game
 5. **People want things from the player for plain reasons:** paid, passing that way, not from here, knows the trade, nobody else is standing there. No "only you", no "I have been waiting for somebody like you", unless the speaker is selling something.
 6. **People have others.** They have friends, partners and enemies who matter more to them than the player. Some jobs are gone because somebody else did them. Some people never like the player and are not wrong.
 7. **They also want to know.** Who gives nothing gets little: people ask back, remember the answer, notice a lie. They end talks, are busy, are mistaken, or say something that serves them.
-8. **Companions** (`COMPANIONS.md`) stay for a reason of their own that is not the player. Each has a line they will not cross and something in the player they never come to like; friendship is a whole road with an end of its own, not a love that was turned down.
+8. **Companions** (`COMPANIONS.md`) stay for a reason of their own that is not the player. They are good company from the first hour; each has a line they will not cross; friendship is a whole road with an end of its own, not a love that was turned down.
 9. **The main story** may need somebody to talk sooner than this allows. Then the cause is shown (they are paid, pressed, dying, using the player) or the fact comes another way: a paper, a rumor, a look at the place.
 10. **A bad start can be put right** once, if the player is the one who brings it up. And what one gets from people is worth having in play: a way to travel, a road one can avoid, paid work, a skill.
 
