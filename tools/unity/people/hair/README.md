@@ -36,6 +36,8 @@ texture: it writes through the link (it happened on 2026-12-29 and showed as a p
 were against the photograph's, and `brown.py` gives brown eyes where light ones hardly occur. `greying.py` maps where a head's hair is, so that it goes grey with the
 years (only from 55). `../cast_faces.py --again` deals the faces; `tests/faces.test.ts` holds the rule (five to a face, never two in one town, whoever matters alone).
 
+- own_F1's library head has its curls moulded round the neck: `FLAP="--hull <her map in Ageing> -40" regrow.sh own_F1 regrown/own_F1.json 150` takes that hull off first.
+  Tight waves in fair hair read as corrugated straw (seen in the workshop): fair hair takes long waves (`wl` over 100) and a small step from `base` to `lit`.
 - `temple.py` evens out the pale band that an older, thicker head of hair leaves on a toned skin at the temples (one man so far); `mouth.py` shades the inside of a mouth by the face's own skin.
 - `regrown/<id>.json` stands over the recipe of the same person in the lists above: `regrow.sh <id> regrown/<id>.json` takes the person as the game has them, removes the hair and grows it
   anew, `setin.py <id>` puts them back; then `greying.py`. Short cuts are `"fine": true`: narrow flat strips, strewn and not in rows, lit by the head's own round (laid in rows they read as
