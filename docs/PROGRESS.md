@@ -43,6 +43,7 @@ K. **The machine judge**, if its paper test holds. L
 L. **Sound:** a pass, and a person's ear. S
 M. **Faults, the whole game tested, the owner's phone** (items 13, 14): playable v1. L
 N. **Store release** (item 15).
+**Proposed on 2026-12-29, waiting for the owner:** a new order that merges E, H and most of I into one plan for a smaller and fuller world (`OPEN_WORLD.md` §2g). Until they agree the list above stands.
 After D, F and I every fight and the money are balanced again. If it has to be shorter: K, then I, then the animals of H go to after v1.
 
 ### Two judgements on the plan (2026-12-29, asked for by the owner; proposals, theirs to decide)

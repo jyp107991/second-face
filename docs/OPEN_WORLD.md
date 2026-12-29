@@ -185,6 +185,48 @@ So the small map is no limit: §2e adds 55 small places. Only Meridian's own lan
 Three kinds of room: (1) **round the edge**: south towards Los Angeles, east into the Great Basin, north into Oregon, the sea and its islands in the west; at each edge something believable that can open one day (a blocked tunnel, a pass under snow, a broken bridge), and new land joins without a loading screen; (2) **downwards and inwards**: tunnels, more districts of the great city, more of Halcyon; (3) **in places already known**: new people and work, so that old ground stays worth a visit.
 **To be done with the shrinking, before the owner has saves of their own:** the world's grid starts at 0 in its south-west corner and refuses anything below (`WorldGrid` in `WorldMap.cs`: `InWorld`, `ValidChunk`, `ChunkAt`), so land could be added only in the north and east. It must take numbers below 0 as well, with its bounds read from the data and not fixed in the code; then nothing built or saved has to move when land is added.
 
+## 2g. The plan after its reviews (2026-12-29; proposed, not yet in the v1 list; it stands over the amounts in §2e and the order in §6)
+The owner asked for the best way to shrink the map and fill it at the same time, and for a hostile review of it. Three reviewers (a producer who read the code, a player, a content director; all AI, none has played) attacked the draft of §2e.
+
+**What they broke**
+1. *The hours.* `PacingTests.cs` already counts 26 ruins at 14 minutes (6.8 h) and 39 meetings inside the simulated 66 h. Rewriting ruins adds nothing to them. Nothing here claims 60 h; the simulation is run again after the pilot, and no place is added to reach a number.
+2. *Too many, too alike.* 95 places by one recipe read as one mould. Now 26, and the checker finds faults and repeats only.
+3. *Dots, not depth.* Most of the rise per km² is division by less land. What is added goes first into towns, into what people say of a place before and after, and into seeing far.
+4. *Built before anybody plays.* Now one region first, played by the owner, with a rule for stopping.
+5. *Planned twice.* E, H and much of I in the v1 list are the same work: merged.
+6. *Land and places are tied:* a place's build depends on its position (`PlaceBuilder.cs:140`), so places are built after the land is frozen; only the writing runs beside it.
+**What held:** 9.6 x 6.4 km, no town cut, the 126 quests kept, the Sallow first, the land done before anything else in it.
+
+**Tested on the scratch copy after the reviews (no Unity):**
+| Doubt | Result at 40 % |
+|---|---|
+| Borders run straight within 700 m of a town: 49 % of the land instead of 12 | Scaled with the map (280 and 640 m; the borders' wander x 0.4): 12 % again |
+| The mountains flatten | No: base height up to 300 m (297 now), once blend (640 m) and rise (2,000 m) are scaled too |
+| The railway is too steep (12 %, my straight-line sum) | `railway.py` finds a line at 7.2 % (its check allows 8). One cutting is 13.7 m deep, 13 allowed. The leg winds 6.6 km to get 1.7 km: to be looked at |
+| Towns crowd each other | Two pairs of places overlap, 32 pairs stand under 160 m apart; eight towns among them have to move |
+| More places loaded at once | Within 600 m of where one stands in a place: 6.1 others on average (now 2.5), 15 at most (now 9). At 300 m for small places 2.5 again |
+
+**The amounts for v1**
+- 26 written places: the Sallow 12 (8 ruins rewritten, 4 new), every other region one ruin rewritten and one new. About 103 places, 18 per 10 km². They are written as maps of their own, not rolled like the ruins, so that a rumour can be true.
+- The other 37 ruins stay short stops with more kinds of finds; the dullest are cut as their region is worked.
+- Every town and district gets up to three things on the map it has: a house worth getting into, a quarrel or a secret, somebody who changes with what the player did. Poker, cage and judge stand in towns.
+- Every written place: two people speak of it before, a companion says something there, somebody knows afterwards.
+- The 42 road meetings with people happen on foot, once each, avoidable, about five a region.
+- About 40 daily rounds that can be used (followed, robbed, met), 30 small roles, 8 travellers. Not 207 and 100.
+- Some of the 80 side quests of Act 2 are offered earlier where the story allows (Chapter One has 2, Act 1 has 11).
+**Against sameness:** 60 one-line premises are written first and half thrown away; no two places of a region share both what one does there and how it ends; lengths from 2 to 40 minutes; some have nobody in them, some no prize; a reader who knows nothing gets ten with the names off, and two that read alike are written again. Each starts from who uses the place now and what they want.
+
+**The order (would replace the list's A to M)**
+1. Enemy AI. 2. Batch 10 and the game's branch into `main` (the world's tools live only there); beside 1 and 2 the premises are written.
+3. The land at 40 %, once: the small world set inside the present 24 x 16 km grid (no numbers below 0, room on every side); the scaled constants; railway and cutting; the eight towns; at least 160 m between levelled grounds; loading by a place's size; then the table of places' positions is frozen. Walked with a clock.
+4. See far, and the first hour made clear.
+5. **The Sallow whole**, land and content together. The owner plays it for two hours.
+6. Balance, weapons, armour, loot, teachers (prizes until then carry only a grade from 1 to 5). 7. Characters and the missing ways through the main quests.
+8. The other seven regions one by one, each with its side quests, its towns' things and its share of poker, quarry, cage. 9. The machine judge if its paper test holds, sound, faults, the whole game tested, the owner's phone.
+New crowd people and rounds touch files the motion gate measures: they go in as one batch with one whole-cast verdict.
+**The rule for stopping:** next morning, without looking, the owner names five people or events from the Sallow, two of them found by themselves, and one thing they want to go back for. If not, the design is changed before another region is begun. No new place while a serious fault is open. v1 ends at 26; the rest comes a region at a time in updates.
+**Not known:** how long one written place takes with its tests (the pilot tells); the app's size with them; frame rates on the phone.
+
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
 |---|---|---|
