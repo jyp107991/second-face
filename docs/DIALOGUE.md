@@ -81,7 +81,7 @@ The seven companions: a program tells their voices apart in 89 % of tries (chanc
 **What must change, in this order:** the long texts of the main story and the opponents are cut to §1 and their big events staged or dropped; narration is cut to §2 everywhere; the companions get questions, memory and small offers. It is done with the places (`PROGRESS.md` §0a, C and E), not as a pass of its own. Shorter text means fewer hours of reading: the hours of one playthrough are counted again afterwards.
 
 ## 6. What a long relationship is made of here
-For each companion who can be loved, inside the words of `CAST.md` §10h (12,000 written, a ceiling and not a target):
+For each companion who can be loved, inside the words of `CAST.md` §10h (10,000 written, a ceiling and not a target; what depends on who the player is comes on top, `COMPANIONS.md` §3a):
 - **8 bigger scenes**, 100 to 250 words seen each: the meeting, the first question back, the quarrel, the night after it, a view of what they want, the answer (love, friendship or no), a bad day, the decision about what comes next.
 - **About 30 small moments** of up to 60 words: on the road, by the fire, in a shop, after a fight. Most of the closeness is made here.
 - **A life after the answer:** at least a third of the scenes, written separately for love and for friendship where the two would really differ.

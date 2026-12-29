@@ -23,6 +23,12 @@ Rules: `docs/COMPANIONS.md` (good company from the first hour, §4: owner, 2026-
 | Dario | builds things that last; remembers names | road or door: she says "after this", twice | travels with her and grows quiet; takes the house (mast, Shale's well) with or without her; goes back to the Wheel, to his grandmother's anger |
 | Yusra | funny when tired; asks real questions | one piece too many in her patient (Drift); his being hurt again | a key to the back door; she closes for one day, once; ends it before she has to cut him open |
 | Eamon | sings when he thinks nobody hears; cooks | he will not come, she will not stay | a bunk in the length hut; the wreck on the line; a wedding on a handcar, or a wave from the train |
+| Nkechi | notices who is not cheering; pays her crew first | he wants her to stop before the Heron kills her | the citizen card back (`dr_bello_*`) and a flat inside the wall, or the Ring and no wall |
+| Sun-hee | goes down for other people's dead without being asked | she takes a dive he thinks is too deep | the rigs shut or go on (Hum); a boat of their own |
+| Paloma | has let people through and never told | the column at Knock (Act 3): her order or her word | hands in the badge, or stays and turns it round from inside. If she is with the player, another sergeant leads |
+| Lio | had the roof beds made for a neighbor who died | gives away what they need themselves | a second roof; or the keeper's chair, which eats him up |
+| Emmett | keeps a second book: what the guild took too much of | he will not say aloud what is in it | the book goes to Shale's council, or into the stove |
+| Desmond | goes back for the last one, always | he goes out in weather | the strike ends and nobody needs the pass; he has to learn what else he is |
 
 **Pairs:** need time to get on: Wren and Ilya (bible), Ettore and Dace. Friends: Jide and Ash, Iskra and Dace, Tamsin and Kes (bible), Odile and Nine (figures). Love between them, if the player is not in it: Iskra and Dace; Leila and Lio Brand (Stacks); Tamsin and Jonah if he lives.
 **Turned down for a reason of their own:** Kes (not while the vote is on), Ettore (never with whoever pays him), Yusra (not a patient), Eamon (once, at first: a woman who is always leaving).

@@ -1,6 +1,8 @@
 # Companions and loves: people with their own reasons
 Owner, 2026-12-29 (binding): "there must be more potential companions and there must be more potential romances (heterosexual relative to player character only for now), and characters must have a reason for wanting to join your party that makes sense"; "some may join you just for temporary protection or financial gain or some initially self-serving motivation which then has the potential to entrench into a permanent companionship based on what transpires as you travel together, others may travel with you because e.g. they were your friend growing up or you did something to ingratiate yourself prior"; "not world savers and randomly super friendly/keen people"; "romances should not be a strict subset of companions"; "some potential romances will only become companions because they are your romance"; "companions should not all have some tragic or super obviously expositioned sympathetic ultimate cause - they should be real people with real diversity of traits, good and bad, with the player character experiencing their more positive traits if [they] can build a relationship with them"; "companions and romances should have agency instead of always unnaturally deferring to the player character".
 
+And, the same day (binding): "more romance options [as] in real life, with making them deep bonds contingent on characters' skills/attributes/deeds and conversational choices". (The words in brackets are the builder's reading.)
+
 Stands over `CAST.md` and `DESIGN.md` §7.4 to 7.5 where they differ. Nothing of it is built. What each person turns out to be is in `story/COMPANIONS_SECRET.md`; here stands only what the player hears when they come along.
 
 ## 1. Where we stand (game's branch 054463a2)
@@ -10,14 +12,14 @@ Stands over `CAST.md` and `DESIGN.md` §7.4 to 7.5 where they differ. Nothing of
 - Once they travel along, a word search found nobody who turns down a place or a job, and the engine has nothing for what they might do by themselves in a town.
 - By the builder's private notes nearly all seven are built round a wound or a secret.
 
-## 2. Who: 12 companions, 10 loves
-Seven stay, five are new companions, four more are loves with a life of their own. **All nine new ones are in the game already** with a face, a place and some lines, so they need no new bodies and take places among the 20 residents written in full (`CAST.md` §10h).
+## 2. Who: 12 companions, 16 loves
+Seven stay, five are new companions, ten more are loves with a life of their own. **All fifteen new ones are in the game already** with a face, a place and some lines, so they need no new bodies and take places among the 20 residents written in full (`CAST.md` §10h).
 
 | | Man player | Woman player |
 |---|---|---|
 | Companions who can be loved | Tamsin, Wren, Kes | Ilya, Dace, Ettore |
 | Comes along only as a partner | Amity | Dario |
-| Stays where they live | Yusra | Eamon |
+| Lives and works in one place | Yusra, Nkechi, Sun-hee, Paloma | Eamon, Lio, Emmett, Desmond |
 
 Everybody who can be loved is grown up (24 to 41), and so is the player (about 23). Somebody the player's sex rules out is a friend like any other and never flirts with them. The rule is one field in the data, so others can be opened later.
 
@@ -43,6 +45,12 @@ Everybody who can be loved is grown up (24 to 41), and so is the player (about 2
 | Dario Oduya, 27, the Wheel | Born in a caravan, wants a house with a door that shuts | more road is the last thing he wants; comes for you, and it costs him | easy to be with, listens, clever with his hands | says he is fine when he isn't |
 | Yusra Hadid, 39, Shale | Mender: fits chrome, sews people up | has patients. You see her when you are there | sharp, funny, as reliable as sunrise | always at work |
 | Eamon Fahy, 39, West Halt | Looks after forty miles of track | wouldn't leave it for anybody | warm, content with his life, sings | can talk about rails all evening |
+| Nkechi Bello, 28, Meridian's Dead Ring | Races a buggy she built herself | has a season to win | bold, playful, generous to whoever beats her | the car comes first |
+| Sun-hee Park, 33, the rigs | Diver | the sea is her work | calm, brave, a sly sense of humor | forgets that others need air |
+| Sergeant Paloma Reyes, 38, Meridian | Keeps a city gate | has a post, and believes in doing it decently | fair, dry, unshakable, kind when nobody looks | irons everything |
+| Lio Brand, 29, Meridian's Stacks | Grows food on a roof | the beds want watering | gentle, a little daft, gives away his best tomatoes | names his plants |
+| Emmett Sayle, 33, Tollhouse 9 | Toll clerk | has a desk and a pension in sight | very dry, very quick, more honest than he lets on | corrects your spelling |
+| Desmond Achebe, 34, Number Four | Brings people over the mountain pass | somebody has to be at the hut | steady, warm, always has something hot to drink | will not be hurried by weather or by you |
 
 **Spread of reasons:** four come for money (Dace, Ilya, Jide, Ettore), three to get away from somebody (Wren, Iskra, Odile), three for company or a way through (Ash, Leila, Kes), one for a friend (Tamsin; Dace is one too), one for its work (Nine). Nobody comes to save anything.
 
@@ -56,6 +64,45 @@ Everybody who can be loved is grown up (24 to 41), and so is the player (about 2
 
 What moves somebody on is something lived through together, never gifts or a count of friendly answers. Two or three of the twelve stay business to the end, and that is a whole road as well. Real people take some 40 to 60 hours together to become casual friends, 80 to 100 to become friends and over 200 to become good ones, and hours of work count for less [1]; weeks on a road allow it, one evening by a fire does not.
 
+## 3a. How deep it gets: who you are, what you did, what you say
+In life there are many people one could fall for, most of whom one is not made for, and few with whom it goes deep. So it is here: **sixteen could, no one player gets on with all, and what it becomes is made by the two.** Over 11,196 couples the best signs of how good a relationship was were not what kind of people the two were but what went on between them: feeling the other's commitment, being appreciated, how they quarrel [6]. Hence three layers:
+
+**1. Who you are opens the door.** Everybody is taken by two or three things about a player, and any one of them will do. Nobody asks for a high Charisma.
+
+| | Notices | Is won by a deed like | Likes to be | Is lost by |
+|---|---|---|---|---|
+| Tamsin | Survival, Perception | telling her a truth that cost you something | teased back | being decided for |
+| Wren | Stealth, Firearms | keeping a promise when it was dear | left some quiet | a person sold |
+| Kes | Science, Mechanics, chrome of your own | standing up for her neighbors | asked how it works | a name given away |
+| Amity | Barter, Intelligence | paying a stranger's debt | asked patiently | people frightened |
+| Yusra | Medicine, toughness | carrying somebody hurt to her door | answered straight | more chrome than your body bears |
+| Nkechi | Mechanics, quick reflexes | racing her fairly, won or lost | challenged | a cheat |
+| Sun-hee | Perception, Survival | pulling somebody out of the water | kept company in silence | greed, hurry |
+| Paloma | Security, Speech | owning up to something | argued with honestly | a bribe |
+| Ilya | Firearms, Perception | letting somebody run | sat beside | a bottle |
+| Dace | Strength, Mechanics | standing by Knock | laughed with | looking down on home |
+| Ettore | Melee, Charisma | sparing a beaten man | answered with wit | a shot in the back |
+| Dario | Mechanics, Speech | mending what was not yours | given time | never staying anywhere |
+| Eamon | Mechanics, Perception | putting a line back in order | asked, and listened to | a wrecked train |
+| Lio | Survival, Medicine | giving food away | joked with, gently | food sold dear to the hungry |
+| Emmett | Barter, Intelligence | beating a rule cleverly, or keeping one that hurts | matched, dry for dry | bullying a guard |
+| Desmond | Survival, Medicine, Stealth | seeing somebody safely over the pass | taken at your word | the Concern's money |
+
+Counted for the start: each of the four origins is noticed by three to six of the eight, before any skill is raised; the test in §9 asks for at least three.
+
+**2. What you do together depends on what you can.** The second step of a love is something done side by side, and it is another scene for another player: with Yusra a medic holds the lamp and the clamp, a strong one the patient, anybody else her coffee and the door. With Eamon a mechanic finds the bad bolt, a sharp-eyed one sees the train. Two or three such forms for each.
+
+**3. What you say makes it deep or leaves it shallow.** Each has a way of being talked to that suits them, and the game remembers how you usually talk (`DIALOGUE.md` §9b). Of all you answer they remember four or five things and come back to them later: what you said about children, about leaving, about that man at the tollhouse. A promise is remembered as one. There is no right answer on a list: a reply is right for a person, and a disagreement well carried does more than agreeing.
+
+**What it becomes.** Three things have to grow for a deep bond: they rely on you, you know each other, you have a life in common. Each comes from scenes, none is shown as a number.
+- **All three:** a bond for life. They act on it: teach you what they know, keep a room, write, turn up when it matters, tell you no. It has its own end.
+- **One or two:** a good while together, that ends kindly, or a friendship with a past.
+- **None:** a drink and a laugh. That is most of life, and it is cheerful.
+
+**So that it is fair:** nothing hangs on a single line; a wrong word is a quarrel, and a quarrel can be mended. Nothing is shut without one hearing why. One can see two people at first; once one of them asks and you say yes, the other may hear of it, for towns talk. Weak sides count as well: Emmett likes somebody who says it badly and means it.
+
+**Not everybody who smiles is an option:** outside the sixteen some people flirt because they feel like it, and nothing is meant by it.
+
 ## 4. People one is glad to have along
 Owner, 2026-12-29 (binding), on the first version of this table, which gave everybody things that grate: "you are making characters deliberately annoying"; "this is unnecessary as we wouldn't even want to travel with annoying people so even with realistic characters, the potential companions must be positively skewed".
 - **Good company from the first hour.** Each has at least two things one likes at once: funny, kind, brave, calm, clever, very good at something. More comes out as the friendship grows, and it goes deeper: what they do when it costs them.
@@ -64,7 +111,7 @@ Owner, 2026-12-29 (binding), on the first version of this table, which gave ever
 - **Real disagreements, not bad manners.** Now and then they want something else than the player over something that matters, for a reason one can respect.
 - **Somebody may be cool at first** (Wren, Ilya), but fair, and worth listening to from the first line.
 - **Each has** a taste, an opinion that is wrong, and people of their own (a mother who writes, a brother who owes them money).
-- **No wound as the engine.** The nine new ones have none. The seven keep what the main story rests on, but it is no longer why they come; nobody tells it in a speech; it is seen, or somebody else mentions it, or it is said once, in few words, when there is a friendship to say it in.
+- **No wound as the engine.** The fifteen new ones have none. The seven keep what the main story rests on, but it is no longer why they come; nobody tells it in a speech; it is seen, or somebody else mentions it, or it is said once, in few words, when there is a friendship to say it in.
 - **At least half of a companion's scenes are about something else:** food, money, a bet, a coat, a bad idea, what they want to do on Sunday.
 - Really unpleasant people belong among opponents and strangers, never in the party.
 
@@ -99,17 +146,19 @@ These are different kinds of games; what we take is what suits a party on the ro
 ## 7. Cost
 | | Words |
 |---|---|
-| Two more companions who can be loved (Dace, Ettore), 12,000 each | 24,000 |
+| Two more companions who can be loved (Dace, Ettore), 10,000 each | 20,000 |
 | Three more companions (Iskra, Leila, Jide), 7,000 each | 21,000 |
 | Two who come along as partners, 8,000 each | 16,000 |
-| Two who stay where they live, 6,000 each | 12,000 |
+| Eight who live and work in one place, 6,000 each | 48,000 |
+| What depends on who the player is (3a), 1,000 for each of the sixteen | 16,000 |
 | Refusals, errands, plans, quarrels between them | 8,000 |
-| Saved: the nine are among the 20 residents in full | -10,800 |
-| **Together** | **some 70,000** |
+| Saved: the fifteen are among the 20 residents in full | -18,000 |
+| Saved: the four loves written so far go from 12,000 to 10,000 | -8,000 |
+| **Together** | **some 103,000** |
 
-The ceiling of `CAST.md` §10h goes from 244,000 to about 315,000, nearly a third more writing in item E. The number of voices stays at some 60. The reasons for coming of the old seven are written anew inside their own words.
+The ceiling of `CAST.md` §10h goes from 244,000 to about 347,000, some 40 % more writing in item E. The number of voices stays at some 60. The reasons for coming of the old seven are written anew inside their own words.
 **Engine, together M:** a deal with its end, share and wages; a refusal for a place or a job; where somebody is when not in the party; an errand in a town; one thing they keep; loves by the player's sex.
-**If it has to be less:** Jide first, then Yusra and Eamon down to three meetings each.
+**If it has to be less:** Jide first, then Lio and Sun-hee, then three meetings each for the other six who live in one place.
 **Order:** the engine part; the old seven's reasons and ends; Dace and Iskra (met in the first hours); then each with their place.
 
 ## 8. The builder's own hostile reading (nobody else has read it)
@@ -118,14 +167,16 @@ The ceiling of `CAST.md` §10h goes from 244,000 to about 315,000, nearly a thir
 | Fourteen voices by one writer run together | written in pairs that are least alike; a fresh reader gets lines without names and says who speaks |
 | Refusals feel like a broken game | said beforehand, at most one for a stretch of the main story, always another way |
 | They leave, and the player is angry | the end was said on the first day, one can ask them to stay, and they can be found again |
+| Sixteen loves by one writer become one love sixteen times | the ten first, the last six only when a fresh reader tells the ten apart; what is lived together differs by their work, not by the plot of the love |
+| Players look up what to say | no single line decides, and what suits one player's character does not suit another's |
 | Two travel along, so most are never seen | true and meant: one way through knows four to six well; the others live in the places one passes |
 | "Ordinary" turns into dull | each wants something now, and gets into trouble for it |
 | Twelve pleasant people become one pleasant person | they are liked for different things (§2), and want different things |
 
 ## 9. Proven, or not done
-- **By program:** each of the twelve has a deal with an end, and goes if nothing has grown; two refusals with a warning and another way; three things they begin themselves. Five loves for each sex, none open to the other. No personal loss told before "habit". The main story ends with nobody along.
+- **By program:** each of the twelve has a deal with an end, and goes if nothing has grown; two refusals with a warning and another way; three things they begin themselves. Eight loves for each sex, none open to the other. Each origin at its start is noticed by at least three of the eight, and no simulated player by more than six; over 1,000 simulated ways through, a player who chases everybody ends with one deep bond at most, and two players of different skills and manners reach it with different people. No personal loss told before "habit". The main story ends with nobody along.
 - **By simulated players:** somebody who does nothing for anybody keeps at most two of the twelve beyond their deal.
 - **By a fresh reader,** after the first three talks with each: why did they come, what do you like about them, would you take them along (yes for at least ten of the twelve), did any of them seem to have been waiting for you?
 
 ## Sources
-[1] https://news.ku.edu/news/article/2018/03/06/study-reveals-number-hours-it-takes-make-friend · [2] https://gamingbolt.com/the-outer-worlds-2s-companions-can-fight-players-if-their-goals-motivations-dont-align · [3] https://www.scribd.com/document/48520052/JA2-FAQ · [4] https://discmaster.textfiles.com/view/16071/PCPP_GG2.iso/PCPP/strategy/jagged.txt · [5] https://www.pcgamer.com/games/rpg/pentiment-and-fallout-new-vegas-designer-josh-sawyer-isnt-usually-a-fan-of-rpg-romances-but-thinks-cyberpunk-2077-nailed-it-if-i-were-gonna-base-romances-on-anything-id-probably-do-something-like-that . [1] and [2] read; [3] and [4] seen as search summaries; of [5] only the headline and one quote could be read.
+[1] https://news.ku.edu/news/article/2018/03/06/study-reveals-number-hours-it-takes-make-friend · [2] https://gamingbolt.com/the-outer-worlds-2s-companions-can-fight-players-if-their-goals-motivations-dont-align · [3] https://www.scribd.com/document/48520052/JA2-FAQ · [4] https://discmaster.textfiles.com/view/16071/PCPP_GG2.iso/PCPP/strategy/jagged.txt · [5] https://www.pcgamer.com/games/rpg/pentiment-and-fallout-new-vegas-designer-josh-sawyer-isnt-usually-a-fan-of-rpg-romances-but-thinks-cyberpunk-2077-nailed-it-if-i-were-gonna-base-romances-on-anything-id-probably-do-something-like-that . [1] and [2] read; [3] and [4] seen as search summaries; of [5] only the headline and one quote could be read. [6] Joel and others, PNAS 2020, https://escholarship.org/uc/item/8mc5n2c3 , search summary of the paper; self-reports of couples, so signs and not causes.

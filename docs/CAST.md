@@ -142,7 +142,7 @@ Greetings and remarks get conditions, and the one that fits the moment most clos
 Each is met at least four times: on business before there is enmity; after the player has cost or helped them; when they want something from the player; and at the reckoning, with at least two ends besides killing. In between their hand is felt through people, letters and prices. Each has a second plan for when the first is spoiled, so that spoiling it is seen. Each is right about something. They come when the player's story brings them, never by the calendar.
 
 ### 9e. Love
-**Who, how many and with what will of their own: `COMPANIONS.md` (12 companions, 10 loves), which stands over this.**
+**Who, how many and with what will of their own: `COMPANIONS.md` (12 companions, 16 loves), which stands over this.**
 - Five steps, each played and not only told: noticing; something shared that costs one of them something; a real disagreement; a decision; a life together after it. It grows from what the two have done, never from gifts. It can cool, fail and be mended, and the other one acts of their own accord: comes to the fire, stays away, asks.
 - Affection moves at ten places in the whole game today; at least 25 for each of the four. Others notice, and take sides.
 - **Two loves outside the party,** people who are in the game already and have a life and work where they live: three to four meetings each, an end of their own. Opt-in as always.
@@ -290,10 +290,10 @@ So at ordinary quality the plan is level with ATOM and below Fallout 2 in everyt
 | People notice (9c) | 30 deeds first, not 150 | 6,000 |
 | Pairs (9i) | 25, not 60 | 3,000 |
 
-About 244,000, as before; **some 315,000 with the five new companions and four loves with a life of their own (`COMPANIONS.md` §7)**. The floor of 9b stands: everybody who talks is good for something. What is given up is that everybody is deep.
+About 244,000, as before; **some 347,000 with the five new companions and ten loves with a life of their own (`COMPANIONS.md` §7)**. The floor of 9b stands: everybody who talks is good for something. What is given up is that everybody is deep.
 - **The 20 in full** stand on ways every player walks: at least two in each region, six in Meridian. With the companions, the adversaries and the 20 givers that is some 60 voices, the upper end of what can be kept apart. No two of the 20 in one region share a way of speaking.
 - **Each of them pays off in play:** one decision that costs something, one thing gained that is used later, the origin mattering at the last meeting, a way back from a bad start.
-- **Loves outside the party** (now four, two for each sex: `COMPANIONS.md`) are written with their places.
+- **Loves outside the party** (now ten, five for each sex: `COMPANIONS.md`) are written with their places.
 - **The order** is now: people notice; companions and adversaries (they are met everywhere); then place by place, all the people of a place at once.
 - **Tests:** a cause noted by the writer proves nothing by itself, so 10g.4 is done by a fresh reader after every 20 people, who also names voices that sound alike and says who was fun. A program checks every talk for what was wrong in the first sample: names nobody has given, promises that vanish, goods sold that are not for sale, buttons that do something else than they say.
 
