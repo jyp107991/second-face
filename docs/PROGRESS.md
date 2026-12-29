@@ -16,6 +16,48 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 5. Render QA scripts (Playwright, node) are in the session scratchpad and may be gone — recreate from
    `tools/qa/` (committed copies, see §4) when needed.
 
+## 0a. PAUSED BY THE OWNER, 2026-12-29 ~02:55 UTC: until further notice
+**Do no work on the game until the owner says to go on** ("make note of where build stands and what it outstanding until fully playable complete v1, then pause build until further notice as i have other things to use usage
+for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6 ("never stop the work") until they lift it. When they do, start at "What is outstanding", item 1.
+
+### Where the build stands
+- **Gate: red, 104 of 71,961 cells on `main`** (verdict of 2026-12-28 03:00 UTC, 3 of them everyday). `wip/batch9` (7f3c2ad3) holds a whole-cast verdict of **15**, 2 of them everyday. It is not landed: by the waiver policy it goes in only
+  together with batch 10. No build has gone to the owner while the gate is red.
+- **The game itself is written and joined on `wip/next4-b10` (6482b0f5), not on `main`:** the story from the opening to every ending (64 maps, 1,375 conversations, 126 quests), fights, trade, camp, perks, bionics, jobs, ruins,
+  saves, sound, all pages, the endings. Its story stretches all passed in Unity on 2026-12-28. Findings and what each needs: `docs/qa/v1.md` ON THAT BRANCH (V1 to V216).
+- **Batch 10 is `wip/batch10b` (142041b8)**, built over batch 9: the three children, the long gun's lowering, the feet out of cover, the club's turn, the gun's kick. Its landing lines: `docs/qa/batch10_rules.md`.
+- **An early test build was offered on 2026-12-28 21:05 UTC** (the game as it stands, with its known faults, before the gate is green). The owner has not answered. Only their yes lifts the lock for that one build.
+
+### What is outstanding until a complete, playable v1, in order
+1. **Sitting (V208; the owner: "they look unnatural sitting leaning forward with arms held out").** At rest it is right now (the library's own seated animations). Left: the women's elbows on the way down, and two men's arms while they
+   talk on a chair. The mend is worked out and tried offline: end of `docs/qa/picks/sit10.txt` on `wip/pick-sit10`. Next: write it as sit pick 11, register, pictures first, then its measured parts.
+2. **Getting up after a fight (V85, V212).** Recorded fall, lying and getting up are written on `wip/pick-getup11` (bd186e94) with their rules (`docs/qa/picks/getup11.txt`); Core tests pass, Unity has not compiled it yet. Next:
+   `HumanMotionGateTests.GetUpElevenSeen` (pictures), then `GetUpEleven1` and `2`, then rule 7's tests.
+3. **Capes (V202).** Pick 13 closes all 13 failing cells of its 21 people and opens none, but the test that the arm code's two copies agree failed with it (end of `docs/qa/picks/cape13.txt` on `wip/pick-cape13`). Next: find why, on
+   `wip/batch10-cape` (ced37505), which also holds the untested mend for two people of the opening in one body (V213).
+4. **Clothes that look like cloth, not smooth shells (V214).** Written on `wip/garment-look` (f9a6dae6), Core tests pass. Its data build is run 52435873894 (artifact LAND8-generate; if it has expired, build again). Next: take the data,
+   check that shapes and `_skin.bytes` are unchanged, then `GarmentClothTests` and its pictures.
+5. **The heads' true zero (V216):** its rule holds on two rounds of pictures; goes in with the sitting (needs a section in `docs/MOTION_ROOT_CAUSE.md`).
+6. **Land batch 10:** the forms that hold go into `wip/batch10b`; one clothes data build; stamps 0; whole-cast verdict in nine parts (below 15 in all, below 2 everyday if any key is worse); the app builds; the editor's tests; then `main`.
+   What still fails after it, if anything, has to be closed before the gate is green.
+7. **Join the game:** `wip/batch10b` into `wip/next4-b10`, a stamp-only data build, its Unity tests, then `main`.
+8. **Quality passes on that build** (`docs/QA.md`): as a player (first half hour by the minute), as a critic, the report's §3 and §4. No S1 or S2 may be open. Open S2 now: V1, V85, V114, V146, V175, V187, V208, V212, V214, V215, V216
+   (V215, opponents who walk to and fro, is mended and has to be seen; V1, V114, V146, V175 and V187 close with batch 10 and being seen). Also to do there: the cast's pictures again in the new cloth, 17 "cut" rows in `pages.csv`.
+9. **The app to the owner's phone:** frame rate, heat and readability can only be judged there; then what that shows is mended. That is "playable v1".
+10. **For a store release only:** the owner's signing key as GitHub secrets, a closed test with at least 12 testers for 14 days (`docs/STORE.md`).
+
+The dates told to the owner on 2026-12-28 (a build between 1 and 5 January) no longer hold: they counted on no pause.
+
+### Runs left to end by themselves on 2026-12-29 (nobody reads them until the work goes on)
+52434680571 (Core on `wip/next4-b10` 78e3208d: the first since the opponents' mend, read every fight test) and 52435873894 (above). Artifacts last 14 days (pictures 30).
+Results that must stay unread or are void are named in each pick's paper.
+
+### To start again on a fresh machine
+- Unity, Blender and dotnet are not installed anywhere any more: everything is built and tested on GitHub's runners (`gh api` REST; how: `docs/PORT.md`). The session's own scripts (queue, watcher, checkers, readers, offline previews) are on
+  the branch **`wip/session-tools`**, `tools/session/README.md`.
+- Each trial's paper is in `docs/qa/picks/` on its own branch. What is out is not registered again as it is; no limit is loosened; each part of a verdict is measured once.
+- Asked for and refused, not to be tried again by another way: attaching the public copy of the CMU motion library, CharMorph's code, sites that refuse robots.
+
 ## 1a. NOW (2026-12-27): two lanes to v1 — read this first
 **The machine was replaced on 2026-12-26.** Whatever had not been pushed is gone: Unity with its licence, Blender, the helpers' folders, the
 lane logs. Everything on GitHub is safe, and Unity runs there only: `gh api -X POST .../actions/workflows/<id>/dispatches` with
