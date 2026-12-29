@@ -130,7 +130,7 @@ namespace SecondFace.Tests
             Assert.That(Barter.Execute(player, ms, Def, new Deal { Sell = { new DealLine(0, 1) } }, Ctx(), 1).Ok, Is.False);
             ms.Cash = 0;
             player.Items = new List<ItemInst> { Inv.MakeItem("w_machete", 1) };
-            Assert.That(Barter.Execute(player, ms, Def, new Deal { Sell = { new DealLine(0, 1) } }, Ctx(), 1).Reason, Does.Contain("on hand"));
+            Assert.That(Barter.Execute(player, ms, Def, new Deal { Sell = { new DealLine(0, 1) } }, Ctx(), 1).Reason, Does.Contain("The trader only has"));
         }
 
         [Test]
