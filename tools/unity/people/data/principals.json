@@ -1,0 +1,16 @@
+{
+ "what": "The faces made for the story's own people (owner, 2026-12-29): whose finished face (data/kept, data/owner_kept.json), on which body of the library, at what age. whose: the one person it is (null: up to five named people of its own people share it). rb_principals.py puts them into rb_bodies.json; the cast's table (cast_faces.py) alone gives them out.",
+ "principals": [
+  {"id": "own_W5", "kept": "W5", "body": "Construction_Female_01", "sex": "f", "age": 26, "people": "west_african", "whose": "npc_hs_01"},
+  {"id": "own_W6", "kept": "W6", "body": "Female_Adult_04", "sex": "f", "age": 27, "people": "west_african", "whose": "npc_rd_03"},
+  {"id": "own_W7", "kept": "W7", "body": "Medical_Female_03", "sex": "f", "age": 28, "people": "west_african", "whose": "npc_dr_02"},
+  {"id": "own_H1", "kept": "H1", "body": "Male_Adult_04", "sex": "m", "age": 27, "people": "west_african", "whose": "npc_wh_02"},
+  {"id": "own_M6", "kept": "M6", "body": "Medical_Male_02", "sex": "m", "age": 34, "people": "west_african", "whose": "npc_tm_02"},
+  {"id": "own_M8", "kept": "M8", "body": "Male_Adult_05", "sex": "m", "age": 40, "people": "west_african", "whose": "npc_rc_18"},
+  {"id": "own_M11", "kept": "M11", "body": "Male_Adult_03", "sex": "m", "age": 45, "people": "east_african", "whose": "npc_md_01"},
+  {"id": "own_M1", "kept": "M1", "body": "Male_Adult_12", "sex": "m", "age": 27, "people": "west_african", "whose": null},
+  {"id": "own_C1", "kept": "C1", "body": "Male_Adult_20", "sex": "m", "age": 32, "people": "west_african", "whose": null},
+  {"id": "own_M2", "kept": "M2", "body": "cap_Military_Male_02n", "sex": "m", "age": 33, "people": "west_african", "whose": null},
+  {"id": "own_M10", "kept": "M10", "body": "Male_Adult_10", "sex": "m", "age": 38, "people": "west_african", "whose": null}
+ ]
+}

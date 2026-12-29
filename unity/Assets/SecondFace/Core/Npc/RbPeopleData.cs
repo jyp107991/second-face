@@ -93,5 +93,21 @@ namespace SecondFace.Core.Npc
             new RbPerson { Id = "Male_Child_01", Male = true, Age = 11, People = "mediterranean", Style = "child", Roles = new[] { "settler", "street", "labourer", "fisher", "drifter", "nomad", "pilgrim", "trader" }, Own = new[] { 0x1c598f, 0x617179, -1 }, OwnKind = new string[] { null, "denim", null }, Face = false },
             new RbPerson { Id = "Male_Child_02", Male = true, Age = 11, People = "west_african", Style = "child", Roles = new[] { "settler", "street", "labourer", "fisher", "drifter", "nomad", "pilgrim", "trader" }, Own = new[] { 0x9c5235, 0x494139, -1 }, OwnKind = new string[] { null, null, null }, Face = false },
         };
+
+        /// <summary>The faces made for the story's own people (data/principals.json): given out by the cast's table alone.</summary>
+        public static readonly RbPerson[] Principals =
+        {
+            new RbPerson { Id = "own_W5", Male = false, Age = 26, People = "west_african", Style = "work", Roles = new[] { "labourer", "settler", "fisher", "drifter", "nomad", "tech", "raider" }, Own = new[] { 0x0a3b72, 0x0c3c72, 0xfadd45 }, OwnKind = new string[] { null, null, null }, Face = false },
+            new RbPerson { Id = "own_W6", Male = false, Age = 27, People = "west_african", Style = "street", Roles = new[] { "street", "raider", "tech", "drifter" }, Own = new[] { 0x3e261e, 0x514a36, -1 }, OwnKind = new string[] { "leather", null, null }, Face = false },
+            new RbPerson { Id = "own_W7", Male = false, Age = 28, People = "west_african", Style = "work", Roles = new[] { "labourer", "settler", "fisher", "drifter", "nomad", "tech", "raider" }, Own = new[] { 0x204bb5, 0x1c41a1, 0x232323 }, OwnKind = new string[] { null, null, null }, Face = false },
+            new RbPerson { Id = "own_H1", Male = true, Age = 27, People = "west_african", Style = "street", Roles = new[] { "street", "raider", "tech", "drifter" }, Own = new[] { 0x23241f, 0x3b3226, -1 }, OwnKind = new string[] { null, null, null }, Face = false },
+            new RbPerson { Id = "own_M6", Male = true, Age = 34, People = "west_african", Style = "work", Roles = new[] { "labourer", "settler", "fisher", "drifter", "nomad", "tech", "raider" }, Own = new[] { 0x1f4bb5, 0x22419e, 0x232323 }, OwnKind = new string[] { null, null, null }, Face = false },
+            new RbPerson { Id = "own_M8", Male = true, Age = 40, People = "west_african", Style = "work", Roles = new[] { "labourer", "settler", "fisher", "drifter", "nomad", "tech", "raider" }, Own = new[] { 0x2d311d, 0x423226, 0xc3a177 }, OwnKind = new string[] { null, "leather", null }, Face = false },
+            new RbPerson { Id = "own_M11", Male = true, Age = 45, People = "east_african", Style = "coat", Roles = new[] { "trader", "settler", "tech", "nomad", "drifter", "medic" }, Own = new[] { 0x4a433b, 0x171717, -1 }, OwnKind = new string[] { null, null, null }, Face = false },
+            new RbPerson { Id = "own_M1", Male = true, Age = 27, People = "west_african", Style = "casual", Roles = new[] { "settler", "trader", "street", "tech", "drifter", "nomad", "pilgrim", "medic" }, Own = new[] { 0x353b44, 0x5d6a73, -1 }, OwnKind = new string[] { null, "denim", null }, Face = false },
+            new RbPerson { Id = "own_C1", Male = true, Age = 32, People = "west_african", Style = "street", Roles = new[] { "street", "raider", "tech", "drifter" }, Own = new[] { 0x38271f, 0x272a2d, -1 }, OwnKind = new string[] { "leather", null, null }, Face = false },
+            new RbPerson { Id = "own_M2", Male = true, Age = 33, People = "west_african", Style = "field", Roles = new[] { "guard", "raider", "nomad", "labourer", "drifter" }, Own = new[] { 0x5a5e58, 0x515651, -1 }, OwnKind = new string[] { null, null, null }, Face = false },
+            new RbPerson { Id = "own_M10", Male = true, Age = 38, People = "west_african", Style = "street", Roles = new[] { "street", "raider", "tech", "drifter" }, Own = new[] { 0x6c221f, 0x272727, -1 }, OwnKind = new string[] { null, null, null }, Face = false },
+        };
     }
 }

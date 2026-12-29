@@ -12,7 +12,7 @@ Two bodies can be one man in other clothes: the 79 have 53 faces (ONE; the playe
 bodies with one head). Read from the bodies as in the game (the heads' surfaces laid on one another: 17 groups of theirs lie 0-0.6 mm apart, all
 others 0.9 and more) and from the face in their photographs (alike by 0.95 and more on heads up to 3 mm apart), then looked at one by one.
 
-    python3 -I tools/unity/people/cast_faces.py [--again | --few | --check]
+    python3 -I tools/unity/people/cast_faces.py [--again | --few | --kept | --check]
 
 Writes unity/Assets/SecondFace/Core/Npc/RbCastData.cs. Whoever has a face keeps it: a run gives one to those who are new, and another to those
 who stand in one map with their double. --again weighs everybody anew (a face held is worth KEEP); --check writes nothing and fails when
@@ -47,6 +47,10 @@ ONE = ['Business_Female_04 Medical_Female_02 rel_FA06k rel_FA10k', 'Construction
        'Police_Male_07 rel_MA19k', 'Sports_Male_04 cap_Fire_Male_07n Male_Adult_20']
 ONE = {b: g.split()[0] for g in ONE for b in g.split()}
 # one head under another photograph (another beard, another skin): brothers rather than one man, weighed by half
+# the faces made for the story's own people (data/principals.json, owner 2026-12-29: whoever matters has a face nobody else has, and the eleven faces the owner kept are in
+# the game): one with a name to it is that person's and nobody else's; the others go to people of their own people who have no face of theirs, or share one with more than
+# MANY, at most MANY to a face and never two in one place (--kept).
+STORY = json.load(open(os.path.join(ROOT, 'tools/unity/people/data/principals.json'), encoding='utf-8'))['principals']; MANY = 5
 HALF = [('Business_Male_05', 'cap_MA17k'), ('Construction_Male_05', 'cap_Police_Male_01n'), ('cap_Military_Male_03n', 'cap_Police_Male_04n')]
 def one(b): return ONE.get(b, b)
 # what the story's own words say of a head, beside the portrait that shows it (read one by one, 2026-12-27: eleven men spoken of with a beard or a moustache
@@ -78,10 +82,10 @@ def load(n):
     return {x['id']: x for x in (d if isinstance(d, list) else d.values())}
 
 def library():
-    out = []
+    out = []; story = {r['id'] for r in STORY}
     for l in open(NPC + 'RbPeopleData.cs', encoding='utf-8'):
         m = re.search(r'Id = "(\w+)", Male = (\w+), Age = ([\d.]+), People = "(\w+)", Style = "(\w+)", Roles = (.*?), Own', l)
-        if m: out.append(dict(id=m[1], male=m[2] == 'true', age=float(m[3]), people=m[4], style=m[5], roles=re.findall(r'"(\w+)"', m[6])))
+        if m: out.append(dict(id=m[1], male=m[2] == 'true', age=float(m[3]), people=m[4], style=m[5], roles=re.findall(r'"(\w+)"', m[6]), story=m[1] in story))
         elif 'new RbPerson' in l: sys.exit('not read: ' + l[:120])
     return [p for p in out if p['roles']]
 
@@ -133,7 +137,8 @@ def main():
         for n in e.get('npcs') or []:
             d = n if isinstance(n, str) else n.get('def')
             if d in npcs: at[d].append('road:' + e['id']); road[d].update(l for r in e['regions'] for l in region[r])
-    made = machines(); who = [i for i in sorted(npcs) if at.get(i) and i not in made and float((npcs[i].get('look') or {}).get('age') or 35) >= 16]
+    theirs_alone = {r['whose']: r['id'] for r in STORY if r['whose']}
+    made = {**machines(), **theirs_alone}; who = [i for i in sorted(npcs) if at.get(i) and i not in made and float((npcs[i].get('look') or {}).get('age') or 35) >= 16]
     lv = {i: sorted({l for k in at[i] if not k.startswith('road:') and (l := level(k)) is not None} | road[i]) for i in who}
     passing = {i for i in who if all(k.startswith('road:') for k in at[i])}
     say = {i: said.get(npcs[i].get('dialogue') or '', 0) for i in who}
@@ -144,7 +149,7 @@ def main():
     def loss(i):
         n = npcs[i]; l = n.get('look') or {}; m, age, role = male(n), float(l.get('age') or 35), n.get('role'); ppl = ALIAS.get(l.get('ancestry'), l.get('ancestry')); o = {}
         for p in lib:
-            if p['male'] != m: continue
+            if p['male'] != m or p['story'] and (p['id'] in theirs_alone.values() or GROUP.get(ppl) not in FEW): continue
             fits = role is None or role in p['roles']
             own = GROUP.get(p['people']) in FEW and GROUP.get(ppl) in FEW and called(n)
             if not fits and p['style'] in ('formal', 'medic') and not (own and p['id'] in LENT): continue   # never office or hospital wear out of its trade
@@ -197,6 +202,21 @@ def main():
             if i not in best or i in beside or not theirs(i) or GROUP.get(of[best[i]]) in FEW: continue
             free = [b for b in base[i] if GROUP.get(of[b]) in FEW and aged[b] - float((npcs[i].get('look') or {}).get('age') or 35) <= 12 and unsaid(i, b) <= unsaid(i, best[i]) and not any(alike(b, best[o]) and (set(at[i]) & set(at[o]) or (i in first or o in first or o in beside) and min((abs(x - y) for x in lv[i] for y in lv[o]), default=99) <= 1) for o in P[i] if o in best)]
             if free: best[i] = min(free, key=lambda b: (base[i][b], b))
+    if '--kept' in sys.argv:
+        L_ = {p['id']: p for p in lib}; few = [p['id'] for p in lib if GROUP.get(p['people']) in FEW and p['style'] != 'child' and p['id'] not in theirs_alone.values()]
+        mine = [i for i in order if GROUP.get(ALIAS.get(a := (npcs[i].get('look') or {}).get('ancestry'), a)) in FEW and i not in beside]
+        count = collections.Counter(one(b) for i, b in best.items()); aged = lambda i: float((npcs[i].get('look') or {}).get('age') or 35)
+        # whoever is not of them gives such a face up; then the most crowded faces, whoever says least first; then who has a face of another people, whoever says most first
+        for i in order:
+            if i in best and best[i] in few and i not in mine and kin((npcs[i].get('look') or {}).get('ancestry'), L_[best[i]]['people']) < .5 and called(npcs[i]) is False: count[one(best[i])] -= 1; del best[i]
+        held_ = {}; oldest = max(L_[b]['age'] for b in few)
+        for i in reversed(mine):
+            if i in best and best[i] in few and count[one(best[i])] > MANY: count[one(best[i])] -= 1; held_[i] = best.pop(i)
+        for i in sorted([*held_, *(i for i in mine if i in best and best[i] not in few)], key=order.index):
+            was = held_.get(i, best.get(i)); a = aged(i)
+            free = [b for b in few if b in base[i] and count[one(b)] < MANY and L_[b]['age'] - a <= 12 and a - L_[b]['age'] <= (30 if L_[b]['age'] == oldest else 20) and unsaid(i, b) <= unsaid(i, was)
+                    and not any(alike(b, best[o]) >= .9 and w >= SAME for o, w in P[i].items() if o in best)]
+            best[i] = min(free, key=lambda b: (base[i][b] + 2 * count[one(b)] + sum(w * alike(b, best[o]) for o, w in P[i].items() if o in best) / 4, b)) if free else was; count[one(best[i])] += 1
     new = [i for i in order if i not in best]
     if '--check' in sys.argv:
         twice = len(beside) - len({one(best.get(i, i)) for i in beside})

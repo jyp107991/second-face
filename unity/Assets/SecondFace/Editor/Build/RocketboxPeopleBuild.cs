@@ -217,9 +217,10 @@ namespace SecondFace.EditorTools
             m.SetFloat("_BumpScale", 1f);
             m.SetColor("_BaseColor", Color.white);
             var low = slot.ToLowerInvariant();
-            if (low.EndsWith("_opacity"))
+            if (low.EndsWith("_opacity") || low.EndsWith("_hair"))
             {
-                // hair, brows and lashes: cut out by the texture's alpha, both faces drawn, dull (the hair rule)
+                // hair, brows and lashes: cut out by the texture's alpha, both faces drawn, dull (the hair rule); a style of our own
+                // making (tools/unity/people/hair) is a slot of its own
                 m.SetFloat("_Cutoff", 0.35f);
                 m.SetFloat("_Cull", 0f);
                 m.SetFloat("_Smoothness", 0.22f);

@@ -44,7 +44,9 @@ namespace SecondFace.Core.World
             "Police_Male_06:12.7 Police_Male_07:12.6 Sports_Female_02:9.7 Sports_Male_04:12.5 Wood_Male_01:11.9 cap_DM01s:14.0 cap_Fire_Male_07n:14.0 cap_MA17k:15.0 " +
             "cap_Military_Male_02n:14.2 cap_Military_Male_03n:13.9 cap_Military_Male_05n:14.0 cap_PM01i:15.2 cap_PM02m:14.7 cap_Pilot_Male_03n:13.1 " +
             "cap_Police_Male_01n:11.8 cap_Police_Male_03n:13.0 cap_Police_Male_04n:15.2 cap_Police_Male_05n:12.7 cap_Security_Male_01n:11.9 rel_FA06k:13.8 " +
-            "rel_FA10k:7.9 rel_MA15s:14.2 rel_MA19k:12.5 rel_MA21pk:15.0");
+            "rel_FA10k:7.9 rel_MA15s:14.2 rel_MA19k:12.5 rel_MA21pk:15.0 " +
+            // (the story's own people: each on a body of the library, whose depth it has)
+            "own_W5:9.3 own_W6:11.1 own_W7:13.2 own_H1:13.9 own_M6:14.6 own_M8:14.7 own_M11:13.2 own_M1:13.0 own_C1:11.8 own_M2:14.2 own_M10:12.4");
         private static Dictionary<string, float> Read(string rows) => rows.Split(' ').Select(r => r.Split(':'))
             .ToDictionary(r => r[0], r => float.Parse(r[1], System.Globalization.CultureInfo.InvariantCulture) / 100f);
         /// <summary>Whether a body's own depth was read.</summary>

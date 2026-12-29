@@ -123,7 +123,7 @@ namespace SecondFace.Game.Play
                 {
                     var m = mats[i];
                     if (m == null || !m.HasProperty(BaseMap)) continue;
-                    var head = m.name.EndsWith("_head"); var cards = m.name.EndsWith("_opacity");
+                    var head = m.name.EndsWith("_head"); var cards = m.name.EndsWith("_opacity") || m.name.EndsWith("_hair");
                     if (!head && !cards) continue;
                     r.GetPropertyBlock(mpb, i);
                     var colour = of(m.GetTexture(BaseMap), head ? Colour : Cards);

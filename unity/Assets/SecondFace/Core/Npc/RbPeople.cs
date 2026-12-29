@@ -118,8 +118,11 @@ namespace SecondFace.Core.Npc
         public static IReadOnlyList<RbPerson> All => RbPeopleData.All;
         /// <summary>The library's children: a girl and two boys of about eleven.</summary>
         public static IReadOnlyList<RbPerson> Children => RbPeopleData.Children;
+        /// <summary>The faces made for the story's own people (owner, 2026-12-29: whoever matters has a face, hair and clothes nobody else has; and the
+        /// eleven faces the owner kept). Only the cast's table (<see cref="RbCastData"/>) gives them out: no stranger is drawn from them, nor the player.</summary>
+        public static IReadOnlyList<RbPerson> Principals => RbPeopleData.Principals;
         /// <summary>Everybody the library has, grown or not (whose bodies are built, and whose are not).</summary>
-        public static IEnumerable<RbPerson> Everyone => RbPeopleData.All.Concat(RbPeopleData.Children);
+        public static IEnumerable<RbPerson> Everyone => RbPeopleData.All.Concat(RbPeopleData.Children).Concat(RbPeopleData.Principals);
         /// <summary>From this age somebody stands in a grown body: the youngest of those look twenty-two, the children eleven.</summary>
         public const double Grown = 16;
         private static Dictionary<string, RbPerson> _byId;

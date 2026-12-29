@@ -59,7 +59,7 @@ class Head:
         s.meet(); key={}; ix=np.array([key.setdefault(tuple(q),len(key)) for q in np.round(s.P,1)]); kept=set(ix[s.T[h&~s.shell]].ravel()); v=np.unique(s.T[h]); shs=set(ix[s.T[s.shell]].ravel()); own=np.array([ix[i] in kept for i in v]); lip=np.array([ix[i] in shs for i in v])&own; d,r=SC.polar(s.P[v]); o=np.min([np.linalg.norm((s.P[v]-q)/[1,.62,1.],axis=1) for q in e],0); E_=edge_mm(s,d)
         ref=s.r(d); w=np.where(own,smooth(E_,-6,1)*np.where(o<37,r<ref+4.5,1.),1.)*(s.P[v][:,2]>-125)
         g=own&~lip&(o>37)&(E_<3); tr=cKDTree(d[g]); dd,ii=tr.query(d,k=6); loc=np.median((r[g]-ref[g])[ii],1); w=np.where(lip&(o>33)&(s.P[v][:,2]>-55)&(np.abs(r-ref-loc)>1.5),1.,w); zz=s.P[v][:,2]; w=w*np.where((zz<-28)&(s.P[v][:,1]<92),0.,1.); w=w*np.where((zz<-52)&(np.abs(r-ref)<9)&(np.abs(r-ref-loc)<9),0.,1.); m_=smooth(E_,-2,7)      # beyond the hair it lies as the skin beside it does
-        to=ref+loc*(1-m_)-2.6*smooth(E_,-2,5)-7.*np.exp(-(o/24.)**2)*~own; k=w>0; v,d,w,to,r=v[k],d[k],w[k],to[k],r[k]
+        to=ref+loc*(1-m_)-2.6*smooth(E_,-2,5)-7.*np.exp(-(o/24.)**2)*~own; w=np.where((zz<-45)&(to>r+1.),0,w); k=w>0; v,d,w,to,r=v[k],d[k],w[k],to[k],r[k]
         s.old=s.P[v].copy(); s.new=C+d*(r*(1-w)+to*w)[:,None]; s.P2=s.P.copy(); s.P2[v]=s.new; near=np.min([np.linalg.norm((c-q)/[1,.62,1.],axis=1) for q in e],0)<30; s.under=s.T[h&(s.shell|~near)]
 def edge_skin(H,im):
     """the colour of the person's own skin just outside the hair, all round"""

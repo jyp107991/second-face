@@ -5760,6 +5760,536 @@
    "body_mat": "cm012_body"
   }
  ],
+ "principals": [
+  {
+   "id": "own_W5",
+   "source": "kept/W5",
+   "sex": "f",
+   "age": 26,
+   "people": "west_african",
+   "body": "Construction_Female_01",
+   "stands_on": "Construction_Female_01",
+   "face": "own_W5",
+   "whose": "npc_hs_01",
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      25.1,
+      7.1,
+      -36.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      25.2,
+      6.7,
+      -35.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      88.1,
+      -5.2,
+      73.9
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "f101_body"
+  },
+  {
+   "id": "own_W6",
+   "source": "kept/W6",
+   "sex": "f",
+   "age": 27,
+   "people": "west_african",
+   "body": "Female_Adult_04",
+   "stands_on": "Female_Adult_04",
+   "face": "own_W6",
+   "whose": "npc_rd_03",
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      17.8,
+      10.2,
+      10.1
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      31.5,
+      -0.2,
+      13.1
+     ],
+     "own": null,
+     "pattern": true
+    },
+    null
+   ],
+   "body_mat": "f004_body"
+  },
+  {
+   "id": "own_W7",
+   "source": "kept/W7",
+   "sex": "f",
+   "age": 28,
+   "people": "west_african",
+   "body": "Medical_Female_03",
+   "stands_on": "Medical_Female_03",
+   "face": "own_W7",
+   "whose": "npc_dr_02",
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      35.5,
+      25.4,
+      -60.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      30.9,
+      23.9,
+      -55.3
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      13.6,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "f154_body"
+  },
+  {
+   "id": "own_H1",
+   "source": "kept/H1",
+   "sex": "m",
+   "age": 27,
+   "people": "west_african",
+   "body": "Male_Adult_04",
+   "stands_on": "Male_Adult_04",
+   "face": "own_H1",
+   "whose": "npc_wh_02",
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      14.1,
+      -1.6,
+      3.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      21.5,
+      1.3,
+      9.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m006_body"
+  },
+  {
+   "id": "own_M6",
+   "source": "kept/M6",
+   "sex": "m",
+   "age": 34,
+   "people": "west_african",
+   "body": "Medical_Male_02",
+   "stands_on": "Medical_Male_02",
+   "face": "own_M6",
+   "whose": "npc_tm_02",
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      35.3,
+      25.3,
+      -60.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      30.9,
+      23.3,
+      -53.6
+     ],
+     "own": null,
+     "pattern": true
+    },
+    {
+     "part": "top",
+     "lab": [
+      13.5,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "m154_body"
+  },
+  {
+   "id": "own_M8",
+   "source": "kept/M8",
+   "sex": "m",
+   "age": 40,
+   "people": "west_african",
+   "body": "Male_Adult_05",
+   "stands_on": "Male_Adult_05",
+   "face": "own_M8",
+   "whose": "npc_rc_18",
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      19.5,
+      -6.3,
+      12.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      22.2,
+      5.4,
+      10.2
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      68.4,
+      6.4,
+      26.5
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "m009_body"
+  },
+  {
+   "id": "own_M11",
+   "source": "kept/M11",
+   "sex": "m",
+   "age": 45,
+   "people": "east_african",
+   "body": "Male_Adult_03",
+   "stands_on": "Male_Adult_03",
+   "face": "own_M11",
+   "whose": "npc_md_01",
+   "sculpt": false,
+   "style": "coat",
+   "roles": [
+    "trader",
+    "settler",
+    "tech",
+    "nomad",
+    "drifter",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      29.0,
+      1.2,
+      6.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      7.9,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m004_body"
+  },
+  {
+   "id": "own_M1",
+   "source": "kept/M1",
+   "sex": "m",
+   "age": 27,
+   "people": "west_african",
+   "body": "Male_Adult_12",
+   "stands_on": "Male_Adult_12",
+   "face": "own_M1",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      24.8,
+      -0.4,
+      -6.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      43.9,
+      -2.8,
+      -6.8
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m007_body"
+  },
+  {
+   "id": "own_C1",
+   "source": "kept/C1",
+   "sex": "m",
+   "age": 32,
+   "people": "west_african",
+   "body": "Male_Adult_20",
+   "stands_on": "Male_Adult_20",
+   "face": "own_C1",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      17.4,
+      6.8,
+      8.1
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      16.8,
+      -0.1,
+      -2.6
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m027_body"
+  },
+  {
+   "id": "own_M2",
+   "source": "kept/M2",
+   "sex": "m",
+   "age": 33,
+   "people": "west_african",
+   "body": "Military_Male_02",
+   "stands_on": "cap_Military_Male_02n",
+   "face": "own_M2",
+   "whose": null,
+   "sculpt": false,
+   "style": "field",
+   "roles": [
+    "guard",
+    "raider",
+    "nomad",
+    "labourer",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      39.4,
+      -2.9,
+      2.7
+     ],
+     "own": null,
+     "pattern": true
+    },
+    {
+     "part": "legs",
+     "lab": [
+      35.8,
+      -2.9,
+      1.8
+     ],
+     "own": null,
+     "pattern": true
+    },
+    null
+   ],
+   "body_mat": "sm024_body"
+  },
+  {
+   "id": "own_M10",
+   "source": "kept/M10",
+   "sex": "m",
+   "age": 38,
+   "people": "west_african",
+   "body": "Male_Adult_10",
+   "stands_on": "Male_Adult_10",
+   "face": "own_M10",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      25.1,
+      32.9,
+      20.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      15.6,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": true
+    },
+    null
+   ],
+   "body_mat": "m024_body"
+  }
+ ],
  "counts": {
   "all": 130,
   "usable": 79,

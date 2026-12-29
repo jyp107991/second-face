@@ -45,5 +45,11 @@ namespace SecondFace.Core.Npc
         {
 %s
         };
+
+        /// <summary>The faces made for the story's own people (data/principals.json): given out by the cast's table alone.</summary>
+        public static readonly RbPerson[] Principals =
+        {
+%s
+        };
     }
-}''' % tuple('\n'.join(row(p) for p in some if not p.get('out') and p.get('roles')) for some in (d['people'], d.get('children', []))))
+}''' % tuple('\n'.join(row(p) for p in some if not p.get('out') and p.get('roles')) for some in (d['people'], d.get('children', []), d.get('principals', []))))

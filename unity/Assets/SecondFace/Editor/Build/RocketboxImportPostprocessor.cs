@@ -132,7 +132,7 @@ namespace SecondFace.EditorTools
                 imp.alphaIsTransparency = false;
                 imp.alphaSource = TextureImporterAlphaSource.FromInput;
             }
-            if (low.Contains("opacity")) imp.alphaIsTransparency = true;
+            if (low.Contains("opacity") || low.EndsWith("_hair_color.png")) imp.alphaIsTransparency = true;
         }
     }
 }
