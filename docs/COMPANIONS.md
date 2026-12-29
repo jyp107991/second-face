@@ -64,6 +64,14 @@ Everybody who can be loved is grown up (24 to 41), and so is the player (about 2
 
 What moves somebody on is something lived through together, never gifts or a count of friendly answers. Two or three of the twelve stay business to the end, and that is a whole road as well. Real people take some 40 to 60 hours together to become casual friends, 80 to 100 to become friends and over 200 to become good ones, and hours of work count for less [1]; weeks on a road allow it, one evening by a fire does not.
 
+**Their faces do not fit yet** (seen when the owner asked for pictures, 2026-12-29; pictures of `wip/next4-b10`, run 52413627945, set against each person's written origin and the library's, judged by eye):
+- **Eight wear a face of another people:** Wren, Kes, Nkechi and Desmond (written as Black), Sun-hee (East Asian), Paloma (Latin American), Amity (South Asian), Ash (Native American). It breaks the owner's rule of 2026-11-01.
+- **Three pairs share one face:** Iskra and Nkechi, Jide and Dario, Amity and Paloma. Amity, 27, looks well over 40.
+- **Five are a looser miss:** Dace, Iskra, Odile, Leila and Ettore are written as Mediterranean and have north European faces.
+- **Why:** the cast was dealt by how seldom two alike meet, over 79 bodies with 53 faces; among them is one Black woman's face, one Black man's, no Latin American or South Asian woman's and no Native American's (`docs/qa/v1.md` V82, on the game's branch).
+
+**The mend, before anything is written for them:** these 22 are dealt first, each with a face nobody else in the story has, of their people and within 8 years of their age. Sun-hee's is in the game already. For Wren, Kes, Nkechi, Jide, Dario and Desmond more faces are made off the library's own Black people by the way the owner allowed (`rb_variations.py`). Paloma's is in the library under clothes that were ruled out, and needs other clothes. For Amity and Ash the library has nobody: their origin is written to fit a face it has, not a face bent to fit them. The people gate is run for every new one.
+
 ## 3a. How deep it gets: who you are, what you did, what you say
 In life there are many people one could fall for, most of whom one is not made for, and few with whom it goes deep. So it is here: **sixteen could, no one player gets on with all, and what it becomes is made by the two.** Over 11,196 couples the best signs of how good a relationship was were not what kind of people the two were but what went on between them: feeling the other's commitment, being appreciated, how they quarrel [6]. Hence three layers:
 
