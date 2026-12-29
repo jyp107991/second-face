@@ -1,0 +1,24 @@
+Sit pick 9 (V208), branch wip/pick-sit9. Written 2026-12-29 01:37 UTC, before anything of it ran in Unity.
+
+THE OWNER, 2026-12-29: "they look unnatural sitting leaning forward with arms held out". Eight picks built the seated pose by our own rules out of two captures made on seats of another shape (CMU 114_05 and 13_04). None looked at what the library our people come from ships: 35 seated clips made for these very skeletons.
+
+SOURCE. Microsoft Rocketbox Avatar Library, github.com/microsoft/Microsoft-Rocketbox, commit 0943055db6ec570bcef9f2c8b41c9e5467c808f9, Assets/Animations/all_animations_max_motextr_static, MIT licence, Copyright (c) 2020 Microsoft; fetched 2026-12-29. Its README and its licence file do not say how the clips were made (captured or keyed), so we do not either. 23 clips read; used, men and women apart: sit_chair_breathe_01, idle_neutral_01 and 02, idle_waiting_01 (women also 02 and idle_relaxed_01), sit_down_chair_01, sit_stand_up_chair_01. Cut around: a look at a watch, a hand to hair or face, clasped hands, the trunk far forward.
+WHAT WAS CHECKED BEFORE. All 79 bodies' 14 bones have the same axes in the bind pose (within 10 degrees), so a clip's world rotations go over bone by bone. Every seated clip begins and ends in one pose for each sex (men within 0.6 degrees, one clip 2.5; women within 0.4), sitting down ends in it and getting up begins in it: any may follow any. In that pose the men's upper arms hang 16 to 27 degrees off the vertical, the women's 4 to 19; the trunk stands 8 back to 5 forward (men), 8 to 11 back (women); the hands lie on their own thighs at 0.2 to 0.5 of the way to the knee.
+WHAT IT IS MADE BY. tools/unity/motion/seated_bake.mjs writes Resources/Seated/seated_m.bytes (9 pieces, 1,833 frames, 293,628 bytes) and seated_f.bytes (12 pieces, 1,945 frames, 311,572 bytes) at 15 frames a second.
+
+The form:
+ a. The trunk, the neck, the head, both arms and the thighs' headings are the clip's (Game/Play/SeatTracks.cs). Each person sits at a place of their own in the clips, goes from piece to piece over 0.8 s and every second one is mirrored. The Animator's own seated state stands under it only to tell others that somebody sits, and for the gestures.
+ b. Tipped forward of the clip about the hips: on a chair 2 degrees (men) and 1 (women), on a stool, which has no back, 4 and 8; each person 2 more or less.
+ c. What is this body's: the pelvis at the height Core Sitting gives it, the feet where they stand, the legs between the two, each wrist as far along and round its own thigh as in the clip and on this body's own cloth.
+ d. The feet stand 40 cm in front of the seated hips (they stood 32), and in front of a seat they are stepped onto two places of their own before the body goes down: 20 cm apart (men) and 16 (women), each person 4 more or less, toes 6 to 9 degrees out (FootPlant.Ask).
+ e. The clips' women have both knees over to one side by some 7 degrees, the men by 2: kept to 0.4 and 0.7 of that.
+ f. Down and up in the clips' own time, a little quicker: men 1.1 times, women 1.35 (down) and 1.1 (up).
+ g. The heads' zero (H of sit8.txt), and the laid hands' part in the arms' clearance (sit7.txt, d), as they were.
+Stamped code is as in pick 7's: the trial runs on the old clothes' data.
+
+RULES. 0 to 7 and 9 to 13 of sit7.txt and 14 to 16 of sit8.txt with its additions to rule 0, word for word, with these changes, all made before the run:
+ 8. In still, every body's pelvis is tilted back within two SDs of the source's mean (16.4, SD 8.8: 1 forward to 34 back) on both seats, and no trunk leans back past 12 degrees on the chair nor at all, but for 3 degrees, on the stool. (It was one SD, for women. The clips' women hold the pelvis at some 32 degrees by the bind pose's zero, the men at 22; it is the library's pose or ours, and ours was refused.)
+10. As it was, by sit9_wrists.csv, and the wrists are read against the laid places at every settled moment.
+17. Nobody sits like a doll: between the picture after 3 seconds and the one nine seconds later something of head, trunk or hands has visibly moved in at least eight of the twelve on each seat, and none of the four seams from piece to piece in the pictures' time shows a jump (rule 5's 3 cm a frame by sit9_wrists.csv).
+18. The legs: no knee is thrown out beside its foot; seen from the front each shin stands within some 15 degrees of upright, and both soles lie on the floor.
+The chair of the pictures is the maps' own (Kits/Furnish/chair.fbx). SitNineSeen first (672 pictures). SitNine1 to 8 are sent only after the pictures have been looked at against every line of rules 0, 6, 9, 13, 14, 15, 17 and 18 and rule 10 has been read. An offline preview (three.js, the same rules) of four people was looked at before the code was written; it proves nothing about the game.

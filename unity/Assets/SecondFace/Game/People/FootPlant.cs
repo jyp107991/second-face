@@ -35,6 +35,7 @@ namespace SecondFace.Game.People
             // whole shift as its speed, FloatingOriginTests (b) mid-walk: the right foot's step 6.77 mm off the control's, MRC §19.5)
             for (var i = 0; i < _solePtsL.Length; i++) { _solePtsL[i] += d; _solePtsR[i] += d; }
             _l.Pin += d; _l.From += d; _l.To += d; _r.Pin += d; _r.From += d; _r.To += d;
+            _askL += d; _askR += d;
             // (the locks' held and let-go places: missed by stage 1's scan, which read no struct's members; a locked foot jumped 1 m
             // toward its old place in a rebase's frame, FloatingOriginTests (b), MRC §19.3)
             _lockL.At += d; _lockL.From += d; _lockR.At += d; _lockR.From += d;
@@ -527,7 +528,8 @@ namespace SecondFace.Game.People
             if (_plant > 0f)
             {
                 _shownFrames = 0; _haveSoleL = _haveSoleR = false;   // (the feet's speeds are counted afresh when it sets off)
-                var (nl, nr) = Narrow(_footL.position, _footR.position);
+                var (nl, nr) = _asked ? (_askL, _askR) : Narrow(_footL.position, _footR.position);
+                if (_asked) { yawL = _askYawL; yawR = _askYawR; }
                 _bearAsked = false;
                 var bearWas = _bear;
                 Plant(ref _l, ref _r, nl, yawL, dt, true);
@@ -930,7 +932,7 @@ namespace SecondFace.Game.People
                 // (no wider than a stance is: stepped out past it, a woman stood 32.4 cm wide after a gesture, F3w)
                 if (other.Planted && !other.Stepping) want = Against(want, other.Pin, left);
             }
-            if (off > StepReach || turn > StepTurn || swayed)
+            if (off > (_asked ? AskedReach : StepReach) || turn > (_asked ? AskedTurn : StepTurn) || swayed)
             {
                 // a foot that bears the weight steps once the weight is over the other leg (ShiftTime)
                 var bearer = left ? 1 : 0;
@@ -1037,8 +1039,17 @@ namespace SecondFace.Game.People
         public bool Stood(out Vector3 l, out float yawL, out Vector3 r, out float yawR)
         {
             l = _l.Pin; r = _r.Pin; yawL = _l.PinYaw; yawR = _r.PinYaw;
+            if (_asked && (Off(l, _askL) > AskedReach || Off(r, _askR) > AskedReach || Mathf.Abs(Mathf.DeltaAngle(yawL, _askYawL)) > AskedTurn || Mathf.Abs(Mathf.DeltaAngle(yawR, _askYawR)) > AskedTurn)) return false;
             return _ready && enabled && _plant >= 1f && _l.Planted && _r.Planted && !_l.Stepping && !_r.Stepping && Finite(l) && Finite(r);
         }
+
+        /// <summary>From now on somebody who stands puts their feet on these two places, a step for each foot that is off its own, whatever stance the clip has
+        /// (in front of a seat); until <see cref="Unask"/>.</summary>
+        public void Ask(Vector3 l, float yawL, Vector3 r, float yawR) { _asked = true; _askL = l; _askR = r; _askYawL = yawL; _askYawR = yawR; }
+        public void Unask() => _asked = false;
+        private bool _asked; private Vector3 _askL, _askR; private float _askYawL, _askYawR;
+        private const float AskedReach = 0.03f, AskedTurn = 8f;
+        private static float Off(Vector3 a, Vector3 b) => Vector3.ProjectOnPlane(a - b, Vector3.up).magnitude;
 
         /// <summary>How far the hips must come down (m, from where they are now; negative: may rise) for both legs to reach the ground at these
         /// two places nearly straight, as this rule stands people; -infinity where neither can.</summary>
@@ -1076,7 +1087,7 @@ namespace SecondFace.Game.People
         {
             if (!_ready || !Finite(l) || !Finite(r)) return;
             _l = new Foot { Planted = true, Pin = l, PinYaw = yawL }; _r = new Foot { Planted = true, Pin = r, PinYaw = yawR };
-            _plant = 1f; _wasStanding = true; _stopL = _stopR = false; _bear = -1; _bearT = 0f; _haveEnd = false; _haveLast = false; _haveDipWas = false; _unplant = 0f;
+            _plant = 1f; _wasStanding = true; _asked = false; _stopL = _stopR = false; _bear = -1; _bearT = 0f; _haveEnd = false; _haveLast = false; _haveDipWas = false; _unplant = 0f;
             _lockL = default; _lockR = default; _was = transform.position; _haveWas = true; _bodySpeed = 0f; _accel = 0f; _halted = false; _haltFrames = 0;
             _given = true;
         }
