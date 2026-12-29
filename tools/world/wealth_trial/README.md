@@ -2,7 +2,7 @@
 
 What a building looks like follows from the means of the people in it: wooden houses put up by hand, the buildings of our own time in
 four states of decay, and the calm glass, bronze and gardens of the rich. Four pictures: all levels side by side, a wooden quarter, a worn
-street, a rich square; and one place built as a place (§2m), a square seen from the player's camera and with the camera tilted up. A study, not the game's graphics: nothing here goes into the build. The people are pegs.
+street, a rich square; and one place built as a place (§2m), a square seen wide (61 m, which the game never shows), and as g20, g26, gtilt through the game's real camera (28 degrees; 20 and 26 m away; tilted by hand). A study, not the game's graphics: nothing here goes into the build. The people are pegs.
 
 First the building study (`../building_trial`: fetch.py and atlas.py) and the second sheet of `../shape_trial` (atlas2.py), all with the same OUT; then
 

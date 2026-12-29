@@ -519,7 +519,7 @@ Our light, materials and screens are the better ones. As a place ATOM's wins: a 
 | The Precinct | rules: one waits here | offices, still offices | the hearing hall's line |
 | The Skirts | day work at the gate of Halcyon | nothing: boards and mud | the gate |
 
-The rest get theirs as the first step of the work, all together.
+The rest get theirs after the street and the land (§2n).
 
 **Three tests, for every place, from the player's camera**
 1. *Move it.* Pick ten loose things and shift each by five meters. If nothing looks wrong, they were strewn: lay the place out again.
@@ -531,10 +531,51 @@ The rest get theirs as the first step of the work, all together.
 **Not taken from them:** no ballpark town, no tram shop, no holograms over the street, no fifties America. Ours are the charters and the Spread between them, ninety years of mending, water and heat, boats and rail.
 
 **Tried on one place** (`docs/evidence/world/place_square.jpg`, `place_square_up.jpg`): a square on the edge of Old Market. A street and a lower street met at a retaining wall; now shops lean on the wall, the stairs are the way through, a line waits at the water tank, kitchens stand on the old road, and a picture house gives the square its name. From above it is a place; with the camera tilted up one sees wood on the roofs, worn offices, and the towers of the rich in the haze.
-**What is weak in it.** The front third is still bare earth. The stalls are four alike in a row. Its ground has soft patches where there should be tracks, drains and broken edges. The broken freeway I built behind it does not show from either view. No picture of ours has a person in it, only pegs. And it takes 279 draws with shadows where a phone may have 150 (98,000 triangles of its own, which is fine): the many small materials must be joined first.
+**Corrected the same day: those two pictures are not what the player sees.** They show 61 m across; the game's camera shows 23 m at its farthest (26 m away, 28 degree lens), 29 m on a long phone screen. The other sketches of §2l are as wide or wider (52 to 149 m). `place_square_game_camera.jpg` is the same square through the real camera, at its usual distance, its farthest, and tilted down by hand. **In play it fails:** from above it is stalls, stairs and bare earth, and the picture house, the focus of it all, is seen only with the camera tilted. A score reviewer found it.
+**So the measure of a place is the window of 28 by 17 m, not its plan:**
+- Every window of that size holds a focus of its own at the height of people (a counter, a fire, a pump, stairs), two closed sides at least, and no more than a tenth of it blank. A focus thirty meters off is not one.
+- Squares are 15 to 20 m, not 40; streets 4 to 8 m. What is wide is wide for a reason and has something in its middle.
+- The great building comes down to the ground: its steps, its awning, its light on the paving are what is seen; the front above is for the tilted camera.
+- It is looked at from the closest, the usual and the farthest zoom (§4a), and has to hold at all three; the window above is the usual one.
+- Every study and every picture for the owner is made with the game's camera (28 degrees, 6.5 to 45 m, pitch 35 to 62) or says that it is not.
+**What else is weak in it.** The front third is still bare earth. The stalls are four alike in a row. Its ground has soft patches where there should be tracks, drains and broken edges. The broken freeway I built behind it does not show from either view. No picture of ours has a person in it, only pegs. And it takes 279 draws with shadows where a phone may have 150 (98,000 triangles of its own, which is fine): the many small materials must be joined first.
 
 **Size:** the cards are S for all places together and change no amounts; they come before the ways of §2i. The answers (M) are writing. What it replaces: the rule that fills empty ground with islands of things (`PlaceDress`).
 **Seen on the way** (small faults for the list, step H): the text on arrival says people bend to the soil at nine in the evening; it stops in the middle of a sentence before "Tap for more"; it covers a sixth of the picture just when the place should be seen.
+
+## 2n. Two more hostile reviews of the whole plan, and what follows (the owner asked, 2026-12-29; it stands over §2g to §2m where they differ)
+The owner: "with updated action plan for creating immersive open world what do adversarial reviewers say on a) feasibility, b) separate reviewer: what this will do to the scores for the game". Two reviewers who had not written the plan and did not see each other or the builder's scores: a technical director with the code, a critic with the plan and the pictures. Both AI, neither has played.
+
+**Feasibility: no as written, yes if changed.** Their confidence that a part arrives at the quality described (guesses): land shrunk 85 %, cards 90, road meetings and rounds 75, houses cut away 60, buildings by wealth 55, tilted camera 50, ways and plots 45, ground 45, 40 written places 35, turned houses 35, a crowd of 20 and more 15.
+What would sink it: (1) the builder cannot judge looks reliably: every place passed its checks on 27 December and the owner called them blank floors two days later, and the square of §2m was drawn at 61 m; (2) people cost too much for a crowd: with people, 41 of 184 views went over 150 draws on one of two emulated phones, and the cheap baked crowd saves only where people share bodies; (3) five engine jobs come before any place is laid out, and then the whole story is proven again.
+
+**Scores** (10 is the best on any platform; every future number is a guess)
+| | Today | As written | As such plans usually arrive (half) |
+|---|---|---|---|
+| Open world, exploration | 2.5 | 5.5 | 4 |
+| How places look and feel | 2.5 | 6 | 4 |
+| Feeling alive | 2.5 | 5.5 | 3.5 |
+| Graphics | 3.5 | 5 | 4 |
+| Quests, side content | 5 | 6 | 5.5 |
+| First hour | 3 | 4.5 | 3.5 |
+| Combat | 4 | 4 | 3.5 |
+| Story, choice | 6.5 | 6.5 | 6.5 |
+| Polish, phone | 3.5 | 3.5 | 2.5 |
+| **Whole game** | **4** | **5.5** | **4.5** |
+
+Against isometric and phone RPGs only: 4.5 today, 6.5 as written, 5 at half; ATOM about 6, Fallout 2 8.5. In looks we would pass Fallout 2 clearly and ATOM probably; as a world to be in, ATOM probably and Fallout 2 not: that is decided by characters, ways of playing and quests (`CAST.md`, `PLAYSTYLES.md`).
+
+**What is changed**
+1. **One street first, before the land and before the other maps:** Old Market's, on today's grid, with real people, through the game's camera at three zooms. The owner is shown it (marked with the gate's state) and says whether it beats what was there. If not, the method is changed, not repeated.
+2. **The square grid stays.** Houses that open stand at quarter turns; only buildings nobody enters stand at free angles. Turned houses (§2k change 10, an L) fall away: an American town has a grid. Ways bend by what was built into them.
+3. **At most 12 people near the camera, each at a use;** more only further off, where people are drawn more simply, and only as far as measured. 20 and more (§2k change 2) is no longer promised.
+4. **All 64 maps get clean ways, closed edges and nothing strewn; about 18 get full care:** Meridian's districts, Halcyon, the Skirts, Shale, one in each other region. What the rest get later comes in updates (§2f).
+5. **16 written places for v1, not 40,** each with a prize worth having that is designed with it, not after it. The first is timed; more only if there is room. 15 road meetings, 40 rounds.
+6. **Six kinds of building first** (§2l): two of wood, three of today, one rich; towers only as the skyline that exists.
+7. **The test against ATOM** (§2m) stays, with the owner as the judge who counts. Fallout 2's old picture gives itself away, so against it only our own two tests hold.
+8. *Contradictions settled:* the order is street, land, cards, places. The 28 ruins are not laid out again and are only cleared of what is strewn. The hours are those the simulation counts; §4b's six are struck. The card's four uses and six answers hold for the 18; the rest have two and three. When the camera is tilted low, houses stand whole and fade only where they hide the party.
+**Not scored:** this smaller version. The builder's guess is that it lands between the two right-hand columns, nearer the left one if the street passes.
+**Would tell most, soonest:** the frame rate on the owner's phone. It needs a test build while the gate is red, which only the owner can allow.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
@@ -554,11 +595,22 @@ The rest get theirs as the first step of the work, all together.
 **4a. See far, with one camera that is the player's.** The owner: "it should be like how runescape is on mobile where you can drag and pinch to change angles". One finger drags the camera round and tilts it, from steep above down to the skyline; two fingers pinch it nearer and farther; it stays where it is left, and is the same camera
 exploring, in fights and in conversations. (The first idea, that it eases back up by itself and tilts only while exploring, is dropped.) The game opens with the view from above and frames fights and talks from above as now; a drag changes that too. A double tap on the player brings the usual view back (today it only brings the
 camera back over them). Indoors the tilt stops where walls would fill the picture; a hill or a wall never swallows the camera. The gestures are built (`TouchInput`: drag, pinch); what holds them back is `OrbitRig` (35 to 62 degrees, 8 to 26 m).
-To add: the wider limits, kept apart from the ones the fight and conversation views are tested against, so that no test is loosened; pinching out farther outdoors than 26 m, as far as the frame rate allows; towns and ruins as silhouettes with lit windows and smoke (today they appear at 600 m, their lamps at 32); one coarse far land; thinner haze. Sky,
+**How far one can zoom** (the owner, 2026-12-29: "you should be able to zoom the [camera] in and out to some reasonable best practice extent"), on a phone held sideways, the picture some 68 mm high:
+| | Away | Across | Somebody is |
+|---|---|---|---|
+| Closest | 6.5 m (today 8) | 7 m | 31 mm high: face, clothes, what they hold |
+| Usual, outdoors | 26 m (today 20) | 29 m | 8 mm |
+| Farthest, outdoors | 45 m (today 26) | 50 m | 4.5 mm: who stands where, the whole square |
+| Farthest in a fight | 35 m | 39 m | 6 mm |
+| Farthest indoors | 26 m | 29 m | 8 mm |
+
+It is smooth, stays where it is left, and a double tap brings back the usual view. Below 9 mm somebody is smaller than a fingertip [77], so a tap takes the nearest thing within 9 mm, and names and marks keep their size. Beyond 45 m people are specks and the map does it better. No game's own numbers were found: players of Baldur's Gate 3 ask for more than it gives and use mods for it [78], RuneScape on phones has a zoom slider [79]; the numbers here are worked out from the screen and are tried on the owner's phone.
+**Its price:** 45 m shows three times the ground of 26 m. In the sketch of the square the draws rise from 198 to 248. So beyond 26 m small things and their shadows are left out and people are drawn simply; if the frame rate does not hold, that phone's farthest comes in to 35 m. The closest view goes into the people's reviews of pictures. `docs/evidence/world/zoom_range.jpg` shows the three.
+To add: the wider limits, kept apart from the ones the fight and conversation views are tested against, so that no test is loosened; towns and ruins as silhouettes with lit windows and smoke (today they appear at 600 m, their lamps at 32); one coarse far land; thinner haze. Sky,
 haze and about 1 km of ground are drawn already. The draws of open country are measured first: nobody has yet. **Less with distance** (the owner asked for it, 2026-12-29), in the order of what it gains: (1) fewer things drawn: beyond a few hundred metres a town is one simple
 shape and a wood a few flat pictures, not hundreds of props; (2) simpler shapes (people, trees and rocks have coarser forms already; towns have none); (3) smaller textures. Smaller copies are made for the textures already and the graphics chip takes the one that fits, which also stops far ground from shimmering. But the loading of only
-the sizes in view is switched off in the project (`streamingMipmapsActive: 0` on both tiers, though the people's, nature's and library textures are marked for it), so every size is held in memory: switch it on, measure memory, and look for blur as the camera is swung round quickly. Changes are hidden by the haze and faded, never popped. **What it costs besides:** people, clothes and places will be seen from the side and from low down, so the reviews of pictures take in those views too; the nearest distance stays 8 m, so nobody is seen larger than today.
-**4b. The unit of exploration:** a place seen from afar, off the road, with at least two ways in that ask for different skills, and something inside that changes how one plays. Some 8 to 10 minutes each, one sitting on a phone. Eight in the Sallow, about forty in all, made out of the ruins that stand near the places already (§2a): that is also some six hours of real play. Nothing on the skyline is painted: all of it can be reached.
+the sizes in view is switched off in the project (`streamingMipmapsActive: 0` on both tiers, though the people's, nature's and library textures are marked for it), so every size is held in memory: switch it on, measure memory, and look for blur as the camera is swung round quickly. Changes are hidden by the haze and faded, never popped. **What it costs besides:** people, clothes and places will be seen from the side and from low down, so the reviews of pictures take in those views too; the nearest distance goes from 8 to 6.5 m, so people are seen a quarter larger than today.
+**4b. The unit of exploration:** a place seen from afar, off the road, with at least two ways in that ask for different skills, and something inside that changes how one plays. Some 8 to 10 minutes each, one sitting on a phone. Eight in the Sallow, about forty in all, made out of the ruins that stand near the places already (§2a). Nothing on the skyline is painted: all of it can be reached.
 **4c. Something to do with the land.** Ways across by each playstyle, outside of fights: force a gate, blow a blocked cutting, bring a dead lift back to life, talk one's way past, find the hidden way round. What one opens stays open and is a shorter way for good. First those that need no new movement of the body; climbing and jumping only once they pass the people's gate.
 **4d. People on the road** and **4e scenes**: as decided above; the 78 encounters are met on foot too (`RoadStops` already sets their people on the real road).
 **4f. Danger and mystery.** Within the first hours something far too strong stands in sight: fear now, a goal later. A few things are seen in every region and explained nowhere for a long time.
@@ -602,3 +654,5 @@ Source of §2k (a search summary): [65] https://blog.unity.com/engine-platform/a
 Sources of §2l (search summaries, pages not read): [66], [67] fell away with the first form. [68] https://www.archdaily.com/934407/one-thousand-museum-zaha-hadid-architects [69] https://www.michiganpublic.org/post/why-so-many-modern-ticky-tacky-apartments-look-just-same and https://gvwire.com/2020/01/14/why-americas-new-apartment-buildings-all-look-the-same/ [70] https://www.atlasobscura.com/articles/san-francisco-earthquake-shacks, https://digitalsf.org/record/63216/files/islandora_216347.pdf and https://www.nps.gov/prsf/learn/historyculture/1906-earthquake-relief-efforts-living-accommodations.htm
 
 Sources of §2m (search summaries, pages not read; the store pictures through Steam's public product pages): [71] https://www.pcgamer.com/baldurs-gate-3-dev-diary-city-reveal-pcgs-2023 (three joined districts, a denser layout of alleys, temples, docks) [72] https://wccftech.com/cyberpunk-2077-features-extra-believability-thanks-to-the-layered-design-of-night-city/ and https://domusweb.it/en/architecture/gallery/2020/12/21/night-city-how-the-cyberpunk-2077s-megalopolis-was-built.html (styles tied to eras and class) [73] https://filmstories.co.uk/features/disco-elysium-designing-the-city-of-revachol/ and https://www.gamesradar.com/disco-elysium-comes-to-life-once-the-talking-stops-zaum-details-its-approach-to-creating-a-truly-expressive-rpg [74] https://www.pcgamer.com/touring-old-school-runescape-where-2007-never-ended (made for browsers and weak computers) [75] https://rpgamer.com/?p=104755 (better looks do not by themselves make a game more immersive) [76] https://fallout.fandom.com/wiki/Diamond_City
+
+Sources of the zoom (search summaries, pages not read): [77] https://support.google.com/accessibility/android/answer/7101858?hl=en (touch targets of 48 dp, about 9 mm) [78] https://steamcommunity.com/app/1086940/discussions/1/3766732914508666954 and https://github.com/ssltg/BG3Cam [79] https://oldschool.runescape.wiki/w/Mobile_client

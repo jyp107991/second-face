@@ -201,7 +201,7 @@ The owner wants to play unspoiled.
   frames them beside the page, and never drops to eye level or cuts to over-the-shoulder shots. Only photo mode,
   character creation and portraits use other views. **Amended** (owner, 2026-12-29, binding: "you should be able to see things in distance if you rotate camera view"; "it should be like how runescape is on mobile where
   you can drag and pinch to change angles"): the overhead view stays the one the game opens with and chooses by itself, but the player's own hand may change it at any time, exploring, in a fight or in a conversation: one finger drags it round and tilts it, down to
-  the skyline outdoors, two fingers pinch it nearer and farther, and it stays where they leave it. The 35-62° above bind the game's own choice of view, no longer the player's. Details: `docs/OPEN_WORLD.md` §4a.
+  the skyline outdoors, two fingers pinch it nearer and farther, and it stays where they leave it. The zoom goes "in and out to some reasonable best practice extent" (owner, 2026-12-29): 6.5 to 45 m outdoors, `docs/OPEN_WORLD.md` §4a. The 35-62° above bind the game's own choice of view, no longer the player's. Details: `docs/OPEN_WORLD.md` §4a.
 - **Combat to the standard of the leading turn-based RPGs** (owner, 2026-11-17, binding: "combat ai and animations must
   be smooth and in line with leading turn based rpgs in playability/qol/strategic requirements"): the fight plays,
   reads and thinks like BG3, DOS2, XCOM 2 and Wasteland 3 at their best: smooth captured animation for every combat
