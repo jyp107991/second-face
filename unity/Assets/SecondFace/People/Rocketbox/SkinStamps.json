@@ -1207,17 +1207,17 @@
     },
     "own_F1": {
       "builder": "08062a2707cc8951",
-      "content": "3e9a5cc9e262631d",
+      "content": "922691f9129eebb5",
       "sources": {
         "f001_body_dye.png": "76b8794ab9a0b5f1",
-        "own_F1.fbx": "f46873df9c8c8df4",
-        "own_F1.fbx.meta": "47635e046aa68547",
+        "own_F1.fbx": "2295d6f9a03c5d1a",
+        "own_F1.fbx.meta": "500c3c6d143ec3ec",
         "own_F1_flank.bytes": "1d7768d8e377dcb5"
       },
       "products": {
-        "own_F1_layers.bytes": "703f8547b0f58879",
-        "own_F1_skin.bytes": "e84ccbf7ec99d85d",
-        "own_F1_soles.bytes": "eadce0e47cca49ea"
+        "own_F1_layers.bytes": "8114ae59dea96c18",
+        "own_F1_skin.bytes": "ab1df32decd33ce0",
+        "own_F1_soles.bytes": "f3786141f54b2318"
       }
     },
     "own_F10": {
@@ -1252,47 +1252,47 @@
     },
     "own_F12": {
       "builder": "08062a2707cc8951",
-      "content": "92e7302024ab5042",
+      "content": "528a572a1c8e845f",
       "sources": {
         "f020_body_dye.png": "b6d9c0fdec5c2b58",
-        "own_F12.fbx": "97e9073f2ae996b6",
-        "own_F12.fbx.meta": "d2bd1be5480eb0de",
+        "own_F12.fbx": "c5f1bcbd640ff41c",
+        "own_F12.fbx.meta": "3db5092cb016c67d",
         "own_F12_flank.bytes": "0762f16c1111f956"
       },
       "products": {
-        "own_F12_layers.bytes": "614c3ff3aac112e2",
-        "own_F12_skin.bytes": "9b3fff7e229b3c76",
-        "own_F12_soles.bytes": "14fead76360b0e45"
+        "own_F12_layers.bytes": "aeb5b15ce37c6d68",
+        "own_F12_skin.bytes": "968e20ebce2b17d6",
+        "own_F12_soles.bytes": "7b9866000203089f"
       }
     },
     "own_F13": {
       "builder": "08062a2707cc8951",
-      "content": "b91aa2275117fe4a",
+      "content": "a9a861e05c710818",
       "sources": {
         "f014_body_dye.png": "c9fa48859e17b016",
-        "own_F13.fbx": "ea7f6589f76e8156",
-        "own_F13.fbx.meta": "1a3378118d03a5ca",
+        "own_F13.fbx": "b8180c15122de9d7",
+        "own_F13.fbx.meta": "4517a94fe44694f9",
         "own_F13_flank.bytes": "e8c8877d1c4a5ce8"
       },
       "products": {
-        "own_F13_layers.bytes": "ed8b45efbf9d5046",
-        "own_F13_skin.bytes": "6cac5c2c877568d7",
-        "own_F13_soles.bytes": "7a53bcea259a16ae"
+        "own_F13_layers.bytes": "47acb4a4c03aed1b",
+        "own_F13_skin.bytes": "ddb017b42cf9e8db",
+        "own_F13_soles.bytes": "6a85e932b6d15252"
       }
     },
     "own_F14": {
       "builder": "08062a2707cc8951",
-      "content": "3f3a2e209e61e3fd",
+      "content": "20b92b48756b3a87",
       "sources": {
         "f011_body_dye.png": "23704737be719cfb",
-        "own_F14.fbx": "b53d849a5418540d",
-        "own_F14.fbx.meta": "e987d84812765592",
+        "own_F14.fbx": "104685972b0d613e",
+        "own_F14.fbx.meta": "d2e521f0af4c9df1",
         "own_F14_flank.bytes": "d78063b5ff062724"
       },
       "products": {
-        "own_F14_layers.bytes": "5157dde83911d0cf",
-        "own_F14_skin.bytes": "6de4a177d96380c6",
-        "own_F14_soles.bytes": "643cbd9d27976ef1"
+        "own_F14_layers.bytes": "7f87ffc418694d68",
+        "own_F14_skin.bytes": "56d2d227ab942964",
+        "own_F14_soles.bytes": "23ac00869ca3a77f"
       }
     },
     "own_F15": {
@@ -1312,17 +1312,17 @@
     },
     "own_F2": {
       "builder": "08062a2707cc8951",
-      "content": "e13cbdd97299dc53",
+      "content": "cb748ff81beab163",
       "sources": {
         "f007_body_dye.png": "47d135c4af9edcc7",
-        "own_F2.fbx": "5c90daf297b6329b",
-        "own_F2.fbx.meta": "84fae6254e4a96e5",
+        "own_F2.fbx": "44495aae7198a573",
+        "own_F2.fbx.meta": "50260bd54f35043c",
         "own_F2_flank.bytes": "ce80927f0079d4f0"
       },
       "products": {
-        "own_F2_layers.bytes": "d35df8c81f6cc370",
-        "own_F2_skin.bytes": "6b693b3787d6d4c9",
-        "own_F2_soles.bytes": "6c2d55878ea3051f"
+        "own_F2_layers.bytes": "7263bb0686b67c44",
+        "own_F2_skin.bytes": "dae347ede4112c76",
+        "own_F2_soles.bytes": "10da9962288c11a5"
       }
     },
     "own_F3": {
@@ -1357,92 +1357,92 @@
     },
     "own_F5": {
       "builder": "08062a2707cc8951",
-      "content": "e102135d20f24d86",
+      "content": "23ce7c23ced5b2c9",
       "sources": {
         "f009_body_dye.png": "b439c49186ea486f",
-        "own_F5.fbx": "2a11bc3e7e63fdd5",
-        "own_F5.fbx.meta": "f24727b75036350f",
+        "own_F5.fbx": "0440d19d0b92176d",
+        "own_F5.fbx.meta": "4b97f59ca079cc18",
         "own_F5_flank.bytes": "7c02e3332d1ebd92"
       },
       "products": {
-        "own_F5_layers.bytes": "96db987b5149c951",
-        "own_F5_skin.bytes": "8e5a8f135431e9fd",
-        "own_F5_soles.bytes": "0a0b2a16c4289ee8"
+        "own_F5_layers.bytes": "c307476a46379677",
+        "own_F5_skin.bytes": "a15fc632d86b9c15",
+        "own_F5_soles.bytes": "8602ce7209811359"
       }
     },
     "own_F6": {
       "builder": "08062a2707cc8951",
-      "content": "6eea4b7fcc035a43",
+      "content": "b8bfeb745825ce0a",
       "sources": {
         "f153_body_dye.png": "8e701788bc07046b",
-        "own_F6.fbx": "90f4960d6def14eb",
-        "own_F6.fbx.meta": "119c7e37ac917ea9",
+        "own_F6.fbx": "5634e4c6c8175f69",
+        "own_F6.fbx.meta": "5cef6ad2db1f8761",
         "own_F6_flank.bytes": "1ae3935e8e34c588"
       },
       "products": {
-        "own_F6_layers.bytes": "f3741274cc590146",
-        "own_F6_skin.bytes": "ad889f2883cdc9d7",
-        "own_F6_soles.bytes": "dee0b024095bb178"
+        "own_F6_layers.bytes": "5a5d4c36668ad2cb",
+        "own_F6_skin.bytes": "d3fed47aac21ad0a",
+        "own_F6_soles.bytes": "dc6ec149fb3bf9dd"
       }
     },
     "own_F7": {
       "builder": "08062a2707cc8951",
-      "content": "e305434508ffa8f8",
+      "content": "8537df1eae93df9b",
       "sources": {
         "f152_body_dye.png": "83688aff92c24ea0",
-        "own_F7.fbx": "f488ba127c76ce01",
-        "own_F7.fbx.meta": "dd18ca58951b4292",
+        "own_F7.fbx": "bd8919e7827ee1af",
+        "own_F7.fbx.meta": "79f0ad5bc69d8c22",
         "own_F7_flank.bytes": "5439e383638535bf"
       },
       "products": {
-        "own_F7_layers.bytes": "a6a8e2a1b9782cf7",
-        "own_F7_skin.bytes": "d8df66f4e49bd3be",
-        "own_F7_soles.bytes": "d9bca3fb6141d967"
+        "own_F7_layers.bytes": "bfb2080502d9133e",
+        "own_F7_skin.bytes": "17539da4f9459a01",
+        "own_F7_soles.bytes": "43338bd8bc386238"
       }
     },
     "own_F8": {
       "builder": "08062a2707cc8951",
-      "content": "af1e9a0c22917d60",
+      "content": "a622f5f92982bdac",
       "sources": {
         "f005_body_dye.png": "d104a261f3cdae0e",
-        "own_F8.fbx": "9c82c65d7dbe0914",
-        "own_F8.fbx.meta": "ea13f63f74a08a1f",
+        "own_F8.fbx": "9f11ee7312ae0a1d",
+        "own_F8.fbx.meta": "116a0b6de9b80702",
         "own_F8_flank.bytes": "20b27d26e2f1c13c"
       },
       "products": {
-        "own_F8_layers.bytes": "1cffd4632fbc4421",
-        "own_F8_skin.bytes": "2095b842d8e37b37",
-        "own_F8_soles.bytes": "64d6b27cd84f172c"
+        "own_F8_layers.bytes": "3f4b8dfe2dcb5783",
+        "own_F8_skin.bytes": "c90b39759ead1926",
+        "own_F8_soles.bytes": "c8a3e4988949e256"
       }
     },
     "own_F9": {
       "builder": "08062a2707cc8951",
-      "content": "393aadfed758e273",
+      "content": "956be30c363bf51a",
       "sources": {
         "f012_body_dye.png": "e7fc192bb84c6a54",
-        "own_F9.fbx": "297c731073cbedb3",
-        "own_F9.fbx.meta": "4163751dbb354a0b",
+        "own_F9.fbx": "b52674526d9a1f8f",
+        "own_F9.fbx.meta": "f6760db837690574",
         "own_F9_flank.bytes": "f86489cf2b70be90"
       },
       "products": {
-        "own_F9_layers.bytes": "b9b286f2fdc5a54c",
-        "own_F9_skin.bytes": "2e444a2533e5bed3",
-        "own_F9_soles.bytes": "f7ee2bf135590c08"
+        "own_F9_layers.bytes": "4e43d1119c058181",
+        "own_F9_skin.bytes": "2d9e8a5a5b549e97",
+        "own_F9_soles.bytes": "a06645ef214d135a"
       }
     },
     "own_H1": {
       "builder": "08062a2707cc8951",
-      "content": "8b50d266c4dd5349",
+      "content": "ca9f6cbe27a9c775",
       "sources": {
         "m006_body_dye.png": "6175f96d79f5b61d",
-        "own_H1.fbx": "9b214d9e821bbe9b",
-        "own_H1.fbx.meta": "5a2a454ad4b2aea6",
+        "own_H1.fbx": "06a2cbfeda317f0d",
+        "own_H1.fbx.meta": "f258a48203e6c6a1",
         "own_H1_flank.bytes": "f1af086f3165cd40"
       },
       "products": {
-        "own_H1_layers.bytes": "fbe39d8babe17467",
-        "own_H1_skin.bytes": "2a417c042094dc2d",
-        "own_H1_soles.bytes": "59ba462eaba27ea1"
+        "own_H1_layers.bytes": "767e0070bba6c347",
+        "own_H1_skin.bytes": "653e82f0b19f65a1",
+        "own_H1_soles.bytes": "7f57a154b8885e91"
       }
     },
     "own_M1": {
@@ -1477,17 +1477,17 @@
     },
     "own_M11": {
       "builder": "08062a2707cc8951",
-      "content": "95499f049717c8c1",
+      "content": "310dac63103b2c63",
       "sources": {
         "m004_body_dye.png": "bdfea4ffe1c97f39",
-        "own_M11.fbx": "fd6713ea52c9e806",
-        "own_M11.fbx.meta": "8cb1066051216828",
+        "own_M11.fbx": "58554464229be478",
+        "own_M11.fbx.meta": "0b92997026001eae",
         "own_M11_flank.bytes": "11f8e36283fbd905"
       },
       "products": {
-        "own_M11_layers.bytes": "1bab03c05980e0ff",
-        "own_M11_skin.bytes": "d73e04a9307f9dcb",
-        "own_M11_soles.bytes": "cc30b59e2f7a401b"
+        "own_M11_layers.bytes": "2dafb7ca21d5d294",
+        "own_M11_skin.bytes": "625de1ffe7971052",
+        "own_M11_soles.bytes": "2e57bd8967dafe4e"
       }
     },
     "own_M2": {
@@ -1507,47 +1507,47 @@
     },
     "own_M6": {
       "builder": "08062a2707cc8951",
-      "content": "4c36f9d9e33853c1",
+      "content": "07968caa6b9cb4d0",
       "sources": {
         "m154_body_dye.png": "894ba70c30fee059",
-        "own_M6.fbx": "e0330b4474fa3659",
-        "own_M6.fbx.meta": "495ddf4bae8e90b2",
+        "own_M6.fbx": "38cdd7568c539122",
+        "own_M6.fbx.meta": "845597cace77be0b",
         "own_M6_flank.bytes": "ffd084387aa6b2cf"
       },
       "products": {
-        "own_M6_layers.bytes": "59c1964085e34ad8",
-        "own_M6_skin.bytes": "703393a9915c75b4",
-        "own_M6_soles.bytes": "6231798e4dd9c976"
+        "own_M6_layers.bytes": "8981cf9117e113b6",
+        "own_M6_skin.bytes": "ba837e6dacce2ba2",
+        "own_M6_soles.bytes": "b4f271f447cda4c8"
       }
     },
     "own_M8": {
       "builder": "08062a2707cc8951",
-      "content": "87be628f3931e52d",
+      "content": "80f5efa366c886b1",
       "sources": {
         "m009_body_dye.png": "4f3c8c771d883ae0",
-        "own_M8.fbx": "a284c1781ea1bed1",
-        "own_M8.fbx.meta": "5207f51685781bb5",
+        "own_M8.fbx": "4b8af723b4c9c105",
+        "own_M8.fbx.meta": "e5f9b0c1ee5f7223",
         "own_M8_flank.bytes": "7e49aeccfb86c329"
       },
       "products": {
-        "own_M8_layers.bytes": "afdf3e7bd0ec790d",
-        "own_M8_skin.bytes": "c400029b1a0db155",
-        "own_M8_soles.bytes": "12ab2ecc621d7335"
+        "own_M8_layers.bytes": "6bae8167229fca01",
+        "own_M8_skin.bytes": "f714237834aab344",
+        "own_M8_soles.bytes": "9bc17d0fafac756b"
       }
     },
     "own_N1": {
       "builder": "08062a2707cc8951",
-      "content": "055d1921dc201db2",
+      "content": "aa5a7875dc5bb9fd",
       "sources": {
         "m011_body_dye.png": "25c1bfa0a552eb41",
-        "own_N1.fbx": "c7e45b826f34dad7",
-        "own_N1.fbx.meta": "952bc23ac2bfdc91",
+        "own_N1.fbx": "552a29e67eec4393",
+        "own_N1.fbx.meta": "460d8ca5a64fef3e",
         "own_N1_flank.bytes": "3aad399f4a1ca3da"
       },
       "products": {
-        "own_N1_layers.bytes": "d54534e238e3fae3",
-        "own_N1_skin.bytes": "e508aa1f2cb62957",
-        "own_N1_soles.bytes": "f43cbc4dd53eed67"
+        "own_N1_layers.bytes": "b0e211855d7e6c52",
+        "own_N1_skin.bytes": "099ead72bb818e8e",
+        "own_N1_soles.bytes": "491b294a8e828b1f"
       }
     },
     "own_N10": {
@@ -1567,122 +1567,122 @@
     },
     "own_N2": {
       "builder": "08062a2707cc8951",
-      "content": "97d0b720647b9d9b",
+      "content": "2ae346010c309a62",
       "sources": {
         "m009_body_dye.png": "4f3c8c771d883ae0",
-        "own_N2.fbx": "d2a18b667804a437",
-        "own_N2.fbx.meta": "a6b5d1ffff8676b9",
+        "own_N2.fbx": "170128abe52479fb",
+        "own_N2.fbx.meta": "8728e74dc162cb12",
         "own_N2_flank.bytes": "7ce617549559f98d"
       },
       "products": {
-        "own_N2_layers.bytes": "412d0217f684f713",
-        "own_N2_skin.bytes": "c369571fa20cab32",
-        "own_N2_soles.bytes": "5abf7957879ff381"
+        "own_N2_layers.bytes": "c83b4de6bda8378f",
+        "own_N2_skin.bytes": "1f474f45a721ebd1",
+        "own_N2_soles.bytes": "dc2c2349f4761f59"
       }
     },
     "own_N3": {
       "builder": "08062a2707cc8951",
-      "content": "c7ebe2f73be8e52b",
+      "content": "e5122941bc91f37f",
       "sources": {
         "m003_body_dye.png": "515e9e1fb8277e19",
-        "own_N3.fbx": "74beb1381aa61fcc",
-        "own_N3.fbx.meta": "20a29aca434194ab",
+        "own_N3.fbx": "7d7e7d870a3b1ae4",
+        "own_N3.fbx.meta": "6cabcc1d928f9265",
         "own_N3_flank.bytes": "e98c63df478a3755"
       },
       "products": {
-        "own_N3_layers.bytes": "12800584b4f17fe2",
-        "own_N3_skin.bytes": "f5dab2c339532425",
-        "own_N3_soles.bytes": "ae73eb85d6ca5fed"
+        "own_N3_layers.bytes": "854b9d50a1217ddb",
+        "own_N3_skin.bytes": "46550d76a22d75e6",
+        "own_N3_soles.bytes": "91e9a33d04963f99"
       }
     },
     "own_N4": {
       "builder": "08062a2707cc8951",
-      "content": "f3bec66f6f4388c9",
+      "content": "b253eb913301a675",
       "sources": {
         "m020_body_dye.png": "9098291b004305d6",
-        "own_N4.fbx": "a235e2fd39647fbd",
-        "own_N4.fbx.meta": "0b9fcaf6798564ba",
+        "own_N4.fbx": "3af0038b5cd507bd",
+        "own_N4.fbx.meta": "720a2fbe8afa5d1e",
         "own_N4_flank.bytes": "cbc2d7266d1ba11c"
       },
       "products": {
-        "own_N4_layers.bytes": "52c1546cca5411f0",
-        "own_N4_skin.bytes": "e50b3b42c238b296",
-        "own_N4_soles.bytes": "68bf423801ecf6b9"
+        "own_N4_layers.bytes": "3af495203ef502d8",
+        "own_N4_skin.bytes": "e4cdf94edd3f0e7f",
+        "own_N4_soles.bytes": "9b4ee047b7b4ebb1"
       }
     },
     "own_N5": {
       "builder": "08062a2707cc8951",
-      "content": "2f42256207575a9f",
+      "content": "4cf70c0bad5e5b0a",
       "sources": {
         "m014_body_dye.png": "c3aea935a54222bf",
-        "own_N5.fbx": "58308dcc11a868cb",
-        "own_N5.fbx.meta": "cdcd5c59f5b85324",
+        "own_N5.fbx": "76cbc5cf999b33bc",
+        "own_N5.fbx.meta": "8dd562a0e359ce58",
         "own_N5_flank.bytes": "330539099686a854"
       },
       "products": {
-        "own_N5_layers.bytes": "5547ee68a9488fa9",
-        "own_N5_skin.bytes": "5fd3e879117c7304",
-        "own_N5_soles.bytes": "faf376b5c84fe263"
+        "own_N5_layers.bytes": "65f37eeed5e24f4d",
+        "own_N5_skin.bytes": "6e199e1353bd2ff9",
+        "own_N5_soles.bytes": "5b96fdf7fa6fa7e8"
       }
     },
     "own_N6": {
       "builder": "08062a2707cc8951",
-      "content": "478736a6e549df74",
+      "content": "b0fd7010947ba56e",
       "sources": {
         "m019_body_dye.png": "2f341962b2aab144",
-        "own_N6.fbx": "bc6cbe672c23865f",
-        "own_N6.fbx.meta": "8c9c33f06fc7c7e8",
+        "own_N6.fbx": "af683076e52b75d8",
+        "own_N6.fbx.meta": "5af140a64541c188",
         "own_N6_flank.bytes": "b84514dca5c82044"
       },
       "products": {
-        "own_N6_layers.bytes": "eb6b6d49a0aeb71c",
-        "own_N6_skin.bytes": "87f3ff38ccbc98dc",
-        "own_N6_soles.bytes": "465048147de6bfb8"
+        "own_N6_layers.bytes": "6d03dab0082f4983",
+        "own_N6_skin.bytes": "6f63ad79f74e5454",
+        "own_N6_soles.bytes": "80b6f12b573ee48d"
       }
     },
     "own_N7": {
       "builder": "08062a2707cc8951",
-      "content": "cfb69bcb5fcb8fc6",
+      "content": "a974878a28aa6f98",
       "sources": {
         "m015_body_dye.png": "4c918c2a81149170",
-        "own_N7.fbx": "0a491143daaf3abf",
-        "own_N7.fbx.meta": "289173b307d694ea",
+        "own_N7.fbx": "77c09909d625306d",
+        "own_N7.fbx.meta": "440c761d47386f28",
         "own_N7_flank.bytes": "cf3be4c07bec65d5"
       },
       "products": {
-        "own_N7_layers.bytes": "a6ffe6648ab5f86c",
-        "own_N7_skin.bytes": "b1c79728b8ec512b",
-        "own_N7_soles.bytes": "fbf2163903aa7247"
+        "own_N7_layers.bytes": "10c61fe7b7b5a662",
+        "own_N7_skin.bytes": "44d00e164ce97a65",
+        "own_N7_soles.bytes": "d6b722e28d1cbed8"
       }
     },
     "own_N8": {
       "builder": "08062a2707cc8951",
-      "content": "cdd1ca034ed7b824",
+      "content": "2d8500813901df89",
       "sources": {
         "m175_body_dye.png": "02f76b4e9bf1b8f5",
-        "own_N8.fbx": "fc2ae8b695ee186b",
-        "own_N8.fbx.meta": "022a0a0e26f01f19",
+        "own_N8.fbx": "94072ad95582c0e2",
+        "own_N8.fbx.meta": "0491909011465b0f",
         "own_N8_flank.bytes": "8a4f60f43e8c2e14"
       },
       "products": {
-        "own_N8_layers.bytes": "0a0bf965559bed77",
-        "own_N8_skin.bytes": "e5a0a488a72a8da8",
-        "own_N8_soles.bytes": "8f7d1d68fd115a72"
+        "own_N8_layers.bytes": "b00e7834a1bea02a",
+        "own_N8_skin.bytes": "f59b80938f8ccf67",
+        "own_N8_soles.bytes": "031f3a8155a4f04a"
       }
     },
     "own_N9": {
       "builder": "08062a2707cc8951",
-      "content": "e5ddc33ab2bef85b",
+      "content": "d7bd8764df12f32d",
       "sources": {
         "m018_body_dye.png": "0fdd5f0100574106",
-        "own_N9.fbx": "7fcc198a3c821720",
-        "own_N9.fbx.meta": "eb5b5b415eef4f3f",
+        "own_N9.fbx": "dd2290bf509f2689",
+        "own_N9.fbx.meta": "0de1d1e22acc2944",
         "own_N9_flank.bytes": "7a3399b7a3b848c6"
       },
       "products": {
-        "own_N9_layers.bytes": "cbfc96c630695990",
-        "own_N9_skin.bytes": "0ef0a4644e88fe0a",
-        "own_N9_soles.bytes": "c88beb2e83aab11d"
+        "own_N9_layers.bytes": "c5bc3d6a8f90094b",
+        "own_N9_skin.bytes": "8b38cadbf451b17d",
+        "own_N9_soles.bytes": "fb6f03c592d5dacd"
       }
     },
     "own_P1": {
@@ -2096,13 +2096,13 @@
       "sources": {
         "f017_body_dye.png": "d0e3a78d13826683",
         "own_P34.fbx": "0a6feae8e5886b8f",
-        "own_P34.fbx.meta": "abd2451fbed77868",
+        "own_P34.fbx.meta": "734a7b1b39b72cc9",
         "own_P34_flank.bytes": "ebada6c5014ca48a"
       },
       "products": {
         "own_P34_layers.bytes": "12662f8aa2e2b70f",
         "own_P34_skin.bytes": "71db97e432f41e02",
-        "own_P34_soles.bytes": "311391e4da984e16"
+        "own_P34_soles.bytes": "3b6e3a379965fc95"
       }
     },
     "own_P35": {
@@ -2527,17 +2527,17 @@
     },
     "own_W6": {
       "builder": "08062a2707cc8951",
-      "content": "cf841d54fd9222d8",
+      "content": "e0037f51eb4c8f15",
       "sources": {
         "f004_body_dye.png": "5cecad1b30d35aae",
-        "own_W6.fbx": "dc2dc78bbd6a5af2",
-        "own_W6.fbx.meta": "a42facdeb828e21e",
+        "own_W6.fbx": "dc6b09b15ac9adc5",
+        "own_W6.fbx.meta": "8ef54553caff55f8",
         "own_W6_flank.bytes": "56f7fbbc5271980b"
       },
       "products": {
-        "own_W6_layers.bytes": "cf1be48abbc06190",
-        "own_W6_skin.bytes": "a94f08d4d7c9c2ff",
-        "own_W6_soles.bytes": "e5ec639ec57f98d9"
+        "own_W6_layers.bytes": "de279360b70a4e26",
+        "own_W6_skin.bytes": "8f7049624aedd12d",
+        "own_W6_soles.bytes": "60ee3097ca78e542"
       }
     },
     "own_W7": {

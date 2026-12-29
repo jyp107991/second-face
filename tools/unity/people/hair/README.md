@@ -20,7 +20,9 @@ have. `lift.py` takes the hair whole instead: the shell it is painted on, cut ou
 scalp; `graft.py` puts it on in place of the grown hair (the slot `_hair`). `--tilt` seats the hairline lower or higher, `--volume` cuts it shorter, `--taper` lets short hair start flat at
 the hairline (without it an afro overhangs the brow like the brim of a hat), `--nape` ends it above the collar. The two sides of each strand are set a quarter of a millimetre
 apart: in one place, the side seen from behind may be drawn last with its light turned inside out, which showed as dark lines. `lifted.txt` says who wears what: own_W5 (locs) and own_W7
-(a short natural afro). The town's faces still wear hair grown as described below until they are changed over.
+(a short natural afro), and eight of the town. Nobody wears hair grown as described below any more; it is kept for the record.
+
+`even.py` takes a stain out of the middle of a forehead: two of the library's men were photographed with soot on it (own_P46, own_P53), which stood out under another's clean hairline.
 
 Pictures (`shot.py`): every strand is in the library twice, back to back in one place. Cycles steps past the twin and loses half of the hair, which looked like bare shells
 and gaps; one of the two is taken out before the picture is made. The verdict is always the game's own picture.
