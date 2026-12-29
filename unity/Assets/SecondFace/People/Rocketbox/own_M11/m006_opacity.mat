@@ -44,7 +44,7 @@ Material:
     - _BumpScale: 1
     - _CoverRows: 0
     - _Cull: 0
-    - _Curls: 0
+    - _Curls: 1
     - _Cutoff: 0.35
     - _DyeOn: 0
     - _Dyed: 0

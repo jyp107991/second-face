@@ -321,7 +321,9 @@ Shader "SecondFace/Person"
                 // atlas, about three texels, and a band of about thirty), so the layer reads as strands and locks, not a
                 // smooth shell; where they are under a pixel, their mean (R5)
                 half strandFade = 1.0h, clumpFade = 1.0h, strandId = 0.5h, clumpId = 0.5h;
-                if (_HairSheen > 0.001h)
+                // (only the strand atlas of our own first hair, whose sheen is 1, has its strands in columns: in the library's photographed hair they lie every way,
+                // and where they lie across, the columns came out as bars over a woman's curls, 2026-12-29. A photograph has strands and locks of its own)
+                if (_HairSheen > 0.5h)
                 {
                     float sx = i.uv.x * 340.0, cx = i.uv.x * 34.0;
                     strandFade = (half)max(saturate(fwidth(sx) * 1.5 - 0.5), saturate(1.0 - fwidth(sx) * 10.0));

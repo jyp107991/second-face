@@ -82,3 +82,11 @@ years (only from 55). `../cast_faces.py --again` deals the faces; `tests/faces.t
   covers it, or another head. Masks, belts, lamps and holsters come off in `swap.py`; a cap's peak does not: take a bareheaded man.
 - The bodies Female_Adult_08 and _15 have open pieces at the collar that show with another's neck in them.
 - own_P1, 2, 3, 5, 6, 32 (women) and own_P23, 50, 51 (men) stand on Ava-256 scans (CC BY-NC 4.0), as the kept faces W5 to W7, M6, M8, M10 and M11 do: for a game that is not sold.
+
+## After a head is in: `switches.py`
+
+The game has to be told what on a head is hair. `python3 -I switches.py` writes it into the materials of everybody made for the game: the painted hair and its mask (from
+`greying.py`), and the long afro's curls. Without it the scalp is lit as skin and shows as a smooth black cap: the workshop's pictures do not tell, only the game's do
+(V222). `tests/hair_switches.test.ts` fails on a head without it.
+
+`even.py --cheeks` gives a forehead that came with another's hairline the tone of the person's own cheeks (own_N9, own_P28, own_P55).
