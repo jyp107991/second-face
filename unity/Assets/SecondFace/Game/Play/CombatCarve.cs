@@ -564,6 +564,7 @@ namespace SecondFace.Game.Play
             if (u == null) return;
             _stepStarts.Remove(u, out var st);
             if (st != null && st.Held && st.State == state) return;   // (A1, Q1) held: nothing taken
+            if (state == "go_down") return;   // (they lie where the way down laid them: out of the fight, their place in it is asked no more)
             if (intoWalk || view.LeadingIn) return;
             f.KeepBody(state);   // (S1, ruled 2026-12-03 17:00Z: the body held for its shift, the agent kept off as before)
             if (Shifting(u)) return;
@@ -964,7 +965,7 @@ namespace SecondFace.Game.Play
             if (p == null || _battle == null || _fighting.Contains(p) || _bystanders.ContainsKey(p) || p.Inside || !p.gameObject.activeInHierarchy) return;
             // (the dead and the fallen are no one's way: Core blocks no one but the living, and the mesh keeps to it)
             if (Walkabout != null && Walkabout.Game != null && Dead(Walkabout.Game, p)) return;
-            if (p.Animator != null && p.Animator.GetComponent<Ragdoll>() is { } rag && (rag.Fallen || rag.Blending)) return;
+            if (p.Animator != null && p.Animator.GetComponent<Ragdoll>() is { Down: true }) return;
             var was = p.Held;
             p.Held = true;
             var ag = p.Agent;

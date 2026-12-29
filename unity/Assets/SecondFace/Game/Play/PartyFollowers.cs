@@ -594,7 +594,7 @@ namespace SecondFace.Game.Play
         {
             var anim = m.Person.Animator;
             var rag = anim != null ? anim.GetComponent<Ragdoll>() : null;
-            return rag != null && (rag.Fallen || rag.Blending);
+            return rag != null && rag.Down;
         }
 
         // ---- waiting and leaving -------------------------------------------------------------------------------------------

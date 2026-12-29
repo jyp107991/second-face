@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using SecondFace.Core.Combat;
+using SecondFace.Core.Content;
 using SecondFace.Game.UI;
 using SecondFace.Game.World;
 using UnityEngine;
@@ -40,6 +41,11 @@ namespace SecondFace.Game.Play
         }
 
         private bool Theirs(BattleUnit u) => !_controlled.Contains(u);
+
+        /// <summary>Whoever goes down here and is on their feet again afterwards: both in a ring, a companion always, the player before people who leave them lying
+        /// (what follows when they beat the player is their content's: <see cref="Finish"/>).</summary>
+        private bool GetsUp(BattleUnit u) => _pit != null || _companions.Contains(u)
+            || u == _player && _battle != null && _battle.Units.Any(o => o != _player && o.Hostile && Registry.Npcs.TryGetValue(o.C.Id, out var d) && d.Beaten != null);
 
         /// <summary>What the fight sounds like (null: a silent game, a test).</summary>
         private static Sound.SoundService Heard => Sound.SoundService.Now;
@@ -153,6 +159,7 @@ namespace SecondFace.Game.Play
             if (!_fallen.Add(u)) return;
             Uncarved(u);   // (D6: a fallen fighter is no longer in anyone's way: its carve goes at once, the next decision waits for the clear)
             Say(Strings.Get("combat.down", u.C.Name));
+            if (ViewOf(u) is SecondFace.Game.Fighting.AnimatedUnitView av) av.GetsUp = GetsUp(u);
             ViewOf(u)?.OnFall(from);
             if (BodyOf(u) is { } b && b != null) Heard?.Fell(u, b.position);
         }

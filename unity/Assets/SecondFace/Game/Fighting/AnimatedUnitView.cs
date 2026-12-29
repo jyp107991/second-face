@@ -89,6 +89,9 @@ namespace SecondFace.Game.Fighting
         public bool Down => _fell;
         /// <summary>On the ground or getting up (the get-up gives the agent back at its end).</summary>
         public bool Grounded => _fell || _rising;
+        /// <summary>This one is on their feet again when the fight is over (a companion, whoever boxes in a ring, a player whom the story picks up): they go down, lie
+        /// and get up by captured motion, one actor's of each sex, each part joined to the next. Everybody else falls limp and stays down.</summary>
+        public bool GetsUp { get; set; }
 
         private bool _down, _yielded, _holding, _aiming, _rising, _ended, _walking;
         /// <summary>(F1, ruled relaunch 54) The body has fallen (dropped, released, on its ragdoll); a fall asked (<c>_down</c>: no new ask taken)
@@ -637,13 +640,148 @@ namespace SecondFace.Game.Fighting
             if (Body != null) Fall(from);
         }
 
-        /// <summary>The body goes down: the weapon dropped, the fight's motion let go, the ragdoll.</summary>
+        /// <summary>The body goes down: the weapon dropped, the fight's motion let go, the ragdoll; or, whoever gets up again, onto their hands and flat.</summary>
         private void Fall(Vector3 from)
         {
             _fell = true;
             Fighter.Drop();
+            if (GetsUp && Fighter.isActiveAndEnabled && Fighter.Animator is { } anim && Fighter.GoDown("go_down"))
+            {
+                _lying = anim.GetComponent<Ragdoll>(); if (_lying == null) _lying = anim.gameObject.AddComponent<Ragdoll>();
+                _lying.Lie();
+                Fighter.StartCoroutine(LieDown());
+                return;
+            }
             Fighter.Release(0.05f);
             _walk.OnFall(from);
+        }
+
+        // ---- down and up again by captured motion (V85, V212; docs/qa/picks/getup11.txt)
+
+        /// <summary>The ragdoll that holds this body's place on the ground without having it (null: it did not go down so).</summary>
+        private Ragdoll _lying;
+        private Quaternion _level = Quaternion.identity, _slope = Quaternion.identity;
+        /// <summary>From where they stood, a lying body reaches this far ahead and behind (m), less what the walkable ground keeps from every wall.</summary>
+        private const float LieAhead = 0.8f, LieBehind = 0.4f;
+        /// <summary>The turn to where there is room (s), and one take's lying pose into the next one's (s).</summary>
+        private const float LieTurn = 0.4f, LieEase = 0.5f;
+        private const float MostSlope = 25f;
+        private static readonly float[] LieWays = { 0f, 45f, -45f, 90f, -90f, 135f, -135f, 180f };
+
+        private IEnumerator LieDown()
+        {
+            var model = Fighter.transform; _level = model != Body ? model.localRotation : Quaternion.identity; _slope = Quaternion.identity;
+            var was = Body.eulerAngles.y;
+            // (their own place in the walkable ground is given back in the frames after a fall)
+            var on = default(NavMeshHit); var mesh = false;
+            for (var t = 0f; t < 0.2f && !mesh; t += Time.deltaTime)
+            {
+                yield return null; if (Body == null) yield break;
+                mesh = NavMesh.SamplePosition(Body.position, out on, 0.5f, NavMesh.AllAreas) && new Vector2(on.position.x - Body.position.x, on.position.z - Body.position.z).magnitude < 0.05f;
+            }
+            var to = mesh ? Roomiest(on.position, was) : was;
+            for (var t = 0f; t < 1f; )
+            {
+                t = Mathf.Min(1f, t + Time.deltaTime / LieTurn);
+                TurnDown(Mathf.LerpAngle(was, to, t * t * (3f - 2f * t)));
+                yield return null; if (Body == null || !_down) yield break;
+            }
+            // (as steep as the ground they lie on)
+            _slope = SlopeUnder();
+            var at = Body.position;
+            for (var t = 0f; t < 6f && Body != null && Fighter.Current == "go_down"; t += Time.deltaTime)
+            {
+                Tilt(Mathf.InverseLerp(0.3f, 0.75f, Fighter.Progress("go_down")));
+                // (the way their take carries them goes along the ground)
+                Body.position += Vector3.up * Along(Body.position - at); at = Body.position;
+                yield return null;
+            }
+            if (Body != null && _down && !_rising) Tilt(1f);
+        }
+
+        /// <summary>The body turned as it goes down, and the way its take carries it with it.</summary>
+        private void TurnDown(float yaw)
+        {
+            Body.rotation = Quaternion.Euler(0f, yaw, 0f);
+            if (Fighter.Applying == "go_down") Fighter.Anchor(Fighter.AnchorAt, yaw);
+        }
+
+        /// <summary>The way a body lies with room for its head and its legs: its own, or turned as little as gives it that; where there is none, the one with the most.</summary>
+        private static float Roomiest(Vector3 at, float yaw)
+        {
+            var best = yaw; var most = -1f;
+            foreach (var turn in LieWays)
+            {
+                var way = Quaternion.Euler(0f, yaw + turn, 0f) * Vector3.forward;
+                var room = Room(at, way, LieAhead) + Room(at, -way, LieBehind);
+                if (room > most + 0.05f) { most = room; best = yaw + turn; }
+                if (most > LieAhead + LieBehind - 0.01f) break;
+            }
+            return best;
+        }
+        private static float Room(Vector3 at, Vector3 way, float far) => NavMesh.Raycast(at, at + way * far, out var hit, NavMesh.AllAreas) ? Mathf.Min(hit.distance, far) : far;
+
+        /// <summary>From level to the ground's slope under a body that lies here (the ground at its head and its feet, and either side of it).</summary>
+        private Quaternion SlopeUnder()
+        {
+            var at = Body.position; var ahead = Body.forward; var right = Body.right;
+            float H(Vector3 d) => Fighter.GroundAt(at + d, at.y);
+            var up = Vector3.up - ahead * ((H(ahead * 0.95f) - H(-ahead * 0.6f)) / 1.55f) - right * ((H(right * 0.25f) - H(-right * 0.25f)) / 0.5f);
+            var all = Quaternion.FromToRotation(Vector3.up, up.normalized); var steep = Quaternion.Angle(Quaternion.identity, all);
+            return steep > MostSlope ? Quaternion.Slerp(Quaternion.identity, all, MostSlope / steep) : all;
+        }
+
+        /// <summary>How much higher the slope they lie on is, that way on.</summary>
+        private float Along(Vector3 way) { var up = _slope * Vector3.up; return -(up.x * way.x + up.z * way.z) / Mathf.Max(0.5f, up.y); }
+
+        private void Tilt(float share)
+        {
+            var model = Fighter.transform; if (model == Body) return;
+            model.rotation = Quaternion.Slerp(Quaternion.identity, _slope, share) * Body.rotation * _level;
+        }
+
+        /// <summary>Up from the captured lying: the same people's way up from it set on the lying body (turned and moved so that hips and head are where they lie, the one pose
+        /// eased into the other), then out of the crouch it ends in and onto their feet. What was dropped is taken up from there.</summary>
+        private IEnumerator GetUp()
+        {
+            // (one who went down with the fight's last blow lies before they rise)
+            if (Fighter.Current == "go_down") yield return Fighter.Until("go_down", CombatMotion.State("go_down").Cut, 6f);
+            var anim = Fighter.Animator;
+            var hips = anim != null ? anim.GetBoneTransform(HumanBodyBones.Hips) : null; var head = anim != null ? anim.GetBoneTransform(HumanBodyBones.Head) : null;
+            if (Body != null && hips != null && head != null)
+            {
+                var stood = Body.position; var lyingHips = hips.position; var lyingDir = head.position - hips.position; lyingDir.y = 0f;
+                _lying.Ease(LieEase);
+                Rate();
+                Fighter.Crouched = true;
+                Fighter.PlayNow("rise_crouch");
+                var nowDir = head.position - hips.position; nowDir.y = 0f;
+                if (lyingDir.sqrMagnitude > 1e-4f && nowDir.sqrMagnitude > 1e-4f) Body.RotateAround(hips.position, Vector3.up, Vector3.SignedAngle(nowDir, lyingDir, Vector3.up));
+                Tilt(1f);
+                var shift = lyingHips - hips.position; shift.y = 0f;
+                shift.y = Along(Body.position + shift - stood);
+                Body.position += shift;
+                anim.Update(0f);
+                var cut = CombatMotion.State("rise_crouch").Cut;
+                for (var t = 0f; t < 8f && Body != null; t += Time.deltaTime)
+                {
+                    var p = Fighter.Progress("rise_crouch");
+                    if (p >= cut || t > 0.5f && p < 0f) break;
+                    Tilt(1f - Mathf.InverseLerp(0.3f, 0.6f, p));
+                    yield return null;
+                }
+                if (Body == null) yield break;
+                Tilt(0f);
+                Fighter.PickUp(inHand: !_ended);
+                yield return Wait(Secs(0.35f));   // (into the crouch's own hold: the feet step into it)
+                if (Body == null) yield break;
+                var up = _ended || !Fighter.InHand ? "cover_rise" : CombatMotion.StandUp(Fighter.Arms);
+                Fighter.Crouched = false;
+                Fighter.Play(up);
+                yield return Fighter.Until(up, CombatMotion.State(up).Cut, 4f);
+                if (Body == null) yield break;
+            }
+            _lying.Up(); _lying = null;
         }
 
         public void OnRise()
@@ -662,6 +800,16 @@ namespace SecondFace.Game.Fighting
             // (F1, ruled relaunch 54) a fall still waiting for the body's own ordered plays goes first: the rise waits for it, within the fall's
             // own bound (and a frame's margin past it, so a fall at its bound still comes first)
             for (var w = 0f; _falling && w < Fighter.DeferBound + 0.5f; w += Time.deltaTime) yield return null;
+            if (_lying != null)
+            {
+                yield return GetUp();
+                _down = false; _fell = false;
+                if (!_ended) Fighter.Play(Stanced());
+                var own = Body != null ? Body.GetComponent<NavMeshAgent>() : null;
+                if (own != null && !SecondFace.Game.Play.Combat.Holds(own)) { own.enabled = true; if (NavMesh.SamplePosition(Body.position, out var here, 1f, NavMesh.AllAreas)) own.Warp(here.position); }
+                _rising = false;
+                yield break;
+            }
             var anim = Fighter.Animator;
             var rag = anim != null ? anim.GetComponent<Ragdoll>() : null;
             var hips = anim != null ? anim.GetBoneTransform(HumanBodyBones.Hips) : null;

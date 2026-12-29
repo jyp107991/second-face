@@ -45,6 +45,26 @@ namespace SecondFace.Game.People
 
         public bool Fallen { get; private set; }
         public bool Blending => _blendT >= 0f;
+        /// <summary>On the ground: limp, coming up from it, or laid down by a captured way (<see cref="Lie"/>).</summary>
+        public bool Down => Fallen || Blending || _lies;
+        private bool _lies; private float _eases;
+
+        /// <summary>The body goes down, lies and gets up by captured motion (a fighter's who gets up again: AnimatedUnitView): the Animator keeps it, and what stops for a
+        /// limp body stops for it, until <see cref="Up"/>.</summary>
+        public void Lie() { if (Fallen) return; _blendT = -1f; _lies = true; Others(false); }
+
+        /// <summary>(put away while they lie, a place left: they stand when they are seen again)</summary>
+        private void OnDisable() { if (_lies) { _lies = false; _blendT = -1f; Others(true); } }
+
+        /// <summary>The pose drawn now eased into what the Animator plays from here on, over so many seconds (one take's lying into another's).</summary>
+        public void Ease(float seconds)
+        {
+            if (Fallen || _animator == null || _animator.GetBoneTransform(HumanBodyBones.Hips) is not { } hips) return;
+            Snap(hips); _eases = seconds; _blendT = 0f;
+        }
+
+        /// <summary>Up again by captured motion.</summary>
+        public void Up() { if (!_lies) return; _lies = false; _blendT = -1f; if (!Fallen) Others(true); }
         /// <summary>The ragdoll's hips (null until it is built).</summary>
         public Rigidbody Hips => _parts.Count > 0 ? _parts[0].Body : null;
         public IReadOnlyList<Rigidbody> Bodies { get { var l = new List<Rigidbody>(); foreach (var p in _parts) l.Add(p.Body); return l; } }
@@ -57,7 +77,7 @@ namespace SecondFace.Game.People
             PoseNow();
             Build();
             if (_parts.Count == 0) return;
-            _blendT = -1f;
+            _blendT = -1f; _lies = false;
             var fell = Fallen;
             Fallen = true;
             Others(false);
@@ -112,13 +132,7 @@ namespace SecondFace.Game.People
             if (ground == float.MaxValue) at.y = transform.position.y;
             var forward = Vector3.ProjectOnPlane(hips.forward, Vector3.up);
             if (forward.sqrMagnitude < 1e-4f) forward = Vector3.ProjectOnPlane(-hips.up, Vector3.up);
-            _snapshot.Clear();
-            // (only the bones the avatar maps: the Animator writes those every frame. A bone it does not write, the face's, kept last frame's
-            // correction and was corrected again, and stayed centimetres off its head for good, 2026-12-22. Physics never moved it against its
-            // parent, so there is nothing to blend)
-            _mapped.Clear();
-            for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) if (_animator.GetBoneTransform(b) is { } m) _mapped.Add(m);
-            foreach (var t in hips.GetComponentsInChildren<Transform>()) if (_mapped.Contains(t)) _snapshot.Add((t, t.position, t.rotation));
+            Snap(hips); _eases = BlendSeconds;
             foreach (var p in _parts)
             {
                 p.Body.isKinematic = true; p.Body.interpolation = RigidbodyInterpolation.None; p.Collider.enabled = false;   // (Build) at rest it writes nothing
@@ -134,6 +148,18 @@ namespace SecondFace.Game.People
             _blendT = 0f;
         }
 
+        /// <summary>The bones as they stand now, for the blend.</summary>
+        private void Snap(Transform hips)
+        {
+            _snapshot.Clear();
+            // (only the bones the avatar maps: the Animator writes those every frame. A bone it does not write, the face's, kept last frame's
+            // correction and was corrected again, and stayed centimetres off its head for good, 2026-12-22. Physics never moved it against its
+            // parent, so there is nothing to blend)
+            _mapped.Clear();
+            for (var b = HumanBodyBones.Hips; b < HumanBodyBones.LastBone; b++) if (_animator.GetBoneTransform(b) is { } m) _mapped.Add(m);
+            foreach (var t in hips.GetComponentsInChildren<Transform>()) if (_mapped.Contains(t)) _snapshot.Add((t, t.position, t.rotation));
+        }
+
         private bool _blendSkipped;   // (L4) the blend skipped frames the Animator did not write
         private void LateUpdate()
         {
@@ -141,9 +167,9 @@ namespace SecondFace.Game.People
             _blendT += Time.deltaTime;
             // (L4, ruled 2026-12-04) the bones the Animator did not write this frame (its body out of sight, its transforms' update culled) keep
             // the pose last drawn: corrected again, the correction piled up (Drawn): the blend's time runs on unwritten; the first frame drawn again is at its target (the Animator's pose)
-            if (_animator != null && !Drawn.Written(_animator)) { _blendSkipped = true; if (_blendT >= BlendSeconds) { _blendT = -1f; _blendSkipped = false; Others(true); } return; }
-            if (_blendSkipped) { _blendSkipped = false; _blendT = Mathf.Max(_blendT, BlendSeconds); }   // (L4) drawn again within the blend: at its target
-            var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, BlendSeconds));
+            if (_animator != null && !Drawn.Written(_animator)) { _blendSkipped = true; if (_blendT >= _eases) { _blendT = -1f; _blendSkipped = false; if (!_lies) Others(true); } return; }
+            if (_blendSkipped) { _blendSkipped = false; _blendT = Mathf.Max(_blendT, _eases); }   // (L4) drawn again within the blend: at its target
+            var w = Mathf.Clamp01(_blendT / Mathf.Max(0.01f, _eases));
             w = w * w * (3f - 2f * w);
             // from the lying pose (world) to what the animator just wrote
             foreach (var (t, p, r) in _snapshot)
@@ -151,7 +177,7 @@ namespace SecondFace.Game.People
                 if (t == null) continue;
                 t.SetPositionAndRotation(Vector3.Lerp(p, t.position, w), Quaternion.Slerp(r, t.rotation, w));
             }
-            if (w >= 1f) { _blendT = -1f; Others(true); }
+            if (w >= 1f) { _blendT = -1f; if (!_lies) Others(true); }
         }
 
         /// <summary>The navigation agent, the walker, the foot planting, the gaze and the gestures stop while the body falls.</summary>

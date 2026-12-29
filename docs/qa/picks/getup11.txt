@@ -1,0 +1,26 @@
+GET-UP PICK 11 (V85, V212): WHOEVER GETS UP AGAIN GOES DOWN, LIES AND RISES BY CAPTURED MOTION. Registered 2026-12-29 02:24 UTC, before any run of the trial. Branch wip/pick-getup11, on wip/batch10b.
+
+THE CAUSE (picks 1 to 10 and record 11). A limp body ends in any pose; the captured way up begins in one. No way of bringing the one into the other held: blended, limbs go through the ground and the body;
+pushed by springs, one fall in ten ends with a limb some 140 degrees from where it should be, even with free joints and weightless limbs. The mend is not to have a limp body where somebody gets up from it.
+
+THE FORM. Who gets up: companions, both in a prize fight, and the player where people beat them and leave them (their content's 'beaten'). Everybody else falls limp and stays down, as before.
+Down: go_down (prone_down, one actor of each sex, ACCAD), its first 0.2 left out, at 1.4 times its pace, crossfaded over 0.3 s out of whatever the body was at; lying: prone_hold of the same actor; up:
+rise_crouch (getup_to_crouch of the same actor), set on the lying body by hips and head, the one lying pose eased into the other over 0.5 s; then out of the crouch by the state every fighter stands up with.
+While they go down they turn, over 0.4 s, to where there is room to lie (0.8 m ahead and 0.4 m behind on the walkable ground; the nearest of eight ways), and lie as steep as the ground, to 25 degrees at most.
+In the gate: the state combat:rise:unarmed now follows such a fall, and combat:fall:unarmed (going down and lying, 4 s) is new: C1, the limits of the rising.
+
+THE TRIAL. GetUpEleven1..2: all 79, eight falls each (632): from the guard, in a blow, bent in cover, hit with a rifle, aiming a pistol, hit from behind with a blade, with a club, bent with a rifle.
+GetUpElevenSeen: nine falls of nine people, two of them on a slope of 12 degrees, from the game's camera and the side, every ninth frame.
+Compared with today's way (A) as measured in pick 10 on the same 79 (632 falls): C1 18 of 632; a joint 1 cm under 485; fastest joint's 98th 36.0 m/s, 385 falls with a joint over 10 m/s.
+
+THE RULES, read once when both parts have ended.
+ 0. PICTURES, looked at before any count is read, every one of the nine falls at the moments of going down, lying, the join, rising and standing, from both sides: one movement a stranger would take for a
+    person's; no jump where one take joins the next; nobody slides, floats or is turned by an unseen hand; hands, arms, knees and boots over the ground and out of the body; on the slope the body lies on it.
+ 1. C1 in the fall and lying, and in the rising: from the guard (what the gate reads) nobody fails in either; of the other seven falls at most 1 in 100 in each, every one listed.
+ 2. A joint's middle under 1 cm over the ground, going down, lying or rising: in at most 1 fall in 20; none more than 3 cm under it.
+ 3. The fastest joint: going down at most 12 m/s in 98 of 100 falls, rising at most 6 m/s in 98 of 100; none over 18.
+ 4. The limbs keep their length to 5 in 100 in 95 of 100 falls (the easing of one lying pose into the other).
+ 5. Time: from the blow to the still lying at most 2.5 s, from the word to rise to the feet at most 7 s, in every fall.
+ 6. Everybody goes down by it (no limp body), lies with the head no higher than 45 cm, gets up, and stands (hips at least 0.75 m over the ground).
+ 7. What the fight does besides is as it was: CombatMotionPlayTests, CombatPlayTests and the party's tests give the same results as on wip/batch10b.
+All eight: into batch 10. A line is not moved after it is read.

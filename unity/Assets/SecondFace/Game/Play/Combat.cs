@@ -682,6 +682,8 @@ namespace SecondFace.Game.Play
             yield return new WaitForSeconds(beat);
             // (beaten, the player gets up off the ground and the story goes on: left lying, the walker stayed a ragdoll)
             if (outcome == "beaten" && _player != null) ViewOf(_player)?.OnRise();
+            // (and the companions who went down: hurt, on their own feet)
+            foreach (var u in _companions) if (_fallen.Contains(u)) ViewOf(u)?.OnRise();
             // (A1: the weapons back in their holsters and slings, the living back to their own motion)
             foreach (var u in _battle.Units)
                 if (_views.TryGetValue(u, out var ev))

@@ -724,6 +724,15 @@ namespace SecondFace.Game.Fighting
             _a.Update(0f);
         }
 
+        /// <summary>A captured way down to the ground: it takes the body from any play, crossfaded, and nothing deferred outlives it.</summary>
+        public bool GoDown(string state)
+        {
+            var s = CombatMotion.State(state);
+            if (!Ready || s == null || !_a.HasState(_full, Animator.StringToHash(s.AnimName(Female)))) return false;
+            DropDeferred("GoDown " + state); EndHold("a fall");
+            return Issue(s, state, null, true, null, false, null);
+        }
+
         private void Bring(int layer, float fade)
         {
             var rate = 1f / Mathf.Max(0.05f, fade);
@@ -1728,7 +1737,7 @@ namespace SecondFace.Game.Fighting
 
         // ------------------------------------------------------------------------------------------- the feet
 
-        private float GroundAt(Vector3 at, float fallback)
+        internal float GroundAt(Vector3 at, float fallback)
         {
             if (Physics.Raycast(at + Vector3.up * 0.6f, Vector3.down, out var hit, 1.4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)
                 && (Body == null || !hit.transform.IsChildOf(Body)))
