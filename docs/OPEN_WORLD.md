@@ -185,19 +185,19 @@ So the small map is no limit: §2e adds 55 small places. Only Meridian's own lan
 Three kinds of room: (1) **round the edge**: south towards Los Angeles, east into the Great Basin, north into Oregon, the sea and its islands in the west; at each edge something believable that can open one day (a blocked tunnel, a pass under snow, a broken bridge), and new land joins without a loading screen; (2) **downwards and inwards**: tunnels, more districts of the great city, more of Halcyon; (3) **in places already known**: new people and work, so that old ground stays worth a visit.
 **To be done with the shrinking, before the owner has saves of their own:** the world's grid starts at 0 in its south-west corner and refuses anything below (`WorldGrid` in `WorldMap.cs`: `InWorld`, `ValidChunk`, `ChunkAt`), so land could be added only in the north and east. It must take numbers below 0 as well, with its bounds read from the data and not fixed in the code; then nothing built or saved has to move when land is added.
 
-## 2g. The plan after its reviews (2026-12-29; proposed, not yet in the v1 list; it stands over the amounts in §2e and the order in §6)
+## 2g. The plan after its reviews (2026-12-29; in the v1 list as its step C; it stands over the amounts in §2e and the order in §6)
 The owner asked for the best way to shrink the map and fill it at the same time, and for a hostile review of it. Three reviewers (a producer who read the code, a player, a content director; all AI, none has played) attacked the draft of §2e.
 
 **The owner's answer to its first form** (2026-12-29): "no i need to be able to play full game. not just sallow." So nothing waits for them to play one region: they are handed the whole game, and every region is filled to the same measure. The text below is already changed for it.
 
 **What they broke**
-1. *The hours.* `PacingTests.cs` already counts 26 ruins at 14 minutes (6.8 h) and 39 meetings inside the simulated 66 h. Rewriting ruins adds nothing to them. Nothing here claims 60 h; the simulation is run again once the Sallow is done, and no place is added to reach a number.
+1. *The hours.* `PacingTests.cs` already counts 26 ruins at 14 minutes (6.8 h) and 39 meetings inside the simulated 66 h. Rewriting ruins adds nothing to them. Nothing here claims 60 h; the simulation is run again once the block is done, and no place is added to reach a number.
 2. *Too many, too alike.* 95 places by one recipe read as one mould. Now 40, five a region, and the checker finds faults and repeats only.
 3. *Dots, not depth.* Most of the rise per km² is division by less land. What is added goes first into towns, into what people say of a place before and after, and into seeing far.
-4. *Built before anybody plays.* The reviewers wanted the owner to play one region first; the owner wants the whole game. The Sallow is still built first, as the builder's own test of the method.
+4. *Built before anybody plays.* The reviewers wanted the owner to play one region first; the owner wants the whole game. Each new kind of thing is tried once before it is repeated.
 5. *Planned twice.* E, H and much of I in the v1 list are the same work: merged.
 6. *Land and places are tied:* a place's build depends on its position (`PlaceBuilder.cs:140`), so places are built after the land is frozen; only the writing runs beside it.
-**What held:** 9.6 x 6.4 km, no town cut, the 126 quests kept, the Sallow first, the land done before anything else in it.
+**What held:** 9.6 x 6.4 km, no town cut, the 126 quests kept, the land done before anything else in it.
 
 **Tested on the scratch copy after the reviews (no Unity):**
 | Doubt | Result at 40 % |
@@ -218,17 +218,16 @@ The owner asked for the best way to shrink the map and fill it at the same time,
 - Some of the 80 side quests of Act 2 are offered earlier where the story allows (Chapter One has 2, Act 1 has 11).
 **Against sameness:** 60 one-line premises are written first and half thrown away; no two places of a region share both what one does there and how it ends; lengths from 2 to 40 minutes; some have nobody in them, some no prize; a reader who knows nothing gets ten with the names off, and two that read alike are written again. Each starts from who uses the place now and what they want.
 
-**The order (would replace the list's A to M)**
-1. Enemy AI. 2. Batch 10 and the game's branch into `main` (the world's tools live only there); beside 1 and 2 the premises are written.
-3. The land at 40 %, once: the small world set inside the present 24 x 16 km grid (no numbers below 0, room on every side); the scaled constants; railway and cutting; the eight towns; at least 160 m between levelled grounds; loading by a place's size; then the table of places' positions is frozen. Walked with a clock.
-4. See far, and the first hour made clear.
-5. **The Sallow whole**, land and content together, played through by the machine and by a reader who knows nothing; what does not work is changed here, before it is done seven times more.
-6. Balance, weapons, armour, loot, teachers (prizes until then carry only a grade from 1 to 5). 7. Characters and the missing ways through the main quests.
-8. The other seven regions one by one, each with its side quests, its towns' things and its share of poker, quarry, cage. 9. The machine judge if its paper test holds, sound, faults, the whole game tested, the owner's phone.
-New crowd people and rounds touch files the motion gate measures: they go in as one batch with one whole-cast verdict.
-**Between regions, without the owner:** a region counts as done when its places pass the checks, the machine has walked and played it, and a reader who knows nothing can tell its five places apart and say what is in each. No new place while a serious fault is open. v1 is handed over when all eight regions and the story to every ending are in. Content after that comes in updates.
+**The order.** The owner (2026-12-29): "this is a broader class of important edits to build in immersion and craft the open world that should be done together not spaced". So it is one block of work over all eight regions, after enemy AI and the joined branches, before balance and loot, which are then set once, on the finished world. It goes in layers, each over the whole map:
+1. **The land:** 40 %, set inside the present 24 x 16 km grid (no numbers below 0, room on every side); the scaled constants; railway and cutting; the eight towns; at least 160 m between levelled grounds; loading by a place's size. Then the table of positions is frozen, and the whole is walked with a clock.
+2. **The look:** each region's own ground, plants, light, weather and sound, its one rule of play (§2b), and seeing far (§4a).
+3. **The places:** the 40 written ones, the 28 short stops, the towns' edges and up to three new things in each town.
+4. **The people:** rounds, travellers, the 42 road meetings on foot, people who talk to each other as one walks by, what they say of places before and after, companions' remarks, animals. All new crowd people and rounds go in as one batch with one whole-cast verdict, since they touch files the motion gate measures.
+5. **Things to do:** poker, the six named quarry, cage fighting, the towns' quarrels, some Act 2 side quests offered earlier. Prizes carry only a grade from 1 to 5 until loot is settled.
+6. **The whole:** the first hour made clear; the machine walks and plays every region; a reader who knows nothing can tell a region's five places apart; what is alike or dull is changed.
+The writing for 3 to 5 is done beside 1 and 2. **Each new kind of thing is made once and tried before it is repeated** (one written place, one meeting on foot, one thing remembered): a habit of work, not a stage. Every step leaves the game playable from start to end. No new place while a serious fault is open. Content after v1 comes in updates.
 **The price of it:** no person plays before the whole is there, so whether it is fun is learnt late; what the owner finds then is mended after their first run through it.
-**Not known:** how long one written place takes with its tests (the Sallow tells); the app's size with them; frame rates on the phone.
+**Not known:** how long one written place takes with its tests (the first one tells); the app's size with them; frame rates on the phone.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |

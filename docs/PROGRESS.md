@@ -31,20 +31,15 @@ for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6
 ### The one list to v1 (2026-12-29; everything, in the order of work; it stands over the orders of the two lists after it, which hold the details)
 A. **Enemy AI** (`COMBAT_AI.md`, steps 1 to 4; Rust Dogs and wardens first). L
 B. **Finish and join:** sitting, getting up, capes, cloth, heads, children; batch 10; the game's branch into `main` (items 1 to 7). M, hard to foresee
-C. **Quick gains:** the first hour's clear way and its fight that restarts; what exists put where it is earned (`ITEMS.md` §5, `SIDE_CONTENT.md` §2). S
-D. **Balance, weapons, armour, loot** (`BALANCE.md`, then `ITEMS.md`), with teachers and manuals, and what enemies carry (`COMBAT_AI.md` step 5). L
-E. **The open world, first part:** people on the roads, encounters on foot (item 8 a, b). M
-F. **Characters** (the companions and the 30) **with the missing ways through the main quests** (`CAST.md`, `PLAYSTYLES.md`), and the tempers of enemies (`COMBAT_AI.md` step 6). L
-G. **Poker**, then **six named quarry**. M each
-H. **The open world, second part:** things to find, the places' edges, animals (item 8 c, d, e). L
-I. **Side quests:** a second way through each, the 50 lesser people, the quest under a false name, three machine puzzles, people who join the camp. L
-J. **Cage fighting**, with two town quarrels settled in it. L
-K. **The machine judge**, if its paper test holds. L
-L. **Sound:** a pass, and a person's ear. S
-M. **Faults, the whole game tested, the owner's phone** (items 13, 14): playable v1. L
-N. **Store release** (item 15).
-**Proposed on 2026-12-29, waiting for the owner:** a new order that merges E, H and most of I into one plan for a smaller and fuller world (`OPEN_WORLD.md` §2g). Until they agree the list above stands.
-After D, F and I every fight and the money are balanced again. If it has to be shorter: K, then I, then the animals of H go to after v1.
+C. **The open world and immersion, one block over the whole map** (`OPEN_WORLD.md` §2g; the owner, 2026-12-29: "should be done together not spaced"): the land at 9.6 x 6.4 km; the regions' look, weather and rules, seeing far; 40 written places, the towns; people, meetings on foot, what is remembered, animals; poker, six named quarry, cage fighting; the first hour made clear, its fight that restarts. L, the largest
+D. **Balance, weapons, armour, loot, once, on the finished world** (`BALANCE.md`, then `ITEMS.md`), with teachers and manuals, what enemies carry (`COMBAT_AI.md` step 5), what exists put where it is earned. L
+E. **Characters** (the companions and the 30) **with the missing ways through the main quests** (`CAST.md`, `PLAYSTYLES.md`), the tempers of enemies (`COMBAT_AI.md` step 6), a second way through each side quest, the 50 lesser people, the quest under a false name, three machine puzzles, people who join the camp. L
+F. **The machine judge**, if its paper test holds. L
+G. **Sound:** a pass, and a person's ear. S
+H. **Faults, the whole game tested, the owner's phone** (items 13, 14): the whole game is handed over, no region alone. L
+I. **Store release** (item 15).
+After E every fight and the money are balanced again. If it has to be shorter: F, then the second ways through side quests, then animals go to after v1.
+(The letters in what follows and in the other design notes are those of the list before this one: C first hour, D balance, E and H open world, F characters, G poker and quarry, I side quests, J cage, K judge.)
 
 ### Two judgements on the plan (2026-12-29, asked for by the owner; proposals, theirs to decide)
 **The open world: E and H fill a map that is too large for what is in it.** (Measured and worked out since in `OPEN_WORLD.md`, a draft that stands over this paragraph.) 92 places on 24 x 16 km: 6 % of the map lies within 300 m of a place's middle, 39 % more than 2 km from any (sea and mountains counted in). And the camera looks down (35 to 62 degrees), so no far landmark ever
