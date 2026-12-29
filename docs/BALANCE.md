@@ -7,7 +7,7 @@ The owner: "it is not just more power later, it is about balancing power scaling
 - Places have a level of their own and never follow the player. `npm run fights` plays every story fight with a party of the level at which the player gets there: none unwinnable, no stalemates, the late large ones cost 12 to 45 per
   cent of the party's health.
 - **Missing:** nothing adds up all the sources of power. By hand, from the end of Chapter One to the finale: a weapon from 2.2 to 6.0 damage an AP and a skill from 45 to 100 make about four times the damage; what an opponent can take
-  rises about 3.7 times (health 50 to 165, armour from a duster to a riot vest). So levels and guns alone are about level, and **every perk, implant, companion and synergy comes on top**: a few that multiply each other would make the last
+  rises about 3.9 times (health 50 to 165, armour from a duster to a riot vest). So levels and guns alone are about level, and **every perk, implant, companion and synergy comes on top**: a few that multiply each other would make the last
   third of the game trivial. This is the usual way such games break, and the drafts of `docs/ITEMS.md` would have done it.
 
 ## 2. What balance means here

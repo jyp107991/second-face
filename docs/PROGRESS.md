@@ -57,6 +57,8 @@ for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6
 13. **The app to the owner's phone:** frame rate, heat and readability can only be judged there; then what that shows is mended. That is "playable v1".
 14. **For a store release only:** the owner's signing key as GitHub secrets, a closed test with at least 12 testers for 14 days (`docs/STORE.md`).
 
+**Asked by the owner on 2026-12-29 and not decided:** better side quests, activities and what they pay and teach (v1.md V221). Findings and a proposal: `docs/SIDE_CONTENT.md`. Not on the list until they say so.
+
 The dates told to the owner on 2026-12-28 (a build between 1 and 5 January) no longer hold: they counted on no pause.
 
 ### The two runs that were still going when the work was paused (both ended 2026-12-29)
