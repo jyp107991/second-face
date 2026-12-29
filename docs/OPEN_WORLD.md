@@ -323,6 +323,66 @@ A view over its budget loses something before anything is added.
 **When it is good** (beside §2h): in a city's busy quarters at least 40 % built over and no view without walls outside its square; the middle run over open ground at most 6 m there, 10 in a town; no way under 1.8 m; at most 150 draws with the people; somebody shown ten pictures without names and people tells the ten kinds apart; every loose thing has an owner.
 **Not proven:** anything on a phone; that the wall sheets hold up close beside the game's scanned surfaces; how long one place takes.
 
+## 2j. The buildings: of this world, grown-up, to the scale of people (the owner, 2026-12-29)
+
+The owner: "buildings need to look lore consistent, not childish - a big city should have a mix of skyscrapers, luxury buildings, futuristic buildings, and also poorer run down buildings as cities contain rich and poor, a rich only suburban city should be more homogeneous"; "buildings need to be scaled appropriately to characters too like in bg3".
+
+**Where we stand.** The blocks of the layout trial (§2i) were toys: plain colours, no depth, no wear. The game's own kit (`CityKit`) is better than they were, and has three faults of its own: each district has *one* style, so rich and poor never stand side by side; houses end at five storeys and every tower stands beyond the edge of the map; every floor of every house is 3.1 to 3.2 m high, shop, flat and palace alike.
+
+**What studios do.** CD PROJEKT RED gave Night City four styles from four periods, laid over each other, because "no city has just one period, one architectural style", and used a "rule of contrast" in architecture, stories and views; they also say that some places lacked negative space and well-composed detail [62]. On scale, a former Naughty Dog designer: with a realistic scale "because of the camera, everything looks tiny"; doors and rooms are made larger for the camera, for bodies and for moving about [63]. The usual advice is to put a figure of the player's size into every place and to judge by eye [64]. No published measures of Baldur's Gate 3 were found; ours come from real buildings, made a little larger where people pass.
+
+**The study** (`tools/world/building_trial`; `docs/evidence/world/buildings_mix.jpg`, `buildings_scale.jpg`): eight families in scanned surfaces from one shared sheet of 56 wall pieces. Not the game's graphics, no people, one light.
+
+**The families of Meridian, and why each stands there** (triangles as drawn in the study)
+| Family | Its reason in our world | Looks like | Height | Triangles |
+|---|---|---|---|---|
+| Old office tower | from before the Burn; its lifts and pumps work up to where somebody pays for them | grey curtain wall: whole floors, dark floors, holes, tin over broken glass; a wide foot with shops and shacks | 90 to 140 m | 3,900 |
+| Rich head on an old tower | the Tenured bought the top, with the clean air and the lift | the same tower, and above the dead floors pale stone, bronze, whole glass, gardens | the upper third | in the above |
+| Tenured terrace house | new money cannot build one, old contracts keep them | stepped back floor by floor, planted, nothing hung on it, guarded lobby | 50 to 80 m | 5,200 |
+| Hall of the Ledger (court, clinic, water house) | built by a machine for its purpose, still kept up by it | smooth dark plates pushed out over the street, thin bands of white light, no signs, no dirt | 25 to 75 m | 1,500 |
+| The Archive Spire | the Ledger's seat | one dark ribbed blade, hardly a window; seen from everywhere | about 260 m | 2,500 |
+| Concrete housing block | put up for the workers of the chip plants, thousands to a block now | patched concrete, balconies closed in with tin, washing, gardens and shacks on the roof | 30 to 60 m | 5,200 |
+| Brick house | the oldest streets, divided and divided again | shops below, fire stairs, water tank, each house its own faded tint | 13 to 20 m | 1,400 |
+| Shack | whoever found a wall to lean on | tin and planks against a tower's foot, in yards, on roofs, under bridges | 3 m | 60 |
+
+**The mixing rule.** Every district keeps one ruling family, one that supports it and one that contradicts it, always with both money and need in one view: WORLD.md has it that "in both cities the richest and poorest live within sight of each other". Shares of the street fronts, to begin with and to be judged by eye:
+| District | rules | supports | contradicts |
+|---|---|---|---|
+| Precinct | Ledger halls and old towers, 65 % | concrete blocks | a lane of brick and shacks behind the court |
+| Old Market | brick, 55 % | tower feet, sheds | one Ledger water house, spotless, with a queue |
+| Lantern Row | brick, painted dark, 50 % | old towers with lit floors | a Tenured salon behind guards |
+| Stacks | concrete blocks, 70 % | shacks on roofs | one Ledger air tower none of them may enter |
+| Round the Spire, Crown above | towers with rich heads and terrace houses, 75 % | Ledger halls | the same towers' feet: tin, steam, the people who serve upstairs |
+| Bridgeward | burnt concrete and dead towers, 60 % | brick | one rebuilt house in loud paint, the gang's |
+| Sink | the undersides of everything above, shacks 70 % | old foundations | a clean pipe with a guard on it |
+Towers stand *inside* the districts, on plots, with doors, and not only round them.
+
+**Halcyon is the opposite, and that is its horror.** One family: white stone, pale wood, one band of glass, one roofline, the same hedge at the same distance. Three plans, mirrored. No wear, no signs, no clutter, nothing older than anything else. What differs is small and means something: one house with its blinds down. The poor are not among them; they are outside the gate, where the Skirts are built of what Halcyon threw away: the same white panels, broken (proposed, not yet in WORLD.md).
+
+**Scale: people first**
+| Thing | Today | Rule |
+|---|---|---|
+| Person | men 1.75 m, women 1.62 m on average, tallest 1.94 m | the measure of all below |
+| House door | 1.3 x 2.1 m | 1.3 x 2.3 m clear |
+| Shop, hall, public door | the same as a house | double, 2.0 x 2.5 m; the great halls 3 x 4 m |
+| Floor to floor | 3.1 to 3.2 m everywhere | flats 3.1 to 3.3; offices 3.6; the Tenured 3.8; shops 4.2; public halls 5 to 6 |
+| House plan | rooms 10 x 12 m in the middle, eight in ten between 6 x 8 and 16 x 24 | kept |
+| Counter and rail, window sill, step | not checked | 1.1 m; 0.9 m; 0.17 m |
+| Way | §2i | §2i: never under 1.8 m |
+Kept true by a test over every place (each door against the tallest person with a rifle on the back, each floor by its use) and by a post of 1.75 m in every picture taken for review.
+
+**What makes a house grown-up and not a toy.** Windows set 20 cm back, so that they have shade; ledges, rails and pipes that throw real shadows; colours from the surface itself, washed out, with strong colour only on cloth, signs and light; dirt where water runs, under sills and at the foot; no two neighbours of one height; lit windows few and uneven; repairs that show what broke. Light by the hour and haze in depth do the rest.
+
+**What this camera sees, and so what is worth building.** From above, in play, one sees the foot and two to four floors: that is where detail goes. A tower is felt by its foot, by its shadow over the street, and whole when the player tilts the camera or comes nearer from outside.
+
+**What it costs a phone.** All families share one sheet and one material, so a cell of houses is still one or two draws. Triangles are not scarce (§2i), but the study draws its whole district, 470,000 of them and twice that with shadows, which is too much: full detail within some 60 m, plain walls with the same sheet to 150 m, beyond it a box with a picture of its lit windows (under 200 triangles, not made yet). Fire stairs and balcony rails are the dearest parts; they become pictures of rails.
+
+**What it means for the work.** It belongs to §2i's laying out and to §2h, and is not a step of its own: `CityKit` gets families in place of district styles, a mix for each district, floor heights by use, towers on plots, Halcyon's one family. The 298 rooms keep their insides; doors and floor heights change with the kit.
+
+**When it is good.** Ten pictures without names or people: somebody tells the poor street, the rich one, the Ledger's and Halcyon's apart, and in Meridian finds rich and poor in the same picture; nobody asked calls a house a toy; no door lower than 1.15 times the tallest person; at most 150 draws with the people.
+
+**Not proven.** That it looks as good in the game beside its people and in its own light; the frame rate on a phone; Ledger halls and Halcyon seen up close; the shares of the mix. The study's streets are too clean and too empty: things, weather and people come with §2i's steps 7 and 8.
+
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
 |---|---|---|
@@ -384,3 +444,4 @@ Sources of §2e, read directly unless marked: [42] https://pcgamer.com/divinity-
 [46] https://80.lv/articles/veteran-game-world-designer-explains-why-bigger-game-worlds-aren-t-always-better [47] https://www.gamesradar.com/breath-of-the-wild-map-started-life-as-a-scale-version-of-kyoto (search summary) [48] https://www.nintendolife.com/news/2022/07/witcher-3-dev-admits-he-overcrowded-one-map-with-too-many-points-of-interest
 Sources of §2f, search summaries: [49] https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks and https://investgame.net/wp-content/uploads/2025/02/2025-GameAnalytics-Mobile-Gaming-Benchmarks.pdf [50] https://win.gg/news/how-big-is-genshin-impacts-map-leaked-world-map-reveals-all/ and https://gamerguides.com/genshin-impact/guide/regions [51] https://segmentnext.com/witcher-3-blood-wine and https://gamepressure.com/thewitcher3bloodandwine/about-the-guide/z78a68
 Sources of §2i, read directly: [52] https://80.lv/articles/hidden-design-decisions-behind-believable-open-world-cities [53] https://80.lv/articles/planning-of-video-game-cities/ [54] https://80.lv/articles/world-building-of-witcher-3/ [55] https://filmstories.co.uk/features/disco-elysium-designing-the-city-of-revachol/ [56] https://80.lv/articles/how-isometric-environments-are-made/ [57] https://80.lv/articles/concrete-evergreen-making-a-modular-scene-less-repetitive [58] https://developer.android.com/games/optimize/geometry [59] https://developer.android.com/games/optimize/textures [60] https://developer.android.com/games/optimize/materials [61] https://80.lv/articles/how-to-design-emotional-game-environments-for-sky-children-of-the-light/
+Sources of §2j, read directly: [62] https://80.lv/articles/interview-how-cyberpunk-2077-s-night-city-was-built-almost-entirely-by-hand/ [63] https://www.gamesradar.com/why-are-the-doors-so-big-in-video-games-some-developers-explain [64] https://worldofleveldesign.com/categories/ue5/guide-to-scale-dimensions-proportions.php
