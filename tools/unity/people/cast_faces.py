@@ -60,11 +60,11 @@ def one(b): return ONE.get(b, b)
 # women has a shaved head or true red hair: the most coppery brown stands for it, a dark red-brown half. (Where no such face could be given without a double
 # beside it, the words were changed to the face.)
 FULL = 'own_P26 own_P43 own_P46 Gardener_Male_01 Male_Adult_04 Male_Adult_05 cap_DM01s cap_PM02m rel_MA15s'; CHIN = 'Police_Male_07 Wood_Male_01 cap_MA17k cap_Police_Male_01n rel_MA19k own_P27 own_P29 own_P44 own_P54 own_P55 own_P56'
-BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = 'own_P19 own_P20 own_P36 own_P37 Business_Female_02 Construction_Female_01 Female_Adult_01 Female_Adult_04 Female_Adult_13 Female_Adult_17'
+BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = 'own_P19 own_P20 own_P37 Business_Female_02 Construction_Female_01 Female_Adult_01 Female_Adult_04 Female_Adult_13 Female_Adult_17'
 LOOKS = {'beard': (FULL, CHIN), 'moustache': (CHIN + ' Medical_Male_03', FULL), 'shaved': (BALD, ''), 'red': ('Male_Adult_11 Female_Adult_15', 'Female_Adult_12'), 'dark': ('!' + FAIR, ''),
          # how the women wear it (drawn from their own meshes, from the side and from behind, 2026-12-27: five spoken of with their hair cut short had a tail, a mane or a bob, four with a braid wore it loose or short)
          'cropped': ('Construction_Female_01 Female_Adult_13 own_P5 own_P7 own_P16 own_P19', 'Business_Female_03 own_P18 own_P20 own_P33'), 'braid': ('!Business_Female_02 Business_Female_03 Construction_Female_01 Female_Adult_03 Female_Adult_05 Female_Adult_08 Female_Adult_13 Female_Adult_14 Female_Adult_15 ' + ' '.join(f'own_P{k}' for k in range(1, 57) if k not in (2, 4, 14, 37)), ''),
-         'silver': ('Business_Female_02', 'own_P36'),
+         'silver': ('Business_Female_02', ''),
          'fair braid': ('Female_Adult_01', 'Female_Adult_04 Female_Adult_17')}
 SAID = dict(npc_ar_06='beard', npc_dk_10='beard', npc_ds_05='beard', npc_ds_09='beard', npc_hc_07='beard', npc_hs_08='beard', npc_lr_04='beard', npc_nb_11='beard', npc_nw_06='beard',
             npc_rc_14='beard', npc_sk_08='beard', npc_tm_w1='beard', npc_dk_13='moustache', npc_mk_04='moustache', npc_nw_14='moustache', npc_rc_07='moustache', npc_hc_13='shaved', npc_hs_13='shaved',

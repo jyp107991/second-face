@@ -203,7 +203,10 @@ namespace SecondFace.Core.Npc
             IReadOnlyList<int> palette = F?.Palette != null && F.Palette.Count > 0 ? F.Palette : R?.Palette != null && R.Palette.Count > 0 ? R.Palette : Fallback;
             var dyeChance = R?.Dye ?? 0.8;
             // the legs mostly in the palette's darker, work-worn dyes (a crowd's trousers are not its brightest pieces)
-            var dark = palette.Where(c => Lum(c) < 0.2).ToList();
+            // and never in its neons: those are for a jacket or a scarf (hot pink jeans on two men, seen in the game on 2026-12-29)
+            var sober = palette.Where(c => Chroma(c) < Neon).ToList();
+            if (sober.Count == 0) sober = palette.ToList();
+            var dark = sober.Where(c => Lum(c) < 0.2).ToList();
             int Choose(int channel, IReadOnlyList<int> from)
             {
                 var own = p?.Own != null && channel < p.Own.Length ? p.Own[channel] : -1;
@@ -217,9 +220,9 @@ namespace SecondFace.Core.Npc
             // enough from the top's in lightness or hue, else the darkest of the palette
             for (var k = 0; k < 8; k++)
             {
-                d.Legs = Choose(1, dark.Count >= 2 && rng.Chance(0.7) ? dark : palette);
+                d.Legs = Choose(1, dark.Count >= 2 && rng.Chance(0.7) ? dark : sober);
                 if (Apart(d.Top, d.Legs)) break;
-                if (k == 7) d.Legs = palette.Where(c => Apart(d.Top, c)).DefaultIfEmpty(0x2b2621).OrderBy(Lum).First();
+                if (k == 7) d.Legs = sober.Where(c => Apart(d.Top, c)).DefaultIfEmpty(0x2b2621).OrderBy(Lum).First();
             }
             d.Accent = Choose(2, palette);
             if (d.Accent == d.Top && palette.Count > 1) d.Accent = palette[(palette.ToList().IndexOf(d.Top) + 1) % palette.Count];
@@ -248,6 +251,11 @@ namespace SecondFace.Core.Npc
             var dc = Math.Sqrt((aa - ab) * (aa - ab) + (ba - bb) * (ba - bb));
             return dl >= 14 || dc >= 28;
         }
+
+        /// <summary>How strong a colour is (CIELAB chroma): a sun-bleached dye has 10 to 45, a fresh ochre 64, the megacity's neons 65 to 92.</summary>
+        public static double Chroma(int c) { var (_, a, b) = Lab(c); return Math.Sqrt(a * a + b * b); }
+
+        private const double Neon = 65;
 
         /// <summary>CIELAB (D65) of an sRGB colour.</summary>
         public static (double L, double A, double B) Lab(int c)

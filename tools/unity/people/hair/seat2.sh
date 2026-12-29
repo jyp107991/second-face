@@ -1,6 +1,6 @@
 #!/bin/bash
 # seat2.sh <name> <body> <dyes top,legs,accent>: a reshaped library head (hq/sf_<name>) on that body, its clothes dyed, in the hair women.txt/men.txt gives it (its own where none is given); looks
-S=/tmp/claude-0/s/249632833858/scratchpad; B=$S/blender/blender-4.5.18-linux-x64/blender; PY=$S/rbx/venv/bin/python; cd $S/pf/bh; n=n_$1; F=../hq/sf_$1; BD=../body/$2; rm -rf ./$n/a; mkdir -p $n/a $n/look out; L=$n/log.txt; : > $L
+S=${SF_WORK:?the work folder}; B=$S/blender/blender-4.5.18-linux-x64/blender; PY=$S/rbx/venv/bin/python; cd $S/pf/bh; n=n_$1; F=../hq/sf_$1; BD=../body/$2; rm -rf ./$n/a; mkdir -p $n/a $n/look out; L=$n/log.txt; : > $L
 line=$(cat women.txt men.txt women2.txt men2.txt 2>/dev/null | grep "^$1 "); base=$(echo "$line" | cut -d' ' -f2); st=$(echo "$line" | cut -d' ' -s -f3-); tail_=""; case "$st" in *TAIL*) tail_="--tail ${st##*TAIL}"; st=${st%TAIL*};; esac
 if [ ! -e $BD/ease.npz ] && grep -q "\"$2\"" ../tools/unity/people/body_slim.py ../tools/unity/people/flat_shoes.py; then $B -b --python bodydump.py -- $BD/$2.fbx $BD/dump.npz >> $L 2>&1; $PY ease.py $BD/dump.npz $2 $BD/ease.npz 2>&1 | grep -E "EASE [A-Z]|Error|line " >> $L; fi
 HOOPS=$([ $1 = Tamsin ] && echo off) WISPS=$([ $1 = hc01 ] && echo off) $B -b --python swap.py -- $F/sf_$1.fbx $BD/$2.fbx $n/a/person.fbx 2>&1 | grep -E "SWAP|Error|line " >> $L

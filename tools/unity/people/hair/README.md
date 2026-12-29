@@ -29,13 +29,18 @@ texture: it writes through the link (it happened on 2026-12-29 and showed as a p
 - Further kinds: `strand: lock` with `fallen` and `tied` is straight or wavy hair; `cut` is a short one. Every card is drawn once for each side, with its own light:
   the game's shader turns the light round on the back of a card, and hair drawn once came out flecked with it (seen in the game on 2026-12-29).
 
-## The town's faces (own_P1 to own_P56)
+## The town's faces (own_P1 to own_P56, without own_P36)
 
 `crowd.txt` (name, the head it is made from, sex, people, the photograph's age, the shift of tone: up is darker, 0.3 to 1 is a small one, over 2 a deep one), `crowd_dress.txt`
 (the body and its dyes) and `crowd_hair.txt` (the hair) are the recipes, in the order of the ids. After `tone.py`, `brows.py` draws the brows as dark against the new skin as they
 were against the photograph's, and `brown.py` gives brown eyes where light ones hardly occur. `greying.py` maps where a head's hair is, so that it goes grey with the
 years (only from 55). `../cast_faces.py --again` deals the faces; `tests/faces.test.ts` holds the rule (five to a face, never two in one town, whoever matters alone).
 
+- `regrown/<id>.json` stands over the recipe of the same person in the lists above: `regrow.sh <id> regrown/<id>.json` takes the person as the game has them, removes the hair and grows it
+  anew, `setin.py <id>` puts them back; then `greying.py`. Short cuts are `"fine": true`: narrow flat strips, strewn and not in rows, lit by the head's own round (laid in rows they read as
+  roof shingles). A wave wants five points or more to its length (`points`), or it is a zigzag; `splay` is how much a lock's strips turn from the head's light. `mouth.py` over every head after that.
+- The scripts work in a folder of their own, named by the variable `SF_WORK` (Blender, the library's heads and the checkout `n4` lie in it).
+- own_P36 is gone: the fringe of the library's Business_Female_02 is the skin of her forehead, and no hair grown over it hides it.
 - A row's age is the photograph's, never the wearer's: the game draws the years between them onto the face.
 - Heads whose moulded hair hangs over the brow or stands out at the ears take no new hair cleanly (Female_Adult_08, _14, _15, Business_Female_02, Female_Party_02): give them hair that
   covers it, or another head. Masks, belts, lamps and holsters come off in `swap.py`; a cap's peak does not: take a bareheaded man.

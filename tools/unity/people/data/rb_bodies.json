@@ -9155,62 +9155,6 @@
    "body_mat": "f016_body"
   },
   {
-   "id": "own_P36",
-   "source": "head/Business_Female_02",
-   "sex": "f",
-   "age": 55,
-   "people": "north_european",
-   "body": "Female_Adult_02",
-   "stands_on": "Female_Adult_02",
-   "face": "own_P36",
-   "whose": null,
-   "sculpt": false,
-   "style": "casual",
-   "roles": [
-    "settler",
-    "trader",
-    "street",
-    "tech",
-    "drifter",
-    "nomad",
-    "pilgrim",
-    "medic"
-   ],
-   "dye": [
-    {
-     "part": "top",
-     "lab": [
-      74.2,
-      -2.7,
-      6.2
-     ],
-     "own": null,
-     "pattern": false
-    },
-    {
-     "part": "legs",
-     "lab": [
-      19.3,
-      -3.1,
-      -6.4
-     ],
-     "own": "denim",
-     "pattern": false
-    },
-    {
-     "part": "legs",
-     "lab": [
-      39.3,
-      18.0,
-      19.6
-     ],
-     "own": "leather",
-     "pattern": false
-    }
-   ],
-   "body_mat": "f002_body"
-  },
-  {
    "id": "own_P37",
    "source": "head/Female_Adult_01",
    "sex": "f",

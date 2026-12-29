@@ -1,6 +1,6 @@
 """more.py: jobs for the story's other important people: a library head of their own people and a real person's proportions laid on it (RocketboxSculpt.Another, ported)."""
-import re,json,sys,zlib,random,numpy as np
-S='/tmp/claude-0/s/249632833858/scratchpad'; N=S+'/n4/unity/Assets/SecondFace/Core/Npc/'
+import os, re,json,sys,zlib,random,numpy as np
+S=os.environ['SF_WORK']; N=S+'/n4/unity/Assets/SecondFace/Core/Npc/'
 sys.path.insert(0,S+'/pf/tools/unity/people'); import people_recipes as pr
 fl=lambda s:[float(x.rstrip('f')) for x in re.findall(r'-?[\d.]+f?',s)]
 D=open(N+'RocketboxSculptData.cs').read(); F=open(N+'FacesData.cs').read()

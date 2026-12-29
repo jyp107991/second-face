@@ -110,6 +110,15 @@ def bake_skin(H,im,skin,out,capc=None,capa=None):
     h_,w_=im.shape[:2]; Wm=np.clip(cv2.GaussianBlur(cv2.resize(Wm,(w_,h_),interpolation=cv2.INTER_LINEAR),(0,0),1.2),0,1)[...,None]; Tm=cv2.resize(Tm,(w_,h_),interpolation=cv2.INTER_LINEAR); Image.fromarray(np.clip(im*(1-Wm)+Tm*Wm,0,255).astype(np.uint8)).save(out,quality=93)
     nf=H.tex.replace('_color','_normal')
     if os.path.exists(nf): N_=np.asarray(Image.open(nf).convert('RGB'),float); W2=cv2.resize(Wm,(N_.shape[1],N_.shape[0]))[...,None]; Image.fromarray(np.clip(N_*(1-W2)+np.array([128,128,255.])*W2,0,255).astype(np.uint8)).save(out.replace('_color','_normal'),quality=93)
+def flat_brow(H,im,b):
+    """a fringe moulded over one side of a forehead: that side is given the other's shape and skin (b: side 1 or -1, from and to (mm over the eyes), how far in the middle, how much it may stand off)"""
+    g,z0,z1,x0,tol=b[:5]; m=H.h['mi']==H.hm; T=H.T[m]; uv=H.h['UV'][m]; c=H.P[T].mean(1); src=T[(c[:,0]*g<6)&(c[:,1]<60)&(c[:,2]>z0-25)]; suv=uv[(c[:,0]*g<6)&(c[:,1]<60)&(c[:,2]>z0-25)]; v=np.unique(T); q=H.P[v]; k=(q[:,0]*g>x0)&(q[:,2]>z0)&(q[:,2]<z1)&(q[:,1]<(b[5] if len(b)>5 else 46)); v=v[k]; d=q[k]-C; r=np.linalg.norm(d,axis=1); d/=r[:,None]; e=d*[-1,1,1]; rm=rayhit(H.P,src,e)
+    hit=np.isfinite(rm); f=smooth(q[k][:,0]*g,x0,x0+8)*smooth(q[k][:,2],z0,z0+6)*(1-smooth(q[k][:,2],z1-6,z1)); f=np.where(hit&(np.abs(r-rm)>tol),f,0); new=C+d*(r+np.where(hit,(rm-r),0)*f)[:,None]; h_,w_=im.shape[:2]; pt=lambda u:np.stack([(u[...,0]%1)*(w_-1),(1-u[...,1]%1)*(h_-1)],-1)
+    from scipy.spatial import cKDTree as KD
+    sc=H.P[src].mean(1)*[-1,1,1]; col=im[pt(suv.mean(1))[:,1].astype(int),pt(suv.mean(1))[:,0].astype(int)]; tr=KD(sc); tc=c; kk=(tc[:,0]*g>x0)&(tc[:,2]>z0)&(tc[:,2]<z1+14)&(tc[:,1]<52); w=np.zeros((h_,w_),np.float32); P_=im.copy()
+    for i in np.where(kk)[0]:
+        a=pt(uv[i]).round().astype(int); _,j=tr.query(tc[i],k=5); cv2.fillConvexPoly(P_,a,tuple(np.median(col[j],0))); cv2.fillConvexPoly(w,a,1.)
+    P_=cv2.GaussianBlur(P_,(0,0),w_/128.)+(im-cv2.GaussianBlur(im,(0,0),w_/300.))*.35; w=cv2.GaussianBlur(cv2.erode(w,np.ones((3,3),np.uint8)),(0,0),w_/220.)[...,None]; im[:]=im*(1-w)+np.clip(P_,0,255)*w; kk=f>.01; print('fringe laid down:',int(kk.sum()),'points, most',round(float(np.abs(r-rm)[kk].max()),1) if kk.any() else 0,'mm'); H.P2[v[kk]]=new[kk]; return q[k][kk],new[kk]
 def close_mouth(H):
     """a scan taken with parted lips: the two lips are brought together, the chin and the cheeks following softly"""
     T=H.h['T'][H.h['mi']==H.hm]; P=H.P; a,b,c=P[T[:,0]],P[T[:,1]],P[T[:,2]]; xs=np.arange(-30,30.1,2.); zs=np.arange(-54,-80,-.4); up=np.full(len(xs),np.nan); lo=up.copy()
@@ -169,7 +178,7 @@ def frame(L):
     t=np.gradient(L,axis=1); return t/np.maximum(np.linalg.norm(t,axis=2,keepdims=True),1e-6)
 def tubes(L,w,strip,out,flat=.72,per=None,taper=None,sides=4,vjit=True,seed=0):
     """L: strands x points x 3; w: width (mm) per strand; out: which way each point looks. Four sides, rounded by their normals"""
-    if strip=='lock': return LK.ribbons(L,LK_['width'],out,None if m_short(L) else None,seed,wave=LK_.get('wave',0.),wl=LK_.get('wl',80.))
+    if strip=='lock': return LK.ribbons(L,LK_['width'],out,None if m_short(L) else None,seed,wave=LK_.get('wave',0.),wl=LK_.get('wl',80.),st=LK_)
     n,m,_=L.shape; T=frame(L); O=out-(out*T).sum(2,keepdims=True)*T; O/=np.maximum(np.linalg.norm(O,axis=2,keepdims=True),1e-6); B=np.cross(T,O)
     a=2*np.pi*(np.arange(sides)+.0)/sides; W=np.asarray(w).reshape(n,1)*(taper if taper is not None else np.ones(m))[None]
     P=(L[:,:,None]+(np.sin(a)[None,None,:,None]*B[:,:,None]*W[:,:,None,None]/2+np.cos(a)[None,None,:,None]*O[:,:,None]*W[:,:,None,None]/2*flat))
@@ -399,8 +408,12 @@ def fallen(H,st):
     return out
 def cut(H,st):
     """short straight hair, cut by hand and not evenly: locks laid close from the crown, longer on top; the sides may be shaved"""
-    D=roots(H,st.get('space',15.),edge=st.get('edge',2.)); g=np.random.default_rng(st.get('seed',4)); r0=H.at(D,1.); ez=(H.E[0][2]+H.E[1][2])/2; up=smooth(r0[:,2],ez+st.get('from',30),ez+st.get('full',95)); L=(st.get('side',26.)*(1-up)+st.get('top',62.)*up)*g.uniform(1-st.get('uneven',.28),1.12,len(D)); k=L>14 if not st.get('shaved') else up>.12; D,r0,L,up=D[k],r0[k],L[k],up[k]; m=5
+    D=roots(H,st.get('space',15.),edge=st.get('edge',2.)); g=np.random.default_rng(st.get('seed',4))
+    if st.get('fine'): D=D+g.normal(0,.42*st.get('space',15.)/95,(len(D),3)); D/=np.linalg.norm(D,axis=1,keepdims=True); D=D[edge_mm(H,D)>st.get('edge',0.)]      # no rows: roots strewn
+    r0=H.at(D,1.); ez=(H.E[0][2]+H.E[1][2])/2; up=smooth(r0[:,2],ez+st.get('from',30),ez+st.get('full',95)); L=(st.get('side',26.)*(1-up)+st.get('top',62.)*up)*g.uniform(1-st.get('uneven',.28),1.12,len(D)); k=L>14 if not st.get('shaved') else up>.12; D,r0,L,up=D[k],r0[k],L[k],up[k]; m=(4 if st.get('top',62.)<75 else 6) if st.get('fine') else 5
     X=laid(H,r0,D,L,m,np.full(len(D),1.),st.get('layer',7.)*(.35+.65*up)*g.uniform(.5,1.25,len(D)),dict(st,rise=st.get('rise',22.),leave=-9)); lift=np.linspace(0,1,m)**2*st.get('lift',5.); v=X-C; v/=np.linalg.norm(v,axis=2,keepdims=True); X=X+v*(lift[None]*g.uniform(.3,1.3,len(D))[:,None])[:,:,None]
+    if st.get('fine') and st.get('flow')=='crown' and st.get('top',62.)>18 and not st.get('shaved'):      # the whorl itself: a few locks from just before it lie across it
+        w=np.array(st.get('whorl',[.18,.62,.76]),float); w/=np.linalg.norm(w); u=np.cross(w,[1.,0,.01]); u/=np.linalg.norm(u); q=np.cross(w,u); a_=g.uniform(0,2*np.pi,26); r_=g.uniform(.02,.17,26); D2=w+np.cos(a_)[:,None]*u*r_[:,None]+np.sin(a_)[:,None]*q*r_[:,None]; D2/=np.linalg.norm(D2,axis=1,keepdims=True); X2=laid(H,H.at(D2,1.),D2,g.uniform(.55,.9,26)*st.get('top',62.),m,np.full(26,1.),np.full(26,st.get('layer',7.)),dict(st,rise=22.,leave=-9,whorl=(w-.42*q+.16*u).tolist())); v2=X2-C; v2/=np.linalg.norm(v2,axis=2,keepdims=True); X2=X2+v2*(np.linspace(0,1,m)[None,:,None]**2*g.uniform(1,5,26)[:,None,None]); X=np.r_[X,X2]; v=np.r_[v,v2]; D=np.r_[D,D2]
     pt=st.get('part'); return [tubes(X,np.full(len(D),4.),'lock',v,seed=5)],(None if pt is None or st.get('flow','part')!='part' else parting(st)),{'locks':len(D)}
 def parting(st):
     x0=st.get('part',0.); w=st.get('line',1.); return lambda P,Dg:np.where((P[...,1]<st.get('part_to',88.))&(P[...,2]>30),np.abs(P[...,0]-x0-2.2*np.sin(P[...,1]*.07)-.8*np.sin(P[...,1]*.31))*st.get('thin_part',1.8)+.15,99.)+(0. if w else 99.)
@@ -409,7 +422,8 @@ def main(npz,tex,sj,out):
     st=json.load(open(sj)); H=Head(npz,tex,st); grid(H); im=np.asarray(Image.open(tex).convert('RGB'),float)
     # her own forehead's colour under the hair
     uv=H.h['UV'][(H.h['mi']==H.hm)&~H.shell].mean(1); c=H.P[H.skinT].mean(1); k=(np.abs(c[:,0])<30)&(c[:,2]>30)&(c[:,2]<52)&(c[:,1]<10); q=uv[k]%1; skin=np.median(im[((1-q[:,1])*(im.shape[0]-1)).astype(int),(q[:,0]*(im.shape[1]-1)).astype(int)],0)
-    H.skin_at=edge_skin(H,im); mo,mn=close_mouth(H); LK_.update(st if st.get('strand')=='lock' else {}); geo,parts,info=STYLES[st['kind']](H,st); parts=(parting(st) if st['kind']=='fallen' and st.get('flow','part')=='part' else (parts if st['kind']=='cut' else None)) if LK_ else parts; cp=cap(H); P,F,U,Q=merge([cp]+geo)
+    fo,fn_=flat_brow(H,im,st['brow']) if st.get('brow') else (np.zeros((0,3)),)*2
+    H.skin_at=edge_skin(H,im); mo,mn=close_mouth(H); mo,mn=np.r_[mo,fo],np.r_[mn,fn_]; LK_.update(st if st.get('strand')=='lock' else {}); geo,parts,info=STYLES[st['kind']](H,st); parts=(parting(st) if st['kind']=='fallen' and st.get('flow','part')=='part' else (parts if st['kind']=='cut' else None)) if LK_ else parts; cp=cap(H); P,F,U,Q=merge([cp]+geo)
     A=np.zeros((N,N,4)); c,a=paint_cap(H,parts,st['kind'],skin*st.get('scalp',.97)); bake_skin(H,im,skin,f'{out}/head_color.jpg',c,a); A[:CAP,:CAP,:3]=c; A[:CAP,:CAP,3]=a*255
     if LK_: c,a=ST.shade('braid',base=tuple(.95*x for x in st.get('base',(38,26,19))),lit=st.get('lit',(120,86,60)),W=172); LK.sheet(A,st); A[:,1852:2040,:3]=np.array(st.get('base',(38,26,19))); A[:,1860:2032,:3]=np.tile(c,(8,1,1)); A[:,1860:2032,3]=np.tile(a,(8,1))*255; A[:,2040:,:3]=np.array(st.get('band',(52,44,38))); A[:,2040:,3]=255
     for k,(x0,x1) in ({} if LK_ else STRIP).items():

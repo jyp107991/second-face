@@ -51,6 +51,8 @@ namespace SecondFace.Game.People
             public byte[] Cover;
             /// <summary>The body's point each of the layer's is a copy of (0xFFFF: none, a point of its cut border).</summary>
             public ushort[] From;
+            /// <summary>The points of its cut border (<see cref="From"/>: none), each with the points of the layer it hangs on by a triangle.</summary>
+            public Dictionary<int, int[]> Rim = new();
         }
 
         /// <summary>The bit of <see cref="Layer.Cover"/> that says the layer has a copy of all that is round the point.</summary>
@@ -82,7 +84,7 @@ namespace SecondFace.Game.People
                     for (var k = 0; k < 16; k++) m[k] = r.ReadSingle();
                     bind[b] = m;
                 }
-                var nl = r.ReadInt32(); var order = new List<Layer>();
+                var nl = r.ReadInt32(); var order = new List<Layer>(); var corners = new List<int[]>();
                 for (var l = 0; l < nl; l++)
                 {
                     var layer = new Layer { Id = r.ReadString(), Cloth = (Fabric)r.ReadByte(), Colour = (Dye)r.ReadByte(), Thickness = r.ReadSingle(), YMin = r.ReadSingle(), YMax = r.ReadSingle() };
@@ -128,7 +130,7 @@ namespace SecondFace.Game.People
                     mesh.RecalculateBounds();
                     mesh.UploadMeshData(true);
                     layer.Mesh = mesh;
-                    layers[layer.Id] = layer; order.Add(layer);
+                    layers[layer.Id] = layer; order.Add(layer); corners.Add(tris);
                 }
                 var more = r.ReadBytes(4);
                 if (more.Length == 4 && more[0] == 'U' && more[1] == 'N' && more[2] == 'D' && more[3] == '1')
@@ -138,11 +140,25 @@ namespace SecondFace.Game.People
                     {
                         layer.Cover = r.ReadBytes(n); layer.From = new ushort[r.ReadInt32()];
                         for (var i = 0; i < layer.From.Length; i++) layer.From[i] = r.ReadUInt16();
+                        layer.Rim = Rim(layer.From, corners[order.IndexOf(layer)]);
                     }
                 }
             }
             Cache[data] = layers;
             return layers;
+        }
+
+        private static Dictionary<int, int[]> Rim(ushort[] from, int[] tris)
+        {
+            var on = new Dictionary<int, HashSet<int>>();
+            for (var t = 0; t + 2 < tris.Length; t += 3)
+                for (var a = 0; a < 3; a++)
+                {
+                    var k = tris[t + a]; if (from[k] != 0xFFFF) continue;
+                    if (!on.TryGetValue(k, out var by)) on[k] = by = new HashSet<int>();
+                    for (var b = 0; b < 3; b++) if (from[tris[t + b]] != 0xFFFF) by.Add(tris[t + b]);
+                }
+            return on.ToDictionary(x => x.Key, x => x.Value.ToArray());
         }
 
         private readonly Dictionary<string, SkinnedMeshRenderer> _worn = new();
@@ -257,6 +273,8 @@ namespace SecondFace.Game.People
                     var i = on[a].From[k]; if (i >= n) continue;
                     for (var b = 0; b < on.Count && !own[k]; b++) { var c = on[b].Cover[i]; own[k] = b != a && c >= Whole && Over(on[b].Id, on[a].Id); }
                 }
+                // a garment's cut edge under another goes with the points it hangs on: left standing, a scarf's edge showed along both shoulders through the jacket (2026-12-29)
+                foreach (var (k, by) in on[a].Rim) own[k] = by.Length > 0 && by.All(j => own[j]);
                 (mask, rows) = Mask(own); r.GetPropertyBlock(mpb);
                 mpb.SetTexture(CoverMaskId, mask);
                 mpb.SetFloat(CoverRowsId, rows); r.SetPropertyBlock(mpb);

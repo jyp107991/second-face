@@ -1,6 +1,6 @@
 """brown.py <head's json> <head texture>...: brown eyes on a head whose photograph has light ones, for people in whom those hardly occur (retone.py's own iris step, by itself)"""
-import sys,json,numpy as np
-sys.path.insert(0,'/tmp/claude-0/s/249632833858/scratchpad/pf/tools/unity/people')
+import os, sys,json,numpy as np
+sys.path.insert(0,os.environ['SF_WORK']+'/pf/tools/unity/people')
 from PIL import Image
 import cv2
 def lab(a): return cv2.cvtColor(a.astype(np.float32)/255,cv2.COLOR_RGB2LAB)

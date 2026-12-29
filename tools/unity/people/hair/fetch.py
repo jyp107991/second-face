@@ -2,7 +2,7 @@
 import subprocess,io,os,sys
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
-S='/tmp/claude-0/s/249632833858/scratchpad/'; L=S+'rbx/lib'; P=S+'pf/'
+S=os.environ['SF_WORK']+'/'; L=S+'rbx/lib'; P=S+'pf/'
 SIZE=int(os.environ.get('SIZE',2048))
 T=subprocess.run(['git','-C',L,'ls-tree','-r','--name-only','HEAD','Assets/Avatars'],capture_output=True,text=True).stdout.split('\n')
 def cat(p): return subprocess.run(['git','-C',L,'show','HEAD:'+p],capture_output=True,timeout=110).stdout

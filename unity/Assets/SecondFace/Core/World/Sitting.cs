@@ -53,7 +53,7 @@ namespace SecondFace.Core.World
             "own_P1:9.4 own_P2:11.1 own_P3:8.4 own_P4:9.3 own_P5:10.4 own_P6:9.3 own_P7:8.8 own_P8:11.1 own_P9:12.8 own_P10:8.8 " +
             "own_P11:8.8 own_P12:9.3 own_P13:10.0 own_P14:13.2 own_P15:7.1 own_P16:13.8 own_P17:11.1 own_P18:9.3 own_P19:13.2 own_P20:11.1 " +
             "own_P21:12.8 own_P22:13.6 own_P23:14.7 own_P24:12.6 own_P25:13.6 own_P26:13.0 own_P27:14.6 own_P28:12.7 own_P29:11.8 own_P30:13.1 " +
-            "own_P31:9.3 own_P32:9.7 own_P33:9.4 own_P34:10.4 own_P35:11.6 own_P36:9.4 own_P37:11.1 own_P38:10.0 own_P39:13.1 own_P40:13.6 " +
+            "own_P31:9.3 own_P32:9.7 own_P33:9.4 own_P34:10.4 own_P35:11.6 own_P37:11.1 own_P38:10.0 own_P39:13.1 own_P40:13.6 " +
             "own_P41:11.9 own_P42:12.7 own_P43:12.8 own_P44:12.5 own_P45:12.6 own_P46:12.1 own_P47:12.5 own_P48:12.6 own_P49:12.7 own_P50:14.0 " +
             "own_P51:13.2 own_P52:11.8 own_P53:12.7 own_P54:13.8 own_P55:12.6 own_P56:13.2");
         private static Dictionary<string, float> Read(string rows) => rows.Split(' ').Select(r => r.Split(':'))

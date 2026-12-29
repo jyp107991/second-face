@@ -2120,21 +2120,6 @@
         "own_P35_soles.bytes": "c6713f65ec13ea9f"
       }
     },
-    "own_P36": {
-      "builder": "de73aad57b973c5a",
-      "content": "69d2e21e6e525c96",
-      "sources": {
-        "f002_body_dye.png": "dda19ca7b289e491",
-        "own_P36.fbx": "c3fa005fca325799",
-        "own_P36.fbx.meta": "67cbb1d7dead1ff1",
-        "own_P36_flank.bytes": "f364bf0b00d87f46"
-      },
-      "products": {
-        "own_P36_layers.bytes": "56317a89a7cc623a",
-        "own_P36_skin.bytes": "08e5630ae397b7ee",
-        "own_P36_soles.bytes": "8e29d4a281f5b6f4"
-      }
-    },
     "own_P37": {
       "builder": "de73aad57b973c5a",
       "content": "5e7ae385633ac46f",

@@ -1,6 +1,6 @@
 #!/bin/bash
 # seat.sh <name> <person> <body> <base of the person's head> <dyes top,legs,accent>: the person on that body, in that hair (n_<name>/style.json), dressed, and four looks
-S=/tmp/claude-0/s/249632833858/scratchpad; B=$S/blender/blender-4.5.18-linux-x64/blender; PY=$S/rbx/venv/bin/python; cd $S/pf/bh; n=n_$1; mkdir -p $n/a out; L=$n/log.txt; : > $L
+S=${SF_WORK:?the work folder}; B=$S/blender/blender-4.5.18-linux-x64/blender; PY=$S/rbx/venv/bin/python; cd $S/pf/bh; n=n_$1; mkdir -p $n/a out; L=$n/log.txt; : > $L
 [ $3 = own ] && BD=../body/$4 || BD=../body/$3
 $B -b --python swap.py -- $2/bp_$2.fbx $BD/$(basename $BD).fbx $n/a/person.fbx 2>&1 | grep -E "SWAP|Error|line " >> $L
 $PY skin.py $2 $2/bp_$2.fbx $BD $n/a/person.fbx $n/a $5 2>&1 | grep -E "SKIN|Error|line " >> $L
