@@ -1,4 +1,4 @@
-"""read_sit9.py <folder> [<folder> ...]: sit pick 9's rules 1 to 5, 7, 11 and 12 (sit9.txt), read once when all eight parts have ended. Rules 0, 6, 9 and 13 are the pictures', looked at before any count; 8 is read by SitSevenDepth, 10 from sit9_wrists.csv.
+"""read_sit10.py <folder> [<folder> ...]: sit pick 10's rules 1 to 5, 7, 11 and 12 (sit10.txt), read once when all eight parts have ended. Rules 0, 6, 9 and 13 are the pictures', looked at before any count; 8 is read by SitSevenDepth, 10 from sit10_wrists.csv.
 Written 2026-12-28 while no part of it had been sent."""
 import sys, os, json, csv, re, glob, collections
 sys.stdout.reconfigure(encoding='utf-8')
@@ -8,8 +8,8 @@ DEPTH = {a: float(b) for a, b in re.findall(r'\b([A-Za-z]+_[A-Za-z0-9_]+):(\d+\.
 def pelvis(who): return min(15.0, max(5.5, DEPTH[who] - 1.5)) if who in DEPTH else 10.0
 # where over the seat this body's pelvis is meant to be: SeatFit's own Along, 10 cm behind the body's place on a chair, at it on a stool (sit1.txt, rule 4's note)
 ALONG = {top: float(re.search(r'void On%s\(Animator a\) => On\(a, Sitting\.%sTop, (-?[0-9.]+)f\)' % (k, k), fit).group(1)) * 100 for k, top in (('Chair', '0.48'), ('Stool', '0.44'))}
-files = sorted({f for d in sys.argv[1:] for f in glob.glob(os.path.join(d, '**', 'motion_gate_sit9_*'), recursive=True)})
-jsons = [f for f in files if re.search(r'motion_gate_sit9_\d\.json$', f)]; seats = [f for f in files if re.search(r'motion_gate_sit9_\d_seat\.csv$', f)]
+files = sorted({f for d in sys.argv[1:] for f in glob.glob(os.path.join(d, '**', 'motion_gate_sit10_*'), recursive=True)})
+jsons = [f for f in files if re.search(r'motion_gate_sit10_\d\.json$', f)]; seats = [f for f in files if re.search(r'motion_gate_sit10_\d_seat\.csv$', f)]
 print(len(jsons), 'measured parts,', len(seats), 'records of the joints')
 if len(jsons) != 8 or len(seats) != 8: sys.exit('all eight parts are read together, once')
 

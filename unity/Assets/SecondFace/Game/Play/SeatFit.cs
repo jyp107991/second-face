@@ -22,7 +22,7 @@ namespace SecondFace.Game.Play
 
         /// <summary>How much quicker than the clips people let themselves down and get up (men, women: the women's clip shifts about on the seat for a second and
         /// a half before it leans back).</summary>
-        public const float DownMen = 1.1f, DownWomen = 1.35f, UpMen = 1.1f, UpWomen = 1.1f;
+        public const float DownMen = 1.1f, DownWomen = 1.1f, UpMen = 1.1f, UpWomen = 1.1f;
         /// <summary>How far the upper body is tipped forward from the clip's own (degrees): the clips lean back against a chair, the women by 8 and the men by 3, and a
         /// stool has no back; and each person's own way more or less.</summary>
         public const float ChairMen = 2f, ChairWomen = 1f, StoolMen = 4f, StoolWomen = 8f, OwnTip = 2f;
@@ -41,6 +41,8 @@ namespace SecondFace.Game.Play
         public const float WristOver = 0.03f, LiesMen = 0.112f, LiesWomen = 0.097f, LapCurl = 0.45f;
         /// <summary>From one thing somebody does on their seat to the next, from there to getting up, from standing into the clip and out of it (s).</summary>
         public const float Between = 0.8f, ToRise = 0.35f, FromStand = 0.35f, ToStand = 0.4f;
+        /// <summary>How fast a hand is given to a gesture and taken back to the lap, of the whole a second (0.6 s; at 0.4 s it went 9 cm in a frame).</summary>
+        public const float ToGesture = 1.67f;
 
         /// <summary>The pelvis bone over this body's seat (m; Core <see cref="Sitting.PelvisOf"/>).</summary>
         public float Pelvis = Sitting.Pelvis;
@@ -50,7 +52,7 @@ namespace SecondFace.Game.Play
         /// <summary>Between standing (0) and seated (1).</summary>
         public float In { get; private set; }
 
-        public Vector3 SeenL, SeenR, OutL, OutR; public float SeenW, SeenFree;   // TEMP sit pick 9's record
+        public Vector3 SeenL, SeenR, OutL, OutR; public float SeenW, SeenFree;   // TEMP sit pick 10's record
         private Animator _a;
         private Transform _hips, _footL, _footR, _toeL, _toeR, _mover;
         private SeatTracks _tracks; private bool _woman, _mirrored; private int _piece; private float _in, _fade, _fadeTime;
@@ -276,7 +278,7 @@ namespace SecondFace.Game.Play
             Knees(sat);
             Hands(on);
             if (_clear != null || TryGetComponent(out _clear)) _clear.Lap(_laidL.W, _laidR.W);
-            SeenL = _handL.Bone.position; SeenR = _handR.Bone.position; SeenFree = Mathf.Max(_freeL, _freeR); SeenW = Mathf.Min(_now.L.W, _now.R.W);   // TEMP sit pick 9's record
+            SeenL = _handL.Bone.position; SeenR = _handR.Bone.position; SeenFree = Mathf.Max(_freeL, _freeR); SeenW = Mathf.Min(_now.L.W, _now.R.W);   // TEMP sit pick 10's record
         }
 
         /// <summary>Both legs between the hips and the feet where they stand, the knees over to where the clip has them.</summary>
@@ -374,7 +376,7 @@ namespace SecondFace.Game.Play
             // (a gesture's hand that hangs would hang beside the seat: it stays where it lay, and only one that is lifted goes)
             var chest = _bones[SeatTracks.Chest]; var onto = chest.rotation * Quaternion.Inverse(_stood[SeatTracks.Chest]);
             var lifted = _busy && w > 0f && (chest.position + onto * (wrist - _chestStood)).y - place.y > (free > 0f ? Lowers : Lifts);
-            free = Mathf.MoveTowards(free, lifted ? 1f : 0f, Time.deltaTime * 2.5f); var share = Ease(free);
+            free = Mathf.MoveTowards(free, lifted ? 1f : 0f, Time.deltaTime * ToGesture); var share = Ease(free);
             if (share > 0f) for (var i = arm; i < arm + 4; i++) _bones[i].rotation = Quaternion.Slerp(_bones[i].rotation, onto * _stood[i], share);
             w *= 1f - share; if (w <= 1e-3f) return;
             TwoBone.Solve(hand.Upper, hand.Lower, hand.Bone, place, w, hand.Lower.position);

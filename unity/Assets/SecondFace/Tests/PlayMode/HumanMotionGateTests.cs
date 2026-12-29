@@ -935,7 +935,7 @@ namespace SecondFace.Tests
                 }
             }
 
-            // TEMP sit pick 9: the seats alone
+            // TEMP sit pick 10: the seats alone
             if (SeatsAlone) { SeatRows = new List<string> { "person,seat,stage,in,frame,joint,x_cm,y_cm,z_cm" }; var watch = runner.StartCoroutine(SeatWatch(people)); yield return Seats(people, assets.Combat, (st, k) => Record(st, k), Stop, Place); runner.StopCoroutine(watch); Directory.CreateDirectory(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results"))); File.WriteAllLines(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", report + "_seat.csv")), SeatRows); goto seated; }
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
@@ -1336,7 +1336,7 @@ namespace SecondFace.Tests
 #endif
         }
 
-        // ---------------------------------------------------------------- TEMP sit pick 9 (docs/qa/picks/sit9.txt; never to land)
+        // ---------------------------------------------------------------- TEMP sit pick 10 (docs/qa/picks/sit10.txt; never to land)
         private static bool SeatsAlone; private static List<string> SeatRows;
         private static readonly HumanBodyBones[] SeatJoints = { HumanBodyBones.Hips, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
             HumanBodyBones.Chest, HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
@@ -1377,32 +1377,32 @@ namespace SecondFace.Tests
             public Animator A; public Vector3 L, R;
             private void LateUpdate() { L = A.GetBoneTransform(HumanBodyBones.LeftHand).position; R = A.GetBoneTransform(HumanBodyBones.RightHand).position; }
         }
-        private static IEnumerator SitNine(HumanMotionGateTests on, int k)
+        private static IEnumerator SitTen(HumanMotionGateTests on, int k)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((k - 1) * 10).Take(10).ToArray();
             var measured = new int[1]; var failed = new List<string>(); SeatsAlone = true;
-            var inner = Fixed(on.Gate(ids, $"motion_gate_sit9_{k}", captures: false, failures: failed, assert: false, measured: measured));
+            var inner = Fixed(on.Gate(ids, $"motion_gate_sit10_{k}", captures: false, failures: failed, assert: false, measured: measured));
             try { while (inner.MoveNext()) yield return inner.Current; }
             finally { SeatsAlone = false; }
-            Debug.Log($"TEMP sit pick 9: part {k}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
-            Assert.That(measured[0], Is.GreaterThan(0), "TEMP sit pick 9: nothing was measured");
+            Debug.Log($"TEMP sit pick 10: part {k}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            Assert.That(measured[0], Is.GreaterThan(0), "TEMP sit pick 10: nothing was measured");
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator SitNine1() => SitNine(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitNine2() => SitNine(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitNine3() => SitNine(this, 3);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitNine4() => SitNine(this, 4);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitNine5() => SitNine(this, 5);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitNine6() => SitNine(this, 6);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitNine7() => SitNine(this, 7);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitNine8() => SitNine(this, 8);
-        [UnityTest, Timeout(3600000)] public IEnumerator SitNineSeen() => Fixed(SitSeen());
-        [UnityTest, Timeout(3600000)] public IEnumerator SitNineDepth() => Fixed(SitDepth());
+        [UnityTest, Timeout(18000000)] public IEnumerator SitTen1() => SitTen(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitTen2() => SitTen(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitTen3() => SitTen(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitTen4() => SitTen(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitTen5() => SitTen(this, 5);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitTen6() => SitTen(this, 6);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitTen7() => SitTen(this, 7);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitTen8() => SitTen(this, 8);
+        [UnityTest, Timeout(3600000)] public IEnumerator SitTenSeen() => Fixed(SitSeen());
+        [UnityTest, Timeout(3600000)] public IEnumerator SitTenDepth() => Fixed(SitDepth());
         /// <summary>How far each body's underside hangs under its pelvis bone as it sits on the maps' chair and on the stool, everybody of the catalogue, and how its pelvis and its trunk are tilted.</summary>
         private static IEnumerator SitDepth()
         {
@@ -1443,7 +1443,7 @@ namespace SecondFace.Tests
                     read++; Object.Destroy(go); yield return null;
                 }
             var into = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(into);
-            File.WriteAllLines(Path.Combine(into, "sit9_depth.csv"), rows);
+            File.WriteAllLines(Path.Combine(into, "sit10_depth.csv"), rows);
             Object.Destroy(baked); Object.Destroy(root);
             Assert.That(read, Is.EqualTo(2 * everyone.Length)); Assert.That(read, Is.GreaterThan(150));
 #else
@@ -1490,11 +1490,11 @@ namespace SecondFace.Tests
                 GameObject block;
                 if (chair)
                 {
-                    // (the maps' own chair, its middle 6 cm behind the body's place)
-                    block = new GameObject("chair"); var made = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SecondFace/Kits/Furnish/chair.fbx"); Assert.That(made, Is.Not.Null, "TEMP sit pick 9: the chair");
+                    // (the maps' own chair, its middle 6 cm behind the body's place, turned as Walkabout and Sitters have it: whoever sits looks the other way than its yaw)
+                    block = new GameObject("chair"); var made = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/SecondFace/Kits/Furnish/chair.fbx"); Assert.That(made, Is.Not.Null, "TEMP sit pick 10: the chair");
                     Object.Instantiate(made, block.transform, false);
                     foreach (var r in block.GetComponentsInChildren<Renderer>()) { var m = new Material(flat.GetComponent<Renderer>().sharedMaterial) { color = new Color(0.45f, 0.3f, 0.16f) }; r.sharedMaterials = r.sharedMaterials.Select(_ => m).ToArray(); }
-                    block.transform.SetPositionAndRotation(seat + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * -0.06f, Quaternion.Euler(0f, yaw, 0f));
+                    block.transform.SetPositionAndRotation(seat + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * -0.06f, Quaternion.Euler(0f, yaw + 180f, 0f));
                 }
                 else
                 {
@@ -1508,19 +1508,19 @@ namespace SecondFace.Tests
                 void Shot(string at)
                 {
                     cam.transform.SetPositionAndRotation(Vector3.up * 0.75f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
-                    PlacesPlayTests.Shot(cam, $"seen_sit9_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
+                    PlacesPlayTests.Shot(cam, $"seen_sit10_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
                 }
                 // (from the side, a little from above: how the back and the belly stand)
                 void Side(string at, float round = -90f)
                 {
                     var from = Quaternion.Euler(12f, yaw + round, 0f); cam.transform.SetPositionAndRotation(Vector3.up * 0.85f - from * Vector3.forward * OrbitRig.MinDistance, from);
-                    PlacesPlayTests.Shot(cam, $"seen_sit9_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
+                    PlacesPlayTests.Shot(cam, $"seen_sit10_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
                 }
                 // (the head alone, level from the side: how the face stands)
                 void Head(string at)
                 {
                     var from = Quaternion.Euler(0f, yaw - 90f, 0f); cam.transform.SetPositionAndRotation(head.position + Vector3.up * 0.07f - from * Vector3.forward * OrbitRig.MinDistance, from); cam.fieldOfView = 3.4f;
-                    PlacesPlayTests.Shot(cam, $"seen_sit9_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); cam.fieldOfView = 15f; taken++;
+                    PlacesPlayTests.Shot(cam, $"seen_sit10_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); cam.fieldOfView = 15f; taken++;
                 }
                 // (where each wrist is as the seat leaves it, and as the frame ends: what comes between is somebody else's)
                 IEnumerator Note()
@@ -1573,9 +1573,9 @@ namespace SecondFace.Tests
                 Object.Destroy(go); Object.Destroy(block); yield return null;
             }
             var into = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(into);
-            File.WriteAllLines(Path.Combine(into, "sit9_wrists.csv"), rows);
+            File.WriteAllLines(Path.Combine(into, "sit10_wrists.csv"), rows);
             Object.Destroy(root);
-            Assert.That(taken, Is.EqualTo(24 * 28), "TEMP sit pick 9: pictures");
+            Assert.That(taken, Is.EqualTo(24 * 28), "TEMP sit pick 10: pictures");
 #else
             yield break;
 #endif

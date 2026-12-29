@@ -1,0 +1,11 @@
+SIT PICK 10 (V208). Registered 2026-12-29 02:02 UTC, before any run of it. Sit pick 9 (sit9.txt: the owner's words, the source, what was checked, the form) with these changes and no other:
+
+ a. The women's way down is f_sit_down_chair_02 (the same library, commit and licence) from 1.95 s to 4.05 s, from the last of its turn on; 1.1 times its own speed, as the other three ways. In the trunk's own frame the elbows go no further than 7 cm behind the shoulder in it (17 in f_sit_down_chair_01).
+ b. A hand is given to a gesture and taken back in 0.6 s (it was 0.4).
+ c. The trial's chair is turned as the game turns its chairs.
+Looked at offline before the code was sent (three.js, two women, eight moments of the way down, from the game's angle and from the side). It proves nothing about the game.
+
+RULES. Those of sit9.txt, word for word, by sit10_wrists.csv and sit10_depth.csv, with one more and one changed:
+15. Falls away as to the cup (nobody in the game plays the drink: sit9.txt's result); the heads' half of it stands.
+19. The way down and up of all twelve on both seats, from the game's camera and from the side: no elbow stands up behind the back or out beside the body, and nothing in it would make a stranger look twice.
+SitTenSeen first (672 pictures). SitTen1 to 8 are sent only after the pictures have been looked at against every line of rules 0, 6, 9, 13, 15, 17, 18 and 19 and rules 10 and 14 have been read.
