@@ -46,7 +46,7 @@ N. **Store release** (item 15).
 After D, F and I every fight and the money are balanced again. If it has to be shorter: K, then I, then the animals of H go to after v1.
 
 ### Two judgements on the plan (2026-12-29, asked for by the owner; proposals, theirs to decide)
-**The open world: E and H fill a map that is too large for what is in it.** 92 places on 24 x 16 km: 6 % of the map lies within 300 m of a place's middle, 39 % more than 2 km from any (sea and mountains counted in). And the camera looks down (35 to 62 degrees), so no far landmark ever
+**The open world: E and H fill a map that is too large for what is in it.** (Measured and worked out since in `OPEN_WORLD.md`, a draft that stands over this paragraph.) 92 places on 24 x 16 km: 6 % of the map lies within 300 m of a place's middle, 39 % more than 2 km from any (sea and mountains counted in). And the camera looks down (35 to 62 degrees), so no far landmark ever
 draws the player on, as in games seen from behind the shoulder: whatever invites has to be on the screen or be heard, told of or marked. Proposed, before E: (1) **draw the places together** (the ways between neighbours to about half), the empty rest cut or left as a view on the
 map; it changes BUILD_PLAN's default of 24 x 16 km and the length of journeys; (2) a measure by the screen, not by the kilometre: something to see, meet or take at least every 20 to 30 seconds of walking (start); (3) things that invite from beyond the screen's edge: smoke, lights
 at night, sounds, tracks, what people tell; (4) each region played differently, by one rule of its own; (5) places that change by what the player did (`prosperity` is stored and read by nothing).
