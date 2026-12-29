@@ -10,11 +10,15 @@
     "kind": "fallen",
     "strand": "braid",
     "width": 8.5,
-    "space": 27,
+    "space": 24,
     "part": 0,
     "to": -185,
-    "layer": 13,
-    "points": 11
+    "layer": 9,
+    "points": 9,
+    "rise": 70,
+    "gap": 0.35,
+    "soft": 0.6,
+    "shade": 0.4
    },
    "recipe": {
     "name": "bp_W5",
@@ -355,17 +359,22 @@
    "style": {
     "kind": "fallen",
     "strand": "loc",
-    "width": 10,
-    "space": 30,
+    "width": 10.5,
+    "space": 27,
     "part": 0,
     "to": -110,
-    "layer": 12,
-    "points": 9,
+    "layer": 9,
+    "points": 8,
     "leave": 0.25,
     "hairline": {
      "front": 65,
      "recede": 2
-    }
+    },
+    "rise": 70,
+    "gap": 0.35,
+    "soft": 0.6,
+    "shade": 0.4,
+    "root": 1.6
    },
    "recipe": {
     "name": "bp_M6",
@@ -456,8 +465,8 @@
    "style": {
     "kind": "tied",
     "strand": "loc",
-    "width": 9.5,
-    "space": 31,
+    "width": 10,
+    "space": 26,
     "tie": [
      0,
      0.72,
@@ -465,14 +474,18 @@
     ],
     "tail": 150,
     "layer": 8,
-    "pile": 10,
+    "pile": 9,
     "fade": {
      "lo": 10,
      "hi": 50
     },
     "hairline": {
      "front": 65
-    }
+    },
+    "gap": 0.35,
+    "soft": 0.6,
+    "shade": 0.4,
+    "drop": 3
    },
    "recipe": {
     "name": "bp_H1",

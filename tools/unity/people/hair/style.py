@@ -124,13 +124,13 @@ def paint_cap(H,parts,kind,skin,seed=1):
     ppm=(CAP/2-6)/TH/95.; coil,_=ST.coils(320,320,5200,size=(1.4*ppm*1.6,2.6*ppm*1.6),seed=seed); C3=np.tile(coil,(4,4,1))*.80; nz=ST.noise(320,320,1.4,1.4,31+seed); nz=np.tile(nz,(4,4)); nl=np.tile(ST.noise(320,320,16,16,33),(4,4))
     den=np.clip((s+1.0+nz*1.0+nl*.8)/2.6,0,1)                                        # sparse at its edge, by single hairs
     den*=np.clip((s+3)/6,.0,1)**.4
-    fine=ST.noise(320,320,1.0,1.0,77); fine=np.tile(fine,(4,4)); skinc=H.skin_at(p,t/np.maximum(f,.1),skin)*(1-.24*smooth(s,2,9))[...,None]*(1+.03*fine[...,None]+.015*nl[...,None])
+    fine=ST.noise(320,320,1.0,1.0,77); fine=np.tile(fine,(4,4)); skinc=H.skin_at(p,t/np.maximum(f,.1),skin)*(1-H.st.get('shade',.24)*smooth(s,2,9))[...,None]*(1+.03*fine[...,None]+.015*nl[...,None])
     fd=H.st.get('fade')
     if fd: ez=(H.E[0][2]+H.E[1][2])/2; zz=P[...,2]-fd.get('dip',0)*np.clip((P[...,1]-90)/60,0,1); den*=np.clip(smooth(zz,ez+fd['lo'],ez+fd['hi'])+nz*.10*smooth(zz,ez+fd['lo']-4,ez+fd['lo']+8),0,1)
     tp=H.st.get('taper')
     if tp: ez=(H.E[0][2]+H.E[1][2])/2; low=1-smooth(P[...,2],ez+30,ez+62); den*=1-low*(1-np.clip(smooth(s,0,tp)+nz*.12,0,1))
     if parts is not None:
-        w=parts(P,D.reshape(CAP,CAP,3)); den*=1-np.clip(1-(w-.55)/.9+nz*.18,0,1)*np.clip((s+.5)/1.5,0,1)
+        w=parts(P,D.reshape(CAP,CAP,3)); den*=1-np.clip(1-(w-H.st.get('gap',.55))/H.st.get('soft',.9)+nz*.18,0,1)*H.st.get('partw',1.)*np.clip((s+.5)/1.5,0,1)
     if hasattr(H,'comb'): cb=H.comb(P,D.reshape(CAP,CAP,3)); C3=C3*(1-.72*cb[1][...,None])+(np.array([15,11,9])+np.array([52,40,33])*np.clip(cb[0],0,1)[...,None])*.72*cb[1][...,None]
     col=skinc*(1-den[...,None])+C3*1.05*den[...,None]
     grow=np.clip(np.where(s>3.5,1,(s+.6+nz*1.1+nl*.7)/1.4),0,1); return np.clip(col,0,255),grow
@@ -209,13 +209,13 @@ def merge(parts):
     for p,f,u,n in parts: P.append(p);F.append(f+k);U.append(u);Q.append(n);k+=len(p)
     return np.concatenate(P),np.concatenate(F),np.concatenate(U),np.concatenate(Q)
 def fallen(H,st):
-    w=st.get('width',7.5); sp=st.get('space',21.); D=st['D'] if 'D' in st else roots(H,sp,edge=st.get('edge',2.)); r0=H.at(D,1.5); g=np.random.default_rng(st.get('seed',4))
+    w=st.get('width',7.5); sp=st.get('space',21.); D=st['D'] if 'D' in st else roots(H,sp,edge=st.get('edge',2.)); t_,p_=angs(D); hid=(t_/H.F(p_)>.60)&(H.at(D)[:,1]>95); k_=~hid|(np.cumsum(hid)%2==0) if st.get('thin',True) else np.ones(len(D),bool); D=D[k_]; r0=H.at(D,1.5); g=np.random.default_rng(st.get('seed',4))
     parts=voronoi(D,H)
     x0=st.get('part',0.); th,ph=angs(D); side=np.sign(r0[:,0]-x0+1e-3); back=np.clip((r0[:,1]-60)/60,0,1)
     v=np.stack([side*(1-back)*.9,back*1.0-.05*(1-back),np.zeros(len(D))],1); v-=(v*D).sum(1,keepdims=True)*D; v/=np.maximum(np.linalg.norm(v,axis=1,keepdims=True),1e-6)
-    dir0=D*.55+v*.85; dir0/=np.linalg.norm(dir0,axis=1,keepdims=True); f=H.F(ph); lay=np.clip(1-th/f,0,1)*st.get('layer',15.)
+    dir0=D*.55+v*.85; dir0/=np.linalg.norm(dir0,axis=1,keepdims=True); f=H.F(ph); lay=np.clip(1-th/f,0,1)**.8*st.get('layer',9.)
     drop=st.get('to',-190.); L=np.clip((r0[:,2]-drop)*1.0+np.clip(1-np.abs(th)/1.2,0,1)*55,60,None)*g.uniform(.93,1.05,len(D)); m=st.get('points',11)
-    X=hang(H,r0,dir0,L,m,np.full(len(D),w),lay,st); t=np.ones(m); t[0]=.8; t[-1]=.45; t[-2]=.9
+    X=hang(H,r0,dir0,L,m,np.full(len(D),w),lay,st); rt=st.get('root',1.55); t=np.ones(m); t[0]=rt*.8; t[1]=rt; t[2]=1+(rt-1)*.45; t[-1]=.45; t[-2]=.9
     o=X-np.array([0,75,0])[None,None]; o[:,:,2]*=.25; v=X-C; top=np.clip((X[:,:,2:]-20)/40,0,1); o=o/np.linalg.norm(o,axis=2,keepdims=True)*(1-top)+v/np.linalg.norm(v,axis=2,keepdims=True)*top
     return [tubes(X,np.full(len(D),w)*g.uniform(.92,1.08,len(D)),st['strand'],o,taper=t,seed=5)],parts,{'strands':len(D)}
 def smooth(x,a,b): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
@@ -242,7 +242,7 @@ def tied(H,st):
     w=st.get('width',8.5); D=roots(H,st.get('space',27.),edge=st.get('edge',1.)); g=np.random.default_rng(st.get('seed',4)); P0=H.at(D,1.5); up=P0[:,2]>st.get('above',-200.); up|=P0[:,1]<st.get('front_all',-99); geo=[]; n=up.sum()
     tie=np.array(st.get('tie',[0,.75,.65]),float); tie/=np.linalg.norm(tie); ang=np.arccos(np.clip(D[up]@tie,-1,1)); o=np.argsort(ang); rank=np.empty(n); rank[o]=np.arange(n)/n
     tr=H.at(tie[None],0.)[0]; q=g.uniform(0,2*np.pi,n); bx=np.cross(tie,[1.,0,0]); bx/=np.linalg.norm(bx); by=np.cross(tie,bx); rr=st.get('knot',10.)*np.sqrt(g.uniform(0,1,n)); D1=(tr+bx*(rr*np.cos(q))[:,None]+by*(rr*np.sin(q))[:,None]-C); D1/=np.linalg.norm(D1,axis=1,keepdims=True)
-    A=along(H,D[up],D1,9,np.full(n,w*.45),w*.45+2+rank*st.get('pile',12.)); t=np.ones(9); t[0]=.8; geo.append(tubes(A,np.full(n,w),st['strand'],A-C,taper=t,seed=6))
+    A=along(H,D[up],D1,st.get('m0',7),np.full(n,w*.35),w*.45+2+rank*st.get('pile',12.)); rt=st.get('root',1.45); t=np.ones(A.shape[1]); t[0]=rt*.75; t[1]=rt; t[2]=1+(rt-1)*.4; geo.append(tubes(A,np.full(n,w),st['strand'],A-C,taper=t,seed=6))
     E=A[:,-1]; L=st.get('tail',190.)*g.uniform(.85,1.05,n)
     if st.get('bun'):
         R=st['bun']; m=16; tt=np.linspace(0,1,m); B=[]
@@ -250,7 +250,7 @@ def tied(H,st):
             a0=g.uniform(0,2*np.pi); tl=g.uniform(-.9,.9); rad=R*g.uniform(.72,1.); ax=tie*np.cos(tl)+(bx*np.cos(a0)+by*np.sin(a0))*np.sin(tl); u=np.cross(ax,[.3,.4,.8]); u/=np.linalg.norm(u); v=np.cross(ax,u); th=g.uniform(0,6.3)+tt*g.uniform(3.4,5.6); B.append(tr+tie*(R*.72+w*.5)+(np.cos(th)[:,None]*u+np.sin(th)[:,None]*v)*rad)
         B=np.array(B); geo.append(tubes(B,np.full(len(B),w*1.1),st['strand'],B-(tr+tie*R*.72),seed=8)); s_=sphere(tr+tie*(R*.72+w*.5),R*.92,'coil'); geo.append(s_)
     else:
-        m=12; X=np.zeros((n,m,3)); X[:,0]=E; sg=L/(m-1); V=tie[None]*1.0+(bx*np.cos(q)[:,None]+by*np.sin(q)[:,None])*st.get('fan',.5)*g.uniform(.4,1,n)[:,None]; V/=np.linalg.norm(V,axis=1,keepdims=True)
+        keep=np.arange(n)%st.get('drop',10**6)!=1; E=E[keep]; L=L[keep]; q=q[keep]; n=len(E); m=st.get('m1',8); X=np.zeros((n,m,3)); X[:,0]=E; sg=L/(m-1); V=tie[None]*1.0+(bx*np.cos(q)[:,None]+by*np.sin(q)[:,None])*st.get('fan',.5)*g.uniform(.4,1,n)[:,None]; V/=np.linalg.norm(V,axis=1,keepdims=True)
         for i in range(1,m): V=V+np.array([0,0,-1.])*st.get('fall',.62); V/=np.linalg.norm(V,axis=1,keepdims=True); X[:,i]=X[:,i-1]+V*sg[:,None]
         Y=X.copy(); X=settle(H,X,sg,w,12.,60); t=np.ones(m); t[-1]=.45; geo.append(tubes(X,np.full(n,w),st['strand'],outward(X),taper=t,seed=7))
         c=tr+tie*(w*.5+st.get('pile',12.)*.6); geo.append(ring(c,tie,st.get('knot',10.)+w*.9,7.))
