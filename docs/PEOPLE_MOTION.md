@@ -348,11 +348,17 @@ along the floor, so people passed who dragged them (V208). On a chair and on a s
 |---|---|---|
 | `sit_chair:round`, `sit_stool:round` | stepping round until the back is to the seat | a turn's, but for the head's (T1): F1, F2, F4, C1 |
 | `:down`, `:up` | the way down onto the seat and up from it | as a gesture (§2.2) |
-| `:still`, `:look0`, `:look45`, `:look90`, `:look-45`, `:look-90` | seated, and looking at somebody | C1, F1, F2, F4; H1, H2, H3 and S1 as standing; A4 ≤ 3 cm (5): a hand that rests lies on something |
+| `:still`, `:look0`, `:look45`, `:look90`, `:look-45`, `:look-90` | seated, and looking at somebody | C1, F1, F2, F4; H1, H2, H3, S1 and A1 as standing; A4 ≤ 3 cm (5): a hand that rests lies on something; T4, the angle between the trunk and the thighs, 84 to 112° on a stool and 84 to 121° on a chair (5 more to either side at any moment) |
 | `:talk`, `:drink` | seated, with the hands | as a gesture |
 | `:after` | on their feet again | standing's own |
 
-The measures of an upright body's arms, legs and stance (A1 to A3, A5, A6, K1 to K5, F3) say nothing of a seated one and are not read
+A1 and T4 were added on 2026-12-29, when the owner found what no measure had read: "they look unnatural sitting leaning forward with arms
+held out". The upper arm of somebody at ease hangs by the side whether they stand or sit. T4 is real people's: on a stool 93.4° (men) and
+102.4° (women), on an office chair 105.2° and 111.2°, SD 9.6° and 10.2°, thirty healthy adults (Chen and Zhang, Appl. Sci. 2025, 15, 7239,
+https://www.mdpi.com/2076-3417/15/13/7239); the limits run from the men's mean on a stool less one SD to the women's on that seat and one
+more. The men's sit had 20° of forward lean, some 18° past the lower end.
+
+The other measures of an upright body's arms, legs and stance (A2, A3, A5, A6, K1 to K5, F3) say nothing of a seated one and are not read
 there; the height and place of the pelvis over the seat and the feet's rest are read by the sitting trial's own rules (docs/qa/picks/sit1.txt).
 
 **The states added in batch 3 (2026-12-26).** `cover`, `cover_up`, `throw_more`, `after_throw` and `lower` were played by the game

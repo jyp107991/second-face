@@ -28,7 +28,7 @@ namespace SecondFace.Game.People
             public float SkinMargin, MoveMargin, AimAir, RestGive, SkinGap, SkinRange, Release, FlankFull, FlankNone, SwingFull, SwingNone, RestFlex, RestFront,
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
-                ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
+                ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap, LapL, LapR;
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldKeep;
         }
 
@@ -890,6 +890,12 @@ namespace SecondFace.Game.People
             }
 
             // ---------------------------------------------------------------- SkinNeed, SkinNeedAbout, InDepth
+            /// <summary>(<see cref="ArmClearance.OnLap"/>)</summary>
+            private float OnLap(int i, BodySkin.Part first)
+            {
+                var w = first == BodySkin.Part.UpperArmL ? S.LapL : S.LapR; if (w <= 0f || Sk.Near < 0 || i < Sk.Begin(first + 1)) return 0f;
+                var on = Sk.PartOf(Sk.Near); return on == BodySkin.Part.ThighL || on == BodySkin.Part.ThighR ? LapAir * w : 0f;
+            }
             /// <summary>(angle, axis) as float4: x the angle, yzw the axis.</summary>
             private float4 SkinNeed(int upper, BodySkin.Part first, bool lowerOnly = false, bool noHand = false, bool nearElbow = false)
             {
@@ -908,6 +914,7 @@ namespace SecondFace.Game.People
                     var p = Sk.P[i];
                     if (nearElbow && i >= forearm && CM.SqrMag(CM.Sub(p, elbowAt)) >= 0.0144f) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
+                    d -= OnLap(i, first);
                     if (St.RestW > 0.99f && i < hand && Sk.Near >= 0) d -= Give(i, n, S.ClothGive, S.SleeveGive);
                     var high = i < forearm && CM.Dot(CM.Sub(p, shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen * upperLen && (Sk.Flags[i] & BodySkin.SleeveLowFlag) == 0;
                     if (high && St.RestW < 0.99f) continue;
@@ -960,6 +967,7 @@ namespace SecondFace.Game.People
                     var arm = CM.Sub(p, pivot);
                     if (CM.SqrMag(arm) < 0.0144f) continue;
                     if (!Sk.Got(i, out var d, out var n)) continue;
+                    d -= OnLap(i, first);
                     if (i < hand && Sk.Near >= 0 && CM.SqrMag(arm) < 0.0064f) d -= Give(i, n, S.ClothGive, 0f);
                     if (d + S.ElbowMargin <= 0f) continue;
                     var a = CM.Atan2(d + S.ElbowMargin, CM.Mag(arm)) * CM.Rad2Deg;
@@ -985,7 +993,7 @@ namespace SecondFace.Game.People
                 for (var i = from; i < to; i++)
                 {
                     if (i < forearm && CM.Dot(CM.Sub(Sk.P[i], shoulder), CM.Sub(elbowAt, shoulder)) < 0.65f * upperLen2 && (Sk.Flags[i] & BodySkin.SleeveLowFlag) == 0) continue;
-                    if (Sk.Got(i, out var d, out _) && d > deep) deep = d;
+                    if (Sk.Got(i, out var d, out _) && (d -= OnLap(i, first)) > deep) deep = d;
                 }
                 return deep;
             }

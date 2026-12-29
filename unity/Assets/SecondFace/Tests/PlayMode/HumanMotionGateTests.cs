@@ -198,10 +198,16 @@ namespace SecondFace.Tests
         private static readonly Lim[] TurnLimits = { F4, F1, F2, C1, L("T1", -Inf, 20f, -Inf, 20f) };
 
         /// <summary>Stepping round to a seat: the turn's, but for the one who spoke (T1); and sitting: the feet, the arms against the body, the
-        /// standing head and shoulders. The measures of an upright body's arms, knees and stance say nothing of a seated one (docs/qa/picks/sit2.txt).</summary>
+        /// standing head and shoulders, the upper arm hanging from the shoulder as a standing one's (A1) and the trunk upright over the thighs (T4). The measures of an
+        /// upright body's knees and stance say nothing of a seated one (docs/qa/picks/sit2.txt); until 2026-12-29 the arm and the trunk were not read either, and men who
+        /// sat bent 20 degrees over their knees passed ("they look unnatural sitting leaning forward with arms held out", the owner).</summary>
         private static readonly Lim[] SitRoundLimits = { F4, F1, F2, C1 };
         // (A4 here: a hand that rests lies on something. Within 3 cm of the body's own surface, where one hanging beside it may be 6 cm off)
-        private static readonly Lim[] SitLimits = { C1, F1, F2, F4, L("A4", -Inf, 3f, -Inf, 5f), L("H1", -15f, 8f, -25f, 12f), L("H2", -Inf, 30f, -Inf, 45f), L("H3", -Inf, 10f, -Inf, 15f), L("S1", -Inf, 6f, -Inf, 10f) };
+        private static readonly Lim[] SitLimits = { C1, F1, F2, F4, L("A4", -Inf, 3f, -Inf, 5f), L("H1", -15f, 8f, -25f, 12f), L("H2", -Inf, 30f, -Inf, 45f), L("H3", -Inf, 10f, -Inf, 15f), L("S1", -Inf, 6f, -Inf, 10f), StandA1 };
+        /// <summary>The angle between the trunk (hips to shoulders) and the thighs (hips to knees). Thirty healthy adults on a stool: men 93.4, women 102.4, on an office
+        /// chair 105.2 and 111.2, SD 9.6 and 10.2 (Chen and Zhang, Appl. Sci. 2025, 15, 7239): from the men's mean on a stool less one SD to the women's on
+        /// that seat and one more.</summary>
+        private static readonly Lim[] StoolLimits = SitLimits.Append(L("T4", 84f, 112f, 79f, 117f)).ToArray(), ChairLimits = SitLimits.Append(L("T4", 84f, 121f, 79f, 126f)).ToArray();
 
         private static readonly Lim[] WalkLimits =
         {
@@ -382,7 +388,7 @@ namespace SecondFace.Tests
             if (state.StartsWith("sit_"))
             {
                 var what = state.Substring(state.IndexOf(':') + 1);
-                return what == "round" ? SitRoundLimits : what == "after" ? StandLimits : what == "still" || what.StartsWith("look") ? SitLimits : GestureLimits(what);
+                return what == "round" ? SitRoundLimits : what == "after" ? StandLimits : what == "still" || what.StartsWith("look") ? state.StartsWith("sit_stool") ? StoolLimits : ChairLimits : GestureLimits(what);
             }
             if (state.EndsWith(":jog")) return JogLimits;
             if (state.StartsWith("walk:") || state.StartsWith("bend:")) return WalkLimits;
@@ -929,7 +935,7 @@ namespace SecondFace.Tests
                 }
             }
 
-            // TEMP sit pick 6: the seats alone
+            // TEMP sit pick 7: the seats alone
             if (SeatsAlone) { SeatRows = new List<string> { "person,seat,stage,in,frame,joint,x_cm,y_cm,z_cm" }; var watch = runner.StartCoroutine(SeatWatch(people)); yield return Seats(people, assets.Combat, (st, k) => Record(st, k), Stop, Place); runner.StopCoroutine(watch); Directory.CreateDirectory(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results"))); File.WriteAllLines(Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results", report + "_seat.csv")), SeatRows); goto seated; }
             // 0. the pace each gait plays at for this body at the game's speeds, and the cadence it gives (P1, P2)
             foreach (var s in people)
@@ -1330,7 +1336,7 @@ namespace SecondFace.Tests
 #endif
         }
 
-        // ---------------------------------------------------------------- TEMP sit pick 6 (docs/qa/picks/sit6.txt; never to land)
+        // ---------------------------------------------------------------- TEMP sit pick 7 (docs/qa/picks/sit7.txt; never to land)
         private static bool SeatsAlone; private static List<string> SeatRows;
         private static readonly HumanBodyBones[] SeatJoints = { HumanBodyBones.Hips, HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightFoot,
             HumanBodyBones.Chest, HumanBodyBones.Head, HumanBodyBones.LeftHand, HumanBodyBones.RightHand };
@@ -1371,32 +1377,32 @@ namespace SecondFace.Tests
             public Animator A; public Vector3 L, R;
             private void LateUpdate() { L = A.GetBoneTransform(HumanBodyBones.LeftHand).position; R = A.GetBoneTransform(HumanBodyBones.RightHand).position; }
         }
-        private static IEnumerator SitSix(HumanMotionGateTests on, int k)
+        private static IEnumerator SitSeven(HumanMotionGateTests on, int k)
         {
 #if UNITY_EDITOR
             LogAssert.ignoreFailingMessages = true;
             var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
             var ids = cat.People.Where(e => e != null && e.Prefab != null).Select(e => e.Id).OrderBy(s => s).Skip((k - 1) * 10).Take(10).ToArray();
             var measured = new int[1]; var failed = new List<string>(); SeatsAlone = true;
-            var inner = Fixed(on.Gate(ids, $"motion_gate_sit6_{k}", captures: false, failures: failed, assert: false, measured: measured));
+            var inner = Fixed(on.Gate(ids, $"motion_gate_sit7_{k}", captures: false, failures: failed, assert: false, measured: measured));
             try { while (inner.MoveNext()) yield return inner.Current; }
             finally { SeatsAlone = false; }
-            Debug.Log($"TEMP sit pick 6: part {k}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
-            Assert.That(measured[0], Is.GreaterThan(0), "TEMP sit pick 6: nothing was measured");
+            Debug.Log($"TEMP sit pick 7: part {k}: {ids.Length} people, {measured[0]} measures, {failed.Count} past their limits");
+            Assert.That(measured[0], Is.GreaterThan(0), "TEMP sit pick 7: nothing was measured");
 #else
             yield break;
 #endif
         }
-        [UnityTest, Timeout(18000000)] public IEnumerator SitSix1() => SitSix(this, 1);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitSix2() => SitSix(this, 2);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitSix3() => SitSix(this, 3);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitSix4() => SitSix(this, 4);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitSix5() => SitSix(this, 5);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitSix6() => SitSix(this, 6);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitSix7() => SitSix(this, 7);
-        [UnityTest, Timeout(18000000)] public IEnumerator SitSix8() => SitSix(this, 8);
-        [UnityTest, Timeout(3600000)] public IEnumerator SitSixSeen() => Fixed(SitSeen());
-        [UnityTest, Timeout(3600000)] public IEnumerator SitSixDepth() => Fixed(SitDepth());
+        [UnityTest, Timeout(18000000)] public IEnumerator SitSeven1() => SitSeven(this, 1);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitSeven2() => SitSeven(this, 2);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitSeven3() => SitSeven(this, 3);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitSeven4() => SitSeven(this, 4);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitSeven5() => SitSeven(this, 5);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitSeven6() => SitSeven(this, 6);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitSeven7() => SitSeven(this, 7);
+        [UnityTest, Timeout(18000000)] public IEnumerator SitSeven8() => SitSeven(this, 8);
+        [UnityTest, Timeout(3600000)] public IEnumerator SitSevenSeen() => Fixed(SitSeen());
+        [UnityTest, Timeout(3600000)] public IEnumerator SitSevenDepth() => Fixed(SitDepth());
         /// <summary>How far each body's underside hangs under its pelvis bone as it sits on the maps' chair and on the stool, everybody of the catalogue, and how its pelvis and its trunk are tilted.</summary>
         private static IEnumerator SitDepth()
         {
@@ -1437,7 +1443,7 @@ namespace SecondFace.Tests
                     read++; Object.Destroy(go); yield return null;
                 }
             var into = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(into);
-            File.WriteAllLines(Path.Combine(into, "sit6_depth.csv"), rows);
+            File.WriteAllLines(Path.Combine(into, "sit7_depth.csv"), rows);
             Object.Destroy(baked); Object.Destroy(root);
             Assert.That(read, Is.EqualTo(2 * everyone.Length)); Assert.That(read, Is.GreaterThan(150));
 #else
@@ -1462,12 +1468,12 @@ namespace SecondFace.Tests
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat; RenderSettings.ambientLight = new Color(0.55f, 0.56f, 0.6f);
             var cam = new GameObject("seen camera") { tag = "MainCamera" }.AddComponent<Camera>();
             cam.transform.SetParent(root.transform); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = new Color(0.7f, 0.75f, 0.8f); cam.fieldOfView = 15f; cam.enabled = false;
-            var rot = Quaternion.Euler(45f, 215f, 0f); var taken = 0; var rows = new List<string> { "person,frame,stage,in,w,free,sl_x,sl_y,sl_z,l_x,l_y,l_z,sr_x,sr_y,sr_z,r_x,r_y,r_z,trunk,bl_x,bl_y,bl_z,cl_x,cl_y,cl_z,br_x,br_y,br_z,cr_x,cr_y,cr_z" };
+            var rot = Quaternion.Euler(45f, 215f, 0f); var taken = 0; var rows = new List<string> { "person,frame,stage,in,w,free,sl_x,sl_y,sl_z,l_x,l_y,l_z,sr_x,sr_y,sr_z,r_x,r_y,r_z,trunk,bl_x,bl_y,bl_z,cl_x,cl_y,cl_z,br_x,br_y,br_z,cr_x,cr_y,cr_z,thigh_deg,hang_l,hang_r,ahead_l,ahead_r,out_l,out_r,bend_l,bend_r" };
             var who = new[] { "Female_Adult_01", "Male_Adult_05", "Female_Adult_08", "Business_Male_05", "Medical_Female_02", "cap_Fire_Male_07n", "Female_Adult_13", "Construction_Male_02", "Business_Female_02", "Male_Adult_10", "Sports_Female_02", "cap_MA17k" };
             foreach (var chair in new[] { true, false })
             for (var i = 0; i < who.Length; i++)
             {
-                var p = RbPeople.Of(who[i]); if (chair && p.Male) continue;   // (the men on the stool alone; the women on both)
+                var p = RbPeople.Of(who[i]);
                 var go = Object.Instantiate(cat.Get(who[i]), Vector3.zero, Quaternion.identity, root.transform); go.name = "gate_" + who[i];
                 RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + who[i], p?.Roles?.FirstOrDefault() ?? "settler", null));
                 var a = go.GetComponentInChildren<Animator>(); var amb = PeopleService.Animate(a, assets.Locomotion, who[i], p?.Male ?? false);
@@ -1483,18 +1489,26 @@ namespace SecondFace.Tests
                 block.GetComponent<Renderer>().material.color = new Color(0.45f, 0.3f, 0.16f);   // (its own: the floor's colour is the shared one's)
                 block.transform.localScale = chair ? new Vector3(0.42f, 0.04f, 0.42f) : new Vector3(0.34f, 0.02f, 0.34f);
                 block.transform.SetPositionAndRotation(seat + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (chair ? -0.06f : 0f) + Vector3.up * (fit.Top - 0.02f), Quaternion.Euler(0f, yaw, 0f));
+                if (chair)
+                {
+                    // (the back of the maps' own chair: 18 to 21 cm behind its middle, up to 0.96 m)
+                    var rail = GameObject.CreatePrimitive(PrimitiveType.Cube); Object.Destroy(rail.GetComponent<Collider>()); rail.GetComponent<Renderer>().material.color = new Color(0.45f, 0.3f, 0.16f);
+                    rail.transform.localScale = new Vector3(0.44f, 0.48f, 0.03f);
+                    rail.transform.SetPositionAndRotation(seat + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * (-0.06f - 0.195f) + Vector3.up * 0.72f, Quaternion.Euler(0f, yaw, 0f));
+                    rail.transform.SetParent(block.transform, true);
+                }
                 yield return Wait(1.5f);
                 fit.Sit(go.transform, Pace.Female(a) ? "sit" : "sit_stool", seat, yaw);
                 void Shot(string at)
                 {
                     cam.transform.SetPositionAndRotation(Vector3.up * 0.75f - rot * Vector3.forward * OrbitRig.MinDistance, rot);
-                    PlacesPlayTests.Shot(cam, $"seen_sit6_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
+                    PlacesPlayTests.Shot(cam, $"seen_sit7_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
                 }
                 // (from the side, a little from above: how the back and the belly stand)
-                void Side(string at)
+                void Side(string at, float round = -90f)
                 {
-                    var from = Quaternion.Euler(12f, yaw - 90f, 0f); cam.transform.SetPositionAndRotation(Vector3.up * 0.85f - from * Vector3.forward * OrbitRig.MinDistance, from);
-                    PlacesPlayTests.Shot(cam, $"seen_sit6_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
+                    var from = Quaternion.Euler(12f, yaw + round, 0f); cam.transform.SetPositionAndRotation(Vector3.up * 0.85f - from * Vector3.forward * OrbitRig.MinDistance, from);
+                    PlacesPlayTests.Shot(cam, $"seen_sit7_{(chair ? "chair" : "stool")}_{who[i]}_{at}", 480, 600); taken++;
                 }
                 // (where each wrist is as the seat leaves it, and as the frame ends: what comes between is somebody else's)
                 IEnumerator Note()
@@ -1502,12 +1516,22 @@ namespace SecondFace.Tests
                     var hl = a.GetBoneTransform(HumanBodyBones.LeftHand); var hr = a.GetBoneTransform(HumanBodyBones.RightHand); var hips = a.GetBoneTransform(HumanBodyBones.Hips);
                     var neck = a.GetBoneTransform(HumanBodyBones.Neck); var face = Quaternion.Inverse(Quaternion.Euler(0f, yaw, 0f));
                     string At(Vector3 v) { v = face * (v - hips.position) * 100f; return System.FormattableString.Invariant($"{v.x:0.0},{v.y:0.0},{v.z:0.0}"); }
+                    // (the trunk over the thighs, and each arm: how far the upper arm hangs off the vertical, ahead and out to its side, and the elbow's bend)
+                    string Limbs()
+                    {
+                        Vector3 J(HumanBodyBones b) => face * a.GetBoneTransform(b).position;
+                        var hip = 0.5f * (J(HumanBodyBones.LeftUpperLeg) + J(HumanBodyBones.RightUpperLeg)); var sh = 0.5f * (J(HumanBodyBones.LeftUpperArm) + J(HumanBodyBones.RightUpperArm)); var kn = 0.5f * (J(HumanBodyBones.LeftLowerLeg) + J(HumanBodyBones.RightLowerLeg));
+                        var l = J(HumanBodyBones.LeftLowerArm) - J(HumanBodyBones.LeftUpperArm); var r = J(HumanBodyBones.RightLowerArm) - J(HumanBodyBones.RightUpperArm);
+                        var fl = J(HumanBodyBones.LeftHand) - J(HumanBodyBones.LeftLowerArm); var fr = J(HumanBodyBones.RightHand) - J(HumanBodyBones.RightLowerArm);
+                        float Ahead(Vector3 v) => Mathf.Atan2(v.z, -v.y) * Mathf.Rad2Deg; float Out(Vector3 v, float side) => Mathf.Atan2(side * v.x, -v.y) * Mathf.Rad2Deg;
+                        return System.FormattableString.Invariant($"{Vector3.Angle(sh - hip, kn - hip):0.0},{Vector3.Angle(l, Vector3.down):0.0},{Vector3.Angle(r, Vector3.down):0.0},{Ahead(l):0.0},{Ahead(r):0.0},{Out(l, -1f):0.0},{Out(r, 1f):0.0},{Vector3.Angle(l, fl):0.0},{Vector3.Angle(r, fr):0.0}");
+                    }
                     for (var f = 0; go != null; f++)
                     {
                         yield return null;   // (after the updates of a frame: the bones are the frame before's, as it ended)
                         if (go == null || fit.At is SeatFit.Stage.None or SeatFit.Stage.Round or SeatFit.Stage.Wait) continue;
                         var d = face * (neck.position - hips.position);
-                        rows.Add(System.FormattableString.Invariant($"{who[i]},{f},{fit.At},{fit.In:0.000},{fit.SeenW:0.000},{fit.SeenFree:0.000},{At(fit.SeenL)},{At(hl.position)},{At(fit.SeenR)},{At(hr.position)},{Mathf.Atan2(d.z, d.y) * Mathf.Rad2Deg:0.0},{At(mid.L)},{At(fit.OutL)},{At(mid.R)},{At(fit.OutR)}"));
+                        rows.Add(System.FormattableString.Invariant($"{who[i]},{f},{fit.At},{fit.In:0.000},{fit.SeenW:0.000},{fit.SeenFree:0.000},{At(fit.SeenL)},{At(hl.position)},{At(fit.SeenR)},{At(hr.position)},{Mathf.Atan2(d.z, d.y) * Mathf.Rad2Deg:0.0},{At(mid.L)},{At(fit.OutL)},{At(mid.R)},{At(fit.OutR)},{Limbs()}"));
                     }
                 }
                 cam.gameObject.AddComponent<Runner>().StartCoroutine(Note());
@@ -1516,7 +1540,7 @@ namespace SecondFace.Tests
                     for (var f = 0; f < 600 && !(fit.At == stage && fit.In >= share); f++) yield return null;
                     yield return null; Shot(name); if (name == "1") Side("side1");
                 }
-                yield return Wait(3f); Shot("5"); Side("side5");
+                yield return Wait(3f); Shot("5"); Side("side5"); Side("front5", 180f);
                 // (the hands leave the lap for a gesture and come back to it)
                 if (amb != null) amb.Gesture("talk");
                 yield return Wait(1.4f); Shot("talk");
@@ -1530,9 +1554,9 @@ namespace SecondFace.Tests
                 Object.Destroy(go); Object.Destroy(block); yield return null;
             }
             var into = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(into);
-            File.WriteAllLines(Path.Combine(into, "sit6_wrists.csv"), rows);
+            File.WriteAllLines(Path.Combine(into, "sit7_wrists.csv"), rows);
             Object.Destroy(root);
-            Assert.That(taken, Is.EqualTo(18 * 12), "TEMP sit pick 6: pictures");
+            Assert.That(taken, Is.EqualTo(24 * 13), "TEMP sit pick 7: pictures");
 #else
             yield break;
 #endif

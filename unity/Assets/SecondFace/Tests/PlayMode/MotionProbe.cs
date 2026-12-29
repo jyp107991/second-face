@@ -1278,6 +1278,13 @@ namespace SecondFace.Tests
                 }
                 if (k == K.Stand) { Arrive(dt, Mathf.Max(a1L, a1R), Mathf.Max(a2L, a2R)); ArmSamples(working, a1L, a1R, a2L, a2R, Add); }
                 if (k == K.Stand) Fingers();
+                if (k == K.Stand && State != null && State.StartsWith("sit_"))
+                {
+                    // (T4, a seated body's trunk over its thighs: 90 upright on level thighs, more the further back it leans)
+                    Vector3 Mid(HumanBodyBones l, HumanBodyBones r) => 0.5f * (B(l).position + B(r).position);
+                    var hip = Mid(HumanBodyBones.LeftUpperLeg, HumanBodyBones.RightUpperLeg);
+                    Add("T4", Vector3.Angle(Mid(HumanBodyBones.LeftUpperArm, HumanBodyBones.RightUpperArm) - hip, Mid(HumanBodyBones.LeftLowerLeg, HumanBodyBones.RightLowerLeg) - hip));
+                }
                 // the shoulders, in the avatar's own muscle space (degrees above its neutral)
                 _hp.GetHumanPose(ref _pose);
                 if (_shoulderL >= 0 && (k == K.Stand || k == K.Gesture))

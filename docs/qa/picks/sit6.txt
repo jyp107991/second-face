@@ -22,3 +22,8 @@ RULES, sit pick 5's own nine word for word, then one more:
 10. Settled on either seat and after a gesture, each wrist of the twelve people of the pictures ends the frame within 1 cm of where SeatFit laid it (sit6_wrists.csv), and the record names what had moved it.
 All ten: into batch 10 with the townspeople's part. A cell that fails under rule 3 or 7 still has to be closed before the gate can be green.
 SitSix1 to 8 are sent only after the pictures have been looked at against every line of rules 6 and 9 and rule 10 has been read.
+
+RESULT, 2026-12-29 00:20 UTC: SIT PICK 6 IS OUT. SitSix1 to 8 were never sent. On 2026-12-29 the owner wrote of the seated people: "they look unnatural sitting leaning forward with arms held out". This form changed neither the lean nor where the arms go.
+I had looked at the men on the stool in pick 5's pictures and written them down as fine. They sit bent 20 degrees forward over their knees. That judgement was wrong, and no measure would have caught it: the gate read no trunk and no hanging arm of a seated person.
+What its record shows (SitSixSeen, run 52413153777, 18 sittings of twelve people, passed): nothing between SeatFit and the clearance moves a wrist (0.0 cm). The clearance does: 3 to 6 cm on most hands, and 9 to 15 cm, outward, on five hands of four women on the stool. SeatHands then
+puts every one back to within 0.1 cm of where it was laid, so the way of doing that goes on into pick 7.

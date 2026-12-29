@@ -1117,7 +1117,7 @@ namespace SecondFace.Game.People
             for (var i = from; i < to; i++)
             {
                 if (i < forearm && Vector3.Dot(_skin.P[i] - shoulder, elbowAt - shoulder) < 0.65f * upperLen2 && !_skin.SleeveLow(i)) continue;
-                if (_skin.Got(i, out var d, out _) && d > deep) deep = d;
+                if (_skin.Got(i, out var d, out _) && (d -= OnLap(i, first)) > deep) deep = d;
             }
             return deep;
         }
@@ -1750,6 +1750,7 @@ namespace SecondFace.Game.People
                 // the hand 10-20 cm off the thigh, A4, 2026-11-07; those are left to the shoulder)
                 if (arm.sqrMagnitude < 0.0144f) continue;
                 if (!_skin.Got(i, out var d, out var n)) continue;
+                d -= OnLap(i, first);
                 if (i < hand && _skin.Near >= 0 && arm.sqrMagnitude < 0.0064f) d -= Give(i, n, ClothGive, 0f);
                 if (d + ElbowMargin <= 0f) continue;
                 var a = Mathf.Atan2(d + ElbowMargin, arm.magnitude) * Mathf.Rad2Deg;
@@ -1766,6 +1767,20 @@ namespace SecondFace.Game.People
             return (best, axis);
         }
         private int _needAt = -1;
+
+        /// <summary>A seated person's hands lie on their thighs on purpose (0 to 1: how far, <c>SeatFit</c>): that forearm's and hand's contact with a thigh is where
+        /// they were laid, not a fault. Pushed out of it like any other, and sideways, because a surface facing along the arm is left sideways, the whole arm
+        /// was turned out at the shoulder until the hand hung in the air beside the thigh (docs/qa/picks/sit5.txt, sit7.txt).</summary>
+        public void Lap(float left, float right) { _lapL = left; _lapR = right; }
+        private float _lapL, _lapR;
+        /// <summary>The depth of a thigh's contact a laid hand is let off (m).</summary>
+        public const float LapAir = 0.1f;
+        /// <summary>What the arm's point <paramref name="i"/> is let off of the depth just read there (<see cref="BodySkin.Near"/>).</summary>
+        private float OnLap(int i, BodySkin.Part first)
+        {
+            var w = first == BodySkin.Part.UpperArmL ? _lapL : _lapR; if (w <= 0f || _skin.Near < 0 || i < _skin.Begin(first + 1)) return 0f;
+            var on = _skin.PartOf(_skin.Near); return on == BodySkin.Part.ThighL || on == BodySkin.Part.ThighR ? LapAir * w : 0f;
+        }
 
         private (float Angle, Vector3 Axis) SkinNeed(Transform upper, BodySkin.Part first, bool lowerOnly = false, bool noHand = false, bool nearElbow = false)
         {
@@ -1789,6 +1804,7 @@ namespace SecondFace.Game.People
                 // (the forearm's outer part left to the elbow, ElbowForearm)
                 if (nearElbow && i >= forearm && (p - elbowAt).sqrMagnitude >= 0.0144f) continue;
                 if (!_skin.Got(i, out var d, out var n)) continue;
+                d -= OnLap(i, first);
                 // the upper arm and the forearm by the elbow may press into the clothes a little (ClothGive); the hand not
                 // (at rest, the whole forearm: given by the elbow only, a hand that would come in to the thigh pressed the forearm's
                 // lower half into the hip's clothes and was refused, the hand left 5-5.5 cm off the thigh after the gestures, A4,

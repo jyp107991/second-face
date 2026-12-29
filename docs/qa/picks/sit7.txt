@@ -1,0 +1,36 @@
+Sit pick 7 (V208), branch wip/pick-sit7, over sit pick 6's form. Written 2026-12-29 00:20 UTC, before anything of it ran.
+
+THE OWNER, 2026-12-29: "they look unnatural sitting leaning forward with arms held out". That is what this one has to cure, and its pictures are judged by that sentence before any other line.
+
+What makes it, in the code: (1) the men's capture sits with the trunk 20 degrees forward and was left as it was ("the men's capture stays as it is"); the women's falls back by 20, onto a chair's back that the pictures did not have and that stands upright in the game.
+(2) The hands were put at a share of the thigh, 0.52 to 0.60 of the way to the knee, and the elbows hinted outward, so the arms went after the hands. (3) The arms' clearance took a hand resting on the top of a thigh for one that had gone into it, and because a surface facing
+along the arm is left sideways, it turned the whole arm out at the shoulder (ArmClearance.SkinNeed; the record of pick 6 shows the clearance moving the hands, the reason is read from the code).
+
+The form:
+ a. Everybody's trunk is upright: 3 degrees forward on a stool, 3 back on a chair, each person within 2 of that; spine and chest turn, the neck gives it back, the head stays level. The pelvis stays as pick 5 had it (women 16 back, men as captured, 20 to 21).
+ b. The upper arm hangs from the shoulder, 1 to 11 degrees ahead of the vertical and 9 out from the side; the forearm lies down onto the thigh from there. Worked out on all 79 skeletons (56 men, 23 women) the wrist then comes to lie at 0.40 to 0.53 of the thigh, the elbow bent by 55 to 70 degrees.
+ c. On a chair the pelvis goes 8 cm behind the body's place where it went 10, so that the shoulders come to the chair's back and not through it (the backs of the 79 bodies stand 12.7 cm behind the line from hips to neck in the middle, 15.1 in nine of ten; the back is 16 cm behind the pelvis).
+ d. The clearance leaves alone what a laid hand and its forearm have to do with a thigh (ArmClearance.Lap, both copies); the trunk still pushes the arm out. After it the hand goes back to its place as in pick 6.
+Stamped code is touched (ArmClearance.cs): the trial runs on the old clothes' data, the batch needs a build of its own.
+
+RULES. The first is the owner's:
+ 0. Pictures of twelve people, six men and six women, on both seats, from the side, from the front and from the game's own camera: nobody leans forward over their knees, nobody's arms are held out in front or to the side; a stranger would take them for people sitting at ease. One that does not look so: out.
+Then pick 6's ten, word for word:
+ 1. Everybody is seated within 5 s and stands again within 5 s of being told to, on both seats.
+ 2. No cell of F1, F2 or F4 fails in round, down, still, look, talk, drink or up.
+ 3. Of the other cells at most 1 in 50 fail; every one is listed with its person, state and number.
+ 4. Still, the pelvis bone is within 1 cm of its height over the seat and within 1.5 cm of the place over the seat the form aims it at (sit1.txt's
+    note); from the first frame of going down to the last of coming up no ankle moves more than 1 cm.
+ 5. At the four seams (going down begins, seated, getting up begins, standing again) no hip, knee, chest, head or hand moves more than
+    3 cm in one frame of a sixtieth of a second (1.8 m/s), and nowhere on the way does the pelvis go faster than 1 m/s.
+ 6. Pictures, looked at before any count: twelve people at eight moments of the way down and up, in a gesture and after it, from the game's own
+    camera. The hands lie on the thighs as a person's do, palm down, no wrist bent as one cannot, no elbow thrown out, no hand in the cloth.
+ 7. A4: no cell fails in still, and at most 1 in 50 of the cells in look.
+ 8. In still, every woman's pelvis is tilted back by 16.4 degrees give or take 8.8 (one SD of the source), on both seats, and on the stool nobody's trunk leans back.
+ 9. Pictures from the side, looked at before any count: no woman's belly stands out further than her chest beside her standing picture where it did not standing, and her back shows no hollow.
+10. Settled on either seat and after a gesture, each wrist of the twelve people of the pictures ends the frame within 1 cm of where SeatFit laid it (sit7_wrists.csv), and the record names what had moved it.
+And three more:
+11. T4, the angle between trunk and thighs: no cell fails, still or looking (84 to 112 on a stool, 84 to 121 on a chair: real people's, docs/PEOPLE_MOTION.md).
+12. A1, the upper arm's hang: no cell fails in still, at most 1 in 50 in look (20 degrees, 28 at any moment, as standing).
+13. On the chair with its back drawn nobody sits visibly in the wood, and nobody hangs off it either: pelvis, back and shoulders near it or on it.
+All of them: into batch 10 with the townspeople's part, and A1 and T4 stay in the gate for good. SitSeven1 to 8 are sent only after the pictures have been looked at against every line of rules 0, 6, 9 and 13 and rule 10 has been read.
