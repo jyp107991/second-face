@@ -1,0 +1,6 @@
+Record 11 (V85), branch wip/getup-record11, over get-up pick 10's code. A record, not a trial: nothing of it goes into the game and no form is judged by it.
+
+Why: in pick 10 the body gathered itself for a second, and the furthest part was still 96 degrees short of the pose in the middle fall. Which part it was, and what held it, was not written down.
+What: twelve people pushed over from ahead, behind, the right and the left (48 falls an arm), and after 2.5 s gathered for five. Every half second every part's way left, its height, and where the wanted pose lies in its joint's range.
+Arms: as10 (pick 10's pull, over 0.8 s, watched for five); slow (the same pull over 3 s); free (slow, the joints' ranges opened); light (free, the limbs without weight); strong (light, three times the pull).
+What it can say: whether time, the ranges, the limbs' weight or the pull's strength is what is missing, and on which joints. What it cannot: whether a form made of it holds the gate; that needs a trial with its rules first.

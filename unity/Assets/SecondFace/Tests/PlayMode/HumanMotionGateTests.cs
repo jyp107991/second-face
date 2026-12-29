@@ -923,6 +923,74 @@ namespace SecondFace.Tests
                 ("ahead", "Male_Adult_05", null, 7f, (v, r) => FallAndRise(v, Vector3.forward * 8f)), ("behind", "Female_Adult_11", null, 7f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
                 ("behind", "Business_Female_02", null, 7f, (v, r) => FallAndRise(v, Vector3.back * 8f)), ("behind", "Male_Adult_04", null, 7f, (v, r) => FallAndRise(v, Vector3.back * 8f)),
                 ("right", "cap_Police_Male_04n", null, 7f, (v, r) => FallAndRise(v, Vector3.right * 8f)), ("left", "Female_Adult_04", null, 7f, (v, r) => FallAndRise(v, Vector3.left * 8f)) }));
+        // ---- TEMP record 11 (docs/qa/picks/getup11_record.txt; never to land)
+        [UnityTest, Timeout(7200000)] public IEnumerator GetUpRecordEleven() => Fixed(GetUpRecord());
+        private static IEnumerator GetUpRecord()
+        {
+#if UNITY_EDITOR
+            LogAssert.ignoreFailingMessages = true;
+            var cat = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var assets = AssetDatabase.LoadAssetAtPath<WorldAssets>("Assets/SecondFace/World/WorldAssets.asset");
+            Assert.That(cat != null && assets != null && assets.Combat != null, Is.True, "TEMP record 11: the catalogue and the set");
+            yield return BootTests.Clear();
+            var root = new GameObject("record"); var runner = root.AddComponent<Runner>();
+            var flat = GameObject.CreatePrimitive(PrimitiveType.Cube); flat.transform.SetParent(root.transform); flat.transform.localScale = new Vector3(120f, 1f, 120f); flat.transform.position = new Vector3(0f, -0.5f, 0f);
+            Physics.SyncTransforms();
+            if (Registry.Items.Count == 0)
+            {
+                var db = new ContentDb();
+                foreach (var name in ContentDb.Registries) db.Load(name, File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "content", name + ".json")));
+                Registry.Load(db);
+            }
+            var fx = new CombatFx(root.transform); GetUpArm("P");
+            var who = new[] { "Male_Adult_05", "Female_Adult_11", "Business_Female_02", "Male_Adult_04", "cap_Police_Male_04n", "Female_Adult_04", "Medical_Male_02", "Sports_Male_04", "Male_Adult_20", "Medical_Female_03", "Female_Adult_08", "cap_Fire_Male_07n" };
+            var ways = new (string Name, Vector3 From)[] { ("ahead", Vector3.forward), ("behind", Vector3.back), ("right", Vector3.right), ("left", Vector3.left) };
+            var arms = new (string Name, bool Free, bool Light, float Strong, float Over)[] { ("as10", false, false, 1f, 0f), ("slow", false, false, 1f, 3f), ("free", true, false, 1f, 3f), ("light", true, true, 1f, 3f), ("strong", true, true, 3f, 3f) };
+            var rows = new List<string> { "arm,person,push,state,t,part,left_deg,height_cm,turning,want_turn,want_bend,want_side,range_turn,range_bend,range_side,now_from_middle" }; var falls = 0;
+            try
+            {
+                foreach (var arm in arms)
+                foreach (var way in ways)
+                {
+                    Ragdoll.RecFree = arm.Free; Ragdoll.RecLight = arm.Light; Ragdoll.RecStrong = arm.Strong; Ragdoll.RecOver = arm.Over;
+                    var views = new List<(string Id, GameObject Go, AnimatedUnitView V, string State)>();
+                    for (var i = 0; i < who.Length; i++)
+                    {
+                        var p = RbPeople.Of(who[i]);
+                        var go = Object.Instantiate(cat.Get(who[i]), new Vector3((i % 4) * 6f - 9f, 0f, (i / 4) * 6f - 6f), Quaternion.identity, root.transform); go.name = "gate_" + who[i];
+                        RbDress.Apply(go, RbPeople.DyesFor(p, "gate_" + who[i], p?.Roles?.FirstOrDefault() ?? "settler", null));
+                        var a = go.GetComponentInChildren<Animator>(); var amb = PeopleService.Animate(a, assets.Locomotion, who[i], p?.Male ?? false); if (amb != null) amb.MinGap = amb.MaxGap = 1e6f;
+                        a.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                        views.Add((who[i], go, CombatViews.ForBody(GateUnit(who[i], null), go.transform, runner, fx, assets.Combat, Female(who[i]), theirs: false), null));
+                    }
+                    yield return Wait(1.5f);
+                    foreach (var v in views) v.V.OnFall(v.V.Body.position + way.From * 8f);
+                    yield return Wait(2.5f);
+                    for (var i = 0; i < views.Count; i++)
+                    {
+                        var v = views[i]; var rag = v.Go.GetComponentInChildren<Ragdoll>(); if (rag == null || !rag.Fallen) continue;
+                        var state = CombatMotion.Rise(v.V.Fighter.FrontUp(), false);
+                        if (state == "rise_side" && !rag.OnRight) state = v.V.Fighter.FrontUp() >= 0f ? "rise_back" : "rise_front";
+                        rag.Gather(() => v.V.Fighter.PoseFirst(state)); views[i] = (v.Id, v.Go, v.V, state); falls++;
+                    }
+                    for (var f = 0; f <= 300; f++)
+                    {
+                        if (f % 30 == 0) foreach (var v in views) if (v.State != null) v.Go.GetComponentInChildren<Ragdoll>().Tell(r => rows.Add(System.FormattableString.Invariant($"{arm.Name},{v.Id},{way.Name},{v.State},{f / 60f:0.0},{r}")));
+                        yield return null;
+                    }
+                    foreach (var v in views) Object.Destroy(v.Go);
+                    yield return null; yield return null;
+                }
+            }
+            finally { Ragdoll.RecFree = Ragdoll.RecLight = false; Ragdoll.RecStrong = 1f; Ragdoll.RecOver = 0f; GetUpArm("N"); }
+            var into = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "test-results")); Directory.CreateDirectory(into);
+            File.WriteAllLines(Path.Combine(into, "getup11_record.csv"), rows);
+            Object.Destroy(root);
+            Assert.That(falls, Is.EqualTo(who.Length * ways.Length * arms.Length), "TEMP record 11: every fall gathered");
+#else
+            yield break;
+#endif
+        }
         private static float SeenFrom = 1f;   // (how far off the pictures are taken, times the game's nearest: a fall ends a body's length from where it began)
         private static IEnumerator Seen(string pick, (string Name, System.Action Set)[] arms, (string Name, string Who, string Item, float Seconds, System.Func<AnimatedUnitView, Runner, IEnumerator> Plays)[] scenes)
         {

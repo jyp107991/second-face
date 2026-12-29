@@ -132,9 +132,37 @@ namespace SecondFace.Game.People
             }
             for (var i = 0; i < all.Length; i++) { all[i].localPosition = at[i]; all[i].localRotation = turn[i]; }
             Physics.SyncTransforms();
-            Gathering = true; _short0 = Short; Pull();
+            Gathering = true; _short0 = Short;
+            if (RecFree) foreach (var p in _parts) if (p.Joint != null)
+            {
+                p.Joint.lowTwistLimit = new SoftJointLimit { limit = -177f }; p.Joint.highTwistLimit = new SoftJointLimit { limit = 177f };
+                p.Joint.swing1Limit = new SoftJointLimit { limit = 177f }; p.Joint.swing2Limit = new SoftJointLimit { limit = 177f };
+            }
+            if (RecLight) foreach (var p in _parts) if (p.Up != null && p.Bone is not (HumanBodyBones.Spine or HumanBodyBones.Chest)) p.Body.useGravity = false;
+            Pull();
         }
         private float _short0;
+        // ---- TEMP record 11 (docs/qa/picks/getup11_record.txt; never to land): what holds the gathering joints back
+        /// <summary>The joints' ranges opened, the limbs without weight, how many times as strong, and over how long (0: as pick 10) while the body gathers itself.</summary>
+        public static bool RecFree, RecLight; public static float RecStrong = 1f, RecOver;
+        private readonly Dictionary<HumanBodyBones, Quaternion> _mid = new();
+        private static float About(Quaternion d, Vector3 axis) { if (d.w < 0f) d = new Quaternion(-d.x, -d.y, -d.z, -d.w); return 2f * Mathf.Atan2(Vector3.Dot(new Vector3(d.x, d.y, d.z), axis.normalized), d.w) * Mathf.Rad2Deg; }
+        /// <summary>Every part: how far it still is from its pose, its height, and where that pose lies in its joint's range (turn, bend, side; and the range itself).</summary>
+        public void Tell(System.Action<string> row)
+        {
+            var round = Round();
+            foreach (var g in _gather)
+            {
+                var (t, b, s) = Range(g.P.Bone); float tw = 0f, bn = 0f, sd = 0f, now = 0f;
+                if (g.P.Joint is { } j && _mid.TryGetValue(g.P.Bone, out var mid))
+                {
+                    var d = Quaternion.Inverse(mid) * g.To; var third = Vector3.Cross(j.axis, j.swingAxis);
+                    tw = About(d, j.axis); var left = d * Quaternion.Inverse(Quaternion.AngleAxis(tw, j.axis.normalized)); bn = About(left, j.swingAxis); sd = About(left, third);
+                    now = Quaternion.Angle(mid, Quaternion.Inverse(g.P.Up.rotation) * g.P.Body.rotation);
+                }
+                row(System.FormattableString.Invariant($"{g.P.Bone},{Left(g, round).magnitude * Mathf.Rad2Deg:0.0},{g.P.T.position.y * 100f:0.0},{g.P.Body.angularVelocity.magnitude:0.00},{tw:0},{bn:0},{sd:0},{t:0},{b:0},{s:0},{now:0}"));
+            }
+        }
 
         /// <summary>The way from a part's turn to where it is to come (the axis times the angle, radians).</summary>
         private Vector3 Left((Part P, bool World, Quaternion To) g, Quaternion round)
@@ -175,6 +203,7 @@ namespace SecondFace.Game.People
                 j.angularXMotion = j.angularYMotion = j.angularZMotion = ConfigurableJointMotion.Free;
                 j.rotationDriveMode = RotationDriveMode.Slerp;
                 var (spring, most) = Strength(g.P.Bone);
+                spring *= RecStrong; most *= RecStrong;
                 j.slerpDrive = new JointDrive { positionSpring = spring, positionDamper = spring * 0.12f, maximumForce = most };
                 _muscles.Add((j, g.World ? g.P.Body.rotation : Quaternion.Inverse(g.P.Up.rotation) * g.P.Body.rotation));
             }
@@ -184,7 +213,7 @@ namespace SecondFace.Game.People
         private void FixedUpdate()
         {
             if (!Gathering) return;
-            _gatherT += Time.fixedDeltaTime; var x = Mathf.Clamp01(_gatherT / GatherMove); var e = x * x * x * (10f + x * (6f * x - 15f));
+            _gatherT += Time.fixedDeltaTime; var x = Mathf.Clamp01(_gatherT / (RecOver > 0f ? RecOver : GatherMove)); var e = x * x * x * (10f + x * (6f * x - 15f));
             var round = Round();
             for (var i = 0; i < _gather.Count && i < _muscles.Count; i++)
             {
@@ -447,6 +476,7 @@ namespace SecondFace.Game.People
             foreach (var p in _parts)
             {
                 if (p.Up == null) continue;
+                _mid[p.Bone] = Quaternion.Inverse(p.Up.transform.rotation) * p.T.rotation;   // TEMP record 11
                 var hinge = p.Bone is HumanBodyBones.LeftLowerArm or HumanBodyBones.RightLowerArm or HumanBodyBones.LeftLowerLeg or HumanBodyBones.RightLowerLeg;
                 var along = Along(p.Bone, p.T);
                 // (what it bends on: an elbow or a knee its hinge, a hand the line across the palm, all else the line across the body)
