@@ -220,6 +220,8 @@ The owner wants to play unspoiled.
   the quests. Part of v1. The design and its tests: `docs/PLAYSTYLES.md`.
 - **Characters differ as people** (owner, 2026-12-29, binding): diversity "in the sense of different personalities, roles, histories etc", "but in ways that are plausible and coherent with the overall tone of a cyberpunk
   post apocalyptic world". Every difference has a cause in this world; no quirks for their own sake. Part of v1. The design and its tests: `docs/CAST.md`.
+- **Side quests and activities worth doing** (owner, 2026-12-29): they pay by effort in money or in learning: "skills can be leveling up attributes/skills or teaching unique things"; activities are "lore consistent".
+  Part of v1. The design and its tests: `docs/SIDE_CONTENT.md`.
 - **A new origin** (owner, 2026-10-29, binding): the player is NOT a shelter-dweller who ventures out for the first
   time (too derivative of Fallout, to the point of an IP breach). The opening gives the player character a life of
   their own and the people in it, so the player cares about them as much as about the hero, and it builds the world,
