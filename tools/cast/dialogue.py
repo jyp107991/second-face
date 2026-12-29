@@ -1,7 +1,7 @@
 """How our dialogue is written, in numbers (docs/DIALOGUE.md section 5): lengths, share of narration, questions to the player, variants, voices.
 Run: python3 -I tools/cast/dialogue.py unity/Assets/StreamingAssets/content   (prints groups and numbers only, no names and no text)."""
-import io,contextlib,sys,runpy,json,re,random,os,collections as C
-D=sys.argv[1]; sys.argv=['census',D]
+import io,contextlib,sys,runpy,re,random,os,tempfile,collections as C
+D=sys.argv[1]; tmp=tempfile.TemporaryDirectory(); sys.argv=['census',D,os.path.join(tmp.name,'census.csv')]  # (the census writes a table: not kept)
 with contextlib.redirect_stdout(io.StringIO()): g=runpy.run_path(os.path.join(os.path.dirname(os.path.abspath(__file__)),'census.py'))
 N,T,talk,grp=[g[k] for k in('N','T','talk','grp')]
 def tx(o): return [o] if isinstance(o,str) else [y for x in o for y in tx(x)] if isinstance(o,list) else tx(o.get('text','')) if isinstance(o,dict) else []
