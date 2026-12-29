@@ -74,6 +74,23 @@ The first form of this section took the best-known feature of one game each and 
 5. **The 42 road encounters with people in them, met on foot too** (M), in the full country.
 Later, if there is time: birds and smoke as signs, clear sight lines, marking the map by photograph.
 
+## 2b. Do the places look, feel and play differently, and does the land hold up? (the owner asked, 2026-12-29)
+Looked at: the pictures of 55 maps from the run of `main` on 2026-12-28 (run 52226254222: clear noon, the game's own height, nobody in them), the world's data, the code. Nobody has played it for this.
+
+**On paper varied:** eight regions (dry scrub, fused desert, dry grassland, drowned coast, megacity, snowy mountains, craters, wet forest), about a dozen kinds of settlement (shelter, well town, toll fort, raider and nomad camps, commune, trade town, salvage camp, rail halt, stilt village, two great cities) and seven city districts. Ground, plants, weather, sounds and building stuffs are set by region.
+**On the screen mostly alike.** The middle colour of the outdoor pictures of four of the eight regions (Sallow, Glass Flats, Rail Corridor, Teeth) lies within 2.3 steps of each other (CIELAB, where about 2 is only just seen), while pictures inside one region differ by 5 to 7: a desert and a snowy mountain look the same. Nearly everywhere the same pale cracked yard, the same
+stalls, planters and wrecked cars. The megacity's districts read as yards with stalls, not as a city. What does stand out: the rooms and tunnels with their lamps, the harbour, the garden, the moss of the Wet. The cause is not traced yet.
+**They hardly play differently.** By region change: how hard and how rich the ruins are, how much game there is, the road encounters, travel speed on the map. Weather is seen and heard and some talks ask for it; no rule of fighting, sneaking or walking reads it. No ground gives radiation, in the Ashlands either. The 12 kinds of people in ruins are the same in every region.
+**The land: right in outline, wrong in the drawing** (`docs/evidence/world/map_as_built.jpg`, `tools/world/draw_map.py`). Right: sea in the west, wet in the north, dry in the south, snow in the east. Desert between a foggy sea and snowy mountains is real: the Atacama [21]. Wrong: (1) the borders are the map's rectangles, only wobbled; two still run dead straight and the city is a square.
+(2) One river, which rises in a plain; the snowy mountains feed none, where real ones send rivers that cross the desert or die in it [21]. (3) Snow, craters and scrub meet with hardly any foothills. (4) Places come in clumps: 162 of the 384 squares of 1 km lie more than 2 km from any place or ruin. That matters less now that long stretches are crossed on the map.
+
+**What to do, in this order:**
+1. **The land is redrawn on paper first** (M): rivers from the Teeth, one to the sea and dry beds that end in the Sallow's salt pans; borders that follow ridges, rivers and the coast; foothills. The places stay where they are. Before anything is filled, because roads and places stand on it.
+2. **Each region gets its own face** (M for the first, then S to M each): ground, light, plants, one building stuff, its own clutter. Test: somebody shown ten pictures without names puts at least nine in the right region.
+3. **Each region gets one rule that changes play, and that the player can use** (M each; §3, "a rule for each region"). To choose from: Sallow, dust storms hide everybody; Glass Flats, glass is loud underfoot; Rail Corridor, trains to ride, rob or hide behind; Drowned Shore, the tide opens and shuts ways; Meridian, each district's own law; Teeth, height, and tracks in snow;
+Ashlands, hot ground that keeps others out too; Northern Wet, rain that covers noise. One can always rest until it turns, so nothing runs out.
+4. **The megacity reads as a city** (L): height, crowding, streets like canyons, light.
+
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
 |---|---|---|
@@ -107,7 +124,7 @@ W1 from any high point three things tempt, two of them off the road. W2 a walk i
 to a place one sees what one did there. W6 the way back is worth walking too. W7 the frame rate of open country, on the phone. W8 somebody who plays it leaves the road of their own accord and can say why. People use only the ways of standing and moving the people's gate measures.
 
 ## 6. Order
-1. See far (M). 2. The Sallow whole, at today's size: the quick wins of §2a, eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The long hauls: crossed on the map with encounters, not filled (§2a; agreed by the owner, 2026-12-29). 5. The other regions one by one (L).
+0. The land redrawn (§2b, M). 1. See far (M). 2. The Sallow whole, with its own face and rule (§2b), at today's size: the quick wins of §2a, eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The long hauls: crossed on the map with encounters, not filled (§2a; agreed by the owner, 2026-12-29). 5. The other regions one by one (L).
 No score is given before 3.
 
 ## Sources
@@ -121,3 +138,4 @@ No score is given before 3.
 [16] https://blog.playstation.com/2022/01/28/an-interview-with-fromsoftwares-hidetaka-miyazki/ and https://pcgamer.com/elden-rings-open-world-took-a-lot-more-effort-than-previous-souls-games (search summary) [17] https://eprints.whiterose.ac.uk/id/eprint/229069/1/manuscript_Designing_for_Curiosity.pdf (abstract)
 [18] https://frvr.com/blog/far-cry-2-mastered-ubisofts-goal-of-an-open-world-anecdote-factory-says-designer-as-everything-was-dialled-towards-chaos/ (search summary) [19] https://blog.unity.com/games/smoke-mirrors-and-scrolling-textures-behind-the-scenes-of-tunic (search summary)
 [20] https://gameinformer.com/b/features/archive/2018/02/06/pillars-ii-director-interview
+[21] https://www.wikipedia.org/wiki/Atacama and https://climate.gov/print/585740 (search summary)
