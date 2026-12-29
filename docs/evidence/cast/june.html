@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>June Tackett</title>
+<style>
+:root{--bg:#1c1f1e;--panel:#262a28;--ink:#ece8df;--dim:#a9aaa1;--line:#3b413d;--hit:#d8a24a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 64px}h1{font-size:23px;line-height:1.2;margin:0 0 8px}h2{font-size:15px;margin:22px 0 8px;color:var(--dim);font-weight:600}
+p{margin:0 0 12px}.dim{color:var(--dim)}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-height:48px;text-align:left;width:100%;cursor:pointer}
+button:focus-visible{outline:2px solid var(--hit);outline-offset:2px}button[aria-pressed=true]{border-color:var(--hit);background:#332c1e}
+.go{background:var(--hit);color:#1b1408;border-color:var(--hit);font-weight:650;text-align:center;margin-top:18px}
+#opts button{margin-bottom:8px}.you{color:var(--hit);margin:4px 0 12px}.when{border-top:1px solid var(--line);padding-top:16px;margin-top:22px;color:var(--dim);font-size:15px}
+.why{display:none;border-left:3px solid var(--hit);padding:2px 0 2px 12px;margin:0 0 14px;color:var(--dim);font-size:15px}.showwhy .why{display:block}
+.note{background:var(--panel);border-radius:8px;padding:12px 14px;margin:14px 0}.note b{display:block;font-size:15px;color:var(--dim);margin-bottom:4px}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;min-height:32px}details p{color:var(--dim);font-size:15.5px}.bar{display:flex;gap:8px;margin:18px 0 0}.bar button{text-align:center}
+[hidden]{display:none!important}
+
+.pic{border:1px dashed #8a8778;color:#a9a695;padding:10px 12px;margin:14px 0;font-size:14px;line-height:1.45}.pic b{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:3px}
+.who{font-size:12px;letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin:14px 0 2px!important}.say{margin:0 0 6px!important}.nar{font-style:italic;opacity:.82;margin:8px 0!important}
+</style></head><body><main id="m">
+<section id="setup"><h1>June Tackett</h1>
+<p>One person you might travel with for sixty hours, in seven short scenes. She isn't in the game, so nothing here gives anything away.</p>
+<p>The dashed boxes stand in for the graphics. Everything else is the text you'd get on your phone.</p>
+<p>It takes about four minutes. Play it once for itself, then again as somebody else with the notes on.</p>
+<button class="go" id="start">Start</button></section>
+<section id="play" hidden><div id="log" aria-live="polite"></div><div id="opts"></div>
+<div class="bar"><button id="why">Show the notes</button><button id="again">Start over</button></div></section>
+</main><script>
+let S;const has=k=>S.f.has(k),was=k=>S.d.has(k),n=k=>S.c[k]||0;
+// p what the graphics show; t beats, one tap each: "J:" June, "M:" the man, "*" narration of what can't be seen; o [line, next, {f remembered, c how}]; why the note
+const N={
+a1:{w:'Hour 4',p:'A row of ruined houses outside Dry Wells. A woman with a heavy bag stops at a wall, and you stop beside her.',t:'J:You\'re in my light.',o:[['(Move over.)','a2',{c:'quiet',f:'moved'}],['"What are you doing?"','a2',{c:'plain'}],['"There\'s plenty of it."','a2',{c:'joke'}]]},
+a2:{t:()=>(has('moved')?'J:Thank you.|':'')+'J:I read meters. If somebody lived here they\'ve got a balance, and if they had kids then the kids have it. I don\'t make it up, I write it down.',
+ o:[['"And people pay?"','a3p',{c:'plain'}],['"Is there anybody left to owe it?"','a3l',{c:'plain'}],['(Say nothing.)','a3q',{c:'quiet'}]]},
+a3p:{t:'J:God, no. But they get a wire. Once there\'s enough owing on a street the office runs a line down it, so they can go on owing.',o:[['"I see."','a4']]},
+a3l:{t:'J:Not on this street, I don\'t think. You still have to look. You skip one and that\'s the one with a family in the cellar.',o:[['"I see."','a4']]},
+a3q:{t:'*She\'s waiting for you to make a remark.|J:Huh. All right.',why:'Saying nothing is an answer, and she answers it.',o:[['(Wait.)','a4']]},
+a4:{t:'J:Are you going as far as the river? They pay me for a mule, and I don\'t have a mule.|*Under the strap, the shoulder of her coat has worn right through.',why:'She wants something that has nothing to do with who you are. The narration tells you only what you couldn\'t see from up there.',
+ o:[['(Take the bag.)','b0t',{c:'quiet toward',f:'bag'}],['"What does the mule get?"','b0j',{c:'joke toward',f:'bag'}],['"I\'ll walk with you. I\'m not carrying that."','b0n',{c:'plain'}]]},
+b0t:{t:'*It nearly takes your arm off.|J:It\'s the spare meters. You\'ll get used to it. I didn\'t, but people do.',o:[['(Go with her.)','b1']]},
+b0j:{t:'J:Lunch. And you can have half the mule.|*The bag nearly takes your arm off.',o:[['(Go with her.)','b1']]},
+b0n:{t:'J:That\'s honest. The last one said he didn\'t mind, and then he left it in a ditch.',o:[['(Go with her.)','b1']]},
+
+b1:{w:'Hour 9',p:'The two of you under a bus shelter, in the rain.',t:'J:Can I ask you something? You don\'t have to say. Who do you have at home?',why:'She asks about you. Today our companions almost never do. The game keeps the answer.',
+ o:[['"My mother."','b2m',{f:'mother',c:'plain toward'}],['"The people I worked with."','b2w',{f:'work',c:'plain toward'}],['"Nobody, now."','b2n',{f:'nobody',c:'plain toward'}],['"Why do you ask?"','b2y',{f:'dodge'}]]},
+b2m:{t:'*You tell her how you left it, the last time you spoke.|J:You should send word. I mean it. There\'s a wagon goes Thursdays.',o:()=>b2o()},
+b2w:{t:'*You tell her which ones you\'d go back for. It\'s fewer than you thought.|J:I\'ve had four partners. Three of them quit at the river.',o:()=>b2o()},
+b2n:{t:'*She doesn\'t say she\'s sorry. She gives you the half of the blanket that isn\'t wet.',o:()=>b2o()},
+b2y:{t:'J:Because it\'s going to rain till four, and you know all about meters now.',o:()=>b2o()},
+b3:{t:'J:A brother, on Carver Street. He\'s not speaking to me.',why:'She gives back about as much as she got, and stops.',o:[['"What did you do?"','b4',{c:'plain'}],['"Older or younger?"','b5',{c:'toward'}]]},
+b4:{t:'J:That\'s a funny way to put it.|*She isn\'t offended. She isn\'t going to tell you, either.',o:[['(Watch the rain.)','c1']]},
+b5:{t:'J:Younger. Taller, which he thinks counts.',o:[['(Watch the rain.)','c1']]},
+
+c1:{w:'Hour 17',p:'A street by the river. One house has a light. A man lets you in, and two girls look up from the stove.',t:'M:You\'ll be cold. I\'ve got no tea, I\'m sorry. There\'s hot water.|*June drinks all of hers. She doesn\'t take the book out while he\'s looking.',o:[['(Go out to the porch with her.)','c2']]},
+c2:{p:'The porch.',t:'J:If I put them down as living here, he owes what\'s on that meter. Sixty thousand. He won\'t ever pay it, and then the girls have it.',o:[['"So put it down as empty."','c3e',{c:'plain'}],['"What if you don\'t?"','c3e'],['"Did you ask him?"','c3a',{c:'plain'}]]},
+c3a:{t:'J:No, and I\'m not going to. If I ask him, then he\'s the one who did it to them. This way it\'s me.',o:[['"And if you put it down as empty?"','c3e']]},
+c3e:{t:'J:Then there\'s nobody here to run a wire to, and this street\'s dark for good. They\'ll come and take the poles.',why:'Both of them are right. No reply here is the correct one.',
+ o:()=>[['"He\'s managing now. He won\'t be, with sixty thousand on him."',n('toward')>=2?'c4':'c5o',{c:'plain',f:'against'}],['"Put them down. Those girls should have a light."','c5o',{c:'plain',f:'for'}],['"I don\'t know, June."','c5o',{c:'quiet',f:'dunno'}]]},
+c4:{t:'J:Somebody was nice to our street, when I was little. He wrote us all down as empty.|*She says it to the book.|J:My brother did his lessons by a lard lamp. He can\'t see to read now.',why:'You only hear this if you\'ve been decent to her and you argue. She isn\'t confiding. She\'s trying to win.',
+ o:[['"That was your street. This one\'s his."','c5e',{c:'plain',f:'held'}],['"Then you know better than I do."','c5o',{c:'toward',f:'gave'}]]},
+c5o:{t:()=>'J:They live here.|*She writes it very small.'+(has('against')&&!has('gave')?'|J:You can be angry. Just do it where I can see you.':has('for')?'|*She doesn\'t look any happier for having you agree with her.':has('dunno')?'|J:No. Me neither.':''),
+ o:()=>[...(has('bag')?[['(Pick up the bag.)','d1',{c:'quiet toward'}]]:[['(Take the bag, this time.)','d1',{c:'quiet toward',f:'bag'}]]),...(has('against')&&!has('gave')?[['"I am angry."','d1',{c:'plain toward',f:'angry'}]]:[]),['(Walk on ahead.)','d1',{c:'away',f:'left'}]]},
+c5e:{t:'J:Empty.|*The pencil won\'t take, and she has to go over it.|J:If they send somebody to check, that\'s my job gone. So you\'d better be right.',why:'You changed her mind, and it costs her. The game remembers which way this went for the next forty hours.',
+ o:()=>[has('bag')?['(Pick up the bag.)','d1',{c:'quiet toward',f:'empty'}]:['(Take the bag, this time.)','d1',{c:'quiet toward',f:'empty bag'}],['"I don\'t know if I\'m right."','d1',{c:'plain toward',f:'empty'}],['(Walk on ahead.)','d1',{c:'away',f:'empty left'}]]},
+
+d1:{w:'Hour 18',p:'That night. The two of you at a fire.',t:()=>has('left')?'J:You walked off. I did the last two houses on my own, with the bag.':has('angry')?'J:Still angry?':n('joke')>=2?'J:You haven\'t made a joke since the river. I was getting used to them.':n('quiet')>n('plain')?'J:I can\'t tell with you. You could be furious, or you could be hungry.':'J:You\'ve got something to say, so say it. You\'ve had that face on since the river.',
+ why:'Her picture of you, made from what you\'ve done so far. There are five of these. She can be wrong.',
+ o:()=>[...(has('left')?[['"I shouldn\'t have."','d2m',{c:'toward',f:'mended'}]]:[]),['"I\'m hungry."','d2h',{c:'joke'}],has('empty')?['"Are you sorry you did it?"','d2s',{c:'plain'}]:has('against')?['"You got it wrong back there."','d2w',{c:'plain'}]:['"Do you think they\'ll get the wire?"','d2f',{c:'plain'}],['"You can do the rest on your own."','zz',{c:'away'}]]},
+d2h:{t:'J:Well, there\'s soup.|*It\'s bad soup. She watches you get to the end of it.|J:You weren\'t hungry.',o:()=>dend()},
+d2w:{t:()=>'J:Maybe. You get to go home and think so. I\'ve got nine more streets.'+(has('nobody')?'|*Then she hears what she\'s said.|J:That was stupid. I forgot. I\'m sorry.':''),why:()=>has('nobody')?'She\'s unfair, and it lands because of what you told her in the rain. Nobody else gets this line.':'',o:()=>dend()},
+d2f:{t:'J:If they don\'t, then I did that to him for nothing. So, yes. I do.',o:()=>dend()},
+d2s:{t:'J:Ask me when they\'ve checked.|*She\'s been doing sums on the back page. It\'s how long her money lasts.',o:()=>dend()},
+d2m:{t:'J:No, you shouldn\'t.|*That seems to be all she wanted. You get the bigger half of the bread.',o:()=>dend()},
+zz:{t:'J:All right. I can manage the bag.|*She can\'t, really. You hear it scraping along the road for a long time.',o:[['(Let her go.)','end']]},
+z0:{w:'Hour 19',p:'The river bridge. June has the bag on her own shoulder.',t:'J:I\'ll go on by myself from here. You don\'t like being asked for things, and I ask for things.',o:[['"Good luck, June."','end']]},
+
+e1:{w:'Hour 33',p:'A hill above a town at dusk. Down below, the streetlights come on, one street after another.',t:()=>'J:Cooper. Mill Lane. Cooper\'s one of mine. Nobody would open the door, I had to read it through a window.'+(n('toward')>=3?'|*She\'s got hold of your sleeve. You don\'t think she knows.':''),why:'What she wants, seen from above. The picture does the lights, so the text doesn\'t.',
+ o:()=>[['"Which one\'s Carver Street?"','e2',{f:'carver'}],...(n('toward')>=3?[['"You\'ve got my sleeve."','e1s',{c:'joke'}]]:[]),['"Whose are the others?"','e1o']]},
+e1s:{t:'J:I know I have.|*She doesn\'t let go.',o:[['"Which one\'s Carver Street?"','e2']]},
+e1o:{t:'J:Dale\'s, mostly. He was good. He\'s one of the ones who quit.|*She counts a row again, to be sure.',o:[['"Which one\'s Carver Street?"','e2']]},
+e2:{t:'J:It\'s not there yet. I put that street down eleven years ago. My brother owes forty thousand, and he\'s still got a lard lamp.',o:()=>[...(was('b3')?[['"So that\'s why he\'s not speaking to you."','e3a',{c:'toward'}]]:[]),['"Will it come?"','e3b',{c:'plain'}]]},
+e3a:{t:'J:He says I sold him for a light bulb.|*She laughs, but not for long.',why:'She wouldn\'t tell you this in the rain. That was twenty-four hours ago.',o:()=>e3o()},
+e3b:{t:'J:I look every time I\'m up here.',o:()=>e3o()},
+e4y:{t:'J:Yes. I wish you\'d asked before it got cold.|*Her nose is freezing.',o:[['(Stay up here a while.)','f1']]},
+e4n:{t:()=>has('left')?'J:No. You walked off at the river, and I\'d always be waiting for you to do it again.':has('dodge')?'J:No. I like you, but I don\'t know one thing about you that I didn\'t have to guess.':'J:No. I like you. But no.',why:'She can say no, and the reason is something you did. The friendship goes on.',o:[['"All right."','e5']]},
+e5:{t:'J:You don\'t have to go down. There\'s two more streets.',o:[['(Watch the last two.)','f1']]},
+e4f:{t:'J:Dale said it was a long way up to look at other people\'s lights.|*She checks whether you\'re going to say it too.',o:[['(Stay till the last one\'s on.)','f1']]},
+
+f1:{w:'Hour 45',p:()=>has('love')?'A rented room over a saddle shop. June comes in from five days on the road.':'The meter depot. June comes in from five days on the road and drops onto the bench next to you.',t:'*She smells of wet dog, and she\'s lost most of her voice.|J:Don\'t be nice to me yet.',why:'An ordinary bad day. Most love stories stop before this one.',
+ o:[['(Put the kettle on.)','f2',{c:'quiet toward'}],['"What happened?"','f2'],['"I\'ve had a bad day too."','f1b',{c:'plain'}]]},
+f1b:{t:'J:Then we can both shut up.|*It helps. After a while she gets her boots off.',o:[['"So what happened?"','f2']]},
+f2:{t:()=>has('empty')?'J:They checked the river street, and they\'ve taken the poles. I\'m finished on the first.|*She puts down a twist of paper. It\'s about a spoonful of tea.|J:That\'s from him. He walked two days with it.':'J:I went back to the river street. They\'ve got their wire.|*You wait for the rest of it.|J:He works nights at the pump house, for what he owes. The older girl does the cooking. He had tea, this time. He gave me a cup.',
+ why:'What you two decided at hour 17. Either way it was right and it was wrong, and either way there\'s tea.',o:()=>has('empty')?[['"I told you to do it."','f3t',{c:'plain toward'}],['"Was it worth it?"','f3w',{c:'plain'}]]:[['"Would you do it again?"','f3a',{c:'plain'}],['(Say nothing.)','f3q',{c:'quiet'}]]},
+f3t:{t:'J:You did. And I\'m the one who wrote it, so don\'t you take it away from me.',o:()=>f3o()},
+f3w:{t:'J:He\'s got two girls, no debt and no light. Ask me in twenty years.',o:()=>f3o()},
+f3a:{t:'J:Yes.|*It takes her a while.|J:Don\'t tell me I was right, though.',o:()=>f3o()},
+f3q:{t:'J:You could say something.|*There isn\'t anything. She leans on you anyway.',o:()=>f3o()},
+h1:{t:()=>has('mother')?'J:Did you ever send word to your mother?':has('work')?'J:You know you\'re a long way past the river? For a partner?':has('nobody')?'J:There\'s a line on the depot form for who they should tell, if something happens to me. I put you.':'J:I asked you once who you had at home. You never said.',
+ why:'What you told her in the rain at hour 9, thirty-six hours later. Four answers, four different endings to this scene.',
+ o:()=>has('mother')?[['"Yes."','h2y'],['"Not yet."','h2n']]:has('work')?[['"I noticed."','h2p']]:has('nobody')?[['"Who was on it before?"','h2b',{c:'plain'}],['"I\'ll put you on mine."','h2f',{c:'toward'}]]:[['"Nobody. That\'s why I didn\'t say."','h2d',{f:'nobody'}],['"I know I didn\'t."','h2k']]},
+h2y:{t:'J:Good.|*She wants to know what you said, and she wants all of it.',o:[['(Tell her.)','g1']]},h2n:{t:'J:It\'s Thursday tomorrow.',o:[['"I know what day it is."','g1']]},
+h2p:{t:'J:Good. I wasn\'t going to say anything, in case you hadn\'t.',o:[['(Move the bag off the bench.)','g1']]},
+h2b:{t:'J:My brother. They\'d have told him, and he\'d have had to talk to somebody about me.',o:[['(Give her some of your tea.)','g1']]},h2f:{t:'J:You don\'t have a form.|*All the same, she tells you how to spell Tackett.',o:[['"Two t\'s."','g1']]},
+h2d:{t:'J:Okay.|*She moves over, so there\'s room.',o:[['(Sit.)','g1']]},h2k:{t:'J:Okay. As long as you know I noticed.',o:[['"I know."','g1']]},
+
+g1:{w:'Hour 58',p:'Carver Street, evening. New poles, new wire. People are out on their steps, waiting.',
+ t:()=>has('empty')?'J:Somebody else got to do my street. I don\'t mind. I mind a little.|'+(has('love')?'J:I\'ve got no job and no route, and you\'re always going somewhere. I could come with you. If you\'d like that.':'J:I\'ve got no job and no route. You got any use for somebody who can walk and add?'):'J:They\'ve offered me a desk in Meridian. It\'s the desk where they pick the streets.|'+(has('love')?'J:I\'m going to take it. I want you to come, and I know you\'ve got things to finish.':'J:I\'m going to take it. So somebody\'s got to have the bag.'),
+ why:'She decides about her own life. Whether she\'s offered a desk or she\'s out of work comes from the porch at hour 17.',
+ o:()=>has('empty')?(has('love')?[['"I\'d like that."','g2a'],['"It isn\'t safe, where I\'m going."','g2b'],['"I have to go alone."','g2c']]:[['"I could use that."','g2d'],['"Not where I\'m going."','g2e']]):(has('love')?[['"I\'ll come when I\'m done."','g2f'],['"I can\'t live in Meridian, June."','g2g'],['"Don\'t take it."','g2h']]:[['(Take the bag.)','g2i'],['"Get a mule."','g2j',{c:'joke'}]])},
+g2a:{t:'J:Good. You\'re carrying the bag.',o:()=>gg()},g2b:{t:'J:I\'ve had a dog set on me twice, and a pan of something. Where are you going?',o:()=>gg()},g2c:{t:'J:All right.|*She nods a few more times than she needs to.',o:()=>gg()},
+g2d:{t:'J:I\'m slow. You know that.',o:()=>gg()},g2e:{t:'J:No. Well, I asked.',o:()=>gg()},
+g2f:{t:'J:I\'ll leave the door unlocked. Not every night. I\'m not stupid.',o:()=>gg()},g2g:{t:'J:I know you can\'t. I wanted to have asked.',o:()=>gg()},g2h:{t:'J:I\'m taking it.|*It\'s a moment before she goes on.|J:Say it once more, though.',o:()=>gg()},
+g2i:{t:'J:There\'s nine streets left in the book. If they offer you hot water, drink it.',o:()=>gg()},g2j:{t:'J:I had a mule.',o:()=>gg()},
+g3:{p:'The lights come on, all the way down the street. In the last window there\'s a man with a book.',t:()=>'J:That\'s him.'+(was('c4')?'':' He can\'t see to read, he hasn\'t for years. He\'s just got it open.')+'|*He turns the page.',why:()=>was('c4')?'She told you on the porch that he can\'t see to read. So nobody says it here.':'',o:[['(Wait with her.)','g4']]},
+g4:{p:'The door of the last house opens.',t:'J:He\'s coming out. What do I say to him?',o:[['"Hello."','g5h',{c:'plain'}],['"Tell him what he owes."','g5j',{c:'joke'}],['(Take the bag off her shoulder.)','g5q',{c:'quiet'}]]},
+g5h:{t:'J:That\'s all I had, too.',o:[['(Let her go.)','end']]},g5j:{t:'J:Forty-one thousand, by now.|*She\'s nearly laughing when she gets to him.',o:[['(Let her go.)','end']]},g5q:{t:'*She\'d forgotten she had it on.',o:[['(Let her go.)','end']]}
+};
+const b2o=()=>[['"What about you?"','b3',{c:'toward'}],['(Watch the rain.)','c1',{c:'quiet'}]];
+const dend=()=>[['(Turn in.)',has('left')&&!has('mended')&&n('toward')<2?'z0':'e1']];
+const warm=()=>n('toward')>=4&&!(has('left')&&!has('mended'))&&!(has('dodge')&&!was('b3'));
+const e3o=()=>[['"Can I kiss you?"',warm()?'e4y':'e4n',{f:warm()?'love':'friend asked'}],['"I\'m glad you showed me."','e4f',{f:'friend'}]];
+const f3o=()=>[['(Sit with her.)','h1']];
+const gg=()=>[['(Watch the street.)','g3']];
+function back(){const x=[],a=(q,s)=>q&&x.push(s);
+ a(was('zz')||was('z0'),was('zz')?'You sent her on alone at hour 18, and that was the end of it.':'She left at the bridge, because you walked off and never said anything about it.');
+ a(was('c5e'),was('g1')?'You talked her into writing "empty". It cost her the job, and it saved him from the debt.':'You talked her into writing "empty".');a(was('c5o')&&was('g1'),'She wrote "they live here". They got a light, he got the debt, and she got the desk.');
+ a(was('d2w')&&has('nobody'),'She said something unkind about home, and took it back, because of what you\'d told her in the rain.');
+ a(was('e4y'),'You asked, and she said yes, because of the small things before it.');a(was('e4n'),'You asked, and she said no, and you stayed friends.');a(was('e4f'),'You were friends, all the way.');
+ a(was('h1'),'What you answered in the rain at hour 9 came back at hour 45.');return x}
+
+const $=i=>document.getElementById(i),v=x=>typeof x=='function'?x():x,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');let last='';
+function take(x){if(!x)return;if(x.f)x.f.split(' ').forEach(k=>S.f.add(k));if(x.c)x.c.split(' ').forEach(k=>S.c[k]=(S.c[k]||0)+1)}
+function add(h){$('log').insertAdjacentHTML('beforeend',h)}
+function show(k){const o=$('opts');o.innerHTML='';if(k=='end'){const b=back();add('<div class="note"><b>What the game remembered</b>'+b.map(x=>'<p style="margin:6px 0 0">'+esc(x)+'</p>').join('')+'</div>');o.innerHTML='<button class="go" id="re">Play it again</button>';$('re').onclick=begin;o.lastChild.scrollIntoView({block:'nearest'});return}
+ const q=N[k];S.d.add(k);if(q.w){add('<p class="when">'+esc(v(q.w))+'</p>');last=''}
+ if(q.p)add('<div class="pic"><b>On screen</b>'+esc(v(q.p))+'</div>');
+ for(const p of v(q.t).split('|')){if(p[0]=='*'){add('<p class="nar">'+esc(p.slice(1))+'</p>')}else{const w=p[0]=='J'?'June':'The man';if(w!=last)add('<p class="who">'+w+'</p>');last=w;add('<p class="say">'+esc(p.slice(2))+'</p>')}}
+ const y=q.why&&v(q.why);if(y)add('<p class="why">'+esc(y)+'</p>');
+ for(const[t,to,x]of v(q.o)){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{add('<p class="you">'+esc(t)+'</p>');last='';take(x);show(to)};o.append(b)}
+ const h=$('log').querySelectorAll('.when');(q.w?h[h.length-1]:o.lastChild).scrollIntoView({block:q.w?'start':'nearest'})}
+function begin(){S={f:new Set,d:new Set,c:{}};last='';$('log').innerHTML='';$('setup').hidden=true;$('play').hidden=false;show('a1')}
+$('start').onclick=begin;$('again').onclick=begin;$('why').onclick=()=>{const on=$('m').classList.toggle('showwhy');$('why').textContent=on?'Hide the notes':'Show the notes'};
+</script></body></html>

@@ -185,6 +185,7 @@ One can speak before a fight, pay, bluff, name who sent one, let them give up, a
 [p] https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf , https://emshort.blog/2012/03/16/gdc-2012-talk-on-dynamic-dialogue/ [q] https://www.gameshub.com/news/features/hades-greg-kasavin-breaks-down-supergiants-unique-approach-to-narrative-262459-2193/ [r] https://gamedeveloper.com/business/understanding-the-meaningless-micro-reactive-and-marvellous-writing-of-i-disco-elysium-i- (search summaries, pages not read)
 
 ## 10. Talk in proportion: nobody is the chosen one (owner, 2026-12-29, binding)
+How it is written, once it is clear how much is said to whom: `DIALOGUE.md`.
 The owner: even top games suffer from "a messiah effect whereby everyone for whatever reason seems to gravitate towards you and be willing to share their most intimate secrets"; "childish and unrealistic and inconsistent with the type of world we are creating". "The depth of interactions with different characters should depend on a variety of things like who you are, what commonalities you share with people, your actions, your skills etc and the content of what people say to you or tell you about should be proportionate to your relationship with them." And: immersion "without bloated filler". Nothing of it is in the game yet; the sample is.
 
 ### 10a. What games of different lineages do
@@ -233,7 +234,7 @@ Shared by the party game, the simulation, the narrative game and the action game
 
 ### 10d. No filler
 - Every reply gives, changes or shows who somebody is. If it can be cut and nobody would miss it, it is cut.
-- Lengths: a passer-by one sentence; a reply up to 45 words; over 60 only where the moment carries it. What is longer today is shortened when its person is worked on.
+- Lengths: a passer-by one sentence; everything else by `DIALOGUE.md` §1 (at most 35 words at a tap, 50 before the player can answer), and narration tells only what the picture cannot show (§2 there). What is longer today is shortened when its person is worked on.
 - Nobody is made to talk longer to seem deep. A refusal in four words is a full answer, but it is not a reward: where one door shuts, something else about that person stays worth the tap.
 - A comparison only where the person speaking would make it.
 
