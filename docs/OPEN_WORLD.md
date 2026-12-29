@@ -221,13 +221,36 @@ The owner asked for the best way to shrink the map and fill it at the same time,
 **The order.** The owner (2026-12-29): "this is a broader class of important edits to build in immersion and craft the open world that should be done together not spaced". So it is one block of work over all eight regions, after enemy AI and the joined branches, before balance and loot, which are then set once, on the finished world. It goes in layers, each over the whole map:
 1. **The land:** 40 %, set inside the present 24 x 16 km grid (no numbers below 0, room on every side); the scaled constants; railway and cutting; the eight towns; at least 160 m between levelled grounds; loading by a place's size. Then the table of positions is frozen, and the whole is walked with a clock.
 2. **The look:** each region's own ground, plants, light, weather and sound, its one rule of play (§2b), and seeing far (§4a).
-3. **The places:** the 40 written ones, the 28 short stops, the towns' edges and up to three new things in each town.
+3. **The places:** the two great cities first (§2h), the 40 written ones, the 28 short stops, the towns' edges and up to three new things in each town.
 4. **The people:** rounds, travellers, the 42 road meetings on foot, people who talk to each other as one walks by, what they say of places before and after, companions' remarks, animals. All new crowd people and rounds go in as one batch with one whole-cast verdict, since they touch files the motion gate measures.
 5. **Things to do:** poker, the six named quarry, cage fighting, the towns' quarrels, some Act 2 side quests offered earlier. Prizes carry only a grade from 1 to 5 until loot is settled.
 6. **The whole:** the first hour made clear; the machine walks and plays every region; a reader who knows nothing can tell a region's five places apart; what is alike or dull is changed.
 The writing for 3 to 5 is done beside 1 and 2. **Each new kind of thing is made once and tried before it is repeated** (one written place, one meeting on foot, one thing remembered): a habit of work, not a stage. Every step leaves the game playable from start to end. No new place while a serious fault is open. Content after v1 comes in updates.
 **The price of it:** no person plays before the whole is there, so whether it is fun is learnt late; what the owner finds then is mended after their first run through it.
 **Not known:** how long one written place takes with its tests (the first one tells); the app's size with them; frame rates on the phone.
+
+## 2h. Do the two great cities feel like cities? (the owner asked, 2026-12-29)
+**No.** Measured on the game's branch (054463a2) and looked at in the pictures of 27 December (`docs/evidence/world/cities_as_built.jpg`; they are taken without people, at the game's own camera, one or two spots a district):
+| | Meridian (ten open districts) | Halcyon's terrace | The Skirts | Shale |
+|---|---|---|---|---|
+| Ground | 15.7 ha | 1.6 | 1.9 | 1.3 |
+| People per ha | **24** | 25 | 30 | **43** |
+| Houses to enter per ha | **4** (68) | 6 (10) | 13 (25) | **12** (16) |
+| Traders | 20 (1.3 per ha) | 0 | 3 | 6 (4.5 per ha) |
+| Open ground, share of the map | 57 to 84 % | 49 % | 56 % | 66 % |
+
+The city is larger than Shale and thinner in everything. Its districts have no streets: half the open ground is 12 m wide or more, a quarter 16 to 40 m, with stalls strewn over it. The kit does give each district its own buildings and towers of 25 to 160 m, but the towers stand behind the edge, where the view from above never shows them. The ground is the same sandy concrete as in Shale. The Crown, the Spire and Halcyon share one set of planters, sofas and lamps, and Halcyon has cracked paving and dead leaves. Only the night lamps set the city apart. The plan in §2g gave both cities the five places of any other region: wrong, mended here.
+
+**What makes a city, and what is to be built**
+1. **Mass.** Half to two thirds of the ground built over; streets of 4 to 8 m between walls, one square a district for fights and markets. The kit raises whatever blocks a map has, so this is done in the districts' maps (`tools/maps/gen_md_*.py`).
+2. **One city, not eight yards.** The gaps between and round the districts filled with blocks one cannot enter, streets running through, about 1.5 km across. Its land at 40 % is 1.4 km² and 0.16 is used; the city is not shrunk with the map, so it grows against everything else.
+3. **Height one can feel.** Three levels on one another: the Sink below, the streets, walkways and roofs above; towers inside the city and not only round it; with the tilted camera the skyline stands on the horizon from far outside.
+4. **Crowds.** 100 people a ha and more in Old Market, Lantern Row and the Stacks, 60 on average, few on purpose in the Crown. This is the part a phone may refuse: tried in one street first.
+5. **What only a city has** (agglomeration): traders by the street, each with one trade; surgeons, courts, auctions, better work; wages, rents and prices above the country's, and goods that are cheap in one place and dear in the other.
+6. **Coming nearer.** Glow and smoke from afar, roads that widen and fill, sheds, dead towers, the Wall, the gate, the noise.
+7. **Rich against poor, in sight of each other.** The Crown over the Sink, Halcyon over the Skirts. **Halcyon is the opposite of Meridian**, not a smaller one: whole pale stone, glass, water and gardens in straight lines, quiet, nobody who looks old, no litter, no cracks, no stalls, watched; its own set of things that stands nowhere else.
+**When it is good:** more people, houses and traders per hectare than Shale in every busy district; somebody shown ten pictures without names tells Meridian, Halcyon and a town apart every time; the frame rate holds on the phone in the fullest street.
+**Its place:** inside the one block of §2g: the wider city land with layer 1, the rest first in layers 2 to 4. It is the largest single piece of the block.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
