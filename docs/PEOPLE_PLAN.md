@@ -64,6 +64,11 @@ shards): the plan never moves shells.
 - *Quality gate*: every style on three heads, close-up and at game distance, beside photographs, before it enters the
   library; the owner sees the first five styles before the rest are made.
 
+**Superseded for Black hair, 2026-12-29** (owner: "black hair needs work", "modern styles are absolutely not reflected"): hair is now grown from the head itself. The hairdo moulded into the library's head is pressed onto a
+scalp fitted to that person, which starts from their own skin at the hairline; the scalp is drawn with its partings and its fade; braids, twists, locs and cornrows are real strands on it, hung by gravity clear of the face
+and shoulders; coils stand on it as small cards. Fifteen people and styles made on eleven heads. Tool: `tools/unity/people/hair/` (branch `wip/main-faces`). Still to do: fuller cover on top seen from the game's
+camera, lighter long braids and tied locs (10,000 to 15,000 triangles, 8,000 aimed at), the same way for the other women's loose, braided and short hair.
+
 **Styles, v1** (gritty and functional, true to ancestry):
 
 | Women | Who |
