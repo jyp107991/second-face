@@ -218,7 +218,7 @@ namespace SecondFace.Game.People
             {
                 r.dPos = _dPos; r.dDelta = _dDelta; r.dV = _dV; r.hLo = _hLo; r.hHi = _hHi; r.dB = _dB; r.dW = _dW; r.dK = _dK; r.dWeld = _dWeld;
                 r.dFanStart = _dFanStart; r.dFan = _dFan; r.hLeft = _hLeft; r.hRight = _hRight; r.hStart = _hStart; r.hCount = _hCount; r.hOrder = _hOrder;
-                r.dFl = _dFl; r.dFlip = _dFlip; r.dTri = _dTri; r.dM = _dM; r.dOff = _dOff; r.dq = _dq; r.dqN = _dqN; r.dqF = _dqF; r.dqL = _dqL; r.dqB = _dqB; r.dqV = _dqV; r.dRest = _dRest; r.dBox = _dBox; r.dStrip = _dStrip; r.dCut = _dCut; r.CutOn = PickToday ? 0 : 1;
+                r.dFl = _dFl; r.dFlip = _dFlip; r.dTri = _dTri; r.dM = _dM; r.dOff = _dOff; r.dq = _dq; r.dqN = _dqN; r.dqF = _dqF; r.dqL = _dqL; r.dqB = _dqB; r.dqV = _dqV; r.dRest = _dRest; r.dBox = _dBox; r.dStrip = _dStrip; r.dCut = _dCut; r.CutOn = CutOn ? 1 : 0;
             }
             r.AnyLoose = AnyLoose ? 1 : 0;
             return r;
@@ -244,7 +244,7 @@ namespace SecondFace.Game.People
             public NativeArray<int> Clock;
             // the drawn body
             public NativeArray<float3> dPos, dDelta, dV, hLo, hHi, dq, dqN, dRest;
-            public NativeArray<int4> dB; public NativeArray<float4> dW, dBox; public NativeArray<float3> dCut; public int CutOn;   // TEMP cape pick 12
+            public NativeArray<int4> dB; public NativeArray<float4> dW, dBox; public NativeArray<float3> dCut; public int CutOn;   // (CutOn 0: a loose garment by its corners' share)
             public NativeArray<int> dK, dWeld, dFanStart, dFan, hLeft, hRight, hStart, hCount, hOrder, dqF;
             public NativeArray<byte> dFl, dFlip, dqV, dStrip;
             public NativeArray<int3> dTri;

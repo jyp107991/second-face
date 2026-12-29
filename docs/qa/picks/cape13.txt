@@ -1,0 +1,26 @@
+CAPE PICK 13: THE CAPE'S EDGE IS READ WHOLE ON THOSE WHOSE ARM HANGS INTO IT. Written 2026-12-29 00:26 UTC, before any run of it. Over cape pick 12's form (cape12.txt), whose data are known and are used to choose whom it is for.
+
+What it is for: the last two everyday cells of the gate (idle1, C1): Construction_Male_05's upper arm 1.06 cm in the side of his shoulder cape and Female_Adult_02's 0.77 cm in hers, where 0.5 may be; and everybody else a cape touches in the game.
+What went before: pick 12 cured fourteen of the sixteen bodies that stand wrong in a cape, and was out: it opened four cells. Two of them (Male_Adult_05 in the turn, rel_MA15s in the jog) were on bodies whose arm has nothing to do with the cape at rest, so that there was nothing to cure and only something to disturb.
+Two (Construction_Male_02's hang, Female_Adult_04's sleeve after a wave) were on bodies the cape does not fit, read whole or not.
+
+THE FORM, in the game and in the gate alike:
+ a. RbLayers.CapeOnArm: the fourteen bodies whose resting arm goes more than 5 mm into the cape at some moment, or is held out by it past where it may hang, as they were in arm A of pick 12 (that is, in today's game; not by how the form did on them), and whom (b) leaves a cape. On them the cape is read whole up to its cut, loose cloth gives 4 mm,
+    and an arm out past 19 degrees comes back in (pick 12's form to the letter). On the other sixty-five nothing changes: the code runs as it runs today.
+ b. RbLayers.NoCape: Construction_Male_02, Female_Adult_04, Male_Adult_04 are never given a cape: read either way, they fail an everyday cell with one that they do not fail without. A vest instead where nothing else is over the shirt. This is a list as pick 9's was, of three where that one had seventeen; pick 9's fourth rule is asked of it again (c).
+ c. Every trade that wears capes keeps at least three bodies of each sex that has three, who may. Counted before any run: settlers 12 women and 30 men, traders 10 and 20, raiders 5 and 22, drifters 15 and 33, nomads 12 and 30, pilgrims 9 and 11. HOLDS.
+The two lists are read from measurements and are not touched again after this trial, whatever it says.
+
+MEASURED: twenty-one people in a cape over their own clothes, the everyday states: the fourteen, the two of the four opened cells who keep their cape, and the five others who wear one in the gate. Three times in one launch: A as today, F the form, B as today again (CapeThirteen1 and 2).
+The other fifty-five who may wear a cape are not measured again: the form is off on them, and pick 12's arm A is what they do (no cell fails on any of them there).
+
+RULES, pick 12's, with nobody left out of them:
+ 1. The two cells close, and Female_Adult_07's idle1 C1 passes with no frame over 0.5 cm.
+ 2. No everyday cell opens, of any measure, on anybody (a cell that passes in A and in B and fails in F; one that fails in B too is the launch's own, and is listed).
+ 3. Nobody's upper arm hangs further out by more than 2.5 degrees than in A and B (A1's mean, standing idle, in either idle).
+ 4. All cells that fail in A close (pick 12 asked for half: on these fourteen it closed all).
+ 5. The pictures, judged before any count: the fourteen from four sides, A and F: the arms hang, no cape is held off the shoulder like a wing, nothing tears.
+ 6. ClearanceJobTests passes whole with the form on and its own data, and its report shows an arm brought back in by the 19 degrees in both copies. (Read with the joined tree's.)
+ 7. On the seven who are not of the fourteen, F is the same as A in every cell: the form is off where it is said to be off.
+All seven: the form and both lists go into batch 10, with that batch's own clothes build, and the girl who wears a cape is measured in it there. One fails: it is out in this form.
+Reader: docs/qa/picks/read_cape13.py <folders of the two parts>.

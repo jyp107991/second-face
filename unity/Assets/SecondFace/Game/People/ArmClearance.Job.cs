@@ -28,7 +28,7 @@ namespace SecondFace.Game.People
             public float SkinMargin, MoveMargin, AimAir, RestGive, SkinGap, SkinRange, Release, FlankFull, FlankNone, SwingFull, SwingNone, RestFlex, RestFront,
                 RestIn, RestOut2, RestReachMax, AbdMin, AbdMax, AbdStart, AbdRate, UpperForward, BackMax, BackRate, BendMin, BendMax, HandHang, HandTaper,
                 SetMax, HandInMax, HandInGap, BendFloor, HangMax, PoleOut, FlexMore, ElbowRest, UpperAim, PoleIn, UpperMax, RestFrontMax, FrontRate,
-                ClothGive, SleeveGive, LooseMost, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
+                ClothGive, SleeveGive, UpperGive, SwingSoft, SwingKeep, PushRetry, OutRetryIn, PalmMax, PalmRate, MoveElbowMax, ElbowHandGrow, ElbowMargin, RestCap;
             public int SwingFirst, StrideEnd, OutRetry, RestOutRetry, KeepHand, ElbowFirst, ElbowForearm, TraceStages, HeldKeep;
         }
 
@@ -529,7 +529,7 @@ namespace SecondFace.Game.People
             private void Drape(BodySkin.Part first)
             {
                 int upper = U(first), lower = Lo(first);
-                if (upper < 0 || lower < 0 || Sk.AnyLoose == 0 || Sk.CutOn == 0) return;
+                if (upper < 0 || lower < 0 || Sk.CutOn == 0) return;
                 var down = new float3(0f, -1f, 0f);
                 var ua = CM.Sub(Pos(lower), Pos(upper)); var over = CM.Angle(ua, down) - LooseHang; var ax = CM.Cross(ua, down);
                 if (over <= 0f || CM.SqrMag(ax) < 1e-8f) return;
@@ -579,7 +579,7 @@ namespace SecondFace.Game.People
                 if (cloth > 0f && near >= 0) g += cloth * Sk.OffAt(near) * CM.Max(0f, CM.Dot(Sk.Nn[near], n));
                 var s = -CM.Dot(Sk.Nn[i], n);
                 if (sleeve > 0f) g += Sk.OffAt(i) * (s >= 0f ? sleeve * s : s);
-                return CM.Min(g, Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? Sk.CutOn == 0 ? float.MaxValue : S.LooseMost : 0f);
+                return CM.Min(g, Sk.Loose(i) || near >= 0 && Sk.Loose(near) ? Sk.CutOn == 0 ? float.MaxValue : LooseMost : 0f);
             }
             private float HandGap(BodySkin.Part first)
             {

@@ -194,6 +194,26 @@ namespace SecondFace.Tests
                 Assert.That(RbPeople.DyesFor(RbPeople.All[0], "rich", rich, null).Layers, Is.Empty, rich);
         }
 
+        /// <summary>A cape that does not fit a body is not worn on it: something else is over the shirt (docs/qa/picks/cape13.txt).</summary>
+        [Test]
+        public void WhomACapeDoesNotFitNeverWearsOne()
+        {
+            int wore = 0, others = 0;
+            foreach (var p in RbPeople.All)
+                for (var k = 0; k < 60; k++)
+                {
+                    var d = RbPeople.DyesFor(p, $"cape_{p.Id}_{k}", k % 2 == 0 ? "nomad" : "raider", null);
+                    if (!RbLayers.NoCape.Contains(p.Id)) { if (d.Layers.Contains("cape")) others++; continue; }
+                    wore++;
+                    Assert.That(d.Layers, Has.No.Member("cape"), p.Id);
+                    Assert.That(d.Layers.Intersect(new[] { "vest", "bomber", "gaiter" }), Is.Not.Empty, $"{p.Id}: a bare shirt");
+                    Assert.That(d.Layers, Is.EqualTo(RbLayers.All.Where(l => d.Layers.Contains(l))), "in the order they are worn");
+                }
+            Assert.That(wore, Is.EqualTo(60 * RbLayers.NoCape.Count)); Assert.That(others, Is.GreaterThan(500));
+            Assert.That(RbLayers.CapeOnArm.Concat(RbLayers.NoCape).All(id => RbPeople.Of(id) != null), Is.True, "bodies of the cast");
+            Assert.That(RbLayers.CapeOnArm.Intersect(RbLayers.NoCape), Is.Empty);
+        }
+
         /// <summary>A group's own mark is on everyone of it (V154), and whoever is written in a colour stands in it.</summary>
         [Test]
         public void PeopleWearWhatIsWrittenOfThem()

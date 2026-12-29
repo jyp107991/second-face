@@ -363,6 +363,7 @@ namespace SecondFace.Game.People
                     }
                 _off[i] = off; _loose[i] = loose; AnyLoose |= loose;
             }
+            _cape = AnyLoose && Data != null && Core.Npc.RbLayers.CapeOnArm.Contains(Data.name.Replace("_skin", ""));
             // (the drawn body's corners stand out by the same rule: the layered surface is the drawn one, out by the clothes)
             if (_set.DN > 0)
             {
@@ -787,7 +788,10 @@ namespace SecondFace.Game.People
         [System.NonSerialized] public bool Soft;
         /// <summary>The answers for these points are asked afresh (<see cref="Soft"/> was changed under them).</summary>
         internal void Forget(int from, int to) { if (_askedPose != null) for (var i = from; i < to && i < _askedPose.Length; i++) _askedPose[i] = 0; }
-        /// <summary>TEMP cape pick 12 (docs/qa/picks/cape12.txt; never to land): the cape's edge read as before, by its corners' share.</summary>
+        /// <summary>A cape read whole up to its cut: on those whose arm hangs into it (<see cref="Core.Npc.RbLayers.CapeOnArm"/>), unless it is asked by its corners' share (<see cref="Soft"/>).</summary>
+        internal bool CutOn => _cape && !Soft && !PickToday;
+        private bool _cape;
+        /// <summary>TEMP cape pick 13 (docs/qa/picks/cape13.txt; never to land): the cape's edge read as before, by its corners' share.</summary>
         public static bool PickToday;
         /// <summary>How far beside a strip (webbing, a belt) an arm at rest still reads it (m): its points are up to 2 cm apart.</summary>
         public const float StripEdge = 0.01f;
@@ -937,7 +941,7 @@ namespace SecondFace.Game.People
             {
                 V = _dV, Lo = _hLo, Hi = _hHi, Q = _dq, Tri = _dTri, Flip = _dFlip, Left = _hLeft, Right = _hRight, Start = _hStart, Cnt = _hCount,
                 Order = _hOrder, Weld = _dWeld, FanStart = _dFanStart, Fan = _dFan, Off = _dOff, VoteIn = _dqV, Layered = _dqL, Bare = _dqB, Normal = _dqN, Found = _dqF,
-                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = _dRest, Strip = _dStrip, Box = _dBox, Cut = _dCut, CutOn = PickToday || Soft ? 0 : 1,
+                Hips = hips, Right3 = transform.right, Reach = DrawnReach, Count = m, AlwaysRays = alwaysRays ? 1 : 0, Rim = Rim, Rest = _dRest, Strip = _dStrip, Box = _dBox, Cut = _dCut, CutOn = CutOn ? 1 : 0,
             }.Run();
         }
 
@@ -1083,7 +1087,7 @@ namespace SecondFace.Game.People
             [ReadOnly] public NativeArray<float> Off;
             [ReadOnly] public NativeArray<float3> Rest;
             [ReadOnly] public NativeArray<byte> Strip;
-            [ReadOnly] public NativeArray<float3> Cut; public int CutOn;   // TEMP cape pick 12
+            [ReadOnly] public NativeArray<float3> Cut; public int CutOn;   // (CutOn 0: a loose garment by its corners' share)
             [ReadOnly] public NativeArray<float4> Box;
             public float Rim;
             /// <summary>Each asked point the vote (the skin points) reads inside.</summary>
@@ -1292,7 +1296,7 @@ namespace SecondFace.Game.People
                     if (Rim > 0f)
                     {
                         var h = Rest.Length; var edge = math.max(Off[h + c3.x], math.max(Off[h + c3.y], Off[h + c3.z]));
-                        var cut = CutOn != 0 ? Cut[bt] : float3.zero;   // TEMP cape pick 12
+                        var cut = CutOn != 0 ? Cut[bt] : float3.zero;   // (CutOn 0: a loose garment by its corners' share)
                         if (cut.x == 0f) edge = math.max(off, edge);
                         else
                         {
