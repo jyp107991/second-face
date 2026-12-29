@@ -1,1 +1,1 @@
-{"kind": "cut", "strand": "lock", "width": 9.9, "space": 9.9, "flow": "crown", "top": 54, "side": 26, "edge": 0, "hairline": {"front": 66, "round": true}, "lift": 6, "uneven": 0.47, "base": [18, 16, 16], "lit": [70, 62, 60], "fine": true, "layer": 5, "swept": 0.6}
+{"kind": "cut", "strand": "lock", "width": 9.9, "space": 9.9, "flow": "crown", "top": 60, "side": 26, "edge": 0, "hairline": {"front": 68, "round": true}, "lift": 6, "uneven": 0.3, "base": [18, 16, 16], "lit": [70, 62, 60], "fine": true, "layer": 5, "swept": 0.85}

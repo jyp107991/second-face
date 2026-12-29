@@ -6,7 +6,7 @@ settings, and Core/Npc/AgeingOwnData.cs (the middle brightness of each one's hai
 import glob, hashlib, json, os, re, subprocess, sys
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter as G
+from scipy.ndimage import gaussian_filter as G, grey_closing
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..')); SF = 'unity/Assets/SecondFace/'; OUT = SF + 'Game/Resources/Ageing/'
 def base(p):                                      # (a file of the library's maps, from the checkout or from git where the checkout leaves it out)
     return open(os.path.join(ROOT, p), 'rb').read() if os.path.exists(os.path.join(ROOT, p)) else subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:' + p], capture_output=True).stdout
@@ -19,10 +19,14 @@ ell = lambda cx, cy, rx, ry, s: 1 - SS(1 - s, 1 + s, np.hypot((xx - cx) / rx, (y
 both = lambda f: np.maximum(f(1), f(-1)); X = lambda m, x: 512 + m * (x - 512)
 def seg(ax, ay, bx, by, w, s):
     dx, dy = bx - ax, by - ay; t = np.clip(((xx - ax) * dx + (yy - ay) * dy) / (dx * dx + dy * dy), 0, 1); return 1 - SS(w - s, w + s, np.hypot(xx - ax - t * dx, yy - ay - t * dy))
-brow = both(lambda m: np.maximum(seg(X(m, 384), 282, X(m, 432), 250, 19, 8), seg(X(m, 432), 250, X(m, 494), 262, 19, 8)))
+brow = both(lambda m: np.maximum(seg(X(m, 384), 282, X(m, 432), 250, 19, 8), seg(X(m, 432), 250, X(m, 494), 262, 19, 8))) * (1 - both(lambda m: ell(X(m, 440), 293, 66, 23, .16)))   # (never the lids)
 face = ell(512, 400, 190, 190, .06); ears = both(lambda m: ell(X(m, 250), 372, 46, 80, .12)); lips = ell(512, 419, 62, 22, .2); nostril = both(lambda m: ell(X(m, 496), 362, 19, 13, .25))
 beard = ell(512, 470, 178, 150, .12) * SS(372, 384, yy) * (1 - lips) * (1 - nostril); scalp = (1 - face) * (1 - ears) * (1 - SS(455, 500, yy)); top = SS(0, 1, (150 - yy) / 40 + .5) * (1 - ears)
 lum = lambda a: ((a / 255.) ** 2.2) @ np.array([.2126, .7152, .0722])
+def brows(l):
+    """the brows alone, told against the skin right above and below them: against the cheeks' skin the shade under a dark brow ridge was taken for brow, and an old woman's white
+    brows spread over her lids (seen 2026-12-29)"""
+    about = G(grey_closing(l, size=(46, 9)), 4); k = np.maximum(about - l, 0) / np.maximum(about, .002); most = float(np.percentile(k[brow > .5], 96)); return brow * SS(.32, .75, k / max(most, .12))
 
 def main():
     J = json.load(open(os.path.join(ROOT, 'tools/unity/people/data/principals.json'), encoding='utf-8'))['principals']; meta = base(OUT + 'Business_Female_01.png.meta').decode(); rows = []; show = []
@@ -35,7 +39,7 @@ def main():
             m = np.asarray(Image.open(BytesIO(lib)).convert('RGB').resize((256, 256), 1))
         else:
             skin = float(np.median(np.concatenate([l[345:395, 400:440].ravel(), l[345:395, 584:624].ravel(), l[215:240, 480:544].ravel()]))); k = (skin - l) / skin
-            z = np.maximum(np.maximum(scalp, top) * SS(.35, .62, k), brow * SS(.12, .42, k))
+            z = np.maximum(np.maximum(scalp, top) * SS(.35, .62, k), brows(l))
             if r['sex'] == 'm': z = np.maximum(z, beard * SS(.3, .62, k))
             g = np.zeros_like(z); g = Image.fromarray((np.stack([z, g, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX))
         q = np.asarray(Image.fromarray(m).resize((1024, 1024), 1), np.float32)[..., 0] / 255; head = float(np.median(lum(a)[q > .6])) if (q > .6).sum() > 400 else .01; cards = head
