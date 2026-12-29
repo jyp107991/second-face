@@ -48,7 +48,7 @@ for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6
    neighbours is empty; (d) the places' edges: outskirts, tracks, fields, wrecks, fences, uneven outlines, no visible pad; (e) animals and birds. **Measured first:** a test walks every road between neighbours and writes the
    longest stretch without anything to see, meet or take; its limit is set from what leading open-world games do, with the source, before anything is built. Within the frame budget; every picture looked at from the game's camera.
 9. **Quality passes on that build** (`docs/QA.md`): as a player (first half hour by the minute), as a critic, the report's §3 and §4. No S1 or S2 may be open. Open S2 now: V1, V85, V114, V146, V175, V187, V208, V212, V214, V215, V216, V217
-   (V215, opponents who walk to and fro, is mended and has to be seen; V1, V114, V146, V175 and V187 close with batch 10 and being seen). Also to do there: the cast's pictures again in the new cloth, 17 "cut" rows in `pages.csv`.
+   (V215, opponents who walk to and fro: its mend breaks two Core tests, see below; V1, V114, V146, V175 and V187 close with batch 10 and being seen). Also to do there: the cast's pictures again in the new cloth, 17 "cut" rows in `pages.csv`.
 10. **The app to the owner's phone:** frame rate, heat and readability can only be judged there; then what that shows is mended. That is "playable v1".
 11. **For a store release only:** the owner's signing key as GitHub secrets, a closed test with at least 12 testers for 14 days (`docs/STORE.md`).
 
@@ -56,8 +56,11 @@ for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6
 
 The dates told to the owner on 2026-12-28 (a build between 1 and 5 January) no longer hold: they counted on no pause.
 
-### Runs left to end by themselves on 2026-12-29 (nobody reads them until the work goes on)
-52434680571 (Core on `wip/next4-b10` 78e3208d: the first since the opponents' mend, read every fight test) and 52435873894 (above). Artifacts last 14 days (pictures 30).
+### The two runs that were still going when the work was paused (both ended 2026-12-29)
+- 52435873894, the clothes' data build on `wip/garment-look`: success. Its data (LAND8-generate) is not taken yet; artifacts last 14 days, then build again.
+- 52434680571, Core on `wip/next4-b10` 78e3208d: **984 passed, 2 failed, both by the mend for opponents who walk to and fro (V215), so that mend is not good yet.** `ADecisionIsPureAndTheIntentIsTrue`: the same state asked twice gives two
+  choices (the mend remembers where somebody walked while it is only being asked: `Walked(u)` in `Ai.Choose`, `Core/Combat/Ai.cs`). `ThousandsOfFightsKeepTheHardRules`: one turn wasted with 7 AP where none may be (seed "R5 height raider
+  hard 1018"). To be mended before item 7: remember on the move that is made, not in the choosing.
 Results that must stay unread or are void are named in each pick's paper.
 
 ### To start again on a fresh machine
