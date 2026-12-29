@@ -79,7 +79,7 @@ Looked at: the pictures of 55 maps from the run of `main` on 2026-12-28 (run 522
 
 **On paper varied:** eight regions (dry scrub, fused desert, dry grassland, drowned coast, megacity, snowy mountains, craters, wet forest), about a dozen kinds of settlement (shelter, well town, toll fort, raider and nomad camps, commune, trade town, salvage camp, rail halt, stilt village, two great cities) and seven city districts. Ground, plants, weather, sounds and building stuffs are set by region.
 **On the screen mostly alike.** The middle colour of the outdoor pictures of four of the eight regions (Sallow, Glass Flats, Rail Corridor, Teeth) lies within 2.3 steps of each other (CIELAB, where about 2 is only just seen), while pictures inside one region differ by 5 to 7: a desert and a snowy mountain look the same. Nearly everywhere the same pale cracked yard, the same
-stalls, planters and wrecked cars. The megacity's districts read as yards with stalls, not as a city. What does stand out: the rooms and tunnels with their lamps, the harbour, the garden, the moss of the Wet. The cause is not traced yet.
+stalls, planters and wrecked cars. The megacity's districts read as yards with stalls, not as a city (its towers stand round them as a backdrop, which the view from above does not show). What does stand out: the rooms and tunnels with their lamps, the harbour, the garden, the moss of the Wet. The cause is not traced yet.
 **They hardly play differently.** By region change: how hard and how rich the ruins are, how much game there is, the road encounters, travel speed on the map. Weather is seen and heard and some talks ask for it; no rule of fighting, sneaking or walking reads it. No ground gives radiation, in the Ashlands either. The 12 kinds of people in ruins are the same in every region.
 **The land: right in outline, wrong in the drawing** (`docs/evidence/world/map_as_built.jpg`, `tools/world/draw_map.py`). Right: sea in the west, wet in the north, dry in the south, snow in the east. Desert between a foggy sea and snowy mountains is real: the Atacama [21]. Wrong: (1) the borders are the map's rectangles, only wobbled; two still run dead straight and the city is a square.
 (2) One river, which rises in a plain; the snowy mountains feed none, where real ones send rivers that cross the desert or die in it [21]. (3) Snow, craters and scrub meet with hardly any foothills. (4) Places come in clumps: 162 of the 384 squares of 1 km lie more than 2 km from any place or ruin. That matters less now that long stretches are crossed on the map.
@@ -90,6 +90,29 @@ stalls, planters and wrecked cars. The megacity's districts read as yards with s
 3. **Each region gets one rule that changes play, and that the player can use** (M each; §3, "a rule for each region"). To choose from: Sallow, dust storms hide everybody; Glass Flats, glass is loud underfoot; Rail Corridor, trains to ride, rob or hide behind; Drowned Shore, the tide opens and shuts ways; Meridian, each district's own law; Teeth, height, and tracks in snow;
 Ashlands, hot ground that keeps others out too; Northern Wet, rain that covers noise. One can always rest until it turns, so nothing runs out.
 4. **The megacity reads as a city** (L): height, crowding, streets like canyons, light.
+
+## 2c. How large maps set out their cities, towns and country (the owner asked, 2026-12-29)
+Five games, the same questions of each. Marked [n] where a source says it; the rest is our knowledge of the games.
+| | The land it condenses | The great city, and why it is there | The rungs below | What sets the regions apart |
+|---|---|---|---|---|
+| GTA V | Southern California; field trips, and road nets from maps of Los Angeles; made so as to have no open, empty stretches [22] | one, on the coast | a desert town, a farming village, a northern coast town, single farms | shore, hills, desert, farmland, forest, a mountain between |
+| Red Dead 2 | America from the snow to the bayou, in five states; a composite, not a copy [23] | one, a port in the swamp, after New Orleans [23] | a cattle town, a coal town, a plantation town, then ranches and cabins | snow, plains, swamp, desert |
+| The Witcher 3 | Slavic, Celtic and Scandinavian lands; Velen after Polish villages [24][25] | one, a walled port: poor and dirty at the rim, richer and cleaner to the middle [24] | a university town, then dozens of villages, their people counted in the planning [24] | a starving war country against islands of clans |
+| Cyberpunk 2077 | a Californian coast city, asking where a harbour and industry would really lie [26] | the map is the city | camps, oil fields and scrapyards in the desert round it | every district a leading idea, four styles of building, one "rule of contrast" [27] |
+| Skyrim | the far north | nine holds, each with a capital: five larger, four rural [28] | mills, farms, mines, inns | climate from south to north; building by capital |
+
+**Shared by all five:** (1) a real land, condensed; (2) a steep ladder: few large places, many tiny ones (Skyrim's is the flattest); (3) a town lives on the land round it, and one sees on what; (4) a city thins out through works, farms and single houses into the wild; (5) a difference goes through everything at once: ground, light, buildings, people, work, sound.
+
+**Ours by the same five.** (1) No model named. (2) **No ladder:** apart from the great city every settlement is 0.7 to 1.9 hectares; a hamlet of six people covers 1.1, the home town of 57 covers 1.3. The cause: each was made from a board of the old web game, and the boards were all about one size. (3) On paper only (types, `traffic`, `prosperity`, which nothing reads). (4) No: a town ends where its board ends.
+(5) Hardly (§2b). The great city is eight joined boards, some 870 by 330 m, with towers as a backdrop that the view from above does not show.
+
+**A model that fits what is there already:** the Pacific coast of South America from Ecuador to northern Chile. Sea in the west, wet forest in the north, desert in the south, snow in the east, fog on the shore; ports, a railway from the mines down to the sea, green valleys where a river crosses the desert, and whole towns left empty in it when their trade died. For the land and its logic, never for the people or their culture: the Reach stays its own.
+
+**What to do** (goes into the drawing of §2b, step 1):
+1. **A ladder** (S to M): one great city; the small, tall, closed one on the mountain with its poor at the foot; four or five real towns; the rest cut down to three to six houses; single houses and works between.
+2. **Each town's trade is seen before the town** (M each): water and gardens (Shale), tolls and stalls (the bridge town), freight yards (the Junction), felled forest and rafts (the timber town), nets, boats and drying racks (the stilt village).
+3. **Towns thin out** instead of ending at an edge (part of 2): works, plots, single houses, then the wild.
+4. **The great city from its poor rim to its rich middle** (L), seen on the way in: each district with a trade, a class and a way of building of its own.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
@@ -124,7 +147,7 @@ W1 from any high point three things tempt, two of them off the road. W2 a walk i
 to a place one sees what one did there. W6 the way back is worth walking too. W7 the frame rate of open country, on the phone. W8 somebody who plays it leaves the road of their own accord and can say why. People use only the ways of standing and moving the people's gate measures.
 
 ## 6. Order
-0. The land redrawn (§2b, M). 1. See far (M). 2. The Sallow whole, with its own face and rule (§2b), at today's size: the quick wins of §2a, eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The long hauls: crossed on the map with encounters, not filled (§2a; agreed by the owner, 2026-12-29). 5. The other regions one by one (L).
+0. The land redrawn, with the ladder of places (§2b, §2c; M). 1. See far (M). 2. The Sallow whole, with its own face and rule (§2b), at today's size: the quick wins of §2a, eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The long hauls: crossed on the map with encounters, not filled (§2a; agreed by the owner, 2026-12-29). 5. The other regions one by one (L).
 No score is given before 3.
 
 ## Sources
@@ -139,3 +162,6 @@ No score is given before 3.
 [18] https://frvr.com/blog/far-cry-2-mastered-ubisofts-goal-of-an-open-world-anecdote-factory-says-designer-as-everything-was-dialled-towards-chaos/ (search summary) [19] https://blog.unity.com/games/smoke-mirrors-and-scrolling-textures-behind-the-scenes-of-tunic (search summary)
 [20] https://gameinformer.com/b/features/archive/2018/02/06/pillars-ii-director-interview
 [21] https://www.wikipedia.org/wiki/Atacama and https://climate.gov/print/585740 (search summary)
+[22] https://www.gamespot.com/articles/rockstar-on-gtav-weve-considered-the-placement-of-every-tree/1100-6412953 and https://www.wikiwand.com/en/articles/Development_of_Grand_Theft_Auto_V (search summary) [23] https://gamesradar.com/red-dead-redemption-2-real-life-locations and https://screenrant.com/red-dead-redemption-2-states-america-real-places/ (search summary)
+[24] https://80.lv/articles/world-building-of-witcher-3/ [25] https://www.vice.com/en/article/designing-the-world-of-the-witcher-3-wild-hunt [26] https://gamesradar.com/with-cyberpunk-2077-cdpr-wants-each-district-of-night-city-to-have-its-very-own-atmosphere-and-vibe (search summary)
+[27] https://80.lv/articles/interview-how-cyberpunk-2077-s-night-city-was-built-almost-entirely-by-hand/ [28] https://giantbomb.com/wiki/Games/The_Elder_Scrolls_V_Skyrim (search summary)
