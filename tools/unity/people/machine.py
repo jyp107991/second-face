@@ -7,7 +7,7 @@ In:  tools/unity/people/machine_body.npz: the body Male_Adult_11 as Unity import
 Frame: x to the body's left hand is minus, y up, z ahead (m), the body as it was bound; triangles turned as Unity's are. Nothing in it is random."""
 import gzip,os,struct,sys
 import numpy as np
-GREY=np.array([.235,.24,.245]); DARK=np.array([.075,.078,.082]); RUB=np.array([.024,.025,.027]); BRASS=np.array([.78,.57,.25]); GLASS=np.array([.012,.016,.02]); STEEL=np.array([.5,.5,.5])
+GREY=np.array([.235,.24,.245]); DARK=np.array([.075,.078,.082]); RUB=np.array([.024,.025,.027]); BRASS=np.array([.78,.57,.25]); GLASS=np.array([.012,.016,.02]); STEEL=np.array([.5,.5,.5]); PAINT=np.array([.42,.27,.055]); PRIMER=np.array([.13,.047,.032]); BOX=np.array([.05,.075,.05]); PAPER=np.array([.62,.56,.42]); HIDE=np.array([.085,.045,.025])
 class Shell:
     def __init__(s): s.P=[];s.N=[];s.C=[];s.E=[];s.M=[];s.B=[];s.T=[];s.n=0
     def add(s,P,N,T,bone,col,edge=0,metal=.35,smooth=.42,glow=0):
@@ -80,7 +80,7 @@ def radius(s,t,r,ns=24,nt=32,s0=-.1,s1=1.1,round_=.5,sm=(1.6,2.2),q=70):
         return (1-p)*((1-o)*R[i,j]+o*R[i,j1])+p*((1-o)*R[i+1,j]+o*R[i+1,j1])
     return f
 def build(P,F,B,names,dom,T):
-    sh=Shell(); J=lambda k: np.array(B['Bip01 '+k],float); side=np.sign(P[:,0])
+    sh=Shell(); mine=Shell(); J=lambda k: np.array(B['Bip01 '+k],float); side=np.sign(P[:,0])
     q=6; W=np.array([(i,j,q-i-j) for i in range(q+1) for j in range(q+1-i)],float)/q; Pd=np.einsum('wk,tkc->twc',W,P[T]); FT=F[T]; cx=P[T][:,:,0].mean(1)   # the surface itself, not its corners alone
     def on(fam,s=0,extra=None): k=np.isin(FT,fam).any(1)&((s==0)|(np.sign(cx)==s)); return Pd[k].reshape(-1,3)
     # ---- the head: a casing of its own (the head under it is not drawn)
@@ -147,6 +147,19 @@ def build(P,F,B,names,dom,T):
     x0=-.072; pt=trunk(np.arctan2(x0,.12),0,1.37,1.372)(np.zeros(1),np.zeros(1),np.array([.0125]))[0]; nn=np.array([-.38,.12,1]); nn/=np.linalg.norm(nn); yy=np.array([0,1,-.12]); yy-=nn*(yy@nn)
     block(sh,pt,np.cross(yy,nn),yy,nn,(.030,.020,.0022),S2,BRASS,edge=.0,metal=1.,smooth=.62); 
     for i in range(3): block(sh,pt+nn*.0022+yy/np.linalg.norm(yy)*(.010-.010*i),np.cross(yy,nn),yy,nn,(.021-.006*(i==2),.0016,.0006),S2,BRASS*.25,metal=.6,smooth=.3)
+    # what the assessor who travels has of its own: a door in its chest for its papers, one shoulder in a city's old yellow, one forearm of another make, a case of files bolted to its back
+    plate(mine,trunk(dg(35),dg(20),1.292,1.432,0),S2,axis,.0150,13,13,9,BOX*1.6,seams=[('v',.80,.03,.0025)])
+    def spot(t,y,off): return trunk(t,0,y-.001,y+.001)(np.zeros(1),np.zeros(1),np.array([off]))[0],np.array([np.sin(t),.10,np.cos(t)])/np.hypot(1,.1)
+    def fit(t,y,off,half,col,up=(0,1,0),**k): o_,n_=spot(t,y,off); u_=np.array(up,float); u_-=n_*(u_@n_); u_/=np.linalg.norm(u_); block(mine,o_,np.cross(u_,n_),u_,n_,half,S2,col,**k)
+    for y in(1.330,1.392): fit(dg(54.5),y,.0155,(.006,.013,.0055),STEEL*.5,edge=.5,metal=.8,smooth=.5)      # hinges
+    fit(dg(18),1.360,.0165,(.0075,.012,.0045),BRASS,edge=.3,metal=1.,smooth=.6); fit(dg(35),1.4285,.0120,(.030,.006,.0060),RUB,metal=.1,smooth=.2)   # the latch, the slot
+    for k,(t,y,a_) in enumerate(((31,1.441,.05),(35.5,1.446,-.04),(39,1.438,.09))): fit(dg(t),y,.0100+.0022*k,(.019,.013,.0006),PAPER*(1-.12*k),up=(a_,1,0),metal=0,smooth=.1)
+    yb_=np.linspace(1.19,1.43,9); zb=min((trunk(np.pi+dg(q_),0,y-.001,y+.001)(np.zeros(1),np.zeros(1),np.array([.0115]))[0][2]) for y in yb_ for q_ in(-24,-12,0,12,24)); half=np.array([.098,.122,.031]); o_=np.array([0,1.312,zb-half[2]-.006]); X_,Y_,Z_=np.array([-1.,0,0]),np.array([0,1.,0]),np.array([0,0,-1.])
+    block(mine,o_,X_,Y_,Z_,tuple(half),S2,BOX,edge=.5,metal=.3,smooth=.35); block(mine,o_+[0,.052,0],X_,Y_,Z_,(half[0]+.0015,.0025,half[2]+.0015),S2,RUB,metal=.1,smooth=.2)
+    for s in(-1,1):
+        block(mine,o_+[s*.052,0,0],X_,Y_,Z_,(.011,half[1]+.003,half[2]+.003),S2,HIDE,metal=0,smooth=.3); block(mine,o_+[s*.052,.030,-half[2]-.004],X_,Y_,Z_,(.014,.010,.002),S2,BRASS*.8,edge=.3,metal=1.,smooth=.55)
+        block(mine,o_+[s*.060,-.03,half[2]+.004],X_,Y_,Z_,(.012,.05,.012),S2,DARK,edge=.3,metal=.5,smooth=.4)
+        for u_ in(-1,1): block(mine,o_+[s*(half[0]-.010),u_*(half[1]-.010),0],X_,Y_,Z_,(.0125,.0125,half[2]+.002),S2,STEEL*.35,edge=.6,metal=.8,smooth=.45)
     na=np.array([0,0,-.004]); n=40; a=np.linspace(0,2*np.pi,n,endpoint=False); Q=on(['Torso','Shoulder','UpperArm','Neck']); qd=Q-na; qa,qr=np.arctan2(qd[:,0],qd[:,2]),np.hypot(qd[:,0],qd[:,2])
     def top(r0):   # how high the shoulders stand at this distance from the neck, all round
         y=np.empty(n)
@@ -161,12 +174,12 @@ def build(P,F,B,names,dom,T):
         sh.add(Qr,norms(Qr,TT),TT,S2,[DARK,GREY,GREY,GREY,DARK,RUB,RUB*.6][k],[0,.4,0,0,.3,0,0][k],.35,.42)
     for t0 in(0,np.pi): plate(sh,trunk(t0,dg(92),.835,.915,0),PV,axis,.014,25,7,40,RUB*1.7,smooth=.3,metal=.1)
     # ---- the limbs: a shell each on its own bone, whole round but for a gap behind
-    def limb(fam,a,b,bone,s,cuts,ahead=(0,0,1),rd=.6,qu=70):
+    def limb(fam,a,b,bone,s,cuts,ahead=(0,0,1),rd=.6,qu=70,into=None):
         sa,ta,ra,ax,e,f=around(on(fam,s),a,b,0,ahead); R=radius(sa,ta,ra,round_=rd,q=qu); L=np.linalg.norm(b-a)
         for (t0,wt,s0,s1,col,l,kw) in cuts:
             def surf(u,v,off,t0=t0,wt=wt,s0=s0,s1=s1):
                 S=(s0+s1)/2+v*(s1-s0)/2; t=t0+u*wt; r=R(S,t)+off; return a+np.outer(S*L,ax)+(r*np.cos(t))[:,None]*e+(r*np.sin(t))[:,None]*f
-            plate(sh,surf,bone,lambda Q: a+np.outer((Q-a)@ax,ax),l,**{'nu':15,'nv':15,'col':col,**kw})
+            plate(into or sh,surf,bone,lambda Q: a+np.outer((Q-a)@ax,ax),l,**{'nu':15,'nv':15,'col':col,**kw})
         return R,ax,e,f,L
     for s,S in((-1,'L'),(1,'R')):
         ua,fa,ha=J(S+' UpperArm'),J(S+' Forearm'),J(S+' Hand'); out=np.array([s*.7,.7,0]); q=[dg(x) for x in(0,88,180,85,66,60)]
@@ -175,7 +188,9 @@ def build(P,F,B,names,dom,T):
         Rd=.083
         def dome(u,v,off,ua=ua,ax=ax,e=e,f=f): t=u*dg(80); w=v*dg(50)+dg(18); r=(Rd-.006+off); n=(np.cos(w)*np.cos(t))[:,None]*e+(np.cos(w)*np.sin(t))[:,None]*f*1.05-np.sin(w)[:,None]*ax*-1; return ua-ax*.004-e*.012+n*r[:,None]
         plate(sh,dome,f'Bip01 {S} UpperArm',lambda Q,ua=ua:ua,.008,17,15,4,seams=[('v',.45,.05,.0025)])
+        if s==-1: plate(mine,dome,f'Bip01 {S} UpperArm',lambda Q,ua=ua:ua,.0105,17,15,4,PAINT,seams=[('v',.45,.05,.0025)],metal=.15,smooth=.33)
         limb(['Forearm'],fa,ha,f'Bip01 {S} Forearm',s,[(0,dg(92),.17,.90,GREY,.006,dict(seams=[('v',-.6,.045,.0025),('v',.7,.045,.0025)])),(np.pi,dg(80),.24,.88,DARK,.005,{})],out)
+        if s==1: limb(['Forearm'],fa,ha,f'Bip01 {S} Forearm',s,[(0,dg(92),.17,.90,PRIMER,.0085,dict(metal=.12,smooth=.24,seams=[('v',-.6,.045,.0025),('v',.7,.045,.0025)]))],out,into=mine)
         el=lambda u,v,off,fa=fa: fa+( (np.cos(v*dg(52))*np.cos(u*dg(62)))[:,None]*out/np.linalg.norm(out)*1.0+(np.cos(v*dg(52))*np.sin(u*dg(62)))[:,None]*np.array([0,0,1.])+np.sin(v*dg(52))[:,None]*((ha-fa)/np.linalg.norm(ha-fa)))*(.049+off)[:,None]-np.array([0,0,.012])
         plate(sh,el,f'Bip01 {S} Forearm',lambda Q,fa=fa:fa,.004,11,11,3.5,DARK)
         th_,ca,fo=J(S+' Thigh'),J(S+' Calf'),J(S+' Foot'); ahead=np.array([s*.25,0,1])
@@ -207,7 +222,7 @@ def build(P,F,B,names,dom,T):
                 if i==0 and k==0: continue
                 d=p1-p0; l=np.linalg.norm(d); d/=l; bone=f'Bip01 {S} Finger{i}'+('' if k==0 else str(k)); u2=up if i else np.cross(d,np.cross(ac*.8+up*.6,d)); u2=u2-d*(u2@d); u2/=np.linalg.norm(u2); w=.0075-.0008*k+(.002 if i==0 else 0)
                 block(sh,(p0+p1)/2+u2*(.0078-.0006*k),np.cross(d,u2),d,u2,(w,l*.40,.0028),bone,GREY if k!=1 else DARK,edge=.12)
-    return sh.done(),extras(HP,HN,c,h,(ex,ey,ez))
+    X=extras(HP,HN,c,h,(ex,ey,ez)); X['files']=mine.done(); return sh.done(),X
 def extras(HP,HN,c,h,eye):
     """what one of them has and another not: the lens cracked across, a hairline in it, a cap"""
     ex,ey,ez=eye; H='Bip01 Head'; out={}
@@ -264,7 +279,7 @@ def pack(pieces,names,bind):
     return gzip.compress(b''.join(o),9,mtime=0)
 def pieces(b):
     names=[str(x) for x in b['names']]; F=np.array([str(x) for x in b['part']]); B={k:v for k,v in zip([str(x) for x in b['bone_names']],b['bones'])}
-    R,X=build(b['P'],F,B,names,None,b['T']); return names,[('body',whole(sheath(b['P'],b['N'],F,b['T'],names,b['idx'],b['w']),R,names))]+[(k,X[k]) for k in('cracked','hairline','cap')]
+    R,X=build(b['P'],F,B,names,None,b['T']); return names,[('body',whole(sheath(b['P'],b['N'],F,b['T'],names,b['idx'],b['w']),R,names))]+[(k,X[k]) for k in('cracked','hairline','cap','files')]
 if __name__=='__main__':
     here=os.path.dirname(os.path.abspath(__file__)); b=np.load(os.path.join(here,'machine_body.npz')); names,ps=pieces(b); d=pack(ps,names,b['bind'])
     out=os.path.join(here,'../../../unity/Assets/SecondFace/Game/Resources/Machine.bytes'); open(out+'.tmp','wb').write(d); os.replace(out+'.tmp',out)

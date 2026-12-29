@@ -12,7 +12,7 @@ namespace SecondFace.Core.Npc
     {
         public const string Body = "Male_Adult_11";
 
-        /// <summary>What one of them has of its own: pieces over the common make (the lens cracked, a hairline in it, a cap), and how worn and dirty it is (0..1).</summary>
+        /// <summary>What one of them has of its own: pieces over the common make (the lens cracked, a hairline in it, a cap, an assessor's files: a door in the chest, a case on the back), and how worn and dirty it is (0..1).</summary>
         public sealed class Make
         {
             public string[] Pieces = System.Array.Empty<string>();
@@ -22,7 +22,7 @@ namespace SecondFace.Core.Npc
         public static readonly IReadOnlyDictionary<string, Make> All = new Dictionary<string, Make>
         {
             ["npc_ar_01"] = new Make { Pieces = new[] { "hairline", "cap" }, Wear = 0.7, Grime = 0.6 },
-            ["npc_md_nine"] = new Make { Pieces = new[] { "cracked" }, Wear = 0.55, Grime = 0.5 },
+            ["npc_md_nine"] = new Make { Pieces = new[] { "cracked", "files" }, Wear = 0.55, Grime = 0.5 },
             ["npc_nw_04"] = new Make { Wear = 0.08, Grime = 0.05 },
         };
 
