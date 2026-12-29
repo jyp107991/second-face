@@ -188,11 +188,13 @@ Three kinds of room: (1) **round the edge**: south towards Los Angeles, east int
 ## 2g. The plan after its reviews (2026-12-29; proposed, not yet in the v1 list; it stands over the amounts in §2e and the order in §6)
 The owner asked for the best way to shrink the map and fill it at the same time, and for a hostile review of it. Three reviewers (a producer who read the code, a player, a content director; all AI, none has played) attacked the draft of §2e.
 
+**The owner's answer to its first form** (2026-12-29): "no i need to be able to play full game. not just sallow." So nothing waits for them to play one region: they are handed the whole game, and every region is filled to the same measure. The text below is already changed for it.
+
 **What they broke**
-1. *The hours.* `PacingTests.cs` already counts 26 ruins at 14 minutes (6.8 h) and 39 meetings inside the simulated 66 h. Rewriting ruins adds nothing to them. Nothing here claims 60 h; the simulation is run again after the pilot, and no place is added to reach a number.
-2. *Too many, too alike.* 95 places by one recipe read as one mould. Now 26, and the checker finds faults and repeats only.
+1. *The hours.* `PacingTests.cs` already counts 26 ruins at 14 minutes (6.8 h) and 39 meetings inside the simulated 66 h. Rewriting ruins adds nothing to them. Nothing here claims 60 h; the simulation is run again once the Sallow is done, and no place is added to reach a number.
+2. *Too many, too alike.* 95 places by one recipe read as one mould. Now 40, five a region, and the checker finds faults and repeats only.
 3. *Dots, not depth.* Most of the rise per km² is division by less land. What is added goes first into towns, into what people say of a place before and after, and into seeing far.
-4. *Built before anybody plays.* Now one region first, played by the owner, with a rule for stopping.
+4. *Built before anybody plays.* The reviewers wanted the owner to play one region first; the owner wants the whole game. The Sallow is still built first, as the builder's own test of the method.
 5. *Planned twice.* E, H and much of I in the v1 list are the same work: merged.
 6. *Land and places are tied:* a place's build depends on its position (`PlaceBuilder.cs:140`), so places are built after the land is frozen; only the writing runs beside it.
 **What held:** 9.6 x 6.4 km, no town cut, the 126 quests kept, the Sallow first, the land done before anything else in it.
@@ -207,8 +209,8 @@ The owner asked for the best way to shrink the map and fill it at the same time,
 | More places loaded at once | Within 600 m of where one stands in a place: 6.1 others on average (now 2.5), 15 at most (now 9). At 300 m for small places 2.5 again |
 
 **The amounts for v1**
-- 26 written places: the Sallow 12 (8 ruins rewritten, 4 new), every other region one ruin rewritten and one new. About 103 places, 18 per 10 km². They are written as maps of their own, not rolled like the ruins, so that a rumour can be true.
-- The other 37 ruins stay short stops with more kinds of finds; the dullest are cut as their region is worked.
+- 40 written places, five in each of the eight regions: about three ruins rewritten and two new. About 108 places, 19 per 10 km². (The reviewers' smallest version, 26 with 12 of them in the Sallow, left seven regions thin.) They are written as maps of their own, not rolled like the ruins, so that a rumour can be true.
+- The other 28 ruins stay short stops with more kinds of finds; the dullest are cut as their region is worked.
 - Every town and district gets up to three things on the map it has: a house worth getting into, a quarrel or a secret, somebody who changes with what the player did. Poker, cage and judge stand in towns.
 - Every written place: two people speak of it before, a companion says something there, somebody knows afterwards.
 - The 42 road meetings with people happen on foot, once each, avoidable, about five a region.
@@ -220,12 +222,13 @@ The owner asked for the best way to shrink the map and fill it at the same time,
 1. Enemy AI. 2. Batch 10 and the game's branch into `main` (the world's tools live only there); beside 1 and 2 the premises are written.
 3. The land at 40 %, once: the small world set inside the present 24 x 16 km grid (no numbers below 0, room on every side); the scaled constants; railway and cutting; the eight towns; at least 160 m between levelled grounds; loading by a place's size; then the table of places' positions is frozen. Walked with a clock.
 4. See far, and the first hour made clear.
-5. **The Sallow whole**, land and content together. The owner plays it for two hours.
+5. **The Sallow whole**, land and content together, played through by the machine and by a reader who knows nothing; what does not work is changed here, before it is done seven times more.
 6. Balance, weapons, armour, loot, teachers (prizes until then carry only a grade from 1 to 5). 7. Characters and the missing ways through the main quests.
 8. The other seven regions one by one, each with its side quests, its towns' things and its share of poker, quarry, cage. 9. The machine judge if its paper test holds, sound, faults, the whole game tested, the owner's phone.
 New crowd people and rounds touch files the motion gate measures: they go in as one batch with one whole-cast verdict.
-**The rule for stopping:** next morning, without looking, the owner names five people or events from the Sallow, two of them found by themselves, and one thing they want to go back for. If not, the design is changed before another region is begun. No new place while a serious fault is open. v1 ends at 26; the rest comes a region at a time in updates.
-**Not known:** how long one written place takes with its tests (the pilot tells); the app's size with them; frame rates on the phone.
+**Between regions, without the owner:** a region counts as done when its places pass the checks, the machine has walked and played it, and a reader who knows nothing can tell its five places apart and say what is in each. No new place while a serious fault is open. v1 is handed over when all eight regions and the story to every ending are in. Content after that comes in updates.
+**The price of it:** no person plays before the whole is there, so whether it is fun is learnt late; what the owner finds then is mended after their first run through it.
+**Not known:** how long one written place takes with its tests (the Sallow tells); the app's size with them; frame rates on the phone.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
