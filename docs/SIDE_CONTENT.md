@@ -1,7 +1,7 @@
 # Side quests, activities and what they give: findings and design (2026-12-29)
 
 The owner asked: "what about quality of side quests/optional content, and peripheral activities and how they can reward you financially or skill wise?" And then: "skills can be leveling up attributes/skills or teaching unique things"; "activities - what do you
-suggest that is lore consistent". Taken as part of v1 from there; the activities of §4 are a suggestion the owner may change. Nothing is built. Numbers marked (start) are first targets under `docs/BALANCE.md`.
+suggest that is lore consistent". Taken as part of v1 from there; the activities of §4 are the second suggestion, not yet agreed. Nothing is built. Numbers marked (start) are first targets under `docs/BALANCE.md`.
 
 ## 1. What is there today (game's branch; `docs/qa/economy.txt`)
 - **104 side quests** (and 22 that carry the main story): 2 in Chapter One, 11 in Act 1, 80 in Act 2, 11 in Act 3. The middle one has five stages, four ways through and three endings. Ways: talk, barter and knowledge 62 per cent, tech 11, stealth 10,
@@ -28,26 +28,28 @@ suggest that is lore consistent". Taken as part of v1 from there; the activities
 **Teaching** something that no level and no perk gives: a technique, one at the last step of each activity and from about six people met in the world. It changes what the player can do, not a number, and has a cost or a limit.
 Nothing learned can be ground out: every step gives once. All of it counts in the budget of `docs/BALANCE.md` §3.
 
-## 4. Activities that belong to this world (`docs/WORLD.md`)
-| Activity | Why it belongs here | What the player does | Money | What it teaches at the end |
+## 4. Activities: fun first, and ours
+The first list (machine hunting, reveries, riding the grid, the mender's table, listening, duels, trade, debts as a business) is **withdrawn**. The owner, 2026-12-29: "seems too derivative of fallout and cyberpunk, you have gone too hard on
+lore consistency", thinking "solely around fallout and cyberpunks worlds rather than our own world and also from a players perspective what is fun/rewarding".
+**Three questions, in this order, and one no is enough:**
+1. Would a player do it a second time if it paid nothing? Say in one sentence what the fun is.
+2. Is the reward something they would tell a friend about: a place that treats them differently, a move, a thing that is theirs? Not only Tolls or points.
+3. Could it be lifted into Fallout or Cyberpunk without changing it? Then it is not ours.
+The world gives an activity its rules and its flavour, never its reason. Few and good, each another kind of fun.
+
+| Activity | The fun | What the player does | The reward | Only here because |
 |---|---|---|---|---|
-| **Machine hunting** (new) | machines still follow orders nobody alive gave; a good controller is a dowry | track hounds, kites and sleeping wardens; destroy them, trap them, or shut them down whole for more | high | shut a machine down by hand, for a turn |
-| **Buying debts** (new) | debts are sacred; the Tollmen made them the frontier's law | buy a debt cheap, then collect, sell on, forge or forgive it; people remember which | high, with a price in standing | call in one favour in every settlement |
-| **Reveries** (new) | recorded lives, sold in Lantern Row | buy, record and sell memories; live through somebody else's skill | middling | borrow a master's skill for one scene, for Drift |
-| **Riding the grid** (new) | each city runs on its own grid; riding the Ledger's is a crime | get in, take what a broker pays for, get out before the trace closes | high, with a bounty behind it | blind the cameras and wardens near by for a turn |
-| **Listening** (new) | the Mesh is dead, radios are not | tune old sets from high places, cross two bearings, find where a signal still comes from | small; the finds are the pay | hear trouble on the road before it sees you |
-| **The mender's table** (new) | back-street surgeons, a trade with a code | diagnose, choose what to risk, with what is on the shelf | middling | fit chrome with less Drift; raise a fallen friend with more life |
-| **Duels in the Crown** (new) | the Tenured fight for sport above people who fight to eat | blades, to first blood, with a wager and a room to win over | high | answer a parried blow with one of one's own |
-| **Carrying trade** (new) | towns lack what the next one has; news is slow | buy, choose a road and an escort, sell; prices follow what has happened | middling to high | know the prices of a town before going there |
-| **Fight pits** (built) | Lantern Row and the Skirts | unarmed, bets on oneself | middling | throw somebody who misses |
-| **Dice** (built) | every saloon | push one's luck against people with habits | small to middling | see once in a talk what the other wants most |
-| **Hunting and snares** (built) | food is not certain | track, set, come back | small; food and hides | set a snare in a fight |
-| **Ruins, boards, crafting** (built) | salvage is what everybody lives on | search, carry, make | steady | mods and ammunition of one's own |
-- Each of the four families has at least two: fighting (machines, duels, pits), shadow (grid, debts by theft, ruins), craft (the mender's table, listening, machines, crafting), talk (debts, trade, dice).
-- Each has a ladder of three or more named people or places, an end with a Unique, one tie to a written quest, and a brake: finite purses, injuries, bounties, Drift, days between. All together about 15 per cent of the income (start).
-- They stand on what exists: fights, talk, checks, the map, camp. Riding the grid needs one new screen. No new way of moving, so the people's gate stays shut.
-- Order: machine hunting, debts, reveries, the grid (they say most about this world); then the mender's table, listening, duels, trade.
-- Left until after v1: races, fishing, sketching, and salvage dives (they need swimming). A home of one's own stays in as the place all this comes back to.
+| **Being somebody else** | bluffing | take the name of somebody a town has only heard of; live up to it as people ask, from what the notebook holds; push it further or get out in time | doors, prices, jobs and secrets meant for another; names kept and worn again | no papers and no pictures; news walks |
+| **The Ledger's court** | outwitting | the judge cannot be bribed or moved, only out-argued by its own rules, however absurd; find the rule nobody read | a fee, and **the rule stays changed for the whole city**, for the player and one day against them | a city run to the letter by a machine |
+| **Standing for somebody** | fights with a twist | two people bring a quarrel to the square; hear both, choose whom to stand for, fight by that town's rules (one blow each, knee-deep in water, tied by a rope) | the town keeps to the result; a move learned from each champion beaten | disputes are settled by whoever is present |
+| **Old orders** | working it out | watch a machine until it is clear which order it still follows, then use that: feed it, fool it, or give it another | a machine that now works for a town or for the player: a bridge, water, a guard at home | they never stopped, and nobody remembers why |
+| **Glass sailing** | speed | race and roam the Glass Flats in a cart with a sail, by wind and nerve | a cart of one's own, faster ways across the land, a name among the crews | a plain of glass, always wind, hardly any fuel |
+| **A place that fills with people** | seeing it grow | people helped along the way come to live there, each with something to offer | a cook, a teacher, a workshop, a doctor; evenings with something new to hear | everything else comes home to it |
+
+- For v1: the first four and the place. Glass sailing is the most fun to look forward to and the dearest to build (a moving vehicle, somebody seated in it, animation under the people's gate): first after v1, unless the owner wants it sooner.
+- The fight pits become "standing for somebody"; dice stay, with cheating and catching cheats; hunting, ruins, boards and crafting stay as they are. Debts are material for quests, not a business.
+- What exists already: a trial with evidence and precedents, conclusions drawn in the notebook, gossip that travels, fights with rules of their own.
+- **Rough first:** each is made in its plainest form and played for ten minutes by the owner before it is made properly. If it is not fun plain, it goes. The builder cannot judge fun.
 
 ## 5. Proven, or not done
 `npm run econ` with every activity in it, against the shares above; a test that nothing repeatable gives endless money or any skill; a test that every side quest has a prize of its own and leaves a mark; every side quest read by a critic who did

@@ -52,7 +52,7 @@ for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6
    The design, its limits and its tests are in `docs/CAST.md`. Nothing is built yet. Plot, flags, checks and ids do not move.
 11. **Diverse playstyles (owner, 2026-12-29; v1.md V220, S2):** a way for fighting, stealth, craft and talking through every main quest and at least two of them through every side quest; Speech from 42 per cent of the checks to a quarter
    at most. Design, targets and tests in `docs/PLAYSTYLES.md`; its lines are written in the same pass as item 10. Nothing is built yet.
-12. **Side quests and activities (owner, 2026-12-29; v1.md V221, S2):** written quests pay more than the boards; teachers, manuals, rare attribute points and techniques nothing else gives; eight new activities out of this world. Design and
+12. **Side quests and activities (owner, 2026-12-29; v1.md V221, S2):** written quests pay more than the boards; teachers, manuals, rare attribute points and techniques nothing else gives; a few activities, fun first and our own (the first list was withdrawn, the second waits for the owner). Design and
    tests in `docs/SIDE_CONTENT.md`. Nothing is built yet.
 13. **Quality passes on that build** (`docs/QA.md`): as a player (first half hour by the minute), as a critic, the report's §3 and §4. No S1 or S2 may be open. Open S2 now: V1, V85, V114, V146, V175, V187, V208, V212, V214, V215, V216, V217
    (V215, opponents who walk to and fro: its mend breaks two Core tests, see below; V1, V114, V146, V175 and V187 close with batch 10 and being seen). Also to do there: the cast's pictures again in the new cloth, 17 "cut" rows in `pages.csv`.
