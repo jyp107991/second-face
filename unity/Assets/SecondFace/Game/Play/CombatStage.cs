@@ -178,6 +178,7 @@ namespace SecondFace.Game.Play
             yield return Beat(OpeningBeat, theirs && visible);
             // (its carve's clear, waited for alongside the opening above: its decisions read paths from its place)
             yield return Unstood(u);
+            var shut = 0;
             for (var step = 0; step < 12 && _battle.Active && u.Alive && !u.Fled && u.C.Ap > 0; step++)
             {
                 var ap = u.C.Ap; var minor = u.C.MinorUsed; var stance = u.C.Stance;
@@ -220,7 +221,8 @@ namespace SecondFace.Game.Play
                         if (!_stepDone) step = 99;
                         break;
                 }
-                if (u.C.Ap == ap && u.C.MinorUsed == minor && u.C.Stance == stance) break;
+                // (a place it cannot get to costs nothing, and the next decision knows it: CombatAi.Shut)
+                if (u.C.Ap == ap && u.C.MinorUsed == minor && u.C.Stance == stance && (a.Kind != "move" || ++shut > 3)) break;
                 Refresh();
             }
             // (the turn ends with the body on its spot: no walk outlives its turn)
@@ -343,6 +345,8 @@ namespace SecondFace.Game.Play
                 if (at < metres) { metres = (float)at; mine = true; }
             }
             var goal = PointAlong(path, metres);
+            // (the way there is shut, by someone's place or a hole in the ground: no step on the spot, and nothing paid for one; V215)
+            if (metres < 0.3f && Vector3.Distance(goal, new Vector3(to.x, goal.y, to.z)) > 0.75f) yield break;
             // (the move's own corners: the walk reads them every frame, an unseen one after this returns, while the player's path
             // preview and the next unit's move refill the turn's shared buffer, CombatTurn._corners)
             var corners = new List<Vector3>(path.corners.Length + 1);

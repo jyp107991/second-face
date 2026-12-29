@@ -49,7 +49,7 @@ namespace SecondFace.Tests
         private readonly HashSet<string> _logged = new(), _tried = new(), _read = new(), _tips = new();
         private double _seconds;       // the player's
         private float _t0;
-        private int _shots, _lost, _defeats, _untappable;
+        private int _shots, _lost, _defeats, _untappable; private bool _unfought;
         private readonly List<string> _sunk = new();
         private string _aim;
 
@@ -186,7 +186,9 @@ namespace SecondFace.Tests
             }
             _seconds += turns * 8;
             Row("fought", c.Active ? "not over in ten minutes" : "over", $"{turns} turns, hp {G.Pc.Sheet.Hp}");
-            if (c.Active) c.Abandon();
+            // (on a machine that draws a frame a second ten minutes are two rounds: broken off, it began again at once, ten times over, and the hour's last
+            // eight minutes were nothing else; run 52397907412)
+            if (c.Active) { _unfought = true; c.Abandon(); }
             yield return Wait(3f);
         }
 
@@ -283,7 +285,7 @@ namespace SecondFace.Tests
             yield return KnockTests.NewGame(b => _boot = b);
             _seconds = 120;   // (the title, and making somebody of their own)
             var most = 0f; var since = 0.0; var stuck = false;
-            while (_seconds < Hour * 60 && Now - _t0 < Longest * 60f)
+            while (_seconds < Hour * 60 && Now - _t0 < Longest * 60f && !_unfought)
             {
                 yield return Quiet();
                 if (_boot.Title is { IsOpen: true })
@@ -344,7 +346,7 @@ namespace SecondFace.Tests
                 yield return Go(next.It, next.Why);
                 most = Mathf.Max(most, (float)(_seconds - since) / 60f);
             }
-            Row("the end", $"{_seconds / 60:0} of the player's minutes", $"{(Now - _t0) / 60:0} of the machine's; {_defeats} defeats; {_untappable} not under the finger; longest on one objective {most:0.0} min; at {G.LocationId}");
+            Row("the end", $"{_seconds / 60:0} of the player's minutes", $"{(Now - _t0) / 60:0} of the machine's; {_defeats} defeats; {_untappable} not under the finger;{(_unfought ? " a fight not fought to its end, and the hour ended with it;" : "")} longest on one objective {most:0.0} min; at {G.LocationId}");
             yield return Shot("end");
             Debug.Log("FirstHour: " + _rows[^2]);
             Assert.That(stuck, Is.False, "left with nothing to do (test-results/first_hour.csv)");

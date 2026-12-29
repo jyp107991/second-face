@@ -150,7 +150,7 @@ namespace SecondFace.Tests
             public int Rounds, Turns;
             public readonly List<double> DecisionMs = new();
             public readonly List<string> Breaches = new();
-            public int ThroughAlly, EndedExposed, IntoHazard, Wasted, OntoAllies, Refused;
+            public int ThroughAlly, EndedExposed, IntoHazard, Wasted, OntoAllies, Refused, ToAndFro, BackToCover;
             /// <summary>Per archetype: counts of step kinds, turns, the end-of-turn distance to the nearest enemy, attacks
             /// on a flanked target, attacks on the most hurt enemy in sight.</summary>
             public readonly Dictionary<string, Dictionary<string, double>> By = new();
@@ -180,7 +180,7 @@ namespace SecondFace.Tests
                 var arch = Archetypes.Of(u);
                 st.Add(arch, "turns");
                 var ap0 = u.C.Ap; var stance0 = u.C.Stance;
-                var acted = false;
+                var acted = false; var left = new List<(double X, double Z)>();
                 for (var step = 0; step < 14 && b.Active && u.InFight && u.C.Ap > 0; step++)
                 {
                     var ap = u.C.Ap; var minor = u.C.MinorUsed; var stance = u.C.Stance;
@@ -191,6 +191,12 @@ namespace SecondFace.Tests
                     Trace?.Invoke(b, u, a);
                     if (a.Kind == "wait") break;
                     if (checkRules) CheckStep(b, u, a, st);
+                    // (V215: back onto the ground it left this turn, nothing done in between; into cover again it may)
+                    if (checkRules && a.Kind == "move" && left.Any(p => Tactics.Dist(p.X, p.Z, a.X, a.Z) < 1))
+                    {
+                        if (a.Why == "to cover") st.BackToCover++; else { st.ToAndFro++; st.Breaches.Add($"{u} went to and fro, {a.Why} (R{b.Round} {Context})"); }
+                    }
+                    if (a.Kind == "move") left.Add((u.PX, u.PZ)); else if (a.Kind != "stance") left.Clear();
                     if (a.Kind == "attack" || a.Kind == "burst")
                     {
                         if (b.CoverAt(u, u.PX, u.PZ, a.Target, a.Target.PX, a.Target.PZ).Flanked) st.Add(arch, "flank_shots");

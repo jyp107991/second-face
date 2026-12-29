@@ -72,12 +72,46 @@ namespace SecondFace.Core.Combat
             var sw = Stopwatch.StartNew();
             try
             {
+                Walked(u);
                 var a = Decide(u);
+                if (a.Kind == "move") { _way.From = (u.PX, u.PZ); _way.To = (a.X, a.Z); }
+                // (what is done there makes the ground worth coming back over: out of cover, a shot, and into it again)
+                else if (a.Kind != "stance" && a.Kind != "wait") _way.Left.Clear();
                 if (a.Target != null && (a.Kind == "attack" || a.Kind == "burst" || a.Kind == "suppress")) u.Intent = a.Target;
                 return a;
             }
             finally { _b.LastDecisionMs = sw.Elapsed.TotalMilliseconds; }
         }
+
+        /// <summary>Where one has been this turn: the ground it left, and the places it set out for and did not come to.</summary>
+        private sealed class Way
+        {
+            public int Round;
+            public readonly List<(double X, double Z)> Left = new(), Shut = new();
+            public (double X, double Z) From;
+            public (double X, double Z)? To;
+        }
+        private readonly Dictionary<BattleUnit, Way> _ways = new();
+        private Way _way; private BattleUnit _wayOf;
+
+        /// <summary>Taken down as the next step is chosen. Each step alone weighed the ground afresh: a raider walked between the same two spots six
+        /// times, "position" there and "close in" back, and another asked seven times for a spot its body could not get to, an action point each
+        /// time, their whole turns (seen in the first hour's fight, V215).</summary>
+        private void Walked(BattleUnit u)
+        {
+            if (!_ways.TryGetValue(u, out _way) || _way.Round != _b.Round) _ways[u] = _way = new Way { Round = _b.Round };
+            _wayOf = u;
+            if (_way.To is not { } to) return;
+            _way.To = null;
+            if (Tactics.Dist(_way.From.X, _way.From.Z, u.PX, u.PZ) > 0.25) _way.Left.Add(_way.From);
+            if (Tactics.Dist(to.X, to.Z, u.PX, u.PZ) > 0.75) _way.Shut.Add(to);
+        }
+
+        /// <summary>One does not get there this turn (tried).</summary>
+        private bool Shut(BattleUnit u, double x, double z) => _wayOf == u && _way != null && _way.Round == _b.Round && _way.Shut.Any(p => Tactics.Dist(p.X, p.Z, x, z) < 0.75);
+
+        /// <summary>That, or ground it left this turn with nothing done since.</summary>
+        private bool Been(BattleUnit u, double x, double z) => Shut(u, x, z) || _wayOf == u && _way != null && _way.Round == _b.Round && _way.Left.Any(p => Tactics.Dist(p.X, p.Z, x, z) < 1);
 
         private AiStep Decide(BattleUnit u)
         {
@@ -332,7 +366,7 @@ namespace SecondFace.Core.Combat
                 if (go >= 1)
                 {
                     var (px, pz) = Battle.Along(path, go);
-                    return new AiStep { Kind = "move", X = px, Z = pz, Score = 5, Why = "looking for them" };
+                    if (!Been(u, px, pz)) return new AiStep { Kind = "move", X = px, Z = pz, Score = 5, Why = "looking for them" };
                 }
             }
             return _b.CanHold(u) ? new AiStep { Kind = "overwatch", X = at.X - u.PX, Z = at.Z - u.PZ, HalfAngle = 180, Score = 3 } : null;
@@ -643,7 +677,7 @@ namespace SecondFace.Core.Combat
             var bestS = double.NegativeInfinity;
             foreach (var (cx, cz) in _b.Field.Candidates(u, _b.Reach(u)))
             {
-                if (_b.Units.Any(o => o != u && o.Alive && !o.Fled && Tactics.Dist(o.PX, o.PZ, cx, cz) < 0.8)) continue;
+                if (Shut(u, cx, cz) || _b.Units.Any(o => o != u && o.Alive && !o.Fled && Tactics.Dist(o.PX, o.PZ, cx, cz) < 0.8)) continue;
                 var cost = _b.MoveCost(u, cx, cz);
                 if (cost <= 0 || cost > u.C.Ap || Exposed(x, cx, cz)) continue;
                 var sc = Eval(x, cx, cz, u.C.Ap - cost, cost, PathIfNeeded(x, cx, cz));
@@ -821,7 +855,7 @@ namespace SecondFace.Core.Combat
             {
                 var key = ((long)Math.Round(cx * 4) << 32) ^ (uint)(int)Math.Round(cz * 4);
                 if (!seen.Add(key)) continue;
-                if (Tactics.Dist(cx, cz, u.PX, u.PZ) < 0.5) continue;
+                if (Tactics.Dist(cx, cz, u.PX, u.PZ) < 0.5 || Been(u, cx, cz)) continue;
                 if (_b.Units.Any(o => o != u && o.Alive && !o.Fled && Tactics.Dist(o.PX, o.PZ, cx, cz) < 0.8)) continue;
                 var cost = _b.MoveCost(u, cx, cz);
                 if (cost > u.C.Ap || cost <= 0) continue;
@@ -901,6 +935,7 @@ namespace SecondFace.Core.Combat
                 var go = Math.Min(_b.Reach(u), Math.Max(0, len - stop));
                 if (go <= 0.5) return null;
                 var (sx, sz) = Battle.Along(path, go);
+                if (Been(u, sx, sz)) return null;
                 if (_b.Surfaces.Count > 0 && _b.Surfaces.HazardOn(_b.PathFor(u, sx, sz)) != null && !u.Fleeing) return null;
                 best = (sx, sz);
             }
@@ -1044,7 +1079,7 @@ namespace SecondFace.Core.Combat
                 var d = Battle.Distance(u, s); var k = (d - 1.2) / d;
                 double mx = u.PX + (s.PX - u.PX) * k, mz = u.PZ + (s.PZ - u.PZ) * k;
                 if (_b.Surfaces.Count > 0 && (_b.Surfaces.HazardOn(_b.PathFor(u, mx, mz)) != null || (_b.Surfaces.Peek(mx, mz)?.Hazard ?? false))) return null;
-                return new AiStep { Kind = "move", X = mx, Z = mz, Score = 6 * p.Prisoners, Why = "to take prisoner" };
+                return Shut(u, mx, mz) ? null : new AiStep { Kind = "move", X = mx, Z = mz, Score = 6 * p.Prisoners, Why = "to take prisoner" };
             }
             return null;
         }

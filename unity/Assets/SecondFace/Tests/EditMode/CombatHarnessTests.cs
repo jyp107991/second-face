@@ -27,14 +27,14 @@ namespace SecondFace.Tests
             public readonly List<double> Ms = new();
             public readonly Arena.Stats All = new();
             public readonly List<string> Breaches = new();
-            public int ThroughAlly, OntoAllies, IntoHazard, EndedExposed, Wasted, Refused;
+            public int ThroughAlly, OntoAllies, IntoHazard, EndedExposed, Wasted, Refused, ToAndFro, BackToCover;
             public void Take(Arena.Stats s)
             {
                 Fights++;
                 if (s.Outcome == "defeat") HostileWins++;
                 if (s.Outcome == "truce") { Unended++; UnendedBy[Arena.Context.Split(' ')[0] + "/" + Arena.Context.Split(' ')[1]] = UnendedBy.TryGetValue(Arena.Context.Split(' ')[0] + "/" + Arena.Context.Split(' ')[1], out var n) ? n + 1 : 1; }
                 Ms.AddRange(s.DecisionMs);
-                ThroughAlly += s.ThroughAlly; OntoAllies += s.OntoAllies; IntoHazard += s.IntoHazard; EndedExposed += s.EndedExposed; Wasted += s.Wasted; Refused += s.Refused;
+                ThroughAlly += s.ThroughAlly; OntoAllies += s.OntoAllies; IntoHazard += s.IntoHazard; EndedExposed += s.EndedExposed; Wasted += s.Wasted; Refused += s.Refused; ToAndFro += s.ToAndFro; BackToCover += s.BackToCover;
                 if (Breaches.Count < 30) Breaches.AddRange(s.Breaches.Take(30 - Breaches.Count));
                 foreach (var (arch, d) in s.By) foreach (var (k, v) in d) All.Add(arch, k, v);
             }
@@ -72,7 +72,7 @@ namespace SecondFace.Tests
         {
             var ms = t.Ms.OrderBy(x => x).ToList();
             var p = ms.Count == 0 ? 0 : ms[(int)(ms.Count * 0.99)];
-            var lines = new List<string> { $"{t.Fights} fights, {ms.Count} decisions: mean {ms.DefaultIfEmpty().Average():0.00} ms, p99 {p:0.0} ms, max {ms.DefaultIfEmpty().Max():0.0} ms; hostile wins {t.HostileWins}, unended {t.Unended} ({string.Join(", ", t.UnendedBy.Select(kv => kv.Key + " " + kv.Value))})" };
+            var lines = new List<string> { $"{t.Fights} fights, {ms.Count} decisions: mean {ms.DefaultIfEmpty().Average():0.00} ms, p99 {p:0.0} ms, max {ms.DefaultIfEmpty().Max():0.0} ms; gone back to cover {t.BackToCover}, hostile wins {t.HostileWins}, unended {t.Unended} ({string.Join(", ", t.UnendedBy.Select(kv => kv.Key + " " + kv.Value))})" };
             foreach (var a in t.All.By.Keys.OrderBy(x => x))
                 lines.Add($"  {a}: turns {t.All.Get(a, "turns")}, hold {(t.Rate(a, "overwatch") + t.Rate(a, "cover")):0.00}/turn, suppress {t.Rate(a, "suppress"):0.00}, throw {t.Rate(a, "throw"):0.00}, stance {t.Rate(a, "stance"):0.00}, flee {t.All.Get(a, "flee")}, surrender {t.All.Get(a, "surrender")}, capture {t.All.Get(a, "capture")}, shout {t.All.Get(a, "shout")}, dist {t.Dist(a):0.0} m (early {t.Early(a):0.0}), safe ends {t.Rate(a, "safe_ends"):0.00}, flank {t.All.Get(a, "flank_shots") / Math.Max(1, t.All.Get(a, "shots")):0.00}, focus {t.All.Get(a, "focus_shots") / Math.Max(1, t.All.Get(a, "shots")):0.00}");
             return string.Join("\n", lines);
@@ -87,6 +87,34 @@ namespace SecondFace.Tests
             Assert.That(t.EndedExposed, Is.Zero, "ended in the open with cover in reach\n" + msg);
             Assert.That(t.Wasted, Is.Zero, "wasted turns\n" + msg);
             Assert.That(t.Refused, Is.Zero, "chose an act the rules refuse, and lost the turn to it\n" + msg);
+            Assert.That(t.ToAndFro, Is.Zero, "went back onto the ground it had just left, nothing done in between\n" + msg);
+        }
+
+        /// <summary>One whose body does not get to the place it chose (someone stands in the way, a hole in the ground) does not ask for that place
+        /// again this turn, whatever it does instead (V215: seven times, an action point each time).</summary>
+        [Test]
+        public void WhoCannotGetThereDoesNotAskAgain()
+        {
+            int asked = 0, turns = 0; var again = new List<string>();
+            foreach (var field in Arena.Fields) foreach (var kind in Kinds) for (uint seed = 1; seed <= 3; seed++)
+            {
+                var b = Arena.New(Arena.Field(field), seed); b.Start(Arena.Party().Concat(Arena.Squad(kind)).ToList());
+                for (var u = b.NextTurn(); u != null && b.Round <= 2; u = b.NextTurn())
+                {
+                    var places = new List<(double X, double Z)>(); turns++;
+                    for (var step = 0; step < 6 && b.Active && u.InFight && u.C.Ap > 0; step++)
+                    {
+                        var a = b.Choose(u); if (a.Kind != "move") break;
+                        asked++;
+                        if (places.Any(p => Tactics.Dist(p.X, p.Z, a.X, a.Z) < 0.75)) again.Add($"{u} {a} (R{b.Round} {field} {kind} {seed})");
+                        places.Add((a.X, a.Z));   // (and it stays where it is)
+                    }
+                    b.EndTurn();
+                }
+            }
+            TestContext.WriteLine($"{turns} turns, {asked} places asked for, {again.Count} of them again");
+            Assert.That(asked, Is.GreaterThan(100), "hardly a move chosen: nothing shown");
+            Assert.That(again, Is.Empty);
         }
 
         [Test]
