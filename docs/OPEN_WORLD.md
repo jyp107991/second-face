@@ -243,9 +243,9 @@ The city is larger than Shale and thinner in everything. Its districts have no s
 
 **What makes a city, and what is to be built**
 1. **Mass.** Half to two thirds of the ground built over; streets of 4 to 8 m between walls, one square a district for fights and markets. The kit raises whatever blocks a map has, so this is done in the districts' maps (`tools/maps/gen_md_*.py`).
-2. **One city, not eight yards.** The gaps between and round the districts filled with blocks one cannot enter, streets running through, about 1.5 km across. Its land at 40 % is 1.4 km² and 0.16 is used; the city is not shrunk with the map, so it grows against everything else.
+2. **One city, not eight yards.** The gaps between and round the districts filled with blocks one cannot enter, streets running through, about 1.5 km across (dropped, §2k). Its land at 40 % is 1.4 km² and 0.16 is used; the city is not shrunk with the map, so it grows against everything else.
 3. **Height one can feel.** Three levels on one another: the Sink below, the streets, walkways and roofs above; towers inside the city and not only round it; with the tilted camera the skyline stands on the horizon from far outside.
-4. **Crowds.** 100 people a ha and more in Old Market, Lantern Row and the Stacks, 60 on average, few on purpose in the Crown. This is the part a phone may refuse: tried in one street first.
+4. **Crowds.** 100 people a ha and more in Old Market, Lantern Row and the Stacks, 60 on average, few on purpose in the Crown (that is five on the screen: counted by the picture now, §2k). This is the part a phone may refuse: tried in one street first.
 5. **What only a city has** (agglomeration): traders by the street, each with one trade; surgeons, courts, auctions, better work; wages, rents and prices above the country's, and goods that are cheap in one place and dear in the other.
 6. **Coming nearer.** Glow and smoke from afar, roads that widen and fill, sheds, dead towers, the Wall, the gate, the noise.
 7. **Rich against poor, in sight of each other.** The Crown over the Sink, Halcyon over the Skirts. **Halcyon is the opposite of Meridian**, not a smaller one: whole pale stone, glass, water and gardens in straight lines, quiet, nobody who looks old, no litter, no cracks, no stalls, watched; its own set of things that stands nowhere else.
@@ -312,9 +312,9 @@ Shale shows that the share built over is not what counts there: many small house
 A view over its budget loses something before anything is added.
 
 **What could spoil the playing, and the answer**
-- *Houses hide the player:* what stands between the eye and the party is cut down to its ground floor, all round, since the player turns the camera. The see-through we have starts at 6 m; tried in the narrowest lane first.
+- *Houses hide the player:* what stands between the eye and the party is cut down to its ground floor, all round, since the player turns the camera. (Corrected in §2k: cut lower; the see-through of today is a small hole round the leader.) Tried in the narrowest lane first.
 - *Alleys too narrow for a thumb:* at the widest view a metre is about 5 mm on a phone. No way under 1.8 m; doors and people take the tap before the ground does.
-- *The party of four and fights:* they follow in a line through lanes; fights are given squares, yards and crossings of 8 m and more, with cover from what stands there anyway.
+- *The party of four and fights:* they are to follow in a line through lanes (they cannot yet, §2k); fights are given squares, yards and crossings of 8 m and more, with cover from what stands there anyway.
 - *Getting lost:* small ways run into larger ones, every quarter has a landmark that shows over the roofs, street names on the map.
 - *People stuck:* two can pass in every way that people use; the walk through every place (`PlacesPlayTests`) runs on all of them.
 
@@ -383,6 +383,50 @@ Kept true by a test over every place (each door against the tallest person with 
 
 **Not proven.** That it looks as good in the game beside its people and in its own light; the frame rate on a phone; Ledger halls and Halcyon seen up close; the shares of the mix. The study's streets are too clean and too empty: things, weather and people come with §2i's steps 7 and 8.
 
+## 2k. Is it enough? A hostile review of §2e to §2j together (the owner asked, 2026-12-29; it stands over them where they differ)
+
+The owner: "adversarial review of proposed open world edits and whether they suffice in delivering the type of world that we credibly want to present". Two reviewers who had not written the plan (a technical director with the code, a player and art director with the plan and the pictures; both AI, neither has played), and the plan's own numbers worked through at the game's camera. The claims that weigh most were checked in the code.
+
+**Verdict: no, not as it was written.** It cures the blank rectangles. It would not have given a city, nor a living one: its best things (towers, rich heads, far streets) stand above or beyond what the player sees, its crowd was five people, and two of its answers fail in the code. With the changes below it can credibly give small, dense places, each unlike the others, seen from above like Divinity's. It cannot give Night City's crowds or Baldur's Gate's hand-made detail, on this phone and with these means, and nothing should be promised that says so.
+
+**What was asked for, and what the plan gave**
+| The owner's words | As written | What was missing |
+|---|---|---|
+| ways of all sizes, twists and turns, winding paths, dirt paths | yes | |
+| scaled to people | yes | |
+| not a floor with objects on it | half | the cut-away houses made a new blank floor: 30 % of the study's own Meridian play picture is black roof, and it half hides somebody |
+| high density of buildings | half | doors that open: §2h's own test would need about 188 houses to enter where there are 68 |
+| high density of people | **no** | 100 people a hectare are **5** in a view of 28 x 18 m; the city's average of 60 is 3 |
+| skyscrapers, luxury, futuristic beside run-down | half | true from afar and with the camera tilted; from above, in play, one sees a brick street |
+| of this world | half | the study's Meridian is an old New York side street. `WORLD.md` had the answer and §2h to §2j never used it: Old Market is a bazaar in a dead mall, Lantern Row lies on a canal under neon, the Sink is a flooded street under elevated roads |
+| a rich city with green spaces, grand buildings, homes apart from trade | half | §2i laid it out; §2j gave it one kind of house |
+| alive, dynamic | mostly words | nothing said what a town is like at dusk or at night |
+| cheap for a phone | method yes, proof no | no phone has run any of it |
+
+**Changes**
+1. **Houses in front of the camera.** They are cut to about 1.2 m and not to the ground floor (4.2 m of shop hide a chest up to 2.4 m behind it at 50 degrees, which is a whole lane). What is cut shows its room: the real one where there is one, else a floor with furniture painted on the shared sheet. Open round all four of the party. The game frames the party in the lower third of the picture: in the study that alone takes the black from 30 to between 11 and 19 % (`docs/evidence/world/framing_test.jpg`). §2i was wrong that the see-through starts at 6 m: today it is a hole of 1.2 to 2.6 m round the leader (`PlaceReveal`). A job of its own, M to L, and the first thing tried.
+2. **People are counted by the picture, not by the hectare:** 20 and more in a district's square, 8 to 12 in a busy street, 3 to 5 in a quiet one, none where that says something. They stand in knots with a reason: a queue, a counter, a fire, a quarrel. The motion budget is made for 12 close figures and fails its test at present (`PeopleCostTests`), so the rest need a cheaper body: the same people and clips, played from a baked sheet and drawn together (Unity showed 800 that way in some 50 draws where 250 of the usual kind took 1,100 [65]; not on a phone). They pass the people's gate like everybody. If that fails, 12 is the ceiling and the squares are drawn smaller.
+3. **Each district is built round the one thing that only it has:** Old Market, the dead mall with its roof half gone, stalls on dead escalators; Lantern Row, the canal with footbridges, boats, neon in the water; the Stacks, the well between the blocks, walkways and washing over it; the Precinct, the court's steps and its queue; Bridgeward, the broken bridge itself; the Sink, water in the street, planks, the road overhead; the Docks, barges and the Line's last platform; the Crown, gardens with the whole city below. Signs, cables, wet ground and light sit between the first and the fourth floor, where the camera looks, and every district is judged by day *and* by night.
+4. **An American city, broken.** Not houses at odd angles, which look like a medieval village: a street grid with wide avenues, later filled with sheds and stalls until lanes were left; it bends where the canal, the bridge, a fallen tower or the Wall force it. Small towns: a main road or a railway and what grew along it. "Walls off the grid" is no longer a measure.
+5. **Money beside need at eye level:** the guarded lobby next to the shack, the Ledger's spotless water house with its queue, the Tenured's lift door in a wall of tin. The rich heads stay as skyline.
+6. **The city smaller and all of it real.** The filler of 1.5 km that nobody can enter (§2h.2) is dropped: the ten districts are moved together until they touch, and what lies round them is skyline only. Doors: one-room shops open to the street, without an interior of their own, so that every view of a trading street has at least two places to do something; a door that opens is always lit or ajar, a dead one never.
+7. **Halcyon** keeps one stone and one roofline, and gets what the owner named: a great hall, a shopping arcade, a glasshouse and the park, homes on one side and trade on the other.
+8. **Every town has a day, a dusk and a night** with the same people: who works, where they eat, who is out late, what is lit, what is shut. 359 of 566 people keep hours already.
+9. **The 40 written places are not dealt out five to a region.** One region may have one huge one, another nine small ones, according to what the land is. No quota of finds or remarks a place.
+10. **Turned houses are a job of their own (L), not a detail.** The code takes every building as an upright box: which roof opens, which room one stands in, theft, seats, daily rounds (`PlaceBuilding`, `PlaceInteriors`, three shaders). Each house keeps its own upright plan and is set down with a place and a turn; nothing inside is rewritten. Better than was feared: walking, cover, lines of fire and movement in fights do not use the tiles and take any angle.
+11. **Lanes:** 2.4 m at least where people pass or fights happen, 1.8 only for a dead end or a short cut. The party does not walk in a line yet, as §2i said it does; it has to learn to (M).
+12. **The tilted camera** has nothing that keeps it out of a wall (`OrbitRig`): to be written, with low views in the tests of draws, people in them. The far city is drawn by whole sectors.
+13. **"Untouched" was too much (§2e):** 16 maps stand at offsets sought for the full-size land (`PlaceCells`); by the reviewer's sum two of them come nearer than the 130 m allowed. They are sought again before positions are frozen.
+
+**Cut, because nobody would notice:** detail above the fourth floor; the filler city; redrawing the land beyond one river, one ridge and the foothills; laying out the 28 short-stop ruins again.
+
+**The gate before anything is repeated.** One street and the hall of Old Market, in the engine, by day and by night. It passes when: no more than a tenth of the picture is blank; the party is never hidden; 20 people in the hall and 8 in the street; at most 150 draws in the measuring tour with them; a fight and a tap in the narrowest lane work; a reader shown it beside Lantern Row and the Stacks names the difference. The frame rate is only known on the owner's phone. If it fails, things give way in this order: shadows of small things, clutter, people down to 12, the camera's farthest zoom. The street plan and the houses are not what gives.
+
+**Sizes of §2g's layers:** the land M; turned houses L, houses cut away M to L, party in a line M, then laying out all maps L; the two cities L, 40 places L, towns M; people and hours L; things to do L; the whole tested L. It is more engine work than was said, and less building of what cannot be entered.
+
+**What held:** ways, then plots, then things with an owner; doors and floors by people's size; one sheet of walls; Halcyon's sameness; long stretches on the map; rumours that lead to real places; each new thing tried once.
+**Still not known:** the frame rate on a phone, how long a place takes, whether it is fun. No reviewer replaces the owner walking through it.
+
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
 |---|---|---|
@@ -445,3 +489,4 @@ Sources of §2e, read directly unless marked: [42] https://pcgamer.com/divinity-
 Sources of §2f, search summaries: [49] https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks and https://investgame.net/wp-content/uploads/2025/02/2025-GameAnalytics-Mobile-Gaming-Benchmarks.pdf [50] https://win.gg/news/how-big-is-genshin-impacts-map-leaked-world-map-reveals-all/ and https://gamerguides.com/genshin-impact/guide/regions [51] https://segmentnext.com/witcher-3-blood-wine and https://gamepressure.com/thewitcher3bloodandwine/about-the-guide/z78a68
 Sources of §2i, read directly: [52] https://80.lv/articles/hidden-design-decisions-behind-believable-open-world-cities [53] https://80.lv/articles/planning-of-video-game-cities/ [54] https://80.lv/articles/world-building-of-witcher-3/ [55] https://filmstories.co.uk/features/disco-elysium-designing-the-city-of-revachol/ [56] https://80.lv/articles/how-isometric-environments-are-made/ [57] https://80.lv/articles/concrete-evergreen-making-a-modular-scene-less-repetitive [58] https://developer.android.com/games/optimize/geometry [59] https://developer.android.com/games/optimize/textures [60] https://developer.android.com/games/optimize/materials [61] https://80.lv/articles/how-to-design-emotional-game-environments-for-sky-children-of-the-light/
 Sources of §2j, read directly: [62] https://80.lv/articles/interview-how-cyberpunk-2077-s-night-city-was-built-almost-entirely-by-hand/ [63] https://www.gamesradar.com/why-are-the-doors-so-big-in-video-games-some-developers-explain [64] https://worldofleveldesign.com/categories/ue5/guide-to-scale-dimensions-proportions.php
+Source of §2k (a search summary): [65] https://blog.unity.com/engine-platform/animation-instancing-for-skinnedmeshrenderer
