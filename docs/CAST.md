@@ -98,7 +98,7 @@ terms' work and gives way here only. The rules on looks, dress and the locked pe
 The table of the 80 and the sheets; the companions' voices checked first, since they are heard most; the 30 act by act; the 50 with their ties and small scenes; the blind reading after each act, not at the end.
 
 ## 9. No cliff: depth and things to do, spread over everybody (owner, 2026-12-29, binding)
-The owner: "in general we cannot have things fall off a cliff in depth, there must be greater immersion and meaningful interactivity built in and dispersed". It stands over §4 and §6 where they differ: new meetings, scenes and ends are written; the plot's course, the endings, ids and what is written already stay. Nothing of it is built. Public numbers only; who and what is in `story/`.
+The owner: "in general we cannot have things fall off a cliff in depth, there must be greater immersion and meaningful interactivity built in and dispersed". §10 (talk in proportion) stands over it. It stands over §4 and §6 where they differ: new meetings, scenes and ends are written; the plot's course, the endings, ids and what is written already stay. Nothing of it is built. Public numbers only; who and what is in `story/`.
 
 ### 9a. Why it falls off today
 - What the player does is written down and seldom used. Talks write 273 different memories into 78 people; 17 are read again, by 6 people. 214 different pieces of news go round between towns; talks ask for news in 13 places.
@@ -171,7 +171,7 @@ One can speak before a fight, pay, bluff, name who sent one, let them give up, a
 | The owner is spoiled by looking at it | The sample below has no story in it |
 
 ### 9k. Order
-(1) **A sample for the owner:** one trader and one resident of Shale who belong to no story, before and after, to be read or played in ten minutes. If they do not feel like people, the method changes before it is spread. (2) People notice, with what is recorded already. (3) Main adversaries and love. (4) Givers, story people and everybody in a quest: the second meeting. (5) Traders, residents, guards, those who have only remarks, and the pairs of 9i. Written place by place with the place cards (`OPEN_WORLD.md` §2m), so that a place and its people are made together.
+(1) **A sample for the owner:** one trader and one resident of Shale who belong to no story, before and after, to be read or played in ten minutes (made 2026-12-29: `docs/evidence/cast/two_people.html`). If they do not feel like people, the method changes before it is spread. (2) People notice, with what is recorded already. (3) Main adversaries and love. (4) Givers, story people and everybody in a quest: the second meeting. (5) Traders, residents, guards, those who have only remarks, and the pairs of 9i. Written place by place with the place cards (`OPEN_WORLD.md` §2m), so that a place and its people are made together.
 
 ### 9l. Proven, or not done
 1. `tools/cast/census.py` counts the rule of 9b by group, person and place, and fails when it is broken.
@@ -181,3 +181,72 @@ One can speak before a fight, pay, bluff, name who sent one, let them give up, a
 5. The owner's word on the sample.
 
 [p] https://cdn.fastly.steamstatic.com/apps/valve/2012/GDC2012_Ruskin_Elan_DynamicDialog.pdf , https://emshort.blog/2012/03/16/gdc-2012-talk-on-dynamic-dialogue/ [q] https://www.gameshub.com/news/features/hades-greg-kasavin-breaks-down-supergiants-unique-approach-to-narrative-262459-2193/ [r] https://gamedeveloper.com/business/understanding-the-meaningless-micro-reactive-and-marvellous-writing-of-i-disco-elysium-i- (search summaries, pages not read)
+
+## 10. Talk in proportion: nobody is the chosen one (owner, 2026-12-29, binding)
+The owner: even top games suffer from "a messiah effect whereby everyone for whatever reason seems to gravitate towards you and be willing to share their most intimate secrets"; "childish and unrealistic and inconsistent with the type of world we are creating". "The depth of interactions with different characters should depend on a variety of things like who you are, what commonalities you share with people, your actions, your skills etc and the content of what people say to you or tell you about should be proportionate to your relationship with them." And: immersion "without bloated filler". Nothing of it is in the game yet; the sample is.
+
+### 10a. What games of different lineages do
+| Practice | Where it was found | In ours today |
+|---|---|---|
+| Who one is changes how one is met (origin, clothes, company, dirt, a drawn weapon) | Arcanum [s], Kingdom Come 1 and 2 [t], Pentiment [u] | where the player comes from matters to 14 of 397 talkers, clothes to 1 |
+| Standing is earned place by place, and low standing means a refusal or a worse price | Kingdom Come [t], Gothic (people who speak for one, no number shown) [v] | 37 of 397 |
+| Closeness comes from deeds and time, not from choosing the friendly line | New Vegas (players' reports) [w], Pentiment [u] | trust, affection or approval open or shut something with 17 of 397 |
+| The player is nobody at the start, and is told so | Gothic [v] | mostly yes |
+| A line on offer is not always wise; people are annoyed and remember it | Pentiment [u] | seldom |
+| What is said fits what just happened, and small things count | Valve, Hades, Disco Elysium [p][q][r] | §9a |
+| No errand without substance; a dull errand needs a story that carries it | The Witcher 3 [x] | `SIDE_CONTENT.md` |
+| Less text at once, more only for those who ask | Pillars of Eternity 2, after the criticism of the first [y] | half of our texts have over 47 words, a third over 60 |
+
+Shared by the party game, the simulation, the narrative game and the action game alike are the first, the third and the sixth. The rest are found in some lineages and are taken because they suit this world.
+
+**The warning.** The companions of Baldur's Gate 3 were so forward at launch because the thresholds were set too low; Larian called it a bug and mended it, and cut back two companions' talk of their old loves [z]. One critic still finds them "too comfortable with the player", with "a complete lack of friction" and "seemingly impossible to just be friends" [aa]. When it was toned down, other players complained [z]: some want to be adored. We follow the owner. ATOM shows the other danger: every guard and drunk has a name and a talk, which is praised, and "long unnecessary dialogue" is what critics hold against it [ab].
+
+**Real people.** Closeness goes from the shallow to the personal by steps, quickly at first and slowly later, and by give and take: who opens and gets nothing back closes again [ac]. The exception is real too: people do tell a stranger things they keep from their friends, most of all one they will never see again, and more readily if the stranger tells something first [ad].
+
+### 10b. Our own measure
+- A rough word search over what a stranger can reach in a first talk, without trust, standing or a test: 39 of 397 people speak of a lost relative or say something like "I never told anybody". Many of the hits are false. Open praise of the player is rare.
+- Thirty first talks drawn at random and their first 150 words read by the builder: about six either tell a stranger a private grief or a crime, or speak as if they had been waiting for the player. That is one in five, and too many.
+- The larger fault is the other one: **everybody gets the same talk, whoever they are and whatever they did.** Of 22,279 things the player can say, 298 ask for trust, 211 for standing, 139 for an origin, 145 for a skill or attribute (beside 759 tests of skill), 3 for clothes.
+- A mannerism: one text in ten explains a person by a comparison ("the way you ...", "as if ..."). It makes everybody sound like one writer.
+
+### 10c. The rule: four distances
+| Distance | How one gets there | What they give | What they keep |
+|---|---|---|---|
+| **Stranger** | everybody starts here, and most people stay | business, the way, a price, a complaint about the work or the weather, a refusal | names of their own people, griefs, secrets, what they think of the powerful |
+| **Known** | dealt with once without regret; or somebody vouches; or something in common | their name, opinions, gossip, a small job for plain reasons | what could cost them |
+| **Counted on** | did right by them twice, or worked beside them, or kept quiet when it mattered | a favor, a warning, something that would cost them if it got round | what hurts |
+| **Close** | time, and something risked on both sides | what hurts, once, in few words, often sideways | nobody tells everything |
+
+1. **How many are close:** companions and loves; beyond them at most one person in ten, and no single playthrough reaches more than half of those.
+2. **What moves somebody** is one or two things opening and one shutting, chosen from who they are: the player's origin and trade; what the two share (work, a place, a loss, a night shift); what they saw or heard the player do; what the player can do for them; how the player looks and carries a weapon; how the player behaves in the talk (pressing shuts, tact opens); the hour and their work. **What opens one shuts another,** so nobody can be liked by all.
+3. **Skill notices, it does not unlock hearts.** A bonesetter sees the wrist and is told it is none of their business. What one sees can be used later, said aloud at a price, or kept.
+4. **The exceptions need a cause one can see:** fever, drink, a death that morning, somebody who will never see the player again, a grief the whole town knows (which others tell). At most one person in twenty, and afterwards they may well be embarrassed and keep away.
+5. **People want things from the player for plain reasons:** paid, passing that way, not from here, knows the trade, nobody else is standing there. No "only you", no "I have been waiting for somebody like you", unless the speaker is selling something.
+6. **People have others.** They have friends, partners and enemies who matter more to them than the player. Some jobs are gone because somebody else did them. Some people never like the player and are not wrong.
+7. **They also want to know.** Who gives nothing gets little: people ask back, remember the answer, notice a lie. They end talks, are busy, are mistaken, or say something that serves them.
+8. **Companions** stay for a reason of their own that is not the player. Each has a line they will not cross and something in the player they never come to like; friendship is a whole road with an end of its own, not a love that was turned down.
+9. **The main story** may need somebody to talk sooner than this allows. Then the cause is shown (they are paid, pressed, dying, using the player) or the fact comes another way: a paper, a rumor, a look at the place.
+
+### 10d. No filler
+- Every reply gives, changes or shows who somebody is. If it can be cut and nobody would miss it, it is cut.
+- Lengths: a passer-by one sentence; a reply up to 45 words; over 60 only where the moment carries it. What is longer today is shortened when its person is worked on.
+- Nobody is made to talk longer to seem deep. A refusal in four words is a full answer.
+- A comparison only where the person speaking would make it.
+
+### 10e. What it changes in §9
+- §9b counts what is there in all; besides it, count what **one** player reaches. Goal: with a resident or trader one player sees about half, and two players of different origin and conduct see clearly different halves.
+- §9b.2 stands: whoever is tapped answers. "Something that matters" may also be a refusal that has a cause and can change.
+- §9g's use is given at "known" or "counted on", never to a stranger, except what they sell.
+
+### 10f. The sample, and what it costs
+`docs/evidence/cast/two_people.html`: a guild carter and a sick well hand, both in the game already, no part of any quest. Three meetings each; four origins; the rifle slung or held. All its ways were walked by a program: no dead end, no missing page. One way through is 80 to 560 words.
+- What it shows: a stranger who stays one; a favor paid by a price and not by a friendship; origins that open different small doors; a question that closes somebody; a secret that comes from being seen, weeks later; a grief told in two sentences, because of a rope.
+- **It costs more than §9b allows:** some 830 and 715 words of theirs, where 400 for a trader and 200 for a resident were set. Written so for all 181 traders and residents with a talk it would be about 140,000 words instead of 46,000. That is not settled; see 10h.
+
+### 10g. Proven, or not done
+1. `tools/cast/census.py` learns the four distances: what of a personal kind can be reached by a stranger without a cause noted beside it: none.
+2. In a run of the simulated players no one of them is close to more than half of those who can be close, and every one of them has been refused, disliked or ignored by somebody they needed.
+3. Two simulated players of different origin go through one town; at least one talk in three differs in something that matters.
+4. Somebody who has not written them reads thirty first talks drawn at random and marks whoever tells too much or adores: at most one, and with a cause.
+
+[s] https://lilura1.blogspot.com/2020/07/What-is-the-best-reactive-RPG-on-the-PC-platform-Which-RPG-has-the-most-reactivity-all-time-best-top-10.html [t] https://sportskeeda.com/esports/how-increase-reputation-kingdom-come-deliverance-2 , https://shacknews.com/article/103334/kingdom-come-deliverance---how-to-clean-blood-off-weaponsclothing [u] https://digitaltrends.com/gaming/pentiment-interview-alec-frey-choice (read), https://www.thegamer.com/interview-obsidian-josh-sawyer-pentiment/ [v] https://www.escapistmagazine.com/gothic-you-are-not-special/ , https://www.gamebanshee.com/kud4f [w] https://steamcommunity.com/app/22380/discussions/0/2692512878712215588 (players, not the makers) [x] https://mcvuk.com/the-witcher-3-quest-designers-talk-balancing-story-with-gameplay-and-declaring-war-on-fetch-quests/ [y] https://www.pcgamer.com/pillars-of-eternity-2-narrative-designer-talks-worldbuilding-and-how-to-make-the-text-easier-to-digest [z] https://www.techradar.com/gaming/consoles-pc/baldurs-gate-3-companions-were-so-forward-at-launch-due-to-a-bug-dev-says , https://techradar.com/gaming/consoles-pc/baldurs-gate-3s-wyll-and-gale-talked-too-much-about-their-exes-in-early-access-so-larian-made-changes (read), https://dexerto.com/baldurs-gate/baldurs-gate-3-players-divided-over-romance-being-nerfed-in-latest-update-2335389 [aa] https://comicbook.com/gaming/feature/baldurs-gate-3-has-a-companion-problem-and-its-ruining-the-game-for-me/ (read) [ab] https://rpgcodex.net/article.php?id=11080 , https://www.pocketgamer.com/articles/083256/atom-rpg-review/ [ac] https://en.wikipedia.org/wiki/Social_penetration_theory , https://en.wikipedia.org/wiki/Self-disclosure [ad] https://www.psychologytoday.com/gb/blog/consequential-strangers/201003/the-paradox-of-fleeting-relationships-in-small-places (search summaries only, unless marked "read")

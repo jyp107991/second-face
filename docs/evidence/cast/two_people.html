@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two people in Shale</title>
+<style>
+:root{--bg:#1c1f1e;--panel:#262a28;--ink:#ece8df;--dim:#a9aaa1;--line:#3b413d;--hit:#d8a24a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:20px 16px 64px}h1{font-size:23px;line-height:1.2;margin:0 0 8px}h2{font-size:15px;margin:22px 0 8px;color:var(--dim);font-weight:600}
+p{margin:0 0 12px}.dim{color:var(--dim)}.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-height:48px;text-align:left;width:100%;cursor:pointer}
+button:focus-visible{outline:2px solid var(--hit);outline-offset:2px}button[aria-pressed=true]{border-color:var(--hit);background:#332c1e}
+.go{background:var(--hit);color:#1b1408;border-color:var(--hit);font-weight:650;text-align:center;margin-top:18px}
+#opts button{margin-bottom:8px}.you{color:var(--hit);margin:4px 0 12px}.when{border-top:1px solid var(--line);padding-top:16px;margin-top:22px;color:var(--dim);font-size:15px}
+.why{display:none;border-left:3px solid var(--hit);padding:2px 0 2px 12px;margin:0 0 14px;color:var(--dim);font-size:15px}.showwhy .why{display:block}
+.note{background:var(--panel);border-radius:8px;padding:12px 14px;margin:14px 0}.note b{display:block;font-size:15px;color:var(--dim);margin-bottom:4px}
+details{border-top:1px solid var(--line);padding:12px 0}summary{cursor:pointer;min-height:32px}details p{color:var(--dim);font-size:15.5px}.bar{display:flex;gap:8px;margin:18px 0 0}.bar button{text-align:center}
+[hidden]{display:none!important}
+</style></head><body><main id="m">
+<section id="setup"><h1>Two people in Shale</h1>
+<p>Both are in the game already, and neither belongs to the story. You meet each one three times. What they say depends on who you are and what you did, so try it twice.</p>
+<h2>You are a</h2><div class="row" id="bg"></div>
+<h2>You come up with</h2><div class="row" id="ap"></div>
+<h2>You meet</h2><div class="row" id="who"></div>
+<button class="go" id="start">Start</button>
+<h2>How they are in the game now</h2>
+<details><summary>The carter, today</summary>
+<p>A guild wagon down on one corner, the mule looking at the horizon, a carter on his back under the bed and a guard with a shotgun who watches you instead of the road. "Axle," says the carter, from under the wagon. "If you've got hands, I've got water. If you've got a gun, he's got a bigger one."</p>
+<p>If you fix it: A split block and a bent pin; an hour with a bar, a wedge and a lot of the carter's opinions, and the wagon stands up. He pays like a man who has been told to: ten Tolls and two waters, counted twice. "Guild thanks you for your custom." The guard lowers the gun a finger.</p>
+<p>Every time after that: "Still here." The mule has not moved either.</p></details>
+<details><summary>The sick man, today</summary>
+<p>A big man up off his cot and shaking, in the heat of the day, eyes wet and far. "Kit?" he says, to you. "Kit, the rope." Then, closer: "Sorry. Sorry. Thought you were —" The fever takes him back.</p>
+<p>If you sit with him: An hour of spoon and cup and the far side of a fever. Toward the end of it he knows where he is. "You're the one from the salt cut." Everyone is. "Thanks."</p>
+<p>Every time after that: Eyes shut, and not shaking.</p></details></section>
+<section id="play" hidden><div id="log" aria-live="polite"></div><div id="opts"></div>
+<div class="bar"><button id="why">Show why</button><button id="again">Start over</button></div></section>
+</main><script>
+const BG=[['hatch','Hatch Hand'],['bone','Bonesetter'],['watch','Night Watch'],['clerk','Road Clerk']],AP=[['clean','Rifle on your back'],['armed','Rifle in your hands']],WHO=[['heb','Oswin Hebble, a carter'],['koj','Kojo Asante, sick in the mission tent']];
+let S;const has=(...k)=>k.every(x=>S.f.has(x));
+// a node: t = text (string or function), why, o = options [label, next, {if, set, why}]
+const N={
+h1:{w:'The road below Shale, morning',t:()=>'A guild wagon is down on one corner. A pair of boots sticks out from under it. The guard on the box has a shotgun across the knees and is watching you, not the road.|'+(S.ap=='armed'?'"Sling it," the guard says, "or keep walking."':'"Axle," says the man under the wagon. "I\'m not selling until it\'s up."'),
+ o:()=>S.ap=='armed'&&!has('slung')?[['(Sling the rifle.)','h1b',{set:'slung'}],['(Keep it where it is.)','h1x',{set:'gun'}]]:h1o()},
+h1b:{t:'The guard goes back to watching the road, mostly. "Axle," says the man under the wagon. "I\'m not selling until it\'s up."',why:'You did as you were asked, so nobody makes anything of it.',o:()=>h1o()},
+h1x:{t:'The man under the wagon doesn\'t come out. "Road\'s open," he says. "Use it."',why:'He has a load, one guard and a wagon that can\'t move. He isn\'t curious about you.',o:[['(Walk on.)','h2']]},
+h1haul:{t:'"Freight," he says.|The guard moves the shotgun an inch.',why:'You asked a stranger what he has that\'s worth taking.',o:()=>h1o()},
+h1water:{t:'"Three a measure."|"It\'s two in town."|"Then it\'s two in town."',o:()=>[['(Pay three.)','h1pay',{set:'traded'}],...h1o()]},
+h1pay:{t:'The guard fills your can and takes the money. You never do see the carter\'s face.',o:[['(Walk on.)','h2']]},
+h1bill:{t:'A hand comes out, feels for the paper and pulls it in. Then the rest of him comes out, far enough to look at you. "You\'ve clerked."|"Toll stand at Knock. Hatch days."|"Huh," he says, and goes back under.',why:'You know his trade. It gets you a look, and it makes him more careful, because clerks count things.',o:()=>h1o()},
+h1wrist:{t:'"I\'m keeping it on the jack," he says.',why:'You\'re right about the wrist. He doesn\'t know you, so it\'s none of your business.',o:()=>h1o()},
+h1nod:{t:'The guard nods back. "Twelve hours up here," the guard says. "He said two."',why:'You\'ve both stood watch. That\'s good for one honest complaint, and it\'s from the guard, not from him.',o:()=>h1o()},
+h1hand:{t:()=>(S.bg=='hatch'?'You get under there with him. It\'s a split block and a bent pin, and you\'ve had worse on the pumps. After ten minutes he\'s handing you things before you ask. "Where\'d you learn that?"|"Pumps."|"Huh."':'You don\'t know axles, so he tells you where to put the bar and when to lean on it. It takes an hour and a half. He talks to the axle the whole time and not to you.')+'|The wagon stands up. He counts ten Tolls into your hand and writes it in the book. "Guild thanks you for your custom," he says, already looking at the sun.',
+ why:'Ten Tolls is what the job is worth. He doesn\'t owe you a friendship on top of it.',o:[['(Take the money.)','h2'],['"Keep it. Sell me water at two."','h1two'],['"What happens if you\'re late?"','h1late']]},
+h1two:{t:'He thinks about it. "Once," he says, and fills your can.',o:[['(Walk on.)','h2']]},
+h1late:{t:'"They write it down." He climbs up next to the guard, and that\'s the conversation.',o:[['(Walk on.)','h2']]},
+h2:{w:'Shale, the guild yard, nine days later',in:()=>S.n=0,t:()=>has('gun')?'"No," Hebble says when he sees you, and he goes around to the other side of the wagon. The guard will sell you water, at four.':has('helped')?'Hebble is unloading cans. "Axle\'s holding," he says, which seems to be hello. "It\'s two for you. Don\'t say so out loud."':has('traded')?'"Three a measure," Hebble says.|"I bought from you on the road."|"People do," he says.':'Hebble looks at you while he works a strap loose. "You\'re the one who kept walking," he says. He doesn\'t sound angry. "Water\'s three."',
+ why:()=>has('gun')?'He remembers the rifle. He isn\'t going to explain himself.':has('helped')?'You put his wagon back on the road. That\'s worth a price, not his life story.':has('traded')?'You were a customer. He has a lot of customers.':'You owed him nothing, and he owes you nothing.',o:()=>h2o()},
+h2buy:{t:()=>has('gun')?'The guard counts your money twice.':'He fills the can to the line and no further.',o:()=>h2o()},
+h2gun:{t:'"I did," he says, and goes on with the strap.',o:()=>h2o()},
+h2long:{t:'"This is my second mule." He pulls the strap through. "The first one died at Dry Wells. They put it on my account." He seems to think that answers it.',why:'He tells you a fact about work. If you know how the guild does its books, it\'s a bigger fact than he meant.',o:()=>h2o()},
+h2work:{t:'"Not from me. The guild hires at the post." He ties off. "There\'s a collar at the saddler\'s in Dry Wells, paid for. I\'m not let off the route to fetch it. Bring it here and that\'s four measures."|"Why me?"|"You\'re standing here," he says.',why:'A small job for somebody he\'s dealt with once and hasn\'t been sorry about. He doesn\'t pretend it\'s destiny.',o:()=>[['"I\'ll bring it."','h2yes',{set:'errand'}],['"Not my road."','h2no']]},
+h2yes:{t:'"It\'s a brown one," he says. "They\'ll try to give you the other one."',o:()=>h2o()},h2no:{t:'"All right," he says.',o:()=>h2o()},
+h2cans:{t:'The sheet on the tailgate says twelve cans. You count ten.',o:[['(Say nothing.)','h2quiet',{set:'quiet'}],['"You\'re two short."','h2told',{set:'told'}]]},
+h2quiet:{t:'You find something else to look at. When you look back he\'s watching you, and the book is shut. "Thirsty?" he says. He fills your can and doesn\'t charge for it.',why:'He knows that you know. He\'d like it to stay there.',o:()=>h2o()},
+h2told:{t:'The guard\'s head comes up. "Counting error," Hebble says. He fixes the sheet, pays the guard out of his own pocket, and doesn\'t look at you again.',why:'You were right, and you said it in front of the one person who reports on him. That door is shut for good.',o:[['(Leave.)','h3']]},
+h2done:{t:'He\'s picked up the next can. "I\'ve got a wagon to empty," he says.',why:'He ends it, because he\'s at work.',o:[['(Leave him to it.)','h3']]},
+h3:{w:'Shale, the guild yard, some weeks later, after dark',t:()=>has('told')?'The guard does the selling now. It\'s three a measure. Hebble is on the far side of the wagon and stays there.':has('gun')?'It\'s still four, and it\'s still the guard who sells it to you.':has('errand')?'You put the collar on the tailgate. Hebble turns it over, goes along the stitching and finds something to dislike. "Four measures," he says, and fills them.|Then he says, "You going by Tollhouse?"|"Might be."|"They open packs on the even days. On the odd days they wave you by. The new man can\'t keep up." He looks over at the guard\'s lamp. "You didn\'t get that from me."':has('helped')?'"You," Hebble says, and nods at the cans. "Two." You talk about the road for as long as it takes to fill one.':'It\'s three a measure. He\'s polite about it.',
+ why:()=>has('told')?'No speech and no revenge. You just don\'t get to know him.':has('gun')?'':has('errand')?'The water was the pay. This is extra. It would cost him if it got around, so he waits until the guard can\'t hear.':has('helped')?'You\'ve been straight with him, and he\'s been straight with you. Most people stop here, and that\'s fine.':'',
+ o:()=>has('errand','quiet')&&!has('told')?[['"About those cans."','h3cans'],['(Take your water and go.)','end']]:[['(Go.)','end']]},
+h3cans:{t:'"What cans?" he says. You wait.|"Two a run," he says. "I sell them. That mule was four hundred." He puts the lid on the toolbox. "If you\'re going to do something about it, do it now. I don\'t want to be wondering."',why:'He\'s a thief with a reason, and he only says so because you\'ve known for weeks and he\'s tired of not knowing what you\'ll do.',o:[['"I\'m not."','h3ok',{set:'safe'}],['"What\'s it worth to you?"','h3sell',{set:'sold'}]]},
+h3ok:{t:'"All right," he says. He gives you a fifth measure, so that the two of you are square.',o:[['(Go.)','end']]},h3sell:{t:'"There it is," he says. He counts out thirty. "Now you\'ve sold it. Don\'t come back and sell it again."',o:[['(Go.)','end']]},
+
+k1:{w:'The mission tent, Shale, midday',t:'A big man is up off his cot and shaking. "Kit?" he says to you. "Kit, the rope." Then he sees who you are. "Sorry. Thought you were ..." He sits down before he falls down.',o:[['(Sit with him and keep him drinking.)','k1sat',{set:'sat'}],['"Who\'s Kit?"','k1ask',{set:'asked'}],['(Leave him be.)','k2']]},
+k1ask:{t:'"Nobody," he says, and lies down with his face to the canvas.',why:'He\'s sick, he\'s embarrassed, and you\'re a stranger standing over him.',o:[['(Sit with him and keep him drinking.)','k1sat',{set:'sat'}],['(Leave him be.)','k2']]},
+k1sat:{t:()=>S.bg=='bone'?'You\'ve nursed this before. You get the blankets off him and the water into him a spoon at a time, and in half an hour the shaking stops. "Is it still Thursday?" he says. You tell him it is.':'It takes most of an hour. He doesn\'t say much, and some of it isn\'t to you. Toward the end he knows where he is. "Is it still Thursday?" he says. You tell him it is.',o:()=>[['(Let him sleep.)','k2'],...(has('asked')?[]:[['"Who\'s Kit?"','k1ask2',{set:'asked'}]])]},
+k1ask2:{t:'"Did I say that?"|"You did."|"Nobody," he says.',o:[['(Let him sleep.)','k2']]},
+k2:{w:'The wells, Shale, some days later, before sunup',t:()=>(S.ap=='armed'?'"Put that on your back," says a big man by the north well. "Kids come here." You put it on your back.|':'')+(has('sat')?'It\'s Kojo Asante, from the tent, and he\'s working. He\'s running a rope through his hands a foot at a time and looking at every foot. "You\'re the one from the tent," he says. "Did I talk, when I had it?"':'A big man is running a rope through his hands a foot at a time and looking at every foot. "You\'re standing on it," he says.'),
+ o:()=>has('sat')?[['"You asked for Kit."','k2kit',{set:'pressed'}],['"Nothing that made sense."','k2no',{set:'tact'}],['"You asked if it was Thursday."','k2thu',{set:'tact'}]]:[['(Step off the rope.)','k2off'],...k2bg(),['"Would you teach me that?"','k2eight']]},
+k2off:{t:'"Thanks," he says, and goes on to the next foot.',o:()=>[...k2bg(),['(Leave him to it.)','k3']]},
+k2eight:{t:'"Eight Tolls," he says. "Not today."',why:'He doesn\'t know you, so there\'s a price, and you\'re not the reason he got up this morning.',o:()=>[...k2bg(),['(Leave him to it.)','k3']]},
+k2kit:{t:'He finds a foot of rope he doesn\'t like and goes over it again. "I don\'t know what that was," he says.',why:'It was true, and he didn\'t want to hear it.',o:()=>k2o()},
+k2no:{t:'He looks at you about as long as he\'s been looking at the rope. "All right," he says. "Good."',why:'He knows you\'re covering for him. It counts for more than the hour in the tent did.',o:()=>k2o()},
+k2thu:{t:'"Was it?"|"It was."|He nearly laughs.',why:'You told him the harmless part and left out the rest, and he can tell.',o:()=>k2o()},
+k2debt:{t:'"I owe you for that day," he says. "I can give you three Tolls, or I can show you a long splice."',why:'He\'d sooner be even with you than be grateful to you.',o:[['"The Tolls will do."','k2toll',{set:'square'}],['"Show me."','k2splice',{set:'splice'}],['"You don\'t owe me anything."','k2saint',{set:'square'}]]},
+k2toll:{t:'He pays you on the spot, and that\'s settled.',o:()=>k2o()},k2saint:{t:'"I do, though," he says. He puts three Tolls on the rail next to you.',why:'Being told he owes you nothing doesn\'t make it so. He decides that.',o:()=>k2o()},
+k2splice:{t:'It takes until the sun\'s well up. He pulls yours apart twice. He hangs his whole weight on the third one, and then he puts it on the rail with his own.',why:'He teaches you something you can use, and it\'s time spent together, which is how he gets to know people.',o:()=>k2o()},
+k2rate:{t:'"The tag says six hundred. I say four."|"We never loaded past half, on the hatch."|He looks up for the first time. "What\'d you use on the bearings?" he says. It turns out he really wants to know.',why:'You share a trade. It\'s the longest he\'ll talk about anything, and it\'s about grease.',o:()=>k2o()},
+k2tag:{t:'There\'s a tag wired to the end of the rope. He holds it out without quite looking at you. "What\'s the date on that?"|You read it to him. It\'s four years old. "Huh," he says, and he cuts the tag off and puts it in his pocket.',why:'He can\'t read, and you look like you can. He\'d sooner ask a stranger than the people he works with.',o:()=>k2o()},
+k2weeks:{t:'"They told me two weeks off the rope," he says. "Is that right?"|"It\'s right."|"I can\'t do two weeks."|"Then don\'t go down alone."|He thinks about that. "All right," he says.',why:'You know something he needs. He asks because of the job, not because he likes you.',o:()=>k2o()},
+k2night:{t:'"It\'s cooler," he says. "You?"|"I\'m used to it."|He moves the lamp so that it does for both of you.',why:'Two people who are up when nobody else is. Nobody says so.',o:()=>k2o()},
+k3:{w:'The north well, a few weeks later',t:()=>!has('sat')&&!has('b')?'Somebody is going down the north well on a rope. You don\'t know them.':!has('sat')?'Kojo Asante is going down the north well, with another man on the rope. He sees you and nods.':trusted()?'Kojo is rigged to go down. There\'s supposed to be a second man, and there isn\'t. "You can hold a rope," he says.':has('pressed')||has('asked')&&!has('tact')?'Kojo is going down the north well, with another man on the rope. He nods to you. The other man waits until he\'s over the edge. "Don\'t ask him about Kit," he says. "People ask him about Kit."':'Kojo is rigged to go down, with another man on the rope. "You all right?" he says. You say you are. That\'s about all either of you has.',
+ why:()=>!has('sat')&&!has('b')?'You walked past him, so he stays a stranger. He gets on with his life, and the game doesn\'t chase you with it.':trusted()?'You sat with him, you kept quiet, and you\'ve worked next to him. And he\'s short a man.':has('sat')&&!has('tact')?'Somebody else tells you what he won\'t. That\'s how most people find things out.':'You\'re on nodding terms. Most people are.',
+ o:()=>has('sat')&&trusted()?[['(Take the rope.)','k3rope',{set:'held'}],['"Find somebody else."','k3no']]:has('sat')&&!has('tact')?[['"Who was Kit?"','k3who'],['(Go.)','end']]:[['(Go.)','end']]},
+k3who:{t:'"He had my job," says the man on the rope.',o:[['(Go.)','end']]},k3no:{t:'"Fine," he says. He sits down on the edge to wait for somebody.',o:[['(Go.)','end']]},
+k3rope:{t:'He checks your hands on it, and then he checks your feet. "Kit was my partner," he says. "He\'s why I check." Then he goes over the edge.',why:'Nobody asked him. He\'s about to hang from your hands, and he thinks you should know.',o:[['"What happened?"','k3what'],['(Pay out the rope.)','k3up']]},
+k3what:{t:'"Rope," he says, from below.',o:[['(Pay out the rope.)','k3up']]},
+k3up:{t:'He\'s down there an hour. He comes up with what was blocking the pump in a sack, and he gives you half the fee without being asked. He doesn\'t bring up Kit again.',o:[['(Go.)','end']]}
+};
+const trusted=()=>has('tact')&&(has('splice')||has('b'));
+function h1o(){const d=S.d;return [['"Need a hand?"','h1hand',{set:'helped'}],...(d.has('h1water')?[]:[['"I need water."','h1water']]),...(d.has('h1haul')?[]:[['"What are you hauling?"','h1haul']]),
+ ...(S.bg=='clerk'&&!d.has('h1bill')?[['[Road Clerk] "Your waybill\'s coming loose."','h1bill']]:[]),...(S.bg=='bone'&&!d.has('h1wrist')?[['[Bonesetter] "You\'re keeping your weight off that wrist."','h1wrist']]:[]),...(S.bg=='watch'&&!d.has('h1nod')?[['[Night Watch] (Nod to the guard.)','h1nod']]:[]),['(Walk on.)','h2']]}
+function h2o(){const d=S.d,x=[];if(S.n++>=3&&has('helped'))return N.h2done.o&&[['(Keep talking.)','h2done']];
+ if(!d.has('h2buy'))x.push(['(Buy water.)','h2buy']);if(has('gun'))return[...x,['(Leave.)','h3']];
+ if(has('helped')){if(!d.has('h2long'))x.push(['"How long have you been carting?"','h2long']);if(!d.has('h2work'))x.push(['"Any work going?"','h2work']);if(S.bg=='clerk'&&!d.has('h2cans'))x.push(['[Road Clerk] (Read the tally sheet.)','h2cans'])}
+ else if(!has('traded')&&!d.has('h2gun'))x.push(['"You had a guard with a gun."','h2gun']);return[...x,['(Leave.)','h3']]}
+function k2bg(){const m={hatch:['[Hatch Hand] "What do you rate that at?"','k2rate'],clerk:['[Road Clerk] (He turns a tag over in his fingers.)','k2tag'],bone:['[Bonesetter] "Should you be up?"','k2weeks'],watch:['[Night Watch] "You\'re up early."','k2night']}[S.bg];return !m||S.d.has(m[1])||(S.bg=='bone'&&!has('sat'))?[]:[[m[0],m[1],{set:'b'}]]}
+function k2o(){const x=[...k2bg()];if(has('sat')&&!S.d.has('k2debt'))return[['(Wait.)','k2debt']];return[...x,['(Leave him to it.)','k3']]}
+function notes(){if(S.who=='heb'){if(has('gun'))return'A guild carter. He won\'t deal with you.';if(has('told'))return'Oswin Hebble, guild carter. He won\'t deal with you anymore.';let a='Oswin Hebble, guild carter. Water at '+(has('helped')?'two':'three')+'.';if(S.d.has('h2long'))a+=' He owes the guild for a mule.';if(has('errand'))a+=' Tollhouse searches packs on even days.';if(S.d.has('h3cans'))a+=' He sells two cans a run off the books'+(has('sold')?', and you were paid to forget it.':'.');else if(S.d.has('h2cans'))a+=' His load was two cans short.';return a}
+ if(!has('sat')&&!has('b'))return'Nothing. You don\'t know his name.';let a='Kojo Asante, well hand.';if(has('splice'))a+=' He taught you a long splice.';if(S.d.has('k2tag'))a+=' He can\'t read.';if(has('held'))a+=' Kit was his partner. Something happened with a rope.';else if(S.d.has('k3who'))a+=' There was a Kit, who had the other man\'s job.';else if(has('sat'))a+=' He asked for somebody called Kit.';return a}
+const $=i=>document.getElementById(i),v=x=>typeof x=='function'?x():x,esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function add(h){$('log').insertAdjacentHTML('beforeend',h)}
+function show(k){const o=$('opts');o.innerHTML='';if(k=='end'){add('<div class="note"><b>In your notebook</b>'+esc(notes())+'</div>');o.innerHTML='<button class="go" id="re">Meet them as somebody else</button>';$('re').onclick=reset;o.lastChild.scrollIntoView({block:'nearest'});return}
+ const n=N[k];if(n.in)n.in();S.d.add(k);if(n.w)add('<p class="when">'+esc(n.w)+'</p>');const first=$('log').lastElementChild;
+ for(const p of v(n.t).split('|'))add('<p>'+esc(p)+'</p>');const y=n.why&&v(n.why);if(y)add('<p class="why">'+esc(y)+'</p>');
+ for(const[t,to,x]of v(n.o)){const b=document.createElement('button');b.textContent=t;b.dataset.to=to;b.onclick=()=>{add('<p class="you">'+esc(t.replace(/^\[.*?\] /,''))+'</p>');if(x&&x.set)S.f.add(x.set);show(to)};o.append(b)}
+ (n.w&&first?$('log').querySelectorAll('.when')[$('log').querySelectorAll('.when').length-1]:o.lastChild).scrollIntoView({block:n.w?'start':'nearest'})}
+const pick={bg:'clerk',ap:'clean',who:'heb'};
+for(const[g,L]of[['bg',BG],['ap',AP],['who',WHO]])for(const[k,t]of L){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',pick[g]==k);b.onclick=()=>{pick[g]=k;[...$(g).children].forEach(c=>c.setAttribute('aria-pressed',c==b))};$(g).append(b)}
+function begin(){S={...pick,f:new Set,d:new Set,n:0};$('log').innerHTML='';$('setup').hidden=true;$('play').hidden=false;show(S.who=='heb'?'h1':'k1')}
+function reset(){$('play').hidden=true;$('setup').hidden=false;scrollTo(0,0)}
+$('start').onclick=begin;$('again').onclick=reset;$('why').onclick=()=>{const on=$('m').classList.toggle('showwhy');$('why').textContent=on?'Hide why':'Show why'};
+</script></body></html>
