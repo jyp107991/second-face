@@ -94,3 +94,5 @@ Each place where something is found, won or given gets an effort from 1 to 5; it
 ## 9. Order of work
 Tags and effects in Core with tests; the roles, prices and formula over what exists; mods and the bench; build-makers and partners, act by act; armour; Valuables and their buyers; the placing by effort; the page; the simulator last and again after
 every act.
+
+**Who carries what** (owner, 2026-12-29): arms and aim follow the person who has them: `COMBAT_AI.md` §3e. The stages above decide when a weapon can be met at all, the person decides who has it.
