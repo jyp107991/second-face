@@ -136,8 +136,14 @@ namespace SecondFace.Tests
                 var panel = box.worldBound; var all = hud.Root.worldBound;
                 Assert.That(panel.xMin, Is.GreaterThanOrEqualTo(all.xMin + _ui.Insets.x - 0.5f), shape + ": inside the cutout");
                 Assert.That(panel.yMin, Is.GreaterThanOrEqualTo(all.yMin + _ui.Insets.y + 200f - 0.5f), shape + ": under the turn order");
-                foreach (var other in new[] { "end_turn", "throw", "overwatch", "bionics" }) Assert.That(panel.Overlaps(hud.ActionButton(other).worldBound), Is.False, $"{shape}: clear of {other}");
-                Assert.That(button.worldBound.Overlaps(hud.ActionButton("stance").worldBound), Is.False, shape);
+                var others = CombatHud.ActionIds;
+                Assert.That(others.Length, Is.EqualTo(8), "the turn's own actions");
+                foreach (var other in others)
+                {
+                    Assert.That(panel.Overlaps(hud.ActionButton(other).worldBound), Is.False, $"{shape}: the panel is clear of {other}");
+                    Assert.That(button.worldBound.Overlaps(hud.ActionButton(other).worldBound), Is.False, $"{shape}: the button is clear of {other}");
+                }
+                Assert.That(panel.Overlaps(button.worldBound), Is.False, shape + ": the panel is clear of its own button");
                 Assert.That(Cut(box), Is.Empty, shape + ": every word in its row");
                 foreach (var c in cards)
                 {

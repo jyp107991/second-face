@@ -286,7 +286,9 @@
 
 .sf-hud__party { position: absolute; left: 20px; bottom: 20px; flex-direction: row; align-items: flex-end; }
 .sf-hud__member {
-    width: 100px;
+    /* (as wide as the word under the face needs, up to a point: "Character" was cut at every size of the words) */
+    min-width: 100px;
+    max-width: 148px;
     margin-right: 12px;
     padding: 6px 6px 8px 6px;
     align-items: center;
@@ -880,12 +882,12 @@
 .sf-pack__slot--active { border-width: 3px; border-color: var(--sage); padding: 6px; }
 .sf-pack__slot--head { right: 12px; top: 14px; }
 .sf-pack__slot--body { right: 12px; top: 136px; }
-.sf-pack__slot--primary { left: 12px; bottom: 150px; }
-.sf-pack__slot--secondary { left: 12px; bottom: 34px; }
+.sf-pack__slot--primary { left: 26px; bottom: 150px; }
+.sf-pack__slot--secondary { left: 26px; bottom: 34px; }
 .sf-pack__slot-label {
     position: absolute;
-    left: -20px;
-    right: -20px;
+    left: -27px;
+    right: -27px;
     bottom: -26px;
     -unity-font-definition: url("../Fonts/ChakraPetch-SemiBold.asset");
     font-size: var(--fs-16);
@@ -902,14 +904,14 @@
 .sf-pack__card-scroll .unity-scroll-view__content-container { padding: 18px 24px 8px 22px; }
 .sf-pack__card-top { flex-direction: row; align-items: center; }
 .sf-pack__card-top .sf-glyph { width: 96px; height: 96px; margin-right: 14px; flex-shrink: 0; }
-.sf-pack__card-names { flex-shrink: 1; }
+.sf-pack__card-names { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
 .sf-pack__card-name {
     -unity-font-definition: url("../Fonts/ChakraPetch-Bold.asset");
     font-size: var(--fs-30);
     color: var(--ink);
     white-space: normal;
 }
-.sf-pack__card-sub { font-size: var(--fs-20); color: var(--pencil); margin-top: 2px; }
+.sf-pack__card-sub { font-size: var(--fs-20); color: var(--pencil); margin-top: 2px; white-space: normal; }
 .sf-pack__card-desc {
     -unity-font-definition: url("../Fonts/ChakraPetch-MediumItalic.asset");
     font-size: var(--fs-22);
@@ -1885,7 +1887,7 @@
 .sf-combat__action--armed:enabled:hover { background-color: rgba(181, 80, 47, 0.95); }
 
 /* the implants (C8): their button beside the actions, only for whoever has one to use; the panel of them over it; the Drift on the plate */
-.sf-combat__bionics { position: absolute; right: 480px; bottom: 20px; margin: 0; border-bottom-width: 3px; border-color: #59D9FF; }
+.sf-combat__bionics { border-bottom-width: 3px; border-color: #59D9FF; }
 .sf-combat__bionics .sf-icon { color: #59D9FF; }
 .sf-combat__bionics-panel {
     position: absolute;

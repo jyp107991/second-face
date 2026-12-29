@@ -147,7 +147,7 @@ namespace SecondFace.Game.UI
             var bottom = Row(_buttons, "sf-combat__action-row");
             for (var i = 0; i < ActionIds.Length; i++) Button(i < 4 ? top : bottom, ActionIds[i]);
 
-            BuildBionics(ui, area);
+            BuildBionics(ui, area, bottom);
 
             _banner = Plate("combat-banner", "sf-combat__banner", area);
             _bannerText = Text(_banner, "sf-combat__banner-text");

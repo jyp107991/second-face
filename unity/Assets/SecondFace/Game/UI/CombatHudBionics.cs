@@ -31,7 +31,7 @@ namespace SecondFace.Game.UI
         /// <summary>A mark at the screen's edge tapped (its fighter's place in the order).</summary>
         public event Action<int> EdgeTapped;
 
-        private void BuildBionics(UIService ui, VisualElement area)
+        private void BuildBionics(UIService ui, VisualElement area, VisualElement row)
         {
             _ui = ui;
             _bionics = new Button(() => Pressed?.Invoke("bionics")) { name = "combat-bionics" };
@@ -47,7 +47,7 @@ namespace SecondFace.Game.UI
             _bionicsNote.AddToClassList("sf-combat__action-note");
             _bionics.Add(_bionicsNote);
             _bionics.style.display = DisplayStyle.None;
-            area.Add(_bionics);
+            row.Insert(0, _bionics);   // (first in the row, so that it moves over as the words beside it grow: at a place of its own it lay over Undo)
             _actions["bionics"] = _bionics;
             _notes["bionics"] = _bionicsNote;
 
