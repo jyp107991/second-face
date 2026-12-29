@@ -4,3 +4,14 @@ Why: in pick 10 the body gathered itself for a second, and the furthest part was
 What: twelve people pushed over from ahead, behind, the right and the left (48 falls an arm), and after 2.5 s gathered for five. Every half second every part's way left, its height, and where the wanted pose lies in its joint's range.
 Arms: as10 (pick 10's pull, over 0.8 s, watched for five); slow (the same pull over 3 s); free (slow, the joints' ranges opened); light (free, the limbs without weight); strong (light, three times the pull).
 What it can say: whether time, the ranges, the limbs' weight or the pull's strength is what is missing, and on which joints. What it cannot: whether a form made of it holds the gate; that needs a trial with its rules first.
+
+RESULT (run 52421866816, on f09543ae; read 2026-12-29)
+The part furthest from its place after five seconds of gathering, in degrees: a tenth of the falls under / the middle fall / a tenth over (48 falls an arm).
+  as10   38 /  70 / 140
+  slow   41 /  91 / 138
+  free   43 /  81 / 169
+  light   7 /  32 / 139
+  strong  7 /  37 / 138
+More time alone does nothing, nor do wider ranges alone. The limbs' weight, and what lies on them, is most of what holds them: without it the middle fall comes to 32 degrees. But even without weight a fall in ten keeps a limb some 140 degrees off (an arm caught under the trunk, a foot at 154).
+In as10 the parts of the middle fall are each 10 to 31 degrees off, and the thighs stay 22 to 24 off even without weight. The wanted poses lie outside the ragdoll's ranges on its hinges: forearms and shins may bend 5 degrees sideways where the clip wants 12 to 26, the feet turn 15 where 17 is wanted, the hands 20 where 18 to 22 is.
+So: physics alone does not gather a fallen body into the first pose of a captured way up. A gathering form is not tried again by strength, time or ranges.
