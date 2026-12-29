@@ -422,7 +422,7 @@ namespace SecondFace.EditorTools
                 w.Write(bp.Length);
                 foreach (var m in bp) for (var k = 0; k < 16; k++) w.Write(m[k]);
                 w.Write(Defs.Length);
-                var report = new List<string>(); var covers = new List<byte[]>(); var sources = new List<int[]>();
+                var report = new List<string>(); var covers = new List<byte[]>(); var sources = new List<int[]>(); var sews = new List<(Vector2[] At, bool[] Own, float[] Rim)>();
                 foreach (var def in Defs)
                 {
                     var keep = new bool[pos.Length];
@@ -432,7 +432,7 @@ namespace SecondFace.EditorTools
                     // the border: a triangle the layer's line crosses is cut along it (each crossing edge halved against the layer's
                     // own rule), not dropped whole: whole triangles left necklines, cuffs and hems in stair-steps across the throat
                     // and the arms (T30, 2026-11-16)
-                    var xPos = new List<Vector3>(pos); var xNor = new List<Vector3>(nor); var xBw = new List<BoneWeight>(bw); var xV = new List<V>(V);
+                    var xPos = new List<Vector3>(pos); var xNor = new List<Vector3>(nor); var xBw = new List<BoneWeight>(bw); var xV = new List<V>(V); var xUv = new List<Vector2>(uv); var xOwn = new List<bool>(inBody);
                     var xL = flL != null ? new List<Vector3>(flL) : null; var xR = flR != null ? new List<Vector3>(flR) : null;
                     var cuts = new Dictionary<(int, int), int>();
                     int Cut(int a, int b)   // a kept, b not
@@ -442,7 +442,7 @@ namespace SecondFace.EditorTools
                         for (var it = 0; it < 6; it++) { var m = 0.5f * (lo + hi); if (def.Keep(Mix(V[a], V[b], m), j)) lo = m; else hi = m; }
                         var t = lo;
                         k = xPos.Count;
-                        xPos.Add(Vector3.Lerp(pos[a], pos[b], t)); xNor.Add(Vector3.Lerp(nor[a], nor[b], t).normalized); xBw.Add(MixWeights(bw[a], bw[b], t)); xV.Add(Mix(V[a], V[b], t));
+                        xPos.Add(Vector3.Lerp(pos[a], pos[b], t)); xNor.Add(Vector3.Lerp(nor[a], nor[b], t).normalized); xBw.Add(MixWeights(bw[a], bw[b], t)); xV.Add(Mix(V[a], V[b], t)); xUv.Add(Vector2.Lerp(uv[a], uv[b], t)); xOwn.Add(inBody[a]);
                         if (xL != null && xR != null) { xL.Add(Vector3.Lerp(flL[a], flL[b], t)); xR.Add(Vector3.Lerp(flR[a], flR[b], t)); }
                         cuts[(a, b)] = k;
                         return k;
@@ -455,7 +455,7 @@ namespace SecondFace.EditorTools
                         {
                             if (lines.TryGetValue((a, b, line, e), out var k)) return k;
                             k = xPos.Count;
-                            xPos.Add(Vector3.Lerp(xPos[a], xPos[b], t)); xNor.Add(Vector3.Lerp(xNor[a], xNor[b], t).normalized); xBw.Add(MixWeights(xBw[a], xBw[b], t)); xV.Add(Mix(xV[a], xV[b], t));
+                            xPos.Add(Vector3.Lerp(xPos[a], xPos[b], t)); xNor.Add(Vector3.Lerp(xNor[a], xNor[b], t).normalized); xBw.Add(MixWeights(xBw[a], xBw[b], t)); xV.Add(Mix(xV[a], xV[b], t)); xUv.Add(Vector2.Lerp(xUv[a], xUv[b], t)); xOwn.Add(xOwn[a]);
                             if (xL != null && xR != null) { xL.Add(Vector3.Lerp(xL[a], xL[b], t)); xR.Add(Vector3.Lerp(xR[a], xR[b], t)); }
                             lines[(a, b, line, e)] = k;
                             return k;
@@ -494,14 +494,28 @@ namespace SecondFace.EditorTools
                             kept.Add(b); kept.Add(ca); kept.Add(ba);
                         }
                     }
-                    WriteLayer(w, def, kept, xPos.ToArray(), xNor.ToArray(), xBw.ToArray(), xV.ToArray(), j, meshScale, xL?.ToArray(), xR?.ToArray(), out var nv, out var yMin, out var yMax, out var src);
-                    covers.Add(Cover(def, V, j, keep, tris, pos)); sources.Add(src);
+                    WriteLayer(w, def, kept, xPos.ToArray(), xNor.ToArray(), xBw.ToArray(), xV.ToArray(), j, meshScale, xL?.ToArray(), xR?.ToArray(), out var nv, out var yMin, out var yMax, out var src, out var rim);
+                    covers.Add(Cover(def, V, j, keep, tris, pos)); sources.Add(src); sews.Add((src.Select(i => xUv[i]).ToArray(), src.Select(i => xOwn[i]).ToArray(), rim));
                     report.Add($"{def.Id} {nv}");
                 }
                 // what each hides (after all that older readers read): of every point of the body its Cover, and of every point of the
                 // layer the body's point it is a copy of (0xFFFF: one its border was cut at)
                 w.Write("UND1".ToCharArray()); w.Write(pos.Length);
                 for (var l = 0; l < Defs.Length; l++) { w.Write(covers[l]); w.Write(sources[l].Length); foreach (var i in sources[l]) w.Write((ushort)(i < pos.Length ? i : 0xFFFF)); }
+                // what the cloth looks like (RbLayerSet.Sew, V214): the way from the mesh's rest to the body's frame in metres, and of every point of a layer where
+                // it lies on the body's own photographed clothes, whether it does (the head has pictures of its own), and how far it is from the garment's edge
+                w.Write("SEW1".ToCharArray());
+                var o = Local(toWorld.MultiplyPoint3x4(Vector3.zero));
+                foreach (var a in new[] { o, Local(toWorld.MultiplyPoint3x4(Vector3.right)) - o, Local(toWorld.MultiplyPoint3x4(Vector3.up)) - o, Local(toWorld.MultiplyPoint3x4(Vector3.forward)) - o }) { w.Write(a.x); w.Write(a.y); w.Write(a.z); }
+                foreach (var (at, own, rim) in sews)
+                {
+                    w.Write(at.Length);
+                    for (var i = 0; i < at.Length; i++)
+                    {
+                        w.Write((ushort)Mathf.Clamp(Mathf.RoundToInt((at[i].x + 1f) / 3f * 65535f), 0, 65535)); w.Write((ushort)Mathf.Clamp(Mathf.RoundToInt((at[i].y + 1f) / 3f * 65535f), 0, 65535));
+                        w.Write((byte)(own[i] ? 1 : 0)); w.Write((byte)Mathf.Clamp(Mathf.RoundToInt(rim[i] / RbLayerSet.RimStep), 0, 255));
+                    }
+                }
                 Debug.Log($"RocketboxLayers: {id}: {string.Join(", ", report)}; wraps {j.WrapL * 100f:0.0} and {j.WrapR * 100f:0.0} cm up; bare legs {bareLegs}, bare arms {bareArms}");
             }
             var outPath = $"{dir}/{id}_layers.bytes";
@@ -1227,7 +1241,7 @@ namespace SecondFace.EditorTools
         }
 
         private static void WriteLayer(BinaryWriter w, Def def, List<int> kept, Vector3[] pos, Vector3[] nor, BoneWeight[] bw, V[] V, Joints j, float meshScale,
-            Vector3[] flL, Vector3[] flR, out int count, out float yMin, out float yMax, out int[] from)
+            Vector3[] flL, Vector3[] flR, out int count, out float yMin, out float yMax, out int[] from, out float[] rim)
         {
             // the layer's own vertices: each kept body vertex offset outward (in the mesh's own units), and a hem: every open
             // edge (by position: a UV seam is not an edge of the garment) turned back down to the body
@@ -1281,14 +1295,29 @@ namespace SecondFace.EditorTools
                     var key = string.CompareOrdinal(ka, kb) < 0 ? (ka, kb) : (kb, ka);
                     edges[key] = edges.TryGetValue(key, out var x) ? (x.A, x.B, x.Count + 1) : (a, b, 1);
                 }
+            var open = new List<(Vector3 A, Vector3 B)>();
             foreach (var (_, (a, b, c)) in edges)
             {
                 if (c != 1) continue;
+                open.Add((V[a].P, V[b].P));
                 var oa = Out(a); var ob = Out(b); var ia = In(a); var ib = In(b);
                 T.Add(oa); T.Add(ib); T.Add(ob);
                 T.Add(oa); T.Add(ia); T.Add(ib);
             }
             count = P.Count; from = src.ToArray();
+            // (how far each point is from the garment's edge, as it lies on the body; the hem turned under is at it)
+            var turned = new HashSet<int>(inner.Values); rim = new float[count];
+            for (var k = 0; k < count; k++)
+            {
+                if (turned.Contains(k)) continue;
+                var p = V[src[k]].P; var near = 1f;
+                foreach (var (a, b) in open)
+                {
+                    var ab = b - a; var t = ab.sqrMagnitude > 1e-12f ? Mathf.Clamp01(Vector3.Dot(p - a, ab) / ab.sqrMagnitude) : 0f;
+                    near = Mathf.Min(near, (a + ab * t - p).sqrMagnitude);
+                }
+                rim[k] = Mathf.Sqrt(near);
+            }
             yMin = lo; yMax = hi;
             // (its thickness as built: the outermost offset of any of its vertices, what G1 holds it to)
             w.Write(def.Id); w.Write((byte)def.Cloth); w.Write((byte)def.Colour); w.Write(count > 0 ? outermost : def.Thick);

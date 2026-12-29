@@ -6,6 +6,9 @@
 // player's hair and eyes use it too (P5.3i): _Recolour turns the texture to a chosen colour keeping its light and dark
 // (the whole of it for hair; with _RecolourIris only the saturated, dark iris, the white of the eye left alone), and
 // hair turns the sky's reflection and the specular highlight off (the hair rule: dull, never glossy).
+// What is worn over a Rocketbox person's own clothes (RbLayerSet) takes on their photographed folds, seams and pockets (_SewOn, V214): the weave
+// is gone at the game's distance, and one even colour was left, a padded shell. Only where that picture is of cloth (the dye mask): no skin, buckle
+// or stripe of light comes through. The garment has an edge too: a line of stitches a finger's breadth in, and threads worn pale.
 Shader "SecondFace/Cloth"
 {
     Properties
@@ -21,6 +24,11 @@ Shader "SecondFace/Cloth"
         _Wear ("Sun and wear", Range(0, 1)) = 0
         _Dyed ("Dyed (the tint is a dye: the cloth takes its colour)", Float) = 0
         [NoScaleOffset] _CoverMask ("Covered base vertices (128 x 128, by an outer garment)", 2D) = "black" {}
+        [HideInInspector] _SewOn ("Folds and seams of the clothes under it", Float) = 0
+        [HideInInspector] [NoScaleOffset] _SewMap ("The body's own picture", 2D) = "grey" {}
+        [HideInInspector] [NoScaleOffset] _SewBump ("The body's own normals", 2D) = "bump" {}
+        [HideInInspector] _SewLod ("The step of the body's picture that is 64 across", Float) = 5
+        [HideInInspector] [NoScaleOffset] _SewMask ("Where that is cloth (RGB, its dye mask)", 2D) = "black" {}
         [HideInInspector] _CoverRows ("Rows of the cover mask, read by the vertex's own number (0: by the base vertex)", Float) = 0
         _Recolour ("Recolour (a: how much)", Color) = (0, 0, 0, 0)
         _RecolourLum ("The texture's mean luminance", Float) = 0.2
@@ -43,13 +51,14 @@ Shader "SecondFace/Cloth"
 
         TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
         TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
+        TEXTURE2D(_SewMap); TEXTURE2D(_SewBump); TEXTURE2D(_SewMask);
         CBUFFER_START(UnityPerMaterial)
             float4 _BaseMap_ST;
             half4 _BaseColor;
             half4 _Recolour;
             half _BumpScale, _Smoothness, _Cutoff, _Grime, _Wear, _RecolourLum, _RecolourIris, _Dyed, _HairSheen, _Grey, _EyeYears;
             half4 _EyeWhite;
-            float _Inflate, _CoverRows;
+            float _Inflate, _CoverRows, _SewOn, _SewLod;
         CBUFFER_END
 
         struct Attributes
@@ -62,6 +71,9 @@ Shader "SecondFace/Cloth"
             float3 normalOS : NORMAL;
             float4 tangentOS : TANGENT;
             float2 uv : TEXCOORD0;
+            // (RbLayerSet.Layer.Sewn: the place in the body's picture, the distance from the garment's edge, whether it is the body's; and at rest)
+            float4 sew : TEXCOORD2;
+            float3 rest : TEXCOORD3;
             UNITY_VERTEX_INPUT_INSTANCE_ID
         };
 
@@ -120,6 +132,8 @@ Shader "SecondFace/Cloth"
                 float3 positionOS : TEXCOORD4;
                 half fog : TEXCOORD5;
                 half cover : TEXCOORD6;
+                float4 sew : TEXCOORD7;
+                float3 rest : TEXCOORD8;
             };
 
             Varyings Vert(Attributes v)
@@ -137,7 +151,19 @@ Shader "SecondFace/Cloth"
                 o.positionOS = pos;
                 o.fog = ComputeFogFactor(p.positionCS.z);
                 o.cover = Covered(v);
+                o.sew = v.sew;
+                o.rest = v.rest;
                 return o;
+            }
+
+            // a normal map laid by its own uv, whatever tangents the mesh has (the surface's own slopes of uv across the picture)
+            half3 Laid(half3 n, float3 p, float2 uv, half3 t)
+            {
+                float3 p1 = ddx(p), p2 = ddy(p); float2 a = ddx(uv), b = ddy(uv);
+                float3 q2 = cross(p2, n), q1 = cross(n, p1); float way = dot(p1, q2) < 0.0 ? -1.0 : 1.0;
+                float3 tu = (q2 * a.x + q1 * b.x) * way, tv = (q2 * a.y + q1 * b.y) * way;
+                float k = rsqrt(max(max(dot(tu, tu), dot(tv, tv)), 1e-20));
+                return (half3)normalize(tu * k * t.x + tv * k * t.y + n * max(t.z, 0.05h));
             }
 
             half4 Frag(Varyings i, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC) : SV_Target
@@ -229,6 +255,30 @@ Shader "SecondFace/Cloth"
                     clumpId = (half)Hash(float3(floor(cx), 5.3, 2.9));
                     albedo.rgb *= lerp(0.72h + 0.56h * strandId, 1.0h, strandFade) * lerp(0.82h + 0.36h * clumpId, 1.0h, clumpFade);
                 }
+                // the folds, seams and pockets of the clothes it was cut from, sun and stains by the hand's breadth, and its own edge
+                float3 anchor = i.positionOS; half dirt = 1.0h, folds = 0.0h;
+                if (_SewOn > 0.5)
+                {
+                    anchor = i.rest;
+                    half4 cloth = SAMPLE_TEXTURE2D(_SewMask, sampler_BaseMap, i.sew.xy);
+                    folds = (half)saturate(i.sew.w) * smoothstep(0.25h, 0.75h, cloth.r + cloth.g + cloth.b);
+                    half3 lumOf = half3(0.2126h, 0.7152h, 0.0722h);
+                    half here = dot(SAMPLE_TEXTURE2D(_SewMap, sampler_BaseMap, i.sew.xy).rgb, lumOf);
+                    // (against its surroundings: the picture's mean over some 1/64 of it)
+                    half about = dot(SAMPLE_TEXTURE2D_LOD(_SewMap, sampler_BaseMap, i.sew.xy, _SewLod).rgb, lumOf);
+                    albedo.rgb *= lerp(1.0h, clamp(here / max(about, 0.015h), 0.35h, 1.45h), folds * 0.9h);
+                    albedo.rgb *= lerp(0.72h, 1.28h, (half)(Noise(i.rest * 11.0) * 0.6 + Noise(i.rest * 30.0 + 4.0) * 0.4));
+                    dirt = lerp(0.4h, 1.7h, (half)Noise(i.rest * 15.0 + 11.0));
+                    float rim = i.sew.z, wide = fwidth(rim);
+                    half stitch = (half)(1.0 - smoothstep(0.0012, 0.0012 + max(wide, 0.0008), abs(rim - 0.016)));
+                    albedo.rgb *= 1.0h - 0.45h * stitch * (half)saturate(0.003 / max(wide, 0.0005));
+                    albedo.rgb *= 1.0h + 0.08h * (half)(1.0 - smoothstep(0.016, 0.016 + max(wide, 0.001), rim));
+                    if (rim < 0.012)
+                    {
+                        half fray = (half)(1.0 - smoothstep(0.0, 0.006, rim + 0.004 * (Noise(i.rest * 200.0) - 0.5)));
+                        albedo.rgb = lerp(albedo.rgb, albedo.rgb * 1.5h + 0.03h, fray * 0.7h);
+                    }
+                }
                 // sun and wear: paler and greyer
                 if (_Wear > 0.001h)
                 {
@@ -238,8 +288,8 @@ Shader "SecondFace/Cloth"
                 // grime: heaviest at the hem and the feet, in patches; dirt also dulls the cloth
                 if (_Grime > 0.001h)
                 {
-                    half hem = pow(saturate(1.15h - (half)i.positionOS.y / 1.1h), 1.5h);
-                    half patch = (half)(0.55 + 0.9 * Noise(i.positionOS * 9.0) * Noise(i.positionOS * 2.3 + 7.0));
+                    half hem = pow(saturate(1.15h - (half)anchor.y / 1.1h), 1.5h);
+                    half patch = (half)(0.55 + 0.9 * Noise(anchor * 9.0) * Noise(anchor * 2.3 + 7.0)) * dirt;
                     // over the whole piece (it is worn every day), heaviest at the hem; dull, brown, never black
                     half g = saturate(_Grime * (0.55h + 0.65h * hem) * patch);
                     albedo.rgb = lerp(albedo.rgb, albedo.rgb * 0.5h + half3(0.3h, 0.25h, 0.19h) * 0.4h, g);
@@ -249,6 +299,7 @@ Shader "SecondFace/Cloth"
                 half3 nrm = IS_FRONT_VFACE(face, i.normalWS, -i.normalWS);
                 half3 bitangent = i.tangentWS.w * cross(nrm, i.tangentWS.xyz);
                 half3 normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, half3x3(i.tangentWS.xyz, bitangent, nrm)));
+                if (_SewOn > 0.5) normalWS = Laid(normalWS, i.positionWS, i.sew.xy, UnpackNormalScale(SAMPLE_TEXTURE2D(_SewBump, sampler_BumpMap, i.sew.xy), 1.7h * folds));
 
                 InputData input = (InputData)0;
                 input.positionWS = i.positionWS;

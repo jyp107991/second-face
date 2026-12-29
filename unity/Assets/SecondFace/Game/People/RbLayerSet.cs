@@ -26,7 +26,8 @@ namespace SecondFace.Game.People
 
         /// <summary>The shells (gzip): "RBL1", the bind poses, then per layer its id, fabric, dye slot, thickness, the
         /// heights it covers, and its vertices (position, normal, uv, four bone indices and weights) and triangles; after them
-        /// (since 2026-12-27) "UND1" and what each layer hides (<see cref="Layer.Cover"/>, <see cref="Layer.From"/>).</summary>
+        /// (since 2026-12-27) "UND1" and what each layer hides (<see cref="Layer.Cover"/>, <see cref="Layer.From"/>), and (2026-12-29) "SEW1" and what its
+        /// cloth looks like (<see cref="Layer.Sewn"/>).</summary>
         public TextAsset Data;
         /// <summary>The body's own legs are bare below the knee (shorts, a skirt): work trousers go on whatever the trade.</summary>
         public bool BareLegs;
@@ -51,14 +52,24 @@ namespace SecondFace.Game.People
             public byte[] Cover;
             /// <summary>The body's point each of the layer's is a copy of (0xFFFF: none, a point of its cut border).</summary>
             public ushort[] From;
+            /// <summary>Its mesh knows where each of its points lies on the body's own photographed clothes and how far from the garment's edge (uv 3: x, y the
+            /// place in the picture, z the distance in metres, w 1 where the body's picture is meant), and where it is at rest (uv 4, metres in the body's frame).
+            /// The cloth's own picture is a weave, gone at the game's distance, and what was left was one smooth colour, a padded shell: the folds, seams and
+            /// pockets the camera saw on these very clothes are what the shell takes on (Cloth.shader; V214).</summary>
+            public bool Sewn;
         }
+
+        /// <summary>The step the distance from the edge is stored in (m).</summary>
+        public const float RimStep = 0.0005f;
 
         /// <summary>The bit of <see cref="Layer.Cover"/> that says the layer has a copy of all that is round the point.</summary>
         public const int Whole = 0x80;
 
         private static readonly Dictionary<TextAsset, Dictionary<string, Layer>> Cache = new();
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor"), GrimeId = Shader.PropertyToID("_Grime"), WearId = Shader.PropertyToID("_Wear"),
-            CoverMaskId = Shader.PropertyToID("_CoverMask"), CoverRowsId = Shader.PropertyToID("_CoverRows");
+            CoverMaskId = Shader.PropertyToID("_CoverMask"), CoverRowsId = Shader.PropertyToID("_CoverRows"),
+            BaseMapId = Shader.PropertyToID("_BaseMap"), BumpMapId = Shader.PropertyToID("_BumpMap"), DyeMaskId = Shader.PropertyToID("_DyeMask"),
+            SewOnId = Shader.PropertyToID("_SewOn"), SewMapId = Shader.PropertyToID("_SewMap"), SewBumpId = Shader.PropertyToID("_SewBump"), SewMaskId = Shader.PropertyToID("_SewMask"), SewLodId = Shader.PropertyToID("_SewLod");
 
         /// <summary>What this body can wear (read once, shared).</summary>
         public IReadOnlyDictionary<string, Layer> Layers => Read(Data);
@@ -126,7 +137,6 @@ namespace SecondFace.Game.People
                     }
                     mesh.RecalculateTangents();
                     mesh.RecalculateBounds();
-                    mesh.UploadMeshData(true);
                     layer.Mesh = mesh;
                     layers[layer.Id] = layer; order.Add(layer);
                 }
@@ -139,10 +149,30 @@ namespace SecondFace.Game.People
                         layer.Cover = r.ReadBytes(n); layer.From = new ushort[r.ReadInt32()];
                         for (var i = 0; i < layer.From.Length; i++) layer.From[i] = r.ReadUInt16();
                     }
+                    more = r.ReadBytes(4);
                 }
+                if (more.Length == 4 && more[0] == 'S' && more[1] == 'E' && more[2] == 'W' && more[3] == '1') Sew(r, order);
+                foreach (var layer in order) layer.Mesh.UploadMeshData(true);
             }
             Cache[data] = layers;
             return layers;
+        }
+
+        private static void Sew(BinaryReader r, List<Layer> order)
+        {
+            Vector3 Three() => new(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+            Vector3 o = Three(), x = Three(), y = Three(), z = Three();
+            foreach (var layer in order)
+            {
+                var n = r.ReadInt32(); var at = new List<Vector4>(n);
+                for (var i = 0; i < n; i++)
+                {
+                    float u = r.ReadUInt16() / 65535f * 3f - 1f, v = r.ReadUInt16() / 65535f * 3f - 1f; int own = r.ReadByte(), rim = r.ReadByte();
+                    at.Add(new Vector4(u, v, rim * RimStep, own));
+                }
+                if (n == 0 || n != layer.Mesh.vertexCount) continue;
+                layer.Mesh.SetUVs(2, at); layer.Mesh.SetUVs(3, layer.Mesh.vertices.Select(p => o + x * p.x + y * p.y + z * p.z).ToList()); layer.Sewn = true;
+            }
         }
 
         private readonly Dictionary<string, SkinnedMeshRenderer> _worn = new();
@@ -165,7 +195,7 @@ namespace SecondFace.Game.People
             var body = Body();
             if (body == null) return;
             foreach (var (id, r) in _worn) if (r != null) r.gameObject.SetActive(want.Contains(id));
-            var mpb = new MaterialPropertyBlock();
+            var mpb = new MaterialPropertyBlock(); var own = body.sharedMaterials.FirstOrDefault(m => m != null && m.HasProperty(DyeMaskId) && m.GetTexture(DyeMaskId) != null);
             foreach (var id in want)
             {
                 if (!all.TryGetValue(id, out var layer)) continue;
@@ -190,6 +220,9 @@ namespace SecondFace.Game.People
                 mpb.SetColor(BaseColorId, RbDress.Colour(Colour(layer.Colour, d)));
                 mpb.SetFloat(GrimeId, Mathf.Clamp01((float)d.Grime + 0.15f));
                 mpb.SetFloat(WearId, Mathf.Clamp01((float)d.Wear * 0.7f));
+                var sewn = layer.Sewn && own != null && own.GetTexture(BaseMapId) != null && own.GetTexture(BumpMapId) != null;
+                mpb.SetFloat(SewOnId, sewn ? 1f : 0f);
+                if (sewn) { mpb.SetTexture(SewMapId, own.GetTexture(BaseMapId)); mpb.SetTexture(SewBumpId, own.GetTexture(BumpMapId)); mpb.SetTexture(SewMaskId, own.GetTexture(DyeMaskId)); mpb.SetFloat(SewLodId, Mathf.Max(0f, Mathf.Log(own.GetTexture(BaseMapId).width, 2f) - 6f)); }
                 r.SetPropertyBlock(mpb);
             }
             Cover(body, want, all);
