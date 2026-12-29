@@ -4,10 +4,13 @@ The owner: "weapons and loot must be distinctive and follow established best pra
 entire playstyles), synergies between items etc". Part of v1. Written while the build is paused; nothing of it is built. The numbers marked (start) are first targets, settled by the simulator, not by taste.
 
 ## 1. What is there today (read from the game's branch, 5749306e)
-- 22 weapons, 8 pieces of armour or clothing, 19 implants, 64 perks. No upgrades, no mods. In its data a weapon has damage, AP, range, damage type, and some a burst or an area; none has an effect of its own.
+- 22 weapons, 8 pieces of armour or clothing, 19 implants, 64 perks. No upgrades, no mods. In its data a weapon has damage, AP, range, damage type, magazine, noise and wear, and some a burst, an area or a better critical; none has an ability of its own.
 - Steps too small to feel: the Service Pistol does 4.5 per cent more a hit than the Six-Shooter. Prices that do not follow use: the Arc Pistol costs 1,200 for 3.8 damage an AP, the Bolt Rifle 650 for 5.8.
 - **Reward does not follow effort.** 139 of 197 containers are locked, and 12 of the 197 hold a weapon, 4 a piece of armour. Nearly every good weapon comes from whoever carried it into a fight, so fighting pays and
   picking a lock, searching, stealing and talking hardly do.
+
+- **Power comes too early.** The Bolt Rifle, 5.8 damage an AP where the best weapon does 6.0, is carried by people from level 4 on (the middle carrier is level 5); the Pump Shotgun from level 3, the Patrol Carbine from level 4,
+  in a game whose people go up to level 26. After the first act there is little better left to find.
 
 ## 2. Principles, and where they come from
 1. **Few, distinct, made by hand.** No random stats. Larian gave up random loot after Original Sin 2 as "frequently confusing" and made Baldur's Gate 3's by hand
@@ -31,11 +34,25 @@ entire playstyles), synergies between items etc". Part of v1. Written while the 
 | Material | feeds mods, repairs and ammunition | few kinds, each needed |
 Whatever has no role is taken out. The card says the role by its icon.
 
-## 4. Scaling
-- Four rarities in the genre's own words: Common, Uncommon, Rare, Unique. Rarity says how much an item changes play, not how big its numbers are.
-- Damage an AP rises by act in bands per weapon class; a new act's workhorse is at least 25 per cent over the last one's, and a mod or a Unique keeps an old favourite in the race.
-- A Unique is best in its role and not in everything. **No item may be worse than another in every way that counts at the same act and price.**
-- Price follows use and rarity by one formula; what breaks from it does so on purpose (Valuables).
+## 4. Scaling: power arrives with the challenge
+The owner, 2026-12-29: "i meant scaling as in powerful items coming as the game plays out further with tougher challenges etc."
+| Stage | The challenge | What can be found | Workhorse, damage an AP (start) |
+|---|---|---|---|
+| 1. Chapter One | few, badly armed, frightened people | worn, home-made, few rounds | 2.2 |
+| 2. Act 1 | gangs with cover and a leader | the first real gun, first mods, the first pieces of a build | 2.8 |
+| 3. Act 2, first half | trained people, armour, machines | military and city goods, a build that works | 3.6 |
+| 4. Act 2, second half | mixed groups that work together, heavy armour, chrome | rare goods, both halves of a build | 4.6 |
+| 5. Act 3 | the hardest of every kind, bosses with rules of their own | the strongest Uniques, builds complete | 6.0 |
+- **Both sides rise together.** Each stage's workhorse is at least 25 per cent over the last one's, and enemies rise in health, armour, numbers, equipment and above all in what they do: a new kind of trouble at each stage, not the same
+  people with more health.
+- **The strongest things lie behind the hardest challenges** of their stage, never on the way there. Whoever beats something a stage above them gets a thing of that stage: going early is a gamble with a real prize.
+- **Nothing is scaled to the player's level,** neither loot nor enemies: a place has a stage, and it can be seen from outside how dangerous it is. Coming back stronger is meant to feel stronger.
+- Ordinary people carry nothing above their place's stage. The Bolt Rifle, Pump Shotgun and Patrol Carbine leave the hands of the early ones, who get plain guns of stage 1 and 2 (a single-shot hunting rifle, a worn shotgun).
+- The last great finds come with enough game left to use them: none of the strongest later than nine tenths of the way (start).
+- An old favourite stays in the race by mods, up to one stage above its own, never to the top.
+- Four rarities in the genre's own words: Common, Uncommon, Rare, Unique. Rarity says how much an item changes play; its stage says how strong it is.
+- A Unique is best in its role and not in everything. **No item may be worse than another in every way that counts at the same stage and price.** Price follows stage, use and rarity by one formula; what breaks from it does so on purpose
+  (Valuables).
 
 ## 5. Reward for effort and ingenuity
 Each place where something is found, won or given gets an effort from 1 to 5; its reward is budgeted from that and the place's danger.
@@ -65,7 +82,9 @@ Each place where something is found, won or given gets an effort from 1 to 5; it
 
 ## 8. Proven, or not done
 1. A test compares every item with every other of its act: none is beaten in everything.
-2. The simulator plays each build against each act's fights: every build wins within a set distance of the middle one, and each plays differently (other actions, other ranges).
+2. **The curve:** a script lists every weapon, armour and mod by the earliest point it can be had; its power must rise with the stage, nothing may sit more than one stage early, and only behind a challenge of that stage. The simulator
+   plays each stage's fights with that stage's gear, with the last one's (hard, not hopeless) and with the next one's (easier, not free).
+   It also plays each build against each act's fights: every build wins within a set distance of the middle one, and each plays differently (other actions, other ranges).
 3. A test reads every container, quest and fight: reward against effort and danger (§5); no lock with only junk; the way round against the way through.
 4. `npm run econ` meets the wealth curve with the Valuables in, and without selling weapons (its margin in the middle of Act 2 is thin today).
 5. A synergy test: every build-maker has at least two partners, one of them from another act.
