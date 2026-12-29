@@ -28,7 +28,7 @@ suggest that is lore consistent". Taken as part of v1 from there; the activities
 **Teaching** something that no level and no perk gives: a technique, one at the last step of each activity and from about six people met in the world. It changes what the player can do, not a number, and has a cost or a limit.
 Nothing learned can be ground out: every step gives once. All of it counts in the budget of `docs/BALANCE.md` §3.
 
-## 4. Activities: ten different experiences
+## 4. Activities: eleven different experiences
 The owner, 2026-12-29: "some can be purely for fun, some can be real world inspired like poker/gambling, some can be mainly for the reward etc. you need to be creative and provide the player with a diversity of experiences with mechanics that are
 engaging and deep and ultimately worthwhile". Before it: not "derivative of fallout and cyberpunk", and "from a players perspective what is fun/rewarding". (Two earlier lists are withdrawn; so is the rule that one no throws an idea out.)
 
@@ -42,6 +42,7 @@ engaging and deep and ultimately worthwhile". Before it: not "derivative of fall
 | Activity | Mainly for | How it works | Where the depth is | Worth it |
 |---|---|---|---|---|
 | **Poker** | gambling, people | real poker (hold'em), rules as everybody knows them | every opponent plays a style and has a habit that gives them away, learned by watching and kept in the notebook; bluff, cheat, or catch a cheat; house rules differ by town; **people stake what they own** when the money is gone: a boat, a key, a debt, a name | money; things no shop has; a moving high table by invitation only |
+| **Cage fighting** | brawling | underground, fists only, one against one and now and then two against two; details below | wind against power, guards, the cage itself, the crowd, whose corner one has | purses and side bets, blows nobody else teaches, a ring name people know |
 | **Sealed lots** | the reward | an auction of crates nobody may open: a short look through the slats, then bids | judging from few clues; rivals with purses and weaknesses of their own; driving a rival up and dropping out | the thrill of opening it; Valuables, parts, now and then a Unique |
 | **Named quarry** | challenge, the best gear | about a dozen opponents, each with a rule of their own; ask, track, learn the weakness, prepare, fight | the hardest fights in the game; preparing well halves them; several can be ended without a fight | the strongest Uniques; a name |
 | **The machine judge** | outwitting | the city's rules are cards, found on every notice, ticket and wall; lay them so that one leads to the next and forces the verdict; the other side lays its own | building a hand of laws, loopholes, chains, traps for the other side | a fee, and the winning rule becomes law in the city for everybody, the player too |
@@ -52,10 +53,19 @@ engaging and deep and ultimately worthwhile". Before it: not "derivative of fall
 | **Glass sailing** | speed | a cart with a sail on the glass plain: read the gusts, trim with one finger, cut the corner or save the wheels | wind, lines, wear, crews who ram and block; one's own cart built up | the cart, and a fast way across the land |
 | **A place that fills with people** | something of one's own | people helped along the way ask to stay; choose who lives beside whom | trades that feed each other, quarrels, evenings that change with who is there | a cook, a teacher, a workshop; the prizes of everything above on the wall |
 
+**Cage fighting** (owner, 2026-12-29: "underground cage fighting should be in there as players enjoy brawling"). Today's pit is an ordinary fight for a stake (`Core/Combat/Pit.cs`, started from four talks); it becomes this:
+- **Every turn:** strike high (daze), at the body (takes their wind) or low (slows); choose a guard; spend wind on a heavy blow or get it back. Blows join into strings of two or three that the player puts together.
+- **The other fighter shows what is coming** to whoever watches: a dropped shoulder, a favoured side. About 16 fighters, each a style and a person, met again outside the cage.
+- **The cage is part of it:** drive somebody into the mesh, hold a corner, use the door. Four places, each its own cage: a drained tank, a goods lift that moves while they fight, a cellar with water in it, the last one the champion's.
+- **The crowd** pays for nerve and whistles at waiting; carried far enough it gives a second wind.
+- **One's corner:** a companion between rounds closes a cut, gives water or says what they have seen; each does it in their own way.
+- **Outside it:** one hears of it by word of mouth; bets on oneself; an offer to lose for good money, and what that does to a name; cuts and cracked ribs stay until they are seen to. Nobody dies.
+- It starts from the blows the game already has. New ones (being thrown into the mesh, the daze, a high guard) are captured motion and pass the people's gate like everything else; close holds between two bodies come last, if at all.
+
 - They cross: a song makes a bluff easier, a man beaten at poker stakes the name that opens a town, a verdict legalises a lot, the quarry's hide goes on the wall at home. Four such ties at least (start).
-- Dice stay as the quick game beside poker; the fight pits become "standing for somebody"; hunting, ruins, boards and crafting stay.
-- Skills raised and techniques taught (§3) go to poker, the judge, bluffing, standing, quarry and old orders; songs, sailing and the auction give none, and say so.
-- **Order of building:** poker, quarry, the judge, being somebody else (the deepest); then standing, old orders, the auction, the place; then songs; sailing last, since it needs a moving vehicle with somebody seated in it.
+- Dice stay as the quick game beside poker; the fight pits become the cage, and "standing for somebody" is for quarrels and town rules, with whatever weapon the town allows; hunting, ruins, boards and crafting stay.
+- Skills raised and techniques taught (§3) go to poker, the cage, the judge, bluffing, standing, quarry and old orders; songs, sailing and the auction give none, and say so.
+- **Order of building:** poker and the cage, quarry, the judge, being somebody else (the deepest); then standing, old orders, the auction, the place; then songs; sailing last, since it needs a moving vehicle with somebody seated in it.
 - **Rough first:** each in its plainest form, ten minutes in the owner's hands; what is not fun plain is changed or dropped. The builder cannot judge fun.
 - Poker is with the game's own money only, never real money; the store's age rating for gambling scenes is checked before release.
 

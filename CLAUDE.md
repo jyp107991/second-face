@@ -222,7 +222,7 @@ The owner wants to play unspoiled.
   post apocalyptic world". Every difference has a cause in this world; no quirks for their own sake. Part of v1. The design and its tests: `docs/CAST.md`.
 - **Side quests and activities worth doing** (owner, 2026-12-29): they pay by effort in money or in learning: "skills can be leveling up attributes/skills or teaching unique things"; activities are
   fun and rewarding from the player's side first, and come out of our own world: not "derivative of fallout and cyberpunk";
-  "some can be purely for fun, some can be real world inspired like poker/gambling, some can be mainly for the reward", "a diversity of experiences with mechanics that are engaging and deep and ultimately worthwhile".
+  "some can be purely for fun, some can be real world inspired like poker/gambling, some can be mainly for the reward", "a diversity of experiences with mechanics that are engaging and deep and ultimately worthwhile"; "underground cage fighting should be in there as players enjoy brawling".
   Part of v1. The design and its tests: `docs/SIDE_CONTENT.md`.
 - **A new origin** (owner, 2026-10-29, binding): the player is NOT a shelter-dweller who ventures out for the first
   time (too derivative of Fallout, to the point of an IP breach). The opening gives the player character a life of
