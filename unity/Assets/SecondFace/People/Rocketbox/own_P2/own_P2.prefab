@@ -1,0 +1,436 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3563691726238920958
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_Name
+      value: own_P2
+      objectReference: {fileID: 0}
+    - target: {fileID: 8649820626696273512, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: m_SkinnedMotionVectors
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8649820626696273512, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: e54856c6bcac4263e908ce3655bbeedf, type: 2}
+    - target: {fileID: 8649820626696273512, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: 'm_Materials.Array.data[1]'
+      value: 
+      objectReference: {fileID: 2100000, guid: f52eeee37afd0c313ba967e2c60c2b69, type: 2}
+    - target: {fileID: 8649820626696273512, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: 'm_Materials.Array.data[2]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 8d1d44f744b961457bbbf238595af4ae, type: 2}
+    - target: {fileID: 8649820626696273512, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      propertyPath: 'm_Materials.Array.data[3]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 37c36418bab211e40a29028518cf56d4, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4484317375882201603}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7909666990239893127}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 668883094314649753}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3147182390969513913}
+  m_SourcePrefab: {fileID: 100100000, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+--- !u!1 &4446653100579949999 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+  m_PrefabInstance: {fileID: 3563691726238920958}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4484317375882201603
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4446653100579949999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f688d817f3e0452b86d89ed9598bbea5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecondFace.Game::SecondFace.Game.People.TorsoProfile
+  Measured: 1
+  Bottom: -0.45
+  Step: 0.025
+  Cx:
+  - 0.00000043585896
+  - 0.0035594031
+  - -0.0005825609
+  - 0.0010111108
+  - -0.0010341406
+  - 0.04666355
+  - -0.00044491515
+  - 0.007659711
+  - -0.0042113066
+  - -0.0020906776
+  - 0.0019541457
+  - 0.14980486
+  - 0.040094513
+  - -0.00007145107
+  - -0.0030994788
+  - -0.000071598944
+  - -0.0011443794
+  - -0.006732352
+  - -0.00013117492
+  - -0.0008570403
+  - 0.00023841113
+  - -0.0011817142
+  - -0.0018314868
+  - -0.00007150322
+  - -0.00007160008
+  - -0.00050046295
+  - -0.00000023841858
+  - 0.0035665706
+  - -0.0006208308
+  - 0.0009854957
+  - 0.0009870455
+  - -0.00000035390258
+  - 0.0013154522
+  - -0.00000039488077
+  - 0.0009178817
+  - -0.00000045448542
+  - -0.00063519925
+  - -0.0000005066395
+  - -0.00000052154064
+  - -0.0000005662441
+  - 0.0021349117
+  - 0.012388313
+  - 0.00027692132
+  - 0.000091701746
+  - 0.00012543425
+  - -0.00046623126
+  - 0.0017716214
+  - 0.002736304
+  - 0.0013634339
+  Cz:
+  - 0.01442408
+  - -0.0076154973
+  - 0.027688812
+  - 0.021465192
+  - -0.026151767
+  - 0.044038963
+  - 0.059826057
+  - -0.030269435
+  - -0.02581029
+  - -0.0077806637
+  - -0.08800819
+  - -0.055112325
+  - -0.044703804
+  - 0.07290686
+  - -0.02420371
+  - -0.026092373
+  - -0.026336808
+  - -0.022555072
+  - -0.022590626
+  - -0.023257513
+  - -0.017951626
+  - -0.018242586
+  - -0.009182595
+  - -0.017573647
+  - -0.010946892
+  - -0.013595395
+  - -0.117430314
+  - -0.023549248
+  - -0.0380712
+  - -0.02992164
+  - 0.022780428
+  - -0.053757653
+  - -0.035623122
+  - -0.027290516
+  - -0.06280713
+  - -0.067748114
+  - -0.08344774
+  - -0.09246938
+  - -0.09083919
+  - -0.10422288
+  - -0.10099749
+  - -0.04096882
+  - -0.02372848
+  - -0.020480566
+  - -0.024532013
+  - -0.034093905
+  - -0.046310052
+  - -0.04671912
+  - -0.044495627
+  Rx:
+  - 0.10116775
+  - 0.1599443
+  - 0.1391298
+  - 0.14399227
+  - 0.1645677
+  - 0
+  - 0.09098329
+  - 0.15634337
+  - 0.16278838
+  - 0.1555736
+  - 0.13391635
+  - 0.008670025
+  - 0.06153955
+  - 0.081572525
+  - 0.15960646
+  - 0.000000012736564
+  - 0.16300799
+  - 0.16208786
+  - 0.16371101
+  - 0.1648088
+  - 0.15620905
+  - 0.14471999
+  - 0.1471681
+  - 0.1438005
+  - 0.13540342
+  - 0.14264116
+  - 0.116107054
+  - 0.13793138
+  - 0.11267151
+  - 0.1321818
+  - 0.136978
+  - 0.124461144
+  - 0.14352661
+  - 0.15407273
+  - 0.12283306
+  - 0.14257294
+  - 0.15833798
+  - 0.1430723
+  - 0.17205594
+  - 0.14951232
+  - 0.13906595
+  - 0.062923275
+  - 0.056126244
+  - 0.063503355
+  - 0.076775774
+  - 0.08632012
+  - 0.09074971
+  - 0.090319976
+  - 0.087810315
+  Rz:
+  - 0.008472875
+  - 0.01876092
+  - 0.012078584
+  - 0
+  - 0.06707549
+  - 0
+  - 0.0005342066
+  - 0.072181046
+  - 0.032583
+  - 0.07482892
+  - 0.012618989
+  - 0.025348395
+  - 0.055651933
+  - 0.0076319575
+  - 0.0909251
+  - 0.092072815
+  - 0.10667291
+  - 0.10763571
+  - 0.11833584
+  - 0.118278176
+  - 0.11464468
+  - 0.11261749
+  - 0.10608944
+  - 0.09168249
+  - 0.10504183
+  - 0.10943228
+  - 0.020425197
+  - 0.11560553
+  - 0.09384459
+  - 0.118047714
+  - 0.06263101
+  - 0.0952189
+  - 0.12408537
+  - 0.09193426
+  - 0.14340752
+  - 0.13329154
+  - 0.13911778
+  - 0.12944645
+  - 0.10665208
+  - 0.09216905
+  - 0.08821839
+  - 0.09803814
+  - 0.08486712
+  - 0.08455497
+  - 0.09369427
+  - 0.10524315
+  - 0.0987519
+  - 0.097739756
+  - 0.09621686
+  HipsRest: {x: -0.50000095, y: 0.5000004, z: 0.49999958, w: -0.499999}
+  Shapes: []
+  Body: {fileID: 0}
+  Fork: -0.08
+  ThighL:
+  - 0.116074435
+  - 0.082912005
+  - 0.07343834
+  - 0.119970456
+  - 0.116074435
+  - 0.09449081
+  - 0.078910924
+  - 0.119970456
+  - 0.0872804
+  - 0.094402716
+  - 0.07528361
+  - 0.09117407
+  - 0.08100465
+  - 0.09431461
+  - 0.071656294
+  - 0.06944341
+  - 0.07306328
+  - 0.08401752
+  - 0.06548977
+  - 0.07555997
+  - 0.07376022
+  - 0.06982485
+  - 0.053060815
+  - 0.07555997
+  ThighR:
+  - 0.0686885
+  - 0.08293152
+  - 0.10512143
+  - 0.120061874
+  - 0.0767638
+  - 0.09763363
+  - 0.10512143
+  - 0.120061874
+  - 0.065369375
+  - 0.09342111
+  - 0.090047486
+  - 0.093466625
+  - 0.07027767
+  - 0.08920859
+  - 0.08223592
+  - 0.08924944
+  - 0.06346771
+  - 0.085723415
+  - 0.075375706
+  - 0.07556058
+  - 0.060148068
+  - 0.06982436
+  - 0.07376012
+  - 0.07556058
+--- !u!114 &7909666990239893127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4446653100579949999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31b1ddcc6fa3e837fabe8c3367d9e2a1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecondFace.Game::SecondFace.Game.People.RbLayerSet
+  Data: {fileID: 4900000, guid: b6bff6e4c4a036f83ae0f0dffd357c26, type: 3}
+  BareLegs: 0
+  BareArms: 0
+  Fabrics:
+  - {fileID: 2100000, guid: 304a1aba41731e2418a1ca378ff4dcf6, type: 2}
+  - {fileID: 2100000, guid: f4093da9f65bb2f8dae980a6b8e3a2af, type: 2}
+  - {fileID: 2100000, guid: 7a839ed115064a14aaa64df0ee3782a8, type: 2}
+  - {fileID: 2100000, guid: 6e33638bc862207e5b27f5db8cecdc37, type: 2}
+  - {fileID: 2100000, guid: d518a0e46d9739743b6c9f9fc728fe02, type: 2}
+  Built: 1
+--- !u!114 &668883094314649753
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4446653100579949999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6adaafd2831c7717eb1ea37a24584a6b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecondFace.Game::SecondFace.Game.People.BodySkin
+  Data: {fileID: 4900000, guid: ee2bdedd1d73ddf23ba82943c445937c, type: 3}
+  Body: {fileID: 5295829324911070870}
+  Carrying: 14
+  Built: 1
+  SoleL:
+  - {x: -0.09966696, y: -0.019452762, z: -0.032286376}
+  - {x: -0.089486994, y: -0.062009364, z: -0.0022802106}
+  - {x: -0.10546778, y: 0.117279634, z: -0.03008527}
+  - {x: -0.035473064, y: 0.012402451, z: 0.011585185}
+  SoleR:
+  - {x: -0.099667154, y: -0.019453462, z: 0.03228601}
+  - {x: -0.08948709, y: -0.062009916, z: 0.002279872}
+  - {x: -0.105817236, y: 0.13727552, z: 0.02444757}
+  - {x: -0.03598268, y: 0.012074247, z: -0.008695977}
+  P: []
+  N: []
+  Near: -1
+--- !u!114 &3147182390969513913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4446653100579949999}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5d5394f09d14904a08ff03c124d6343, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: SecondFace.Game::SecondFace.Game.People.SoleSkin
+  Data: {fileID: 4900000, guid: b2b635718599f617a9f7fc7180a9360d, type: 3}
+  Body: {fileID: 5295829324911070870}
+  Built: 1
+--- !u!137 &5295829324911070870 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 8649820626696273512, guid: 638817ff549c545568660cd71bd1d7f1, type: 3}
+  m_PrefabInstance: {fileID: 3563691726238920958}
+  m_PrefabAsset: {fileID: 0}
