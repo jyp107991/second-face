@@ -2,7 +2,7 @@
 Wire frames before the eyes, and goggles pushed up on the forehead with their strap round the head (a face is never hidden: CLAUDE.md, "faces never hidden"), each fitted to
 the very head that wears it. Game/Play/Eyewear.cs hangs them on the head's bone. And a dust mask pulled down at one man's throat (2026-12-28), on the bone of his neck.
     python3 tools/unity/people/eyewear.py            writes Game/Resources/Eyewear.bytes and says what is in it, and how it lies on each head
-In:  tools/unity/people/eyewear_heads.npz: the four heads (points, normals, triangles) as Unity imports them, from between their eyes.
+In:  tools/unity/people/eyewear_heads.npz: the four heads (points, normals, triangles) as Unity imports them, from between their eyes (eyewear_head.py takes one out of an FBX).
 Frame: from between the eyes; x to the body's left hand is minus, y up, z ahead (m). Nothing in it is random."""
 import gzip,os,struct,sys
 import numpy as np
@@ -10,8 +10,8 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from machine import Shell,norms,outward,lathe,grid,STEEL
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'../../../unity/Assets/SecondFace/Game/Resources/Eyewear.bytes')
 WIRE=np.array([.30,.27,.22]); RUBBER=np.array([.045,.043,.04]); WEB=np.array([.085,.08,.06]); CUP=np.array([.13,.125,.115])
-LENS={'Female_Adult_11':np.array([.060,.036,.010]),'Female_Adult_03':np.array([.008,.040,.044])}   # smoked amber, and a sheet of blue-green screen glass
-WHO=[('Female_Adult_08','glasses'),('Female_Adult_14','glasses'),('Female_Adult_11','goggles'),('Female_Adult_03','goggles'),('Male_Adult_04','mask')]
+LENS={'own_W6':np.array([.060,.036,.010]),'own_W5':np.array([.008,.040,.044])}   # smoked amber, and a sheet of blue-green screen glass
+WHO=[('Female_Adult_08','glasses'),('Female_Adult_14','glasses'),('own_W6','goggles'),('own_W5','goggles'),('Male_Adult_04','mask')]
 
 def parts(T,n):
     """which piece of the mesh each point belongs to"""
@@ -148,7 +148,7 @@ def make(Z):
     out=[]
     for who,kind in WHO:
         if kind=='mask': sh=mask(); out.append((who,kind,sh.done(),dict(over_the_feet_m=1.497))); continue
-        P,T=Z[who+'_P'].astype(float),Z[who+'_T']; sh,say=glasses(P,T) if kind=='glasses' else goggles(P,T,who=='Female_Adult_11',LENS[who]); out.append((who,kind,sh.done(),say))
+        P,T=Z[who+'_P'].astype(float),Z[who+'_T']; sh,say=glasses(P,T) if kind=='glasses' else goggles(P,T,who.startswith('own_'),LENS[who]); out.append((who,kind,sh.done(),say))
     return out
 def write(made,path):
     b=[b'EYE1',struct.pack('<i',len(made))]

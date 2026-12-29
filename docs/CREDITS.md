@@ -127,8 +127,12 @@ fixed seed (20261222), in `Assets/SecondFace/Textures/Dress/`: `ground`, `marks`
 - **Ava-256** — Martinez, J. et al. (2024), "Codec Avatar Studio: Paired Human Captures for Complete, Driveable, and
   Generalizable Avatars", NeurIPS Datasets and Benchmarks (Meta; github.com/facebookresearch/ava-256), under **CC BY-NC
   4.0**: real people captured in a dome of 80 cameras, each frame a tracked mesh and its photographed texture. Fetched
-  by byte range for review only (`tools/unity/people/ava/`): a few Black people's neutral frames, rendered beside
-  Rocketbox's for the owner (`docs/evidence/unity/p4/research/qa_black_sources_*.jpg`); nothing of it is in the game.
+  by byte range (`tools/unity/people/ava/`): a few Black people's neutral frames, rendered beside Rocketbox's for the
+  owner (`docs/evidence/unity/p4/research/qa_black_sources_*.jpg`). **In the game** (since 2026-12-29): seven of the faces the
+  owner kept (W5, W6, W7, M6, M8, M10, M11 of `tools/unity/people/data/owner_kept.json`) are Rocketbox heads fitted to the
+  shape and skin of seven of its people (TLD140, UCD539, YYA788, DOT682, QVU001, RGA575, HAZ933), adapted, for a game given
+  away and not sold. **The licence forbids commercial use: before the game is ever sold, these seven must be replaced or
+  licensed.** The game's credits name it.
 - **Microsoft Rocketbox Avatar Library** (Microsoft, MIT; github.com/microsoft/Microsoft-Rocketbox): rigged people with
   photographed faces, the base of the game's people (`unity/Assets/SecondFace/People/Rocketbox`;
   `docs/PEOPLE_RESEARCH.md` §7), its children Female_Child_01, Male_Child_01 and Male_Child_02 among them (2026-12-28;

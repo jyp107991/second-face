@@ -40,6 +40,7 @@ namespace SecondFace.Core.Content
             {
                 L("Microsoft", "Rocketbox Avatar Library: the people's bodies, faces and clothes", "MIT License. Copyright (c) Microsoft Corporation."),
                 L("K. Kärkkäinen and J. Joo", "FairFace: the measured variety of the people's faces", By4 + ". Fitted to the game's faces; no photograph is included."),
+                L("J. Martinez and others, Meta", "Ava-256: the measured shape and skin of seven of the people's faces", "Creative Commons Attribution-NonCommercial 4.0. Fitted to the game's faces and changed; for a game that is not sold."),
                 L("MakeHuman community", "Base shapes, skins, hair and garments", Zero + ". Thanks to Data Collection AB, Joel Palmius, Jonas Hauquier, Manuel Bastioni, aethelraed, cortu, culturalibre, donitz, frankyaye, joachip, joepal, jujube, kwnet, learning, matcreator, namuhekam, rehmanpolanski, sonntag78, spamrakuen, thegreatengineer and toigo."),
                 L("Elvaerwyn, grinsegold, culturalibre, drednicolson, dressupdoc, ews, gredal, janexx, maciekg, madmanny, mindfront, punkduck, scailman", "Garments, beards and hair from the MakeHuman community", By4 + ". Refitted, dyed and weathered."),
                 L("ComplexAce and Hope", "Reom", "Creative Commons Attribution"),

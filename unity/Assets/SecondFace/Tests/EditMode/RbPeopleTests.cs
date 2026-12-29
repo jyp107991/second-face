@@ -227,6 +227,37 @@ namespace SecondFace.Tests
                 }
         }
 
+        /// <summary>The bodies made for the story's own people (tools/unity/people/data/principals.json): whoever one is made for stands in it and nobody else, dressed as is
+        /// written of them; the rest go to at most five of the cast; and no stranger and no player is ever offered one. (Owner, 2026-12-29: "the important characters you mention must
+        /// have unique faces and designs".)</summary>
+        [Test]
+        public void AFaceMadeForOneOfTheStoryIsNobodyElses()
+        {
+            var own = RbPeople.Principals.Select(p => p.Id).ToHashSet();
+            Assert.That(own.Count, Is.GreaterThanOrEqualTo(11)); Assert.That(own.Count, Is.EqualTo(RbPeople.Principals.Count));
+            Assert.That(RbPeople.All.Any(p => own.Contains(p.Id)), Is.False, "a list of their own");
+            Assert.That(own.Where(id => RbPeople.Of(id) == null || !Core.World.Sitting.Knows(id)), Is.Empty, "known, and seated at a depth of their own");
+            var seven = new[] { "npc_rd_03", "npc_hs_01", "npc_dr_02", "npc_wh_02", "npc_tm_02", "npc_rc_18", "npc_md_01" };
+            var faces = new HashSet<string>();
+            foreach (var id in seven)
+            {
+                var d = Registry.Npcs[id]; var p = RbPeople.Named(d, Routine.Male(d.Look));
+                Assert.That(own, Does.Contain(p.Id), id); Assert.That(p.Male, Is.EqualTo(Routine.Male(d.Look)), id);
+                Assert.That(faces.Add(RbCastData.FaceOf(p.Id)), Is.True, id);
+                Assert.That(RbCastData.Face.Where(f => f.Value == p.Id).Select(f => f.Key), Is.EquivalentTo(new[] { id }), p.Id);
+                Assert.That(RbWritten.Named, Does.Contain(id), "dressed as nobody else is");
+            }
+            foreach (var g in RbCastData.Face.Where(f => own.Contains(f.Value)).GroupBy(f => f.Value)) Assert.That(g.Count(), Is.LessThanOrEqualTo(5), g.Key);
+            foreach (var male in new[] { false, true })
+            {
+                foreach (var people in new[] { "west_african", "east_african" })
+                {
+                    Assert.That(PlayerPeople.Of(male, people).Any(p => own.Contains(p.Id)), Is.False, "the player");
+                    for (var i = 0; i < 60; i++) Assert.That(own, Does.Not.Contain(RbPeople.Pick($"npc_t_own_{i}", male, 18 + i % 50, Trades[i % Trades.Length], people).Id), "a stranger");
+                }
+            }
+        }
+
         /// <summary>Somebody of the crowd carries a name of the people they look to be of, one nobody of the story has and nobody beside them.</summary>
         [Test]
         public void TheCrowdsNamesAreOfTheirPeople()

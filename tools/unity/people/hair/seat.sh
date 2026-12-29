@@ -12,6 +12,6 @@ $B -b --python put.py -- $n/a/person.fbx $n/hair.npz $n/p.fbx 2>&1 | grep -E "PU
 # looks: with the dyes on
 mkdir -p $n/look; for f in $n/*_color.jpg $n/*_normal.jpg $n/*_color.png; do ln -sfn ../$(basename $f) $n/look/; done; for f in $n/a/look/*; do ln -sfn ../a/look/$(basename $f) $n/look/; done; ln -sfn ../p.fbx $n/look/p.fbx
 export SM=${SM:-10} TH=1
-DIST=.85 PX=380 $B -b --python ../shot.py -- $n/look/p.fbx $n/look/v 12,115 2>&1 | grep -iE "error|line " >> $L
+DIST=.85 PX=380 $B -b --python ../shot.py -- $n/look/p.fbx $n/look/v 12,115,160,215 2>&1 | grep -iE "error|line " >> $L
 DIST=4.6 PX=380 CZ=-.74 PITCH=4 $B -b --python ../shot.py -- $n/look/p.fbx $n/look/w 15,195 2>&1 | grep -iE "error|line " >> $L
-for v in v_12 v_115 w_15 w_195; do cp $n/look/$v.png out/$1_$v.png; done; grep -hE "SWAP neck|SKIN body|hair:|PUT done|Error|line [0-9]" $L | cut -c1-150 | sed "s/^/$1 /"
+for v in v_12 v_115 v_160 v_215 w_15 w_195; do cp $n/look/$v.png out/$1_$v.png; done; grep -hE "SWAP neck|SKIN body|hair:|held out|PUT done|Error|line [0-9]" $L | cut -c1-150 | sed "s/^/$1 /"

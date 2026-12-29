@@ -60,7 +60,12 @@ class Head:
         ref=s.r(d); w=np.where(own,smooth(E_,-6,1)*np.where(o<37,r<ref+4.5,1.),1.)*(s.P[v][:,2]>-125)
         g=own&~lip&(o>37)&(E_<3); tr=cKDTree(d[g]); dd,ii=tr.query(d,k=6); loc=np.median((r[g]-ref[g])[ii],1); w=np.where(lip&(o>33)&(s.P[v][:,2]>-55)&(np.abs(r-ref-loc)>1.5),1.,w); zz=s.P[v][:,2]; w=w*np.where((zz<-28)&(s.P[v][:,1]<92),0.,1.); w=w*np.where((zz<-52)&(np.abs(r-ref)<9)&(np.abs(r-ref-loc)<9),0.,1.); m_=smooth(E_,-2,7)      # beyond the hair it lies as the skin beside it does
         to=ref+loc*(1-m_)-2.6*smooth(E_,-2,5)-7.*np.exp(-(o/24.)**2)*~own; w=np.where((zz<-45)&(to>r+1.),0,w); k=w>0; v,d,w,to,r=v[k],d[k],w[k],to[k],r[k]
-        s.old=s.P[v].copy(); s.new=C+d*(r*(1-w)+to*w)[:,None]; s.P2=s.P.copy(); s.P2[v]=s.new; near=np.min([np.linalg.norm((c-q)/[1,.62,1.],axis=1) for q in e],0)<30; s.under=s.T[h&(s.shell|~near)]
+        s.new=C+d*(r*(1-w)+to*w)[:,None]; s.P2=s.P.copy(); s.P2[v]=s.new
+        # from the skull down to the neck the outline behind the ears runs straight: a point the old hair's foot held out beyond it comes in (one either side of Business_Female_01 stood 18 mm proud, a fold of skin behind the ear)
+        u=np.unique(s.T[h]); hx=s.h['head'][:2]; q=s.P2[u]; az=np.arctan2(q[:,0]-hx[0],q[:,1]-hx[1]); ro=np.hypot(*(q[:,:2]-hx).T); z_=q[:,2]; free=np.min([np.linalg.norm((q-x)/[1,.62,1.],axis=1) for x in e],0)>26
+        def out(k,a): W=np.exp(-((a[:,None]-az[k][None])/.22)**2)+1e-9; return (W*ro[k][None]).sum(1)/W.sum(1)
+        lo=out((z_<-74)&(z_>-100)&free,az); hi=out((z_>-52)&(z_<-20)&free&np.isin(u,v),az); f_=np.clip((z_+80)/50,0,1); line=lo+(hi-lo)*f_; k=free&(z_<-34)&(z_>-76)&(np.abs(az)<1.65)&(ro>np.maximum(lo,hi)+6)
+        print('held out behind the ears, brought in:',int(k.sum()),'points, most',round(float((ro-line)[k].max()),1) if k.any() else 0,'mm'); s.P2[u[k],:2]=hx+(q[k,:2]-hx)*(line[k]/ro[k])[:,None]; v=np.unique(np.r_[v,u[k]]); s.new=s.P2[v].copy(); s.old=s.P[v].copy(); near=np.min([np.linalg.norm((c-q)/[1,.62,1.],axis=1) for q in e],0)<30; s.under=s.T[h&(s.shell|~near)]
 def edge_skin(H,im):
     """the colour of the person's own skin just outside the hair, all round"""
     Tt=H.skinT; uv=H.h['UV'][(H.h['mi']==H.hm)&~H.shell]; c=H.P[Tt].mean(1); d,r=SC.polar(c); t,p=angs(d); q=uv.mean(1)%1; col=im[((1-q[:,1])*(im.shape[0]-1)).astype(int),(q[:,0]*(im.shape[1]-1)).astype(int)]; o=(t-H.F(p))*r; lum=col@[.3,.6,.1]; k=(o>1)&(o<38)&(np.abs(d[:,0]*r)<84); k&=lum>np.median(lum[k])*.62
