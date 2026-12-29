@@ -28,3 +28,16 @@ texture: it writes through the link (it happened on 2026-12-29 and showed as a p
   skeletons as Unity has imported them.
 - Further kinds: `strand: lock` with `fallen` and `tied` is straight or wavy hair; `cut` is a short one. Every card is drawn once for each side, with its own light:
   the game's shader turns the light round on the back of a card, and hair drawn once came out flecked with it (seen in the game on 2026-12-29).
+
+## The town's faces (own_P1 to own_P56)
+
+`crowd.txt` (name, the head it is made from, sex, people, the photograph's age, the shift of tone: up is darker, 0.3 to 1 is a small one, over 2 a deep one), `crowd_dress.txt`
+(the body and its dyes) and `crowd_hair.txt` (the hair) are the recipes, in the order of the ids. After `tone.py`, `brows.py` draws the brows as dark against the new skin as they
+were against the photograph's, and `brown.py` gives brown eyes where light ones hardly occur. `greying.py` maps where a head's hair is, so that it goes grey with the
+years (only from 55). `../cast_faces.py --again` deals the faces; `tests/faces.test.ts` holds the rule (five to a face, never two in one town, whoever matters alone).
+
+- A row's age is the photograph's, never the wearer's: the game draws the years between them onto the face.
+- Heads whose moulded hair hangs over the brow or stands out at the ears take no new hair cleanly (Female_Adult_08, _14, _15, Business_Female_02, Female_Party_02): give them hair that
+  covers it, or another head. Masks, belts, lamps and holsters come off in `swap.py`; a cap's peak does not: take a bareheaded man.
+- The bodies Female_Adult_08 and _15 have open pieces at the collar that show with another's neck in them.
+- own_P1, 2, 3, 5, 6, 32 (women) and own_P23, 50, 51 (men) stand on Ava-256 scans (CC BY-NC 4.0), as the kept faces W5 to W7, M6, M8, M10 and M11 do: for a game that is not sold.

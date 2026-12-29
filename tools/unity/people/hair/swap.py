@@ -65,7 +65,7 @@ if os.environ.get('HOOPS')=='off':       # rings moulded into the head and paint
     off_={r for r,c in col.items() if (lambda q:q[2]>q[0]+.12 and len(c)<600)(np.median(c,0))}
     print('SWAP painted rings off',len(off_),[len(col[r]) for r in off_])
 for k,(f,m) in enumerate(fa):
-    if m==bA or mats(mA)[m].endswith(('_glasses','_helmet','_equipment','_combat_knife','_stetoskop')) or off_ and ra(f[0]) in off_: continue
+    if m==bA or mats(mA)[m].endswith(('_glasses','_helmet','_equipment','_combat_knife','_stetoskop','_mask','_flashlight','_tools','_pistol','_radio')) or off_ and ra(f[0]) in off_: continue
     if os.environ.get('WISPS')=='off' and mats(mA)[m].endswith('_opacity') and np.linalg.norm(cen(PA,f)-eyeA)>.075: continue
     if m==hA:
         c=cen(PA,f); t=pol(c[None])[0]; 
@@ -100,7 +100,7 @@ for k,(f,m) in enumerate(fb):
         if pol(c[None])[1][0]>bodyneck(t,np.array([c[2]]))[0]+.005 and c[2]>zB(t)[0]+.004 and c[1]>c0[1]+.01: hairB+=1; continue
     elif m!=bB:
         n=mats(mB)[m]
-        if n.endswith(('_opacity','_helmet','_stetoskop')) or cen(PB,f)[2]>float(zB(0)): continue
+        if n.endswith(('_opacity','_helmet','_stetoskop','_mask','_flashlight','_tools','_pistol','_radio')) or cen(PB,f)[2]>float(zB(0)): continue
     if m==bB and rt[f[0]] in loose: continue
     keepB.append(k)
 print('SWAP the old head\'s nape hair off',hairB); print('SWAP faces of the head',len(keepA),'of the body',len(keepB),'its neck',sum(fb[k][1]==hB for k in keepB))

@@ -25,7 +25,7 @@ if os.path.exists(nm):
 def body(path,name):
     MP.main(path,out+'/_m.npz',1024); z=np.load(out+'/_m.npz'); r=z['REG'].copy(),z['POS'].astype(np.float32).copy(); z.close(); os.unlink(out+'/_m.npz'); return r
 def hands(L,R): q=np.isin(R,(4,)); return np.median(L[q],0),L[q]
-pb=next(p for p in glob.glob(pd+'/*_body_color.jpg')); LP=lab(cv2.resize(rd(pb),(1024,1024),interpolation=3)); RP,_=body(pf,'p'); face=lab(cv2.resize(h2,(1024,1024),interpolation=3))[420:560,380:640].reshape(-1,3)
+pb=next(p for p in glob.glob(pd+'/*_body_color.jpg')+glob.glob(pd+'/*_body_color_*.jpg')); LP=lab(cv2.resize(rd(pb),(1024,1024),interpolation=3)); RP,_=body(pf,'p'); face=lab(cv2.resize(h2,(1024,1024),interpolation=3))[420:560,380:640].reshape(-1,3)
 bc=rd(bn); LB=lab(bc); RB,PO=body(glob.glob(bd+'/*.fbx')[0],'b'); dye=cv2.imread(bn.replace('_color.jpg','_dye.png'),-1); dye=cv2.resize(dye,(1024,1024)); dm=dye[...,:3].max(-1)/255.
 bare=(dm<.25)&np.isin(RB,(4,3,2,1,0)); hb=bare&(RB==4); skinny=lambda L:(L[...,1]>4)&(L[...,2]>6)&(np.hypot(L[...,1],L[...,2])>12)
 share=float((skinny(LB)&hb).sum()/max((RB==4).sum(),1)); hp_=(RP==4)&skinny(LP); print('SKIN hands bare, share',round(share,2),'the person\'s own',round(float(hp_.sum()/max((RP==4).sum(),1)),2))

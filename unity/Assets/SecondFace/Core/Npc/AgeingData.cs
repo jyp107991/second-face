@@ -12,7 +12,7 @@ namespace SecondFace.Core.Npc
 
         public static (float R, float G, float B) Tint(bool male) => male ? (0.93f, 1.01f, 1.06f) : (0.88f, 1.02f, 1.1f);
 
-        public static (float Head, float Cards) HairOf(string head) => head != null && Hair.TryGetValue(head, out var h) ? h : (0.02f, 0.02f);
+        public static (float Head, float Cards) HairOf(string head) => head != null && (Hair.TryGetValue(head, out var h) || AgeingOwnData.Hair.TryGetValue(head, out h)) ? h : (0.02f, 0.02f);
 
         /// <summary>The heads that have a map of their hair: every one in the library (<see cref="RbPeople.All"/>).</summary>
         public static readonly IReadOnlyDictionary<string, (float Head, float Cards)> Hair = new Dictionary<string, (float, float)>

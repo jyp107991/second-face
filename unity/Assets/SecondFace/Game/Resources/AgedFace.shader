@@ -32,6 +32,7 @@ Shader "Hidden/SecondFace/Aged Face"
         float _Lod;                     // the photograph's mip that is as small as what is drawn
         float4 _MainTex_TexelSize, _Hair_TexelSize;
         float _Long;                    // 1: they have cut-out hair besides (long, or an afro)
+        float _Ours;                    // 1: this texture is hair all over (grown for the story's own people), whatever the mask says
 
         float3 Lines(float2 uv)
         {
@@ -152,7 +153,7 @@ Shader "Hidden/SecondFace/Aged Face"
             float4 Frag(v2f_img i) : SV_Target
             {
                 float4 c = tex2Dlod(_MainTex, float4(i.uv, 0, _Lod));
-                return float4(Whitened(c.rgb, tex2Dlod(_Hair, float4(i.uv, 0, 0)).g, 0, 1, Bright(i.uv, Across(128.0))), c.a);
+                return float4(Whitened(c.rgb, max(_Ours, tex2Dlod(_Hair, float4(i.uv, 0, 0)).g), 0, 1, Bright(i.uv, Across(128.0))), c.a);
             }
             ENDCG
         }

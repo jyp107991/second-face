@@ -1,11 +1,11 @@
-Paloma Female_Party_02
+Paloma Female_Party_02 {"kind":"fallen","strand":"lock","width":27,"space":18,"part":9,"to":-105,"layer":17,"points":13,"wave":13,"wl":46,"thin":true,"edge":3,"hairline":{"front":67,"round":true},"base":[19,14,12],"lit":[78,54,42]}TAIL150
 factor Female_Adult_14
 cr01 Business_Female_02
 of02 Female_Adult_13
-a3u1 Female_Adult_17 {"kind":"fallen","strand":"lock","width":26,"space":18,"part":4,"to":-128,"layer":10,"points":15,"wave":5,"wl":125,"thin":true,"edge":3,"hairline":{"front":67,"round":true},"grey":0.12,"base":[52,40,30],"lit":[142,112,82],"tips":[158,130,98]}TAIL150
+a3u1 Female_Adult_17 {"kind":"fallen","strand":"lock","width":26,"space":18,"part":4,"to":-128,"layer":10,"points":15,"wave":5,"wl":125,"thin":true,"edge":3,"hairline":{"front":67,"round":true},"base":[52,40,30],"lit":[142,112,82],"tips":[158,130,98]}TAIL150
 Leila Female_Adult_15
 Amity rel_FA10k {"kind":"tied","strand":"lock","width":24,"space":17,"tie":[0,0.95,-0.12],"tail":270,"plait":30,"pile":4,"knot":9,"edge":3,"hairline":{"front":67,"round":true},"fall":0.9,"loose":3,"base":[17,14,13],"lit":[62,48,42]}TAIL150
-Yusra rel_FA06k {"kind":"tied","strand":"lock","width":24,"space":17,"tie":[0,0.72,0.66],"above":45,"tail":110,"to":-120,"layer":7,"points":10,"loose":2,"wave":6,"wl":90,"pile":4,"knot":7,"edge":3,"hairline":{"front":67,"round":true},"grey":0.15,"base":[26,19,16],"lit":[86,62,50]}TAIL150
+Yusra rel_FA06k {"kind":"tied","strand":"lock","width":24,"space":17,"tie":[0,0.72,0.66],"above":45,"tail":110,"to":-120,"layer":7,"points":10,"loose":2,"wave":6,"wl":90,"pile":4,"knot":7,"edge":3,"hairline":{"front":67,"round":true},"base":[26,19,16],"lit":[86,62,50]}TAIL150
 hc02 Business_Female_04 {"kind":"tied","strand":"lock","width":29,"space":21,"tie":[0,0.93,-0.34],"bun":25,"loose":2,"loose_to":-40,"pile":3,"knot":9,"edge":3,"hairline":{"front":67,"round":true},"base":[22,16,14],"lit":[80,56,44]}TAIL150
 Sunhee Female_Adult_11 {"kind":"cut","strand":"lock","width":16,"space":16,"flow":"crown","top":54,"side":26,"edge":0,"hairline":{"front":66,"round":true},"lift":6,"uneven":0.35,"base":[18,16,16],"lit":[70,62,60]}TAIL150
 rd02 Sports_Female_01 {"kind":"cut","strand":"lock","width":10,"space":14,"flow":"crown","top":9,"side":4,"edge":0,"close":0.62,"base":[58,46,36],"lit":[120,98,78]}TAIL150

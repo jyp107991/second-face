@@ -20,8 +20,9 @@ def change(v):
     for k,x in v.items():
         e=E[k][0 if x<0 else 1]; d+=np.where(np.abs(e)<.4,0,e)*abs(x)
     return d
+ALIAS={'rel_FA10k':'Female_Adult_10','rel_FA06k':'Female_Adult_06','rel_MA21pk':'Male_Adult_21','kW5':'Business_Female_01','kW6':'Business_Female_01','kW7':'Business_Female_01','kM8':'Military_Male_01','kM11':'Military_Male_01','rel_MA19k':'Male_Adult_19','kM6':'Military_Male_06','kM2':'Military_Male_01','kH1':'Male_Adult_18'}   # (the kept faces stand on that head's own mesh)
 def apart(h,a,b=None):
-    h=h if h in ROOM else {'rel_FA10k':'Female_Adult_10','rel_FA06k':'Female_Adult_06','rel_MA21pk':'Male_Adult_21'}[h]; q=np.maximum(ROOM[h][1]-ROOM[h][0],.1)/4; return float(np.sqrt(np.mean(((change(a)-change(b or {}))/q)**2)))
+    h=h if h in ROOM else ALIAS[h]; q=np.maximum(ROOM[h][1]-ROOM[h][0],.1)/4; return float(np.sqrt(np.mean(((change(a)-change(b or {}))/q)**2)))
 def clamp(h,v):
     lo,hi=ROOM[h]; o={}
     for k,x in v.items():
@@ -44,24 +45,24 @@ def clamp(h,v):
     return o
 SOFT={'chin-width':(-.5,.10),'chin-bones':(-.4,.0),'chin-height':(-.35,.2),'nose-nostrils-width':(-.5,.12),'nose-scale-horiz':(-.5,.12),'nose-scale-vert':(-.6,.35),'mouth-scale-horiz':(-.35,.6),'cheek-volume':(-.3,.4)}   # women: inside what the library's own women carry well
 def soft(v,sex): return {k:(float(np.clip(x,*SOFT[k])) if sex=='f' and k in SOFT else x) for k,x in v.items()}
-def another(h,sex,people,age,name,told=.75,share=.9):
-    h={'rel_FA10k':'Female_Adult_10','rel_FA06k':'Female_Adult_06','rel_MA21pk':'Male_Adult_21'}.get(h,h) if h not in ROOM else h; r=random.Random(zlib.crc32(name.encode())); al=[f for x in RACE[people] for f in G.get(f'{x}/{sex}',[])]; c=3 if age<30 else 4 if age<40 else 5 if age<50 else 6
+def another(h,sex,people,age,name,told=.75,share=.9,sibs=(),tries=240):
+    h=ALIAS.get(h,h) if h not in ROOM else h; r=random.Random(zlib.crc32(name.encode())); al=[f for x in RACE[people] for f in G.get(f'{x}/{sex}',[])]; c=3 if age<30 else 4 if age<40 else 5 if age<50 else 6
     for d in range(6):
         P=[f for f in al if abs(f[0]-c)<=d]
         if len(P)>=6: break
     M=np.mean([f[1] for f in P],0); best,far={},-1
-    for _ in range(240):
+    for _ in range(tries):
         fs=r.sample(P,3); w=r.uniform(.4,.6); w2=(1-w)*r.uniform(.5,.75); W=np.array([w,w2,1-w-w2]); b=sum(a*(f[1]-M) for a,f in zip(W,fs))/np.sqrt((W**2).sum())
-        v=clamp(h,soft({s:share*float(b[FS.index(s)]) for s in RS if s in FS and s in SET} | {'eye-scale':float(np.clip(share*b[FS.index('eye-scale')],-.22,.45))},sex)); a=apart(h,v)
+        v=clamp(h,soft({s:share*float(b[FS.index(s)]) for s in RS if s in FS and s in SET} | {'eye-scale':float(np.clip(share*b[FS.index('eye-scale')],-.22,.45))},sex)); a=min([apart(h,v)]+[apart(h,v,w_) for w_ in sibs])
         if a>far: best,far=v,a
         if far>=told: break
     return best,far
 # name, base, people, age, tone shift
-LAB={'north_european':'White','west_african':'Black','east_african':'Black','east_asian':'Asian','southeast_asian':'Asian','south_asian':'MENA','latin_american':'Hispanic','mediterranean':'MENA'}
+LAB={'indigenous_american':'Hispanic','north_european':'White','west_african':'Black','east_african':'Black','east_asian':'Asian','southeast_asian':'Asian','south_asian':'MENA','latin_american':'Hispanic','mediterranean':'MENA'}
 WHO=[l.split() for l in '''Tamsin Female_Party_01 f north_european 24 0
 Iskra Female_Adult_07 f mediterranean 29 0
 Odile Female_Adult_08 f north_european 55 0
-Amity rel_FA10k f south_asian 27 -4
+Amity rel_FA10k f south_asian 27 0.8
 Sunhee Female_Adult_11 f east_asian 33 0
 Paloma Female_Party_02 f latin_american 38 0
 rd02 Sports_Female_01 f north_european 33 0
@@ -73,7 +74,7 @@ a3u1 Female_Adult_17 f north_european 36 0
 nb01 Business_Female_01 f east_african 58 0
 Leila Female_Adult_15 f mediterranean 24 0
 Yusra rel_FA06k f mediterranean 39 0'''.split('\n')]
-MEN=[l.split() for l in '''Dace rel_MA21pk m mediterranean 26 0
+WHO0=WHO; MEN=[l.split() for l in '''Dace rel_MA21pk m mediterranean 26 0
 Ilya cap_Pilot_Male_03n m north_european 41 0
 Ash Military_Male_04 m latin_american 38 0
 Ettore Business_Male_06 m mediterranean 34 0
@@ -83,11 +84,14 @@ Emmett Business_Male_02 m east_asian 33 0
 rd01 Male_Adult_13 m north_european 52 0
 sh04 cap_Police_Male_03n m north_european 44 0
 hc01 Male_Adult_03 m north_european 58 0'''.split('\n')]
+if __name__=='__main__' and sys.argv[1:2]==['crowd']: import os; WHO=[l.split() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),os.environ.get('CROWD','crowd.txt'))) if l.strip() and l[0]!='#']; sys.argv=[sys.argv[0]]+(sys.argv[2:] or [w[0] for w in WHO])
 if __name__=='__main__' and sys.argv[1:2]==['men']: WHO=MEN; sys.argv=[sys.argv[0]]+(sys.argv[2:] or [m[0] for m in MEN])
 if __name__=='__main__':
     J=[]; V={}; TRY={}; T=sys.argv[1:]
+    hd=lambda b:ALIAS.get(b,b); CROWD=WHO is not WHO0 and WHO is not MEN; SIB=[]
+    if CROWD: SIB=[(b,another(b,sex,pe,int(age),n)[0]) for n,b,sex,pe,age,ts in WHO0+MEN]      # (those the story's own people have)
     for n,b,sex,pe,age,ts in WHO:
-        v,a=another(b,sex,pe,int(age),n+TRY.get(n,'')); V[n]=(b,v); print(n,b,'apart %.2f'%a,{k:round(x,2) for k,x in v.items() if abs(x)>.08})
+        kin=[w_ for b_,w_ in SIB if hd(b_)==hd(b)] if CROWD else []; v,a=another(b,sex,pe,int(age),n+TRY.get(n,''),told=.8 if CROWD else .75,sibs=kin,tries=500 if CROWD else 240,share=1.1 if CROWD else .9); V[n]=(b,v); CROWD and SIB.append((b,v)); print(n,b,'apart %.2f'%a,{k:round(x,2) for k,x in v.items() if abs(x)>.08})
         sl={}
         for k,x in v.items():
             if abs(x)<.02: continue

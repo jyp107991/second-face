@@ -20,7 +20,7 @@ namespace SecondFace.Game.Play
     {
         private static readonly int BaseMap = Shader.PropertyToID("_BaseMap"), BumpMap = Shader.PropertyToID("_BumpMap");
         private static readonly int LinesId = Shader.PropertyToID("_Lines"), HairId = Shader.PropertyToID("_Hair"), FrameId = Shader.PropertyToID("_Frame"), TintId = Shader.PropertyToID("_Tint");
-        private static readonly int SkinId = Shader.PropertyToID("_Skin"), WhiteId = Shader.PropertyToID("_White"), LodId = Shader.PropertyToID("_Lod"), HairLumId = Shader.PropertyToID("_HairLum"), LongId = Shader.PropertyToID("_Long");
+        private static readonly int SkinId = Shader.PropertyToID("_Skin"), WhiteId = Shader.PropertyToID("_White"), LodId = Shader.PropertyToID("_Lod"), HairLumId = Shader.PropertyToID("_HairLum"), LongId = Shader.PropertyToID("_Long"), OursId = Shader.PropertyToID("_Ours");
         private static readonly int ScarId = Shader.PropertyToID("_Scar"), ScarAtId = Shader.PropertyToID("_ScarAt"), ScarBareId = Shader.PropertyToID("_ScarBare");
         private static readonly int InkId = Shader.PropertyToID("_Ink"), InkAtId = Shader.PropertyToID("_InkAt");
         private const int Colour = 0, Normal = 1, Cards = 2;
@@ -174,6 +174,7 @@ namespace SecondFace.Game.Play
             foreach (var (from, to, pass) in _made)
             {
                 mat.SetFloat(HairLumId, pass == Cards ? cards : head);
+                mat.SetFloat(OursId, pass == Cards && AgeingOwnData.Hair.ContainsKey(person.Id) && from.name.EndsWith("_hair_color") ? 1f : 0f);   // (hair grown for this head: hair all over)
                 mat.SetFloat(LodId, Mathf.Log(Mathf.Max(1f, (float)from.width / to.width), 2f));   // (read where it is as small already)
                 Graphics.Blit(from, to, mat, pass);
                 to.GenerateMips();

@@ -50,19 +50,21 @@ ONE = {b: g.split()[0] for g in ONE for b in g.split()}
 # the faces made for the story's own people (data/principals.json, owner 2026-12-29: whoever matters has a face nobody else has, and the eleven faces the owner kept are in
 # the game): one with a name to it is that person's and nobody else's; the others go to people of their own people who have no face of theirs, or share one with more than
 # MANY, at most MANY to a face and never two in one place (--kept).
-STORY = json.load(open(os.path.join(ROOT, 'tools/unity/people/data/principals.json'), encoding='utf-8'))['principals']; MANY = 5
+# At most MANY named people to one face, over the whole cast and not only the story's own faces, and never two in one town (owner, 2026-12-29); in the megacity, in one district.
+CROWD = 60.0                                      # what each one over MANY costs, for every one who is there already
+STORY = json.load(open(os.path.join(ROOT, 'tools/unity/people/data/principals.json'), encoding='utf-8'))['principals']; MANY = 5; CITY = 10
 HALF = [('Business_Male_05', 'cap_MA17k'), ('Construction_Male_05', 'cap_Police_Male_01n'), ('cap_Military_Male_03n', 'cap_Police_Male_04n')]
 def one(b): return ONE.get(b, b)
 # what the story's own words say of a head, beside the portrait that shows it (read one by one, 2026-12-27: eleven men spoken of with a beard or a moustache
 # were clean-shaven, two with a shaved head had a full one, three red heads were black, fair and brown). Looked at on the photographs; nobody of the library's
 # women has a shaved head or true red hair: the most coppery brown stands for it, a dark red-brown half. (Where no such face could be given without a double
 # beside it, the words were changed to the face.)
-FULL = 'Gardener_Male_01 Male_Adult_04 Male_Adult_05 cap_DM01s cap_PM02m rel_MA15s'; CHIN = 'Police_Male_07 Wood_Male_01 cap_MA17k cap_Police_Male_01n rel_MA19k'
-BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = 'Business_Female_02 Construction_Female_01 Female_Adult_01 Female_Adult_04 Female_Adult_13 Female_Adult_17'
+FULL = 'own_P26 own_P43 own_P46 Gardener_Male_01 Male_Adult_04 Male_Adult_05 cap_DM01s cap_PM02m rel_MA15s'; CHIN = 'Police_Male_07 Wood_Male_01 cap_MA17k cap_Police_Male_01n rel_MA19k own_P27 own_P29 own_P44 own_P54 own_P55 own_P56'
+BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = 'own_P19 own_P20 own_P36 own_P37 Business_Female_02 Construction_Female_01 Female_Adult_01 Female_Adult_04 Female_Adult_13 Female_Adult_17'
 LOOKS = {'beard': (FULL, CHIN), 'moustache': (CHIN + ' Medical_Male_03', FULL), 'shaved': (BALD, ''), 'red': ('Male_Adult_11 Female_Adult_15', 'Female_Adult_12'), 'dark': ('!' + FAIR, ''),
          # how the women wear it (drawn from their own meshes, from the side and from behind, 2026-12-27: five spoken of with their hair cut short had a tail, a mane or a bob, four with a braid wore it loose or short)
-         'cropped': ('Construction_Female_01 Female_Adult_13', 'Business_Female_03'), 'braid': ('!Business_Female_02 Business_Female_03 Construction_Female_01 Female_Adult_03 Female_Adult_05 Female_Adult_08 Female_Adult_13 Female_Adult_14 Female_Adult_15', ''),
-         'silver': ('Business_Female_02', ''),
+         'cropped': ('Construction_Female_01 Female_Adult_13 own_P5 own_P7 own_P16 own_P19', 'Business_Female_03 own_P18 own_P20 own_P33'), 'braid': ('!Business_Female_02 Business_Female_03 Construction_Female_01 Female_Adult_03 Female_Adult_05 Female_Adult_08 Female_Adult_13 Female_Adult_14 Female_Adult_15 ' + ' '.join(f'own_P{k}' for k in range(1, 57) if k not in (2, 4, 14, 37)), ''),
+         'silver': ('Business_Female_02', 'own_P36'),
          'fair braid': ('Female_Adult_01', 'Female_Adult_04 Female_Adult_17')}
 SAID = dict(npc_ar_06='beard', npc_dk_10='beard', npc_ds_05='beard', npc_ds_09='beard', npc_hc_07='beard', npc_hs_08='beard', npc_lr_04='beard', npc_nb_11='beard', npc_nw_06='beard',
             npc_rc_14='beard', npc_sk_08='beard', npc_tm_w1='beard', npc_dk_13='moustache', npc_mk_04='moustache', npc_nw_14='moustache', npc_rc_07='moustache', npc_hc_13='shaved', npc_hs_13='shaved',
@@ -102,6 +104,9 @@ def kin(a, b):   # RbPeople.Kin
     if x == y: return 0.6
     return 0.3 if (x == 'europe' and y in ('south', 'americas')) or (y == 'europe' and x in ('south', 'americas')) else 0.0
 
+def shares(a, b):   # is a shared face of the story's for them: one of their own people, or of those next to them where the library has few of either
+    return a == b or (g := GROUP.get(a, a)) == GROUP.get(b, b) and g != 'europe'
+
 def male(n):     # Routine.Male
     l = n.get('look') or {}; beard = (l.get('over') or {}).get('facialHair')
     return True if beard and beard != 'none' else l.get('frame') == 'broad'
@@ -140,6 +145,8 @@ def main():
     theirs_alone = {r['whose']: r['id'] for r in STORY if r['whose']}
     made = {**machines(), **theirs_alone}; who = [i for i in sorted(npcs) if at.get(i) and i not in made and float((npcs[i].get('look') or {}).get('age') or 35) >= 16]
     lv = {i: sorted({l for k in at[i] if not k.startswith('road:') and (l := level(k)) is not None} | road[i]) for i in who}
+    size = collections.Counter(m.get('settlement') for m in maps.values())   # (the megacity, 183 named people on fourteen maps: a district of it is a town, and one map is told already)
+    town = {i: {s for k in at[i] if k in maps and (s := maps[k].get('settlement')) and size[s] < CITY} for i in who}
     passing = {i for i in who if all(k.startswith('road:') for k in at[i])}
     say = {i: said.get(npcs[i].get('dialogue') or '', 0) for i in who}
     first = set(sorted(who, key=lambda i: (-say[i], i))[:PRINCIPALS])
@@ -149,7 +156,7 @@ def main():
     def loss(i):
         n = npcs[i]; l = n.get('look') or {}; m, age, role = male(n), float(l.get('age') or 35), n.get('role'); ppl = ALIAS.get(l.get('ancestry'), l.get('ancestry')); o = {}
         for p in lib:
-            if p['male'] != m or p['story'] and (p['id'] in theirs_alone.values() or GROUP.get(ppl) not in FEW): continue
+            if p['male'] != m or p['story'] and (p['id'] in theirs_alone.values() or not shares(ppl, p['people'])): continue
             fits = role is None or role in p['roles']
             own = GROUP.get(p['people']) in FEW and GROUP.get(ppl) in FEW and called(n)
             if not fits and p['style'] in ('formal', 'medic') and not (own and p['id'] in LENT): continue   # never office or hospital wear out of its trade
@@ -158,7 +165,7 @@ def main():
         b = min(o.values()); return {k: v - b for k, v in o.items()}
     base = {i: loss(i) for i in who}; bodies = sorted(p['id'] for p in lib)
     def pair(a, b):
-        if set(at[a]) & set(at[b]): return SAME
+        if set(at[a]) & set(at[b]) or town[a] & town[b]: return SAME
         if a in beside and b in beside: return BOTH_WITH
         g = min((abs(x - y) for x in lv[a] for y in lv[b]), default=99)
         early = EARLY if lv[a] and lv[b] and min(lv[a]) <= OPENING and min(lv[b]) <= OPENING else 1
@@ -169,18 +176,20 @@ def main():
             if male(npcs[a]) == male(npcs[b]): P.setdefault(a, {})[b] = P.setdefault(b, {})[a] = pair(a, b)
     B = np.array([[base[i].get(b, np.inf) for b in bodies] for i in who]); S = np.array([[alike(a, b) for b in bodies] for a in bodies])
     W = np.array([[P[i].get(o, 0.0) for o in who] for i in who]); row = {i: k for k, i in enumerate(who)}; col = {b: k for k, b in enumerate(bodies)}
+    group = {f: k for k, f in enumerate(sorted({one(b) for b in bodies}))}; G = np.array([group[one(b)] for b in bodies])
     def settle(face, order):
         f = np.array([col[face[i]] if face.get(i) else -1 for i in who]); has = f >= 0
-        c = W[:, has] @ S[f[has]]; moved = True                                   # what each body costs each person, for who else wears its face
+        n = np.bincount(G[f[has]], minlength=len(group)); c = W[:, has] @ S[f[has]]; moved = True                                   # what each body costs each person, for who else wears its face
         while moved:
             moved = False
             for i in map(row.get, order):
-                t = B[i] + c[i]; k = int(np.argmin(t))
+                m = n.copy(); m[G[f[i]]] -= f[i] >= 0; t = B[i] + c[i] + CROWD * np.maximum(0, m + 1 - MANY)[G]; k = int(np.argmin(t))
                 if f[i] < 0 or t[k] < t[f[i]] - 1e-9:
+                    n = m; n[G[k]] += 1
                     c += np.outer(W[i], S[k] - (S[f[i]] if f[i] >= 0 else 0)); f[i] = k; moved = True
         return {i: bodies[f[k]] for i, k in row.items()}
     def total(face):
-        f = np.array([col[face[i]] for i in who]); return B[np.arange(len(who)), f].sum() + (W * S[np.ix_(f, f)]).sum() / 2
+        f = np.array([col[face[i]] for i in who]); o = np.maximum(0, np.bincount(G[f]) - MANY); return B[np.arange(len(who)), f].sum() + (W * S[np.ix_(f, f)]).sum() / 2 + CROWD * (o * (o + 1) / 2).sum()
     rng = random.Random(20261226); order = sorted(who, key=lambda i: (-say[i], i))
     best = {i: held[i] for i in who if held.get(i) in base[i]}
     for i in order:

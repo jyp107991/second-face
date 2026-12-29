@@ -7439,6 +7439,2727 @@
     null
    ],
    "body_mat": "m008_body"
+  },
+  {
+   "id": "own_P1",
+   "source": "head/own_W5",
+   "sex": "f",
+   "age": 26,
+   "people": "west_african",
+   "body": "Female_Adult_02",
+   "stands_on": "Female_Adult_02",
+   "face": "own_P1",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      74.2,
+      -2.7,
+      6.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      19.3,
+      -3.1,
+      -6.4
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      39.3,
+      18.0,
+      19.6
+     ],
+     "own": "leather",
+     "pattern": false
+    }
+   ],
+   "body_mat": "f002_body"
+  },
+  {
+   "id": "own_P2",
+   "source": "head/own_W6",
+   "sex": "f",
+   "age": 27,
+   "people": "west_african",
+   "body": "Female_Adult_04",
+   "stands_on": "Female_Adult_04",
+   "face": "own_P2",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      17.8,
+      10.2,
+      10.1
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      31.5,
+      -0.2,
+      13.1
+     ],
+     "own": null,
+     "pattern": true
+    },
+    null
+   ],
+   "body_mat": "f004_body"
+  },
+  {
+   "id": "own_P3",
+   "source": "head/own_W7",
+   "sex": "f",
+   "age": 28,
+   "people": "west_african",
+   "body": "Female_Adult_01",
+   "stands_on": "Female_Adult_01",
+   "face": "own_P3",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      56.3,
+      35.6,
+      8.6
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      31.7,
+      -4.8,
+      -10.7
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f001_body"
+  },
+  {
+   "id": "own_P4",
+   "source": "head/Business_Female_01",
+   "sex": "f",
+   "age": 40,
+   "people": "west_african",
+   "body": "Construction_Female_01",
+   "stands_on": "Construction_Female_01",
+   "face": "own_P4",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      25.1,
+      7.1,
+      -36.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      25.2,
+      6.7,
+      -35.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      88.1,
+      -5.2,
+      73.9
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "f101_body"
+  },
+  {
+   "id": "own_P5",
+   "source": "head/own_W6",
+   "sex": "f",
+   "age": 27,
+   "people": "east_african",
+   "body": "Female_Adult_14",
+   "stands_on": "Female_Adult_14",
+   "face": "own_P5",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      52.1,
+      0.9,
+      10.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      15.4,
+      -1.4,
+      -2.5
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f017_body"
+  },
+  {
+   "id": "own_P6",
+   "source": "head/own_W7",
+   "sex": "f",
+   "age": 28,
+   "people": "east_african",
+   "body": "Female_Adult_12",
+   "stands_on": "Female_Adult_12",
+   "face": "own_P6",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      11.0,
+      -1.6,
+      3.2
+     ],
+     "own": null,
+     "pattern": true
+    },
+    {
+     "part": "legs",
+     "lab": [
+      14.8,
+      -2.9,
+      -5.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f012_body"
+  },
+  {
+   "id": "own_P7",
+   "source": "head/Business_Female_01",
+   "sex": "f",
+   "age": 40,
+   "people": "west_african",
+   "body": "Female_Adult_07",
+   "stands_on": "Female_Adult_07",
+   "face": "own_P7",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      13.6,
+      6.7,
+      7.7
+     ],
+     "own": "leather",
+     "pattern": true
+    },
+    {
+     "part": "legs",
+     "lab": [
+      30.4,
+      -1.1,
+      -2.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f007_body"
+  },
+  {
+   "id": "own_P8",
+   "source": "head/rel_FA10k",
+   "sex": "f",
+   "age": 30,
+   "people": "south_asian",
+   "body": "Female_Adult_17",
+   "stands_on": "Female_Adult_17",
+   "face": "own_P8",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      60.0,
+      -29.0,
+      14.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      61.3,
+      -7.4,
+      -10.3
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f006_body"
+  },
+  {
+   "id": "own_P9",
+   "source": "head/rel_FA06k",
+   "sex": "f",
+   "age": 35,
+   "people": "south_asian",
+   "body": "Female_Adult_09",
+   "stands_on": "Female_Adult_09",
+   "face": "own_P9",
+   "whose": null,
+   "sculpt": false,
+   "style": "coat",
+   "roles": [
+    "trader",
+    "settler",
+    "tech",
+    "nomad",
+    "drifter",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      32.8,
+      2.6,
+      9.9
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      6.6,
+      -1.2,
+      2.6
+     ],
+     "own": null,
+     "pattern": true
+    },
+    null
+   ],
+   "body_mat": "f009_body"
+  },
+  {
+   "id": "own_P10",
+   "source": "head/rel_FA10k",
+   "sex": "f",
+   "age": 30,
+   "people": "south_asian",
+   "body": "Female_Adult_03",
+   "stands_on": "Female_Adult_03",
+   "face": "own_P10",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      36.8,
+      41.8,
+      -25.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      10.7,
+      -1.7,
+      3.3
+     ],
+     "own": null,
+     "pattern": true
+    },
+    {
+     "part": "top",
+     "lab": [
+      21.4,
+      24.4,
+      -22.8
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "f003_body"
+  },
+  {
+   "id": "own_P11",
+   "source": "head/Female_Adult_11",
+   "sex": "f",
+   "age": 28,
+   "people": "east_asian",
+   "body": "Female_Adult_07",
+   "stands_on": "Female_Adult_07",
+   "face": "own_P11",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      13.6,
+      6.7,
+      7.7
+     ],
+     "own": "leather",
+     "pattern": true
+    },
+    {
+     "part": "legs",
+     "lab": [
+      30.4,
+      -1.1,
+      -2.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f007_body"
+  },
+  {
+   "id": "own_P12",
+   "source": "head/Sports_Female_02",
+   "sex": "f",
+   "age": 25,
+   "people": "east_asian",
+   "body": "Female_Adult_12",
+   "stands_on": "Female_Adult_12",
+   "face": "own_P12",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      11.0,
+      -1.6,
+      3.2
+     ],
+     "own": null,
+     "pattern": true
+    },
+    {
+     "part": "legs",
+     "lab": [
+      14.8,
+      -2.9,
+      -5.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f012_body"
+  },
+  {
+   "id": "own_P13",
+   "source": "head/Business_Female_04",
+   "sex": "f",
+   "age": 35,
+   "people": "latin_american",
+   "body": "Female_Adult_11",
+   "stands_on": "Female_Adult_11",
+   "face": "own_P13",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      11.9,
+      7.1,
+      8.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      25.8,
+      9.3,
+      13.4
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f011_body"
+  },
+  {
+   "id": "own_P14",
+   "source": "head/rel_FA06k",
+   "sex": "f",
+   "age": 35,
+   "people": "latin_american",
+   "body": "Medical_Female_03",
+   "stands_on": "Medical_Female_03",
+   "face": "own_P14",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      35.5,
+      25.4,
+      -60.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      30.9,
+      23.9,
+      -55.3
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      13.6,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "f154_body"
+  },
+  {
+   "id": "own_P15",
+   "source": "head/Business_Female_04",
+   "sex": "f",
+   "age": 35,
+   "people": "latin_american",
+   "body": "Female_Adult_13",
+   "stands_on": "Female_Adult_13",
+   "face": "own_P15",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      32.2,
+      -0.6,
+      3.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      22.5,
+      -0.7,
+      -10.2
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f019_body"
+  },
+  {
+   "id": "own_P16",
+   "source": "head/rel_FA10k",
+   "sex": "f",
+   "age": 30,
+   "people": "mediterranean",
+   "body": "Medical_Female_02",
+   "stands_on": "Medical_Female_02",
+   "face": "own_P16",
+   "whose": null,
+   "sculpt": false,
+   "style": "medic",
+   "roles": [
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      82.2,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      6.6,
+      0.0,
+      -0.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      64.8,
+      1.0,
+      -18.6
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "f153_body"
+  },
+  {
+   "id": "own_P17",
+   "source": "head/rel_FA06k",
+   "sex": "f",
+   "age": 35,
+   "people": "mediterranean",
+   "body": "Female_Adult_17",
+   "stands_on": "Female_Adult_17",
+   "face": "own_P17",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      60.0,
+      -29.0,
+      14.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      61.3,
+      -7.4,
+      -10.3
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f006_body"
+  },
+  {
+   "id": "own_P18",
+   "source": "head/Female_Adult_07",
+   "sex": "f",
+   "age": 35,
+   "people": "mediterranean",
+   "body": "Construction_Female_01",
+   "stands_on": "Construction_Female_01",
+   "face": "own_P18",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      25.1,
+      7.1,
+      -36.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      25.2,
+      6.7,
+      -35.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      88.1,
+      -5.2,
+      73.9
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "f101_body"
+  },
+  {
+   "id": "own_P19",
+   "source": "head/Female_Adult_17",
+   "sex": "f",
+   "age": 25,
+   "people": "north_european",
+   "body": "Medical_Female_03",
+   "stands_on": "Medical_Female_03",
+   "face": "own_P19",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      35.5,
+      25.4,
+      -60.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      30.9,
+      23.9,
+      -55.3
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      13.6,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "f154_body"
+  },
+  {
+   "id": "own_P20",
+   "source": "head/Sports_Female_01",
+   "sex": "f",
+   "age": 25,
+   "people": "north_european",
+   "body": "Female_Adult_04",
+   "stands_on": "Female_Adult_04",
+   "face": "own_P20",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      17.8,
+      10.2,
+      10.1
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      31.5,
+      -0.2,
+      13.1
+     ],
+     "own": null,
+     "pattern": true
+    },
+    null
+   ],
+   "body_mat": "f004_body"
+  },
+  {
+   "id": "own_P21",
+   "source": "head/Female_Adult_07",
+   "sex": "f",
+   "age": 35,
+   "people": "north_european",
+   "body": "Female_Adult_09",
+   "stands_on": "Female_Adult_09",
+   "face": "own_P21",
+   "whose": null,
+   "sculpt": false,
+   "style": "coat",
+   "roles": [
+    "trader",
+    "settler",
+    "tech",
+    "nomad",
+    "drifter",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      32.8,
+      2.6,
+      9.9
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      6.6,
+      -1.2,
+      2.6
+     ],
+     "own": null,
+     "pattern": true
+    },
+    null
+   ],
+   "body_mat": "f009_body"
+  },
+  {
+   "id": "own_P22",
+   "source": "head/Male_Adult_12",
+   "sex": "m",
+   "age": 35,
+   "people": "west_african",
+   "body": "Male_Adult_09",
+   "stands_on": "Male_Adult_09",
+   "face": "own_P22",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      14.0,
+      2.0,
+      -3.8
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      42.9,
+      -3.8,
+      -3.4
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m017_body"
+  },
+  {
+   "id": "own_P23",
+   "source": "head/own_M6",
+   "sex": "m",
+   "age": 34,
+   "people": "west_african",
+   "body": "Male_Adult_05",
+   "stands_on": "Male_Adult_05",
+   "face": "own_P23",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      19.5,
+      -6.3,
+      12.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      22.2,
+      5.4,
+      10.2
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      68.4,
+      6.4,
+      26.5
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "m009_body"
+  },
+  {
+   "id": "own_P24",
+   "source": "head/own_H1",
+   "sex": "m",
+   "age": 27,
+   "people": "west_african",
+   "body": "Male_Adult_16",
+   "stands_on": "Male_Adult_16",
+   "face": "own_P24",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      37.0,
+      -1.0,
+      -18.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      38.8,
+      -2.9,
+      -8.1
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m019_body"
+  },
+  {
+   "id": "own_P25",
+   "source": "head/own_M2",
+   "sex": "m",
+   "age": 33,
+   "people": "east_african",
+   "body": "Gardener_Male_01",
+   "stands_on": "Gardener_Male_01",
+   "face": "own_P25",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      20.7,
+      4.1,
+      11.0
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      14.6,
+      2.9,
+      8.8
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      61.0,
+      6.4,
+      52.6
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "m106_body"
+  },
+  {
+   "id": "own_P26",
+   "source": "head/Male_Adult_15",
+   "sex": "m",
+   "age": 35,
+   "people": "latin_american",
+   "body": "Male_Adult_12",
+   "stands_on": "Male_Adult_12",
+   "face": "own_P26",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      24.8,
+      -0.4,
+      -6.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      43.9,
+      -2.8,
+      -6.8
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m007_body"
+  },
+  {
+   "id": "own_P27",
+   "source": "head/cap_Police_Male_01n",
+   "sex": "m",
+   "age": 35,
+   "people": "latin_american",
+   "body": "Medical_Male_02",
+   "stands_on": "Medical_Male_02",
+   "face": "own_P27",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      35.3,
+      25.3,
+      -60.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      30.9,
+      23.3,
+      -53.6
+     ],
+     "own": null,
+     "pattern": true
+    },
+    {
+     "part": "top",
+     "lab": [
+      13.5,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "m154_body"
+  },
+  {
+   "id": "own_P28",
+   "source": "head/Military_Male_04",
+   "sex": "m",
+   "age": 30,
+   "people": "indigenous_american",
+   "body": "Male_Adult_07",
+   "stands_on": "Male_Adult_07",
+   "face": "own_P28",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      25.2,
+      -1.6,
+      3.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      21.9,
+      -4.3,
+      -6.7
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      27.3,
+      14.1,
+      13.9
+     ],
+     "own": "leather",
+     "pattern": false
+    }
+   ],
+   "body_mat": "m013_body"
+  },
+  {
+   "id": "own_P29",
+   "source": "head/cap_MA17k",
+   "sex": "m",
+   "age": 35,
+   "people": "south_asian",
+   "body": "Male_Adult_20",
+   "stands_on": "Male_Adult_20",
+   "face": "own_P29",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      17.4,
+      6.8,
+      8.1
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      16.8,
+      -0.1,
+      -2.6
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m027_body"
+  },
+  {
+   "id": "own_P30",
+   "source": "head/Male_Adult_09",
+   "sex": "m",
+   "age": 25,
+   "people": "southeast_asian",
+   "body": "Male_Adult_02",
+   "stands_on": "Male_Adult_02",
+   "face": "own_P30",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      63.5,
+      3.7,
+      13.9
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      12.6,
+      0.4,
+      4.7
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m003_body"
+  },
+  {
+   "id": "own_P31",
+   "source": "head/Female_Adult_11",
+   "sex": "f",
+   "age": 28,
+   "people": "indigenous_american",
+   "body": "Construction_Female_01",
+   "stands_on": "Construction_Female_01",
+   "face": "own_P31",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      25.1,
+      7.1,
+      -36.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      25.2,
+      6.7,
+      -35.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      88.1,
+      -5.2,
+      73.9
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "f101_body"
+  },
+  {
+   "id": "own_P32",
+   "source": "head/own_W5",
+   "sex": "f",
+   "age": 26,
+   "people": "west_african",
+   "body": "Sports_Female_02",
+   "stands_on": "Sports_Female_02",
+   "face": "own_P32",
+   "whose": null,
+   "sculpt": false,
+   "style": "street",
+   "roles": [
+    "street",
+    "raider",
+    "tech",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      57.7,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      8.9,
+      0.0,
+      -2.7
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f013_body"
+  },
+  {
+   "id": "own_P33",
+   "source": "head/Female_Adult_11",
+   "sex": "f",
+   "age": 28,
+   "people": "east_asian",
+   "body": "Female_Adult_02",
+   "stands_on": "Female_Adult_02",
+   "face": "own_P33",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      74.2,
+      -2.7,
+      6.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      19.3,
+      -3.1,
+      -6.4
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      39.3,
+      18.0,
+      19.6
+     ],
+     "own": "leather",
+     "pattern": false
+    }
+   ],
+   "body_mat": "f002_body"
+  },
+  {
+   "id": "own_P34",
+   "source": "head/Female_Adult_15",
+   "sex": "f",
+   "age": 30,
+   "people": "mediterranean",
+   "body": "Female_Adult_14",
+   "stands_on": "Female_Adult_14",
+   "face": "own_P34",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      52.1,
+      0.9,
+      10.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      15.4,
+      -1.4,
+      -2.5
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f017_body"
+  },
+  {
+   "id": "own_P35",
+   "source": "head/Business_Female_04",
+   "sex": "f",
+   "age": 35,
+   "people": "mediterranean",
+   "body": "Business_Female_03",
+   "stands_on": "Business_Female_03",
+   "face": "own_P35",
+   "whose": null,
+   "sculpt": false,
+   "style": "formal",
+   "roles": [
+    "corp",
+    "gilded"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      38.0,
+      6.2,
+      9.5
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      28.4,
+      5.5,
+      7.7
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      35.7,
+      12.9,
+      15.8
+     ],
+     "own": "leather",
+     "pattern": false
+    }
+   ],
+   "body_mat": "f016_body"
+  },
+  {
+   "id": "own_P36",
+   "source": "head/Business_Female_02",
+   "sex": "f",
+   "age": 55,
+   "people": "north_european",
+   "body": "Female_Adult_02",
+   "stands_on": "Female_Adult_02",
+   "face": "own_P36",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      74.2,
+      -2.7,
+      6.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      19.3,
+      -3.1,
+      -6.4
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      39.3,
+      18.0,
+      19.6
+     ],
+     "own": "leather",
+     "pattern": false
+    }
+   ],
+   "body_mat": "f002_body"
+  },
+  {
+   "id": "own_P37",
+   "source": "head/Female_Adult_01",
+   "sex": "f",
+   "age": 30,
+   "people": "north_european",
+   "body": "Female_Adult_17",
+   "stands_on": "Female_Adult_17",
+   "face": "own_P37",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      60.0,
+      -29.0,
+      14.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      61.3,
+      -7.4,
+      -10.3
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f006_body"
+  },
+  {
+   "id": "own_P38",
+   "source": "head/Female_Adult_17",
+   "sex": "f",
+   "age": 25,
+   "people": "north_european",
+   "body": "Female_Adult_11",
+   "stands_on": "Female_Adult_11",
+   "face": "own_P38",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      11.9,
+      7.1,
+      8.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      25.8,
+      9.3,
+      13.4
+     ],
+     "own": "leather",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "f011_body"
+  },
+  {
+   "id": "own_P39",
+   "source": "head/Male_Adult_13",
+   "sex": "m",
+   "age": 50,
+   "people": "north_european",
+   "body": "Construction_Male_06",
+   "stands_on": "Construction_Male_06",
+   "face": "own_P39",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      27.5,
+      6.5,
+      -35.9
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      24.1,
+      5.9,
+      -33.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m105_body"
+  },
+  {
+   "id": "own_P40",
+   "source": "head/Male_Adult_14",
+   "sex": "m",
+   "age": 55,
+   "people": "north_european",
+   "body": "Male_Adult_01",
+   "stands_on": "Male_Adult_01",
+   "face": "own_P40",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      77.2,
+      1.8,
+      6.3
+     ],
+     "own": null,
+     "pattern": true
+    },
+    {
+     "part": "legs",
+     "lab": [
+      57.6,
+      1.2,
+      22.5
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m002_body"
+  },
+  {
+   "id": "own_P41",
+   "source": "head/Male_Adult_03",
+   "sex": "m",
+   "age": 60,
+   "people": "north_european",
+   "body": "Wood_Male_01",
+   "stands_on": "Wood_Male_01",
+   "face": "own_P41",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      64.8,
+      -4.3,
+      -4.6
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      39.3,
+      -3.4,
+      -14.5
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m110_body"
+  },
+  {
+   "id": "own_P42",
+   "source": "head/Construction_Male_02",
+   "sex": "m",
+   "age": 55,
+   "people": "north_european",
+   "body": "Police_Male_05",
+   "stands_on": "cap_Police_Male_05n",
+   "face": "own_P42",
+   "whose": null,
+   "sculpt": false,
+   "style": "shirt",
+   "roles": [
+    "guard",
+    "trader",
+    "settler",
+    "tech",
+    "corp"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      90.6,
+      0.4,
+      -2.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      8.9,
+      -0.5,
+      1.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m169_body"
+  },
+  {
+   "id": "own_P43",
+   "source": "head/Construction_Male_01",
+   "sex": "m",
+   "age": 60,
+   "people": "north_european",
+   "body": "Male_Adult_13",
+   "stands_on": "Male_Adult_13",
+   "face": "own_P43",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      38.9,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      24.6,
+      -3.6,
+      -5.0
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m010_body"
+  },
+  {
+   "id": "own_P44",
+   "source": "head/rel_MA19k",
+   "sex": "m",
+   "age": 40,
+   "people": "mediterranean",
+   "body": "Sports_Male_04",
+   "stands_on": "Sports_Male_04",
+   "face": "own_P44",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      16.0,
+      4.4,
+      -23.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      78.5,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      29.6,
+      7.9,
+      -36.5
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "m026_body"
+  },
+  {
+   "id": "own_P45",
+   "source": "head/Fire_Male_04",
+   "sex": "m",
+   "age": 40,
+   "people": "mediterranean",
+   "body": "Police_Male_07",
+   "stands_on": "Police_Male_07",
+   "face": "own_P45",
+   "whose": null,
+   "sculpt": false,
+   "style": "field",
+   "roles": [
+    "guard",
+    "raider",
+    "nomad",
+    "labourer",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      83.3,
+      -0.6,
+      -3.5
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      5.9,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      19.3,
+      2.5,
+      -8.3
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "m176_body"
+  },
+  {
+   "id": "own_P46",
+   "source": "head/Delivery_Male_01",
+   "sex": "m",
+   "age": 35,
+   "people": "mediterranean",
+   "body": "Male_Adult_11",
+   "stands_on": "Male_Adult_11",
+   "face": "own_P46",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      17.7,
+      -0.5,
+      6.3
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      39.6,
+      -4.5,
+      -8.7
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m001_body"
+  },
+  {
+   "id": "own_P47",
+   "source": "head/Male_Adult_04",
+   "sex": "m",
+   "age": 35,
+   "people": "mediterranean",
+   "body": "Construction_Male_07",
+   "stands_on": "Construction_Male_07",
+   "face": "own_P47",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      36.5,
+      -0.0,
+      -32.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      31.4,
+      0.7,
+      -32.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      63.7,
+      46.8,
+      50.8
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "m107_body"
+  },
+  {
+   "id": "own_P48",
+   "source": "head/Male_Adult_10",
+   "sex": "m",
+   "age": 30,
+   "people": "east_asian",
+   "body": "Male_Adult_08",
+   "stands_on": "Male_Adult_08",
+   "face": "own_P48",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      66.1,
+      -2.9,
+      -14.1
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      16.0,
+      0.6,
+      -4.9
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m014_body"
+  },
+  {
+   "id": "own_P49",
+   "source": "head/Business_Male_02",
+   "sex": "m",
+   "age": 30,
+   "people": "east_asian",
+   "body": "Construction_Male_03",
+   "stands_on": "Construction_Male_03",
+   "face": "own_P49",
+   "whose": null,
+   "sculpt": false,
+   "style": "work",
+   "roles": [
+    "labourer",
+    "settler",
+    "fisher",
+    "drifter",
+    "nomad",
+    "tech",
+    "raider"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      28.4,
+      6.8,
+      -37.6
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      24.1,
+      6.5,
+      -34.3
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m102_body"
+  },
+  {
+   "id": "own_P50",
+   "source": "head/own_M11",
+   "sex": "m",
+   "age": 45,
+   "people": "east_african",
+   "body": "Military_Male_05",
+   "stands_on": "cap_Military_Male_05n",
+   "face": "own_P50",
+   "whose": null,
+   "sculpt": false,
+   "style": "field",
+   "roles": [
+    "guard",
+    "raider",
+    "nomad",
+    "labourer",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      40.3,
+      -3.2,
+      1.7
+     ],
+     "own": null,
+     "pattern": true
+    },
+    {
+     "part": "legs",
+     "lab": [
+      42.8,
+      -3.0,
+      2.5
+     ],
+     "own": null,
+     "pattern": true
+    },
+    null
+   ],
+   "body_mat": "sm022_body"
+  },
+  {
+   "id": "own_P51",
+   "source": "head/own_M8",
+   "sex": "m",
+   "age": 40,
+   "people": "east_african",
+   "body": "Male_Adult_06",
+   "stands_on": "Male_Adult_06",
+   "face": "own_P51",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      37.9,
+      47.9,
+      29.2
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      16.2,
+      -2.9,
+      -2.5
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m011_body"
+  },
+  {
+   "id": "own_P52",
+   "source": "head/Male_Adult_09",
+   "sex": "m",
+   "age": 25,
+   "people": "southeast_asian",
+   "body": "Male_Adult_14",
+   "stands_on": "Male_Adult_14",
+   "face": "own_P52",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      46.7,
+      -1.9,
+      4.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      54.6,
+      2.7,
+      19.5
+     ],
+     "own": null,
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m012_body"
+  },
+  {
+   "id": "own_P53",
+   "source": "head/Fire_Male_06",
+   "sex": "m",
+   "age": 35,
+   "people": "latin_american",
+   "body": "Police_Male_06",
+   "stands_on": "Police_Male_06",
+   "face": "own_P53",
+   "whose": null,
+   "sculpt": false,
+   "style": "field",
+   "roles": [
+    "guard",
+    "raider",
+    "nomad",
+    "labourer",
+    "drifter"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      11.4,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      19.3,
+      -1.7,
+      -7.8
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    {
+     "part": "top",
+     "lab": [
+      82.9,
+      0.0,
+      0.0
+     ],
+     "own": null,
+     "pattern": false
+    }
+   ],
+   "body_mat": "m175_body"
+  },
+  {
+   "id": "own_P54",
+   "source": "head/Male_Adult_17",
+   "sex": "m",
+   "age": 35,
+   "people": "latin_american",
+   "body": "Business_Male_07",
+   "stands_on": "Business_Male_07",
+   "face": "own_P54",
+   "whose": null,
+   "sculpt": false,
+   "style": "shirt",
+   "roles": [
+    "guard",
+    "trader",
+    "settler",
+    "tech",
+    "corp"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      82.6,
+      1.2,
+      -3.9
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      34.8,
+      -3.6,
+      -5.1
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m018_body"
+  },
+  {
+   "id": "own_P55",
+   "source": "head/cap_Police_Male_01n",
+   "sex": "m",
+   "age": 35,
+   "people": "south_asian",
+   "body": "Male_Adult_16",
+   "stands_on": "Male_Adult_16",
+   "face": "own_P55",
+   "whose": null,
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      37.0,
+      -1.0,
+      -18.4
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      38.8,
+      -2.9,
+      -8.1
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m019_body"
+  },
+  {
+   "id": "own_P56",
+   "source": "head/cap_MA17k",
+   "sex": "m",
+   "age": 35,
+   "people": "south_asian",
+   "body": "Business_Male_01",
+   "stands_on": "Business_Male_01",
+   "face": "own_P56",
+   "whose": null,
+   "sculpt": false,
+   "style": "formal",
+   "roles": [
+    "corp",
+    "gilded"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      5.2,
+      -1.3,
+      2.4
+     ],
+     "own": null,
+     "pattern": true
+    },
+    {
+     "part": "legs",
+     "lab": [
+      2.2,
+      -0.3,
+      0.8
+     ],
+     "own": null,
+     "pattern": true
+    },
+    null
+   ],
+   "body_mat": "m005_body"
   }
  ],
  "counts": {

@@ -1,0 +1,66 @@
+"""greying.py: which part of a face made for the story (own_*) is hair, so that the years turn it grey as they do everybody else's (Core Ageing, Game AgedFace): the painted scalp,
+the brows, a man's beard, told on the head's own finished texture by how much darker than its skin they are, in the places they can be. The hair of ours (the slot _hair) is hair
+throughout (AgedFace's _Ours), and the cut-out cards such a head keeps are its lashes: never grey. A head that kept the library's hair has its library head's map. Writes Game/Resources/Ageing/<id>.png (256: red the head's, green the cards') with its import
+settings, and Core/Npc/AgeingOwnData.cs (the middle brightness of each one's hair, which the greying keeps the strands' light and dark about).
+    python3 -I tools/unity/people/hair/greying.py [sheet.jpg]"""
+import glob, hashlib, json, os, re, subprocess, sys
+import numpy as np
+from PIL import Image
+from scipy.ndimage import gaussian_filter as G
+ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..')); SF = 'unity/Assets/SecondFace/'; OUT = SF + 'Game/Resources/Ageing/'
+def base(p):                                      # (a file of the library's maps, from the checkout or from git where the checkout leaves it out)
+    return open(os.path.join(ROOT, p), 'rb').read() if os.path.exists(os.path.join(ROOT, p)) else subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:' + p], capture_output=True).stdout
+def put(p, b):
+    p = os.path.join(ROOT, p); os.makedirs(os.path.dirname(p), exist_ok=True)
+    if not os.path.exists(p) or open(p, 'rb').read() != b: open(p + '.tmp', 'wb').write(b); os.replace(p + '.tmp', p)
+yy, xx = np.mgrid[0:1024, 0:1024].astype(np.float32)
+SS = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+ell = lambda cx, cy, rx, ry, s: 1 - SS(1 - s, 1 + s, np.hypot((xx - cx) / rx, (yy - cy) / ry))
+both = lambda f: np.maximum(f(1), f(-1)); X = lambda m, x: 512 + m * (x - 512)
+def seg(ax, ay, bx, by, w, s):
+    dx, dy = bx - ax, by - ay; t = np.clip(((xx - ax) * dx + (yy - ay) * dy) / (dx * dx + dy * dy), 0, 1); return 1 - SS(w - s, w + s, np.hypot(xx - ax - t * dx, yy - ay - t * dy))
+brow = both(lambda m: np.maximum(seg(X(m, 384), 282, X(m, 432), 250, 19, 8), seg(X(m, 432), 250, X(m, 494), 262, 19, 8)))
+face = ell(512, 400, 190, 190, .06); ears = both(lambda m: ell(X(m, 250), 372, 46, 80, .12)); lips = ell(512, 419, 62, 22, .2); nostril = both(lambda m: ell(X(m, 496), 362, 19, 13, .25))
+beard = ell(512, 470, 178, 150, .12) * SS(372, 384, yy) * (1 - lips) * (1 - nostril); scalp = (1 - face) * (1 - ears) * (1 - SS(455, 500, yy)); top = SS(0, 1, (150 - yy) / 40 + .5) * (1 - ears)
+lum = lambda a: ((a / 255.) ** 2.2) @ np.array([.2126, .7152, .0722])
+
+def main():
+    J = json.load(open(os.path.join(ROOT, 'tools/unity/people/data/principals.json'), encoding='utf-8'))['principals']; meta = base(OUT + 'Business_Female_01.png.meta').decode(); rows = []; show = []
+    for r in J:
+        i = r['id']; d = os.path.join(ROOT, SF, 'People/Rocketbox', i); h = glob.glob(d + '/*_head_color.jpg')
+        if not h: print('not installed:', i); continue
+        a = np.asarray(Image.open(h[0]).convert('RGB').resize((1024, 1024), 1), np.float32); l = G(lum(a), 1.2); own = glob.glob(d + '/*_hair_color.png'); lib = None if own else base(OUT + (r.get('head') or 'none') + '.png')
+        if lib:
+            from io import BytesIO
+            m = np.asarray(Image.open(BytesIO(lib)).convert('RGB').resize((256, 256), 1))
+        else:
+            skin = float(np.median(np.concatenate([l[345:395, 400:440].ravel(), l[345:395, 584:624].ravel(), l[215:240, 480:544].ravel()]))); k = (skin - l) / skin
+            z = np.maximum(np.maximum(scalp, top) * SS(.35, .62, k), brow * SS(.12, .42, k))
+            if r['sex'] == 'm': z = np.maximum(z, beard * SS(.3, .62, k))
+            g = np.zeros_like(z); g = Image.fromarray((np.stack([z, g, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX))
+        q = np.asarray(Image.fromarray(m).resize((1024, 1024), 1), np.float32)[..., 0] / 255; head = float(np.median(lum(a)[q > .6])) if (q > .6).sum() > 400 else .01; cards = head
+        if own:
+            c = np.asarray(Image.open(own[0]).convert('RGBA'), np.float32); on = c[..., 3] > 128; cards = float(np.median(lum(c[..., :3])[on]))
+        import io; b = io.BytesIO(); Image.fromarray(m).save(b, 'PNG', optimize=True); put(OUT + i + '.png', b.getvalue())
+        put(OUT + i + '.png.meta', re.sub(r'guid: \w+', 'guid: ' + hashlib.md5(('second-face ageing ' + i + '.png').encode()).hexdigest(), meta, count=1).encode()); rows.append((i, float(np.clip(head, .0012, .6)), float(np.clip(cards, .0012, .6))))
+        t = a.copy(); w = q[..., None] * .75; show.append((i, Image.fromarray((t * (1 - w) + np.array([255, 40, 40]) * w).astype(np.uint8)).resize((190, 190), 1)))
+    put(SF + 'Core/Npc/AgeingOwnData.cs', ('''// Generated by tools/unity/people/hair/greying.py. Do not edit.
+using System.Collections.Generic;
+
+namespace SecondFace.Core.Npc
+{
+    /// <summary>The middle brightness (linear) of the hair of the faces made for the story (<see cref="RbPeople.Principals"/>), on the head's texture and on its cards, beside
+    /// their maps in Game/Resources/Ageing: what <see cref="AgeingData.Hair"/> is for the library's.</summary>
+    public static class AgeingOwnData
+    {
+        public static readonly IReadOnlyDictionary<string, (float Head, float Cards)> Hair = new Dictionary<string, (float, float)>
+        {
+''' + ''.join(f'            ["{i}"] = ({a:.4f}f, {b:.4f}f),\n' for i, a, b in rows) + '''        };
+    }
+}
+''').encode()); print(len(rows), 'maps')
+    if len(sys.argv) > 1:
+        n = 10; s = Image.new('RGB', (190 * n, 190 * -(-len(show) // n)))
+        for k, (i, im) in enumerate(show): s.paste(im, (190 * (k % n), 190 * (k // n)))
+        s.save(sys.argv[1], quality=85)
+main()
