@@ -214,7 +214,8 @@ The owner wants to play unspoiled.
   one continuous landscape without loading screens is not enough. The land between places is lived in and worth walking (people on the roads, meetings on foot and not only on a journey by the map, animals, things to
   find), and a place grows out of its land instead of standing on it as a rectangle. It is part of v1. What is missing and how it is measured: `docs/PROGRESS.md` §0a, item 8.
 - **Weapons and loot are distinctive** (owner, 2026-12-29, binding): "weapons and loot must be distinctive and follow established best practices in scaling, proportionate reward to effort/ingenuity, serving different
-  roles (some are great for sell value, some support entire playstyles), synergies between items etc"; scaling "as in powerful items coming as the game plays out further with tougher challenges". Part of v1. The design and its tests: `docs/ITEMS.md`.
+  roles (some are great for sell value, some support entire playstyles), synergies between items etc"; scaling "as in powerful items coming as the game plays out further with tougher challenges", and
+  "it is not just more power later, it is about balancing power scaling". Part of v1. The design and its tests: `docs/ITEMS.md`; the balance of all power, over loot, levels, perks, implants and enemies: `docs/BALANCE.md`.
 - **Diverse playstyles are supported** (owner, 2026-12-29, binding: "yes add the support for diverse playstyles too"): fighting, stealth, craft and talking each carry a player through the whole game, with ways of their own through
   the quests. Part of v1. The design and its tests: `docs/PLAYSTYLES.md`.
 - **Characters differ as people** (owner, 2026-12-29, binding): diversity "in the sense of different personalities, roles, histories etc", "but in ways that are plausible and coherent with the overall tone of a cyberpunk

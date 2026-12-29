@@ -38,7 +38,7 @@ Nothing: plot, endings and what is revealed when stay. New ways lead to the outc
 1. A table of every quest against the four families, made by a script from the content; the targets of §4 are checks that fail the build.
 2. The eight reference builds are run through the whole content by script: main story, every ending they qualify for, at least seven side quests in ten, each using its own main skill in at least half of its quests.
 3. Four whole runs by script: with Speech at its lowest; killing nobody who can be spared; never sneaking; never touching a machine. All four reach an ending.
-4. The fight simulator with each build at each stage (`docs/ITEMS.md` §8).
+4. The fight simulator with each build at each stage (`docs/BALANCE.md` §7).
 5. The first hour and one later quest played in the game once for each family, looked at by eye.
 
 ## 7. Order of work

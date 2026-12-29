@@ -16,7 +16,7 @@ entire playstyles), synergies between items etc". Part of v1. Written while the 
 1. **Few, distinct, made by hand.** No random stats. Larian gave up random loot after Original Sin 2 as "frequently confusing" and made Baldur's Gate 3's by hand
    (https://www.gamesradar.com/games/rpg/larian-learned-divinity-original-sins-random-loot-is-frequently-confusing-and-didnt-save-us-much-time-which-is-why-baldurs-gate-3-and-now-divinity-are-handcrafted).
 2. **Big or not at all.** Larian's head of production: "We go for 50 [percent] or 100 [percent]"; a 4.5 per cent bonus is "not cool"
-   (https://gamedeveloper.com/design/baldur-s-gate-3-s-item-balancing-went-big-because-small-stat-changes-are-not-cool-). Here: no bonus under 25 per cent is made.
+   (https://gamedeveloper.com/design/baldur-s-gate-3-s-item-balancing-went-big-because-small-stat-changes-are-not-cool-). Here: no bonus under 25 per cent is made; big ones hang on a condition or a cost, and how they add up is limited (`docs/BALANCE.md` §3).
 3. **Sideways more than up.** Power still rises from act to act, but most finds give another way to play, not a bigger number (both kinds: https://gamedeveloper.com/design/the-fundamentals-of-game-progression).
    An item of Act 1 may meet its partner in Act 3.
 4. **Loot and enemies are balanced together** (https://www.gamedeveloper.com/design/the-devil-is-in-the-details-of-action-rpgs---part-one-the-logistics-of-loot).
@@ -34,8 +34,9 @@ entire playstyles), synergies between items etc". Part of v1. Written while the 
 | Material | feeds mods, repairs and ammunition | few kinds, each needed |
 Whatever has no role is taken out. The card says the role by its icon.
 
-## 4. Scaling: power arrives with the challenge
-The owner, 2026-12-29: "i meant scaling as in powerful items coming as the game plays out further with tougher challenges etc."
+## 4. Scaling: balanced, stage by stage
+The owner, 2026-12-29: "i meant scaling as in powerful items coming as the game plays out further with tougher challenges etc."; "it is not just more power later, it is about balancing power scaling".
+**`docs/BALANCE.md` stands over this section:** gear is about a third of the player's growth, how bonuses add up is limited there, and the figures below are changed until its tests hold, never the other way round.
 | Stage | The challenge | What can be found | Workhorse, damage an AP (start) |
 |---|---|---|---|
 | 1. Chapter One | few, badly armed, frightened people | worn, home-made, few rounds | 2.2 |
