@@ -128,7 +128,8 @@ namespace SecondFace.Tests
             Assert.That(maud, Is.Not.Null, $"Maud is home (standing: {string.Join(", ", walk.People.StandingPeople.Select(p => p.Id))}; Maud as data: {walk.People.Resident("npc_kn_maud")?.Post})");
             var residents = walk.People.ResidentsOf("cistern9");
             Assert.That(residents.Count(r => r.Rb != null), Is.GreaterThanOrEqualTo(residents.Count(r => r.Def.Look == null || (r.Def.Look.Age ?? 35) >= 16) - 2), "the grown are Rocketbox people");
-            Assert.That(residents.Where(r => r.Rb != null).Select(r => r.Rb.Id).Distinct().Count(), Is.EqualTo(residents.Count(r => r.Rb != null)), "no two the same person");
+            var twice = residents.Where(r => r.Rb != null).GroupBy(r => r.Rb.Id).Where(b => b.Count() > 1).Select(b => $"{b.Key}: {string.Join(", ", b.Select(r => $"{r.Id} ({r.Def.Look?.Age:0})"))}").ToList();
+            Assert.That(twice, Is.Empty, "no two the same person: " + string.Join("; ", twice));
             Debug.Log("KnockTests: " + string.Join(", ", residents.Where(r => r.Rb != null).Select(r => $"{r.Id}={r.Rb.Id}")));
             // the square by day, from above the lane
             var square = boot.Stage.Marker("cistern9", "spot", "maud_square").transform.position;
