@@ -427,6 +427,36 @@ The owner: "adversarial review of proposed open world edits and whether they suf
 **What held:** ways, then plots, then things with an owner; doors and floors by people's size; one sheet of walls; Halcyon's sameness; long stretches on the map; rumours that lead to real places; each new thing tried once.
 **Still not known:** the frame rate on a phone, how long a place takes, whether it is fun. No reviewer replaces the owner walking through it.
 
+## 2l. The look: a future city of many shapes and colours (the owner, 2026-12-29; it stands over §2j where they differ)
+
+The owner, on §2j's pictures: "your pictures look very 1970s and drab and boring and monotonous. you dont seem to be accounting for the futuristic element, nor reflecting architectural diversity that you really find in cities. everything is blocky".
+
+**They were right, and the cause was the method.** The study could only draw upright boxes, its wall sheet held brick, grey concrete and grey glass, and its light was one brown afternoon. So all eight "families" were one shape in eight skins. And nothing in it was from the future: `WORLD.md` puts some eighty years of charter cities between our time and the Burn, with farms indoors, printed parts and cities that fed themselves, and none of their buildings were there.
+
+**Four ages stand side by side in Meridian**, and each has shapes, stuff and colours of its own (triangles and height as drawn in `tools/world/shape_trial`):
+| Age | Why it stands there | Kinds, and what they look like |
+|---|---|---|
+| Old America | before the charters; solid, so it lasted | stepped tower in glazed tile under a copper head (5,000; 121 m); the brick houses and slabs of §2j, now a few among many |
+| The charter years | firms that owned whole cities built to be looked at, and to live without the outside | twisted glass tower (7,600; 148 m), bundle of round towers (9,200; 136 m), leaning sail with a skin of solar cells (5,200; 148 m), indoor farm glowing pink and green (3,300; 128 m), two legs under one house (6,400; 101 m), wavy balconies (9,000; 98 m), net of steel torn open at the top (5,000; 104 m), garden terraces of timber (14,300; 38 m), capsules pinned to a mast (3,100; 54 m) |
+| The Ledger's machines | designed by no one, for no one to look out of | one dark folded blade over the whole city (580; 224 m), court on a narrow foot (240; 32 m), cooling tower for the machines (1,300; 62 m) |
+| After the Burn | what people did with all that | storeys torn open and grown over, decks, rooms, cloth and gardens hung on the lower third of every tower; walls printed from earth by salvaged machines, silver trailers, wind and sun gathered on roofs |
+
+None is a copy of a known building; a net tower like London's was drawn first and thrown out for that reason. Real American cities have round, wavy, stepped and pointed towers in one view [66]; walls printed in wavy layers exist already [67].
+
+**Rules**
+1. No two neighbours in the big city share both age and shape. In any view of it at least three shapes, and boxes are the minority.
+2. A district has two or three kinds that lead and one colour of light of its own. Lantern Row: warm amber, with teal and pink as guests. Not a rainbow: the first try was one.
+3. Colour by day comes from stuff (glazed tile, copper, dyed cloth, plants, coloured glass) and is faded; full colour is for light after dark. The first day pictures were toy-bright.
+4. Halcyon is one kind and that is right: white curved terraces round a park, a glasshouse and a pool, no age but its own.
+5. Poor places are of printed earth, old trailers and cloth: long walls that follow the way, not huts in a field.
+6. Every place is judged by day and at dusk, from the player's camera, before it is accepted.
+
+**Pictures** (`docs/evidence/world/`): `look_city_dusk.jpg`, `look_lantern_row.jpg`, `look_halcyon.jpg`, `look_city_day.jpg`. Pegs stand for people.
+**What they are not.** They are not the game. The dusk pictures carry the idea; the day skyline is still too clean and plastic; the market in the dead mall and the poor town were drawn as well and look like toys (few edges, bare ground, plain cloth), so §2k's gate on the Old Market street stays the first test. The bushes are lumps everywhere.
+
+**Cost.** Lantern Row: 121,000 triangles, 389,000 with shadows and the water's mirror picture; the budget is a million. The skyline: 705,000, and 2.1 million with shadows and mirror, which is *too much*: beyond some 150 m a tower has to become a plain shape with a picture of its lit windows, as §2j says, and only near water is mirrored. Two sheets of wall pieces instead of one. None of it has run on a phone.
+**Size:** about a dozen new building kinds for Unity's kit (M to L), inside "turned houses" and "the two cities" of §2g and §2k. A curved or twisted tower is no dearer than a box; what costs is the ledges.
+
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
 |---|---|---|
@@ -490,3 +520,4 @@ Sources of §2f, search summaries: [49] https://gamedevreports.substack.com/p/ga
 Sources of §2i, read directly: [52] https://80.lv/articles/hidden-design-decisions-behind-believable-open-world-cities [53] https://80.lv/articles/planning-of-video-game-cities/ [54] https://80.lv/articles/world-building-of-witcher-3/ [55] https://filmstories.co.uk/features/disco-elysium-designing-the-city-of-revachol/ [56] https://80.lv/articles/how-isometric-environments-are-made/ [57] https://80.lv/articles/concrete-evergreen-making-a-modular-scene-less-repetitive [58] https://developer.android.com/games/optimize/geometry [59] https://developer.android.com/games/optimize/textures [60] https://developer.android.com/games/optimize/materials [61] https://80.lv/articles/how-to-design-emotional-game-environments-for-sky-children-of-the-light/
 Sources of §2j, read directly: [62] https://80.lv/articles/interview-how-cyberpunk-2077-s-night-city-was-built-almost-entirely-by-hand/ [63] https://www.gamesradar.com/why-are-the-doors-so-big-in-video-games-some-developers-explain [64] https://worldofleveldesign.com/categories/ue5/guide-to-scale-dimensions-proportions.php
 Source of §2k (a search summary): [65] https://blog.unity.com/engine-platform/animation-instancing-for-skinnedmeshrenderer
+Sources of §2l (search summaries, pages not read): [66] https://parametric-architecture.com/20-must-see-buildings-in-chicago/ [67] https://www.weforum.org/stories/2023/04/3d-printing-promises-to-transform-architecture-forever-and-create-forms-that-blow-today-s-buildings-out-of-the-water/
