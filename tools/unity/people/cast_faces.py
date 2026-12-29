@@ -27,7 +27,7 @@ OUT = NPC + 'RbCastData.cs'
 SAME, NEAR, MID, FAR = 200.0, 2.0, 1.0, 0.12     # two of one face: in one map, met within a level, within three, further off
 MOST, MOST_BOTH, PRINCIPALS = 3.0, 8.0, 60       # and one of them, or both, among those who say most
 WITH, BOTH_WITH = 3.0, 40.0                      # one of them a companion, who goes wherever the player goes; two companions
-OPENING, EARLY = 6, 3.0                          # and both met by this level: every player meets them, in the first hours
+OPENING, EARLY = 6, 60.0                         # and both met by this level: every player meets them, in the first hours (at 3 there were 11 to 14 such pairs among 470, at 60 one, the rest as good)
 ROAD = 0.5                                       # and one of them met on the road alone, once and in passing
 KEEP = 0.7
 # A people the library has a face or two of (one Black woman, two Black men). On 2026-12-28 most who carry a West or East African name stood in northern
