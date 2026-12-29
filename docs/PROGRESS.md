@@ -41,10 +41,18 @@ for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6
 6. **Land batch 10:** the forms that hold go into `wip/batch10b`; one clothes data build; stamps 0; whole-cast verdict in nine parts (below 15 in all, below 2 everyday if any key is worse); the app builds; the editor's tests; then `main`.
    What still fails after it, if anything, has to be closed before the gate is green.
 7. **Join the game:** `wip/batch10b` into `wip/next4-b10`, a stamp-only data build, its Unity tests, then `main`.
-8. **Quality passes on that build** (`docs/QA.md`): as a player (first half hour by the minute), as a critic, the report's §3 and §4. No S1 or S2 may be open. Open S2 now: V1, V85, V114, V146, V175, V187, V208, V212, V214, V215, V216
+8. **The open world (owner, 2026-12-29: "open world must be improved"; v1.md V217, S2).** Found by reading the game's branch that day: 92 places on 24 x 16 km of streamed land, the nearest one typically 470 m off edge to edge (one in ten
+   over 870 m), about two and a half minutes at a jog, with terrain, plants, roads and 52 ruins between and nobody on the roads; the 78 road encounters are rolled only by a journey on the map (`Journey`, `RoadStops`), never on foot;
+   no animals; the places are the old maps' rectangles (128 x 88 m in the middle) on level pads. "Extras for the roads" stood in BUILD_PLAN P4 as planned and was not built. To build, in this order:
+   (a) people on the roads: travellers, caravans, patrols, of the factions whose road it is, walking between real places; (b) the encounters met on foot, and new small ones; (c) things to find off the road, so that no walk between
+   neighbours is empty; (d) the places' edges: outskirts, tracks, fields, wrecks, fences, uneven outlines, no visible pad; (e) animals and birds. **Measured first:** a test walks every road between neighbours and writes the
+   longest stretch without anything to see, meet or take; its limit is set from what leading open-world games do, with the source, before anything is built. Within the frame budget; every picture looked at from the game's camera.
+9. **Quality passes on that build** (`docs/QA.md`): as a player (first half hour by the minute), as a critic, the report's §3 and §4. No S1 or S2 may be open. Open S2 now: V1, V85, V114, V146, V175, V187, V208, V212, V214, V215, V216, V217
    (V215, opponents who walk to and fro, is mended and has to be seen; V1, V114, V146, V175 and V187 close with batch 10 and being seen). Also to do there: the cast's pictures again in the new cloth, 17 "cut" rows in `pages.csv`.
-9. **The app to the owner's phone:** frame rate, heat and readability can only be judged there; then what that shows is mended. That is "playable v1".
-10. **For a store release only:** the owner's signing key as GitHub secrets, a closed test with at least 12 testers for 14 days (`docs/STORE.md`).
+10. **The app to the owner's phone:** frame rate, heat and readability can only be judged there; then what that shows is mended. That is "playable v1".
+11. **For a store release only:** the owner's signing key as GitHub secrets, a closed test with at least 12 testers for 14 days (`docs/STORE.md`).
+
+**Told to the owner on 2026-12-29 and not decided by them:** more weapons, mods and armour (22 weapons, 8 pieces of clothing or armour today); and the wider cast's depth and voices (v1.md V218). Neither is on the list until they say so.
 
 The dates told to the owner on 2026-12-28 (a build between 1 and 5 January) no longer hold: they counted on no pause.
 
