@@ -98,7 +98,7 @@ namespace SecondFace.Tests
                 foreach (var m in r.Mods ?? new List<Modifier>())
                 {
                     var skill = m.Target.Substring("skill:".Length);
-                    Assert.That(r.Gives, Does.Contain($"{Rules.SkillInfos[skill].Name} +{m.Add}"), id);
+                    Assert.That(r.Gives, Does.Contain($"+{m.Add} {Rules.SkillInfos[skill].Name}"), id);
                     var g = Of(id); var no = Of(below == null ? null : f.Id + "/" + below.Id);
                     Assert.That(Sheet.Skill(g.Pc.Sheet, skill), Is.EqualTo(Sheet.Skill(no.Pc.Sheet, skill) + m.Add), id);
                 }
