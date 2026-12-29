@@ -64,7 +64,12 @@ shards): the plan never moves shells.
 - *Quality gate*: every style on three heads, close-up and at game distance, beside photographs, before it enters the
   library; the owner sees the first five styles before the rest are made.
 
-**Superseded again, 2026-12-29** (owner, on the grown hair described in the next paragraph: "hair is fucking ridiculous"): everybody made for the game wears the library's own photographed hair. The person's own face is put inside the
+**In force since 2026-12-29, late** (owner, on the moved hair described in the next paragraph: "it is not realistic or harmonious with the faces", "it's amateurish", "like you scalped someone and stuck it gruesomely on the wrong head"): **hair stays on the
+head it was photographed on.** What the games we look up to do: hair, brows, beard and skin belong to one person; the hair is made for that very head; and short hair has no cut edge but thins out through stubble in the person's own skin. So each person who matters
+is one whole head of the library, face and hair together, and nobody else wears it; the kept faces keep the hair they were kept with, its razor-sharp edge softened to a real one (`edge.py`); the towns' faces are library heads reshaped, each with its own hair. The
+library has one Black woman's hairstyle and no braids, cornrows, puffs or twists: that gap is real, stays open, and is not to be filled with drawn or moved hair. Tool: `whole.sh`, list: `whole.txt`, in `tools/unity/people/hair/`.
+
+**Superseded, 2026-12-29** (owner, on the grown hair described further down: "hair is fucking ridiculous"): everybody made for the game wears the library's own photographed hair. The person's own face is put inside the
 hairline of the head that brings the hair (same sex), or the hair is lifted off whole and fitted (a man's locs, afro or crop on a woman). 85 of the 91 were changed over on 2026-12-29; the other six had their model's own hair already. What the library has no photograph of (box braids, cornrows, puffs) nobody wears.
 `tools/unity/people/hair/README.md`. **What follows is the record of the way that was rejected.**
 
