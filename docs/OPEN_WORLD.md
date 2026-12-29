@@ -29,12 +29,36 @@ Five things they share: (1) little empty time, with quiet on purpose; (2) life t
 something to do with the land itself. On (1): a YouTuber's count of the time between distractions gave The Witcher 3 32 s, Breath of the Wild 42, New Vegas 49 and Red Dead 2 87 [9]; Zelda's producer: "it's OK if there's pocket of emptiness" [10]. On (2): a Bethesda designer says the better Skyrim's routines
 ran, the less they were noticed [11]. On (3): players ask how far the next thing is and what they gain by it [12].
 
+## 2a. What the worlds one wants to explore have in common, and whether this plan has it (2026-12-29)
+| | What developers do | Today | With this plan |
+|---|---|---|---|
+| 1. Something is always calling | Ghost of Tsushima: every 30 seconds or less one can SEE something calling, not bump into it; tall "flags" against the sky and "breadcrumbs" on the ground; trees cut down where they hid them [13] | no | yes (4a, 4b) |
+| 2. A question, not an icon | Outer Wilds: exploring answers the player's own questions [14]. A study of 254 players: such patterns in the land make people explore more, whether or not they are curious by nature [15] | the parts are there, unconnected: 268 clues and 60 conclusions, and none was found that leads to one of the 52 ruins (searched by name and id) | **only with quick win 1** |
+| 3. One's own order, and what is too strong in plain sight | Elden Ring: a map that hints and leaves much out [16] | half (the map shows only what one knows of) | yes (4f, 4g) |
+| 4. The find is worth the way, and not always the same | players of Assassin's Creed (19 interviewed): the pull of a chest rests on the balance of the expected and the surprising [17] | weak: ruins are drawn from 12 kinds of tenants and 33 finds; a place found teaches something only to who has one certain perk (`Discoveries.Found`) | yes (4b), sooner with quick win 5 |
+| 5. Things run into each other, and one has a story to tell | Far Cry's "anecdote factory" [18] | no | partly (4e) |
+| 6. Each country is itself | Tsushima: three regions, each with its own colours, land and history [13] | in looks | yes, by its rule too |
+| 7. It remembers | see §2 | half | yes (one deed, one change) |
+| 8. Moving is a pleasure in itself | climbing and gliding in Zelda | **no: one jogs** | **hardly** (4c opens ways, but between them one still jogs) |
+
+This mends the rhythm in §3: thirty seconds was wrong for things to MEET and right for things to SEE. So: something calling in sight every 30 seconds, something to meet about every minute, and quiet while one is on the way to what one saw.
+
+**Quick wins, most gained for the least work** (built already, or nearly):
+1. **Clues that lead into the land** (S to M). People's passing lines, letters and found notes tell of real ruins and things nearby not yet found, in words ("past the third pump, where the crows sit"), never as an icon. The clue pages and the conclusions are built; a conclusion may then open a place.
+2. **What one only sees by turning the camera** (S). Doors, ladders, stashes and marks on the far side of walls and rocks. The owner's free camera turns looking round into play; Tunic hides its ways from a fixed one [19].
+3. **Signs that mean something** (S). Crows and hawks call already, over nothing: let them call and circle where something lies. Smoke by day and a light by night over whoever is there (no smoke was found in the open country). Seen as well as heard.
+4. **The 42 road encounters with people in them, met on foot** (M): the setting down of the people is built.
+5. **Every find gives something to everybody** (S): a little experience, a word from a companion, a place in the notebook.
+6. **Marking by photograph** (S to M): the photo mode is built; a picture taken of something far off is pinned to the map with its direction. The player's own mark, and it belongs to a story that begins with a photograph.
+7. **Clear sight lines** (S): the rule that scatters trees and rocks keeps the view open from roads and high points to what is to be seen.
+**The gap that stays, number 8.** To be weighed after the Sallow is played: riding the Line as a passenger through the real land, looking round freely and getting off where one likes (it runs on rails, so nobody has to steer; M to L); a motorbike one drives is the greater pleasure and by far the greater work.
+
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
 |---|---|---|
 | Signs in place of a horizon | contradicted by the evidence and by the owner ("you should be able to see things in distance if you rotate camera view") | **the horizon comes first**; signs help it |
 | 3a a third of the size, before all else | no source for "a third"; large, with towns running into each other and the railway too steep; fills nothing | **not now.** Fill the Sallow at today's size, play it, then decide on the 18 long roads only |
-| Something every 30 seconds, never over 40 | an average misread as a limit; Red Dead 2 would fail it; it makes a queue of small things | **a rhythm:** about a minute on average, quiet allowed while a goal is in sight |
+| Something every 30 seconds, never over 40 | an average misread as a limit; Red Dead 2 would fail it; it makes a queue of small things | **a rhythm:** something to see calling every 30 seconds, something to meet about every minute, quiet allowed while a goal is in sight (§2a) |
 | 3b 40 travellers on real routes | the idea holds; from above forty walkers are forty hats; nobody notices a simulation nobody points out | **8 in the Sallow first**, each known by outline, cart or dog, and voice; the second meeting is steered; where they are follows from the clock |
 | 3c 40 kinds of scene | used up in an evening; several need movements the people's gate does not measure | **about 15 that leave something behind**, from talk, quarrel, trade and waiting; besides them, meetings nobody wrote (raiders, a storm and a traveller in one spot) |
 | 3d the notebook fills itself in | the towers again | the player marks what they have seen; signs mean more than one thing (smoke: a camp, a trap, a house on fire) and are seen as well as heard (many play without sound) |
@@ -58,11 +82,11 @@ the sizes in view is switched off in the project (`streamingMipmapsActive: 0` on
 **4g. The map** takes one only along ways already walked, and an interruption sets one down where it happened.
 
 ## 5. When it is good (tests)
-W1 from any high point three things tempt, two of them off the road. W2 a walk of any road between neighbours: about a minute between things on average; a longer quiet only with a goal in sight. W3 ten hours in one region without a scene coming twice. W4 a traveller met is met again elsewhere and speaks of the first time. W5 on coming back
+W1 from any high point three things tempt, two of them off the road. W2 a walk of any road between neighbours: something calling in sight every 30 seconds, about a minute between things met; a longer quiet only with a goal in sight. W3 ten hours in one region without a scene coming twice. W4 a traveller met is met again elsewhere and speaks of the first time. W5 on coming back
 to a place one sees what one did there. W6 the way back is worth walking too. W7 the frame rate of open country, on the phone. W8 somebody who plays it leaves the road of their own accord and can say why. People use only the ways of standing and moving the people's gate measures.
 
 ## 6. Order
-1. See far (M). 2. The Sallow whole, at today's size: eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The 18 long roads: shorten or fill (decided on what 3 showed). 5. The other regions one by one (L).
+1. See far (M). 2. The Sallow whole, at today's size: the quick wins of §2a, eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The 18 long roads: shorten or fill (decided on what 3 showed). 5. The other regions one by one (L).
 No score is given before 3.
 
 ## Sources
@@ -72,3 +96,6 @@ No score is given before 3.
 [7] https://www.pcgamer.com/as-cdpr-resurrected-cyberpunk-2077-it-focused-on-one-word-believability [8] https://wccftech.com/kingdom-come-deliverance-2-dev-talks-about-dynamic-npc-routines-and-emergent-storytelling-for-side-quests/ (read only as a search summary)
 [9] https://dtf.ru/games/70450 [10] https://mynintendonews.com/2016/06/16/aonuma-says-that-its-ok-if-theres-a-pocket-of-emptiness-in-zelda-breath-of-the-wild/ [11] https://frvr.com/blog/news/elder-scrolls-designer-explains-that-radiant-ai-is-an-enormous-investment-for-bethesda-but-every-improvement-actually-makes-it-less-noticeable-to-players/
 [12] https://80.lv/articles/former-gta-6-dev-on-exploration-anxiety-in-open-world-games (9 to 12 read by the research reviewer)
+[13] https://gamedeveloper.com/design/a-taxonomy-of-weenies-the-landmarks-that-define-i-ghost-of-tsushima-i- (on Parker Hamilton's GDC 2021 talk) [14] https://sbekumod.github.io/Assets/OWtesi.pdf (search summary) [15] https://repository.tudelft.nl/record/uuid:987f5a6c-3e37-403a-8c1c-13f99aa3ba59 (abstract)
+[16] https://blog.playstation.com/2022/01/28/an-interview-with-fromsoftwares-hidetaka-miyazki/ and https://pcgamer.com/elden-rings-open-world-took-a-lot-more-effort-than-previous-souls-games (search summary) [17] https://eprints.whiterose.ac.uk/id/eprint/229069/1/manuscript_Designing_for_Curiosity.pdf (abstract)
+[18] https://frvr.com/blog/far-cry-2-mastered-ubisofts-goal-of-an-open-world-anecdote-factory-says-designer-as-everything-was-dialled-towards-chaos/ (search summary) [19] https://blog.unity.com/games/smoke-mirrors-and-scrolling-textures-behind-the-scenes-of-tunic (search summary)
