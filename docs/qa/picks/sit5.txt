@@ -33,3 +33,11 @@ THE POSE, LOOKED AT 2026-12-28 23:41Z on SitFiveSeen's first run (52404583707, 2
 from the side Female_Adult_08 on both, Male_Adult_05, Male_Adult_10 and cap_MA17k on the stool; talking Female_Adult_01, Sports_Female_02 and Male_Adult_05; the whole way down and up of Female_Adult_01 on the chair. The rest was not looked at.
 The pose holds: no belly stands out before the chest, nobody leans back on the stool, the feet stay. With the old depths Business_Female_02, Female_Adult_08 and Female_Adult_13 sit down in the seat, and one hand of several women hangs some centimetres over the thigh: both to be judged on the counting pictures, with the new depths.
 SitFive1 to 8 are sent after this, once.
+
+THE COUNTING PICTURES (SitFiveSeen with the new depths, run 52409645549, 216 pictures), written 2026-12-28 23:59 UTC. Looked at: from the side, standing and seated, and from the game's height, settled, all twelve; Female_Adult_01, Female_Adult_08, Female_Adult_13 and Sports_Female_02 on the stool also seated,
+talking, after it and on the way up. The rest was not looked at.
+Rule 9 holds in what was looked at: no belly stands out before the chest, no back is hollow; nobody leans back on the stool, nobody sinks into the seat any more.
+RULE 6 FAILS: on the stool the left hand of Female_Adult_01, Female_Adult_08, Female_Adult_13, Business_Female_02 and Sports_Female_02 hangs in the air some 10 cm beside its thigh, also after a gesture. Medical_Female_02 and the six men are fine.
+SIT PICK 5 IS OUT IN THIS FORM. Its eight parts had been sent too early, before these pictures were looked at; they were stopped unread and are no result. (read_sit5.py also still had the old upper bound of the pelvis, 14.5 cm where Core has 15.)
+From sit5_wrists.csv: SeatFit lays the hand right (Female_Adult_01, stool, left: 12.2 cm to the side of the hips) and the frame ends with it at 23.6; the others go from 9.4 to 21.4, 9.4 to 22.1, 9.7 to 16.7 and 12.8 to 27.7. On the chair every hand moves 1 to 3 cm.
+Also seen: Medical_Female_02's coat tail goes through both seats (V98's kind).

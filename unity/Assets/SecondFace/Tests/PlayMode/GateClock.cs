@@ -29,7 +29,7 @@ namespace SecondFace.Tests
 
         /// <summary>The gate's entries: only a launch whose test filter names these alone runs on the gate's clock.</summary>
         public static readonly string[] Entries = { "PeopleStandAndMoveLikePeople", "PickedPeopleStandAndMove", "EveryPersonStandsAndMovesLikePeople", "EveryPersonPart1", "EveryPersonPart2", "EveryPersonPart3", "EveryPersonPart4",
-            "EveryPersonPart5", "EveryPersonPart6", "EveryPersonPart7", "EveryPersonPart8", "SitFive1", "SitFive2", "SitFive3", "SitFive4", "SitFive5", "SitFive6", "SitFive7", "SitFive8", "SitFiveSeen", "SitFiveDepth" };   // (TEMP sit pick 1)
+            "EveryPersonPart5", "EveryPersonPart6", "EveryPersonPart7", "EveryPersonPart8", "SitSix1", "SitSix2", "SitSix3", "SitSix4", "SitSix5", "SitSix6", "SitSix7", "SitSix8", "SitSixSeen", "SitSixDepth" };   // (TEMP sit pick 1)
 
         /// <summary>What a gate run outside the regime says (the hand-over warning; the chunks' stamp).</summary>
         public const string Outside = "outside the deterministic regime";

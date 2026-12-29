@@ -1,0 +1,24 @@
+Sit pick 6 (V208), branch wip/pick-sit6, over sit pick 5's form. Written 2026-12-28 23:59 UTC, before anything of it ran.
+
+Why: on a stool the left hand of five of six women hung in the air beside the thigh (sit5.txt): something after SeatFit (order -21) carries it 7 to 15 cm outward in the same frame. Most likely the arms' clearance (orders 9 and 10): on a stool the trunk is upright and the arm hangs along
+it, a seated person does not count as at rest there, so the arm is turned out at the shoulder by the moving margin and nothing holds the hand in its place. Not shown yet: the look (order 0) and the fingers (5) also come between. So the trial's record reads each wrist four times:
+as SeatFit leaves it, right before the clearance, right after it, and as the frame ends.
+The form: SeatFit keeps where each hand was laid, in its thigh's own frame, and SeatHands (order 11, after the clearance) puts it back there by shoulder and elbow, as far as it lies there and is not in a gesture. The elbow goes to the side the clearance left it on. Nothing stamped is touched.
+What it can cost: the upper arm comes some way back towards the trunk. Rule 3 (C1) reads that.
+
+RULES, sit pick 5's own nine word for word, then one more:
+ 1. Everybody is seated within 5 s and stands again within 5 s of being told to, on both seats.
+ 2. No cell of F1, F2 or F4 fails in round, down, still, look, talk, drink or up.
+ 3. Of the other cells at most 1 in 50 fail; every one is listed with its person, state and number.
+ 4. Still, the pelvis bone is within 1 cm of its height over the seat and within 1.5 cm of the place over the seat the form aims it at (sit1.txt's
+    note); from the first frame of going down to the last of coming up no ankle moves more than 1 cm.
+ 5. At the four seams (going down begins, seated, getting up begins, standing again) no hip, knee, chest, head or hand moves more than
+    3 cm in one frame of a sixtieth of a second (1.8 m/s), and nowhere on the way does the pelvis go faster than 1 m/s.
+ 6. Pictures, looked at before any count: twelve people at eight moments of the way down and up, in a gesture and after it, from the game's own
+    camera. The hands lie on the thighs as a person's do, palm down, no wrist bent as one cannot, no elbow thrown out, no hand in the cloth.
+ 7. A4: no cell fails in still, and at most 1 in 50 of the cells in look.
+ 8. In still, every woman's pelvis is tilted back by 16.4 degrees give or take 8.8 (one SD of the source), on both seats, and on the stool nobody's trunk leans back.
+ 9. Pictures from the side, looked at before any count: no woman's belly stands out further than her chest beside her standing picture where it did not standing, and her back shows no hollow.
+10. Settled on either seat and after a gesture, each wrist of the twelve people of the pictures ends the frame within 1 cm of where SeatFit laid it (sit6_wrists.csv), and the record names what had moved it.
+All ten: into batch 10 with the townspeople's part. A cell that fails under rule 3 or 7 still has to be closed before the gate can be green.
+SitSix1 to 8 are sent only after the pictures have been looked at against every line of rules 6 and 9 and rule 10 has been read.
