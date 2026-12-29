@@ -1,0 +1,41 @@
+CAPE PICK 12: AS CAPE PICK 11, BUT NEVER LESS THAN TODAY'S READING, AND NO ARM HELD OUT PAST 19 DEGREES FOR A CAPE. Written 2026-12-28, before any run of it.
+
+What it is for: the last two everyday cells (idle1, C1), Construction_Male_05 and Female_Adult_02 in their shoulder capes.
+What went before: cape pick 11 (cape11.txt) closed both and was out: it held three people's upper arms out past 20 degrees, and opened two small contacts.
+
+A   today, as in cape pick 11.
+C   cape pick 11's form with two changes. (1) Where the cape is cut across a triangle an arm at rest reads the cape whole up to the cut, and past it what today's reading gives: nowhere less than today. (2) When the arm is clear and hangs further than 19 degrees
+    from the vertical (LooseHang; the measure allows 20), it comes back in towards 19, by all of it, three quarters, half or a quarter, the first that leaves it clear in today's reading (ArmClearance.Drape, both copies). Only somebody who wears a cape, at rest.
+B   A once more, in the same launch.
+The 19 degrees are the measure's limit less one, chosen before any run; no other number is tried. The 4 mm of loose cloth stay as they were. The cape's cut and thickness are not touched, and the clothes' data are cape pick 11's.
+EVERYBODY WEARS A CAPE over their own clothes in all three. All 79, the everyday states alone (CapeTwelve1 to 8, a ten each); pictures (CapeTwelveSeen) of the twelve of cape pick 11, four sides, A and C.
+
+RULES, cape pick 11's word for word, read once when all eight parts have ended:
+ 1. The two cells close, and Female_Adult_07's idle1 C1 passes with no frame over 0.5 cm.
+ 2. No everyday cell opens, of any measure, on anybody (a cell that passes in A and in B and fails in C; one that fails in B too is the launch's own, and is listed).
+ 3. Nobody's upper arm hangs further out by more than 2.5 degrees than in A and B (A1's mean, standing idle, in either idle).
+ 4. Of the cells of C1 that fail in A with a cape, at least half close.
+ 5. The pictures, judged before any count: the arms hang, no cape is held off the shoulder like a wing, nothing tears.
+ 6. ClearanceJobTests passes whole on this tree with the form on and its own data (the two copies of the arm's code stay together).
+All six: the form goes into batch 10, with that batch's own clothes build. One fails: it is out in this form.
+Reader: docs/qa/picks/read_cape12.py <folders of the eight parts>.
+
+RULE 5, JUDGED 2026-12-28 22:42 UTC, before any count (CapeTwelveSeen, run 52399285792, 96 pictures: twelve people, four sides, A and C).
+Looked at: all 96 small, side by side; the upper body of four people (Construction_Male_02 and 05, Female_Adult_02, Male_Adult_16) closer, from all four sides, A and C.
+HOLDS in what was looked at. The arms hang beside the body in C as in A, at most a little further out; no cape stands off a shoulder; no edge or cloth is torn in C that is whole in A.
+In both: a sliver of the orange sleeve shows through the cape at the back of Construction_Male_02's armpit (V98), and small notches where the cape's front meets the arm on the men.
+
+RULE 6, FIRST RUN (52399557736, 2026-12-28 22:50 UTC): ClearanceJobTests passes, 2 of 2. But none of its people wears a cape for certain, so what is new in both copies (Drape) may never have run in it, and what the rule asks is that the two stay together.
+It is not taken as holding on that. Two people in a cape were put into the test (Construction_Male_05 and cap_Police_Male_03n, whose arms pick 11 held out), and it is run again; that run is the one that counts.
+
+RULE 6, SECOND RUN (52402750950): passes, 2 of 2, and both people wear a cape (the test asks it). It still does not show what was wanted: their upper arms hung 17.5 and 16.6, and 15.5 and 17.1 degrees at rest, under the 19 at which Drape begins, so Drape most likely never acted there.
+The line above was also wrong on one of the two: pick 11's form held Construction_Male_05's arm at 19.8, but cap_Police_Male_03n's at 18.6, no further out than today.
+A third run is made on the joined tree (wip/ten-rehearsal) with the two whose arms hang furthest in pick 11's form C, dressed as the gate dresses them: Construction_Male_02 (22.4) and cap_Police_Male_01n (22.2). This rule counts as held only if that run passes and its report shows them brought back in.
+
+RULES 1 TO 4, read once from all eight parts (2026-12-29 00:24 UTC; 79 people, 33,692 cells an arm; A fails in 28, C in 17, B in 28, and A and B are the same in every cell):
+ 1. HOLDS: Construction_Male_05 1.06 to 0.0 cm, Female_Adult_02 0.77 to 0.27 (0.28 at most), Female_Adult_07 passes, 0.37 at most.
+ 2. FAILS: four cells open. Construction_Male_02 idle1 A1 19.6 to 20.8 degrees; Female_Adult_04 after a wave, C1, 0.47 to 0.51 cm; Male_Adult_05 in the turn, C1, 0.14 to 0.95 (one of nine samples); rel_MA15s in the jog, C1, one of 451 samples at 2.47 cm (the sleeve under the cape at the shoulder).
+ 3. HOLDS: the furthest is 2.45 degrees (Construction_Male_03).
+ 4. HOLDS: 13 of the 26 close; twelve of the thirteen left are Female_Adult_04's (0.51 to 0.53), the last Male_Adult_04's gesture as he talks (1.6 at most, in A too).
+OUT IN THIS FORM, whatever the third run of rule 6 says. Not registered again as it is.
+What it shows: the cape touches the arm of 14 of the 79 as they stand at ease, nearly all in one pose (idle1), and holds two men's arms out past 20 degrees; the form cures that on all sixteen but two. On the others it has nothing to cure, and it is there that two of the four cells open.

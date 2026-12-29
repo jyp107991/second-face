@@ -424,7 +424,7 @@ namespace SecondFace.Game.People
             void F1(float[] a, int at) { for (var i = 0; i < a.Length; i++) d.OutF[at + i] = a[i]; }
             F1(Diag, ODiag); F1(HandDepth, OHandDepth); F1(ForearmDepth, OForearmDepth); F1(StageA1, OStageA1); F1(Hold, OHold); F1(HoldFlank, OHoldFlank);
             F1(PushDeg, OPushDeg); F1(RestDepth, ORestDepth); F1(RestBodyY, ORestBodyY); F1(RestDeg, ORestDeg); F1(PushDepth, OPushDepth); F1(SwingDeg, OSwingDeg);
-            F1(SwingTrace, OSwingTrace); F1(RestOutDeg, ORestOutDeg); F1(OutRetryCm, OOutRetryCm); F1(StrideEndDeg, OStrideEndDeg);
+            F1(SwingTrace, OSwingTrace); F1(RestOutDeg, ORestOutDeg); F1(OutRetryCm, OOutRetryCm); F1(StrideEndDeg, OStrideEndDeg); F1(DrapeDeg, ODrapeDeg);
             for (var i = 0; i < 8; i++) d.OutI[IDiagAt + i] = DiagAt[i];
             for (var i = 0; i < 2; i++) { d.OutI[IPushPart + i] = PushPart[i]; d.OutI[IRestPart + i] = RestPart[i]; d.OutI[IRestBody + i] = RestBody[i]; d.PushAt[i] = F(PushAt[i]); }
         }
@@ -470,7 +470,7 @@ namespace SecondFace.Game.People
             void F1(float[] a, int at) { for (var i = 0; i < a.Length; i++) a[i] = d.OutF[at + i]; }
             F1(Diag, ODiag); F1(HandDepth, OHandDepth); F1(ForearmDepth, OForearmDepth); F1(StageA1, OStageA1); F1(Hold, OHold); F1(HoldFlank, OHoldFlank);
             F1(PushDeg, OPushDeg); F1(RestDepth, ORestDepth); F1(RestBodyY, ORestBodyY); F1(RestDeg, ORestDeg); F1(PushDepth, OPushDepth); F1(SwingDeg, OSwingDeg);
-            F1(SwingTrace, OSwingTrace); F1(RestOutDeg, ORestOutDeg); F1(OutRetryCm, OOutRetryCm); F1(StrideEndDeg, OStrideEndDeg);
+            F1(SwingTrace, OSwingTrace); F1(RestOutDeg, ORestOutDeg); F1(OutRetryCm, OOutRetryCm); F1(StrideEndDeg, OStrideEndDeg); F1(DrapeDeg, ODrapeDeg);
             for (var i = 0; i < 8; i++) DiagAt[i] = d.OutI[IDiagAt + i];
             for (var i = 0; i < 2; i++) { PushPart[i] = d.OutI[IPushPart + i]; RestPart[i] = d.OutI[IRestPart + i]; RestBody[i] = d.OutI[IRestBody + i]; PushAt[i] = (Vector3)d.PushAt[i]; }
         }

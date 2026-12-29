@@ -44,6 +44,10 @@ namespace SecondFace.Tests
         private static readonly string[] Bodies = { "Female_Adult_01", "Business_Female_02", "Male_Adult_08", "Construction_Male_03" };
         /// <summary>A body without its skin (as the players and the base bodies are): the torso's sections' step (SectionsJob).</summary>
         private const string NoSkin = "Female_Adult_09";
+        /// <summary>Two in a shoulder cape over the clothes the gate dresses them in: loose cloth has a rule of its own (ArmClearance.Drape), which nobody above ever met (2026-12-28).
+        /// Both are of those whose arm hangs into a cape (RbLayers.CapeOnArm): without that rule its edge holds the one's upper arm 22.2 degrees out at rest (the middle of the measured idle,
+        /// cape pick 11's form C), past the 19 where it begins, so both copies have to bring it back: that they did is asked, and the report says how far.</summary>
+        private static readonly string[] Caped = { "cap_Police_Male_01n", "Construction_Male_05" };
         private readonly List<GameObject> _made = new();
 
         [UnityTearDown]
@@ -58,6 +62,8 @@ namespace SecondFace.Tests
         private sealed class Pair
         {
             public string Id; public Animator A, B; public ArmClearance CA, CB;
+            // (the furthest a resting arm was brought back in under a cape by each copy, and in how many frames)
+            public float DrapedA, DrapedB; public int FramesA, FramesB;
             // (the branch state the twins were in last frame, and each twin's hands a frame ago, root-relative)
             public int Seen; public bool Apart, HasPrev; public readonly Vector3[] PA = new Vector3[2], PB = new Vector3[2]; public readonly Quaternion[] QA = new Quaternion[2], QB = new Quaternion[2];
         }
@@ -226,7 +232,12 @@ namespace SecondFace.Tests
         private sealed class Watcher : MonoBehaviour
         {
             public List<Pair> Pairs; public Worst W; public bool Trace, On, Levels;
-            private void LateUpdate() { if (On) foreach (var p in Pairs) { Compare(p, W, Trace); if (Levels) Level(p); } }
+            private void LateUpdate() { if (On) foreach (var p in Pairs) { Compare(p, W, Trace); if (Trace) Draped(p); if (Levels) Level(p); } }
+            private static void Draped(Pair p)
+            {
+                float a = Mathf.Max(p.CA.DrapeDeg), b = Mathf.Max(p.CB.DrapeDeg);
+                p.DrapedA = Mathf.Max(p.DrapedA, a); p.DrapedB = Mathf.Max(p.DrapedB, b); if (a > 0f) p.FramesA++; if (b > 0f) p.FramesB++;
+            }
         }
 
         /// <summary>The second twin's upper arms turned by <see cref="Nudge"/>, after everything that poses them and before the clearance reads them.</summary>
@@ -261,19 +272,21 @@ namespace SecondFace.Tests
             // frames' foot rays found a cube at its creation pose, MRC §19.3)
             Physics.SyncTransforms();
             var x = 0f;
-            foreach (var id in Bodies.Append(NoSkin))
+            foreach (var id in Bodies.Append(NoSkin).Concat(Caped))
             {
                 var prefab = cat.Get(id);
                 Assert.That(prefab, Is.Not.Null, id + " in the catalogue");
                 var p = SecondFace.Core.Npc.RbPeople.Of(id);
                 var pair = new Pair { Id = id };
-                var at = new Vector3(x, 0f, 0f); x += 1.6f;
+                var caped = Caped.Contains(id); var at = new Vector3(caped ? -1.6f * (1 + System.Array.IndexOf(Caped, id)) : x, 0f, 0f); if (!caped) x += 1.6f;
                 for (var k = 0; k < 2; k++)
                 {
                     var walker = SecondFace.Game.Play.Walker.Create(prefab, controller, at, 0f, p?.Male ?? id.Contains("Male"));
                     walker.gameObject.name = "clearance twin " + id;   // (alike: the same name, the same seeds)
                     _made.Add(walker.gameObject);
-                    RbDress.Apply(walker.gameObject, SecondFace.Core.Npc.RbPeople.DyesFor(p, "walker_" + id, p?.Roles?.FirstOrDefault() ?? "settler", null));
+                    var worn = SecondFace.Core.Npc.RbPeople.DyesFor(p, (caped ? "gate_" : "walker_") + id, p?.Roles?.FirstOrDefault() ?? "settler", null);
+                    if (caped) worn.Layers = SecondFace.Core.Npc.RbLayers.All.Where(l => l == "cape" || worn.Layers.Contains(l)).ToArray();
+                    RbDress.Apply(walker.gameObject, worn);
                     // (still, by hand: no agent to push the twins apart, no walker to set the pace)
                     if (walker.Agent != null) walker.Agent.enabled = false;
                     walker.enabled = false;
@@ -292,6 +305,7 @@ namespace SecondFace.Tests
                 pairs.Add(pair);
             }
             yield return null;
+            foreach (var p in pairs) if (Caped.Contains(p.Id)) Assert.That(p.A.GetComponent<BodySkin>().AnyLoose && p.B.GetComponent<BodySkin>().AnyLoose, Is.True, p.Id + " wears a cape");
         }
 
         private static IEnumerator Frames(int n) { for (var i = 0; i < n; i++) yield return null; }
@@ -425,10 +439,12 @@ namespace SecondFace.Tests
                 var floor = new Dictionary<string, int>();   // (by sequence: in how many of the pairs' frames the managed step parts from itself, nudged)
                 yield return Frames(30);
                 var report = new List<string>(); var wrong = new List<string>();
+                float Hang(Animator a, HumanBodyBones u, HumanBodyBones l) => Vector3.Angle(a.GetBoneTransform(l).position - a.GetBoneTransform(u).position, Vector3.down);
+                foreach (var p in pairs) if (Caped.Contains(p.Id)) report.Add($"{p.Id} in a cape, at rest: the upper arms hang {Hang(p.A, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm):0.0} and {Hang(p.A, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm):0.0} degrees from the vertical");
                 // (the last two from the same memory every frame, and with the traces: the managed step against itself nudged, then against the job)
                 foreach (var (control, trace) in new[] { (true, false), (false, false), (true, true), (false, true) })
                 {
-                    foreach (var p in pairs) { p.Apart = false; p.HasPrev = false; }   // (a pass's twins counted from level)
+                    foreach (var p in pairs) { p.Apart = false; p.HasPrev = false; p.DrapedA = p.DrapedB = 0f; p.FramesA = p.FramesB = 0; }   // (a pass's twins counted from level)
                     foreach (var p in pairs) { p.CA.ForceManaged = true; p.CB.ForceManaged = control; p.CA.TraceStages = trace; p.CB.TraceStages = trace; }
                     foreach (var (what, seq) in new (string, System.Func<List<Pair>, IEnumerator>)[] { ("town", Town), ("fight", Fight), ("town past the skin's range", Far) })
                     {
@@ -468,6 +484,10 @@ namespace SecondFace.Tests
                                 : w.Seen > RareSeen * w.Frames || w.Longest > Short || !w.AsCalm || (trace && w.Over + w.Told > Mathf.Max(Always * w.Frames, 2f * floor[what])))) wrong.Add(w.Note(label) + (trace ? $" (the managed step nudged parts from itself in {floor[what]})" : ""));
                     }
                 }
+                // (the last pass was the managed step against the job, with the traces: what each did for an arm under a cape)
+                foreach (var p in pairs) if (Caped.Contains(p.Id)) report.Add($"{p.Id} in a cape: brought back in by up to {p.DrapedA:0.0} degrees in {p.FramesA} frames by the managed step, by {p.DrapedB:0.0} in {p.FramesB} by the job");
+                foreach (var p in pairs) if (!Caped.Contains(p.Id) && (p.FramesA > 0 || p.FramesB > 0)) wrong.Add($"{p.Id} wears no cape, and an arm of theirs was brought back in under one");
+                if (!pairs.Any(p => Caped.Contains(p.Id) && p.FramesA > 0 && p.FramesB > 0)) wrong.Add("no arm was brought back in under a cape by both copies: the rule was never met");
                 Debug.Log("ClearanceJobTests: " + string.Join("\n", report));
                 Assert.That(wrong, Is.Empty, string.Join("\n", wrong));
             }

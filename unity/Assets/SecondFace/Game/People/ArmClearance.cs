@@ -385,6 +385,7 @@ namespace SecondFace.Game.People
                 // for a forearm on the hip or the chest's side, the hand went with them, 6-9 cm off the thigh, A4, 2026-11-07)
                 if (RestReach && UpperFirst && _restW > 0.99f)
                 {
+                    Drape(_lu, _ll, BodySkin.Part.UpperArmL); Drape(_ru, _rl, BodySkin.Part.UpperArmR);
                     SetHand(_ll, _lh, BodySkin.Part.UpperArmL, _restW, Outward(-1));
                     SetHand(_rl, _rh, BodySkin.Part.UpperArmR, _restW, Outward(1));
                     Mark(4);
@@ -937,6 +938,9 @@ namespace SecondFace.Game.People
         /// waists at the 17° cap, were held 1-2.2 cm into them through a shirt's sleeve and side, and the shoulder turned them out
         /// to 21-26°, A1, 2026-11-16; the gate's C1 is skin on skin, so the cloth pressed between them is not a clip.)</summary>
         public float SleeveGive = 0.5f;
+        /// <summary>The most that loose cloth (a cape) gives between an arm and the body (m): half of its 1.9 cm and of the sleeve's let two resting upper
+        /// arms stand 0.8 and 1.0 cm in the cape as it is drawn, C1, Female_Adult_02 and Construction_Male_05, 2026-12-28 (docs/qa/picks/cape11.txt).</summary>
+        public const float LooseMost = 0.004f;
 
         /// <summary>How much of the clothes between the arm's point <paramref name="i"/> and the body's point <see cref="BodySkin.Near"/>
         /// may be pressed in at rest (m): the shares <paramref name="cloth"/> of the body's clothes and <paramref name="sleeve"/> of
@@ -956,8 +960,8 @@ namespace SecondFace.Game.People
             if (sleeve > 0f) g += _skin.Off(i) * (s >= 0f ? sleeve * s : s);
             // Clothes worn against the body give nothing: a vest and a jacket's sleeve gave 0.5 to 1 cm together, which was no fault while the gate
             // read skin on skin; since the owner's answer of 2026-12-21 clothes count as body, and what is drawn is the sleeve standing in the vest
-            // (189 everyday cells of 30 people, 2026-12-27). Loose cloth gives as it did (docs/qa/picks/cloth6.txt).
-            return _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? g : Mathf.Min(g, 0f);
+            // (189 everyday cells of 30 people, 2026-12-27). Loose cloth gives as it did (docs/qa/picks/cloth6.txt), but LooseMost at most where a cape is read whole.
+            return Mathf.Min(g, _skin.Loose(i) || near >= 0 && _skin.Loose(near) ? _skin.CutOn ? LooseMost : float.MaxValue : 0f);
         }
         /// <summary>At rest, how far the upper arm above its third by the elbow may press into the chest's side before it is turned out (m).</summary>
         public float UpperGive = 0.025f;
@@ -1122,6 +1126,29 @@ namespace SecondFace.Game.People
         /// <summary>For the gate's trace: how much nearer the vertical the push along the normal left each arm than the push out,
         /// after the ease (degrees; + the normal's).</summary>
         [System.NonSerialized] public readonly float[] StrideEndDeg = new float[2];
+        /// <summary>(trace) How far each resting arm was brought back in under a cape this frame (degrees; <see cref="LooseHang"/>).</summary>
+        [System.NonSerialized] public readonly float[] DrapeDeg = new float[2];
+
+        /// <summary>The furthest an arm at rest is held out for loose cloth alone (degrees from the vertical): a cape lies on the arm that hangs under it,
+        /// and a standing person's upper arm hangs within 20 (A1). Past it the arm comes back in, as far as it was clear while the cape was read by its
+        /// corners' share: read whole, the cape held two men's arms out at 21 to 23 degrees (docs/qa/picks/cape11.txt).</summary>
+        public const float LooseHang = 19f;
+        private void Drape(Transform upper, Transform lower, BodySkin.Part first)
+        {
+            if (TraceStages) DrapeDeg[first == BodySkin.Part.UpperArmL ? 0 : 1] = 0f;
+            if (upper == null || lower == null || !_skin.CutOn) return;
+            var ua = lower.position - upper.position; var over = Vector3.Angle(ua, Vector3.down) - LooseHang; var ax = Vector3.Cross(ua, Vector3.down);
+            if (over <= 0f || ax.sqrMagnitude < 1e-8f) return;
+            int from = _skin.Begin(first), to = _skin.End(first + 2);
+            _skin.Soft = true; _skin.Forget(from, to); Keep(upper, lower, from, to, 2);
+            for (var k = 0; k < 4; k++)
+            {
+                TurnArm(upper, first, over * (1f - 0.25f * k), ax);
+                if (SkinNeed(upper, first, false, true, ElbowFirst && ElbowForearm).Angle <= 0.01f) { if (TraceStages) DrapeDeg[first == BodySkin.Part.UpperArmL ? 0 : 1] = over * (1f - 0.25f * k); break; }
+                Back(upper, lower, from, to, 2);
+            }
+            _skin.Soft = false; _skin.Forget(from, to);
+        }
 
         private void Keep(Transform upper, Transform lower, int from, int to, int slot)
         {

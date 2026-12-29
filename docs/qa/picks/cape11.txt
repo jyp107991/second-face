@@ -1,0 +1,36 @@
+CAPE PICK 11: AN ARM AT REST READS A CAPE UP TO WHERE IT IS CUT, AND PRESSES IT IN BY 4 mm AT MOST. Written 2026-12-28, before any run of it and before its clothes build.
+
+What it is for: the last two everyday cells (idle1, C1): Construction_Male_05's upper arm 1.03 cm and Female_Adult_02's 0.77 cm in their shoulder capes, where 0.5 may be.
+What went before: cape pick 10 (branch wip/pick-cape10) closed both by giving 4 mm at most and by reading a triangle that the cape's edge crosses at the cape's whole thickness, out to its last corner. It was out: 139 cells of A1 opened on 16 people, whose arms moved out by up to 4.6 degrees.
+What its own data say of those (read since, from what was on disk): in those 139 cells the upper arm was pushed out by a place of the body whose own nearest skin point wears no cape (the cape's points stand 1.9 cm off, these 0.4 or 0.0) in 97, by one that does and one that does not in 16, and in 26 no upper arm's push was written down.
+So the arm was held off cape that is not there. That the triangle's far side is what did it is most likely, not shown by that; rule 2 tests it.
+
+A   today, on edge pick 3's tree (d7bb435e: batch 9 and the wraps ending where the arm feels), with the new clothes data but read as before.
+C   the clothes' data hold where the cape is cut across each triangle of the drawn body (found as the drawn cape's own cut is, RBS8); an arm at rest reads the cape at its whole thickness up to the cut and nothing past it; and loose cloth gives a resting arm 4 mm at most (LooseMost), as in picks 7, 8 and 10. No other number is tried.
+B   A once more, in the same launch: what differs between A and B is the launch's own.
+Moving, gesturing, fighting and holding: the same in all (both changes act at rest alone). The cape itself is not touched: neither its cut nor its thickness.
+The form by itself is 9161e280 (RocketboxLayers.cs, BodySkin.cs, BodySkin.Job.cs, ArmClearance.cs, ArmClearance.Job.cs: both copies of the arm's code). The switches and tests on top are TEMP.
+EVERYBODY WEARS A CAPE over their own clothes in all three. All 79 in the gate's own places, the everyday states alone (CapeEleven1 to 8, a ten each); pictures (CapeElevenSeen) of the eight who wear one in the gate and of the four a cape touched deepest in pick 9, four sides, A and C.
+
+RULES, read once when all eight parts have ended:
+ 1. The two cells close, and Female_Adult_07's idle1 C1 passes with no frame over 0.5 cm.
+ 2. No everyday cell opens, of any measure, on anybody (a cell that passes in A and in B and fails in C; one that fails in B too is the launch's own, and is listed).
+ 3. Nobody's upper arm hangs further out by more than 2.5 degrees than in A and B (A1's mean, standing idle, in either idle).
+ 4. Of the cells of C1 that fail in A with a cape, at least half close.
+ 5. The pictures, judged before any count: the arms hang, no cape is held off the shoulder like a wing, nothing tears.
+ 6. ClearanceJobTests passes whole on this tree with the form on and its own data (the two copies of the arm's code stay together).
+All six: the form goes into the batch after batch 9, with a clothes build of that batch's own. One fails: it is out in this form, and the two cells are listed as what they are.
+If edge pick 3 is out, its tree falls away but not this trial: the wraps are a forearm's matter; the form is then built again on whatever batch 9 becomes, and the batch's verdict reads it.
+Reader: docs/qa/picks/read_cape11.py <folders of the eight parts>.
+
+RULE 5, THE PICTURES (run 52380765177: the eight people who wear a cape in the gate and four given one over their own clothes, four sides, arms A and C: 96 pictures), judged 2026-12-28 20:58Z, before any count of the trial was read. All 96 seen side by side, A beside C, cut to the
+ body from the head to the shins, at half their size: one standing pose of each person, not a walk.
+ The arms hang in both; no cape stands off a shoulder; nothing tears in C that is whole in A. The two can hardly be told apart. Seen in both alike, so not the form's: a sliver of Construction_Male_02's orange sleeve through the back of the cape at the armpit. HOLDS.
+RULE 6: ClearanceJobTests on this tree, the form on, its own data (run 52380474799): 2 of 2 passed. HOLDS.
+RULES 1 TO 4, read once, all eight parts (CapeEleven1 to 8, 79 people, 33,692 cells an arm; A fails in 28, C in 26, B in 28, and A and B are the same in every cell):
+ 1. HOLDS: Construction_Male_05 1.06 to 0.0 cm, Female_Adult_02 0.77 to 0.28, Female_Adult_07 passes, 0.37 at most.
+ 2. FAILS: 16 cells open. 14 are the upper arm's hang (A1, 20 degrees may be): cap_Police_Male_03n in 12 states, 19.1 to 21.2; Construction_Male_02 19.6 to 22.7; Construction_Male_05 16.7 to 20.03. Two are contacts: Female_Adult_04 after a wave
+    0.47 to 0.52, her jacket's sleeve on the body beside the hip and not in the cape; rel_MA15s in the jog, one frame of 2.5 cm, the jacket's sleeve under the cape at the shoulder.
+ 3. FAILS: Construction_Male_02 3.2 degrees further out, Construction_Male_05 2.7, where 2.5 may be.
+ 4. HOLDS: 18 of the 26 close.
+OUT IN THIS FORM. Not registered again as it is. What it shows: nothing holds an arm that is turned out for the cape within what a hanging arm may hang; and past the cape's cut the form read less than today's reading does, which took cloth away from under two sleeves (most likely their cause; not shown).

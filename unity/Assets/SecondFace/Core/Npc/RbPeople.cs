@@ -90,6 +90,22 @@ namespace SecondFace.Core.Npc
             return All.Where(on.Contains).ToArray();
         }
 
+        /// <summary>Whose arm hangs into the side of a cape as they stand at ease (more than 5 mm at some moment), or is held out past 20 degrees by it: read on all 79 in a
+        /// cape, 2026-12-28. On them the cape is read whole up to where it is cut (<c>BodySkin.CutOn</c>); on the others there is nothing to cure
+        /// (docs/qa/picks/cape13.txt).</summary>
+        public static readonly HashSet<string> CapeOnArm = new HashSet<string>
+        {
+            "Business_Female_02", "Construction_Female_01", "Construction_Male_05", "Female_Adult_01", "Female_Adult_02", "Female_Adult_03", "Female_Adult_05", "Female_Adult_07",
+            "Female_Adult_09", "Female_Adult_12", "Female_Adult_14", "Sports_Female_02", "cap_Police_Male_01n", "cap_Security_Male_01n",
+            "Female_Child_01",   // (the girl in a cape: 0.55 cm, 2026-12-28)
+        };
+        /// <summary>Whom a cape does not fit, read whole or not: a man's arms stand out with it past where they hang, a woman's sleeve and a man's in one gesture
+        /// go into it. They wear a vest where nothing else is over the shirt.</summary>
+        public static readonly HashSet<string> NoCape = new HashSet<string> { "Construction_Male_02", "Female_Adult_04", "Male_Adult_04" };
+        /// <summary>What they were given, as this body can wear it.</summary>
+        public static string[] Fit(string body, string[] layers) => layers == null || body == null || !NoCape.Contains(body) || !layers.Contains("cape") ? layers
+            : All.Where(l => l != "cape" && layers.Contains(l) || l == "vest" && !layers.Contains("bomber") && !layers.Contains("gaiter")).ToArray();
+
         /// <summary>The layers for a person of a trade, each by its chance, with what each needs under it kept (straps go on a vest).</summary>
         public static string[] For(string role, Rng rng)
         {
@@ -234,6 +250,7 @@ namespace SecondFace.Core.Npc
                 d.Shell = RbLayers.Canvas.Where(c => Apart(c, d.Top) && Apart(c, d.Legs)).DefaultIfEmpty(RbLayers.Canvas.OrderByDescending(c => Math.Abs(Lum(c) - Lum(d.Top))).First()).First();
             d.Leather = RbLayers.Leathers[lr.Int(0, RbLayers.Leathers.Length - 1)];
             RbWritten.Put(ref d, id, role, faction);   // (what the words say of their clothes, over all of it)
+            d.Layers = RbLayers.Fit(p?.Id, d.Layers);
             return d;
         }
 
