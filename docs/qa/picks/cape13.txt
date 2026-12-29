@@ -32,7 +32,7 @@ On every one of the fourteen A and F look alike: the arms hang, no cape stands o
 
 RESULT, read once, 2026-12-29 02:18 UTC (runs 52420287145 and 52420746801, commit 09d5610f; 21 people, 9,528 cells in each of A, F and B; A and B, the unchanged game twice, differ in no cell):
 1 HOLDS: the three capes the verdict reads at rest: Construction_Male_05 1.06 cm to 0.00, Female_Adult_02 0.77 to 0.27, Female_Adult_07 0.05 to 0.37 (0.5 may be).
-2 HOLDS: nothing opened. 3 HOLDS: the furthest a hand goes out is 2.23 cm (Construction_Male_05, idle1).
+2 HOLDS: nothing opened. 3 HOLDS: the furthest a hand goes out is 2.23 degrees (Construction_Male_05, idle1).
 4 HOLDS: every contact that fails in A is closed (11 of 11); of every measure 13 of 13.
 5 held on the pictures (above, written before the counts). 7 HOLDS: the seven others are the same in all 2,966 of their cells.
 6 is read with the joined tree. If it holds there, F and both lists are in.
