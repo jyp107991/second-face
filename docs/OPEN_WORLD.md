@@ -139,13 +139,41 @@ Ours counted from the game's data (branch 054463a2). Theirs are guides', fans' a
 
 Also ours: 23 settlements and seven more city districts, 18 job boards, 78 road encounters, 67 world events. People: 16 to 10 km² of land where Skyrim has about 270.
 **What it says.** (1) The content is that of a mid-sized RPG; the map is not. At Red Dead's or The Witcher's quests per km² ours would fill 65 to 70 km², at Skyrim's 17. (2) Places to see are our shortest count, also without regard to size: half of New Vegas, under a third of Skyrim. (3) Within 600 m of the towns and landmarks (41 km²) we have 59 places, 14 to 10 km²: still a sixth of Skyrim.
-**Proposal** (not agreed): with the land redrawn, the map is made half as wide and half as deep, 12 by 8 km. Four times as dense for nothing written anew: about 10 places and 14 quests to 10 km²; the middle road between towns falls from 11.8 minutes to about 6. The story's distances stay as the travel map tells them. Then the new places of §4b go round the towns. Not costed; the closest places (104 m apart now) must be moved by hand, and every road, ruin and height is laid again.
+**Decided** (the owner, 2026-12-29): "it is far too sparse"; the world is shrunk "to some extent", reusing what is built, and what is missing is added at the same time. How: §2e.
+
+## 2e. Smaller and fuller at once: the plan (2026-12-29)
+**How others did it.** Divinity: Original Sin 2, our own kind of game, planned one map with all its places and several more for other peoples; it had to cut them, and because the origin stories had their ground on those maps, they were rewritten, which delayed the rest [42]. Baldur's Gate 3 dropped whole regions too [43].
+Avowed gave up one large world for smaller zones, for the pacing [44]. New Vegas scaled real land down until walking felt right, then repaired what had become too small: one could jump over the Colorado [45]. A world designer's rule: the speed of travel sets the size, and a game on foot can be smaller [46]. Breath of the Wild set its size by walking it [47]. The Witcher 3 filled Skellige's sea with caches; the designer regrets it [48].
+**What we take from it.** The size is fixed once, before new content is written. We shrink the empty land and cut no place, so no story is rewritten. The size comes from walking time. After scaling, what became wrong is repaired by hand. No filling with copies.
+
+**Sizes tried** (`tools/world/try_sizes.py`; and the world's own generator run on a scratch copy at 50 and 40 %, nothing changed in the game):
+| Width and depth | km | Land, km² | Middle road between towns | Places per 10 km² | Quests per 10 km² | Road per place | Towns to move |
+|---|---|---|---|---|---|---|---|
+| 100 % (now) | 24 x 16 | 361 | 11.8 min | 3 | 3 | 5.4 min | |
+| 50 % | 12 x 8 | 90 | 5.9 | 10 | 14 | 2.7 | 6 |
+| **40 %** | **9.6 x 6.4** | **58** | **4.7** | **16** | **22** | **2.2** | **6, by up to 102 m** |
+| 33 % | 8 x 5.3 | 39 | 3.9 | 23 | 32 | 1.8 | 10, by up to 129 m |
+
+**Chosen: 40 %** (instead of the half proposed first): the first size at which quests per km² reach Red Dead 2 and The Witcher 3; everything is walked; each region keeps about 7 km² where a hold of Skyrim has 4; at a third more towns run together and the railway gets steeper still. The Northern Wet, the emptiest, is cut further by hand.
+
+**What is reused.** The scale is one number (`M_PER_KM` in `tools/unity/world.py`), with the world's width and depth there and in `WorldMap.cs`. Untouched: every town, interior and ruin (built on its own small map), people, talk, quests, items, fights. Made again by the script: land, roads, railway, river, where the ruins stand. All 52 ruins fit at both sizes, five of them off the road at 40 %, which is wanted anyway.
+**What must be repaired.** (1) The railway's last stretch climbs 12 % at 40 % (4.4 now; its rule allows 7): lower mountains there, a longer way up, or both. (2) Six towns or groups moved. (3) Widths that must not shrink: river, bay, roads. (4) The blends between regions, and the tests that name places by metres. The story's distances stay on the travel map.
+
+**What is added at the same time** (a place is built on its own map, so this need not wait for the land):
+1. **Forty of the 52 ruins become real places** (§4b): a story, a secret, two ways in. About six hours of play. (L)
+2. **About 55 small places in between**, from the building kits we have: houses and hamlets with people in them, works, camps. A future America's, not the 1950s': charging stops, server halls, drone yards, tract homes, irrigation works. With them about 147 places, 25 to 10 km². They are also the missing rungs of the ladder (§2c). (L)
+3. **The 42 encounters with people in them are met on foot** and not only on the travel map. (M)
+4. **People**: the 207 without a daily round get one; travellers on the roads (§4d); about 100 small parts for the new places, on bodies the people's gate already measures. (M)
+5. **Quests**: 126 are enough in number. The new places carry short stories of their own, and the 268 leads point to them; none points to a ruin today. (M)
+
+**Each new place has one reason of its own to go there, or it is not built.** Playing time: the simulated 66 hours held 11.8 of travel, most of which goes; what stays is about 54 hours, and 1 and 2 must bring it back over 60 with real play.
+**Order.** First the size, the land and the six repairs in one go, walked with a clock while still rough. Then region by region, the Sallow first: its face, its rule, its new places and its people together, played before the next is begun. It should come before the first hour, the loot and the balance are worked on, since all three depend on where things stand.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
 |---|---|---|
 | Signs in place of a horizon | contradicted by the evidence and by the owner ("you should be able to see things in distance if you rotate camera view") | **the horizon comes first**; signs help it |
-| 3a a third of the size, before all else | no source for "a third"; large, with towns running into each other and the railway too steep; fills nothing | **not now.** Fill the Sallow at today's size, play it, then decide on the 18 long roads only |
+| 3a a third of the size, before all else | no source for "a third"; large, with towns running into each other and the railway too steep; fills nothing | **not now**, was the decision; **overruled by the owner on 2026-12-29: shrunk and filled at once (§2e)**, to 40 % and not a third, with the towns kept apart and the railway repaired |
 | Something every 30 seconds, never over 40 | an average misread as a limit; Red Dead 2 would fail it; it makes a queue of small things | **a rhythm, in the full country round the places only (§2a):** something to meet about every minute, quiet allowed while a goal is in sight |
 | 3b 40 travellers on real routes | the idea holds; from above forty walkers are forty hats; nobody notices a simulation nobody points out | **8 in the Sallow first**, each known by outline, cart or dog, and voice; the second meeting is steered; where they are follows from the clock |
 | 3c 40 kinds of scene | used up in an evening; several need movements the people's gate does not measure | **about 15 that leave something behind**, from talk, quarrel, trade and waiting; besides them, meetings nobody wrote (raiders, a storm and a traveller in one spot) |
@@ -174,7 +202,7 @@ W1 from any high point three things tempt, two of them off the road. W2 a walk i
 to a place one sees what one did there. W6 the way back is worth walking too. W7 the frame rate of open country, on the phone. W8 somebody who plays it leaves the road of their own accord and can say why. People use only the ways of standing and moving the people's gate measures.
 
 ## 6. Order
-0. The land redrawn, with the ladder of places (§2b, §2c; M). 1. See far (M). 2. The Sallow whole, with its own face and rule (§2b), at today's size: the quick wins of §2a, eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The long hauls: crossed on the map with encounters, not filled (§2a; agreed by the owner, 2026-12-29). 5. The other regions one by one (L).
+0. The world shrunk to 40 % and the land redrawn in one go, with the ladder of places (§2b, §2c, §2e; M). 1. See far (M). 2. The Sallow whole, with its own face and rule (§2b), its new places and people (§2e): the quick wins of §2a, eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The long hauls: crossed on the map with encounters, not filled (§2a; agreed by the owner, 2026-12-29). 5. The other regions one by one (L).
 No score is given before 3.
 
 ## Sources
@@ -197,3 +225,6 @@ Sources of §2c's model and §2d, all read as search summaries: [29] https://www
 [34] https://forums.nexusmods.com/topic/3674435-skyrims-real-life-size [35] https://steamcommunity.com/app/489830/discussions/0/1484359403777880200 and https://gamerant.com/every-major-city-skyrim-many-npcs-live/ [36] https://steamcommunity.com/app/489830/discussions/0/7342617747177505994
 [37] https://twinfinite.net/features/heres-how-big-cyberpunk-2077s-map-is-measured/ and https://primagames.com/tips/list-all-missions-cyberpunk-2077 [38] https://gamerant.com/biggest-video-game-worlds-bigger-than-witcher-3 [39] https://forums.nexusmods.com/topic/6101233-i-just-bought-the-gameand-have-some-questions and https://primagames.com/eguides/the-witcher-3-wild-hunt-eguide/how-to-use-the-quest-guide/available-quests
 [40] https://cyberpost.co/how-big-is-rdr2-map/, https://pushsquare.com/guides/red-dead-redemption-2-how-many-chapters-are-there and https://reddead.fandom.com/wiki/Strangers [41] https://www.pcgamer.com/baldurs-gate-3-tool-discovers-theres-around-1888-characters-with-dialogue-in-the-gamethough-justice-for-karlach-was-actually-the-main-reason-it-was-made
+Sources of §2e, read directly unless marked: [42] https://pcgamer.com/divinity-original-sin-2s-locations-were-initially-all-part-of-one-big-map [43] https://www.pcgamer.com/games/rpg/at-pax-west-perennial-mad-lad-swen-vincke-once-again-said-baldurs-gate-3-was-somehow-going-to-be-even-bigger-in-our-heads-we-were-going-to-have-so-many-more-regions-to-make
+[44] https://pcgamer.com/games/rpg/by-opting-out-of-an-open-world-for-avowed-obsidian-says-it-can-give-players-more-interesting-choices-to-make-pacing-is-really-tough-in-open-world-games [45] https://gamedeveloper.com/design/mountains-to-molerathills-squeezing-the-mojave-desert-into-i-fallout-new-vegas-i-
+[46] https://80.lv/articles/veteran-game-world-designer-explains-why-bigger-game-worlds-aren-t-always-better [47] https://www.gamesradar.com/breath-of-the-wild-map-started-life-as-a-scale-version-of-kyoto (search summary) [48] https://www.nintendolife.com/news/2022/07/witcher-3-dev-admits-he-overcrowded-one-map-with-too-many-points-of-interest
