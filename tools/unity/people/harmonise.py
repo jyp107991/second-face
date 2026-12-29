@@ -13,6 +13,7 @@ the eyeballs, and with each eye's surroundings held so the lids stay centred on 
 mesh and to every shape key, so the calibrated sculptor still works on the new person.
 Writes <out>/<name>.fbx and <out>/<name>.json (what retone.py needs: the cheeks' and eyeballs' texture coordinates).
 Env: HARM_HIDE (gear to delete), HARM_SLIDERS (a JSON draw of the calibrated sliders to bake first).
+With '-' for groups.npz nothing is carried across: the base's own face, with the gear off and the sliders baked.
 Usage: blender -b --python harmonise.py -- <rocketbox fbx> <groups.npz> <sex f|m> <source group> <target spec> <out dir> <name>
   target spec: a VALID group (AIAN), one VALID person (V.Black_F_2), or a mixture (AIAN:0.6+Hispanic:0.4, V.Black_F_1:0.5+Black:0.5)"""
 import bpy, sys, os, json
@@ -24,15 +25,16 @@ import rocketbox_features as rbf
 
 base_path, groups_path, sex, source, target, out_dir, name = sys.argv[sys.argv.index('--') + 1:][:7]
 os.makedirs(out_dir, exist_ok=True)
-G = np.load(groups_path)
-Tv = G['T']
+PLAIN = groups_path == '-'
+G = None if PLAIN else np.load(groups_path)
+Tv = None if PLAIN else G['T']
 mix = [(t.split(':')[0], float(t.split(':')[1]) if ':' in t else 1.0) for t in target.split('+')]
 wsum = sum(w for _, w in mix)
-Vs = G[f'mean:{source}_{sex}'].astype(float)
+Vs = None if PLAIN else G[f'mean:{source}_{sex}'].astype(float)
 # a group (its validated mean) or one VALID person ('V.Black_F_2': that person's own face, so the new person is a blend
 # of the Rocketbox face and a real-looking individual of the target group, not the group's average)
-Vt = sum(G[g.replace('V.', 'V:', 1) if g.startswith('V.') else f'mean:{g}_{sex}'].astype(float) * (w / wsum) for g, w in mix)
-D = Vt - Vs                                            # the groups' difference, VALID's eyes' frame, mm
+Vt = None if PLAIN else sum(G[g.replace('V.', 'V:', 1) if g.startswith('V.') else f'mean:{g}_{sex}'].astype(float) * (w / wsum) for g, w in mix)
+D = None if PLAIN else Vt - Vs                                            # the groups' difference, VALID's eyes' frame, mm
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.fbx(filepath=base_path)
@@ -84,46 +86,47 @@ for p in mesh.data.polygons:
         v = list(p.vertices); TR += [(v[0], v[k], v[k + 1]) for k in range(1, len(v) - 1)]
 TR = np.array(TR)
 FR = rbf.Face(P, TR)
-near_v = (np.linalg.norm(Vs, axis=1) < 200) & (Vs[:, 2] > -180)
-TV = Tv[near_v[Tv].all(1)]
-FV = rbf.Face(Vs, TV)
-keys = [k for k in FR.L if k in FV.L]
-# the nose's wings only where both were found on the wing (a "nose" wider than 46 mm is the cheek's edge)
-for F_, X_ in ((FR, P), (FV, Vs)):
-    if 'alL' in F_.L and abs(F_.L['alL'].at(X_)[0, 0] - F_.L['alR'].at(X_)[0, 0]) > 46: keys = [k for k in keys if k not in ('alL', 'alR')]
-A = np.array([FV.L[k].at(Vs)[0] for k in keys], float)                                  # VALID's source-group mean
-ipd_r = np.linalg.norm(eL - eR) * 1000 / 2
-B = np.array([FR.L[k].at(P)[0] for k in keys], float)                                   # the Rocketbox head
-ma, mb = A.mean(0), B.mean(0)
-U, Sg, Vt_ = np.linalg.svd((B - mb).T @ (A - ma)); Dg = np.eye(3); Dg[2, 2] = np.sign(np.linalg.det(U @ Vt_))
-R = U @ Dg @ Vt_; s = (Sg * np.diag(Dg)).sum() / ((A - ma) ** 2).sum(); t = mb - s * R @ ma
-sim = lambda X: s * X @ R.T + t
-Ps = sim(A); W = B - Ps
-n = len(Ps); lam = 0.5          # near-interpolating: the landmarks are the correspondence
-K = np.linalg.norm(Ps[:, None] - Ps[None], axis=2)
-Mtx = np.zeros((n + 4, n + 4)); Mtx[:n, :n] = K + lam * np.eye(n); Mtx[:n, n] = 1; Mtx[:n, n + 1:] = Ps; Mtx[n, :n] = 1; Mtx[n + 1:, :n] = Ps.T
-coef = np.linalg.solve(Mtx, np.vstack([W, np.zeros((4, 3))]))
-def warp(X):
-    Y = sim(X); return Y + np.linalg.norm(Y[:, None] - Ps[None], axis=2) @ coef[:n] + coef[n] + Y @ coef[n + 1:]
-res_before = np.linalg.norm(sim(A) - B, axis=1); res_after = np.linalg.norm(warp(A) - B, axis=1)
-print('landmarks', len(keys), 'scale', round(s, 3), 'residual mm after similarity', res_before.round(1).tolist(), 'after warp', res_after.round(1).tolist())
-
-# bind Rocketbox's vertices to the warped mean and carry the difference across
-Vw = warp(Vs)
-tree = BVHTree.FromPolygons([tuple(map(float, v)) for v in Vw], [tuple(map(int, f)) for f in TV])
-region = (P[:, 2] > -200) & (np.linalg.norm(P, axis=1) < 230)
+ipd_r = np.linalg.norm(eL - eR) * 1000 / 2; keys = list(FR.L); s = 1.0
 dP = np.zeros_like(P); bound = np.zeros(len(P), bool)
-for i in np.where(region)[0]:
-    loc, nrm, fi, dist = tree.find_nearest(Vector(P[i]))
-    if fi is None or dist > 25: continue
-    a, b, c = (Vw[j] for j in TV[fi])
-    v0, v1, v2 = b - a, c - a, np.array(loc) - a
-    d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1
-    den = d00 * d11 - d01 * d01
-    if abs(den) < 1e-12: continue
-    wv = (d11 * d20 - d01 * d21) / den; ww = (d00 * d21 - d01 * d20) / den; wu = 1 - wv - ww
-    dv = wu * D[TV[fi][0]] + wv * D[TV[fi][1]] + ww * D[TV[fi][2]]
-    dP[i] = s * R @ dv; bound[i] = True
+if not PLAIN:
+    near_v = (np.linalg.norm(Vs, axis=1) < 200) & (Vs[:, 2] > -180)
+    TV = Tv[near_v[Tv].all(1)]
+    FV = rbf.Face(Vs, TV)
+    keys = [k for k in FR.L if k in FV.L]
+    # the nose's wings only where both were found on the wing (a "nose" wider than 46 mm is the cheek's edge)
+    for F_, X_ in ((FR, P), (FV, Vs)):
+        if 'alL' in F_.L and abs(F_.L['alL'].at(X_)[0, 0] - F_.L['alR'].at(X_)[0, 0]) > 46: keys = [k for k in keys if k not in ('alL', 'alR')]
+    A = np.array([FV.L[k].at(Vs)[0] for k in keys], float)                                  # VALID's source-group mean
+    B = np.array([FR.L[k].at(P)[0] for k in keys], float)                                   # the Rocketbox head
+    ma, mb = A.mean(0), B.mean(0)
+    U, Sg, Vt_ = np.linalg.svd((B - mb).T @ (A - ma)); Dg = np.eye(3); Dg[2, 2] = np.sign(np.linalg.det(U @ Vt_))
+    R = U @ Dg @ Vt_; s = (Sg * np.diag(Dg)).sum() / ((A - ma) ** 2).sum(); t = mb - s * R @ ma
+    sim = lambda X: s * X @ R.T + t
+    Ps = sim(A); W = B - Ps
+    n = len(Ps); lam = 0.5          # near-interpolating: the landmarks are the correspondence
+    K = np.linalg.norm(Ps[:, None] - Ps[None], axis=2)
+    Mtx = np.zeros((n + 4, n + 4)); Mtx[:n, :n] = K + lam * np.eye(n); Mtx[:n, n] = 1; Mtx[:n, n + 1:] = Ps; Mtx[n, :n] = 1; Mtx[n + 1:, :n] = Ps.T
+    coef = np.linalg.solve(Mtx, np.vstack([W, np.zeros((4, 3))]))
+    def warp(X):
+        Y = sim(X); return Y + np.linalg.norm(Y[:, None] - Ps[None], axis=2) @ coef[:n] + coef[n] + Y @ coef[n + 1:]
+    res_before = np.linalg.norm(sim(A) - B, axis=1); res_after = np.linalg.norm(warp(A) - B, axis=1)
+    print('landmarks', len(keys), 'scale', round(s, 3), 'residual mm after similarity', res_before.round(1).tolist(), 'after warp', res_after.round(1).tolist())
+
+    # bind Rocketbox's vertices to the warped mean and carry the difference across
+    Vw = warp(Vs)
+    tree = BVHTree.FromPolygons([tuple(map(float, v)) for v in Vw], [tuple(map(int, f)) for f in TV])
+    region = (P[:, 2] > -200) & (np.linalg.norm(P, axis=1) < 230)
+    for i in np.where(region)[0]:
+        loc, nrm, fi, dist = tree.find_nearest(Vector(P[i]))
+        if fi is None or dist > 25: continue
+        a, b, c = (Vw[j] for j in TV[fi])
+        v0, v1, v2 = b - a, c - a, np.array(loc) - a
+        d00, d01, d11, d20, d21 = v0 @ v0, v0 @ v1, v1 @ v1, v2 @ v0, v2 @ v1
+        den = d00 * d11 - d01 * d01
+        if abs(den) < 1e-12: continue
+        wv = (d11 * d20 - d01 * d21) / den; ww = (d00 * d21 - d01 * d20) / den; wu = 1 - wv - ww
+        dv = wu * D[TV[fi][0]] + wv * D[TV[fi][1]] + ww * D[TV[fi][2]]
+        dP[i] = s * R @ dv; bound[i] = True
 smooth = lambda e0, e1, x: np.clip((x - e0) / (e1 - e0), 0, 1) ** 2 * (3 - 2 * np.clip((x - e0) / (e1 - e0), 0, 1))
 me_z = FR.L['me'].at(P)[0, 2]
 w = smooth(me_z - 45, me_z - 8, P[:, 2]) * (1 - smooth(28, 58, P[:, 2])) * (1 - smooth(22, 55, P[:, 1]))
@@ -160,7 +163,7 @@ for e in eyes:
         m = dP[ring].mean(0); pinned.append(m.round(2).tolist())
         dP -= (1 - smooth(18, 32, d))[:, None] * m[None]
 mag = np.linalg.norm(dP, axis=1)
-print('eyeball vertices', int(ball.sum()), '; moved', int((mag > 0.1).sum()), 'vertices; mean', round(float(mag[mag > 0.1].mean()), 2), 'max', round(float(mag.max()), 2), 'mm; eyes held by', pinned)
+print('eyeball vertices', int(ball.sum()), '; moved', int((mag > 0.1).sum()), 'vertices; mean', round(float(mag[mag > 0.1].mean()) if (mag > 0.1).any() else 0.0, 2), 'max', round(float(mag.max()), 2), 'mm; eyes held by', pinned)
 
 # into the mesh and every shape key
 dW = (dP / 1000.0) @ Bm                                 # world

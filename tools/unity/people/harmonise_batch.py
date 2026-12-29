@@ -12,8 +12,8 @@ import retone as rt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = os.environ.get('SF_SCRATCH', '/tmp/claude-0/-home-user/891e7928-2458-548c-9e38-7a3ba8987a12/scratchpad')
-BLENDER = f'{S}/blender/blender-4.5.9-linux-x64/blender'
-PY = f'{S}/venv/bin/python'
+BLENDER = os.environ.get('SF_BLENDER', f'{S}/blender/blender-4.5.9-linux-x64/blender')
+PY = os.environ.get('SF_PY', f'{S}/venv/bin/python')
 PER = 6
 NO_DRAW = {'eye-scale'}
 PEOPLES = ['latin_american', 'indigenous_american', 'mediterranean', 'west_african', 'east_african', 'east_asian', 'southeast_asian', 'pacific']
@@ -101,7 +101,7 @@ def run(manifest, k, n):
             subprocess.run([BLENDER, '-b', '--python', f'{HERE}/rocketbox_sculpt.py', '--', player, f'{S}/rbpop/fbx/{j["base"]}.fbx', sculpt], capture_output=True, text=True)
         henv = dict(os.environ, HARM_SLIDERS=json.dumps(j.get('sliders', {})), HARM_HIDE=j.get('hide', ''))
         r = subprocess.run([BLENDER, '-b', '--python', f'{HERE}/harmonise.py', '--', sculpt if os.path.exists(sculpt) else f'{S}/rbpop/fbx/{j["base"]}.fbx',
-                            f'{S}/valid/groups.npz', j['sex'], j['source'], j['spec'], out, j['name']], capture_output=True, text=True, env=henv)
+                            '-' if j['spec'] == j['source'] else f'{S}/valid/groups.npz', j['sex'], j['source'], j['spec'], out, j['name']], capture_output=True, text=True, env=henv)
         if not os.path.exists(f'{out}/{j["name"]}.fbx'): print('harmonise failed', j['name'], r.stdout[-400:], r.stderr[-400:]); continue
         # a real photographed face (ffhq_bake.py): baked into this head's layout, harmonised, and the tone that puts the
         # rest of the skin at the face's colour; retone.py composites it (RT_BAKE)

@@ -1,0 +1,570 @@
+{
+ "what": "The faces the owner kept on 2026-11-02 (docs/PEOPLE_RESEARCH.md 7), rebuilt 2026-12-29 from their recipes. Each has its finished file here and must be in the game (CLAUDE.md 2).",
+ "kept": [
+  {
+   "id": "W5",
+   "sex": "f",
+   "base": "Business_Female_01",
+   "ava256": "TLD140",
+   "style": {
+    "kind": "fallen",
+    "strand": "braid",
+    "width": 8.5,
+    "space": 27,
+    "part": 0,
+    "to": -185,
+    "layer": 13,
+    "points": 11
+   },
+   "recipe": {
+    "name": "bp_W5",
+    "people": "west_african",
+    "sex": "f",
+    "base": "Business_Female_01",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {},
+    "eyes": "dark",
+    "iris_shift": 0.0,
+    "hide": "",
+    "spec": "Black",
+    "tone": 0.7,
+    "undertone": 0.0,
+    "hair": "west_african",
+    "note": "Ava-256 TLD140 internalised",
+    "ava": "ext/ava/caps/20230526--1657--TLD140",
+    "bake_env": {
+     "FFHQ_DETAIL": 0.6,
+     "AVA_REF": "ext/ava/caps/20230526--1657--TLD140",
+     "FFHQ_LF_BASE": 0.85,
+     "FFHQ_HF_GAIN": 0.9
+    }
+   },
+   "files": {
+    "W5.fbx": "3ecf45cf2becc8f5",
+    "head_color.jpg": "d404172d539e9201"
+   }
+  },
+  {
+   "id": "W6",
+   "sex": "f",
+   "base": "Business_Female_01",
+   "ava256": "UCD539",
+   "style": {
+    "kind": "crop",
+    "top": 22,
+    "side": 3,
+    "taper": 24,
+    "fins": 850
+   },
+   "recipe": {
+    "name": "bp_W6",
+    "people": "west_african",
+    "sex": "f",
+    "base": "Business_Female_01",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {},
+    "eyes": "dark",
+    "iris_shift": 0.0,
+    "hide": "",
+    "spec": "Black",
+    "tone": 0.7,
+    "undertone": 0.0,
+    "hair": "west_african",
+    "note": "Ava-256 UCD539 internalised",
+    "ava": "ext/ava/caps/20230330--1421--UCD539",
+    "bake_env": {
+     "FFHQ_DETAIL": 0.6,
+     "AVA_REF": "ext/ava/caps/20230526--1657--TLD140",
+     "FFHQ_LF_BASE": 0.85,
+     "FFHQ_HF_GAIN": 0.9
+    }
+   },
+   "files": {
+    "W6.fbx": "9b004826a0a70e1e",
+    "head_color.jpg": "0b5d5b7e66e9bd65"
+   }
+  },
+  {
+   "id": "W7",
+   "sex": "f",
+   "base": "Business_Female_01",
+   "ava256": "YYA788",
+   "style": {
+    "kind": "rows",
+    "rows": 9,
+    "width": 12.5,
+    "bun": 24
+   },
+   "recipe": {
+    "name": "bp_W7",
+    "people": "west_african",
+    "sex": "f",
+    "base": "Business_Female_01",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {},
+    "eyes": "dark",
+    "iris_shift": 0.0,
+    "hide": "",
+    "spec": "Black",
+    "tone": 0.7,
+    "undertone": 0.0,
+    "hair": "west_african",
+    "note": "Ava-256 YYA788 internalised",
+    "ava": "ext/ava/caps/20230718--1434--YYA788",
+    "bake_env": {
+     "FFHQ_DETAIL": 0.6,
+     "AVA_REF": "ext/ava/caps/20230526--1657--TLD140",
+     "FFHQ_LF_BASE": 0.85,
+     "FFHQ_HF_GAIN": 0.9
+    }
+   },
+   "files": {
+    "W7.fbx": "d5761ebb4643b5bc",
+    "head_color.jpg": "1d7415a7c62fe155"
+   }
+  },
+  {
+   "id": "M2",
+   "sex": "m",
+   "base": "Military_Male_01",
+   "ava256": null,
+   "style": {
+    "kind": "crop",
+    "top": 3,
+    "side": 1,
+    "fins": 0,
+    "waves": 9,
+    "round": 10,
+    "fade": {
+     "lo": 24,
+     "hi": 84
+    },
+    "hairline": {
+     "front": 65,
+     "recede": 3
+    }
+   },
+   "recipe": {
+    "name": "bp_M2",
+    "people": "west_african",
+    "sex": "m",
+    "base": "Military_Male_01",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {
+     "mouth-upperlip-volume-incr": 2.0,
+     "mouth-lowerlip-volume-incr": 1.6,
+     "mouth-cupidsbow-incr": 1.0,
+     "cheek-volume-decr": 1.2,
+     "cheek-inner-decr": 1.0,
+     "cheek-bones-incr": 1.0,
+     "chin-width-decr": 0.6
+    },
+    "eyes": "own",
+    "iris_shift": 0.0,
+    "hide": "helmet,hat,mask,flashlight,tools,equipment,knife,pistol,gun,loose_above_brow",
+    "spec": "Black",
+    "tone": "own",
+    "undertone": "own",
+    "hair": "west_african",
+    "note": "M2: fuller lips, sharper face",
+    "tone_shift": 0,
+    "hairline": {
+     "lift": -2,
+     "recede": 0,
+     "seed": 3
+    }
+   },
+   "files": {
+    "M2.fbx": "f7cabe48a0ed1f9c",
+    "head_color.jpg": "0a8c7586530c1ef8"
+   }
+  },
+  {
+   "id": "M8",
+   "sex": "m",
+   "base": "Military_Male_01",
+   "ava256": "QVU001",
+   "style": {
+    "kind": "crop",
+    "top": 11,
+    "side": 1.5,
+    "taper": 26,
+    "fins": 700,
+    "fade": {
+     "lo": 10,
+     "hi": 64
+    },
+    "hairline": {
+     "front": 66,
+     "recede": 4
+    }
+   },
+   "recipe": {
+    "name": "bp_M8",
+    "people": "west_african",
+    "sex": "m",
+    "base": "Military_Male_01",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {},
+    "eyes": "dark",
+    "iris_shift": 0.0,
+    "hide": "helmet,hat,mask,flashlight,tools,equipment,knife,pistol,gun,loose_above_brow",
+    "spec": "Black",
+    "tone": 0.7,
+    "undertone": 0.0,
+    "hair": "west_african",
+    "note": "Ava-256 QVU001 internalised",
+    "ava": "ext/ava/caps/20230915--1648--QVU001",
+    "bake_env": {
+     "FFHQ_DETAIL": 0.5,
+     "AVA_REF": "ext/ava/caps/20230526--1657--TLD140",
+     "FFHQ_LF_BASE": 0.85,
+     "FFHQ_HF_GAIN": 0.75
+    },
+    "hairline": {
+     "lift": -1,
+     "recede": 2,
+     "seed": 4
+    }
+   },
+   "files": {
+    "M8.fbx": "b69e146f016c0bb4",
+    "head_color.jpg": "52ca0e29d20b8fba"
+   }
+  },
+  {
+   "id": "M11",
+   "sex": "m",
+   "base": "Military_Male_01",
+   "ava256": "HAZ933",
+   "style": {
+    "kind": "crop",
+    "top": 2,
+    "side": 0.6,
+    "fins": 0,
+    "round": 8,
+    "fade": {
+     "lo": 6,
+     "hi": 58
+    },
+    "hairline": {
+     "front": 68,
+     "recede": 6
+    }
+   },
+   "recipe": {
+    "name": "bp_M11",
+    "people": "west_african",
+    "sex": "m",
+    "base": "Military_Male_01",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {},
+    "eyes": "dark",
+    "iris_shift": 0.0,
+    "hide": "helmet,hat,mask,flashlight,tools,equipment,knife,pistol,gun,loose_above_brow",
+    "spec": "Black",
+    "tone": 0.7,
+    "undertone": 0.0,
+    "hair": "west_african",
+    "note": "Ava-256 HAZ933 internalised",
+    "ava": "ext/ava/caps/20220811--1704--HAZ933",
+    "bake_env": {
+     "FFHQ_DETAIL": 0.5,
+     "AVA_REF": "ext/ava/caps/20230526--1657--TLD140",
+     "FFHQ_LF_BASE": 0.85,
+     "FFHQ_HF_GAIN": 0.65
+    },
+    "hairline": {
+     "lift": 0,
+     "recede": 3.5,
+     "seed": 5
+    }
+   },
+   "files": {
+    "M11.fbx": "65a187912a9e419a",
+    "head_color.jpg": "d9c2a25b090adc35"
+   }
+  },
+  {
+   "id": "M10",
+   "sex": "m",
+   "base": "Military_Male_06",
+   "ava256": "RGA575",
+   "style": {
+    "kind": "crop",
+    "top": 26,
+    "side": 1,
+    "fins": 900,
+    "steep": 1.2,
+    "from": 28,
+    "full": 66,
+    "round": 20,
+    "fade": {
+     "lo": 30,
+     "hi": 84
+    },
+    "hairline": {
+     "front": 64
+    }
+   },
+   "recipe": {
+    "name": "bp_M10",
+    "people": "west_african",
+    "sex": "m",
+    "base": "Military_Male_06",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {},
+    "eyes": "dark",
+    "iris_shift": 0.0,
+    "hide": "loose_crown",
+    "spec": "Black",
+    "tone": 0.7,
+    "undertone": 0.0,
+    "hair": "west_african",
+    "note": "Ava-256 RGA575 internalised",
+    "ava": "ext/ava/caps/20220307--1342--RGA575",
+    "bake_env": {
+     "FFHQ_DETAIL": 0.5,
+     "AVA_REF": "ext/ava/caps/20230526--1657--TLD140",
+     "FFHQ_LF_BASE": 0.85,
+     "FFHQ_HF_GAIN": 0.75
+    },
+    "hairline": {
+     "lift": -3,
+     "recede": 0,
+     "seed": 6
+    }
+   },
+   "files": {
+    "M10.fbx": "f268725b730e755f",
+    "head_color.jpg": "eb45a0f5cc8a383b"
+   }
+  },
+  {
+   "id": "M6",
+   "sex": "m",
+   "base": "Military_Male_06",
+   "ava256": "DOT682",
+   "style": {
+    "kind": "fallen",
+    "strand": "loc",
+    "width": 10,
+    "space": 30,
+    "part": 0,
+    "to": -110,
+    "layer": 12,
+    "points": 9,
+    "leave": 0.25,
+    "hairline": {
+     "front": 65,
+     "recede": 2
+    }
+   },
+   "recipe": {
+    "name": "bp_M6",
+    "people": "west_african",
+    "sex": "m",
+    "base": "Military_Male_06",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {},
+    "eyes": "dark",
+    "iris_shift": 0.0,
+    "hide": "loose_crown",
+    "spec": "Black",
+    "tone": 0.7,
+    "undertone": 0.0,
+    "hair": "west_african",
+    "note": "Ava-256 DOT682 internalised",
+    "ava": "ext/ava/caps/20210819--0903--DOT682",
+    "bake_env": {
+     "FFHQ_DETAIL": 0.5,
+     "AVA_REF": "ext/ava/caps/20230526--1657--TLD140",
+     "FFHQ_LF_BASE": 0.85,
+     "FFHQ_HF_GAIN": 0.75
+    },
+    "hairline": {
+     "lift": 1,
+     "recede": 3.5,
+     "seed": 7
+    }
+   },
+   "files": {
+    "M6.fbx": "442f00d3ea20b795",
+    "head_color.jpg": "48aab087c3dbda24"
+   }
+  },
+  {
+   "id": "C1",
+   "sex": "m",
+   "base": "Military_Male_06",
+   "ava256": null,
+   "style": {
+    "kind": "rows",
+    "rows": 7,
+    "width": 13,
+    "spread": 0.86,
+    "tail": 95,
+    "fade": {
+     "lo": 8,
+     "hi": 52
+    },
+    "hairline": {
+     "front": 64
+    }
+   },
+   "recipe": {
+    "name": "bp_C1",
+    "people": "west_african",
+    "sex": "m",
+    "base": "Military_Male_06",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {},
+    "eyes": "own",
+    "iris_shift": 0.0,
+    "hide": "loose_crown",
+    "spec": "Black",
+    "tone": "own",
+    "tone_shift": 0.0,
+    "undertone": "own",
+    "hair": "west_african",
+    "note": "cap off",
+    "hairline": {
+     "lift": 0,
+     "recede": 0,
+     "seed": 8
+    }
+   },
+   "files": {
+    "C1.fbx": "e589b6d3f470897e",
+    "head_color.jpg": "ce03b56c68197d18"
+   }
+  },
+  {
+   "id": "H1",
+   "sex": "m",
+   "base": "Military_Male_06",
+   "ava256": null,
+   "style": {
+    "kind": "tied",
+    "strand": "loc",
+    "width": 9.5,
+    "space": 31,
+    "tie": [
+     0,
+     0.72,
+     0.66
+    ],
+    "tail": 150,
+    "layer": 8,
+    "pile": 10,
+    "fade": {
+     "lo": 10,
+     "hi": 50
+    },
+    "hairline": {
+     "front": 65
+    }
+   },
+   "recipe": {
+    "name": "bp_H1",
+    "people": "west_african",
+    "sex": "m",
+    "base": "Military_Male_06",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {},
+    "eyes": "dark",
+    "iris_shift": 0.0,
+    "hide": "loose_crown",
+    "spec": "Black",
+    "tone": 0.7,
+    "undertone": 0.0,
+    "hair": "west_african",
+    "note": "Male_Adult_18 face (hood) on Military_Male_01",
+    "ava": "ext/rbsrc_Male_Adult_18",
+    "bake_env": {
+     "AVA_FRAMED": 1,
+     "FFHQ_DETAIL": 0.5,
+     "FFHQ_LF_BASE": 0.85,
+     "FFHQ_HF_GAIN": 0.9,
+     "AVA_EYE_KEEP": 8
+    },
+    "ava_topo": "ext/rbsrc_Male_Adult_18/topology.obj",
+    "hairline": {
+     "lift": 0,
+     "recede": 3,
+     "seed": 9
+    }
+   },
+   "files": {
+    "H1.fbx": "ae979ef3937a46fd",
+    "head_color.jpg": "4c1dde0d5d312947"
+   }
+  },
+  {
+   "id": "M1",
+   "sex": "m",
+   "base": "Male_Adult_12",
+   "ava256": null,
+   "style": {
+    "kind": "crop",
+    "top": 20,
+    "side": 1.5,
+    "twists": 16.5,
+    "width": 9,
+    "lean": 0.35,
+    "fade": {
+     "lo": 18,
+     "hi": 66
+    },
+    "hairline": {
+     "front": 64
+    }
+   },
+   "recipe": {
+    "name": "bp_M1",
+    "people": "west_african",
+    "sex": "m",
+    "base": "Male_Adult_12",
+    "base_people": "west_african",
+    "source": "Black",
+    "sliders": {
+     "mouth-upperlip-volume-incr": 2.0,
+     "mouth-lowerlip-volume-incr": 1.6,
+     "mouth-cupidsbow-incr": 1.0,
+     "cheek-volume-decr": 1.2,
+     "cheek-inner-decr": 1.0,
+     "cheek-bones-incr": 1.0,
+     "chin-width-decr": 0.6
+    },
+    "eyes": "own",
+    "iris_shift": 0.0,
+    "hide": "",
+    "spec": "Black",
+    "tone": "own",
+    "undertone": "own",
+    "hair": "west_african",
+    "note": "M1: fuller lips, sharper face",
+    "tone_shift": 0,
+    "hairline": {
+     "lift": -2,
+     "recede": 0,
+     "seed": 10
+    }
+   },
+   "files": {
+    "M1.fbx": "01598be87599cc21",
+    "head_color.jpg": "a855b7afa7f3d49c"
+   }
+  }
+ ]
+}

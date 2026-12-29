@@ -1,0 +1,49 @@
+{
+ "q_knots": {
+  "kind": "knots"
+ },
+ "q_puff": {
+  "kind": "puffs",
+  "ties": [
+   [
+    0,
+    0.42,
+    0.9
+   ]
+  ],
+  "size": 62,
+  "fins": 480
+ },
+ "q_two": {
+  "kind": "puffs",
+  "ties": [
+   [
+    0.62,
+    0.45,
+    0.66
+   ],
+   [
+    -0.62,
+    0.45,
+    0.66
+   ]
+  ],
+  "size": 44,
+  "fins": 300
+ },
+ "q_locs": {
+  "kind": "tied",
+  "strand": "loc",
+  "width": 9.5,
+  "space": 29,
+  "tie": [
+   0,
+   0.62,
+   0.78
+  ],
+  "tail": 170,
+  "above": -10,
+  "to": -150,
+  "layer": 8
+ }
+}
