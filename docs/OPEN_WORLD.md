@@ -220,7 +220,7 @@ The owner asked for the best way to shrink the map and fill it at the same time,
 
 **The order.** The owner (2026-12-29): "this is a broader class of important edits to build in immersion and craft the open world that should be done together not spaced". So it is one block of work over all eight regions, after enemy AI and the joined branches, before balance and loot, which are then set once, on the finished world. It goes in layers, each over the whole map:
 1. **The land:** 40 %, set inside the present 24 x 16 km grid (no numbers below 0, room on every side); the scaled constants; railway and cutting; the eight towns; at least 160 m between levelled grounds; loading by a place's size. Then the table of positions is frozen, and the whole is walked with a clock.
-2. **The look:** each region's own ground, plants, light, weather and sound, its one rule of play (§2b), and seeing far (§4a).
+2. **How places are made (§2i):** one street and one corner of a town tried in the engine, then every map laid out again from ways and plots; and **the look:** each region's own ground, plants, light, weather and sound, its one rule of play (§2b), and seeing far (§4a).
 3. **The places:** the two great cities first (§2h), the 40 written ones, the 28 short stops, the towns' edges and up to three new things in each town.
 4. **The people:** rounds, travellers, the 42 road meetings on foot, people who talk to each other as one walks by, what they say of places before and after, companions' remarks, animals. All new crowd people and rounds go in as one batch with one whole-cast verdict, since they touch files the motion gate measures.
 5. **Things to do:** poker, the six named quarry, cage fighting, the towns' quarrels, some Act 2 side quests offered earlier. Prizes carry only a grade from 1 to 5 until loot is settled.
@@ -251,6 +251,77 @@ The city is larger than Shale and thinner in everything. Its districts have no s
 7. **Rich against poor, in sight of each other.** The Crown over the Sink, Halcyon over the Skirts. **Halcyon is the opposite of Meridian**, not a smaller one: whole pale stone, glass, water and gardens in straight lines, quiet, nobody who looks old, no litter, no cracks, no stalls, watched; its own set of things that stands nowhere else.
 **When it is good:** more people, houses and traders per hectare than Shale in every busy district; somebody shown ten pictures without names tells Meridian, Halcyon and a town apart every time; the frame rate holds on the phone in the fullest street.
 **Its place:** inside the one block of §2g: the wider city land with layer 1, the rest first in layers 2 to 4. It is the largest single piece of the block.
+
+## 2i. A new way of making places, for a phone (the owner, 2026-12-29)
+**The owner:** "all of your spaces/areas look like blank rectangular floors [with] some random assortment of objects [strewn across] the ground. they do not look like real locations"; and: "we need to be clever [about] what we make to max immersion in a graphically cost efficient way given it is a mobile game so simply stuffing more and more visually demanding objects is not efficient and poses [quality of life] risks".
+
+**Why it is so.** Every place is a grid of 2 m tiles, filled by a script (`tools/maps/gen_*.py`) with nothing but upright rectangles: a rim, a floor, some boxes. The grid comes from the web game's boards. What was left empty was then dressed by a rule (`PlaceDress`: "in the open, off the ways, islands of things that belong together"). So the ways are what is left over between boxes, and the things are there to hide that. No amount of things mends it.
+
+**What studios do** (sources [52] to [61])
+- *Ways first, in ranks.* Mafia III's city begins with rules for main streets, side streets, and alleys as short cuts; small ways run into larger ones, and a great way never ends dead [52]. A city planner who works on games: paths, edges, districts, crossings, landmarks; and before any of it what the place does: trade, make, house, move, govern [53].
+- *Rank shows in the ground plan.* Novigrad: each district has a history and houses one layer of society, dirty alleys at the outer rim, richer and cleaner towards the middle; then grey boxes; then every street and corner composed for itself [54]. Revachol: colonial planning, then Parisian squares and townhouses, then building without any plan, one over the other [55].
+- *Grey boxes before art.* A plain layout is walked and changed (more than 30 times for Mafia III's city) before anything is made fine [52] [56].
+- *Repetition is broken on the surface,* not with more models: painted wear, dirt where wall meets ground, edge damage, and empty stretches left for the eye [57].
+- *On a phone:* spend on outline and large shapes, not on small parts; put fine detail in the picture on the surface; many things on one sheet of pictures; few see-through layers; no light computed that can be painted [58] [59] [60]. Sky, a phone game: limits set first, detail on the player's path, the background only outline and depth [61].
+
+**The trial** (`tools/world/layout_trial/`, `docs/evidence/world/layout_trial.jpg`, `layout_trial_camera.jpg`): four places laid out from ways, plots and use, and today's maps redrawn with the same plain blocks. No Unity, no phone; not the game's graphics; the rule's strewn things are left out of today's side.
+| | Built over | Open ground, how far one looks along it (middle) | Widest open circle | Views of 28 x 18 m with less than 15 % walls | Walls off the square grid |
+|---|---|---|---|---|---|
+| Old Market today / trial | 12 / **43 %** | 19.5 / **4.5 m** | 42 / **16 m** | 66 / **0 %** | 0 / 94 % |
+| Halcyon's terrace today / trial | 20 / 29 % | 24 / 13.5 m | 70 / 50 m (the park) | 61 / 27 % | 0 / 29 % |
+| Shale today / trial | 28 / 19 % | 12.5 / 8.5 m | 37 / 27 m | 27 / 23 % | 0 / 91 % |
+
+Shale shows that the share built over is not what counts there: many small houses at their own angles, yards and trodden paths do more than a few great boxes.
+**What it costs,** same camera, one view: 11 to 15 draws where today's layout takes 9 to 11, 16,000 to 21,000 triangles where it takes 10,000; with the sun's shadows 36 to 49 draws against 29 to 33, and 30,000 to 49,000 triangles against 15,000. A whole street front is one draw, because every wall takes its pieces from one sheet. The budget is 150 draws and 1.0 M triangles a view; the game's dearest view of a place has 137 draws and its middle one 87,000 triangles (`PERF.md`). **So shape is affordable and draws are the scarce thing:** what is added has to share its material, and strewn things give up the draws. With people, 41 of 184 looks passed 150 on one of the two emulated phones and 14 on both (a count that reads too high, `PERF.md`), so draws are freed first.
+**What the first attempt got wrong:** with streets as wide as real ones (12 m) the picture was an empty floor again, because the game's camera shows about 29 m across. Widths are set for our camera, not for a real map.
+
+**The method, for every place**
+1. *Why it is here and who pays for it:* one line, before any drawing (a well, a crossing, a gate, a mine).
+2. *The land:* slope, water, rock, what the wind does. It bends the ways.
+3. *The ways, in ranks,* drawn as lines and not as tiles, each with a width, a surface and a state; paths where people cut the corner.
+4. *Plots along the ways,* narrow where land is dear, wide where it is not; the front to the street, the yard behind.
+5. *Houses by use and by money,* on their plots, at the plots' angles. **The 298 rooms we have are kept whole,** with everybody and everything in them, and set into the new houses.
+6. *One square, one landmark, one edge* in each quarter, and one view kept open on purpose.
+7. *Wear:* painted where feet, wheels, water and smoke go.
+8. *Things last, each with an owner:* a thing stands where somebody uses it (at a door, a counter, a pump), or it goes. The rule that strews islands in the open is switched off.
+
+**The kinds of place** (widths between walls; the state of things is part of the kind)
+| Kind | Ways | Houses | Open ground | Ground and light |
+|---|---|---|---|---|
+| Megacity, trade (Old Market, Lantern Row) | street 7 to 9 m, lanes 3 to 5, alleys from 1.8; bent, dead ends | shops below, 2 to 6 storeys, wall to wall, sheds on roofs | one crowded square | patched asphalt, puddles; lamps, signs, smoke |
+| Megacity, housing (Stacks) | one straight way, stairs, walkways above | great blocks close together | the well between them | concrete, washing lines; a strip of light |
+| Megacity, slum (Sink) | planks and pipes, 2 to 3 m, on levels | leaned on everything else | none | wet, dark, coloured by leaks of light |
+| Megacity, rich and rule (Crown, Precinct) | avenue 12 m, whole kerbs, guarded gates | few, great, set back, steps up to them | forecourts, almost nobody | clean stone, even light |
+| Halcyon | an avenue on an axis, a crescent, garden streets | terraces and villas behind hedges on one side, arcades and trade on the other | a public park, water | pale stone, lawns, bright, no wear |
+| The Skirts | one road to the gate, tracks 2 to 4 m | shacks that thin out from the gate | where the carts stop | mud, dust, haze, fires |
+| Poor desert town (Shale) | one dirt road with wheel ruts, footpaths of 1 to 2 m | small, single, crooked, yards and vegetable beds | round the well | sand trodden bare between doors |
+| Farm hamlet | one track | 3 to 8 houses, barns | fields right up to the walls | green in rows |
+| Rail yard, works | straight, by the tracks | long sheds side by side | between the tracks | oil, gravel, rust |
+| Wild land | one winding path that follows water or slope | none, or one house with its reason | what lies between stands of trees | the region's own (§2b) |
+
+**Where the phone's strength goes**
+| Cheap, and it carries the place: do | Dear, or in the player's way: do little |
+|---|---|
+| outline: bends, storeys, rooflines, slopes, a landmark | many different small models, each with its own material |
+| one painted ground: ruts, kerbs, stains, dirt at the foot of walls | anything one can bump into on a way |
+| one sheet of wall pieces for each kind of place, tinted house by house | a model or a picture set made for one house |
+| the hour's sun, haze and colour for each kind of place; shade painted at walls | many real lamps, second shadows |
+| full detail at ground floor, doors, corners and roofs, which this camera sees most | detail on backs and high walls |
+| what is only hinted at: lit windows, silhouettes, sounds behind walls, smoke | crowds behind glass, moving traffic |
+| a few things that move in the wind by shader: cloth, wires, reeds | see-through layers over each other: smoke, dense leaves, glass |
+A view over its budget loses something before anything is added.
+
+**What could spoil the playing, and the answer**
+- *Houses hide the player:* what stands between the eye and the party is cut down to its ground floor, all round, since the player turns the camera. The see-through we have starts at 6 m; tried in the narrowest lane first.
+- *Alleys too narrow for a thumb:* at the widest view a metre is about 5 mm on a phone. No way under 1.8 m; doors and people take the tap before the ground does.
+- *The party of four and fights:* they follow in a line through lanes; fights are given squares, yards and crossings of 8 m and more, with cover from what stands there anyway.
+- *Getting lost:* small ways run into larger ones, every quarter has a landmark that shows over the roofs, street names on the map.
+- *People stuck:* two can pass in every way that people use; the walk through every place (`PlacesPlayTests`) runs on all of them.
+
+**What it means for the work.** 64 written maps are laid out again (the ruins' 16 plans too). Of 5,912 things and people with a fixed spot in the 64 maps, 1,719 (29 %) stand in rooms and move with them; 4,193 stand on open ground and get a new one, by what they belong to and not by number (at the pump, behind the counter). Quests, talk, people and rooms stay. New are: a place drawn as lines and plots; houses at any angle (walls, cutaway, ways, cover); the wall sheets; the painted wear. The houses at an angle are the risk: the whole builder thinks in square tiles.
+**First of all, once each before anything is repeated:** one street of Old Market and one corner of Shale in the engine, with people, tried for draws, tapping, the camera, a fight. If a street with its crowd does not hold the frame rate, the crowd is thinned and not the street.
+**When it is good** (beside §2h): in a city's busy quarters at least 40 % built over and no view without walls outside its square; the middle run over open ground at most 6 m there, 10 in a town; no way under 1.8 m; at most 150 draws with the people; somebody shown ten pictures without names and people tells the ten kinds apart; every loose thing has an owner.
+**Not proven:** anything on a phone; that the wall sheets hold up close beside the game's scanned surfaces; how long one place takes.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
@@ -312,3 +383,4 @@ Sources of §2e, read directly unless marked: [42] https://pcgamer.com/divinity-
 [44] https://pcgamer.com/games/rpg/by-opting-out-of-an-open-world-for-avowed-obsidian-says-it-can-give-players-more-interesting-choices-to-make-pacing-is-really-tough-in-open-world-games [45] https://gamedeveloper.com/design/mountains-to-molerathills-squeezing-the-mojave-desert-into-i-fallout-new-vegas-i-
 [46] https://80.lv/articles/veteran-game-world-designer-explains-why-bigger-game-worlds-aren-t-always-better [47] https://www.gamesradar.com/breath-of-the-wild-map-started-life-as-a-scale-version-of-kyoto (search summary) [48] https://www.nintendolife.com/news/2022/07/witcher-3-dev-admits-he-overcrowded-one-map-with-too-many-points-of-interest
 Sources of §2f, search summaries: [49] https://gamedevreports.substack.com/p/gameanalytics-mobile-gaming-benchmarks and https://investgame.net/wp-content/uploads/2025/02/2025-GameAnalytics-Mobile-Gaming-Benchmarks.pdf [50] https://win.gg/news/how-big-is-genshin-impacts-map-leaked-world-map-reveals-all/ and https://gamerguides.com/genshin-impact/guide/regions [51] https://segmentnext.com/witcher-3-blood-wine and https://gamepressure.com/thewitcher3bloodandwine/about-the-guide/z78a68
+Sources of §2i, read directly: [52] https://80.lv/articles/hidden-design-decisions-behind-believable-open-world-cities [53] https://80.lv/articles/planning-of-video-game-cities/ [54] https://80.lv/articles/world-building-of-witcher-3/ [55] https://filmstories.co.uk/features/disco-elysium-designing-the-city-of-revachol/ [56] https://80.lv/articles/how-isometric-environments-are-made/ [57] https://80.lv/articles/concrete-evergreen-making-a-modular-scene-less-repetitive [58] https://developer.android.com/games/optimize/geometry [59] https://developer.android.com/games/optimize/textures [60] https://developer.android.com/games/optimize/materials [61] https://80.lv/articles/how-to-design-emotional-game-environments-for-sky-children-of-the-light/
