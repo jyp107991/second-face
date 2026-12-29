@@ -1,0 +1,14 @@
+/.github/
+/docs/*.md
+/docs/qa/
+!/docs/qa/**/*.png
+/tests/
+/tools/qa/
+/tools/unity/motion/
+/unity/Assets/SecondFace/Game/
+/unity/Assets/SecondFace/Core/
+/unity/Assets/SecondFace/Editor/
+/unity/Assets/SecondFace/Tests/**/*.cs
+/unity/Assets/SecondFace/Tests/EditMode/CombatTables/
+unity/Assets/SecondFace/Combat/Motion
+unity/Assets/SecondFace/Combat/Weapons
