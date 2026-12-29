@@ -469,6 +469,73 @@ So wealth decides, and the future is a thing one can or cannot afford. This is a
 **Cost** (triangles as drawn): wooden house 360, hall 250, row of five houses 500, office block 1,100, block of flats 2,500, lived-in parking deck 2,700, terraces 10,600, tall tower 11,600 to 13,400. The wooden quarter is 45,000 in all (104,000 with shadows), the worn street 28,000 (73,000), the rich square 121,000 (286,000); the budget is a million. **The poor world is the cheap one**, and most of the map is poor. One sheet of wall pieces for all of it. Not run on a phone.
 **Size:** some twelve building kinds for Unity's kit, as before, but simpler ones (M): three of wood, six of today with their states, three or four of the rich; inside "turned houses" and "the two cities" of §2g and §2k. Ours already are the timber and tin pieces and the brick ones.
 
+## 2m. A place, not things on a floor: held against real pictures of other games (the owner, 2026-12-29; it stands with §2i and over §2l's pictures)
+**The owner:** "lore consistency and cross references to actual visuals from worlds like cyberpunk and fallout and bg3 (for spread, themes, diversity, not for actual aesthetic of each [graphical] object ...) for how they build plausible and immersive environments that feel alive rather than a collection of graphical objects lumped on to a rectangle"; "check games with worse graphics but still immersive worlds like disco elysium and runescape etc too so we dont overanchor on comparisons to triple A pc games"; "we need to clearly surpass fallout 2 which is decades old, and ATOM which is known for shitty graphics".
+
+**What was looked at.** 224 store pictures of 17 games as small sheets, and 30 of them large: Cyberpunk 2077, Fallout 2 and 4, Baldur's Gate 3, Wasteland 3, Divinity: Original Sin 2; and with modest means Disco Elysium, Old School RuneScape, two Shadowruns, UnderRail, Project Zomboid, Stardew Valley, ATOM RPG. Beside them eight arrival pictures of our own game, of seven places, from the runs of 28 December. Store pictures are chosen to sell; ours were taken by a test. They are for study only and are not kept in this repository.
+
+**Where we stand: not above ATOM yet.** Counted by eye:
+| In view | Ours, 8 pictures | ATOM RPG, 6 pictures |
+|---|---|---|
+| People, the player among them | 1 to 2 | 1 to 11, about 5 in the middle |
+| A house wall or roof | 2 of 8 (a caravan, containers) | 4 of 6 |
+| A tree | none | 5 of 6 |
+| A curb, or a way with an edge | none | 3 of 6 |
+
+Our light, materials and screens are the better ones. As a place ATOM's wins: a yard between huts with a market stall and a preacher, a park with benches and a statue, a stream. Ours is a bare yard with things set round it. Fallout 2's village is as bare as ours. So better graphics alone will not carry us past either [75]; how a place is put together will.
+
+**What the good ones share, rich or poor in graphics**
+1. *One cause arranges everything.* Disco Elysium's roundabout is full because lorries are stuck in a jam round a monument; Shadowrun's market has grown round a parked tram; Wasteland 3's camp faces its fires. Take the cause away and nothing would stand where it stands.
+2. *Something older is underneath.* Fallout 4's town is a ballpark and its wall is the town's wall [76]; Cyberpunk sets a diner under an elevated road, with towers of a later age behind [72]; Revachol is one age built over another [73].
+3. *The ground is drawn first.* In Disco Elysium's square hardly anything stands about: mosaic, a crack, wheel tracks and thin snow make the picture. RuneScape, made to run in a browser on weak computers [74], has almost no texture at all, yet its paths bend, widen and have edges.
+4. *The floor may be wide, but it is closed.* Baldur's Gate 3's city was moved from straight blocks to alleys, temples and docks packed together [71], but its gate square is mostly open stone. Each side of it ends in a gate, stairs, a market against the wall, a shop front. The near edge is closed too, by roofs one looks over (Shadowrun, Disco Elysium).
+5. *Things lean on something and belong to somebody.* Stalls stand against a wall, crates behind a counter, chairs face a fire. The middle is empty because people walk there.
+6. *People stand round a use.* RuneScape's bank is a plain checkered floor and still the liveliest picture of all: dozens of people round one counter.
+7. *Light has an owner.* UnderRail and Shadowrun give each shop its own colour and leave dark between them.
+8. *Three depths.* A place in front, homes and roofs behind, one great thing far off (Cyberpunk by day, Fallout 4, Baldur's Gate 3).
+
+**What does not show in a picture.** RuneScape's places are remembered because one goes there for something; Disco Elysium's because nearly every object answers in words. (My judgement from the games, no source.) Both cost a phone nothing, and words are our strongest side.
+
+**The card: written for each place before anything is laid out**
+- *Cause:* one sentence, why people are here and not a mile further on.
+- *Before:* what it was, and what of that is still used for something else.
+- *Last thing that happened here*, and its mark on the ground or a wall.
+- *Focus* everybody steers by, and the *far sight*.
+- *Ground:* three kinds or more, each border made by feet, wheels, water or paving.
+- *Edges:* what closes each side, the near one too; one change of level.
+- *Uses:* four or more things people do here, who does them, at what hour; two of them open to the player.
+- *Answers:* six things or more that say something when tapped.
+- *Lights:* whose is each.
+- *Means* (§2l) and one leading colour.
+
+| Place (`WORLD.md`) | Cause | Before, still in use | Focus |
+|---|---|---|---|
+| Old Market | everyone meets where the roads and the dead mall's doors meet | the mall; a picture house | the picture house's front |
+| Lantern Row | pleasure comes by boat | a canal with loading doors, now bar fronts | the water, lit from both banks |
+| The Stacks | cheap floors, thousands to a block | megablocks; each landing a kitchen and a court | the lift hall |
+| Bridgeward | nobody crosses without paying | a broken bridge and its ramps | the gap and the queue before it |
+| The Sink | nowhere else to go; the water rises every spring | first floors as ground, freeway above | the water line on every wall |
+| The Docks | goods change from water to rail | cranes, the one that still moves | that crane |
+| The Precinct | rules: one waits here | offices, still offices | the hearing hall's line |
+| The Skirts | day work at the gate of Halcyon | nothing: boards and mud | the gate |
+
+The rest get theirs as the first step of the work, all together.
+
+**Three tests, for every place, from the player's camera**
+1. *Move it.* Pick ten loose things and shift each by five meters. If nothing looks wrong, they were strewn: lay the place out again.
+2. *Empty it.* Hide every loose thing and every person. One must still see what kind of place it is.
+3. *The floor.* Ten pictures from random standing points of ours against the store pictures of ATOM and Fallout 2, screens cut off, shown in pairs to three fresh reviewers who are not told which is which. Ours wins nine of ten or the place is not done. It is a hard test on purpose: their best against our average. The reviewers are AI; the owner has the last word.
+
+**Three marks.** Floor: clearly above ATOM and Fallout 2. Goal for v1: places as composed as Wasteland 3's, which shares our camera and kind, with Disco Elysium's care for the ground. Aspiration: Baldur's Gate 3. This is about how places look; Fallout 2's real strength is how much it lets one do and how it answers, and that is measured in `CAST.md` and `PLAYSTYLES.md`.
+
+**Not taken from them:** no ballpark town, no tram shop, no holograms over the street, no fifties America. Ours are the charters and the Spread between them, ninety years of mending, water and heat, boats and rail.
+
+**Tried on one place** (`docs/evidence/world/place_square.jpg`, `place_square_up.jpg`): a square on the edge of Old Market. A street and a lower street met at a retaining wall; now shops lean on the wall, the stairs are the way through, a line waits at the water tank, kitchens stand on the old road, and a picture house gives the square its name. From above it is a place; with the camera tilted up one sees wood on the roofs, worn offices, and the towers of the rich in the haze.
+**What is weak in it.** The front third is still bare earth. The stalls are four alike in a row. Its ground has soft patches where there should be tracks, drains and broken edges. The broken freeway I built behind it does not show from either view. No picture of ours has a person in it, only pegs. And it takes 279 draws with shadows where a phone may have 150 (98,000 triangles of its own, which is fine): the many small materials must be joined first.
+
+**Size:** the cards are S for all places together and change no amounts; they come before the ways of §2i. The answers (M) are writing. What it replaces: the rule that fills empty ground with islands of things (`PlaceDress`).
+**Seen on the way** (small faults for the list, step H): the text on arrival says people bend to the soil at nine in the evening; it stops in the middle of a sentence before "Tap for more"; it covers a sixth of the picture just when the place should be seen.
+
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
 |---|---|---|
@@ -533,3 +600,5 @@ Sources of §2i, read directly: [52] https://80.lv/articles/hidden-design-decisi
 Sources of §2j, read directly: [62] https://80.lv/articles/interview-how-cyberpunk-2077-s-night-city-was-built-almost-entirely-by-hand/ [63] https://www.gamesradar.com/why-are-the-doors-so-big-in-video-games-some-developers-explain [64] https://worldofleveldesign.com/categories/ue5/guide-to-scale-dimensions-proportions.php
 Source of §2k (a search summary): [65] https://blog.unity.com/engine-platform/animation-instancing-for-skinnedmeshrenderer
 Sources of §2l (search summaries, pages not read): [66], [67] fell away with the first form. [68] https://www.archdaily.com/934407/one-thousand-museum-zaha-hadid-architects [69] https://www.michiganpublic.org/post/why-so-many-modern-ticky-tacky-apartments-look-just-same and https://gvwire.com/2020/01/14/why-americas-new-apartment-buildings-all-look-the-same/ [70] https://www.atlasobscura.com/articles/san-francisco-earthquake-shacks, https://digitalsf.org/record/63216/files/islandora_216347.pdf and https://www.nps.gov/prsf/learn/historyculture/1906-earthquake-relief-efforts-living-accommodations.htm
+
+Sources of §2m (search summaries, pages not read; the store pictures through Steam's public product pages): [71] https://www.pcgamer.com/baldurs-gate-3-dev-diary-city-reveal-pcgs-2023 (three joined districts, a denser layout of alleys, temples, docks) [72] https://wccftech.com/cyberpunk-2077-features-extra-believability-thanks-to-the-layered-design-of-night-city/ and https://domusweb.it/en/architecture/gallery/2020/12/21/night-city-how-the-cyberpunk-2077s-megalopolis-was-built.html (styles tied to eras and class) [73] https://filmstories.co.uk/features/disco-elysium-designing-the-city-of-revachol/ and https://www.gamesradar.com/disco-elysium-comes-to-life-once-the-talking-stops-zaum-details-its-approach-to-creating-a-truly-expressive-rpg [74] https://www.pcgamer.com/touring-old-school-runescape-where-2007-never-ended (made for browsers and weak computers) [75] https://rpgamer.com/?p=104755 (better looks do not by themselves make a game more immersive) [76] https://fallout.fandom.com/wiki/Diamond_City
