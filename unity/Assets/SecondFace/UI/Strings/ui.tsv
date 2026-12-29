@@ -210,8 +210,8 @@ map.travel	Travel
 map.hold	Hold to place a marker. Tap a marker to remove it.
 hud.marked	Marker placed.
 hud.too_deep	The water is too deep to cross.
-map.on_foot	On foot
-map.by_ride	By transport
+map.on_foot	on foot
+map.by_ride	by transport
 map.under_hour	Under 1 hour
 map.hours	About {0} hours
 map.days	About {0} days

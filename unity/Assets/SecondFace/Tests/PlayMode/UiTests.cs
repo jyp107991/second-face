@@ -1341,7 +1341,7 @@ namespace SecondFace.Tests
             var latest = session.Latest();
             var title = _ui.Open(new TitleScreen(new TitleModel
             {
-                Latest = latest, AnySave = true, Status = () => "RAISING THE WORLD… 12 chunks",
+                Latest = latest, AnySave = true, Status = () => "LOADING… 12 chunks",
                 Continue = () => chose = "continue", NewGame = () => chose = "new", Load = () => chose = "load", Settings = () => chose = "settings",
             }));
             for (var i = 0; i < 3; i++) yield return null;

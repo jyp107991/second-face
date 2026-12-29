@@ -219,11 +219,11 @@ MonoBehaviour:
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972485
-    m_Localized: "On foot"
+    m_Localized: "on foot"
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972486
-    m_Localized: "By transport"
+    m_Localized: "by transport"
     m_Metadata:
       m_Items: []
   - m_Id: 18640061972487
