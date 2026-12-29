@@ -36,4 +36,4 @@ Begun 2026-12-28 23:02Z over batch 9's measured tree (`docs/qa/batch9_rules.md`:
 6. The clothes' data are built once, after the last change to what they are stamped with, and `stampcheck` finds none out of date before the verdict is sent.
 7. `npm run check` on the full checkout says no more than that the gate is red, or nothing.
 
-**Batch 9's own two results that came after its paper was written:** its app builds (run 52385615462, 2026-12-28 22:45Z). The editor's suite (run 52389302481): to be written here when it has ended.
+**Batch 9's own two results that came after its paper was written:** its app builds (run 52385615462, 2026-12-28 22:45Z). The editor's suite (run 52389302481, ended 2026-12-28 23:51Z, every test's own result read): 965 passed, 5 skipped, 1 failed, `CombatHarnessTests.ADecisionIsQuick`, which `failing_tests` lists.
