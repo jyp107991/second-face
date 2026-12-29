@@ -38,7 +38,7 @@ Shader "SecondFace/Person"
         [Toggle(_SPECULARHIGHLIGHTS_OFF)] _SpecularHighlightsOff ("No highlight", Float) = 0
         _HairSheen ("Hair: a soft band of light along the strands (0 none)", Range(0, 1)) = 0
         _Grey ("Hair: the share of strands gone white (salt and pepper)", Range(0, 1)) = 0
-        [Toggle] _Curls ("Hair: one mass of curls, not single locks (V209)", Float) = 0
+        _Curls ("Hair: 0 single locks, 0.3 lit as one mass, 1 one mass broken into curls (V209), 2 the same where the picture is packed at half its size", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull ("Cull", Float) = 0
     }
     SubShader
@@ -136,7 +136,8 @@ Shader "SecondFace/Person"
         {
             if (_Curls < 0.5h || _PaintedHair > 0.5h) return alpha - _Cutoff;
             half thin = (half)frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
-            return alpha + (Curl(uv) - 0.5h) * 0.9h - lerp(0.3h, 0.6h, thin);
+            // (never where there is no hair at all: white hair left specks over a brow, V222)
+            return min(alpha - 0.12h, alpha + (Curl(uv * _Curls) - 0.5h) * 0.9h - lerp(0.3h, 0.6h, thin));
         }
         half Cut(float2 uv, float2 pixel) { return Left(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv).a * _BaseColor.a, uv, pixel); }
         ENDHLSL
@@ -236,8 +237,10 @@ Shader "SecondFace/Person"
                 }
                 // how far this point belongs to a mass of curls: all of the strips, and of the head its scalp, not the photographed brows and beard
                 // (an ellipse of the texture round the face; the hairline lies just past it)
+                // (0.3: the library's other hair of loose strips round a head, its curls in the photograph already: lit as one, nothing drawn on it. Each strip lit
+                // by the way it faces showed its edges as pale lines over the back of a head, V222)
                 half mass = 0.0h;
-                if (_Curls > 0.5h)
+                if (_Curls > 0.1h)
                 {
                     float2 face = (i.uv - float2(0.5, 0.55)) / float2(0.24, 0.31);
                     mass = _PaintedHair > 0.5h ? hair * (half)smoothstep(0.95, 1.1, dot(face, face)) : 1.0h;
@@ -332,10 +335,12 @@ Shader "SecondFace/Person"
                     clumpId = (half)Hash(float3(floor(cx), 5.3, 2.9));
                     albedo.rgb *= lerp(0.72h + 0.56h * strandId, 1.0h, strandFade) * lerp(0.82h + 0.36h * clumpId, 1.0h, clumpFade);
                 }
-                if (mass > 0.001h)
+                if (mass > 0.001h && _Curls > 0.5h)
                 {
-                    half curl = Curl(i.uv);
-                    albedo.rgb *= lerp(1.0h, lerp(0.35h, 1.75h, saturate(curl * curl * 1.3h)), mass * (_PaintedHair > 0.5h ? 0.7h : 1.0h));
+                    half curl = Curl(i.uv * _Curls);
+                    // (white hair shows its own light and dark: less is drawn on it)
+                    half pale = 1.0h - 0.6h * saturate(dot(albedo.rgb, half3(0.3h, 0.59h, 0.11h)) * 4.0h);
+                    albedo.rgb *= lerp(1.0h, lerp(0.35h, 1.75h, saturate(curl * curl * 1.3h)), mass * pale * (_PaintedHair > 0.5h ? 0.7h : 1.0h));
                 }
                 // sun and wear: paler and greyer
                 if (_Wear > 0.001h)
@@ -357,7 +362,7 @@ Shader "SecondFace/Person"
                 half3 normalTS = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                 half3 nrm = IS_FRONT_VFACE(face, i.normalWS, -i.normalWS);
                 if (_HairSheen > 0.001h) nrm = LockNormal(nrm, i.positionWS);
-                if (mass > 0.001h) nrm = (half3)SafeNormalize(lerp((float3)nrm, SafeNormalize(GetWorldSpaceNormalizeViewDir(i.positionWS) + float3(0, 1, 0)), 0.8 * mass));
+                if (mass > 0.001h) nrm = (half3)SafeNormalize(lerp((float3)nrm, SafeNormalize(GetWorldSpaceNormalizeViewDir(i.positionWS) + float3(0, 1, 0)), (_Curls > 0.5h ? 0.8 : 0.65) * mass));
                 half3 bitangent = i.tangentWS.w * cross(nrm, i.tangentWS.xyz);
                 half3 normalWS = NormalizeNormalPerPixel(TransformTangentToWorld(normalTS, half3x3(i.tangentWS.xyz, bitangent, nrm)));
                 if (hair > 0.001h)

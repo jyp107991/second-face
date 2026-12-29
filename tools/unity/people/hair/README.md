@@ -86,7 +86,10 @@ years (only from 55). `../cast_faces.py --again` deals the faces; `tests/faces.t
 ## After a head is in: `switches.py`
 
 The game has to be told what on a head is hair. `python3 -I switches.py` writes it into the materials of everybody made for the game: the painted hair and its mask (from
-`greying.py`), and the long afro's curls. Without it the scalp is lit as skin and shows as a smooth black cap: the workshop's pictures do not tell, only the game's do
+`greying.py`), and how loose strips are lit: the long afro's curls, and other curly hair and locs as one mass. Without it the scalp is lit as skin and shows as a smooth black cap: the workshop's pictures do not tell, only the game's do
 (V222). `tests/hair_switches.test.ts` fails on a head without it.
 
 `even.py --cheeks` gives a forehead that came with another's hairline the tone of the person's own cheeks (own_N9, own_P28, own_P55).
+
+`ridges.py` brings out the ridges of the library's locs, whose photograph is too dark to show them in the game's light (own_M6, own_M2, own_P24, own_W5, own_P3, own_P32); run
+`greying.py` after it.
