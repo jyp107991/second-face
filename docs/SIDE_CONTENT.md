@@ -62,7 +62,7 @@ engaging and deep and ultimately worthwhile". Before it: not "derivative of fall
 - **Outside it:** one hears of it by word of mouth; bets on oneself; an offer to lose for good money, and what that does to a name; cuts and cracked ribs stay until they are seen to. Nobody dies.
 - It starts from the blows the game already has. New ones (being thrown into the mesh, the daze, a high guard) are captured motion and pass the people's gate like everything else; close holds between two bodies come last, if at all.
 
-- They cross: a song makes a bluff easier, a man beaten at poker stakes the name that opens a town, a verdict legalises a lot, the quarry's hide goes on the wall at home. Four such ties at least (start).
+- They cross: a man beaten at poker stakes the name that opens a town, a verdict legalises a lot, the quarry's hide goes on the wall at home. Four such ties at least (start).
 - Dice stay as the quick game beside poker; the fight pits become the cage, and "standing for somebody" is for quarrels and town rules, with whatever weapon the town allows; hunting, ruins, boards and crafting stay.
 - Skills raised and techniques taught (§3) go to poker, the cage, the judge, bluffing, standing, quarry and old orders; songs, sailing and the auction give none, and say so.
 - **Order of building:** poker and the cage, quarry, the judge, being somebody else (the deepest); then standing, old orders, the auction, the place; then songs; sailing last, since it needs a moving vehicle with somebody seated in it.
@@ -78,7 +78,7 @@ same kind of machine as the author, so that they agree weighs less than three pe
 | Named quarry | in | in, smaller | in, smaller | **v1:** 6, after the new weapons |
 | Cage fighting | in, smaller | in, smaller | in, smaller | **v1:** 8 fighters, 2 cages |
 | The machine judge | in, smaller | in, smaller | in, smaller | **v1 if a paper version of three cases holds:** 6 cases, about 30 laws |
-| Songs | after | in, smaller, first to drop | after | **ten sample songs first;** in only if they make the owner laugh |
+| Songs | after | in, smaller, first to drop | after | **out:** the owner, 2026-12-29: "dont care for songs" |
 | Being somebody else | after | after | after | not an activity: one side quest, one name, one closed house |
 | Old orders | in, smaller | after | after | not an activity: three machines inside quests |
 | A place that fills | after | after | after | not an activity: three or four people helped come to the camp, one service each |
@@ -93,7 +93,6 @@ same kind of machine as the author, so that they agree weighs less than three pe
   `WomenBlows`); without about three more each that pass the people's gate, high, body and low look the same and the cage is not made. No lift, water, pairs or throws into the mesh.
 - **Quarry:** one right answer each, learned free by dying once. At least two ways to counter each; two that end without a fight; they carry Uniques already promised that open a style and are not simply bigger.
 - **Judge:** one chain wins every case. The machine closes each loophole that has won; only laws written beforehand and safe for the story can pass, each with one effect that is seen in the street.
-- **Songs:** always praising oneself launders a name. A song changes how people greet, never standing or quests.
 
 ## 5. Proven, or not done
 `npm run econ` with every activity in it; poker opponents that play each other ten thousand hands, so that each style wins and loses as it should and none can be milked, against the shares above; a test that nothing repeatable gives endless money or any skill; a test that every side quest has a prize of its own and leaves a mark; every side quest read by a critic who did
