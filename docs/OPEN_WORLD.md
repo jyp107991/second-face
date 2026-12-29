@@ -14,6 +14,12 @@ The owner: "the world needs to feel alive and invite exploration and feel dynami
   Without travel there are about 54 hours. From now on empty walking counts as none: the 60 hours have to come from things to do.
 - 78 road encounters exist, met only on a journey by the map. News already travels from place to place and is bent as it goes (`Frontier`). 67 world events. A place's `prosperity` is stored and read by nothing.
 
+## 1a. Why the map is so large and so empty (the owner asked, 2026-12-29)
+There was no good reason. (1) The size was carried over, not designed: the story's land is 700 x 500 km and was meant to be crossed on a map (`DESIGN.md` §13c). When the game became one continuous world it was shrunk evenly, 32 m to the kilometre (`tools/unity/world.py`), and nobody timed how long the walks would be.
+(2) It was listed as a decision for the owner with "yes" assumed (`DESIGN_UNITY.md` §11.4, `BUILD_PLAN_V1.md` §9.4; the alternative named there, a smaller world with more montage, is close to what is agreed now). No answer to it was found. (3) What should have filled it was not built: `DESIGN.md` planned about 120 locations, there are 40 and
+52 ruins, which came later; the travellers, caravans and patrols for the roads (`BUILD_PLAN_V1.md`, "5b") are still only planned.
+**The rule from now on:** a distance one is meant to walk is set by the minutes it takes and what is met on it, never by the story's map. The size stays for now: shrinking fills nothing and means laying land, roads and rails again (§3). It is looked at again once the first region has been played.
+
 ## 2. What the leading games do
 | Game | What it does | What went wrong there |
 |---|---|---|
@@ -56,7 +62,7 @@ The first form of this section took the best-known feature of one game each and 
 
 **What follows: density, not distance.** 39 of the 52 ruins lie within five minutes' jog of a town or landmark (8 of them in the Sallow), and 43 of the 95.6 km of road lie more than 600 m from any. So:
 - **Full country round the places** (about five minutes' walk): all the work goes here.
-- **The long hauls** are crossed on the map, with encounters, as in Fallout 1 and 2: this is built (`Journey`). The land stays one, without loading, for whoever wants to walk it; it is kept good to look at, but not filled. To be agreed with the owner, whose rule is that the land between places is worth walking.
+- **The long hauls** are crossed on the map, with encounters, as in Fallout 1 and 2: this is built (`Journey`). The land stays one, without loading, for whoever wants to walk it; it is kept good to look at, but not filled. **Agreed by the owner** (2026-12-29, "sure").
 
 **Borrowed on purpose from the wanderer's sandbox**, because the owner asked for it: one sees a place far off and can walk there. **Not borrowed:** riding or driving as a pleasure (the train and the motorbike of the first form are withdrawn as a need), climbing and gliding, chaos for its own sake.
 
@@ -101,7 +107,7 @@ W1 from any high point three things tempt, two of them off the road. W2 a walk i
 to a place one sees what one did there. W6 the way back is worth walking too. W7 the frame rate of open country, on the phone. W8 somebody who plays it leaves the road of their own accord and can say why. People use only the ways of standing and moving the people's gate measures.
 
 ## 6. Order
-1. See far (M). 2. The Sallow whole, at today's size: the quick wins of §2a, eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The long hauls: crossed on the map with encounters, not filled (§2a; to be agreed with the owner). 5. The other regions one by one (L).
+1. See far (M). 2. The Sallow whole, at today's size: the quick wins of §2a, eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The long hauls: crossed on the map with encounters, not filled (§2a; agreed by the owner, 2026-12-29). 5. The other regions one by one (L).
 No score is given before 3.
 
 ## Sources
