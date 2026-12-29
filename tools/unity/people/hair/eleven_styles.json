@@ -1,0 +1,13 @@
+{
+ "own_W6": {"kind": "crop", "top": 22, "side": 3, "taper": 24, "fins": 850},
+ "own_M11": {"kind": "crop", "top": 30, "side": 13, "round": 26, "fins": 1300, "steep": 0.8, "from": 10, "full": 84, "fade": {"lo": 2, "hi": 36}, "hairline": {"front": 67, "recede": 3}},
+ "own_M8": {"kind": "crop", "top": 11, "side": 1.5, "taper": 26, "fins": 700, "fade": {"lo": 10, "hi": 64}, "hairline": {"front": 66, "recede": 4}},
+ "own_H1": {"kind": "tied", "strand": "loc", "width": 10, "space": 26, "tie": [0, 0.72, 0.66], "tail": 150, "layer": 8, "pile": 9, "fade": {"lo": 10, "hi": 50}, "hairline": {"front": 65}, "gap": 0.35, "soft": 0.6, "shade": 0.4, "drop": 3},
+ "own_M10": {"kind": "crop", "top": 26, "side": 1, "fins": 900, "steep": 1.2, "from": 28, "full": 66, "round": 20, "fade": {"lo": 30, "hi": 84}, "hairline": {"front": 64}},
+ "own_M6": {"kind": "fallen", "strand": "loc", "width": 10.5, "space": 27, "part": 0, "to": -110, "layer": 9, "points": 8, "leave": 0.25, "hairline": {"front": 65, "recede": 2}, "rise": 70, "gap": 0.35, "soft": 0.6, "shade": 0.4, "root": 1.6},
+ "own_M2": {"kind": "crop", "top": 3, "side": 1, "fins": 0, "waves": 9, "round": 10, "fade": {"lo": 24, "hi": 84}, "hairline": {"front": 65, "recede": 3}},
+ "own_C1": {"kind": "rows", "rows": 7, "width": 13, "spread": 0.86, "tail": 95, "fade": {"lo": 8, "hi": 52}, "hairline": {"front": 64}},
+ "own_W7": {"kind": "rows", "rows": 9, "width": 12.5, "bun": 24},
+ "own_W5": {"kind": "fallen", "strand": "braid", "width": 8.5, "space": 24, "part": 0, "to": -185, "layer": 9, "points": 9, "rise": 70, "gap": 0.35, "soft": 0.6, "shade": 0.4},
+ "own_M1": {"kind": "crop", "top": 20, "side": 1.5, "twists": 16.5, "width": 9, "lean": 0.35, "fade": {"lo": 18, "hi": 66}, "hairline": {"front": 64}}
+}
