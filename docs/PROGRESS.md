@@ -48,12 +48,14 @@ for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6
    neighbours is empty; (d) the places' edges: outskirts, tracks, fields, wrecks, fences, uneven outlines, no visible pad; (e) animals and birds. **Measured first:** a test walks every road between neighbours and writes the
    longest stretch without anything to see, meet or take; its limit is set from what leading open-world games do, with the source, before anything is built. Within the frame budget; every picture looked at from the game's camera.
 9. **Weapons, armour and loot (owner, 2026-12-29; v1.md V219, S2):** the design, its limits, its tests and the order of work are in `docs/ITEMS.md`. Nothing is built yet. It adds no new way of holding a weapon, so the people's gate stays shut.
-10. **Quality passes on that build** (`docs/QA.md`): as a player (first half hour by the minute), as a critic, the report's §3 and §4. No S1 or S2 may be open. Open S2 now: V1, V85, V114, V146, V175, V187, V208, V212, V214, V215, V216, V217
+10. **Characters who differ as people (owner, 2026-12-29; v1.md V218, S2):** about 30 main people with a way of speaking of their own, about 50 lesser ones with a history, a want and a tie; every difference with a cause in this world.
+   The design, its limits and its tests are in `docs/CAST.md`. Nothing is built yet. Plot, flags, checks and ids do not move.
+11. **Quality passes on that build** (`docs/QA.md`): as a player (first half hour by the minute), as a critic, the report's §3 and §4. No S1 or S2 may be open. Open S2 now: V1, V85, V114, V146, V175, V187, V208, V212, V214, V215, V216, V217
    (V215, opponents who walk to and fro: its mend breaks two Core tests, see below; V1, V114, V146, V175 and V187 close with batch 10 and being seen). Also to do there: the cast's pictures again in the new cloth, 17 "cut" rows in `pages.csv`.
-11. **The app to the owner's phone:** frame rate, heat and readability can only be judged there; then what that shows is mended. That is "playable v1".
-12. **For a store release only:** the owner's signing key as GitHub secrets, a closed test with at least 12 testers for 14 days (`docs/STORE.md`).
+12. **The app to the owner's phone:** frame rate, heat and readability can only be judged there; then what that shows is mended. That is "playable v1".
+13. **For a store release only:** the owner's signing key as GitHub secrets, a closed test with at least 12 testers for 14 days (`docs/STORE.md`).
 
-**Told to the owner on 2026-12-29 and not decided by them:** the wider cast's depth and voices (v1.md V218), and more playstyles in the quests (stealth is a tenth of their routes, fighting under a tenth; two in five checks are speech). Neither is on the list until they say so.
+**Told to the owner on 2026-12-29 and not decided by them:** more playstyles in the quests (stealth is a tenth of their routes, fighting under a tenth; two in five checks are speech). Not on the list until they say so.
 
 The dates told to the owner on 2026-12-28 (a build between 1 and 5 January) no longer hold: they counted on no pause.
 

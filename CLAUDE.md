@@ -215,6 +215,8 @@ The owner wants to play unspoiled.
   find), and a place grows out of its land instead of standing on it as a rectangle. It is part of v1. What is missing and how it is measured: `docs/PROGRESS.md` §0a, item 8.
 - **Weapons and loot are distinctive** (owner, 2026-12-29, binding): "weapons and loot must be distinctive and follow established best practices in scaling, proportionate reward to effort/ingenuity, serving different
   roles (some are great for sell value, some support entire playstyles), synergies between items etc". Part of v1. The design and its tests: `docs/ITEMS.md`.
+- **Characters differ as people** (owner, 2026-12-29, binding): diversity "in the sense of different personalities, roles, histories etc", "but in ways that are plausible and coherent with the overall tone of a cyberpunk
+  post apocalyptic world". Every difference has a cause in this world; no quirks for their own sake. Part of v1. The design and its tests: `docs/CAST.md`.
 - **A new origin** (owner, 2026-10-29, binding): the player is NOT a shelter-dweller who ventures out for the first
   time (too derivative of Fallout, to the point of an IP breach). The opening gives the player character a life of
   their own and the people in it, so the player cares about them as much as about the hero, and it builds the world,
