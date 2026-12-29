@@ -85,7 +85,7 @@ namespace SecondFace.Core.Npc
             // The story's own people who stand in bodies of their own (RbPeople.Principals): what each has on is theirs alone, and all of it is said here. (Owner, 2026-12-29: "the important
             // characters you mention must have unique faces and designs".)
             // (a hooded leather jacket and webbing, taped at the wrists)
-            ["npc_rd_03"] = new Dress { Top = 0x4a3226, Legs = 0x474b40, Accent = 0x7a3a2c, With = new[] { "boots", "straps", "belt", "wraps" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "cape", "shins" } },
+            ["npc_rd_03"] = new Dress { Top = 0x4a3226, Legs = 0x474b40, Accent = 0x7a3a2c, With = new[] { "boots", "vest", "straps", "belt", "wraps" }, Without = new[] { "cargo", "gaiter", "bomber", "cape", "shins" } },
             // (a mustard work waistcoat over a teal shirt, tools at the belt)
             ["npc_hs_01"] = new Dress { Top = 0x3c5a60, Legs = 0x3b3f47, Accent = 0xa07a3a, With = new[] { "boots", "belt", "cargo" }, Without = new[] { "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
             // (a red coat with a sand yoke, its collar up)
