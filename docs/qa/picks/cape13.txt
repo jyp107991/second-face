@@ -24,3 +24,8 @@ RULES, pick 12's, with nobody left out of them:
  7. On the seven who are not of the fourteen, F is the same as A in every cell: the form is off where it is said to be off.
 All seven: the form and both lists go into batch 10, with that batch's own clothes build, and the girl who wears a cape is measured in it there. One fails: it is out in this form.
 Reader: docs/qa/picks/read_cape13.py <folders of the two parts>.
+
+RULE 5, judged 2026-12-29 01:02 UTC, before any count (run 52416950665, 112 pictures: the fourteen from four sides, A and F): HOLDS.
+Looked at: all 112, A beside F, on three sheets at 230 pixels a picture; none was opened at its full size.
+On every one of the fourteen A and F look alike: the arms hang, no cape stands off the shoulder, nothing is torn and no sleeve is seen through the cape at that size. Small dark specks on the cape's back (Construction_Female_01) and at its front
+(Female_Adult_09) are in A as in F. The cloth looks smooth and even in both: that is the garments' own fault (docs/PEOPLE_MOTION.md 2.6), being mended apart from this.
