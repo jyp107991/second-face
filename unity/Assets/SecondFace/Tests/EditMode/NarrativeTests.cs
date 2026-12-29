@@ -58,7 +58,7 @@ namespace SecondFace.Tests
             var d = new DialogueRunner(talk, g, engine);
             var v = d.View();
             Assert.That(v.Text, Is.EqualTo("Hello, Ash. She look tired."));
-            Assert.That(v.Passives[0].Label, Is.EqualTo("SENSES"));
+            Assert.That(v.Passives[0].Label, Is.EqualTo("PERCEPTION"));
             var p = v.Options.First(o => o.Id == "persuade");
             Assert.That(p.CheckLabel, Is.EqualTo("Speech 90"));
             Assert.That(p.CheckMet, Is.False);

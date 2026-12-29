@@ -34,7 +34,7 @@ const F: FactionDef[] = [
       { id: 'hand', title: 'Factor\'s Hand', mods: [{ target: 'skill:barter', add: 5 }], flags: ['toll_exempt'], access: ['guild_lockers'],
         gives: '+5 Barter. Free travel by the Line, barges and guild caravans. Access to the guild lockers at the Tollhouse and on the bridge.', how: 'Save the Exchange money, then report to the Grand Factor.' },
       { id: 'factor', title: 'Factor', flags: ['futures_access'], priceMul: 0.8, access: ['exchange_vault', 'line_firstclass'],
-        gives: 'One extra job on guild job boards. Access to the Exchange vault and a sleeper berth at Four Ways. 20% guild discount.', how: 'Do the Grand Factor a favour, or raise your reputation with the Tollmen.' },
+        gives: 'One extra job on guild job boards. Access to the Exchange vault and a sleeper berth at Four Ways. 20% discount with the guild.', how: 'Do the Grand Factor a favour, or raise your reputation with the Tollmen.' },
       { id: 'circle', title: 'Grand Factor\'s Circle', flags: ['grand_factor_ear'],
         gives: 'Nearby guild guards join your side in combat.', how: 'Reach a very high reputation with the Tollmen, or bring the Grand Factor something she cannot buy.' },
     ], conflicts: ['choir', 'the_shift'] },

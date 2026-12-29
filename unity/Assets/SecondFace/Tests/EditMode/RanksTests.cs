@@ -102,9 +102,9 @@ namespace SecondFace.Tests
                     var g = Of(id); var no = Of(below == null ? null : f.Id + "/" + below.Id);
                     Assert.That(Sheet.Skill(g.Pc.Sheet, skill), Is.EqualTo(Sheet.Skill(no.Pc.Sheet, skill) + m.Add), id);
                 }
-                if (r.PriceMul is { } mul) Assert.That(r.Gives, Does.Contain($"{Math.Round((1 - mul) * 100)}% off"), id);
+                if (r.PriceMul is { } mul) Assert.That(r.Gives, Does.Contain($"{Math.Round((1 - mul) * 100)}% discount"), id);
             }
-            Assert.That(Registry.Factions["shale_militia"].Ranks.Last().Gives, Does.Contain($"{Ranks.BountyEach} Tolls for every raider"));
+            Assert.That(Registry.Factions["shale_militia"].Ranks.Last().Gives, Does.Contain($"{Ranks.BountyEach} Tolls bounty for each raider"));
             Assert.That(Registry.Factions["the_shift"].Ranks.Last().Gives, Does.Contain($"{Math.Round((Talents.More - 1) * 100)}% more"));
         }
 
