@@ -214,8 +214,10 @@ namespace SecondFace.Game.Play
                 .Concat(_game?.World?.Party ?? Enumerable.Empty<string>())
                 .Select(n => Registry.Npcs.TryGetValue(n, out var d) ? RbPeople.Named(d, Routine.Male(d.Look))?.Id : null).Where(x => x != null));
             var names = new HashSet<string>(town.Residents.Select(r => r.Def.Name).Where(n => n != null));
-            foreach (var r in town.Residents.Where(r => r.Rb == null).OrderBy(r => Registry.Npcs.ContainsKey(r.Def.Id) ? 0 : 1))
+            var deal = town.Residents.Where(r => r.Rb == null).OrderBy(r => Registry.Npcs.ContainsKey(r.Def.Id) ? 0 : 1).ToList();
+            for (var at = 0; at < deal.Count; at++)
             {
+                var r = deal[at];
                 var named = Registry.Npcs.ContainsKey(r.Def.Id);
                 // somebody the map places twice (at the hatch by day, come out with a blanket by night) is one person: the same body in the same
                 // clothes. The second of them was given another's body, and dyes of their own: blonde by night (played 2026-12-26)
@@ -237,6 +239,9 @@ namespace SecondFace.Game.Play
                     if (p != null && avoid.Contains(p.Id) && (named || used.Contains(p.Id) || !built.Contains(p.Id))) p = null;
                 }
                 if (p == null) continue;
+                // (one of the crowd may have been given, where nobody else was left, the body of somebody of the place who had not come yet: now that
+                // they are here it is theirs, and the other, unless they stand there to be seen, is dealt anew. V213: two alike in the opening's home)
+                if (named) foreach (var o in town.Residents) if (o != r && o.Rb?.Id == p.Id && o.Person == null && !Registry.Npcs.ContainsKey(o.Def.Id)) { o.Rb = null; o.Dyes = null; deal.Add(o); }
                 used.Add(p.Id);
                 r.Rb = p;
                 r.Dyes = RbPeople.DyesFor(p, r.Def.Id, r.Def.Role, r.Def.Faction);
