@@ -45,6 +45,16 @@ M. **Faults, the whole game tested, the owner's phone** (items 13, 14): playable
 N. **Store release** (item 15).
 After D, F and I every fight and the money are balanced again. If it has to be shorter: K, then I, then the animals of H go to after v1.
 
+### Two judgements on the plan (2026-12-29, asked for by the owner; proposals, theirs to decide)
+**The open world: E and H fill a map that is too large for what is in it.** 92 places on 24 x 16 km: 6 % of the map lies within 300 m of a place's middle, 39 % more than 2 km from any (sea and mountains counted in). And the camera looks down (35 to 62 degrees), so no far landmark ever
+draws the player on, as in games seen from behind the shoulder: whatever invites has to be on the screen or be heard, told of or marked. Proposed, before E: (1) **draw the places together** (the ways between neighbours to about half), the empty rest cut or left as a view on the
+map; it changes BUILD_PLAN's default of 24 x 16 km and the length of journeys; (2) a measure by the screen, not by the kilometre: something to see, meet or take at least every 20 to 30 seconds of walking (start); (3) things that invite from beyond the screen's edge: smoke, lights
+at night, sounds, tracks, what people tell; (4) each region played differently, by one rule of its own; (5) places that change by what the player did (`prosperity` is stored and read by nothing).
+**People: F is a plan for writing, not for dealing with them.** In talk they are strong: 1,375 conversations, half of them with 25 conditions or more, companions who put in a word, theft that is seen. Outside of talk little happens: 359 of 566 keep hours, 186 of them two stops a day; what they say as one
+goes by is two or three fixed lines that nothing changes; nothing was found that has people talk to each other as one walks by; what the game notes down about the player (390 places) is asked for in 47, in 8 conversations. Proposed for F: (1) lines in passing that follow what happened, in their own words; (2) what they remember is used: at
+least one thing the player did comes back from each of the 30; (3) people with each other: the ties of `CAST.md` seen as short scenes (a quarrel, a meal, a debt called in); (4) companions who speak on the road, about places, about each other, and come to the player by themselves; (5) more to do with a person than
+talk, trade and look: show something, ask about somebody, warn, bribe, threaten, ask for help, for all of the 80 and by one set of rules; (6) consequences that are lived: somebody moves, shuts the shop, comes looking for the player.
+
 ### What is outstanding until a complete, playable v1: the details
 1. **Sitting (V208; the owner: "they look unnatural sitting leaning forward with arms held out").** At rest it is right now (the library's own seated animations). Left: the women's elbows on the way down, and two men's arms while they
    talk on a chair. The mend is worked out and tried offline: end of `docs/qa/picks/sit10.txt` on `wip/pick-sit10`. Next: write it as sit pick 11, register, pictures first, then its measured parts.
