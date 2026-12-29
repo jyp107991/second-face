@@ -418,7 +418,7 @@ namespace SecondFace.Tests
             for (var i = 0; i < 3; i++) { var u = b.NextTurn(); acted.Add(u); b.EndTurn(); }
             Assert.That(acted.Take(2), Is.EqualTo(new[] { pc, pc }), "round one: only the player");
             Assert.That(foes, Does.Contain(acted[2]), "round two: everyone");
-            Assert.That(b.Log.Count(l => l.Contains("caught off guard")), Is.EqualTo(2));
+            Assert.That(b.Log.Count(l => l.Contains("is surprised")), Is.EqualTo(2));
             Assert.That(foes.All(f => !f.Surprised), Is.True, "once");
         }
 
