@@ -36,3 +36,16 @@ Not so good: the body lies still for some twelve frames between the two (198 to 
 (at the start 97 to 157), so the hand-over does more of the way than was meant. Which part it is was not logged.
 The flash of the rising pose in A at 150 is most likely the picture's own (taken between the hand-over and that frame's LateUpdate); not shown.
 The four parts are sent.
+
+READ 2026-12-29 00:07 UTC, once, all four parts together (runs 52403786903, 52404038433, 52405119152, 52405388384; 632 falls an arm, everybody got up in all three).
+                                              today's (A)     P       PG     may be
+ 1. falls failing C1                              18          138     24     9
+ 2. a joint under the ground by 1 cm or more      485         533     527    31      (deepest 62.1 cm, 3.2 and 3.3)
+ 3. fastest joint, 98th in 100 (m/s)              36.0        46.0    70.4   18.0    (falls over 10 m/s 385, 206, 195; may be 96)
+ 4. after it, under by 1 cm / fastest             307 / 11.0  0 / 11.4  0 / 11.4  31 / 12.0
+ 7. the trunk under by 3 cm or more               349         0       0      31
+ 9. the gathering pushes an arm further in        -           196     197    31
+P AND PG ARE BOTH OUT, by rules 1, 2, 3 and 9. 4, 6, 7 and 8 hold for both, and 5 did in the pictures looked at. Neither goes in for being better in some rows.
+What it teaches: the trunk is gathered well (nobody's lies in the ground any more, where 349 of 632 did). What is left is at the ends of the arms: the fastest joint while the clip takes over is a finger or a hand in most falls. The parts are still 96 degrees short of the clip's first
+pose in the middle fall when the clip takes over, 140 and more in one fall in ten: a second is not enough for these springs, and the blend then covers the rest at once.
+Today's way up from a fall stays.
