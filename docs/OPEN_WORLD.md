@@ -173,9 +173,17 @@ Avowed gave up one large world for smaller zones, for the pacing [44]. New Vegas
 The owner: "this game will incrementally add content over time".
 **On a phone** the size is set by the sitting, not by the machine. The land costs almost nothing in the app: the whole 24 x 16 km is under 2 MB of data, from which the ground is made as one walks. But half of all mobile games are played 5 to 6 minutes at a time; the best in the genres played longest, role-playing among them, reach 13 to 22 [49].
 At 40 % the next town is under 5 minutes off and the nearest other place about a minute (middle: 219 m; now 547 m, three minutes). So one sitting holds: leave town, find something, finish it. **40 % stays.** A mobile game has no standard size; this is our reasoning, to be proven by playing.
-**Room is left at the edges, never as emptiness inside.** Games that grew added whole new land: Genshin Impact opened with two regions and added one after another [50]; The Witcher 3's last expansion has a map of its own, by a fan's estimate about 6 km² [51], the size of one of our regions at 40 %. Players judge the game on what is there on the first day.
+**Room is left at the edges, never as emptiness inside.** Games that grew added whole new land: Genshin Impact opened with two regions and added one after another [50]; The Witcher 3's last expansion has a map of its own, by a fan's estimate about 6 km² [51], the size of one of our regions at 40 %.
+**The owner's answer** (2026-12-29): they are the only player of v1 and need no acclaim for it, so what others would think on the first day is no ground for a size. What is left is whether a smaller map leaves room, measured with `tools/world/room_left.py` on the generated trial worlds (upper bounds: flat dry land, roads and railway not taken off):
+| Size | Land built on | Room for more towns, 300 m clear all round | Room for more small places, 150 m clear all round |
+|---|---|---|---|
+| 24 x 16 km | 0.2 % of 360 km² | about 1,330 | about 4,900 |
+| 12 x 8 | 0.7 % of 89 | about 300 | about 1,400 |
+| **9.6 x 6.4** | **1.1 % of 57** | **about 170** | **about 830** |
+
+So the small map is no limit: §2e adds 55 small places. Only Meridian's own land is full (no room for a town at 40 %): the city grows inwards, or its land is drawn wider. 12 x 8 is the choice if more distance is wanted for its own sake.
 Three kinds of room: (1) **round the edge**: south towards Los Angeles, east into the Great Basin, north into Oregon, the sea and its islands in the west; at each edge something believable that can open one day (a blocked tunnel, a pass under snow, a broken bridge), and new land joins without a loading screen; (2) **downwards and inwards**: tunnels, more districts of the great city, more of Halcyon; (3) **in places already known**: new people and work, so that old ground stays worth a visit.
-**To be done with the shrinking, since no player has a save yet:** the world's grid starts at 0 in its south-west corner and refuses anything below (`WorldGrid` in `WorldMap.cs`: `InWorld`, `ValidChunk`, `ChunkAt`), so land could be added only in the north and east. It must take numbers below 0 as well, with its bounds read from the data and not fixed in the code; then nothing built or saved has to move when land is added.
+**To be done with the shrinking, before the owner has saves of their own:** the world's grid starts at 0 in its south-west corner and refuses anything below (`WorldGrid` in `WorldMap.cs`: `InWorld`, `ValidChunk`, `ChunkAt`), so land could be added only in the north and east. It must take numbers below 0 as well, with its bounds read from the data and not fixed in the code; then nothing built or saved has to move when land is added.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
