@@ -1,10 +1,10 @@
 #!/bin/bash
 # regrow.sh <own_id> <style json file> [tail]: other hair on a person already in the game; result in g_<own_id>/ (put.sh copies it back)
-S=${SF_WORK:?the work folder}; B=$S/blender/blender-4.5.18-linux-x64/blender; PY=$S/rbx/venv/bin/python; cd $S/pf/bh; I=$1; g=g_$I; D=$S/n4/unity/Assets/SecondFace/People/Rocketbox/$I; mkdir -p $g/a $g/look out; L=$g/log.txt; : > $L
+S=${SF_WORK:?the work folder}; B=$S/blender/blender-4.5.18-linux-x64/blender; PY=$S/rbx/venv/bin/python; cd $S/pf/bh; I=$1; g=g_$I; D=${SRC:-$S/n4/unity/Assets/SecondFace/People/Rocketbox/$I}; mkdir -p $g/a $g/look out; L=$g/log.txt; : > $L
 cp $2 $g/style.json; $B -b --python unhair.py -- $D/$I.fbx $g/a/person.fbx $FLAP 2>&1 | grep -E "UNHAIR|Error|line " >> $L
 $B -b --python dump.py -- $g/a/person.fbx $g/a/head.npz 2>&1 | grep -E "Error|line " >> $L
 T=$(ls $D/*_head_color.jpg | head -1); h=$(basename $T _color.jpg); cp $T $g/a/; cp $D/${h}_normal.jpg $g/a/ 2>/dev/null
-$PY - $T $S/n4/unity/Assets/SecondFace/Game/Resources/Ageing/$I.png $g/a/shell.jpg <<'P'
+$PY - $T ${MAP:-$S/n4/unity/Assets/SecondFace/Game/Resources/Ageing/$I.png} $g/a/shell.jpg <<'P'
 import sys,numpy as np
 from PIL import Image
 im=Image.open(sys.argv[1]).convert('RGB'); m=np.asarray(Image.open(sys.argv[2]).convert('RGB').resize(im.size,1),float)[...,0:1]/255; a=np.asarray(im,float); a=np.maximum(a,60)*(1-np.clip(m*1.6,0,1)); Image.fromarray(a.astype(np.uint8)).save(sys.argv[3],quality=92)

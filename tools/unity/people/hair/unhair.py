@@ -21,13 +21,14 @@ if '--flap' in sys.argv:      # a fringe the library laid over a whole forehead:
     bmesh.ops.delete(bm,geom=dead,context='FACES'); bm.to_mesh(me.data); bm.free(); print('UNHAIR fringe faces off',len(dead))
 if '--hull' in sys.argv:      # a hairdo moulded round the head, neck and all: its lower part (hair by the head's greying map, lower than this under the eyes, mm) stands off the neck as flaps
     import numpy as np
-    k=sys.argv.index('--hull'); im=bpy.data.images.load(sys.argv[k+1]); W,H=im.size; px=np.array(im.pixels[:]).reshape(H,W,-1)[...,0]; z0=float(sys.argv[k+2]); arm=next(o for o in bpy.data.objects if o.type=='ARMATURE'); ez=float((arm.matrix_world@arm.data.bones['Bip01 LEye'].head_local)[2])
-    me=max((o for o in bpy.data.objects if o.type=='MESH'),key=lambda o:len(o.data.vertices)); M=me.matrix_world; hm=next(i for i,m in enumerate(me.data.materials) if m.name.split('.')[0].endswith('_head')); u=M.to_scale()[2]; unit=1000 if abs(ez)<10 else 1
+    k=sys.argv.index('--hull'); im=bpy.data.images.load(sys.argv[k+1]); W,H=im.size; px=np.array(im.pixels[:]).reshape(H,W,-1)[...,0]; z0=float(sys.argv[k+2]); arm=next(o for o in bpy.data.objects if o.type=='ARMATURE'); b_=lambda n:np.array(arm.matrix_world@arm.data.bones[n].head_local)
+    eL,eR=b_('Bip01 LEye'),b_('Bip01 REye'); mid=(eL+eR)/2; xa=(eL-eR)/np.linalg.norm(eL-eR); za=np.array([0,0,1.]); za-=xa*za.dot(xa); za/=np.linalg.norm(za); ya=np.cross(za,xa); hd=mid-b_('Bip01 Head'); hd-=xa*hd.dot(xa); hd[2]=0; ya=-ya if hd.dot(-ya)<0 else ya; R=np.stack([xa,ya,za])   # (left, back, up, from between the eyes)
+    me=max((o for o in bpy.data.objects if o.type=='MESH'),key=lambda o:len(o.data.vertices)); M=me.matrix_world; hm=next(i for i,m in enumerate(me.data.materials) if m.name.split('.')[0].endswith('_head')); unit=1000 if abs(mid[2])<10 else 1
     bm=bmesh.new(); bm.from_mesh(me.data); uv=bm.loops.layers.uv.active; dead=[]
     for f in bm.faces:
-        w=M@f.calc_center_median(); h_=(w[2]-ez)*unit
+        x_,y_,h_=(np.array(M@f.calc_center_median())-mid)@R.T*unit
         if f.material_index!=hm or h_>z0: continue
-        if -150<h_<-50 and abs(w[0])*unit>62: dead.append(f); continue      # (out beyond any jaw or neck)
+        if y_>45 and -170<h_<-48 and (x_/(56+max(0,-h_-130)*.7))**2+((y_-88)/(54+max(0,-h_-130)*.7))**2>1 or abs(x_)>70 and h_>-170: dead.append(f); continue      # (whatever stands off the neck; and out beyond any jaw)
         c=sum((l[uv].uv for l in f.loops),f.loops[0][uv].uv*0)/len(f.loops); dead+=[f] if px[min(max(int(c.y*H),0),H-1),min(max(int(c.x*W),0),W-1)]>.5 else []
     bmesh.ops.delete(bm,geom=dead,context='FACES'); bm.to_mesh(me.data); bm.free(); print('UNHAIR hull faces off',len(dead))
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.fbx(filepath=out,use_selection=True,add_leaf_bones=False,bake_anim=False,path_mode='STRIP'); print('UNHAIR faces off',n)

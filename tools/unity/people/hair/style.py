@@ -1,6 +1,7 @@
 """A hairstyle grown from a head's own scalp: style.py <head.npz> <head texture> <style json> <out dir>. Writes hair.npz (points in the eyes'
 frame, faces, uv, the share of each point that follows the neck) and the hair's one texture (2048): the scalp seen from above in its corner,
 the strands' lengths beside it, the coils' cards below. The hairdo moulded into the head is named for hair_put.py to take off."""
+from scipy.ndimage import gaussian_filter
 import sys, os, json, numpy as np, cv2
 from PIL import Image
 from scipy.spatial import cKDTree
@@ -418,13 +419,16 @@ def cut(H,st):
 def parting(st):
     x0=st.get('part',0.); w=st.get('line',1.); return lambda P,Dg:np.where((P[...,1]<st.get('part_to',88.))&(P[...,2]>30),np.abs(P[...,0]-x0-2.2*np.sin(P[...,1]*.07)-.8*np.sin(P[...,1]*.31))*st.get('thin_part',1.8)+.15,99.)+(0. if w else 99.)
 STYLES={'cut':cut,'fallen':fallen,'tied':tied,'crop':crop,'knots':knots,'rows':rows,'puffs':puffs}
+def plain(c,a,w=16):
+    """the cap's colour without its combed lines, for the head right under it: the same lines a hair's breadth off gave a plaid on fair hair (seen in the game on 2026-12-29)"""
+    a=np.asarray(a,float); a=a[...,0] if a.ndim==3 else a; d=gaussian_filter(a,w)+1e-6; return np.stack([gaussian_filter(c[...,k]*a,w)/d for k in range(3)],-1)
 def main(npz,tex,sj,out):
     st=json.load(open(sj)); H=Head(npz,tex,st); grid(H); im=np.asarray(Image.open(tex).convert('RGB'),float)
     # her own forehead's colour under the hair
     uv=H.h['UV'][(H.h['mi']==H.hm)&~H.shell].mean(1); c=H.P[H.skinT].mean(1); k=(np.abs(c[:,0])<30)&(c[:,2]>30)&(c[:,2]<52)&(c[:,1]<10); q=uv[k]%1; skin=np.median(im[((1-q[:,1])*(im.shape[0]-1)).astype(int),(q[:,0]*(im.shape[1]-1)).astype(int)],0)
     fo,fn_=flat_brow(H,im,st['brow']) if st.get('brow') else (np.zeros((0,3)),)*2
     H.skin_at=edge_skin(H,im); mo,mn=close_mouth(H); mo,mn=np.r_[mo,fo],np.r_[mn,fn_]; LK_.update(st if st.get('strand')=='lock' else {}); geo,parts,info=STYLES[st['kind']](H,st); parts=(parting(st) if st['kind']=='fallen' and st.get('flow','part')=='part' else (parts if st['kind']=='cut' else None)) if LK_ else parts; cp=cap(H); P,F,U,Q=merge([cp]+geo)
-    A=np.zeros((N,N,4)); c,a=paint_cap(H,parts,st['kind'],skin*st.get('scalp',.97)); bake_skin(H,im,skin,f'{out}/head_color.jpg',c,a); A[:CAP,:CAP,:3]=c; A[:CAP,:CAP,3]=a*255
+    A=np.zeros((N,N,4)); c,a=paint_cap(H,parts,st['kind'],skin*st.get('scalp',.97)); bake_skin(H,im,skin,f'{out}/head_color.jpg',plain(c,a),a); A[:CAP,:CAP,:3]=c; A[:CAP,:CAP,3]=a*255
     if LK_: c,a=ST.shade('braid',base=tuple(.95*x for x in st.get('base',(38,26,19))),lit=st.get('lit',(120,86,60)),W=172); LK.sheet(A,st); A[:,1852:2040,:3]=np.array(st.get('base',(38,26,19))); A[:,1860:2032,:3]=np.tile(c,(8,1,1)); A[:,1860:2032,3]=np.tile(a,(8,1))*255; A[:,2040:,:3]=np.array(st.get('band',(52,44,38))); A[:,2040:,3]=255
     for k,(x0,x1) in ({} if LK_ else STRIP).items():
         if k=='coil': c,_=ST.coils(x1-x0,256,2100,**kink(st)); a=np.ones(c.shape[:2])

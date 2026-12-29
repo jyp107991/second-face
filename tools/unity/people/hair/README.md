@@ -36,7 +36,8 @@ texture: it writes through the link (it happened on 2026-12-29 and showed as a p
 were against the photograph's, and `brown.py` gives brown eyes where light ones hardly occur. `greying.py` maps where a head's hair is, so that it goes grey with the
 years (only from 55). `../cast_faces.py --again` deals the faces; `tests/faces.test.ts` holds the rule (five to a face, never two in one town, whoever matters alone).
 
-- own_F1's library head has its curls moulded round the neck: `FLAP="--hull <her map in Ageing> -40" regrow.sh own_F1 regrown/own_F1.json 150` takes that hull off first.
+- own_F1's library head has its curls moulded round the neck: take her library head from git (272350d6) into a folder and grow from there, `SRC=<folder> MAP=<her map of that commit>
+  FLAP="--hull <that map> -40" regrow.sh own_F1 regrown/own_F1.json 150`: that hull goes first, all that stands off the neck with it. The scalp painted on the head under the cap is plain, never combed.
   Tight waves in fair hair read as corrugated straw (seen in the workshop): fair hair takes long waves (`wl` over 100) and a small step from `base` to `lit`.
 - `temple.py` evens out the pale band that an older, thicker head of hair leaves on a toned skin at the temples (one man so far); `mouth.py` shades the inside of a mouth by the face's own skin.
 - `regrown/<id>.json` stands over the recipe of the same person in the lists above: `regrow.sh <id> regrown/<id>.json` takes the person as the game has them, removes the hair and grows it
