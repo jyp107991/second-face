@@ -157,6 +157,28 @@ MonoBehaviour:
     Prefab: {fileID: 4972429601208295954, guid: 3b0e70dad82f59d9badaefb04afde77d, type: 3}
   - Id: Medical_Male_03
     Prefab: {fileID: 3270186176323231640, guid: 64993d8e17f4e1618a39b4bbf507b3e4, type: 3}
+  - Id: own_C1
+    Prefab: {fileID: 3025942031906443366, guid: 378408ea069c7c4c4a9b874ac83314a0, type: 3}
+  - Id: own_H1
+    Prefab: {fileID: 8202839641047983402, guid: 656bd33824f17ca73bf56a83ce09078a, type: 3}
+  - Id: own_M1
+    Prefab: {fileID: 6974853475167192958, guid: 5f1e1029bc74196778fb8131a2f8a2ac, type: 3}
+  - Id: own_M10
+    Prefab: {fileID: 7372265102575863516, guid: 53f5025a3b8aa97308e55a511da2fa28, type: 3}
+  - Id: own_M11
+    Prefab: {fileID: 8858813004814605719, guid: 3e5a4e836928bdc0c9d535db2df09617, type: 3}
+  - Id: own_M2
+    Prefab: {fileID: 6731896629085255, guid: 2c02146914535b7b48bcef715d1ad08f, type: 3}
+  - Id: own_M6
+    Prefab: {fileID: 3879969989554786094, guid: 121f0dd1351b81ee8b8cb165144524e0, type: 3}
+  - Id: own_M8
+    Prefab: {fileID: 8045049451011976761, guid: 3d8cb376c465b3e0aa2e896d3a804163, type: 3}
+  - Id: own_W5
+    Prefab: {fileID: 654283590888523104, guid: 750736bab016c094e8d7d57522c617b5, type: 3}
+  - Id: own_W6
+    Prefab: {fileID: 8744491289874379011, guid: 041d9865cddc90adf88a7da351b47b6e, type: 3}
+  - Id: own_W7
+    Prefab: {fileID: 8091469445028030876, guid: 4a520e179babb7e65b4e2fe11a6dc880, type: 3}
   - Id: Police_Male_06
     Prefab: {fileID: 6258282033717808833, guid: 709a5f0c919b6b380a5ad4cecf578bf7, type: 3}
   - Id: Police_Male_07
