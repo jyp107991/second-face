@@ -1,4 +1,4 @@
-# The open world: alive, inviting, dynamic (DRAFT, 2026-12-29)
+# The open world: alive, inviting, dynamic (DRAFT, second form after three adversarial reviews, 2026-12-29)
 The owner: "the world needs to feel alive and invite exploration and feel dynamic"; first worked out here, "before we integrate into broader to do list for v1". So this is a proposal: nothing is decided or built, and the one list in
 `PROGRESS.md` §0a is not changed by it. It stands over the paragraph on the open world in "Two judgements on the plan" there.
 
@@ -8,6 +8,10 @@ The owner: "the world needs to feel alive and invite exploration and feel dynami
 - 86 % of the way has no place and no ruin beside it. On the middle road the longest empty stretch is 6.1 minutes, on the worst 24.8. All 39 roads have one over 40 seconds. Trees, stones and scrub stand there (`WorldScatter`, `WorldDetails`); no people, no animals, nothing made by hands.
 - The "470 m, two and a half minutes" said earlier the same day was the way to the nearest place or ruin of any kind, not the way between two places.
 - Zoomed out as far as it goes (26 m) the screen is about 28 m wide and shows 8 to 18 m of ground ahead: 3 to 6 seconds of jogging.
+- The 40 m counts more than is seen: the picture reaches some 14 m to each side. So the roads are emptier still.
+- 18 of the 39 roads are longer than 2.5 km and hold 71 % of all the kilometres. The Sallow's ten have a middle length of 1,150 m, six minutes.
+- Playtime (`PacingTests`, one of its simulated stories, 66 hours, assumed speeds): talk 23, travel 12, looking round places 11, jobs 8, ruins 7, meetings on the road 3, story fights 2 (10 of them). It takes a journey as 2.5 minutes; at a jog the middle road is 12, and the 250 or so journeys would be about 50 hours.
+  Without travel there are about 54 hours. From now on empty walking counts as none: the 60 hours have to come from things to do.
 - 78 road encounters exist, met only on a journey by the map. News already travels from place to place and is bent as it goes (`Frontier`). 67 world events. A place's `prosperity` is stored and read by nothing.
 
 ## 2. What the leading games do
@@ -21,37 +25,46 @@ The owner: "the world needs to feel alive and invite exploration and feel dynami
 | Cyberpunk 2077 | | launched with a dense city and "braindead" people: detail alone does not make a place live [7] |
 | Kingdom Come 2 | Routines the player can use (somebody drunk at night is easier to rob); people find the emptied chest [8] | |
 
-Five things they share: (1) little empty time; (2) life that goes on without the player; (3) finding by noticing; (4) every stop is worth it; (5) the world shows what one did. We fail 1, 2 and 3, half do 4, and have the parts of 5 without showing them.
-What does not carry over: the horizon (our camera looks down) and the crowd (a phone). So: few people, but the same ones again; and signs that reach in from beyond the screen's edge.
+Five things they share: (1) little empty time, with quiet on purpose; (2) life the player sees or hears of going on without them; (3) finding by noticing, above all by seeing far; (4) every stop is worth it; (5) the world shows what one did. And two the first form left out: a far goal one picks oneself, and
+something to do with the land itself. On (1): a YouTuber's count of the time between distractions gave The Witcher 3 32 s, Breath of the Wild 42, New Vegas 49 and Red Dead 2 87 [9]; Zelda's producer: "it's OK if there's pocket of emptiness" [10]. On (2): a Bethesda designer says the better Skyrim's routines
+ran, the less they were noticed [11]. On (3): players ask how far the next thing is and what they gain by it [12].
 
-## 3. The design
-**3a. A third of the size.** The ways between places to about a third: the middle road from 12 minutes to about 4, all roads from 96 km to about 32. One landscape without loading, as now. "About half", proposed earlier, still leaves six minutes. At one thing every 30 seconds the roads
-as they are need about 1,000 things, at a third about 330; the 52 ruins and 78 encounters are the first 130. It has to be laid out again, not only scaled: the ruins stand close to places already.
-**3b. Travellers who are somebody.** About 40 people and crews with a name, a load and a route, who really go from place to place: seen on the road, then at the next town's market, then on the road again. They carry the news, true or bent. Help one, rob one or lie to one, and the next town knows,
-because that person walked there. This is the heart of it, and it is ours: in this world faces and stories are what people have for papers (`WORLD.md` §6).
-**3c. Small scenes that are under way when one comes.** People busy with each other, not waiting for the player: a cart with a broken axle and a quarrel over whose fault it is, water being haggled over, a burial, two salvagers with one find. One may watch, help, take a side, use it, or walk on. About 40 kinds,
-varied by region, load and who is in them; none twice within an hour. What matters never runs out while one is away (no time limits): small things play on, large ones wait.
-**3d. Signs in place of a horizon.** Smoke, circling birds, a lamp at night, a sound from its own side, wheel ruts, blood, dropped cargo: seen or heard before the thing itself, and leading to it. Companions notice by who they are (a tracker the ruts, a mechanic an engine). What people say is a lead. No icon until one
-has seen it or been told. On the road the camera eases out, within its overhead angles. High points to climb: the view rises over the land and the notebook draws what is there, without a list of things to tick off.
-**3e. Every stop is worth it.** Each has at least one of: a person, a secret, a choice, something of use, a shorter way, a piece of what happened here. A box alone is not a stop. Larger ones have two ways in (`PLAYSTYLES.md`).
-**3f. Each region plays by a rule of its own.** The Sallow: after a dust storm the ground shows what it had buried, and hides other things. The Glass Flats: the crust cracks underfoot, everybody hears; go by night, or on the old freeway. The Rail Corridor: the train; one hears it, rides it, and markets open when it comes in.
-The Drowned Shore: the tide opens ways and shuts them, twice a day. Meridian: it knows your face; which streets see you and which do not. The Teeth: snow keeps tracks, yours too. The Ashlands: kites hunt under open sky; go from cover to cover. The Northern Wet: the rivers carry people, and whatever the flood has torn loose.
-All of them come round again: nobody misses anything for good.
-**3g. Places and roads that change by what one did.** Each larger place in three states one can see (worse, as it was, better): stalls, lamps, guards, who has left and who has come. The road beside it too: a way made safe gets traders, one let go gets tolls and barricades.
-**3h. Animals, few:** birds first (they are signs too), dogs, one herd animal. Only with bodies and movement that hold up from the game's camera and a licence that allows it.
+## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
+| First form | What they found | Decided |
+|---|---|---|
+| Signs in place of a horizon | contradicted by the evidence and by the owner ("you should be able to see things in distance if you rotate camera view") | **the horizon comes first**; signs help it |
+| 3a a third of the size, before all else | no source for "a third"; large, with towns running into each other and the railway too steep; fills nothing | **not now.** Fill the Sallow at today's size, play it, then decide on the 18 long roads only |
+| Something every 30 seconds, never over 40 | an average misread as a limit; Red Dead 2 would fail it; it makes a queue of small things | **a rhythm:** about a minute on average, quiet allowed while a goal is in sight |
+| 3b 40 travellers on real routes | the idea holds; from above forty walkers are forty hats; nobody notices a simulation nobody points out | **8 in the Sallow first**, each known by outline, cart or dog, and voice; the second meeting is steered; where they are follows from the clock |
+| 3c 40 kinds of scene | used up in an evening; several need movements the people's gate does not measure | **about 15 that leave something behind**, from talk, quarrel, trade and waiting; besides them, meetings nobody wrote (raiders, a storm and a traveller in one spot) |
+| 3d the notebook fills itself in | the towers again | the player marks what they have seen; signs mean more than one thing (smoke: a camp, a trap, a house on fire) and are seen as well as heard (many play without sound) |
+| 3e every stop is worth it | right, but makes all stops alike | kept; with a few duds and a few enormous finds |
+| 3f a rule for each region | the player's favourite and the producer's warning: eight systems; hated where it makes one wait | the Sallow's first. A rule has to be a tool in the player's hand too, and one can always rest until it turns |
+| 3g three states a place | a hidden goodness meter, slow and unseen | **one large change a place, from one deed**, seen on coming back |
+| 3h animals | birds serve as signs and give away an ambush; the rest is decoration | birds only in v1 |
 
-## 4. When it is good (tests)
-W1 no road has more than 40 seconds without anything to see, meet, hear or take, and the middle gap is 30 or less. W2 at least half of what is found is announced by a sign first. W3 in half an hour's walk no scene comes twice. W4 a traveller met is met again, elsewhere, and knows of the first time. W5 each larger place shows its three states
-from the game's camera. W6 told apart without names: pictures and rules of the eight regions. W7 frame rate as in the places. W8 somebody who plays it leaves the road of their own accord, and can say why. People on the road use only the ways of standing and moving the people's gate already measures.
+## 4. The design, second form
+**4a. See far.** Outdoors, while exploring, the drag that turns the camera also tilts it down to the skyline, by the player's own hand; let go and walk on, and it eases back to the view from above. Fights and conversations stay overhead: an exception to "Overhead, always" for exploring only, from the owner's words above; to be written into
+`CLAUDE.md` when they confirm this plan. Sky, haze and about 1 km of ground are drawn already. To add: towns and ruins as silhouettes with lit windows and smoke (today they appear at 600 m, their lamps at 32), one coarse far land, thinner haze in this view, a camera that never sinks into a hill. Its limit stands apart from the game's own
+(`OrbitRig.MinPitch` stays), so no test of fights or talks is loosened. The draws of open country are measured first: nobody has yet.
+**4b. The unit of exploration:** a place seen from afar, off the road, with at least two ways in that ask for different skills, and something inside that changes how one plays. Some 8 to 10 minutes each, one sitting on a phone. Eight in the Sallow, about forty in all: that is also some six hours of real play. Nothing on the skyline is painted: all of it can be reached.
+**4c. Something to do with the land.** Ways across by each playstyle, outside of fights: force a gate, blow a blocked cutting, bring a dead lift back to life, talk one's way past, find the hidden way round. What one opens stays open and is a shorter way for good. First those that need no new movement of the body; climbing and jumping only once they pass the people's gate.
+**4d. People on the road** and **4e scenes**: as decided above; the 78 encounters are met on foot too (`RoadStops` already sets their people on the real road).
+**4f. Danger and mystery.** Within the first hours something far too strong stands in sight: fear now, a goal later. A few things are seen in every region and explained nowhere for a long time.
+**4g. The map** takes one only along ways already walked, and an interruption sets one down where it happened.
 
-## 5. Order
-1. The new layout, measured by the walk before anything is dressed (L). It moves every road, so it comes before all else here; journeys' times, encounters, the story's ways and the 60 hours are counted again after it.
-2. **One region whole, the Sallow** (the first hours): travellers, scenes, signs, its rule, its places' states (L).
-3. Played and judged as a player. If it is not fun, the design is changed here, before the other seven.
-4. The other regions, one by one (L). 5. Animals (M).
+## 5. When it is good (tests)
+W1 from any high point three things tempt, two of them off the road. W2 a walk of any road between neighbours: about a minute between things on average; a longer quiet only with a goal in sight. W3 ten hours in one region without a scene coming twice. W4 a traveller met is met again elsewhere and speaks of the first time. W5 on coming back
+to a place one sees what one did there. W6 the way back is worth walking too. W7 the frame rate of open country, on the phone. W8 somebody who plays it leaves the road of their own accord and can say why. People use only the ways of standing and moving the people's gate measures.
+
+## 6. Order
+1. See far (M). 2. The Sallow whole, at today's size: eight places off the road, encounters on foot, eight travellers, scenes, its rule, one change a place (L). 3. Played for hours, the ways back too; if it is not fun it is changed here. 4. The 18 long roads: shorten or fill (decided on what 3 showed). 5. The other regions one by one (L).
+No score is given before 3.
 
 ## Sources
 [1] https://www.vice.com/en/article/gta-6-review/ [2] https://www.gamesradar.com/games/grand-theft-auto/rockstar-lead-says-gta-6-takes-npc-interactions-much-further-than-red-dead-redemption-2-and-its-system-is-returning-and-evolved/
 [3] https://www.tweaktown.com/news/59420/witcher-3s-40-second-rule-kept-players-engaged/index.html (read only as a search summary) [4] https://www.nintendolife.com/news/2022/07/witcher-3-dev-admits-he-overcrowded-one-map-with-too-many-points-of-interest
 [5] https://gist.github.com/idbrii/e39fe96279aa1670319bfa521d907399 (a translation of reports on Nintendo's CEDEC 2017 talks) [6] https://www.pcgamer.com/games/baldurs-gate/baldurs-gate-3-dev-spills-the-secret-sauce-players-love-finding-a-place-then-ending-up-2-hours-and-3-puzzles-later-in-a-sacrificial-chamber-of-a-cult-that-murders-giraffes
 [7] https://www.pcgamer.com/as-cdpr-resurrected-cyberpunk-2077-it-focused-on-one-word-believability [8] https://wccftech.com/kingdom-come-deliverance-2-dev-talks-about-dynamic-npc-routines-and-emergent-storytelling-for-side-quests/ (read only as a search summary)
+[9] https://dtf.ru/games/70450 [10] https://mynintendonews.com/2016/06/16/aonuma-says-that-its-ok-if-theres-a-pocket-of-emptiness-in-zelda-breath-of-the-wild/ [11] https://frvr.com/blog/news/elder-scrolls-designer-explains-that-radiant-ai-is-an-enormous-investment-for-bethesda-but-every-improvement-actually-makes-it-less-noticeable-to-players/
+[12] https://80.lv/articles/former-gta-6-dev-on-exploration-anxiety-in-open-world-games (9 to 12 read by the research reviewer)
