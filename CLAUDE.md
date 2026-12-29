@@ -164,6 +164,12 @@ The owner wants to play unspoiled.
   Rocketbox's look (calibrated sliders, a share of a real individual's proportions, a small tone shift on the base's own
   photograph, hair within the ancestry rules). Never make a face or skin from scratch; never change a people's bases to
   serve another people ("leave other races alone"). Tooling: `tools/unity/people/rb_variations.py`.
+- **More faces, one style; the people who matter have their own; the owner's kept faces go in** (owner, 2026-12-29, binding): "yes we must increase variety while retaining consistency in overall aesthetic style across existing and
+  generated new additive faces", "the important characters you mention must have unique faces and designs"; "whether you eliminate usage of important characters' faces elsewhere or create new faces (for where we have wrong age/race etc)
+  both are valid"; "haircuts for women are also far too homogeneous (ponytail with all hair tied back and ears fully showing)". The target is some 140 faces: every companion, romance and main villain has a face, hair and clothes
+  nobody else has; of the rest at most five named people share a face, never two in one town. Women's hair varies in life's way, within the gritty rule above. **The eleven Black faces the owner kept on 2026-11-02 were never put in**
+  ("why tf were they not put in the game when we spent hours and hours on them"): the cast's list was made without them. They are the first new faces in. **What the owner keeps goes into `tools/unity/people/data/owner_kept.json` the
+  same day with its finished files, and a check fails while anything on it is missing from the game.** Details: `docs/COMPANIONS.md` §2.
 - **Aesthetics locked; autonomous to v1** (owner, 2026-11-05, binding): "looks good enough apart from lore inconsistent
   outfits. lock in aesthetics and then go fully autonomous into building to v1 complete first version of game. dont stop
   until you have something i can play and test. make sure you review output before you give to me - play as a player and
