@@ -80,6 +80,14 @@ def edge_skin(H,im):
     def at(p,q,base):
         out=np.stack([np.interp(p,ph,cc[:,i]) for i in range(3)],-1); w=np.clip((q-.45)/.45,0,1)[...,None]; return out*w+np.array(base)[None,None]*(1-w)
     return at
+def brow_tail(z,have,P,L,ref):
+    """the whole of both brows, 0 to 1: what is darker than the skin round it and hangs together with the brow over the middle of the eye, out to its end (the
+    cleaning of the temples took the outer third off 20 men's brows, found in the game's photographs on 2026-12-29)"""
+    band=(P[:,2]>7)&(P[:,2]<36)&(P[:,1]<44)&(np.abs(P[:,0])<64); a=z.astype(np.float32); a[have]=np.where(band,L,0); b=z.astype(np.float32); b[have]=band
+    loc=cv2.GaussianBlur(a,(0,0),15)/np.maximum(cv2.GaussianBlur(b,(0,0),15),1e-3); m=z.copy(); m[have]=band&(L<loc[have]*.955); m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((5,5),np.uint8)); n_,lb=cv2.connectedComponents(m)
+    core=np.zeros(m.shape,bool); core[have]=band&(np.abs(P[:,0])>18)&(np.abs(P[:,0])<42)&(P[:,2]>12); keep=np.zeros(n_,bool)
+    for i in range(1,n_): keep[i]=(core&(lb==i)).sum()>60
+    return np.clip(cv2.GaussianBlur(cv2.dilate((keep[lb]&(m>0)).astype(np.float32),np.ones((9,9),np.uint8)),(0,0),2),0,1)[have]
 def bake_skin(H,im,skin,out,capc=None,capa=None):
     """the skin under the hair: everywhere the old hairdo was painted, and its stray edge on the forehead, temples, neck and behind the ears"""
     n=1024; pos=np.full((n,n,3),np.nan,np.float32); she=np.zeros((n,n),bool); back=np.zeros((n,n),bool); hs=s_=np.where(H.h['mi']==H.hm)[0]
@@ -97,7 +105,7 @@ def bake_skin(H,im,skin,out,capc=None,capa=None):
     im_=np.zeros((n,n),np.uint8); im_[have]=((L<ref*.74)&(P[:,2]>12)&(P[:,1]<48)&(np.abs(P[:,0])<66)&(w<.6)); nl_,lb=cv2.connectedComponents(cv2.morphologyEx(im_,cv2.MORPH_OPEN,np.ones((3,3),np.uint8))); lz=lb[have]; away=np.zeros(nl_,bool)
     for i in range(1,nl_): q_=lz==i; away[i]=q_.sum()>25 and P[q_,2].max()>36
     if away.any(): m_=np.zeros((n,n),np.float32); m_[have]=away[lz]&(lz>0); m_=np.clip(cv2.GaussianBlur(cv2.dilate(m_,np.ones((13,13),np.uint8)),(0,0),2.5),0,1); w=np.maximum(w,m_[have]*(P[:,2]>19)); print('painted hair off the forehead',int(away.sum()))
-    tm_=smooth(np.abs(P[:,0]),46,54)*smooth(P[:,2],-12,2)*(P[:,1]<44)+smooth(P[:,2],33,38)*(P[:,1]<44); w=np.maximum(w,dark*np.clip(tm_,0,1))       # wisps drawn at the temples
+    tm_=smooth(np.abs(P[:,0]),46,54)*smooth(P[:,2],-12,2)*(P[:,1]<44)+smooth(P[:,2],33,38)*(P[:,1]<44); tm_=np.clip(tm_,0,1)*(1-brow_tail(im_*0,have,P,L,ref)); w=np.maximum(w,dark*tm_)       # wisps drawn at the temples, but never the outer end of a brow
     g=ST.noise(n,n,1.2,1.2,5)[have]; g2=ST.noise(n,n,14,14,6)[have]; tgt=tgt*(1+.03*g+.012*g2)[:,None]
     # beyond the hair the skin is mended from the skin beside it, so no patch shows
     ok=np.zeros((n,n),np.float32); ok[have]=(w<.03)&(off>30)&(P[:,2]>-20)&(P[:,1]<60)&(L>ref*.8); lw=cv2.resize(im.astype(np.float32),(n,n),interpolation=cv2.INTER_AREA); nb=cv2.GaussianBlur(lw*ok[...,None],(0,0),16)/np.maximum(cv2.GaussianBlur(ok,(0,0),16),1e-4)[...,None]; cn=cv2.GaussianBlur(ok,(0,0),16)[have]; q=smooth(cn,.04,.15)*(1-smooth(s,-3,2)); tgt=tgt*(1-q[:,None])+nb[have]*(1+.03*g+.01*g2)[:,None]*q[:,None]

@@ -38,6 +38,9 @@ years (only from 55). `../cast_faces.py --again` deals the faces; `tests/faces.t
 
 - own_F1's library head has its curls moulded round the neck: take her library head from git (272350d6) into a folder and grow from there, `SRC=<folder> MAP=<her map of that commit>
   FLAP="--hull <that map> -40" regrow.sh own_F1 regrown/own_F1.json 150`: that hull goes first, all that stands off the neck with it. The scalp painted on the head under the cap is plain, never combed.
+  own_P34 the same from where she stands, with `--hull <her map> -62 --press` (a lock moulded out in front of the ears is laid along the head).
+- `brow_tail` in `style.py` keeps the whole of both brows when the temples are cleaned: without it 22 men lost the outer third (put back on 2026-12-29 from each head's own
+  earlier picture or the library's, at the same place).
   Tight waves in fair hair read as corrugated straw (seen in the workshop): fair hair takes long waves (`wl` over 100) and a small step from `base` to `lit`.
 - `temple.py` evens out the pale band that an older, thicker head of hair leaves on a toned skin at the temples (one man so far); `mouth.py` shades the inside of a mouth by the face's own skin.
 - `regrown/<id>.json` stands over the recipe of the same person in the lists above: `regrow.sh <id> regrown/<id>.json` takes the person as the game has them, removes the hair and grows it

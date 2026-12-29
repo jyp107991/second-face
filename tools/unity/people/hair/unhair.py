@@ -30,5 +30,11 @@ if '--hull' in sys.argv:      # a hairdo moulded round the head, neck and all: i
         if f.material_index!=hm or h_>z0: continue
         if y_>45 and -170<h_<-48 and (x_/(56+max(0,-h_-130)*.7))**2+((y_-88)/(54+max(0,-h_-130)*.7))**2>1 or abs(x_)>70 and h_>-170: dead.append(f); continue      # (whatever stands off the neck; and out beyond any jaw)
         c=sum((l[uv].uv for l in f.loops),f.loops[0][uv].uv*0)/len(f.loops); dead+=[f] if px[min(max(int(c.y*H),0),H-1),min(max(int(c.x*W),0),W-1)]>.5 else []
+    if '--press' in sys.argv:      # a lock moulded out from the cheek in front of the ears: laid along the side of the head, so that neither a flap nor a hole shows between the hair and the cheek
+        n_=0; Mi=M.inverted()
+        for v in {v for f in bm.faces if f.material_index==hm for v in f.verts}:
+            q=R@(np.array(M@v.co)-mid)*unit; lim=61+max(0,q[1]-20)*.2
+            if 12<q[1]<54 and -78<q[2]<12 and abs(q[0])>lim: q[0]=np.sign(q[0])*lim; v.co=Mi@type(v.co)((mid+R.T@(q/unit)).tolist()); n_+=1
+        print('UNHAIR lock pressed, points',n_)
     bmesh.ops.delete(bm,geom=dead,context='FACES'); bm.to_mesh(me.data); bm.free(); print('UNHAIR hull faces off',len(dead))
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.fbx(filepath=out,use_selection=True,add_leaf_bones=False,bake_anim=False,path_mode='STRIP'); print('UNHAIR faces off',n)

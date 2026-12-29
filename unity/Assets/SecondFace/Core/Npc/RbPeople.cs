@@ -203,8 +203,8 @@ namespace SecondFace.Core.Npc
             IReadOnlyList<int> palette = F?.Palette != null && F.Palette.Count > 0 ? F.Palette : R?.Palette != null && R.Palette.Count > 0 ? R.Palette : Fallback;
             var dyeChance = R?.Dye ?? 0.8;
             // the legs mostly in the palette's darker, work-worn dyes (a crowd's trousers are not its brightest pieces)
-            // and never in its neons: those are for a jacket or a scarf (hot pink jeans on two men and cyan trousers on one, seen in the game on 2026-12-29)
-            var sober = palette.Where(c => Vivid(c) < Neon).ToList();
+            // and never in its loud ones: those are for a jacket or a scarf (hot pink jeans on two men, then bright yellow and turquoise ones on five people, seen in the game on 2026-12-29)
+            var sober = palette.Where(c => !Loud(c)).ToList();
             if (sober.Count == 0) sober = palette.ToList();
             var dark = sober.Where(c => Lum(c) < 0.2).ToList();
             int Choose(int channel, IReadOnlyList<int> from)
@@ -252,11 +252,21 @@ namespace SecondFace.Core.Npc
             return dl >= 14 || dc >= 28;
         }
 
-        /// <summary>How vivid a colour is on cloth (its strongest channel over its weakest, 0 to 1): a sun-bleached dye has 0.1 to 0.55; the megacity's neons and a
-        /// fresh orange or yellow 0.57 and more. (CIELAB's chroma does not tell it: it gives a neon cyan 35, less than a faded brown.)</summary>
+        /// <summary>How vivid a colour is on cloth (its strongest channel over its weakest, 0 to 1): a sun-bleached dye has 0.1 to 0.45; the megacity's neons and a
+        /// fresh orange or yellow 0.5 and more. (CIELAB's chroma does not tell it: it gives a neon cyan 35, less than a faded brown.)</summary>
         public static double Vivid(int c) { int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255; return (Math.Max(r, Math.Max(g, b)) - Math.Min(r, Math.Min(g, b))) / 255.0; }
 
-        private const double Neon = 0.57;
+        /// <summary>A dye nobody's work trousers are: any vivid one, and turquoise and pink sooner than the rest (denim lightens them).</summary>
+        public static bool Loud(int c)
+        {
+            var v = Vivid(c);
+            if (v >= 0.5) return true;
+            double r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255, d = v * 255;
+            if (d < 1) return false;
+            var hue = r >= g && r >= b ? 60 * ((g - b) / d) : g >= b ? 60 * ((b - r) / d + 2) : 60 * ((r - g) / d + 4);
+            if (hue < 0) hue += 360;
+            return (hue > 150 && hue < 200 && v >= 0.28) || (hue > 280 && hue < 345 && v >= 0.35);
+        }
 
         /// <summary>CIELAB (D65) of an sRGB colour.</summary>
         public static (double L, double A, double B) Lab(int c)
