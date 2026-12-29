@@ -235,6 +235,7 @@ The owner wants to play unspoiled.
   their own and the people in it, so the player cares about them as much as about the hero, and it builds the world,
   establishes those characters and trains the mechanics at once, on the common denominators of the great openings
   (`docs/OPENINGS.md`). Story specifics live in `story/` only.
+- **The game takes place in the USA, in the future** (owner, 2026-12-29, binding: "our game takes place in an area of the usa in the future"): its land, towns, roads and ruins are American. Which part, and how it is drawn: `docs/OPEN_WORLD.md` §2c.
 - Visual style (superseded where the upgrade directive says otherwise): orthographic iso camera, rotatable/zoomable.
 
 ## 3. Engineering conventions

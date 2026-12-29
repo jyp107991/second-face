@@ -81,7 +81,7 @@ Looked at: the pictures of 55 maps from the run of `main` on 2026-12-28 (run 522
 **On the screen mostly alike.** The middle colour of the outdoor pictures of four of the eight regions (Sallow, Glass Flats, Rail Corridor, Teeth) lies within 2.3 steps of each other (CIELAB, where about 2 is only just seen), while pictures inside one region differ by 5 to 7: a desert and a snowy mountain look the same. Nearly everywhere the same pale cracked yard, the same
 stalls, planters and wrecked cars. The megacity's districts read as yards with stalls, not as a city (its towers stand round them as a backdrop, which the view from above does not show). What does stand out: the rooms and tunnels with their lamps, the harbour, the garden, the moss of the Wet. The cause is not traced yet.
 **They hardly play differently.** By region change: how hard and how rich the ruins are, how much game there is, the road encounters, travel speed on the map. Weather is seen and heard and some talks ask for it; no rule of fighting, sneaking or walking reads it. No ground gives radiation, in the Ashlands either. The 12 kinds of people in ruins are the same in every region.
-**The land: right in outline, wrong in the drawing** (`docs/evidence/world/map_as_built.jpg`, `tools/world/draw_map.py`). Right: sea in the west, wet in the north, dry in the south, snow in the east. Desert between a foggy sea and snowy mountains is real: the Atacama [21]. Wrong: (1) the borders are the map's rectangles, only wobbled; two still run dead straight and the city is a square.
+**The land: right in outline, wrong in the drawing** (`docs/evidence/world/map_as_built.jpg`, `tools/world/draw_map.py`). Right: sea in the west, wet in the north, dry in the south, snow in the east. Desert behind a foggy coast and beside snowy mountains is real: California (§2c). Wrong: (1) the borders are the map's rectangles, only wobbled; two still run dead straight and the city is a square.
 (2) One river, which rises in a plain; the snowy mountains feed none, where real ones send rivers that cross the desert or die in it [21]. (3) Snow, craters and scrub meet with hardly any foothills. (4) Places come in clumps: 162 of the 384 squares of 1 km lie more than 2 km from any place or ruin. That matters less now that long stretches are crossed on the map.
 
 **What to do, in this order:**
@@ -106,13 +106,40 @@ Five games, the same questions of each. Marked [n] where a source says it; the r
 **Ours by the same five.** (1) No model named. (2) **No ladder:** apart from the great city every settlement is 0.7 to 1.9 hectares; a hamlet of six people covers 1.1, the home town of 57 covers 1.3. The cause: each was made from a board of the old web game, and the boards were all about one size. (3) On paper only (types, `traffic`, `prosperity`, which nothing reads). (4) No: a town ends where its board ends.
 (5) Hardly (§2b). The great city is eight joined boards, some 870 by 330 m, with towers as a backdrop that the view from above does not show.
 
-**A model that fits what is there already:** the Pacific coast of South America from Ecuador to northern Chile. Sea in the west, wet forest in the north, desert in the south, snow in the east, fog on the shore; ports, a railway from the mines down to the sea, green valleys where a river crosses the desert, and whole towns left empty in it when their trade died. For the land and its logic, never for the people or their culture: the Reach stays its own.
+**The model: the American West** (the owner, 2026-12-29: "our game takes place in an area of the usa in the future"; nothing had been written down, and a first answer had wrongly proposed South America). Our layout already lies like Northern California with Nevada behind it, so no town has to move. Which part of the USA is the author's proposal, not yet the owner's word. Sketch: `docs/evidence/world/map_sketch_1.jpg`, drawn by `tools/world/sketch_map.py`; not built, heights at the towns not checked.
+| Ours | The real land | What it gives |
+|---|---|---|
+| Drowned Shore, Meridian | San Francisco Bay and the delta behind it; many of the delta's islands lie below sea level behind levees [29] | the city on a headland south of a bay; suburbs under water |
+| Rail Corridor | the Central Valley; railroad towns: tracks, depot, one main street, a stop every 6 to 10 miles [30] | fields on the square American grid, freight yards, silos |
+| The Teeth | the Sierra Nevada, whose crest stops the rain [31] | rivers, foothills, pine, mines |
+| The Sallow | Owens Valley: snowmelt runs into a lake with no way out, now a dry bed that blows dust [31] | the dry river, the salt lake at Dry Wells, the dust storms |
+| Glass Flats | the Mojave | freeway stops, motels; the dry river under Ninebridge that ends at the Sump |
+| Ashlands | the Nevada test site | the craters |
+| Northern Wet | the redwood coast and Oregon | felled forest, dams |
+
+A low range between shore and desert is new: it is why the desert is dry. The ruins are a future America's (data centers, tract homes, charging stops), with older ones among them. The players' text uses British words (in sentences: grey 475, colour 85, mum 42, lorry 13): to be made American (S).
 
 **What to do** (goes into the drawing of §2b, step 1):
 1. **A ladder** (S to M): one great city; the small, tall, closed one on the mountain with its poor at the foot; four or five real towns; the rest cut down to three to six houses; single houses and works between.
 2. **Each town's trade is seen before the town** (M each): water and gardens (Shale), tolls and stalls (the bridge town), freight yards (the Junction), felled forest and rafts (the timber town), nets, boats and drying racks (the stilt village).
 3. **Towns thin out** instead of ending at an edge (part of 2): works, plots, single houses, then the wild.
 4. **The great city from its poor rim to its rich middle** (L), seen on the way in: each district with a trade, a class and a way of building of its own.
+
+## 2d. How full the world is, beside others (the owner asked, 2026-12-29)
+Ours counted from the game's data (branch 054463a2). Theirs are guides', fans' and forum counts, not the makers'; a "quest" is not the same size in every game.
+| | Map, km² | Places | Quests | Named people | Places per 10 km² | Quests per 10 km² |
+|---|---|---|---|---|---|---|
+| **Ours** | 384 (361 land) | 92 (52 of them ruins) | 126 (22 main, 104 side) | 566 (423 with talk of their own) and 457 in the crowd | **2.5** | **3.5** |
+| Fallout: New Vegas | 8.5 [32] | 187 [33] | about 85 [32] | not found | 220 | 100 |
+| Skyrim | 37 [34] | over 300 [35] | over 270 [36] | about 1,000 with add-ons [35] | 81 | 73 |
+| Cyberpunk 2077 | about 50, disputed [37] | not found | 183 to 208 (30 main, 67 to 92 side, 86 gigs) [37] | not found | | 39 |
+| The Witcher 3 | 135 [38] | not found | 268 (57 main) [39] | not found | | 20 |
+| Red Dead 2 | 75 [40] | not found | 130 to 135 (104 story, 26 to 31 strangers) [40] | not found | | 18 |
+| Baldur's Gate 3 | not found | not found | not found | 1,888 characters with dialogue [41] | | |
+
+Also ours: 23 settlements and seven more city districts, 18 job boards, 78 road encounters, 67 world events. People: 16 to 10 km² of land where Skyrim has about 270.
+**What it says.** (1) The content is that of a mid-sized RPG; the map is not. At Red Dead's or The Witcher's quests per km² ours would fill 65 to 70 km², at Skyrim's 17. (2) Places to see are our shortest count, also without regard to size: half of New Vegas, under a third of Skyrim. (3) Within 600 m of the towns and landmarks (41 km²) we have 59 places, 14 to 10 km²: still a sixth of Skyrim.
+**Proposal** (not agreed): with the land redrawn, the map is made half as wide and half as deep, 12 by 8 km. Four times as dense for nothing written anew: about 10 places and 14 quests to 10 km²; the middle road between towns falls from 11.8 minutes to about 6. The story's distances stay as the travel map tells them. Then the new places of §4b go round the towns. Not costed; the closest places (104 m apart now) must be moved by hand, and every road, ruin and height is laid again.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
@@ -165,3 +192,8 @@ No score is given before 3.
 [22] https://www.gamespot.com/articles/rockstar-on-gtav-weve-considered-the-placement-of-every-tree/1100-6412953 and https://www.wikiwand.com/en/articles/Development_of_Grand_Theft_Auto_V (search summary) [23] https://gamesradar.com/red-dead-redemption-2-real-life-locations and https://screenrant.com/red-dead-redemption-2-states-america-real-places/ (search summary)
 [24] https://80.lv/articles/world-building-of-witcher-3/ [25] https://www.vice.com/en/article/designing-the-world-of-the-witcher-3-wild-hunt
 [27] https://80.lv/articles/interview-how-cyberpunk-2077-s-night-city-was-built-almost-entirely-by-hand/ [28] https://giantbomb.com/wiki/Games/The_Elder_Scrolls_V_Skyrim (search summary)
+Sources of §2c's model and §2d, all read as search summaries: [29] https://www.npr.org/2008/01/08/17929496/california-delta-at-risk and https://pbssocal.org/redefine/rising-seas-and-the-delta-part-2-disaster-looms [30] https://www.let.rug.nl/usa/essays/1801-1900/the-iron-horse/towns-shapes.php and https://en.wikipedia.com/wiki/Railway_town
+[31] https://en.wikipedia.com/wiki/Owens_Valley and https://science.nasa.gov/earth/earth-observatory/a-surge-of-floodwater-for-owens-lake-151157/ [32] https://steamcommunity.com/app/22380/discussions/0/2561864094348475078 and other forum counts [33] https://fallout-archive.fandom.com/wiki/Dead_Money_locations
+[34] https://forums.nexusmods.com/topic/3674435-skyrims-real-life-size [35] https://steamcommunity.com/app/489830/discussions/0/1484359403777880200 and https://gamerant.com/every-major-city-skyrim-many-npcs-live/ [36] https://steamcommunity.com/app/489830/discussions/0/7342617747177505994
+[37] https://twinfinite.net/features/heres-how-big-cyberpunk-2077s-map-is-measured/ and https://primagames.com/tips/list-all-missions-cyberpunk-2077 [38] https://gamerant.com/biggest-video-game-worlds-bigger-than-witcher-3 [39] https://forums.nexusmods.com/topic/6101233-i-just-bought-the-gameand-have-some-questions and https://primagames.com/eguides/the-witcher-3-wild-hunt-eguide/how-to-use-the-quest-guide/available-quests
+[40] https://cyberpost.co/how-big-is-rdr2-map/, https://pushsquare.com/guides/red-dead-redemption-2-how-many-chapters-are-there and https://reddead.fandom.com/wiki/Strangers [41] https://www.pcgamer.com/baldurs-gate-3-tool-discovers-theres-around-1888-characters-with-dialogue-in-the-gamethough-justice-for-karlach-was-actually-the-main-reason-it-was-made

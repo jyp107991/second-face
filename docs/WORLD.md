@@ -89,6 +89,7 @@ machines are still following orders nobody alive gave.
 
 ---------------------------------------------------------------------------------------------------
 ## 2. Geography — the Western Reach
+The Reach is a part of the old United States, in the future (owner, 2026-12-29).
 Scale: about 700 × 500 km. Travel on foot ~30 km a day; by mule caravan ~40; by motorbike ~200 (fuel permitting);
 by the Line a day between major stations.
 
