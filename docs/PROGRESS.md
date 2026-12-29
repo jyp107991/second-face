@@ -59,6 +59,27 @@ for"). No runs, no batches, no check-ins. This stands above CLAUDE.md §0 rule 6
 14. **The app to the owner's phone:** frame rate, heat and readability can only be judged there; then what that shows is mended. That is "playable v1".
 15. **For a store release only:** the owner's signing key as GitHub secrets, a closed test with at least 12 testers for 14 days (`docs/STORE.md`).
 
+### The order of work: most gained for the least effort (2026-12-29, the owner's question; the numbers above only name the items)
+Scores out of 10 are the builder's own guesses against the leading games; nobody has played it. Effort: S, M, L against each other, no dates.
+**Has to be done whatever it scores:** 1, 2, 3, 5, 6, 7 (people's movement to a green gate, one joined build), then 13 and 14. No more is spent on movement than the gate asks.
+| Order | Work | Effort | Moves |
+|---|---|---|---|
+| 1 | V215, opponents who walk to and fro; the fight in the first hour that restarts | S | combat 6 to 6.5, polish |
+| 2 | The first hour: always clear where to go and why | S | first hour 5 to 7 |
+| 3 | What exists, put where it is earned: good things behind locks and effort, strong guns later, written quests above the boards (`ITEMS.md` §5, `SIDE_CONTENT.md` §2) | S | loot 2 to 4, side quests 5 to 6 |
+| 4 | The 78 road encounters met on foot, people on the roads (item 8 a, b) | M | open world 4 to 6 |
+| 5 | The balance script and the fight table (`BALANCE.md` §7, 1 and 2) | S | balance 6 to 7; needed by 6 |
+| 6 | Weapon abilities, mods, Uniques, armour; teachers, manuals, techniques | M | weapons 3 to 6, loot 4 to 6, building a character 6 to 7 |
+| 7 | Cloth that looks like cloth (item 4, nearly done) and a pass over sound | S to M | looks and sound 3 to 4 |
+| 8 | Voices of the seven companions and the 30 main people, with the missing ways through the main quests in the same pass | M to L | cast 5 to 7, dialogue 5 to 6, depth of playstyles 4 to 6 |
+| 9 | Poker | M | activities 4 to 6 |
+| 10 | Six named quarry, carrying the new Uniques | M | combat to 7, activities |
+| 11 | Things to find between places, their edges, animals (item 8 c, d, e) | L | open world 6 to 7 |
+| 12 | Ways through the side quests; the 50 lesser people; the small quests and camp guests | L | depth of playstyles 6 to 7, side quests 6 to 7 |
+| 13 | Cage fighting (about six recorded blows first) | L | activities 6 to 7 |
+| 14 | The machine judge, after its paper test | L | originality 6 to 7 |
+If it has to be shorter: 14, then 12, then animals go to after v1.
+
 The dates told to the owner on 2026-12-28 (a build between 1 and 5 January) no longer hold: they counted on no pause.
 
 ### The two runs that were still going when the work was paused (both ended 2026-12-29)
