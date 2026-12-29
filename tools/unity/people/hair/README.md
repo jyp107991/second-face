@@ -1,4 +1,24 @@
-# Hair grown from a head's own scalp
+# The hair of the faces made for the game
+
+**The hair a person wears is photographed hair (2026-12-29).** The owner on the hair this folder used to grow: "hair is fucking ridiculous". It was hundreds of flat strips
+with drawn lines, solid right up to the skin: carved wood, or a wig. The library's own hair looks real because it is a photograph on one smooth shape, with see-through strands
+at its edge. So a person's own face goes onto a head of the library that brings its own hair, hairline and scalp:
+
+1. `borrow.py` finds the skin the two heads share (all the library's women share one face layout, so do its men), takes the person's own photograph and their places inside
+   the new hairline, and gives the skin round it their tone. At the hairline a texel is part hair, part skin: only the skin's part takes the person's tone (left undone, it
+   showed as an orange seam on dark faces). `--hair r,g,b` recolours, `--volume k` cuts the same hair shorter, `--own-beard` keeps the jaw the person's own.
+2. `place.py` moves the head and its hair to the person's places; `swap.py` with `HAIRV` seats it on the person's own body. `--rings-off` takes off earrings that came along.
+3. `borrow.sh <own_id> <library head>` does it all, with pictures; `borrow_all.sh borrowed.txt` does everybody. `borrowed.txt` says who wears whose hair, `maps/` holds the hair
+   maps of heads the game has none for (`map.py`).
+4. `install.py`, then `greying.py`, then the data build.
+
+Donors keep to the person's ancestry (CLAUDE.md, section 2): Black people wear the library's own locs, afro, natural curls, crop and fade. The library has no photographed box braids or
+cornrows: own_W5 and own_W7 still wear hair grown as described below, and so do the town's faces until they are changed over.
+
+Pictures (`shot.py`): every strand is in the library twice, back to back in one place. Cycles steps past the twin and loses half of the hair, which looked like bare shells
+and gaps; one of the two is taken out before the picture is made. The verdict is always the game's own picture.
+
+# The older way: hair grown from a head's own scalp
 
 Black hair in the styles people really wear today (owner, 2026-12-29: "black hair needs work", "modern styles are absolutely not reflected").
 All of it is ours: no hair model is taken from anywhere.

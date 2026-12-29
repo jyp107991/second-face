@@ -33,16 +33,22 @@ def main():
     for r in J:
         i = r['id']; d = os.path.join(ROOT, SF, 'People/Rocketbox', i); h = glob.glob(d + '/*_head_color.jpg')
         if not h: print('not installed:', i); continue
-        a = np.asarray(Image.open(h[0]).convert('RGB').resize((1024, 1024), 1), np.float32); l = G(lum(a), 1.2); own = glob.glob(d + '/*_hair_color.png'); lib = None if own else base(OUT + (r.get('head') or 'none') + '.png')
+        a = np.asarray(Image.open(h[0]).convert('RGB').resize((1024, 1024), 1), np.float32); l = G(lum(a), 1.2); own = glob.glob(d + '/*_hair_color.png'); lib = None if own or r.get('hair') else base(OUT + (r.get('head') or 'none') + '.png')
         if lib:
             from io import BytesIO
             m = np.asarray(Image.open(BytesIO(lib)).convert('RGB').resize((256, 256), 1))
         else:
             skin = float(np.median(np.concatenate([l[345:395, 400:440].ravel(), l[345:395, 584:624].ravel(), l[215:240, 480:544].ravel()]))); k = (skin - l) / skin
             z = np.maximum(np.maximum(scalp, top) * SS(.35, .62, k), brows(l))
+            if r.get('hair'):      # hair borrowed from a head of the library (borrow.py): where it is was told as it was put on (install.py lays the map there): the brows and the beard are the person's own
+                from io import BytesIO
+                gm = np.asarray(Image.open(os.path.join(ROOT, OUT, i + '.png')).convert('RGB').resize((1024, 1024), 1), np.float32) / 255; z = np.maximum(gm[..., 0], brows(l))
             if r['sex'] == 'm': z = np.maximum(z, beard * SS(.3, .62, k))
-            g = np.zeros_like(z); g = Image.fromarray((np.stack([z, g, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX))
+            g = gm[..., 1] if r.get('hair') else np.zeros_like(z); g = Image.fromarray((np.stack([z, g, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX))
         q = np.asarray(Image.fromarray(m).resize((1024, 1024), 1), np.float32)[..., 0] / 255; head = float(np.median(lum(a)[q > .6])) if (q > .6).sum() > 400 else .01; cards = head
+        ops = glob.glob(d + '/*_opacity_color.png') if r.get('hair') else []
+        if ops:
+            c = np.asarray(Image.open(ops[0]).convert('RGBA').resize((1024, 1024)), np.float32); on = (c[..., 3] > 128) & (np.asarray(Image.fromarray(m).resize((1024, 1024), 1))[..., 1] > 128); cards = float(np.median(lum(c[..., :3])[on])) if on.sum() > 400 else head
         if own:
             c = np.asarray(Image.open(own[0]).convert('RGBA'), np.float32); on = c[..., 3] > 128; cards = float(np.median(lum(c[..., :3])[on]))
         import io; b = io.BytesIO(); Image.fromarray(m).save(b, 'PNG', optimize=True); put(OUT + i + '.png', b.getvalue())

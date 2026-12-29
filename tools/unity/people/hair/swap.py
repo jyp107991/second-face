@@ -22,7 +22,11 @@ if os.path.exists(ez): PB=PB+np.load(ez)['D']
 fa=[(tuple(p.vertices),p.material_index) for p in mA.data.polygons]; fb=[(tuple(p.vertices),p.material_index) for p in mB.data.polygons]
 hA,hB,bA,bB=idx(mA,'_head'),idx(mB,'_head'),idx(mA,'_body'),idx(mB,'_body')
 def ring(P,F,h,b):      # points where the skin of the head's texture meets the body's
-    key=lambda p:tuple(np.round(p*2e3).astype(int)); H={key(P[i]):P[i] for f,m in F if m==h for i in f}; B={key(P[i]) for f,m in F if m==b for i in f}; return np.array([v for k,v in H.items() if k in B])
+    key=lambda p:tuple(np.round(p*2e3).astype(int)); H={key(P[i]):P[i] for f,m in F if m==h for i in f}; B={key(P[i]) for f,m in F if m==b for i in f}; 
+    o=[v for k,v in H.items() if k in B]
+    if len(o)<8:        # (a body whose neck was closed over once already: its own two skins lie near one another, not on the same points)
+        t=BVHTree.FromPolygons([tuple(p) for p in P],[f for f,m in F if m==b]); o=[v for v in H.values() if (lambda n:n[0] is not None and n[3]<.006)(t.find_nearest(Vector(v)))]
+    return np.array(o)
 rA,rB=ring(PA,fa,hA,bA),ring(PB,fb,hB,bB); ax=(bone(aB,'Bip01 Neck')+bone(aB,'Bip01 Head'))/2; c0=np.array([rB[:,0].mean(),(rB[:,1].min()+rB[:,1].max())/2])
 def pol(P): q=P[:,:2]-c0; return np.arctan2(q[:,1],q[:,0]),np.hypot(q[:,0],q[:,1])
 def around(R,val):      # a quantity of the ring as a function of the angle round the neck
@@ -39,11 +43,13 @@ def bodyneck(a,z):      # how far out the body's own neck stands at this angle a
     return o
 V=sorted({i for f,m in fa if m==hA for i in f}); V=np.array(V); a,r=pol(PA[V]); z=PA[V][:,2]; join=np.maximum(zA(a),zB(a)); up=.045; near=z<join+up
 s=np.clip((join+up-z)/up,0,1); s=s*s*(3-2*s); tz=np.minimum(z,join+up); rn=r.copy(); q=np.where(near)[0]; want=bodyneck(a[q],z[q]); far=np.clip((want-r[q]-.008)/.006,0,1); far=np.where(z[q]>zB(a[q]),far*far*(3-2*far),0); rn[q]=r[q]+(want-r[q])*s[q]*(1-far)      # (what stands well off the body's neck is a hairdo at the nape, no neck)
+HV=np.load(os.environ['HAIRV'])['hair'] if os.environ.get('HAIRV') else np.zeros(len(PA),bool)      # (the hair that came with the head hangs over the collar as it did: it is not drawn in to the neck)
+assert len(HV)==len(PA); rn[HV[V]]=r[HV[V]]
 PN=PA.copy(); PN[V,0]=c0[0]+rn*np.cos(a); PN[V,1]=c0[1]+rn*np.sin(a)
 slope=0
 # (where the neck runs out flat into the shoulder, "how far out at this height" says little: a point sent more than 5 mm so goes to the nearest of the body's skin, if that is nearer)
 for j,k in enumerate(q):
-    if s[k]>.9 and abs(rn[k]-r[k])>.005:
+    if s[k]>.9 and not HV[V[k]] and abs(rn[k]-r[k])>.005:
         n_=tree.find_nearest(Vector(PA[V[k]]))
         if n_[0] and n_[3]<abs(rn[k]-r[k])*.8: PN[V[k]]=np.array(n_[0])+np.array([0,0,.0004]); slope+=1
 print('SWAP to the nearest skin on the slope',slope); moved=np.abs(rn-r)[q]; print('SWAP neck moved, mm: middle',round(float(np.median(moved))*1e3,1),'most',round(float(moved.max())*1e3,1),'ring heights',round(float((zA(rB[:,0]*0)-zB(rB[:,0]*0)).mean())*1e3))
@@ -70,8 +76,14 @@ for k,(f,m) in enumerate(fa):
     if m==hA:
         c=cen(PA,f); t=pol(c[None])[0]; 
         if os.environ.get('HOOPS')=='off' and c[1]-eyeA[1]>.17 and c[2]-eyeA[2]<-.13: continue      # (and the end of a tail of hair left hanging behind the back)
-        if c[2]<zB(t)[0]-.02: continue
+        if c[2]<zB(t)[0]-.02 and not HV[list(f)].all(): continue
     keepA.append(k)
+if HV.any():               # hair that lies on the shoulders lies on these clothes, not in them
+    cl=BVHTree.FromPolygons([tuple(p) for p in PB],[f for f,m in fb if m==bB]); out_=0
+    for i in np.where(HV&(PN[:,2]<rB[:,2].max()+.03))[0]:
+        p=Vector(PN[i]); l,nr,_,dd=cl.find_nearest(p,.06)
+        if l and (p-l).dot(nr)<.004: PN[i]=np.array(l+nr*.005); out_+=1
+    print('SWAP hair laid on the clothes',out_)
 # loose pieces of the body that hang about its old head (earrings, a headset's wire): off
 par=list(range(len(PB))); 
 def root(i):
@@ -100,7 +112,7 @@ for k,(f,m) in enumerate(fb):
         if pol(c[None])[1][0]>bodyneck(t,np.array([c[2]]))[0]+.005 and c[2]>zB(t)[0]+.004 and c[1]>c0[1]+.01: hairB+=1; continue
     elif m!=bB:
         n=mats(mB)[m]
-        if n.endswith(('_opacity','_helmet','_stetoskop','_mask','_flashlight','_tools','_pistol','_radio')) or cen(PB,f)[2]>float(zB(0)): continue
+        if n.endswith(('_opacity','_hair','_helmet','_stetoskop','_mask','_flashlight','_tools','_pistol','_radio')) or cen(PB,f)[2]>float(zB(0)): continue
     if m==bB and rt[f[0]] in loose: continue
     keepB.append(k)
 print('SWAP the old head\'s nape hair off',hairB); print('SWAP faces of the head',len(keepA),'of the body',len(keepB),'its neck',sum(fb[k][1]==hB for k in keepB))

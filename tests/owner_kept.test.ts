@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 const at = (p: string) => new URL('../' + p, import.meta.url);
 const text = (p: string) => readFileSync(at(p), 'utf8');
 type Kept = { id: string; sex: string; files: Record<string, string> };
-type Own = { id: string; kept: string | null; sex: string; whose: string | null };
+type Own = { id: string; kept: string | null; sex: string; whose: string | null; hair?: string };
 const kept: Kept[] = JSON.parse(text('tools/unity/people/data/owner_kept.json')).kept;
 const own: Own[] = JSON.parse(text('tools/unity/people/data/principals.json')).principals;
 const cast = [...text('unity/Assets/SecondFace/Core/Npc/RbCastData.cs').matchAll(/\["(npc_\w+)"\] = "(\w+)"/g)].map((m) => ({ who: m[1], body: m[2] }));
@@ -29,7 +29,12 @@ describe('the faces the owner kept', () => {
       const dir = `unity/Assets/SecondFace/People/Rocketbox/${row!.id}/`;
       expect(existsSync(at(dir + row!.id + '.fbx')), dir).toBe(true);
       const files = readdirSync(at(dir));
-      for (const part of ['_body_color.jpg', '_head_color.jpg', '_head_normal.jpg', '_hair_color.png']) expect(files.some((f) => f.endsWith(part)), dir + '*' + part).toBe(true);
+      for (const part of ['_body_color.jpg', '_head_color.jpg', '_head_normal.jpg']) expect(files.some((f) => f.endsWith(part)), dir + '*' + part).toBe(true);
+      // the hair is a library head's own photographed hair (tools/unity/people/hair/borrow.py; the row says whose), or hair grown for this head: one of the two, never what is left of the other
+      const grown = files.some((f) => f.endsWith('_hair_color.png'));
+      expect(grown, `${dir}: hair borrowed from ${row!.hair ?? 'nobody'}, grown hair ${grown ? 'there' : 'missing'}`).toBe(!row!.hair);
+      if (row!.hair) expect(text('tools/unity/people/hair/borrowed.txt'), 'borrowed.txt').toMatch(new RegExp(`^${row!.id} ${row!.id} ${row!.hair}\\b`, 'm'));
+      expect(files.filter((f) => f.endsWith('_head_color.jpg')).length, dir + ' one head').toBe(1);
       expect(table).toContain(`"${row!.id}"`);
       const by = cast.filter((c) => c.body === row!.id).map((c) => c.who);
       expect(by.length, 'somebody of the cast').toBeGreaterThan(0);

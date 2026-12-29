@@ -1,0 +1,24 @@
+own_M6 own_M6 Sports_Male_03 --own-beard
+own_M11 own_M11 Male_Adult_04 --own-beard --volume .75
+own_M8 own_M8 Male_Adult_12 --own-beard
+own_H1 own_H1 Business_Male_05 --own-beard
+own_W6 own_W6 Female_Party_02 --volume .6
+own_F13 own_F13 Female_Party_02 --volume .4
+own_F2 own_F2 Female_Adult_08
+own_F8 own_F8 Female_Party_02
+own_F1 own_F1 Female_Party_01
+own_F5 own_F5 Sports_Female_02
+own_F6 own_F6 Female_Adult_09 --hair 40,29,24
+own_F7 own_F7 Female_Adult_03
+own_F12 own_F12 Business_Female_04
+own_F9 own_F9 Female_Adult_04
+own_F14 own_F14 Female_Adult_03 --hair 104,76,52
+own_N1 own_N1 Male_Adult_02
+own_N2 own_N2 Male_Adult_08
+own_N3 own_N3 Male_Adult_06 --hair 34,25,20
+own_N4 own_N4 Business_Male_06
+own_N5 own_N5 Sports_Male_01
+own_N6 own_N6 Male_Adult_10
+own_N7 own_N7 Business_Male_02
+own_N8 own_N8 Male_Adult_13
+own_N9 own_N9 Male_Adult_07
