@@ -9,3 +9,23 @@ RULES. Those of sit9.txt, word for word, by sit10_wrists.csv and sit10_depth.csv
 15. Falls away as to the cup (nobody in the game plays the drink: sit9.txt's result); the heads' half of it stands.
 19. The way down and up of all twelve on both seats, from the game's camera and from the side: no elbow stands up behind the back or out beside the body, and nothing in it would make a stranger look twice.
 SitTenSeen first (672 pictures). SitTen1 to 8 are sent only after the pictures have been looked at against every line of rules 0, 6, 9, 13, 15, 17, 18 and 19 and rules 10 and 14 have been read.
+
+RESULT (2026-12-29; SitTenSeen = run 52430011142, passed, 672 pictures). OUT IN THIS FORM BY RULE 19. SitTen1 to 8 and SitTenDepth are not to be sent.
+Looked at: 5 and side5 of all twelve on both seats; the hands close up in 5, side5 and front5 of all twelve on the chair; 2, side2, 3, side3, 6, side6, 7 and side7 of all twelve on the CHAIR; 2, front2 and 6 of the six women
+close up on both seats; 2, front2 and front6 of the six men close up on the stool; talk of all twelve on both seats; back, 5b and 8 of all twelve on the chair, small; front5, front5b, front7 and side1 of all twelve on the
+stool, small. NOT looked at: the ways down and up from the side on the stool, drink1 to 3, front3, 4, head1 and head5 but by the reader, 1 and side1 on the chair.
+What holds on those: at rest everybody sits upright, on the chair against its back, hands flat on their own thighs, elbows by the body, knees natural. The men's ways and the women's way up are natural.
+What does not: the women's way down (2, front2). Both hands lie almost at the hips while the trunk is bent forward, so the elbows stand out sideways nearly at the shoulders' height, and from the game's camera the far elbow
+shows above the back on at least four of six women on the chair and five of six on the stool (not Business_Female_02).
+CAUSE, measured: it is the clip's own. f_sit_down_chair_02 at 2.5 s: trunk leant 33 degrees, wrists at 0.15 to 0.18 of the thigh, elbows 13 cm out, 15 under the shoulder, 15 behind it. None of the library's four women's
+sit-down clips is better.
+Seen besides: while they talk on the chair, two men have an arm off the thigh that is not in the gesture: Business_Male_05's right hangs beside the seat, cap_MA17k's left goes out behind his back. Both were so in pick 9's
+pictures too. On the stool neither is. Cause not shown.
+Rule 14 (heads, by the outline): holds, no head of the twelve further than 4 degrees off, standing or seated. Rule 10: the ten rows the reader prints are 0.14 cm off at most where 1 may be. Rule 17 was not counted.
+
+NEXT, NOT REGISTERED YET (sit pick 11): one change. A hand that lies on a thigh never lies further back than its own shoulder is, so it slides from the knee's side to its resting place as the trunk straightens. In SeatFit.Lay,
+before the place is worked out: need = min(0.8, the shoulder's way ahead of the hip along the facing / the thigh's level length); at.Along = (need + a + sqrt((need - a)^2 + 0.0036)) / 2 with a = at.Along (a soft larger-of).
+Tried offline on three people (Female_Adult_01, Sports_Female_02, Male_Adult_05), from the front and from the game's angle, five moments (four of them looked at): on the way down's second moment the worse elbow of each woman
+goes from 14 to 15 cm under the shoulder to 21, from 14 to 15 cm out to 10, from 15 behind to 10; the settled pose is the same within 1 cm. It looks natural there. It proves nothing about the game.
+To do besides: find why the two men's arms leave the thigh in the talk. The library has seated gestures of its own (f_ and m_sit_chair_gestic_shrug_02, about 3.4 s: both hands leave the thighs and come back to them) that may
+take the place of the standing talk's arms. Then register sit11.txt before any run, with a counted line for the elbow, and send the pictures first.
