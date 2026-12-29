@@ -42,9 +42,9 @@ def main():
             z = np.maximum(np.maximum(scalp, top) * SS(.35, .62, k), brows(l))
             if r.get('hair'):      # hair borrowed from a head of the library (borrow.py): where it is was told as it was put on (install.py lays the map there): the brows and the beard are the person's own
                 from io import BytesIO
-                gm = np.asarray(Image.open(os.path.join(ROOT, OUT, i + '.png')).convert('RGB').resize((1024, 1024), 1), np.float32) / 255; z = np.maximum(gm[..., 0], brows(l))
+                gm = np.asarray(Image.open(os.path.join(ROOT, OUT, i + '.png')).convert('RGB')); z = brows(l)
             if r['sex'] == 'm': z = np.maximum(z, beard * SS(.3, .62, k))
-            g = gm[..., 1] if r.get('hair') else np.zeros_like(z); g = Image.fromarray((np.stack([z, g, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX))
+            g = Image.fromarray((np.stack([z, 0 * z, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX)); m = np.maximum(m, gm) if r.get('hair') else m      # (added to the map at its own size: run twice, it changes nothing)
         q = np.asarray(Image.fromarray(m).resize((1024, 1024), 1), np.float32)[..., 0] / 255; head = float(np.median(lum(a)[q > .6])) if (q > .6).sum() > 400 else .01; cards = head
         ops = glob.glob(d + '/*_opacity_color.png') if r.get('hair') else []
         if ops:

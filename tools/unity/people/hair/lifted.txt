@@ -1,0 +1,3 @@
+# who wears hair lifted from a head of the other sex (lift.sh): person, whose hair, the close-cropped head the scalp is told from, options. FILL=1 for both
+own_W5 Sports_Male_03 Male_Adult_12 --tilt 16
+own_W7 Male_Adult_04 Male_Adult_12 --own-beard --volume .55 --tilt 8 --nape -70 --taper 55 --round .75
