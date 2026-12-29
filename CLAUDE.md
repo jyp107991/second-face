@@ -210,7 +210,8 @@ The owner wants to play unspoiled.
   everyone else. **Root causes, never iterations** (owner, 2026-11-17): every combat-animation failure is first traced to its
   cause with evidence (the clip on its own actor against the same measure, then retarget, runtime, prop and state machine),
   and each cause is removed once at its source; no rounds of tuning symptoms (`docs/COMBAT_ROOT_CAUSE.md`).
-- **Enemy combat AI comes first in combat** (owner, 2026-12-29, binding: "enemy combat ai is hugely important. you cannot gloss over this"): opponents plan whole turns, fight together, use every tool and move by who they are, and never waste a turn. A row is "done" only when it is seen to work
+- **Enemy combat AI comes first in combat** (owner, 2026-12-29, binding: "enemy combat ai is hugely important. you cannot gloss over this"): and "enemy ai must be heterogeneous reflecting the nature of the character involved in combat and must be intelligently designed with hierarchical/cascading logic that is coherent and realistic and aligned with combat ai design in other leading turn based games":
+  opponents plan whole turns, fight together, use every tool and move by who they are, and never waste a turn. A row is "done" only when it is seen to work
   with the people who are really in the game, not with invented test squads. The audit, the design and its tests: `docs/COMBAT_AI.md`, which stands over `docs/COMBAT.md` D1 to D5.
 - **The open world must be improved** (owner, 2026-12-29, binding: "previously it was just sparse rectangular areas we could navigate from one to the other, like really old games"; "open world must be improved"):
   one continuous landscape without loading screens is not enough. The land between places is lived in and worth walking (people on the roads, meetings on foot and not only on a journey by the map, animals, things to
