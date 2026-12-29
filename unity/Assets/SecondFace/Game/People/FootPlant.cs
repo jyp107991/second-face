@@ -1050,21 +1050,22 @@ namespace SecondFace.Game.People
                 LegNeed(_upR, _loR, _footR, transform.position.y, _ankleR * scale, new Foot { Planted = true, Pin = r }));
         }
 
-        /// <summary>Both legs onto the ground at two places, the soles flat, each knee over its foot, wherever the hips are.</summary>
-        public void Legs(Vector3 l, float yawL, Vector3 r, float yawR)
+        /// <summary>Both legs onto the ground at two places, the soles flat, each knee over its foot, wherever the hips are; the knees turned out by
+        /// <paramref name="outL"/> and <paramref name="outR"/> degrees more (somebody seated).</summary>
+        public void Legs(Vector3 l, float yawL, Vector3 r, float yawR, float outL = 0f, float outR = 0f)
         {
             if (!_ready) return;
             var scale = Mathf.Max(0.01f, transform.lossyScale.y) / _bindScale;
-            Leg(_upL, _loL, _footL, _toeL, l, yawL, _ankleL * scale, _restL, _headingL, _toeRestL);
-            Leg(_upR, _loR, _footR, _toeR, r, yawR, _ankleR * scale, _restR, _headingR, _toeRestR);
+            Leg(_upL, _loL, _footL, _toeL, l, yawL, _ankleL * scale, _restL, _headingL, _toeRestL, -outL);
+            Leg(_upR, _loR, _footR, _toeR, r, yawR, _ankleR * scale, _restR, _headingR, _toeRestR, outR);
         }
 
-        private void Leg(Transform up, Transform lo, Transform foot, Transform toe, Vector3 at, float yaw, float ankle, Quaternion rest, float restHeading, Quaternion toeRest)
+        private void Leg(Transform up, Transform lo, Transform foot, Transform toe, Vector3 at, float yaw, float ankle, Quaternion rest, float restHeading, Quaternion toeRest, float kneeOut)
         {
             var g = GroundAt(at, out var normal);
             if (!float.IsNaN(g)) at.y = g + ankle;
             if (!Finite(at)) return;
-            Solve(up, lo, foot, Reachable(up, lo, foot, at, StanceStraight), Toward(yaw));
+            Solve(up, lo, foot, Reachable(up, lo, foot, at, StanceStraight), Toward(yaw + kneeOut));
             foot.rotation = Flat(rest, restHeading, yaw, normal);
             if (toe != null) toe.localRotation = toeRest;
         }

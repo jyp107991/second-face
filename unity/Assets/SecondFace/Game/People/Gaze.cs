@@ -65,6 +65,34 @@ namespace SecondFace.Game.People
             }
             // (where the person stands and how the model was bound left out: Neutral)
             Neutral(_animator, _head, _chest, out _faceOff, out _chestOff);
+            if (Bound(_animator, _head, out var level)) _faceOff = level;
+        }
+
+        /// <summary>
+        /// The face's front as the cast's own bodies were bound: with the face level. By the neutral pose of Unity's reference (<see cref="Neutral"/>) every
+        /// head was held some 12 degrees back of that, standing and seated, and the gate, reading by the same zero, called it level (2026-12-29, 12 people,
+        /// each head's outline laid on its picture). The line from the ear's tragus to the outer corner of the eye lies 15 degrees over the horizontal in the
+        /// bodies' own files (the middle of 78; 10 to 28); in standing people studies' means are 4 to 18 (Singla and Veqar, J Chiropr Med 2017, 16(2):131, table 1);
+        /// in the game it stood at some 27. Read off the mesh's bind pose, so it is the same however the body stands when this wakes. The players' old
+        /// MakeHuman models, bound otherwise, keep the neutral pose, which agrees with their eyes (PeopleMotionTests).
+        /// </summary>
+        public static bool Bound(Animator animator, Transform head, out Quaternion faceOff)
+        {
+            faceOff = Quaternion.identity;
+            if (head == null || !head.name.StartsWith("Bip01")) return false;
+            SkinnedMeshRenderer body = null; var bone = -1;
+            foreach (var r in animator.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (r.sharedMesh == null || (body != null && r.sharedMesh.vertexCount <= body.sharedMesh.vertexCount)) continue;
+                var at = System.Array.IndexOf(r.bones, head); if (at < 0) continue;
+                body = r; bone = at;
+            }
+            if (body == null) return false;
+            var binds = body.sharedMesh.bindposes; if (bone >= binds.Length) return false;
+            // (the head as it was bound, in the person's own frame)
+            var bound = Quaternion.Inverse(animator.transform.rotation) * body.transform.rotation * binds[bone].inverse.rotation;
+            faceOff = Quaternion.Inverse(bound);
+            return true;
         }
 
         /// <summary>

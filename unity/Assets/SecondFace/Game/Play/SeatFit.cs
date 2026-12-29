@@ -42,13 +42,18 @@ namespace SecondFace.Game.Play
         public const float Lifts = 0.04f, Lowers = -0.02f;
         /// <summary>How far in front of the seated hips the feet stand (m), and how fast somebody shuffles back to there (m/s).</summary>
         public const float Feet = 0.32f, Shuffle = 0.35f;
-        /// <summary>A resting arm: the upper arm hangs from the shoulder, this far ahead of the vertical (each person's own way more or less) and this far out from
-        /// the side (degrees), and the forearm lies down onto the thigh from there; so the wrist comes to lie where this body's own arm brings it, some 0.40 to
-        /// 0.50 of the way from the hip to the knee, and never past <see cref="Far"/>. Placed by a share of the thigh, the hands pulled the arms after them.</summary>
-        public const float HangAhead = 6f, HangOwn = 5f, HangAside = 9f, Far = 0.65f;
+        /// <summary>A resting arm: the upper arm hangs from the shoulder, this far ahead of the vertical (each arm of each person its own way, more or less) and this
+        /// far out from the side (degrees), and the forearm lies down onto the thigh from there; so the wrist comes to lie where this body's own arm brings it, and
+        /// never past <see cref="Far"/>. Placed by a share of the thigh, the hands pulled the arms after them.</summary>
+        public const float HangAhead = 8f, HangOwn = 7f, HangAside = 7f, Far = 0.65f;
+        /// <summary>How far a seated man's and a seated woman's thighs are turned out from the feet's own line, and each leg's own way more or less (degrees). With
+        /// both thighs straight ahead and the shoulders wider than the hips, everybody's hands met in the lap (sit pick 7).</summary>
+        public const float ThighsMen = 11f, ThighsWomen = 3f, ThighOwn = 5f;
+        /// <summary>How far out of the thigh's middle line a wrist lies (m).</summary>
+        public const float WristOut = 0.025f;
         /// <summary>The height of the wrist's joint over the cloth (m); from where on the way down the hands go there; how much of a hanging hand's curl the
         /// fingers keep.</summary>
-        public const float WristOver = 0.03f, HandsFrom = 0.5f, LapCurl = 0.45f;
+        public const float WristOver = 0.03f, HandsFrom = 0.18f, LapCurl = 0.45f;
 
         /// <summary>The pelvis bone over this body's seat (m; Core <see cref="Sitting.PelvisOf"/>).</summary>
         public float Pelvis = Sitting.Pelvis;
@@ -254,7 +259,9 @@ namespace SecondFace.Game.Play
             var need = _plant.Over(_pinL, _pinR); var high = float.IsInfinity(need) ? _hips.position.y : _hips.position.y - need;
             var low = _seat.y + Top + Pelvis + (Top >= Sitting.ChairTop ? Sitting.OverChair : 0f);
             var at = _hips.position; at.y = Mathf.Lerp(high, low, down); _hips.position = at;
-            _plant.Legs(_pinL, _yawL, _pinR, _yawR);
+            // (the knees go out as the hips come down)
+            var apart = _state == "sit" ? ThighsWomen : ThighsMen; var open = Ease(p);
+            _plant.Legs(_pinL, _yawL, _pinR, _yawR, open * (apart + ThighOwn * (2f * Own(5) - 1f)), open * (apart + ThighOwn * (2f * Own(17) - 1f)));
             Hands(p);
             if (_clear != null || TryGetComponent(out _clear)) _clear.Lap(_laidL.W, _laidR.W);
             SeenL = _handL.Bone.position; SeenR = _handR.Bone.position; SeenFree = _free; SeenW = Ease((p - HandsFrom) / (1f - HandsFrom));   // TEMP sit pick 6's record
@@ -364,7 +371,7 @@ namespace SecondFace.Game.Play
             var u = knee - hip; var len = u.magnitude; if (len < 0.1f) return;
             u /= len; var top = Upward(u); var slope = (cloth.y - cloth.x) / ((NearKnee - NearHip) * len);
             var inward = Vector3.ProjectOnPlane(Vector3.ProjectOnPlane(_facing * Vector3.right * (hand.Left ? 1f : -1f), top), u).normalized;
-            Vector3 Wrist(float s) => hip + u * (s * len) + top * (cloth.x + slope * (s - NearHip) * len + WristOver) - inward * 0.015f;
+            Vector3 Wrist(float s) => hip + u * (s * len) + top * (cloth.x + slope * (s - NearHip) * len + WristOver) - inward * WristOut;
             var from = hand.Upper.position; var upper = (hand.Lower.position - from).magnitude; var fore = (hand.Bone.position - hand.Lower.position).magnitude;
             float f = ahead * Mathf.Deg2Rad, o = HangAside * Mathf.Deg2Rad;
             var elbow = from + upper * (Mathf.Cos(o) * (Vector3.down * Mathf.Cos(f) + _facing * Vector3.forward * Mathf.Sin(f)) + Mathf.Sin(o) * (_facing * (hand.Left ? Vector3.left : Vector3.right)));

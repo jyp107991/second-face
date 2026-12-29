@@ -1,0 +1,19 @@
+Sit pick 8 (V208), branch wip/pick-sit8, over sit pick 7's form. Written 2026-12-29 00:51 UTC, before anything of it ran.
+
+What pick 7 left (sit7.txt, result): raised chins, both hands together in the lap and everybody alike, the arms hanging free on the way down and up.
+
+The form:
+ H. The head's zero, for everybody and everywhere, not only seated: Gaze levels a face by the pose the body was bound in (the head bone's bind pose), and the gate's probe reads the face by the pose the body stood in before anything moved it: two readings of the same thing from two sources. H1's limits stay as they are.
+ a. The thighs turn out as the hips come down: 11 degrees from the feet's own line for men, 3 for women, each leg its own way within 5 of that (the feet stand turned out by some 8 already). By the skeletons the knees come to stand 35 to 47 cm apart (men) and 26 to 39 (women), where all had 28 to 29.
+ b. The wrist lies 2.5 cm out of the thigh's middle line where it lay 1.5 cm inside it: each hand on its own thigh, the wrists 26 to 36 cm apart (men), 24 to 33 (women), where they had 15 to 18.
+ c. The upper arm hangs 1 to 15 degrees ahead of the vertical, each arm of each person its own way, and 7 out from the side; the wrist then lies at 0.40 to 0.65 of the thigh.
+ d. The hands go to the thighs from 0.18 of the way down on (it was 0.5), and leave them as late on the way up.
+All else as in pick 7. The trial runs on the old clothes' data.
+
+RULES. 0 to 13 of sit7.txt, word for word, with its twelve people and these additions:
+ 0. Also: the hands do not meet in the lap; no two of the twelve sit just alike; on the way down and up no arm hangs free in front of the body once the hips are half way.
+14. The heads, standing (head1) and seated (head5), level from the side: the outline of each head's file, turned and laid on the picture (the reader of pick 7's result), fits within 5 degrees of the file's own pose for each of the twelve, and within 2 in the mean, standing and seated apart.
+15. The cup is at the mouth in the gesture's pictures as it was before (drink1 to 3), and no head is seen sunk in a collar or a scarf where it was not (head1 and head5 against pick 7's side pictures).
+16. H1, H2 and H3: no cell fails in the seated states of all 79.
+If rule 0 or any other of the seat's fails and 14 to 16 hold, H goes into batch 10 by itself: it is not the seat's. Its other states (walking, talking, the fights) are read in that batch's own verdict, H1 to H3 against the last one's.
+SitEight1 to 8 are sent only after the pictures have been looked at against every line of rules 0, 6, 9, 13, 14 and 15 and rule 10 has been read.

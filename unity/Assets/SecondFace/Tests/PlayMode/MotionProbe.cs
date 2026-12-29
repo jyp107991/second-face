@@ -743,6 +743,9 @@ namespace SecondFace.Tests
             var bind = Bake(out _bindNormals);   // the bind pose: standing, feet flat on the floor
             _bindAnkleL = B(HumanBodyBones.LeftFoot).position; _bindAnkleR = B(HumanBodyBones.RightFoot).position;
             var bindHips = _hips.position;
+            // (the face as the body was bound, level: docs/PEOPLE_MOTION.md H1. By the neutral pose below it was read some 12 degrees low, and so was the
+            // gaze that levels it: every head stood back by that and passed)
+            var faceBound = Quaternion.Inverse(_head.rotation) * _root.rotation;
             _bindToeL = B(HumanBodyBones.LeftToes) != null ? B(HumanBodyBones.LeftToes).position : _bindAnkleL + _root.forward * 0.12f;
             _bindToeR = B(HumanBodyBones.RightToes) != null ? B(HumanBodyBones.RightToes).position : _bindAnkleR + _root.forward * 0.12f;
             _hp.GetHumanPose(ref _pose);
@@ -750,7 +753,7 @@ namespace SecondFace.Tests
             for (var i = 0; i < _pose.muscles.Length; i++) _pose.muscles[i] = 0f;
             _hp.SetHumanPose(ref _pose);
             // the neutral pose faces the body's front: what the head's and chest's own axes are there
-            _faceOff = Quaternion.Inverse(_head.rotation) * _root.rotation;
+            _faceOff = faceBound;
             _chestOff = Quaternion.Inverse(_chest.rotation) * _root.rotation;
             // (Q3, 2026-12-21) and the pelvis's: its forward there is the body's front, as the captures' rest pose faces theirs
             // (measures.body_front reads the Hips segment's own forward)
