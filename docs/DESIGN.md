@@ -367,6 +367,7 @@ NPC { id, name, role, faction, personality, appearance, schedule: ScheduleEntry[
 - Dialogue conditions read memories (`remembers: 'player_spared_raider'`).
 - Schedules: time-of-day entries (location node, activity); interruptible by events (fires, combat, gossip).
 ### 7.4 Companions
+**`COMPANIONS.md` stands over this and 7.5 (owner, 2026-12-29): 12 companions, 10 loves by the player's sex, a deal with an end, a will of their own, and no approval shown on the screen.**
 - Approval (−100..100) shown as reactions ("Wren approves"). Thresholds unlock arcs, banter, romance.
 - Value tags determine reactions to player choices (e.g. likes: mercy, honesty; dislikes: slavery, theft).
 - Inter-companion relationships with conflict scenes; at low approval or broken red lines a companion

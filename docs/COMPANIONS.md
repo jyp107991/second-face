@@ -1,0 +1,126 @@
+# Companions and loves: people with their own reasons
+Owner, 2026-12-29 (binding): "there must be more potential companions and there must be more potential romances (heterosexual relative to player character only for now), and characters must have a reason for wanting to join your party that makes sense"; "some may join you just for temporary protection or financial gain or some initially self-serving motivation which then has the potential to entrench into a permanent companionship based on what transpires as you travel together, others may travel with you because e.g. they were your friend growing up or you did something to ingratiate yourself prior"; "not world savers and randomly super friendly/keen people"; "romances should not be a strict subset of companions"; "some potential romances will only become companions because they are your romance"; "companions should not all have some tragic or super obviously expositioned sympathetic ultimate cause - they should be real people with real diversity of traits, good and bad, with the player character experiencing their more positive traits if [they] can build a relationship with them"; "companions and romances should have agency instead of always unnaturally deferring to the player character".
+
+Stands over `CAST.md` and `DESIGN.md` §7.4 to 7.5 where they differ. Nothing of it is built. What each person turns out to be is in `story/COMPANIONS_SECRET.md`; here stands only what the player hears when they come along.
+
+## 1. Where we stand (game's branch 054463a2)
+- Seven companions, four who can be loved: three women and one man, all four open to any player. **A woman who loves men has one choice.** All four are companions.
+- Three strike a real bargain when they join (Wren, Odile, Kes) and Ash turns some players away: that is kept. But nobody names an end: once in, each comes for good. Two have their bag packed before they are asked.
+- All seven can walk out, which is good, but only ever over something the player did. Nobody leaves because they have what they came for.
+- Once they travel along, a word search found nobody who turns down a place or a job, and the engine has nothing for what they might do by themselves in a town.
+- By the builder's private notes nearly all seven are built round a wound or a secret.
+
+## 2. Who: 12 companions, 10 loves
+Seven stay, five are new companions, four more are loves with a life of their own. **All nine new ones are in the game already** with a face, a place and some lines, so they need no new bodies and take places among the 20 residents written in full (`CAST.md` §10h).
+
+| | Man player | Woman player |
+|---|---|---|
+| Companions who can be loved | Tamsin, Wren, Kes | Ilya, Dace, Ettore |
+| Comes along only as a partner | Amity | Dario |
+| Stays where they live | Yusra | Eamon |
+
+Everybody who can be loved is grown up (24 to 41), and so is the player (about 23). Somebody the player's sex rules out is a friend like any other and never flirts with them. The rule is one field in the data, so others can be opened later.
+
+### What they say when they come along
+| Companion | Reason | How far | What grates |
+|---|---|---|---|
+| Tamsin Roe, 24 | A friend since childhood. Wants out, and knows nobody else out there | until she finds a place she likes | reckless, takes over, keeps a list of who lied |
+| Dace Moro, 26, Knock | Your workmate since you were children. Work has dried up, and he smells money | until he has some | brags, borrows, is sour when you do better |
+| Wren Calloway, 27 | Slipping away from the Rust Dogs; two are looked at less than one | Ninebridge | says nothing, counts every favor |
+| Ilya Strand, 41 | The sheriff wants him out of town till he is dry, and pays him to go | till the money is gone | drinks, sulks, gets up late |
+| Iskra Dane, 29, Tollhouse 9 | A toll guard who has been taking eggs for tolls, and is about to be found out | out of the guild's reach | pockets things, lies easily, is always hungry |
+| Cass Mohr, 29, the toll road | Collects by frightening people. You pay better | as long as you pay | a bully, and for sale to others too |
+| Odile Marchetti, 55 | Leaving Ninebridge ahead of her bar tab. Wants a tenth, and somebody to carry the bag | wherever there is a market | a snob, careless with other people's money |
+| Brother Ash, 38 | Has graves to dig along your road, and roads are safer for two | the last grave on his list | preaches, judges, is never in a hurry |
+| Leila Farouk, 24, the rigs | A turbine engineer who wants a ride to the city | Meridian | loud, blunt, bored by your business |
+| Assessor Nine | Wants to check its records against the places. Alone, it would be taken for scrap | the end of the file | pedantic, and writes down what you did |
+| Ettore Mancuso, 34, Meridian | A rich house's duelist, out of work since you beat him. Wants wages, and to learn how you did it | till he can beat you | vain, expensive, does no chores |
+| Kes Oyelaran, 26 | A trade: you help her neighbors at the mine, she opens doors. And the Board's guest gets through the gate | outside the gate | shows off, reads your letters |
+
+| Love | Life | Why they don't travel | What grates |
+|---|---|---|---|
+| Amity Sethi, 27, Ninebridge | Clerk on the auction floor | has never been off the bridge, no use in a fight; comes only if you two are together, and wants persuading | fussy, frightened, corrects you |
+| Dario Oduya, 27, the Wheel | Born in a caravan, wants a house with a door that shuts | more road is the last thing he wants; comes for you, and it costs him | moody, says yes and means no |
+| Yusra Hadid, 39, Shale | Mender: fits chrome, sews people up | has patients. You see her when you are there | busy, dry, refuses you work she thinks bad for you |
+| Eamon Fahy, 39, West Halt | Looks after forty miles of track | wouldn't leave it for anybody | stubborn, talks about rails all evening |
+
+**Spread of reasons:** four come for money (Dace, Ilya, Cass, Ettore), three to get away from somebody (Wren, Iskra, Odile), three for company or a way through (Ash, Leila, Kes), one for a friend (Tamsin; Dace is one too), one for its work (Nine). Nobody comes to save anything.
+
+## 3. How a deal becomes a friendship
+1. **The deal.** Said aloud: what they want, what they give, how far. They act like it: they take their share, talk about the weather and their feet, and would not die for you.
+2. **The deal ends.** At that place, or with that job, never by the calendar. **What happens if nothing has grown is that they shake hands and go.** They can be met there later, with a life.
+3. **A new reason,** if there is one. Each has two or three possible, all plain: the money is still good, there is nowhere better, they owe you, they have got used to it, they like somebody else in the party.
+4. **Habit.** They stop counting. They take the watch without being asked, cook what you like, complain more openly. **Here their better side is first seen,** in something they do.
+5. **The test.** Staying costs them something they really want. What they choose comes from what the two of you have been through, and it may be the other thing.
+6. **One of us,** or a parting. Whoever stays has demands too.
+
+What moves somebody on is something lived through together, never gifts or a count of friendly answers. Two or three of the twelve stay business to the end, and that is a whole road as well. Real people take some 40 to 60 hours together to become casual friends, 80 to 100 to become friends and over 200 to become good ones, and hours of work count for less [1]; weeks on a road allow it, one evening by a fire does not.
+
+## 4. Ordinary people
+- **Each has** two things that grate from the first day, two good ones that are found out later, a taste, an opinion that is wrong, and people of their own (a mother who writes, a brother who owes them money).
+- **No wound as the engine.** The nine new ones have none. The seven keep what the main story rests on, but it is no longer why they come; nobody tells it in a speech; it is seen, or somebody else mentions it, or it is said once, in few words, when there is a friendship to say it in.
+- **At least half of a companion's scenes are about something else:** food, money, a bet, a coat, a bad idea, what they want to do on Sunday.
+- **The bad sides are real:** they cost the player something now and then (a missing thing, an insulted seller, a late start), and they do not vanish with friendship. One learns to live with them.
+- **They do not all like the player,** and some never like something about them.
+
+## 5. A will of their own
+| They | How it looks in the game |
+|---|---|
+| **say no** | each has two or three places or jobs they will not go into, told beforehand; they wait outside or in the inn, and somebody else may gladly go |
+| **have business of their own** | in a town they go off: one finds them at the card table, with their mother, in a quarrel, in somebody's arms. They come back with something: news, a coat, a debt |
+| **have money and things** | they take their share of what is found, buy for themselves, and each has one thing they do not hand over |
+| **say what they want next** | "I'm going to the Wheel's market. Come if you like." Turned down twice, they go alone |
+| **speak for themselves** | they answer in your talk, spoil a bargain or save it; twice in the game each acts against you, after a clear warning |
+| **have each other** | friendships and dislikes; two pairs will not travel together; two of them may fall in love with each other |
+| **leave for good reasons** | they have what they came for, had a better offer, or have had enough. They can be met again, and it may be they who ask you for something |
+| **love as they like** | they may make the first move, or none; turn the player down for a reason of their own; end it; take up with somebody else if left hanging, once the story moves on. They have a view of where and how to live, and at least twice it is not the player's |
+
+**When they are not with you** they are not standing in a camp waiting. They are at home or at work, and the notebook says where they said they would be.
+
+**So that it stays a pleasure to play:**
+- In a fight the player commands everybody, always. The one exception, told before the fight: nobody shoots at their own people.
+- Nobody leaves in the middle of a fight, a ruin or a quest; they go in a town or at a fire. What you gave them to carry comes back.
+- A clear warning always comes first. No refusal shuts a quest: there is another way, or one goes without them. The main story can be finished alone.
+- Nothing runs by the calendar. Whoever waits, waits.
+- **No "Wren approves" on the screen.** It teaches players to please. One sees it in what people do.
+
+## 6. What other games show
+- The Outer Worlds 2: companions "have their own goals, their own motivations", may leave or fight the player, and warn beforehand that "this is a point of no return with me" [2].
+- Jagged Alliance: hired guns refuse to join over somebody in the squad, want more money, and some quit when a friend is fired (guides, search summary only) [3][4].
+- Cyberpunk 2077: the loves "have their own lives, but you keep coming back together", in the words Josh Sawyer of New Vegas is quoted with; he would build romances like that (headline and pull quote only) [5].
+
+These are different kinds of games; what we take is what suits a party on the road.
+
+## 7. Cost
+| | Words |
+|---|---|
+| Two more companions who can be loved (Dace, Ettore), 12,000 each | 24,000 |
+| Three more companions (Iskra, Leila, Cass), 7,000 each | 21,000 |
+| Two who come along as partners, 8,000 each | 16,000 |
+| Two who stay where they live, 6,000 each | 12,000 |
+| Refusals, errands, plans, quarrels between them | 8,000 |
+| Saved: the nine are among the 20 residents in full | -10,800 |
+| **Together** | **some 70,000** |
+
+The ceiling of `CAST.md` §10h goes from 244,000 to about 315,000, nearly a third more writing in item E. The number of voices stays at some 60. The reasons for coming of the old seven are written anew inside their own words.
+**Engine, together M:** a deal with its end, share and wages; a refusal for a place or a job; where somebody is when not in the party; an errand in a town; one thing they keep; loves by the player's sex.
+**If it has to be less:** Cass first, then Yusra and Eamon down to three meetings each.
+**Order:** the engine part; the old seven's reasons and ends; Dace and Iskra (met in the first hours); then each with their place.
+
+## 8. The builder's own hostile reading (nobody else has read it)
+| Danger | Answer |
+|---|---|
+| Fourteen voices by one writer run together | written in pairs that are least alike; a fresh reader gets lines without names and says who speaks |
+| Refusals feel like a broken game | said beforehand, at most one for a stretch of the main story, always another way |
+| They leave, and the player is angry | the end was said on the first day, one can ask them to stay, and they can be found again |
+| Two travel along, so most are never seen | true and meant: one way through knows four to six well; the others live in the places one passes |
+| "Ordinary" turns into dull | each wants something now, and gets into trouble for it |
+| Grating people nobody takes along | each is useful from the first day, and funny or good company in one way |
+
+## 9. Proven, or not done
+- **By program:** each of the twelve has a deal with an end, and goes if nothing has grown; two refusals with a warning and another way; three things they begin themselves. Five loves for each sex, none open to the other. No personal loss told before "habit". The main story ends with nobody along.
+- **By simulated players:** somebody who does nothing for anybody keeps at most two of the twelve beyond their deal.
+- **By a fresh reader,** after the first three talks with each: why did they come, what annoys you about them, did any of them seem to have been waiting for you?
+
+## Sources
+[1] https://news.ku.edu/news/article/2018/03/06/study-reveals-number-hours-it-takes-make-friend · [2] https://gamingbolt.com/the-outer-worlds-2s-companions-can-fight-players-if-their-goals-motivations-dont-align · [3] https://www.scribd.com/document/48520052/JA2-FAQ · [4] https://discmaster.textfiles.com/view/16071/PCPP_GG2.iso/PCPP/strategy/jagged.txt · [5] https://www.pcgamer.com/games/rpg/pentiment-and-fallout-new-vegas-designer-josh-sawyer-isnt-usually-a-fan-of-rpg-romances-but-thinks-cyberpunk-2077-nailed-it-if-i-were-gonna-base-romances-on-anything-id-probably-do-something-like-that . [1] and [2] read; [3] and [4] seen as search summaries; of [5] only the headline and one quote could be read.

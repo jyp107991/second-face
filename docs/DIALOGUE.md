@@ -87,7 +87,7 @@ For each companion who can be loved, inside the words of `CAST.md` §10h (12,000
 - **A life after the answer:** at least a third of the scenes, written separately for love and for friendship where the two would really differ.
 - **Ways it can go:** love, friendship, a no that stays a friendship, a parting the player chooses, a parting they choose. None is a punishment.
 
-The three others (7,000 each) have the same shape without the love, and with fewer moments.
+The other companions (7,000 each) have the same shape without the love, and with fewer moments. Why somebody comes along, how that changes, and what they do of their own will: `COMPANIONS.md`; the first of the bigger scenes is the deal, and one is its end.
 
 ## 7. Proven, or not done
 - **By program**, on every text: the lengths in §1; the narration share; words of place, weather, light, walking and sitting in narration are listed for a person to look at; every remembered answer is read somewhere later; no way through names something the player never saw or contradicts what they said.
