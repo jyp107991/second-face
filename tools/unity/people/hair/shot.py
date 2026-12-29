@@ -17,6 +17,16 @@ for m in bpy.data.materials:
     q=next((f'{d}/{m.name}_normal.{e}' for e in ('jpg','png') if os.path.exists(f'{d}/{m.name}_normal.{e}')),None)
     if q:
         t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(q); t.image.colorspace_settings.name='Non-Color'; n=nt.nodes.new('ShaderNodeNormalMap'); n.inputs[0].default_value=.8; nt.links.new(t.outputs[0],n.inputs[1]); nt.links.new(n.outputs[0],p.inputs['Normal'])
+# hair cards the library drew twice, face to face, are shown once here (the game draws each side by itself; Cycles makes black of the two)
+import numpy as np, bmesh
+for o in [o for o in bpy.data.objects if o.type=='MESH']:
+    d_=o.data; mi={i for i,m in enumerate(d_.materials) if m and m.name.split('.')[0].endswith(('_opacity','_hair'))}; seen={}; bad=[]
+    for p_ in d_.polygons:
+        if p_.material_index in mi:
+            k=tuple(np.round(np.array(p_.center)*2e4).astype(int)); g_=sum(d_.corner_normals[l].vector.dot(p_.normal) for l in p_.loop_indices)
+            if k in seen: bad.append(p_.index if seen[k][1]>=g_ else seen[k][0]); seen[k]=max(seen[k],(p_.index,g_),key=lambda x:x[1])
+            else: seen[k]=(p_.index,g_)
+    if bad: bm=bmesh.new(); bm.from_mesh(d_); bm.faces.ensure_lookup_table(); bmesh.ops.delete(bm,geom=[bm.faces[i] for i in set(bad)],context='FACES_ONLY'); bm.to_mesh(d_); bm.free()
 s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.samples=int(os.environ.get('SM','24')); s.cycles.use_denoising=False; s.cycles.device='CPU'; s.render.threads_mode='FIXED'; s.render.threads=int(os.environ.get('TH','2'))
 W=int(os.environ.get('PX','420')); s.render.resolution_x=W; s.render.resolution_y=int(W*1.2); s.view_settings.view_transform='AgX' if False else 'Standard'
 w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.42,.45,.5,1); w.node_tree.nodes['Background'].inputs[1].default_value=.7

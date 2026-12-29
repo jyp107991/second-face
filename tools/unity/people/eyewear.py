@@ -11,7 +11,7 @@ from machine import Shell,norms,outward,lathe,grid,STEEL
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'../../../unity/Assets/SecondFace/Game/Resources/Eyewear.bytes')
 WIRE=np.array([.30,.27,.22]); RUBBER=np.array([.045,.043,.04]); WEB=np.array([.085,.08,.06]); CUP=np.array([.13,.125,.115])
 LENS={'own_W6':np.array([.060,.036,.010]),'own_W5':np.array([.008,.040,.044])}   # smoked amber, and a sheet of blue-green screen glass
-WHO=[('Female_Adult_08','glasses'),('Female_Adult_14','glasses'),('own_W6','goggles'),('own_W5','goggles'),('Male_Adult_04','mask')]
+WHO=[('own_F3','glasses'),('own_F10','glasses'),('own_W6','goggles'),('own_W5','goggles'),('Male_Adult_04','mask')]
 
 def parts(T,n):
     """which piece of the mesh each point belongs to"""

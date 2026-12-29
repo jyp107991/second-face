@@ -1,0 +1,10 @@
+Dace rel_MA21pk {"kind":"cut","strand":"lock","width":15,"space":15,"flow":"crown","top":42,"side":17,"edge":0,"lift":9,"uneven":0.4,"base":[22,16,13],"lit":[78,56,42]}
+Ilya cap_Pilot_Male_03n {"kind":"cut","strand":"lock","width":20,"space":16,"flow":"back","top":78,"side":46,"edge":0,"lift":8,"uneven":0.3,"base":[34,25,18],"lit":[104,78,56]}
+Ash Military_Male_04 {"kind":"tied","strand":"lock","width":29,"space":21,"tie":[0,0.94,-0.3],"tail":230,"wave":2,"pile":2,"knot":7,"edge":3,"base":[15,13,13],"lit":[58,50,48]}
+Ettore Business_Male_06 {"kind":"tied","strand":"lock","width":29,"space":21,"tie":[0,0.94,-0.34],"tail":85,"wave":4,"pile":4,"knot":7,"edge":3,"loose":1,"loose_to":-30,"base":[24,17,13],"lit":[84,58,42]}
+Eamon Sports_Male_01 {"kind":"cut","strand":"lock","width":15,"space":15,"flow":"crown","top":40,"side":24,"edge":0,"lift":7,"uneven":0.4,"wave":4,"wl":40,"base":[70,42,25],"lit":[156,100,60]}
+Lio Male_Adult_10 {"kind":"cut","strand":"lock","width":18,"space":16,"flow":"crown","top":66,"side":40,"edge":0,"lift":8,"uneven":0.35,"base":[17,15,15],"lit":[66,58,54]}
+Emmett Business_Male_02 {"kind":"cut","strand":"lock","width":13,"space":14,"flow":"part","part":-26,"top":36,"side":15,"from":-20,"full":90,"edge":0,"lift":4,"uneven":0.15,"base":[18,16,16],"lit":[66,60,56]}
+rd01 Male_Adult_13 {"kind":"cut","shaved":true,"strand":"lock","width":20,"space":15,"flow":"back","top":112,"side":4,"from":34,"full":76,"edge":0,"lift":5,"uneven":0.25,"base":[52,42,34],"lit":[128,108,88]}
+sh04 cap_Police_Male_03n {"kind":"cut","strand":"lock","width":18,"space":15,"flow":"back","top":46,"side":18,"edge":0,"lift":3,"uneven":0.15,"base":[30,24,20],"lit":[92,74,60]}
+hc01 Male_Adult_03

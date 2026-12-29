@@ -49,11 +49,27 @@ for j,k in enumerate(q):
 print('SWAP to the nearest skin on the slope',slope); moved=np.abs(rn-r)[q]; print('SWAP neck moved, mm: middle',round(float(np.median(moved))*1e3,1),'most',round(float(moved.max())*1e3,1),'ring heights',round(float((zA(rB[:,0]*0)-zB(rB[:,0]*0)).mean())*1e3))
 # (only outward: there the old head's nape hair stands; a neck wider than the body's always comes in to it, or it ends in a step)
 def cen(P,f): return P[list(f)].mean(0)
-keepA=[]
+keepA=[]; off_=set(); aA=next(o for o in bpy.data.objects if o.type=='ARMATURE' and any(md.type=='ARMATURE' and md.object==o for md in mA.modifiers)); eyeA=np.mean([np.array(aA.matrix_world@aA.data.bones[n].head_local) for n in('Bip01 LEye','Bip01 REye')],0)
+if os.environ.get('HOOPS')=='off':       # rings moulded into the head and painted turquoise: off
+    pa_=list(range(len(PA)))
+    def ra(i):
+        while pa_[i]!=i: pa_[i]=pa_[pa_[i]]; i=pa_[i]
+        return i
+    s_={}
+    for i,p in enumerate(PA): k=tuple(np.round(p*1e4).astype(int)); pa_[ra(i)]=ra(s_.setdefault(k,i))
+    for f,m in fa:
+        for i in f[1:]: pa_[ra(i)]=ra(f[0])
+    import glob; im=bpy.data.images.load(next(p for p in glob.glob(os.path.dirname(os.path.abspath(pf))+'/*_head_color.jpg'))); w_,h_=im.size; px=np.empty(w_*h_*4,np.float32); im.pixels.foreach_get(px); px=px.reshape(h_,w_,4); uv=mA.data.uv_layers[0].data; col={}
+    for p in mA.data.polygons:
+        if p.material_index==hA: u=np.mean([uv[l].uv for l in p.loop_indices],0)%1; col.setdefault(ra(p.vertices[0]),[]).append(px[int(u[1]*(h_-1)),int(u[0]*(w_-1)),:3])
+    off_={r for r,c in col.items() if (lambda q:q[2]>q[0]+.12 and len(c)<600)(np.median(c,0))}
+    print('SWAP painted rings off',len(off_),[len(col[r]) for r in off_])
 for k,(f,m) in enumerate(fa):
-    if m==bA: continue
+    if m==bA or mats(mA)[m].endswith(('_glasses','_helmet','_equipment','_combat_knife','_stetoskop')) or off_ and ra(f[0]) in off_: continue
+    if os.environ.get('WISPS')=='off' and mats(mA)[m].endswith('_opacity') and np.linalg.norm(cen(PA,f)-eyeA)>.075: continue
     if m==hA:
         c=cen(PA,f); t=pol(c[None])[0]; 
+        if os.environ.get('HOOPS')=='off' and c[1]-eyeA[1]>.17 and c[2]-eyeA[2]<-.13: continue      # (and the end of a tail of hair left hanging behind the back)
         if c[2]<zB(t)[0]-.02: continue
     keepA.append(k)
 # loose pieces of the body that hang about its old head (earrings, a headset's wire): off
@@ -70,7 +86,6 @@ rt=np.array([root(i) for i in range(len(PB))]); lowz={r:PB[rt==r][:,2].min() for
 skinA=BVHTree.FromPolygons([tuple(p) for p in PN],[fa[k][0] for k in keepA if fa[k][1]==hA])
 def bare(f):            # part of a face of the throat has none of the person's own skin before it: without it there is a hole
     c=cen(PB,f)
-    if c[1]>c0[1]: return False
     for q in [c]+[c+(PB[i]-c)*.85 for i in f]:
         t,r_=pol(q[None]); u=Vector((np.cos(t[0]),np.sin(t[0]),0)); 
         if q[2]<zA(t)[0]+.03 and not skinA.ray_cast(Vector((c0[0],c0[1],q[2])),u,.25)[0]: return True
@@ -78,15 +93,22 @@ def bare(f):            # part of a face of the throat has none of the person's 
 keepB=[]; hairB=0; near_=[]
 for k,(f,m) in enumerate(fb):
     if m==hB:
+        cb=cen(PB,f)
+        if cb[1]>c0[1]+.085 and cb[2]<rB[:,2].min()+.2: hairB+=1; continue      # (a braid of the old head's that hangs down the back)
         c=cen(PB,f); t=pol(c[None])[0]
         if (max(PB[i][2] for i in f)>zA(t)[0]+.018 or zA(t)[0]+.004<zB(t)[0]) and not bare(f): continue
         if pol(c[None])[1][0]>bodyneck(t,np.array([c[2]]))[0]+.005 and c[2]>zB(t)[0]+.004 and c[1]>c0[1]+.01: hairB+=1; continue
     elif m!=bB:
         n=mats(mB)[m]
-        if n.endswith(('_opacity','_helmet')) or cen(PB,f)[2]>float(zB(0)): continue
+        if n.endswith(('_opacity','_helmet','_stetoskop')) or cen(PB,f)[2]>float(zB(0)): continue
     if m==bB and rt[f[0]] in loose: continue
     keepB.append(k)
 print('SWAP the old head\'s nape hair off',hairB); print('SWAP faces of the head',len(keepA),'of the body',len(keepB),'its neck',sum(fb[k][1]==hB for k in keepB))
+# (each corner's own normal goes with it: a hairdo's cards are lit as the library made them, only the neck that moved is lit anew)
+mvd=np.zeros(len(PA),bool); mvd[V[np.abs(rn-r)>2e-4]]=True
+for m,mv in((mA,mvd),(mB,np.zeros(len(PB),bool))):
+    me_=m.data; n_=np.zeros(len(me_.loops)*3,np.float32); me_.corner_normals.foreach_get('vector',n_); n_=n_.reshape(-1,3)@np.array(m.matrix_world.to_3x3().inverted_safe()); n_/=np.maximum(np.linalg.norm(n_,axis=1,keepdims=True),1e-9); vi=np.empty(len(me_.loops),int); me_.loops.foreach_get('vertex_index',vi)
+    n_[mv[vi]]=0; at=me_.attributes.new('own_nrm','FLOAT_VECTOR','CORNER'); at.data.foreach_set('vector',n_.astype(np.float32).ravel())
 for m,P,keep in((mA,PN,set(keepA)),(mB,PB,set(keepB))):
     Mi=(m.matrix_world if m is mA else m.matrix_world).inverted(); bm=bmesh.new(); bm.from_mesh(m.data); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
     for v in bm.verts: v.co=Mi@Vector(P[v.index])
@@ -105,6 +127,7 @@ for m in list(mA.modifiers): mA.modifiers.remove(m)
 for m in (mA,mB):
     if m.data.has_custom_normals: m.data.normals_split_custom_set([(0,0,0)]*len(m.data.loops))
 bpy.ops.object.select_all(action='DESELECT'); mA.select_set(True); mB.select_set(True); bpy.context.view_layer.objects.active=mB; bpy.ops.object.join(); bpy.ops.object.material_slot_remove_unused()
+me_=mB.data; n_=np.zeros(len(me_.loops)*3,np.float32); me_.attributes['own_nrm'].data.foreach_get('vector',n_); n_=n_.reshape(-1,3)@np.array(mB.matrix_world.to_3x3()); n_/=np.maximum(np.linalg.norm(n_,axis=1,keepdims=True),1e-9); n_[np.abs(n_).sum(1)<.5]=0; me_.normals_split_custom_set([tuple(x) for x in n_.tolist()]); me_.attributes.remove(me_.attributes['own_nrm'])
 for o in list(bpy.data.objects):
     if o not in (aB,mB) and o.type in('ARMATURE','MESH'): bpy.data.objects.remove(o)
 # names as the library has them (Blender numbers the second of a kind, and the game finds textures and bones by name)

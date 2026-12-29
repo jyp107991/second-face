@@ -46,7 +46,10 @@ namespace SecondFace.Core.World
             "cap_Police_Male_01n:11.8 cap_Police_Male_03n:13.0 cap_Police_Male_04n:15.2 cap_Police_Male_05n:12.7 cap_Security_Male_01n:11.9 rel_FA06k:13.8 " +
             "rel_FA10k:7.9 rel_MA15s:14.2 rel_MA19k:12.5 rel_MA21pk:15.0 " +
             // (the story's own people: each on a body of the library, whose depth it has)
-            "own_W5:9.3 own_W6:11.1 own_W7:13.2 own_H1:13.9 own_M6:14.6 own_M8:14.7 own_M11:13.2 own_M1:13.0 own_C1:11.8 own_M2:14.2 own_M10:12.4");
+            "own_W5:9.3 own_W6:11.1 own_W7:13.2 own_H1:13.9 own_M6:14.6 own_M8:14.7 own_M11:13.2 own_M1:13.0 own_C1:11.8 own_M2:14.2 own_M10:12.4 " +
+            "own_F1:8.4 own_F2:8.8 own_F3:7.5 own_F4:12.1 own_F5:12.8 own_F6:13.8 own_F7:10.8 own_F8:8.8 own_F9:9.3 " +
+            "own_F10:10.4 own_F11:9.8 own_F12:7.9 own_F13:10.8 own_F14:10.0 own_F15:7.1 own_N1:13.2 own_N2:14.7 own_N3:13.1 " +
+            "own_N4:15.2 own_N5:12.6 own_N6:12.6 own_N7:13.9 own_N8:12.7 own_N9:13.8 own_N10:14.1");
         private static Dictionary<string, float> Read(string rows) => rows.Split(' ').Select(r => r.Split(':'))
             .ToDictionary(r => r[0], r => float.Parse(r[1], System.Globalization.CultureInfo.InvariantCulture) / 100f);
         /// <summary>Whether a body's own depth was read.</summary>

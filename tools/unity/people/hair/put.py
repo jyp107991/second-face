@@ -9,14 +9,35 @@ from mathutils.kdtree import KDTree
 old,new=h['old'],h['new']/1000@R+mid; kd=KDTree(len(old)); [kd.insert(p,i) for i,p in enumerate(old)]; kd.balance()
 names=[m.name for m in me.data.materials]; hm=next(i for i,n in enumerate(names) if n.endswith('_head')); op=next((i for i,n in enumerate(names) if n.endswith('_opacity')),None)
 bm=bmesh.new(); bm.from_mesh(me.data); bm.faces.ensure_lookup_table(); dead=[]; moved=0; mvd=set()
-for f in bm.faces:
-    if f.material_index==op:
-        c=toe(f.calc_center_median()); eye=abs(c[2])<18 and c[1]<12 and 14<abs(c[0])<48
-        if not eye and c[2]>-140: dead.append(f)
+seen=set()
+for f0 in bm.faces:                       # whole pieces: a pony tail goes with the wisps, brows and lashes stay
+    if f0.material_index!=op or f0 in seen: continue
+    st=[f0]; seen.add(f0); isl=[]
+    while st:
+        f=st.pop(); isl.append(f)
+        for v in f.verts:
+            for g in v.link_faces:
+                if g not in seen and g.material_index==op: seen.add(g); st.append(g)
+    c=np.array([toe(v.co) for f in isl for v in f.verts]); eye=c[:,2].max()<26 and c[:,2].min()>-26 and c[:,1].max()<30 and np.abs(c[:,0]).max()<62
+    if not eye and c[:,2].max()>-300: dead+=isl
 bmesh.ops.delete(bm,geom=dead,context='FACES'); hv={v for f in bm.faces if f.material_index==hm for v in f.verts}
 for v in hv:
     _,i,d=kd.find(toe(v.co))
     if d<.35: v.co=Mi@Vector(new[i]); moved+=1; mvd.add(v)
+# a pony tail moulded into the head: what hangs behind the neck, standing off it, goes, and the nape is closed over it
+bm.normal_update(); hv={v for f in bm.faces if f.material_index==hm for v in f.verts}; Q={v:toe(v.co) for v in hv}
+tail=set()
+if '--tail' in sys.argv:
+    lim=float(sys.argv[sys.argv.index('--tail')+1])
+    tail={v for v,q in Q.items() if -330<q[2]<-42 and abs(q[0])<60 and q[1]>lim+np.interp(q[2],[-330,-210,-160,-110,-90,-70,-42],[70,30,14,3,12,48,68]) or q[1]>35 and (-130<q[2]<=-28 and np.hypot(q[0],q[1]-62)>84 or -28<q[2]<5 and np.hypot(q[0],q[1]-62)>100)}
+    df=[f for f in bm.faces if f.material_index==hm and any(v in tail for v in f.verts)]; bmesh.ops.delete(bm,geom=df,context='FACES'); ed_=[e for e in bm.edges if e.is_boundary and all(-200<toe(v.co)[2]<0 and toe(v.co)[1]>40 for v in e.verts) and any(f.material_index==hm for f in e.link_faces)]
+    r=bmesh.ops.holes_fill(bm,edges=ed_,sides=0); uvl=bm.loops.layers.uv.active
+    for f in r['faces']:
+        f.material_index=hm; f.smooth=True
+        for l in f.loops:
+            o_=[k for k in l.vert.link_loops if k.face not in r['faces'] and k.face.material_index==hm]
+            if o_: l[uvl].uv=o_[0][uvl].uv
+    bmesh.ops.triangulate(bm,faces=r['faces']); print('PUT tail off',len(df),'closed by',len(r['faces']))
 bm.normal_update(); C=np.array([0,88,18.]); fold=[]
 for f in bm.faces:
     if f.material_index==hm and sum(v in mvd for v in f.verts)>=2:

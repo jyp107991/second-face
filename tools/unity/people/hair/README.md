@@ -17,3 +17,14 @@ Cost: about 1,100 triangles for a cut close to the head, 2,500 to 7,000 for most
 
 The people's own styles are in `../data/owner_kept.json`, further ones in `more_styles.json`. Never copy a picture or file onto a link to a person's own
 texture: it writes through the link (it happened on 2026-12-29 and showed as a patch on her forehead).
+
+## The story's own people
+
+- `more.py` reshapes a head of the library into one person's own (proportions of a real individual, a small shift of tone), so the plain face can stay with the crowd.
+- `seat.sh` (the owner's kept faces, `eleven.txt`) and `seat2.sh` (the others, `dress.txt`) put a head on its body (`swap.py`), carry its skin over the neck and the
+  hands (`skin.py`), grow the hair (`women.txt`, `men.txt`; a head not named there keeps the hair it has) and take pictures (`shot.py`).
+- `install.py <id>=<folder>` puts the finished person into the game. Then `../data/principals.json`, `rb_principals.py`, `rb_gen_core.py`, `cast_faces.py`, a depth
+  in `Sitting.cs`, the clothes in `RbWritten.cs`, glasses or goggles by `../eyewear_head.py` and `../eyewear.py`, and the data build, twice: the second takes the
+  skeletons as Unity has imported them.
+- Further kinds: `strand: lock` with `fallen` and `tied` is straight or wavy hair; `cut` is a short one. Every card is drawn once for each side, with its own light:
+  the game's shader turns the light round on the back of a card, and hair drawn once came out flecked with it (seen in the game on 2026-12-29).

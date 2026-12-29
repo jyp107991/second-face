@@ -43,7 +43,6 @@ namespace SecondFace.Core.Npc
             ["npc_dr_04"] = new Dress { Shell = 0x2b3440 },
             ["npc_st_09"] = new Dress { Shell = 0xa39a88 },
             ["npc_bw_04"] = new Dress { Accent = 0x7d8084, With = new[] { "gaiter" } },
-            ["npc_cr_01"] = new Dress { Top = 0x9a9da3, Legs = 0x6e7278 },
             ["npc_cr_09"] = new Dress { Top = 0xe2dfd5, Shell = 0xcfcabd },
             ["npc_ar_04"] = new Dress { Top = 0x868b90 },
             ["npc_hs_04"] = new Dress { Legs = 0x3c3e43 },
@@ -51,7 +50,6 @@ namespace SecondFace.Core.Npc
             ["npc_hs_07"] = new Dress { Top = 0xe6e4dd, Shell = 0xd6d3ca },
             ["npc_hs_16"] = new Dress { With = new[] { "wraps" } },
             ["npc_sq_10"] = new Dress { Top = 0x978f84, Legs = 0x4a4640, Shell = 0x8a857c, With = new[] { "bomber" } },
-            ["npc_hc_02"] = new Dress { Top = 0x85888d, Legs = 0x5b5e63 },
             ["npc_hc_10"] = new Dress { Top = 0x7a7e84, Legs = 0x2e3034 },
             ["npc_hc_11"] = new Dress { Shell = 0xefeeea },
             ["npc_hc_17"] = new Dress { Top = 0xf0f0ee, Legs = 0xdcdcda },
@@ -74,14 +72,12 @@ namespace SecondFace.Core.Npc
             ["npc_hs_11"] = new Dress { Shell = 0x46604a, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_of_11"] = new Dress { Shell = 0x3f6b4a, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_rc_04"] = new Dress { Shell = 0x1f5b4a, With = new[] { "bomber" }, Without = new[] { "cape" } },
-            ["npc_nb_03"] = new Dress { Shell = 0x5f4752, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_nw_01"] = new Dress { Shell = 0x3b4740, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_nw_05"] = new Dress { Shell = 0x8f7a3e, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_ar_07"] = new Dress { Shell = 0x6b5648, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_cr_04"] = new Dress { Shell = 0x6e3350, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_cr_11"] = new Dress { Shell = 0x43464b, With = new[] { "bomber" }, Without = new[] { "cape" } },
             ["npc_kn_linnet"] = new Dress { Shell = 0x7c8085, With = new[] { "bomber" }, Without = new[] { "cape" } },
-            ["npc_kn_dace"] = new Dress { Shell = 0x5f6b4a, With = new[] { "bomber" }, Without = new[] { "cape" } },
             // The story's own people who stand in bodies of their own (RbPeople.Principals): what each has on is theirs alone, and all of it is said here. (Owner, 2026-12-29: "the important
             // characters you mention must have unique faces and designs".)
             // (a hooded leather jacket and webbing, taped at the wrists)
@@ -98,6 +94,56 @@ namespace SecondFace.Core.Npc
             ["npc_rc_18"] = new Dress { Top = 0x8a6a34, Legs = 0x433a32, Accent = 0x46574a, With = new[] { "boots", "belt", "shins" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "wraps" } },
             // (a dark cloth jacket and nothing over it)
             ["npc_md_01"] = new Dress { Top = 0x2c2f36, Legs = 0x26262a, Accent = 0x5a2030, With = new[] { "boots" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (a blue work shirt, taped at the wrists)
+            ["npc_c9_03"] = new Dress { Top = 0x5a6f7a, Legs = 0x4b4a3e, Accent = 0xb5643a, With = new[] { "boots", "belt", "wraps" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "shins" } },
+            // (the red scarf over a green wool jacket and a vest)
+            ["npc_sq_15"] = new Dress { Top = 0x3f4636, Legs = 0x2f3338, Accent = 0x8f2f2a, With = new[] { "boots", "gaiter", "vest", "belt", "shins" }, Without = new[] { "cargo", "bomber", "straps", "cape", "wraps" } },
+            // (a plum coat over a clay shirt)
+            ["npc_nb_03"] = new Dress { Top = 0x6f6a5e, Legs = 0x3d3a36, Accent = 0xb08a4a, Shell = 0x5f4752, With = new[] { "boots", "bomber" }, Without = new[] { "cargo", "gaiter", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (a rust shirt with its collar up)
+            ["npc_ds_11"] = new Dress { Top = 0x9a4a32, Legs = 0x39424d, Accent = 0x3f6b5a, With = new[] { "boots", "belt" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
+            // (a teal jacket)
+            ["npc_nb_06"] = new Dress { Top = 0x2f5a5a, Legs = 0x3a3230, Accent = 0xc08a3e, With = new[] { "boots", "belt" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
+            // (a sand coat, a red-brown shirt under it)
+            ["npc_sh_08"] = new Dress { Top = 0xb9ad94, Legs = 0x4c4f45, Accent = 0x6a3b3b, With = new[] { "boots" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (a blue smock, taped at the wrists)
+            ["npc_ds_13"] = new Dress { Top = 0x35506a, Legs = 0x5a4c3a, Accent = 0xc2a24a, With = new[] { "boots", "wraps" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "belt", "shins" } },
+            // (a grey jacket under a vest)
+            ["npc_md_12"] = new Dress { Top = 0x5c5f62, Legs = 0x2b2d31, Accent = 0x7a3a2c, With = new[] { "boots", "vest", "belt" }, Without = new[] { "cargo", "gaiter", "bomber", "straps", "cape", "wraps", "shins" } },
+            // (an ox-red hood under webbing, guards on the shins)
+            ["npc_rd_02"] = new Dress { Top = 0x6a2a24, Legs = 0x3a3428, Accent = 0x9a7a3a, With = new[] { "boots", "vest", "straps", "belt", "wraps", "shins" }, Without = new[] { "cargo", "gaiter", "bomber", "cape" } },
+            // (a moss knit jacket)
+            ["npc_kn_factor"] = new Dress { Top = 0x3e4a3a, Legs = 0x2f2f2c, Accent = 0x8a3a30, With = new[] { "boots" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (a pale cloth suit and nothing over it)
+            ["npc_cr_01"] = new Dress { Top = 0x9a9da3, Legs = 0x6e7278, Accent = 0x2f6f78, Without = new[] { "cargo", "boots", "gaiter", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (a pressed grey suit and nothing over it)
+            ["npc_hc_02"] = new Dress { Top = 0x85888d, Legs = 0x5b5e63, Accent = 0xb08d57, Without = new[] { "cargo", "boots", "gaiter", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (a wine-dark suit under a coat and a scarf)
+            ["npc_nb_01"] = new Dress { Top = 0x4a2c3a, Legs = 0x2c2428, Accent = 0x6b2f2a, With = new[] { "boots", "gaiter", "bomber" }, Without = new[] { "cargo", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (the grey scarf over a pale knit)
+            ["npc_a3_u1"] = new Dress { Top = 0x8a8f86, Legs = 0x5a5a52, Accent = 0x8c8c8c, With = new[] { "boots", "gaiter" }, Without = new[] { "cargo", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (the grey scarf over washed blue)
+            ["npc_of_02"] = new Dress { Top = 0x6d7f8a, Legs = 0x5b5146, Accent = 0x9a9a98, With = new[] { "boots", "gaiter" }, Without = new[] { "cargo", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (the green coat over ochre)
+            ["npc_kn_dace"] = new Dress { Top = 0xa8763a, Legs = 0x3a4048, Accent = 0x5b4636, Shell = 0x5f6b4a, With = new[] { "boots", "bomber", "belt" }, Without = new[] { "cargo", "gaiter", "vest", "straps", "cape", "wraps", "shins" } },
+            // (an olive field coat with its collar up)
+            ["npc_sh_17"] = new Dress { Top = 0x4a4a38, Legs = 0x33302b, Accent = 0x6b5a44, With = new[] { "boots", "belt", "wraps" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "shins" } },
+            // (the grey scarf over a grey knit)
+            ["npc_of_03"] = new Dress { Top = 0x7d7c74, Legs = 0x46423c, Accent = 0x9a9a98, With = new[] { "boots", "gaiter", "wraps" }, Without = new[] { "cargo", "bomber", "vest", "straps", "cape", "belt", "shins" } },
+            // (a plum suit and nothing over it)
+            ["npc_cr_03"] = new Dress { Top = 0x43242c, Legs = 0x2a2430, Accent = 0xc9b48a, Without = new[] { "cargo", "boots", "gaiter", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (a slate-blue shirt with its sleeves rolled)
+            ["npc_rc_10"] = new Dress { Top = 0x3b5364, Legs = 0x4a4034, Accent = 0xb5703a, With = new[] { "cargo", "boots", "belt" }, Without = new[] { "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
+            // (a green shirt, taped at the wrists)
+            ["npc_st_03"] = new Dress { Top = 0x4f7a4c, Legs = 0x3f4654, Accent = 0xc98a4a, With = new[] { "boots", "wraps" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "belt", "shins" } },
+            // (the red scarf and a coat over a dark green waistcoat)
+            ["npc_th_02"] = new Dress { Top = 0x2f4a48, Legs = 0x3a3532, Accent = 0x8f2f2a, With = new[] { "boots", "gaiter", "bomber" }, Without = new[] { "cargo", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (an ox-red plate carrier over bare arms)
+            ["npc_rd_01"] = new Dress { Top = 0x5e2a22, Legs = 0x2b2a28, Accent = 0x8a7a5a, With = new[] { "boots", "wraps", "shins" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "belt" } },
+            // (the red scarf and a coat over an ochre-brown shirt and tie)
+            ["npc_sh_04"] = new Dress { Top = 0x6a5a3a, Legs = 0x2f2c2a, Accent = 0x8f2f2a, With = new[] { "boots", "gaiter", "bomber" }, Without = new[] { "cargo", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (a slate suit and nothing over it)
+            ["npc_hc_01"] = new Dress { Top = 0x3a4456, Legs = 0x2c3340, Accent = 0xb9a46a, Without = new[] { "cargo", "boots", "gaiter", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
         };
 
         /// <summary>Whether somebody is written in a coat, a jacket or a smock: a colour for the outer garment of their own.</summary>

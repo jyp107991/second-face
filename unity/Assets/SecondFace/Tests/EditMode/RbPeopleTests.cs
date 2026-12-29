@@ -234,12 +234,18 @@ namespace SecondFace.Tests
         public void AFaceMadeForOneOfTheStoryIsNobodyElses()
         {
             var own = RbPeople.Principals.Select(p => p.Id).ToHashSet();
-            Assert.That(own.Count, Is.GreaterThanOrEqualTo(11)); Assert.That(own.Count, Is.EqualTo(RbPeople.Principals.Count));
+            Assert.That(own.Count, Is.GreaterThanOrEqualTo(36)); Assert.That(own.Count, Is.EqualTo(RbPeople.Principals.Count));
             Assert.That(RbPeople.All.Any(p => own.Contains(p.Id)), Is.False, "a list of their own");
             Assert.That(own.Where(id => RbPeople.Of(id) == null || !Core.World.Sitting.Knows(id)), Is.Empty, "known, and seated at a depth of their own");
-            var seven = new[] { "npc_rd_03", "npc_hs_01", "npc_dr_02", "npc_wh_02", "npc_tm_02", "npc_rc_18", "npc_md_01" };
+            var whose = new[]
+            {
+                "npc_hs_01", "npc_rd_03", "npc_dr_02", "npc_wh_02", "npc_tm_02", "npc_rc_18", "npc_md_01", "npc_c9_03", "npc_sq_15", "npc_nb_03",
+                "npc_ds_11", "npc_nb_06", "npc_sh_08", "npc_ds_13", "npc_md_12", "npc_rd_02", "npc_kn_factor", "npc_cr_01", "npc_hc_02", "npc_nb_01",
+                "npc_a3_u1", "npc_of_02", "npc_kn_dace", "npc_sh_17", "npc_of_03", "npc_cr_03", "npc_rc_10", "npc_st_03", "npc_th_02", "npc_rd_01",
+                "npc_sh_04", "npc_hc_01",
+            };
             var faces = new HashSet<string>();
-            foreach (var id in seven)
+            foreach (var id in whose)
             {
                 var d = Registry.Npcs[id]; var p = RbPeople.Named(d, Routine.Male(d.Look));
                 Assert.That(own, Does.Contain(p.Id), id); Assert.That(p.Male, Is.EqualTo(Routine.Male(d.Look)), id);

@@ -14,7 +14,7 @@ def cover(path,end,N):      # the texels the material's faces lie on
             if n.split('.')[0].endswith(end):
                 q=m['UV'][m['TUV'][m['M']==k]]%1.0000001; q=np.stack([q[...,0]*N,(1-q[...,1])*N],-1); [cv2.fillConvexPoly(im,t.astype(np.int32),1) for t in q.astype(np.float32)]
     return im>0
-hp=next(p for p in glob.glob(pd+'/*_head_color.jpg') if 'ffhq' not in p); hc=rd(hp); N=hc.shape[0]; own=cover(pf,'_head',N); all_=cover(sf,'_head',N); own=ndimage.binary_erosion(own,iterations=3); need=ndimage.binary_dilation(all_,iterations=10)&~own
+hp=next(p for p in glob.glob(pd+'/*_head_color.jpg') if 'ffhq' not in p); hc=rd(hp); N=hc.shape[0]; own=cover(pf,'_head',N); yy,xx=np.mgrid[0:N,0:N]/N; own&=~(ndimage.binary_opening(hc.max(-1)<12,iterations=2)&(yy>.42)&~((xx<.38)&(yy>.55))); all_=cover(sf,'_head',N); own=ndimage.binary_erosion(own,iterations=3); need=ndimage.binary_dilation(all_,iterations=10)&~own
 bn=glob.glob(bd+'/*_body_color.jpg')[0]; mat=os.path.basename(bn)[:-10]
 # the person's skin low on the neck, spread outward from the nearest of it and softened
 i=ndimage.distance_transform_edt(~own,return_distances=False,return_indices=True); sp=hc[i[0],i[1]].astype(np.float32); so=cv2.GaussianBlur(sp,(0,0),14); hf=hc.astype(np.float32)-cv2.GaussianBlur(hc.astype(np.float32),(0,0),6)

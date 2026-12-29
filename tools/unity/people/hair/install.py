@@ -32,5 +32,5 @@ for a in sys.argv[1:]:
                          (head[:-5] + '_hair_color', 'png', 1024), (head[:-5] + '_opacity_color', 'png', 1024)):
         f = f'{src}/{n}.{ext}'
         if os.path.exists(f): image(f, f'{d}/{n}.{ext}', size)
-        elif not n.endswith('_opacity_color'): sys.exit(f'{i}: no {f}')
+        elif not n.endswith(('_opacity_color', '_hair_color')): sys.exit(f'{i}: no {f}')      # (a head that keeps the hair it has brings no _hair)
     print(i, 'thighs', 'ridden' if r.fbx is not None else 'riding already', sorted((f, os.path.getsize(f'{d}/{f}') // 1000) for f in os.listdir(d) if not f.endswith('.meta')))

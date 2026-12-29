@@ -219,12 +219,14 @@ namespace SecondFace.EditorTools
             var low = slot.ToLowerInvariant();
             if (low.EndsWith("_opacity") || low.EndsWith("_hair"))
             {
+                // (hair of our own making, <slot>_hair: every strand has a card for each side, each lit from its own; coils and braids are matt)
+                var own = low.EndsWith("_hair");
                 // hair, brows and lashes: cut out by the texture's alpha, both faces drawn, dull (the hair rule); a style of our own
                 // making (tools/unity/people/hair) is a slot of its own
                 m.SetFloat("_Cutoff", 0.35f);
-                m.SetFloat("_Cull", 0f);
-                m.SetFloat("_Smoothness", 0.22f);
-                m.SetFloat("_HairSheen", 0.25f);
+                m.SetFloat("_Cull", own ? 2f : 0f);
+                m.SetFloat("_Smoothness", own ? 0.12f : 0.22f);
+                m.SetFloat("_HairSheen", own ? 0.14f : 0.25f);
                 m.SetFloat("_DyeOn", 0f);
             }
             else
