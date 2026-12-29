@@ -218,6 +218,10 @@ The owner wants to play unspoiled.
   this is about "game menus, item categories etc", not the story's text. Menus, item categories, stats, perks, combat actions,
   messages and tips use the words BG3, DOS2, Wasteland 3, XCOM 2 and Cyberpunk 2077 use, one word for one thing on every page.
   The list and the rules are `docs/TERMS.md`; `tests/terms.test.ts` holds them.
+- **People sit as people sit** (owner, 2026-12-29, binding: "they look unnatural sitting leaning forward with arms held
+  out"): whoever sits sits upright or leans back, the hands resting on their own thighs or in the lap, the arms hanging, never
+  leaning forward with the arms held out; the way down and up is one a real person makes. Judged on pictures as a stranger
+  would, before any count (`docs/qa/v1.md` V208).
 - **A new origin** (owner, 2026-10-29, binding): the player is NOT a shelter-dweller who ventures out for the first
   time (too derivative of Fallout, to the point of an IP breach). The opening gives the player character a life of
   their own and the people in it, so the player cares about them as much as about the hero, and it builds the world,
