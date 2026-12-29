@@ -1,7 +1,7 @@
 # Side quests, activities and what they give: findings and design (2026-12-29)
 
 The owner asked: "what about quality of side quests/optional content, and peripheral activities and how they can reward you financially or skill wise?" And then: "skills can be leveling up attributes/skills or teaching unique things"; "activities - what do you
-suggest that is lore consistent". Taken as part of v1 from there; the activities of §4 are the second suggestion, not yet agreed. Nothing is built. Numbers marked (start) are first targets under `docs/BALANCE.md`.
+suggest that is lore consistent". Taken as part of v1 from there; the activities of §4 follow the owner's brief quoted there. Nothing is built. Numbers marked (start) are first targets under `docs/BALANCE.md`.
 
 ## 1. What is there today (game's branch; `docs/qa/economy.txt`)
 - **104 side quests** (and 22 that carry the main story): 2 in Chapter One, 11 in Act 1, 80 in Act 2, 11 in Act 3. The middle one has five stages, four ways through and three endings. Ways: talk, barter and knowledge 62 per cent, tech 11, stealth 10,
@@ -28,29 +28,37 @@ suggest that is lore consistent". Taken as part of v1 from there; the activities
 **Teaching** something that no level and no perk gives: a technique, one at the last step of each activity and from about six people met in the world. It changes what the player can do, not a number, and has a cost or a limit.
 Nothing learned can be ground out: every step gives once. All of it counts in the budget of `docs/BALANCE.md` §3.
 
-## 4. Activities: fun first, and ours
-The first list (machine hunting, reveries, riding the grid, the mender's table, listening, duels, trade, debts as a business) is **withdrawn**. The owner, 2026-12-29: "seems too derivative of fallout and cyberpunk, you have gone too hard on
-lore consistency", thinking "solely around fallout and cyberpunks worlds rather than our own world and also from a players perspective what is fun/rewarding".
-**Three questions, in this order, and one no is enough:**
-1. Would a player do it a second time if it paid nothing? Say in one sentence what the fun is.
-2. Is the reward something they would tell a friend about: a place that treats them differently, a move, a thing that is theirs? Not only Tolls or points.
-3. Could it be lifted into Fallout or Cyberpunk without changing it? Then it is not ours.
-The world gives an activity its rules and its flavour, never its reason. Few and good, each another kind of fun.
+## 4. Activities: ten different experiences
+The owner, 2026-12-29: "some can be purely for fun, some can be real world inspired like poker/gambling, some can be mainly for the reward etc. you need to be creative and provide the player with a diversity of experiences with mechanics that are
+engaging and deep and ultimately worthwhile". Before it: not "derivative of fallout and cyberpunk", and "from a players perspective what is fun/rewarding". (Two earlier lists are withdrawn; so is the rule that one no throws an idea out.)
 
-| Activity | The fun | What the player does | The reward | Only here because |
+**What each must have**
+1. One purpose it is excellent at: fun, money, mastery, a story to tell, something of one's own. Not all at once.
+2. A real decision every turn, with something hidden or something given up.
+3. The player gets better at it, not only the character: skills help and never decide.
+4. Opponents or cases that differ in kind; at least three steps, each with a new rule; an end worth reaching.
+5. Five to ten minutes a sitting, one hand, saved at any moment; never needed for the main story, never a chore, nothing lost by leaving it.
+
+| Activity | Mainly for | How it works | Where the depth is | Worth it |
 |---|---|---|---|---|
-| **Being somebody else** | bluffing | take the name of somebody a town has only heard of; live up to it as people ask, from what the notebook holds; push it further or get out in time | doors, prices, jobs and secrets meant for another; names kept and worn again | no papers and no pictures; news walks |
-| **The Ledger's court** | outwitting | the judge cannot be bribed or moved, only out-argued by its own rules, however absurd; find the rule nobody read | a fee, and **the rule stays changed for the whole city**, for the player and one day against them | a city run to the letter by a machine |
-| **Standing for somebody** | fights with a twist | two people bring a quarrel to the square; hear both, choose whom to stand for, fight by that town's rules (one blow each, knee-deep in water, tied by a rope) | the town keeps to the result; a move learned from each champion beaten | disputes are settled by whoever is present |
-| **Old orders** | working it out | watch a machine until it is clear which order it still follows, then use that: feed it, fool it, or give it another | a machine that now works for a town or for the player: a bridge, water, a guard at home | they never stopped, and nobody remembers why |
-| **Glass sailing** | speed | race and roam the Glass Flats in a cart with a sail, by wind and nerve | a cart of one's own, faster ways across the land, a name among the crews | a plain of glass, always wind, hardly any fuel |
-| **A place that fills with people** | seeing it grow | people helped along the way come to live there, each with something to offer | a cook, a teacher, a workshop, a doctor; evenings with something new to hear | everything else comes home to it |
+| **Poker** | gambling, people | real poker (hold'em), rules as everybody knows them | every opponent plays a style and has a habit that gives them away, learned by watching and kept in the notebook; bluff, cheat, or catch a cheat; house rules differ by town; **people stake what they own** when the money is gone: a boat, a key, a debt, a name | money; things no shop has; a moving high table by invitation only |
+| **Sealed lots** | the reward | an auction of crates nobody may open: a short look through the slats, then bids | judging from few clues; rivals with purses and weaknesses of their own; driving a rival up and dropping out | the thrill of opening it; Valuables, parts, now and then a Unique |
+| **Named quarry** | challenge, the best gear | about a dozen opponents, each with a rule of their own; ask, track, learn the weakness, prepare, fight | the hardest fights in the game; preparing well halves them; several can be ended without a fight | the strongest Uniques; a name |
+| **The machine judge** | outwitting | the city's rules are cards, found on every notice, ticket and wall; lay them so that one leads to the next and forces the verdict; the other side lays its own | building a hand of laws, loopholes, chains, traps for the other side | a fee, and the winning rule becomes law in the city for everybody, the player too |
+| **Being somebody else** | bluffing, mischief | live under the name of somebody a town has only heard of; answer, dodge or turn each question round; doubt is shown | every lie is kept by the game and must be lived up to; go deeper for more or get out | doors, prices, jobs and secrets meant for another; a name to wear again |
+| **Standing for somebody** | fights with a twist | hear a quarrel, take a side, fight by that town's rules: one blow each and guess the other's guard, a rope between you, water to the knee | about ten sets of rules, each asking for another way of fighting | the town keeps to the result; a move learned from every champion |
+| **Old orders** | working it out | about twelve machines still at work; watch, and fill in three blanks: *when*, *does what*, *where*; then change one of them | every change gives another outcome, useful, dangerous or absurd | a bridge that lowers, a field that is watered, a guard at home |
+| **Songs** | pure fun | collect verses about what has happened; put a song together: who was the hero, who the fool, how it ended; sing it at a fire or in a bar | people sing on what they like, and towns come to believe it: about friends, enemies and the player | nothing but the laughter, and what people now say of you |
+| **Glass sailing** | speed | a cart with a sail on the glass plain: read the gusts, trim with one finger, cut the corner or save the wheels | wind, lines, wear, crews who ram and block; one's own cart built up | the cart, and a fast way across the land |
+| **A place that fills with people** | something of one's own | people helped along the way ask to stay; choose who lives beside whom | trades that feed each other, quarrels, evenings that change with who is there | a cook, a teacher, a workshop; the prizes of everything above on the wall |
 
-- For v1: the first four and the place. Glass sailing is the most fun to look forward to and the dearest to build (a moving vehicle, somebody seated in it, animation under the people's gate): first after v1, unless the owner wants it sooner.
-- The fight pits become "standing for somebody"; dice stay, with cheating and catching cheats; hunting, ruins, boards and crafting stay as they are. Debts are material for quests, not a business.
-- What exists already: a trial with evidence and precedents, conclusions drawn in the notebook, gossip that travels, fights with rules of their own.
-- **Rough first:** each is made in its plainest form and played for ten minutes by the owner before it is made properly. If it is not fun plain, it goes. The builder cannot judge fun.
+- They cross: a song makes a bluff easier, a man beaten at poker stakes the name that opens a town, a verdict legalises a lot, the quarry's hide goes on the wall at home. Four such ties at least (start).
+- Dice stay as the quick game beside poker; the fight pits become "standing for somebody"; hunting, ruins, boards and crafting stay.
+- Skills raised and techniques taught (§3) go to poker, the judge, bluffing, standing, quarry and old orders; songs, sailing and the auction give none, and say so.
+- **Order of building:** poker, quarry, the judge, being somebody else (the deepest); then standing, old orders, the auction, the place; then songs; sailing last, since it needs a moving vehicle with somebody seated in it.
+- **Rough first:** each in its plainest form, ten minutes in the owner's hands; what is not fun plain is changed or dropped. The builder cannot judge fun.
+- Poker is with the game's own money only, never real money; the store's age rating for gambling scenes is checked before release.
 
 ## 5. Proven, or not done
-`npm run econ` with every activity in it, against the shares above; a test that nothing repeatable gives endless money or any skill; a test that every side quest has a prize of its own and leaves a mark; every side quest read by a critic who did
+`npm run econ` with every activity in it; poker opponents that play each other ten thousand hands, so that each style wins and loses as it should and none can be milked, against the shares above; a test that nothing repeatable gives endless money or any skill; a test that every side quest has a prize of its own and leaves a mark; every side quest read by a critic who did
 not write it, against §2, and the owner's or another person's word above that.
