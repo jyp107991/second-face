@@ -64,7 +64,7 @@ Scores out of 10 are the builder's own guesses against the leading games; nobody
 **Has to be done whatever it scores:** 1, 2, 3, 5, 6, 7 (people's movement to a green gate, one joined build), then 13 and 14. No more is spent on movement than the gate asks.
 | Order | Work | Effort | Moves |
 |---|---|---|---|
-| 1 | V215, opponents who walk to and fro; the fight in the first hour that restarts | S | combat 6 to 6.5, polish |
+| 1 | V215: opponents plan their whole turn (see below the table); the fight in the first hour that restarts | M | combat 5 to 6.5; before 5, since stronger opponents move the balance |
 | 2 | The first hour: always clear where to go and why | S | first hour 5 to 7 |
 | 3 | What exists, put where it is earned: good things behind locks and effort, strong guns later, written quests above the boards (`ITEMS.md` §5, `SIDE_CONTENT.md` §2) | S | loot 2 to 4, side quests 5 to 6 |
 | 4 | The 78 road encounters met on foot, people on the roads (item 8 a, b) | M | open world 4 to 6 |
@@ -79,6 +79,12 @@ Scores out of 10 are the builder's own guesses against the leading games; nobody
 | 13 | Cage fighting (about six recorded blows first) | L | activities 6 to 7 |
 | 14 | The machine judge, after its paper test | L | originality 6 to 7 |
 If it has to be shorter: 14, then 12, then animals go to after v1.
+
+**V215 is a fault of design, not a slip (2026-12-29, after the owner asked).** `CombatAi.Choose` picks one action at a time and keeps no plan. A spot is judged with the points left on arriving there, but by two scorers on two scales
+("position" by `Eval`, "close in" by `CloseIn`) that can want opposite spots; the next step weighs all afresh, so an opponent can go there and back until the points are gone. The mend of 78e3208d (remembering where it has been) hides that and is not kept,
+but for places a body could not get to. To build: (1) one score for a spot, closing in being part of it; (2) the turn chosen as a whole, the way, the spot and what is done from it, and carried out; (3) chosen anew only when something has changed (somebody
+falls or appears, a held shot lands, the way is shut); (4) `Choose` stays pure, the plan is taken down when a step is made. Measured first on the code as it was: how many turns in thousands of fights spend points on walking and end no better placed
+and with nothing done. The tests did not see it because walking spends points, so such a turn did not count as wasted. Then the fights' table again: opponents will be stronger.
 
 The dates told to the owner on 2026-12-28 (a build between 1 and 5 January) no longer hold: they counted on no pause.
 
