@@ -148,7 +148,7 @@ namespace SecondFace.Core.Combat
     {
         /// <summary>Bump when the states or their clips change: the editor rebuilds the layers (the controller carries
         /// "combat_v&lt;Version&gt;").</summary>
-        public const int Version = 16;   // 16: batch 9: a woman's two-handed blow stops where it lands too. 15: batch 7: a man's two-handed blow stops where it lands. 14: batch 6: a woman comes up out of the crouch she holds (rise_f2_built: her own captured way down backwards; rise_f_built and rise_long_f_built, a rise from a seat, kept as spares). 13: batch 4: a man's bare hands on one karate take set (guard_k_m_built, fist_onetwo_m_kyo: jab and cross, one hit) and his hands up on that guard (yield_enter_guard, yield_hold_guard). 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
+        public const int Version = 17;   // 17: down to the ground by a captured way (go_down) for whoever gets up again. 16: batch 9: a woman's two-handed blow stops where it lands too. 15: batch 7: a man's two-handed blow stops where it lands. 14: batch 6: a woman comes up out of the crouch she holds (rise_f2_built: her own captured way down backwards; rise_f_built and rise_long_f_built, a rise from a seat, kept as spares). 13: batch 4: a man's bare hands on one karate take set (guard_k_m_built, fist_onetwo_m_kyo: jab and cross, one hit) and his hands up on that guard (yield_enter_guard, yield_hold_guard). 12: batch 3: rises by the weapon in hand, a two-handed cut captured (club_cut), the long gun's own throw and hits, the held aim's still stretch (2026-12-26). 11: a woman's throw on CMU 141_11 (7.00 to 10.57 s) with both feet's zero taken from her own standing keys and a planted foot her leg cannot hold with its captured turn set down where it can (throw_full_c_f_cmu; feet_zero.py, plant_reach); her CMU 111_33 throw (throw_full_f_cmu), whose head rolled past the limit on every woman, kept as a spare (2026-12-22). 10: a man's one-handed guard and thrust on one right-lead take set (melee_guard_m_built, melee_thrust_e15_built), and a man's hands up over his slip (yield_enter_slip, yield_hold_slip). 9: a woman's hands up on her guard's stance, yield_enter_guard and yield_hold_guard (Y1 rev 4, 2026-12-21)
         public const string FullLayer = "Combat", ArmsLayer = "CombatArms";
         /// <summary>A one-shot's way back unless its state says otherwise (s).</summary>
         public const float Back = 0.25f;
@@ -200,6 +200,7 @@ namespace SecondFace.Core.Combat
             C("throw_long_m_cmu", set: "m", resolve: 73),   // (throw_full_m_cmu with an authored end on the long gun's ready: the state throw_long)
             C("getup_back_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_front_cmu", RootXZ.Apply, RootY.Keep, turn: true), C("getup_side_cmu", RootXZ.Apply, RootY.Keep, turn: true),
             C("getup_f_cmu", RootXZ.Apply, RootY.Keep, turn: true, set: "f"), C("getup_to_crouch_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "m"), C("getup_to_crouch_f_accad", RootXZ.Apply, RootY.Keep, turn: true, set: "f"),
+            C("prone_down_accad", RootXZ.Apply, RootY.Keep, set: "m"), C("prone_down_f_accad", RootXZ.Apply, RootY.Keep, set: "f"),
             C("prone_hold_accad", y: RootY.Keep, set: "m"), C("prone_hold_f_accad", y: RootY.Keep, set: "f"), C("surrender_enter_built", set: "m"),
             C("surrender_enter_f_built", set: "f"), C("surrender_hold_built", set: "m"), C("surrender_hold_f_built", set: "f"),
             // combat set v4.1 (2026-11-18, staging combat/v4_1: one take per chain, written in its frame, "root_basis": "take")
@@ -263,7 +264,7 @@ namespace SecondFace.Core.Combat
             C("peek_aim_l_built"), C("peek_aim_r_built"), C("peek_lean_l_100s"),
             C("peek_lean_l_back_100s"), C("peek_lean_l_hold_100s"), C("peek_lean_r_100s"),
             C("peek_lean_r_back_100s"), C("peek_lean_r_hold_100s"), C("pistol_aim_b_built"),
-            C("prone_down_accad", RootXZ.Apply, RootY.Keep, set: "m"), C("prone_down_f_accad", RootXZ.Apply, RootY.Keep, set: "f"), C("reload_bolt_built", set: "m"),
+            C("reload_bolt_built", set: "m"),
             C("reload_bolt_f_built", set: "f"), C("reload_break_built", set: "m"), C("reload_break_f_built", set: "f"),
             C("reload_revolver_built", set: "m"), C("reload_revolver_f_built", set: "f"), C("rifle_ready_b_built", set: "m"),
             C("rifle_walk_100s"), C("rifle_walk_back_100s"), C("run_to_crouch_accad", RootXZ.Apply, RootY.Keep, set: "m"),
@@ -396,6 +397,9 @@ namespace SecondFace.Core.Combat
             S("miss_right", "dodge_r_accad", cut: 0.85f, fade: 0.08f, gate: "dodge", only: "m");
             // (combat set v4.4: left standing again, 0.95, not still crouched; a woman's duck from her own guard's take)
             S("miss_duck", "duck_cmu", "duck_f_built", cut: 0.95f, fade: 0.08f, gate: "dodge");
+            // down to the ground, for whoever will get up again (AnimatedUnitView.GetsUp): the knees give way into the crouch the take begins in (the fade), then
+            // onto the hands and flat, quicker than captured; the same people's lying and their way up follow (prone, rise_crouch: ACCAD A8, A9, A10). The dead fall limp
+            S("go_down", "prone_down_accad", "prone_down_f_accad", then: "prone", speed: 1.4f, from: 0.2f, cut: 0.97f, fade: 0.3f, hands: HandsIk.Free, gate: "rise");
             // up from the ground (after the ragdoll): the captured get-up for the side the body lies on, quicker than captured
             S("rise_back", "getup_back_cmu", "getup_f_cmu", speed: 1.3f, cut: 0.96f, fade: 0.05f, gate: "rise");
             S("rise_front", "getup_front_cmu", speed: 1.3f, cut: 0.96f, fade: 0.05f, gate: "rise");
