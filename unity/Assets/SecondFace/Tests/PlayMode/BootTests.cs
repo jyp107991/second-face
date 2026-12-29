@@ -742,7 +742,7 @@ namespace SecondFace.Tests
             walk.Camping.Rest(4);
             Assert.That(clock.Minutes, Is.EqualTo(m0 + 240).Within(0.01), "four hours on the world's clock");
             Assert.That(g.Pc.Sheet.Hp, Is.GreaterThan(3), "rested");
-            Assert.That(walk.Camping.Said, Does.StartWith("You rest 4 hours"));
+            Assert.That(walk.Camping.Said, Does.StartWith("You rested for 4 hours"));
             // sitting on the ground by it, facing it (the world is stopped; the body is not)
             var t1 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t1 < 1.5f) yield return null;
@@ -852,6 +852,10 @@ namespace SecondFace.Tests
             var t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 40f && !walk.Walker.Seated) yield return null;
             Assert.That(walk.Walker.Seated, Is.True, "walked to the chair and sat");
+            // (round before the seat, then down: the pose is the seat's own once they are down)
+            t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 30f && SeatFit.Of(walk.Walker.Animator) is not { At: SeatFit.Stage.Seated }) yield return null;
+            Assert.That(SeatFit.Of(walk.Walker.Animator)?.At, Is.EqualTo(SeatFit.Stage.Seated), "down on it");
             t0 = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - t0 < 1.5f) yield return null;
             Assert.That(walk.Walker.Animator.GetCurrentAnimatorStateInfo(0).IsName("sit"), Is.True);

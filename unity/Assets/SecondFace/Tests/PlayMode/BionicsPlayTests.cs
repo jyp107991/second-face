@@ -184,7 +184,7 @@ namespace SecondFace.Tests
                     yield return Frames(2);
                     Assert.That(walk.Objective.worldBound.height, Is.GreaterThan(20f), "before it");
                     walk.Fighting(true);
-                    hud.Status("AP 7/7", "Ash hits Rust Dog (Badger) for 8.\nYour turn. 7 AP.");
+                    hud.Status("AP 7/7", "Ash hits Rust Dog (Badger) for 8.\nYour turn: 7 AP");
                     hud.Pips(7, 7, 0);
                     hud.Mine(true);
                     hud.Actions(new List<CombatAction>

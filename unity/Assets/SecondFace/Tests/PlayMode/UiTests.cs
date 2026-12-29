@@ -316,7 +316,7 @@ namespace SecondFace.Tests
                 hud.Menu(() => { });
                 hud.Watched(true, 0.5);
                 hud.Show(new HudState { Place = "Shale", Day = 2, Clock = "14:20", Quest = "Water rights", Objective = "Ask at the water tower who weighs the ration" });
-                var parts = SecondFace.Core.World.Reading.Cut("The Weighers: you are made Second Hand. Barter +5. The barges and the carts carry you free. The lockers at the scale house and on the bridge are open to you, and so is the yard behind them.", 130);
+                var parts = SecondFace.Core.World.Reading.Cut("The Weighers: promoted to Second Hand. Barter +5. The barges and the carts carry you free. The lockers at the scale house and on the bridge are open to you, and so is the yard behind them.", 130);
                 Assert.That(parts.Count, Is.EqualTo(2), "told in two parts");
                 foreach (var part in parts)
                 {
@@ -1600,7 +1600,7 @@ namespace SecondFace.Tests
             Press(camp.Root.Q<Button>("rest-8"));
             Assert.That(g.Minutes, Is.EqualTo(m0 + 480), "a night");
             Assert.That(g.Pc.Sheet.Hp, Is.GreaterThan(4));
-            Assert.That(camp.Said, Does.StartWith("You rest 8 hours"));
+            Assert.That(camp.Said, Does.StartWith("You rested for 8 hours"));
             Press(camp.Root.Q<Button>("cook"));
             Assert.That(Inv.CountItem(inv, "c_meat"), Is.EqualTo(0), "the meat cooked");
             Assert.That(camp.Said, Is.EqualTo(Strings.Get("camp.cooked")));
