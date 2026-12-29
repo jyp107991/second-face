@@ -69,6 +69,32 @@ engaging and deep and ultimately worthwhile". Before it: not "derivative of fall
 - **Rough first:** each in its plainest form, ten minutes in the owner's hands; what is not fun plain is changed or dropped. The builder cannot judge fun.
 - Poker is with the game's own money only, never real money; the store's age rating for gambling scenes is checked before release.
 
+### 4a. Which of them are in v1 (2026-12-29; stands over the table above)
+The owner asked for "adversarial reviews of which warrant inclusion in v1". Three reviewers who had not seen the author's order (a player and critic, a producer who read the code, a systems designer), each alone, on a neutral brief. They are the
+same kind of machine as the author, so that they agree weighs less than three people would; none has played anything.
+| Activity | Player | Producer | Designer | Ruling |
+|---|---|---|---|---|
+| Poker | in, smaller | in, smaller | in | **v1:** 8 opponents, 4 tables, 3 things staked |
+| Named quarry | in | in, smaller | in, smaller | **v1:** 6, after the new weapons |
+| Cage fighting | in, smaller | in, smaller | in, smaller | **v1:** 8 fighters, 2 cages |
+| The machine judge | in, smaller | in, smaller | in, smaller | **v1 if a paper version of three cases holds:** 6 cases, about 30 laws |
+| Songs | after | in, smaller, first to drop | after | **ten sample songs first;** in only if they make the owner laugh |
+| Being somebody else | after | after | after | not an activity: one side quest, one name, one closed house |
+| Old orders | in, smaller | after | after | not an activity: three machines inside quests |
+| A place that fills | after | after | after | not an activity: three or four people helped come to the camp, one service each |
+| Standing for somebody | cut | cut | cut | into the cage: two town quarrels are settled there |
+| Sealed lots | after | after | after | after v1 |
+| Glass sailing | after | cut | cut | not in v1 |
+
+**What the reviews broke, and the mend that goes in with each**
+- **Reloading beats every gamble:** the deal, the crate and the other side's hand are fixed and saved on sitting down.
+- **Poker:** a habit once known prints money. Habits are usually true, not always; purses are finite; each thing is staked once; no cheating by the player; opponents who are not stupid, proven by ten thousand hands.
+- **Cage:** always hitting the body wins. Body blows open one's own head; a fighter who has been read begins to feint; one bet an opponent. **Fights play one bare-handed blow for men and one for women today** (`CombatMotion.cs`, `MenBlows`,
+  `WomenBlows`); without about three more each that pass the people's gate, high, body and low look the same and the cage is not made. No lift, water, pairs or throws into the mesh.
+- **Quarry:** one right answer each, learned free by dying once. At least two ways to counter each; two that end without a fight; they carry Uniques already promised that open a style and are not simply bigger.
+- **Judge:** one chain wins every case. The machine closes each loophole that has won; only laws written beforehand and safe for the story can pass, each with one effect that is seen in the street.
+- **Songs:** always praising oneself launders a name. A song changes how people greet, never standing or quests.
+
 ## 5. Proven, or not done
 `npm run econ` with every activity in it; poker opponents that play each other ten thousand hands, so that each style wins and loses as it should and none can be milked, against the shares above; a test that nothing repeatable gives endless money or any skill; a test that every side quest has a prize of its own and leaves a mark; every side quest read by a critic who did
 not write it, against §2, and the owner's or another person's word above that.
