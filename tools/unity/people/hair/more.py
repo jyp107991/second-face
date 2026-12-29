@@ -1,6 +1,6 @@
 """more.py: jobs for the story's other important people: a library head of their own people and a real person's proportions laid on it (RocketboxSculpt.Another, ported)."""
-import os, re,json,sys,zlib,random,numpy as np
-S=os.environ['SF_WORK']; N=S+'/n4/unity/Assets/SecondFace/Core/Npc/'
+import re,json,sys,zlib,random,numpy as np
+S='/tmp/claude-0/s/249632833858/scratchpad'; N=S+'/n4/unity/Assets/SecondFace/Core/Npc/'
 sys.path.insert(0,S+'/pf/tools/unity/people'); import people_recipes as pr
 fl=lambda s:[float(x.rstrip('f')) for x in re.findall(r'-?[\d.]+f?',s)]
 D=open(N+'RocketboxSculptData.cs').read(); F=open(N+'FacesData.cs').read()
@@ -84,7 +84,7 @@ Emmett Business_Male_02 m east_asian 33 0
 rd01 Male_Adult_13 m north_european 52 0
 sh04 cap_Police_Male_03n m north_european 44 0
 hc01 Male_Adult_03 m north_european 58 0'''.split('\n')]
-if __name__=='__main__' and sys.argv[1:2]==['crowd']: import os; WHO=[l.split() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),os.environ.get('CROWD','crowd.txt'))) if l.strip() and l[0]!='#']; sys.argv=[sys.argv[0]]+(sys.argv[2:] or [w[0] for w in WHO])
+if __name__=='__main__' and sys.argv[1:2]==['crowd']: import os; WHO=[l.split()[:6] for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),os.environ.get('CROWD','crowd.txt'))) if l.strip() and l[0]!='#']; sys.argv=[sys.argv[0]]+(sys.argv[2:] or [w[0] for w in WHO])
 if __name__=='__main__' and sys.argv[1:2]==['men']: WHO=MEN; sys.argv=[sys.argv[0]]+(sys.argv[2:] or [m[0] for m in MEN])
 if __name__=='__main__':
     J=[]; V={}; TRY={}; T=sys.argv[1:]

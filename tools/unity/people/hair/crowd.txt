@@ -1,57 +1,83 @@
-# faces for the rest of the cast, each for up to five named people: name, base head, sex, people, age, tone shift
-wa1 kW5 f west_african 33 0.2
-wa2 kW6 f west_african 24 0.3
-wa3 kW7 f west_african 38 0.8
-wa4 Business_Female_01 f west_african 30 0.4
-wa5 kW6 f east_african 46 2
-wa6 kW7 f east_african 28 2.6
-wa7 Business_Female_01 f west_african 50 1.2
-sa1 rel_FA10k f south_asian 36 1.1
-sa2 rel_FA06k f south_asian 47 0.8
-sa3 rel_FA10k f south_asian 22 0.8
-ea1 Female_Adult_11 f east_asian 48 0
-ea2 Sports_Female_02 f east_asian 24 0
-la1 Business_Female_04 f latin_american 31 0.5
-la2 rel_FA06k f latin_american 44 0.4
-la3 Business_Female_04 f latin_american 23 0.3
-me1 rel_FA10k f mediterranean 48 0.3
-me2 rel_FA06k f mediterranean 27 0.2
-me3 Female_Adult_07 f mediterranean 40 0.3
-ne1 Female_Adult_17 f north_european 49 0
-ne2 Sports_Female_01 f north_european 22 0
-ne3 Female_Adult_07 f north_european 57 0
-bm1 Male_Adult_12 m west_african 34 0.2
-bm2 kM6 m west_african 44 0.4
-bm3 kH1 m west_african 26 0.2
-bm4 kM2 m east_african 39 0.8
-lm1 Male_Adult_15 m latin_american 41 0.2
-lm2 cap_Police_Male_01n m latin_american 30 0.3
-lm3 Military_Male_04 m indigenous_american 47 0.5
-si1 cap_MA17k m south_asian 30 0.5
-se1 Male_Adult_09 m southeast_asian 32 0.9
-ip1 Female_Adult_11 f indigenous_american 28 0.6
-wa8 kW5 f west_african 26 0.6
-ea3 Female_Adult_11 f east_asian 28 0.3
-me4 Female_Adult_15 f mediterranean 30 0.4
-me5 Business_Female_04 f mediterranean 35 0.1
-ne4 Business_Female_02 f north_european 55 0
-ne5 Female_Adult_01 f north_european 25 0
-ne6 Female_Adult_17 f north_european 25 0
-nm1 Male_Adult_13 m north_european 50 0
-nm2 Male_Adult_14 m north_european 55 0
-nm3 Male_Adult_03 m north_european 60 0
-nm4 Construction_Male_02 m north_european 55 0
-nm5 Construction_Male_01 m north_european 60 0
-mm1 rel_MA19k m mediterranean 40 0.2
-mm2 Fire_Male_04 m mediterranean 40 0
-mm3 Delivery_Male_01 m mediterranean 35 0.3
-mm4 Male_Adult_04 m mediterranean 35 0
-em1 Male_Adult_10 m east_asian 30 0.2
-em2 Business_Male_02 m east_asian 30 0.1
-fm1 kM11 m east_african 45 0.4
-fm2 kM8 m east_african 40 0.7
-se2 Male_Adult_09 m southeast_asian 25 0.6
-lm4 Fire_Male_06 m latin_american 35 0.1
-lm5 Male_Adult_17 m latin_american 35 0.4
-si2 cap_Police_Male_01n m south_asian 35 0.8
-si3 cap_MA17k m south_asian 35 0.2
+# faces for the rest of the cast: name, base head, sex, people, age, 0 (the older toning, not used), skin lightness wanted (-: as photographed), hair (1: as photographed; less: darker). shade.py
+# None of these is anybody's who matters unless reshaped AND of another hair colour (Black women and the kept men's kin apart: the library has one Black woman's hair).
+wa1 kW5 f west_african 33 0 43 1
+wa2 kW6 f west_african 24 0 47 1
+wa3 kW7 f west_african 38 0 36 1
+wa4 Business_Female_01 f west_african 30 0 50 1
+wa5 kW6 f east_african 46 0 41 1
+wa6 kW7 f east_african 28 0 34 1
+wa7 Business_Female_01 f west_african 50 0 53 1
+sa1 rel_FA10k f south_asian 36 0 58 1
+sa2 rel_FA06k f south_asian 47 0 54 1
+sa3 rel_FA10k f south_asian 22 0 63 1
+ea1 Female_Adult_03 f east_asian 48 0 - 1
+ea2 Sports_Female_02 f east_asian 24 0 - 1
+la1 Business_Female_03 f latin_american 31 0 60 1
+la2 Female_Adult_02 f latin_american 44 0 62 0.6
+la3 Female_Adult_15 f latin_american 23 0 60 0.15
+me1 rel_FA06k f mediterranean 48 0 62 1
+me2 Business_Female_03 f mediterranean 27 0 63 1
+me3 Female_Adult_02 f mediterranean 40 0 66 0.6
+ne1 Female_Adult_17 f north_european 49 0 - 0.35
+ne2 Sports_Female_01 f north_european 22 0 - 0.35
+ne3 Female_Adult_07 f north_european 57 0 - 1
+bm1 Male_Adult_12 m west_african 34 0 35 1
+bm2 kM6 m west_african 44 0 34 1
+bm3 kH1 m west_african 26 0 33 1
+bm4 kM2 m east_african 39 0 - 1
+lm1 Medical_Male_01 m latin_american 41 0 58 0.7
+lm2 cap_Police_Male_01n m latin_american 30 0 50 1
+lm3 Military_Male_04 m indigenous_american 47 0 50 1
+si1 cap_MA17k m south_asian 30 0 50 1
+se1 Male_Adult_09 m southeast_asian 32 0 60 1
+ip1 Female_Adult_03 f indigenous_american 28 0 55 1
+wa8 kW5 f west_african 26 0 40 1
+ea3 Sports_Female_02 f east_asian 28 0 64 1
+me4 Female_Adult_13 f mediterranean 30 0 62 0.12
+me5 Female_Adult_14 f mediterranean 35 0 63 0.15
+ne4 Business_Female_02 f north_european 55 0 - 1
+ne5 Female_Adult_01 f north_european 25 0 - 0.7
+ne6 Female_Adult_14 f north_european 25 0 - 0.4
+nm1 Male_Adult_13 m north_european 50 0 - 1
+nm2 Male_Adult_14 m north_european 55 0 - 1
+nm3 Male_Adult_03 m north_european 60 0 - 1
+nm4 Male_Adult_05 m north_european 57 0 - 1
+nm5 Business_Male_04 m north_european 52 0 - 1
+mm1 rel_MA19k m mediterranean 40 0 61 1
+mm2 Male_Adult_02 m mediterranean 40 0 62 0.8
+mm3 Delivery_Male_01 m mediterranean 35 0 - 1
+mm4 Sports_Male_04 m mediterranean 35 0 62 0.6
+em1 Male_Adult_10 m east_asian 30 0 69 1
+em2 Business_Male_02 m east_asian 30 0 72 1
+fm1 kM11 m east_african 45 0 34 1
+fm2 kM8 m east_african 40 0 37 1
+se2 Male_Adult_09 m southeast_asian 25 0 63 1
+lm4 Male_Adult_07 m latin_american 35 0 57 0.7
+lm5 Male_Adult_01 m latin_american 28 0 58 0.4
+si2 cap_Police_Male_01n m south_asian 35 0 46 1
+si3 cap_MA17k m south_asian 35 0 54 1
+ne7 Female_Adult_08 f north_european 34 0 - 1.8
+ne8 Female_Adult_15 f north_european 27 0 - 0.35
+ne9 Female_Adult_13 f north_european 38 0 - 0.3
+ne10 Business_Female_03 f north_european 44 0 - 1.6
+ne11 Female_Adult_12 f north_european 24 0 - 1.5
+ne12 Female_Adult_02 f north_european 42 0 - 1
+me6 Female_Adult_08 f mediterranean 36 0 63 0.5
+sa4 rel_FA06k f south_asian 40 0 50 1
+ne13 Sports_Female_01 f north_european 38 0 - 0.8
+ne14 Female_Adult_13 f north_european 31 0 - 0.75
+ne15 Female_Adult_05 f north_european 56 0 - 0.9
+ea4 Female_Adult_11 f east_asian 40 0 - 1
+wa9 Business_Female_01 f west_african 56 0 44 1
+wa10 kW6 f west_african 22 0 46 1
+la4 Female_Adult_07 f latin_american 46 0 61 0.5
+sa5 rel_FA10k f south_asian 30 0 53 1
+ea5 Female_Adult_11 f east_asian 56 0 - 0.9
+ip2 Female_Adult_03 f indigenous_american 50 0 54 1
+ne16 Sports_Female_01 f north_european 56 0 - 0.5
+ne17 Female_Adult_04 f north_european 61 0 - 0.6
+me7 Female_Adult_17 f mediterranean 54 0 63 0.2
+mm5 Police_Male_07 m mediterranean 41 0 63 1
+mm6 Male_Adult_06 m mediterranean 36 0 63 0.5
+em4 Male_Adult_09 m east_asian 44 0 - 1
+em5 Business_Male_02 m southeast_asian 29 0 65 1

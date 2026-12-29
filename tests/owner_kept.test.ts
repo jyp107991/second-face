@@ -30,10 +30,10 @@ describe('the faces the owner kept', () => {
       expect(existsSync(at(dir + row!.id + '.fbx')), dir).toBe(true);
       const files = readdirSync(at(dir));
       for (const part of ['_body_color.jpg', '_head_color.jpg', '_head_normal.jpg']) expect(files.some((f) => f.endsWith(part)), dir + '*' + part).toBe(true);
-      // the hair is a library head's own photographed hair (tools/unity/people/hair/borrow.py; the row says whose), or hair grown for this head: one of the two, never what is left of the other
-      const grown = files.some((f) => f.endsWith('_hair_color.png'));
-      expect(grown, `${dir}: hair borrowed from ${row!.hair ?? 'nobody'}, grown hair ${grown ? 'there' : 'missing'}`).toBe(!row!.hair);
-      if (row!.hair) expect(text('tools/unity/people/hair/borrowed.txt'), 'borrowed.txt').toMatch(new RegExp(`^${row!.id} ${row!.id} ${row!.hair}\\b`, 'm'));
+      // the hair is the hair the face was kept with (tools/unity/people/hair/whole.txt; owner, 2026-12-29: hair moved from another head looks "like you scalped someone"): none moved, none grown
+      expect(row!.hair, `${row!.id}: hair of another head`).toBeUndefined();
+      expect(files.filter((f) => f.endsWith('_hair_color.png')), dir + ': hair laid on it').toEqual([]);
+      expect(text('tools/unity/people/hair/whole.txt'), 'whole.txt').toMatch(new RegExp(`^${row!.id} (k|bp_)${k.id}$`, 'm'));
       expect(files.filter((f) => f.endsWith('_head_color.jpg')).length, dir + ' one head').toBe(1);
       expect(table).toContain(`"${row!.id}"`);
       const by = cast.filter((c) => c.body === row!.id).map((c) => c.who);

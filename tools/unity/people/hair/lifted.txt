@@ -1,11 +1,1 @@
-# who wears hair lifted from a head of the other sex (lift.sh): person, whose hair, the close-cropped head the scalp is told from, options. FILL=1 for the women
-own_W5 Sports_Male_03 Male_Adult_12 --tilt 16
-own_W7 Male_Adult_04 Male_Adult_12 --own-beard --volume .55 --tilt 8 --nape -70 --taper 55 --round .75
-own_P3 Sports_Male_03 Male_Adult_12 --tilt 14
-own_P4 Male_Adult_12 Male_Adult_12 --tilt 4 --nape -60
-own_P5 Male_Adult_04 Male_Adult_12 --own-beard --volume .4 --tilt 8 --nape -70 --taper 45 --round .75
-own_P6 Male_Adult_12 Male_Adult_12 --tilt 4 --nape -60
-own_P7 Male_Adult_04 Male_Adult_12 --own-beard --volume .95 --tilt 8 --nape -70 --taper 70 --round .75
-own_P32 Sports_Male_03 Male_Adult_12 --tilt 14 --volume .8
-own_P25 Male_Adult_04 Male_Adult_12 --own-beard --volume .55 --tilt 4 --nape -70 --taper 55 --round .75
-own_P51 Male_Adult_04 Male_Adult_12 --own-beard --volume .8 --tilt 4 --nape -70 --taper 60 --round .75
+# Nobody: since 2026-12-29 (late) hair stays on the head it was photographed on. Who wears which whole head: whole.txt, town.txt. Kept for the record of borrow.sh and lift.sh.

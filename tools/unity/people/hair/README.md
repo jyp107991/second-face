@@ -1,5 +1,26 @@
 # The hair of the faces made for the game
 
+**Hair stays on the head it was photographed on (owner, 2026-12-29).** On hair moved from one head to another the owner said: "it is not realistic or harmonious with the faces", "skin near the hair makes it look like you scalped someone and stuck it
+gruesomely on the wrong head". So nobody wears another head's hair any more:
+
+1. A person who matters is **one whole head**: `whole.sh <own_id> <head>` seats a library head, face and hair as photographed, on the person's own body, and blends the neck's skin into the body's. `whole.txt` says who is which head. Nobody else in the game
+   wears that head (`cast_faces.py`, `TAKEN`; `tests/faces.test.ts`).
+2. A face the owner kept has the hair it was kept with. On the kept men that hair ended in one hard line, as if cut out with a razor: `edge.py` gives it the edge short hair has, thinning out over about a centimetre through stubble in the man's own skin. It carries the
+   photograph's own hair and skin over the line and draws nothing.
+3. The towns' faces are library heads **reshaped** (`crowd.txt`: sliders and a small change of tone), each with its own hair. `town.txt` says which. Tone is changed over the **whole photograph at once** (`shade.py`: skin, brows, lips and the fine hairs at
+   the hairline together, as more melanin does it, and the hair for itself through the soft hair map). Skin darkened alone left a pale line at the hairline and pale brows: a wig. No head that brings a cap, a helmet or a visor of its trade
+   (a prayer cap, a pilot's cap and two face shields had got in), and few low necklines, whose bare chest belongs to another body.
+4. Hair maps, where the game has none: `maps/` (`map.py`; only the head's upper half counts).
+5. Then `install.py`, `cast_faces.py --kept --again`, `greying.py`, the data build, `switches.py`, and the game's own pictures, which alone decide.
+
+`hands.py` compares the hands' skin with the face's on the finished person, by the texels the hands are drawn from: two men and a woman had hands 14 to 22 darker than their faces (of 100), where the library's own people have 0 to 10.
+
+`whole.sh` empties the person's folder first: two heads in one folder once gave a man another man's skin.
+
+What is missing: the library has one Black woman's hairstyle, and no braids, cornrows, puffs or twists. It is not to be filled with drawn or moved hair.
+
+# Superseded: hair moved from another head
+
 **The hair a person wears is photographed hair (2026-12-29).** The owner on the hair this folder used to grow: "hair is fucking ridiculous". It was hundreds of flat strips
 with drawn lines, solid right up to the skin: carved wood, or a wig. The library's own hair looks real because it is a photograph on one smooth shape, with see-through strands
 at its edge. So a person's own face goes onto a head of the library that brings its own hair, hairline and scalp:

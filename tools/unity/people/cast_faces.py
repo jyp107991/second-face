@@ -24,7 +24,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')
 C = os.path.join(ROOT, 'unity/Assets/StreamingAssets/content/')
 NPC = os.path.join(ROOT, 'unity/Assets/SecondFace/Core/Npc/')
 OUT = NPC + 'RbCastData.cs'
-SAME, NEAR, MID, FAR = 200.0, 2.0, 1.0, 0.12     # two of one face: in one map, met within a level, within three, further off
+SAME, NEAR, MID, FAR = 600.0, 2.0, 1.0, 0.12     # two of one face: in one map, met within a level, within three, further off
 MOST, MOST_BOTH, PRINCIPALS = 3.0, 8.0, 60       # and one of them, or both, among those who say most
 WITH, BOTH_WITH = 3.0, 40.0                      # one of them a companion, who goes wherever the player goes; two companions
 OPENING, EARLY = 6, 60.0                         # and both met by this level: every player meets them, in the first hours (at 3 there were 11 to 14 such pairs among 470, at 60 one, the rest as good)
@@ -51,21 +51,27 @@ ONE = {b: g.split()[0] for g in ONE for b in g.split()}
 # the game): one with a name to it is that person's and nobody else's; the others go to people of their own people who have no face of theirs, or share one with more than
 # MANY, at most MANY to a face and never two in one place (--kept).
 # At most MANY named people to one face, over the whole cast and not only the story's own faces, and never two in one town (owner, 2026-12-29); in the megacity, in one district.
-CROWD = 60.0                                      # what each one over MANY costs, for every one who is there already
+CROWD = 400.0                                     # what each one over MANY costs, for every one who is there already
 STORY = json.load(open(os.path.join(ROOT, 'tools/unity/people/data/principals.json'), encoding='utf-8'))['principals']; MANY = 5; CITY = 10
 HALF = [('Business_Male_05', 'cap_MA17k'), ('Construction_Male_05', 'cap_Police_Male_01n'), ('cap_Military_Male_03n', 'cap_Police_Male_04n')]
+GROWN = 14                                        # from this age on people wear a grown person's body (the library has three children, of about ten)
+KIN = 100.0                                       # a face reshaped from the head an important person wears, on that person's own map: rather anybody else, but sooner this than one face twice
 def one(b): return ONE.get(b, b)
+TAKEN = {one(r['head']) for r in STORY if r['whose'] and r.get('head')}   # (the library's heads that people who matter wear whole, hair/whole.txt: the library's own body with that head is nobody else's)
 # what the story's own words say of a head, beside the portrait that shows it (read one by one, 2026-12-27: eleven men spoken of with a beard or a moustache
 # were clean-shaven, two with a shaved head had a full one, three red heads were black, fair and brown). Looked at on the photographs; nobody of the library's
 # women has a shaved head or true red hair: the most coppery brown stands for it, a dark red-brown half. (Where no such face could be given without a double
 # beside it, the words were changed to the face.)
-FULL = 'own_P26 own_P43 own_P46 Gardener_Male_01 Male_Adult_04 Male_Adult_05 cap_DM01s cap_PM02m rel_MA15s'; CHIN = 'Police_Male_07 Wood_Male_01 cap_MA17k cap_Police_Male_01n rel_MA19k own_P27 own_P29 own_P44 own_P54 own_P55 own_P56'
-BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = 'own_P19 own_P20 own_P37 Business_Female_02 Construction_Female_01 Female_Adult_01 Female_Adult_04 Female_Adult_13 Female_Adult_17'
+HEADS = [(r['id'], r['head']) for r in STORY if r['id'].startswith('own_P') and r.get('head')]; DYED = 'own_P19 own_P20 own_P34 own_P59'   # (hair/crowd.txt: fair hair made brown)
+def those(names): return ' '.join(names.split() + [i for i, h in HEADS if h in names.split()])   # and the towns' faces made from those heads: the hair and the beard are the head's own
+FULL = those('Gardener_Male_01 Male_Adult_04 Male_Adult_05 Male_Adult_15 Construction_Male_01 Delivery_Male_01 cap_DM01s cap_PM02m rel_MA15s'); CHIN = those('Police_Male_07 Wood_Male_01 Police_Male_01 cap_MA17k cap_Police_Male_01n rel_MA19k')
+BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = ' '.join(x for x in those('Business_Female_02 Construction_Female_01 Female_Adult_01 Female_Adult_04 Female_Adult_13 Female_Adult_17 Sports_Female_01').split() if x not in DYED.split())
+LOOSE = 'Business_Female_02 Business_Female_03 Construction_Female_01 Female_Adult_03 Female_Adult_05 Female_Adult_08 Female_Adult_13 Female_Adult_14 Female_Adult_15'; HERS = 'Business_Female_01 own_W5 own_W6 own_W7'
 LOOKS = {'beard': (FULL, CHIN), 'moustache': (CHIN + ' Medical_Male_03', FULL), 'shaved': (BALD, ''), 'red': ('Male_Adult_11 Female_Adult_15', 'Female_Adult_12'), 'dark': ('!' + FAIR, ''),
          # how the women wear it (drawn from their own meshes, from the side and from behind, 2026-12-27: five spoken of with their hair cut short had a tail, a mane or a bob, four with a braid wore it loose or short)
-         'cropped': ('Construction_Female_01 Female_Adult_13 own_P5 own_P7 own_P16 own_P19', 'Business_Female_03 own_P18 own_P20 own_P33'), 'braid': ('!Business_Female_02 Business_Female_03 Construction_Female_01 Female_Adult_03 Female_Adult_05 Female_Adult_08 Female_Adult_13 Female_Adult_14 Female_Adult_15 ' + ' '.join(f'own_P{k}' for k in range(1, 57) if k not in (2, 4, 14, 37)), ''),
+         'cropped': (those('Construction_Female_01 Female_Adult_13'), those('Business_Female_03 ' + HERS)), 'braid': ('!' + those(LOOSE + ' ' + HERS), those(HERS)),
          'silver': ('Business_Female_02', ''),
-         'fair braid': ('Female_Adult_01', 'Female_Adult_04 Female_Adult_17')}
+         'fair braid': (those('Female_Adult_01'), 'Female_Adult_04 Female_Adult_17')}
 SAID = dict(npc_ar_06='beard', npc_dk_10='beard', npc_ds_05='beard', npc_ds_09='beard', npc_hc_07='beard', npc_hs_08='beard', npc_lr_04='beard', npc_nb_11='beard', npc_nw_06='beard',
             npc_rc_14='beard', npc_sk_08='beard', npc_tm_w1='beard', npc_dk_13='moustache', npc_mk_04='moustache', npc_nw_14='moustache', npc_rc_07='moustache', npc_hc_13='shaved', npc_hs_13='shaved',
             npc_nw_02='red', npc_hc_02='dark', npc_nw_11='dark', npc_rc_16='cropped', npc_nb_01='silver', npc_hs_15='braid',
@@ -77,7 +83,10 @@ def unsaid(i, b):
     full, half = LOOKS[SAID[i]]; has = (b in full.split()) if full[0] != '!' else b not in full[1:].split()
     return 0.0 if has else UNSAID / 2 if b in half.split() else UNSAID
 LIKE = {(x, y): .5 for a, b in HALF for x, y in ((a, b), (b, a))}
-def alike(a, b): return 1.0 if a == b else .9 if one(a) == one(b) else LIKE.get((one(a), one(b)), 0.0)   # (one face twice: rather in other clothes)
+# one head of the library reshaped twice is two people with one hairdo: like brothers or sisters, so not in one place either (and not where the person who matters stands who is that very head)
+HEAD = {r['id']: one(r['head']) for r in STORY if r.get('head')}
+def root(b): return HEAD.get(b, one(b))
+def alike(a, b): return 1.0 if a == b else .9 if one(a) == one(b) else max(LIKE.get((one(a), one(b)), 0.0), .5 if root(a) == root(b) else 0.0)   # (one face twice: rather in other clothes)
 
 def load(n):
     d = json.load(open(C + n, encoding='utf-8'))
@@ -105,6 +114,7 @@ def kin(a, b):   # RbPeople.Kin
     return 0.3 if (x == 'europe' and y in ('south', 'americas')) or (y == 'europe' and x in ('south', 'americas')) else 0.0
 
 def shares(a, b):   # is a shared face of the story's for them: one of their own people, or of those next to them where the library has few of either
+    if a is None: return GROUP.get(b, b) not in FEW      # (nothing is said of where their people came from: 21 of the 203 named women; on 2026-12-29 that shut them out of every face made for the towns)
     return a == b or (g := GROUP.get(a, a)) == GROUP.get(b, b) and g != 'europe'
 
 def male(n):     # Routine.Male
@@ -156,14 +166,17 @@ def main():
     def loss(i):
         n = npcs[i]; l = n.get('look') or {}; m, age, role = male(n), float(l.get('age') or 35), n.get('role'); ppl = ALIAS.get(l.get('ancestry'), l.get('ancestry')); o = {}
         for p in lib:
-            if p['male'] != m or p['story'] and (p['id'] in theirs_alone.values() or not shares(ppl, p['people'])): continue
+            if p['male'] != m or not p['story'] and one(p['id']) in TAKEN or p['story'] and (p['id'] in theirs_alone.values() or not shares(ppl, p['people'])): continue
+            if (p['style'] == 'child') != (age < GROWN): continue                       # a child's body is a child's, and nobody else's
             fits = role is None or role in p['roles']
             own = GROUP.get(p['people']) in FEW and GROUP.get(ppl) in FEW and called(n)
             if not fits and p['style'] in ('formal', 'medic') and not (own and p['id'] in LENT): continue   # never office or hospital wear out of its trade
             old = p['age'] - age - 8
             o[p['id']] = (0 if fits else BARE if role in ('gilded', 'corp') else 5) - (THEIRS if own else 4) * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 + (WAY_OLD if p['age'] - age > OLDER else 0) + unsaid(i, p['id']) - (KEEP if held.get(i) == p['id'] else 0)
         b = min(o.values()); return {k: v - b for k, v in o.items()}
-    base = {i: loss(i) for i in who}; bodies = sorted(p['id'] for p in lib)
+    where = {r['whose']: r for r in STORY if r['whose'] and r.get('head')}
+    beside_them = {i: {root(r['id']) for w, r in where.items() if set(at[w]) & set(at[i])} for i in who}
+    base = {i: {b: v + (KIN if root(b) in beside_them[i] else 0) for b, v in loss(i).items()} for i in who}; bodies = sorted(p['id'] for p in lib)
     def pair(a, b):
         if set(at[a]) & set(at[b]) or town[a] & town[b]: return SAME
         if a in beside and b in beside: return BOTH_WITH
