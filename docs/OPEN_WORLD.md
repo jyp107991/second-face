@@ -427,35 +427,47 @@ The owner: "adversarial review of proposed open world edits and whether they suf
 **What held:** ways, then plots, then things with an owner; doors and floors by people's size; one sheet of walls; Halcyon's sameness; long stretches on the map; rumours that lead to real places; each new thing tried once.
 **Still not known:** the frame rate on a phone, how long a place takes, whether it is fun. No reviewer replaces the owner walking through it.
 
-## 2l. The look: a future city of many shapes and colours (the owner, 2026-12-29; it stands over §2j where they differ)
+## 2l. The look: a building shows the means of the people in it (the owner, 2026-12-29; it stands over §2j where they differ)
 
-The owner, on §2j's pictures: "your pictures look very 1970s and drab and boring and monotonous. you dont seem to be accounting for the futuristic element, nor reflecting architectural diversity that you really find in cities. everything is blocky".
+**First words**, on §2j's pictures: "your pictures look very 1970s and drab and boring and monotonous. you dont seem to be accounting for the futuristic element, nor reflecting architectural diversity that you really find in cities. everything is blocky". **Then**, on the first answer to that (twisted towers, legs, capsules on masts, printed-earth huts, in every view and for everybody): "futuristic does not just mean make it weird. think of lore consistency - sure wealthier residential and commercial buildings have futuristic shapes/designs (inspired by real modern and conceptual architecture) but for poorer areas, they may resemble modern day architecture with varying levels of dilapidation, or for really poor areas you may get very basic buildings made out of wood where these were structures erected by individuals in the aftermath of various catastrophes/destruction".
 
-**They were right, and the cause was the method.** The study could only draw upright boxes, its wall sheet held brick, grey concrete and grey glass, and its light was one brown afternoon. So all eight "families" were one shape in eight skins. And nothing in it was from the future: `WORLD.md` puts some eighty years of charter cities between our time and the Burn, with farms indoors, printed parts and cities that fed themselves, and none of their buildings were there.
+So wealth decides, and the future is a thing one can or cannot afford. This is also the shortest way to tell the player where they are: before anybody speaks, the walls say who lives there.
 
-**Four ages stand side by side in Meridian**, and each has shapes, stuff and colours of its own (triangles and height as drawn in `tools/world/shape_trial`):
-| Age | Why it stands there | Kinds, and what they look like |
+| Means | What stands there | Why, in our history |
 |---|---|---|
-| Old America | before the charters; solid, so it lasted | stepped tower in glazed tile under a copper head (5,000; 121 m); the brick houses and slabs of §2j, now a few among many |
-| The charter years | firms that owned whole cities built to be looked at, and to live without the outside | twisted glass tower (7,600; 148 m), bundle of round towers (9,200; 136 m), leaning sail with a skin of solar cells (5,200; 148 m), indoor farm glowing pink and green (3,300; 128 m), two legs under one house (6,400; 101 m), wavy balconies (9,000; 98 m), net of steel torn open at the top (5,000; 104 m), garden terraces of timber (14,300; 38 m), capsules pinned to a mast (3,100; 54 m) |
-| The Ledger's machines | designed by no one, for no one to look out of | one dark folded blade over the whole city (580; 224 m), court on a narrow foot (240; 32 m), cooling tower for the machines (1,300; 62 m) |
-| After the Burn | what people did with all that | storeys torn open and grown over, decks, rooms, cloth and gardens hung on the lower third of every tower; walls printed from earth by salvaged machines, silver trailers, wind and sun gathered on roofs |
+| **The rich**, homes and trade | Calm futuristic buildings after the best of today's and the drawing board's. One idea each: a frame outside the glass that is structure and ornament at once (a real tower in Miami is held up by its curved outer frame [68]); long terraces with gardens; a tall storey left open and planted every ten or so; a light roof on timber branches over a market hall. Clear glass, pale panels, bronze, timber, water, big trees. Nothing broken, nothing nailed on. | The charter firms built new only for those who paid; the Tenured and the Concern still have the hands, the parts and the water to keep it so |
+| **The middle** | Today's office blocks and flats, kept in order: whole glass, lit shops, street trees; here and there one newer building | The Precinct lives by its order |
+| **The poor** | **American buildings of our own time**: flats of four floors over a floor of shops (what is built all over America now: a timber frame on one storey of concrete, big, plain, up to the pavement [69]), brick and board row houses, strip malls, office blocks, parking decks, warehouses, motels. In four states: *kept*; *worn* (stained, some boards for glass, washing and plants on balconies closed in with planks, a cabin on the roof); *failing* (panels gone, dark holes, a stepped end where floors have fallen, rubble at its foot, still lived in); *only the foot left* (the timber floors are gone, the concrete storey stands and carries wooden houses) | Outside the charters the same cheap way of building went on until the Burn. What has people in it is patched every year; what has none fell long ago |
+| **The poorest** | **Plain wooden houses put up by the people who live in them**: one room of some 4 by 4 m, boards of many old colours pulled from other houses, a roof of tin, shingle or planks, a porch on posts, a stove pipe; added to when a child comes, so no two are alike. A hall, a water tank, fences, mud. | After the Burn those who had lost everything built with what lay about. It has happened: after San Francisco's fire of 1906 5,610 one-room redwood cottages housed over 16,000 people, who later hauled them to lots of their own and joined two or more into a house [70] |
 
-None is a copy of a known building; a net tower like London's was drawn first and thrown out for that reason. Real American cities have round, wavy, stepped and pointed towers in one view [66]; walls printed in wavy layers exist already [67].
+**Where**
+| Place | Leads | Beside it |
+|---|---|---|
+| The Crown; Halcyon | the rich | Halcyon is all of one kind (§2j); the Crown has five or six towers with a face, the rest quiet |
+| The Precinct | the middle | a few new fronts on its best street |
+| Old Market, Lantern Row, the Docks | the poor: worn | wood on roofs, in yards and on decks; the light of Lantern Row's signs hangs on ordinary brick and panel |
+| The Stacks | the poor, tall: worn to failing | cabins on every roof |
+| Bridgeward | the poor: failing | parking decks lived in |
+| The Sink, the Dead Ring | only feet and frames left | wood on stilts, wood inside the frames |
+| The Skirts under Halcyon | the poorest | nothing else: white terraces above, boards and mud below |
+| Small towns | an old main street, worn, one or two houses kept | wood round it, more of it the poorer the town; frontier camps are all wood |
 
 **Rules**
-1. No two neighbours in the big city share both age and shape. In any view of it at least three shapes, and boxes are the minority.
-2. A district has two or three kinds that lead and one colour of light of its own. Lantern Row: warm amber, with teal and pink as guests. Not a rainbow: the first try was one.
-3. Colour by day comes from stuff (glazed tile, copper, dyed cloth, plants, coloured glass) and is faded; full colour is for light after dark. The first day pictures were toy-bright.
-4. Halcyon is one kind and that is right: white curved terraces round a park, a glasshouse and a pool, no age but its own.
-5. Poor places are of printed earth, old trailers and cloth: long walls that follow the way, not huts in a field.
-6. Every place is judged by day and at dusk, from the player's camera, before it is accepted.
+1. Means first, then shape. A futuristic shape in a poor street is a mistake unless it is a dead ruin or a tower seen from afar.
+2. Rich buildings are quiet: one idea each, never two odd shapes in one view, none a copy of a known building. The one strange thing in Meridian is the Ledger's dark blade, because nobody designed it for people.
+3. Two states of decay in every poor street, and the state has a reason one can see (who lives there, what hit it). Decay runs from the top and the weather side down; people start from the ground up.
+4. Handmade is wood, cloth and tin, and is found where nobody has money, also on and in the bigger buildings. It never copies itself.
+5. The border between two means is a sight of its own: a wall, a canal, a flight of stairs with glass above and boards below.
+6. Colour by day comes from stuff (old paint, brick, dyed cloth, plants, bronze) and is faded; full colour is for light after dark, in one leading colour a district.
+7. Every place is judged by day and at dusk, from the player's camera, before it is accepted.
 
-**Pictures** (`docs/evidence/world/`): `look_city_dusk.jpg`, `look_lantern_row.jpg`, `look_halcyon.jpg`, `look_city_day.jpg`. Pegs stand for people.
-**What they are not.** They are not the game. The dusk pictures carry the idea; the day skyline is still too clean and plastic; the market in the dead mall and the poor town were drawn as well and look like toys (few edges, bare ground, plain cloth), so §2k's gate on the Old Market street stays the first test. The bushes are lumps everywhere.
+**Out:** the twisted, bundled, two-legged, capsule, wavy and torn-net towers of the first form, coloured mirror glass, and walls of printed earth. Indoor farms stay, as plain works buildings.
 
-**Cost.** Lantern Row: 121,000 triangles, 389,000 with shadows and the water's mirror picture; the budget is a million. The skyline: 705,000, and 2.1 million with shadows and mirror, which is *too much*: beyond some 150 m a tower has to become a plain shape with a picture of its lit windows, as §2j says, and only near water is mirrored. Two sheets of wall pieces instead of one. None of it has run on a phone.
-**Size:** about a dozen new building kinds for Unity's kit (M to L), inside "turned houses" and "the two cities" of §2g and §2k. A curved or twisted tower is no dearer than a box; what costs is the ledges.
+**Pictures** (`docs/evidence/world/`): `wealth_rungs.jpg` (all levels side by side, true to scale), `wealth_skirts.jpg`, `wealth_street.jpg`, `wealth_crown.jpg`; `look_halcyon.jpg` still holds. Pegs stand for people.
+**What they are not.** They are not the game. The wooden quarter comes nearest to what is wanted. The worn street still has bare tarmac and too few people and things; the rich square is clean but empty at the feet of its towers, and its lit rooms are smudges. Trees are flat cards. No sources were found for the order in which such buildings fall apart: the four states are my judgement. That the cheap way of building went on outside the charters is my addition to `WORLD.md`, not in it yet. §2k's gate on the Old Market street stays the first test.
+
+**Cost** (triangles as drawn): wooden house 360, hall 250, row of five houses 500, office block 1,100, block of flats 2,500, lived-in parking deck 2,700, terraces 10,600, tall tower 11,600 to 13,400. The wooden quarter is 45,000 in all (104,000 with shadows), the worn street 28,000 (73,000), the rich square 121,000 (286,000); the budget is a million. **The poor world is the cheap one**, and most of the map is poor. One sheet of wall pieces for all of it. Not run on a phone.
+**Size:** some twelve building kinds for Unity's kit, as before, but simpler ones (M): three of wood, six of today with their states, three or four of the rich; inside "turned houses" and "the two cities" of §2g and §2k. Ours already are the timber and tin pieces and the brick ones.
 
 ## 3. The reviews (a player, a producer who read the code, a researcher; all three are AI and have played nothing) and what was decided
 | First form | What they found | Decided |
@@ -520,4 +532,4 @@ Sources of §2f, search summaries: [49] https://gamedevreports.substack.com/p/ga
 Sources of §2i, read directly: [52] https://80.lv/articles/hidden-design-decisions-behind-believable-open-world-cities [53] https://80.lv/articles/planning-of-video-game-cities/ [54] https://80.lv/articles/world-building-of-witcher-3/ [55] https://filmstories.co.uk/features/disco-elysium-designing-the-city-of-revachol/ [56] https://80.lv/articles/how-isometric-environments-are-made/ [57] https://80.lv/articles/concrete-evergreen-making-a-modular-scene-less-repetitive [58] https://developer.android.com/games/optimize/geometry [59] https://developer.android.com/games/optimize/textures [60] https://developer.android.com/games/optimize/materials [61] https://80.lv/articles/how-to-design-emotional-game-environments-for-sky-children-of-the-light/
 Sources of §2j, read directly: [62] https://80.lv/articles/interview-how-cyberpunk-2077-s-night-city-was-built-almost-entirely-by-hand/ [63] https://www.gamesradar.com/why-are-the-doors-so-big-in-video-games-some-developers-explain [64] https://worldofleveldesign.com/categories/ue5/guide-to-scale-dimensions-proportions.php
 Source of §2k (a search summary): [65] https://blog.unity.com/engine-platform/animation-instancing-for-skinnedmeshrenderer
-Sources of §2l (search summaries, pages not read): [66] https://parametric-architecture.com/20-must-see-buildings-in-chicago/ [67] https://www.weforum.org/stories/2023/04/3d-printing-promises-to-transform-architecture-forever-and-create-forms-that-blow-today-s-buildings-out-of-the-water/
+Sources of §2l (search summaries, pages not read): [66], [67] fell away with the first form. [68] https://www.archdaily.com/934407/one-thousand-museum-zaha-hadid-architects [69] https://www.michiganpublic.org/post/why-so-many-modern-ticky-tacky-apartments-look-just-same and https://gvwire.com/2020/01/14/why-americas-new-apartment-buildings-all-look-the-same/ [70] https://www.atlasobscura.com/articles/san-francisco-earthquake-shacks, https://digitalsf.org/record/63216/files/islandora_216347.pdf and https://www.nps.gov/prsf/learn/historyculture/1906-earthquake-relief-efforts-living-accommodations.htm
