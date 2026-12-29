@@ -36,3 +36,8 @@ RESULT, read once, 2026-12-29 02:18 UTC (runs 52420287145 and 52420746801, commi
 4 HOLDS: every contact that fails in A is closed (11 of 11); of every measure 13 of 13.
 5 held on the pictures (above, written before the counts). 7 HOLDS: the seven others are the same in all 2,966 of their cells.
 6 is read with the joined tree. If it holds there, F and both lists are in.
+
+RULE 6, READ 2026-12-29 (run 52433767356, wip/batch10-cape 7571e4ef): DOES NOT HOLD AS READ. ClearanceJobTests: 1 passed, 1 failed (TheJobStepsAsTheManagedStepDoes). In the town the two copies of the arm code are apart by
+more than an eye could catch in 22 of 6,090 pair-frames (0.2 per cent, 12, may be) and 7 on end (6 may be); 13 flips, all rejoined, 0 pairs apart at the end; the worst is Female_Adult_01's right arm (20.5 mm), who wears no
+cape in the gate. The same test passed on wip/batch10b without this form (run 52421581578). Cause not shown. So F and both lists are NOT in batch 10 yet: first find why the copies part, by one record, then read rule 6 again on
+the mended tree.
