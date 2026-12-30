@@ -277,3 +277,10 @@ Seen from above, the brow of six cuts read as the rim of a cap. Two different ca
 - **The neck through long hair (own_F9, `layers.py`, `"curtain":<z>`):** a thick inner layer hangs from the nape, so that it does not show between the locks when the head turns. 12,088 triangles: over the budget of 10,000, to be thinned.
 - **Bare places at the crown (own_P1, own_P2):** boxes of 25 and 22 mm left too much scalp between the braids where they fall away from the crown: now 20 and 19 mm, 110 and 106 braids instead of some 70 to 80, both near 10,000 triangles.
 - **own_P69** has no locs any more but a short natural afro: she is worn by two women of 52 and 61 in formal work, the grey scalp between the locs read as woven cloth, and her photographed hair shows a ruled dome from behind.
+
+### Seven more of the town (2026-12-30, seen in the workshop's pictures, not yet in the game's)
+own_P26, P47, P48, P52, P54, P80 and P81 wore office or 1970s cuts, and P30, P52 and P80 were one head with one ponytail (P30 keeps it). Their settings stand in `made/layers.sh`. What had to be mended on the way:
+- **Hair over the top of the ear (`OVER=<z>`, `close.py`):** taken for ear, it stood out as a shiny lump. Darker than skin and above z it is hair and is laid down. Side locks reach over it (`"ear":-20`), because the ear below has no top of its own in the photograph.
+- **A tail in the head's own mesh (`TAIL=1`, `close.py`, with MOULD):** folded onto the line from the skull to the neck.
+- **A neck that slopes backward (`fit.py`):** a line from the middle of the skull meets it twice, and own_P47's nape was drawn 5 cm down. Only the nearer skin counts now.
+- **Combing back** needs a forehead and ears the photograph shows: it did not hold on own_P48 (ears hidden) or own_P26 (forehead hidden). They have hair that falls forward.

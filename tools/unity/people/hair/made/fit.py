@@ -13,7 +13,7 @@ if 'nape' in z:      # below the back of the skull the surface is the neck, as c
     _t=T[(H|z['neck'])&(c[:,1]>84)&(c[:,2]<-40)&(c[:,2]>-128)]; _s=K.sample(P,_t,40000)-K.C; _r=np.linalg.norm(_s,axis=1); _n=cKDTree(_s/_r[:,None]); skull_=f
     def f(u_):
         u_=np.asarray(u_,float); r_=np.asarray(skull_(u_),float); p_=K.C+u_*r_[:,None]; w_=np.clip((-46-p_[:,2])/22,0,1)*np.clip((p_[:,1]-88)/16,0,1); m_=w_>0
-        if m_.any(): r_=r_.copy(); r_[m_]+=w_[m_]*np.maximum(np.percentile(_r[_n.query(u_[m_],k=24)[1]],92,axis=1)+.8-r_[m_],0)     # the outer one of the two skins that lie over each other there
+        if m_.any(): r_=r_.copy(); R_=_r[_n.query(u_[m_],k=240)[1]]; lo_=np.percentile(R_,4,axis=1)[:,None]; R_=np.where(R_<lo_+18,R_,np.nan); R_=np.where(np.isnan(R_[:,:24]).all(1)[:,None],R_,np.where(np.arange(240)<24,R_,np.nan)); r_[m_]+=w_[m_]*np.maximum(np.nanpercentile(R_,92,axis=1)+.8-r_[m_],0)     # the outer one of the two skins that lie over each other there; not the neck's far lower part, which one line from the middle of the skull meets as well where a neck slopes backward (own_P47's nape was drawn 5 cm down)
         return r_
 d=(own-K.C); r=np.linalg.norm(d,axis=1); print('her skin off the skull mm: median, 95th',np.percentile(np.abs(r-f(d/r[:,None])),[50,95]).round(1))
 u=np.random.default_rng(0).normal(size=(20000,3)); u/=np.linalg.norm(u,axis=1,keepdims=True); q=K.C+u*f(u)[:,None]; m=q[:,2]>0; print('skull breadth',np.ptp(q[m][:,0]).round(),'length',np.ptp(q[m][:,1]).round(),'top',q[:,2].max().round())
