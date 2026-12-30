@@ -10,7 +10,7 @@ im=cv2.imread(sys.argv[1]).astype('f4'); n,w_=im.shape[:2]; A=cv2.imread(sys.arg
 # the opaque points of the hair that lie within 9 mm of the head
 rng=np.random.default_rng(1); f3=F[:,:3]; a_=V[f3]; ar=np.linalg.norm(np.cross(a_[:,1]-a_[:,0],a_[:,2]-a_[:,0]),axis=1); pk=rng.choice(len(f3),700000,p=ar/ar.sum()); r1,r2=np.sqrt(rng.random(len(pk))),rng.random(len(pk)); bc=np.c_[1-r1,r1*(1-r2),r1*r2]
 pt=np.einsum('ij,ijk->ik',bc,a_[pk]); u2=np.einsum('ij,ijk->ik',bc,(hu[f3] if len(hu)==len(V) else hu.reshape(len(f3),3,2))[pk]); al=A[np.clip(((1-u2[:,1]%1)*A.shape[0]).astype(int),0,A.shape[0]-1),np.clip((u2[:,0]%1*A.shape[1]).astype(int),0,A.shape[1]-1),3]/255.
-P0=np.load(WORK+'pressed.npz')['P']; hd=cKDTree(P0[np.unique(T[H])]); pt=pt[al>.35]; pt=pt[hd.query(pt,distance_upper_bound=14)[0]<14]; v=pt-K.C; r=np.linalg.norm(v,axis=1); u=v/r[:,None]; on=r-f(u); pt=(K.C+u*f(u)[:,None])[on<9]
+P0=np.load(WORK+'pressed.npz')['P']; H=H&(T<len(P0)).all(1); hd=cKDTree(P0[np.unique(T[H])]); pt=pt[al>.35]; pt=pt[hd.query(pt,distance_upper_bound=14)[0]<14]; v=pt-K.C; r=np.linalg.norm(v,axis=1); u=v/r[:,None]; on=r-f(u); pt=(K.C+u*f(u)[:,None])[on<9]
 # every pixel's place on the head
 h_=np.where(H)[0]; tri=T[h_]; uv=UV[h_]%1; ok=(np.ptp(uv,axis=1)<.25).all(1); tri,uv=tri[ok],uv[ok]; q=np.stack([uv[...,0]*w_,(1-uv[...,1])*n],-1); X=np.zeros((n,w_,3),'f4'); got=np.zeros((n,w_),bool)
 for t,p in zip(q,P0[tri]):

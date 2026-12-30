@@ -307,3 +307,19 @@ own_P26, P47, P48, P52, P54, P80 and P81 wore office or 1970s cuts, and P30, P52
 - **A tail in the head's own mesh (`TAIL=1`, `close.py`, with MOULD):** folded onto the line from the skull to the neck.
 - **A neck that slopes backward (`fit.py`):** a line from the middle of the skull meets it twice, and own_P47's nape was drawn 5 cm down. Only the nearer skin counts now.
 - **Combing back** needs a forehead and ears the photograph shows: it did not hold on own_P48 (ears hidden) or own_P26 (forehead hidden). They have hair that falls forward.
+
+### The round of run 52781201919 (of 1c46acb4, 2026-12-30), and what it changed
+All 43 heads looked at in six views each (front, side, back, near from above, small, turned both ways), beside the round before. By my own judgement 37 look right in the game's pictures; nobody has passed the whole bar, and the cost on a phone is not measured. Not yet right, and what was done (seen in the workshop's pictures, not yet in the game's):
+- **own_P52:** the front edge a row of teeth, as all hair combed straight back off a bare forehead. A new cut that falls forward, parted in the middle.
+- **own_P52, P80, a dark spike at the collar:** one point of the old tail's tip stood just outside the fold, and faces of the head ran 10 cm down to it. `close.py` leaves such faces out on broad necks too.
+- **own_P25, flakes at the nape and a dark line across the neck:** the rows now end higher (`NAPE=-86`). On the heads shaped after the men the owner kept the head and the neck are two sheets that overlap; the neck's edge stood outside. `seam.py` tucks it under. Heads whose mesh is whole come back as they were. own_P51 and N6 have the same line and were not recut.
+- **own_P21, P68, dark hair under the grey:** what is left of a tail in the lower half of the head's picture was not in the hair's mask. `greying.py` adds it on light skin; about thirty masks changed.
+- **own_P9, a slit at the nape:** recut in 104a4df1.
+
+### Three women who all wore one moulded hairdo (own_P13, P17, P60; 2026-12-30, seen in the workshop's pictures, not yet in the game's)
+Their photographed hair stands off the head and hides forehead and ears, so they go through `press.py` (`PRESS=1`), and have three different lengths and two colours.
+- **`BROW=<z>` (`hairline.py`):** the hairline read from such a photograph lies on the brow; this is as low as it may come in the middle.
+- **Lit locks (`press.py`):** the brightest hair passed for skin, was not pressed and stood out as lumps (own_P60). High on the head and behind, all of it is hair.
+- **Hidden ears (`press.py`):** the old hair's edge round them came through as dark specks. It is drawn in where the photograph shows no ear; the new hair has to cover the place, since what lies there is dark.
+- **Her own jaw and temple** stay just under the edge of the mirrored piece, or dark dots show along the jaw.
+- A side parting past 24 closes the back, but throws a lock over the eye unless the front is short (own_P60: 88 at a parting of 46).

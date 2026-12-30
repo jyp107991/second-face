@@ -11,6 +11,7 @@ inside=(cen[:,1]<62)&(cen[:,2]<12)&(np.abs(cen[:,0])<64)
 hair=H&~inside&(((lum<.17)&((cen[:,2]>20)|(cen[:,1]>70)))|(low&(cen[:,1]>95))|((lum<.2)&(np.abs(cen[:,0])>84)&(cen[:,1]>36)&(cen[:,2]>-2))|((lum<.13)&(np.abs(cen[:,0])>56)&(cen[:,2]>4)))&(cen[:,2]>-125)
 mir=np.array([-1.,1,1]); left=H&~hair&~inside&(cen[:,0]>40); Lp=cen[left]*mir; dm=cKDTree(Lp).query(cen)[0]
 hair|=H&~inside&(cen[:,0]<-50)&(cen[:,1]>25)&(cen[:,2]>-4)&(cen[:,2]<60)&(lum<.2)&(dm>3)
+high=H&~hair&~inside&(((cen[:,1]>42)&(cen[:,2]>62))|((cen[:,1]>112)&(cen[:,2]>-40))); print('bright patches high on the head and behind, hair all the same: faces',int(high.sum()),'by light',lum[high].min().round(3) if high.any() else 0,lum[high].max().round(3) if high.any() else 0); hair|=high      # (a lit lock was brighter than hair may be, was taken for skin and stood out of the new hair as a lump: own_P60)
 skin=H&~hair&~inside; sv=np.unique(T[skin]); hv=np.setdiff1d(np.unique(T[hair]),sv)
 # a point sits in the mesh several times (picture seams): what is skin anywhere is skin
 t=cKDTree(P[sv]); d,_=t.query(P[hv]); hv=hv[d>.05]
@@ -66,7 +67,14 @@ old=np.arange(len(T))<N0; vs=np.unique(T0[add]); mp=np.full(len(wo),-1); mp[vs]=
 dn,jn=cKDTree(Pm[rim]).query(Pm,k=8); wt=1/np.maximum(dn,.05)**2; fall=np.clip(1-dn[:,0]/22,0,1); fall=fall*fall*(3-2*fall); Pm=Pm+((wt[...,None]*mv[jn]).sum(1)/wt.sum(1)[:,None])*fall[:,None]; Pm[rim]=to[rim]
 hid=~seen(Pm); g=kept.query(Pm)[0]; v_=Pm-K.C; v_/=np.linalg.norm(v_,axis=1,keepdims=True); Pm-=v_*(.45*hid*np.clip(1-g/8,0,1))[:,None]*(~rim)[:,None]      # under the hair, where the two still overlap, it lies a little lower
 uL=UV[add][:,::-1].copy(); up_=uL[...,1].mean(1)>.53; uL[up_,:,0]=1-uL[up_,:,0]; new=np.r_[new[:len(wo)],Pm]; P=np.r_[P[:len(wo)],Pm]; T=np.r_[T0,mp[T0[add]][:,::-1]]; UV=np.r_[UV[:N0],uL]; hair=np.r_[hair[:N0],hair[add]]; mi=np.r_[mi[:N0],mi[add]]; gone=np.r_[gone[:N0],np.zeros(len(add),bool)]; bright=np.r_[bright[:N0],bright[add]]; np.save(WORK+'patch_src.npy',vs); lock=gone
-print('lock faces',lock.sum(),'bright',bright.sum()); np.savez(sys.argv[3],drop=lock,P=new,P0=P,T=T,UV=UV,mi=mi,hair=hair,k=k)
+print('lock faces',lock.sum(),'bright',bright.sum())
+# her own jaw and temple are kept just under the edge of the mirrored piece, which does not meet it point for point: through the slits one saw dark dots along the jaw (own_P13, P17)
+_R=np.unique(new.round(2),axis=0,return_inverse=True)[1].ravel(); _k=np.zeros(_R.max()+1,bool); _on=np.zeros(len(T),bool); _on[:len(lock)]=lock; _k[_R[np.unique(T[~_on])]]=True; _c=new[T].mean(1); _jaw=_on&~hair[:len(T)]&(((_c[:,2]<-52)&(_c[:,2]>-120)&(_c[:,1]<84))|((_c[:,2]<46)&(_c[:,2]>-60)&(_c[:,1]<56))); _in=~_k[_R]; _u=np.unique(T[_jaw]); _u=_u[_in[_u]]
+_n=np.cross(new[T[:,1]]-new[T[:,0]],new[T[:,2]]-new[T[:,0]]); _N=np.zeros_like(new); [np.add.at(_N,T[_jaw][:,q],_n[_jaw]) for q in range(3)]; _N/=np.maximum(np.linalg.norm(_N,axis=1),1e-6)[:,None]; _s=np.sign(((new[_u]-np.array([0.,50.,-40.]))*_N[_u]).sum(1)); new=new.copy(); new[_u]-=1.1*(_N[_u]*_s[:,None]); lock=_on&~_jaw; print('jaw and temple kept under the edge: faces',int(_jaw.sum()),'points sunk',len(_u))
+# ears the photographed hair hides: what still stands wider than 82 mm there is the old hair's edge, and it came through the new hair as dark specks (own_P60)
+_h=(mi==k)&~lock; _c=new[T].mean(1); _z=_h&(np.abs(_c[:,0])>60)&(_c[:,1]>70)&(_c[:,1]<125)&(_c[:,2]>-60)&(_c[:,2]<35); _q=UV.mean(1)%1; _l=im[((1-_q[:,1])*1023).astype(int),(_q[:,0]*1023).astype(int)]@[.2126,.7152,.0722]
+if _z.any() and np.median(_l[_z])<.17: _e=np.unique(T[_z]); _e=_e[np.abs(new[_e][:,0])>82]; new[_e,0]=np.sign(new[_e,0])*81; print('hidden ears: points drawn in',len(_e))
+np.savez(sys.argv[3],drop=lock,P=new,P0=P,T=T,UV=UV,mi=mi,hair=hair,k=k)
 z=new[hv]; print('hair points',len(hv),'pressed by mm: median',np.median(r[hv]-np.linalg.norm(new[hv]-K.C,axis=1)).round(1),'| breadth',np.ptp(z[z[:,2]>25][:,0]).round(),'length',(z[z[:,2]>0][:,1].max()+gl).round(),'top',z[:,2].max().round())
 if len(sys.argv)>5:
     m=H&(c1[:,0]<-70)&(c1[:,1]<95)&(c1[:,1]>30)&(c1[:,2]>-8)&(c1[:,2]<50); Lall=cen[H&(cen[:,0]>40)]*mir; dd=cKDTree(Lall).query(c1)[0]

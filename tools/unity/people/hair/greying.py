@@ -63,6 +63,7 @@ def main():
                 from io import BytesIO
                 gm = np.asarray(Image.open(os.path.join(ROOT, OUT, i + '.png')).convert('RGB')); z = brows(l)
             if own: hz = SS(.35, .62, k) * np.maximum(scalp, top); dark = float(np.median(l[hz > .5])) / skin if (hz > .5).any() else 1.; os.environ.get('SHOW') and print(i, 'hair against skin %.2f' % dark, 'share %.2f' % hz.mean()); z = np.maximum(z, G(grey_closing(hz, size=(41, 41)), 4) * np.maximum(scalp, top) * (hz.mean() > .1) * (dark > .18))      # (fair hair whose lights are as light as skin leaves holes: filled. On black hair there are none, and the filling took the skin between the roots at the brow for hair: a pale ring there once it was grey, own_P69, seen 2026-12-30)
+            if own and skin > .12 and not os.path.basename(h[0]).startswith('f014'): z = np.maximum(z, G(binary_opening((yy > 560) & (xx > 330) & (k > .66), iterations=6).astype(np.float32), 2))      # (what is left of a tail or a bun under the new cut has its picture in the lower half: left out, it stayed dark under grey locks (own_P21, P68, seen 2026-12-30). Not on dark skin, whose shaded neck lies there too: those heads have the library's map or none of it)
             if own and r['sex'] == 'f': z = z * (1 - jaw)      # (her cheek and jaw before the ear: in shade on dark skin they were told for hair, and went grey with it: own_P32, seen 2026-12-30)
             if r['sex'] == 'm':
                 bd = SS(.3, .62, k); was = base(OUT + (r.get('head') or 'none') + '.png') if own else None
@@ -78,7 +79,7 @@ def main():
         if z is not None:          # (of Female_Party_01's own only the brows are kept: her temple and cheek were told for hair too, as dark beside so fair a skin)
             fair = r['head'] == 'Female_Party_01'; z = np.maximum(z, brows(l)) if fair else z
             w = np.asarray(Image.fromarray((np.clip(z, 0, 1) * 255 + .5).astype(np.uint8)).resize((256, 256), Image.BOX)); m = m.copy(); m[..., 0] = w if fair else np.maximum(m[..., 0], w)
-        q = np.asarray(Image.fromarray(m).resize((1024, 1024), 1), np.float32)[..., 0] / 255; head = float(np.median(lum(a)[q > .6])) if (q > .6).sum() > 400 else .01; cards = head
+        q = np.asarray(Image.fromarray(m).resize((1024, 1024), 1), np.float32)[..., 0] / 255; at = (q > .6) & ((yy < 560) | (not own) | os.path.basename(h[0]).startswith('f014')); head = float(np.median(lum(a)[at])) if at.sum() > 400 else .01; cards = head
         ops = glob.glob(d + '/*_opacity_color.png')
         if ops:
             c = np.asarray(Image.open(ops[0]).convert('RGBA').resize((1024, 1024)), np.float32); on = (c[..., 3] > 128) & (np.asarray(Image.fromarray(m).resize((1024, 1024), 1))[..., 1] > 128); cards = float(np.median(lum(c[..., :3])[on])) if on.sum() > 400 else head
