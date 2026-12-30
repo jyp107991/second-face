@@ -61,6 +61,9 @@ def main():
                 gm = np.asarray(Image.open(os.path.join(ROOT, OUT, i + '.png')).convert('RGB')); z = brows(l)
             if r['sex'] == 'm': z = np.maximum(z, beard * SS(.3, .62, k))
             g = Image.fromarray((np.stack([z, 0 * z, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX)); m = np.maximum(m, gm) if r.get('hair') else m      # (added to the map at its own size: run twice, it changes nothing)
+        if os.path.basename(h[0]).startswith('f014'):      # (every woman with this head's hair, ours reshaped from it too: the back of it lies in the picture's lower half, and the library's own map of the head has it)
+            from io import BytesIO
+            w = np.asarray(Image.open(BytesIO(base(OUT + 'Business_Female_01.png'))).convert('RGB').resize((256, 256), 1)); m = m.copy(); m[140:, :, 0] = np.maximum(m[140:, :, 0], w[140:, :, 0])
         z = left_out(r.get('head'), a)
         if z is not None:          # (of Female_Party_01's own only the brows are kept: her temple and cheek were told for hair too, as dark beside so fair a skin)
             fair = r['head'] == 'Female_Party_01'; z = np.maximum(z, brows(l)) if fair else z
