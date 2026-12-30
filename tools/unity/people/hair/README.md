@@ -378,5 +378,8 @@ own_F1, seed 5, about 7,700 triangles: `FAIR` and `MAP` = her hair mask, `MOULD=
 - **The strand sheet, seen at full size, was burlap:** strands a pixel wide break up into light and dark dots, and on the head that is wood grain or a fingerprint (both readers' word). `COMB=<px>,<contrast>,<single hairs>,<patch>` in `locktone.py` averages the colour along the strands' own way (read off the picture itself), keeps what differs across them and adds lines one hair wide. The biggest single step of all of these. Always look at the sheet itself at full size, not only at the head.
 - `TIPS` (.86 to .90, was .70): the small locks of one lock end near each other. Before, every end was a few long threads, "a torn curtain".
 - Curls: `CURL=<mm>,<turns>,<start>`, 3.4 mm over 4 turns from a quarter of the length on (steeper is hatching), all locks nearly in step and neighbouring crown strips at one height, or the waves run against each other and swirl.
+- **A head on another person's body brings pieces of its old neck along** (`whole.sh`): two skins within a millimetre show as dark cracks and would flicker. `neck_once.py` takes out what lies there twice (493 triangles on own_F8, 270 on own_F4, and own_F4's nineteen hidden beads, 3,600 triangles).
+- **The relief map goes with the photograph.** own_F8 had another woman's brows in relief above her own painted ones: a pale smear over each eye. `NORMAL=` in `skin_of.py`.
+- One length all round is a bob, and bobs are out: `layer=<mm>` ends the upper locks that much higher (62 on own_F8), so the hair tapers to the neck.
 - Two faces in the same place are merged into one on the way into the file, whatever way they look: a back side needs points of its own, a millimetre off.
 

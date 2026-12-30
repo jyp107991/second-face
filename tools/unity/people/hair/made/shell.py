@@ -5,7 +5,7 @@ import os,sys,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
-WORK=os.environ['HAIR_WORK']+'/'; G=dict(part=20,whorl=122,open=60,reach=62,off=13,root=3.5,side=2,jaw=2,low=-9,backlow=-17,front=-122,back=-165,ragged=12,wave=4.5,length=78,loose=.35,step=(17,16,15),wide=(32,28,25),seg=(30,24,21),strays=10,tuck=0,frame=4,rim=10,uneven=1.2,lift=42,tile=.085,cap=26,capend=-62,hair=5.,face=11,top=26,topend=-40,over=2.4,under=52,fore=-7,curtain=0,sway=-.12,cend=10,behind=7.,rows=14,blunt=0.,ridge=0.,gap=.9,rimw=0.,lining=0.); G.update(json.loads(os.environ.get('LOOSE','{}'))); g=type('G',(),G)
+WORK=os.environ['HAIR_WORK']+'/'; G=dict(part=20,whorl=122,open=60,reach=62,off=13,root=3.5,side=2,jaw=2,low=-9,backlow=-17,front=-122,back=-165,ragged=12,wave=4.5,length=78,loose=.35,step=(17,16,15),wide=(32,28,25),seg=(30,24,21),strays=10,tuck=0,frame=4,rim=10,uneven=1.2,lift=42,tile=.085,cap=26,capend=-62,hair=5.,face=11,top=26,topend=-40,over=2.4,under=52,fore=-7,curtain=0,sway=-.12,cend=10,behind=7.,rows=14,blunt=0.,ridge=0.,gap=.9,rimw=0.,lining=0.,layer=0.); G.update(json.loads(os.environ.get('LOOSE','{}'))); g=type('G',(),G)
 rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 5); nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); mix=lambda a,b,t:a+(b-a)*t; AX=75.
 D_=np.load(WORK+'head.npz'); body=np.where(D_['mi']==0)[0]; bp=D_['P'][D_['T'][body]]; body=body[(bp[:,:,2].min(1)>-330)&(np.abs(bp[:,:,0]).max(1)<230)]
 def cloud(P_,T_,n):      # points on a skin, with the way it faces
@@ -101,7 +101,7 @@ for L_,dep in enumerate((0.,.55,1.)):
     arc_=2*np.pi*98*(180-g.open)/180/2; n=int(round(arc_/g.step[L_]))
     for sd in (-1,1):
         for i in range(n)[::-1]:      # from the back to the front: each front edge ends under the lock before it
-            s=1.5*np.clip((i+.5*(L_%2)+rng.uniform(-.18,.18))/(n-1),0,1); ze=mix(g.front,g.back,sm(s/1.1))+rng.uniform(-1,.6)*g.ragged+(14 if dep==0 else 0); k=int(rng.choice([0,3,2])) if dep==1. else 1 if dep==0 else int(rng.choice([1,2])); lock(s,sd,dep,g.wide[L_],g.seg[L_],k,ze)
+            s=1.5*np.clip((i+.5*(L_%2)+rng.uniform(-.18,.18))/(n-1),0,1); ze=mix(g.front,g.back,sm(s/1.1))+rng.uniform(-1,.6)*g.ragged+(14 if dep==0 else 0)+(g.layer*dep*rng.uniform(.45,1.) if g.layer else 0); k=int(rng.choice([0,3,2])) if dep==1. else 1 if dep==0 else int(rng.choice([1,2])); lock(s,sd,dep,g.wide[L_],g.seg[L_],k,ze)
 # the crown on top as one joined sheet a side, its feathered ends over the locks below: side by side on the crown, single locks cut through one another and show as light and dark chips
 for sd in (-1,1) if g.top else (): sheet(sd,1.,int(g.top),g.topend,2.,g.over,3,23.,int(g.rows),g.fore)
 # the front row: thin locks that root on her own hairline, go back off the forehead and fall with the rest (without it the hair begins as a slab over a strip of old scalp)
@@ -118,4 +118,4 @@ for sd in (-1,1):
         lock(.02+.07*i+rng.uniform(0,.04),sd,.34+.05*i if g.curtain else .93+.02*i if g.top else 1.02+.05*i,rng.uniform(17,23),20,(5,4,0)[i%3] if g.curtain else 4 if i%2 else 0,g.front+(rng.uniform(-26,34) if g.curtain else rng.uniform(14,44)),ae=sd*np.radians((g.curtain-4+i*9 if g.curtain else g.open-g.face+i*6)+rng.uniform(-2,2)),**kw)
 for i in range(g.strays): lock(rng.uniform(0,1.4),rng.choice([-1,1]),1.25,15,26,5,mix(g.front,g.back,rng.random())+rng.uniform(-8,14),rng.normal(0,4))
 V,F,U,N=[np.concatenate(q) for q in (V,F,U,N)]; np.savez(sys.argv[1],V=V,F=F,uv=U,N=N,cap=0,P=P,T=T,UV=UV,H=H,hair=hair,neck=.5*sm((-70-V[:,2])/80))
-wd=lambda a,b:round(float(np.ptp(np.percentile(V[(V[:,2]>a)&(V[:,2]<b)][:,0],[2,98])))); _m=lq[np.abs(tq+np.pi/2).argmin()]; print('hairline in the middle',_m.round().tolist()); print('locks',count,'triangles',len(F),'| width at the crown',wd(60,90),'temples',wd(20,50),'cheeks',wd(-50,-20),'jaw',wd(-100,-70),'ends',wd(-150,-120),'| top',V[:,2].max().round(),'back',V[:,1].max().round(),'lowest',V[:,2].min().round(),'| front of the parting',round(fy))
+wd=lambda a,b:(lambda q:round(float(np.ptp(np.percentile(q,[2,98])))) if len(q) else 0)(V[(V[:,2]>a)&(V[:,2]<b)][:,0]); _m=lq[np.abs(tq+np.pi/2).argmin()]; print('hairline in the middle',_m.round().tolist()); print('locks',count,'triangles',len(F),'| width at the crown',wd(60,90),'temples',wd(20,50),'cheeks',wd(-50,-20),'jaw',wd(-100,-70),'ends',wd(-150,-120),'| top',V[:,2].max().round(),'back',V[:,1].max().round(),'lowest',V[:,2].min().round(),'| front of the parting',round(fy))

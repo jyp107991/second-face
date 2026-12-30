@@ -33,3 +33,9 @@ from scipy.ndimage import median_filter as mf
 for x0,y0,x1,y1,r in ((240,375,300,440,23),(724,375,784,440,23),(150,600,874,800,15)):
     s=o[y0:y1,x0:x1]; z=np.stack([mf(s[...,j],r) for j in range(3)],-1); h=np.abs(s-z).mean(2)>.018; h=G(nd.binary_dilation(h,iterations=3).astype(float),1.5)[...,None]; o[y0:y1,x0:x1]=s*(1-h)+z*h
 Image.fromarray((np.clip(o,0,1)**(1/2.2)*255+.5).astype('uint8')).save(sys.argv[3],quality=95,subsampling=0)
+# NORMAL=<her head's relief>,<the other's>,<out>: the relief goes with the photograph, or the old brows stand above the new ones as a pale smear (own_F8)
+import os
+if os.environ.get('NORMAL'):
+    na,nb,no=os.environ['NORMAL'].split(','); na,nb=[np.asarray(Image.open(p).convert('RGB').resize((N,N),Image.LANCZOS),float)/127.5-1 for p in (na,nb)]
+    nb=np.stack([nd.map_coordinates(nb[...,k],[yy+D[...,1],xx+D[...,0]],order=1,mode='nearest') for k in range(3)],-1); v=na*(1-m[...,None])+nb*m[...,None]; v/=np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-3)
+    Image.fromarray(((v+1)*127.5+.5).clip(0,255).astype('uint8')).save(no,quality=94,subsampling=0); print('SKIN relief too')
