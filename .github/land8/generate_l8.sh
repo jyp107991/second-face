@@ -27,10 +27,12 @@ rec(){ python3 -I -B "$G/mancheck_l3.py" record "$PWD" "$OUT/rec/$1.sha256" > "$
 lic_fail(){ local f; for f in "$OUT/logs/$1".*.log "$OUT/logs/$1.out"; do [ -f "$f" ] && grep -q -i -E "143\.002|maximum same user attempt|No valid Unity Editor license|Machine bindings don't match|status code 408|^no working licence" "$f" && return 0; done; return 1; }
 ul(){ local s=$1 f rc t n w; shift; porc "${s}_b"; python3 -I -B "$G/mancheck_l3.py" record "$PWD" "$OUT/rec/${s}_pre.sha256" > /dev/null 2>&1
   for t in 1 2 3; do touch "$OUT/rec/mark_$s"; sleep 1
-    echo "start $(date -u +%FT%TZ) $* (try $t)" >> "$OUT/logs/$s.out"; tools/unity/editor.sh "$@" >> "$OUT/logs/$s.out" 2>&1; rc=$?
+    echo "start $(date -u +%FT%TZ) $* (try $t)" >> "$OUT/logs/$s.out"; timeout -k 30 "${LAND8_STEP_LIMIT:-720}" tools/unity/editor.sh "$@" >> "$OUT/logs/$s.out" 2>&1; rc=$?
     for f in editmode.log playmode.log editmode-results.xml playmode-results.xml run.log; do
       [ -f "$TRS/$f" ] && [ "$TRS/$f" -nt "$OUT/rec/mark_$s" ] && scrub "$TRS/$f" "$OUT/logs/$s.$f" "$s.$f"; done
     echo "end $(date -u +%FT%TZ)" >> "$OUT/logs/$s.out"; echo "exit $rc" >> "$OUT/logs/$s.out"
+    # an editor that hangs (seen twice at ab, last in run 52701224509: 21 minutes without a line; every step takes 1 to 5) is stopped and started once more, on the same tree
+    if [ "$rc" = 124 ] || [ "$rc" = 137 ]; then [ "$t" = 1 ] && [ "$(git status --porcelain -uall | LC_ALL=C sort)" = "$(cat "$OUT/rec/${s}_b.porc")" ] && { say "$s: hung, stopped after ${LAND8_STEP_LIMIT:-720}s; once more"; sleep 5; continue; }; break; fi
     lic_fail "$s" || break
     python3 -I -B "$G/mancheck_l3.py" record "$PWD" "$OUT/rec/${s}_try$t.sha256" > /dev/null 2>&1
     cmp -s "$OUT/rec/${s}_pre.sha256" "$OUT/rec/${s}_try$t.sha256" && [ "$(git status --porcelain -uall | LC_ALL=C sort)" = "$(cat "$OUT/rec/${s}_b.porc")" ] \
