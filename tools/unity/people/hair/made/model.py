@@ -19,7 +19,7 @@ N1=N.copy()
 for i in np.where(used)[0]:                                     # where the two skins lie on each other they are lit alike
     r=(kt[0] if i>=nv else kt[1]).find_n(P[i],4); r=[(j,d) for _,j,d in r if d<5]
     if r: q=N[i]+sum(N[j]*np.exp(-(d/2.5)**2) for j,d in r); N1[i]=q/max(np.linalg.norm(q),1e-9)
-near=np.array([used[i] and (i>=nv or bool(kt[1].find(P[i])[2]<5)) for i in range(len(P))]); mv=np.r_[np.linalg.norm(P[:nv]-D['P'],axis=1)>.05,np.ones(len(P)-nv,bool)]|near
+near=np.array([used[i] and (i>=nv or (len(P)>nv and bool(kt[1].find(P[i])[2]<5))) for i in range(len(P))]); mv=np.r_[np.linalg.norm(P[:nv]-D['P'],axis=1)>.05,np.ones(len(P)-nv,bool)]|near
 toL=lambda X:(lambda y:y/np.maximum(np.linalg.norm(y,axis=1,keepdims=True),1e-9))((X@R)@M[:3,:3]); NL=toL(N1)
 bm=bmesh.new(); bm.from_mesh(md); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); dl=bm.verts.layers.deform.verify(); uvl=bm.loops.layers.uv[uvn]; tag=bm.faces.layers.int.new('was'); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
 for i,f in enumerate(bm.faces): f[tag]=i+1
@@ -58,7 +58,7 @@ for p,j in zip(md.polygons,was):
         else: CN[li]=NL[T[-j][n_]]
 md.attributes.remove(md.attributes['was']); md.normals_split_custom_set([tuple(map(float,x)) for x in CN])
 # the hair, with an inner side along the hairline: the game draws a face from its front alone, and past the edge of a shell with no inside the background shows between hair and skin
-g={k:g[k] for k in g.files}; cap_=int(g['cap']); nh=len(g['V']); sk_=np.unique(T[H&~h['hair']]); ke=KDTree(len(sk_)); [ke.insert(P[i],int(i)) for i in sk_]; ke.balance(); hem=np.array([ke.find(q)[2]<27 for q in g['V'][:cap_]]); fi=g['F'][(g['F']<cap_).all(1)]; fi=fi[hem[fi].any(1)]; vi,iv=np.unique(fi,return_inverse=True); iv=iv.reshape(-1,3)
+g={k:g[k] for k in g.files}; cap_=int(g['cap']); nh=len(g['V']); sk_=np.unique(T[H&~h['hair']]) if cap_ else np.zeros(0,int); ke=KDTree(len(sk_)); [ke.insert(P[i],int(i)) for i in sk_]; ke.balance(); hem=np.array([ke.find(q)[2]<27 for q in g['V'][:cap_]],bool); fi=g['F'][(g['F']<cap_).all(1)]; fi=fi[hem[fi].any(1)]; vi,iv=np.unique(fi,return_inverse=True); iv=iv.reshape(-1,3)
 e_=np.sort(np.r_[iv[:,[0,1]],iv[:,[1,2]],iv[:,[2,0]]],1); ue,ec=np.unique(e_,axis=0,return_counts=True); rim=np.zeros(len(vi),bool); rim[ue[ec==1]]=True; Vi=g['V'][vi].copy()      # it ends 5 mm short of the hairline: past it, it would shade the forehead
 for i in np.where(rim)[0]:
     nb=ue[(ue==i).any(1)].ravel(); nb=nb[(nb!=i)&~rim[nb]]
