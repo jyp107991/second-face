@@ -290,6 +290,14 @@ Seen from above, the brow of six cuts read as the rim of a cap. Two different ca
 - **A pale ring at the brow of grey hair (own_P69):** `greying.py` filled the skin between dark roots as if it were fair hair. It fills only fair hair now (hair against skin: own_F9 .29, every dark head .11 or less; the line is .18).
 - **`nape` must be set** on hair that reaches the collar, or the back opens at the parting (own_N5).
 
+### Seven more ponytails, and whole necks (2026-12-30, seen in the workshop's pictures, not yet in the game's)
+own_P8, P10, P12, P16, P18, P62 and P64. own_P37 and own_P61 keep their ponytails: the library's two best, and beside all the new cuts they are variety again. Women who share a head get clearly different lengths (P14, P18, P62; P9, P16, P64; P8, P10, P72). What had to be mended in `close.py`, all of it at the nape of a slim neck (`TAIL=<n>,<z>`):
+- **The neck went away with the tail.** The steps before the fold take the tail behind a neck for its surface and draw the neck out to it by 3 cm; folded with the tail, it left a hole one saw into the collar through (own_P18). The neck is now told on the head as it was, by height and by angle; where the nearest surface jumps back by more than 9 mm in 6 (15 at the side) the neck has ended. On a broad neck (`TAIL=1`, own_P52 and own_P80) the rule put grey patches back at the nape: slim necks only.
+- **Long faces from the nape to the shoulders, and a black spike down the neck** (own_P12): a face of the tail that still holds on to the neck by a corner is left out.
+- own_P9, P14 and P33 were recut on whole necks.
+- **Where the hair parts at the back over a collar** (own_P16): a side part of more than 24 lays the back to one side and closes it.
+- **A crop on this neck ends on clean skin** when the fold ends higher (own_P64: `TAIL=47,-62`).
+
 ### Eight women who all wore one ponytail (2026-12-30, seen in the workshop's pictures, not yet in the game's)
 own_P9, P14, P21, P33, P68, P71, P72 and P73. Settings in `made/layers.sh`. A slim neck needs its own numbers (`TAIL=<mm the neck stands behind y 84>,<z where the tail's fold ends>`: 47,-84). A longer `seg` is the cheap way to fewer triangles: 42 took own_P71 from 13,816 to 10,892. Short sides (`under`) on hair photographed slicked back read as a helmet: not on own_P14.
 
