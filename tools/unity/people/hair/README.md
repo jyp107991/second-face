@@ -149,6 +149,21 @@ hairstyle; the Cyberpunk 2077 modding wiki's hair tutorial) and the Code My Crow
 6. **Braids, twists and locs**: the partings are laid out first, from the nape up; each braid grows from the middle of its own square, thick at the root and thin at the end, and none floats over the scalp. A fade is short hair on the skin, not a shape.
 7. **In the game**, at the game's own cameras, by the five tests below.
 
+### The tools, in that order (`made/`)
+
+`BLENDER=... PYTHON=... bash made/braids.sh rows|boxes <id> <slot> <folder>` and `bash made/puff.sh <id> <slot> <folder>` run the whole of it in under a minute; then `install.py <id>=<folder>/out`,
+`greying.py --only=<id>` (the map of what is hair, made anew: the old one tells of the old hairdo), the data build, `switches.py`, the game's pictures.
+
+- `press.py`: the moulded hairdo pressed to a skull of true size; her right temple, ear and sideburn from her clean left side, in her own right side's photograph. The edge of her own skin is laid flush on it (a step of a millimeter there drew a hair-thin dark line by the brow).
+- `hairline.py`: her own photographed hairline as a line round the head, and the old scalp laid under what is made.
+- `rows.py` (cornrows to a tie), `boxes.py` (box braids, the upper half tied back), `cap.py` + `ball.py` (a high puff): the shape. `grey.py` shows it alone. In `boxes.py` how the braids hang is worked out, each a chain with weight and stiffness that keeps off skull,
+  ears, neck, clothes and the other braids. The solver stretches a chain, so each braid is cut at its own height; the way to the tie is held taut, or the front braids bow apart over a bare patch; no braid grows from under an ear.
+- `boxes.py` by environment: `LOOSE=<x of the parting, mm>` ties nothing back and lets all fall from a parting, with uneven ends (a straight line at the jaw is a bob); `LOW` how far down, `BRAID` the radius, `BOX` the size of a box, `WIRE=0` no copper, `STRAND=twist` two strands wound
+  instead of three plaited. A braid grows out of its box thin and sunk into the scalp, or it looks stuck on. A tube of five sides wears half the braid's picture on each side (folded evenly, its middle side has no width and shows as bars).
+- `rowsheet.py`, `boxsheet.py`, `tufts.py`: the strands, in millimeters. A parting is 1.5 to 2 mm wide, not more. `rowtone.py`, `boxtone.py`, `tone.py`: her own colors (`SKIN`, `LUM`), the tie, the copper wire. Smoothed hair needs its bands and ripple, or it reads as a swimming cap.
+- `on.py`, `edge_tone.py`, `model.py`: on her head, the tone at the edge, and the game's own model. The low ends of long braids go partly with the neck.
+- What looks like a hole in a picture may be an earring that mirrors the background: put a loud color behind her and look at the spot itself.
+
 ## What a new haircut must pass
 
 The owner, 2026-12-30: "new haircuts must be of comparable quality to the existing cuts and to external benchmarks and must be seamless and racially consistent with faces/heads". Judged in the game's own pictures, on the person who will wear it; one

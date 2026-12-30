@@ -1,4 +1,4 @@
-"""boxes.py <out npz> [seed]: box braids with the upper half tied back. The scalp is laid out first, in bricks: rings that follow her own hairline, each parted into boxes of one size, every
+"""boxes.py <out npz> [seed]: box braids with the upper half tied back; with LOOSE=<x of the parting, mm> none is tied and all fall from a parting. The scalp is laid out first, in bricks: rings that follow her own hairline, each parted into boxes of one size, every
 other ring set half a box on. One braid of one size grows from the middle of each box; the upper ones are drawn back to a tie, the rest hang. How they lie is worked out, not drawn: each braid
 is a chain with its own weight and stiffness that keeps off the skull, the ears, the neck, the clothes and the other braids. Shape first (grey.py); the sheet is boxsheet.py's."""
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
@@ -26,6 +26,8 @@ for k in range(NR):
 cap=n0; ntri=sum(map(len,F)); ring=np.array([r[0] for r in roots]); Dn=np.array([r[1] for r in roots]); R0=np.array([r[2] for r in roots]); nb=len(roots)
 # which are tied back: all above the ears' tops, but for a few that are left out before them
 up=R0[:,2]>26+.10*np.clip(R0[:,1]-60,0,200); fr_=(R0[:,1]<52)&(np.abs(R0[:,0])>50)&(R0[:,2]<66); left=np.where(fr_&(R0[:,0]>0))[0]; right=np.where(fr_&(R0[:,0]<0))[0]; up[left[np.argsort(R0[left,2])][:3]]=False; up[right[np.argsort(R0[right,2])][:2]]=False
+LOOSE=os.environ.get('LOOSE'); part=float(LOOSE) if LOOSE else 0.
+if LOOSE: up[:]=False
 n_=nrm(np.array([0,.80,.60])); T2=K.C+n_*(f(n_[None])[0]+11); X3=np.array([1.,0,0]); Y3=np.cross(n_,X3); Y3=Y3 if Y3[2]>0 else -Y3
 M=30; stop=np.zeros(nb); X=np.zeros((nb,M,3)); L=np.zeros(nb); pin=np.zeros((nb,M),bool); tgt=np.zeros((nb,M,3)); ui=np.where(up)[0]; w_=np.arctan2((R0[ui]-T2)@Y3,(R0[ui]-T2)@X3); rad=np.zeros(len(ui)); o=np.argsort(w_); lay=np.array([.22,.93,.62,.93,.45,.93])[np.arange(len(ui))%6]; rad[o]=lay
 TR=17.5
@@ -33,6 +35,13 @@ for b in range(nb):
     if up[b]:
         j=np.where(ui==b)[0][0]; off=TR*rad[j]*(np.cos(w_[j])*X3+np.sin(w_[j])*Y3); t2=T2+off; d1=nrm(T2-n_*7+off*1.3-K.C); s=np.linspace(0,1,40)[:,None]; ang=np.arccos(np.clip(Dn[b]@d1,-1,1)); way=(np.sin((1-s)*ang)*Dn[b]+np.sin(s*ang)*d1)/np.sin(ang); h=6.3+1.4*(ring[b]%2)+6*s[:,0]*rad[j]; way=K.C+way*(f(nrm(way))+h)[:,None]; way[0]=R0[b]; way[-1]=t2
         ax=nrm(n_+[0,.1,-.35]); end=T2+off*1.25+ax*20; low=np.array([end[0]*1.5,end[1]+14+6*rng.random(),TAIL-rng.uniform(-11,11)+(26 if rad[j]<.5 else 0)]); fall=end+np.linspace(0,1,30)[:,None]*(low-end); fall[:,1]=end[1]+(low[1]-end[1])*np.linspace(0,1,30)**.5; c_=np.r_[way,(t2+off*.1+ax*8)[None],fall]
+    elif LOOSE:      # down the head as it would run off it, swept away from the parting and back, the crown's outermost; where the skull turns under it hangs
+        side=1. if R0[b][0]>=part*np.clip((130-R0[b][1])/90,0,1) else -1.; sw=np.array([side*np.clip((135-R0[b][1])/65,-.25,1),1.5 if R0[b][1]<45 else .8 if R0[b][1]<90 else .25,0]); q_=Dn[b].copy(); pts=[]; hh=6.+5.2*(NR-1-ring[b])*np.clip(1-ring[b]/NR+.25,0,1)
+        for k_ in range(90):
+            g_=np.array([0,0,-1.])+sw*2.6*np.exp(-(k_*3/58.)**2); tg=g_-q_*(g_@q_); r_a=f(q_[None])[0]; pt=K.C+q_*(r_a+hh*min(1,k_/5)); pts.append(pt)
+            if k_>3 and (q_[2]<.12 or pt[2]<22): break
+            q_=nrm(q_+nrm(tg)*3/r_a)
+        c_=np.array(pts); c_[0]=R0[b]; low=c_[-1]+nrm(q_*[1,1,0])*4; low[2]=min(LOW+rng.uniform(-16,34)-(10 if R0[b][1]<60 else 0),c_[-1][2]-rng.uniform(12,20)); c_=np.r_[c_,c_[-1]+(low-c_[-1])*np.linspace(.04,1,30)[:,None]]
     else:
         o_=Dn[b]*[1,1,.2]; c_=R0[b]+np.linspace(0,1,8)[:,None]*(o_*14); low=c_[-1]+[0,0,0]; low[2]=LOW-rng.uniform(-7,7)-(16 if R0[b][1]<60 else 0)-(14 if R0[b][1]>125 else 0); c_=np.r_[c_,c_[-1]+(low-c_[-1])*np.linspace(.03,1,30)[:,None]]
     stop[b]=low[2]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c_,axis=0),axis=1))]; L[b]=al[-1]; g_=np.linspace(0,al[-1],M); al39=al[39] if up[b] else 0; X[b]=np.stack([np.interp(g_,al,c_[:,i]) for i in range(3)],1); pin[b,0]=True; tgt[b,0]=R0[b]
@@ -56,25 +65,29 @@ for it in range(IT):
             pa=cKDTree(x).query_pairs(2*RB,output_type='ndarray'); pa=pa[(idx[pa[:,0]]!=idx[pa[:,1]])]; dv=x[pa[:,1]]-x[pa[:,0]]; dl=np.linalg.norm(dv,axis=1); need=(RR[pa[:,0]]+RR[pa[:,1]])*.97-dl; m=need>0; pa,dv,dl,need=pa[m],dv[m],dl[m],need[m]; wa,wb=inv.ravel()[pa[:,0]],inv.ravel()[pa[:,1]]; co=(need/np.maximum(dl,1e-6)/np.maximum(wa+wb,1e-6)*.45)[:,None]*dv; np.add.at(x,pa[:,0],-co*wa[:,None]); np.add.at(x,pa[:,1],co*wb[:,None])
             dd=x-K.C; r=np.linalg.norm(dd,axis=1); u=dd/r[:,None]; need=f(u)+RR+1.0-r; m=(need>0)&(inv.ravel()>0)&(x[:,2]>-45); x[m]+=u[m]*need[m][:,None]
             ds,ii=kb.query(x,distance_upper_bound=26); m=np.isfinite(ds)&(inv.ravel()>0); hgt=((x[m]-BQ[ii[m]])*BM[ii[m]]).sum(1); need=RR[m]+1.2-hgt; k_=np.where(m)[0][need>0]; x[k_]+=BM[ii[k_]]*np.minimum(need[need>0],4)[:,None]
+            if LOOSE:                         # nobody ties hair out of her eyes and then wears it in them: it stands at the sides of the face
+                m=(x[:,1]<22)&(x[:,2]<62)&(np.abs(x[:,0])<67)&(inv.ravel()>0); x[m,0]+=np.sign(x[m,0]+1e-3)*np.minimum(67-np.abs(x[m,0]),2.5)
         X=x.reshape(nb,M,3); X[pin]=tgt[pin]
     vel=(X-X0)*.92
 print('still moving mm: middle, most',np.median(np.linalg.norm(vel,axis=2)).round(3),np.linalg.norm(vel,axis=2).max().round(2))
 x=X.reshape(-1,3); pa=cKDTree(x).query_pairs(2*RB,output_type='ndarray'); pa=pa[idx[pa[:,0]]!=idx[pa[:,1]]]; dl=np.linalg.norm(x[pa[:,1]]-x[pa[:,0]],axis=1); print('braids into each other mm: 95th, most',np.percentile(np.clip(RR[pa[:,0]]+RR[pa[:,1]]-dl,0,99),[95,100]).round(1))
 # the braids themselves
 from scipy.interpolate import CubicSpline
-G=5; free=n0; hang=np.where(~up)[0]; wire=set(rng.permutation(hang[R0[hang,1]<95])[:3])|set(rng.permutation(ui)[:4]); LN=np.zeros(nb)
+G=5; free=n0; hang=np.where(~up)[0]; wire=set(rng.permutation(hang[R0[hang,1]<95])[:3])|set(rng.permutation(ui)[:4]) if os.environ.get('WIRE','1')=='1' else set(); LN=np.zeros(nb)
 for b in range(nb):
     x_=X[b].copy(); x_[1:-1]=.25*x_[:-2]+.5*x_[1:-1]+.25*x_[2:]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(x_,axis=0),axis=1))]; cs=[CubicSpline(al,x_[:,i]) for i in range(3)]; fine=np.arange(0,al[-1],1.); y_=np.stack([q_(fine) for q_ in cs],1); al0=al[-1]
-    e_=np.where((y_[:,2]<stop[b])&(fine>60))[0]; e_=e_[0] if len(e_) else len(fine); fine,y_=fine[:e_],y_[:e_]; ph=rng.uniform(0,6.28,4); am=2.0*sm((fine-(al0*.42 if up[b] else 18))/70); y_=y_+np.stack([am*np.sin(fine/rng.uniform(17,24)+ph[0]),am*.8*np.sin(fine/rng.uniform(17,24)+ph[1]),0*fine],1); cu=np.linalg.norm(np.gradient(np.gradient(y_,axis=0),axis=0),axis=1); cu=np.convolve(np.pad(cu,6,mode='edge'),np.ones(13)/13,'valid')          # cut at its own height: the solver stretches a chain a little
-    wt=np.cumsum(1/75+np.minimum(np.sqrt(cu)*.27,.09)); Q=max(7,int(wt[-1]-wt[0])+2); g_=np.interp(np.linspace(wt[0],wt[-1],Q),wt,fine); c_=np.stack([np.interp(g_,fine,y_[:,i]) for i in range(3)],1); jq=0
+    e_=np.where((y_[:,2]<stop[b])&(fine>(26 if LOOSE else 60)))[0]; e_=e_[0] if len(e_) else len(fine); fine,y_=fine[:e_],y_[:e_]; ph=rng.uniform(0,6.28,4); am=2.0*sm((fine-(al0*.42 if up[b] else 18))/70); y_=y_+np.stack([am*np.sin(fine/rng.uniform(17,24)+ph[0]),am*.8*np.sin(fine/rng.uniform(17,24)+ph[1]),0*fine],1); cu=np.linalg.norm(np.gradient(np.gradient(y_,axis=0),axis=0),axis=1); cu=np.convolve(np.pad(cu,6,mode='edge'),np.ones(13)/13,'valid')          # cut at its own height: the solver stretches a chain a little
+    wt=np.cumsum(1/75+.055*np.exp(-(fine/11)**2)+np.minimum(np.sqrt(cu)*.27,.09)); Q=max(7,int(wt[-1]-wt[0])+2); g_=np.interp(np.linspace(wt[0],wt[-1],Q),wt,fine); c_=np.stack([np.interp(g_,fine,y_[:,i]) for i in range(3)],1); jq=0
     if up[b]: at=al[np.where(pin[b])[0][1]]; jq=int(np.searchsorted(g_,at)); jq=min(max(jq,1),len(g_)-2); g_[jq]=at; g_=np.insert(g_,jq,at); c_=np.stack([np.interp(g_,fine,y_[:,i]) for i in range(3)],1); Q+=1
     s=(g_/g_[-1])[:,None]; al=g_; LN[b]=g_[-1]      # rings where it bends
     t_=np.stack([np.interp(g_,fine,np.gradient(y_[:,i])) for i in range(3)],1); t_=nrm(t_); a_=np.zeros_like(t_); a_[0]=nrm(np.cross(t_[0],[.31,.2,.93])); 
     for i in range(1,Q): a_[i]=nrm(a_[i-1]-t_[i]*(a_[i-1]@t_[i]))
-    b_=np.cross(t_,a_); nr=np.interp(g_,np.linspace(0,al0,M),near[b])[:,None]; r=RB*nr*(.55+.45*sm(g_/16))[:,None]*(1-.18*s)*(1-.5*np.clip((s-.93)/.07,0,1)); w=np.linspace(0,2*np.pi,G+1)[None]+rng.uniform(0,6); p=(c_[:,None]+(a_[:,None]*np.cos(w)[...,None]+b_[:,None]*np.sin(w)[...,None])*r[...,None]).reshape(-1,3)
-    i=np.arange((Q-1)*(G+1)).reshape(Q-1,G+1)[:,:G]; i=(np.delete(i,jq,0) if jq else i).ravel(); f_=np.r_[np.c_[i,i+1,i+G+2],np.c_[i,i+G+2,i+G+1]]; j=int(rng.integers(6)) if b not in wire else 6; uu=np.broadcast_to(1-np.abs(1-2*np.linspace(0,1,G+1))[None],(Q,G+1)); ln=al[-1]-(al[jq] if jq else 0); vm=294-ln+(g_-(al[jq] if jq else 0)); vm=np.where(np.arange(Q)<=jq,g_+1,vm) if jq else vm; vv=np.broadcast_to(np.maximum(vm,0)[:,None],(Q,G+1)); put(p,f_,np.stack([(576+j*40+3+uu*34)/1024,1-vv/300-.008],-1),p[f_[0,0]]-c_[0])
+    b_=np.cross(t_,a_); nr=np.interp(g_,np.linspace(0,al0,M),near[b])[:,None]; c_=c_-nrm(c_[:1]-K.C)*(1.6*np.clip(1-g_/12,0,1))[:,None]; r=RB*nr*(.24+.76*sm((g_+1)/19))[:,None]*(1-.18*s)*(1-.5*np.clip((s-.93)/.07,0,1)); w=np.linspace(0,2*np.pi,G+1)[None]+rng.uniform(0,6); p=(c_[:,None]+(a_[:,None]*np.cos(w)[...,None]+b_[:,None]*np.sin(w)[...,None])*r[...,None]).reshape(-1,3)
+    i=np.arange((Q-1)*(G+1)).reshape(Q-1,G+1)[:,:G]; i=(np.delete(i,jq,0) if jq else i).ravel(); f_=np.r_[np.c_[i,i+1,i+G+2],np.c_[i,i+G+2,i+G+1]]; j=int(rng.integers(6)) if b not in wire else 6; fold=np.array([.06,.5,.94,.5,.06,.5]);      # five sides, each with half the braid's width on it (folded evenly, the middle side had no width at all and showed as bars)
+    ln=al[-1]-(al[jq] if jq else 0); vm=294-ln+(g_-(al[jq] if jq else 0)); vm=np.where(np.arange(Q)<=jq,g_+1,vm) if jq else vm; vv=np.broadcast_to(np.maximum(vm,0)[:,None],(Q,G+1)); put(p,f_,np.stack([(576+j*40+3+(.5+(fold[None]-.5)*np.interp(vm,[278,293],[1,.55])[:,None])*34)/1024,1-vv/300-.008],-1),p[f_[0,0]]-c_[0])
 # the tie
-g_=12; w=np.linspace(0,2*np.pi,g_+1); O=T2+n_*0; pf=[(-9,TR*1.0),(-6.,TR*1.14),(-1.,TR*1.17),(3.5,TR*1.13),(5.5,TR*.96)]; p=np.array([[O+n_*y+X3*np.cos(x_)*R_+Y3*np.sin(x_)*R_ for x_ in w] for y,R_ in pf]).reshape(-1,3); i=np.arange((len(pf)-1)*(g_+1)).reshape(-1,g_+1)[:,:g_].ravel(); f_=np.r_[np.c_[i,i+1,i+g_+2],np.c_[i,i+g_+2,i+g_+1]]; uu=np.broadcast_to(np.linspace(0,1,g_+1)[None],(len(pf),g_+1)); vv=np.broadcast_to(np.linspace(0,1,len(pf))[:,None],uu.shape); put(p,f_,np.stack([(20+uu*240)/1024,(8+vv*48)/1024],-1),p[f_[0,0]]-O)
+if not LOOSE:
+    g_=12; w=np.linspace(0,2*np.pi,g_+1); O=T2+n_*0; pf=[(-9,TR*1.0),(-6.,TR*1.14),(-1.,TR*1.17),(3.5,TR*1.13),(5.5,TR*.96)]; p=np.array([[O+n_*y+X3*np.cos(x_)*R_+Y3*np.sin(x_)*R_ for x_ in w] for y,R_ in pf]).reshape(-1,3); i=np.arange((len(pf)-1)*(g_+1)).reshape(-1,g_+1)[:,:g_].ravel(); f_=np.r_[np.c_[i,i+1,i+g_+2],np.c_[i,i+g_+2,i+g_+1]]; uu=np.broadcast_to(np.linspace(0,1,g_+1)[None],(len(pf),g_+1)); vv=np.broadcast_to(np.linspace(0,1,len(pf))[:,None],uu.shape); put(p,f_,np.stack([(20+uu*240)/1024,(8+vv*48)/1024],-1),p[f_[0,0]]-O)
 V=np.concatenate(V); F=np.concatenate(F); UV_=np.concatenate(UV_); Nn=np.zeros_like(V); g_=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); [np.add.at(Nn,F[:,i],g_) for i in range(3)]; Nn=nrm(Nn)
 neck=np.where(np.arange(len(V))>=cap,.55*sm((-60-V[:,2])/90),0); np.savez(WORK+'chains.npz',X=X,root=R0,up=up,ring=ring); np.savez(sys.argv[1],V=V,F=F,uv=UV_,N=Nn,cap=cap,P=P,T=T,UV=UV,H=H,hair=hair,neck=neck)
 print('boxes and braids',nb,'tied back',int(up.sum()),'by ring',np.bincount(ring),'longest mm',LN.max().round(),'triangles',len(F),'scalp',ntri); q=V[cap:]; print('hair: breadth',np.ptp(q[:,0]).round(),'back',q[:,1].max().round(),'top',V[:,2].max().round(),'lowest',q[:,2].min().round())

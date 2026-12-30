@@ -1,7 +1,7 @@
 #!/bin/bash
 # braids.sh <rows|boxes> <game id> <slot> <folder to work in> [rows or seed]: cornrows back to a tie, or box braids half tied back, on a Black woman's own head (README, "How a new haircut
 # is made"). Then install.py <id>=<folder>/out.
-# BLENDER and PYTHON (numpy, scipy, cv2, PIL) by environment; SKIN = her forehead's colour, LUM = her hair's light, CORD = the tie's colour. About a minute. Made this way: own_W6 (rows), own_W5 (boxes).
+# BLENDER and PYTHON (numpy, scipy, cv2, PIL) by environment; SKIN = her forehead's colour, LUM = her hair's light, CORD = the tie's colour. About a minute. Made this way: own_W6 (rows), own_W5 (boxes). Loose braids: LOOSE=18 WIRE=0 BRAID=5.2 LOW=-118; short twists: LOOSE=-14 WIRE=0 BRAID=4.3 LOW=-66 BOX=22 STRAND=twist.
 set -e; style=$1; id=$2; slot=$3; export HAIR_WORK=$(realpath -m "$4"); n=$5; case $style in rows) s=row; n=${n:-24};; boxes) s=box; n=${n:-4};; *) echo "rows or boxes"; exit 1;; esac; H=$(cd "$(dirname "$0")" && pwd); P=$(cd "$H/../../../../../unity/Assets/SecondFace/People/Rocketbox/$id" && pwd); W=$HAIR_WORK; PY="${PYTHON:-python3} -I"; B="${BLENDER:-blender} -b --factory-startup"
 mkdir -p "$W/out"; [ -f "$W/src.fbx" ] || { cp "$P/$id.fbx" "$W/src.fbx"; cp "$P/${slot}_head_color.jpg" "$W/src.jpg"; }
 $B --python "$H/../dump.py" -- "$W/src.fbx" "$W/head.npz" > "$W/log.txt" 2>&1
