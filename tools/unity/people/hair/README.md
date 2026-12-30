@@ -192,6 +192,7 @@ hairstyle; the Cyberpunk 2077 modding wiki's hair tutorial) and the Code My Crow
 - a flap of the old hairdo on the rim of the ear (own_N6): what no skin shares there goes in behind the ear. A short lock ends above the ear; on a head whose ear has no top, because hair always lay on it, `ear` lets the locks fall over it;
 - a square end showing on the side of the neck (own_N9): a low lock is kept only where it comes out from under another;
 - a man's sideburn is left as photographed (`under.py`): darkened with the scalp it reads as a pasted patch.
+**Hair combed back (own_N5, 2026-12-30):** `sweep` 1 runs every lock one way, off the face and down behind, with no parting and no whorl. Its hairline is a row of fine short hairs lying back, turned round so that their thin ends are the edge, four rows deep at the temples; a lock starts as a narrow furrow, never as a square end. `BURN=<from,over>` (mm above the eyes) says where the photographed sideburn gives way to the darkened scalp.
 **The phone's cost:** `seg` is the length in mm of a lock's segment. At 27 instead of 19, own_F9 has 10,088 triangles of hair for 13,184 and own_F2 9,784 for 12,852; side by side at the talk page's distance the two cannot be told apart.
 **The head turned:** `TURN=<left,down,to the shoulder>` for `shot.py` turns neck and head. own_P1's braids, own_F9's mullet and own_N9's cut were looked at turned 55 degrees left, 55 right and 18 down, and tipped back 22: the hair stays on and clears the collars. In the game itself this has not been looked at.
 
