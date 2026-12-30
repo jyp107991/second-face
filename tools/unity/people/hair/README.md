@@ -131,7 +131,23 @@ The game has to be told what on a head is hair. `python3 -I switches.py` writes 
 
 The owner, 2026-12-30: the library's neat cuts are for the rich, the old and people in formal, well-off work, not for everyone. `cast_faces.py` had never looked at the hair. `NEAT_M` and `WILD_F` there say whose cut is neat (looked at head by head), `cause` who
 has reason for one (gilded, corp, medic, a trader from 40, anybody from 50), and `--hair` deals again to whoever wears the wrong kind. Nobody goes further from their own people for a haircut. The rich may wear either and keep their clothes. Of the men 37 wore a neat cut without cause, now 15.
-Of the women 112, now 104: only four of the library's women's heads have any other hair, so theirs waits for cuts made by a hair artist.
+Of the women 112, now 104: only four of the library's women's heads have any other hair, so theirs waits for cuts we make ourselves by the method below (nothing is bought: owner, 2026-12-30).
+
+## How a new haircut is made (owner, 2026-12-30: "study proportions and best practices ... before just attempting to brute force it")
+
+Read before this was written: how game artists build hair (80.lv: Tips and Tricks on Hair for Games, Creating Hair for Real-Time Characters, Techniques for Game Character Hair, Real-Time Afro in FiberShop; Games Artist, long
+hairstyle; the Cyberpunk 2077 modding wiki's hair tutorial) and the Code My Crown guide on Black hair (in Darke and others, "More Than Killmonger Locs", par.nsf.gov 10637184). They agree on one order. No step starts before the one above it holds.
+
+1. **References first**: real people and Cyberpunk/Fallout heads with the same cut, front, side and back. Roots and hairline above all.
+2. **A true skull.** Hair is built on the skull and never on the old hairdo. A Black woman's head is 148 mm wide (138 to 159) and 193 mm long (181 to 207) (ANSUR II, 656 women). A skull narrower or wider than that is wrong, whatever is built on it.
+3. **The shape alone, in grey, on that skull, from every side**, held against the references and the numbers before a single hair is drawn. Pulled-back hair lies 1 mm off the skin at its edge and 3 to 6 mm over the crown: the head with the hair
+   on is about 160 mm wide. (The library's Business_Female_01 is 202 mm: her roll stands 2 to 4 cm off the skull. That is what looked like a helmet on Kes, Wren and Nkechi.) A puff is as wide as the head or a little less, and sits on its tie.
+4. **The hairline.** The middle of the front stands 56 to 64 mm above the brows (published mean 61 mm, men), nearly level, with a corner at each temple, then down to a sideburn. It is never a drawn edge: single hairs start on the skin
+   over about 10 mm. Baby hair is thin and belongs to the style; there is no one kind for all.
+5. **Dense hair first**: an underlayer nothing of the skull is seen through, every hair running the way the style pulls it (to the tie, to the parting). Then the layer that breaks the outline. Then stray hairs, last and few.
+   Layers thicken a hairdo: the outline is measured again after each.
+6. **Braids, twists and locs**: the partings are laid out first, from the nape up; each braid grows from the middle of its own square, thick at the root and thin at the end, and none floats over the scalp. A fade is short hair on the skin, not a shape.
+7. **In the game**, at the game's own cameras, by the five tests below.
 
 ## What a new haircut must pass
 
