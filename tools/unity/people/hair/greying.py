@@ -22,6 +22,7 @@ def seg(ax, ay, bx, by, w, s):
 brow = both(lambda m: np.maximum(seg(X(m, 384), 282, X(m, 432), 250, 19, 8), seg(X(m, 432), 250, X(m, 494), 262, 19, 8))) * (1 - both(lambda m: ell(X(m, 440), 293, 66, 23, .16)))   # (never the lids)
 face = ell(512, 400, 190, 190, .06); ears = both(lambda m: ell(X(m, 250), 372, 46, 80, .12)); lips = ell(512, 419, 62, 22, .2); nostril = both(lambda m: ell(X(m, 496), 362, 19, 13, .25))
 beard = ell(512, 470, 178, 150, .12) * SS(372, 384, yy) * (1 - lips) * (1 - nostril); scalp = (1 - face) * (1 - ears) * (1 - SS(455, 500, yy)); top = SS(0, 1, (150 - yy) / 40 + .5) * (1 - ears)
+jaw = SS(330, 352, yy) * (1 - SS(500, 540, yy)) * both(lambda m: SS(272, 288, (xx if m > 0 else 1024 - xx)) * (xx < 512 if m > 0 else xx >= 512)); jaw = np.maximum(jaw, SS(436, 452, yy) * (1 - SS(500, 540, yy)) * both(lambda m: SS(214, 230, (xx if m > 0 else 1024 - xx)) * (xx < 512 if m > 0 else xx >= 512)))
 lum = lambda a: ((a / 255.) ** 2.2) @ np.array([.2126, .7152, .0722])
 def brows(l):
     """the brows alone, told against the skin right above and below them: against the cheeks' skin the shade under a dark brow ridge was taken for brow, and an old woman's white
@@ -61,6 +62,7 @@ def main():
             if r.get('hair'):      # hair borrowed from a head of the library (borrow.py): where it is was told as it was put on (install.py lays the map there): the brows and the beard are the person's own
                 from io import BytesIO
                 gm = np.asarray(Image.open(os.path.join(ROOT, OUT, i + '.png')).convert('RGB')); z = brows(l)
+            if own and r['sex'] == 'f': z = z * (1 - jaw)      # (her cheek and jaw before the ear: in shade on dark skin they were told for hair, and went grey with it: own_P32, seen 2026-12-30)
             if r['sex'] == 'm':
                 bd = SS(.3, .62, k); was = base(OUT + (r.get('head') or 'none') + '.png') if own else None
                 if was:            # (made hair on a head of the library: his beard, or none, is as the library's own map has it; told by darkness a shaved dark chin is hair)

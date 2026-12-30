@@ -3,7 +3,7 @@
 # is made"). Then install.py <id>=<folder>/out.
 # BLENDER and PYTHON (numpy, scipy, cv2, PIL) by environment; SKIN = her forehead's colour, LUM = her hair's light, CORD = the tie's colour. About a minute. Made this way: own_W6 (rows), own_W5 (boxes). Loose braids: LOOSE=18 WIRE=0 BRAID=5.2 LOW=-118; short twists: LOOSE=-14 WIRE=0 BRAID=4.3 LOW=-66 BOX=22 STRAND=twist. Rows wound into a bun: BUN=<radius> TIE=<x,y,z>.
 # The settings of each head: own_W7 rows 18 TIE=0,150,92 BUN=35 CORD=150,58,40 LUM=.0160; own_P32 rows 22 TIE=0,186,44 BUN=33 CORD=70,84,96 SKIN=150,96,64 LUM=.0150; own_P3 rows 15 CORD=120,52,44 LUM=.0160; own_P70 boxes 21 WIRE=0 BRAID=4.8 BOX=24 LOW=-118 CORD=104,60,44 LUM=.0160;
-# own_P6 boxes 11 LOOSE=-20 WIRE=0 BRAID=4.7 LOW=-122 BOX=20.5 STRAND=twist LUM=.0180; own_P1 boxes 7 SKIN=150,96,64 LUM=.0165; own_P2 boxes 9 SKIN=150,96,64 LUM=.0150.
+# own_P6 boxes 11 LOOSE=-20 WIRE=0 BRAID=4.7 LOW=-106 BOX=20.5 STRAND=twist LUM=.0180; own_P1 boxes 7 SKIN=150,96,64 LUM=.0165; own_P2 boxes 9 SKIN=150,96,64 LUM=.0150.
 set -e; style=$1; id=$2; slot=$3; export HAIR_WORK=$(realpath -m "$4"); n=$5; case $style in rows) s=row; n=${n:-24};; boxes) s=box; n=${n:-4};; *) echo "rows or boxes"; exit 1;; esac; H=$(cd "$(dirname "$0")" && pwd); P=$(cd "$H/../../../../../unity/Assets/SecondFace/People/Rocketbox/$id" && pwd); W=$HAIR_WORK; PY="${PYTHON:-python3} -I"; B="${BLENDER:-blender} -b --factory-startup"
 mkdir -p "$W/out"; [ -f "$W/src.fbx" ] || { cp "$P/$id.fbx" "$W/src.fbx"; cp "$P/${slot}_head_color.jpg" "$W/src.jpg"; }
 ! grep -qa "${slot}_hair" "$W/src.fbx" || { echo "Error: this head already wears made hair: put the head as it was before into $W/src.fbx and src.jpg (from the history: the last commit before install.py)"; exit 1; }
