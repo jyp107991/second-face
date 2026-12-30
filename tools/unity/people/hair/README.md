@@ -212,6 +212,13 @@ The owner, 2026-12-30: "new haircuts must be of comparable quality to the existi
 
 The hard part is known beforehand: the library has no woman with a bare or shorn head, so what lies under a new cut must be made good first. Cuts that carry their own hairline (puffs, locs, a mullet with a fringe) come before undercuts.
 
+### Verdicts on the twenty cuts of run 52711047157 (2026-12-30; looked at: one front, one side and one back picture of each, at rest)
+
+- **Braids, rows and twists** (own_W5, own_W6, own_W7, own_P1, own_P2, own_P3, own_P6, own_P70): as good as the library's best (own_F8, own_N11, own_N12 in the same run); no seam seen. own_P70: the scalp shows between the braids low on the back of the head: to be filled.
+- **Coils and short crops** (own_N14, own_P4, own_P5, own_P7, own_P32, own_P69): as good as the library's from the front and the side; from behind an even dark cap, plainer than own_N12's. own_P69's face is some thirty years younger than the woman of 61 who wears it: another face for her.
+- **Straight cuts** (own_N1, own_N6, own_N9, own_F2, own_F7, own_F9): the shapes are modern and sit on the skull, but beside Cyberpunk's undercut and Fallout 4's swept hair the locks are too few and too broad at the brow and their ends too blunt. own_N6 (bare skin at the parting) and own_F7 (a step at the temple) failed outright; both recut since, with own_F2 and own_F9, not yet seen in the game. **None of the six has passed test 2.**
+- Not tested on any of them: the head turned in the game, the overhead view, the phone's cost.
+
 ## Seen in the game's pictures of 2026-12-30 (run 52650836437, all 120, front, side and back), still to mend
 
 All were there before the heads were rounded; they come from how head, hair and clothes meet.
