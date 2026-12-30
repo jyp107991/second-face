@@ -9,7 +9,7 @@ if 'dims' not in np.load(WORK+'pressed.npz'):      # her roll was combed square 
     e=np.where(np.degrees(g)<-34,np.maximum(e,gaussian_filter1d(e,float(os.environ.get('ROUND',4.6)),mode='nearest')),e); e=gaussian_filter1d(e,1.4,mode='nearest')
 np.savez(WORK+'edge.npz',g=g,e=e)
 from scipy.ndimage import grey_closing
-_k=max(3,int(round(.5/np.median(np.diff(g))))|1); e=np.where(g>1.,grey_closing(e,size=_k,mode='mirror'),e)      # at the back the photographs' two halves meet, and the neckline there has a narrow notch that is not hers: closed over
+_k=max(3,int(round(.5/np.median(np.diff(g))))|1); e=np.where(g>1.,grey_closing(e,size=_k,mode='mirror'),e)      # where the picture's two halves meet at the middle of the nape the line it is read from dips by up to 6 mm over a few degrees: closed over (this did not mend own_P23's nape; fit.py's neck did)
 def edge(th): s=np.arcsin(np.sin(th)); return np.interp(s,g,e)+(1.1*np.sin(th*9+.7)+.8*np.sin(th*17+2)+.5*np.sin(th*31))/MM
 def cutline(th):      # where the made hair starts: her hairline, or on an undercut (CUT's `under`, mm above the eyes; 14 lower behind) a line round the head above the short sides, which stay as photographed
     import json; un=json.loads(os.environ.get('CUT','{}')).get('under'); r0=edge(th)
@@ -17,7 +17,7 @@ def cutline(th):      # where the made hair starts: her hairline, or on an under
     A=np.linspace(.12,1,90)[:,None]*r0; w=ray(A.ravel(),np.broadcast_to(th,A.shape).ravel()); q=(K.C+w*f(w)[:,None]).reshape(A.shape+(3,)); lim=un-14*np.clip((q[...,1]-105)/50,0,1)-60*np.clip((34-q[...,1])/22,0,1); ok=np.cumprod(q[...,2]>lim,0).astype(bool)
     r1=A[np.maximum(ok.sum(0)-1,0),np.arange(len(th))]; return np.minimum(r0,gaussian_filter1d(r1,3 if len(th)>200 else 1.5,mode='nearest'))
 # the old hair goes under it
-hv=np.unique(T[H]); ah,th_=pol(P[hv]); D=(edge(th_)-ah)*MM; p_=P[hv]; only=np.isin(hv,np.setdiff1d(np.unique(T[H&hair]),np.unique(T[H&~hair]))); ff=np.clip((46-p_[:,1])/26,0,1)*np.clip((p_[:,2]-12)/22,0,1); ff=ff*ff*(3-2*ff); face=(ff>0)&~(only&(D>-11)); ok=np.where(face,D>-16,only&(D>-11))&~(('nape' in np.load(WORK+'pressed.npz'))&(p_[:,1]>84)&(p_[:,2]<-92))     # (close.py has laid the neck) all of the scalp and the last of the skin before it lie on the one skull
+hv=np.unique(T[H]); ah,th_=pol(P[hv]); D=(edge(th_)-ah)*MM; p_=P[hv]; only=np.isin(hv,np.setdiff1d(np.unique(T[H&hair]),np.unique(T[H&~hair]))); ff=np.clip((46-p_[:,1])/26,0,1)*np.clip((p_[:,2]-12)/22,0,1); ff=ff*ff*(3-2*ff); face=(ff>0)&~(only&(D>-11)); ok=np.where(face,D>-16,only&(D>-11))&~np.isin(hv,np.load(WORK+'pressed.npz')['nape'] if 'nape' in np.load(WORK+'pressed.npz') else [])     # (close.py has laid the neck) all of the scalp and the last of the skin before it lie on the one skull
 w=np.clip((D+16)/14,0,1); w=w*w*(3-2*w); w=np.where(face,w*ff,1.); dp=np.clip((D+1)/7,0,1); dh=p_-K.C; r=np.linalg.norm(dh,axis=1); dh/=r[:,None]; P=P.copy(); fr0=f(dh); rn=r+(np.minimum(fr0-1.2*dp,1e9)-r)*w; print('skin moved mm: 95th, most',np.percentile(np.abs(rn-r)[ok&(D<0)],[95,100]).round(1)); P[hv[ok]]=K.C+dh[ok]*rn[ok][:,None]
 # a strip of her own scalp just under the front edge of the hair, whole from temple to temple, pictured on from the forehead: the old scalp has small holes there and one saw through the thin first hairs
 if 'dims' not in np.load(WORK+'pressed.npz'):
