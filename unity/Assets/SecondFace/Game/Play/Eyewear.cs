@@ -40,7 +40,7 @@ namespace SecondFace.Game.Play
             if (body.TryGetComponent<Eyewear>(out var on)) return on.Worn != null ? on : null;
             on = body.AddComponent<Eyewear>();   // (tried once for a body, whatever comes of it)
             if (rb == null || !Read() || !_made.TryGetValue(rb + ":" + kind, out var mesh)) { Debug.LogWarning($"Eyewear: no {kind} for {npc} in the body {rb}"); return null; }
-            if (kind == EyewearOf.Mask)
+            if (EyewearOf.AtThroat(kind))
             {
                 if (!on.Hang(mesh, kind)) Debug.LogWarning($"Eyewear: {npc} has no neck to hang a {kind} at");
                 return on.Worn != null ? on : null;
@@ -119,7 +119,7 @@ namespace SecondFace.Game.Play
                 for (var i = 0; i < nt; i++) corners[i] = r.ReadUInt16();
                 var mesh = new Mesh { name = Named + id };
                 mesh.vertices = at; mesh.normals = normal; mesh.colors32 = colour; mesh.SetUVs(0, stuff);
-                mesh.SetUVs(1, System.Array.ConvertAll(at, p => id.EndsWith(EyewearOf.Mask) ? p : p + Vector3.up * 1.6f));   // (how high on a person it is: the shader's dirt is heaviest at the feet)
+                mesh.SetUVs(1, System.Array.ConvertAll(at, p => EyewearOf.AtThroat(id.Substring(id.IndexOf(':') + 1)) ? p : p + Vector3.up * 1.6f));   // (how high on a person it is: the shader's dirt is heaviest at the feet)
                 mesh.triangles = corners; mesh.RecalculateBounds(); mesh.UploadMeshData(true);
                 _made[id] = mesh;
             }

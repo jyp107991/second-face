@@ -63,7 +63,7 @@ namespace SecondFace.Tests
                 var mid = (left + right) / 2f; var t = worn.transform; var size = t.lossyScale;
                 Debug.Log($"EyewearTests: person {n} {kind}: {Vector3.Distance(t.position, mid) * 100f:0.0} cm from between the eyes, size {size.x:0.000} {size.y:0.000} {size.z:0.000}, " +
                           $"ahead of the head {Vector3.Dot(t.forward, (nose - head).normalized):0.00}, sideways {Vector3.Dot(t.right, (right - left).normalized):0.0000}, up {t.up.y:0.00}, bounds {worn.bounds.size * 100f}");
-                if (kind == EyewearOf.Mask)
+                if (EyewearOf.AtThroat(kind))
                 {
                     // (at the throat, under the chin and before the neck, the right way out; whichever way the head is turned)
                     var neck = Bone(go, "Bip01 Neck").position; var on = worn.bounds.center; var ahead = go.transform.forward;
