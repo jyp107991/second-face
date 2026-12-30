@@ -15,6 +15,19 @@ th=np.radians(np.arange(-90,271,1.)); V=[];F=[];UV_=[];n0=0; roots=[]; rim=edge(
 def put(p,f_,uv,out):
     global n0
     m_=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@out; f_=f_ if m_>0 else f_[:,::-1]; V.append(p); F.append(f_+n0); UV_.append(uv.reshape(-1,2)); n0+=len(p)
+UNDER=float(os.environ.get('UNDER',-999)); line=lambda q: UNDER+float(os.environ.get('UNDERBACK',0))*np.clip((q[...,1]-60)/90,0,1)
+def above(box):      # over cropped sides the parted scalp ends on one line, as a barber cuts it: whole boxes left a row of points there. What of a box lies below the line is cut off
+    p,f_,uv,out=box; uv=uv.reshape(-1,2); d_=p[:,2]-line(p)+9+1.3*np.sin(p[:,1]*.55+np.sign(p[:,0])); 
+    if d_.min()>=0: return box
+    A,B,G=[],[],[]
+    for t_ in f_:
+        w=[]
+        for i,j in ((0,1),(1,2),(2,0)):
+            a,b=t_[i],t_[j]
+            if d_[a]>=0: w.append((p[a],uv[a]))
+            if (d_[a]>=0)!=(d_[b]>=0): g=d_[a]/(d_[a]-d_[b]); w.append((p[a]+(p[b]-p[a])*g,uv[a]+(uv[b]-uv[a])*g))
+        for i in range(1,len(w)-1): m=len(A); [ (A.append(w[j][0]),B.append(w[j][1])) for j in (0,i,i+1)]; G.append((m,m+1,m+2))
+    return (np.array(A),np.array(G),np.array(B),out) if G else None
 for k in range(NR):
     s0,s1=k/NR,(k+1)/NR; mid_=(s0+s1)/2; d=ray(rim*mid_,th); q=d*f(d)[:,None]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; n=max(3,int(round(al[-1]/SIZE)))
     if k==0: n=4
@@ -22,7 +35,7 @@ for k in range(NR):
         u=np.linspace(0,1,4); a_=(b+u+(.5 if k%2 else 0))/n*al[-1]; ov=.45/al[-1]*al[-1]; a_[0]-=ov; a_[-1]+=ov; t=np.interp(a_%al[-1],al,th); s=np.linspace(s0-(.45/MM if k else 0),s1+(.45/MM if k<NR-1 else 0),3); e_=np.interp((t+np.pi/2)%(2*np.pi)-np.pi/2,th,rim); an=np.maximum(s[:,None]*e_[None],.004); dd=ray(an,np.broadcast_to(t,an.shape))
         yy=np.linspace(-1,1,3)[:,None]; xx=(2*u-1)[None]; z_=(.95 if k==NR-1 else .5)+1.6*np.clip(1-xx**2,0,1)*np.clip(1-yy**2*.95,0,1); p=(K.C+dd*(skin(dd)+z_)[...,None]); p=p-dd*(5*np.clip(1-te.query(p)[0]/6,0,1))[...,None]
         i=np.array([[r*4+c_ for c_ in range(3)] for r in range(2)]).ravel(); f_=np.r_[np.c_[i,i+1,i+5],np.c_[i,i+5,i+4]]; v6=int(rng.integers(6)); row=1 if k==NR-1 else 0; uu=(v6+.5+.5*xx*.985)*TILE; vv=1-(row+.5+.5*yy*.985)*TILE*np.ones((1,4)); box_=(p.reshape(-1,3),f_,np.stack([np.broadcast_to(uu,(3,4)),vv],-1),dd[1,1])
-        c0=(b+.5+(.5 if k%2 else 0))/n*al[-1]; tc=np.interp(c0%al[-1],al,th); ac=(mid_+(.36/NR if k==NR-1 else 0))*np.interp((tc+np.pi/2)%(2*np.pi)-np.pi/2,th,rim); dc=ray(np.array([ac]),np.array([tc]))[0]; r0=K.C+dc*(f(dc[None])[0]+1.2); low_=(bool(os.environ.get('LOOSE')) and r0[2]<=LOW+30) or r0[2]<=float(os.environ.get('UNDER',-999))+float(os.environ.get('UNDERBACK',0))*np.clip((r0[1]-60)/90,0,1); low_ or put(*box_); te.query(r0)[0]>13 and not low_ and roots.append((k,dc,r0))      # (none grows from under an ear, nor so low on the neck that only a bead of it would be left: there the man's own short hair, as photographed, goes on under the ends of the others)
+        c0=(b+.5+(.5 if k%2 else 0))/n*al[-1]; tc=np.interp(c0%al[-1],al,th); ac=(mid_+(.36/NR if k==NR-1 else 0))*np.interp((tc+np.pi/2)%(2*np.pi)-np.pi/2,th,rim); dc=ray(np.array([ac]),np.array([tc]))[0]; r0=K.C+dc*(f(dc[None])[0]+1.2); low_=(bool(os.environ.get('LOOSE')) and r0[2]<=LOW+30) or r0[2]<=float(os.environ.get('UNDER',-999))+float(os.environ.get('UNDERBACK',0))*np.clip((r0[1]-60)/90,0,1); box_=above(box_) if UNDER>-900 else None if low_ else box_; box_ and put(*box_); te.query(r0)[0]>13 and not low_ and roots.append((k,dc,r0))      # (none grows from under an ear, nor so low on the neck that only a bead of it would be left: there the man's own short hair, as photographed, goes on under the ends of the others)
 cap=n0; ntri=sum(map(len,F)); ring=np.array([r[0] for r in roots]); Dn=np.array([r[1] for r in roots]); R0=np.array([r[2] for r in roots]); nb=len(roots)
 # which are tied back: all above the ears' tops, but for a few that are left out before them
 up=R0[:,2]>26+.10*np.clip(R0[:,1]-60,0,200); fr_=(R0[:,1]<52)&(np.abs(R0[:,0])>50)&(R0[:,2]<66); left=np.where(fr_&(R0[:,0]>0))[0]; right=np.where(fr_&(R0[:,0]<0))[0]; up[left[np.argsort(R0[left,2])][:3]]=False; up[right[np.argsort(R0[right,2])][:2]]=False

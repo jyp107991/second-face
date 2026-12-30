@@ -112,6 +112,18 @@ if g_.fine and not g_.sweep:      # a parted cut: the same fine hairs where the 
                         v=p-K.C; u=v/np.linalg.norm(v); p=K.C+u*(f(u[None])[0]+h_+2.2*sm(s_/L_)); q_.append(p.copy()); d=nrm(dr-u*(dr@u)); p=p+d*3.; a_1,t_1=pol(p[None]); 
                         if a_1[0]>np.interp((t_1[0]+np.pi/2)%(2*np.pi)-np.pi/2,th,rim)+(.02 if zone==0 else .035): break      # not out over the forehead
                     if len(q_)>4: cards.append((np.array(q_),3.,True,False))
+if getattr(g_,'curtain',0):      # "curtain":<z where it ends>: under long hair a thick inner layer hangs from the nape, or the neck shows between the locks once the head turns
+    r3=np.random.default_rng(12); ed=np.where((rq[:,1]>100)&(rq[:,2]<-18))[0]; al_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(rq[ed],axis=0),axis=1))]; n_c=0
+    for back_,off in ((7.,0.),(19.,.5)):
+        for a_ in np.arange(4.+off*16,al_[-1]-3,16.):
+            i=ed[np.abs(al_-a_).argmin()]; p=rq[i]+0.; v=p-K.C; u=v/np.linalg.norm(v); up_=np.array([0,0,1.]); up_=nrm(up_-u*(up_@u)); p=p+up_*back_; q_=[]; end=g_.curtain+r3.uniform(-10,14); dx=r3.uniform(-.05,.05)-.06*np.sign(p[0])*(abs(p[0])>40)
+            while p[2]>end:
+                v=p-K.C; u=v/np.linalg.norm(v); s_=len(q_)*6.; o_=f(u[None])[0]+1.4+.05*back_+2.*sm(s_/40)
+                if p[2]>-40: p=K.C+u*max(o_,0.); d=np.array([0,0,-1.]); d=nrm(d-u*(d@u))
+                else: d=nrm(np.array([dx,.16 if p[2]>-90 else .10,-1.]))
+                q_.append(p.copy()); p=p+d*6.
+            if len(q_)>5: cards.append((np.array(q_),1.45,False,False)); n_c+=1
+    print('inner locks hung from the nape',n_c)
 np.savez(WORK+'guides.npz',**{f'g{i}':x[0] for i,x in enumerate(cards)})
 # the cards
 V=[];F=[];U=[];N=[];n0=0; NS=6
