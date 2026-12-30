@@ -239,7 +239,7 @@ def main():
     if '--hair' in sys.argv:                                                      # whoever has no cause for the neat cut they wear, and who has one and wears a young rough one, are dealt a face again
         years_ = {p['id']: p['age'] for p in lib}
         for i in order:
-            if i in best and i not in beside and (tidy[best[i]] and not cause(npcs[i]) or not tidy[best[i]] and cause(npcs[i]) and years_[best[i]] < SETTLED): del best[i]
+            if i in best and i not in beside and (tidy[best[i]] and not cause(npcs[i]) or not tidy[best[i]] and cause(npcs[i]) and npcs[i].get('role') not in ('gilded', 'corp') and years_[best[i]] < SETTLED): del best[i]   # (the rich may wear either: they keep their own clothes)
     if '--kept' in sys.argv:
         L_ = {p['id']: p for p in lib}; few = [p['id'] for p in lib if GROUP.get(p['people']) in FEW and p['style'] != 'child' and p['id'] not in theirs_alone.values()]
         mine = [i for i in order if GROUP.get(ALIAS.get(a := (npcs[i].get('look') or {}).get('ancestry'), a)) in FEW and i not in beside]

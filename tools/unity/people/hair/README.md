@@ -128,5 +128,18 @@ The game has to be told what on a head is hair. `python3 -I switches.py` writes 
 ## Who wears a neat office cut
 
 The owner, 2026-12-30: the library's neat cuts are for the rich, the old and people in formal, well-off work, not for everyone. `cast_faces.py` had never looked at the hair. `NEAT_M` and `WILD_F` there say whose cut is neat (looked at head by head), `cause` who
-has reason for one (gilded, corp, medic, a trader from 40, anybody from 50), and `--hair` deals again to whoever wears the wrong kind. Nobody goes further from their own people for a haircut. Of the men 37 wore a neat cut without cause, now 12.
-Of the women 112, now 103: only four of the library's women's heads have any other hair, so theirs waits for cuts made by a hair artist.
+has reason for one (gilded, corp, medic, a trader from 40, anybody from 50), and `--hair` deals again to whoever wears the wrong kind. Nobody goes further from their own people for a haircut. The rich may wear either and keep their clothes. Of the men 37 wore a neat cut without cause, now 15.
+Of the women 112, now 104: only four of the library's women's heads have any other hair, so theirs waits for cuts made by a hair artist.
+
+## What a new haircut must pass
+
+The owner, 2026-12-30: "new haircuts must be of comparable quality to the existing cuts and to external benchmarks and must be seamless and racially consistent with faces/heads". Judged in the game's own pictures, on the person who will wear it; one
+"no" and it does not go in, and the person keeps the hair they have.
+
+1. Beside the library's own hair (Business_Female_01, Female_Party_02, Male_Adult_04, Sports_Male_03), same camera, light and size: as fine in its strands, as soft at its ends, no glassier, no flatter.
+2. Beside the same kind of cut in Cyberpunk 2077, Fallout 4 and other modern games: the cut reads as the same thing at the talk page's size and in the overhead view.
+3. No seam: hairline, temples, round the ears and nape, from five sides and at the nearest zoom: no edge, step, gap, cap of skin or patch; it stays on when the head turns and clears the collar.
+4. The person's own: curl, density and hairline of their people; colour that belongs with their brows, beard and skin; grey only by their years.
+5. The phone: no more triangles than a head's budget (some 10,000 for the hair) and one material.
+
+The hard part is known beforehand: the library has no woman with a bare or shorn head, so what lies under a new cut must be made good first. Cuts that carry their own hairline (puffs, locs, a mullet with a fringe) come before undercuts.
