@@ -3,7 +3,7 @@ import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, cv2
 from hairline import *
 from scipy.spatial import cKDTree
-im=cv2.imread(sys.argv[1]); n=im.shape[0]; w_=im.shape[1]; h_=np.where(H)[0]; tri=T[h_]; uv=UV[h_]%1; ok=(np.ptp(uv,axis=1)<.25).all(1); tri,uv=tri[ok],uv[ok]; th=np.radians(np.arange(-90,271,2.)); rim=edge(th); d=ray(rim,th); line=K.C+d*f(d)[:,None]; kl=cKDTree(line)
+im=cv2.imread(sys.argv[1]); n=im.shape[0]; w_=im.shape[1]; h_=np.where(H)[0]; tri=T[h_]; uv=UV[h_]%1; ok=(np.ptp(uv,axis=1)<.25).all(1); tri,uv=tri[ok],uv[ok]; th=np.radians(np.arange(-90,271,2.)); rim=cutline(th); d=ray(rim,th); line=K.C+d*f(d)[:,None]; kl=cKDTree(line)
 P0=np.load(WORK+'pressed.npz')['P']; v=P0-K.C; u=v/np.maximum(np.linalg.norm(v,axis=1),1e-6)[:,None]; on=K.C+u*f(u)[:,None]; an,t_=pol(on); s0=np.interp((t_+np.pi/2)%(2*np.pi)-np.pi/2,th,rim)
 deep=kl.query(on)[0]*np.where(an<s0,1,-1); k=np.clip((deep-5)/11,0,1); k=k*k*(3-2*k); sb=[float(v) for v in os.environ.get('BURN','6,22').split(',')]; k=k*np.where(P0[:,1]<96,np.clip((P0[:,2]-sb[0])/sb[1],0,1),1) if os.environ.get('MOULD') else k;      # (a man's sideburn stays as photographed)
 m=np.zeros((n,w_),'f4'); q=(np.stack([uv[...,0]*w_,(1-uv[...,1])*n],-1)*16).round().astype('i4')

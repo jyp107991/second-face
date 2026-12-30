@@ -4,14 +4,14 @@ import os,sys,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
-C_=dict(part=9,half=99,fringe=6,temple=0,nape=0,comb=1.,stray=22,front=104,crown=108,side=112,back=212,low=-178,lift=11.5,step=19,wide=25,flick=.55,ragged=.2,open=46,ear=-3,seg=19,sweep=0.); C_.update(json.loads(os.environ.get('CUT','{}'))); g_=type('G',(),C_)
+C_=dict(part=9,half=99,fringe=6,temple=0,nape=0,comb=1.,stray=22,front=104,crown=108,side=112,back=212,low=-178,lift=11.5,step=19,wide=25,flick=.55,ragged=.2,open=46,ear=-3,seg=19,sweep=0.,under=None); C_.update(json.loads(os.environ.get('CUT','{}'))); g_=type('G',(),C_)
 rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 5); nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); mix=lambda a,b,t:a+(b-a)*t
 P=np.load(WORK+'pressed.npz')['P'].copy(); D_=np.load(WORK+'head.npz'); body=np.where(D_['mi']==0)[0]; pt=D_['P'][D_['T'][body]]; body=body[(pt[:,:,2].min(1)>-330)&(np.abs(pt[:,:,0]).max(1)<230)]
 def cloud(P_,T_,n):
     a,b_,c_=[P_[T_[:,i]] for i in range(3)]; nn=np.cross(b_-a,c_-a); ar=np.linalg.norm(nn,axis=1); k=rng.choice(len(T_),n,p=ar/ar.sum()); u=rng.random((n,2)); m=u.sum(1)>1; u[m]=1-u[m]; return a[k]+(b_-a)[k]*u[:,:1]+(c_-a)[k]*u[:,1:],nn[k]/np.maximum(ar[k],1e-9)[:,None]
 q1,m1=cloud(P,D_['T'][body],60000); q2,m2=cloud(P,T[H&(c[:,2]<45)],50000); BQ,BM=np.r_[q1,q2],np.r_[m1,m2]; kb=cKDTree(BQ)
 # where locks grow: rings from the crown out to the hairline, every other half a step on
-th=np.radians(np.arange(-90,271,1.)); rim=edge(th); roots=[]; NR=int(round(np.median(rim)*92/g_.step))
+th=np.radians(np.arange(-90,271,1.)); rim=cutline(th); roots=[]; NR=int(round(np.median(rim)*92/g_.step))
 for k in range(NR):
     s=(k+(.55 if k else .22))/NR; d=ray(rim*s,th); q=d*f(d)[:,None]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; n=max(7 if k else 6,int(round(al[-1]/g_.step)))
     for b in range(n):
