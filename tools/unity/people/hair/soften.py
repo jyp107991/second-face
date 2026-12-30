@@ -2,11 +2,12 @@
 more.py keeps, of hundreds of mixes, the one farthest from every other face, and that lies at the edge of what it may do: a chin 3 to 4 mm lower at the same place of the face on the two looked at (own_P14, P10), a wider jaw, and the lowest point under the chin 6 to 8 mm lower on some fifteen women
 (measured 2026-12-30, after the owner's "she has a very masculine face"). Eyes, brows, nose and cheekbones keep their change, which is what tells one person from another; from under the nose down she has the library woman's own length and width.
 The two heads are compared at the same places of the photograph, which all the library's women share; everything near (lashes, teeth, hair by the jaw, the bones of the face) goes along, softly."""
-import bpy,sys,numpy as np
+import bpy,sys,os,numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 own,base,out=sys.argv[sys.argv.index('--')+1:][:3]; share=float(sys.argv[sys.argv.index('--')+4]) if len(sys.argv)>sys.argv.index('--')+4 else 1.
-G=np.array([(u,v) for v in np.linspace(.44,.80,37) for u in np.linspace(.20,.80,41)])
+FACE=os.environ.get('FACE')      # FACE=1: the whole face and not only its lower part; with a share below 0 it goes away from the other woman: what tells the two apart grows (own_F4 from own_F1, whom three readers took for sisters)
+G=np.array([(u,v) for v in np.linspace(.44,.86,43) for u in np.linspace(.20,.80,41)])
 def load(f):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=f); arm=next(o for o in bpy.data.objects if o.type=='ARMATURE'); me=max((o for o in bpy.data.objects if o.type=='MESH'),key=lambda o:len(o.data.vertices))
     if me.data.shape_keys: bpy.context.view_layer.objects.active=me; me.shape_key_clear()
@@ -20,14 +21,14 @@ def load(f):
         A=np.array([V[3*h[2]+j][:2] for j in range(3)]); r[n]=np.linalg.lstsq(np.r_[A.T,[[1,1,1]]],np.array([u,v,1]),rcond=None)[0]@P[T[h[2]]]
     return arm,me,mid,R,P,r
 B=load(base)[5].copy(); arm,me,mid,R,P,O=load(own); S=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
-ok=~np.isnan(B).any(1)&~np.isnan(O).any(1); ok&=(np.linalg.norm(np.nan_to_num(B-O),axis=1)<16)&(O[:,1]<62)&(np.abs(O[:,0])<74)&(O[:,2]<6)&(O[:,2]>-128); Q=O[ok]; D=(B-O)[ok]*share*S(-26,-58,Q[:,2])[:,None]
+ok=~np.isnan(B).any(1)&~np.isnan(O).any(1); ok&=(np.linalg.norm(np.nan_to_num(B-O),axis=1)<16)&(O[:,1]<62)&(np.abs(O[:,0])<74)&(O[:,2]<(34 if FACE else 6))&(O[:,2]>-128); Q=O[ok]; D=(B-O)[ok]*share*(S(-26,-58,Q[:,2]) if not FACE else S(34,22,Q[:,2])*S(1.,1.7,np.hypot((np.abs(Q[:,0])-31)/20,Q[:,2]/12))*S(-124,-104,Q[:,2])*S(72,56,np.abs(Q[:,0])))[:,None]
 D[:,0]=(D[:,0]-0)*1.; print('SOFTEN places',ok.sum(),'moved on the mean %.1f mm, at most %.1f; the chin %+.1f mm up'%(np.linalg.norm(D,axis=1).mean(),np.linalg.norm(D,axis=1).max(),D[(np.abs(Q[:,0])<9)&(Q[:,2]<-88)&(Q[:,1]<14)][:,2].mean()))
 def field(X):
     o=np.zeros_like(X)
     for s in range(0,len(X),2000):
         x=X[s:s+2000]; d=((x[:,None]-Q[None])**2).sum(2); m=d.min(1); w=np.exp(-(d-m[:,None])/(2*7.**2)); o[s:s+2000]=(w@D)/w.sum(1)[:,None]*np.exp(-m/(2*22.**2))[:,None]
     return o
-near=(P[:,2]<0)&(P[:,2]>-190)&(np.abs(P[:,0])<110)&(P[:,1]<100); N=P.copy(); N[near]+=field(P[near]); Mi=me.matrix_world.inverted()
+near=(P[:,2]<(44 if FACE else 0))&(P[:,2]>-190)&(np.abs(P[:,0])<110)&(P[:,1]<100); N=P.copy(); N[near]+=field(P[near]); Mi=me.matrix_world.inverted()
 for i in np.nonzero(near)[0]: me.data.vertices[i].co=Mi@Vector(N[i]/1000@R+mid)
 bpy.context.view_layer.objects.active=arm; bpy.ops.object.mode_set(mode='EDIT'); A=arm.matrix_world.inverted(); kids=[]; walk=lambda b:[(kids.append(c),walk(c)) for c in b.children]; walk(arm.data.edit_bones['Bip01 Head']); n=0
 for b in kids:
