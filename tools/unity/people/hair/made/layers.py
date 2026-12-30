@@ -4,7 +4,7 @@ import os,sys,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
-C_=dict(part=9,half=99,fringe=6,stray=22,front=104,crown=108,side=112,back=212,low=-178,lift=11.5,step=17,wide=25,flick=.55,ragged=.2,open=46); C_.update(json.loads(os.environ.get('CUT','{}'))); g_=type('G',(),C_)
+C_=dict(part=9,half=99,fringe=6,temple=0,nape=0,comb=1.,stray=22,front=104,crown=108,side=112,back=212,low=-178,lift=11.5,step=19,wide=25,flick=.55,ragged=.2,open=46); C_.update(json.loads(os.environ.get('CUT','{}'))); g_=type('G',(),C_)
 rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 5); nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); mix=lambda a,b,t:a+(b-a)*t
 P=np.load(WORK+'pressed.npz')['P'].copy(); D_=np.load(WORK+'head.npz'); body=np.where(D_['mi']==0)[0]; pt=D_['P'][D_['T'][body]]; body=body[(pt[:,:,2].min(1)>-330)&(np.abs(pt[:,:,0]).max(1)<230)]
 def cloud(P_,T_,n):
@@ -20,7 +20,9 @@ roots=np.array(roots); ring=roots[:,0].astype(int); Dn=roots[:,1:4]; R0=K.C+Dn*(
 earz=(np.abs(R0[:,0])>60)&(R0[:,2]<8)&(R0[:,1]<118); keep=~earz; ring,Dn,R0,depth=ring[keep],Dn[keep],R0[keep],depth[keep]; nb=len(R0)
 px=lambda y:g_.part*np.clip((150-y)/70,0,1)
 def length(p,dp):
-    fr=sm((34-p[1])/42)*sm((p[2]-40)/25); bk=sm((p[1]-95)/45); up=sm((p[2]-62)/36); L=mix(mix(g_.side,g_.back,bk*(1-up*.75)),g_.crown,up*(1-.35*bk)); return mix(L,g_.front+22*sm((abs(p[0]-g_.part)-14)/34),fr)
+    fr=sm((34-p[1])/42)*sm((p[2]-40)/25); bk=sm((p[1]-95)/45); up=sm((p[2]-62)/36); L=mix(mix(g_.side,g_.back,bk*(1-up*.75)),g_.crown,up*(1-.35*bk)); 
+    if g_.nape: L=mix(L,mix(g_.temple,g_.nape,bk),1-sm((p[2]-mix(26,-8,bk))/mix(44,70,bk)))      # a crop: short at the temples and the nape, longer upward
+    return mix(L,g_.front+22*sm((abs(p[0]-g_.part)-14)/34),fr)
 WH=K.C+D0*150+[g_.part*.6,0,0]; ZE=[-200,-110,-60,0,45,80,112]; RX=[80,84,91,g_.half,g_.half,g_.half-9,62]; RY=[92,100,108,116,116,104,74]      # the crown's whorl, and the outline the hair keeps within: it draws in under the skull
 # the parting: a row of locks close on either side of it, lying low, from the hairline to the whorl; and the whorl itself, whose locks start across one another so that no scalp shows
 def onhead(x,y):
@@ -28,18 +30,20 @@ def onhead(x,y):
 wy=WH[1]; yf=min(R0[(np.abs(R0[:,0]-g_.part)<16)&(R0[:,2]>50)][:,1]); away_=np.abs(R0[:,0]-np.array([px(y) for y in R0[:,1]])); gone=((away_<9)&(R0[:,1]<wy)&(R0[:,2]>50))|(np.hypot(R0[:,0]-WH[0],R0[:,1]-wy)<15)&(R0[:,2]>50)
 new=[]
 for sd in (-1,1):
-    for y in np.arange(yf+1,wy-4,6.5): y_=y+rng.uniform(-2,2)+(4 if sd>0 else 0); new.append((onhead(px(y_)-sd*rng.uniform(-.6,1.8),y_),.45,sd))
+    for y in np.arange(yf+4,wy-4,6.5): y_=y+rng.uniform(-2,2)+(4 if sd>0 else 0); new.append((onhead(px(y_)-sd*rng.uniform(-.6,1.8),y_),.45,sd))
 for w_ in np.linspace(-.62,np.pi+.62,10): new.append((onhead(WH[0]-10*np.cos(w_),wy-10*np.sin(w_)),.6,0,np.array([np.cos(w_),np.sin(w_),0])))
+for r_ in (5,17):      # and two more rounds beyond them
+    for w_ in np.linspace(-.5,np.pi+.5,9 if r_<9 else 11)+rng.uniform(-.1,.1): new.append((onhead(WH[0]+r_*np.cos(w_),wy+r_*np.sin(w_)),.55,0,np.array([np.cos(w_),np.sin(w_),0])))
 Dn=np.r_[Dn[~gone],[n_[0] for n_ in new]]; depth=np.r_[depth[~gone],[n_[1] for n_ in new]]; low_=np.r_[np.zeros((~gone).sum()),[n_[2]!=0 for n_ in new]]; spin=[None]*int((~gone).sum())+[n_[3] if len(n_)>3 else None for n_ in new]; ring=np.r_[ring[~gone],np.zeros(len(new),int)]; R0=K.C+Dn*(f(Dn)+.3)[:,None]; nb=len(R0)
 fr_=np.where((low_<1)&(R0[:,1]<40)&(R0[:,2]>58)&(np.abs(R0[:,0]-g_.part)<38))[0]; short=set(rng.permutation(fr_)[:g_.fringe]); rng_w=rng.uniform(.90,1.06,nb); cards=[]
 for b in range(nb):
-    p=R0[b].copy(); L=length(p,depth[b])*(1+rng.normal(0,g_.ragged)*.8); side=1. if p[0]>=px(p[1]) else -1.; hind=sm((p[1]-72)/38); wv=nrm((p-WH)*[1,1,.0]); front=p[1]<48 and p[2]>40; ff=float(sm((74-p[1])/62)*sm((p[2]-32)/22)); hh=3.2+g_.lift*(.28+.72*sm(depth[b]*1.5))*rng.uniform(.8,1.15); dp_=abs(p[0]-px(p[1])); hh=(hh*.78 if low_[b] else hh*(1-.30*np.exp(-(dp_/16)**2))); d=nrm(Dn[b]*(.9 if depth[b]>.25 else .55)+(1-hind)*np.array([side*.5,.1-.35*ff,0])+hind*wv*.6); d=d if spin[b] is None else nrm(spin[b]*.9+Dn[b]*.25); d=nrm(np.array([side*.85,.15-.35*ff,.12])) if low_[b] else d; pts=[p.copy()]; st=3.; s=0.; wob=rng.normal(0,.05,3); fl=rng.choice([1,1,1,-1])*g_.flick*rng.uniform(.4,1.2)
+    p=R0[b].copy(); L=length(p,depth[b])*(1+rng.normal(0,g_.ragged)*.8); side=1. if p[0]>=px(p[1]) else -1.; hind=sm((p[1]-72)/38); wv=nrm((p-WH)*[1,1,.0]); front=p[1]<48 and p[2]>40; ff=float(sm((74-p[1])/62)*sm((p[2]-32)/22)); hh=3.2+g_.lift*(.28+.72*sm(depth[b]*1.5))*rng.uniform(.8,1.15); hh=hh*(1-.62*(1-sm((p[2]-10)/60))) if g_.nape else hh; dp_=abs(p[0]-px(p[1])); hh=(hh*.78 if low_[b] else hh*(1-.30*np.exp(-(dp_/16)**2))); d=nrm(Dn[b]*(.9 if depth[b]>.25 else .55)+(1-hind)*np.array([side*.5,.1-.35*ff,0])+hind*wv*.6); d=d if spin[b] is None else nrm(spin[b]*.9+Dn[b]*.25); d=nrm(np.array([side*.85,.15-.35*ff,.12])) if low_[b] else d; close_=float(1-sm((p[2]-mix(20,-5,hind))/45)) if g_.nape else 0.; tn=np.array([0,.35*(1-hind)*g_.comb,-1.]); tn=tn-Dn[b]*(tn@Dn[b]); d=nrm(mix(d,nrm(tn)+Dn[b]*.12,close_)); hh=mix(hh,2.6,close_); pts=[p.copy()]; st=3.; s=0.; wob=rng.normal(0,.05,3); fl=rng.choice([1,1,1,-1])*g_.flick*rng.uniform(.4,1.2)
     while s<L:
-        v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; over=r-r_; grav=np.array([0,0,-1.]); away=(1-hind)*np.array([side*np.exp(-(s/62)**2)*(.9+.45*ff),(.35-1.1*ff if s<34 else .35+.2*ff)*np.exp(-(s/85)**2),0])*(np.array([.38,1.5,1]) if b in short else 1)+hind*wv*1.1*np.exp(-(s/70)**2); want=grav+away
-        if u[2]>.02 and over<hh+9: want=want-u*(want@u); want=nrm(want)
+        v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; over=r-r_; grav=np.array([0,0,-1.]); away=(1-hind)*np.array([side*np.exp(-(s/62)**2)*(.9+.45*ff),(.35*g_.comb-1.1*ff if s<34 else .35*g_.comb+.2*ff)*np.exp(-(s/85)**2),0])*(np.array([.38,1.5,1]) if b in short else 1)+hind*wv*1.1*np.exp(-(s/70)**2); want=grav+away
+        if (u[2]>.02 or close_>.3) and over<hh+9: want=want-u*(want@u)*(1+.25*close_*(over>hh)); want=nrm(want)
         else: want=nrm(want+np.array([0,0,0]))
-        e=(L-s)/L; want=want+fl*sm((.30-e)/.30)*nrm(u*[1,1,0])*.9+wob; d=nrm(d+.30*nrm(want)); p=p+d*st; s+=st; v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; need=r_+hh*sm((s+4)/(17 if low_[b] else 26))-r
-        if need>0 and p[2]>-60: p=p+u*need
+        e=(L-s)/L; want=want+(1-close_)*fl*sm((.30-e)/.30)*nrm(u*[1,1,0])*.9+wob; d=nrm(d+.30*nrm(want)); p=p+d*st; s+=st; v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; need=r_+hh*sm((s+4)/(17 if low_[b] else 26))-r
+        if need>0 and p[2]>(-60 if close_<.3 else -92): p=p+u*need
         ds,ii=kb.query(p,distance_upper_bound=28)
         if np.isfinite(ds):
             hg=(p-BQ[ii])@BM[ii]; n_=3.+3.5*depth[b]-hg
@@ -56,10 +60,18 @@ V=[];F=[];U=[];N=[];n0=0; NS=6
 for i in [i for i in rng.permutation(len(cards)) if cards[i][0][0,2]<84][:g_.stray]: c_,dp,front=cards[i]; q=c_+nrm(c_-K.C)*np.linspace(.4,3.2,len(c_))[:,None]+np.linspace(0,1,len(c_))[:,None]**1.5*rng.normal(0,7,3)*[1,1,.3]; cards.append((q,2.,front))       # loose strands over the rest
 for i,(c_,dp,front) in enumerate(cards):
     al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c_,axis=0),axis=1))]; ln=al[-1]
-    if ln<28: continue
+    if ln<min(28,.55*(g_.nape or 99)): continue
     cu=np.linalg.norm(np.gradient(np.gradient(c_,axis=0),axis=0),axis=1); wt=np.cumsum(1/90+np.minimum(np.sqrt(cu)*.13,.05)); Q=int(np.clip(round(ln/19),5,10))+1; g=np.interp(np.linspace(wt[0],wt[-1],Q),wt,al); x=np.stack([np.interp(g,al,c_[:,j]) for j in range(3)],1); t=nrm(np.gradient(x,axis=0)); v=x-K.C; o=nrm(np.where((x[:,2:3]<10),v*[1,1,.15],v)); o=nrm(o-t*(o*t).sum(1,keepdims=True)); a=np.cross(t,o); tw=rng.normal(0,.13)+rng.normal(0,.22)*(g/ln)**2; a=a*np.cos(tw)[:,None]+o*np.sin(tw)[:,None]; o=nrm(np.cross(a,t)); W=g_.wide*rng.uniform(.8,1.15)*(.82 if front else 1)*mix(1,.72,(g/ln)**1.5)/2
-    w=np.linspace(-1,1,3); p=x[:,None]+a[:,None]*(w[None,:,None]*W[:,None,None])-o[:,None]*((w**2)[None,:,None]*W[:,None,None]*.42); p=p.reshape(-1,3); k=5 if dp>1.5 else 4 if rng.random()<.16 else int(rng.integers(4)); uv=np.stack([np.broadcast_to((k+.5+w*.49)/NS,(Q,3)),np.broadcast_to(1-(g/ln)[:,None],(Q,3))],-1).reshape(-1,2); nn=nrm(np.repeat(nrm(v),3,0)*.62+np.repeat(o,3,0)*.5+np.tile(w,Q)[:,None]*np.repeat(a,3,0)*.32)
+    w=np.linspace(-1,1,3); p=x[:,None]+a[:,None]*(w[None,:,None]*W[:,None,None])-o[:,None]*((w**2)[None,:,None]*W[:,None,None]*.42); p=p.reshape(-1,3); k=5 if dp>1.5 else 4 if rng.random()<.16 or (c_[0,1]<yf+13 and abs(c_[0,0]-px(c_[0,1]))<9) else int(rng.integers(4)); uv=np.stack([np.broadcast_to((k+.5+w*.49)/NS,(Q,3)),np.broadcast_to(1-(g/ln)[:,None],(Q,3))],-1).reshape(-1,2); nn=nrm(np.repeat(nrm(v),3,0)*.62+np.repeat(o,3,0)*.5+np.tile(w,Q)[:,None]*np.repeat(a,3,0)*.32)
     i_=np.array([[r*3+q for q in range(2)] for r in range(Q-1)]).ravel(); f_=np.r_[np.c_[i_,i_+1,i_+4],np.c_[i_,i_+4,i_+3]]; m=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@o[0]; f_=f_ if m>0 else f_[:,::-1]; V.append(p); F.append(f_+n0); U.append(uv); N.append(nn); n0+=len(p)
     if front or x[-1,2]<-20: V.append(p-np.repeat(o,3,0)*.25); F.append(f_[:,::-1]+n0); U.append(uv); N.append(nrm(-np.repeat(o,3,0)*.5+np.repeat(nrm(v),3,0)*.4)); n0+=len(p)
+# under the locks, more hair: a layer that follows the skull from behind the hairline up, and sinks at the parting so that the parting stays one
+under=n0; KR=6
+for k in range(KR):
+    s0,s1=[mix(.02,.90,q/KR) for q in (k,k+1)]; d=ray(rim*(s0+s1)/2,th); q=d*f(d)[:,None]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; n=max(4,int(round(al[-1]/30)))
+    for b in range(n):
+        u=np.linspace(0,1,4 if n<9 else 3); t_=np.interp((b+u+(.5 if k%2 else 0))/n*al[-1]%al[-1],al,th); e_=np.interp((t_+np.pi/2)%(2*np.pi)-np.pi/2,th,rim); an=np.linspace(s0-.004,s1+.004,3)[:,None]*e_[None]; dd=ray(an,np.broadcast_to(t_,an.shape)); p=K.C+dd*f(dd.reshape(-1,3)).reshape(an.shape)[...,None]; dl=np.abs(p[...,0]-px(p[...,1])); sink=np.exp(-(dl/6)**2)*(p[...,1]<wy-8)*(p[...,2]>50); p=p+dd*(2.3-4.5*sink)[...,None]; m=len(u); i_=np.array([[r*m+q for q in range(m-1)] for r in range(2)]).ravel(); f_=np.r_[np.c_[i_,i_+1,i_+m+1],np.c_[i_,i_+m+1,i_+m]]; pp=p.reshape(-1,3); f_=f_ if np.cross(pp[f_[0,1]]-pp[f_[0,0]],pp[f_[0,2]]-pp[f_[0,0]])@dd[1,1]>0 else f_[:,::-1]; j=int(rng.integers(4)); v0=rng.uniform(.10,.16)
+        V.append(pp); F.append(f_+n0); U.append(np.stack([np.broadcast_to((j+.5+(u-.5)*.8)/NS,an.shape),1-np.broadcast_to(v0+np.linspace(0,.17,3)[:,None],an.shape)],-1).reshape(-1,2)); N.append(dd.reshape(-1,3)); n0+=len(pp)
+print('under-layer triangles',sum(len(q) for q in F)-sum(len(q) for q in F if q.max()<under))
 V=np.concatenate(V); F=np.concatenate(F); U=np.concatenate(U); N=np.concatenate(N); neck=.5*sm((-70-V[:,2])/80); np.savez(sys.argv[1],V=V,F=F,uv=U,N=N,cap=0,P=P,T=T,UV=UV,H=H,hair=hair,neck=neck)
 print('locks',len(cards),'rings',NR,'triangles',len(F),'| hair: breadth',np.ptp(V[:,0]).round(),'top',V[:,2].max().round(),'back',V[:,1].max().round(),'lowest',V[:,2].min().round())

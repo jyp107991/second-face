@@ -12,5 +12,5 @@ dims=np.array([min(BR,152),LN,min(TOP,113)]); print('hers: breadth',BR.round(),'
 own=c[H&~ear&(c[:,1]<gl+LN+1)&(((c[:,2]>8)&(c[:,1]<48)&(c[:,1]>-34)&((c[:,2]>28)|(np.abs(c[:,0])>52)))|((c[:,2]>40)&(c[:,1]<150))|((c[:,1]>108)&(c[:,2]<-45)&(c[:,2]>-95)&(np.abs(c[:,0])>12)))]
 own=own-(own-K.C)/np.linalg.norm(own-K.C,axis=1,keepdims=True)*0; np.savez(sys.argv[3],drop=np.zeros(len(T),bool),P=P,P0=P,T=T,UV=UV,mi=mi,hair=hair,k=k,own=own,dims=dims); np.save(WORK+'patch_src.npy',np.zeros(0,int))
 from importlib import import_module
-f=import_module('fit').f; hv=np.unique(T[H]); d=P[hv]-K.C; r=np.linalg.norm(d,axis=1); u=d/r[:,None]; far=r-f(u); m=(far>2.5)&(P[hv][:,1]>96)&~((np.abs(P[hv][:,0])>66)&(P[hv][:,2]<40)&(P[hv][:,1]<132))&(P[hv][:,2]>-112); P[hv[m]]=K.C+u[m]*(f(u[m])-1.2)[:,None]
+f=import_module('fit').f; hv=np.unique(T[H]); d=P[hv]-K.C; r=np.linalg.norm(d,axis=1); u=d/r[:,None]; far=r-f(u); m=(far>2.5)&(P[hv][:,1]>96)&~((np.abs(P[hv][:,0])>66)&(P[hv][:,2]<40)&(P[hv][:,1]<132))&((P[hv][:,2]>-86)|(P[hv][:,1]>158)); P[hv[m]]=K.C+u[m]*(f(u[m])-1.2)[:,None]
 print('tail points pressed',int(m.sum()),'by mm, most',far[m].max().round() if m.any() else 0,'| hair faces',int(hair.sum())); np.savez(sys.argv[3],drop=np.zeros(len(T),bool),P=P,P0=h['P'],T=T,UV=UV,mi=mi,hair=hair,k=k,own=own,dims=dims)

@@ -10,5 +10,5 @@ for t,z in zip(q,k[tri]):
     if z.max()<=0: continue
     if np.ptp(z)<.05: cv2.fillConvexPoly(m,t,float(z.mean()),shift=4); continue
     a=(t/16.); x0,y0=np.floor(a.min(0)).astype(int); x1,y1=np.ceil(a.max(0)).astype(int)+1; yy,xx=np.mgrid[max(y0,0):min(y1,n),max(x0,0):min(x1,w_)]; A=np.c_[a,np.ones(3)].T; b=np.linalg.pinv(A)@np.stack([xx.ravel()+.5,yy.ravel()+.5,np.ones(xx.size)]); i=(b>-.04).all(0); m[yy.ravel()[i],xx.ravel()[i]]=np.clip(z@b[:,i],0,1)
-m=cv2.GaussianBlur(cv2.dilate(m,np.ones((3,3))),(0,0),n/700); hx=im[m>.8].astype('f4'); lum=hx@[.0722,.7152,.2126]; dark=hx[(lum>np.percentile(lum,8))&(lum<np.percentile(lum,35))].mean(0); g=im.astype('f4'); det=(g.mean(2)/np.maximum(cv2.GaussianBlur(g.mean(2),(0,0),n/90),8))[...,None]; to=dark*np.clip(det,.6,1.5); out=g+(to-g)*(m*.86)[...,None]
+m=cv2.GaussianBlur(cv2.dilate(m,np.ones((3,3))),(0,0),n/700); hx=im[m>.8].astype('f4'); lum=hx@[.0722,.7152,.2126]; dark=hx[(lum>np.percentile(lum,8))&(lum<np.percentile(lum,35))].mean(0); g=im.astype('f4'); det=(g.mean(2)/np.maximum(cv2.GaussianBlur(g.mean(2),(0,0),n/90),8))[...,None]; to=dark*np.clip(det,.6,1.5); out=g+(to-g)*(m*np.where(g.max(2)>1.6*dark.max(),.985,.86))[...,None]
 cv2.imwrite(sys.argv[2],out.clip(0,255).astype('u1'),[cv2.IMWRITE_JPEG_QUALITY,95]); print('scalp taken down over',(m>.5).mean().round(3),'of the picture, to',dark[::-1].round())
