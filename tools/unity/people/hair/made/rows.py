@@ -4,7 +4,8 @@ import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from hairline import *
 rng=np.random.default_rng(5); N=int(sys.argv[2]) if len(sys.argv)>2 else 24
-TIE2=np.array([0,186.,24.]); Z0=(TIE2-K.C)/np.linalg.norm(TIE2-K.C); X2=np.array([1.,0,0]); Y2=np.cross(Z0,X2)          # Y2 points down: way -90 is up over the crown
+# BUN=<radius, mm>: the ends are wound into a bun on the tie; TIE=<x,y,z>: where the rows are gathered
+BUN=float(os.environ.get('BUN',0)); TIE2=np.array([float(v) for v in os.environ.get('TIE','0,186,24').split(',')]); Z0=(TIE2-K.C)/np.linalg.norm(TIE2-K.C); X2=np.array([1.,0,0]); Y2=np.cross(Z0,X2)          # Y2 points down: way -90 is up over the crown
 def pol2(p): v=p-K.C; v=v/np.linalg.norm(v,axis=-1,keepdims=True); return np.arccos(np.clip(v@Z0,-1,1)),np.arctan2(v@Y2,v@X2)
 def ray2(a,t): return np.cos(a)[...,None]*Z0+np.sin(a)[...,None]*(np.cos(t)[...,None]*X2+np.sin(t)[...,None]*Y2)
 skin=lambda d:f(d.reshape(-1,3)).reshape(d.shape[:-1])
@@ -32,7 +33,23 @@ cap=n0
 # the free ends: braids from the tie, out over the back of the head and down
 G=6; Q=13; nb=17; ends=fib2=np.stack([np.sqrt((np.arange(nb)+.5)/nb)*np.cos(np.arange(nb)*2.39996),np.sqrt((np.arange(nb)+.5)/nb)*np.sin(np.arange(nb)*2.39996)],1)
 O=K.C+Z0*(f(Z0[None])[0]+1); 
-for b in range(nb):
+def rope(c_,r,v_,j):      # a braid laid along a line; the picture runs with its length, there and back
+    global n0
+    Q_=len(c_); t_=np.gradient(c_,axis=0); t_/=np.linalg.norm(t_,axis=1,keepdims=True); ou=c_-(O+Z0*BUN*.75); ou-=t_*(ou*t_).sum(1,keepdims=True); a_=ou/np.maximum(np.linalg.norm(ou,axis=1,keepdims=True),1e-6); b_=np.cross(t_,a_); w_=np.linspace(0,2*np.pi,G+1)[None]+np.pi/G; p=(c_[:,None]+(a_[:,None]*np.cos(w_)[...,None]+b_[:,None]*np.sin(w_)[...,None])*r[:,None,None]).reshape(-1,3)
+    i=np.arange((Q_-1)*(G+1)).reshape(Q_-1,G+1)[:,:G].ravel(); f_=np.r_[np.c_[i,i+1,i+G+2],np.c_[i,i+G+2,i+G+1]]; m_=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@(p[f_[0,0]]-c_[0]); f_=f_ if m_>0 else f_[:,::-1]
+    uu=np.broadcast_to(1-np.abs(1-2*np.linspace(0,1,G+1))[None],(Q_,G+1)); vv=np.broadcast_to((20+np.abs((v_+240)%480-240))[:,None],(Q_,G+1)); UV_.append(np.stack([(576+j*40+3+uu*34)/1024,1-vv/300-.008],-1).reshape(-1,2)); V.append(p); F.append(f_+n0); n0+=len(p)
+def bun(R_):
+    global n0
+    # wound round and up like a rope, four turns and a half, the braids lying close; three more cross over the top
+    turns=4.4; rr=R_*.235; m=int(turns*15); x=np.linspace(0,1,m); hz=[0,.18,.42,.66,.86,1.]; rad=np.interp(x,hz,[.80,.90,.86,.68,.42,.16])*R_; up=np.interp(x,hz,[.16,.34,.66,1.0,1.24,1.34])*R_; w=2*np.pi*turns*x+.6; wob=1+.045*np.sin(w*1.7+1)+.03*np.sin(w*3.1)
+    c=O+Z0*up[:,None]+X2*(np.cos(w)*rad*wob)[:,None]+Y2*(np.sin(w)*rad*wob)[:,None]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]; rope(c,np.full(m,rr)*np.interp(x,[0,.03,.96,1],[.7,1,1,.5]),al,0)
+    for k,(a0,sp) in enumerate([(.5,1.9),(2.4,-1.7),(4.5,1.5)]):
+        x=np.linspace(0,1,15); w=a0+sp*x; e=np.interp(x,[0,.25,.55,.85,1],[.05,.45,.9,1.25,1.42])*1.; ra=np.interp(e,[0,.4,.8,1.1,1.35,1.5],[.93,1.06,1.0,.76,.42,.2])*R_; c=O+Z0*(e*R_)[:,None]+X2*(np.cos(w)*ra)[:,None]+Y2*(np.sin(w)*ra)[:,None]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c,axis=0),axis=1))]; rope(c,np.full(15,rr*.92)*np.interp(x,[0,.08,.92,1],[.4,1,1,.4]),al+37*k,1+k)
+    # inside, dark hair: nothing is seen through between the turns
+    q=9; h=np.array([.05,.4,.8,1.12,1.3]); rd=np.array([.72,.80,.66,.36,.02]); w=np.linspace(0,2*np.pi,q+1); p=np.array([[O+Z0*a_*R_+(X2*np.cos(y)+Y2*np.sin(y))*b_*R_ for y in w] for a_,b_ in zip(h,rd)]).reshape(-1,3); i=np.arange((len(h)-1)*(q+1)).reshape(-1,q+1)[:,:q].ravel(); f_=np.r_[np.c_[i,i+1,i+q+2],np.c_[i,i+q+2,i+q+1]]; m_=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@(p[f_[0,0]]-O-Z0*R_*.4); f_=f_ if m_>0 else f_[:,::-1]
+    UV_.append(np.stack([np.broadcast_to((576+3+np.linspace(8,26,q+1)[None])/1024,(len(h),q+1)),np.broadcast_to(1-(100+np.arange(len(h))[:,None]*14)/300-.008,(len(h),q+1))],-1).reshape(-1,2)); V.append(p); F.append(f_+n0); n0+=len(p)
+if BUN: bun(BUN)
+for b in range(0 if BUN else nb):
     ex,ey=ends[b]; ln=rng.uniform(100,136); s=np.linspace(0,1,Q)[:,None]; p0=O+np.array([ex*13,-5,ey*13]); p1=O+np.array([ex*14,30+6*rng.random(),7+ey*10]); p2=O+np.array([ex*30+rng.normal(0,3),25+ey*15,-ln*.42]); p3=O+np.array([ex*31+rng.normal(0,4),15+ey*17+rng.normal(0,2),-ln])
     c_=(1-s)**3*p0+3*s*(1-s)**2*p1+3*s*s*(1-s)*p2+s**3*p3; t_=np.gradient(c_,axis=0); t_/=np.linalg.norm(t_,axis=1,keepdims=True); a_=np.cross(t_,[1.,0,0]); a_/=np.linalg.norm(a_,axis=1,keepdims=True); b_=np.cross(t_,a_)
     r=(5.4*(1-.30*s**1.6)*np.clip(.8+s*3,0,1))*(1-.45*np.clip((s-.88)/.12,0,1)); w_=np.linspace(0,2*np.pi,G+1)[None]+rng.uniform(0,6); p=(c_[:,None]+(a_[:,None]*np.cos(w_)[...,None]+b_[:,None]*np.sin(w_)[...,None])*r[...,None]).reshape(-1,3)

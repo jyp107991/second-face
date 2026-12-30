@@ -175,7 +175,8 @@ hairstyle; the Cyberpunk 2077 modding wiki's hair tutorial) and the Code My Crow
 - `baby.py` draws the single hairs of the hairline on the skin. The strip under the front edge (`hairline.py`, moulded heads only) is her own scalp again, half a millimeter below: without it a pinhole in the skin showed as a dark wedge. Find the exact pixel and what the ray hits there before changing anything:
   that wedge was put down in turn to skin tone, picture coordinates, shadow and normals, and was none of them.
 - `press.py` may cut the skin only at her temple. Cut as far as the midline, the fill ran over the whole right side of the face (3,600 faces lying double).
-- A head with new hair that wears goggles: `eyewear_head.py` for the head, then `eyewear.py`, or the strap lies buried where the old hairdo was. Hair up to 15 mm off the skin counts as lying on the head; what stands off farther hangs over the strap.
+- A head with new hair that wears goggles: `eyewear_head.py` for the head, then `eyewear.py`, or the strap lies buried where the old hairdo was. The game sizes and tilts what is worn by the bones of the eyes and the nose; `eyewear_head.py` now measures in that same frame (Kes's strap was 8 % too small and sank into her hair, though a preview without that rule showed it right). Hair up to 15 mm off the skin counts as lying on the head; what stands off farther hangs over the strap.
+- Hair smoothed back to a puff (`cap.py`) did not pass in the game: from the side it reads as a knitted cap, however fine its strands. Cornrows wound into a bun of their own braids (`rows.py`, `BUN`, `TIE`) took its place on Nkechi: partings, braids and scalp give the eye what a smooth shell lacks.
 - `SUN=<energy>` in `shot.py` lights her with one hard sun, as the game does. Dark slashes between curls show only so. `switches.py` lights made curls as one mass (`MADE`, `_Curls` 0.3).
 
 ## What a new haircut must pass
