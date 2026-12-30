@@ -5,7 +5,7 @@ import os,sys,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
-WORK=os.environ['HAIR_WORK']+'/'; G=dict(part=20,whorl=122,open=60,reach=62,off=13,root=3.5,side=2,jaw=2,low=-9,backlow=-17,front=-122,back=-165,ragged=12,wave=4.5,length=78,loose=.35,step=(17,16,15),wide=(32,28,25),seg=(30,24,21),strays=10,tuck=0,frame=4,rim=10,uneven=1.2,lift=42,tile=.085,cap=26,capend=-62,hair=5.,face=11,top=26,topend=-40,over=2.4,under=52,fore=-7); G.update(json.loads(os.environ.get('LOOSE','{}'))); g=type('G',(),G)
+WORK=os.environ['HAIR_WORK']+'/'; G=dict(part=20,whorl=122,open=60,reach=62,off=13,root=3.5,side=2,jaw=2,low=-9,backlow=-17,front=-122,back=-165,ragged=12,wave=4.5,length=78,loose=.35,step=(17,16,15),wide=(32,28,25),seg=(30,24,21),strays=10,tuck=0,frame=4,rim=10,uneven=1.2,lift=42,tile=.085,cap=26,capend=-62,hair=5.,face=11,top=26,topend=-40,over=2.4,under=52,fore=-7,curtain=0,sway=-.12,cend=10); G.update(json.loads(os.environ.get('LOOSE','{}'))); g=type('G',(),G)
 rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 5); nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); mix=lambda a,b,t:a+(b-a)*t; AX=75.
 D_=np.load(WORK+'head.npz'); body=np.where(D_['mi']==0)[0]; bp=D_['P'][D_['T'][body]]; body=body[(bp[:,:,2].min(1)>-330)&(np.abs(bp[:,:,0]).max(1)<230)]
 def cloud(P_,T_,n):      # points on a skin, with the way it faces
@@ -47,7 +47,7 @@ def lock(s,sd,dep,wide,seg,k,zend,jit=0.,r0=None,ae=None,back=.34,rise=None,only
     zz=np.arange(p[-1,2]-6,zend,-6.); 
     if len(zz): az_=np.unwrap(np.r_[a_[-1],np.full(len(zz),ae)])[1:]; cur=np.radians(g.tuck)*sm((zz[0]-zz)/120)*-sd; Rz=fall(ae+cur*0,zz,dep); p=np.r_[p,np.stack([np.sin(ae+cur)*Rz,AX-np.cos(ae+cur)*Rz,zz],1)]
     al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]; ln=al[-1]
-    tt=nrm(np.gradient(p,axis=0)); oo=nrm(np.where(p[:,2:3]<25,(p-[0,AX,0])*[1,1,.0],p-K.C)); sdv=nrm(np.cross(tt,oo)); ph=ae*2.1+(0 if only else rng.normal(0,g.loose))+dep*1.3; am=(.3 if only else 1)*g.wave*mix(.6,1,dep)*sm((al-60)/110)*rng.uniform(.75,1.2); th_=6.283*al/(g.length*rng.uniform(.94,1.08))+ph
+    tt=nrm(np.gradient(p,axis=0)); oo=nrm(np.where(p[:,2:3]<25,(p-[0,AX,0])*[1,1,.0],p-K.C)); sdv=nrm(np.cross(tt,oo)); ph=ae*2.1+(0 if only else rng.normal(0,g.loose))+dep*1.3; am=((.7 if g.curtain else .3) if only else 1)*g.wave*mix(.6,1,dep)*sm((al-60)/110)*rng.uniform(.75,1.2); th_=6.283*al/(g.length*rng.uniform(.94,1.08))+ph
     p=p+sdv*(am*np.sin(th_))[:,None]+oo*(am*.62*np.sin(th_+1.35))[:,None]; bel=p[:,2]<62; bel&=al>30; p[bel]=clear(p[bel],2.2+5.5*dep)
     p[:,:]=np.where((al>12)[:,None],np.stack([np.convolve(np.pad(p[:,j],2,'edge'),[.1,.2,.4,.2,.1],'valid') for j in range(3)],1),p); al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]; ln=al[-1]
     if only: return p
@@ -65,9 +65,11 @@ def lock(s,sd,dep,wide,seg,k,zend,jit=0.,r0=None,ae=None,back=.34,rise=None,only
 tq=np.radians(np.linspace(-90-g.reach,-90+g.reach,241)); dq=ray(edge(tq)+(g.hair-(g.hair+1.5)*np.clip(np.abs(tq+np.pi/2)/np.radians(g.reach),0,1)**2)/MM,tq); lq=K.C+dq*f(dq)[:,None]; tl=pa(fy)
 def sheet(sd,dep,cols,end,rise,over,col,mm,rows,shift):
     global n0
-    j=np.where((lq[:,0]-tl)*sd>.5)[0]; j=j[np.argsort(-np.abs(lq[j,0]-tl))]; al_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(lq[j],axis=0),axis=1))]; nf_=0 if g.top and not over else 9; col_=[]      # (under a joined crown no columns off the forehead: they came out in front of it as dark chips)
+    j=np.where((lq[:,0]-tl)*sd>.5)[0]; j=j[np.argsort(-np.abs(lq[j,0]-tl))]; al_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(lq[j],axis=0),axis=1))]; nf_=0 if (g.top and not over) or g.curtain else 9; col_=[]      # (under a joined crown no columns off the forehead: they came out in front of it as dark chips)
     for q_ in np.linspace(0,1 if g.top else .97,nf_): a_=int(np.abs(lq[:,0]-tl).argmin()) if g.top and q_>.99 else j[min(len(j)-1,int(np.searchsorted(al_,q_*al_[-1])))]; col_.append(lock(0.,sd,dep,0,0,0,end,r0=dq[a_],ae=sd*np.radians(g.open-3+shift+q_*13),back=.62*(.45+.55*q_),rise=rise*.5,only=True))
-    for s in np.linspace(.0,1.5,cols): col_.append(lock(s,sd,dep,0,0,0,end+(10*np.sin(s*17+sd) if over else 0),ae=sd*np.radians(max(g.open+11+shift,mix(g.open,179,np.clip(s/1.5,0,1)**.92))),rise=rise,only=True))
+    for s in 1.5*np.linspace(0,1,cols)**1.35 if g.curtain and over else ():      # curtain: her loose hair falls from the parting over the corners of the forehead and past the cheek, so the front edge runs along the strands and not across them, and her hairline shows by the parting alone
+        k_=sm(s/.30); col_.append(lock(s,sd,mix(.62,dep,sm(s/.22)),0,0,0,mix(g.front+g.cend,end+10*np.sin(s*17+sd),k_),ae=sd*np.radians(mix(g.curtain,179,np.clip(s/1.5,0,1)**.92)),back=mix(g.sway,.34,sm(s/.45)),rise=rise,only=True))
+    for s in () if g.curtain and over else np.linspace(.0,1.5,cols): col_.append(lock(s,sd,dep,0,0,0,end+(10*np.sin(s*17+sd) if over else 0),ae=sd*np.radians(max(g.open+11+shift,mix(g.open,179,np.clip(s/1.5,0,1)**.92))),rise=rise,only=True))
     R_=rows; X=[]
     for p in col_: a_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]; X.append(np.stack([np.interp(np.linspace(0,1,R_)**1.0*a_[-1],a_,p[:,q]) for q in range(3)],1))
     X=np.array(X); C_=len(X); w_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X[:,R_//2],axis=0),axis=1))]/mm; tri_=np.abs((w_%2)-1); u_=np.clip((col+.5+(tri_-.5)*.62)/6,0,1)
@@ -79,7 +81,7 @@ def sheet(sd,dep,cols,end,rise,over,col,mm,rows,shift):
     if over:      # strip beside strip, each from another lock of the sheet and another height: mirrored, the picture made eyes like wood grain; a seam between two strips is one more strand
         cu=[0]; [cu.append(q) for q in range(1,C_) if w_[q]-w_[cu[-1]]>=1 or q==C_-1]; ks=[3,0,2]; g_=np.arange(C_*R_).reshape(C_,R_)
         for q,(a_,b_) in enumerate(zip(cu[:-1],cu[1:])):
-            c_=np.arange(a_,b_+1); ix=g_[c_].ravel(); t_=(w_[c_]-w_[a_])/max(w_[b_]-w_[a_],1e-6); r_=np.linspace(0,1,R_); fr_=a_<nf_-2; k=3 if fr_ else ks[(q+(sd>0))%3]; vt=.999 if fr_ else (.915 if k!=3 else .985)-rng.uniform(0,.05); uv=np.stack([np.repeat((k+.5+(t_-.5)*.80*sd)/6,R_),np.tile(vt*(1-r_*rng.uniform(.93,.98)),len(c_))],1)
+            c_=np.arange(a_,b_+1); ix=g_[c_].ravel(); t_=(w_[c_]-w_[a_])/max(w_[b_]-w_[a_],1e-6); r_=np.linspace(0,1,R_); fr_=a_<nf_-2; k=3 if fr_ else ks[(q+(sd>0))%3]; vt=.999 if fr_ else (.915 if k!=3 else .985)-rng.uniform(0,.05); t_=t_-.5; t_=np.where(t_<0,t_*1.24,t_) if g.curtain and a_==0 else t_; uv=np.stack([np.repeat((k+.5+t_*.80*sd)/6,R_),np.tile(vt*(1-r_*rng.uniform(.93,.98)),len(c_))],1)
             f_=(np.arange(len(c_)-1)[:,None]*R_+np.arange(R_-1)).ravel(); f_=np.r_[np.c_[f_,f_+1,f_+R_+1],np.c_[f_,f_+R_+1,f_+R_]]; v_=vv[ix]; m_=np.cross(v_[f_[:,1]]-v_[f_[:,0]],v_[f_[:,2]]-v_[f_[:,0]]); f_=f_ if (m_*(v_[f_[:,0]]-K.C)).sum()>0 else f_[:,::-1]; V.append(v_); F.append(f_+n0); U.append(uv); N.append(nn[ix]); n0+=len(v_)
         return
     V.append(vv); F.append(fa+n0); U.append(np.stack([np.repeat(u_,R_),(((np.where(np.arange(C_)<nf_,1.,.93) if not over else .95+.03*np.sin(np.arange(C_)*1.7))[:,None]*(1-np.linspace(0,1,R_)*(1 if not over else .97))[None])).ravel()],1)); N.append(nn); n0+=len(vv)
@@ -101,7 +103,8 @@ for sd in (-1,1):
     j=np.where((lq[:,0]-tl)*sd>1)[0]; j=j[np.argsort(np.abs(lq[j,0]-tl))]; al_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(lq[j],axis=0),axis=1))]
     for i in range(g.frame):      # with a joined crown they root at the temple, where such hair grows; from the parting they would be cut off by it
         kw=dict(r0=dq[j[min(len(j)-1,int(np.searchsorted(al_,(.42+.30*(i+rng.uniform(.2,.8))/g.frame)*al_[-1])))]],back=.40,rise=.1,und=999) if g.top else {}
-        lock(.02+.07*i+rng.uniform(0,.04),sd,.93+.02*i if g.top else 1.02+.05*i,rng.uniform(17,23),20,4 if i%2 else 0,g.front+rng.uniform(14,44),ae=sd*np.radians(g.open-g.face+i*6+rng.uniform(-2,2)),**kw)
+        if g.curtain: kw=dict(back=g.sway,rise=.2,und=999)      # they lie under the joined sheet all the way, look out before its front edge and hang on below it: over it or through it they show as chips
+        lock(.02+.07*i+rng.uniform(0,.04),sd,.34+.05*i if g.curtain else .93+.02*i if g.top else 1.02+.05*i,rng.uniform(17,23),20,4 if i%2 else 0,g.front+(rng.uniform(-26,34) if g.curtain else rng.uniform(14,44)),ae=sd*np.radians((g.curtain-4+i*9 if g.curtain else g.open-g.face+i*6)+rng.uniform(-2,2)),**kw)
 for i in range(g.strays): lock(rng.uniform(0,1.4),rng.choice([-1,1]),1.25,15,26,5,mix(g.front,g.back,rng.random())+rng.uniform(-8,14),rng.normal(0,4))
 V,F,U,N=[np.concatenate(q) for q in (V,F,U,N)]; np.savez(sys.argv[1],V=V,F=F,uv=U,N=N,cap=0,P=P,T=T,UV=UV,H=H,hair=hair,neck=.5*sm((-70-V[:,2])/80))
 wd=lambda a,b:round(float(np.ptp(np.percentile(V[(V[:,2]>a)&(V[:,2]<b)][:,0],[2,98])))); _m=lq[np.abs(tq+np.pi/2).argmin()]; print('hairline in the middle',_m.round().tolist()); print('locks',count,'triangles',len(F),'| width at the crown',wd(60,90),'temples',wd(20,50),'cheeks',wd(-50,-20),'jaw',wd(-100,-70),'ends',wd(-150,-120),'| top',V[:,2].max().round(),'back',V[:,1].max().round(),'lowest',V[:,2].min().round(),'| front of the parting',round(fy))
