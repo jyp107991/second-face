@@ -53,5 +53,7 @@ if float(os.environ.get('BROW',1)):
         d=big[got]+r2.normal(0,.008,(len(got),3)); return d/np.linalg.norm(d,axis=1,keepdims=True)
     for lo,hi,gap,size,s_ in ((14.,30.,11.,27.,1.02),(6.5,15.,8.5,21.,1.)):
         d=pick(lo,hi,gap*(1.25 if SHORT else 1)); n=len(d); a,b=frame(d,r2.uniform(0,6.28,n)); g=np.linspace(-1,1,3); y,x=np.meshgrid(g,g,indexing='ij'); h=(size*r2.uniform(.82,1.22,n))[:,None,None,None]/2/105; q=d[:,None,None]+(a[:,None,None]*x[...,None]+b[:,None,None]*y[...,None])*h; q/=np.linalg.norm(q,axis=-1,keepdims=True)
-        Q=pts(q,s_)+q*(1.+1.9*(1-np.minimum(x**2+y**2,1.4)/1.4)+r2.uniform(0,.8,n)[:,None,None])[...,None]; add(Q,tile(r2.integers(0,4,n),1,(x*.88+1)/2,(y*.88+1)/2),q,3,3); c=c+(n,)
+        Q=pts(q,s_)+q*(1.+1.9*(1-np.minimum(x**2+y**2,1.4)/1.4)+r2.uniform(0,.8,n)[:,None,None])[...,None]
+        if os.environ.get('NAPE'): m_=pts(d,s_)[:,None,None]; lo_=float(os.environ['NAPE'])-9; Q=m_+(Q-m_)*np.where(Q[...,2]<lo_,np.clip((m_[...,2]-lo_)/np.maximum(m_[...,2]-Q[...,2],1e-3),0,1),1.)[...,None]      # a corner that hangs under the nape's line is drawn back to it
+        add(Q,tile(r2.integers(0,4,n),1,(x*.88+1)/2,(y*.88+1)/2),q,3,3); c=c+(n,)
 np.savez(WORK+'ball.npz',V=np.concatenate(VV),F=np.concatenate(FF),uv=np.concatenate(UU),N=np.concatenate(NN)); print('clumps, tufts',c,'triangles',len(F)+sum(map(len,FF)),'whole breadth',np.ptp(V[...,0]).round(),'length',np.ptp(V[...,1]).round(),'top',V[...,2].max().round())

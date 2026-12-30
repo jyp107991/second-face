@@ -62,7 +62,7 @@ def main():
             if r.get('hair'):      # hair borrowed from a head of the library (borrow.py): where it is was told as it was put on (install.py lays the map there): the brows and the beard are the person's own
                 from io import BytesIO
                 gm = np.asarray(Image.open(os.path.join(ROOT, OUT, i + '.png')).convert('RGB')); z = brows(l)
-            if own: hz = SS(.35, .62, k) * np.maximum(scalp, top); z = np.maximum(z, G(grey_closing(hz, size=(41, 41)), 4) * np.maximum(scalp, top) * (hz.mean() > .1))      # (fair hair whose lights are as light as skin leaves holes: filled)
+            if own: hz = SS(.35, .62, k) * np.maximum(scalp, top); dark = float(np.median(l[hz > .5])) / skin if (hz > .5).any() else 1.; os.environ.get('SHOW') and print(i, 'hair against skin %.2f' % dark, 'share %.2f' % hz.mean()); z = np.maximum(z, G(grey_closing(hz, size=(41, 41)), 4) * np.maximum(scalp, top) * (hz.mean() > .1) * (dark > .18))      # (fair hair whose lights are as light as skin leaves holes: filled. On black hair there are none, and the filling took the skin between the roots at the brow for hair: a pale ring there once it was grey, own_P69, seen 2026-12-30)
             if own and r['sex'] == 'f': z = z * (1 - jaw)      # (her cheek and jaw before the ear: in shade on dark skin they were told for hair, and went grey with it: own_P32, seen 2026-12-30)
             if r['sex'] == 'm':
                 bd = SS(.3, .62, k); was = base(OUT + (r.get('head') or 'none') + '.png') if own else None

@@ -281,6 +281,18 @@ Seen from above, the brow of six cuts read as the rim of a cap. Two different ca
 - **Bare places at the crown (own_P1, own_P2):** boxes of 25 and 22 mm left too much scalp between the braids where they fall away from the crown: now 20 and 19 mm, 110 and 106 braids instead of some 70 to 80, both near 10,000 triangles.
 - **own_P69** has no locs any more but a short natural afro: she is worn by two women of 52 and 61 in formal work, the grey scalp between the locs read as woven cloth, and her photographed hair shows a ruled dome from behind.
 
+### The round of run 52767672359, and what it changed (2026-12-30)
+28 new cuts judged in the game's pictures (face, side, back, from above; the head at rest, turned, up and down): 21 look right, 7 did not. Test 5, the phone, is not measured on any.
+- **Hair combed straight back off a bare forehead (own_N2, N5, P49)** ends in a row of teeth from above, however it is broken up. No parted or falling cut has it. All three are parted and fall forward now. Do not use `"sweep":1.0` on a bare forehead.
+- **A nape under the collar (own_P23):** the photograph's hairline ran 138 mm below the eyes and came out over the collar when he looked up. `NAPE=<z>` (`hairline.py`, `afro.py`) ends the cut there; the stubble under it stays on the skin.
+- **Flakes at the nape (own_P25):** gone with `fit.py`'s mended nape, nothing else changed.
+- **Bare sides under locs (own_P51)** showed the head's flat faces, each catching the light by itself. He wears them loose now. `AWAY=<n>` (`boxes.py`) pulls a lock rooted on the parting aside at the brow, where it ran back along it like a ridge.
+- **A pale ring at the brow of grey hair (own_P69):** `greying.py` filled the skin between dark roots as if it were fair hair. It fills only fair hair now (hair against skin: own_F9 .29, every dark head .11 or less; the line is .18).
+- **`nape` must be set** on hair that reaches the collar, or the back opens at the parting (own_N5).
+
+### Eight women who all wore one ponytail (2026-12-30, seen in the workshop's pictures, not yet in the game's)
+own_P9, P14, P21, P33, P68, P71, P72 and P73. Settings in `made/layers.sh`. A slim neck needs its own numbers (`TAIL=<mm the neck stands behind y 84>,<z where the tail's fold ends>`: 47,-84). A longer `seg` is the cheap way to fewer triangles: 42 took own_P71 from 13,816 to 10,892. Short sides (`under`) on hair photographed slicked back read as a helmet: not on own_P14.
+
 ### Seven more of the town (2026-12-30, seen in the workshop's pictures, not yet in the game's)
 own_P26, P47, P48, P52, P54, P80 and P81 wore office or 1970s cuts, and P30, P52 and P80 were one head with one ponytail (P30 keeps it). Their settings stand in `made/layers.sh`. What had to be mended on the way:
 - **Hair over the top of the ear (`OVER=<z>`, `close.py`):** taken for ear, it stood out as a shiny lump. Darker than skin and above z it is hair and is laid down. Side locks reach over it (`"ear":-20`), because the ear below has no top of its own in the photograph.

@@ -49,8 +49,8 @@ for b in range(nb):
     if up[b]:
         j=np.where(ui==b)[0][0]; off=TR*rad[j]*(np.cos(w_[j])*X3+np.sin(w_[j])*Y3); t2=T2+off; d1=nrm(T2-n_*7+off*1.3-K.C); s=np.linspace(0,1,40)[:,None]; ang=np.arccos(np.clip(Dn[b]@d1,-1,1)); way=(np.sin((1-s)*ang)*Dn[b]+np.sin(s*ang)*d1)/np.sin(ang); h=6.3+1.4*(ring[b]%2)+6*s[:,0]*rad[j]; way=K.C+way*(f(nrm(way))+h)[:,None]; way[0]=R0[b]; way[-1]=t2
         ax=nrm(n_+[0,.1,-.35]); end=T2+off*1.25+ax*20; low=np.array([end[0]*1.5,end[1]+14+6*rng.random(),TAIL-rng.uniform(-11,11)+(26 if rad[j]<.5 else 0)]); fall=end+np.linspace(0,1,30)[:,None]*(low-end); fall[:,1]=end[1]+(low[1]-end[1])*np.linspace(0,1,30)**.5; c_=np.r_[way,(t2+off*.1+ax*8)[None],fall]
-    elif LOOSE:      # down the head as it would run off it, swept away from the parting and back, the crown's outermost; where the skull turns under it hangs
-        side=1. if R0[b][0]>=part*np.clip((130-R0[b][1])/90,0,1) else -1.; sw=np.array([side*np.clip((135-R0[b][1])/65,-.25,1)*np.interp(R0[b][1],[25,60],[.62,1]),np.interp(R0[b][1],[25,45,90,130],[2.6,2.0,.8,.25]),0]); q_=Dn[b].copy(); pts=[]
+    elif LOOSE:      # (AWAY: at the brow a lock rooted on the parting ran back along it like a ridge, own_P51: so much more aside) down the head as it would run off it, swept away from the parting and back, the crown's outermost; where the skull turns under it hangs
+        side=1. if R0[b][0]>=part*np.clip((130-R0[b][1])/90,0,1) else -1.; near_=1+float(os.environ.get('AWAY',0))*np.exp(-((R0[b][0]-part*np.clip((130-R0[b][1])/90,0,1))/15)**2)*np.clip((70-R0[b][1])/40,0,1); sw=np.array([side*near_*np.clip((135-R0[b][1])/65,-.25,1)*np.interp(R0[b][1],[25,60],[.62,1]),np.interp(R0[b][1],[25,45,90,130],[2.6,2.0,.8,.25]),0]); q_=Dn[b].copy(); pts=[]
         for k_ in range(90):
             g_=np.array([0,0,-1.])+sw*2.6*np.exp(-(k_*3/58.)**2); tg=g_-q_*(g_@q_); r_a=f(q_[None])[0]; hh=5.5+.80*RB*np.clip((k_*3-9)/19.,0,NR-1-ring[b]); pt=K.C+q_*(r_a+hh*min(1,k_/4)); pts.append(pt)
             if k_>3 and (q_[2]<.12 or pt[2]<22): break

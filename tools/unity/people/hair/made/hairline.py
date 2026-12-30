@@ -10,6 +10,8 @@ if 'dims' not in np.load(WORK+'pressed.npz'):      # her roll was combed square 
 np.savez(WORK+'edge.npz',g=g,e=e)
 from scipy.ndimage import grey_closing
 _k=max(3,int(round(.5/np.median(np.diff(g))))|1); e=np.where(g>1.,grey_closing(e,size=_k,mode='mirror'),e)      # where the picture's two halves meet at the middle of the nape the line it is read from dips by up to 6 mm over a few degrees: closed over (this did not mend own_P23's nape; fit.py's neck did)
+if os.environ.get('NAPE'):      # NAPE=<z>: a crop ends this far below the eyes at the back; what the photograph has under it stays on the skin as the taper (own_P23's ran on down under his collar and came out over it when he looked up)
+    A_=np.linspace(.3,1,140)[:,None]*e; w_=ray(A_.ravel(),np.broadcast_to(g,A_.shape).ravel()); q_=(K.C+w_*f(w_)[:,None]).reshape(A_.shape+(3,)); in_=np.cumprod((q_[...,2]>float(os.environ['NAPE']))|(q_[...,1]<60),0).astype(bool); e=np.where(g>.2,gaussian_filter1d(np.minimum(e,A_[np.maximum(in_.sum(0)-1,0),np.arange(len(g))]),.8,mode='nearest'),e)
 def edge(th): s=np.arcsin(np.sin(th)); return np.interp(s,g,e)+(1.1*np.sin(th*9+.7)+.8*np.sin(th*17+2)+.5*np.sin(th*31))/MM
 def cutline(th):      # where the made hair starts: her hairline, or on an undercut (CUT's `under`, mm above the eyes; 14 lower behind) a line round the head above the short sides, which stay as photographed
     import json; un=json.loads(os.environ.get('CUT','{}')).get('under'); r0=edge(th)
