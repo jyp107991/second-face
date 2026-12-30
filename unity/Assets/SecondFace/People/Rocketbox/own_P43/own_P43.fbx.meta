@@ -543,144 +543,144 @@ ModelImporter:
       scale: {x: 1.0000001, y: 1.0000005, z: 1.0000004}
     - name: Bip01 REye
       parentName: Bip01 Head
-      position: {x: -0.11082128, y: 0.0699178, z: -0.03188505}
+      position: {x: -0.11082207, y: 0.06991786, z: -0.031885043}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 0.99999994, y: 1.0000004, z: 1.0000005}
     - name: Bip01 LEye
       parentName: Bip01 Head
-      position: {x: -0.11082116, y: 0.069917634, z: 0.031885512}
+      position: {x: -0.1108218, y: 0.06991772, z: 0.031885516}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1, y: 1.000001, z: 1.0000006}
     - name: Bip01 MJaw
       parentName: Bip01 Head
-      position: {x: -0.032895062, y: 0.012400202, z: -0.000000022153051}
+      position: {x: -0.03289494, y: 0.0124004185, z: 0.000000026627248}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000004, y: 1.0000011, z: 1.000001}
+      scale: {x: 1, y: 1.0000007, z: 1.000001}
     - name: Bip01 MBottomLip
       parentName: Bip01 MJaw
-      position: {x: -0.10554083, y: -0.023332221, z: -0.0008901896}
+      position: {x: -0.10554079, y: -0.023331987, z: -0.00089005433}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000004, y: 1.0000005, z: 1.0000004}
+      scale: {x: 1.0000007, y: 1.0000006, z: 1.0000004}
     - name: Bip01 MTongue
       parentName: Bip01 MJaw
-      position: {x: -0.072511345, y: -0.015666243, z: 0.0006096581}
+      position: {x: -0.072511345, y: -0.015665837, z: 0.0006097515}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1.0000001, y: 1.0000002, z: 1}
     - name: Bip01 LMouthBottom
       parentName: Bip01 MJaw
-      position: {x: -0.103353314, y: -0.0243579, z: 0.013072551}
+      position: {x: -0.10335335, y: -0.024357175, z: 0.013072675}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000004}
+      scale: {x: 1.0000004, y: 1.0000007, z: 1.0000004}
     - name: Bip01 RMouthBottom
       parentName: Bip01 MJaw
-      position: {x: -0.10314981, y: -0.024215544, z: -0.014825091}
+      position: {x: -0.10314983, y: -0.024215233, z: -0.014824954}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000002, y: 1.0000002, z: 0.9999992}
+      scale: {x: 1.0000004, y: 1.0000001, z: 0.99999946}
     - name: Bip01 RMasseter
       parentName: Bip01 Head
-      position: {x: -0.0458035, y: 0.07721077, z: -0.05719402}
+      position: {x: -0.045804147, y: 0.07721093, z: -0.057193916}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1.0000006, y: 1.0000013, z: 1}
     - name: Bip01 LMasseter
       parentName: Bip01 Head
-      position: {x: -0.045803614, y: 0.07721054, z: 0.05719424}
+      position: {x: -0.045804232, y: 0.0772105, z: 0.057194352}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 0.9999996, y: 1, z: 1}
     - name: Bip01 MUpperLip
       parentName: Bip01 Head
-      position: {x: -0.05081684, y: 0.118314356, z: 0.000000026708365}
+      position: {x: -0.050816998, y: 0.11831435, z: 0.00000018511702}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 0.9999998, y: 1.0000004, z: 1.0000004}
     - name: Bip01 RCaninus
       parentName: Bip01 Head
-      position: {x: -0.06248228, y: 0.10813036, z: -0.029447054}
+      position: {x: -0.0624826, y: 0.10813042, z: -0.029446933}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000004, y: 1.0000011, z: 1}
+      scale: {x: 1.0000002, y: 1.0000011, z: 1.0000001}
     - name: Bip01 LCaninus
       parentName: Bip01 Head
-      position: {x: -0.062482275, y: 0.1081303, z: 0.029447468}
+      position: {x: -0.0624826, y: 0.108130366, z: 0.029447608}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 0.9999998, y: 1.0000012, z: 1.0000004}
     - name: Bip01 REyeBlinkBottom
       parentName: Bip01 Head
-      position: {x: -0.10374731, y: 0.08750569, z: -0.034110546}
+      position: {x: -0.103747785, y: 0.08750575, z: -0.03411052}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1.0000006, y: 1.0000008, z: 1.0000006}
     - name: Bip01 LEyeBlinkBottom
       parentName: Bip01 Head
-      position: {x: -0.10374683, y: 0.08750561, z: 0.034111053}
+      position: {x: -0.10374733, y: 0.08750575, z: 0.034111097}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000001, y: 1.0000007, z: 1.0000007}
+      scale: {x: 1.0000002, y: 1.0000006, z: 1.0000007}
     - name: Bip01 RUpperlip
       parentName: Bip01 Head
-      position: {x: -0.050248943, y: 0.11684253, z: -0.014255739}
+      position: {x: -0.05024973, y: 0.116842575, z: -0.014255584}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000001, y: 1.0000004, z: 1.0000001}
+      scale: {x: 1.0000001, y: 1.0000004, z: 1}
     - name: Bip01 LUpperlip
       parentName: Bip01 Head
-      position: {x: -0.05024959, y: 0.116842404, z: 0.014256109}
+      position: {x: -0.050250378, y: 0.11684245, z: 0.01425627}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 0.9999996, y: 1.0000001, z: 1.0000004}
+      scale: {x: 0.9999998, y: 1.0000002, z: 1.0000004}
     - name: Bip01 RMouthCorner
       parentName: Bip01 Head
-      position: {x: -0.040826075, y: 0.10714253, z: -0.027701076}
+      position: {x: -0.0408267, y: 0.10714256, z: -0.027700912}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000004, y: 1.0000005, z: 1.0000004}
+      scale: {x: 1.0000004, y: 1.0000004, z: 1.0000004}
     - name: Bip01 LMouthCorner
       parentName: Bip01 Head
-      position: {x: -0.040826276, y: 0.10714239, z: 0.027701361}
+      position: {x: -0.040826745, y: 0.107142374, z: 0.027701529}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 0.9999998, y: 1.0000005, z: 1.0000005}
+      scale: {x: 0.99999994, y: 1.0000006, z: 1.0000008}
     - name: Bip01 RCheek
       parentName: Bip01 Head
-      position: {x: -0.08475518, y: 0.09653777, z: -0.041373778}
+      position: {x: -0.08475552, y: 0.09653785, z: -0.04137372}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000001, y: 0.9999998, z: 0.99999994}
+      scale: {x: 1, y: 0.9999998, z: 0.9999998}
     - name: Bip01 LCheek
       parentName: Bip01 Head
-      position: {x: -0.08475505, y: 0.09653769, z: 0.041374195}
+      position: {x: -0.084755525, y: 0.09653771, z: 0.04137426}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 0.99999994, y: 1.0000006, z: 1.0000006}
+      scale: {x: 0.9999998, y: 1.0000007, z: 1.0000005}
     - name: Bip01 REyeBlinkTop
       parentName: Bip01 Head
-      position: {x: -0.11867881, y: 0.08439657, z: -0.03335807}
+      position: {x: -0.11867912, y: 0.08439665, z: -0.03335807}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1.0000002, y: 1.0000002, z: 1.0000008}
     - name: Bip01 LEyeBlinkTop
       parentName: Bip01 Head
-      position: {x: -0.118678875, y: 0.08439648, z: 0.033358615}
+      position: {x: -0.11867903, y: 0.08439651, z: 0.033358622}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 1.0000001, y: 1.0000008, z: 1.0000005}
     - name: Bip01 RInnerEyebrow
       parentName: Bip01 Head
-      position: {x: -0.13005401, y: 0.09465089, z: -0.026413126}
+      position: {x: -0.13005403, y: 0.09465101, z: -0.026413126}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1, y: 1.0000001, z: 1.0000007}
+      scale: {x: 1, y: 1.0000001, z: 1.0000006}
     - name: Bip01 LInnerEyebrow
       parentName: Bip01 Head
-      position: {x: -0.13005385, y: 0.09465089, z: 0.026413731}
+      position: {x: -0.13005385, y: 0.09465091, z: 0.026413742}
       rotation: {x: 0, y: 0, z: 0, w: 1}
       scale: {x: 0.9999996, y: 1.0000002, z: 1.0000002}
     - name: Bip01 MMiddleEyebrow
       parentName: Bip01 Head
-      position: {x: -0.12706515, y: 0.10012925, z: 0.0000001685381}
+      position: {x: -0.12706563, y: 0.100129284, z: 0.00000018004425}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 0.9999996, y: 0.9999998, z: 1.0000004}
+      scale: {x: 0.9999997, y: 0.9999997, z: 1.0000004}
     - name: Bip01 ROuterEyebrow
       parentName: Bip01 Head
-      position: {x: -0.12541617, y: 0.08292986, z: -0.04926665}
+      position: {x: -0.12541668, y: 0.08292999, z: -0.04926665}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000007, y: 1.0000011, z: 1.0000005}
+      scale: {x: 1.0000002, y: 1.0000006, z: 1.0000004}
     - name: Bip01 LOuterEyebrow
       parentName: Bip01 Head
-      position: {x: -0.1254163, y: 0.08292975, z: 0.04926719}
+      position: {x: -0.12541692, y: 0.08292974, z: 0.04926719}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000001, y: 1.0000007, z: 1.0000008}
+      scale: {x: 1.0000005, y: 1.0000007, z: 1.0000006}
     - name: Bip01 MNose
       parentName: Bip01 Head
-      position: {x: -0.08708201, y: 0.12193306, z: 0.00000009265579}
+      position: {x: -0.08708186, y: 0.1219331, z: 0.00000019724457}
       rotation: {x: 0, y: 0, z: 0, w: 1}
-      scale: {x: 1.0000001, y: 1.0000007, z: 1.0000004}
+      scale: {x: 1, y: 1.0000004, z: 1.0000004}
     - name: Bip01 L Clavicle
       parentName: Bip01 Spine2
       position: {x: -0.13824457, y: 0.0017082002, z: 0.07282191}
@@ -911,11 +911,6 @@ ModelImporter:
       position: {x: -0.101623744, y: 0.13629588, z: 0.000000009834766}
       rotation: {x: 0, y: 0, z: 0.7071068, w: -0.7071068}
       scale: {x: 1.0000004, y: 0.9999996, z: 1.0000005}
-    - name: Bip01 Footsteps
-      parentName: own_P43(Clone)
-      position: {x: -9.094947e-13, y: -89.51846, z: 8.6736174e-19}
-      rotation: {x: -0.5000003, y: -0.49999967, z: -0.49999964, w: 0.50000036}
-      scale: {x: 100, y: 100, z: 100}
     - name: m010_hipoly_81_bones
       parentName: own_P43(Clone)
       position: {x: -0.000000094274, y: 0.0000008940696, z: -0.000000040022417}
@@ -942,6 +937,6 @@ ModelImporter:
   importBlendShapeDeformPercent: 1
   remapMaterialsIfMaterialImportModeIsNone: 0
   additionalBone: 0
-  userData: ground f46f9bbcda2c7d2c6bb6a57154592e39c36a136e8cd157ce84fc60a1eac0072e
+  userData: ground 123bd909c357ba63b164872272691b99dce6fc8051001d673f14044612e42b38
   assetBundleName: 
   assetBundleVariant: 

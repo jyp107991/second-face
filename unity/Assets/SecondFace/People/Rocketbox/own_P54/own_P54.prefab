@@ -63,11 +63,11 @@ PrefabInstance:
     - target: {fileID: 7819496858269118521, guid: a5f54ed6099ffc5f9828d29285c3fd3e, type: 3}
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
-      objectReference: {fileID: 2100000, guid: d2c080057f1ca805ebd3bc8f81e4fe90, type: 2}
+      objectReference: {fileID: 2100000, guid: f5fd4b53fc123c7d096b9f4203e1bcbf, type: 2}
     - target: {fileID: 7819496858269118521, guid: a5f54ed6099ffc5f9828d29285c3fd3e, type: 3}
       propertyPath: 'm_Materials.Array.data[2]'
       value: 
-      objectReference: {fileID: 2100000, guid: d454dbcdba9e768f6a4a5c6f1b6f32af, type: 2}
+      objectReference: {fileID: 2100000, guid: 026401845c03899af9c83bb5d7224b85, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -157,9 +157,9 @@ MonoBehaviour:
   - -0.00000070780516
   - -0.00063852593
   - 0.001580257
-  - 0.00018652901
-  - -0.00005053729
-  - -0.0007855743
+  - -0.000488881
+  - -0.00053525344
+  - -0.00010942295
   Cz:
   - 0.044888884
   - 0.044888884
@@ -205,11 +205,11 @@ MonoBehaviour:
   - 0.016051024
   - -0.0023544729
   - 0.034621984
-  - 0.0013373196
-  - 0.02725634
-  - 0.036504418
-  - 0.03353533
-  - 0.03705266
+  - -0.00051149726
+  - 0.030100137
+  - 0.024307579
+  - 0.0190278
+  - 0.02445957
   Rx:
   - 0.17577288
   - 0.17577288
@@ -257,9 +257,9 @@ MonoBehaviour:
   - 0.15053502
   - 0.09806827
   - 0.07551144
-  - 0.063385054
-  - 0.066599086
-  - 0.08613534
+  - 0.0745437
+  - 0.08541134
+  - 0.096652195
   Rz:
   - 0.050864756
   - 0.050864756
@@ -305,11 +305,11 @@ MonoBehaviour:
   - 0.088686705
   - 0.09591979
   - 0.055188477
-  - 0.0755294
-  - 0.09109223
-  - 0.084926665
-  - 0.09500587
-  - 0.107924044
+  - 0.07368058
+  - 0.093936026
+  - 0.10653365
+  - 0.11592829
+  - 0.1293937
   HipsRest: {x: -0.5000007, y: 0.50000054, z: 0.49999952, w: -0.49999923}
   Shapes: []
   Body: {fileID: 0}
