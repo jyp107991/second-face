@@ -13,8 +13,13 @@ def shut(P,T,H,say=True):
         return ~a[F].any(1)
     w=np.array([(i,j,12-i-j) for i in range(13) for j in range(13-i)],float)/12
     def onto(v,keep,most,by):
-        f=F[keep&(cf[:,1]>70)&(cf[:,2]<-40)&(cf[:,2]>-170)]; s=np.einsum('kj,fjc->fkc',w,X[f]).reshape(-1,3); d,i=cKDTree(s).query(X[v]); ok=d<most; o=X[v]-np.array([0,70.,0]); o[:,2]=0; o/=np.linalg.norm(o,axis=1)[:,None]; Y=X.copy(); Y[v[ok]]=s[i[ok]]+by*o[ok]; return Y,d[ok]
+        # only straight in or out from the neck's axis: moved to the nearest point, some of the faces folded over, and the game does not draw a face from behind (own_P25: holes at the nape, run 52795315663)
+        f=F[keep&(cf[:,1]>70)&(cf[:,2]<-40)&(cf[:,2]>-170)]; s=np.einsum('kj,fjc->fkc',w,X[f]).reshape(-1,3); ax=np.array([0,70.]); pol=lambda p:(np.arctan2(p[:,0],p[:,1]-ax[1])*55,np.hypot(p[:,0],p[:,1]-ax[1]),p[:,2])
+        a,r,z=pol(s); av,rv,zv=pol(X[v]); d,i=cKDTree(np.c_[a,z]).query(np.c_[av,zv]); ok=(d<3)&(np.abs(r[i]-rv)<most); Y=X.copy(); k=((r[i]+by)/np.maximum(rv,1))[ok]; Y[v[ok],0]*=k; Y[v[ok],1]=ax[1]+(Y[v[ok],1]-ax[1])*k; return Y,np.abs(r[i]-rv)[ok]
     both=np.intersect1d(up,lo); up,lo=np.setdiff1d(up,both),np.setdiff1d(lo,both)
     X,d1=onto(lo,others(lo),9,-.6); X,d2=onto(up,others(up),9,.1)
+    def turned(Z): A=Z[F]; q=np.cross(A[:,1]-A[:,0],A[:,2]-A[:,0]); c=A.mean(1); return (q[:,0]*c[:,0]+q[:,1]*(c[:,1]-70)<0)&(c[:,1]>84)&(c[:,2]<-60)&(c[:,2]>-128)
+    X0=np.zeros((n,3)); X0[Q]=P
+    if say: print('faces at the nape seen from behind: before',int(turned(X0).sum()),'now',int(turned(X).sum()))
     if say: print('neck seam shut: points of the neck tucked under',len(d1),'by mm, most',d1.max().round(1) if len(d1) else 0,'| of the head laid on',len(d2),d2.max().round(1) if len(d2) else 0)
     return X[Q]

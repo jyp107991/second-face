@@ -6432,9 +6432,9 @@
   },
   {
    "id": "own_F4",
-   "source": "head/Female_Adult_15",
+   "source": "head/Female_Party_02",
    "sex": "f",
-   "age": 30,
+   "age": 22,
    "people": "mediterranean",
    "body": "Female_Adult_15",
    "stands_on": "Female_Adult_15",
@@ -6622,9 +6622,9 @@
   },
   {
    "id": "own_F8",
-   "source": "head/Female_Party_02",
+   "source": "head/Female_Adult_06",
    "sex": "f",
-   "age": 22,
+   "age": 35,
    "people": "latin_american",
    "body": "Female_Adult_05",
    "stands_on": "Female_Adult_05",

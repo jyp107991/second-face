@@ -4,11 +4,11 @@ own_C1 bp_C1
 own_F1 Female_Party_01
 own_F2 Female_Adult_07
 own_F3 Female_Adult_08
-own_F4 Female_Adult_15
+own_F4 Female_Party_02
 own_F5 rel_FA10k
 own_F6 Medical_Female_03
 own_F7 Female_Adult_11
-own_F8 Female_Party_02
+own_F8 Female_Adult_06
 own_F9 Female_Adult_04
 own_F10 Female_Adult_14
 own_F11 Business_Female_02
