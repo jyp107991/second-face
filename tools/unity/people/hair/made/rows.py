@@ -1,0 +1,46 @@
+"""rows.py <out npz> [rows]: cornrows from her own hairline back to one tie, on her true skull: every row a strip of its own (parting, combed side, braid, combed side, parting),
+then the braids' free ends falling from the tie. Shape first (grey.py); the sheet is rowsheet.py's: strips across, millimeters along."""
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+from hairline import *
+rng=np.random.default_rng(5); N=int(sys.argv[2]) if len(sys.argv)>2 else 24
+TIE2=np.array([0,186.,24.]); Z0=(TIE2-K.C)/np.linalg.norm(TIE2-K.C); X2=np.array([1.,0,0]); Y2=np.cross(Z0,X2)          # Y2 points down: way -90 is up over the crown
+def pol2(p): v=p-K.C; v=v/np.linalg.norm(v,axis=-1,keepdims=True); return np.arccos(np.clip(v@Z0,-1,1)),np.arctan2(v@Y2,v@X2)
+def ray2(a,t): return np.cos(a)[...,None]*Z0+np.sin(a)[...,None]*(np.cos(t)[...,None]*X2+np.sin(t)[...,None]*Y2)
+skin=lambda d:f(d.reshape(-1,3)).reshape(d.shape[:-1])
+# her hairline, seen from this tie: the first way out of the hair along each ray
+q=np.radians(np.arange(2,176,1.)); tq=np.radians(np.arange(-180,181,2.)); A_,T_=np.meshgrid(q,tq,indexing='ij'); a0,t0=pol((K.C+ray2(A_,T_)*90).reshape(-1,3)); inn=(edge(t0)-a0).reshape(A_.shape)*MM>0
+e2=np.array([q[np.argmin(inn[:,j])-1] if not inn[:,j].all() else q[-1] for j in range(len(tq))]); e2=np.minimum(e2,e2[::-1][(np.arange(len(tq))+0)] if False else e2)
+def edge2(t): return np.interp((t+np.pi)%(2*np.pi)-np.pi,tq,e2)
+# her ears stand clear of the hair: a row that comes up to one goes in behind it
+from scipy.spatial import cKDTree
+cf=P[T].mean(1); rr=np.linalg.norm(cf-K.C,axis=1); ear=H&~hair&(np.abs(cf[:,0])>66)&(cf[:,1]>58)&(cf[:,1]<108)&(cf[:,2]<22)&(cf[:,2]>-42)&(rr>f((cf-K.C)/rr[:,None])+2.5); te=cKDTree(K.sample(P,T[ear],20000)); print('ear faces',int(ear.sum()))
+hs_=np.unique(T[H&~hair]); hv_=np.setdiff1d(np.unique(T[H&hair]),hs_); hv_=hv_[cKDTree(P[hs_]).query(P[hv_])[0]>.05]; v_=P[hv_]-K.C; r_=np.linalg.norm(v_,axis=1); v_/=r_[:,None]; k_=np.clip(1-te.query(P[hv_])[0]/22,0,1)**.7; P[hv_]-=v_*(9*k_)[:,None]      # the old scalp round the ear goes deeper still
+V=[];F=[];UV_=[];n0=0; W=[]
+VAR=6; SW=96/1024; NOM=np.array([-12.7,-6.5,-4.9,-2.6,0,2.6,4.9,6.5,12.7])/300        # (six rows' pictures side by side, 28 mm each; the sheet's whole height is 300 mm)
+cen=-np.pi/2+2*np.pi*np.arange(N)/N; half=np.pi/N
+for k,c0 in enumerate(cen):
+    u=np.array([-1,-.62,-.5,-.25,0,.25,.5,.62,1.]); E=min(edge2(c0+x*half*.8) for x in (-1,0,1)); L=(E-np.radians(9))*MM
+    if L<25: continue
+    M=max(5,int(L/9.5)+1); s=np.linspace(0,1,M)[:,None]; tc=c0+half*u[None]*np.ones((M,1)); e_=edge2(tc); al=e_+1.5/MM+(np.radians(9)-e_-1.5/MM)*s; d_=(e_-al)*MM      # d_: mm from the hairline
+    wide=half*np.sin(al[:,4:5])*MM+.45; rw=np.minimum(3.4+2.4*np.clip(d_[:,4:5]/45,0,1),wide*.80); foot=np.minimum(rw*1.12,wide*.93)                     # half widths: sector, braid, foot
+    x=np.concatenate([-wide,-foot,-rw*.86,-rw*.45,0*rw,rw*.45,rw*.86,foot,wide],1); tt=c0+x/np.maximum(np.sin(al)*MM,4); up=np.clip(d_/22,0,1); h=1.5+3.7*np.clip(d_[:,4:5]/55,0,1)**.8
+    z=np.concatenate([.3+0*wide,.9+0*wide,h*.58+.6,h*.92+.6,h+.7,h*.92+.6,h*.58+.6,.9+0*wide,.3+0*wide],1)*(.2+.8*up); d=ray2(al,tt); P_=K.C+d*(skin(d)+z)[...,None]; P_=P_-d*(5.5*np.clip(1-te.query(P_)[0]/9,0,1)**.7)[...,None]
+    i=np.arange((M-1)*9).reshape(M-1,9)[:,:8].ravel(); f_=np.r_[np.c_[i,i+1,i+10],np.c_[i,i+10,i+9]]; p=P_.reshape(-1,3); m_=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@(p[f_[0,0]]-K.C); f_=f_ if m_>0 else f_[:,::-1]
+    j=k%VAR; U=(j+.5)*SW+NOM[None]; V.append(p); F.append(f_+n0); UV_.append(np.stack([np.broadcast_to(U,al.shape),1-np.clip(d_,-2,296)/300-.008],-1).reshape(-1,2)); n0+=len(p); W.append((k,round(float(L)),round(float(wide.max()*2),1),round(float(rw.max()*2),1)))
+cap=n0
+# the free ends: braids from the tie, out over the back of the head and down
+G=6; Q=13; nb=17; ends=fib2=np.stack([np.sqrt((np.arange(nb)+.5)/nb)*np.cos(np.arange(nb)*2.39996),np.sqrt((np.arange(nb)+.5)/nb)*np.sin(np.arange(nb)*2.39996)],1)
+O=K.C+Z0*(f(Z0[None])[0]+1); 
+for b in range(nb):
+    ex,ey=ends[b]; ln=rng.uniform(100,136); s=np.linspace(0,1,Q)[:,None]; p0=O+np.array([ex*13,-5,ey*13]); p1=O+np.array([ex*14,30+6*rng.random(),7+ey*10]); p2=O+np.array([ex*30+rng.normal(0,3),25+ey*15,-ln*.42]); p3=O+np.array([ex*31+rng.normal(0,4),15+ey*17+rng.normal(0,2),-ln])
+    c_=(1-s)**3*p0+3*s*(1-s)**2*p1+3*s*s*(1-s)*p2+s**3*p3; t_=np.gradient(c_,axis=0); t_/=np.linalg.norm(t_,axis=1,keepdims=True); a_=np.cross(t_,[1.,0,0]); a_/=np.linalg.norm(a_,axis=1,keepdims=True); b_=np.cross(t_,a_)
+    r=(5.4*(1-.30*s**1.6)*np.clip(.8+s*3,0,1))*(1-.45*np.clip((s-.88)/.12,0,1)); w_=np.linspace(0,2*np.pi,G+1)[None]+rng.uniform(0,6); p=(c_[:,None]+(a_[:,None]*np.cos(w_)[...,None]+b_[:,None]*np.sin(w_)[...,None])*r[...,None]).reshape(-1,3)
+    i=np.arange((Q-1)*(G+1)).reshape(Q-1,G+1)[:,:G].ravel(); f_=np.r_[np.c_[i,i+1,i+G+2],np.c_[i,i+G+2,i+G+1]]; m_=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@(p[f_[0,0]]-c_[0]); f_=f_ if m_>0 else f_[:,::-1]
+    j=b%4; uu=np.broadcast_to(1-np.abs(1-2*np.linspace(0,1,G+1))[None],(Q,G+1)); vv=np.broadcast_to(294-ln+s*ln,(Q,G+1)); UV_.append(np.stack([(576+j*40+3+uu*34)/1024,1-vv/300-.008],-1).reshape(-1,2)); V.append(p); F.append(f_+n0); n0+=len(p)
+# the cord round the tie: three turns, a strip of the sheet of its own
+g_=12; w_=np.linspace(0,2*np.pi,g_+1); prof=[(-3,17.5),(1.,20.4),(5.,20.6),(9.,20.2),(12.5,17.)]; p=np.array([[O+Z0*(y+3)+X2*np.cos(x)*R_+Y2*np.sin(x)*R_ for x in w_] for y,R_ in prof]).reshape(-1,3); i=np.arange((len(prof)-1)*(g_+1)).reshape(-1,g_+1)[:,:g_].ravel(); f_=np.r_[np.c_[i,i+1,i+g_+2],np.c_[i,i+g_+2,i+g_+1]]
+m_=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@(p[f_[0,0]]-O); f_=f_ if m_>0 else f_[:,::-1]; uu=np.broadcast_to(np.linspace(0,1,g_+1)[None],(len(prof),g_+1)); vv=np.broadcast_to(np.linspace(0,1,len(prof))[:,None],uu.shape); UV_.append(np.stack([(776+uu*240)/1024,(8+vv*48)/1024],-1).reshape(-1,2)); V.append(p); F.append(f_+n0); n0+=len(p)
+V=np.concatenate(V); F=np.concatenate(F); UV_=np.concatenate(UV_); Nn=np.zeros_like(V); g_=np.cross(V[F[:,1]]-V[F[:,0]],V[F[:,2]]-V[F[:,0]]); [np.add.at(Nn,F[:,i],g_) for i in range(3)]
+Nn/=np.maximum(np.linalg.norm(Nn,axis=1,keepdims=True),1e-9); np.savez(sys.argv[1],V=V,F=F,uv=UV_,N=Nn,cap=cap,P=P,T=T,UV=UV,H=H,hair=hair)
+sk=V[:cap]; print('rows',len(W),'triangles',len(F),'of them in the rows',int((F<cap).all(1).sum())); print('row, length, widest sector, braid mm:',W); print('head with the rows: breadth',np.ptp(sk[:,0]).round(),'length',np.ptp(sk[:,1]).round(),'top',sk[:,2].max().round(),'| free ends lowest',V[cap:,2].min().round(),'farthest back',V[cap:,1].max().round())
