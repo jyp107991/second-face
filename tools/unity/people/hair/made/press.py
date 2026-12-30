@@ -6,6 +6,8 @@ from PIL import Image
 from scipy.spatial import cKDTree
 h=np.load(sys.argv[1]); P,T,UV,mi=h['P'],h['T'],h['UV'],h['mi']; k=K.head_ids(h); im=np.asarray(Image.open(sys.argv[2]).convert('RGB').resize((1024,1024)),float)/255
 w=np.array([[1/3]*3,[.6,.2,.2],[.2,.6,.2],[.2,.2,.6]]); q=np.einsum('kj,fjc->fkc',w,UV)%1; col=im[((1-q[...,1])*1023).astype(int),(q[...,0]*1023).astype(int)].mean(1); lum=col@[.2126,.7152,.0722]; cen=P[T].mean(1); H=mi==k
+FAIR=os.environ.get('FAIR')      # fair hair is no darker than skin: her hair mask (Resources/Ageing/<id>.png, red = hair on the head's picture) says what is hair
+if FAIR: mk=np.asarray(Image.open(FAIR).convert('RGB').resize((1024,1024)),float)/255; lum=np.where(mk[((1-q[...,1])*1023).astype(int),(q[...,0]*1023).astype(int)][...,0].mean(1)>.4,.05,.5)
 low=q[...,1].mean(1)<.40                                                              # (the lower part of the picture: mouth, eyes, tie, bun)
 inside=(cen[:,1]<62)&(cen[:,2]<12)&(np.abs(cen[:,0])<64)
 hair=H&~inside&(((lum<.17)&((cen[:,2]>20)|(cen[:,1]>70)))|(low&(cen[:,1]>95))|((lum<.2)&(np.abs(cen[:,0])>84)&(cen[:,1]>36)&(cen[:,2]>-2))|((lum<.13)&(np.abs(cen[:,0])>56)&(cen[:,2]>4)))&(cen[:,2]>-125)
@@ -25,6 +27,7 @@ d,i=tr.query(X,k=12);
 lift=.6+4.9*np.clip(d[:,0]/30,0,1)                                                    # pulled-back hair: 2.5 mm at its edge, 5.5 over the crown
 new=P.copy(); new[hv]=K.C+u[hv]*(base[hv]+own+lift)[:,None]; m=hv[(P[hv][:,2]<-60)]     # below the skull: onto the nape
 shell=np.zeros(len(T),bool)
+if FAIR: shell=H&(lum<.17)&((cen[:,2]<-60)|((np.abs(cen[:,0])>58)&(cen[:,2]<18)&(cen[:,1]<118))); print('hanging hair left out, ears and neck lie behind it: faces',int(shell.sum()))
 if os.environ.get('LOB'): from lob import lift; shell,w_,to_=lift(P,T,H,cen,lum,inside,f,np.unique(T[skin&(cen[:,1]<70)])); new[w_]=to_
 # her right ear, temple and sideburn come from the clean left side, mirrored; the skin round them is drawn to meet the patch
 UV=UV.copy(); mi=mi.copy()
@@ -37,7 +40,7 @@ np.save(WORK+'patch_src.npy',vs); hair=np.r_[hair,hair[LF]]; col=np.r_[col,col[L
 nL=len(LF); c1=new[T].mean(1); lc=lum[-nL:]; kt=cKDTree(c1[-nL:]); cv=cKDTree(K.sample(new,T[-nL:],120000)); near=np.where(H&~gone&(c1[:,0]<-20)&(np.arange(len(T))<len(T)-nL))[0]; q_=np.concatenate([c1[near][:,None],new[T[near]]],1); cov=cv.query(q_.reshape(-1,3))[0].reshape(-1,4).max(1)<3.5; lp=lc[kt.query(c1[near],k=3)[1]].mean(1)
 bad=near[cov&(((c1[near][:,1]>8)&(c1[near][:,2]>-5)&(c1[near][:,2]<32)&(lum[near]<.85*lp))|(hair[near]&(c1[near][:,2]>66)&(c1[near][:,1]<30)))]; gone[bad]=True; print('scraps of the old roll dropped',len(bad)); lock=gone
 bright=hair&(col.max(1)>.2)&(cen[:,1]>120); g0=np.where(hair&(lum>.02)&(lum<.06)&(cen[:,1]>120))[0]; 0
-if bright.any(): UV[bright]=UV[g0[cKDTree(cen[g0]).query(cen[bright])[1]]]
+if bright.any() and not FAIR: UV[bright]=UV[g0[cKDTree(cen[g0]).query(cen[bright])[1]]]
 # one skin: the hole is cut along edges that the mesh has on both sides, the patch is exactly the faces inside that line, and the points of the line are the same points (two skins over each other drew thin dark lines on the forehead and the cheek)
 N0=len(T)-nL; wo=np.unique(np.round(P[:len(P)-len(vs)]/.01).astype(int),axis=0,return_inverse=True)[1].ravel(); T0=T[:N0]; c0=new[T0].mean(1); W0=wo[T0]; Lf=np.where((mi[:N0]==k)&(cen[:N0,0]>1.5))[0]; Rf=(mi[:N0]==k)&(cen[:N0,0]<-1.5)
 mu=UV[Lf].copy(); up_=mu[...,1].mean(1)>.53; mu[up_,:,0]=1-mu[up_,:,0]; tw={}; ri=np.where(Rf)[0]; du,iu=cKDTree(mu.reshape(-1,2)).query(UV[ri].reshape(-1,2),k=4); lw=W0[Lf].ravel()[iu]; pw=np.zeros((wo.max()+1,3)); pw[wo]=new[:len(wo)]; rw=W0[ri].ravel(); off=np.linalg.norm(pw[lw]*mir-pw[rw][:,None],axis=2); cost=np.where((du<2.5/1024)&(off<9),off+du*1024,1e9); bj=cost.argmin(1); bc=cost.min(1)

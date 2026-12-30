@@ -4,6 +4,7 @@ import os,sys,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
+WAVY=[float(v) for v in os.environ['WAVY'].split(',')] if os.environ.get('WAVY') else None
 C_=dict(part=9,half=99,fringe=6,temple=0,nape=0,comb=1.,stray=22,front=104,crown=108,side=112,back=212,low=-178,lift=11.5,step=19,wide=25,flick=.55,ragged=.2,open=46,ear=-3,seg=19,sweep=0.,under=None,fine=0,split=0.); C_.update(json.loads(os.environ.get('CUT','{}'))); g_=type('G',(),C_)
 rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 5); nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); mix=lambda a,b,t:a+(b-a)*t
 P=P.copy(); D_=np.load(WORK+'head.npz');      # (P: the head as hairline.py lays it. Until 2026-12-30 it was read again from pressed.npz here, and every layered cut stood on the front edge of the old moulded hairdo, a step of up to 5 mm at the brow)
@@ -153,6 +154,7 @@ for i,(c_,dp,front,root_) in enumerate(cards):
         ge=min(gd[dip[0]]+1.5,ln); r_=int((g<ge-3).sum()); nend+=1
         if r_<2: continue
         g=np.r_[g[:r_],ge]; Q=len(g); x=np.stack([np.interp(g,al,c_[:,j]) for j in range(3)],1); ln=ge
+    if WAVY and ln>45: t_=nrm(np.gradient(x,axis=0)); s_=nrm(np.cross(t_,x-K.C)); ph_=rng.uniform(0,6.28); x=x+s_*(WAVY[0]*rng.uniform(.6,1.25)*np.clip((g-22)/50,0,1)*np.sin(6.283*g/(WAVY[1]*rng.uniform(.85,1.2))+ph_))[:,None]      # hair that waves: the lock itself swings from side to side, more toward its end
     t=nrm(np.gradient(x,axis=0)); v=x-K.C; o=nrm(np.where((x[:,2:3]<10),v*[1,1,.15],v)); o=nrm(o-t*(o*t).sum(1,keepdims=True)); a=np.cross(t,o); tw=(rng.normal(0,.13)+rng.normal(0,.22)*(g/ln)**2)*(1 if not (g_.sweep and g_.split) else mix(.12,1,sm((60-x[:,2])/50))); a=a*np.cos(tw)[:,None]+o*np.sin(tw)[:,None]; o=nrm(np.cross(a,t)); W=g_.wide*rng.uniform(.8,1.15)*(.82 if front else 1)*mix(1,.72,(g/ln)**1.5)/2; W=W*mix(.22,1,sm(g/24.)) if g_.sweep and dp<1.5 and c_[0,1]<96 else W*mix(.5,1,sm(g/16.)) if g_.fine and dp<1.5 and c_[0,2]>45 else W      # (combed back: a lock starts as a narrow furrow)
     if half[i]: W=abs(half[i])*.27*mix(1,.62,(g/ln)**1.5)*(mix(.3,1,sm(g/20.)) if g_.sweep and c_[0,1]<96 else 1)
     w=np.linspace(-1,1,2 if half[i] else 3); C=len(w); p=x[:,None]+a[:,None]*(w[None,:,None]*W[:,None,None])-o[:,None]*((w**2)[None,:,None]*W[:,None,None]*.42); p=p.reshape(-1,3); at_b=(p[:,1]<75)&(p[:,2]>5) if g_.sweep else None; hb_=np.repeat(.5+.9*sm(g/20.),C)
