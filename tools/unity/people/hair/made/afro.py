@@ -1,9 +1,9 @@
 """afro.py <seed> <out prefix> [mm out to the sheet's rim, degrees]: a short natural afro, fuller on top, lower at the sides and nape, out of her own photographed hairline: the shape, its sheet of coils (<out>_sheet.npz, seen from
-straight above, sizes true on the head), the head with it (<out>_cap.npz) and the clumps and tufts that break the outline (ball.npz in HAIR_WORK). TOP and SIDE by environment: how far it stands out, mm."""
+straight above, sizes true on the head), the head with it (<out>_cap.npz) and the clumps and tufts that break the outline (ball.npz in HAIR_WORK). TOP and SIDE by environment: how far it stands out, mm. FORE: the share of the top's height that is gone at the back of the crown (0: as high there as in front; a tapered cut .5 to .6, or it is a box from the side)."""
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); WORK=os.environ['HAIR_WORK']+'/'
 import numpy as np
 from hairline import *; import groom
-rng=np.random.default_rng(int(sys.argv[1])); AM=np.radians(float(sys.argv[3]) if len(sys.argv)>3 else 134); TOP=float(os.environ.get('TOP',23)); SIDE=float(os.environ.get('SIDE',9)); DIP=float(os.environ.get('DIP',1)); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
+rng=np.random.default_rng(int(sys.argv[1])); AM=np.radians(float(sys.argv[3]) if len(sys.argv)>3 else 134); TOP=float(os.environ.get('TOP',23)); SIDE=float(os.environ.get('SIDE',9)); DIP=float(os.environ.get('DIP',1)); FORE=float(os.environ.get('FORE',0)); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1))
 # her ears stand clear of it: the hair goes down behind them (as in rows.py), the old scalp there deeper still
 from scipy.spatial import cKDTree
 cf=P[T].mean(1); rr=np.linalg.norm(cf-K.C,axis=1); ear=H&~hair&(np.abs(cf[:,0])>66)&(cf[:,1]>58)&(cf[:,1]<108)&(cf[:,2]<22)&(cf[:,2]>-42)&(rr>f((cf-K.C)/rr[:,None])+2.5); te=cKDTree(K.sample(P,T[ear],20000))
@@ -11,7 +11,7 @@ hs_=np.unique(T[H&~hair]); hv_=np.setdiff1d(np.unique(T[H&hair]),hs_); hv_=hv_[c
 def ears(d): q=d.reshape(-1,3); return te.query(K.C+q*(f(q)+4)[:,None])[0].reshape(d.shape[:-1])
 wv=[(rng.normal(size=3)*k,rng.uniform(0,6),a) for k,a in ((3.,.06),(6.,.05),(9.,.035))]
 def lift(d,al,th):       # d: directions out of the skull's middle
-    e=np.maximum((edge(th)-al)*MM,0); full=SIDE*(.32+.68*sm((d[...,2]+.55)/.6))+(TOP-SIDE)*sm((d[...,2]-.12)/.72); w=1+sum(a*np.sin(d@v+p) for v,p,a in wv); n_=ears(d); return .5+1.6*(1-DIP)-6*DIP*np.clip(1-n_/9,0,1)**.7+np.clip((n_-3)/16,0,1)*full*w*(1-(1-np.clip(e/(full*2.1+4),0,1))**1.9)      # it rounds up out of the hairline
+    e=np.maximum((edge(th)-al)*MM,0); full=SIDE*(.32+.68*sm((d[...,2]+.55)/.6))+(TOP-SIDE)*sm((d[...,2]-.12)/.72)*(1-FORE*sm((d[...,1]+.25)/1.)); w=1+sum(a*np.sin(d@v+p) for v,p,a in wv); n_=ears(d); return .5+1.6*(1-DIP)-6*DIP*np.clip(1-n_/9,0,1)**.7+np.clip((n_-3)/16,0,1)*full*w*(1-(1-np.clip(e/(full*2.1+4),0,1))**1.9)      # it rounds up out of the hairline
 def pts(d,s=1.,o=0.):
     q=d.reshape(-1,3); a,t=pol(K.C+q*90); return (K.C+q*(f(q)+lift(q,a,t)*s+o)[:,None]).reshape(d.shape)
 def gone(d): a,t=pol(K.C+d.reshape(-1,3)*90); return ((edge(t)-a)*MM).reshape(d.shape[:-1])      # mm in from the hairline

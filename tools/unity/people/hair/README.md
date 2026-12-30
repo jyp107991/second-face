@@ -379,6 +379,9 @@ own_F1, seed 5, about 7,700 triangles: `FAIR` and `MAP` = her hair mask, `MOULD=
 - `TIPS` (.86 to .90, was .70): the small locks of one lock end near each other. Before, every end was a few long threads, "a torn curtain".
 - Curls: `CURL=<mm>,<turns>,<start>`, 3.4 mm over 4 turns from a quarter of the length on (steeper is hatching), all locks nearly in step and neighbouring crown strips at one height, or the waves run against each other and swirl.
 - **A head on another person's body brings pieces of its old neck along** (`whole.sh`): two skins within a millimetre show as dark cracks and would flicker. `neck_once.py` takes out what lies there twice (493 triangles on own_F8, 270 on own_F4, and own_F4's nineteen hidden beads, 3,600 triangles).
+- **A natural that is one height all round is a bell, and high at the back a box.** Tapered, as worn: `SIDE` 4, `NAPE` -60, `TOP` 44 with `FORE` .6 (the height sits in front and falls to the back of the crown): own_W6.
+- **Old skin kept under the mirrored temple only beside a slit that is really there** (`press.py`): where the patch closes it came through as dark scratches by the brow (own_W6, own_W7: 8 and 7 open edges, now none; own_P17 needs it and keeps it).
+- **Four women with hair to the collar wear one haircut, whatever the colour and the parting** (a fresh reader on F1, F4, F7, F8, 2026-12-30). Length and outline must differ first.
 - **Ears that hair covers lie closer to the head** (`neck_once.py ... ears`: 78 mm from the middle, not 101). Locks pushed over a standing ear stick out as a hook; easing the push only makes the hook a bulge.
 - A root colour much darker than the lengths (`ROOT`, `ROOTLEN`) shows wherever a lock begins, also halfway down: dark patches at the back. `ROOTLEN` .26 at most, and the difference small.
 - **The relief map goes with the photograph.** own_F8 had another woman's brows in relief above her own painted ones: a pale smear over each eye. `NORMAL=` in `skin_of.py`.
