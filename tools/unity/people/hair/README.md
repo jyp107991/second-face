@@ -116,6 +116,7 @@ The game has to be told what on a head is hair. `python3 -I switches.py` writes 
 `greying.py` after it.
 
 ## Modern hair and smooth outlines (owner, 2026-12-29: Cyberpunk, Fallout and modern hair are the benchmark; "look jagged") - on trial, not installed
+**The dye was shown to the owner on 2026-12-30 and is not the answer** ("middle aged suburban haircuts, not modern or young or cyberpunk/postapocalypse"): the cuts themselves must change. `dye.py` may still colour a new cut; `round.py` stands.
 - `dye.py <person's folder> <out> <recipe>`: worn dye with grown-out roots on the person's own photographed hair (needs `<out>/h.npz` by `dump.py`). Its colour takes the photograph's light and dark; the roots end strand by strand, by the photograph, never by a noise;
   a third of the hair's own colour stays; where hair is darker than skin the photograph says which pixel is hair (the soft map takes in skin before the ear). Bright, even colour reads as plastic: keep it dark and faded.
 - `dye.py`'s `shave` is OUT: sides shaved by paint read as a patch stuck on the head (Ilya's own cut is better). Only heads photographed shorn are shorn.
