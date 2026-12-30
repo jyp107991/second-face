@@ -10,6 +10,10 @@ ed=np.clip(a,0,1); al=ed+(1-ed)*under; out=(hair*ed[...,None]+base*((1-ed)*under
 ws=(al>.35).astype('f4'); f=out*ws[...,None]; w=ws.copy()
 for s in (2,6,18): b=cv2.GaussianBlur(f,(0,0),s); k=cv2.GaussianBlur(w,(0,0),s); q=(w<.5)&(k>.02); f[q]=(b/np.maximum(k,1e-4)[...,None])[q]; w[q]=1
 f[w<.5]=lum
+import os
+if os.environ.get('DYE'):      # DYE=<r,g,b>,<mm from the scalp>,<mm it fades over>: an old dye, grown out: her own colour at the root, the dye below it, no two strands from the same place
+    q=[float(v) for v in os.environ['DYE'].split(',')]; dy=lin(np.array(q[:3][::-1],'f4')/255); cx=np.arange(n-w6); st=q[3]+7*np.interp(cx,np.arange(0,n-w6+40,40),rng.normal(size=len(np.arange(0,n-w6+40,40))))+2.5*cv2.GaussianBlur(rng.normal(size=(1,n-w6)).astype('f4'),(0,0),1.5)[0]*3
+    k=np.clip((Y[:,None]-st[None])/q[4],0,1); k=(k*k*(3-2*k))[...,None]; e=f[:,w6:]@np.array([.0722,.7152,.2126],'f4'); e=(e/max(np.median(e[al[:,w6:]>.9]),1e-5)).clip(0,2.4)[...,None]**.6; f[:,w6:]=f[:,w6:]*(1-k)+k*dy*e
 # the wire: salvaged copper, wound close, three lengths of it
 x0=w6+6*40; xx=((np.arange(40)+.5-20)*mm)[None]; hw=5.2
 for y0,y1 in ((26,52),(150,186),(236,250)):

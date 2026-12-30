@@ -34,12 +34,15 @@ def add(Q,u,Nn,nu,nw):
 def tile(k,row,x,y):
     a,w,h=(CL[k%4],320,320) if row else (TU[k%2],320,192); X=(a[:,0][:,None,None]+x*w)/1024; return np.stack([X,np.broadcast_to(1-(a[:,1][:,None,None]+(1-y)*h)/1024,X.shape)],-1)
 def frame(d,r): a=np.cross(d,np.where(np.abs(d[:,2:3])<.9,[[0,0,1.]],[[1.,0,0]])); a/=np.linalg.norm(a,axis=1,keepdims=True); b=np.cross(d,a); c,s=np.cos(r)[:,None],np.sin(r)[:,None]; return a*c+b*s,-a*s+b*c
+def deep(d):      # a tapered cut: clumps and tufts as small as the hair under them is short, or they stand off the close sides like scales
+    if not FORE: return np.ones(len(d))
+    a_,t_=pol(K.C+d*90); return np.clip(lift(d,a_,t_)/20,.30,1)
 def seeds(n,far): d=groom.fib(n)+rng.normal(0,.05,(n,3)); d/=np.linalg.norm(d,axis=1,keepdims=True); return d[(gone(d)>far)&(ears(d)>far+3)]
 def clumps(n,size,s0,s1,dome):
-    d=seeds(n,15.); n=len(d); a,b=frame(d,rng.uniform(0,6.28,n)); g=np.linspace(-1,1,4); y,x=np.meshgrid(g,g,indexing='ij'); h=(size*rng.uniform(.86,1.18,n)*np.clip(gone(d)/34,.45,1))[:,None,None,None]/2/105; q=d[:,None,None]+(a[:,None,None]*x[...,None]+b[:,None,None]*y[...,None])*h; q/=np.linalg.norm(q,axis=-1,keepdims=True)
-    Q=pts(q,rng.permutation(np.linspace(s0,s1,n))[:,None,None].repeat(16).reshape(-1))+q*(dome*(1-np.minimum(x**2+y**2,1.6)))[...,None]; add(Q,tile(rng.integers(0,4,n),1,(x*.88+1)/2,(y*.88+1)/2),q,4,4); return n
+    d=seeds(n,15.); n=len(d); a,b=frame(d,rng.uniform(0,6.28,n)); g=np.linspace(-1,1,4); y,x=np.meshgrid(g,g,indexing='ij'); h=(size*rng.uniform(.86,1.18,n)*np.clip(gone(d)/34,.45,1)*np.maximum(deep(d),.5))[:,None,None,None]/2/105; q=d[:,None,None]+(a[:,None,None]*x[...,None]+b[:,None,None]*y[...,None])*h; q/=np.linalg.norm(q,axis=-1,keepdims=True)
+    Q=pts(q,rng.permutation(np.linspace(s0,s1,n))[:,None,None].repeat(16).reshape(-1))+q*(dome*deep(d)[:,None,None]*(1-np.minimum(x**2+y**2,1.6)))[...,None]; add(Q,tile(rng.integers(0,4,n),1,(x*.88+1)/2,(y*.88+1)/2),q,4,4); return n
 def tufts(n,L,Wd,s,tilt):
-    d=seeds(n,15.); n=len(d); a,b=frame(d,rng.uniform(0,6.28,n)); tl=np.radians(rng.uniform(*tilt,n))[:,None]; up=d*np.cos(tl)+b*np.sin(tl); y,x=np.meshgrid(np.linspace(0,1,2),np.linspace(-1,1,5),indexing='ij'); z=(rng.uniform(.75,1.2,n)*np.clip(np.minimum(gone(d),ears(d))/38,.4,1))[:,None,None,None]; k=rng.integers(0,2,n)
+    d=seeds(n,15.); n=len(d); a,b=frame(d,rng.uniform(0,6.28,n)); tl=np.radians(rng.uniform(*tilt,n))[:,None]; up=d*np.cos(tl)+b*np.sin(tl); y,x=np.meshgrid(np.linspace(0,1,2),np.linspace(-1,1,5),indexing='ij'); z=(rng.uniform(.75,1.2,n)*np.clip(np.minimum(gone(d),ears(d))/38,.4,1)*deep(d))[:,None,None,None]; k=rng.integers(0,2,n)
     Q=pts(d,s)[:,None,None]+up[:,None,None]*((y*(.16+.84*(1-np.abs(x)**2.4)))[...,None]*L*z)+a[:,None,None]*(x[...,None]*Wd/2*z)-d[:,None,None]*(x**2)[...,None]*2.; Nn=np.broadcast_to(d[:,None,None],Q.shape); t=tile(k,0,(x*.96+1)/2,.04+.94*y); add(Q,t,Nn,2,5); add(Q[:,:,::-1],t[:,:,::-1],Nn[:,:,::-1],2,5); return n
 SHORT=os.environ.get('HEAD')=='close'      # (hair cut close: a tuft that stands up shows from behind as its thin edge, and a few in line read as a crease across the head: there they lie over)
 c=clumps(300,40,.96,1.04,2.5),tufts(330,*((9,30,.95,(38,72)) if SHORT else (12,34,.95,(0,42))))
