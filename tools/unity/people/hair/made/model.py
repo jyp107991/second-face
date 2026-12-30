@@ -31,6 +31,10 @@ for k,q in enumerate(srcw):
     v=bm.verts.new(Vector(Q[nv+k]))
     for a_,x in q.items(): v[dl][a_ if own_[k] else tw[a_]]=x
 bm.verts.index_update(); bm.verts.ensure_lookup_table()
+_z=np.load(WORK+'pressed.npz'); _l=np.where(_z['lent'][:nf])[0] if 'lent' in _z else []      # her own faces that were given another place on her picture (press.py): written too, or the change is lost
+for j in _l:
+    for l,u in zip(bm.faces[int(j)].loops,UV[j]): l[uvl].uv=u
+if len(_l): print('IN faces given her own skin',len(_l))
 for j in np.where(H)[0]:
     if j<nf: continue
     f=bm.faces.new([bm.verts[int(x)] for x in T[j]]); f.material_index=hm; f.smooth=True; f[tag]=-int(j)

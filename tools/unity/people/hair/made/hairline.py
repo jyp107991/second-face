@@ -25,7 +25,7 @@ hv=np.unique(T[H]); ah,th_=pol(P[hv]); D=(edge(th_)-ah)*MM; p_=P[hv]; only=np.is
 w=np.clip((D+16)/14,0,1); w=w*w*(3-2*w); w=np.where(face,w*ff,1.); dp=np.clip((D+1)/7,0,1); _s=np.clip((D+3)/30,0,1); dp=_s*_s*(3-2*_s) if float(__import__('json').loads(os.environ.get('CUT','{}')).get('sweep',0)) else dp; dh=p_-K.C;      # (combed back, the brow's edge is in full view: the scalp sinks under the locks over 3 cm, not 7 mm, which read as a ridge)
 r=np.linalg.norm(dh,axis=1); dh/=r[:,None]; P=P.copy(); fr0=f(dh); rn=r+(np.minimum(fr0-1.2*dp,1e9)-r)*w; print('skin moved mm: 95th, most',np.percentile(np.abs(rn-r)[ok&(D<0)],[95,100]).round(1)); P[hv[ok]]=K.C+dh[ok]*rn[ok][:,None]
 # a strip of her own scalp just under the front edge of the hair, whole from temple to temple, pictured on from the forehead: the old scalp has small holes there and one saw through the thin first hairs
-if 'dims' not in np.load(WORK+'pressed.npz'):
+if 'dims' not in np.load(WORK+'pressed.npz') and not os.environ.get('FAIR'):      # (shell.py's joined sheet covers that edge; on own_F1 the strip's ends ran into the picture of the old hair and showed as light chips)
     _f=np.where(H)[0]; _x=P[T[_f]][...,0]; _v=P[T[_f]].reshape(-1,3); _va,_vt=pol(_v); _vD=((edge(_vt)-_va)*MM).reshape(-1,3); _c=P[T[_f]].mean(1); _fit=(np.abs(_c[:,0])<46)&(_c[:,1]<30)&(_c[:,2]>45)&(_vD.mean(1)>-22)&(_vD.mean(1)<-1)&(np.ptp(UV[_f],axis=1)<.06).all(1)
     if _fit.sum()<12: print('no bare forehead on the photograph: no strip under the front edge')      # (own_P13, P17, P60: the photograph's own fringe lies there)
     else:

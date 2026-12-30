@@ -336,3 +336,16 @@ Pictures of run 52795315663. The owner's words: Tamsin (F1) "looks terrible - li
 - F4 was reshaped like P13: measured in grey, the jaw is 5 mm wider and the lowest point of the chin 7 mm lower than on Female_Adult_15 as shipped.
 - A second reader, given numbers without names (it had seen the owner's five remarks, so not fully blind), put F1 last, then F3 (grey wig on a face under 40), F7, F8, F2 (stiff strips with holes behind the ear). Also: N3 and N13 read as brothers, N14's hair as sponge, N1's as wet. Hair out of 5 beside Cyberpunk 2077: loose cuts made here 2 to 3, braids and cornrows (W6, W7) 4. Nobody 5.
 - F1's new cut is begun, not good and not installed: FAIR=<her hair mask> lets press.py find fair hair and leaves out what hangs before the ears; WAVY=<mm>,<wave length> in layers.py lets a lock swing. Left: lumps of the old hair over both temples, bare places at the whorl, straw-like ends, 14,704 triangles where 10,000 are the budget.
+
+### Loose hair: `made/shell.py` (2026-12-30, the owner's word on own_F1: "loose")
+
+The outside shape first, as one calm surface over a skull of real size; then the locks along it; then the strands. What was learned on the way, each seen in grey before it was mended:
+
+- A lock is laid square to the skull's surface (`flat`), not to the middle of the head: near the forehead the two differ by 20 degrees, and every front edge stood 5 mm up.
+- Locks lie like roof tiles, each front edge under the lock before it. Laid flat they cut through each other, and the crown read as torn paper.
+- Over the crown lies one joined sheet a side, from the hairline to the whorl. Under it nothing gapes and no end of a lock shows at the parting.
+- Fair hair needs darker strands underneath than its photograph has (`DEEP`, `COLS`), soft roots over a third of the length (`ROOTAT`, `ROOTLEN`), and little of the straight grain (`GRAIN`), or it reads as felt or as wood.
+- A head without ears of its own is not mirrored (`MIRROR=1` turns it on): the mirrored temple left a crack over the brow.
+- `model.py` did not write new picture coordinates of her own faces, only of added ones: it does now (`lent`).
+
+own_F1, seed 5, about 9,250 triangles: `FAIR` and `MAP` = her hair mask, `MOULD=152,192,113 POLE=0,128,110 WAVE=2.0 SOFT=.30 GRAIN=.16 MELANIN=.5 GAIN=1.2 SAT=.82 SCALP=126,94,64 ROOT=136,104,70 ROOTALL=1 ROOTAT=.04 ROOTLEN=.34 DEEP=.40 COLS=1.0,.74,.92,1.03,1.1,1.1 SHADE=.15,.28`, `LOOSE='{"part":20,"off":13,"root":1.6,"lift":62,"front":-128,"back":-166,"ragged":24,"wave":7.5,"length":128,"loose":0.75,"uneven":1.6,"step":[19,16,13.5],"wide":[34,29,26],"seg":[36,26,18],"side":4,"jaw":3,"low":-8,"frame":3,"rim":11,"hair":3}'`. Order: press, under, shell, locksheet, sheet, locktone, shade, model. Not yet seen in the game.
