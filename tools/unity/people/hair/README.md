@@ -382,6 +382,9 @@ own_F1, seed 5, about 7,700 triangles: `FAIR` and `MAP` = her hair mask, `MOULD=
 - **A natural that is one height all round is a bell, and high at the back a box.** Tapered, as worn: `SIDE` 4, `NAPE` -60, `TOP` 44 with `FORE` .6 (the height sits in front and falls to the back of the crown): own_W6.
 - **Old skin kept under the mirrored temple only beside a slit that is really there** (`press.py`): where the patch closes it came through as dark scratches by the brow (own_W6, own_W7: 8 and 7 open edges, now none; own_P17 needs it and keeps it).
 - **Four women with hair to the collar wear one haircut, whatever the colour and the parting** (a fresh reader on F1, F4, F7, F8, 2026-12-30). Length and outline must differ first.
+- **Straight hair lies close**: `off` 7 and not 13 (169 mm across the cheeks, not 186). At 13 daylight showed between temple and hair from the front, which says wig before anything else does.
+- **Hair past the collar rests on the back** (`drape`, mm farther out than the neck): without it the locks run on inside the clothes and the length is lost.
+- **A photograph fitted to another head can scowl**: the inner ends of the brows come down and the relief keeps the crease beside them. `calm.py`, 4 points up; 9 made her look worried.
 - **Ears that hair covers lie closer to the head** (`neck_once.py ... ears`: 78 mm from the middle, not 101). Locks pushed over a standing ear stick out as a hook; easing the push only makes the hook a bulge.
 - A root colour much darker than the lengths (`ROOT`, `ROOTLEN`) shows wherever a lock begins, also halfway down: dark patches at the back. `ROOTLEN` .26 at most, and the difference small.
 - **The relief map goes with the photograph.** own_F8 had another woman's brows in relief above her own painted ones: a pale smear over each eye. `NORMAL=` in `skin_of.py`.
