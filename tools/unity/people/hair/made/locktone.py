@@ -24,10 +24,10 @@ if os.environ.get('ROOT'):      # grown-out roots, as in her photograph: the fir
 if os.environ.get('RAG'):      # RAG=<share of the length>: no hair begins on a line: each strand has its own root, the first of them that far down the picture (3 to 5 mm on the head)
     rg=np.random.default_rng(9); s0=np.interp(np.arange(n),np.linspace(0,n-1,n//3),rg.random(n//3)**.8)[None]; a=a*np.clip((ys-float(os.environ['RAG'])*s0)/.003,0,1)
 a_s=None
-if os.environ.get('SOLID'):      # SOLID=<half width of the lock, .5 = all of it>,<share of its length>: no sky through the dense middle of the four full locks: what stands behind a hole there is more hair, darker (seen along the crown's outline the holes let the light through as white dashes)
-    hw,sl=[float(v) for v in os.environ['SOLID'].split(',')]; t6=np.abs((np.linspace(0,6,n,endpoint=False)[None]%1)-.5); k6=(np.linspace(0,6,n,endpoint=False)[None]//1)<4; wob=.05*np.interp(np.arange(n),np.arange(0,n+24,24),np.random.default_rng(3).normal(size=len(np.arange(0,n+24,24))))[None]
+if os.environ.get('SOLID'):      # SOLID=<half width of the lock, .5 = all of it>,<share of its length>[,<how much darker, .52; fair hair .16, or the filled holes are leopard spots>]: no sky through the dense middle of the four full locks: what stands behind a hole there is more hair, darker (seen along the crown's outline the holes let the light through as white dashes)
+    hw,sl,hd=([float(v) for v in os.environ['SOLID'].split(',')]+[.52])[:3]; t6=np.abs((np.linspace(0,6,n,endpoint=False)[None]%1)-.5); k6=(np.linspace(0,6,n,endpoint=False)[None]//1)<4; wob=.05*np.interp(np.arange(n),np.arange(0,n+24,24),np.random.default_rng(3).normal(size=len(np.arange(0,n+24,24))))[None]
     a_s=(np.clip((hw-t6)/.03,0,1)*np.clip((sl+wob-ys)/.05,0,1)*k6*(ys>.03)).astype('f4'); dn=cv2.blur((a>.3).astype('f4'),(25,25)); a_s*=np.clip((dn-.42)/.16,0,1)      # (within the lock's own outline only)
 W=w.astype('f4'); q=f*W[...,None]; ws=W.copy()
 for s in (3,9,25,61): b=cv2.GaussianBlur(q,(0,0),s); k=cv2.GaussianBlur(ws,(0,0),s); fl=b/np.maximum(k,1e-4)[...,None]; u=(ws<.5)&(k>.02); q[u]=fl[u]; ws[u]=1
-if a_s is not None: hole=np.clip((a_s-a)/.6,0,1); hole=cv2.GaussianBlur(hole,(0,0),.7); q=q*(1-.52*hole)[...,None]; a=np.maximum(a,a_s)
+if a_s is not None: hole=np.clip((a_s-a)/.6,0,1); hole=cv2.GaussianBlur(hole,(0,0),.7); q=q*(1-hd*hole)[...,None]; a=np.maximum(a,a_s)
 s=np.where(q<=.0031308,q*12.92,1.055*np.clip(q,1e-6,1)**(1/2.4)-.055); cv2.imwrite(sys.argv[3],np.dstack([s[...,::-1]*255,a*255]).round().clip(0,255).astype('u1')); print('her hair: dark, middle, light',(np.array([pal[25],pal[128],pal[235]])**(1/2.2)*255).round().tolist(),'covered',(a>.9).mean().round(2))
