@@ -23,7 +23,7 @@ def plait(xc,A,rad,per,y0,y1,grow,tip,n):          # grow: thin at the hairline;
 for row in range(2):
     for j in range(6):
         ox=-150+(j+.5)*PW; oy=150-(row+.5)*PW; gx,gy=rng.normal(0,.6),(-.70*PW/2 if row else rng.normal(0,.6)); n=3600; h=PW/2-.15; a=rng.uniform(-h,h,(n,1)); b=rng.uniform(-h,h,(n,1)); wob=.38+.24*np.sin(a*1.1+j)+.20*np.sin(b*1.7+2*j+row)      # the parting's edge is never ruled
-        lim=h-wob; ok=(np.abs(a)<lim)&((b<lim)if row else(np.abs(b)<lim)); front=np.clip((b+h)/3.2,0,1) if row else 1.; ok=ok&(rng.random((n,1))<front**1.3); s=np.linspace(0,1,12)[None]
+        lim=h-wob; ok=(np.abs(a)<lim)&((b<lim)if row else(np.abs(b)<lim)); front=np.clip((b+h)/10.,0,1) if row else 1.; ok=ok&(rng.random((n,1))<front**1.9); s=np.linspace(0,1,12)[None]
         end=rng.uniform(0,2*np.pi,(n,1)); er=1.9*np.sqrt(rng.uniform(0,1,(n,1))); ex,ey=gx+er*np.cos(end),gy+er*np.sin(end); d=np.hypot(ex-a,ey-b); bow=rng.normal(0,.05,(n,1))*d; k=np.sin(np.pi*s)*bow
         X=a+(ex-a)*s-(ey-b)/np.maximum(d,.1)*k; Y=b+(ey-b)*s+(ex-a)/np.maximum(d,.1)*k; Z=.12+2.3*s**1.7*np.clip(1-d/40,.4,1)+rng.uniform(0,.35,(n,1)); add(ox+X,oy+Y,Z,.060*(.8+.2*np.clip(s*5,0,1))*ok)
         if row:                                   # the short soft hair before the hairline, laid every way

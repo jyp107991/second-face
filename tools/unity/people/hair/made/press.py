@@ -35,12 +35,37 @@ nL=len(LF); c1=new[T].mean(1); lc=lum[-nL:]; kt=cKDTree(c1[-nL:]); cv=cKDTree(K.
 bad=near[cov&(((c1[near][:,1]>8)&(c1[near][:,2]>-5)&(c1[near][:,2]<32)&(lum[near]<.85*lp))|(hair[near]&(c1[near][:,2]>66)&(c1[near][:,1]<30)))]; gone[bad]=True; print('scraps of the old roll dropped',len(bad)); lock=gone
 bright=hair&(col.max(1)>.2)&(cen[:,1]>120); g0=np.where(hair&(lum>.02)&(lum<.06)&(cen[:,1]>120))[0]; 0
 if bright.any(): UV[bright]=UV[g0[cKDTree(cen[g0]).query(cen[bright])[1]]]
-# the edge of her own skin lies flush on the patch: laid over it with a step, the edge drew a hair-thin dark line by the brow and the cheek
-def cloud(X,F,n):
-    A,B,C=[X[F[:,i]] for i in range(3)]; N=np.cross(B-A,C-A); ar=np.linalg.norm(N,axis=1); rg=np.random.default_rng(1); j=rg.choice(len(F),n,p=ar/ar.sum()); u=rg.random((n,2)); m=u.sum(1)>1; u[m]=1-u[m]; return A[j]+(B-A)[j]*u[:,:1]+(C-A)[j]*u[:,1:],N[j]/ar[j][:,None]
-own_=H&~gone&(np.arange(len(T))<len(T)-nL); key=np.round(new/.05).astype(int); _,wd=np.unique(key,axis=0,return_inverse=True); wd=wd.ravel(); ed=np.sort(wd[T[own_]][:,[[0,1],[1,2],[2,0]]].reshape(-1,2),1); ed=ed[ed[:,0]!=ed[:,1]]; eu,ec=np.unique(ed,axis=0,return_counts=True); rimw=np.unique(eu[ec==1]); vo=np.unique(T[own_]); rim=vo[np.isin(wd[vo],rimw)]
-qs,ns=cloud(new,T[-nL:],200000); ks=cKDTree(qs); dr,ir=ks.query(new[rim]); hr=((new[rim]-qs[ir])*ns[ir]).sum(1); side=np.linalg.norm(new[rim]-qs[ir]-ns[ir]*hr[:,None],axis=1); on=(side<1.2)&(np.abs(hr)<4); rim,hr,ir=rim[on],hr[on],ir[on]; print('edge points laid flush',len(rim),'stood off mm: middle, 95th, most',np.percentile(np.abs(hr),[50,95,100]).round(2),'| edge points with no patch under them',int((dr[~on]<9).sum()))
-db,ib=cKDTree(new[rim]).query(new[vo],k=4); w=np.exp(-(db/3.)**2); fall=np.clip(1-db[:,0]/9,0,1); fall=fall*fall*(3-2*fall); mv=((w[...,None]*((hr-.04)[ib][...,None]*ns[ir][ib])).sum(1)/np.maximum(w.sum(1),1e-9)[:,None]); near_=db[:,0]<9; new[vo[near_]]-=mv[near_]*fall[near_][:,None]
+# one skin: the hole is cut along edges that the mesh has on both sides, the patch is exactly the faces inside that line, and the points of the line are the same points (two skins over each other drew thin dark lines on the forehead and the cheek)
+N0=len(T)-nL; wo=np.unique(np.round(P[:len(P)-len(vs)]/.01).astype(int),axis=0,return_inverse=True)[1].ravel(); T0=T[:N0]; c0=new[T0].mean(1); W0=wo[T0]; Lf=np.where((mi[:N0]==k)&(cen[:N0,0]>1.5))[0]; Rf=(mi[:N0]==k)&(cen[:N0,0]<-1.5)
+mu=UV[Lf].copy(); up_=mu[...,1].mean(1)>.53; mu[up_,:,0]=1-mu[up_,:,0]; tw={}; ri=np.where(Rf)[0]; du,iu=cKDTree(mu.reshape(-1,2)).query(UV[ri].reshape(-1,2),k=4); lw=W0[Lf].ravel()[iu]; pw=np.zeros((wo.max()+1,3)); pw[wo]=new[:len(wo)]; rw=W0[ri].ravel(); off=np.linalg.norm(pw[lw]*mir-pw[rw][:,None],axis=2); cost=np.where((du<2.5/1024)&(off<9),off+du*1024,1e9); bj=cost.argmin(1); bc=cost.min(1)
+for a_,b_,c_ in zip(rw,lw[np.arange(len(rw)),bj],bc):
+    if c_<1e8 and (a_ not in tw or c_<tw[a_][1]): tw[a_]=(b_,c_)
+tw={a_:b_[0] for a_,b_ in tw.items()}; ek=lambda F:np.sort(F[:,[[0,1],[1,2],[2,0]]].reshape(-1,2),1); EL={tuple(e_) for e_ in ek(W0[Lf])}; seen=lambda c_:(c_[...,1]<78)&(c_[...,2]<88)&(c_[...,2]>-90)
+def line(gone_):               # edges with a face of hers on one side and the hole on the other
+    a_=np.where(Rf&~gone_[:N0])[0]; b_=np.where(Rf&gone_[:N0])[0]; ea=ek(W0[a_]); hb={tuple(e_) for e_ in ek(W0[b_])}; m_=np.array([tuple(e_) in hb for e_ in ea]); return ea[m_],np.repeat(a_,3)[m_]
+for it in range(60):
+    e_,f_=line(gone); un=np.array([not((a_ in tw) and (b_ in tw) and tuple(sorted((tw[a_],tw[b_]))) in EL) for a_,b_ in e_])&seen(pw[e_].mean(1))
+    if not un.any(): break
+    gone[f_[un]]=True
+e_,f_=line(gone); vis=seen(pw[e_].mean(1)); wall={tuple(sorted((tw[a_],tw[b_]))) for a_,b_ in e_[vis] if a_ in tw and b_ in tw}
+# fill: from the middle of the patch outward, never over the line
+cl=c0[Lf]*mir; lf_=set(LF.tolist()); kept=cKDTree(c0[Rf&~gone[:N0]]); hole=cKDTree(K.sample(new,T0[Rf&gone[:N0]],60000)); dk=kept.query(cl)[0]; sd=(dk>7)&(hole.query(cl)[0]<3); by={}
+for n_,f in enumerate(Lf):
+    for a_ in (0,1,2): by.setdefault(tuple(sorted((W0[f][a_],W0[f][(a_+1)%3]))),[]).append(n_)
+inn=sd.copy(); st=list(np.where(sd)[0]); vs_=seen(cl)
+while st:
+    n_=st.pop(); f=Lf[n_]
+    for a_ in (0,1,2):
+        q=tuple(sorted((W0[f][a_],W0[f][(a_+1)%3])))
+        if q in wall: continue
+        for m_ in by[q]:
+            if not inn[m_] and (vs_[m_] and vs_[n_] or (not vs_[m_] and Lf[m_] in lf_)): inn[m_]=True; st.append(m_)
+add=Lf[inn]; print('hole',int((Rf&gone[:N0]).sum()),'faces, line',int(vis.sum()),'edges on the face after',it,'rounds, without a twin',int(un.sum()),'| patch',len(add),'faces (it was',nL,')')
+# the patch again, from those faces: her left side mirrored, its rim set on her own points
+old=np.arange(len(T))<N0; vs=np.unique(T0[add]); mp=np.full(len(wo),-1); mp[vs]=np.arange(len(vs))+len(wo); Pm=new[vs]*mir; back={b_:a_ for a_,b_ in tw.items() if a_ in set(e_[vis].ravel().tolist())}; rim=np.array([wo[v] in back for v in vs]); to=np.array([pw[back[wo[v]]] if wo[v] in back else [0,0,0] for v in vs],float); mv=to[rim]-Pm[rim]; print('rim points',int(rim.sum()),'moved mm: middle, most',np.median(np.linalg.norm(mv,axis=1)).round(2),np.linalg.norm(mv,axis=1).max().round(2))
+dn,jn=cKDTree(Pm[rim]).query(Pm,k=8); wt=1/np.maximum(dn,.05)**2; fall=np.clip(1-dn[:,0]/22,0,1); fall=fall*fall*(3-2*fall); Pm=Pm+((wt[...,None]*mv[jn]).sum(1)/wt.sum(1)[:,None])*fall[:,None]; Pm[rim]=to[rim]
+hid=~seen(Pm); g=kept.query(Pm)[0]; v_=Pm-K.C; v_/=np.linalg.norm(v_,axis=1,keepdims=True); Pm-=v_*(.45*hid*np.clip(1-g/8,0,1))[:,None]*(~rim)[:,None]      # under the hair, where the two still overlap, it lies a little lower
+uL=UV[add][:,::-1].copy(); up_=uL[...,1].mean(1)>.53; uL[up_,:,0]=1-uL[up_,:,0]; new=np.r_[new[:len(wo)],Pm]; P=np.r_[P[:len(wo)],Pm]; T=np.r_[T0,mp[T0[add]][:,::-1]]; UV=np.r_[UV[:N0],uL]; hair=np.r_[hair[:N0],hair[add]]; mi=np.r_[mi[:N0],mi[add]]; gone=np.r_[gone[:N0],np.zeros(len(add),bool)]; bright=np.r_[bright[:N0],bright[add]]; np.save(WORK+'patch_src.npy',vs); lock=gone
 print('lock faces',lock.sum(),'bright',bright.sum()); np.savez(sys.argv[3],drop=lock,P=new,P0=P,T=T,UV=UV,mi=mi,hair=hair,k=k)
 z=new[hv]; print('hair points',len(hv),'pressed by mm: median',np.median(r[hv]-np.linalg.norm(new[hv]-K.C,axis=1)).round(1),'| breadth',np.ptp(z[z[:,2]>25][:,0]).round(),'length',(z[z[:,2]>0][:,1].max()+gl).round(),'top',z[:,2].max().round())
 if len(sys.argv)>5:

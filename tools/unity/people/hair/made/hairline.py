@@ -5,8 +5,18 @@ from scipy.ndimage import gaussian_filter1d,median_filter      # the median: a s
 MM=95.
 a,t=pol(c[H&hair&(c[:,0]>-2)]); tt=np.arccos(np.clip(np.cos(t),-1,1))*np.sign(t); g=np.radians(np.arange(-90,91,3)); e=np.array([np.percentile(a[np.abs(tt-x)<.07],97) if (np.abs(tt-x)<.07).sum()>3 else np.nan for x in g])
 e=np.interp(g,g[~np.isnan(e)],e[~np.isnan(e)]); e=median_filter(e,9,mode='nearest'); ear=np.exp(-(np.degrees(g)/13)**4); e=np.minimum(e,np.radians(106)*ear+9*(1-ear)); e=gaussian_filter1d(e,1.1,mode='nearest'); dg=np.degrees(g); e=e+(4.2*np.exp(-((dg+90)/44)**4)+1.5*np.exp(-((dg+42)/14)**2))/MM
+if 'dims' not in np.load(WORK+'pressed.npz'):      # her roll was combed square across the forehead: a woman's own line runs round at the temples, so its corners are filled
+    e=np.where(np.degrees(g)<-34,np.maximum(e,gaussian_filter1d(e,float(os.environ.get('ROUND',4.6)),mode='nearest')),e); e=gaussian_filter1d(e,1.4,mode='nearest')
 np.savez(WORK+'edge.npz',g=g,e=e)
 def edge(th): s=np.arcsin(np.sin(th)); return np.interp(s,g,e)+(1.1*np.sin(th*9+.7)+.8*np.sin(th*17+2)+.5*np.sin(th*31))/MM
 # the old hair goes under it
 hv=np.unique(T[H]); ah,th_=pol(P[hv]); D=(edge(th_)-ah)*MM; p_=P[hv]; only=np.isin(hv,np.setdiff1d(np.unique(T[H&hair]),np.unique(T[H&~hair]))); ff=np.clip((46-p_[:,1])/26,0,1)*np.clip((p_[:,2]-12)/22,0,1); ff=ff*ff*(3-2*ff); face=(ff>0)&~(only&(D>-11)); ok=np.where(face,D>-16,only&(D>-11))     # all of the scalp and the last of the skin before it lie on the one skull
 w=np.clip((D+16)/14,0,1); w=w*w*(3-2*w); w=np.where(face,w*ff,1.); dp=np.clip((D+1)/7,0,1); dh=p_-K.C; r=np.linalg.norm(dh,axis=1); dh/=r[:,None]; P=P.copy(); fr0=f(dh); rn=r+(np.minimum(fr0-1.2*dp,1e9)-r)*w; print('skin moved mm: 95th, most',np.percentile(np.abs(rn-r)[ok&(D<0)],[95,100]).round(1)); P[hv[ok]]=K.C+dh[ok]*rn[ok][:,None]
+# a strip of her own scalp just under the front edge of the hair, whole from temple to temple, pictured on from the forehead: the old scalp has small holes there and one saw through the thin first hairs
+if 'dims' not in np.load(WORK+'pressed.npz'):
+    _f=np.where(H)[0]; _x=P[T[_f]][...,0]; _v=P[T[_f]].reshape(-1,3); _va,_vt=pol(_v); _vD=((edge(_vt)-_va)*MM).reshape(-1,3); _c=P[T[_f]].mean(1); _fit=(np.abs(_c[:,0])<46)&(_c[:,1]<30)&(_c[:,2]>45)&(_vD.mean(1)>-22)&(_vD.mean(1)<-1)&(np.ptp(UV[_f],axis=1)<.06).all(1)
+    def _b(x,d): x=x/40; d=d/15; return np.stack([1+0*x,x,x*x,x**3,d,d*x,d*x*x],-1)
+    _w=np.linalg.lstsq(_b(_x[_fit].ravel(),_vD[_fit].ravel()),UV[_f][_fit].reshape(-1,2),rcond=None)[0]; _e=np.abs(_b(_x[_fit],_vD[_fit])@_w-UV[_f][_fit]).max(-1)
+    _th=np.radians(np.linspace(-90-36,-90+36,15)); _dd=np.array([-1.5,3.,8.,14.])[:,None]; _tt=np.broadcast_to(_th,(4,15)); _u=ray(edge(_th)[None]-_dd/MM,_tt); _u=_u.reshape(-1,3); _q=K.C+_u*(f(_u)-1.2*np.clip((np.repeat(_dd,15)+1)/7,0,1)-.55)[:,None]
+    _i=np.array([[r_*15+c_ for c_ in range(14)] for r_ in range(3)]).ravel(); _t=np.r_[np.c_[_i,_i+1,_i+16],np.c_[_i,_i+16,_i+15]]; _t=_t if (np.cross(_q[_t[0,1]]-_q[_t[0,0]],_q[_t[0,2]]-_q[_t[0,0]])@_u[0])>0 else _t[:,::-1]; _uv=_b(_q[:,0],np.repeat(_dd,15))@_w
+    T=np.r_[T,_t+len(P)]; P=np.r_[P,_q]; UV=np.r_[UV,_uv[_t]]; H=np.r_[H,np.ones(len(_t),bool)]; hair=np.r_[hair,np.ones(len(_t),bool)]; mi=np.r_[mi,np.full(len(_t),mi[np.where(H[:len(mi)])[0][0]])]; c=np.r_[c,_q[_t].mean(1)]; print('strip under the front edge',len(_t),'faces, its picture out by',(np.percentile(_e,95)*1024).round(1),'points')

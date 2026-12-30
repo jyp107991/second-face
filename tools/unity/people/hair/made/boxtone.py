@@ -5,7 +5,7 @@ a=np.clip(cv2.resize(np.clip(x[...,3],0,1),(n,n),interpolation=cv2.INTER_AREA),0
 skin=lin(np.array([float(v) for v in sys.argv[5].split(',')][::-1],'f4')/255)*.62; g=skin@np.array([.0722,.7152,.2126],'f4'); skin=skin*.85+g*.15; rng=np.random.default_rng(1); sp=cv2.GaussianBlur(rng.normal(size=(n,n)).astype('f4'),(0,0),1.1); sp=1+.10*sp/sp.std()
 mm=300/n; X=np.arange(n)*mm; Y=np.arange(n)*mm; w6=576; T=96; under=np.zeros((n,n),'f4'); base=np.zeros((n,n,3),'f4'); base[...]=lum*.35
 px=np.abs((X[:w6]%28.125)-14.0625)[None]*np.ones((2*T,1)); py=((Y[:2*T]%28.125)-14.0625)[:,None]*np.ones((1,w6)); front=(np.arange(2*T)>=T)[:,None]; near=np.clip((13.75-np.maximum(px,np.where(front,-py,np.abs(py))))/1.1,0,1)[...,None]      # shadow of the hair over its scalp, away from the partings
-base[:2*T,:w6]=(skin*sp[:2*T,:w6,None])*(1-near)+near*lum*.40; fade=np.clip((14.0625-py)/7.5,0,1)**1.2; under[:2*T,:w6]=np.where(front,fade,1.); under[:,w6:w6+280]=(Y<288)[:,None]*1.
+base[:2*T,:w6]=(skin*sp[:2*T,:w6,None])*(1-near)+near*lum*.40; fade=np.clip((11.5-py)/13,0,1)**1.5; under[:2*T,:w6]=np.where(front,fade,1.); under[:,w6:w6+280]=(Y<288)[:,None]*1.
 ed=np.clip(a,0,1); al=ed+(1-ed)*under; out=(hair*ed[...,None]+base*((1-ed)*under)[...,None])/np.maximum(al,1e-3)[...,None]
 ws=(al>.35).astype('f4'); f=out*ws[...,None]; w=ws.copy()
 for s in (2,6,18): b=cv2.GaussianBlur(f,(0,0),s); k=cv2.GaussianBlur(w,(0,0),s); q=(w<.5)&(k>.02); f[q]=(b/np.maximum(k,1e-4)[...,None])[q]; w[q]=1

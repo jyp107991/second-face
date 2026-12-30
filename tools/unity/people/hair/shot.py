@@ -13,7 +13,8 @@ for m in bpy.data.materials:
         if os.path.exists(q):
             t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(q); nt.links.new(t.outputs[0],p.inputs['Base Color'])
             if m.name.split('.')[0].endswith('_hair'):      # made hair as the game draws it: a face from its front alone, and lit from both sides (a card that leans away from the light is not black there)
-                ge=nt.nodes.new('ShaderNodeNewGeometry'); ma=nt.nodes.new('ShaderNodeMath'); ma.operation='SUBTRACT'; ma.use_clamp=True; nt.links.new(t.outputs[1],ma.inputs[0]); nt.links.new(ge.outputs['Backfacing'],ma.inputs[1]); tr=nt.nodes.new('ShaderNodeBsdfTranslucent'); nt.links.new(t.outputs[0],tr.inputs[0]); m1=nt.nodes.new('ShaderNodeMixShader'); m1.inputs[0].default_value=.5; cl=nt.nodes.new('ShaderNodeBsdfTransparent'); m2=nt.nodes.new('ShaderNodeMixShader')
+                ge=nt.nodes.new('ShaderNodeNewGeometry'); ma=nt.nodes.new('ShaderNodeMath'); ma.operation='SUBTRACT'; ma.use_clamp=True; nt.links.new(t.outputs[1],ma.inputs[0]); lp=nt.nodes.new('ShaderNodeLightPath'); nc=nt.nodes.new('ShaderNodeMath'); nc.operation='SUBTRACT'; nc.inputs[0].default_value=1; nt.links.new(lp.outputs['Is Camera Ray'],nc.inputs[1]); xo=nt.nodes.new('ShaderNodeMath'); xo.operation='SUBTRACT'; nt.links.new(ge.outputs['Backfacing'],xo.inputs[0]); nt.links.new(nc.outputs[0],xo.inputs[1]); ab=nt.nodes.new('ShaderNodeMath'); ab.operation='ABSOLUTE'; nt.links.new(xo.outputs[0],ab.inputs[0]); nt.links.new(ab.outputs[0],ma.inputs[1]);      # (as the game: a face casts shadow from the side that is drawn, its back casts none)
+                tr=nt.nodes.new('ShaderNodeBsdfTranslucent'); nt.links.new(t.outputs[0],tr.inputs[0]); m1=nt.nodes.new('ShaderNodeMixShader'); m1.inputs[0].default_value=.5; cl=nt.nodes.new('ShaderNodeBsdfTransparent'); m2=nt.nodes.new('ShaderNodeMixShader')
                 nt.links.new(p.outputs[0],m1.inputs[1]); nt.links.new(tr.outputs[0],m1.inputs[2]); nt.links.new(ma.outputs[0],m2.inputs[0]); nt.links.new(cl.outputs[0],m2.inputs[1]); nt.links.new(m1.outputs[0],m2.inputs[2]); nt.links.new(m2.outputs[0],o.inputs[0])
             elif hair: nt.links.new(t.outputs[1],p.inputs['Alpha'])
             break
@@ -54,4 +55,8 @@ for az in views:
     r=math.radians(az); pit=math.radians(float(os.environ.get('PITCH','8')))
     v=(fwd*math.cos(r)+side*math.sin(r))*math.cos(pit)+Vector((0,0,math.sin(pit)))
     k=(fwd*math.cos(r-.7)+side*math.sin(r-.7))+Vector((0,0,.8)); light(k*1.2,float(os.environ.get('KEY','28')),.6); k2=-(fwd*math.cos(r-.9)+side*math.sin(r-.9))+Vector((0,0,.7)); light(k2*1.2,float(os.environ.get('RIM','9')),.9,(.9,.95,1))
+    
+    if os.environ.get('SUN'):      # (one hard light from the front and above and the sky, as in the game: shows the shadows of single tufts, which soft light hides)
+        for o in [o for o in bpy.data.objects if o.type=='LIGHT']: bpy.data.objects.remove(o)
+        l=bpy.data.lights.new('l','SUN'); l.energy=float(os.environ['SUN']); l.angle=.004; l.color=(1,.96,.9); o=bpy.data.objects.new('l',l); s.collection.objects.link(o); k3=fwd*.62-side*.45+Vector((0,0,.82)); o.rotation_euler=k3.to_track_quat('Z','Y').to_euler()
     co.location=c+v*dist; co.rotation_euler=(-v).to_track_quat('-Z','Y').to_euler(); s.render.filepath=f'{out}_{int(az)}.png'; bpy.ops.render.render(write_still=True)

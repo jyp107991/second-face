@@ -2,8 +2,8 @@
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); WORK=os.environ['HAIR_WORK']+'/'; HAIR=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import sys,numpy as np
 import groom
-rng=np.random.default_rng(int(sys.argv[1])); TIE=np.array([0,143,92.]); AX=np.array([0,.72,.69]); AX/=np.linalg.norm(AX); R=np.array([66.,63.,54.]); cen=TIE+AX*R[2]*.86; U=np.array([1.,0,0]); Vv=np.cross(AX,U)
-M=np.stack([U,Vv,AX]); lp=[(rng.normal(size=3)*k,rng.uniform(0,6),a) for k,a in ((2.2,.045),(3.5,.04),(6,.028))]
+rng=np.random.default_rng(int(sys.argv[1])); TIE=np.array([0,143,92.]); AX=np.array([0,.72,.69]); AX/=np.linalg.norm(AX); R=np.array([69.,64.,50.]); cen=TIE+AX*R[2]*.62; U=np.array([1.,0,0]); Vv=np.cross(AX,U)
+M=np.stack([U,Vv,AX]); lp=[(rng.normal(size=3)*k,rng.uniform(0,6),a) for k,a in ((1.7,.065),(3.1,.055),(5.5,.04),(9.,.022))]
 def rad(d): return 1+sum(a*np.sin(d@w+p) for w,p,a in lp)
 def surf(d,s=1.): return cen+((d*R*(rad(d)*s)[...,None])@M)
 VV,FF,UU,NN=[],[],[],[]; nv=0

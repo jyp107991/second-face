@@ -9,6 +9,6 @@ $B --python "$H/../dump.py" -- "$W/src.fbx" "$W/head.npz" > "$W/log.txt" 2>&1
 $PY "$H/press.py" "$W/head.npz" "$W/src.jpg" "$W/pressed.npz"; $PY "$H/$c.py" $seed "$W/g" 134 | tail -1; $PY "$H/tufts.py" 7 "$W/t_sheet.npz"
 $B -t 2 --python "$H/sheet.py" -- "$W/g_sheet.npz" "$W/g_sheet.exr" 1408 12 >> "$W/log.txt" 2>&1 & $B -t 2 --python "$H/sheet.py" -- "$W/t_sheet.npz" "$W/t_sheet.exr" 1280 16 3.2 >> "$W/log2.txt" 2>&1 & wait
 AM=134 EDGE="$W/g_edge.npy" $PY "$H/tone.py" "$W/g_sheet.npy" "$W/g704.png" 704 ${LUM:-.013}; $PY "$H/tone.py" "$W/t_sheet.npy" "$W/t1280.png" 1280 ${CURL:-.020} bare; $PY "$H/pack.py" "$W/g704.png" "$W/t1280.png" "$W/out/${slot}_hair_color.png"
-OUT="$W/out/${slot}_head_color.jpg" $PY "$H/edge_tone.py" "$W/g_cap.npz" "$W/src.jpg" | tail -1; [ $c = afro ] || $PY "$H/ball.py" 2 "$W/ball.npz"; $PY "$H/mesh.py" "$W/g_cap.npz" "$W/ball.npz" "$W/hair.npz"
+OUT="$W/edge_head.png" $PY "$H/edge_tone.py" "$W/g_cap.npz" "$W/src.jpg" | tail -1; $PY "$H/baby.py" "$W/edge_head.png" "$W/out/${slot}_head_color.jpg" | tail -2; [ $c = afro ] || $PY "$H/ball.py" 2 "$W/ball.npz"; $PY "$H/mesh.py" "$W/g_cap.npz" "$W/ball.npz" "$W/hair.npz"
 $B --python "$H/model.py" -- "$W/src.fbx" "$W/g_cap.npz" "$W/hair.npz" "$W/out" "$slot" 2>&1 | tee -a "$W/log.txt" | grep -E "^IN|Error"
 for f in "$P"/*_color.* "$P"/*_normal.* "$P"/*_dye.*; do n=$(basename "$f"); case $n in *.meta|${slot}_head_color.jpg|${slot}_hair_color.png) ;; *) ln -sf "$f" "$W/out/$n";; esac; done; rm -f "$W"/*_sheet.npy "$W/g_cap.npz" "$W/ball.npz"

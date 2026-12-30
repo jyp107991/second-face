@@ -36,9 +36,9 @@ for b in range(nb):
         j=np.where(ui==b)[0][0]; off=TR*rad[j]*(np.cos(w_[j])*X3+np.sin(w_[j])*Y3); t2=T2+off; d1=nrm(T2-n_*7+off*1.3-K.C); s=np.linspace(0,1,40)[:,None]; ang=np.arccos(np.clip(Dn[b]@d1,-1,1)); way=(np.sin((1-s)*ang)*Dn[b]+np.sin(s*ang)*d1)/np.sin(ang); h=6.3+1.4*(ring[b]%2)+6*s[:,0]*rad[j]; way=K.C+way*(f(nrm(way))+h)[:,None]; way[0]=R0[b]; way[-1]=t2
         ax=nrm(n_+[0,.1,-.35]); end=T2+off*1.25+ax*20; low=np.array([end[0]*1.5,end[1]+14+6*rng.random(),TAIL-rng.uniform(-11,11)+(26 if rad[j]<.5 else 0)]); fall=end+np.linspace(0,1,30)[:,None]*(low-end); fall[:,1]=end[1]+(low[1]-end[1])*np.linspace(0,1,30)**.5; c_=np.r_[way,(t2+off*.1+ax*8)[None],fall]
     elif LOOSE:      # down the head as it would run off it, swept away from the parting and back, the crown's outermost; where the skull turns under it hangs
-        side=1. if R0[b][0]>=part*np.clip((130-R0[b][1])/90,0,1) else -1.; sw=np.array([side*np.clip((135-R0[b][1])/65,-.25,1),1.5 if R0[b][1]<45 else .8 if R0[b][1]<90 else .25,0]); q_=Dn[b].copy(); pts=[]; hh=6.+5.2*(NR-1-ring[b])*np.clip(1-ring[b]/NR+.25,0,1)
+        side=1. if R0[b][0]>=part*np.clip((130-R0[b][1])/90,0,1) else -1.; sw=np.array([side*np.clip((135-R0[b][1])/65,-.25,1),1.5 if R0[b][1]<45 else .8 if R0[b][1]<90 else .25,0]); q_=Dn[b].copy(); pts=[]
         for k_ in range(90):
-            g_=np.array([0,0,-1.])+sw*2.6*np.exp(-(k_*3/58.)**2); tg=g_-q_*(g_@q_); r_a=f(q_[None])[0]; pt=K.C+q_*(r_a+hh*min(1,k_/5)); pts.append(pt)
+            g_=np.array([0,0,-1.])+sw*2.6*np.exp(-(k_*3/58.)**2); tg=g_-q_*(g_@q_); r_a=f(q_[None])[0]; hh=5.5+.80*RB*np.clip((k_*3-9)/19.,0,NR-1-ring[b]); pt=K.C+q_*(r_a+hh*min(1,k_/4)); pts.append(pt)
             if k_>3 and (q_[2]<.12 or pt[2]<22): break
             q_=nrm(q_+nrm(tg)*3/r_a)
         c_=np.array(pts); c_[0]=R0[b]; low=c_[-1]+nrm(q_*[1,1,0])*4; low[2]=min(LOW+rng.uniform(-16,34)-(10 if R0[b][1]<60 else 0),c_[-1][2]-rng.uniform(12,20)); c_=np.r_[c_,c_[-1]+(low-c_[-1])*np.linspace(.04,1,30)[:,None]]

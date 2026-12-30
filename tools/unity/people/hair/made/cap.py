@@ -4,14 +4,14 @@ import sys,numpy as np
 from hairline import *; import groom
 rng=np.random.default_rng(int(sys.argv[1])); AM=np.radians(float(sys.argv[3]) if len(sys.argv)>3 else 138)                    # sheet: AM out to its rim
 def lift(al,th):
-    d=(edge(th)-al)*MM; k=np.clip(d/34,0,1); k=k*k*(3-2*k); n=np.clip(1-al/np.radians(17),0,1); fr_=np.exp(-((np.degrees(np.arcsin(np.sin(th)))+90)/40)**4); return .45+4.3*k+6*n*n
+    d=(edge(th)-al)*MM; k=np.clip((d-9)/30,0,1); k=k*k*(3-2*k); n=np.clip(1-al/np.radians(17),0,1); fr_=np.exp(-((np.degrees(np.arcsin(np.sin(th)))+90)/40)**4); return .35+4.4*k+6*n*n
 # the surface
 A,B=88,18; th=np.linspace(-np.pi,np.pi,A+1); fr=np.linspace(0,1,B)**.85; al=np.radians(3)+(edge(th)[None]+2.2/MM-np.radians(3))*fr[:,None]; TH=np.broadcast_to(th,al.shape); d=ray(al,TH); V=K.C+d*(f(d.reshape(-1,3)).reshape(al.shape)+lift(al,TH))[...,None]
 uv=np.stack([.5+.5*al/AM*np.cos(TH),.5+.5*al/AM*np.sin(TH)],-1); i=np.arange((B-1)*(A+1)).reshape(B-1,A+1)[:,:A].ravel(); F=np.r_[np.c_[i,i+1,i+A+2],np.c_[i,i+A+2,i+A+1]]
 n=np.cross(V.reshape(-1,3)[F[0,1]]-V.reshape(-1,3)[F[0,0]],V.reshape(-1,3)[F[0,2]]-V.reshape(-1,3)[F[0,0]]); F=F if n@(V.reshape(-1,3)[F[0,0]]-K.C)>0 else F[:,::-1]
 # strands: roots, then in to the tie
 def roots(n,band=None):
-    th=rng.uniform(-np.pi,np.pi,n*4); E=edge(th)*MM; R=E*np.sqrt(rng.uniform(0,1,len(th))) if band is None else E-band*rng.uniform(0,1,len(th)); k=(rng.uniform(0,1,len(th))<(np.clip((E+(1.5+1.6*np.exp(-((np.degrees(np.arcsin(np.sin(th)))+90)/50)**4))*rng.normal(size=len(th))-R)/(9+5*np.exp(-((np.degrees(np.arcsin(np.sin(th)))+90)/50)**4)),0,1)**1.3))&(R>14); return th[k][:n],R[k][:n]
+    th=rng.uniform(-np.pi,np.pi,n*4); E=edge(th)*MM; R=E*np.sqrt(rng.uniform(0,1,len(th))) if band is None else E-band*rng.uniform(0,1,len(th)); k=(rng.uniform(0,1,len(th))<(np.clip((E+(1.5+1.6*np.exp(-((np.degrees(np.arcsin(np.sin(th)))+90)/50)**4))*rng.normal(size=len(th))-R)/(9+6*np.exp(-((np.degrees(np.arcsin(np.sin(th)))+90)/50)**4)),0,1)**1.75))&(R>14); return th[k][:n],R[k][:n]
 t1,R1=roots(24000); t2,R2=roots(22000,17.); th0=np.r_[t1,t2]; R0=np.r_[R1,R2]; n=len(th0); m=44; s=np.linspace(0,1,m)[None]; L=np.minimum(R0-7,rng.uniform(70,170,n)); R=R0[:,None]-L[:,None]*s; x=L[:,None]*s
 nc=340; ce=np.sort(np.linspace(-np.pi,np.pi,nc,endpoint=False)+rng.uniform(-.3,.3,nc)*6.283/nc); k=np.clip(np.searchsorted(ce,th0+rng.normal(0,.009,n)),0,nc-1); dt=(ce[k]-th0); pull=.42*np.clip(x/40,0,1)*rng.uniform(.2,1,(n,1))
 ph=rng.uniform(0,6.28,nc)[k][:,None]; lam=(rng.uniform(13,26,nc)[k]*rng.uniform(.93,1.07,n))[:,None]; wave=(.42*np.sin(6.283*R/lam+ph+rng.normal(0,.5,(n,1)))+.16*np.sin(6.283*R/(lam*.37)+2*ph+rng.normal(0,.9,(n,1))))*np.clip(x/10,0,1); fz=groom.noise1(n,m,16,rng)

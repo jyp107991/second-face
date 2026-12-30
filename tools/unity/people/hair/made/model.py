@@ -26,10 +26,10 @@ for i,f in enumerate(bm.faces): f[tag]=i+1
 gi={x.name:x.index for x in me.vertex_groups}; tw={x.index:gi.get(re.sub(r'^(Bip01 )([LR])(?=[A-Z ])',lambda m:m.group(1)+'RL'['LR'.index(m.group(2))],x.name),x.index) for x in me.vertex_groups}
 for i in range(nv):
     if mv[i] and used[i]: bm.verts[i].co=Vector(Q[i])
-srcw=[dict(bm.verts[int(s)][dl].items()) for s in ps]
+xt=np.arange(nv+len(ps),len(P)); xs=np.where(used[:nv])[0]; ps=np.r_[ps,[-1-int(xs[np.linalg.norm(P[xs]-P[i],axis=1).argmin()]) for i in xt]].astype(int); own_=ps<0; ps=np.where(own_,-1-ps,ps); srcw=[dict(bm.verts[int(s)][dl].items()) for s in ps]      # (below nought: her own point, not a mirrored one)
 for k,q in enumerate(srcw):
     v=bm.verts.new(Vector(Q[nv+k]))
-    for a_,x in q.items(): v[dl][tw[a_]]=x
+    for a_,x in q.items(): v[dl][a_ if own_[k] else tw[a_]]=x
 bm.verts.index_update(); bm.verts.ensure_lookup_table()
 for j in np.where(H)[0]:
     if j<nf: continue
