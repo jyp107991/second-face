@@ -181,6 +181,8 @@ The owner wants to play unspoiled.
   **The library's own haircuts are not the answer** (owner, 2026-12-30, binding, on five of the important people, natural and dyed): "these are middle aged suburban haircuts, not modern or young or cyberpunk/postapocalypse". Dye does not make an office haircut modern. The people need
   other cuts (undercut, mohawk, mullet, shag, buzz, locs, braids, puffs), made by professional hair artists; which source is used is the owner's to decide, and until then no more rounds are spent on recolouring or trimming the library's hair.
   **Who may wear them** (owner, 2026-12-30, binding): "we can still use these professional cuts for wealthier people, older people, people in a formal well to [do] working capacity, but they shouldnt be the end all and be all for everyone": the library's neat office cuts go to the rich, the old and those in formal, well-off work; everybody else wears a rougher or more modern cut.
+  **The bar for a new haircut** (owner, 2026-12-30, binding): "new haircuts must be of comparable quality to the existing cuts and to external benchmarks and must be seamless and racially consistent with faces/heads": a cut by a hair artist may go on one of our heads only when it passes
+  all of that in the game's own pictures; one failure and the person keeps the hair they have. The five tests: `tools/unity/people/hair/README.md` (branch `wip/main-faces`).
 - **Aesthetics locked; autonomous to v1** (owner, 2026-11-05, binding): "looks good enough apart from lore inconsistent
   outfits. lock in aesthetics and then go fully autonomous into building to v1 complete first version of game. dont stop
   until you have something i can play and test. make sure you review output before you give to me - play as a player and
