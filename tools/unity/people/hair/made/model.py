@@ -7,7 +7,7 @@ from mathutils.kdtree import KDTree
 src,hn,gn,out,slot=sys.argv[sys.argv.index('--')+1:][:5]; h=np.load(hn); g=np.load(gn); D=np.load(WORK+'head.npz'); R,mid=D['R'],D['mid']; ps=np.load(WORK+'patch_src.npy')
 bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=src)
 me=max((o for o in bpy.data.objects if o.type=='MESH'),key=lambda o:len(o.data.vertices)); md=me.data; M=np.array(me.matrix_world); Mi=np.linalg.inv(M); nv,nf=len(md.vertices),len(md.polygons); assert nv==len(D['P']) and nf==len(D['T'])
-own=lambda X:((X/1000@R+mid)-M[:3,3])@Mi[:3,:3].T; P,T,UV,H=h['P'],h['T'],h['UV'],h['H']; Q=own(P); hm=int(np.unique(D['mi'][H[:nf]])[0]); op=next(i for i,m in enumerate(md.materials) if m.name.endswith('_opacity'))
+own=lambda X:((X/1000@R+mid)-M[:3,3])@Mi[:3,:3].T; P,T,UV,H=h['P'],h['T'],h['UV'],h['H']; Q=own(P); hm=int(np.unique(D['mi'][H[:nf]])[0]); op=next((i for i,m in enumerate(md.materials) if m.name.endswith('_opacity')),-1)      # (some men's heads have no lashes or wisps of their own)
 nl=np.zeros(len(md.loops)*3,'f4'); md.corner_normals.foreach_get('vector',nl); nl=nl.reshape(-1,3).copy(); Lv=np.zeros(len(md.loops),'i4'); md.loops.foreach_get('vertex_index',Lv); uvn=md.uv_layers[0].name
 # new normals, a point that sits in the mesh several times counted once
 keep=H.copy(); a,b,c=[P[T[keep][:,i]] for i in range(3)]; fn=np.cross(b-a,c-a); key=np.round(P/.04).astype(int); _,w=np.unique(key,axis=0,return_inverse=True); w=w.ravel(); A=np.zeros((w.max()+1,3)); [np.add.at(A,w[T[keep][:,i]],fn) for i in range(3)]; N=A[w]; N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)

@@ -5,7 +5,7 @@
 #  _Curls, by whose hair it is: the library's one long afro (Male_Adult_04's; V209) is lit as one round mass and broken into curls, not shown as the thirty flat strips
 #  it is made of (1); its other hair of loose strips, curly or in locs, is lit as one mass (0.3).
 import glob,json,os,re
-R=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../..'))+'/'; P=R+'unity/Assets/SecondFace/People/Rocketbox/'; A=R+'unity/Assets/SecondFace/Game/Resources/Ageing/'; AFRO='Male_Adult_04'; LOOSE={'Female_Party_01','Female_Party_02','Male_Adult_02','Male_Adult_06','Sports_Male_03'}; MADE={'own_P4','own_P5','own_P7'}      # (MADE: curls made by made/curls.sh: many small tufts, each of which would throw its own shadow on the next)
+R=os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../..'))+'/'; P=R+'unity/Assets/SecondFace/People/Rocketbox/'; A=R+'unity/Assets/SecondFace/Game/Resources/Ageing/'; AFRO='Male_Adult_04'; LOOSE={'Female_Party_01','Female_Party_02','Male_Adult_02','Male_Adult_06','Sports_Male_03'}; MADE={'own_N14','own_P4','own_P5','own_P7'}      # (MADE: curls made by made/curls.sh: many small tufts, each of which would throw its own shadow on the next)
 def put(f,*edits):
     s=o=open(f,encoding='utf-8',newline='').read()
     for pat,new in edits:

@@ -61,7 +61,12 @@ def main():
             if r.get('hair'):      # hair borrowed from a head of the library (borrow.py): where it is was told as it was put on (install.py lays the map there): the brows and the beard are the person's own
                 from io import BytesIO
                 gm = np.asarray(Image.open(os.path.join(ROOT, OUT, i + '.png')).convert('RGB')); z = brows(l)
-            if r['sex'] == 'm': z = np.maximum(z, beard * SS(.3, .62, k))
+            if r['sex'] == 'm':
+                bd = SS(.3, .62, k); was = base(OUT + (r.get('head') or 'none') + '.png') if own else None
+                if was:            # (made hair on a head of the library: his beard, or none, is as the library's own map has it; told by darkness a shaved dark chin is hair)
+                    from io import BytesIO
+                    bd = np.asarray(Image.open(BytesIO(was)).convert('RGB').resize((1024, 1024), 1), np.float32)[..., 0] / 255
+                z = np.maximum(z, beard * bd)
             g = Image.fromarray((np.stack([z, 0 * z, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX)); m = np.maximum(m, gm) if r.get('hair') else m      # (added to the map at its own size: run twice, it changes nothing)
         if os.path.basename(h[0]).startswith('f014'):      # (every woman with this head's hair, ours reshaped from it too: the back of it lies in the picture's lower half, and the library's own map of the head has it)
             from io import BytesIO
