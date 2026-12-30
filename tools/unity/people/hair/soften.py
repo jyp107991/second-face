@@ -22,6 +22,8 @@ def load(f):
     return arm,me,mid,R,P,r
 B=load(base)[5].copy(); arm,me,mid,R,P,O=load(own); S=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
 ok=~np.isnan(B).any(1)&~np.isnan(O).any(1); ok&=(np.linalg.norm(np.nan_to_num(B-O),axis=1)<16)&(O[:,1]<62)&(np.abs(O[:,0])<74)&(O[:,2]<(34 if FACE else 6))&(O[:,2]>-128); Q=O[ok]; D=(B-O)[ok]*share*(S(-26,-58,Q[:,2]) if not FACE else S(34,22,Q[:,2])*S(1.,1.7,np.hypot((np.abs(Q[:,0])-31)/20,Q[:,2]/12))*S(-124,-104,Q[:,2])*S(72,56,np.abs(Q[:,0])))[:,None]
+if os.environ.get('MOUTH'):      # MOUTH=<mm>: the corners of the mouth that much higher (with share 0: nothing else moves): a library woman photographed with hers pulled down reads as sour whatever is said to her
+    for u in (.456,.545): c=O[np.nanargmin(np.where(np.isnan(O).any(1),9,np.hypot(G[:,0]-u,G[:,1]-.593)))]; w=float(os.environ['MOUTH'])*np.exp(-((Q-c)**2*[1/11.**2,1/16.**2,1/9.**2]).sum(1)); D[:,2]+=w; D[:,1]+=.35*w; D[:,0]+=np.sign(c[0])*.25*w; print('SOFTEN corner of the mouth at',c.round(1))
 D[:,0]=(D[:,0]-0)*1.; print('SOFTEN places',ok.sum(),'moved on the mean %.1f mm, at most %.1f; the chin %+.1f mm up'%(np.linalg.norm(D,axis=1).mean(),np.linalg.norm(D,axis=1).max(),D[(np.abs(Q[:,0])<9)&(Q[:,2]<-88)&(Q[:,1]<14)][:,2].mean()))
 def field(X):
     o=np.zeros_like(X)
