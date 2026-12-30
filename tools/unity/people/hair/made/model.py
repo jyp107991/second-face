@@ -1,0 +1,76 @@
+"""wear_in.py -- <person fbx> <head npz (cap2)> <hair npz> <out folder> <slot>: her reshaped head, the mirrored side and the made hair in the game's own model.
+Points not moved keep their own normals and weights; the mirrored side takes its twin's weights, left for right; the hair moves with the scalp under it."""
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); WORK=os.environ['HAIR_WORK']+'/'; HAIR=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
+import bpy,bmesh,sys,os,re,numpy as np
+from mathutils import Vector
+from mathutils.kdtree import KDTree
+src,hn,gn,out,slot=sys.argv[sys.argv.index('--')+1:][:5]; h=np.load(hn); g=np.load(gn); D=np.load(WORK+'head.npz'); R,mid=D['R'],D['mid']; ps=np.load(WORK+'patch_src.npy')
+bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=src)
+me=max((o for o in bpy.data.objects if o.type=='MESH'),key=lambda o:len(o.data.vertices)); md=me.data; M=np.array(me.matrix_world); Mi=np.linalg.inv(M); nv,nf=len(md.vertices),len(md.polygons); assert nv==len(D['P']) and nf==len(D['T'])
+own=lambda X:((X/1000@R+mid)-M[:3,3])@Mi[:3,:3].T; P,T,UV,H=h['P'],h['T'],h['UV'],h['H']; Q=own(P); hm=int(np.unique(D['mi'][H[:nf]])[0]); op=next(i for i,m in enumerate(md.materials) if m.name.endswith('_opacity'))
+nl=np.zeros(len(md.loops)*3,'f4'); md.corner_normals.foreach_get('vector',nl); nl=nl.reshape(-1,3).copy(); Lv=np.zeros(len(md.loops),'i4'); md.loops.foreach_get('vertex_index',Lv); uvn=md.uv_layers[0].name
+# new normals, a point that sits in the mesh several times counted once
+keep=H.copy(); a,b,c=[P[T[keep][:,i]] for i in range(3)]; fn=np.cross(b-a,c-a); key=np.round(P/.04).astype(int); _,w=np.unique(key,axis=0,return_inverse=True); w=w.ravel(); A=np.zeros((w.max()+1,3)); [np.add.at(A,w[T[keep][:,i]],fn) for i in range(3)]; N=A[w]; N/=np.maximum(np.linalg.norm(N,axis=1,keepdims=True),1e-9)
+used=np.zeros(len(P),bool); used[np.unique(T[keep])]=True; kt=[KDTree(int(used[:nv].sum())),KDTree(int(used[nv:].sum()))]
+for s,t in ((slice(0,nv),kt[0]),(slice(nv,None),kt[1])):
+    for i in np.arange(len(P))[s][used[s]]: t.insert(P[i],int(i))
+    t.balance()
+N1=N.copy()
+for i in np.where(used)[0]:                                     # where the two skins lie on each other they are lit alike
+    r=(kt[0] if i>=nv else kt[1]).find_n(P[i],4); r=[(j,d) for _,j,d in r if d<5]
+    if r: q=N[i]+sum(N[j]*np.exp(-(d/2.5)**2) for j,d in r); N1[i]=q/max(np.linalg.norm(q),1e-9)
+near=np.array([used[i] and (i>=nv or bool(kt[1].find(P[i])[2]<5)) for i in range(len(P))]); mv=np.r_[np.linalg.norm(P[:nv]-D['P'],axis=1)>.05,np.ones(len(P)-nv,bool)]|near
+toL=lambda X:(lambda y:y/np.maximum(np.linalg.norm(y,axis=1,keepdims=True),1e-9))((X@R)@M[:3,:3]); NL=toL(N1)
+bm=bmesh.new(); bm.from_mesh(md); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); dl=bm.verts.layers.deform.verify(); uvl=bm.loops.layers.uv[uvn]; tag=bm.faces.layers.int.new('was'); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
+for i,f in enumerate(bm.faces): f[tag]=i+1
+gi={x.name:x.index for x in me.vertex_groups}; tw={x.index:gi.get(re.sub(r'^(Bip01 )([LR])(?=[A-Z ])',lambda m:m.group(1)+'RL'['LR'.index(m.group(2))],x.name),x.index) for x in me.vertex_groups}
+for i in range(nv):
+    if mv[i] and used[i]: bm.verts[i].co=Vector(Q[i])
+srcw=[dict(bm.verts[int(s)][dl].items()) for s in ps]
+for k,q in enumerate(srcw):
+    v=bm.verts.new(Vector(Q[nv+k]))
+    for a_,x in q.items(): v[dl][tw[a_]]=x
+bm.verts.index_update(); bm.verts.ensure_lookup_table()
+for j in np.where(H)[0]:
+    if j<nf: continue
+    f=bm.faces.new([bm.verts[int(x)] for x in T[j]]); f.material_index=hm; f.smooth=True; f[tag]=-int(j)
+    for l,u in zip(f.loops,UV[j]): l[uvl].uv=u
+# what goes: the old side, and the loose wisps and tie of the old hair (brows and lashes stay)
+bm.faces.ensure_lookup_table(); gone=[bm.faces[int(j)] for j in np.where((D['mi']==hm)&~H[:nf])[0]]; seen=set(); wis=0
+for f0 in bm.faces:
+    if f0.material_index!=op or f0 in seen: continue
+    st=[f0]; seen.add(f0); isl=[]
+    while st:
+        f=st.pop(); isl.append(f)
+        for v in f.verts:
+            for x in v.link_faces:
+                if x not in seen and x.material_index==op: seen.add(x); st.append(x)
+    c=np.array([D['P'][v.index] for f in isl for v in f.verts]); eye=c[:,2].max()<26 and c[:,2].min()>-26 and c[:,1].max()<30 and np.abs(c[:,0]).max()<62
+    if not eye: gone+=isl; wis+=len(isl)
+bmesh.ops.delete(bm,geom=gone,context='FACES'); bm.verts.index_update(); left=np.array([[f[tag]]+[v.index for v in f.verts] for f in bm.faces])
+bm.to_mesh(md); bm.free(); print('IN old side',int(((D['mi']==hm)&~H[:nf]).sum()),'wisps',wis,'new side',int(H[nf:].sum()))
+# normals corner by corner: an untouched point keeps its own
+co=np.zeros(len(md.vertices)*3); md.vertices.foreach_get('co',co); co=co.reshape(-1,3); kd=KDTree(len(P)); [kd.insert(Vector(q),i) for i,q in enumerate(Q)]; kd.balance(); was=[x.value for x in md.attributes['was'].data]; CN=np.zeros((len(md.loops),3))
+for p,j in zip(md.polygons,was):
+    for n_,li in enumerate(p.loop_indices):
+        if j>0:
+            o=(j-1)*3+n_; v=Lv[o]; CN[li]=NL[v] if mv[v] and used[v] else nl[o]
+        else: CN[li]=NL[T[-j][n_]]
+md.attributes.remove(md.attributes['was']); md.normals_split_custom_set([tuple(map(float,x)) for x in CN])
+# the hair
+hd=bpy.data.meshes.new('hair'); hd.from_pydata(own(g['V']).tolist(),[],g['F'].tolist()); u=hd.uv_layers.new(name=uvn); u.data.foreach_set('uv',g['uv'][g['F']].astype('f4').ravel()); mt=bpy.data.materials.new(slot+'_hair'); hd.materials.append(mt); hd.polygons.foreach_set('use_smooth',[True]*len(hd.polygons)); hd.normals_split_custom_set_from_vertices(toL(g['N']).tolist())
+o=bpy.data.objects.new('hair',hd); bpy.context.collection.objects.link(o); o.matrix_world=me.matrix_world; skin=[i for i in np.where(used[:nv])[0]]; ks=KDTree(len(skin)); [ks.insert(P[i],int(i)) for i in skin]; ks.balance(); src_w={}
+arm_=bpy.data.objects.get('Bip01'); W=np.load(hn)
+bpy.ops.object.select_all(action='DESELECT'); names={x.index:x.name for x in me.vertex_groups}
+mvw=[{names[a.group]:a.weight for a in v.groups} for v in md.vertices]; cok=KDTree(len(co)); [cok.insert(Vector(q),i) for i,q in enumerate(co)]; cok.balance(); hv={v for p in md.polygons if p.material_index==hm for v in p.vertices}; ck=KDTree(len(hv)); [ck.insert(Vector(co[i]),i) for i in hv]; ck.balance(); acc={}
+for i,q in enumerate(own(g['V'])):
+    if i>=int(g['cap']): acc.setdefault('Bip01 Head',[]).append((i,1.)); continue
+    r=ck.find_n(Vector(q),3); s=sum(1/(d+1e-6) for _,_,d in r); w_={}
+    for _,j,d in r:
+        for n_,x in mvw[j].items(): w_[n_]=w_.get(n_,0)+x/(d+1e-6)/s
+    w_=dict(sorted(w_.items(),key=lambda x:-x[1])[:4]); t_=sum(w_.values())
+    for n_,x in w_.items(): acc.setdefault(n_,[]).append((i,x/t_))
+for n_,L in acc.items():
+    gg=o.vertex_groups.new(name=n_); [gg.add([i],float(x),'REPLACE') for i,x in L]
+print('IN hair hangs on',{k:len(v) for k,v in acc.items()}); o.select_set(True); me.select_set(True); bpy.context.view_layer.objects.active=me; bpy.ops.object.join()
+bpy.ops.object.select_all(action='SELECT'); os.makedirs(out,exist_ok=True); bpy.ops.export_scene.fbx(filepath=out+'/p.fbx',use_selection=True,add_leaf_bones=False,bake_anim=False,path_mode='STRIP'); print('IN done, triangles',len(me.data.polygons),'points',len(me.data.vertices),[m.name for m in me.data.materials])
