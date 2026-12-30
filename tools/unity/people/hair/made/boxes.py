@@ -5,7 +5,7 @@ import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
-rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 4); SIZE=float(os.environ.get('BOX',25)); RB=float(os.environ.get('BRAID',4.5)); LOW=float(os.environ.get('LOW',-122)); TAIL=float(os.environ.get('TAIL',-168)); NR=6; TILE=96/1024; MMT=28.125
+rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 4); SIZE=float(os.environ.get('BOX',25)); RB=float(os.environ.get('BRAID',4.5)); LOW=float(os.environ.get('LOW',-122)); TAIL=float(os.environ.get('TAIL',-168)); FACE=float(os.environ.get('FACE',42)); NR=6; TILE=96/1024; MMT=28.125
 nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); skin=lambda d:f(d.reshape(-1,3)).reshape(d.shape[:-1])
 # the old scalp round the ears goes deeper
 cf=P[T].mean(1); rr=np.linalg.norm(cf-K.C,axis=1); ear=H&~hair&(np.abs(cf[:,0])>66)&(cf[:,1]>58)&(cf[:,1]<108)&(cf[:,2]<22)&(cf[:,2]>-42)&(rr>f((cf-K.C)/rr[:,None])+2.5); te=cKDTree(K.sample(P,T[ear],20000))
@@ -30,18 +30,18 @@ LOOSE=os.environ.get('LOOSE'); part=float(LOOSE) if LOOSE else 0.
 if LOOSE: up[:]=False
 n_=nrm(np.array([0,.80,.60])); T2=K.C+n_*(f(n_[None])[0]+11); X3=np.array([1.,0,0]); Y3=np.cross(n_,X3); Y3=Y3 if Y3[2]>0 else -Y3
 M=30; stop=np.zeros(nb); X=np.zeros((nb,M,3)); L=np.zeros(nb); pin=np.zeros((nb,M),bool); tgt=np.zeros((nb,M,3)); ui=np.where(up)[0]; w_=np.arctan2((R0[ui]-T2)@Y3,(R0[ui]-T2)@X3); rad=np.zeros(len(ui)); o=np.argsort(w_); lay=np.array([.22,.93,.62,.93,.45,.93])[np.arange(len(ui))%6]; rad[o]=lay
-TR=17.5
+TR=17.5; lies=np.zeros(nb)
 for b in range(nb):
     if up[b]:
         j=np.where(ui==b)[0][0]; off=TR*rad[j]*(np.cos(w_[j])*X3+np.sin(w_[j])*Y3); t2=T2+off; d1=nrm(T2-n_*7+off*1.3-K.C); s=np.linspace(0,1,40)[:,None]; ang=np.arccos(np.clip(Dn[b]@d1,-1,1)); way=(np.sin((1-s)*ang)*Dn[b]+np.sin(s*ang)*d1)/np.sin(ang); h=6.3+1.4*(ring[b]%2)+6*s[:,0]*rad[j]; way=K.C+way*(f(nrm(way))+h)[:,None]; way[0]=R0[b]; way[-1]=t2
         ax=nrm(n_+[0,.1,-.35]); end=T2+off*1.25+ax*20; low=np.array([end[0]*1.5,end[1]+14+6*rng.random(),TAIL-rng.uniform(-11,11)+(26 if rad[j]<.5 else 0)]); fall=end+np.linspace(0,1,30)[:,None]*(low-end); fall[:,1]=end[1]+(low[1]-end[1])*np.linspace(0,1,30)**.5; c_=np.r_[way,(t2+off*.1+ax*8)[None],fall]
     elif LOOSE:      # down the head as it would run off it, swept away from the parting and back, the crown's outermost; where the skull turns under it hangs
-        side=1. if R0[b][0]>=part*np.clip((130-R0[b][1])/90,0,1) else -1.; sw=np.array([side*np.clip((135-R0[b][1])/65,-.25,1),1.5 if R0[b][1]<45 else .8 if R0[b][1]<90 else .25,0]); q_=Dn[b].copy(); pts=[]
+        side=1. if R0[b][0]>=part*np.clip((130-R0[b][1])/90,0,1) else -1.; sw=np.array([side*np.clip((135-R0[b][1])/65,-.25,1)*np.interp(R0[b][1],[25,60],[.62,1]),np.interp(R0[b][1],[25,45,90,130],[2.6,2.0,.8,.25]),0]); q_=Dn[b].copy(); pts=[]
         for k_ in range(90):
             g_=np.array([0,0,-1.])+sw*2.6*np.exp(-(k_*3/58.)**2); tg=g_-q_*(g_@q_); r_a=f(q_[None])[0]; hh=5.5+.80*RB*np.clip((k_*3-9)/19.,0,NR-1-ring[b]); pt=K.C+q_*(r_a+hh*min(1,k_/4)); pts.append(pt)
             if k_>3 and (q_[2]<.12 or pt[2]<22): break
             q_=nrm(q_+nrm(tg)*3/r_a)
-        c_=np.array(pts); c_[0]=R0[b]; low=c_[-1]+nrm(q_*[1,1,0])*4; low[2]=min(LOW+rng.uniform(-16,34)-(10 if R0[b][1]<60 else 0),c_[-1][2]-rng.uniform(12,20)); c_=np.r_[c_,c_[-1]+(low-c_[-1])*np.linspace(.04,1,30)[:,None]]
+        c_=np.array(pts); c_[0]=R0[b]; lies[b]=np.linalg.norm(np.diff(c_,axis=0),axis=1).sum(); low=c_[-1]+nrm(q_*[1,1,0])*4; low[2]=min(LOW+rng.uniform(-16,34)-(10 if R0[b][1]<60 else 0),c_[-1][2]-rng.uniform(12,20)); c_=np.r_[c_,c_[-1]+(low-c_[-1])*np.linspace(.04,1,30)[:,None]]
     else:
         o_=Dn[b]*[1,1,.2]; c_=R0[b]+np.linspace(0,1,8)[:,None]*(o_*14); low=c_[-1]+[0,0,0]; low[2]=LOW-rng.uniform(-7,7)-(16 if R0[b][1]<60 else 0)-(14 if R0[b][1]>125 else 0); c_=np.r_[c_,c_[-1]+(low-c_[-1])*np.linspace(.03,1,30)[:,None]]
     stop[b]=low[2]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c_,axis=0),axis=1))]; L[b]=al[-1]; g_=np.linspace(0,al[-1],M); al39=al[39] if up[b] else 0; X[b]=np.stack([np.interp(g_,al,c_[:,i]) for i in range(3)],1); pin[b,0]=True; tgt[b,0]=R0[b]
@@ -52,6 +52,8 @@ def cloud(P_,T_,n):
 q1,m1=cloud(D_['P'],D_['T'][body],60000); q2,m2=cloud(P,T[H&(c[:,2]<45)&(~hair)],40000); BQ,BM=np.r_[q1,q2],np.r_[m1,m2]; kb=cKDTree(BQ)
 seg=L/(M-1); SEG=np.repeat(seg[:,None],M-1,1); PATH=X.copy(); hold=np.zeros((nb,M))
 for b in ui: j_=np.where(pin[b])[0][1]; SEG[b,:j_]*=.965; hold[b,1:j_]=.10*np.clip(np.arange(1,j_)/2,.5,1)
+if LOOSE:                                 # what lies on the head stays where it was laid (hair grips hair): without this the front ones slid down and lay along the hairline like a rope
+    for b in range(nb): j_=int(lies[b]/seg[b]*.85); hold[b,1:j_]=.12*np.linspace(1,.3,max(j_-1,0))
 idx=np.repeat(np.arange(nb),M); jj=np.tile(np.arange(M),nb); prof=np.clip(.5+np.linspace(0,1,M)[None]*L[:,None]/22,0,1); near=np.ones((nb,M)); jt_=np.array([np.where(pin[b])[0][1] if up[b] else -99 for b in range(nb)]); near=1-.32*np.exp(-(((np.arange(M)[None]-jt_[:,None])*seg[:,None])/20)**2)
 RR=(RB*prof*near).ravel(); vel=np.zeros_like(X); inv=np.where(pin,0,1.); IT=300
 for it in range(IT):
@@ -67,6 +69,7 @@ for it in range(IT):
             ds,ii=kb.query(x,distance_upper_bound=26); m=np.isfinite(ds)&(inv.ravel()>0); hgt=((x[m]-BQ[ii[m]])*BM[ii[m]]).sum(1); need=RR[m]+1.2-hgt; k_=np.where(m)[0][need>0]; x[k_]+=BM[ii[k_]]*np.minimum(need[need>0],4)[:,None]
             if LOOSE:                         # nobody ties hair out of her eyes and then wears it in them: it stands at the sides of the face
                 m=(x[:,1]<22)&(x[:,2]<62)&(np.abs(x[:,0])<67)&(inv.ravel()>0); x[m,0]+=np.sign(x[m,0]+1e-3)*np.minimum(67-np.abs(x[m,0]),2.5)
+                back=np.interp(x[:,2],[22,62],[FACE,8]); m=(x[:,1]<back)&(x[:,2]<62)&(inv.ravel()>0); x[m,1]+=np.minimum(back[m]-x[m,1],2.5)      # (and behind them: seen from the side her eye is free)
         X=x.reshape(nb,M,3); X[pin]=tgt[pin]
     vel=(X-X0)*.92
 print('still moving mm: middle, most',np.median(np.linalg.norm(vel,axis=2)).round(3),np.linalg.norm(vel,axis=2).max().round(2))
