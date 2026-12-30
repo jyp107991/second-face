@@ -27,7 +27,7 @@ namespace SecondFace.Game.Play
         private static Material _stuff;
 
         /// <summary>What is worn; null while nothing is.</summary>
-        public MeshRenderer Worn { get; private set; }
+        public Renderer Worn { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Fresh() { _made = null; _stuff = null; }
@@ -62,7 +62,22 @@ namespace SecondFace.Game.Play
             var bones = own.bones; var rest = own.sharedMesh.bindposes;
             var n = System.Array.FindIndex(bones, b => b != null && b.name == "Bip01 Neck");
             if (n < 0 || n >= rest.Length) return false;
-            var at = rest[n] * Matrix4x4.Rotate(Quaternion.Euler(90f, 0f, 0f));
+            var turn = Matrix4x4.Rotate(Quaternion.Euler(90f, 0f, 0f)); var at = rest[n] * turn;
+            if (kind == EyewearOf.Hung)
+            {
+                // (what hangs down lies on the chest, and only its strap goes with the neck: on the neck alone the goggles stood a hand before her as soon as it leaned back)
+                var chest = System.Array.FindIndex(bones, b => b != null && b.name == "Bip01 Spine2");
+                if (chest < 0 || chest >= rest.Length) return false;
+                mesh.bindposes = new[] { rest[chest] * turn, at };
+                var go = new GameObject(Named + kind) { layer = gameObject.layer };
+                go.transform.SetParent(transform, false);
+                var r = go.AddComponent<SkinnedMeshRenderer>();
+                r.sharedMesh = mesh; r.bones = new[] { bones[chest], bones[n] }; r.rootBone = bones[chest];
+                var box = GeometryUtility.CalculateBounds(mesh.vertices, rest[chest] * turn); box.size *= 1.3f; r.localBounds = box;
+                r.skinnedMotionVectors = false;
+                Dress(r, kind);
+                return true;
+            }
             var t = Made(mesh, kind).transform;
             t.SetParent(bones[n], false);
             t.localPosition = at.GetColumn(3); t.localRotation = at.rotation; t.localScale = at.lossyScale;
@@ -89,12 +104,17 @@ namespace SecondFace.Game.Play
         {
             var go = new GameObject(Named + kind) { layer = gameObject.layer };
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            Worn = go.AddComponent<MeshRenderer>();
+            Dress(go.AddComponent<MeshRenderer>(), kind);
+            return go;
+        }
+
+        private void Dress(Renderer r, string kind)
+        {
+            Worn = r;
             Worn.sharedMaterial = _stuff;
             var block = new MaterialPropertyBlock();
             block.SetFloat(GrimeId, kind == EyewearOf.Glasses ? 0.1f : 0.3f); block.SetFloat(WearId, kind == EyewearOf.Glasses ? 0.2f : 0.5f);
             Worn.SetPropertyBlock(block);
-            return go;
         }
 
         private static bool Read()
@@ -120,7 +140,10 @@ namespace SecondFace.Game.Play
                 var mesh = new Mesh { name = Named + id };
                 mesh.vertices = at; mesh.normals = normal; mesh.colors32 = colour; mesh.SetUVs(0, stuff);
                 mesh.SetUVs(1, System.Array.ConvertAll(at, p => EyewearOf.AtThroat(id.Substring(id.IndexOf(':') + 1)) ? p : p + Vector3.up * 1.6f));   // (how high on a person it is: the shader's dirt is heaviest at the feet)
-                mesh.triangles = corners; mesh.RecalculateBounds(); mesh.UploadMeshData(true);
+                mesh.triangles = corners; mesh.RecalculateBounds();
+                var hung = id.EndsWith(":" + EyewearOf.Hung, System.StringComparison.Ordinal);
+                if (hung) mesh.boneWeights = System.Array.ConvertAll(at, p => { var neck = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.02f, -0.08f, p.z)); return new BoneWeight { boneIndex0 = 0, weight0 = 1f - neck, boneIndex1 = 1, weight1 = neck }; });   // (the chest, and the neck from its sides back)
+                mesh.UploadMeshData(!hung);   // (the poses of the bones are put to it on the body)
                 _made[id] = mesh;
             }
             return true;

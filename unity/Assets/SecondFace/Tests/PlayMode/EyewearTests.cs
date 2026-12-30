@@ -48,7 +48,7 @@ namespace SecondFace.Tests
                 var worn = go.GetComponent<Eyewear>();
                 Assert.That(worn != null && worn.Worn != null, Is.True, $"person {made.Count} has their {kind}");
                 TheirAge.Put(go, def, rb, TheirAge.Close);
-                Assert.That(go.GetComponentsInChildren<MeshRenderer>(true).Count(r => r.name.StartsWith(Eyewear.Named)), Is.EqualTo(1), "put on once");
+                Assert.That(go.GetComponentsInChildren<Renderer>(true).Count(r => r.name.StartsWith(Eyewear.Named)), Is.EqualTo(1), "put on once");
                 var anim = go.GetComponentInChildren<Animator>(); var ambient = PeopleService.Animate(anim, controller, id, rb.Male);
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; ambient.MinGap = ambient.MaxGap = 600f;
                 made.Add((kind, go));
@@ -72,6 +72,17 @@ namespace SecondFace.Tests
                     Assert.That(Vector3.Dot(on - neck, ahead), Is.InRange(0.04f, 0.14f), $"person {n}: before the throat");
                     Assert.That(Mathf.Abs(Vector3.Dot(on - neck, go.transform.right)), Is.LessThan(0.04f), $"person {n}: in the middle");
                     foreach (var s in new[] { size.x, size.y, size.z }) Assert.That(s, Is.InRange(0.85f, 1.2f), $"person {n}: of its own size");
+                    if (worn is SkinnedMeshRenderer hung)
+                    {
+                        // (what hangs down lies on the chest however the neck leans: on the neck's bone alone the goggles stood a hand before her)
+                        Mesh a = new Mesh(), b = new Mesh(); hung.BakeMesh(a, true); var own = go.GetComponentInChildren<RbLayerSet>(true).Body(); own.BakeMesh(b, true);
+                        var cups = a.vertices.Select(p => hung.transform.TransformPoint(p)).OrderByDescending(p => Vector3.Dot(p, ahead)).Take(a.vertexCount / 4).ToList();
+                        var chest = b.vertices.Select(p => own.transform.TransformPoint(p)).Where(p => Vector3.Distance(p, neck) < 0.3f).ToList();
+                        var off = cups.Min(c => chest.Min(p => Vector3.Distance(c, p)));
+                        Debug.Log($"EyewearTests: person {n} {kind}: {off * 100f:0.0} cm off the chest");
+                        Assert.That(off, Is.LessThan(0.03f), $"person {n}: it lies on the chest");
+                        Object.Destroy(a); Object.Destroy(b);
+                    }
                 }
                 else {
                 Assert.That(Vector3.Distance(t.position, mid), Is.LessThan(0.02f), $"person {n}: hung from between the eyes");
