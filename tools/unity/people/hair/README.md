@@ -260,7 +260,10 @@ All were there before the heads were rounded; they come from how head, hair and 
 
 - Hair cut by the coat it lies on: P11, P31, P74 (a tail in black ribbons), P58 (the collar shows through), F11 (dark scraps by the collar). Under a coat the hair is laid 5 mm off the body's own clothes, but the coat worn over them stands a centimetre and more out.
 - A bright square in long hair: P15, faintly P58.
-- Flat strips on the crown: N2, P42.
+- Flat strips on the crown: N2 (new cut since), P42, and lying loose across it on P13, P17 and P60, who share one haircut.
+- Blotches along the hairline at the temple: P22.
+- A small gap or a dark triangle where hair, nape and collar meet: F13, P67.
+- Eighteen of the women still wear a ponytail (seen 2026-12-30 in small pictures of run 52750857863, front, side and back): F5, P8, P9, P10, P12, P14, P16, P18, P21, P33, P37, P61, P62, P64, P68, P71, P72, P73.
 - The scarf's colour in patches through what is worn over it: P24, P73, F2.
 - The nape between collar and neck: P25, P44, P51, P75 (a ring of collar standing free, a dark scrap); P53 (a point of hair).
 

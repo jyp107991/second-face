@@ -87,7 +87,8 @@ namespace SecondFace.Tests
 #if UNITY_EDITOR
             const int Side = 360; const float Lines = 1080f;
             string[] whose = { "own_F1", "own_F8", "own_N11", "own_N12", "own_W5", "own_W6", "own_W7", "own_F2", "own_F7", "own_F9", "own_N1", "own_N2", "own_N5", "own_N6", "own_N9", "own_N14", "own_P1",
-                "own_P2", "own_P3", "own_P4", "own_P5", "own_P6", "own_P7", "own_P23", "own_P24", "own_P25", "own_P32", "own_P49", "own_P50", "own_P51", "own_P69", "own_P70" };
+                "own_P2", "own_P3", "own_P4", "own_P5", "own_P6", "own_P7", "own_P23", "own_P24", "own_P25", "own_P32", "own_P49", "own_P50", "own_P51", "own_P69", "own_P70",
+                "own_P26", "own_P47", "own_P48", "own_P52", "own_P54", "own_P80", "own_P81" };
             LogAssert.ignoreFailingMessages = true;
             yield return BootTests.Clear();
             UiTests.Content();
