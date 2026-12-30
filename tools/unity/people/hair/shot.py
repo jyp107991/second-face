@@ -23,6 +23,9 @@ for m in bpy.data.materials:
         t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(q); t.image.colorspace_settings.name='Non-Color'; n=nt.nodes.new('ShaderNodeNormalMap'); n.inputs[0].default_value=.8; nt.links.new(t.outputs[0],n.inputs[1]); nt.links.new(n.outputs[0],p.inputs['Normal'])
 # every strand is in the library twice, back to back in one place: the game draws the side that is seen, Cycles steps past the twin and loses it. Here one of the two stays, the one facing out of the head
 import numpy as np, bmesh
+for m in bpy.data.materials:      # skin and cloth are drawn from their outer side only, as in the game: with both sides drawn, the inside of a neck in a wide collar stood in every picture as torn orange skin, which nobody sees in the game
+    if m.name.split('.')[0].endswith(('_body','_head')) and m.use_nodes:
+        nt=m.node_tree; o=next(n for n in nt.nodes if n.type=='OUTPUT_MATERIAL'); was=o.inputs[0].links[0].from_socket; ge=nt.nodes.new('ShaderNodeNewGeometry'); cl=nt.nodes.new('ShaderNodeBsdfTransparent'); mx=nt.nodes.new('ShaderNodeMixShader'); nt.links.new(ge.outputs['Backfacing'],mx.inputs[0]); nt.links.new(was,mx.inputs[1]); nt.links.new(cl.outputs[0],mx.inputs[2]); nt.links.new(mx.outputs[0],o.inputs[0])
 for o in [o for o in bpy.data.objects if o.type=='MESH']:
     d_=o.data; mi={i for i,m in enumerate(d_.materials) if m and m.name.split('.')[0].endswith(('_opacity','_hair'))}
     if not mi: continue

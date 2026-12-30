@@ -392,4 +392,12 @@ own_F1, seed 5, about 7,700 triangles: `FAIR` and `MAP` = her hair mask, `MOULD=
 - **The relief map goes with the photograph.** own_F8 had another woman's brows in relief above her own painted ones: a pale smear over each eye. `NORMAL=` in `skin_of.py`.
 - One length all round is a bob, and bobs are out: `layer=<mm>` ends the upper locks that much higher (62 on own_F8), so the hair tapers to the neck.
 - Two faces in the same place are merged into one on the way into the file, whatever way they look: a back side needs points of its own, a millimetre off.
-
+- **What long moulded hair hid may not be there at all** (own_F3, Odile): no ears, no skin down the back of the neck, a shirt open 9 cm behind and slits between neck and collar that show as black triangles. `YOKE=<height of the collar behind>` runs `yoke.py` on the finished head: slits closed ring by ring, skin and cloth laid along the edges that are really there (a generic fill folds), an inner side for the skin that stands over the shoulder. `cloth.py` takes the old hair's shadow out of the shirt's picture. Other black triangles at a collar may be the same slits.
+- **`SCRAPS=1`** (`press.py`): loose bits of the old hair, its flap over the temple, and the row of faces beside the new hairline that still carry its picture. That row was a dark ribbon down her temple.
+- New skin borrows its picture only from points with clear skin all round (14 texels): one at the edge of the old hair gave a brown strip by the collar.
+- **The front edge needs hairs that grow before it** (`baby=<a side>`, 34 on own_F3): short single strands out of the skin, some a little before the line. Every reader so far called the bare edge the rim of a wig.
+- **`FEATHER=1`** (`locksheet.py`): a lock parts into about ten fine ends, not three or four broad ones: the broad ones read as torn ribbon.
+- A parting drawn with a ruler is a seam: `zig=<mm>` lets it wander, and `gap` .1 closes it.
+- **Glasses go under loose hair**: `SKIN=<id>` in `eyewear_head.py` leaves the hair out when the arms are fitted. Refit them whenever the hair changes.
+- `shot.py` now draws skin and cloth from their outer side only, as the game does: with both sides drawn, the inside of a neck in a wide collar stood in every picture as torn orange skin.
+- What two fresh readers said of her: a woman (97 %), about forty; the hair 2 of 5 both times, before and after the soft edge (the second saw the parting before it was closed). Below the bar still.

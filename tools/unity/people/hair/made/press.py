@@ -128,7 +128,24 @@ if FAIR:      # small holes that the side patch leaves on the forehead: the poin
             t3=[n_+m_,n_+r_,n_+(r_+1)%m_]; w3=np.cross(Z[r_]-Z[m_],Z[(r_+1)%m_]-Z[m_])@o_; nT.append(t3 if w3>0 else t3[::-1]); nU.append([uv_]*3)
     print('pinholes on the forehead closed:',len(nP),'with faces',len(nT))
     if nT: q9=np.concatenate(nP); new=np.r_[new,q9]; P=np.r_[P,q9]; T=np.r_[T,np.array(nT)]; UV=np.r_[UV,np.array(nU)]; mi=np.r_[mi,np.full(len(nT),k)]; hair=np.r_[hair,np.zeros(len(nT),bool)]; lock=np.r_[lock,np.zeros(len(nT),bool)]
-np.savez(sys.argv[3],drop=lock,P=new,P0=P,T=T,UV=UV,mi=mi,hair=hair,k=k,lent=np.r_[lent,np.zeros(len(T)-len(lent),bool)])
+reuv=np.zeros(len(T),bool)
+if os.environ.get('SCRAPS'):      # SCRAPS=1: what long moulded hair leaves behind once it is gone (own_F3): loose dark bits of a few triangles by the brow and on the shoulders, and dark edges on the neck by the collar; a pinhole closed with dark hair's picture gets her skin's
+    q9=~lock&(mi==np.bincount(mi[hair],minlength=4).argmax()); at9={}; up9_=np.arange(len(T))
+    def ro9(i):
+        while up9_[i]!=i: up9_[i]=up9_[up9_[i]]; i=up9_[i]
+        return i
+    for i in np.where(q9)[0]:
+        for v in T[i]: up9_[ro9(i)]=ro9(at9.setdefault(tuple(new[v].round(1)),i))
+    g9=np.array([ro9(i) if q9[i] else -1 for i in range(len(T))]); id9,n9=np.unique(g9[q9],return_counts=True); c9=new[T].mean(1); u9=UV.mean(1)%1; im9=np.asarray(Image.open(sys.argv[2]).convert('L').resize((1024,1024)),float); b9=im9[((1-u9[:,1])*1023).astype(int),(u9[:,0]*1023).astype(int)]
+    w9=np.array([[1/3]*3,[.8,.1,.1],[.1,.8,.1],[.1,.1,.8]]); v9=np.einsum('kj,fjc->fkc',w9,UV)%1; m9=im9[((1-v9[...,1])*1023).astype(int),(v9[...,0]*1023).astype(int)].min(1)
+    own9=(T>=len(h['P'])).any(1); small=np.isin(g9,id9[n9<13])&~own9; low9=q9&~hair&~small&(((b9<75)&((c9[:,2]<-85)|own9))|((m9<80)&(c9[:,2]<-120))); ok_=q9&~hair&~small&~own9&(b9>105)&((np.abs(c9[:,2])<200)&((c9[:,2]<-60)|(c9[:,2]>34))); lock=lock|small
+    if low9.any() and ok_.any(): from scipy.spatial import cKDTree as t9; j9=np.where(ok_)[0]; UV[low9]=UV[j9[t9(c9[ok_]).query(c9[low9])[1]]]; reuv=low9
+    print('scraps left out',int(small.sum()),'dark edges on the neck given her skin',int(low9.sum()))
+    flap9=q9&~lock&~hair&~own9&(v9[...,1].max(1)<.14)&(m9<72)&(c9[:,1]<45)&(c9[:,2]>-20)&(c9[:,2]<90)&(np.abs(c9[:,0])>24)&((np.abs(c9[:,0])>50)|(c9[:,2]>28))      # (not her irises, which lie at the foot of the picture too) a flap of the old hair over the temple, pictured from the strands at the foot of the picture: her skin lies whole 3 mm under it (own_F3: two dark specks by the brow)
+    lock=lock|flap9; print('flap of the old hair over the temples dropped',int(flap9.sum()))
+    g8=np.median(im9[((1-v9[...,1])*1023).astype(int),(v9[...,0]*1023).astype(int)],1)      # a row of faces before the marked ones that still carries the old hairdo's picture: a dark ribbon down the temple between skin and skin
+    tem9=(q9&~lock&~hair&~own9&(g8<95)&(np.abs(c9[:,0])>50)&(np.abs(c9[:,0])<72)&(c9[:,1]>6)&(c9[:,1]<45)&(c9[:,2]>-12)&(c9[:,2]<48))[:len(lent)]; print('faces at the temples still dark with the old hair, marked too',int((tem9&~lent).sum())); lent=lent|tem9
+np.savez(sys.argv[3],drop=lock,P=new,P0=P,T=T,UV=UV,mi=mi,hair=hair,k=k,lent=np.r_[lent,np.zeros(len(T)-len(lent),bool)],reuv=reuv)
 z=new[hv]; print('hair points',len(hv),'pressed by mm: median',np.median(r[hv]-np.linalg.norm(new[hv]-K.C,axis=1)).round(1),'| breadth',np.ptp(z[z[:,2]>25][:,0]).round(),'length',(z[z[:,2]>0][:,1].max()+gl).round(),'top',z[:,2].max().round())
 if len(sys.argv)>5:
     m=H&(c1[:,0]<-70)&(c1[:,1]<95)&(c1[:,1]>30)&(c1[:,2]>-8)&(c1[:,2]<50); Lall=cen[H&(cen[:,0]>40)]*mir; dd=cKDTree(Lall).query(c1)[0]

@@ -31,7 +31,7 @@ for k,q in enumerate(srcw):
     v=bm.verts.new(Vector(Q[nv+k]))
     for a_,x in q.items(): v[dl][a_ if own_[k] else tw[a_]]=x
 bm.verts.index_update(); bm.verts.ensure_lookup_table()
-_z=np.load(WORK+'pressed.npz'); _l=np.where(_z['lent'][:nf])[0] if 'lent' in _z else []      # her own faces that were given another place on her picture (press.py): written too, or the change is lost
+_z=np.load(WORK+'pressed.npz'); _l=np.where(_z['lent'][:nf]|(_z['reuv'][:nf] if 'reuv' in _z else False))[0] if 'lent' in _z else []      # her own faces that were given another place on her picture (press.py): written too, or the change is lost
 for j in _l:
     for l,u in zip(bm.faces[int(j)].loops,UV[j]): l[uvl].uv=u
 if len(_l): print('IN faces given her own skin',len(_l))
