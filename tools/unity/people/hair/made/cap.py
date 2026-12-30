@@ -21,5 +21,5 @@ Pn=np.stack([R*np.cos(thm),R*np.sin(thm),z_],-1); thin=np.clip((edge(th0)*MM-R0)
 # baby hair: a few fine short ones laid along the edge at the temples and corners
 q=260; bt=rng.choice([-1,1],q)*0+np.where(rng.random(q)<.5,rng.uniform(np.radians(-72),np.radians(-20),q),rng.uniform(np.radians(-160),np.radians(-108),q)); br=edge(bt)*MM-rng.uniform(-2.5,4,q); sg=np.where(np.abs(bt)<np.pi/2,1,-1); xs=s*rng.uniform(7,17,(q,1)); cur=rng.uniform(.6,1.3,(q,1)); ang=1.1*xs/12*cur
 bR=br[:,None]-xs*np.sin(.35+ang*.6)*.75; bT=bt[:,None]+sg[:,None]*xs*np.cos(.35+ang)*.55/np.maximum(bR,30); Bn=np.stack([bR*np.cos(bT),bR*np.sin(bT),.2+0*bR],-1); brd=.034*np.clip(1.15-s,.25,1)*np.ones((q,m))
-o=sys.argv[2]; np.savez(o+'_sheet.npz',P=np.r_[Pn.reshape(-1,3),Bn.reshape(-1,3)].astype('f4'),N=np.full(n+q,m),R=np.r_[rad.ravel(),brd.ravel()].astype('f4'),half=AM*MM)
+o=sys.argv[2]; te_=np.linspace(-np.pi,np.pi,721); np.save(o+'_edge.npy',np.stack([edge(te_)*np.cos(te_),edge(te_)*np.sin(te_)],1)/AM); np.savez(o+'_sheet.npz',P=np.r_[Pn.reshape(-1,3),Bn.reshape(-1,3)].astype('f4'),N=np.full(n+q,m),R=np.r_[rad.ravel(),brd.ravel()].astype('f4'),half=AM*MM)
 np.savez(o+'_cap.npz',V=V.reshape(-1,3),F=F,uv=uv.reshape(-1,2),P=P,T=T,UV=UV,H=H,hair=hair); print('strands',n,'cap faces',len(F),'whole breadth',np.ptp(V[...,0]).round(),'front edge z',V[-1,A//4,2].round(1))

@@ -25,9 +25,9 @@ def clumps(n,size,s0,s1,dome):
     q=d[:,None,None]+(a[:,None,None]*x[...,None]+b[:,None,None]*y[...,None])*h/R; q/=np.linalg.norm(q,axis=-1,keepdims=True); s=rng.permutation(np.linspace(s0,s1,n))[:,None,None]; r2=np.minimum(x**2+y**2,1.6)
     P=q*R*(rad(q)*s)[...,None]+q*(dome*(1-r2))[...,None]; add(cen+P@M,tile(rng.integers(0,4,n),1,(x*.88+1)/2,(y*.88+1)/2),q@M,4,4)
 def tufts(n,L,Wd,s,tilt):
-    d=groom.fib(int(n*1.12)); d=d+rng.normal(0,.09,d.shape); d/=np.linalg.norm(d,axis=1,keepdims=True); d=d[d[:,2]>-.8]; n=len(d); a,b=frame(d,rng.uniform(0,6.28,n)); tl=np.radians(rng.uniform(*tilt,n))[:,None]; up=d*np.cos(tl)+b*np.sin(tl); g=np.linspace(0,1,3); y,x=np.meshgrid(g,np.linspace(-1,1,3),indexing='ij'); sz=rng.uniform(.8,1.2,n)[:,None,None,None]
-    base=d*R*(rad(d)*s)[:,None]; arch=.16+.84*(1-np.abs(x)**1.7); P=base[:,None,None]+up[:,None,None]*((y*arch)[...,None]*L*sz)+a[:,None,None]*(x[...,None]*Wd/2*sz)-d[:,None,None]*(x**2)[...,None]*4.; q=P/R; N=q/np.linalg.norm(q,axis=-1,keepdims=True)
-    k_=rng.integers(0,2,n); add(cen+P@M,tile(k_,0,(x*.96+1)/2,.04+.94*y),N@M,3,3); add((cen+P@M)[:,:,::-1],tile(k_,0,(x*.96+1)/2,.04+.94*y)[:,:,::-1],(N@M)[:,:,::-1],3,3)      # both sides: the game draws a face from its front alone
+    d=groom.fib(int(n*1.12)); d=d+rng.normal(0,.09,d.shape); d/=np.linalg.norm(d,axis=1,keepdims=True); d=d[d[:,2]>-.8]; n=len(d); a,b=frame(d,rng.uniform(0,6.28,n)); tl=np.radians(rng.uniform(*tilt,n))[:,None]; up=d*np.cos(tl)+b*np.sin(tl); y,x=np.meshgrid(np.linspace(0,1,2),np.linspace(-1,1,5),indexing='ij'); sz=rng.uniform(.8,1.2,n)[:,None,None,None]
+    base=d*R*(rad(d)*s)[:,None]; arch=.16+.84*(1-np.abs(x)**2.4); P=base[:,None,None]+up[:,None,None]*((y*arch)[...,None]*L*sz)+a[:,None,None]*(x[...,None]*Wd/2*sz)-d[:,None,None]*(x**2)[...,None]*4.; q=P/R; N=q/np.linalg.norm(q,axis=-1,keepdims=True)
+    k_=rng.integers(0,2,n); add(cen+P@M,tile(k_,0,(x*.96+1)/2,.04+.94*y),N@M,2,5); add((cen+P@M)[:,:,::-1],tile(k_,0,(x*.96+1)/2,.04+.94*y)[:,:,::-1],(N@M)[:,:,::-1],2,5)      # both sides: the game draws a face from its front alone
 def ribbons(m,L,s,seg=24):
     """the soft outline: rings right round the ball, each a length of fine coils that runs on without a break, standing out of it; from every side some of them make the edge"""
     ax_=groom.fib(2*m)[:m]; ax_=ax_+rng.normal(0,.12,ax_.shape); ax_/=np.linalg.norm(ax_,axis=1,keepdims=True)
@@ -40,7 +40,7 @@ nu,nw=13,21; ph=np.linspace(.02,np.pi-.02,nu); th=np.linspace(0,2*np.pi,nw)
 def core(s):
     A,B=np.meshgrid(np.arange(nu-1),np.arange(nw-1),indexing='ij'); A,B=A.ravel(),B.ravel(); i=np.stack([np.stack([A,B],-1),np.stack([A,B+1],-1),np.stack([A+1,B],-1),np.stack([A+1,B+1],-1)],1).reshape(-1,2,2,2)
     PH,TH=ph[i[...,0]],th[i[...,1]]; d=np.stack([np.sin(PH)*np.cos(TH),np.sin(PH)*np.sin(TH),np.cos(PH)],-1); n=len(d); k=rng.integers(0,4,n); w=np.maximum(np.sin(PH),.15)
-    x=(i[...,1]-B[:,None,None]-.5)*2*w; y=(i[...,0]-A[:,None,None]-.5)*2; add(surf(d,s),tile(k,1,.5+.19*x,.5+.19*y),d@M,2,2)
+    x=(i[...,1]-B[:,None,None]-.5)*2*w; y=(i[...,0]-A[:,None,None]-.5)*2; add(surf(d,s),tile(k,1,.5+.18*x,.5+.18*y),d@M,2,2)
 core(.915); core=len(FF[0])
 clumps(120,38,.93,1.0,3.); tufts(120,13,36,.94,(0,40)); ribbons(6,13,.955)
 V=np.concatenate(VV); np.savez(sys.argv[2],V=V,F=np.concatenate(FF),uv=np.concatenate(UU),N=np.concatenate(NN)); print('faces',sum(map(len,FF)),'size',np.ptp(V,axis=0).round())

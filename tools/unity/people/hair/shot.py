@@ -12,7 +12,10 @@ for m in bpy.data.materials:
         q=f'{d}/{m.name}_color.{ext}'
         if os.path.exists(q):
             t=nt.nodes.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(q); nt.links.new(t.outputs[0],p.inputs['Base Color'])
-            if hair: nt.links.new(t.outputs[1],p.inputs['Alpha'])
+            if m.name.split('.')[0].endswith('_hair'):      # made hair as the game draws it: a face from its front alone, and lit from both sides (a card that leans away from the light is not black there)
+                ge=nt.nodes.new('ShaderNodeNewGeometry'); ma=nt.nodes.new('ShaderNodeMath'); ma.operation='SUBTRACT'; ma.use_clamp=True; nt.links.new(t.outputs[1],ma.inputs[0]); nt.links.new(ge.outputs['Backfacing'],ma.inputs[1]); tr=nt.nodes.new('ShaderNodeBsdfTranslucent'); nt.links.new(t.outputs[0],tr.inputs[0]); m1=nt.nodes.new('ShaderNodeMixShader'); m1.inputs[0].default_value=.5; cl=nt.nodes.new('ShaderNodeBsdfTransparent'); m2=nt.nodes.new('ShaderNodeMixShader')
+                nt.links.new(p.outputs[0],m1.inputs[1]); nt.links.new(tr.outputs[0],m1.inputs[2]); nt.links.new(ma.outputs[0],m2.inputs[0]); nt.links.new(cl.outputs[0],m2.inputs[1]); nt.links.new(m1.outputs[0],m2.inputs[2]); nt.links.new(m2.outputs[0],o.inputs[0])
+            elif hair: nt.links.new(t.outputs[1],p.inputs['Alpha'])
             break
     q=next((f'{d}/{m.name}_normal.{e}' for e in ('jpg','png') if os.path.exists(f'{d}/{m.name}_normal.{e}')),None)
     if q:

@@ -1,10 +1,10 @@
 """hairline.py: her own photographed hairline as a line round the head, seen from the high tie, and the old hair laid under what is made: edge(th), D-laid P"""
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fit import *
-from scipy.ndimage import gaussian_filter1d
+from scipy.ndimage import gaussian_filter1d,median_filter      # the median: a stray dark patch of the photograph is not a corner of the hairline
 MM=95.
 a,t=pol(c[H&hair&(c[:,0]>-2)]); tt=np.arccos(np.clip(np.cos(t),-1,1))*np.sign(t); g=np.radians(np.arange(-90,91,3)); e=np.array([np.percentile(a[np.abs(tt-x)<.07],97) if (np.abs(tt-x)<.07).sum()>3 else np.nan for x in g])
-e=np.interp(g,g[~np.isnan(e)],e[~np.isnan(e)]); ear=np.exp(-(np.degrees(g)/13)**4); e=np.minimum(e,np.radians(106)*ear+9*(1-ear)); e=gaussian_filter1d(e,1.1,mode='nearest'); dg=np.degrees(g); e=e+(4.2*np.exp(-((dg+90)/44)**4)+1.5*np.exp(-((dg+42)/14)**2))/MM
+e=np.interp(g,g[~np.isnan(e)],e[~np.isnan(e)]); e=median_filter(e,9,mode='nearest'); ear=np.exp(-(np.degrees(g)/13)**4); e=np.minimum(e,np.radians(106)*ear+9*(1-ear)); e=gaussian_filter1d(e,1.1,mode='nearest'); dg=np.degrees(g); e=e+(4.2*np.exp(-((dg+90)/44)**4)+1.5*np.exp(-((dg+42)/14)**2))/MM
 np.savez(WORK+'edge.npz',g=g,e=e)
 def edge(th): s=np.arcsin(np.sin(th)); return np.interp(s,g,e)+(1.1*np.sin(th*9+.7)+.8*np.sin(th*17+2)+.5*np.sin(th*31))/MM
 # the old hair goes under it
