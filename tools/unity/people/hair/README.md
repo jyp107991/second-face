@@ -247,6 +247,13 @@ The hard part is known beforehand: the library has no woman with a bare or shorn
 - **The nine straight cuts** (N1, N2, N5, N6, N9, P49, F2, F7, F9) are better than the round before at the hairline (the shadow and fine hairs of `shade.py` show in the game), but stood on a step at the brow and temples: mended after this run (above). A lock that goes under the skin of the neck now ends there (`layers.py`); round the ears that rule bared the scalp, so it holds only below them.
 - Not hair: N9 a red strip at the back of the collar, F2 patches in the scarf, P50 the strap pads (wardrobe, listed below).
 
+### Verdicts on all twenty-eight cuts (run 52750857863 of 928e7044, 2026-12-30)
+
+Looked at, of each of the 28: the talk page's face at rest, and the ten pictures of `HairFromAboveAndTurned` (head turned down one way and up the other from the front, the side and behind; from above at 48 degrees, near, and at a phone's size at 9 and 8 m), beside the same pictures of the library's own_F1, own_F8, own_N11, own_N12. The faces at rest were also laid beside four heads from the makers' own store pictures (three Cyberpunk 2077, one Fallout 4) at one size: ours stand near Fallout 4's, Cyberpunk's are finer at the edges; not the same kind of cut each time, and not from above. The at-rest pictures of the other 92 people of this run were not looked at. The phone's frame cost (test 5) is not measured for any: **so none has passed all five yet.**
+
+- **Look right in every picture (14):** own_W5, W6, W7, N1, N9, N14, F2, F7, P3, P6, P24, P32, P50, P70. (W5 has some 12,000 triangles of hair, N9 11,700, N1 11,036: over the 10,000 of the budget, to be thinned.)
+- **Not yet (14):** a front edge that is straight and solid from above, like the rim of a cap: own_N2, N5, P49 (combed back), P4, P5, P7 (coils). Scalp showing: P1 (a patch at the crown from behind), P2 (a small one), P69 (wide, and grey scalp looks like woven cloth). At the back: P23 (a crease across the head), P25 (scraps at the nape above the collar), P51 (the lowest ring of partings ends in a zigzag over the cropped side), F9 (gaps at the neck), N6 (a pale sliver on the top of an ear).
+
 ## Seen in the game's pictures of 2026-12-30 (run 52650836437, all 120, front, side and back), still to mend
 
 All were there before the heads were rounded; they come from how head, hair and clothes meet.
