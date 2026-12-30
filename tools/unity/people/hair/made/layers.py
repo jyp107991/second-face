@@ -4,7 +4,7 @@ import os,sys,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
-C_=dict(part=9,half=99,fringe=6,temple=0,nape=0,comb=1.,stray=22,front=104,crown=108,side=112,back=212,low=-178,lift=11.5,step=19,wide=25,flick=.55,ragged=.2,open=46,ear=-3,seg=19,sweep=0.,under=None,fine=0); C_.update(json.loads(os.environ.get('CUT','{}'))); g_=type('G',(),C_)
+C_=dict(part=9,half=99,fringe=6,temple=0,nape=0,comb=1.,stray=22,front=104,crown=108,side=112,back=212,low=-178,lift=11.5,step=19,wide=25,flick=.55,ragged=.2,open=46,ear=-3,seg=19,sweep=0.,under=None,fine=0,split=0.); C_.update(json.loads(os.environ.get('CUT','{}'))); g_=type('G',(),C_)
 rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 5); nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); mix=lambda a,b,t:a+(b-a)*t
 P=np.load(WORK+'pressed.npz')['P'].copy(); D_=np.load(WORK+'head.npz'); body=np.where(D_['mi']==0)[0]; pt=D_['P'][D_['T'][body]]; body=body[(pt[:,:,2].min(1)>-330)&(np.abs(pt[:,:,0]).max(1)<230)]
 def cloud(P_,T_,n):
@@ -101,22 +101,34 @@ if g_.fine and not g_.sweep:      # a parted cut: the same fine hairs where the 
             al_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(rq[ed],axis=0),axis=1))]
             for row,(back_,L_,gap) in enumerate(rows):
                 for a_ in np.arange(1.,al_[-1],gap):
-                    i=ed[np.abs(al_-a_-rng.uniform(-1.5,1.5)).argmin()]; p=rq[i]+0.; q_=[]; h_=.5+.4*row; sd=np.sign(p[0]-g_.part) or 1.; v=p-K.C; u=v/np.linalg.norm(v); b_=WH-p; b_=nrm(b_-u*(b_@u)); p=p+b_*(back_-rng.uniform(0,2.)*(row<1)); p[0]-=sd*(9. if zone==0 and abs(p[0]-g_.part)<11 else 0.); dr=np.array([sd*1.,-.30+rng.uniform(-.2,.2),-.1]) if zone==0 else np.array([.15*sd,1.,-1.3+rng.uniform(-.2,.2)])
+                    i=ed[np.abs(al_-a_-rng.uniform(-1.5,1.5)).argmin()]; p=rq[i]+0.; q_=[]; h_=.5+.4*row; sd=np.sign(p[0]-g_.part) or 1.; v=p-K.C; u=v/np.linalg.norm(v); b_=WH-p; b_=nrm(b_-u*(b_@u)); p=p+b_*(back_-rng.uniform(0,2.)*(row<1)); p[0]-=sd*(9. if zone==0 and abs(p[0]-g_.part)<11 else 0.); dr=np.array([sd*1.,-.30+rng.uniform(-.2,.2),-.1]) if zone==0 else np.array([.15*sd,1.4,-.9+rng.uniform(-.2,.2)])
                     for s_ in np.arange(0.,L_,3.):
                         v=p-K.C; u=v/np.linalg.norm(v); p=K.C+u*(f(u[None])[0]+h_+2.2*sm(s_/L_)); q_.append(p.copy()); d=nrm(dr-u*(dr@u)); p=p+d*3.; a_1,t_1=pol(p[None]); 
-                        if a_1[0]>np.interp((t_1[0]+np.pi/2)%(2*np.pi)-np.pi/2,th,rim)+.02 and zone==0: break      # not out over the forehead
+                        if a_1[0]>np.interp((t_1[0]+np.pi/2)%(2*np.pi)-np.pi/2,th,rim)+(.02 if zone==0 else .035): break      # not out over the forehead
                     if len(q_)>4: cards.append((np.array(q_),3.,True,False))
 np.savez(WORK+'guides.npz',**{f'g{i}':x[0] for i,x in enumerate(cards)})
 # the cards
 V=[];F=[];U=[];N=[];n0=0; NS=6
 for i in [i for i in rng.permutation(len(cards)) if cards[i][0][0,2]<84 and cards[i][0][:,2].max()<92][:g_.stray]: c_,dp,front,_=cards[i]; q=c_+nrm(c_-K.C)*np.linspace(.4,3.2,len(c_))[:,None]+np.linspace(0,1,len(c_))[:,None]**1.5*rng.normal(0,7,3)*[1,1,.3]; cards.append((q,2.,front,False))       # loose strands over the rest
+half=[0.]*len(cards)
+if g_.split:      # at the brow a lock is two narrow ones, each with its own length and its own way: twice the ends, the same triangles
+    out=[]; half=[]; brow=[x for x in cards if x[2] and x[1]<1.5 and len(x[0])>12]
+    for c_,dp,front,root_ in cards:
+        if not (front and dp<1.5 and len(c_)>9) or root_ or (abs(c_[0,0]-px(c_[0,1]))<17 and c_[0,1]<yf+24): out.append((c_,dp,front,root_)); half.append(0.); continue
+        W_=g_.wide*.82*rng.uniform(.8,1.15); g=np.linspace(0,1,len(c_)); sd_=nrm(np.cross(nrm(np.gradient(c_,axis=0)),nrm(c_-K.C))); cutb=rng.choice([-1,1])
+        for h in (-1,1):
+            q=c_+sd_*(h*W_*.25*mix(1,.72,g**1.5)+h*g**2*rng.uniform(-1.,1.)*g_.split*7)[:,None]; e=rng.uniform(.70,.92) if h==cutb else rng.uniform(.94,1.); out.append((q[:max(9,int(len(q)*e))],dp,front,root_)); half.append(h*W_)
+    for j in rng.permutation(len(brow))[:int(round(14*g_.split))]:      # and single strands that fall out of line over them
+        c_=brow[j][0]; g=np.linspace(0,1,len(c_)); sd_=nrm(np.cross(nrm(np.gradient(c_,axis=0)),nrm(c_-K.C))); q=c_+nrm(c_-K.C)*(.8+2.4*np.sin(np.pi*g*.8))[:,None]+sd_*(g**1.6*rng.normal(0,9))[:,None]; out.append((q,2.,True,False)); half.append(0.)
+    cards=out
 for i,(c_,dp,front,root_) in enumerate(cards):
     al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c_,axis=0),axis=1))]; ln=al[-1]
     if dp<2.9 and ln<min(28,.55*(g_.nape or 99)): continue
     cu=np.linalg.norm(np.gradient(np.gradient(c_,axis=0),axis=0),axis=1); wt=np.cumsum(1/90+np.minimum(np.sqrt(cu)*.13,.05)); Q=int(np.clip(round(ln/g_.seg),5 if g_.seg<22 else 4 if dp!=3. else 3,10))+1; g=np.interp(np.linspace(wt[0],wt[-1],Q),wt,al); x=np.stack([np.interp(g,al,c_[:,j]) for j in range(3)],1); t=nrm(np.gradient(x,axis=0)); v=x-K.C; o=nrm(np.where((x[:,2:3]<10),v*[1,1,.15],v)); o=nrm(o-t*(o*t).sum(1,keepdims=True)); a=np.cross(t,o); tw=rng.normal(0,.13)+rng.normal(0,.22)*(g/ln)**2; a=a*np.cos(tw)[:,None]+o*np.sin(tw)[:,None]; o=nrm(np.cross(a,t)); W=g_.wide*rng.uniform(.8,1.15)*(.82 if front else 1)*mix(1,.72,(g/ln)**1.5)/2; W=W*mix(.22,1,sm(g/24.)) if g_.sweep and dp<1.5 and c_[0,1]<96 else W*mix(.5,1,sm(g/16.)) if g_.fine and dp<1.5 and c_[0,2]>45 else W      # (combed back: a lock starts as a narrow furrow)
-    w=np.linspace(-1,1,3); p=x[:,None]+a[:,None]*(w[None,:,None]*W[:,None,None])-o[:,None]*((w**2)[None,:,None]*W[:,None,None]*.42); p=p.reshape(-1,3); k=5 if dp>1.5 else 4 if rng.random()<.16 or (c_[0,1]<yf+13 and abs(c_[0,0]-px(c_[0,1]))<9) else int(rng.integers(4)); k=k if not os.environ.get('ROOT') or k>3 else 3 if root_ else k%3; uv=np.stack([np.broadcast_to((k+.5+w*.49)/NS,(Q,3)),np.broadcast_to((1-(g/ln) if dp<2.9 else .17+.55*g/ln)[:,None],(Q,3))],-1).reshape(-1,2); nn=nrm(np.repeat(nrm(v),3,0)*.62+np.repeat(o,3,0)*.5+np.tile(w,Q)[:,None]*np.repeat(a,3,0)*.32)
-    i_=np.array([[r*3+q for q in range(2)] for r in range(Q-1)]).ravel(); f_=np.r_[np.c_[i_,i_+1,i_+4],np.c_[i_,i_+4,i_+3]]; m=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@o[0]; f_=f_ if m>0 else f_[:,::-1]; V.append(p); F.append(f_+n0); U.append(uv); N.append(nn); n0+=len(p)
-    if dp!=3. and (front or x[-1,2]<-20): V.append(p-np.repeat(o,3,0)*.25); F.append(f_[:,::-1]+n0); U.append(uv); N.append(nrm(-np.repeat(o,3,0)*.5+np.repeat(nrm(v),3,0)*.4)); n0+=len(p)
+    if half[i]: W=abs(half[i])*.27*mix(1,.62,(g/ln)**1.5)
+    w=np.linspace(-1,1,2 if half[i] else 3); C=len(w); p=x[:,None]+a[:,None]*(w[None,:,None]*W[:,None,None])-o[:,None]*((w**2)[None,:,None]*W[:,None,None]*.42); p=p.reshape(-1,3); k=5 if dp>1.5 else 4 if rng.random()<.16 or (c_[0,1]<yf+13 and abs(c_[0,0]-px(c_[0,1]))<9) else int(rng.integers(4)); k=k if not os.environ.get('ROOT') or k>3 else 3 if root_ else k%3; uv=np.stack([np.broadcast_to((k+.5+(w*.49 if not half[i] else np.sign(half[i])*.235+w*.25))/NS,(Q,C)),np.broadcast_to((1-(g/ln) if dp<2.9 else .17+.55*g/ln)[:,None],(Q,C))],-1).reshape(-1,2); nn=nrm(np.repeat(nrm(v),C,0)*.62+np.repeat(o,C,0)*.5+np.tile(w,Q)[:,None]*np.repeat(a,C,0)*.32)
+    i_=np.array([[r*C+q for q in range(C-1)] for r in range(Q-1)]).ravel(); f_=np.r_[np.c_[i_,i_+1,i_+C+1],np.c_[i_,i_+C+1,i_+C]]; m=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@o[0]; f_=f_ if m>0 else f_[:,::-1]; V.append(p); F.append(f_+n0); U.append(uv); N.append(nn); n0+=len(p)
+    if dp!=3. and (front or x[-1,2]<-20): V.append(p-np.repeat(o,C,0)*.25); F.append(f_[:,::-1]+n0); U.append(uv); N.append(nrm(-np.repeat(o,C,0)*.5+np.repeat(nrm(v),C,0)*.4)); n0+=len(p)
 # under the locks, more hair: a layer that follows the skull from behind the hairline up, and sinks at the parting so that the parting stays one
 under=n0; KR=6; aside=g_.nape or abs(g_.part)>24      # parted low at the side: nothing sinks there
 for k in range(KR):
