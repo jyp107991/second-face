@@ -235,7 +235,7 @@ The hard part is known beforehand: the library has no woman with a bare or shorn
 
 ### Verdicts on the eleven heads recut (run 52729686631 of 1096f58b, 2026-12-30; looked at: one front, one side and one back picture of each, at rest)
 
-- own_P23 (coils) and own_P24 (short locs): as good as the library's best from front, side and back.
+- own_P23 (coils) and own_P24 (short locs): hold from front, side and back; not laid beside the library's best or the other games this time (tests 1 and 2 still to do).
 - own_P49 (undercut): holds. own_N9 and own_F7: near; the edge at the temple is still hard.
 - own_N1, own_N2, own_N5, own_N6, own_F2, own_F9: not good enough. The wood grain is gone, but the hair ends in a solid block at the temple or the forehead against bare skin (own_N2, own_N5: a lump at the brow; own_F9: the crown reads as clumps). Mended since with `shade.py`, not yet seen in the game.
 - None has passed all five tests: the head turned in the game, the view from above and the phone's cost are not tested.
