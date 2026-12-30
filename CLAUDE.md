@@ -183,6 +183,8 @@ The owner wants to play unspoiled.
   **Who may wear them** (owner, 2026-12-30, binding): "we can still use these professional cuts for wealthier people, older people, people in a formal well to [do] working capacity, but they shouldnt be the end all and be all for everyone": the library's neat office cuts go to the rich, the old and those in formal, well-off work; everybody else wears a rougher or more modern cut.
   **The bar for a new haircut** (owner, 2026-12-30, binding): "new haircuts must be of comparable quality to the existing cuts and to external benchmarks and must be seamless and racially consistent with faces/heads": a cut by a hair artist may go on one of our heads only when it passes
   all of that in the game's own pictures; one failure and the person keeps the hair they have. The five tests: `tools/unity/people/hair/README.md` (branch `wip/main-faces`).
+  **Nothing is bought** (owner, 2026-12-30, binding): "i am not paying. you figure out how to render properly using the tools and capabilities available to you": no paid hair and no more proposals of it. The new cuts are made with our own tools and free, freely licensed sources. This stands over "no grown
+  hair" above for hair that passes the bar; what does not pass it stays out as before.
 - **Aesthetics locked; autonomous to v1** (owner, 2026-11-05, binding): "looks good enough apart from lore inconsistent
   outfits. lock in aesthetics and then go fully autonomous into building to v1 complete first version of game. dont stop
   until you have something i can play and test. make sure you review output before you give to me - play as a player and
