@@ -91,7 +91,8 @@ namespace SecondFace.Tests
                 "own_P26", "own_P47", "own_P48", "own_P52", "own_P54", "own_P80", "own_P81",
                 "own_P9", "own_P14", "own_P21", "own_P33", "own_P68", "own_P71", "own_P72", "own_P73",
                 "own_P8", "own_P10", "own_P12", "own_P16", "own_P18", "own_P62", "own_P64",
-                "own_P13", "own_P17", "own_P60" };
+                "own_P13", "own_P17", "own_P60",
+                "own_P11", "own_P31", "own_P74", "own_P15", "own_P58" };
             LogAssert.ignoreFailingMessages = true;
             yield return BootTests.Clear();
             UiTests.Content();

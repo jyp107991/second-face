@@ -24,6 +24,8 @@ for _ in range(3): d,i=tr.query(X,k=12); g=np.exp(-(d/12)**2)+1e-6; own=(g*e[i])
 d,i=tr.query(X,k=12); 
 lift=.6+4.9*np.clip(d[:,0]/30,0,1)                                                    # pulled-back hair: 2.5 mm at its edge, 5.5 over the crown
 new=P.copy(); new[hv]=K.C+u[hv]*(base[hv]+own+lift)[:,None]; m=hv[(P[hv][:,2]<-60)]     # below the skull: onto the nape
+shell=np.zeros(len(T),bool)
+if os.environ.get('LOB'): from lob import lift; shell,w_,to_=lift(P,T,H,cen,lum,inside,f,np.unique(T[skin&(cen[:,1]<70)])); new[w_]=to_
 # her right ear, temple and sideburn come from the clean left side, mirrored; the skin round them is drawn to meet the patch
 UV=UV.copy(); mi=mi.copy()
 def box(c,s,g): x0=50-13*np.clip((c[:,2]-26)/18,0,1); return H&(c[:,0]*s>x0-g)&(c[:,1]>38-70*np.clip((c[:,2]-6)/16,0,1)-g)&(c[:,1]<114+g)&(c[:,2]>-44-g)&(c[:,2]<92+g)
@@ -67,9 +69,10 @@ old=np.arange(len(T))<N0; vs=np.unique(T0[add]); mp=np.full(len(wo),-1); mp[vs]=
 dn,jn=cKDTree(Pm[rim]).query(Pm,k=8); wt=1/np.maximum(dn,.05)**2; fall=np.clip(1-dn[:,0]/22,0,1); fall=fall*fall*(3-2*fall); Pm=Pm+((wt[...,None]*mv[jn]).sum(1)/wt.sum(1)[:,None])*fall[:,None]; Pm[rim]=to[rim]
 hid=~seen(Pm); g=kept.query(Pm)[0]; v_=Pm-K.C; v_/=np.linalg.norm(v_,axis=1,keepdims=True); Pm-=v_*(.45*hid*np.clip(1-g/8,0,1))[:,None]*(~rim)[:,None]      # under the hair, where the two still overlap, it lies a little lower
 uL=UV[add][:,::-1].copy(); up_=uL[...,1].mean(1)>.53; uL[up_,:,0]=1-uL[up_,:,0]; new=np.r_[new[:len(wo)],Pm]; P=np.r_[P[:len(wo)],Pm]; T=np.r_[T0,mp[T0[add]][:,::-1]]; UV=np.r_[UV[:N0],uL]; hair=np.r_[hair[:N0],hair[add]]; mi=np.r_[mi[:N0],mi[add]]; gone=np.r_[gone[:N0],np.zeros(len(add),bool)]; bright=np.r_[bright[:N0],bright[add]]; np.save(WORK+'patch_src.npy',vs); lock=gone
+lob=np.zeros(len(T),bool); lob[:N0]=shell[:N0]; lob[N0:N0+len(add)]=shell[add]; lock=lock|lob[:len(lock)]
 print('lock faces',lock.sum(),'bright',bright.sum())
 # her own jaw and temple are kept just under the edge of the mirrored piece, which does not meet it point for point: through the slits one saw dark dots along the jaw (own_P13, P17)
-_R=np.unique(new.round(2),axis=0,return_inverse=True)[1].ravel(); _k=np.zeros(_R.max()+1,bool); _on=np.zeros(len(T),bool); _on[:len(lock)]=lock; _k[_R[np.unique(T[~_on])]]=True; _c=new[T].mean(1); _jaw=_on&~hair[:len(T)]&(((_c[:,2]<-52)&(_c[:,2]>-120)&(_c[:,1]<84))|((_c[:,2]<46)&(_c[:,2]>-60)&(_c[:,1]<56))); _in=~_k[_R]; _u=np.unique(T[_jaw]); _u=_u[_in[_u]]
+_R=np.unique(new.round(2),axis=0,return_inverse=True)[1].ravel(); _k=np.zeros(_R.max()+1,bool); _on=np.zeros(len(T),bool); _on[:len(lock)]=lock; _k[_R[np.unique(T[~_on])]]=True; _c=new[T].mean(1); _jaw=_on&~lob&~hair[:len(T)]&(((_c[:,2]<-52)&(_c[:,2]>-120)&(_c[:,1]<84))|((_c[:,2]<46)&(_c[:,2]>-60)&(_c[:,1]<56))); _in=~_k[_R]; _u=np.unique(T[_jaw]); _u=_u[_in[_u]]
 _n=np.cross(new[T[:,1]]-new[T[:,0]],new[T[:,2]]-new[T[:,0]]); _N=np.zeros_like(new); [np.add.at(_N,T[_jaw][:,q],_n[_jaw]) for q in range(3)]; _N/=np.maximum(np.linalg.norm(_N,axis=1),1e-6)[:,None]; _s=np.sign(((new[_u]-np.array([0.,50.,-40.]))*_N[_u]).sum(1)); new=new.copy(); new[_u]-=1.1*(_N[_u]*_s[:,None]); lock=_on&~_jaw; print('jaw and temple kept under the edge: faces',int(_jaw.sum()),'points sunk',len(_u))
 # ears the photographed hair hides: what still stands wider than 82 mm there is the old hair's edge, and it came through the new hair as dark specks (own_P60)
 _h=(mi==k)&~lock; _c=new[T].mean(1); _z=_h&(np.abs(_c[:,0])>60)&(_c[:,1]>70)&(_c[:,1]<125)&(_c[:,2]>-60)&(_c[:,2]<35); _q=UV.mean(1)%1; _l=im[((1-_q[:,1])*1023).astype(int),(_q[:,0]*1023).astype(int)]@[.2126,.7152,.0722]

@@ -63,6 +63,7 @@ if os.environ.get('TAIL'):      # (TAIL=1, with MOULD: a tail tied behind that i
 gone=np.zeros(len(T),bool)
 if os.environ.get('TAIL'):      # a face of the tail that still holds on to the neck by a corner is left out: folded, it ran down the neck as a black spike (own_P12); on a broad neck only the longest, which stuck out behind the collar (own_P52, P80: one point of the tail's tip stood just outside the fold)
     ed=lambda X: np.max([np.linalg.norm(X[:,i]-X[:,(i+1)%3],axis=1) for i in range(3)],axis=0); c_=P[T].mean(1); was=h['P'][T]; mv_=np.linalg.norm(P[T]-was,axis=2); gone=H&(c_[:,1]>84)&(c_[:,2]<-70)&(np.abs(c_[:,0])<90)&(ed(P[T])>1.6*ed(was)+8)&(mv_.min(1)<3)&(mv_.max(1)>12)&((',' in os.environ['TAIL'])|(ed(P[T])>40)); print('faces left out between tail and neck',int(gone.sum()))
+if os.environ.get('LOB'): from lob import lift; s_,w_,to_=lift(h['P'],T,H,c,lum,inside,f,np.unique(T[H&~hair&(c[:,1]<70)])); P[w_]=to_; gone=gone|s_
 from seam import shut
 P=shut(P,T,H)
 print('tail points pressed',int(m.sum()),'by mm, most',far[m].max().round() if m.any() else 0,'| hair faces',int(hair.sum())); np.savez(sys.argv[3],drop=gone,P=P,P0=h['P'],T=T,UV=UV,mi=mi,hair=hair,k=k,own=own,dims=dims,**({'nape':still,'neck':neck_} if MOULD else {}))

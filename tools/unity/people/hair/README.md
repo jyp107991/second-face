@@ -323,3 +323,8 @@ Their photographed hair stands off the head and hides forehead and ears, so they
 - **Hidden ears (`press.py`):** the old hair's edge round them came through as dark specks. It is drawn in where the photograph shows no ear; the new hair has to cover the place, since what lies there is dark.
 - **Her own jaw and temple** stay just under the edge of the mirrored piece, or dark dots show along the jaw.
 - A side parting past 24 closes the back, but throws a lock over the eye unless the front is short (own_P60: 88 at a parting of 46).
+
+### Hair to the shoulders (own_P11, P31, P74 and own_P15, P58; 2026-12-30, seen in the workshop's pictures, not yet in the game's)
+Three women wore one side-swept lob with a crack through it, two wore one smooth mane. Five different cuts now; own_P15 and P58 are browns.
+- **`LOB=1` (`lob.py`, called by `press.py` and by `close.py`):** such hair hangs as a shell round a whole neck. A face of the head with another face of the head inside it goes (seen by rays); a single layer is laid onto the skull or the line from skull to neck. A coarse rule by distance alone cut two holes into own_P15's neck: beside the neck only the rays decide.
+- Under own_P15's and P58's mane there are real lobes and cheeks, but no upper ears: the side hair has to reach over them.
