@@ -9,6 +9,12 @@ y0=Q[(np.abs(Q[:,0])<6)&(Q[:,2]>12)&(Q[:,2]<30)][:,1].min();   # brow to brow, n
 y1=np.percentile(Q[Q[:,2]>0][:,1],99.7); BR_,LN_,TOP_=z['dims'] if 'dims' in z else (150,190,112); Q=Q*[BR_/168,1,TOP_/117]; Q[:,1]=-gl+(Q[:,1]-y0)*LN_/(y1-y0)
 own=c[H&~hair&(((c[:,2]>8)&(c[:,1]<48)&(np.abs(c[:,0])<66)&(c[:,1]>-30))|((c[:,1]>108)&(c[:,2]<-45)&(c[:,2]>-95)))]; own=own[(own[:,2]>28)|(np.abs(own[:,0])>50)|(own[:,2]<-40)]
 own=z['own'] if 'own' in z else own; own=np.r_[own,own*[-1,1,1]]; far=cKDTree(own).query(Q)[0]>38; A=np.r_[Q[far],np.repeat(own,max(1,int(1.5*far.sum()/len(own))),0)]; f=K.fit(A,12,1.2e-3)
+if 'nape' in z:      # below the back of the skull the surface is the neck, as close.py laid it: a skull drawn on down there runs in under it, and the neck's skin stands out through the hair
+    _t=T[H][(c[H][:,1]>84)&(c[H][:,2]<-40)&(c[H][:,2]>-128)]; _s=K.sample(P,_t,40000)-K.C; _r=np.linalg.norm(_s,axis=1); _n=cKDTree(_s/_r[:,None]); skull_=f
+    def f(u_):
+        u_=np.asarray(u_,float); r_=np.asarray(skull_(u_),float); p_=K.C+u_*r_[:,None]; w_=np.clip((-46-p_[:,2])/22,0,1)*np.clip((p_[:,1]-88)/16,0,1); m_=w_>0
+        if m_.any(): r_=r_.copy(); r_[m_]+=w_[m_]*np.maximum(_r[_n.query(u_[m_],k=24)[1]].mean(1)+.3-r_[m_],0)
+        return r_
 d=(own-K.C); r=np.linalg.norm(d,axis=1); print('her skin off the skull mm: median, 95th',np.percentile(np.abs(r-f(d/r[:,None])),[50,95]).round(1))
 u=np.random.default_rng(0).normal(size=(20000,3)); u/=np.linalg.norm(u,axis=1,keepdims=True); q=K.C+u*f(u)[:,None]; m=q[:,2]>0; print('skull breadth',np.ptp(q[m][:,0]).round(),'length',np.ptp(q[m][:,1]).round(),'top',q[:,2].max().round())
 s=q[np.abs(q[:,0])<4]; o=np.argsort(-s[:,2]); fr=s[(s[:,1]<60)&(s[:,2]>20)]; fr=fr[np.argsort(fr[:,2])]; print('midline front (y,z)',[(int(a),int(b_)) for a,b_ in fr[::max(1,len(fr)//12)][:,1:]])

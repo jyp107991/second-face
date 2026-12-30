@@ -199,6 +199,9 @@ hairstyle; the Cyberpunk 2077 modding wiki's hair tutorial) and the Code My Crow
 **Finer at the brow (2026-12-30):** beside Cyberpunk's and Fallout 4's hair the brow had too few ends, each too broad. `split` 1 makes every lock there two narrow ones, each with its own length and way (twice the ends for the same triangles; the parting's own locks stay whole, or skin opens between them), and lets some fourteen single strands fall out of line over them. The strand picture was never the fault.
 
 **A square sideburn (own_N6):** it was not a lock but the head's own photograph, a long side lock before the ear. `TRIM=<from,over>` (`under.py`) thins it out strand by strand below `from` (mm above the eyes). Only its tip: taken off higher it reads as shaved by paint, which is out.
+**Not wood (2026-12-30):** in the game's pictures of run 52720404527 the crowns of the swept cuts read as parquet. Three causes, each removed at its source for all nine straight cuts: (1) the layer under the locks still lay the way a parted cut falls, so on hair combed back its blocks ran crosswise; (2) the locks' roots were cut square: a root now comes to an uneven point (`locksheet.py`); (3) the photograph's whole range from light to dark was laid between neighbouring strands, though most of it is the light on a whole head: `SOFT` in `locktone.py` is now .24 if not set (.34 on fair hair).
+**The nape of a man's head (own_P23, own_P24):** `close.py` lays the nape on the line of his own neck, but the skull of `fit.py` ran on inward under it, so the neck's skin stood out through the hair as a triangle, and the lowest points of the head were pulled off the body's neck and tore. The skull now follows the neck there, and what lies lower than 92 mm under the eyes is not moved. Under locs the drawn scalp ends with the lowest row; his own photographed short hair goes on below it.
+**After a change to `close.py` run it again** (`CLOSE=1` in the workshop): own_N5's head had been laid down by an older one, and three of its points stood 14 mm out of the crown as a pale triangle.
 **The phone's cost:** `seg` is the length in mm of a lock's segment. At 27 instead of 19, own_F9 has 10,088 triangles of hair for 13,184 and own_F2 9,784 for 12,852; side by side at the talk page's distance the two cannot be told apart.
 **The head turned:** `TURN=<left,down,to the shoulder>` for `shot.py` turns neck and head. own_P1's braids, own_F9's mullet and own_N9's cut were looked at turned 55 degrees left, 55 right and 18 down, and tipped back 22: the hair stays on and clears the collars. In the game itself this has not been looked at.
 
@@ -221,6 +224,12 @@ The hard part is known beforehand: the library has no woman with a bare or shorn
 - **Coils and short crops** (own_N14, own_P4, own_P5, own_P7, own_P32, own_P69): as good as the library's from the front and the side; from behind an even dark cap, plainer than own_N12's. own_P69's face is some thirty years younger than the woman of 61 who wears it: another face for her.
 - **Straight cuts** (own_N1, own_N6, own_N9, own_F2, own_F7, own_F9): the shapes are modern and sit on the skull, but beside Cyberpunk's undercut and Fallout 4's swept hair the locks are too few and too broad at the brow and their ends too blunt. own_N6 (bare skin at the parting) and own_F7 (a step at the temple) failed outright; both recut since, with own_F2 and own_F9, not yet seen in the game. **None of the six has passed test 2.**
 - Not tested on any of them: the head turned in the game, the overhead view, the phone's cost.
+
+### Verdicts on the seven cuts changed since (run 52720404527, 2026-12-30; looked at: one front, one side and one back picture of each, at rest)
+
+- own_N2, own_N5 and own_P49 for the first time: they sit right, the hairline and the short sides hold, no seam from the side or behind. Not good enough on top: the front edge is toothed and the crown reads as wood blocks. Recut (above).
+- own_F2, own_F7, own_F9, own_N6: the holes at the parting are closed. Beside Cyberpunk 2077 and Fallout 4 the locks at the brow are still too few and too blunt. Recut twice since (`split`, then the three causes above).
+- None of them has passed. The head turned in the game, the view from above and the phone's cost are not tested.
 
 ## Seen in the game's pictures of 2026-12-30 (run 52650836437, all 120, front, side and back), still to mend
 
