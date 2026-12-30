@@ -20,6 +20,8 @@ if os.environ.get('DEEP'):      # DEEP=<0..1>: how much darker the darkest stran
 if os.environ.get('COLS'): f=f*np.repeat(np.array([float(v) for v in os.environ['COLS'].split(',')],'f4'),[n//6+(q<n%6) for q in range(6)])[None,:,None]
 if os.environ.get('ROOT'):      # grown-out roots, as in her photograph: the first fifth of the fourth lock (the one laid along the parting and the whorl) in the dark of what grows, by the same lights and darks
     ro=np.array([float(v) for v in os.environ['ROOT'].split(',')],'f4')/255; ro=ro**2.2; rl=(f@np.array([.2126,.7152,.0722],'f4')); k_=np.clip(1-(ys+.05*v/np.abs(v).max()-float(os.environ.get('ROOTAT','.10')))/float(os.environ.get('ROOTLEN','.20')),0,1); k_=k_*k_*(3-2*k_)*np.where((np.linspace(0,6,n,endpoint=False)[None]//1)==3,1.,float(os.environ.get('ROOTALL',0))); f=f*(1-k_[...,None])+(ro*np.clip(rl/np.median(rl[w]),.35,1.9)[...,None])*k_[...,None]
+if os.environ.get('RAG'):      # RAG=<share of the length>: no hair begins on a line: each strand has its own root, the first of them that far down the picture (3 to 5 mm on the head)
+    rg=np.random.default_rng(9); s0=np.interp(np.arange(n),np.linspace(0,n-1,n//3),rg.random(n//3)**.8)[None]; a=a*np.clip((ys-float(os.environ['RAG'])*s0)/.003,0,1)
 W=w.astype('f4'); q=f*W[...,None]; ws=W.copy()
 for s in (3,9,25,61): b=cv2.GaussianBlur(q,(0,0),s); k=cv2.GaussianBlur(ws,(0,0),s); fl=b/np.maximum(k,1e-4)[...,None]; u=(ws<.5)&(k>.02); q[u]=fl[u]; ws[u]=1
 s=np.where(q<=.0031308,q*12.92,1.055*np.clip(q,1e-6,1)**(1/2.4)-.055); cv2.imwrite(sys.argv[3],np.dstack([s[...,::-1]*255,a*255]).round().clip(0,255).astype('u1')); print('her hair: dark, middle, light',(np.array([pal[25],pal[128],pal[235]])**(1/2.2)*255).round().tolist(),'covered',(a>.9).mean().round(2))

@@ -65,15 +65,15 @@ def lock(s,sd,dep,wide,seg,k,zend,jit=0.,r0=None,ae=None,back=.34,rise=None,only
 tq=np.radians(np.linspace(-90-g.reach,-90+g.reach,241)); dq=ray(edge(tq)+(g.hair-(g.hair+1.5)*np.clip(np.abs(tq+np.pi/2)/np.radians(g.reach),0,1)**2)/MM,tq); lq=K.C+dq*f(dq)[:,None]; tl=pa(fy)
 def sheet(sd,dep,cols,end,rise,over,col,mm,rows,shift):
     global n0
-    j=np.where((lq[:,0]-tl)*sd>.5)[0]; j=j[np.argsort(-np.abs(lq[j,0]-tl))]; al_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(lq[j],axis=0),axis=1))]; nf_=9; col_=[]
-    for q_ in np.linspace(0,.97,nf_): a_=j[min(len(j)-1,int(np.searchsorted(al_,q_*al_[-1])))]; col_.append(lock(0.,sd,dep,0,0,0,end,r0=dq[a_],ae=sd*np.radians(g.open-3+shift+q_*13),back=.62*(.45+.55*q_),rise=rise*.5,only=True))
+    j=np.where((lq[:,0]-tl)*sd>.5)[0]; j=j[np.argsort(-np.abs(lq[j,0]-tl))]; al_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(lq[j],axis=0),axis=1))]; nf_=0 if g.top and not over else 9; col_=[]      # (under a joined crown no columns off the forehead: they came out in front of it as dark chips)
+    for q_ in np.linspace(0,1 if g.top else .97,nf_): a_=int(np.abs(lq[:,0]-tl).argmin()) if g.top and q_>.99 else j[min(len(j)-1,int(np.searchsorted(al_,q_*al_[-1])))]; col_.append(lock(0.,sd,dep,0,0,0,end,r0=dq[a_],ae=sd*np.radians(g.open-3+shift+q_*13),back=.62*(.45+.55*q_),rise=rise*.5,only=True))
     for s in np.linspace(.0,1.5,cols): col_.append(lock(s,sd,dep,0,0,0,end+(10*np.sin(s*17+sd) if over else 0),ae=sd*np.radians(max(g.open+11+shift,mix(g.open,179,np.clip(s/1.5,0,1)**.92))),rise=rise,only=True))
     R_=rows; X=[]
     for p in col_: a_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]; X.append(np.stack([np.interp(np.linspace(0,1,R_)**1.0*a_[-1],a_,p[:,q]) for q in range(3)],1))
     X=np.array(X); C_=len(X); w_=np.r_[0,np.cumsum(np.linalg.norm(np.diff(X[:,R_//2],axis=0),axis=1))]/mm; tri_=np.abs((w_%2)-1); u_=np.clip((col+.5+(tri_-.5)*.62)/6,0,1)
     if over:      # no fold where the part that comes off the forehead meets the part that comes off the parting
         for _ in range(4): X[1:-1]=mix(X[1:-1],X[:-2]*.25+X[1:-1]*.5+X[2:]*.25,sm(np.linspace(0,1,R_)*7)[None,:,None])
-    if over: al_=np.linspace(0,1,R_)[None,:,None]; X=X+nrm(X-K.C)*over*mix(.35,1,sm(al_*4))
+    if over: al_=np.linspace(0,1,R_)[None,:,None]; X=X+nrm(X-K.C)*over*mix(.55,1,sm(al_*4))
     i_=(np.arange(C_-1)[:,None]*R_+np.arange(R_-1)).ravel(); fa=np.r_[np.c_[i_,i_+1,i_+R_+1],np.c_[i_,i_+R_+1,i_+R_]]; vv=X.reshape(-1,3); fn=np.cross(vv[fa[:,1]]-vv[fa[:,0]],vv[fa[:,2]]-vv[fa[:,0]]); fa=fa if (fn*(vv[fa[:,0]]-K.C)).sum()>0 else fa[:,::-1]
     nn=np.zeros_like(vv); fn=np.cross(vv[fa[:,1]]-vv[fa[:,0]],vv[fa[:,2]]-vv[fa[:,0]]); [np.add.at(nn,fa[:,q],fn) for q in range(3)]; nn=nrm(nrm(nn)*.6+nrm(vv-K.C)*.4)
     if over:      # strip beside strip, each from another lock of the sheet and another height: mirrored, the picture made eyes like wood grain; a seam between two strips is one more strand
@@ -83,7 +83,7 @@ def sheet(sd,dep,cols,end,rise,over,col,mm,rows,shift):
             f_=(np.arange(len(c_)-1)[:,None]*R_+np.arange(R_-1)).ravel(); f_=np.r_[np.c_[f_,f_+1,f_+R_+1],np.c_[f_,f_+R_+1,f_+R_]]; v_=vv[ix]; m_=np.cross(v_[f_[:,1]]-v_[f_[:,0]],v_[f_[:,2]]-v_[f_[:,0]]); f_=f_ if (m_*(v_[f_[:,0]]-K.C)).sum()>0 else f_[:,::-1]; V.append(v_); F.append(f_+n0); U.append(uv); N.append(nn[ix]); n0+=len(v_)
         return
     V.append(vv); F.append(fa+n0); U.append(np.stack([np.repeat(u_,R_),(((np.where(np.arange(C_)<nf_,1.,.93) if not over else .95+.03*np.sin(np.arange(C_)*1.7))[:,None]*(1-np.linspace(0,1,R_)*(1 if not over else .97))[None])).ravel()],1)); N.append(nn); n0+=len(vv)
-for sd in (-1,1) if g.cap else (): sheet(sd,.72,g.cap,g.capend,1.,0,2,15.,11,0)
+for sd in (-1,1) if g.cap else (): sheet(sd,.60 if g.top else .72,g.cap,g.capend,.4 if g.top else 1.,0,2,15.,11,9 if g.top else 0)      # (under a joined crown it begins further back and lies lower, or its front edge comes out before the crown's)
 for L_,dep in enumerate((0.,.55,1.)):
     arc_=2*np.pi*98*(180-g.open)/180/2; n=int(round(arc_/g.step[L_]))
     for sd in (-1,1):
