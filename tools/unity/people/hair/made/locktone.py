@@ -14,6 +14,7 @@ if os.environ.get('CLUMP'):      # CLUMP=<npz of clump.py>,<share .7>,<how far u
     fn=np.log(np.maximum(L,1e-4)); wb=lambda e,s:cv2.GaussianBlur(e*w,(0,0),s)/np.maximum(cv2.GaussianBlur(w.astype('f4'),(0,0),s),1e-3); fn=fn-wb(fn,2.5); fn/=fn[w].std(); tp=np.clip((ys-.55)/.4,0,1); g=cs*G_*(1-.55*tp)+(1-cs)*np.clip(fn,-2.5,2.5)+.45*tp      # (the ends lighter and evener: sun and wear)
    
     r=np.searchsorted(np.sort(g[w][::7]),g)/max(1,len(g[w][::7])); r=fl_+(1-fl_)*r; r0_=r; m0=pal[K_//2]*float(os.environ.get('GAIN',1.12)); f=(pc*(m0/pc[128])**.8)[np.clip(r*255,0,255).astype(int)].astype('f4')
+if os.environ.get('EVEN'): m9=np.median(f[w],0); f=m9*(np.maximum(f,1e-5)/m9)**float(os.environ['EVEN'])      # EVEN=<0..1>: how strong the lights and darks stand beside one another (1 = as in the photograph; its streaks read as ribbons on a head this size)
 if os.environ.get('SAT'): gy=(f@np.array([.2126,.7152,.0722],'f4'))[...,None]; f=np.clip(gy+(f-gy)*float(os.environ['SAT']),0,None)      # black hair whose photograph gives its few lights an orange cast
 if os.environ.get('DEEP'):      # DEEP=<0..1>: how much darker the darkest strands are than the photograph's darkest (a photograph lit flat gives fair hair hardly any); COLS = the tone of each of the six locks (the ones that lie underneath are darker)
     f=f*(1-float(os.environ['DEEP'])*(1-np.clip(r0_,0,1))**1.6)[...,None]
