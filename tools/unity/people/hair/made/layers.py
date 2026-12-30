@@ -4,7 +4,7 @@ import os,sys,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
-C_=dict(part=9,half=99,fringe=6,temple=0,nape=0,comb=1.,stray=22,front=104,crown=108,side=112,back=212,low=-178,lift=11.5,step=19,wide=25,flick=.55,ragged=.2,open=46); C_.update(json.loads(os.environ.get('CUT','{}'))); g_=type('G',(),C_)
+C_=dict(part=9,half=99,fringe=6,temple=0,nape=0,comb=1.,stray=22,front=104,crown=108,side=112,back=212,low=-178,lift=11.5,step=19,wide=25,flick=.55,ragged=.2,open=46,ear=-3); C_.update(json.loads(os.environ.get('CUT','{}'))); g_=type('G',(),C_)
 rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 5); nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); mix=lambda a,b,t:a+(b-a)*t
 P=np.load(WORK+'pressed.npz')['P'].copy(); D_=np.load(WORK+'head.npz'); body=np.where(D_['mi']==0)[0]; pt=D_['P'][D_['T'][body]]; body=body[(pt[:,:,2].min(1)>-330)&(np.abs(pt[:,:,0]).max(1)<230)]
 def cloud(P_,T_,n):
@@ -55,7 +55,7 @@ while True:
         new_=thin() if rounds<2 else []; rounds+=1
         if not new_: break
         print('thin places filled',len(new_)); up_=np.array([o+nrm((WH-o)*[1,1,.2])*13 for o in new_]); un=nrm(up_-K.C); Dn=np.r_[Dn,un]; R0=np.r_[R0,K.C+un*(f(un)+.3)[:,None]]; depth=np.r_[depth,np.full(len(new_),.5)]; low_=np.r_[low_,np.zeros(len(new_))]; spin+=[None]*len(new_); rng_w=np.r_[rng_w,rng.uniform(.9,1.06,len(new_))]; ring=np.r_[ring,np.zeros(len(new_),int)]; nb=len(R0)
-    p=R0[b].copy(); L=length(p,depth[b])*(1+rng.normal(0,g_.ragged)*.8); side=1. if p[0]>=px(p[1]) else -1.; hind=sm((p[1]-72)/38); wv=nrm((p-WH)*[1,1,.0]); front=p[1]<48 and p[2]>40; ff=float(sm((74-p[1])/62)*sm((p[2]-32)/22)); hh=3.2+g_.lift*(.28+.72*sm(depth[b]*1.5))*rng.uniform(.8,1.15); hh=hh*(1-.62*(1-sm((p[2]-10)/60))) if g_.nape else hh; dp_=abs(p[0]-px(p[1])); hh=(hh*.78 if low_[b] else hh*(1-.30*np.exp(-(dp_/16)**2))); d=nrm(Dn[b]*(.9 if depth[b]>.25 else .55)+(1-hind)*np.array([side*.5,.1-.35*ff,0])+hind*wv*.6); d=d if spin[b] is None else nrm(spin[b]*.9+Dn[b]*.25); d=nrm(np.array([side*.85,.15-.35*ff,.12])) if low_[b] else d; close_=float(1-sm((p[2]-mix(20,-5,hind))/45)) if g_.nape else 0.; tn=np.array([0,.35*(1-hind)*g_.comb,-1.]); tn=tn-Dn[b]*(tn@Dn[b]); d=nrm(mix(d,nrm(tn)+Dn[b]*.12,close_)); hh=mix(hh,2.6,close_); pts=[p.copy()]; st=3.; s=0.; wob=rng.normal(0,.05,3); fl=rng.choice([1,1,1,-1])*g_.flick*rng.uniform(.4,1.2)
+    p=R0[b].copy(); L=length(p,depth[b])*(1+rng.normal(0,g_.ragged)*.8); side=1. if p[0]>=px(p[1]) else -1.; hind=sm((p[1]-72)/38); wv=nrm((p-WH)*[1,1,.0]); front=p[1]<48 and p[2]>40; ff=float(sm((74-p[1])/62)*sm((p[2]-32)/22)); hh=3.2+g_.lift*(.28+.72*sm(depth[b]*1.5))*rng.uniform(.8,1.15); hh=hh*(1-.62*(1-sm((p[2]-10)/60))) if g_.nape else hh; dp_=abs(p[0]-px(p[1])); hh=(hh*.78 if low_[b] else hh*(1-.30*np.exp(-(dp_/16)**2))); d=nrm(Dn[b]*(.9 if depth[b]>.25 else .55)+(1-hind)*np.array([side*.5,.1-.35*ff,0])+hind*wv*.6); d=d if spin[b] is None else nrm(spin[b]*.9+Dn[b]*.25); hh=hh if spin[b] is None else hh*.62; d=nrm(np.array([side*.85,.15-.35*ff,.12])) if low_[b] else d; close_=float(1-sm((p[2]-mix(20,-5,hind))/45)) if g_.nape else 0.; tn=np.array([0,.35*(1-hind)*g_.comb,-1.]); tn=tn-Dn[b]*(tn@Dn[b]); d=nrm(mix(d,nrm(tn)+Dn[b]*.12,close_)); hh=mix(hh,2.6,close_); pts=[p.copy()]; st=3.; s=0.; wob=rng.normal(0,.05,3); fl=rng.choice([1,1,1,-1])*g_.flick*rng.uniform(.4,1.2)
     while s<L:
         v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; over=r-r_; grav=np.array([0,0,-1.]); away=(1-hind)*np.array([side*np.exp(-(s/62)**2)*(.9+.45*ff),(.35*g_.comb-1.1*ff if s<34 else .35*g_.comb+.2*ff)*np.exp(-(s/85)**2),0])*(np.array([.38,1.5,1]) if b in short else 1)+hind*wv*1.1*np.exp(-(s/70)**2)*(1-.92*close_*float(p[2]<-10)); want=grav+away      # (at the nape it hangs straight down, not out to the sides)
         if (u[2]>.02 or close_>.3) and over<hh+9: want=want-u*(want@u)*(1+.25*close_*(over>hh)); want=nrm(want)
@@ -64,6 +64,7 @@ while True:
         if need>0 and p[2]>(-60 if close_<.3 else -92): p=p+u*need
         if p[2]>66:      # over the top nothing stands off further than the cut lifts it
             v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; p=K.C+u*min(r,r_+hh+2.5)
+        if 56<abs(p[0]) and 40<p[1]<104 and p[2]<g_.ear and L<150: pts=pts[:-1] if len(pts)>4 else pts; break      # a short lock ends above the ear, not across it, save where the head's own ear has no top because hair always lay on it: `ear` lower
         ds,ii=kb.query(p,distance_upper_bound=28)
         if np.isfinite(ds):
             hg=(p-BQ[ii])@BM[ii]; n_=3.+3.5*depth[b]-hg
@@ -81,7 +82,7 @@ while True:
 np.savez(WORK+'guides.npz',**{f'g{i}':x[0] for i,x in enumerate(cards)})
 # the cards
 V=[];F=[];U=[];N=[];n0=0; NS=6
-for i in [i for i in rng.permutation(len(cards)) if cards[i][0][0,2]<84][:g_.stray]: c_,dp,front,_=cards[i]; q=c_+nrm(c_-K.C)*np.linspace(.4,3.2,len(c_))[:,None]+np.linspace(0,1,len(c_))[:,None]**1.5*rng.normal(0,7,3)*[1,1,.3]; cards.append((q,2.,front,False))       # loose strands over the rest
+for i in [i for i in rng.permutation(len(cards)) if cards[i][0][0,2]<84 and cards[i][0][:,2].max()<92][:g_.stray]: c_,dp,front,_=cards[i]; q=c_+nrm(c_-K.C)*np.linspace(.4,3.2,len(c_))[:,None]+np.linspace(0,1,len(c_))[:,None]**1.5*rng.normal(0,7,3)*[1,1,.3]; cards.append((q,2.,front,False))       # loose strands over the rest
 for i,(c_,dp,front,root_) in enumerate(cards):
     al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(c_,axis=0),axis=1))]; ln=al[-1]
     if ln<min(28,.55*(g_.nape or 99)): continue
