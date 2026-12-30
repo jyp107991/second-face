@@ -30,7 +30,7 @@ def onhead(x,y):
 wy=WH[1]; yf=min(R0[(np.abs(R0[:,0]-g_.part)<16)&(R0[:,2]>50)][:,1]); away_=np.abs(R0[:,0]-np.array([px(y) for y in R0[:,1]])); gone=((away_<9)&(R0[:,1]<wy)&(R0[:,2]>50))|(np.hypot(R0[:,0]-WH[0],R0[:,1]-wy)<15)&(R0[:,2]>50)
 new=[]
 for sd in (-1,1):
-    for y in np.arange(yf+4,wy-4,6.5): y_=y+rng.uniform(-2,2)+(4 if sd>0 else 0); new.append((onhead(px(y_)-sd*rng.uniform(-.6,1.8),y_),.45,sd))
+    for y in np.r_[yf-5.5,yf-2.5,yf+.5,np.arange(yf+4,wy-4,6.5)]: y_=y+rng.uniform(-2,2)+(4 if sd>0 else 0); new.append((onhead(px(y_)-sd*rng.uniform(-.2,1.9),y_),.45,sd))
 for w_ in np.linspace(-.62,np.pi+.62,10): new.append((onhead(WH[0]-10*np.cos(w_),wy-10*np.sin(w_)),.6,0,np.array([np.cos(w_),np.sin(w_),0])))
 for r_ in (5,17):      # and two more rounds beyond them
     for w_ in np.linspace(-.5,np.pi+.5,9 if r_<9 else 11)+rng.uniform(-.1,.1): new.append((onhead(WH[0]+r_*np.cos(w_),wy+r_*np.sin(w_)),.55,0,np.array([np.cos(w_),np.sin(w_),0])))
@@ -42,7 +42,7 @@ for b in range(nb):
         v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; over=r-r_; grav=np.array([0,0,-1.]); away=(1-hind)*np.array([side*np.exp(-(s/62)**2)*(.9+.45*ff),(.35*g_.comb-1.1*ff if s<34 else .35*g_.comb+.2*ff)*np.exp(-(s/85)**2),0])*(np.array([.38,1.5,1]) if b in short else 1)+hind*wv*1.1*np.exp(-(s/70)**2); want=grav+away
         if (u[2]>.02 or close_>.3) and over<hh+9: want=want-u*(want@u)*(1+.25*close_*(over>hh)); want=nrm(want)
         else: want=nrm(want+np.array([0,0,0]))
-        e=(L-s)/L; want=want+(1-close_)*fl*sm((.30-e)/.30)*nrm(u*[1,1,0])*.9+wob; d=nrm(d+.30*nrm(want)); p=p+d*st; s+=st; v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; need=r_+hh*sm((s+4)/(17 if low_[b] else 26))-r
+        e=(L-s)/L; want=want+(1-close_)*fl*sm((.30-e)/.30)*nrm(u*[1,1,0])*.9+wob; d=nrm(d+.30*nrm(want)); p=p+d*st; s+=st; v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; need=r_+hh*sm((s+4)/(17 if low_[b] else 26))-r; need=min(need,3.2) if s<30 else need
         if need>0 and p[2]>(-60 if close_<.3 else -92): p=p+u*need
         ds,ii=kb.query(p,distance_upper_bound=28)
         if np.isfinite(ds):
@@ -68,9 +68,9 @@ for i,(c_,dp,front) in enumerate(cards):
 # under the locks, more hair: a layer that follows the skull from behind the hairline up, and sinks at the parting so that the parting stays one
 under=n0; KR=6
 for k in range(KR):
-    s0,s1=[mix(.02,.90,q/KR) for q in (k,k+1)]; d=ray(rim*(s0+s1)/2,th); q=d*f(d)[:,None]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; n=max(4,int(round(al[-1]/30)))
+    s0,s1=[mix(.02,.90 if not g_.nape else .95,q/KR) for q in (k,k+1)]; d=ray(rim*(s0+s1)/2,th); q=d*f(d)[:,None]; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(q,axis=0),axis=1))]; n=max(4,int(round(al[-1]/30)))
     for b in range(n):
-        u=np.linspace(0,1,4 if n<9 else 3); t_=np.interp((b+u+(.5 if k%2 else 0))/n*al[-1]%al[-1],al,th); e_=np.interp((t_+np.pi/2)%(2*np.pi)-np.pi/2,th,rim); an=np.linspace(s0-.004,s1+.004,3)[:,None]*e_[None]; dd=ray(an,np.broadcast_to(t_,an.shape)); p=K.C+dd*f(dd.reshape(-1,3)).reshape(an.shape)[...,None]; dl=np.abs(p[...,0]-px(p[...,1])); sink=np.exp(-(dl/6)**2)*(p[...,1]<wy-8)*(p[...,2]>50); p=p+dd*(2.3-4.5*sink)[...,None]; m=len(u); i_=np.array([[r*m+q for q in range(m-1)] for r in range(2)]).ravel(); f_=np.r_[np.c_[i_,i_+1,i_+m+1],np.c_[i_,i_+m+1,i_+m]]; pp=p.reshape(-1,3); f_=f_ if np.cross(pp[f_[0,1]]-pp[f_[0,0]],pp[f_[0,2]]-pp[f_[0,0]])@dd[1,1]>0 else f_[:,::-1]; j=int(rng.integers(4)); v0=rng.uniform(.10,.16)
+        u=np.linspace(0,1,4 if n<9 else 3); t_=np.interp((b+u+(.5 if k%2 else 0))/n*al[-1]%al[-1],al,th); e_=np.interp((t_+np.pi/2)%(2*np.pi)-np.pi/2,th,rim); an=np.linspace(s0-.004,s1+.004,3)[:,None]*e_[None]; dd=ray(an,np.broadcast_to(t_,an.shape)); p=K.C+dd*f(dd.reshape(-1,3)).reshape(an.shape)[...,None]; dl=np.abs(p[...,0]-px(p[...,1])); sink=np.exp(-(dl/6)**2)*(p[...,1]<wy-8)*(p[...,2]>50); body_=.60*g_.lift*sm((1-an/np.maximum(e_[None],1e-3))*1.6)*(1-(1 if not g_.nape else .75)*np.exp(-(dl/(17 if not g_.nape else 9))**2)*(p[...,1]<wy))*(1-np.exp(-(np.hypot(p[...,0]-WH[0],p[...,1]-wy)/20)**2)); p=p+dd*(2.3-(3.6 if not g_.nape else .9)*sink+body_)[...,None]; m=len(u); i_=np.array([[r*m+q for q in range(m-1)] for r in range(2)]).ravel(); f_=np.r_[np.c_[i_,i_+1,i_+m+1],np.c_[i_,i_+m+1,i_+m]]; pp=p.reshape(-1,3); f_=f_ if np.cross(pp[f_[0,1]]-pp[f_[0,0]],pp[f_[0,2]]-pp[f_[0,0]])@dd[1,1]>0 else f_[:,::-1]; j=int(rng.integers(4)); v0=rng.uniform(.10,.16)
         V.append(pp); F.append(f_+n0); U.append(np.stack([np.broadcast_to((j+.5+(u-.5)*.8)/NS,an.shape),1-np.broadcast_to(v0+np.linspace(0,.17,3)[:,None],an.shape)],-1).reshape(-1,2)); N.append(dd.reshape(-1,3)); n0+=len(pp)
 print('under-layer triangles',sum(len(q) for q in F)-sum(len(q) for q in F if q.max()<under))
 V=np.concatenate(V); F=np.concatenate(F); U=np.concatenate(U); N=np.concatenate(N); neck=.5*sm((-70-V[:,2])/80); np.savez(sys.argv[1],V=V,F=F,uv=U,N=N,cap=0,P=P,T=T,UV=UV,H=H,hair=hair,neck=neck)
