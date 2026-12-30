@@ -35,6 +35,12 @@ nL=len(LF); c1=new[T].mean(1); lc=lum[-nL:]; kt=cKDTree(c1[-nL:]); cv=cKDTree(K.
 bad=near[cov&(((c1[near][:,1]>8)&(c1[near][:,2]>-5)&(c1[near][:,2]<32)&(lum[near]<.85*lp))|(hair[near]&(c1[near][:,2]>66)&(c1[near][:,1]<30)))]; gone[bad]=True; print('scraps of the old roll dropped',len(bad)); lock=gone
 bright=hair&(col.max(1)>.2)&(cen[:,1]>120); g0=np.where(hair&(lum>.02)&(lum<.06)&(cen[:,1]>120))[0]; 0
 if bright.any(): UV[bright]=UV[g0[cKDTree(cen[g0]).query(cen[bright])[1]]]
+# the edge of her own skin lies flush on the patch: laid over it with a step, the edge drew a hair-thin dark line by the brow and the cheek
+def cloud(X,F,n):
+    A,B,C=[X[F[:,i]] for i in range(3)]; N=np.cross(B-A,C-A); ar=np.linalg.norm(N,axis=1); rg=np.random.default_rng(1); j=rg.choice(len(F),n,p=ar/ar.sum()); u=rg.random((n,2)); m=u.sum(1)>1; u[m]=1-u[m]; return A[j]+(B-A)[j]*u[:,:1]+(C-A)[j]*u[:,1:],N[j]/ar[j][:,None]
+own_=H&~gone&(np.arange(len(T))<len(T)-nL); key=np.round(new/.05).astype(int); _,wd=np.unique(key,axis=0,return_inverse=True); wd=wd.ravel(); ed=np.sort(wd[T[own_]][:,[[0,1],[1,2],[2,0]]].reshape(-1,2),1); ed=ed[ed[:,0]!=ed[:,1]]; eu,ec=np.unique(ed,axis=0,return_counts=True); rimw=np.unique(eu[ec==1]); vo=np.unique(T[own_]); rim=vo[np.isin(wd[vo],rimw)]
+qs,ns=cloud(new,T[-nL:],200000); ks=cKDTree(qs); dr,ir=ks.query(new[rim]); hr=((new[rim]-qs[ir])*ns[ir]).sum(1); side=np.linalg.norm(new[rim]-qs[ir]-ns[ir]*hr[:,None],axis=1); on=(side<1.2)&(np.abs(hr)<4); rim,hr,ir=rim[on],hr[on],ir[on]; print('edge points laid flush',len(rim),'stood off mm: middle, 95th, most',np.percentile(np.abs(hr),[50,95,100]).round(2),'| edge points with no patch under them',int((dr[~on]<9).sum()))
+db,ib=cKDTree(new[rim]).query(new[vo],k=4); w=np.exp(-(db/3.)**2); fall=np.clip(1-db[:,0]/9,0,1); fall=fall*fall*(3-2*fall); mv=((w[...,None]*((hr-.04)[ib][...,None]*ns[ir][ib])).sum(1)/np.maximum(w.sum(1),1e-9)[:,None]); near_=db[:,0]<9; new[vo[near_]]-=mv[near_]*fall[near_][:,None]
 print('lock faces',lock.sum(),'bright',bright.sum()); np.savez(sys.argv[3],drop=lock,P=new,P0=P,T=T,UV=UV,mi=mi,hair=hair,k=k)
 z=new[hv]; print('hair points',len(hv),'pressed by mm: median',np.median(r[hv]-np.linalg.norm(new[hv]-K.C,axis=1)).round(1),'| breadth',np.ptp(z[z[:,2]>25][:,0]).round(),'length',(z[z[:,2]>0][:,1].max()+gl).round(),'top',z[:,2].max().round())
 if len(sys.argv)>5:

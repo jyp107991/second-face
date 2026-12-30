@@ -64,7 +64,8 @@ arm_=bpy.data.objects.get('Bip01'); W=np.load(hn)
 bpy.ops.object.select_all(action='DESELECT'); names={x.index:x.name for x in me.vertex_groups}
 mvw=[{names[a.group]:a.weight for a in v.groups} for v in md.vertices]; cok=KDTree(len(co)); [cok.insert(Vector(q),i) for i,q in enumerate(co)]; cok.balance(); hv={v for p in md.polygons if p.material_index==hm for v in p.vertices}; ck=KDTree(len(hv)); [ck.insert(Vector(co[i]),i) for i in hv]; ck.balance(); acc={}
 for i,q in enumerate(own(g['V'])):
-    if i>=int(g['cap']): acc.setdefault('Bip01 Head',[]).append((i,1.)); continue
+    if i>=int(g['cap']):                  # free braids hang from the head; the low ends of long ones go partly with the neck
+        k_=float(g['neck'][i]) if 'neck' in g.files else 0.; acc.setdefault('Bip01 Head',[]).append((i,1.-k_)); k_>.01 and acc.setdefault('Bip01 Neck',[]).append((i,k_)); continue
     r=ck.find_n(Vector(q),3); s=sum(1/(d+1e-6) for _,_,d in r); w_={}
     for _,j,d in r:
         for n_,x in mvw[j].items(): w_[n_]=w_.get(n_,0)+x/(d+1e-6)/s

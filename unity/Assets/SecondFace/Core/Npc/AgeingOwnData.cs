@@ -9,9 +9,9 @@ namespace SecondFace.Core.Npc
     {
         public static readonly IReadOnlyDictionary<string, (float Head, float Cards)> Hair = new Dictionary<string, (float, float)>
         {
-            ["own_W5"] = (0.0023f, 0.0036f),
-            ["own_W6"] = (0.0023f, 0.0036f),
-            ["own_W7"] = (0.0023f, 0.0036f),
+            ["own_W5"] = (0.0097f, 0.0086f),
+            ["own_W6"] = (0.0104f, 0.0137f),
+            ["own_W7"] = (0.0097f, 0.0092f),
             ["own_H1"] = (0.0016f, 0.0016f),
             ["own_M6"] = (0.0016f, 0.0016f),
             ["own_M8"] = (0.0012f, 0.0012f),
