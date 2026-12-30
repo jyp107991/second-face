@@ -61,14 +61,16 @@ def glasses(P,T):
         L=np.r_[L,[[s*X[-1],-.006,-.094],[s*(X[-1]-.002),-.018,-.099]]]; tube(sh,L,.001,WIRE,metal=.8,smooth=.5)
         tube(sh,np.c_[s*np.linspace(.0105,.0085,4),np.linspace(cy-.002,-.012,4),np.linspace(z,z-.006,4)],.0007,WIRE,n=5,metal=.8,smooth=.5)
     return sh,dict(before_the_eyes_mm=round(z*1000,1))
+ON=.015      # hair lies on the head up to so far from the skin (m); what stands off farther hangs over the strap
 def goggles(P,T,own,lens):
     """cups on the brow and a strap pulled taut round the head: the hull of the head where it runs"""
-    if own:   # (the head itself, not a tail of hair standing off it: the strap runs under that)
-        q=parts(T,len(P)); T=T[q[T[:,0]]==own_piece(P,T,q)]
+    skin=T
+    if own:   # (the head itself with the hair that lies on it, not a tail or a braid hanging off it: the strap runs under those)
+        q=parts(T,len(P)); skin=T[q[T[:,0]]==own_piece(P,T,q)]
     sh=Shell(); yf,yb,zf,zb=.058,.012,.0,-.19; tilt=np.arctan2(yf-yb,zf-zb); up=np.array([0,np.cos(tilt),-np.sin(tilt)]); ah=np.array([0,np.sin(tilt),np.cos(tilt)]); si=np.array([1.,0,0]); c=np.array([0,(yf+yb)/2,(zf+zb)/2])
     n=72; a=np.linspace(0,2*np.pi,n,endpoint=False); D=np.sin(a)[:,None]*si+np.cos(a)[:,None]*ah; half=.0085; ring={}
-    for h in(-half,0,half):
-        t=rays(P,T,np.repeat((c+up*h)[None],n,0),D); r=np.array([x.max() if len(x) else np.nan for x in t]); g=~np.isnan(r); r=np.interp(a,a[g],r[g],period=2*np.pi)
+    for h in(-half,-half/2,0,half/2,half):
+        o=np.repeat((c+up*h)[None],n,0); t=rays(P,T,o,D); s=rays(P,skin,o,D) if own else t; r=np.array([x[x<=y.max()+ON].max() if len(y) else np.nan for x,y in zip(t,s)]); g=~np.isnan(r); r=np.interp(a,a[g],r[g],period=2*np.pi)
         # taut: each radius raised to every chord drawn over it (the hull of the ring)
         for _ in range(60):
             q=r.copy()
@@ -77,7 +79,7 @@ def goggles(P,T,own,lens):
             if np.abs(q-r).max()<1e-6: break
             r=q
         ring[h]=r
-    lo,hi=ring[-half],ring[half]; lift=np.maximum(0,ring[0]-(lo+hi)/2); lo,hi=lo+lift+.0018,hi+lift+.0018
+    lo,hi=ring[-half],ring[half]; lift=np.maximum.reduce([0*lo]+[ring[h]-(lo+(hi-lo)*(h+half)/(2*half)) for h in(-half/2,0,half/2)]); lo,hi=lo+lift+.0018,hi+lift+.0018
     pt=lambda r,h: c+up*h+D*r[:,None]
     # the strap: its outer face, and both its edges going in to the head
     rows=[pt(hi-.006,half),pt(hi,half*.92),pt(lo,-half*.92),pt(lo-.006,-half)]

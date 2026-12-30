@@ -9,7 +9,7 @@ namespace SecondFace.Core.Npc
     {
         public static readonly IReadOnlyDictionary<string, (float Head, float Cards)> Hair = new Dictionary<string, (float, float)>
         {
-            ["own_W5"] = (0.0097f, 0.0086f),
+            ["own_W5"] = (0.0097f, 0.0084f),
             ["own_W6"] = (0.0104f, 0.0137f),
             ["own_W7"] = (0.0097f, 0.0093f),
             ["own_H1"] = (0.0016f, 0.0016f),
@@ -21,12 +21,12 @@ namespace SecondFace.Core.Npc
             ["own_M2"] = (0.0022f, 0.0022f),
             ["own_M10"] = (0.0016f, 0.0016f),
             ["own_F1"] = (0.3917f, 0.3917f),
-            ["own_F2"] = (0.0121f, 0.0050f),
+            ["own_F2"] = (0.0064f, 0.0128f),
             ["own_F3"] = (0.0115f, 0.0131f),
             ["own_F4"] = (0.0474f, 0.0487f),
             ["own_F5"] = (0.0093f, 0.0098f),
             ["own_F6"] = (0.0254f, 0.0323f),
-            ["own_F7"] = (0.0037f, 0.0037f),
+            ["own_F7"] = (0.0020f, 0.0043f),
             ["own_F8"] = (0.0056f, 0.0056f),
             ["own_F9"] = (0.3318f, 0.3747f),
             ["own_F10"] = (0.0200f, 0.0353f),
