@@ -18,6 +18,7 @@ def marks(i):
 A,B=marks(a),marks(b); d=B-A; print('SKIN marks: apart by',np.round(np.abs(d).mean(0),1),'px, at most',np.round(np.abs(d).max(),1))
 R=np.array([(x,y) for x in (250,512,774) for y in (150,560)]+[(230,330),(794,330)]); f=RBFInterpolator(np.r_[A,R],np.r_[d,np.zeros((len(R),2))],kernel='thin_plate_spline',smoothing=20.)
 g=np.stack(np.meshgrid(np.arange(0,N,8),np.arange(0,N,8)),-1); D=f(g.reshape(-1,2).astype(float)).reshape(*g.shape[:2],2); D=np.stack([nd.zoom(D[...,k],8,order=1)[:N,:N] for k in (0,1)],-1); D=np.clip(D,-14,14)
+if __import__('os').environ.get('LAID'): D=D*0      # LAID=1: the other photograph has been laid on this very head by surf.py, and is taken as it lies
 yy,xx=np.mgrid[:N,:N].astype(float); w=np.stack([nd.map_coordinates(b[...,k],[yy+D[...,1],xx+D[...,0]],order=1,mode='nearest') for k in range(3)],-1)
 # only the middle of the other face: brows, eyes, nose, cheeks, mouth, chin. (Female_Adult_06 was photographed in a scarf: its edge runs down the temples, light within and brown without.) Temples, jaw and forehead stay the head's own
 hw=np.interp(yy[:,0],[200,250,300,360,420,470,505],[70,112,136,126,108,92,70])[:,None]; q=np.clip((hw-np.abs(xx-512))/42,0,1)*np.clip((yy-205)/45,0,1)*np.clip((512-yy)/40,0,1); m=q*q*(3-2*q)
