@@ -114,3 +114,9 @@ The game has to be told what on a head is hair. `python3 -I switches.py` writes 
 
 `ridges.py` brings out the ridges of the library's locs, whose photograph is too dark to show them in the game's light (own_M6, own_M2, own_P24, own_W5, own_P3, own_P32); run
 `greying.py` after it.
+
+## Modern hair and smooth outlines (owner, 2026-12-29: Cyberpunk, Fallout and modern hair are the benchmark; "look jagged") - on trial, not installed
+- `dye.py <person's folder> <out> <recipe>`: worn dye with grown-out roots on the person's own photographed hair (needs `<out>/h.npz` by `dump.py`). Its colour takes the photograph's light and dark; the roots end strand by strand, by the photograph, never by a noise;
+  a third of the hair's own colour stays; where hair is darker than skin the photograph says which pixel is hair (the soft map takes in skin before the ear). Bright, even colour reads as plastic: keep it dark and faded.
+- `dye.py`'s `shave` is OUT: sides shaved by paint read as a patch stuck on the head (Ilya's own cut is better). Only heads photographed shorn are shorn.
+- `round.py -- <p.fbx> <out.fbx>`: the head's skin (never the loose strips: an afro and a ponytail came apart) with every edge halved and set on the curve of its normals, so the outline has no corners. A body goes from about 4,500 points to 9,000.
