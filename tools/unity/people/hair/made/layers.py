@@ -44,7 +44,7 @@ Dn=np.r_[Dn[~gone],[n_[0] for n_ in new]]; depth=np.r_[depth[~gone],[n_[1] for n
 fr_=np.where((low_<1)&(R0[:,1]<40)&(R0[:,2]>58)&(np.abs(R0[:,0]-g_.part)<38))[0]; short=set(rng.permutation(fr_)[:g_.fringe]); rng_w=rng.uniform(.90,1.06,nb); cards=[]
 nb0=nb; rounds=0; b=-1
 def thin():      # where on the scalp no lock lies: grown a little further up, so that it falls over the place
-    A,TH=np.meshgrid(np.linspace(.10,.90,26),th[::4]); w=ray((A*np.interp(TH,th,rim)).ravel(),TH.ravel()); q=K.C+w*f(w)[:,None]; q=q[(q[:,2]>34)&(np.abs(q[:,0]-np.array([px(y) for y in q[:,1]]))>7)]; pts_=np.concatenate([x_[0][::2] for x_ in cards]); v=pts_-K.C; u=v/np.linalg.norm(v,axis=1,keepdims=True); on=K.C+u*f(u)[:,None]; d=cKDTree(on).query(q)[0]; out=[]
+    A,TH=np.meshgrid(np.linspace(.10,.90,26),th[::4]); w=ray((A*np.interp(TH,th,rim)).ravel(),TH.ravel()); q=K.C+w*f(w)[:,None]; q=q[((q[:,2]>34)|((g_.nape>0)&(q[:,2]>-66)&(q[:,1]>94)))&(np.abs(q[:,0]-np.array([px(y) for y in q[:,1]]))>7)]; pts_=np.concatenate([x_[0][::2] for x_ in cards]); v=pts_-K.C; u=v/np.linalg.norm(v,axis=1,keepdims=True); on=K.C+u*f(u)[:,None]; d=cKDTree(on).query(q)[0]; out=[]
     for i in np.argsort(-d):
         if d[i]<.40*g_.wide or len(out)>=24: break
         if all(np.linalg.norm(q[i]-o)>.9*g_.wide for o in out): out.append(q[i])
@@ -79,6 +79,8 @@ while True:
     g3=nrm(np.diff(np.array(pts[::4]),axis=0)) if len(pts)>12 else np.zeros((1,3))
     if len(g3)>2 and pts[0][2]>40 and (g3[2:]*g3[:-2]).sum(1).min()<-.1: continue      # nor one that is crumpled
     c_=np.array(pts); c_[1:-1]=.25*c_[:-2]+.5*c_[1:-1]+.25*c_[2:]; c_[1:-1]=.25*c_[:-2]+.5*c_[1:-1]+.25*c_[2:]; cards.append((c_,depth[b],front,bool(low_[b]) or spin[b] is not None))
+if g_.nape:      # a low lock comes out from under another, or its root shows as a square end on the neck
+    pa=np.concatenate([x[0] for x in cards]); wh=np.repeat(np.arange(len(cards)),[len(x[0]) for x in cards]); ka=cKDTree(pa); bare=[i for i,x in enumerate(cards) if x[0][0,2]<-34 and abs(x[0][0,0])>44 and not any(wh[j]!=i for j in ka.query_ball_point(x[0][0]+[0,0,7],8.5))]; cards=[x for i,x in enumerate(cards) if i not in set(bare)]; print('bare roots left out',len(bare))
 np.savez(WORK+'guides.npz',**{f'g{i}':x[0] for i,x in enumerate(cards)})
 # the cards
 V=[];F=[];U=[];N=[];n0=0; NS=6
