@@ -241,6 +241,12 @@ The hard part is known beforehand: the library has no woman with a bare or shorn
 - own_N1, own_N2, own_N5, own_N6, own_F2, own_F9: not good enough. The wood grain is gone, but the hair ends in a solid block at the temple or the forehead against bare skin (own_N2, own_N5: a lump at the brow; own_F9: the crown reads as clumps). Mended since with `shade.py`, not yet seen in the game.
 - None has passed all five tests: the head turned in the game, the view from above and the phone's cost are not tested.
 
+### Verdicts on the fourteen heads of run 52741005274 (of 6b830dca, 2026-12-30; looked at: one front, one side and one back picture of each, at rest, and close-ups of necks and napes; not laid beside the library's best or other games yet; not turned, not from above)
+
+- **The five townsmen P23, P24, P25, P50, P51** hold from the front. From behind and beside, three had faults, mended since: P51's cropped sides were a flat grey plate with a hard edge, and P25 had the same plate behind the ear (the kept faces' picture has a one-colour cap painted where the hair was: `made/fade.py`, `CROP=1`, now grows cropped hair there from the man's own photographed nape); P25's rows broke into scraps at the nape, where the head's own mesh and the neck's lie over each other (`rows.py` lifts a man's rows 1.5 mm there). P23 has a few loose curls at the nape side: left.
+- **The nine straight cuts** (N1, N2, N5, N6, N9, P49, F2, F7, F9) are better than the round before at the hairline (the shadow and fine hairs of `shade.py` show in the game), but stood on a step at the brow and temples: mended after this run (above). A lock that goes under the skin of the neck now ends there (`layers.py`); round the ears that rule bared the scalp, so it holds only below them.
+- Not hair: N9 a red strip at the back of the collar, F2 patches in the scarf, P50 the strap pads (wardrobe, listed below).
+
 ## Seen in the game's pictures of 2026-12-30 (run 52650836437, all 120, front, side and back), still to mend
 
 All were there before the heads were rounded; they come from how head, hair and clothes meet.

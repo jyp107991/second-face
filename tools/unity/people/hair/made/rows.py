@@ -26,7 +26,8 @@ for k,c0 in enumerate(cen):
     M=max(5,int(L/9.5)+1); s=np.linspace(0,1,M)[:,None]; tc=c0+half*u[None]*np.ones((M,1)); e_=edge2(tc); al=e_+1.5/MM+(np.radians(9)-e_-1.5/MM)*s; d_=(e_-al)*MM      # d_: mm from the hairline
     wide=half*np.sin(al[:,4:5])*MM+.45; rw=np.minimum(3.4+2.4*np.clip(d_[:,4:5]/45,0,1),wide*.80); foot=np.minimum(rw*1.12,wide*.93)                     # half widths: sector, braid, foot
     x=np.concatenate([-wide,-foot,-rw*.86,-rw*.45,0*rw,rw*.45,rw*.86,foot,wide],1); tt=c0+x/np.maximum(np.sin(al)*MM,4); up=np.clip(d_/22,0,1); h=1.5+3.7*np.clip(d_[:,4:5]/55,0,1)**.8
-    z=np.concatenate([.3+0*wide,.9+0*wide,h*.58+.6,h*.92+.6,h+.7,h*.92+.6,h*.58+.6,.9+0*wide,.3+0*wide],1)*(.2+.8*up); d=ray2(al,tt); P_=K.C+d*(skin(d)+z)[...,None]; P_=P_-d*(5.5*np.clip(1-te.query(P_)[0]/9,0,1)**.7)[...,None]
+    z=np.concatenate([.3+0*wide,.9+0*wide,h*.58+.6,h*.92+.6,h+.7,h*.92+.6,h*.58+.6,.9+0*wide,.3+0*wide],1)*(.2+.8*up); d=ray2(al,tt); q_=K.C+d*skin(d)[...,None]; z=z+(1.5*np.clip((-38-q_[...,2])/16,0,1)*np.clip((q_[...,1]-92)/12,0,1) if os.environ.get('MOULD') else 0); P_=K.C+d*(skin(d)+z)[...,None];      # (a man's nape: the head's own mesh and the neck's lie over each other there, and a row laid close dipped into them and came out in scraps)
+    P_=P_-d*(5.5*np.clip(1-te.query(P_)[0]/9,0,1)**.7)[...,None]
     i=np.arange((M-1)*9).reshape(M-1,9)[:,:8].ravel(); f_=np.r_[np.c_[i,i+1,i+10],np.c_[i,i+10,i+9]]; p=P_.reshape(-1,3); m_=np.cross(p[f_[0,1]]-p[f_[0,0]],p[f_[0,2]]-p[f_[0,0]])@(p[f_[0,0]]-K.C); f_=f_ if m_>0 else f_[:,::-1]
     j=k%VAR; U=(j+.5)*SW+NOM[None]; V.append(p); F.append(f_+n0); UV_.append(np.stack([np.broadcast_to(U,al.shape),1-np.clip(d_,-2,296)/300-.008],-1).reshape(-1,2)); n0+=len(p); W.append((k,round(float(L)),round(float(wide.max()*2),1),round(float(rw.max()*2),1)))
 cap=n0
