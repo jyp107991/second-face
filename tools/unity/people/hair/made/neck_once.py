@@ -38,5 +38,6 @@ if 'ears' in a[2:]:                                # ears that hair will cover l
         c=(M@v.co-eye)*1000; back=-c.y if FRONT_NEG else c.y; w=S(-72,-52,c.z)*S(44,28,c.z)*S(44,58,back)*S(128,112,back); x=abs(c.x)
         if w>0 and x>75: c.x+=(75+(x-75)*.25-x)*w*(1 if c.x>0 else -1); v.co=Mi@(c/1000+eye); n+=1
     print('NECK ears laid closer',n,'points')
+gone=set() if 'keep' in a[2:] else gone      # `keep`: only the ears; own_F6's own neck is no double, without it black nicks open above her shirt
 bmesh.ops.delete(b,geom=[b.faces[i] for i in gone],context='FACES'); b.to_mesh(me.data); b.free(); print('NECK triangles gone',len(gone),'beads',beads,'left',len(me.data.polygons))
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.fbx(filepath=a[1],use_selection=True,add_leaf_bones=False,bake_anim=False,path_mode='STRIP')

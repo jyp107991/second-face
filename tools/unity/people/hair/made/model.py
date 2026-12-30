@@ -69,7 +69,7 @@ for i in np.where(rim)[0]:
     if len(nb): q_=Vi[nb]-Vi[i]; l_=np.linalg.norm(q_,axis=1); j_=l_.argmin(); Vi[i]=Vi[i]+q_[j_]*min(5/l_[j_],.8)
 low=np.r_[np.arange(nh)<cap_,np.ones(len(vi),bool)]; g['F']=np.r_[g['F'],iv[:,::-1]+nh]; g['V']=np.r_[g['V'],Vi-g['N'][vi]*.3]; dk=(577/1024,1-300/1024) if 'neck' in g or 'rows' in g else (352/1024,1-352/1024); g['uv']=np.r_[g['uv'],np.tile(np.array([dk]),(len(vi),1))];      # (its picture: plain hair in shadow, a spot of either sheet that is closed)
 g['N']=np.r_[g['N'],g['N'][vi]]; print('IN inner side, triangles',len(fi))
-if 'neck' in g: g['neck']=np.r_[g['neck'],np.zeros(len(vi))]
+if 'neck' in g: g['neck']=np.r_[g['neck'],np.zeros(len(vi))]; g['chest']=np.r_[g['chest'],np.zeros(len(vi))] if 'chest' in g else np.zeros(len(g['neck']))
 hd=bpy.data.meshes.new('hair'); hd.from_pydata(own(g['V']).tolist(),[],g['F'].tolist()); u=hd.uv_layers.new(name=uvn); u.data.foreach_set('uv',g['uv'][g['F']].astype('f4').ravel()); mt=bpy.data.materials.new(slot+'_hair'); hd.materials.append(mt); hd.polygons.foreach_set('use_smooth',[True]*len(hd.polygons)); hd.normals_split_custom_set_from_vertices(toL(g['N']).tolist())
 o=bpy.data.objects.new('hair',hd); bpy.context.collection.objects.link(o); o.matrix_world=me.matrix_world; skin=[i for i in np.where(used[:nv])[0]]; ks=KDTree(len(skin)); [ks.insert(P[i],int(i)) for i in skin]; ks.balance(); src_w={}
 arm_=bpy.data.objects.get('Bip01'); W=np.load(hn)
@@ -77,7 +77,7 @@ bpy.ops.object.select_all(action='DESELECT'); names={x.index:x.name for x in me.
 mvw=[{names[a.group]:a.weight for a in v.groups} for v in md.vertices]; cok=KDTree(len(co)); [cok.insert(Vector(q),i) for i,q in enumerate(co)]; cok.balance(); hv={v for p in md.polygons if p.material_index==hm for v in p.vertices}; ck=KDTree(len(hv)); [ck.insert(Vector(co[i]),i) for i in hv]; ck.balance(); acc={}
 for i,q in enumerate(own(g['V'])):
     if not low[i]:                  # free braids hang from the head; the low ends of long ones go partly with the neck
-        k_=float(g['neck'][i]) if 'neck' in g else 0.; acc.setdefault('Bip01 Head',[]).append((i,1.-k_)); k_>.01 and acc.setdefault('Bip01 Neck',[]).append((i,k_)); continue
+        c_=float(g['chest'][i]) if 'neck' in g else 0.; k_=(float(g['neck'][i]) if 'neck' in g else 0.)*(1-c_); acc.setdefault('Bip01 Head',[]).append((i,1.-k_-c_)); k_>.01 and acc.setdefault('Bip01 Neck',[]).append((i,k_)); c_>.01 and acc.setdefault('Bip01 Spine2',[]).append((i,c_)); continue      # (hair that lies on her chest or back stays there when the head turns)
     r=ck.find_n(Vector(q),3); s=sum(1/(d+1e-6) for _,_,d in r); w_={}
     for _,j,d in r:
         for n_,x in mvw[j].items(): w_[n_]=w_.get(n_,0)+x/(d+1e-6)/s

@@ -5,18 +5,31 @@ import os,sys,json; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
-WORK=os.environ['HAIR_WORK']+'/'; G=dict(part=20,whorl=122,open=60,reach=62,off=13,root=3.5,side=2,jaw=2,low=-9,backlow=-17,front=-122,back=-165,ragged=12,wave=4.5,length=78,loose=.35,step=(17,16,15),wide=(32,28,25),seg=(30,24,21),strays=10,tuck=0,frame=4,rim=10,uneven=1.2,lift=42,tile=.085,cap=26,capend=-62,hair=5.,face=11,top=26,topend=-40,over=2.4,under=52,fore=-7,curtain=0,sway=-.12,cend=10,behind=7.,rows=14,blunt=0.,ridge=0.,gap=.9,rimw=0.,lining=0.,layer=0.,drape=0.,baby=0,zig=0.,fly=0,round=0.,sink=0.,deep=0.); G.update(json.loads(os.environ.get('LOOSE','{}'))); g=type('G',(),G)
+WORK=os.environ['HAIR_WORK']+'/'; G=dict(part=20,whorl=122,open=60,reach=62,off=13,root=3.5,side=2,jaw=2,low=-9,backlow=-17,front=-122,back=-165,ragged=12,wave=4.5,length=78,loose=.35,step=(17,16,15),wide=(32,28,25),seg=(30,24,21),strays=10,tuck=0,frame=4,rim=10,uneven=1.2,lift=42,tile=.085,cap=26,capend=-62,hair=5.,face=11,top=26,topend=-40,over=2.4,under=52,fore=-7,curtain=0,sway=-.12,cend=10,behind=7.,rows=14,blunt=0.,ridge=0.,gap=.9,rimw=0.,lining=0.,layer=0.,drape=0.,baby=0,zig=0.,fly=0,round=0.,sink=0.,deep=0.,lie=0.); G.update(json.loads(os.environ.get('LOOSE','{}'))); g=type('G',(),G)
 rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 5); nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); mix=lambda a,b,t:a+(b-a)*t; AX=75.
 D_=np.load(WORK+'head.npz'); body=np.where(D_['mi']==0)[0]; bp=D_['P'][D_['T'][body]]; body=body[(bp[:,:,2].min(1)>-330)&(np.abs(bp[:,:,0]).max(1)<230)]
 def cloud(P_,T_,n):      # points on a skin, with the way it faces
     a,b,c=[P_[T_[:,i]] for i in range(3)]; no=np.cross(b-a,c-a); ar=np.linalg.norm(no,axis=1); r=np.random.default_rng(1); i=r.choice(len(T_),n,p=ar/ar.sum()); u=np.sqrt(r.random((n,1))); v=r.random((n,1)); return a[i]*(1-u)+b[i]*u*(1-v)+c[i]*u*v,nrm(no)[i]
 bq,bn=cloud(D_['P'],D_['T'][body],60000); hq,hn=cloud(P,T[H&~hair],60000); SQ,SN=np.r_[bq,hq],np.r_[bn,hn]; out_=lambda:(SN*nrm((SQ-[0,AX,0])*[1,1,0])).sum(1)
 if np.median(out_())<0: SN=-SN
+ly_=np.r_[np.ones(len(bq),bool),np.zeros(len(hq),bool)]&((out_()>.1)|(SN[:,2]>.25)); LQ,LN=SQ[ly_],SN[ly_]; kl=cKDTree(LQ)      # what long hair can lie on: the tops of the shoulders too
 up_=out_()>.15; SQ,SN=SQ[up_],SN[up_]; kb=cKDTree(SQ)      # (only skin that faces outward: a scrap that looks inward threw the locks 5 cm off the cheek)
 def clear(p,gap):      # out of the skin and off it, level and away from the axis
     for _ in range(6):
         d,i=kb.query(p,distance_upper_bound=26); ok=np.isfinite(d); h=np.full(len(p),99.); h[ok]=((p[ok]-SQ[i[ok]])*SN[i[ok]]).sum(1); w=nrm((p-[0,AX,0])*[1,1,0]); p=p+w*np.clip(gap-h,0,9)[:,None]
     return p
+def rest(x):      # how far a point stands off the clothes, and the way they face there
+    d,i=kl.query(x,k=10); n=nrm(LN[i].mean(-2)); return ((x-LQ[i].mean(-2))*n).sum(-1),n
+def liedown(p,gap,ae,ph):      # lie=<degrees from the face up to which hair falls before the shoulder; [her right, her left] when the two sides differ>: hair that comes down on a shoulder lies over it and falls on, before or behind her, as long as it was; without it such a lock ends at the collar
+    h,_=rest(p); hit=np.where((p[:,2]<-85)&(h<gap))[0]
+    if not len(hit) or hit[0]<4: return p
+    j=hit[0]; left=np.linalg.norm(np.diff(p[j-1:],axis=0),axis=1).sum(); x=p[j-1].copy(); v=nrm(p[j-1]-p[j-4]); w=[*p[:j]]; s=-1. if abs(np.degrees(ae))<(g.lie if np.isscalar(g.lie) else g.lie[int(ae>0)]) else 1.; q=0.; on=1.
+    while q<left:
+        v=nrm(.6*v+.4*nrm(np.array([.8*g.wave*6.283/g.length*np.sin(ph+q*6.283/g.length),on*s*(.45+.75*sm((25-abs(abs(np.degrees(ae))-105))/18)),-1.]))); y=x+v*6
+        for _ in range(3): h1,n1=rest(y[None]); y=y+n1[0]*max(0.,gap-h1[0])
+        on=float(sm((gap+7-h1[0])/6)*sm((n1[0,2]-.12)/.35))      # (carried on only while it lies on something that slopes; then it hangs)
+        v=nrm(y-x); q+=6; x=y; w.append(y)
+    return np.array(w)
 def flat(x):      # square to the skull's surface, not to its middle: near the forehead the two differ by 20 degrees and every lock's front edge stood 5 mm up
     d=nrm(x-K.C); t1=nrm(np.cross(d,[0,1.,.01])); t2=np.cross(d,t1); q=lambda e:e*f(e)[:,None]; n=np.cross(q(nrm(d+.09*t1))-q(nrm(d-.09*t1)),q(nrm(d+.09*t2))-q(nrm(d-.09*t2))); n=nrm(n); return n*np.sign((n*d).sum(1,keepdims=True))
 skull=lambda d:f(d); az=lambda p:np.arctan2(p[...,0],-(p[...,1]-AX))      # 0 = the face, 180 = the back
@@ -49,10 +62,10 @@ def lock(s,sd,dep,wide,seg,k,zend,jit=0.,r0=None,ae=None,back=.34,rise=None,only
     if len(zz): az_=np.unwrap(np.r_[a_[-1],np.full(len(zz),ae)])[1:]; cur=np.radians(g.tuck)*sm((zz[0]-zz)/120)*-sd; Rz=fall(ae+cur*0,zz,dep); p=np.r_[p,np.stack([np.sin(ae+cur)*Rz,AX-np.cos(ae+cur)*Rz,zz],1)]
     al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]; ln=al[-1]
     tt=nrm(np.gradient(p,axis=0)); oo=nrm(np.where(p[:,2:3]<25,(p-[0,AX,0])*[1,1,.0],p-K.C)); sdv=nrm(np.cross(tt,oo)); ph=ae*2.1+(0 if only else rng.normal(0,g.loose))+dep*1.3; am=((.7 if g.curtain else .3) if only else 1)*g.wave*mix(.6,1,dep)*sm((al-60)/110)*rng.uniform(.75,1.2); th_=6.283*al/(g.length*rng.uniform(.94,1.08))+ph
-    p=p+sdv*(am*np.sin(th_))[:,None]+oo*(am*(.62 if only or not g.curtain else .40-.10*(1-dep))*np.sin(th_+1.35))[:,None]-(0 if only or not g.curtain else 1.)*oo*((2.2+1.5*g.sink+(max(0,g.uneven-1.6) if g.sink else 0))*sm((p[:,2]-g.topend-6)/20))[:,None]; p=p if only or not g.deep else p-oo*(g.deep*max(0,1-dep)*sm((40-p[:,2])/25)*sm((al-20)/30))[:,None]; bel=p[:,2]<62; bel&=al>30; b4=p.copy(); p[bel]=clear(p[bel],2.2+5.5*dep); off9=np.where((np.linalg.norm(p-b4,axis=1)>(26 if g.drape and np.abs(p[np.argmin(p[:,2]),0])<84 and p[np.argmin(p[:,2]),1]>120 else 8))&(p[:,2]<-100))[0]; p=p[:max(8,off9[0])] if len(off9) and not only else p; al=al[:len(p)]      # (a lock the shoulder stands in the way of ends there: pushed on, its tip stood out sideways by 4 cm)
+    p=p+sdv*(am*np.sin(th_))[:,None]+oo*(am*(.62 if only or not g.curtain else .40-.10*(1-dep))*np.sin(th_+1.35))[:,None]-(0 if only or not g.curtain else 1.)*oo*((2.2+1.5*g.sink+(max(0,g.uneven-1.6) if g.sink else 0))*sm((p[:,2]-g.topend-6)/20))[:,None]; p=p if only or not g.deep else p-oo*(g.deep*max(0,1-dep)*sm((40-p[:,2])/25)*sm((al-20)/30))[:,None]; bel=p[:,2]<62; bel&=al>30; b4=p.copy(); p[bel]=clear(p[bel],2.2+5.5*dep); p=liedown(p,3.+5.*dep,ae,ph) if g.lie else p; b4=p.copy() if g.lie else b4; al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))] if g.lie else al; off9=np.where((np.linalg.norm(p-b4,axis=1)>(26 if g.drape and np.abs(p[np.argmin(p[:,2]),0])<84 and p[np.argmin(p[:,2]),1]>120 else 8))&(p[:,2]<-100))[0]; p=p[:max(8,off9[0])] if len(off9) and not only else p; al=al[:len(p)]      # (a lock the shoulder stands in the way of ends there: pushed on, its tip stood out sideways by 4 cm)
     p[:,:]=np.where((al>12)[:,None],np.stack([np.convolve(np.pad(p[:,j],2,'edge'),[.1,.2,.4,.2,.1],'valid') for j in range(3)],1),p); al=np.r_[0,np.cumsum(np.linalg.norm(np.diff(p,axis=0),axis=1))]; ln=al[-1]
     if only: return p
-    Q=max(4,int(round(ln/seg)))+1; gg=np.linspace(0,ln,Q); x=np.stack([np.interp(gg,al,p[:,j]) for j in range(3)],1); tx=nrm(np.gradient(x,axis=0)); hz=sm((x[:,2:3]-15)/35); o=nrm(nrm((x-[0,AX,0])*[1,1,.0])*(1-hz)+flat(x)*hz); o=nrm(o-tx*(o*tx).sum(1,keepdims=True)); a=np.cross(tx,o); tw=-sd*g.tile*sm(gg/45.)*(1-.6*sm((gg-90)/90.))+(rng.normal(0,.10)+rng.normal(0,.20)*(gg/ln)**2)*sm((gg-20)/80.);      # laid like tiles, each front edge under the lock before it: they never cross on the crown
+    Q=max(4,int(round(ln/seg)))+1; gg=np.linspace(0,ln,Q); x=np.stack([np.interp(gg,al,p[:,j]) for j in range(3)],1); tx=nrm(np.gradient(x,axis=0)); hz=sm((x[:,2:3]-15)/35); o=nrm(nrm((x-[0,AX,0])*[1,1,.0])*(1-hz)+flat(x)*hz); hl,nl=rest(x) if g.lie else (0,0); wl=(sm((24-hl)/12)*sm((-80-x[:,2])/22))[:,None] if g.lie else 0; o=nrm(o*(1-wl)+nl*wl) if g.lie else o; o=nrm(o-tx*(o*tx).sum(1,keepdims=True)); a=np.cross(tx,o); tw=-sd*g.tile*sm(gg/45.)*(1-.6*sm((gg-90)/90.))+(rng.normal(0,.10)+rng.normal(0,.20)*(gg/ln)**2)*sm((gg-20)/80.);      # laid like tiles, each front edge under the lock before it: they never cross on the crown
     tw=tw[:,None]; a=a*np.cos(tw)+o*np.sin(tw); o=nrm(np.cross(a,tx)); W=wide*rng.uniform(.85,1.12)*mix(1,.74,(gg/ln)**1.6)*mix(.86,1,sm(gg/28.))/2
     und=g.under if und is None else und
     if g.top and dep<1.1: x=x-o*(3.4*sm((x[:,2]-und+42)/36.))[:,None]      # single locks come out from under the joined crown; above its edge they are not built: they would only cut through it
@@ -141,5 +154,5 @@ for i in range(int(g.fly) if TOPS else 0):
     V.append(vv); F.append(fa+n0); U.append(uv); N.append(np.repeat(o9,2,0)); n0+=len(vv); flown+=1
 if bab or flown: print('short hairs at the hairline',bab,'single hairs off the crown',flown)
 for i in range(g.strays): lock(rng.uniform(0,1.4),rng.choice([-1,1]),1.25,15,26,5,mix(g.front,g.back,rng.random())+rng.uniform(-8,14),rng.normal(0,4))
-V,F,U,N=[np.concatenate(q) for q in (V,F,U,N)]; np.savez(sys.argv[1],V=V,F=F,uv=U,N=N,cap=0,P=P,T=T,UV=UV,H=H,hair=hair,neck=.5*sm((-70-V[:,2])/80))
+V,F,U,N=[np.concatenate(q) for q in (V,F,U,N)]; np.savez(sys.argv[1],V=V,F=F,uv=U,N=N,cap=0,P=P,T=T,UV=UV,H=H,hair=hair,neck=.5*sm((-70-V[:,2])/80),chest=(.85*sm((-125-V[:,2])/60) if g.lie else np.zeros(len(V))))
 wd=lambda a,b:(lambda q:round(float(np.ptp(np.percentile(q,[2,98])))) if len(q) else 0)(V[(V[:,2]>a)&(V[:,2]<b)][:,0]); _m=lq[np.abs(tq+np.pi/2).argmin()]; print('hairline in the middle',_m.round().tolist()); print('locks',count,'triangles',len(F),'| width at the crown',wd(60,90),'temples',wd(20,50),'cheeks',wd(-50,-20),'jaw',wd(-100,-70),'ends',wd(-150,-120),'| top',V[:,2].max().round(),'back',V[:,1].max().round(),'lowest',V[:,2].min().round(),'| front of the parting',round(fy))

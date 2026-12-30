@@ -22,16 +22,17 @@ if __import__('os').environ.get('LAID'): D=D*0      # LAID=1: the other photogra
 yy,xx=np.mgrid[:N,:N].astype(float); w=np.stack([nd.map_coordinates(b[...,k],[yy+D[...,1],xx+D[...,0]],order=1,mode='nearest') for k in range(3)],-1)
 # only the middle of the other face: brows, eyes, nose, cheeks, mouth, chin. (Female_Adult_06 was photographed in a scarf: its edge runs down the temples, light within and brown without.) Temples, jaw and forehead stay the head's own
 hw=np.interp(yy[:,0],[200,250,300,360,420,470,505],[70,112,136,126,108,92,70])[:,None]; q=np.clip((hw-np.abs(xx-512))/42,0,1)*np.clip((yy-205)/45,0,1)*np.clip((512-yy)/40,0,1); m=q*q*(3-2*q)
+if __import__('os').environ.get('WHOLE'): m=np.ones_like(m)      # WHOLE=1: the other photograph altogether, ears, neck, eyes and teeth too, in its own tone: for a body that is photographed with that very woman (own_F6 on f153)
 lin=lambda v:np.clip(v,0,1)**2.2; G=lambda v,s:nd.gaussian_filter(v,s)
 # the light of the face is the head's own, the detail the other photograph's (that one is lit in the middle and brown at its edges: worn as it is, a mask): each is divided by its own soft light, read off bare skin only
 def soft(i,s=26):
     L=i.mean(2); near=G(L,9); q=((L>.62*nd.median_filter(L[::4,::4],31).repeat(4,0).repeat(4,1))&(i[...,0]-i[...,1]>.03)&(i[...,0]-i[...,1]<.34)&(L>.2)).astype(float); q=nd.binary_erosion(q>0,iterations=3).astype(float)
     q[372:462,430:596]=0; q[232:330,370:654]=0; l=lin(i); d=G(q,s)+1e-4; return np.stack([G(l[...,k]*q,s)/d for k in range(3)],-1),np.clip(G(q,s)*4,0,1)
 A0,ca=soft(a); W0,cw=soft(w); k=np.clip(A0/np.maximum(W0,1e-3),.3,2.2); flat=np.median(k[300:470,400:624].reshape(-1,3),0); c=(ca*cw)[...,None]; k=k*c+flat*(1-c); k=flat*(1-keep)+k*keep; print('SKIN tone x',np.round(flat,2))
-o=lin(a)*(1-m[...,None])+lin(w)*k*m[...,None]
+k=np.ones_like(k) if __import__('os').environ.get('WHOLE') else k; o=lin(a)*(1-m[...,None])+lin(w)*k*m[...,None]
 # painted jewels: studs in the lobes, a chain on the neck
 from scipy.ndimage import median_filter as mf
-for x0,y0,x1,y1,r in ((240,375,300,440,23),(724,375,784,440,23),(150,600,874,800,15)):
+for x0,y0,x1,y1,r in () if __import__('os').environ.get('WHOLE') else ((240,375,300,440,23),(724,375,784,440,23),(150,600,874,800,15)):
     s=o[y0:y1,x0:x1]; z=np.stack([mf(s[...,j],r) for j in range(3)],-1); h=np.abs(s-z).mean(2)>.018; h=G(nd.binary_dilation(h,iterations=3).astype(float),1.5)[...,None]; o[y0:y1,x0:x1]=s*(1-h)+z*h
 Image.fromarray((np.clip(o,0,1)**(1/2.2)*255+.5).astype('uint8')).save(sys.argv[3],quality=95,subsampling=0)
 # NORMAL=<her head's relief>,<the other's>,<out>: the relief goes with the photograph, or the old brows stand above the new ones as a pale smear (own_F8)
