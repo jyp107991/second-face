@@ -167,6 +167,14 @@ hairstyle; the Cyberpunk 2077 modding wiki's hair tutorial) and the Code My Crow
   ears; it ends 5 mm short of the hairline, or it shades the forehead in a band. The middle of a clump of curls is closed for the same reason (`pack.py`), and tufts are wide at the root with a rounded end (two rows of five points), or they stand out as thorns.
 - The hairline is read off her photograph with a median along the line: one stray dark patch made two points on a forehead that nobody has. Look at the line of every new head from the front before anything else.
 - What looks like a hole in a picture may be an earring that mirrors the background: put a loud color behind her and look at the spot itself.
+- A layered cut (shag, crop, mullet) on a head whose own hair is combed close: `bash made/layers.sh <id> <slot> <folder> [seed]`, every length in mm by `CUT`. `close.py` keeps her head as it is, `under.py` takes the scalp's picture down to dark hair behind the hairline, `layers.py` lays the locks:
+  rings from the hairline up, a row on each side of the parting from the hairline itself, a whorl whose locks cross, and beneath them a layer that rises with them at the crown (laid flat it let the background through under every arched lock). A lock may not stand off the head within 3 cm of its root.
+  A crop is parted low at the side: a parting near the middle left a bare spot over the forehead from every angle tried.
+- `baby.py` draws the single hairs of the hairline on the skin. The strip under the front edge (`hairline.py`, moulded heads only) is her own scalp again, half a millimeter below: without it a pinhole in the skin showed as a dark wedge. Find the exact pixel and what the ray hits there before changing anything:
+  that wedge was put down in turn to skin tone, picture coordinates, shadow and normals, and was none of them.
+- `press.py` may cut the skin only at her temple. Cut as far as the midline, the fill ran over the whole right side of the face (3,600 faces lying double).
+- A head with new hair that wears goggles: `eyewear_head.py` for the head, then `eyewear.py`, or the strap lies buried where the old hairdo was. Hair up to 15 mm off the skin counts as lying on the head; what stands off farther hangs over the strap.
+- `SUN=<energy>` in `shot.py` lights her with one hard sun, as the game does. Dark slashes between curls show only so. `switches.py` lights made curls as one mass (`MADE`, `_Curls` 0.3).
 
 ## What a new haircut must pass
 
