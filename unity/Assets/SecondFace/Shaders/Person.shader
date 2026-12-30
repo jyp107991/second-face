@@ -131,11 +131,25 @@ Shader "SecondFace/Person"
             float a = 1.0 - abs(2.0 * CurlNoise(q) - 1.0), b = 1.0 - abs(2.0 * CurlNoise(q * 2.3 + 5.0) - 1.0);
             return (half)(lerp(0.5, a, saturate(1.5 - w * 110.0)) * 0.6 + lerp(0.5, b, saturate(1.5 - w * 250.0)) * 0.4);
         }
+        // Hair in a studio picture (Studio.Fine: sixteen samples to a pixel; owner, 2026-12-29, "look jagged"). Cut off at one alpha, a lock's
+        // photographed soft ends came out as steps however many samples were taken: each sample said yes or no at the same place. Here each of a
+        // pixel's sixteen samples has a limit of its own, evenly spread, so a point of half its alpha covers half the pixel. The order is turned from one part of the
+        // texture to the next, so two locks one over the other do not leave the same samples open. Elsewhere (0) the one cut stands: a single sample would only be noise
+        float _FineCut;
+        half Sample16(float2 uv, float2 pixel)
+        {
+            uint2 p = (uint2)pixel & 3u;
+            uint q = p.x ^ p.y;
+            float t = (float)(((q & 1u) << 3) | ((p.y & 1u) << 2) | (q & 2u) | ((p.y & 2u) >> 1));
+            return (half)((fmod(t + floor(CurlHash(floor(uv * 12.0)) * 16.0), 16.0) + 0.5) / 16.0);
+        }
         // what is left of a point of the texture's alpha past the cut; drawn alike in every pass
         half Left(half alpha, float2 uv, float2 pixel)
         {
+            bool fine = _FineCut > 0.5 && _HairSheen > 0.001h;
+            if (fine && _Curls < 0.5h) return alpha - max(0.05h, Sample16(uv, pixel));
             if (_Curls < 0.5h || _PaintedHair > 0.5h) return alpha - _Cutoff;
-            half thin = (half)frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
+            half thin = fine ? Sample16(uv, pixel) : (half)frac(52.9829189 * frac(dot(floor(pixel), float2(0.06711056, 0.00583715))));
             // (never where there is no hair at all: white hair left specks over a brow, V222)
             return min(alpha - 0.12h, alpha + (Curl(uv * _Curls) - 0.5h) * 0.9h - lerp(0.3h, 0.6h, thin));
         }

@@ -56,14 +56,19 @@ namespace SecondFace.Game.People
             _rim.transform.rotation = Quaternion.LookRotation(forward + Vector3.down * 0.3f);
         }
 
-        /// <summary>A small picture drawn at twice its size and averaged down, four samples to a pixel: the pipeline's own smoothing of edges is off, and
-        /// at a portrait's size a spectacle rim, a strand of hair or a collar came out in steps (2026-12-27).</summary>
+        private static readonly int FineCut = Shader.PropertyToID("_FineCut");
+
+        /// <summary>A small picture drawn at four times its size and averaged down, sixteen samples to a pixel: the pipeline's own smoothing of edges is off, and
+        /// at a portrait's size a spectacle rim, a strand of hair or a collar came out in steps (2026-12-27; at four samples hair still did, owner, 2026-12-29).
+        /// Hair is told (<c>_FineCut</c>, Person.shader) to spread its soft edge over the sixteen. Halved twice: one step down from four times would read a quarter of the samples.</summary>
         public static void Fine(RenderTexture rt)
         {
-            var twice = RenderTexture.GetTemporary(rt.width * 2, rt.height * 2, 24, RenderTextureFormat.ARGB32);
-            twice.filterMode = FilterMode.Bilinear;
-            try { Render(twice); Graphics.Blit(twice, rt); }
-            finally { RenderTexture.ReleaseTemporary(twice); }
+            var four = RenderTexture.GetTemporary(rt.width * 4, rt.height * 4, 24, RenderTextureFormat.ARGB32);
+            var twice = RenderTexture.GetTemporary(rt.width * 2, rt.height * 2, 0, RenderTextureFormat.ARGB32);
+            four.filterMode = twice.filterMode = FilterMode.Bilinear;
+            Shader.SetGlobalFloat(FineCut, 1f);
+            try { Render(four); Graphics.Blit(four, twice); Graphics.Blit(twice, rt); }
+            finally { Shader.SetGlobalFloat(FineCut, 0f); RenderTexture.ReleaseTemporary(four); RenderTexture.ReleaseTemporary(twice); }
         }
 
         /// <summary>Draws what the studio camera sees into a texture under the studio's light alone.</summary>

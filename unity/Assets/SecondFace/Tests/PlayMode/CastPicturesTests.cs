@@ -97,8 +97,8 @@ namespace SecondFace.Tests
         }
 
         /// <summary>The whole of them, turned a little, from 35 degrees over the level (the lowest the game's camera comes) or as asked (or their head alone: <paramref name="high"/> the
-        /// height looked at, m), in the studio's light.</summary>
-        internal static void Figure(GameObject person, RenderTexture to, float yaw = -25f, float pitch = 35f, float far = 6f, float wide = 19f, float high = 0.88f)
+        /// height looked at, m), in the studio's light; <paramref name="fine"/>: with a portrait's smooth edges.</summary>
+        internal static void Figure(GameObject person, RenderTexture to, float yaw = -25f, float pitch = 35f, float far = 6f, float wide = 19f, float high = 0.88f, bool fine = false)
         {
             var forward = person.transform.forward; var eyes = Portraits.BetweenTheEyes(person);
             if (eyes is { } e) { var look = Vector3.ProjectOnPlane(e - person.transform.position, Vector3.up); if (Vector3.Dot(look, forward) < 0f) forward = -forward; }
@@ -108,7 +108,7 @@ namespace SecondFace.Tests
             var shown = Portraits.Shown(person); var layers = shown.Select(r => r.gameObject.layer).ToArray();
             foreach (var r in shown) r.gameObject.layer = Studio.Layer;
             var lod = person.GetComponentInChildren<LODGroup>(); if (lod != null) lod.ForceLOD(0);
-            try { Studio.Render(to); }
+            try { if (fine) Studio.Fine(to); else Studio.Render(to); }
             finally { for (var i = 0; i < shown.Length; i++) shown[i].gameObject.layer = layers[i]; if (lod != null) lod.ForceLOD(-1); }
         }
 

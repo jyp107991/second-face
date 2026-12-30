@@ -53,17 +53,17 @@ namespace SecondFace.Tests
                 var anim = go.GetComponentInChildren<Animator>(); var ambient = PeopleService.Animate(anim, controller, def.Id, body.Male);
                 anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; ambient.MinGap = ambient.MaxGap = 600f;
                 yield return new WaitForSeconds(1.2f);
-                var portrait = Portraits.Of(go);
+                var portrait = Portraits.Of(go, "", Side);   // (at the sheet's own size: the page's 256 drawn up to it showed steps the game does not)
                 for (var f = 0; f < 120 && !Portraits.Ready(portrait); f++) yield return null;
                 var sheet = new Texture2D(Side * 2 + Wide, Side * 2, TextureFormat.RGB24, false);
                 sheet.SetPixels32(Enumerable.Repeat((Color32)Portraits.Backdrop, sheet.width * sheet.height).ToArray());
                 Graphics.Blit(portrait, page);
                 if (CastPicturesTests.Copy(page, sheet, 0, Side) < 0.15f) empty.Add($"{body.Id}: nobody on the page");
                 var high = Portraits.BetweenTheEyes(go) is { } e ? e.y - go.transform.position.y : 1.6f;
-                CastPicturesTests.Figure(go, head, -20f, 6f, 2f, 13f, high); CastPicturesTests.Copy(head, sheet, Side, Side);
-                CastPicturesTests.Figure(go, head, -85f, 6f, 2f, 13f, high); CastPicturesTests.Copy(head, sheet, 0, 0);
-                CastPicturesTests.Figure(go, head, 160f, 20f, 2f, 13f, high); CastPicturesTests.Copy(head, sheet, Side, 0);
-                CastPicturesTests.Figure(go, tall);
+                CastPicturesTests.Figure(go, head, -20f, 6f, 2f, 13f, high, true); CastPicturesTests.Copy(head, sheet, Side, Side);
+                CastPicturesTests.Figure(go, head, -85f, 6f, 2f, 13f, high, true); CastPicturesTests.Copy(head, sheet, 0, 0);
+                CastPicturesTests.Figure(go, head, 160f, 20f, 2f, 13f, high, true); CastPicturesTests.Copy(head, sheet, Side, 0);
+                CastPicturesTests.Figure(go, tall, fine: true);
                 if (CastPicturesTests.Copy(tall, sheet, Side * 2, Side - Tall / 2) < 0.03f) empty.Add($"{body.Id}: nobody in the figure's picture");
                 sheet.Apply(); File.WriteAllBytes(Path.Combine(ScreenshotTests.OutDir(), $"own_{body.Id}.jpg"), sheet.EncodeToJPG(92));
                 Object.Destroy(sheet); Portraits.Forget(go); Object.Destroy(go);
