@@ -88,12 +88,17 @@ if MIRROR:
 if FAIR:      # at the temples the old hairdo's own picture lies on what is now skin: those faces take the picture of the nearest skin of hers (own_F1)
     c_=new[T].mean(1); on_=(mi==k)&~lock; nrm_=lambda v:v/np.maximum(np.linalg.norm(v,axis=1),1e-9)[:,None]; z_=on_&(np.abs(c_[:,0])>np.where((c_[:,1]<36)&(c_[:,2]>52),38,44))&(c_[:,1]<74)&(c_[:,2]>-70)&(c_[:,2]<np.where((np.abs(c_[:,0])>38)&(c_[:,1]<36),86,np.where(np.abs(c_[:,0])>48,68,52))); q_=UV.mean(1)%1; px_=im[((1-q_[:,1])*1023).astype(int),(q_[:,0]*1023).astype(int)]; mk_=mk[((1-(UV[...,1]%1))*1023).astype(int),((UV[...,0]%1)*1023).astype(int)][...,0].max(1)>.25
     ck=on_&(np.abs(c_[:,0])>36)&(np.abs(c_[:,0])<62)&(c_[:,1]<44)&(c_[:,2]>-60)&(c_[:,2]<10)&~mk_; tone=np.median(px_[ck],0); odd=np.abs(np.log(np.maximum(px_,.02)/tone)).max(1)>.30; lit_=px_.sum(1)>1.16*tone.sum(); bad_=z_&(((c_[:,2]>40)&(mk_|lit_)&(np.abs(c_[:,0])>40))|((np.abs(c_[:,0])>58)&(c_[:,1]>14)&(mk_|odd))); good_=np.where(on_&~bad_&~mk_&~odd&(np.abs(c_[:,0])>30)&(c_[:,1]<74)&(c_[:,2]>-80)&(c_[:,2]<60))[0]
+    good_=good_[(px_[good_].min(1)/tone.min()>.80)&~((c_[good_][:,2]>2)&(c_[good_][:,2]<30)&(np.abs(c_[good_][:,0])<60))]      # (not from the end of her brow, nor the shade beside the eye)
     if len(good_)>8: j_=good_[cKDTree(c_[good_]).query(c_[bad_])[1]]; UV[bad_]=UV[j_].mean(1)[:,None]+(UV[j_]-UV[j_].mean(1)[:,None])*.6; hair[np.where(bad_)[0]]=False; lent=bad_
     n_=np.cross(new[T[:,1]]-new[T[:,0]],new[T[:,2]]-new[T[:,0]]); n_/=np.maximum(np.linalg.norm(n_,axis=1),1e-9)[:,None]; fl_=on_&(np.abs(c_[:,0])>38)&(c_[:,1]<46)&(c_[:,2]>-40)&(c_[:,2]<86)&((n_*nrm_(c_-K.C)).sum(1)<-.1)
     for _ in range(6):      # a flap of the old hairdo that looks inward, and what hangs on by it alone: a face with two open edges beside it goes too
         lock=lock|fl_; w4=np.unique((new/.05).round(),axis=0,return_inverse=True)[1].ravel(); o4=np.where((mi==k)&~lock)[0]; e4=np.sort(np.stack([w4[T[o4]][:,[0,1]],w4[T[o4]][:,[1,2]],w4[T[o4]][:,[2,0]]],1).reshape(-1,2),1); _,i4,k4=np.unique(e4,axis=0,return_inverse=True,return_counts=True); two=(k4[i4.ravel()]==1).reshape(-1,3).sum(1)>=2; g4=o4[two]; g4=g4[(np.abs(c_[g4][:,0])>50)&(c_[g4][:,1]<46)&(c_[g4][:,2]>-40)&(c_[g4][:,2]<48)]
         if not len(g4): break
         fl_=np.zeros(len(T),bool); fl_[g4]=True
+    q4=np.where((mi==k)&~lock&(np.abs(c_[:,0])>46)&(c_[:,1]<48)&(c_[:,2]>-24)&(c_[:,2]<74))[0]; A4=new[T[q4]]; m4=np.cross(A4[:,1]-A4[:,0],A4[:,2]-A4[:,0]); m4/=np.maximum(np.linalg.norm(m4,axis=1),1e-9)[:,None]; dbl=np.zeros(len(q4),bool)      # a second skin in front of the first: what stands 1 to 11 mm off another face of hers that looks the same way goes (it threw a shadow beside the brow)
+    for i4_ in range(len(q4)):
+        o_=A4[i4_].mean(0); d_4=-m4[i4_]; e1,e2=A4[:,1]-A4[:,0],A4[:,2]-A4[:,0]; pv=np.cross(d_4,e2); dt=(e1*pv).sum(1); iv=1/np.where(np.abs(dt)<1e-6,1e9,dt); tv=o_-A4[:,0]; u_4=(tv*pv).sum(1)*iv; qv=np.cross(tv,e1); w_4=(qv@d_4)*iv; t_4=(e2*qv).sum(1)*iv; h4=(u_4>=0)&(w_4>=0)&(u_4+w_4<=1)&(t_4>1)&(t_4<11)&((m4@m4[i4_])>.3); dbl[i4_]=h4.any()
+    lock[q4[dbl]]=True; print('second skin dropped at the temples: faces',int(dbl.sum()))
     print('flaps of the old hair dropped at the temples: faces',int((lock&on_).sum()))
     print('old hair on the temples given her own skin: faces',int(bad_.sum()),'from',len(good_))
 # ears the photographed hair hides: what still stands wider than 82 mm there is the old hair's edge, and it came through the new hair as dark specks (own_P60)

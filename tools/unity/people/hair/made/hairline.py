@@ -3,7 +3,9 @@ import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fit import *
 from scipy.ndimage import gaussian_filter1d,median_filter      # the median: a stray dark patch of the photograph is not a corner of the hairline
 MM=95.
-a,t=pol(c[H&hair&(c[:,0]>-2)]); tt=np.arccos(np.clip(np.cos(t),-1,1))*np.sign(t); g=np.radians(np.arange(-90,91,3)); e=np.array([np.percentile(a[np.abs(tt-x)<.07],97) if (np.abs(tt-x)<.07).sum()>3 else np.nan for x in g])
+_l=np.load(WORK+'pressed.npz'); grows=hair      # where hair grows: also on what press.py gave her own skin at the temples (a curtain of the old hair hung there), as far forward as a woman's own line runs
+if 'lent' in _l and _l['lent'].any(): grows=hair|(_l['lent']&(c[:,1]>np.interp(c[:,2],[10,30,45,62,72,86],[50,34,22,9,-3,-12])))
+a,t=pol(c[H&grows&(c[:,0]>-2)]); tt=np.arccos(np.clip(np.cos(t),-1,1))*np.sign(t); g=np.radians(np.arange(-90,91,3)); e=np.array([np.percentile(a[np.abs(tt-x)<.07],97) if (np.abs(tt-x)<.07).sum()>3 else np.nan for x in g])
 e=np.interp(g,g[~np.isnan(e)],e[~np.isnan(e)]); e=median_filter(e,9,mode='nearest'); ear=np.exp(-(np.degrees(g)/13)**4); e=np.minimum(e,np.radians(106)*ear+9*(1-ear)); e=gaussian_filter1d(e,1.1,mode='nearest'); dg=np.degrees(g); e=e+(4.2*np.exp(-((dg+90)/44)**4)+1.5*np.exp(-((dg+42)/14)**2))/MM
 if 'dims' not in np.load(WORK+'pressed.npz'):      # her roll was combed square across the forehead: a woman's own line runs round at the temples, so its corners are filled
     e=np.where(np.degrees(g)<-34,np.maximum(e,gaussian_filter1d(e,float(os.environ.get('ROUND',4.6)),mode='nearest')),e); e=gaussian_filter1d(e,1.4,mode='nearest')
