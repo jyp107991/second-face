@@ -40,6 +40,11 @@ for o in [o for o in bpy.data.objects if o.type=='MESH']:      # strands cast no
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='MATERIAL'); bpy.ops.object.mode_set(mode='OBJECT')
 for o in bpy.data.objects:
     if o.type=='MESH' and any(p_.material_index<len(o.data.materials) and o.data.materials[p_.material_index].name.split('.')[0].endswith(('_opacity','_hair')) for p_ in list(o.data.polygons)[:3]): o.visible_shadow=False
+if os.environ.get('TURN'):      # TURN=<to the left, down, to the shoulder; degrees>: the head turned as the game turns it, two fifths in the neck and three in the head, to see what the hair does at the collar
+    from mathutils import Matrix
+    yw,nd,tl=[math.radians(float(x)) for x in os.environ['TURN'].split(',')]; sd_=fwd.cross(Vector((0,0,1)))
+    for bn,sh in (('Bip01 Neck',.4),('Bip01 Head',.6)):
+        pb=arm.pose.bones[bn]; M=arm.matrix_world@pb.matrix; pv=M.translation.copy(); R=Matrix.Rotation(yw*sh,4,'Z')@Matrix.Rotation(-nd*sh,4,sd_)@Matrix.Rotation(tl*sh,4,fwd); pb.matrix=arm.matrix_world.inverted()@Matrix.Translation(pv)@R@Matrix.Translation(-pv)@M; bpy.context.view_layer.update()
 s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.transparent_max_bounces=40; s.cycles.samples=int(os.environ.get('SM','24')); s.cycles.use_denoising=False; s.cycles.device='CPU'; s.render.threads_mode='FIXED'; s.render.threads=int(os.environ.get('TH','2'))
 W=int(os.environ.get('PX','420')); s.render.resolution_x=W; s.render.resolution_y=int(W*1.2); s.view_settings.view_transform='AgX' if False else 'Standard'
 w=bpy.data.worlds.new('w'); s.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(.42,.45,.5,1); w.node_tree.nodes['Background'].inputs[1].default_value=float(os.environ.get('SKY','.7'))

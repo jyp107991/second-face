@@ -34,16 +34,36 @@ for sd in (-1,1):
 for w_ in np.linspace(-.62,np.pi+.62,10): new.append((onhead(WH[0]-10*np.cos(w_),wy-10*np.sin(w_)),.6,0,np.array([np.cos(w_),np.sin(w_),0])))
 for r_ in (5,17):      # and two more rounds beyond them
     for w_ in np.linspace(-.5,np.pi+.5,9 if r_<9 else 11)+rng.uniform(-.1,.1): new.append((onhead(WH[0]+r_*np.cos(w_),wy+r_*np.sin(w_)),.55,0,np.array([np.cos(w_),np.sin(w_),0])))
+# and a few that fall forward over the end of the parting, so that no bare notch stands in the hairline
+if g_.back>150:      # long behind: some fall straight from under the whorl, so that the hair does not open down the middle of the back
+    for x_ in (-20,-10,0,10,20):
+        for z_ in (64,40,12): new.append((nrm(np.array([WH[0]*.6+x_+rng.uniform(-4,4),84.,z_-22.+rng.uniform(-6,6)])),.5,0,nrm(np.array([x_*.006,.25,-.95]))))
+rq=ray(rim,th); rq=K.C+rq*f(rq)[:,None]; fr0=np.where((rq[:,1]<60)&(rq[:,2]>40))[0]; rx=lambda x,s_:(lambda i:ray(np.array([rim[i]*s_]),np.array([th[i]]))[0])(fr0[np.abs(rq[fr0][:,0]-x).argmin()])
+for dx,s_,w_ in ((14,.985,(.8,-.45,0)),(19,.98,(.85,-.4,0)),(24,.985,(.9,-.3,0)),(-12,.985,(-.6,-.8,0)),(-7,.99,(-.45,-.9,0)),(-2,.985,(-.15,-.95,0)),(3,.99,(.25,-.95,0)),(8,.985,(.6,-.75,0)),(0,.95,(-.3,-.9,0)),(5,.95,(.35,-.9,0))): new.append((rx(g_.part+dx,s_),.3,0,nrm(np.array(w_))))
 Dn=np.r_[Dn[~gone],[n_[0] for n_ in new]]; depth=np.r_[depth[~gone],[n_[1] for n_ in new]]; low_=np.r_[np.zeros((~gone).sum()),[n_[2]!=0 for n_ in new]]; spin=[None]*int((~gone).sum())+[n_[3] if len(n_)>3 else None for n_ in new]; ring=np.r_[ring[~gone],np.zeros(len(new),int)]; R0=K.C+Dn*(f(Dn)+.3)[:,None]; nb=len(R0)
 fr_=np.where((low_<1)&(R0[:,1]<40)&(R0[:,2]>58)&(np.abs(R0[:,0]-g_.part)<38))[0]; short=set(rng.permutation(fr_)[:g_.fringe]); rng_w=rng.uniform(.90,1.06,nb); cards=[]
-for b in range(nb):
+nb0=nb; rounds=0; b=-1
+def thin():      # where on the scalp no lock lies: grown a little further up, so that it falls over the place
+    A,TH=np.meshgrid(np.linspace(.10,.90,26),th[::4]); w=ray((A*np.interp(TH,th,rim)).ravel(),TH.ravel()); q=K.C+w*f(w)[:,None]; q=q[(q[:,2]>34)&(np.abs(q[:,0]-np.array([px(y) for y in q[:,1]]))>7)]; pts_=np.concatenate([x_[0][::2] for x_ in cards]); v=pts_-K.C; u=v/np.linalg.norm(v,axis=1,keepdims=True); on=K.C+u*f(u)[:,None]; d=cKDTree(on).query(q)[0]; out=[]
+    for i in np.argsort(-d):
+        if d[i]<.40*g_.wide or len(out)>=24: break
+        if all(np.linalg.norm(q[i]-o)>.9*g_.wide for o in out): out.append(q[i])
+    return out
+while True:
+    b+=1
+    if b>=nb:
+        new_=thin() if rounds<2 else []; rounds+=1
+        if not new_: break
+        print('thin places filled',len(new_)); up_=np.array([o+nrm((WH-o)*[1,1,.2])*13 for o in new_]); un=nrm(up_-K.C); Dn=np.r_[Dn,un]; R0=np.r_[R0,K.C+un*(f(un)+.3)[:,None]]; depth=np.r_[depth,np.full(len(new_),.5)]; low_=np.r_[low_,np.zeros(len(new_))]; spin+=[None]*len(new_); rng_w=np.r_[rng_w,rng.uniform(.9,1.06,len(new_))]; ring=np.r_[ring,np.zeros(len(new_),int)]; nb=len(R0)
     p=R0[b].copy(); L=length(p,depth[b])*(1+rng.normal(0,g_.ragged)*.8); side=1. if p[0]>=px(p[1]) else -1.; hind=sm((p[1]-72)/38); wv=nrm((p-WH)*[1,1,.0]); front=p[1]<48 and p[2]>40; ff=float(sm((74-p[1])/62)*sm((p[2]-32)/22)); hh=3.2+g_.lift*(.28+.72*sm(depth[b]*1.5))*rng.uniform(.8,1.15); hh=hh*(1-.62*(1-sm((p[2]-10)/60))) if g_.nape else hh; dp_=abs(p[0]-px(p[1])); hh=(hh*.78 if low_[b] else hh*(1-.30*np.exp(-(dp_/16)**2))); d=nrm(Dn[b]*(.9 if depth[b]>.25 else .55)+(1-hind)*np.array([side*.5,.1-.35*ff,0])+hind*wv*.6); d=d if spin[b] is None else nrm(spin[b]*.9+Dn[b]*.25); d=nrm(np.array([side*.85,.15-.35*ff,.12])) if low_[b] else d; close_=float(1-sm((p[2]-mix(20,-5,hind))/45)) if g_.nape else 0.; tn=np.array([0,.35*(1-hind)*g_.comb,-1.]); tn=tn-Dn[b]*(tn@Dn[b]); d=nrm(mix(d,nrm(tn)+Dn[b]*.12,close_)); hh=mix(hh,2.6,close_); pts=[p.copy()]; st=3.; s=0.; wob=rng.normal(0,.05,3); fl=rng.choice([1,1,1,-1])*g_.flick*rng.uniform(.4,1.2)
     while s<L:
-        v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; over=r-r_; grav=np.array([0,0,-1.]); away=(1-hind)*np.array([side*np.exp(-(s/62)**2)*(.9+.45*ff),(.35*g_.comb-1.1*ff if s<34 else .35*g_.comb+.2*ff)*np.exp(-(s/85)**2),0])*(np.array([.38,1.5,1]) if b in short else 1)+hind*wv*1.1*np.exp(-(s/70)**2); want=grav+away
+        v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; over=r-r_; grav=np.array([0,0,-1.]); away=(1-hind)*np.array([side*np.exp(-(s/62)**2)*(.9+.45*ff),(.35*g_.comb-1.1*ff if s<34 else .35*g_.comb+.2*ff)*np.exp(-(s/85)**2),0])*(np.array([.38,1.5,1]) if b in short else 1)+hind*wv*1.1*np.exp(-(s/70)**2)*(1-.92*close_*float(p[2]<-10)); want=grav+away      # (at the nape it hangs straight down, not out to the sides)
         if (u[2]>.02 or close_>.3) and over<hh+9: want=want-u*(want@u)*(1+.25*close_*(over>hh)); want=nrm(want)
         else: want=nrm(want+np.array([0,0,0]))
         e=(L-s)/L; want=want+(1-close_)*fl*sm((.30-e)/.30)*nrm(u*[1,1,0])*.9+wob; d=nrm(d+.30*nrm(want)); p=p+d*st; s+=st; v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; need=r_+hh*sm((s+4)/(17 if low_[b] else 26))-r; need=min(need,3.2) if s<30 else need
         if need>0 and p[2]>(-60 if close_<.3 else -92): p=p+u*need
+        if p[2]>66:      # over the top nothing stands off further than the cut lifts it
+            v=p-K.C; r=np.linalg.norm(v); u=v/r; r_=f(u[None])[0]; p=K.C+u*min(r,r_+hh+2.5)
         ds,ii=kb.query(p,distance_upper_bound=28)
         if np.isfinite(ds):
             hg=(p-BQ[ii])@BM[ii]; n_=3.+3.5*depth[b]-hg
@@ -53,6 +73,10 @@ for b in range(nb):
         pts.append(p.copy())
         if p[2]<g_.low+rng.uniform(-14,20)*(.4+g_.ragged) : break
     if b in short: pts=pts[:int(rng.uniform(56,84)/st)]
+    if nb0-7<=b<nb0: pts=pts[:int(rng.uniform(30,52)/st)]
+    if p[2]>40 and s>40 and np.linalg.norm(pts[-1]-pts[0])<.66*s: continue      # a lock that curls back on itself over the crown
+    g3=nrm(np.diff(np.array(pts[::4]),axis=0)) if len(pts)>12 else np.zeros((1,3))
+    if len(g3)>2 and pts[0][2]>40 and (g3[2:]*g3[:-2]).sum(1).min()<-.1: continue      # nor one that is crumpled
     c_=np.array(pts); c_[1:-1]=.25*c_[:-2]+.5*c_[1:-1]+.25*c_[2:]; c_[1:-1]=.25*c_[:-2]+.5*c_[1:-1]+.25*c_[2:]; cards.append((c_,depth[b],front,bool(low_[b]) or spin[b] is not None))
 np.savez(WORK+'guides.npz',**{f'g{i}':x[0] for i,x in enumerate(cards)})
 # the cards

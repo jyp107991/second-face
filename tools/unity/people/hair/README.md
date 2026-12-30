@@ -181,6 +181,16 @@ hairstyle; the Cyberpunk 2077 modding wiki's hair tutorial) and the Code My Crow
 - A short natural on a head whose photographed hair is coiled already but shows as a smooth dome (Jide, own_N14): `curls.sh afro own_N14 m007 <folder> 35` with `HEAD=close DIP=0 TOP=3 SIDE=1.5 LUM=.0125 CURL=.0145`. The library's head is as wide as the hair, so the curls lie on it instead of standing off it, and his photograph stays as it is, hairline and sideburns.
 - `SUN=<energy>` in `shot.py` lights her with one hard sun, as the game does. Dark slashes between curls show only so. `switches.py` lights made curls as one mass (`MADE`, `_Curls` 0.3).
 
+**Men, and what the men taught (2026-12-30).** The library's men wear hairdos that stand 3 to 5 cm off the head like a helmet, and their own skin tells nothing of the skull under them. `MOULD=<breadth,length,top above the eyes, mm>` (`close.py`) sets the skull by real men's measures (154, 195, 114: ANSUR II), presses the whole hairdo onto it, runs the nape down to the person's own neck in one line, and brings in what lay on top of the ear. Then the cut is laid over it by `layers.py` as for the women. Seen and mended at the source, for every cut:
+- a bare notch at the front end of a parting: ten locks grow on the hairline itself there and fall to either side;
+- locks at the nape that fanned out sideways like a shelf: below the skull they hang straight down;
+- long hair that opened down the middle of the back: some locks fall straight from under the whorl;
+- a lock standing over the crown, curled back on itself or crumpled: held to the height of the cut, or left out;
+- thin places: the tool looks for scalp no lock lies on and grows a lock there, twice over;
+- bumps of the old head coming through from below (own_F9): what stands over the skull in front is pressed too, not only behind;
+- black hair whose few lights are orange in the photograph: `SAT` draws them in.
+**The head turned:** `TURN=<left,down,to the shoulder>` for `shot.py` turns neck and head. own_P1's braids, own_F9's mullet and own_N9's cut were looked at turned 55 degrees left, 55 right and 18 down, and tipped back 22: the hair stays on and clears the collars. In the game itself this has not been looked at.
+
 ## What a new haircut must pass
 
 The owner, 2026-12-30: "new haircuts must be of comparable quality to the existing cuts and to external benchmarks and must be seamless and racially consistent with faces/heads". Judged in the game's own pictures, on the person who will wear it; one
