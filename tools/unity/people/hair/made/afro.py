@@ -25,7 +25,7 @@ def lay(n,band,L,per,rad,pitch,frizz,wr):
     t0,a0=locks(n,band); n=len(t0); m=40; s=np.linspace(0,1,m)[None]; q=rng.uniform(0,6.28,n); bend=rng.normal(0,.9,(n,1)); g=q[:,None]+bend*s; l=rng.uniform(*L,(n,1)); x=np.cumsum(np.cos(g),1)*l/m; y=np.cumsum(np.sin(g),1)*l/m; C=np.stack([x,y,.5+4.5*np.sin(np.pi*.75*s)*rng.uniform(.4,1,(n,1))],-1)
     P_,N,R=groom.flat(groom.coil(C,per,rng.uniform(*rad,n),rng.uniform(*pitch,n),rng,spread=.24,loose=.2,frizz=frizz,phase=.2),wr,wr*.5); own=np.tile(np.arange(n),per); o=np.repeat(own,N); a_=a0[o]+P_[:,0]/MM; t_=t0[o]+P_[:,1]/(np.maximum(np.sin(np.clip(a_,.03,3.1)),.05)*MM); r=a_*MM; return np.stack([r*np.cos(t_),r*np.sin(t_),P_[:,2]],-1),N,R
 S_=[lay(5200,None,(9,17),7,(1.2,2.),(2.8,4.4),.22,.085),lay(2600,20.,(5,11),5,(.9,1.6),(2.6,4.),.25,.065),lay(1500,5.,(2.5,6),2,(.7,1.3),(2.4,3.6),.25,.045)]
-o=sys.argv[2]; te_=np.linspace(-np.pi,np.pi,721); np.save(o+'_edge.npy',np.stack([edge(te_)*np.cos(te_),edge(te_)*np.sin(te_)],1)/AM); np.savez(o+'_sheet.npz',P=np.concatenate([x[0] for x in S_]).astype('f4'),N=np.concatenate([x[1] for x in S_]),R=np.concatenate([x[2] for x in S_]).astype('f4'),half=AM*MM); np.savez(o+'_cap.npz',V=v,F=F,uv=uv.reshape(-1,2),P=P,T=T,UV=UV,H=H,hair=hair)
+o=sys.argv[2]; te_=np.linspace(-np.pi,np.pi,721); np.save(o+'_edge.npy',np.stack([edge(te_)*np.cos(te_),edge(te_)*np.sin(te_)],1)/AM); os.environ.get('SHEET')=='0' or np.savez(o+'_sheet.npz',P=np.concatenate([x[0] for x in S_]).astype('f4'),N=np.concatenate([x[1] for x in S_]),R=np.concatenate([x[2] for x in S_]).astype('f4'),half=AM*MM); np.savez(o+'_cap.npz',V=v,F=F,uv=uv.reshape(-1,2),P=P,T=T,UV=UV,H=H,hair=hair)
 # clumps that lie on it and tufts that stand out of it (the curls' tiles of tufts.py, as in ball.py)
 CL=np.array([[0,704],[320,704],[640,704],[704,0]]); TU=np.array([[704,320],[704,512]]); VV,FF,UU,NN=[],[],[],[]; nv=0
 def add(Q,u,Nn,nu,nw):
@@ -41,4 +41,17 @@ def clumps(n,size,s0,s1,dome):
 def tufts(n,L,Wd,s,tilt):
     d=seeds(n,15.); n=len(d); a,b=frame(d,rng.uniform(0,6.28,n)); tl=np.radians(rng.uniform(*tilt,n))[:,None]; up=d*np.cos(tl)+b*np.sin(tl); y,x=np.meshgrid(np.linspace(0,1,2),np.linspace(-1,1,5),indexing='ij'); z=(rng.uniform(.75,1.2,n)*np.clip(np.minimum(gone(d),ears(d))/38,.4,1))[:,None,None,None]; k=rng.integers(0,2,n)
     Q=pts(d,s)[:,None,None]+up[:,None,None]*((y*(.16+.84*(1-np.abs(x)**2.4)))[...,None]*L*z)+a[:,None,None]*(x[...,None]*Wd/2*z)-d[:,None,None]*(x**2)[...,None]*2.; Nn=np.broadcast_to(d[:,None,None],Q.shape); t=tile(k,0,(x*.96+1)/2,.04+.94*y); add(Q,t,Nn,2,5); add(Q[:,:,::-1],t[:,:,::-1],Nn[:,:,::-1],2,5); return n
-c=clumps(300,40,.96,1.04,2.5),tufts(330,12,34,.95,(0,42)); np.savez(WORK+'ball.npz',V=np.concatenate(VV),F=np.concatenate(FF),uv=np.concatenate(UU),N=np.concatenate(NN)); print('clumps, tufts',c,'triangles',len(F)+sum(map(len,FF)),'whole breadth',np.ptp(V[...,0]).round(),'length',np.ptp(V[...,1]).round(),'top',V[...,2].max().round())
+SHORT=os.environ.get('HEAD')=='close'      # (hair cut close: a tuft that stands up shows from behind as its thin edge, and a few in line read as a crease across the head: there they lie over)
+c=clumps(300,40,.96,1.04,2.5),tufts(330,*((9,30,.95,(38,72)) if SHORT else (12,34,.95,(0,42))))
+# the front edge: those stop 15 mm short of the hairline, and from above the brow was a smooth dark band, the rim of a cap. Small clumps run up to the line and a little over it here and there (tufts there read as thorns)
+if float(os.environ.get('BROW',1)):
+    r2=np.random.default_rng(11); big=groom.fib(9000); a_,t_=pol(K.C+big*90); g_=(edge(t_)-a_)*MM; q_=K.C+big*(f(big)+1)[:,None]; fr=((q_[:,1]<74)&(q_[:,2]>16)|SHORT&(q_[:,1]>96)&(q_[:,2]<-10))&(ears(big)>9)
+    def pick(lo,hi,gap):      # spread evenly, none closer than `gap` mm to another
+        i=np.where(fr&(g_>lo)&(g_<hi))[0]; i=r2.permutation(i); got=[]
+        for j in i:
+            if all(np.linalg.norm(q_[j]-q_[k])>gap for k in got): got.append(j)
+        d=big[got]+r2.normal(0,.008,(len(got),3)); return d/np.linalg.norm(d,axis=1,keepdims=True)
+    for lo,hi,gap,size,s_ in ((14.,30.,11.,27.,1.02),(6.5,15.,8.5,21.,1.)):
+        d=pick(lo,hi,gap*(1.25 if SHORT else 1)); n=len(d); a,b=frame(d,r2.uniform(0,6.28,n)); g=np.linspace(-1,1,3); y,x=np.meshgrid(g,g,indexing='ij'); h=(size*r2.uniform(.82,1.22,n))[:,None,None,None]/2/105; q=d[:,None,None]+(a[:,None,None]*x[...,None]+b[:,None,None]*y[...,None])*h; q/=np.linalg.norm(q,axis=-1,keepdims=True)
+        Q=pts(q,s_)+q*(1.+1.9*(1-np.minimum(x**2+y**2,1.4)/1.4)+r2.uniform(0,.8,n)[:,None,None])[...,None]; add(Q,tile(r2.integers(0,4,n),1,(x*.88+1)/2,(y*.88+1)/2),q,3,3); c=c+(n,)
+np.savez(WORK+'ball.npz',V=np.concatenate(VV),F=np.concatenate(FF),uv=np.concatenate(UU),N=np.concatenate(NN)); print('clumps, tufts',c,'triangles',len(F)+sum(map(len,FF)),'whole breadth',np.ptp(V[...,0]).round(),'length',np.ptp(V[...,1]).round(),'top',V[...,2].max().round())

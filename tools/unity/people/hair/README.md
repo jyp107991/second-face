@@ -263,3 +263,12 @@ All were there before the heads were rounded; they come from how head, hair and 
 - Flat strips on the crown: N2, P42.
 - The scarf's colour in patches through what is worn over it: P24, P73, F2.
 - The nape between collar and neck: P25, P44, P51, P75 (a ring of collar standing free, a dark scrap); P53 (a point of hair).
+
+## The front edge, mended (2026-12-30, seen in the workshop's pictures, not yet in the game's)
+
+Seen from above, the brow of six cuts read as the rim of a cap. Two different causes:
+
+- **Combed back (own_N2, own_N5, own_P49, `layers.py`):** the row of fine hairs lay up to 1 mm under the real skin on half the brow, so a bare painted band showed and then the straight cut edge of the layer beneath; a rule meant for parted hair cut seven locks at the brow short; and the painted line was solid. Every lock at the brow now keeps clear of the real skin, two dense wandering rows grow in the first centimetre, the under-layer begins on uneven roots, and the painted line thins out over some 12 mm (`shade.py`, on by itself for these cuts; `FRONT=soft` forces it).
+- **Coils (own_P4, own_P5, own_P7, own_N14, own_P23, own_P50, `afro.py`):** the clumps stopped 15 mm short of the hairline. Small clumps now run up to the line and a little over it; on hair cut close they also fill the nape, and its tufts lie over instead of standing up (from behind a row of them read as a crease). Tufts leaning out of the hairline were tried and are out: they read as thorns.
+- **Studs (`close.py`):** a point of the head's own mesh left standing among points laid down (up to 15.6 mm behind Ilya's ears, 11.3 mm behind Jide's) shows as a pale smear or a flat piece. No hair of the head's mesh stands off the skull there any more (`STUD=1` where there is no `MOULD`).
+- **Specks in the ear (`mesh.py`):** a deep ear reaches in under the cap; what of the cap lies over its hollow is taken out.
