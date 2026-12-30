@@ -123,6 +123,8 @@ The game has to be told what on a head is hair. `python3 -I switches.py` writes 
 - `round.py -- <p.fbx> <out.fbx>`: the head's skin (never the loose strips: an afro and a ponytail came apart) with every edge halved and set on the curve of its normals, so the outline has no corners. A body goes from about 4,500 points to 9,000 (its head from 3,100 triangles to 12,300; the cost on a phone is still to be measured).
   Put in for all 120 on 2026-12-30 by `round_all.sh`; each compared with the file before it: the same materials, bones, size and weights of the body.
 - `greying.py`: the ten women reshaped from the kept Black women's heads, those three among them, had no hair on the map for the back of the head (the lower half of the picture): it shone, and on an old woman stayed black while the rest went white. They take that half from the library's own map.
+- `greying.py`, the map's green (which of the loose strands are hair, for the greying): those ten women had none, and on white hair the strands stayed black, in zigzags. It comes from the library's map as well, and the strands' own brightness is measured for everybody.
+- `swap.py`: a point of the head's skin is never sent more than 2 cm to meet the body's neck. Beside a tall collar one under the jaw had gone 5.6 cm, down to the neck's foot: a spike from chin to collar (own_P26; the other 119 looked through, none like it).
 - `greying.py`, `left_out`: four more heads keep hair in the lower half of their picture (the back of Paloma's and Desmond's, Tamsin's nearly whole, one townswoman's bun) and the map did not have it: it was lit as skin and shone like panes of glass.
 
 ## Who wears a neat office cut
@@ -143,3 +145,13 @@ The owner, 2026-12-30: "new haircuts must be of comparable quality to the existi
 5. The phone: no more triangles than a head's budget (some 10,000 for the hair) and one material.
 
 The hard part is known beforehand: the library has no woman with a bare or shorn head, so what lies under a new cut must be made good first. Cuts that carry their own hairline (puffs, locs, a mullet with a fringe) come before undercuts.
+
+## Seen in the game's pictures of 2026-12-30 (run 52650836437, all 120, front, side and back), still to mend
+
+All were there before the heads were rounded; they come from how head, hair and clothes meet.
+
+- Hair cut by the coat it lies on: P11, P31, P74 (a tail in black ribbons), P58 (the collar shows through), F11 (dark scraps by the collar). Under a coat the hair is laid 5 mm off the body's own clothes, but the coat worn over them stands a centimetre and more out.
+- A bright square in long hair: P15, faintly P58.
+- Flat strips on the crown: N2, P42.
+- The scarf's colour in patches through what is worn over it: P24, P73, F2.
+- The nape between collar and neck: P25, P44, P51, P75 (a ring of collar standing free, a dark scrap); P53 (a point of hair).

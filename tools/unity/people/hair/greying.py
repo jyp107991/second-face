@@ -63,13 +63,13 @@ def main():
             g = Image.fromarray((np.stack([z, 0 * z, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX)); m = np.maximum(m, gm) if r.get('hair') else m      # (added to the map at its own size: run twice, it changes nothing)
         if os.path.basename(h[0]).startswith('f014'):      # (every woman with this head's hair, ours reshaped from it too: the back of it lies in the picture's lower half, and the library's own map of the head has it)
             from io import BytesIO
-            w = np.asarray(Image.open(BytesIO(base(OUT + 'Business_Female_01.png'))).convert('RGB').resize((256, 256), 1)); m = m.copy(); m[140:, :, 0] = np.maximum(m[140:, :, 0], w[140:, :, 0])
+            w = np.asarray(Image.open(BytesIO(base(OUT + 'Business_Female_01.png'))).convert('RGB').resize((256, 256), 1)); m = m.copy(); m[140:, :, 0] = np.maximum(m[140:, :, 0], w[140:, :, 0]); m[..., 1] = np.maximum(m[..., 1], w[..., 1])   # (and her loose strands: without them they stayed black on white hair)
         z = left_out(r.get('head'), a)
         if z is not None:          # (of Female_Party_01's own only the brows are kept: her temple and cheek were told for hair too, as dark beside so fair a skin)
             fair = r['head'] == 'Female_Party_01'; z = np.maximum(z, brows(l)) if fair else z
             w = np.asarray(Image.fromarray((np.clip(z, 0, 1) * 255 + .5).astype(np.uint8)).resize((256, 256), Image.BOX)); m = m.copy(); m[..., 0] = w if fair else np.maximum(m[..., 0], w)
         q = np.asarray(Image.fromarray(m).resize((1024, 1024), 1), np.float32)[..., 0] / 255; head = float(np.median(lum(a)[q > .6])) if (q > .6).sum() > 400 else .01; cards = head
-        ops = glob.glob(d + '/*_opacity_color.png') if r.get('hair') else []
+        ops = glob.glob(d + '/*_opacity_color.png')
         if ops:
             c = np.asarray(Image.open(ops[0]).convert('RGBA').resize((1024, 1024)), np.float32); on = (c[..., 3] > 128) & (np.asarray(Image.fromarray(m).resize((1024, 1024), 1))[..., 1] > 128); cards = float(np.median(lum(c[..., :3])[on])) if on.sum() > 400 else head
         if own:

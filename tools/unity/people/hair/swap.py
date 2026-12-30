@@ -45,6 +45,7 @@ V=sorted({i for f,m in fa if m==hA for i in f}); V=np.array(V); a,r=pol(PA[V]); 
 s=np.clip((join+up-z)/up,0,1); s=s*s*(3-2*s); tz=np.minimum(z,join+up); rn=r.copy(); q=np.where(near)[0]; want=bodyneck(a[q],z[q]); far=np.clip((want-r[q]-.008)/.006,0,1); far=np.where(z[q]>zB(a[q]),far*far*(3-2*far),0); rn[q]=r[q]+(want-r[q])*s[q]*(1-far)      # (what stands well off the body's neck is a hairdo at the nape, no neck)
 HV=np.load(os.environ['HAIRV'])['hair'] if os.environ.get('HAIRV') else np.zeros(len(PA),bool)      # (the hair that came with the head hangs over the collar as it did: it is not drawn in to the neck)
 assert len(HV)==len(PA); rn[HV[V]]=r[HV[V]]
+stray=np.abs(rn-r)>.02; print('SWAP points that would go over 2 cm, left where they are',int((stray&~HV[V]).sum())); rn[stray]=r[stray]      # (a tall collar hides the body's neck, and the skin under the jaw beside it was sent down to its foot: a spike of beard from chin to collar, own_P26, 2026-12-30)
 PN=PA.copy(); PN[V,0]=c0[0]+rn*np.cos(a); PN[V,1]=c0[1]+rn*np.sin(a)
 slope=0
 # (where the neck runs out flat into the shoulder, "how far out at this height" says little: a point sent more than 5 mm so goes to the nearest of the body's skin, if that is nearer)
