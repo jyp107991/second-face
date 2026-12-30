@@ -76,5 +76,61 @@ namespace SecondFace.Tests
             yield break;
 #endif
         }
+
+        /// <summary>Hair as play shows it (tools/unity/people/hair/README.md, the five tests of a haircut): the head turned as far as <see cref="Gaze"/> turns it, to one side and
+        /// down and to the other and up, from the front, the side and behind; from above at the conversation's own pitch, near; and at a phone's own size (1,080 lines, no smoothing)
+        /// from the conversation's distance and from the nearest the game's camera comes. One picture each (hair_&lt;body&gt;.jpg), for a reviewer's eyes: the people whose hair is made
+        /// by our tools, and four of the library's best beside them.</summary>
+        [UnityTest, Timeout(3600000), Category("Heavy")]
+        public IEnumerator HairFromAboveAndTurned()
+        {
+#if UNITY_EDITOR
+            const int Side = 360; const float Lines = 1080f;
+            string[] whose = { "own_F1", "own_F8", "own_N11", "own_N12", "own_W5", "own_W6", "own_W7", "own_F2", "own_F7", "own_F9", "own_N1", "own_N2", "own_N5", "own_N6", "own_N9", "own_N14", "own_P1",
+                "own_P2", "own_P3", "own_P4", "own_P5", "own_P6", "own_P7", "own_P23", "own_P24", "own_P25", "own_P32", "own_P49", "own_P50", "own_P51", "own_P69", "own_P70" };
+            LogAssert.ignoreFailingMessages = true;
+            yield return BootTests.Clear();
+            UiTests.Content();
+            var catalog = AssetDatabase.LoadAssetAtPath<RocketboxCatalog>("Assets/SecondFace/People/Rocketbox/RocketboxCatalog.asset");
+            var controller = AssetDatabase.LoadAssetAtPath<RuntimeAnimatorController>("Assets/SecondFace/People/Locomotion.controller");
+            Assert.That(catalog != null && controller != null, Is.True, "the cast's catalogue and the locomotion controller");
+            var built = catalog.Ids(); var named = Registry.Npcs.Values.Select(d => (Def: d, Rb: RbPeople.Named(d, Routine.Male(d.Look)))).Where(x => x.Rb != null).ToList();
+            var ground = GameObject.CreatePrimitive(PrimitiveType.Plane); ground.transform.localScale = new Vector3(20f, 1f, 20f);
+            var to = new RenderTexture(Side, Side, 24, RenderTextureFormat.ARGB32); var seen = new GameObject("looked at"); var empty = new List<string>();
+            foreach (var body in RbPeople.Principals.Where(b => whose.Contains(b.Id)))
+            {
+                var def = named.Where(x => x.Rb.Id == body.Id).Select(x => x.Def).OrderBy(d => d.Id, System.StringComparer.Ordinal).FirstOrDefault();
+                if (def == null || !built.Contains(body.Id)) { empty.Add($"{body.Id}: {(def == null ? "nobody wears it" : "not built")}"); continue; }
+                var go = Object.Instantiate(catalog.Get(body.Id), Vector3.zero, Quaternion.Euler(0f, 180f, 0f)); go.name = "hair_" + body.Id;
+                RbDress.Apply(go, RbPeople.DyesFor(body, def.Id, def.Role, def.Faction)); TheirAge.Put(go, def, body, TheirAge.Close);
+                var anim = go.GetComponentInChildren<Animator>(); var ambient = PeopleService.Animate(anim, controller, def.Id, body.Male);
+                anim.cullingMode = AnimatorCullingMode.AlwaysAnimate; ambient.MinGap = ambient.MaxGap = 600f;
+                yield return new WaitForSeconds(1f);
+                var gaze = anim.GetComponent<Gaze>(); var eyes = Portraits.BetweenTheEyes(go) ?? go.transform.position + Vector3.up * 1.6f; var high = eyes.y - go.transform.position.y;
+                var front = Vector3.ProjectOnPlane(eyes - go.transform.position, Vector3.up); front = Vector3.Dot(front, go.transform.forward) < 0f ? -go.transform.forward : go.transform.forward;
+                var sheet = new Texture2D(Side * 5, Side * 2, TextureFormat.RGB24, false);
+                void Take(int column, int row, float yaw, float pitch, float far, float wide, bool fine)
+                { CastPicturesTests.Figure(go, to, yaw, pitch, far, wide, high, fine); if (CastPicturesTests.Copy(to, sheet, column * Side, (1 - row) * Side) < 0.01f) empty.Add($"{body.Id}: nobody at {column}, {row}"); }
+                var phone = 2f * Mathf.Rad2Deg * Mathf.Atan(Mathf.Tan(ConversationCamera.FieldOfView * 0.5f * Mathf.Deg2Rad) * Side / Lines);
+                for (var turn = 0; turn < 2; turn++)
+                {
+                    var round = turn == 0 ? 60f : -60f;   // (past what the head turns: Gaze holds it at its own limit)
+                    seen.transform.position = eyes + Quaternion.AngleAxis(round, Vector3.up) * front * 2f + Vector3.up * (turn == 0 ? -1.2f : 0.8f);
+                    if (gaze != null) gaze.Target = seen.transform;
+                    yield return new WaitForSeconds(1.2f);
+                    Take(0, turn, -round * 0.4f, 6f, 2f, 13f, true); Take(1, turn, -round * 1.6f, 6f, 2f, 13f, true); Take(2, turn, 180f - round * 0.5f, 14f, 2f, 13f, true);
+                    Take(3, turn, turn == 0 ? 25f : 200f, ConversationCamera.Pitch, 2f, 13f, true);
+                    var off = turn == 0 ? ConversationCamera.Distance : OrbitRig.MinDistance; Take(4, turn, 25f, ConversationCamera.Pitch, off, phone, false);
+                }
+                sheet.Apply(); File.WriteAllBytes(Path.Combine(ScreenshotTests.OutDir(), $"hair_{body.Id}.jpg"), sheet.EncodeToJPG(92));
+                Object.Destroy(sheet); Portraits.Forget(go); Object.Destroy(go);
+                yield return null;
+            }
+            to.Release(); Object.Destroy(to); Object.Destroy(seen); Object.Destroy(ground);
+            Assert.That(empty, Is.Empty, string.Join("; ", empty.Take(20)));
+#else
+            yield break;
+#endif
+        }
     }
 }
