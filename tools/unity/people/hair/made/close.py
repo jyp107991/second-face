@@ -6,7 +6,9 @@ from PIL import Image
 h=np.load(sys.argv[1]); P,T,UV,mi=h['P'].copy(),h['T'],h['UV'],h['mi']; k=K.head_ids(h); H=mi==k; c=P[T].mean(1); im=np.asarray(Image.open(sys.argv[2]).convert('RGB').resize((1024,1024)),float)/255
 w=np.array([[1/3]*3,[.6,.2,.2],[.2,.6,.2],[.2,.2,.6]]); q=np.einsum('kj,fjc->fkc',w,UV)%1; lum=im[((1-q[...,1])*1023).astype(int),(q[...,0]*1023).astype(int)].mean(1)@[.2126,.7152,.0722]
 inside=(c[:,1]<62)&(c[:,2]<30)&(np.abs(c[:,0])<62); skinl=np.median(lum[H&(c[:,1]<0)&(c[:,2]>28)&(np.abs(c[:,0])<30)&(c[:,2]<45)]); hair=H&~inside&(lum<.52*skinl)&((c[:,2]>8)|(c[:,1]>85))&(c[:,2]>-120)
-ear=(np.abs(c[:,0])>66)&(c[:,2]<40)&(c[:,1]>36)&(c[:,1]<132); hair&=~(ear&(c[:,2]<22)&(lum>.22*skinl))
+if os.environ.get('MAP'):      # fair hair is no darker than skin: the game's own map of what is hair on her picture (greying.py) says it instead
+    mp=np.asarray(Image.open(os.environ['MAP']).convert('RGB').resize((1024,1024),Image.BILINEAR),float)[...,0]/255; on_=mp[((1-q[...,1])*1023).astype(int),(q[...,0]*1023).astype(int)].mean(1); hair=H&~inside&(on_>.5)&((c[:,2]>8)|(c[:,1]>85))&(c[:,2]>-120)
+ear=(np.abs(c[:,0])>66)&(c[:,2]<40)&(c[:,1]>36)&(c[:,1]<132); hair&=~(ear&(c[:,2]<22)&((lum>.22*skinl) if not os.environ.get('MAP') else (c[:,1]<104)))
 top=H&(c[:,2]>40)&(c[:,1]<150); BR=np.ptp(c[H&(np.abs(c[:,2]-58)<12)&(c[:,1]<140)][:,0]); TOP=c[top][:,2].max(); gl=c[H&(np.abs(c[:,0])<5)&(c[:,2]>12)&(c[:,2]<30)&(c[:,1]<20)][:,1].min(); LN=float(os.environ.get('LENGTH',min(192,c[H&(c[:,2]>70)&(np.abs(c[:,0])<15)][:,1].max()-gl+1)))
 dims=np.array([min(BR,152),LN,min(TOP,113)]); print('hers: breadth',BR.round(),'length',round(LN),'top',TOP.round(),'| skull set to',dims.round())
 own=c[H&~ear&(c[:,1]<gl+LN+1)&(((c[:,2]>8)&(c[:,1]<48)&(c[:,1]>-34)&((c[:,2]>28)|(np.abs(c[:,0])>52)))|((c[:,2]>40)&(c[:,1]<150))|((c[:,1]>108)&(c[:,2]<-45)&(c[:,2]>-95)&(np.abs(c[:,0])>12)))]
