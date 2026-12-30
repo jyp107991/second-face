@@ -12,11 +12,12 @@ Two bodies can be one man in other clothes: the 79 have 53 faces (ONE; the playe
 bodies with one head). Read from the bodies as in the game (the heads' surfaces laid on one another: 17 groups of theirs lie 0-0.6 mm apart, all
 others 0.9 and more) and from the face in their photographs (alike by 0.95 and more on heads up to 3 mm apart), then looked at one by one.
 
-    python3 -I tools/unity/people/cast_faces.py [--again | --few | --kept | --check]
+    python3 -I tools/unity/people/cast_faces.py [--again | --few | --kept | --hair | --check]
 
 Writes unity/Assets/SecondFace/Core/Npc/RbCastData.cs. Whoever has a face keeps it: a run gives one to those who are new, and another to those
 who stand in one map with their double. --again weighs everybody anew (a face held is worth KEEP); --check writes nothing and fails when
-somebody has none. --few gives the faces of a people the library has few of to more of that people (FEW). Prints counts only (names and places are the story's)."""
+somebody has none. --few gives the faces of a people the library has few of to more of that people (FEW). --hair deals
+again to whoever wears an office cut without cause (NEAT). Prints counts only (names and places are the story's)."""
 import collections, json, os, random, re, sys
 import numpy as np
 
@@ -82,6 +83,15 @@ def unsaid(i, b):
     if i not in SAID: return 0.0
     full, half = LOOKS[SAID[i]]; has = (b in full.split()) if full[0] != '!' else b not in full[1:].split()
     return 0.0 if has else UNSAID / 2 if b in half.split() else UNSAID
+# Whose hair is neat (owner, 2026-12-30: the library's office cuts "for wealthier people, older people, people in a formal well to [do] working capacity, but they shouldnt be the end all and be all for
+# everyone"). Looked at head by head: of the men's these are neat, the rest shorn, bald, cropped, spiked, curled, long, in locs or under a cap; of the women's all but four are.
+NEAT_M = set(map(one, 'Male_Adult_01 Male_Adult_02 Male_Adult_03 Male_Adult_13 Male_Adult_14 Business_Male_01 Business_Male_02 Business_Male_03 Business_Male_06 Medical_Male_03 Police_Male_06 cap_Pilot_Male_03n cap_Security_Male_01n'.split()))
+WILD_F = set('Female_Party_01 Female_Party_02 Female_Adult_12 Business_Female_03'.split()); NEAT, WILD, SETTLED = 12.0, 3.0, 50   # (what a neat cut costs somebody who has no cause for one; a rough one somebody who has; the age from which one has)
+def cause(n):    # for a neat cut
+    a = float((n.get('look') or {}).get('age') or 35); r = n.get('role'); return a >= SETTLED or r in ('gilded', 'corp', 'medic') or r == 'trader' and a >= 40
+def cut(b):      # the library's head whose hair it is
+    h = next((r.get('head') for r in STORY if r['id'] == b), b); return cut(h) if h and h != b and h.startswith('own_') else one(h or b)
+def neat(b, man): return cut(b) in NEAT_M if man else cut(b) not in WILD_F
 LIKE = {(x, y): .5 for a, b in HALF for x, y in ((a, b), (b, a))}
 # one head of the library reshaped twice is two people with one hairdo: like brothers or sisters, so not in one place either (and not where the person who matters stands who is that very head)
 HEAD = {r['id']: one(r['head']) for r in STORY if r.get('head')}
@@ -163,16 +173,18 @@ def main():
     beside = set(re.findall(r'"inParty": ?"(\w+)"', open(C + 'dialogues.json', encoding='utf-8').read())) & set(who)
     held = dict(re.findall(r'\["(\w+)"\] = "(\w+)"', open(OUT, encoding='utf-8').read())) if os.path.exists(OUT) else {}
 
+    tidy = {p['id']: neat(p['id'], p['male']) for p in lib}; of_ = {p['id']: p['people'] for p in lib}
     def loss(i):
         n = npcs[i]; l = n.get('look') or {}; m, age, role = male(n), float(l.get('age') or 35), n.get('role'); ppl = ALIAS.get(l.get('ancestry'), l.get('ancestry')); o = {}
         for p in lib:
             if p['male'] != m or not p['story'] and one(p['id']) in TAKEN or p['story'] and (p['id'] in theirs_alone.values() or not shares(ppl, p['people'])): continue
             if (p['style'] == 'child') != (age < GROWN): continue                       # a child's body is a child's, and nobody else's
+            if '--hair' in sys.argv and i in held and held[i] in of_ and kin(ppl, p['people']) < kin(ppl, of_[held[i]]): continue   # (nobody goes further from their own people for a haircut)
             fits = role is None or role in p['roles']
             own = GROUP.get(p['people']) in FEW and GROUP.get(ppl) in FEW and called(n)
             if not fits and p['style'] in ('formal', 'medic') and not (own and p['id'] in LENT): continue   # never office or hospital wear out of its trade
             old = p['age'] - age - 8
-            o[p['id']] = (0 if fits else BARE if role in ('gilded', 'corp') else 5) - (THEIRS if own else 4) * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 + (WAY_OLD if p['age'] - age > OLDER else 0) + unsaid(i, p['id']) - (KEEP if held.get(i) == p['id'] else 0)
+            o[p['id']] = (0 if fits else BARE if role in ('gilded', 'corp') else 5) - (THEIRS if own else 4) * kin(ppl, p['people']) + abs(age - p['age']) / 9 + max(0, old) / 1.5 + (WAY_OLD if p['age'] - age > OLDER else 0) + unsaid(i, p['id']) + (NEAT if tidy[p['id']] and not cause(n) else WILD if not tidy[p['id']] and cause(n) and p['age'] < SETTLED else 0) - (KEEP if held.get(i) == p['id'] else 0)
         b = min(o.values()); return {k: v - b for k, v in o.items()}
     where = {r['whose']: r for r in STORY if r['whose'] and r.get('head')}
     beside_them = {i: {root(r['id']) for w, r in where.items() if set(at[w]) & set(at[i])} for i in who}
@@ -224,6 +236,10 @@ def main():
             if i not in best or i in beside or not theirs(i) or GROUP.get(of[best[i]]) in FEW: continue
             free = [b for b in base[i] if GROUP.get(of[b]) in FEW and aged[b] - float((npcs[i].get('look') or {}).get('age') or 35) <= 12 and unsaid(i, b) <= unsaid(i, best[i]) and not any(alike(b, best[o]) and (set(at[i]) & set(at[o]) or (i in first or o in first or o in beside) and min((abs(x - y) for x in lv[i] for y in lv[o]), default=99) <= 1) for o in P[i] if o in best)]
             if free: best[i] = min(free, key=lambda b: (base[i][b], b))
+    if '--hair' in sys.argv:                                                      # whoever has no cause for the neat cut they wear, and who has one and wears a young rough one, are dealt a face again
+        years_ = {p['id']: p['age'] for p in lib}
+        for i in order:
+            if i in best and i not in beside and (tidy[best[i]] and not cause(npcs[i]) or not tidy[best[i]] and cause(npcs[i]) and years_[best[i]] < SETTLED): del best[i]
     if '--kept' in sys.argv:
         L_ = {p['id']: p for p in lib}; few = [p['id'] for p in lib if GROUP.get(p['people']) in FEW and p['style'] != 'child' and p['id'] not in theirs_alone.values()]
         mine = [i for i in order if GROUP.get(ALIAS.get(a := (npcs[i].get('look') or {}).get('ancestry'), a)) in FEW and i not in beside]
@@ -239,7 +255,7 @@ def main():
             free = [b for b in few if b in base[i] and count[one(b)] < MANY and L_[b]['age'] - a <= 12 and a - L_[b]['age'] <= (30 if L_[b]['age'] == oldest else 20) and unsaid(i, b) <= unsaid(i, was)
                     and not any(alike(b, best[o]) >= .9 and w >= SAME for o, w in P[i].items() if o in best)]
             best[i] = min(free, key=lambda b: (base[i][b] + 2 * count[one(b)] + sum(w * alike(b, best[o]) for o, w in P[i].items() if o in best) / 4, b)) if free else was; count[one(best[i])] += 1
-    new = [i for i in order if i not in best]
+    new = sorted((i for i in order if i not in best), key=lambda i: cause(npcs[i])) if '--hair' in sys.argv else [i for i in order if i not in best]      # (who has no cause for a neat cut chooses first)
     if '--check' in sys.argv:
         twice = len(beside) - len({one(best.get(i, i)) for i in beside})
         sys.exit(f'{len(new)} people have no face of their own in their place, {twice} companions have another\'s: run cast_faces.py' if new or twice else 0)

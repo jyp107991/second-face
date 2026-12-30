@@ -124,3 +124,9 @@ The game has to be told what on a head is hair. `python3 -I switches.py` writes 
   Put in for all 120 on 2026-12-30 by `round_all.sh`; each compared with the file before it: the same materials, bones, size and weights of the body.
 - `greying.py`: the ten women reshaped from the kept Black women's heads, those three among them, had no hair on the map for the back of the head (the lower half of the picture): it shone, and on an old woman stayed black while the rest went white. They take that half from the library's own map.
 - `greying.py`, `left_out`: four more heads keep hair in the lower half of their picture (the back of Paloma's and Desmond's, Tamsin's nearly whole, one townswoman's bun) and the map did not have it: it was lit as skin and shone like panes of glass.
+
+## Who wears a neat office cut
+
+The owner, 2026-12-30: the library's neat cuts are for the rich, the old and people in formal, well-off work, not for everyone. `cast_faces.py` had never looked at the hair. `NEAT_M` and `WILD_F` there say whose cut is neat (looked at head by head), `cause` who
+has reason for one (gilded, corp, medic, a trader from 40, anybody from 50), and `--hair` deals again to whoever wears the wrong kind. Nobody goes further from their own people for a haircut. Of the men 37 wore a neat cut without cause, now 12.
+Of the women 112, now 103: only four of the library's women's heads have any other hair, so theirs waits for cuts made by a hair artist.
