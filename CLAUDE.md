@@ -185,6 +185,8 @@ The owner wants to play unspoiled.
   all of that in the game's own pictures; one failure and the person keeps the hair they have. The five tests: `tools/unity/people/hair/README.md` (branch `wip/main-faces`).
   **Nothing is bought** (owner, 2026-12-30, binding): "i am not paying. you figure out how to render properly using the tools and capabilities available to you": no paid hair and no more proposals of it. The new cuts are made with our own tools and free, freely licensed sources. This stands over "no grown
   hair" above for hair that passes the bar; what does not pass it stays out as before.
+  **Study first, then build in the artists' order** (owner, 2026-12-30, binding, on hair made with our own tools: "looks terrible, doesn't sit naturally on heads, hairlines and proportions are all wrong. you need to study proportions and best practices on how to build realistic hairstyles from graphical/game developers before just attempting to brute force it"):
+  a haircut starts from references and a skull of real size, then its shape alone in grey from every side, then the hairline, then dense hair, then the strays; no step starts before the one above it holds. The method and its numbers: `tools/unity/people/hair/README.md`, "How a new haircut is made" (branch `wip/main-faces`).
 - **Aesthetics locked; autonomous to v1** (owner, 2026-11-05, binding): "looks good enough apart from lore inconsistent
   outfits. lock in aesthetics and then go fully autonomous into building to v1 complete first version of game. dont stop
   until you have something i can play and test. make sure you review output before you give to me - play as a player and
