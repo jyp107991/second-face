@@ -5,8 +5,8 @@ settings, and Core/Npc/AgeingOwnData.cs (the middle brightness of each one's hai
     python3 -I tools/unity/people/hair/greying.py [sheet.jpg]"""
 import glob, hashlib, json, os, re, subprocess, sys
 import numpy as np
-from PIL import Image
-from scipy.ndimage import gaussian_filter as G, grey_closing
+from PIL import Image, ImageDraw
+from scipy.ndimage import binary_closing, binary_opening, gaussian_filter as G, grey_closing
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..', '..')); SF = 'unity/Assets/SecondFace/'; OUT = SF + 'Game/Resources/Ageing/'
 def base(p):                                      # (a file of the library's maps, from the checkout or from git where the checkout leaves it out)
     return open(os.path.join(ROOT, p), 'rb').read() if os.path.exists(os.path.join(ROOT, p)) else subprocess.run(['git', '-C', ROOT, 'show', 'HEAD:' + p], capture_output=True).stdout
@@ -28,6 +28,22 @@ def brows(l):
     brows spread over her lids (seen 2026-12-29)"""
     about = G(grey_closing(l, size=(46, 9)), 4); k = np.maximum(about - l, 0) / np.maximum(about, .002); most = float(np.percentile(k[brow > .5], 96)); return brow * SS(.32, .75, k / max(most, .12))
 
+def poly(*pts):                                    # (points as read on the picture at 600 px)
+    m = Image.new('L', (1024, 1024)); ImageDraw.Draw(m).polygon([(x * 1024 / 600, y * 1024 / 600) for x, y in pts], fill=1); return np.asarray(m) > 0
+def left_out(head, a):
+    """hair on the picture of four of the library's heads that the map told by darkness leaves out (seen 2026-12-30): the back of a mass of curls or locs, or a bun, painted in the picture's lower half. Lit as skin
+    it shone like panes of glass on the back of a head, and never greyed. None for the heads whose map is whole"""
+    r, g, b = [G(a[..., i], 3) for i in range(3)]; l = (r + g + b) / 3; warm = b / np.maximum(r, 1)
+    if head == 'Female_Party_02': z = (yy > 478) & ~((xx < 330) & (yy > 620) & ((xx < 130) | (yy > 880))) & (l < 95) & (warm < .75) & ~((yy < 560) & (xx > 250) & (xx < 770) & (l > 70))
+    elif head == 'Sports_Male_03': z = (yy > 610) & (xx > 130) & ~((xx < 330) & (yy > 860)) & (l > 3) & (l < 70)
+    elif head == 'Sports_Female_01': z = ((yy > 660) & (xx > 520) & (l > 12) & (l < 150) & ~((yy < 720) & (xx < 780))) | ((yy < 90) & (warm < .62))
+    elif head == 'Female_Party_01':                # (straw on skin of nearly its own colour: by its outline)
+        skin = poly((0, 310), (88, 300), (112, 255), (133, 195), (135, 165), (152, 148), (180, 108), (205, 90), (222, 74), (232, 66), (355, 66), (375, 90), (400, 115), (425, 150), (440, 178), (442, 225), (490, 250), (515, 278), (545, 300), (600, 300), (600, 310))
+        z = ((yy < 520) & ~skin & ~poly((0, 240), (90, 240), (90, 312), (0, 312))) | poly((128, 492), (150, 480), (235, 480), (320, 502), (345, 487), (420, 442), (460, 412), (520, 397), (600, 387), (600, 600), (207, 600), (202, 560), (192, 520), (165, 515), (140, 515))
+        return G(z.astype(np.float32), 3)
+    else: return None
+    return G(binary_opening(binary_closing(z, iterations=9), iterations=5).astype(np.float32), 2)
+
 def main():
     J = json.load(open(os.path.join(ROOT, 'tools/unity/people/data/principals.json'), encoding='utf-8'))['principals']; meta = base(OUT + 'Business_Female_01.png.meta').decode(); rows = []; show = []
     for r in J:
@@ -45,6 +61,10 @@ def main():
                 gm = np.asarray(Image.open(os.path.join(ROOT, OUT, i + '.png')).convert('RGB')); z = brows(l)
             if r['sex'] == 'm': z = np.maximum(z, beard * SS(.3, .62, k))
             g = Image.fromarray((np.stack([z, 0 * z, 0 * z], -1) * 255 + .5).astype(np.uint8)); m = np.asarray(g.resize((256, 256), Image.BOX)); m = np.maximum(m, gm) if r.get('hair') else m      # (added to the map at its own size: run twice, it changes nothing)
+        z = left_out(r.get('head'), a)
+        if z is not None:          # (of Female_Party_01's own only the brows are kept: her temple and cheek were told for hair too, as dark beside so fair a skin)
+            fair = r['head'] == 'Female_Party_01'; z = np.maximum(z, brows(l)) if fair else z
+            w = np.asarray(Image.fromarray((np.clip(z, 0, 1) * 255 + .5).astype(np.uint8)).resize((256, 256), Image.BOX)); m = m.copy(); m[..., 0] = w if fair else np.maximum(m[..., 0], w)
         q = np.asarray(Image.fromarray(m).resize((1024, 1024), 1), np.float32)[..., 0] / 255; head = float(np.median(lum(a)[q > .6])) if (q > .6).sum() > 400 else .01; cards = head
         ops = glob.glob(d + '/*_opacity_color.png') if r.get('hair') else []
         if ops:

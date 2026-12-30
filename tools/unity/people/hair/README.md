@@ -115,9 +115,11 @@ The game has to be told what on a head is hair. `python3 -I switches.py` writes 
 `ridges.py` brings out the ridges of the library's locs, whose photograph is too dark to show them in the game's light (own_M6, own_M2, own_P24, own_W5, own_P3, own_P32); run
 `greying.py` after it.
 
-## Modern hair and smooth outlines (owner, 2026-12-29: Cyberpunk, Fallout and modern hair are the benchmark; "look jagged") - on trial, not installed
+## Modern hair and smooth outlines (owner, 2026-12-29: Cyberpunk, Fallout and modern hair are the benchmark; "look jagged")
 **The dye was shown to the owner on 2026-12-30 and is not the answer** ("middle aged suburban haircuts, not modern or young or cyberpunk/postapocalypse"): the cuts themselves must change. `dye.py` may still colour a new cut; `round.py` stands.
 - `dye.py <person's folder> <out> <recipe>`: worn dye with grown-out roots on the person's own photographed hair (needs `<out>/h.npz` by `dump.py`). Its colour takes the photograph's light and dark; the roots end strand by strand, by the photograph, never by a noise;
   a third of the hair's own colour stays; where hair is darker than skin the photograph says which pixel is hair (the soft map takes in skin before the ear). Bright, even colour reads as plastic: keep it dark and faded.
 - `dye.py`'s `shave` is OUT: sides shaved by paint read as a patch stuck on the head (Ilya's own cut is better). Only heads photographed shorn are shorn.
-- `round.py -- <p.fbx> <out.fbx>`: the head's skin (never the loose strips: an afro and a ponytail came apart) with every edge halved and set on the curve of its normals, so the outline has no corners. A body goes from about 4,500 points to 9,000.
+- `round.py -- <p.fbx> <out.fbx>`: the head's skin (never the loose strips: an afro and a ponytail came apart) with every edge halved and set on the curve of its normals, so the outline has no corners. A body goes from about 4,500 points to 9,000 (its head from 3,100 triangles to 12,300; the cost on a phone is still to be measured).
+  Put in for all 120 on 2026-12-30 by `round_all.sh`; each compared with the file before it: the same materials, bones, size and weights of the body.
+- `greying.py`, `left_out`: four heads keep hair in the lower half of their picture (the back of Paloma's and Desmond's, Tamsin's nearly whole, one townswoman's bun) and the map did not have it: it was lit as skin and shone like panes of glass.
