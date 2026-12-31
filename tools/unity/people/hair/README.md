@@ -117,8 +117,11 @@ from the very head that person wears, and reshaping leaves the photograph, by wh
   stand puffy and pale: they are the first man's, like the lids. A tone laid on black hair turns it orange: hair takes it by its light. A full moustache with a bare lip leaves a ghost of a mouth (own_P27 with own_P79's): not to be mixed.
 - Seen: twelve heads side by side in the workshop (the four, Ash, Emmett, own_N8 and the five they are made from), by a reader who knew nothing: no two the same man, own_P49 and Emmett, own_P56 and own_P28 "brothers". After that reading
   own_P56 and own_P29 got their lips back whole; nobody has read them since, and none of the four has been seen in the game.
-- Still doubles among the town's own, no important person among them: M6 and P23, M8 and M11, P50 and P51, P27 and P55. own_P30 and own_P52 may be taken for women. The same reader finds something off in own_P30's small red mouth
-  and in the pale stripe down own_P48's nose.
+- **own_P30, own_P52, own_P80** (all Male_Adult_09's photograph) could be taken for women: faint grey brows and a red mouth. Brows twice as dark, lips halfway to the skin's tone (`lips_lids.py` 45 to 52,21,22; at 17,17 they stood
+  grey), and own_P52 half own_P28's shape and photograph with nothing of his round the mouth (`BARE=1`). A third reader takes all three for men, and for one and the same man: they wear different hair and are never in one place, but
+  the library has three East Asian men in all, and Emmett and Lio wear two of them.
+- **own_P48 rests**: Lio's photograph (own_N6). With .55 of Emmett's man, and with .6 of own_P28 in shape and photograph, he was still "the same person" to a reader each time. More of a second man than that is that second man.
+- Still doubles among the town's own, no important person among them: M6 and P23, M8 and M11, P50 and P51, P27 and P55.
 
 ## After a head is in: `switches.py`
 

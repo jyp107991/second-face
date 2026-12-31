@@ -83,7 +83,7 @@
   {"id": "own_P45", "kept": null, "body": "Police_Male_07", "sex": "m", "age": 25, "people": "mediterranean", "whose": null, "head": "Male_Adult_02"},
   {"id": "own_P46", "kept": null, "body": "Male_Adult_11", "sex": "m", "age": 35, "people": "mediterranean", "whose": null, "head": "Fire_Male_04"},
   {"id": "own_P47", "kept": null, "body": "Construction_Male_07", "sex": "m", "age": 25, "people": "mediterranean", "whose": null, "head": "Sports_Male_04"},
-  {"id": "own_P48", "kept": null, "body": "Male_Adult_08", "sex": "m", "age": 30, "people": "east_asian", "whose": null, "head": "Male_Adult_10"},
+  {"id": "own_P48", "kept": null, "body": "Male_Adult_08", "sex": "m", "age": 30, "people": "east_asian", "whose": null, "head": "Male_Adult_10", "out": "one man with Lio, whose photograph he is made from, even with .6 of another in him (2026-12-31)"},
   {"id": "own_P49", "kept": null, "body": "Construction_Male_03", "sex": "m", "age": 30, "people": "east_asian", "whose": null, "head": "Business_Male_02"},
   {"id": "own_P50", "kept": null, "body": "cap_Military_Male_05n", "sex": "m", "age": 45, "people": "east_african", "whose": null, "head": "own_M11"},
   {"id": "own_P51", "kept": null, "body": "Male_Adult_06", "sex": "m", "age": 40, "people": "east_african", "whose": null, "head": "own_M8"},
