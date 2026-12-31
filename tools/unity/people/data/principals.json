@@ -49,7 +49,7 @@
   {"id": "own_P10", "kept": null, "body": "Medical_Female_03", "sex": "f", "age": 30, "people": "south_asian", "whose": null, "head": "rel_FA10k"},
   {"id": "own_P11", "kept": null, "body": "Female_Adult_07", "sex": "f", "age": 28, "people": "east_asian", "whose": null, "head": "Female_Adult_03"},
   {"id": "own_P12", "kept": null, "body": "Female_Adult_12", "sex": "f", "age": 25, "people": "east_asian", "whose": null, "head": "Sports_Female_02"},
-  {"id": "own_P13", "kept": null, "body": "Female_Adult_09", "sex": "f", "age": 30, "people": "latin_american", "whose": null, "head": "Business_Female_03"},
+  {"id": "own_P13", "kept": null, "body": "Female_Adult_09", "sex": "f", "age": 30, "people": "latin_american", "whose": null, "head": "Female_Adult_17"},
   {"id": "own_P14", "kept": null, "body": "Medical_Female_03", "sex": "f", "age": 25, "people": "latin_american", "whose": null, "head": "Female_Adult_02"},
   {"id": "own_P15", "kept": null, "body": "Female_Adult_13", "sex": "f", "age": 30, "people": "latin_american", "whose": null, "head": "Female_Adult_15"},
   {"id": "own_P16", "kept": null, "body": "Medical_Female_02", "sex": "f", "age": 35, "people": "mediterranean", "whose": null, "head": "rel_FA06k"},

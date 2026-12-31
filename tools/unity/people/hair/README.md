@@ -463,3 +463,13 @@ He wore a fair face of thirty that two townsmen wear as well, and his mask had g
 - **Wool is not hair:** `greying.py` told the cap for hair, so it would have gone grey with him. `CAPS` holds the cap's lower edge on the head's picture; own_P46 is made from the same head and is mended with it.
 - **own_P46 is a reshaped copy of this head** and five guards and townsmen wear it. Their cap is dyed rust (`made/capdye.py <in> <out> 25,12,16`), theirs is a dark beard at 35 and his a grey one at 63. Side by side they are still like brothers: listed for a face of their own.
 - `greying.py --only=` left a new person out of the table without a word: a new row is now added at its end.
+
+### The townswoman the owner took for a man (own_P13; 2026-12-31, seen in the workshop's pictures, not yet in the game's)
+
+Five women of the town wear her. Her old head was Business_Female_03's photograph (a fringe painted into the brows, dark hair down both cheeks) on a face our own reshaping had made long and heavy in the jaw.
+
+- **Now:** Female_Adult_17's photograph, taken to a Latin American woman's skin (58, 27) with brown eyes, and loose hair to the shoulder. Everything is in `made/looks/own_P13.env`.
+- **She was nearly somebody's twin.** On the photographed woman's own shape she stood 1.0 mm from own_F14, who matters in the story (different women: about 4.7). With 65 % of Business_Female_03's shape she is about 3. Measure this before a head goes in, not after.
+- **`browfull.py`:** brows photographed plucked and drawn on are grown back along their own line in short slanting strokes; `browgain.py` only made the line blacker.
+- **`shell.py`, `meet` (default 179):** the two halves of the joined sheet stopped a degree short of each other behind, a row of pinholes down from the whorl. 184 lets them overlap. Only own_P13 uses it.
+- **A fresh reader, told nothing:** a woman, 95 %; about 35; southern European first, the Levant second; the hair 2 out of 5 beside Cyberpunk 2077, for the hard edge at the parting that all our loose hair has. The reader found the forehead huge: the hairline stands at about 61 mm, as on real women.
