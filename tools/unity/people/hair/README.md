@@ -469,7 +469,7 @@ He wore a fair face of thirty that two townsmen wear as well, and his mask had g
 Five women of the town wear her. Her old head was Business_Female_03's photograph (a fringe painted into the brows, dark hair down both cheeks) on a face our own reshaping had made long and heavy in the jaw.
 
 - **Now:** Female_Adult_17's photograph, taken to a Latin American woman's skin (58, 27) with brown eyes, and loose hair to the shoulder. Everything is in `made/looks/own_P13.env`.
-- **She was nearly somebody's twin.** On the photographed woman's own shape she stood 1.0 mm from own_F14, who matters in the story (different women: about 4.7). With 65 % of Business_Female_03's shape she is about 3. Measure this before a head goes in, not after.
+- **She was nearly somebody's twin.** On the photographed woman's own shape she stood 1.0 mm from own_F14, who matters in the story (different women: about 4.7). With 65 % of Business_Female_03's shape she measures 2.97 from own_F14, the nearest of the 31 faces of those who matter and the library women they were measured with, bar Business_Female_03 itself (2.61) and own_F14's photograph (2.89). Measure this before a head goes in, not after.
 - **`browfull.py`:** brows photographed plucked and drawn on are grown back along their own line in short slanting strokes; `browgain.py` only made the line blacker.
 - **`shell.py`, `meet` (default 179):** the two halves of the joined sheet stopped a degree short of each other behind, a row of pinholes down from the whorl. 184 lets them overlap. Only own_P13 uses it.
 - **A fresh reader, told nothing:** a woman, 95 %; about 35; southern European first, the Levant second; the hair 2 out of 5 beside Cyberpunk 2077, for the hard edge at the parting that all our loose hair has. The reader found the forehead huge: the hairline stands at about 61 mm, as on real women.
@@ -482,3 +482,8 @@ stance tried there was milder than the game's. **Look at every head whose hair r
 leans back the 5 cm between folded. Hung on the skin under it, it was no better: that skin leans ahead with the neck. Behind the neck long hair touches nothing: it hangs
 between the back of the head and the shoulders. `slip=15` begins that 15 mm over the eyes, `hang=.72` is the share it goes with the chest at the nape; `clear` (mm, 3) is
 how far it lies off the cloth: 7 to 9 where the collar's edge showed through. own_F2, own_F5, own_F6 and own_F7 have it (own_F7's had never been seen in the game: in this stance it folded worst).
+
+## Lio's hair is browned by the sun
+
+A fresh reader of the 21 in the game (run 52881267208, unlabelled, shuffled) took own_N6 and own_N7 for brothers: the same black hair, much the same face. Lio works on a roof in the sun, and black hair
+bleaches to brown there: `TINT=78,56,39` with near-black roots; own_N7's stays near black. A picture of the hair only: no data build is needed for it.
