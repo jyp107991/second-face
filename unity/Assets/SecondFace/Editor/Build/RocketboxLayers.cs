@@ -32,6 +32,49 @@ namespace SecondFace.EditorTools
             public Fam F;
             public int Side;       // -1 left, +1 right, 0 middle
             public bool Skin;
+            public float Room;     // skin at the neck: how far out along its normal the body's own cloth lies over it (m; Clear: none does)
+        }
+
+        /// <summary>No cloth lies over a point of the neck's skin within this (m).</summary>
+        private const float Clear = 0.03f;
+
+        /// <summary>How much room the skin round the neck has under what the body wears there itself (a shirt's collar, a jumper's neck):
+        /// a scarf is tucked under it, not laid over it.</summary>
+        private static void RoomAtTheNeck(V[] v, Vector3[] at, List<int> tris, Joints j)
+        {
+            for (var i = 0; i < v.Length; i++) v[i].Room = Clear;
+            var cloth = new List<(Vector3 A, Vector3 E1, Vector3 E2)>();
+            for (var t = 0; t + 2 < tris.Count; t += 3)
+            {
+                V a = v[tris[t]], b = v[tris[t + 1]], c = v[tris[t + 2]];
+                if (a.Skin && b.Skin && c.Skin) continue;
+                if (Mathf.Max(a.P.y, Mathf.Max(b.P.y, c.P.y)) < j.ChestTop - 0.08f || Mathf.Min(a.P.y, Mathf.Min(b.P.y, c.P.y)) > j.NeckTop + 0.02f) continue;
+                if (Mathf.Max(Mathf.Abs(a.P.x), Mathf.Max(Mathf.Abs(b.P.x), Mathf.Abs(c.P.x))) > 0.2f) continue;
+                cloth.Add((a.P, b.P - a.P, c.P - a.P));
+            }
+            // (the points of one place go out together: WriteLayer)
+            var way = new Dictionary<(int, int, int), Vector3>(); var found = new Dictionary<(int, int, int), float>();
+            (int, int, int) At(int i) => (Mathf.RoundToInt(at[i].x * 1e4f), Mathf.RoundToInt(at[i].y * 1e4f), Mathf.RoundToInt(at[i].z * 1e4f));
+            bool Of(V x) => x.Skin && x.F is Fam.Neck or Fam.Head or Fam.Torso or Fam.Shoulder && x.P.y > j.ChestTop - 0.06f && x.P.y < j.NeckTop && Mathf.Abs(x.P.x) < 0.12f;
+            for (var i = 0; i < v.Length; i++) if (Of(v[i])) { way.TryGetValue(At(i), out var n); way[At(i)] = n + v[i].N; }
+            for (var i = 0; i < v.Length; i++)
+            {
+                if (!Of(v[i])) continue;
+                var key = At(i);
+                if (!found.TryGetValue(key, out var room))
+                {
+                    room = Clear; var d = way[key].normalized; var o = v[i].P + d * 0.0004f;
+                    foreach (var (a, e1, e2) in cloth)
+                    {
+                        var h = Vector3.Cross(d, e2); var det = Vector3.Dot(e1, h); if (Mathf.Abs(det) < 1e-12f) continue;
+                        var s = o - a; var u = Vector3.Dot(s, h) / det; if (u < -0.02f || u > 1.02f) continue;
+                        var q = Vector3.Cross(s, e1); var w = Vector3.Dot(d, q) / det; if (w < -0.02f || u + w > 1.02f) continue;
+                        var l = Vector3.Dot(e2, q) / det; if (l > 0f && l < room) room = l;
+                    }
+                    found[key] = room;
+                }
+                v[i].Room = room;
+            }
         }
 
         /// <summary>The body's own joints at rest, in its frame.</summary>
@@ -197,15 +240,16 @@ namespace SecondFace.EditorTools
             new() { Id = "boots", Cloth = RbLayerSet.Fabric.Leather, Colour = RbLayerSet.Dye.Leather, Thick = 0.004f, Tile = 0.2f,
                 Keep = (v, j) => v.F == Fam.Foot || (v.F == Fam.Shin && v.P.y <= j.Ankle + 0.2f),
                 ThickAt = (v, j) => v.N.y < -0.35f ? 0f : v.F == Fam.Foot ? (v.P.y < 0.03f ? 0.003f : 0.004f) : Mathf.Lerp(0.006f, 0.012f, Mathf.InverseLerp(j.Ankle + 0.02f, j.Ankle + 0.08f, v.P.y)) },
-            // a neck gaiter worn down: the neck and a bib on the upper chest and back, its end 2 cm under the vest's neckline (at 2 cm
-            // below the chest's top it ended 1 cm over it, and the shirt was a bright line between them on all 79: V94, 2026-12-27)
+            // a neck scarf, tucked into whatever the body wears itself: the bare neck under the jaw, no lower than the collarbones, and under a
+            // collar as flat as the room there is (it was cut as a bib on the upper chest and back to fill the vest's neckline, V94; with
+            // nothing over it that is what it looked like, on own_N3 and own_N7 in the game's pictures, 2026-12-31)
             new() { Id = "gaiter", Cloth = RbLayerSet.Fabric.Knit, Colour = RbLayerSet.Dye.Accent, Thick = 0.008f,
                 // (thin and flat where a vest or a jacket goes over it: those are as thin as SideThick wherever the cloth faces
                 // sideways, and at lapels and folds 8 mm of scarf came through them in red patches, own_F2, 2026-12-31)
-                ThickAt = (v, j) => !InTheNeckline(v, j, 0.075f, j.ChestTop - 0.03f, j.Neck - 0.012f) ? 0.0025f
-                                    : !InTheNeckline(v, j, 0.055f, j.ChestTop - 0.01f, j.Neck - 0.004f) ? 0.0045f : 0.008f,
-                Keep = (v, j) => (OfTheNeck(v, j) || ((v.F is Fam.Torso or Fam.Shoulder) && InTheNeckline(v, j, 0.115f, j.ChestTop - 0.05f, j.Neck - 0.045f)))
-                                 && (!v.Skin || UnderTheJaw(v, j)) },
+                ThickAt = (v, j) => Mathf.Clamp(v.Room - 0.002f, 0.0004f, !InTheNeckline(v, j, 0.075f, j.ChestTop - 0.03f, j.Neck - 0.012f) ? 0.0025f
+                                    : !InTheNeckline(v, j, 0.055f, j.ChestTop - 0.01f, j.Neck - 0.004f) ? 0.0045f : 0.008f),
+                Keep = (v, j) => v.Skin && (OfTheNeck(v, j) || v.F is Fam.Torso or Fam.Shoulder) && InTheNeckline(v, j, 0.095f, j.Neck - 0.085f, j.Neck - 0.045f)
+                                 && UnderTheJaw(v, j) },
             // a work jacket: torso to the waist, sleeves to the wrist, a stand collar; its hem as low as the vest's, over the trousers'
             // top (at 4 cm below the waist it ended above it, and the shirt was a line all round on all 79: V94, 2026-12-27)
             new() { Id = "bomber", Cloth = RbLayerSet.Fabric.Twill, Colour = RbLayerSet.Dye.Shell, Thick = 0.009f, ThinSides = true,
@@ -410,6 +454,7 @@ namespace SecondFace.EditorTools
             }
             var hair = HangingHair(tris, inHead, V, j);
             for (var t = tris.Count - 3; t >= 0; t -= 3) if (hair[tris[t]] || hair[tris[t + 1]] || hair[tris[t + 2]]) tris.RemoveRange(t, 3);
+            RoomAtTheNeck(V, pos, tris, j);
             j.WrapL = WrapCut(V, tris, hair, j, -1); j.WrapR = WrapCut(V, tris, hair, j, 1);
             var meshScale = Mathf.Max(1e-4f, smr.transform.lossyScale.y);
             var invRoot = Quaternion.Inverse(root.rotation);
@@ -1171,7 +1216,7 @@ namespace SecondFace.EditorTools
         private static V Mix(V a, V b, float t) => new V
         {
             P = Vector3.Lerp(a.P, b.P, t), N = Vector3.Lerp(a.N, b.N, t).normalized,
-            F = t < 0.5f ? a.F : b.F, Side = t < 0.5f ? a.Side : b.Side, Skin = t < 0.5f ? a.Skin : b.Skin,
+            F = t < 0.5f ? a.F : b.F, Side = t < 0.5f ? a.Side : b.Side, Skin = t < 0.5f ? a.Skin : b.Skin, Room = Mathf.Lerp(a.Room, b.Room, t),
         };
 
         /// <summary>Two vertices' skinning blended (the four strongest bones kept, renormalised).</summary>
@@ -1251,7 +1296,9 @@ namespace SecondFace.EditorTools
             {
                 if (inner.TryGetValue(i, out var k)) return k;
                 k = P.Count;
-                P.Add(pos[i] + nor[i].normalized * (0.0015f / meshScale)); N.Add(nor[i]); U.Add(Uv(V[i], def.Tile) + new Vector2(0.02f, 0f)); W.Add(bw[i]); src.Add(i);
+                var thick = ThickOf(i); var lining = thick > 0f ? Mathf.Min(0.0015f, 0.75f * thick) : 0.0015f;   // (a scarf under a collar is thinner than that)
+                P.Add(pos[i] + nor[i].normalized * (lining / meshScale));
+                N.Add(nor[i]); U.Add(Uv(V[i], def.Tile) + new Vector2(0.02f, 0f)); W.Add(bw[i]); src.Add(i);
                 inner[i] = k;
                 return k;
             }
