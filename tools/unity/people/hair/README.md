@@ -489,6 +489,27 @@ skull goes with the skull: shell.py now stops at a `slip` over -40.
 the neck stands back over the chest. **The stance to look at is `ARMS=42 TURN=0,-30,0,-10`, then turned (`22,4,0,-10`), then down (`0,14,0,-10`).** Checked on own_F7 both ways: with it
 the file of bab012f8 gives that run's picture (the chopped ends at the collar) and the file of b080a6fe gives this run's (the slab). It was matched by eye, not read from the game's bones.
 
+## Do people look the age they are written? (2026-12-31)
+
+The game draws years on a face only from six years over its photograph's age, and hardly any on East Asian and Black skin under 45 (`Ageing.Later`). So whoever's photograph looks younger than the
+age it is entered with stays that young. Single pictures, each judged alone by fresh readers who were told nothing (ages read / written):
+
+| who | read | written | done |
+|---|---|---|---|
+| own_F7 Sun-hee | 22, then 32 and 34 | 33 | `years.py f 1.05` |
+| own_W7 Nkechi | 19, then 24 and 27 | 28 | `years.py f .8` |
+| own_W5 Kes | 20 and 21; 28 at .75, with a smudge under the eyes | 26 | `years.py f .5` (this share not read) |
+| own_N1 Dace | 32, 33 | 26 | nothing helps yet, see below |
+| own_N14 Jide 40, 43 (40); own_N13 Dario 30, 29 (27); own_N11 Desmond 29, 30 (34); own_N2 Ilya 35, 38 (41); own_W6 Wren 27 (27); own_F4 Leila 26 (24); own_F6 Yusra 42 (39); own_N6 Lio 29 (29); own_N3 Ash 34 (38); own_N7 Emmett 30 (33) | | | left as they are |
+
+The first ages came from one sheet of all 21 people and were wrong for several (Jide 50, Wren 22): an age is judged from one picture at a time.
+
+**`made/years.py <head picture> <m|f> <share> <out>`** lays a share of the older face's lines, the map the game itself uses, into the person's own photograph, without the map's faint mottling (a reader took
+it for dirt). It is run once, on the finished head picture; **after a new cut of own_F7, own_W7 or own_W5 it has to be run again.** Two of the faces the owner kept are among them
+(W7, W5): their shape and photograph are the same, only the folds are a little deeper.
+
+Out: the lines taken off instead of laid on (three men got pale lines across the forehead), and own_N1's stubble thinned by .45 and .65 (read 32 as before, and painted).
+
 ## Four trials that lost (2026-12-31)
 
 Each was judged beside the hair in the game by a fresh reader on an unlabelled sheet from the workshop. All four are out; the code is not in the repository.
