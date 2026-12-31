@@ -215,6 +215,8 @@ MonoBehaviour:
     Prefab: {fileID: 8678957698019498423, guid: 3927f3261d3e6347aabdced5ee45ff73, type: 3}
   - Id: own_N14
     Prefab: {fileID: 9165188779849394255, guid: b400618229e178feeafbcdcbc390978a, type: 3}
+  - Id: own_N15
+    Prefab: {fileID: 4067100423215308060, guid: 634996c56b28de981a5181cf7c43fd47, type: 3}
   - Id: own_N2
     Prefab: {fileID: 6863583251394216105, guid: 04f1ef529953a3cc984069292d495fe6, type: 3}
   - Id: own_N3
