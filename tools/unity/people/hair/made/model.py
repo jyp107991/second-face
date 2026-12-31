@@ -26,6 +26,13 @@ toL=lambda X:(lambda y:y/np.maximum(np.linalg.norm(y,axis=1,keepdims=True),1e-9)
 bm=bmesh.new(); bm.from_mesh(md); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table(); dl=bm.verts.layers.deform.verify(); uvl=bm.loops.layers.uv[uvn]; tag=bm.faces.layers.int.new('was'); bm.verts.ensure_lookup_table(); bm.faces.ensure_lookup_table()
 for i,f in enumerate(bm.faces): f[tag]=i+1
 gi={x.name:x.index for x in me.vertex_groups}; tw={x.index:gi.get(re.sub(r'^(Bip01 )([LR])(?=[A-Z ])',lambda m:m.group(1)+'RL'['LR'.index(m.group(2))],x.name),x.index) for x in me.vertex_groups}
+# nothing on the front of a face follows the neck: seven points at one corner of the library's Female_Adult_11's mouth did (a tenth of it) and stuck out as a dark notch when she looked up
+n_=0
+for i in np.unique(D['T'][D['mi']==hm]):
+    if P[i,2]>-76 and P[i,1]<30:
+        d=bm.verts[int(i)][dl]; x=sum(d[g_] for g_ in (gi.get('Bip01 Neck'),gi.get('Bip01 Spine2')) if g_ in d)
+        if 0<x<.5: [d.__delitem__(g_) for g_ in (gi.get('Bip01 Neck'),gi.get('Bip01 Spine2')) if g_ in d]; d[gi['Bip01 Head']]=d.get(gi['Bip01 Head'],0.)+x; n_+=1
+print('FACE points taken off the neck',n_)
 for i in range(nv):
     if mv[i] and used[i]: bm.verts[i].co=Vector(Q[i])
 xt=np.arange(nv+len(ps),len(P)); xs=np.where(used[:nv])[0]; ps=np.r_[ps,[-1-int(xs[np.linalg.norm(P[xs]-P[i],axis=1).argmin()]) for i in xt]].astype(int); own_=ps<0; ps=np.where(own_,-1-ps,ps); srcw=[dict(bm.verts[int(s)][dl].items()) for s in ps]      # (below nought: her own point, not a mirrored one)
