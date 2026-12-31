@@ -89,9 +89,9 @@ namespace SecondFace.Tests
             string[] whose = { "own_F1", "own_F8", "own_N11", "own_N12", "own_W5", "own_W6", "own_W7", "own_F2", "own_F7", "own_F9", "own_N1", "own_N2", "own_N5", "own_N6", "own_N9", "own_N14", "own_P1", "own_F3", "own_F4", "own_F5", "own_F6", "own_N3", "own_N4", "own_N7", "own_N13", "own_N15",
                 "own_P2", "own_P3", "own_P4", "own_P5", "own_P6", "own_P7", "own_P23", "own_P24", "own_P25", "own_P32", "own_P49", "own_P50", "own_P51", "own_P69", "own_P70",
                 "own_P26", "own_P47", "own_P48", "own_P52", "own_P54", "own_P80", "own_P81",
-                "own_P9", "own_P14", "own_P21", "own_P33", "own_P68", "own_P71", "own_P72", "own_P73",
+                "own_P9", "own_P21", "own_P33", "own_P68", "own_P71", "own_P72", "own_P73",
                 "own_P8", "own_P10", "own_P12", "own_P16", "own_P18", "own_P62", "own_P64",
-                "own_P13", "own_P17", "own_P60",
+                "own_P13", "own_P46",
                 "own_P11", "own_P31", "own_P74", "own_P15", "own_P58" };
             LogAssert.ignoreFailingMessages = true;
             yield return BootTests.Clear();

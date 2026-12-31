@@ -466,6 +466,12 @@ He wore a fair face of thirty that two townsmen wear as well, and his mask had g
   part: `visor_off.py -- <in> <out>` takes it off, then `whole.sh own_P46 <folder> Fire_Male_04`, `round.py`, `install.py`. He has no lashes of his own. Still unworn in the library and worth a look: the other firemen's heads, `Pilot_Male_02` (greying beard).
 - `greying.py --only=` left a new person out of the table without a word: a new row is now added at its end.
 
+### Three more women who were taken for men wear nobody any more (2026-12-31)
+
+own_P14, own_P17 and own_P60. Bringing the face back to the library woman it was made from (`FACE=1 soften.py`, .85) changed next to nothing: Female_Adult_02 is as heavy in the jaw herself, and Business_Female_03's photograph has
+a fringe painted into the brows and dark hair down the cheeks. So their twelve wearers were dealt eleven other faces by hand under `cast_faces.py`'s rules (nobody twice in a place, five to a face, two of one head not in one place),
+and the three rest (`"out"` in `data/principals.json`: not in `RbPeopleData.cs`, so no passer-by wears them either) until they have another photograph and another shape, as own_P13 got. own_P64 (three South Asian women, no other face for them) still wants the same.
+
 ### The townswoman the owner took for a man (own_P13; 2026-12-31, seen in the workshop's pictures, not yet in the game's)
 
 Five women of the town wear her. Her old head was Business_Female_03's photograph (a fringe painted into the brows, dark hair down both cheeks) on a face our own reshaping had made long and heavy in the jaw.

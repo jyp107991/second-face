@@ -10,7 +10,7 @@ def rows(people):
     for r in json.load(open(os.path.join(DATA, 'principals.json'), encoding='utf-8'))['principals']:
         b = by[r['body']]
         out.append(dict(id=r['id'], source='kept/' + r['kept'] if r['kept'] else 'head/' + r['head'], sex=r['sex'], age=r['age'], people=r['people'], body=b['body'], stands_on=r['body'], face=r['id'],
-                        whose=r['whose'], sculpt=False, style=b['style'], roles=b['roles'], dye=b['dye'], body_mat=b['body_mat']))
+                        whose=r['whose'], sculpt=False, style=b['style'], roles=b['roles'], dye=b['dye'], body_mat=b['body_mat'], **({'out':r['out']} if r.get('out') else {})))
     return out
 
 
