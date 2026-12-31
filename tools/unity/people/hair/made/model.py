@@ -2,6 +2,8 @@
 Points not moved keep their own normals and weights; the mirrored side takes its twin's weights, left for right; the hair moves with the scalp under it."""
 import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); WORK=os.environ['HAIR_WORK']+'/'; HAIR=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))+'/'
 import bpy,bmesh,sys,os,re,numpy as np
+from mathutils.bvhtree import BVHTree
+from mathutils.interpolate import poly_3d_calc
 from mathutils import Vector
 from mathutils.kdtree import KDTree
 src,hn,gn,out,slot=sys.argv[sys.argv.index('--')+1:][:5]; h=np.load(hn); g=np.load(gn); D=np.load(WORK+'head.npz'); R,mid=D['R'],D['mid']; ps=np.load(WORK+'patch_src.npy')
@@ -74,10 +76,17 @@ hd=bpy.data.meshes.new('hair'); hd.from_pydata(own(g['V']).tolist(),[],g['F'].to
 o=bpy.data.objects.new('hair',hd); bpy.context.collection.objects.link(o); o.matrix_world=me.matrix_world; skin=[i for i in np.where(used[:nv])[0]]; ks=KDTree(len(skin)); [ks.insert(P[i],int(i)) for i in skin]; ks.balance(); src_w={}
 arm_=bpy.data.objects.get('Bip01'); W=np.load(hn)
 bpy.ops.object.select_all(action='DESELECT'); names={x.index:x.name for x in me.vertex_groups}
-mvw=[{names[a.group]:a.weight for a in v.groups} for v in md.vertices]; cok=KDTree(len(co)); [cok.insert(Vector(q),i) for i,q in enumerate(co)]; cok.balance(); hv={v for p in md.polygons if p.material_index==hm for v in p.vertices}; ck=KDTree(len(hv)); [ck.insert(Vector(co[i]),i) for i in hv]; ck.balance(); acc={}
+mvw=[{names[a.group]:a.weight for a in v.groups} for v in md.vertices]; bp=[tuple(p.vertices) for p in md.polygons if p.material_index!=op]; bk=BVHTree.FromPolygons([Vector(q) for q in co],bp); cok=KDTree(len(co)); [cok.insert(Vector(q),i) for i,q in enumerate(co)]; cok.balance(); hv={v for p in md.polygons if p.material_index==hm for v in p.vertices}; ck=KDTree(len(hv)); [ck.insert(Vector(co[i]),i) for i in hv]; ck.balance(); acc={}
 for i,q in enumerate(own(g['V'])):
     if not low[i]:                  # free braids hang from the head; the low ends of long ones go partly with the neck
-        c_=float(g['chest'][i]) if 'neck' in g else 0.; k_=(float(g['neck'][i]) if 'neck' in g else 0.)*(1-c_); acc.setdefault('Bip01 Head',[]).append((i,1.-k_-c_)); k_>.01 and acc.setdefault('Bip01 Neck',[]).append((i,k_)); c_>.01 and acc.setdefault('Bip01 Spine2',[]).append((i,c_)); continue      # (hair that lies on her chest or back stays there when the head turns)
+        c_=float(g['chest'][i]) if 'neck' in g else 0.; k_=(float(g['neck'][i]) if 'neck' in g else 0.)*(1-c_); w_={'Bip01 Head':1.-k_-c_,'Bip01 Neck':k_}
+        if c_>.01:      # (hair that lies on her shoulders goes with whatever moves the skin there: hung on the chest's bone alone it sank into her own coat as soon as the arms hung down, own_F5 and own_F6 in run 52872630480)
+            at_,_,t_,_=bk.find_nearest(Vector(q)); V3=bp[t_]      # (the very spot of the triangle under it: these are centimetres wide, and by the nearest points it left the cloth between the shoulder blades)
+            for j,b_ in zip(V3,poly_3d_calc([Vector(co[v]) for v in V3],at_)):
+                for n_,x in mvw[j].items(): w_[n_]=w_.get(n_,0)+c_*x*b_
+        w_=dict(sorted(((n_,x) for n_,x in w_.items() if x>.01 or n_=='Bip01 Head'),key=lambda x:-x[1])[:4]); t_=sum(w_.values())
+        for n_,x in w_.items(): acc.setdefault(n_,[]).append((i,x/t_))
+        continue
     r=ck.find_n(Vector(q),3); s=sum(1/(d+1e-6) for _,_,d in r); w_={}
     for _,j,d in r:
         for n_,x in mvw[j].items(): w_[n_]=w_.get(n_,0)+x/(d+1e-6)/s

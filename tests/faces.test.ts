@@ -43,6 +43,13 @@ describe('faces of the cast', () => {
     const npcs = table<{ look?: { age?: number } }>('npcs.json');
     expect(cast.filter((c) => c.body.includes('_Child_') !== ((npcs[c.who]?.look?.age ?? 35) < 14)).map((c) => `${c.who}:${c.body}`)).toEqual([]);
   });
+  it('glasses, goggles and masks are fitted to the head that wears them', () => {      // (the faces were dealt again on 2026-12-29 and a man in the first hour lost his mask: it was still made for his old head)
+    const kinds = new Map([...text('unity/Assets/SecondFace/Core/Npc/EyewearOf.cs').matchAll(/(\w+) = "(\w+)"/g)].map((m) => [m[1], m[2]] as const));
+    const wears = [...text('unity/Assets/SecondFace/Core/Npc/EyewearOf.cs').matchAll(/\["(npc_\w+)"\] = (\w+),/g)].map((m) => `${new Map(pairs(worn)).get(m[1])}:${kinds.get(m[2])}`);
+    const made = [...text('tools/unity/people/eyewear.py').match(/^WHO=.*$/m)![0].matchAll(/\('(\w+)','(\w+)'\)/g)].map((m) => `${m[1]}:${m[2]}`);
+    expect(wears.length).toBeGreaterThan(0);
+    expect(wears.sort()).toEqual(made.sort());
+  });
   it('never two in one town or on one map', () => {
     const at = new Map<string, Set<string>>(); const size = new Map<string, number>();
     for (const m of Object.values(maps)) if (m.settlement) size.set(m.settlement, (size.get(m.settlement) ?? 0) + 1);

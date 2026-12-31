@@ -43,11 +43,16 @@ for o in [o for o in bpy.data.objects if o.type=='MESH']:      # strands cast no
         bpy.ops.object.select_all(action='DESELECT'); o.select_set(True); bpy.context.view_layer.objects.active=o; bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.separate(type='MATERIAL'); bpy.ops.object.mode_set(mode='OBJECT')
 for o in bpy.data.objects:
     if o.type=='MESH' and any(p_.material_index<len(o.data.materials) and o.data.materials[p_.material_index].name.split('.')[0].endswith(('_opacity','_hair')) for p_ in list(o.data.polygons)[:3]): o.visible_shadow=False
-if os.environ.get('TURN'):      # TURN=<to the left, down, to the shoulder; degrees>: the head turned as the game turns it, two fifths in the neck and three in the head, to see what the hair does at the collar
+if os.environ.get('TURN'):      # TURN=<to the left, down, to the shoulder[, the neck ahead and the head back on it, as people stand in the game: about 20]; degrees>: the head turned as the game turns it, two fifths in the neck and three in the head, to see what the hair does at the collar
     from mathutils import Matrix
-    yw,nd,tl=[math.radians(float(x)) for x in os.environ['TURN'].split(',')]; sd_=fwd.cross(Vector((0,0,1)))
+    yw,nd,tl,ln=[math.radians(float(x)) for x in (os.environ['TURN']+',0').split(',')[:4]]; sd_=fwd.cross(Vector((0,0,1)))
     for bn,sh in (('Bip01 Neck',.4),('Bip01 Head',.6)):
-        pb=arm.pose.bones[bn]; M=arm.matrix_world@pb.matrix; pv=M.translation.copy(); R=Matrix.Rotation(yw*sh,4,'Z')@Matrix.Rotation(-nd*sh,4,sd_)@Matrix.Rotation(tl*sh,4,fwd); pb.matrix=arm.matrix_world.inverted()@Matrix.Translation(pv)@R@Matrix.Translation(-pv)@M; bpy.context.view_layer.update()
+        pb=arm.pose.bones[bn]; M=arm.matrix_world@pb.matrix; pv=M.translation.copy(); R=Matrix.Rotation(yw*sh,4,'Z')@Matrix.Rotation(-nd*sh-(ln if bn.endswith('Neck') else -ln),4,sd_)@Matrix.Rotation(tl*sh,4,fwd); pb.matrix=arm.matrix_world.inverted()@Matrix.Translation(pv)@R@Matrix.Translation(-pv)@M; bpy.context.view_layer.update()
+if os.environ.get('ARMS'):      # ARMS=<degrees>: the arms let down by so much, as anybody stands in the game: at rest they are held out, and the back and shoulders under long hair lie elsewhere
+    from mathutils import Matrix
+    for sd_ in 'LR':
+        for bn,sh in (('Bip01 %s Clavicle'%sd_,.12),('Bip01 %s UpperArm'%sd_,.88)):
+            pb=arm.pose.bones[bn]; M=arm.matrix_world@pb.matrix; pv=M.translation.copy(); ha_=(arm.matrix_world@arm.pose.bones['Bip01 %s Hand'%sd_].matrix).translation-pv; ax=ha_.cross(Vector((0,0,-1))).normalized(); pb.matrix=arm.matrix_world.inverted()@Matrix.Translation(pv)@Matrix.Rotation(math.radians(float(os.environ['ARMS']))*sh,4,ax)@Matrix.Translation(-pv)@M; bpy.context.view_layer.update()
 if os.environ.get('WEAR'):      # WEAR=<npz of P (x, up, ahead from the feet), C, T>: something eyewear.py made for the throat, on the person
     z_=np.load(os.environ['WEAR']); q_=z_['P']; me_=bpy.data.meshes.new('wear'); me_.from_pydata(np.c_[-q_[:,0],-q_[:,2],q_[:,1]].tolist(),[],z_['T'].tolist()); ca=me_.color_attributes.new('c','FLOAT_COLOR','POINT'); ca.data.foreach_set('color',np.c_[z_['C'],np.ones(len(q_))].astype('f4').ravel())
     o_=bpy.data.objects.new('wear',me_); bpy.context.scene.collection.objects.link(o_); g_=bpy.data.materials.new('wear'); g_.use_nodes=True; v_=g_.node_tree.nodes.new('ShaderNodeVertexColor'); v_.layer_name='c'; b_=g_.node_tree.nodes['Principled BSDF']; g_.node_tree.links.new(v_.outputs[0],b_.inputs['Base Color']); b_.inputs['Roughness'].default_value=.4; me_.materials.append(g_)
