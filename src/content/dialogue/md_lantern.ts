@@ -171,7 +171,7 @@ export const d_lr_sunny: DialogueDef = {
 
 export const d_lr_doubt: DialogueDef = {
   id: 'd_lr_doubt', owner: 'npc_lr_04', start: [{ node: 'intro' }],
-  nodes: { intro: { text: 'A big man with a beard and bolt knuckles, looking at the pit floor as if it owed him. "Doubt. They call me Doubt. Nobody\'s sure why." He does not look at Kariuki. "Second round. Could go either way."', again: '"Could go either way," Doubt says to the floor.', passives: [{ attr: 'senses', dc: 8, text: 'He is counting something on his fingers inside his coat, and it is not rounds.', effects: [{ learn: 'lr_doubt_fixed' }] }], options: [bye] } },
+  nodes: { intro: { text: 'A big unshaven man with bolt knuckles, looking at the pit floor as if it owed him. "Doubt. They call me Doubt. Nobody\'s sure why." He does not look at Kariuki. "Second round. Could go either way."', again: '"Could go either way," Doubt says to the floor.', passives: [{ attr: 'senses', dc: 8, text: 'He is counting something on his fingers inside his coat, and it is not rounds.', effects: [{ learn: 'lr_doubt_fixed' }] }], options: [bye] } },
 };
 
 // ---------------------------------------------------------------- the Lantern: reveries

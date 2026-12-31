@@ -104,6 +104,22 @@ years (only from 55). `../cast_faces.py --again` deals the faces; `tests/faces.t
 - The bodies Female_Adult_08 and _15 have open pieces at the collar that show with another's neck in them.
 - own_P1, 2, 3, 5, 6, 32 (women) and own_P23, 50, 51 (men) stand on Ava-256 scans (CC BY-NC 4.0), as the kept faces W5 to W7, M6, M8, M10 and M11 do: for a game that is not sold.
 
+### A third man out of two photographs (`made/two_in_one.py`, 2026-12-31)
+
+One reader on a sheet of all 54 townsmen found that five of them were important people over again: own_P29 and own_P56 were Ash (own_N3), own_P49 and own_P81 Emmett (own_N7), own_P39 own_N8. All had been reshaped
+from the very head that person wears, and reshaping leaves the photograph, by which a man is known. Now:
+
+- **own_P56** is Military_Male_04 (own_P28's photograph) and Male_Adult_07 (own_P53's), half and half; **own_P29** Male_Adult_07 and rel_MA19k (own_P44's), half and half; **own_P49** Business_Male_02 with .6 of
+  Male_Adult_09 (own_P30's), under the cut he had. own_P39 wears Construction_Male_01 whole (grey beard, nobody else has him; his face shield off by `visor_off.py`). own_P81 rests.
+- The way: `soften.py FACE=1` takes the shape to the first head's library base (share 1), then the same share as the photograph's toward the second's; `WHOLE=1 made/skin_of.py` lays the second photograph on the first;
+  `two_in_one.py` mixes them, to the tone of the photograph the head had, so that hands and neck fit.
+- What went wrong on the way: brows stood double until the second photograph was moved onto the first by its flow, and the flow led astray round a beard (lips double), so it holds for brows and lids alone. Lips averaged
+  stand puffy and pale: they are the first man's, like the lids. A tone laid on black hair turns it orange: hair takes it by its light. A full moustache with a bare lip leaves a ghost of a mouth (own_P27 with own_P79's): not to be mixed.
+- Seen: twelve heads side by side in the workshop (the four, Ash, Emmett, own_N8 and the five they are made from), by a reader who knew nothing: no two the same man, own_P49 and Emmett, own_P56 and own_P28 "brothers". After that reading
+  own_P56 and own_P29 got their lips back whole; nobody has read them since, and none of the four has been seen in the game.
+- Still doubles among the town's own, no important person among them: M6 and P23, M8 and M11, P50 and P51, P27 and P55. own_P30 and own_P52 may be taken for women. The same reader finds something off in own_P30's small red mouth
+  and in the pale stripe down own_P48's nose.
+
 ## After a head is in: `switches.py`
 
 The game has to be told what on a head is hair. `python3 -I switches.py` writes it into the materials of everybody made for the game: the painted hair and its mask (from

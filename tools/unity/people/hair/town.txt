@@ -27,7 +27,7 @@ own_P25 bm4 own_P25 bp_M2
 own_P26 lm1 own_P26 Medical_Male_01
 own_P27 lm2 own_P27 cap_Police_Male_01n
 own_P28 lm3 own_P28 Military_Male_04
-own_P29 si1 own_P29 cap_MA17k
+own_P29 si1 own_P29 Male_Adult_07
 own_P30 se1 own_P30 Male_Adult_09
 own_P31 ip1 own_P31 Female_Adult_03
 own_P32 wa8 own_P6 kW5
@@ -36,7 +36,7 @@ own_P34 me4 own_P34 Female_Adult_13
 own_P35 me5 own_P35 Female_Adult_14
 own_P37 ne5 own_P37 Female_Adult_01
 own_P38 ne6 own_P38 Female_Adult_14
-own_P39 nm1 own_P39 Male_Adult_13
+own_P39 cm01 own_P39 Construction_Male_01
 own_P40 nm2 own_P40 Male_Adult_14
 own_P41 nm3 own_P41 Male_Adult_03
 own_P42 nm4 own_P42 Male_Adult_05
@@ -53,7 +53,7 @@ own_P52 se2 own_P52 Male_Adult_09
 own_P53 lm4 own_P53 Male_Adult_07
 own_P54 lm5 own_P54 Male_Adult_01
 own_P55 si2 own_P55 cap_Police_Male_01n
-own_P56 si3 own_P56 cap_MA17k
+own_P56 si3 own_P56 Military_Male_04
 own_P57 ne7 own_P31 Female_Adult_08
 own_P58 ne8 own_P19 Female_Adult_15
 own_P59 ne9 own_P14 Female_Adult_13

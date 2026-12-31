@@ -65,7 +65,7 @@
   {"id": "own_P26", "kept": null, "body": "Male_Adult_12", "sex": "m", "age": 30, "people": "latin_american", "whose": null, "head": "Medical_Male_01"},
   {"id": "own_P27", "kept": null, "body": "Medical_Male_02", "sex": "m", "age": 35, "people": "latin_american", "whose": null, "head": "cap_Police_Male_01n"},
   {"id": "own_P28", "kept": null, "body": "Male_Adult_07", "sex": "m", "age": 30, "people": "indigenous_american", "whose": null, "head": "Military_Male_04"},
-  {"id": "own_P29", "kept": null, "body": "Male_Adult_20", "sex": "m", "age": 35, "people": "south_asian", "whose": null, "head": "cap_MA17k"},
+  {"id": "own_P29", "kept": null, "body": "Male_Adult_20", "sex": "m", "age": 35, "people": "south_asian", "whose": null, "head": "Male_Adult_07"},
   {"id": "own_P30", "kept": null, "body": "Male_Adult_02", "sex": "m", "age": 25, "people": "southeast_asian", "whose": null, "head": "Male_Adult_09"},
   {"id": "own_P31", "kept": null, "body": "Construction_Female_01", "sex": "f", "age": 28, "people": "indigenous_american", "whose": null, "head": "Female_Adult_03"},
   {"id": "own_P32", "kept": null, "body": "Female_Adult_12", "sex": "f", "age": 26, "people": "west_african", "whose": null, "head": "own_W5"},
@@ -74,7 +74,7 @@
   {"id": "own_P35", "kept": null, "body": "Business_Female_03", "sex": "f", "age": 25, "people": "mediterranean", "whose": null, "head": "Female_Adult_14"},
   {"id": "own_P37", "kept": null, "body": "Female_Adult_17", "sex": "f", "age": 30, "people": "north_european", "whose": null, "head": "Female_Adult_01"},
   {"id": "own_P38", "kept": null, "body": "Female_Adult_11", "sex": "f", "age": 25, "people": "north_european", "whose": null, "head": "Female_Adult_14"},
-  {"id": "own_P39", "kept": null, "body": "Construction_Male_06", "sex": "m", "age": 50, "people": "north_european", "whose": null, "head": "Male_Adult_13"},
+  {"id": "own_P39", "kept": null, "body": "Construction_Male_06", "sex": "m", "age": 55, "people": "north_european", "whose": null, "head": "Construction_Male_01"},
   {"id": "own_P40", "kept": null, "body": "Male_Adult_01", "sex": "m", "age": 55, "people": "north_european", "whose": null, "head": "Male_Adult_14"},
   {"id": "own_P41", "kept": null, "body": "Wood_Male_01", "sex": "m", "age": 60, "people": "north_european", "whose": null, "head": "Male_Adult_03"},
   {"id": "own_P42", "kept": null, "body": "cap_Police_Male_05n", "sex": "m", "age": 55, "people": "north_european", "whose": null, "head": "Male_Adult_05"},
@@ -91,7 +91,7 @@
   {"id": "own_P53", "kept": null, "body": "Police_Male_06", "sex": "m", "age": 30, "people": "latin_american", "whose": null, "head": "Male_Adult_07"},
   {"id": "own_P54", "kept": null, "body": "Business_Male_07", "sex": "m", "age": 25, "people": "latin_american", "whose": null, "head": "Male_Adult_01"},
   {"id": "own_P55", "kept": null, "body": "Male_Adult_16", "sex": "m", "age": 35, "people": "south_asian", "whose": null, "head": "cap_Police_Male_01n"},
-  {"id": "own_P56", "kept": null, "body": "Business_Male_01", "sex": "m", "age": 35, "people": "south_asian", "whose": null, "head": "cap_MA17k"},
+  {"id": "own_P56", "kept": null, "body": "Business_Male_01", "sex": "m", "age": 30, "people": "south_asian", "whose": null, "head": "Military_Male_04"},
   {"id": "own_N11", "kept": null, "body": "Medical_Male_02", "sex": "m", "age": 25, "people": "west_african", "whose": "npc_tm_02", "head": "Sports_Male_03"},
   {"id": "own_N12", "kept": null, "body": "Male_Adult_03", "sex": "m", "age": 35, "people": "east_african", "whose": "npc_md_01", "head": "Male_Adult_04"},
   {"id": "own_N13", "kept": null, "body": "Male_Adult_04", "sex": "m", "age": 35, "people": "west_african", "whose": "npc_wh_02", "head": "Business_Male_05"},
@@ -121,6 +121,6 @@
   {"id": "own_P78", "kept": null, "body": "Business_Male_01", "sex": "m", "age": 35, "people": "mediterranean", "whose": null, "head": "Police_Male_07"},
   {"id": "own_P79", "kept": null, "body": "Business_Male_03", "sex": "m", "age": 25, "people": "mediterranean", "whose": null, "head": "Male_Adult_06"},
   {"id": "own_P80", "kept": null, "body": "Business_Male_02", "sex": "m", "age": 25, "people": "east_asian", "whose": null, "head": "Male_Adult_09"},
-  {"id": "own_P81", "kept": null, "body": "Business_Male_01", "sex": "m", "age": 30, "people": "southeast_asian", "whose": null, "head": "Business_Male_02"}
+  {"id": "own_P81", "kept": null, "body": "Business_Male_01", "sex": "m", "age": 30, "people": "southeast_asian", "whose": null, "head": "Business_Male_02", "out": "one man with Emmett, whose head he is reshaped from (2026-12-31)"}
  ]
 }

@@ -73,7 +73,7 @@ LOOKS = {'beard': (FULL, CHIN), 'moustache': (CHIN + ' Medical_Male_03', FULL), 
          'cropped': (those('Construction_Female_01 Female_Adult_13'), those('Business_Female_03 ' + HERS)), 'braid': ('!' + those(LOOSE + ' ' + HERS), those(HERS)),
          'silver': ('Business_Female_02', ''),
          'fair braid': (those('Female_Adult_01'), 'Female_Adult_04 Female_Adult_17')}
-SAID = dict(npc_ar_06='beard', npc_dk_10='beard', npc_ds_05='beard', npc_ds_09='beard', npc_hc_07='beard', npc_hs_08='beard', npc_lr_04='beard', npc_nb_11='beard', npc_nw_06='beard',
+SAID = dict(npc_ar_06='beard', npc_dk_10='beard', npc_ds_05='beard', npc_ds_09='beard', npc_hc_07='beard', npc_hs_08='beard', npc_nb_11='beard', npc_nw_06='beard',
             npc_rc_14='beard', npc_sk_08='beard', npc_tm_w1='beard', npc_dk_13='moustache', npc_mk_04='moustache', npc_nw_14='moustache', npc_rc_07='moustache', npc_hc_13='shaved', npc_hs_13='shaved',
             npc_nw_02='red', npc_hc_02='dark', npc_nw_11='dark', npc_rc_16='cropped', npc_nb_01='silver', npc_hs_15='braid',
             npc_nw_05='braid', npc_or_02='braid', npc_rc_02='braid', npc_rc_g4='braid', npc_tm_01='braid', npc_nw_07='fair braid',

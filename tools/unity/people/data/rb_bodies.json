@@ -8824,7 +8824,7 @@
   },
   {
    "id": "own_P29",
-   "source": "head/cap_MA17k",
+   "source": "head/Male_Adult_07",
    "sex": "m",
    "age": 35,
    "people": "south_asian",
@@ -9259,9 +9259,9 @@
   },
   {
    "id": "own_P39",
-   "source": "head/Male_Adult_13",
+   "source": "head/Construction_Male_01",
    "sex": "m",
-   "age": 50,
+   "age": 55,
    "people": "north_european",
    "body": "Construction_Male_06",
    "stands_on": "Construction_Male_06",
@@ -10075,9 +10075,9 @@
   },
   {
    "id": "own_P56",
-   "source": "head/cap_MA17k",
+   "source": "head/Military_Male_04",
    "sex": "m",
-   "age": 35,
+   "age": 30,
    "people": "south_asian",
    "body": "Business_Male_01",
    "stands_on": "Business_Male_01",
@@ -11550,7 +11550,8 @@
     },
     null
    ],
-   "body_mat": "m005_body"
+   "body_mat": "m005_body",
+   "out": "one man with Emmett, whose head he is reshaped from (2026-12-31)"
   }
  ],
  "counts": {
