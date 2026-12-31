@@ -83,11 +83,11 @@ namespace SecondFace.Core.Npc
             // (a hooded leather jacket and webbing, taped at the wrists)
             ["npc_rd_03"] = new Dress { Top = 0x4a3226, Legs = 0x474b40, Accent = 0x7a3a2c, With = new[] { "boots", "vest", "straps", "belt", "wraps" }, Without = new[] { "cargo", "gaiter", "bomber", "cape", "shins" } },
             // (a mustard work waistcoat over a teal shirt, tools at the belt)
-            ["npc_hs_01"] = new Dress { Top = 0x3c5a60, Legs = 0x3b3f47, Accent = 0xa07a3a, With = new[] { "boots", "belt", "cargo" }, Without = new[] { "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
+            ["npc_hs_01"] = new Dress { Top = 0x3c5a60, Legs = 0x3b3f47, Accent = 0xa07a3a, With = new[] { "boots", "belt" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
             // (a red coat with a sand yoke, its collar up)
             ["npc_dr_02"] = new Dress { Top = 0x6e2f28, Legs = 0x2f3034, Accent = 0xb0a07c, With = new[] { "boots", "belt" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
             // (a green hide jacket, a rust scarf, for the road)
-            ["npc_wh_02"] = new Dress { Top = 0x3d4a3c, Legs = 0x4a3a2c, Accent = 0xa8652e, With = new[] { "boots", "gaiter", "wraps", "cargo" }, Without = new[] { "bomber", "vest", "straps", "cape", "belt", "shins" } },
+            ["npc_wh_02"] = new Dress { Top = 0x3d4a3c, Legs = 0x4a3a2c, Accent = 0xa8652e, With = new[] { "boots", "gaiter", "wraps" }, Without = new[] { "cargo", "bomber", "vest", "straps", "cape", "belt", "shins" } },
             // (a brown field coat with a blue yoke)
             ["npc_tm_02"] = new Dress { Top = 0x6e5236, Legs = 0x3a3f3a, Accent = 0x4a5a66, With = new[] { "boots", "belt" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
             // (a green waistcoat over ochre sleeves, guards on the shins)
@@ -124,20 +124,20 @@ namespace SecondFace.Core.Npc
             ["npc_a3_u1"] = new Dress { Top = 0x8a8f86, Legs = 0x5a5a52, Accent = 0x8c8c8c, With = new[] { "boots", "gaiter" }, Without = new[] { "cargo", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
             // (the grey scarf over washed blue)
             ["npc_of_02"] = new Dress { Top = 0x6d7f8a, Legs = 0x5b5146, Accent = 0x9a9a98, With = new[] { "boots", "gaiter" }, Without = new[] { "cargo", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
-            // (the green coat over ochre)
-            ["npc_kn_dace"] = new Dress { Top = 0xa8763a, Legs = 0x3a4048, Accent = 0x5b4636, Shell = 0x5f6b4a, With = new[] { "boots", "bomber", "belt" }, Without = new[] { "cargo", "gaiter", "vest", "straps", "cape", "wraps", "shins" } },
+            // (an ochre work shirt, one sleeve pushed up; the grown coat hid its folds and buttons and stood round him like padding)
+            ["npc_kn_dace"] = new Dress { Top = 0xa8763a, Legs = 0x3a4048, Accent = 0x5b4636, With = new[] { "boots", "belt" }, Without = new[] { "bomber", "cargo", "gaiter", "vest", "straps", "cape", "wraps", "shins" } },
             // (an olive field coat with its collar up)
             ["npc_sh_17"] = new Dress { Top = 0x4a4a38, Legs = 0x33302b, Accent = 0x6b5a44, With = new[] { "boots", "belt", "wraps" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "shins" } },
-            // (the grey scarf over a grey knit)
-            ["npc_of_03"] = new Dress { Top = 0x7d7c74, Legs = 0x46423c, Accent = 0x9a9a98, With = new[] { "boots", "gaiter", "wraps" }, Without = new[] { "cargo", "bomber", "vest", "straps", "cape", "belt", "shins" } },
+            // (the grey scarf over an earth-brown knit; grey on grey, the scarf read as a bib)
+            ["npc_of_03"] = new Dress { Top = 0x6a4e37, Legs = 0x46423c, Accent = 0x9a9a98, With = new[] { "boots", "gaiter", "wraps" }, Without = new[] { "cargo", "bomber", "vest", "straps", "cape", "belt", "shins" } },
             // (a plum suit and nothing over it)
             ["npc_cr_03"] = new Dress { Top = 0x43242c, Legs = 0x2a2430, Accent = 0xc9b48a, Without = new[] { "cargo", "boots", "gaiter", "bomber", "vest", "straps", "cape", "belt", "wraps", "shins" } },
             // (a slate-blue shirt with its sleeves rolled)
-            ["npc_rc_10"] = new Dress { Top = 0x3b5364, Legs = 0x4a4034, Accent = 0xb5703a, With = new[] { "cargo", "boots", "belt" }, Without = new[] { "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
+            ["npc_rc_10"] = new Dress { Top = 0x3b5364, Legs = 0x4a4034, Accent = 0xb5703a, With = new[] { "boots", "belt" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "wraps", "shins" } },
             // (a green shirt, taped at the wrists)
             ["npc_st_03"] = new Dress { Top = 0x4f7a4c, Legs = 0x3f4654, Accent = 0xc98a4a, With = new[] { "boots", "wraps" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "belt", "shins" } },
-            // (the red scarf and a coat over a dark green waistcoat)
-            ["npc_th_02"] = new Dress { Top = 0x2f4a48, Legs = 0x3a3532, Accent = 0xa8842f, Shell = 0x46525e, With = new[] { "boots", "gaiter", "bomber" }, Without = new[] { "cargo", "vest", "straps", "cape", "belt", "wraps", "shins" } },
+            // (his scarf over a dark green waistcoat and a patched shirt: the one clerk of the guild without its coat, which hid them like padding)
+            ["npc_th_02"] = new Dress { Top = 0x2f4a48, Legs = 0x3a3532, Accent = 0xa8842f, With = new[] { "boots", "gaiter" }, Without = new[] { "bomber", "cargo", "vest", "straps", "cape", "belt", "wraps", "shins" } },
             // (an ox-red plate carrier over bare arms)
             ["npc_rd_01"] = new Dress { Top = 0x5e2a22, Legs = 0x2b2a28, Accent = 0x8a7a5a, With = new[] { "boots", "wraps", "shins" }, Without = new[] { "cargo", "gaiter", "bomber", "vest", "straps", "cape", "belt" } },
             // (the red scarf and a coat over an ochre-brown shirt and tie)

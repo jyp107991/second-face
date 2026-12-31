@@ -363,7 +363,7 @@ namespace SecondFace.Tests
                 }
                 // (an office's people outside the hill wear the road's things over it: no bare suit and tie at a post on the salt, V162)
                 if (n.Faction == "tollmen" && n.Role is "corp" or "gilded")
-                    Assert.That(d.Layers.Contains("bomber") && d.Layers.Contains("gaiter") && d.Layers.Contains("boots"), Is.True, $"{n.Id}: the guild's coat and scarf");
+                    Assert.That((d.Layers.Contains("bomber") || n.Id == "npc_th_02") && d.Layers.Contains("gaiter") && d.Layers.Contains("boots"), Is.True, $"{n.Id}: the guild's coat and scarf");   // (npc_th_02: a waistcoat and a patched shirt, no suit and no tie, under its scarf)
                 if (n.Faction == "concern" && n.Role == "corp" && !n.Id.StartsWith("npc_hc_"))
                     Assert.That(d.Layers.Contains("boots") && d.Layers.Contains("gaiter") && Grey(d.Accent), Is.True, $"{n.Id}: boots and a scarf");
                 // (and in the city: its clerks, its accountants and the club's lads; the machines wear nothing)
