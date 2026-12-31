@@ -136,6 +136,7 @@ share a photograph, and most wore the important woman's library haircut too.
 - **`made/fringe.py`**: Business_Female_03 has part of her fringe printed on the forehead, and a new face cuts a hole in it; the script keeps the head's own picture there. **`made/straight.py`**: for a head whose own photograph is the first of the two.
 - Their 32 wearers and two more who shared a place with an important woman of their photograph (own_P13's beside own_F14, own_P76's beside own_F9) were dealt by **`deal_women.py`**, all at once: people of one photograph in one place 9 to 6, beside
   somebody who matters 7 to 3. The three left are Black women: the library has one photograph of a Black woman, and all fourteen made heads wear it.
+- The man of the first town who wore own_P78 (Dace's photograph, reshaped, and Dace lives there) wears own_P39 now.
 - None of this has been seen in the game yet.
 
 ## After a head is in: `switches.py`

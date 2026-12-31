@@ -84,7 +84,7 @@ namespace SecondFace.Core.Npc
             ["npc_bw_r3"] = "Male_Adult_09",
             ["npc_bw_s1"] = "own_P72",
             ["npc_c9_01"] = "own_P68",
-            ["npc_c9_02"] = "own_P78",
+            ["npc_c9_02"] = "own_P39",
             ["npc_c9_03"] = "own_F1",
             ["npc_c9_04"] = "own_P79",
             ["npc_c9_06"] = "own_P60",
