@@ -483,13 +483,16 @@ leans back the 5 cm between folded. Hung on the skin under it, it was no better:
 between the back of the head and the shoulders. `slip=15` begins that 15 mm over the eyes, `hang=.72` is the share it goes with the chest at the nape; `clear` (mm, 3) is
 how far it lies off the cloth: 7 to 9 where the collar's edge showed through. own_F2, own_F5, own_F6 and own_F7 have it (own_F7's had never been seen in the game: in this stance it folded worst).
 
-## Three trials that lost (2026-12-31)
+## Four trials that lost (2026-12-31)
 
-Each was judged beside the hair in the game by a fresh reader on an unlabelled sheet from the workshop. All three are out; the code is not in the repository.
+Each was judged beside the hair in the game by a fresh reader on an unlabelled sheet from the workshop. All four are out; the code is not in the repository.
 
 - Leila (own_F4) without the drawn single strands before her front edge (`rimw` 0) and with stronger lights and darks: 1.5 of 5 against 2. Without them the hairline ends in short stubs.
 - Leila's crown smoothed and built twice as fine (its outline turns 15 to 33 degrees at a corner, in pieces 12 to 14 mm long): seen in grey only. It makes the bowl smoother, and the bowl is the fault: the crown is one sheet with a hem, and the locks begin under it.
 - Amity (own_F5) with her own photographed hair drawn back and one thick three-strand plait over her shoulder, cut from her photographed ponytail: 1.5 against 2, and 2 against 3 on a second sheet to a second reader. The plait's strands were praised once; the library's crown reads as a painted helmet and the plait as stuck on.
+- Yusra (own_F6) with stronger lights and darks (`EVEN` 1.61 for .95): 2 against 2, the one in the game preferred by a hair, because the streaks begin to look drawn. Measured on the side of the head in the game (run 52881267208), the 95th over the 5th percentile of brightness: own_F1 2.1, F5 and F2 1.9, F4 1.7, F6 and F8 1.5; the library's own hair on F10, F11 and F12 1.8 to 2.1. Colour is not what keeps loose hair at 2 of 5: the readers name flat cards, stringy ends and a hard parting.
+
+What is left to try on loose hair is another way of building it, not another setting.
 
 ## Lio's hair is browned by the sun
 
