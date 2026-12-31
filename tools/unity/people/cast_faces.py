@@ -65,7 +65,7 @@ TAKEN = {one(r['head']) for r in STORY if r['whose'] and r.get('head')}   # (the
 # beside it, the words were changed to the face.)
 HEADS = [(r['id'], r['head']) for r in STORY if r['id'].startswith('own_P') and r.get('head')]; DYED = 'own_P19 own_P20 own_P34 own_P59'   # (hair/crowd.txt: fair hair made brown)
 def those(names): return ' '.join(names.split() + [i for i, h in HEADS if h in names.split()])   # and the towns' faces made from those heads: the hair and the beard are the head's own
-FULL = those('Gardener_Male_01 Male_Adult_04 Male_Adult_05 Male_Adult_15 Construction_Male_01 Delivery_Male_01 cap_DM01s cap_PM02m rel_MA15s'); CHIN = those('Police_Male_07 Wood_Male_01 Police_Male_01 cap_MA17k cap_Police_Male_01n rel_MA19k')
+FULL = those('Gardener_Male_01 Male_Adult_04 Male_Adult_05 Male_Adult_15 Construction_Male_01 Delivery_Male_01 cap_DM01s cap_PM02m rel_MA15s'); CHIN = those('Fire_Male_04 Police_Male_07 Wood_Male_01 Police_Male_01 cap_MA17k cap_Police_Male_01n rel_MA19k')
 BALD = 'Business_Male_04 Business_Male_07 Construction_Male_02'; FAIR = ' '.join(x for x in those('Business_Female_02 Construction_Female_01 Female_Adult_01 Female_Adult_04 Female_Adult_13 Female_Adult_17 Sports_Female_01').split() if x not in DYED.split())
 LOOSE = 'Business_Female_02 Business_Female_03 Construction_Female_01 Female_Adult_03 Female_Adult_05 Female_Adult_08 Female_Adult_13 Female_Adult_14 Female_Adult_15'; HERS = 'Business_Female_01 own_W5 own_W6 own_W7'
 LOOKS = {'beard': (FULL, CHIN), 'moustache': (CHIN + ' Medical_Male_03', FULL), 'shaved': (BALD, ''), 'red': ('Male_Adult_11 Female_Adult_15', 'Female_Adult_12'), 'dark': ('!' + FAIR, ''),

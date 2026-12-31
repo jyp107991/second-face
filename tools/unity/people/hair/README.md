@@ -461,7 +461,9 @@ He wore a fair face of thirty that two townsmen wear as well, and his mask had g
 - **How it is made:** `FACE=1 soften.py` lays the library's own shape on the body `Male_Adult_11` (share 1), `lips_lids.py` makes the iris brown (24,8,14). No hair is made: the cap and the beard are photographed. The mask fits as it is; its straps run in under the collar.
 - **His years:** the photograph is of a man of about 35, and the game greys the beard and the brows and draws the lines of 63 on the skin. Previewed with the shader's own sums for the grey; the lines have not been seen on him yet.
 - **Wool is not hair:** `greying.py` told the cap for hair, so it would have gone grey with him. `CAPS` holds the cap's lower edge on the head's picture; own_P46 is made from the same head and is mended with it.
-- **own_P46 is a reshaped copy of this head** and five guards and townsmen wear it. Their cap is dyed rust (`made/capdye.py <in> <out> 25,12,16`), theirs is a dark beard at 35 and his a grey one at 63. Side by side they are still like brothers: listed for a face of their own.
+- **own_P46 is a reshaped copy of this head** and five guards and townsmen wear it. Their cap is dyed rust (`made/capdye.py <in> <out> 25,12,16`), theirs is a dark beard at 35 and his a grey one at 63. Side by side they are still like brothers: listed for a face of their own. **Done the same day:** own_P46 now wears `Fire_Male_04` whole
+  (nobody in the game had this man: compared with the 41 own men in the checkout, nearest .85 to own_N9, another man side by side): dark short hair as photographed, stubble, soot and old scratches, about 35. His face shield is modelled in the lashes'
+  part: `visor_off.py -- <in> <out>` takes it off, then `whole.sh own_P46 <folder> Fire_Male_04`, `round.py`, `install.py`. He has no lashes of his own. Still unworn in the library and worth a look: the other firemen's heads, `Pilot_Male_02` (greying beard).
 - `greying.py --only=` left a new person out of the table without a word: a new row is now added at its end.
 
 ### The townswoman the owner took for a man (own_P13; 2026-12-31, seen in the workshop's pictures, not yet in the game's)
