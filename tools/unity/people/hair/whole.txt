@@ -37,6 +37,7 @@ own_N11 Sports_Male_03
 own_N12 Male_Adult_04
 own_N13 Business_Male_05
 own_N14 Male_Adult_12
+own_N15 Delivery_Male_01
 own_W5 kW5
 own_W6 kW6
 own_W7 kW7

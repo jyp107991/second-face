@@ -55,7 +55,7 @@ namespace SecondFace.Core.World
             "own_P25:13.6 own_P26:13.0 own_P27:14.6 own_P28:12.7 own_P29:11.8 own_P30:13.1 own_P31:9.3 own_P32:9.3 own_P33:9.4 own_P34:10.4 " +
             "own_P35:11.6 own_P37:11.1 own_P38:10.0 own_P39:13.1 own_P40:13.6 own_P41:11.9 own_P42:12.7 own_P43:12.8 own_P44:12.5 own_P45:12.6 " +
             "own_P46:12.1 own_P47:12.5 own_P48:12.6 own_P49:12.7 own_P50:14.0 own_P51:13.2 own_P52:11.8 own_P53:12.7 own_P54:13.8 own_P55:12.6 " +
-            "own_P56:13.2 own_N11:14.6 own_N12:13.2 own_N13:13.9 own_N14:14.7 own_P57:9.3 own_P58:13.2 own_P59:13.2 own_P60:9.4 own_P61:9.3 " +
+            "own_P56:13.2 own_N11:14.6 own_N12:13.2 own_N13:13.9 own_N14:14.7 own_N15:12.1 own_P57:9.3 own_P58:13.2 own_P59:13.2 own_P60:9.4 own_P61:9.3 " +
             "own_P62:9.3 own_P63:12.8 own_P64:8.8 own_P65:7.9 own_P66:9.8 own_P67:11.6 own_P68:7.9 own_P69:10.8 own_P70:11.6 own_P71:12.8 " +
             "own_P72:9.4 own_P73:12.8 own_P74:9.4 own_P75:10.0 own_P76:10.4 own_P77:8.8 own_P78:13.2 own_P79:15.2 own_P80:14.1 own_P81:13.2");
         private static Dictionary<string, float> Read(string rows) => rows.Split(' ').Select(r => r.Split(':'))

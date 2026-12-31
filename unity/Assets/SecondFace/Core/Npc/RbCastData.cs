@@ -233,7 +233,7 @@ namespace SecondFace.Core.Npc
             ["npc_kn_r4"] = "Male_Adult_02",
             ["npc_kn_rib_a"] = "cap_DM01s",
             ["npc_kn_rib_b"] = "own_P58",
-            ["npc_kn_stranger"] = "Construction_Male_06",
+            ["npc_kn_stranger"] = "own_N15",
             ["npc_ln_e1"] = "own_P34",
             ["npc_ln_e2"] = "Sports_Female_02",
             ["npc_ln_r1"] = "own_P54",

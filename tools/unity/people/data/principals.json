@@ -96,6 +96,7 @@
   {"id": "own_N12", "kept": null, "body": "Male_Adult_03", "sex": "m", "age": 35, "people": "east_african", "whose": "npc_md_01", "head": "Male_Adult_04"},
   {"id": "own_N13", "kept": null, "body": "Male_Adult_04", "sex": "m", "age": 35, "people": "west_african", "whose": "npc_wh_02", "head": "Business_Male_05"},
   {"id": "own_N14", "kept": null, "body": "Male_Adult_05", "sex": "m", "age": 35, "people": "west_african", "whose": "npc_rc_18", "head": "Male_Adult_12"},
+  {"id": "own_N15", "kept": null, "body": "Male_Adult_11", "sex": "m", "age": 35, "people": "mediterranean", "whose": "npc_kn_stranger", "head": "Delivery_Male_01"},
   {"id": "own_P57", "kept": null, "body": "Construction_Female_01", "sex": "f", "age": 30, "people": "north_european", "whose": null, "head": "Female_Adult_08"},
   {"id": "own_P58", "kept": null, "body": "Medical_Female_03", "sex": "f", "age": 30, "people": "north_european", "whose": null, "head": "Female_Adult_15"},
   {"id": "own_P59", "kept": null, "body": "Medical_Female_03", "sex": "f", "age": 25, "people": "north_european", "whose": null, "head": "Female_Adult_13"},

@@ -452,3 +452,14 @@ Read by fresh readers who were told nothing; marks out of 5 beside Cyberpunk 207
 - **Points of the face that follow the neck** (`model.py` takes them off): at one corner of the mouth of the library's Female_Adult_11 and 12 seven points hang a tenth on the neck and stick out as a dark notch when she looks up. Of 202 heads: own_F7 (rebuilt, clean), own_P68, own_P73, own_P61 (to be mended at their next cut).
 - own_F7's hair rests on her back by `drape`, and now goes with the cloth under it as `lie` does (`shell.py`).
 - **The skin between boxed braids (`made/partings.py`, 0,0,576,186):** painted in the forehead's own colour it drew an orange net over own_W5's head in the game. Now .6 as light on own_W5, W6, P1, P2, P6, P70; seen in the workshop on own_W5. After a new sheet run it again. The rows (P3, P25, P32, P51) lie otherwise on their sheet: not touched.
+
+### The masked man of the opening (own_N15; 2026-12-31, seen in the workshop's pictures, not yet in the game's)
+
+He wore a fair face of thirty that two townsmen wear as well, and his mask had gone missing with an earlier dealing of the faces. He is written as a Mediterranean man of 63, broad.
+
+- **Whose head:** `Delivery_Male_01` whole: weathered and dirty, full beard, a knitted cap; nobody else wears the library's own copy. The first try, `Male_Adult_05`, is the face of five bearded townsmen under three names, and dealing them others gave a bearded man of 58 a face of 30: taken back. Tried and left before that: `rel_MA19k` (Dace's man), `rel_MA21pk` (Dario's man), `Construction_Male_08` (a hard hat, too young).
+- **How it is made:** `FACE=1 soften.py` lays the library's own shape on the body `Male_Adult_11` (share 1), `lips_lids.py` makes the iris brown (24,8,14). No hair is made: the cap and the beard are photographed. The mask fits as it is; its straps run in under the collar.
+- **His years:** the photograph is of a man of about 35, and the game greys the beard and the brows and draws the lines of 63 on the skin. Previewed with the shader's own sums for the grey; the lines have not been seen on him yet.
+- **Wool is not hair:** `greying.py` told the cap for hair, so it would have gone grey with him. `CAPS` holds the cap's lower edge on the head's picture; own_P46 is made from the same head and is mended with it.
+- **own_P46 is a reshaped copy of this head** and five guards and townsmen wear it. Their cap is dyed rust (`made/capdye.py <in> <out> 25,12,16`), theirs is a dark beard at 35 and his a grey one at 63. Side by side they are still like brothers: listed for a face of their own.
+- `greying.py --only=` left a new person out of the table without a word: a new row is now added at its end.

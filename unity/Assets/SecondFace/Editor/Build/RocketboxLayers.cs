@@ -200,6 +200,10 @@ namespace SecondFace.EditorTools
             // a neck gaiter worn down: the neck and a bib on the upper chest and back, its end 2 cm under the vest's neckline (at 2 cm
             // below the chest's top it ended 1 cm over it, and the shirt was a bright line between them on all 79: V94, 2026-12-27)
             new() { Id = "gaiter", Cloth = RbLayerSet.Fabric.Knit, Colour = RbLayerSet.Dye.Accent, Thick = 0.008f,
+                // (thin and flat where a vest or a jacket goes over it: those are as thin as SideThick wherever the cloth faces
+                // sideways, and at lapels and folds 8 mm of scarf came through them in red patches, own_F2, 2026-12-31)
+                ThickAt = (v, j) => !InTheNeckline(v, j, 0.075f, j.ChestTop - 0.03f, j.Neck - 0.012f) ? 0.0025f
+                                    : !InTheNeckline(v, j, 0.055f, j.ChestTop - 0.01f, j.Neck - 0.004f) ? 0.0045f : 0.008f,
                 Keep = (v, j) => (OfTheNeck(v, j) || ((v.F is Fam.Torso or Fam.Shoulder) && InTheNeckline(v, j, 0.115f, j.ChestTop - 0.05f, j.Neck - 0.045f)))
                                  && (!v.Skin || UnderTheJaw(v, j)) },
             // a work jacket: torso to the waist, sleeves to the wrist, a stand collar; its hem as low as the vest's, over the trousers'

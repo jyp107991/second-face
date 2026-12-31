@@ -12,7 +12,7 @@ from machine import Shell,norms,outward,lathe,grid,STEEL
 HERE=os.path.dirname(os.path.abspath(__file__)); OUT=os.path.join(HERE,'../../../unity/Assets/SecondFace/Game/Resources/Eyewear.bytes')
 WIRE=np.array([.30,.27,.22]); RUBBER=np.array([.045,.043,.04]); WEB=np.array([.085,.08,.06]); CUP=np.array([.13,.125,.115])
 LENS={'own_W6':np.array([.060,.036,.010]),'own_W5':np.array([.008,.040,.044])}   # smoked amber, and a sheet of blue-green screen glass
-WHO=[('own_F3','glasses'),('own_F10','glasses'),('own_W6','goggles_hung'),('own_W5','goggles'),('Construction_Male_06','mask')]
+WHO=[('own_F3','glasses'),('own_F10','glasses'),('own_W6','goggles_hung'),('own_W5','goggles'),('own_N15','mask')]
 
 def parts(T,n):
     """which piece of the mesh each point belongs to"""
@@ -139,7 +139,7 @@ def hung(P,T,skin,lens,y0=1.368,lean=27.,x0=.0345):
     return sh,dict(before_the_feet_m=np.round(F,3).tolist(),strap_round_cm=round(float(np.linalg.norm(np.diff(pt(r,0),axis=0),axis=1).sum()*100),1),farthest_from_the_neck_cm=round(float(r.max()*100),1))
 LEATHER=np.array([.115,.062,.034]); EDGE=np.array([.070,.038,.022]); TIN=np.array([.40,.39,.36]); PAINT=np.array([.62,.50,.30]); HOLE=np.array([.02,.02,.02])
 def mask(at=(0.,1.497,.078),down=10.):
-    """a dust mask pulled down to the throat of Construction_Male_06 (until 2026-12-31 of Male_Adult_04, 4 mm further back: his face had been dealt again and the mask had not gone with it) as that body stands at rest (x, up, ahead; from the feet): a cup of leather, a tin filter at each side, a tin bridge, the
+    """a dust mask pulled down to the throat of own_N15 (fitted on Construction_Male_06, whose neck and shirt lie the same) as that body stands at rest (x, up, ahead; from the feet): a cup of leather, a tin filter at each side, a tin bridge, the
     sign on its brow, and its straps in under the jacket's collar"""
     sh=Shell(); at=np.array(at); t=np.radians(down); ah=np.array([0,-np.sin(t),np.cos(t)]); up=np.array([0,np.cos(t),np.sin(t)]); si=np.array([1.,0,0]); a,b,D=.056,.050,.047
     def surf(s,th,off=0.):

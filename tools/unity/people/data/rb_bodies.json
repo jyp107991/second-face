@@ -10310,6 +10310,53 @@
    "body_mat": "m009_body"
   },
   {
+   "id": "own_N15",
+   "source": "head/Delivery_Male_01",
+   "sex": "m",
+   "age": 35,
+   "people": "mediterranean",
+   "body": "Male_Adult_11",
+   "stands_on": "Male_Adult_11",
+   "face": "own_N15",
+   "whose": "npc_kn_stranger",
+   "sculpt": false,
+   "style": "casual",
+   "roles": [
+    "settler",
+    "trader",
+    "street",
+    "tech",
+    "drifter",
+    "nomad",
+    "pilgrim",
+    "medic"
+   ],
+   "dye": [
+    {
+     "part": "top",
+     "lab": [
+      17.7,
+      -0.5,
+      6.3
+     ],
+     "own": null,
+     "pattern": false
+    },
+    {
+     "part": "legs",
+     "lab": [
+      39.6,
+      -4.5,
+      -8.7
+     ],
+     "own": "denim",
+     "pattern": false
+    },
+    null
+   ],
+   "body_mat": "m001_body"
+  },
+  {
    "id": "own_P57",
    "source": "head/Female_Adult_08",
    "sex": "f",
