@@ -7932,7 +7932,8 @@
      "pattern": false
     }
    ],
-   "body_mat": "f154_body"
+   "body_mat": "f154_body",
+   "out": "reads as a man at a glance (2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P11",
@@ -10768,7 +10769,8 @@
     },
     null
    ],
-   "body_mat": "f007_body"
+   "body_mat": "f007_body",
+   "out": "reads as a man at a glance (2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P65",
