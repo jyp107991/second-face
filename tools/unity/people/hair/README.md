@@ -476,12 +476,18 @@ Five women of the town wear her. Her old head was Business_Female_03's photograp
 
 ## Long hair behind: it hangs from the back of the head to the shoulders (`slip`, `hang`, `clear` in shell.py)
 
-Seen in the game (run 52881267208): from behind, own_F5's and own_F6's long hair made a shelf at the collar, and own_F2's a line. In the workshop there was none, because the
-stance tried there was milder than the game's. **Look at every head whose hair reaches the shoulders with `ARMS=42 TURN=0,-20,0,30` (the shelf shows), then with the head down
-(`0,14,0,20`) and turned (`22,4,0,20`).** The cause: the hair at the nape went with the head down to 112 mm under the eyes and with the clothes from 167 on, so when the head
-leans back the 5 cm between folded. Hung on the skin under it, it was no better: that skin leans ahead with the neck. Behind the neck long hair touches nothing: it hangs
-between the back of the head and the shoulders. `slip=15` begins that 15 mm over the eyes, `hang=.72` is the share it goes with the chest at the nape; `clear` (mm, 3) is
-how far it lies off the cloth: 7 to 9 where the collar's edge showed through. own_F2, own_F5, own_F6 and own_F7 have it (own_F7's had never been seen in the game: in this stance it folded worst).
+Seen in the game (run 52881267208): from behind, own_F5's and own_F6's long hair made a shelf at the collar, and own_F2's a line. The hair at the nape went with the head down to
+112 mm under the eyes and with the clothes from 167 on, so when the head leans back the 5 cm between folded. Behind the neck long hair touches nothing: it hangs between the back
+of the head and the shoulders. `slip=-50` begins that 50 mm under the eyes, `hang=.72` is the share it goes with the chest at the nape; `clear` (mm, 3) is how far it lies off the
+cloth: 7 to 9 where the collar's edge showed through. own_F2, own_F5, own_F6 and own_F7 have it.
+
+**The first form was wrong (`slip=15`, run 52890477057).** It began 15 mm over the eyes, on the skull. The skin of the nape goes wholly with the head down to about 70 mm under the
+eyes; the hair over it already went half with the chest, swung about 4 cm forward of it, and the nape's dark painted skin stood out behind as a slab on all four women. Hair that lies on the
+skull goes with the skull: shell.py now stops at a `slip` over -40.
+
+**It was not seen in the workshop because the stance was wrong.** `TURN=0,-20,0,30` puts the neck ahead of the chest. In the game the chest leans ahead under a level face, so
+the neck stands back over the chest. **The stance to look at is `ARMS=42 TURN=0,-30,0,-10`, then turned (`22,4,0,-10`), then down (`0,14,0,-10`).** Checked on own_F7 both ways: with it
+the file of bab012f8 gives that run's picture (the chopped ends at the collar) and the file of b080a6fe gives this run's (the slab). It was matched by eye, not read from the game's bones.
 
 ## Four trials that lost (2026-12-31)
 
