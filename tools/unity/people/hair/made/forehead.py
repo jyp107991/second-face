@@ -15,7 +15,9 @@ base=lambda X,Z:np.stack([X**i*Z**j for i in (0,2,4) for j in range(4)],1); s=np
 for _ in range(12):
     q=np.linalg.lstsq(base(x[use][keep]/s[0],z[use][keep]/s[1]),y[use][keep],rcond=None)[0]; r=y[use]-base(x[use]/s[0],z[use]/s[1])@q; keep=(r>-1.0)&(r<2.5)
 f=lambda X,Z:base(X/s[0],Z/s[1])@q; e=.5; fx=(f(x+e,z)-f(x-e,z))/(2*e); fz=(f(x,z+e)-f(x,z-e))/(2*e); N=np.stack([fx,-np.ones(len(x)),fz],1); N/=np.linalg.norm(N,axis=1)[:,None]; print('FOREHEAD places',len(use),'clean',keep.sum(),'moved at most %.1f mm'%np.abs((f(x,z)-y)*w).max())
-P[:,1]+=(f(x,z)-y)*w; L=np.linalg.inv(W); C=(P/1000@R+mid)@L[:3,:3].T+L[:3,3]
+P[:,1]+=(f(x,z)-y)*w; # the temples: the old hair stood 4 to 5 mm off them, a step beside the eye once it is skin; brought in to where the temple lies
+th=np.degrees(np.arctan2(np.abs(P[:,0]),-(P[:,1]-75))); ra=np.hypot(P[:,0],P[:,1]-75); rt=np.interp(th,[45,55,62,75,92],[88,84,81,79,82])-np.clip(z-45,0,40)*.12; side=np.where(mine&(z<78)&(th<100),S(47,56,th)*S(11,19,z),0); k_=1-np.clip(ra-rt,0,9)*side/np.maximum(ra,1); print('FOREHEAD temples brought in at most %.1f mm'%((1-k_)*ra).max()); P[:,0]*=k_; P[:,1]=75+(P[:,1]-75)*k_
+L=np.linalg.inv(W); C=(P/1000@R+mid)@L[:3,:3].T+L[:3,3]
 uv=M.uv_layers[0].data; clean=np.zeros(len(P),bool); clean[use[keep]]=True; ob=W[:3,:3]/np.linalg.norm(W[:3,:3],axis=0); cn=np.array([l.vector[:] for l in M.corner_normals]); A=[];U=[]
 for p in F:
     v=list(p.vertices)
@@ -34,5 +36,10 @@ for p in F:
     for l in p.loop_indices:
         i=M.loops[l].vertex_index
         if w[i]>0: a=cn[l]*(1-w[i])+(N[i]@R)@ob*w[i]; cn[l]=a/np.linalg.norm(a)
-M.vertices.foreach_set('co',C.ravel()); M.update(); M.normals_split_custom_set([Vector(a) for a in cn]); print('FOREHEAD faces drawn from the hair, now from the skin',n)
+M.vertices.foreach_set('co',C.ravel()); M.update(); vn=np.array([v.normal[:] for v in M.vertices])
+for p in F:
+    for l in p.loop_indices:
+        i=M.loops[l].vertex_index
+        if side[i]>0 and k_[i]<1: a=cn[l]*(1-side[i])+vn[i]*side[i]; cn[l]=a/np.linalg.norm(a)
+M.normals_split_custom_set([Vector(a) for a in cn]); print('FOREHEAD faces drawn from the hair, now from the skin',n)
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.fbx(filepath=out,use_selection=True,add_leaf_bones=False,bake_anim=False,path_mode='STRIP')

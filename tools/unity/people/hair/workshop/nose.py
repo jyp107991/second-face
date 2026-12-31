@@ -1,0 +1,2 @@
+import cv2,numpy as np
+a=cv2.imread('WS/src.jpg').astype(np.float32); Y,X=np.mgrid[:1024,:1024].astype(np.float32); l=cv2.cvtColor(a/255,cv2.COLOR_BGR2LAB); w=np.exp(-((X-512)/26)**2)*np.clip((Y-268)/24,0,1)*np.clip((362-Y)/24,0,1); low=cv2.GaussianBlur(l[...,0],(0,0),16); l[...,0]-=np.clip(l[...,0]-low,0,12)*.6*w; cv2.imwrite('WS/src.jpg',np.clip(cv2.cvtColor(l,cv2.COLOR_LAB2BGR)*255+.5,0,255).astype(np.uint8),[1,97])
