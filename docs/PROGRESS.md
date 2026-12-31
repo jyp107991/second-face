@@ -16,7 +16,7 @@ from here without guessing. Story-sensitive detail lives only in `story/` (never
 5. Render QA scripts (Playwright, node) are in the session scratchpad and may be gone — recreate from
    `tools/qa/` (committed copies, see §4) when needed.
 
-## 0a. STOPPED BY THE OWNER, 2026-12-31 ~07:24 UTC: all work, the faces and hair too, until they say to go on
+## 0a. STOPPED BY THE OWNER, 2026-12-31 ~07:24 UTC, until they say to go on; ONE EXCEPTION, the same morning: the eleven women who can join or be loved are redesigned ("The eleven women" below)
 **Do no work on the game until the owner says to go on** ("make note of where build stands and what it outstanding until fully playable complete v1, then pause build until further notice as i have other things to use usage
 for"). No runs, no batches, no check-ins. The one exception of 2026-12-29 (the faces, hair and designs of the important characters) **ended on 2026-12-31: "stop all work, mark it on the master to do list after saving progress".** Nothing is running: the data build then under way (run 52922758332) was cancelled. This stands above CLAUDE.md §0 rule 6 ("never stop the work") until they lift it. When they do, follow "The one list" below, from A; the faces and hair are E's first item, "Where the faces and hair stopped" further down says where to take them up. Ask the owner which of the two comes first if they have not said.
 
@@ -40,6 +40,14 @@ H. **Faults, the whole game tested, the owner's phone** (items 13, 14): the whol
 I. **Store release** (item 15).
 After E every fight and the money are balanced again. If it has to be shorter: F, then the second ways through side quests, then animals go to after v1.
 (The letters in what follows and in the other design notes are those of the list before this one: C first hour, D balance, E and H open world, F characters, G poker and quarry, I side quests, J cage, K judge.)
+
+### The eleven women (the owner, 2026-12-31: "redesign each of these particular females"; IN WORK, the only thing that is)
+The owner's words on each are in CLAUDE.md §2. What was measured on the models that morning, on `wip/made-hair`:
+- **Bodies:** all eleven stand on one skeleton: 172 to 174 cm in their footwear, shoulder joints 34.4 cm apart, legs of one length (92 to 93 cm); only the torso differs. Named people are not scaled in the game (`PlayerBody.RbScale` is the player's alone).
+- **Lips:** the red of both lips together is 12.6 to 16.2 mm high on the eight who are not Black. All the library's photographs lie in one layout, so every mouth has the same place and nearly the same shape.
+- **Tamsin:** the thinnest lips of all (12.6 mm) over a long chin (47 mm from mouth to chin), and the lower lip only 1.7 mm behind the upper one, where most have about 3: that is what looks like an underbite.
+- **Wren, Kes, Nkechi** wear one photograph (Business_Female_01). **Hair:** five of the light-skinned women who matter are blonde (two of these eleven, three others in the story), one is grey, none has red hair.
+**Done when:** each of the owner's points is seen to be mended in the game's own pictures; no two of the eleven share a photograph, a height or a build; a fresh reader tells each for a woman of her people and age at a glance; then the marked sheet goes to the owner.
 
 ### Where the faces and hair stopped (2026-12-31 07:25 UTC; line E's first item)
 All of it is on the trial branch **`wip/made-hair`**, pushed; nothing of it is on `main` or in the game's branch. What was done and every way that lost: `tools/unity/people/hair/README.md` there; the working scripts and each cut's settings: `tools/unity/people/hair/workshop/` there.
