@@ -64,10 +64,6 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[1]'
       value: 
       objectReference: {fileID: 2100000, guid: d73984707fafbb50a93480f0e6447801, type: 2}
-    - target: {fileID: 5182183898850490430, guid: b84e3da9053ecacd1aa666e243dc507a, type: 3}
-      propertyPath: 'm_Materials.Array.data[2]'
-      value: 
-      objectReference: {fileID: 2100000, guid: c281ca69150a10389b7bd92f46104781, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -208,8 +204,8 @@ MonoBehaviour:
   - -0.005048126
   - 0.025697917
   - 0.033184737
-  - 0.041838497
-  - 0.04982826
+  - 0.0406377
+  - 0.047536224
   Rx:
   - 0.18379946
   - 0.18379946
@@ -308,8 +304,8 @@ MonoBehaviour:
   - 0.08404523
   - 0.10401344
   - 0.09873128
-  - 0.09663975
-  - 0.103499174
+  - 0.09784055
+  - 0.10579121
   HipsRest: {x: -0.5000007, y: 0.5000006, z: 0.4999995, w: -0.49999925}
   Shapes: []
   Body: {fileID: 0}
