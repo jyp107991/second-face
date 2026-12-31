@@ -73,4 +73,8 @@ if os.environ.get('TAIL'):      # a face of the tail that still holds on to the 
 if os.environ.get('LOB'): from lob import lift; s_,w_,to_=lift(h['P'],T,H,c,lum,inside,f,np.unique(T[H&~hair&(c[:,1]<70)])); P[w_]=to_; gone=gone|s_
 from seam import shut
 P=shut(P,T,H)
+if MOULD and os.environ.get('MAP'):      # with a hair map nothing just over an ear counts as hair: those points stood still while the hair above went in, and a corner stuck out over the ear (own_N4, own_N7). They follow their neighbours
+    pos=np.unique(np.round(h['P'],2),axis=0,return_inverse=True)[1].ravel(); hd=T[H]; e=np.r_[hd[:,:2],hd[:,1:],hd[:,[0,2]]]; e=np.r_[pos[e],pos[e][:,::-1]]; X=np.zeros((pos.max()+1,3)); DX=np.zeros_like(X); X[pos]=h['P']; DX[pos]=P-h['P']; free=(np.linalg.norm(DX,axis=1)<.05)&(X[:,2]>5)&(X[:,2]<24)&(np.abs(X[:,0])>70)&(X[:,1]>56)&(X[:,1]<112)
+    for _ in range(60): a=np.zeros_like(X); n=np.zeros(len(X)); np.add.at(a,e[:,0],DX[e[:,1]]); np.add.at(n,e[:,0],1); DX[free]=(a/np.maximum(n,1)[:,None])[free]
+    w=free[pos]; P[w]=h['P'][w]+DX[pos][w]; print('over the ears:',int(free.sum()),'points follow')
 print('tail points pressed',int(m.sum()),'by mm, most',far[m].max().round() if m.any() else 0,'| hair faces',int(hair.sum())); np.savez(sys.argv[3],drop=gone,P=P,P0=h['P'],T=T,UV=UV,mi=mi,hair=hair,k=k,own=own,dims=dims,**({'nape':still,'neck':neck_} if MOULD else {}))

@@ -35,7 +35,9 @@ for a in sys.argv[1:]:
             if os.path.realpath(f) != os.path.realpath(f'{d}/{n}.{ext}'): image(f, f'{d}/{n}.{ext}', size)      # (a body that stays is a link to the game's own file: never packed twice)
         elif not n.endswith(('_opacity_color', '_hair_color')) and not os.path.exists(f'{d}/{n}.{ext}'): sys.exit(f'{i}: no {f}')      # (a head that keeps the hair it has brings no _hair)
     keep = {head[:-5] + '_head', head[:-5] + '_opacity', body} | ({head[:-5] + '_hair'} if os.path.exists(f'{src}/{head[:-5]}_hair_color.png') else set()); used = set()
-    if not os.path.exists(f'{src}/{head[:-5]}_opacity_color.png'): keep.discard(head[:-5] + '_opacity')
+    if not os.path.exists(f'{src}/{head[:-5]}_opacity_color.png'):
+        if os.path.exists(f'{d}/{head[:-5]}_opacity_color.png') and not os.environ.get('NOLASHES'): sys.exit(f'{i}: the same head had {head[:-5]}_opacity_color.png (its lashes) and the new folder has not: lay it beside the rest, or NOLASHES=1')
+        keep.discard(head[:-5] + '_opacity')
     for f in sorted(os.listdir(d)):      # what the head before this one wore, its textures, materials and their settings, goes
         m = re.match(r'(.+_(?:head|opacity|hair|body))(?:_(?:color|normal|dye)\.(?:jpg|png)|\.mat)(?:\.meta)?$', f)
         if m and m.group(1) not in keep: os.remove(os.path.join(d, f)); used.add(m.group(1))
