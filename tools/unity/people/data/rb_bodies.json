@@ -8263,8 +8263,7 @@
     },
     null
    ],
-   "body_mat": "f012_body",
-   "out": "taken for a man by everybody who looked (2026-12-30): nobody wears her until she has another face"
+   "body_mat": "f012_body"
   },
   {
    "id": "own_P18",
@@ -8374,7 +8373,8 @@
      "pattern": false
     }
    ],
-   "body_mat": "f154_body"
+   "body_mat": "f154_body",
+   "out": "one woman with own_F14, who matters (seen by a reader, 2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P20",
@@ -9111,7 +9111,8 @@
     },
     null
    ],
-   "body_mat": "f017_body"
+   "body_mat": "f017_body",
+   "out": "one woman with own_F15, who matters (seen by a reader, 2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P35",
@@ -9161,7 +9162,8 @@
      "pattern": false
     }
    ],
-   "body_mat": "f016_body"
+   "body_mat": "f016_body",
+   "out": "one woman with own_F10, who matters (seen by a reader, 2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P37",
@@ -9255,7 +9257,8 @@
     },
     null
    ],
-   "body_mat": "f011_body"
+   "body_mat": "f011_body",
+   "out": "one woman with own_F10, who matters (seen by a reader, 2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P39",
@@ -10523,7 +10526,8 @@
      "pattern": false
     }
    ],
-   "body_mat": "f154_body"
+   "body_mat": "f154_body",
+   "out": "one woman with own_F15, who matters (seen by a reader, 2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P60",
@@ -10579,8 +10583,7 @@
      "pattern": false
     }
    ],
-   "body_mat": "f002_body",
-   "out": "taken for a man by everybody who looked (2026-12-30): nobody wears her until she has another face"
+   "body_mat": "f002_body"
   },
   {
    "id": "own_P61",
@@ -10853,7 +10856,8 @@
     },
     null
    ],
-   "body_mat": "f015_body"
+   "body_mat": "f015_body",
+   "out": "one woman with own_F15, who matters (seen by a reader, 2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P67",
@@ -10903,7 +10907,8 @@
      "pattern": false
     }
    ],
-   "body_mat": "f016_body"
+   "body_mat": "f016_body",
+   "out": "one woman with own_F12, who matters (seen by a reader, 2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P68",
@@ -11387,7 +11392,8 @@
     },
     null
    ],
-   "body_mat": "f007_body"
+   "body_mat": "f007_body",
+   "out": "one woman with own_F14, who matters (seen by a reader, 2026-12-31): nobody wears her until she has another face"
   },
   {
    "id": "own_P78",

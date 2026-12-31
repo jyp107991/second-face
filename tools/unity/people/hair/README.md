@@ -123,6 +123,21 @@ from the very head that person wears, and reshaping leaves the photograph, by wh
 - **own_P48 rests**: Lio's photograph (own_N6). With .55 of Emmett's man, and with .6 of own_P28 in shape and photograph, he was still "the same person" to a reader each time. More of a second man than that is that second man.
 - Still doubles among the town's own, no important person among them: M6 and P23, M8 and M11, P50 and P51, P27 and P55.
 
+### Townswomen who were an important woman over again (2026-12-31)
+
+A reader on a sheet of thirty women as they stand in the game, names hidden, took these for one woman: own_F15 with own_P34, P59, P66; own_F14 with P19, P77 (and P76); own_F10 with P35, P38; own_F12 with P67. As with the men, they
+share a photograph, and most wore the important woman's library haircut too.
+
+- **Eight rest** (`"out"` in `data/principals.json`): P34 P35 P38 P59 P66 P67 P19 P77. Mixes with a second photograph were made of seven of them and held together as faces, but P19 was still "the same person" as own_F14 to a reader, P77 her
+  "sister"; and the rough cuts of their own made to part them (`layers.py`) got 2.5 to 3 of 5 where the library's hair on the same sheet got 3.5 to 4, or kept slabs of the moulded hair by ear and temple (P34 P35 P38 P59 P67). None of those cuts went in.
+- **own_P76** half Female_Adult_15 (shape and photograph), her hair as it was. Nobody on the sheet was taken for her; beside own_F9, whose photograph she keeps, she still looks like a sister, so no one with her face shares a place with own_F9.
+- **own_P17 and own_P60 are back**, no longer men: own_P17 is Female_Adult_05 and .7 of Female_Adult_04, own_P60 Female_Adult_14 and .6 of Female_Adult_15 (`two_in_one.py`), on Business_Female_03's head with the library's own hair again. A reader
+  took both for women (then under their made cuts, which got 2.5 and are out). own_P14, mixed the same way, was "unclear": she rests on.
+- **`made/fringe.py`**: Business_Female_03 has part of her fringe printed on the forehead, and a new face cuts a hole in it; the script keeps the head's own picture there. **`made/straight.py`**: for a head whose own photograph is the first of the two.
+- Their 32 wearers and two more who shared a place with an important woman of their photograph (own_P13's beside own_F14, own_P76's beside own_F9) were dealt by **`deal_women.py`**, all at once: people of one photograph in one place 9 to 6, beside
+  somebody who matters 7 to 3. The three left are Black women: the library has one photograph of a Black woman, and all fourteen made heads wear it.
+- None of this has been seen in the game yet.
+
 ## After a head is in: `switches.py`
 
 The game has to be told what on a head is hair. `python3 -I switches.py` writes it into the materials of everybody made for the game: the painted hair and its mask (from
@@ -486,6 +501,8 @@ He wore a fair face of thirty that two townsmen wear as well, and his mask had g
 - `greying.py --only=` left a new person out of the table without a word: a new row is now added at its end.
 
 ### Three more women who were taken for men wear nobody any more (2026-12-31)
+
+(Later that day own_P17 and own_P60 came back with new faces: "Townswomen who were an important woman over again" above.)
 
 own_P14, own_P17 and own_P60. Bringing the face back to the library woman it was made from (`FACE=1 soften.py`, .85) changed next to nothing: Female_Adult_02 is as heavy in the jaw herself, and Business_Female_03's photograph has
 a fringe painted into the brows and dark hair down the cheeks. So their twelve wearers were dealt eleven other faces by hand under `cast_faces.py`'s rules (nobody twice in a place, five to a face, two of one head not in one place),
