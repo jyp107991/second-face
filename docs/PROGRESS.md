@@ -47,6 +47,23 @@ The owner's words on each are in CLAUDE.md §2. What was measured on the models 
 - **Lips:** the red of both lips together is 12.6 to 16.2 mm high on the eight who are not Black. All the library's photographs lie in one layout, so every mouth has the same place and nearly the same shape.
 - **Tamsin:** the thinnest lips of all (12.6 mm) over a long chin (47 mm from mouth to chin), and the lower lip only 1.7 mm behind the upper one, where most have about 3: that is what looks like an underbite.
 - **Wren, Kes, Nkechi** wear one photograph (Business_Female_01). **Hair:** five of the light-skinned women who matter are blonde (two of these eleven, three others in the story), one is grey, none has red hair.
+**The brief (heights barefoot; faces keep their photographs unless named; lips: both together, in mm):**
+
+| | People | Height | Build | Face and hair |
+|---|---|---|---|---|
+| Tamsin | north European | 164 | slim, a waist, small bust | shorter, narrower chin, lower lip behind the upper; lips 17; the one blonde |
+| Wren | **north European** (was West African) | 165 | lean and straight, narrow hips | Sports_Female_01's photograph; auburn, rough; lips 13; keeps the burn |
+| Kes | West African, the one Black woman | 160 | compact and strong, a waist, full thighs | as she is; lips 21 |
+| Iskra | Mediterranean | 169 | strong, broad shoulders | dark brown hair, no bleach; lips 15 |
+| Odile | Mediterranean | 158 | a woman of 55: soft, a full waist, fuller bust | silver; lips 10 |
+| Leila | Mediterranean | 159 | slight | hair whose ends lie in to the neck; lips 19 |
+| Amity | South Asian | 163 | full hourglass | lips 20 |
+| Yusra | Mediterranean | 167 | long-legged, slender | lips 14 |
+| Nkechi, new first name **Tala** (Bello stays) | **Southeast Asian, Filipina** (was West African) | 166 | an athlete's: shoulders over narrow hips | Female_Adult_03's photograph, her eye shadow taken off; a cut of her own, black; lips 18 |
+| Sun-hee | East Asian | 154 | petite, hips over a narrow top | **Sports_Female_02's photograph**; full black hair, a low hairline; lips 16 |
+| Paloma | Latin American | 172, the tall one | solid, muscular | lips 17 |
+
+Heights are baked into the bodies (the head scaled less than the body, as in life), so nothing in the game's code changes. Order: the reshaping tool; the eight who keep their heads; Sun-hee; Wren; Tala; then one data build, pictures, readers.
 **Done when:** each of the owner's points is seen to be mended in the game's own pictures; no two of the eleven share a photograph, a height or a build; a fresh reader tells each for a woman of her people and age at a glance; then the marked sheet goes to the owner.
 
 ### Where the faces and hair stopped (2026-12-31 07:25 UTC; line E's first item)
