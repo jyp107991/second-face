@@ -433,3 +433,11 @@ Read by fresh readers who were told nothing; marks out of 5 beside Cyberpunk 207
   library cut. A made cut parted low fell into a bowl fringe, and hair swept back ends in teeth (above): both out for him.
 - **With a hair map (`MAP`), `close.py` counted nothing just over an ear as hair:** those points stood still while the hair above went in, and a corner stuck out over the ear. They follow their neighbours now. Heads built with `MAP` before this may show it.
 - `install.py` stops when the same head had lashes (`_opacity_color.png`) and the new folder has none: Emmett's were lost that way for a minute.
+
+### Two men wear their own photographed crops (own_N2 Ilya, own_N5 Eamon; 2026-12-31): look here first for any man
+- **Three cuts of Eamon on one sheet, unlabelled:** his library head's own close crop 3.5 of 5 (the best mark a strict reader has given any head here: "a plain military crop, best for the rugged 40-year-old"), a rough top made on his own short sides 2.5 ("a separate toupee over shaved sides"), the grown-out cut he wore 1.5 ("clearly a wig"). He has his own head back as it was (ae1a9f09), to the last file.
+- **So for a man whose library head was photographed short, the photograph wins, and a made top on short sides is second best.** The owner's word on library cuts was against office hair; a clipper crop on people who live rough is none.
+- **Ilya** had such a photograph too, a disconnected undercut hidden under a tall ridge and loose spikes. Now: `close.py` (MOULD=153,192,113 POLE=0,128,112 MAP=looks/own_N2_hair.png), `slim.py` with CARDS=45 and shares .75 .35 (the ridge comes down to a real head, the spikes go, lashes stay), and `fade.py` with PALE=62,14 CROPLUM=105 LIFT=.80 (only the pale splayed whorls at the back are covered with his own crop). No made hair, 300 triangles less than the library's. The made cuts tried
+  before: he read as 23 to 25; not read again since.
+- **Tried and out:** growing the crop over the whole crown (`ABOVE`) and drawing a softer hairline of single short hairs: painted hair, at once. The photograph's own front stays.
+- The mask of a made cut must not be left behind: `greying.py --only=` after going back.

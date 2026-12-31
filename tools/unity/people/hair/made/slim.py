@@ -1,5 +1,5 @@
 """slim.py -- <own fbx> <pressed npz> <out fbx> [share behind and at the sides, share in front]: a moulded hairdo that keeps its photograph and its front but not its bulk (own_N4): every point of it goes that share of the way to close.py's skull of real size.
-No hair part, no triangle more than before. HAIR_WORK holds head.npz. own_N4: its head as it was before any cut (ae1a9f09), MOULD=154,190,114 POLE=0,128,112 MAP=looks/own_N4_hair.png close.py, then this with .7 .2."""
+No hair part, no triangle more than before. CARDS=<mm over the eyes>: loose strands of the library (the head's _opacity part) above that go; lashes stay (own_N2). HAIR_WORK holds head.npz. own_N4: its head as it was before any cut (ae1a9f09), MOULD=154,190,114 POLE=0,128,112 MAP=looks/own_N4_hair.png close.py, then this with .7 .2."""
 import bpy,sys,os,numpy as np
 src,pr,out,*sh=sys.argv[sys.argv.index('--')+1:]; sb,sf=[float(v) for v in sh] if sh else (.65,.15); z=np.load(pr); D=np.load(os.environ['HAIR_WORK']+'/head.npz'); bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=src)
 me=max((o for o in bpy.data.objects if o.type=='MESH'),key=lambda o:len(o.data.vertices)); md=me.data; M=np.array(me.matrix_world); Mi=np.linalg.inv(M); nv=len(md.vertices); assert nv==len(D['P'])==len(z['P'])
@@ -11,4 +11,9 @@ Q=own(P)
 for i in np.where(mv)[0]: md.vertices[int(i)].co=Q[i].tolist()
 near=mv.copy(); f=T[H]; near[np.unique(f[mv[f].any(1)])]=True; md.normals_split_custom_set([tuple(map(float,x)) for x in np.where(near[Lv][:,None],N[Lv],nl)]); k=H.nonzero()[0]; hp=np.unique(T[k]); hp=hp[P[hp][:,2]>20]
 print('SLIM done: points moved',int(mv.sum()),'most mm',np.linalg.norm(P-P0,axis=1).max().round(1),'| breadth',np.ptp(P0[hp][:,0]).round(),'->',np.ptp(P[hp][:,0]).round(),'back',P0[hp][:,1].max().round(),'->',P[hp][:,1].max().round(),'top',P0[hp][:,2].max().round(),'->',P[hp][:,2].max().round())
+if os.environ.get('CARDS'):
+    import bmesh
+    o_=[i for i,m in enumerate(md.materials) if m.name.endswith('_opacity')][0]; at=md.attributes.new('keepn','FLOAT_VECTOR','CORNER'); at.data.foreach_set('vector',np.where(near[Lv][:,None],N[Lv],nl).astype('f4').ravel()); b=bmesh.new(); b.from_mesh(md); b.faces.ensure_lookup_table()
+    go=[f_ for f_ in b.faces if f_.material_index==o_ and P0[[v.index for v in f_.verts]][:,2].max()>float(os.environ['CARDS'])]; print('loose strands gone: triangles',len(go)); bmesh.ops.delete(b,geom=go,context='FACES'); b.to_mesh(md); b.free()
+    nn=np.zeros(len(md.loops)*3,'f4'); md.attributes['keepn'].data.foreach_get('vector',nn); md.normals_split_custom_set([tuple(map(float,x)) for x in nn.reshape(-1,3)]); md.attributes.remove(md.attributes['keepn'])
 bpy.ops.object.select_all(action='SELECT'); bpy.ops.export_scene.fbx(filepath=out,use_selection=True,add_leaf_bones=False,bake_anim=False,path_mode='STRIP')
