@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ namespace SecondFace.EditorTools
     /// </summary>
     public sealed class RocketboxImportPostprocessor : AssetPostprocessor
     {
-        public override uint GetVersion() => 6;   // 6: a body's slim is declared an input of its import even before it has one (and see BodySlim.ImportAll)
+        public override uint GetVersion() => 7;   // 7: a collar goes with the neck (CollarWithTheNeck); 6: a body's slim is declared an input of its import even before it has one (and see BodySlim.ImportAll)
 
         private const string Dir = "Assets/ThirdParty/Rocketbox/";
         public const string People = "Assets/SecondFace/People/Rocketbox/";
@@ -84,6 +85,7 @@ namespace SecondFace.EditorTools
                 var off = BodySlim.Off(assetPath);
                 if (off.Length > 0 && BodySlim.LeaveOut(slimBody, off) != off.Length) Debug.LogError($"RocketboxImportPostprocessor: {assetPath} has not all the parts its slim leaves out ({string.Join(", ", off)})");
             }
+            CollarWithTheNeck(root);
             // each vertex's height on the body, along the mesh's tallest axis (the 3ds Max export stands the bind pose on
             // its own axes), 0 at the lowest vertex of all the person's meshes, 1 at the highest
             var lo = Vector3.positiveInfinity; var hi = Vector3.negativeInfinity;
@@ -113,6 +115,92 @@ namespace SecondFace.EditorTools
             if (fl == null) { Debug.LogWarning($"RocketboxImportPostprocessor: {flank} is not for {assetPath}'s body ({body.vertexCount} vertices)"); return; }
             if (body.GetBlendShapeIndex(BodyCorrectives.ShapeL) < 0) body.AddBlendShapeFrame(BodyCorrectives.ShapeL, 100f, fl, null, null);
             if (body.GetBlendShapeIndex(BodyCorrectives.ShapeR) < 0) body.AddBlendShapeFrame(BodyCorrectives.ShapeR, 100f, fr, null, null);
+        }
+
+        /// <summary>A collar goes with the neck. The library's collars hang on the chest and the shoulders alone (a neck's share of 0 to
+        /// .3 where the skin inside them has .4 to 1), so with the head held as people hold it in the game (the neck about 20 deg back) the
+        /// nape came out through every shirt's collar, and a scarf's strip stood in the gap (2026-12-31; a scarf cut as a bib had lain over it).
+        /// The cloth within a centimetre of the neck's skin takes that skin's bone weights, none does beyond three; whole from the neck's
+        /// axis back, nothing five centimetres ahead of it, where a collar's points lie on the chest. Never less of the neck than it had.
+        /// Points of one place (a seam) are one. Tried first by tools/unity/people/clothes/collar_trial.py.</summary>
+        private void CollarWithTheNeck(GameObject root)
+        {
+            const float near = 0.010f, far = 0.030f, ahead = 0.05f;
+            SkinnedMeshRenderer smr = null;
+            foreach (var r in root.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (r.sharedMesh != null && (smr == null || r.sharedMesh.vertexCount > smr.sharedMesh.vertexCount)) smr = r;
+            var neck = Find(root.transform, "Bip01 Neck"); var head = Find(root.transform, "Bip01 Head");
+            if (smr == null || neck == null || head == null) return;
+            var sub = -1; string dyePath = null;
+            var mats = smr.sharedMaterials;
+            for (var i = 0; i < mats.Length && sub < 0; i++)
+                if (mats[i] != null && mats[i].name.ToLowerInvariant().EndsWith("_body")) { sub = i; dyePath = assetPath.Substring(0, assetPath.LastIndexOf('/') + 1) + mats[i].name + "_dye.png"; }
+            if (sub < 0) return;
+            context.DependsOnSourceAsset(dyePath);
+            if (!System.IO.File.Exists(dyePath)) return;
+            var dye = new Texture2D(2, 2, TextureFormat.RGBA32, false, true);
+            var mesh = smr.sharedMesh; var pos = mesh.vertices; var uv = mesh.uv; var bw = mesh.boneWeights;
+            if (uv.Length != pos.Length || bw.Length != pos.Length || !dye.LoadImage(System.IO.File.ReadAllBytes(dyePath))) { Object.DestroyImmediate(dye); return; }
+            var isNeck = new bool[smr.bones.Length];
+            for (var i = 0; i < isNeck.Length; i++) isNeck[i] = smr.bones[i] == neck || smr.bones[i] == head;
+            float OfNeck(BoneWeight w) => (isNeck[w.boneIndex0] ? w.weight0 : 0f) + (isNeck[w.boneIndex1] ? w.weight1 : 0f) + (isNeck[w.boneIndex2] ? w.weight2 : 0f) + (isNeck[w.boneIndex3] ? w.weight3 : 0f);
+            var n = root.transform.InverseTransformPoint(neck.position); var h = root.transform.InverseTransformPoint(head.position);
+            // the places round the neck: cloth where any of a place's points is dyed, else skin (never the hair's or the lashes')
+            var places = new Dictionary<(int, int, int), (Vector3 At, List<int> Points, bool Cloth)>();
+            for (var m = 0; m < mesh.subMeshCount && m < mats.Length; m++)
+            {
+                var name = mats[m] != null ? mats[m].name.ToLowerInvariant() : "";
+                if (name.Contains("opacity") || name.Contains("hair") || name.Contains("lash") || name.Contains("eye")) continue;
+                foreach (var i in new HashSet<int>(mesh.GetTriangles(m)))
+                {
+                    var p = root.transform.InverseTransformPoint(smr.transform.TransformPoint(pos[i]));
+                    if (p.y < n.y - 0.09f || p.y > h.y + 0.02f || Mathf.Abs(p.x) > 0.12f) continue;
+                    var c = m == sub ? dye.GetPixelBilinear(uv[i].x, uv[i].y) : Color.clear;
+                    var key = (Mathf.RoundToInt(p.x * 1e4f), Mathf.RoundToInt(p.y * 1e4f), Mathf.RoundToInt(p.z * 1e4f));
+                    if (!places.TryGetValue(key, out var at)) at = (p, new List<int>(), false);
+                    at.Points.Add(i); at.Cloth |= c.r + c.g + c.b >= 0.15f;
+                    places[key] = at;
+                }
+            }
+            Object.DestroyImmediate(dye);
+            var skin = new List<(Vector3 At, BoneWeight W)>();
+            foreach (var at in places.Values) if (!at.Cloth) skin.Add((at.At, bw[at.Points[0]]));
+            var changed = 0; var cloth = 0;
+            if (skin.Count > 0)
+                foreach (var at in places.Values)
+                {
+                    if (!at.Cloth) continue;
+                    cloth++;
+                    var close = new List<(float D, BoneWeight W)>();
+                    foreach (var s in skin) { var d = Vector3.Distance(s.At, at.At); if (d < far + 0.02f) close.Add((d, s.W)); }
+                    if (close.Count == 0) continue;
+                    close.Sort((a, b) => a.D.CompareTo(b.D));
+                    var share = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((far - close[0].D) / (far - near))) * Mathf.Clamp01((n.z + ahead - at.At.z) / ahead);
+                    if (share <= 0f) continue;
+                    var sum = new Dictionary<int, float>(); var total = 0f;
+                    void Add(BoneWeight w, float by)
+                    {
+                        void One(int b, float x) { if (x > 0f) sum[b] = (sum.TryGetValue(b, out var was) ? was : 0f) + x * by; }
+                        One(w.boneIndex0, w.weight0); One(w.boneIndex1, w.weight1); One(w.boneIndex2, w.weight2); One(w.boneIndex3, w.weight3);
+                    }
+                    for (var k = 0; k < close.Count && k < 6; k++) total += 1f / ((close[k].D + 0.002f) * (close[k].D + 0.002f));
+                    for (var k = 0; k < close.Count && k < 6; k++) Add(close[k].W, share / ((close[k].D + 0.002f) * (close[k].D + 0.002f)) / total);
+                    var own = bw[at.Points[0]];
+                    Add(own, 1f - share);
+                    var top = new List<KeyValuePair<int, float>>(sum);
+                    top.Sort((a, b) => b.Value != a.Value ? b.Value.CompareTo(a.Value) : a.Key.CompareTo(b.Key));
+                    if (top.Count > 4) top.RemoveRange(4, top.Count - 4);
+                    var all = 0f; foreach (var t in top) all += t.Value;
+                    var to = new BoneWeight { boneIndex0 = top[0].Key, weight0 = top[0].Value / all };
+                    if (top.Count > 1) { to.boneIndex1 = top[1].Key; to.weight1 = top[1].Value / all; }
+                    if (top.Count > 2) { to.boneIndex2 = top[2].Key; to.weight2 = top[2].Value / all; }
+                    if (top.Count > 3) { to.boneIndex3 = top[3].Key; to.weight3 = top[3].Value / all; }
+                    if (OfNeck(to) <= OfNeck(own) + 0.01f) continue;
+                    foreach (var i in at.Points) bw[i] = to;
+                    changed++;
+                }
+            if (changed > 0) mesh.boneWeights = bw;
+            Debug.Log($"CollarWithTheNeck: {System.IO.Path.GetFileNameWithoutExtension(assetPath)} {changed} of {cloth} places of cloth, {skin.Count} of skin");
         }
 
         private void OnPreprocessTexture()

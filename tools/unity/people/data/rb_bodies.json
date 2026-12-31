@@ -9264,7 +9264,7 @@
    "id": "own_P39",
    "source": "head/Construction_Male_01",
    "sex": "m",
-   "age": 55,
+   "age": 45,
    "people": "north_european",
    "body": "Construction_Male_06",
    "stands_on": "Construction_Male_06",
@@ -10583,7 +10583,8 @@
      "pattern": false
     }
    ],
-   "body_mat": "f002_body"
+   "body_mat": "f002_body",
+   "out": "taken for a man about as often as for a woman in the game's own light (three readers, 55 % each, 2026-12-31), and a softer shape did not help: nobody wears her until she has another photograph"
   },
   {
    "id": "own_P61",

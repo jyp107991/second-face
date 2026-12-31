@@ -137,7 +137,18 @@ share a photograph, and most wore the important woman's library haircut too.
 - Their 32 wearers and two more who shared a place with an important woman of their photograph (own_P13's beside own_F14, own_P76's beside own_F9) were dealt by **`deal_women.py`**, all at once: people of one photograph in one place 9 to 6, beside
   somebody who matters 7 to 3. The three left are Black women: the library has one photograph of a Black woman, and all fourteen made heads wear it.
 - The man of the first town who wore own_P78 (Dace's photograph, reshaped, and Dace lives there) wears own_P39 now.
-- None of this has been seen in the game yet.
+- Seen in the game (run 52916788632). own_P17 is read as a woman (one reader, 85 %). **own_P60 is not**: 55 %, and 55 % again in the workshop from the game's low angle, with and without a softer shape
+  (soften.py toward Female_Adult_13 .7). The workshop's level view had flattered her: a face is now judged from below as well (`.60:-.03:-14:-24`). She rests; 20 women were dealt again so that nobody is over five.
+- **own_P39 was own_P42 over again**: Construction_Male_01 and Male_Adult_05 are one photograph, so ten townsmen had it. He is now a third man, that photograph and Male_Adult_04's, .9 of his face and picture
+  (`mix2.sh P39 Construction_Male_01 Male_Adult_04 .9`, then `made/stache.py`: the first man's paler moustache brought to the beard's tone). At .55 a reader still took him for own_P42 (80 %), at .9 not (5 %). Male_Adult_04 is the photograph own_N12 is made from, who matters: side by side readers take the two
+  for different people (93 %); one of the five who wear own_P39 is in the first town, where he turns up too.
+
+### The nape came out through the collar (2026-12-31)
+
+With the head held as people hold it in the game (the neck about 20 degrees back; `TURN=0,-30,0,-10`) the skin of the nape came out through the back of shirt collars: the library's collars hang on the chest and the
+shoulders alone (a neck's share of 0 to .3 where the skin inside them has .4 to 1). A scarf cut as a bib had lain over it; with the scarf tucked in it showed (own_N7, own_P42; own_N8 without a scarf too). The model's import
+now lets the cloth close over the neck's skin go with that skin (`RocketboxImportPostprocessor.CollarWithTheNeck`, everybody's bodies; the trial in Blender is `../clothes/collar_trial.py <in.fbx> <out.fbx>`). Looked at
+in the workshop on eight bodies (own_N3 N7 N9 N13 P17 P42 P56 F13), N7 and P42 also with the head turned: whole or unchanged behind, unchanged in front.
 
 ## After a head is in: `switches.py`
 

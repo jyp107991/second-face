@@ -74,7 +74,7 @@ the retired ones say why). They lack the genre's own pieces. The plan, in order:
    harness-vest with pouches, an asymmetric hoodie (one sleeve), a cropped bomber with a stand collar, a long duster
    with a rope belt, a tactical poncho, articulated cargo trousers with shin pockets, a drop-crotch work trouser, a
    thermal base layer with a high neck, a strap-and-buckle belt rig, fingerless work gloves, arm wraps, a shoulder
-   cape, a scarf and a neck gaiter worn down. Each is built from the base body's surface offset outward, so it fits
+   cape, a scarf and a neck gaiter (since 2026-12-31 a scarf tucked into the neckline, over bare skin only). Each is built from the base body's surface offset outward, so it fits
    both bases and every body shape by construction, and carries the drape rule over the bust.
 3. **Lit trims** (emissive piping) on the megacity's street and rich pieces only, as a shader feature of the cloth
    material (`_Trim`), never on the frontier.
