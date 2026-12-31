@@ -529,6 +529,23 @@ Each was judged beside the hair in the game by a fresh reader on an unlabelled s
 
 What is left to try on loose hair is another way of building it, not another setting.
 
+### Other ways of building it, tried the same day
+
+Each on an unlabelled sheet beside the hair in the game, read by fresh readers (Cyberpunk 2077 = 5; new against installed). None is in the game; the code is not in the repository.
+
+- Tamsin (own_F1) combed hair by hair and gathered into separate locks, nothing closed beneath: 1.5 against 2.5, and 2 against 3. Flat ribbons with hard edges, a patchy hairline.
+- Tamsin with thin see-through locks over the hair she has, blunt at the root: 2.5 against 2.75, and 2 against 2.5. The same with frayed, sunken roots: 2.5 against 2.5, and 2.5 against 2, for 2,600 more triangles. A tie, not taken.
+- Bare scalp painted along the parting and a few loose hairs at the front edge. On fair Tamsin it won narrowly in both orders (2.5 against 2.5, preferred; 2.75 against 2.5). On dark hair it lost all four readings, on Leila (own_F4) and Sun-hee (own_F7), in two forms: "a stitched seam", "a wig cap". Out for everybody.
+
+What every reader named, in every version, is still there: a smooth closed dome at the crown and behind, ends all of one length and as thin as needles, broad painted streaks. Loose hair stands at 2 to 2.75 on these sheets.
+
+### The crown and the back seam, closed: `made/whorl.sh <finished fbx> <out fbx>`
+
+The two halves `shell.py` builds end at the whorl with nothing beneath them, on all nine heads that wear it. The scalp lies 5 mm and more lower there, so from the game's height a chip of sky stood on the outline of the
+head, and behind the seam between the halves was open as a dark slit. `whorl.py` lays a small round of hair over the whorl, its rim under the sheets and its tone taken from the hair it meets, and a strip of hair just under the
+seam: 152 triangles, the same pictures, everything else in the model unchanged (`lay_in.py`). Run it after `model.py` on every head cut with `shell.py`; not twice on the same model.
+In own_F1 to F8 and own_P13. Looked at in the workshop from three sides each, near the crown; not judged by a reader and not seen in the game yet.
+
 ## Lio's hair is browned by the sun
 
 A fresh reader of the 21 in the game (run 52881267208, unlabelled, shuffled) took own_N6 and own_N7 for brothers: the same black hair, much the same face. Lio works on a roof in the sun, and black hair
