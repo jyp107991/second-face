@@ -1,0 +1,2 @@
+# cr.sh <line>: Ilya's crop again (env LINE ABOVE CROPLUM LIFT), pictures to N2c/$1.jpg
+S=/tmp/claude-0/s/249632833858/scratchpad; cd $S/hw; . ./n2.env; export HAIR_WORK=$S/hw/N2; MASK=$S/hw/N2/mask.png timeout 60 $PYTHON -I $L/fade.py N2/src.jpg N2/crop.jpg 2>&1 | tail -1 | cut -c1-200; cp N2/crop.jpg N2c/out/m014_head_color.jpg; SM=14 PX=460 timeout 55 bash look.sh N2c $1.jpg .66:-.03:-8:20 .92:-.0:4:-70 .92:-.02:42:30 .92:-.02:10:160 2>&1 | tail -1

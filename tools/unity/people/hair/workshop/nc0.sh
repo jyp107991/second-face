@@ -1,0 +1,4 @@
+# nc0.sh <id> <close|press>: workshop C<id> from the mixed head in <id>s/out: laid out and the true skull measured
+S=/tmp/claude-0/s/249632833858/scratchpad; cd $S/hw || exit 1; x=$1; C=C$x; mkdir -p $C/out; h=$(ls ${x}s/out | grep _head_color.jpg); s=${h%_head_color.jpg}; echo $s > $C/slot; cp ${x}s/out/p.fbx $C/src.fbx; cp ${x}s/out/$h $C/src.jpg; for f in ${x}s/out/*; do g=${f##*/}; [ $g = p.fbx ] || cp $f $C/out/$g; done
+export HAIR_WORK=$S/hw/$C BLENDER=$S/blender/blender-4.5.18-linux-x64/blender PYTHON=$S/rbx/venv/bin/python L=$S/n4/tools/unity/people/hair/made; [ -L $C/l_sheet.npy ] || ln -s ../F3/l_sheet.npy $C/l_sheet.npy
+[ -f $C/head.npz ] || $BLENDER -b --factory-startup --python $L/../dump.py -- $C/src.fbx $C/head.npz > $C/log.txt 2>&1; $PYTHON -I $L/$2.py $C/head.npz $C/src.jpg $C/pressed.npz 2>&1 | grep -E "hers|breadth|studs|tail|moulded|Error" | sed "s/^/$x $s /" | cut -c1-260

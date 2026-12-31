@@ -1,0 +1,5 @@
+# lay.sh <W> <id>: lay out a head from the branch, measure it (MOULD), picture it as it is
+S=/tmp/claude-0/s/249632833858/scratchpad; W=$1; id=$2; cd $S/n4; d=unity/Assets/SecondFace/People/Rocketbox/$id; mkdir -p $d; for f in $(git ls-tree --name-only HEAD $d/ | grep -E "$id.fbx$|_(color|dye)\.(jpg|png)$|_normal.jpg$"); do [ -s "$f" ] || git show HEAD:$f > $f; done
+slot=$(ls $d | grep head_color.jpg$ | sed 's/_head_color.jpg//'); mkdir -p $S/hw/$W/out; cd $S/hw; cp $S/n4/$d/$id.fbx $W/src.fbx; cp $S/n4/$d/${slot}_head_color.jpg $W/src.jpg; echo $slot > $W/slot; export HAIR_WORK=$S/hw/$W BLENDER=$S/blender/blender-4.5.18-linux-x64/blender PYTHON=$S/rbx/venv/bin/python; L=$S/n4/tools/unity/people/hair
+$BLENDER -b --factory-startup --python $L/dump.py -- $W/src.fbx $W/head.npz > $W/log.txt 2>&1; $PYTHON -I $L/made/close.py $W/head.npz $W/src.jpg $W/pressed.npz 2>&1 | grep -E "hers|skull breadth|Error" | sed "s/^/$W $slot /"
+for f in $S/n4/$d/*_color.* $S/n4/$d/*_normal.* $S/n4/$d/*_dye.*; do ln -sf $f $W/out/$(basename $f); done; cp $W/src.fbx $W/out/p.fbx; SM=16 PX=360 bash look.sh $W a.jpg .8:.02:4:20 .8:.02:6:-85 .8:.02:12:150 > /dev/null 2>&1
