@@ -1,0 +1,5 @@
+"""eartop.py <in> <out> <row of 1024> : flat skin left over the ears, above that row, goes to the tone of the hair round it."""
+import sys,cv2,numpy as np
+a=cv2.imread(sys.argv[1]).astype('f4'); n=a.shape[0]; s=n/1024; r=float(sys.argv[3])*s; l=cv2.cvtColor(a/255,cv2.COLOR_BGR2LAB); y,x=np.mgrid[0:n,0:n]
+box=((x>195*s)&(x<305*s))|((x>720*s)&(x<830*s)); box&=(y>262*s)&(y<r+14*s); lt=cv2.morphologyEx(((l[...,0]>34)&box).astype('u1'),cv2.MORPH_CLOSE,np.ones((5,5),'u1')); lt=cv2.dilate(lt,np.ones((5,5),'u1')); w=cv2.GaussianBlur(lt.astype('f4')*np.clip((r-y)/(12*s),0,1)*np.where(x<512*s,np.clip((288*s-x)/(14*s),0,1),np.clip((x-736*s)/(14*s),0,1)),(0,0),2*s)[...,None]
+ds=(l[...,0]<24)&(y>230*s)&(y<330*s)&(x>150*s)&(x<870*s); c=np.median(a[ds],0); t=c*(1+cv2.GaussianBlur(np.random.default_rng(1).normal(0,1.,(n,n)).astype('f4'),(0,0),1.2*s,sigmaY=5*s)*.9)[...,None]; cv2.imwrite(sys.argv[2],(a*(1-w)+t*w).clip(0,255).round().astype('u1'),[cv2.IMWRITE_JPEG_QUALITY,95]); print('EARTOP hair',c.round(),'texels',int((w>.5).sum()))
