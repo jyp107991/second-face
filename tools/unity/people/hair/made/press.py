@@ -8,6 +8,8 @@ h=np.load(sys.argv[1]); P,T,UV,mi=h['P'],h['T'],h['UV'],h['mi']; k=K.head_ids(h)
 w=np.array([[1/3]*3,[.6,.2,.2],[.2,.6,.2],[.2,.2,.6]]); q=np.einsum('kj,fjc->fkc',w,UV)%1; col=im[((1-q[...,1])*1023).astype(int),(q[...,0]*1023).astype(int)].mean(1); lum=col@[.2126,.7152,.0722]; cen=P[T].mean(1); H=mi==k
 FAIR=os.environ.get('FAIR')      # fair hair is no darker than skin: her hair mask (Resources/Ageing/<id>.png, red = hair on the head's picture) says what is hair
 if FAIR: mk=np.asarray(Image.open(FAIR).convert('RGB').resize((1024,1024)),float)/255; lum=np.where(mk[((1-q[...,1])*1023).astype(int),(q[...,0]*1023).astype(int)][...,0].mean(1)>.4,.05,.5); lum=np.where((cen[:,1]<32)&(cen[:,2]<58)&(np.abs(cen[:,0])<60),.5,lum)      # (a stray spot of the mask on the forehead is no hair: it left a hole)
+if os.environ.get('ASIS'):      # ASIS=1: a head cropped or shaved close (own_N3): its skull is true as it is, nothing is pressed (the press, meant for a moulded hairdo, drew the skin at the outer corners of his eyes 8 mm inward and tore them open)
+    np.savez(sys.argv[3],drop=np.zeros(len(T),bool),P=P,P0=P,T=T,UV=UV,mi=mi,hair=H&(lum<.17)&((cen[:,2]>20)|(cen[:,1]>60))&(cen[:,2]>-125),k=k,lent=np.zeros(len(T),bool),reuv=np.zeros(len(T),bool)); print('cropped head, left as it is'); sys.exit()
 low=q[...,1].mean(1)<.40                                                              # (the lower part of the picture: mouth, eyes, tie, bun)
 inside=(cen[:,1]<62)&(cen[:,2]<12)&(np.abs(cen[:,0])<64)
 hair=H&~inside&(((lum<.17)&((cen[:,2]>20)|(cen[:,1]>70)))|(low&(cen[:,1]>95))|((lum<.2)&(np.abs(cen[:,0])>84)&(cen[:,1]>36)&(cen[:,2]>-2))|((lum<.13)&(np.abs(cen[:,0])>56)&(cen[:,2]>4)))&(cen[:,2]>-125)

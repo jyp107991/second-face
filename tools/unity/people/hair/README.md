@@ -410,3 +410,16 @@ own_F1, seed 5, about 7,700 triangles: `FAIR` and `MAP` = her hair mask, `MOULD=
 - **Glasses go under loose hair**: `SKIN=<id>` in `eyewear_head.py` leaves the hair out when the arms are fitted. Refit them whenever the hair changes.
 - `shot.py` now draws skin and cloth from their outer side only, as the game does: with both sides drawn, the inside of a neck in a wide collar stood in every picture as torn orange skin.
 - What two fresh readers said of her: a woman (97 %), about forty; the hair 2 of 5 both times, before and after the soft edge (the second saw the parting before it was closed). Below the bar still.
+
+### Three men (own_N1 Dace, own_N13 Dario, own_N14 Jide; 2026-12-31, seen in the workshop's pictures, not yet in the game's)
+Read by fresh readers who were told nothing; marks out of 5 beside Cyberpunk 2077. Below the bar's "as good as" all three, but each better than what he wore.
+- **Dario: rows to a low tie** over his own photographed crop: 3.5 (read before the grey plate at the sides came off; not read again since). **Jide: thick rows tied high**: 3 with the tie low, where his old coils had 2; the high tie has not been read. **Dace: a rough short crop in his beard's colour**: 2.5, against 2 for the
+  wet-looking cut he had and 2 for the library's own hair ("office or suburban"); since then the sides lie closer.
+- **Tried and out:** loose curtained hair on a bearded man (own_N3) reads as a wig: 2; he keeps his photographed crop. Short locs on Jide: 2 (square ends, standing off the sides). His own crop grown over a true skull with no hair on it: 1.5, "paint on a bald head". A close crop needs something standing on it.
+- **The grey plate goes** (`BARE=1`): `edge_tone.py` paints a flat blue-grey scalp under rows, and every reader named it. A head whose photograph has cropped hair shows that between the rows and at the sides; one with a smooth dome gets it grown from its own nape first (`GROW=1`). Partings in the person's own scalp tone, dark, not in the
+  colour of the forehead (`SKIN`): that drew orange lines.
+- **Measure the hairline before blaming the hair.** Jide read as bald from the front: his line stood 67 mm above the brow, a real one 61 (Dario's 59). `DOWN=8`.
+- **An ear is not a stud:** `close.py` laid down whatever stood off behind the ears, on own_N1 25 mm of his own ear rim, and the ear looked torn. What hangs on to an ear by skin and stands off as far stays. The 34 recut heads were measured against their originals; eight men whose points had moved were looked at in the game's pictures: their ears are whole. The rest of what moved is the old hair of women on one library head, by its place, not looked at.
+- **Hands make rows uneven** (`HAND`, `HANDSEED` in `rows.py` and `boxes.py`): with all rows alike a reader saw "a ribbed shell". `ENDS`, `ENDR`, `FAT`: length and thickness of the loose ends, thickness of the rows.
+- **Two men with one idea are twins from above**, whatever their faces: one tie low and short, the other high and long.
+- `ASIS=1` (`press.py`): a head shaved or cropped close has a true skull already; pressed, own_N3's eye corners tore. `HANDS=<rows>` (`deeper.py`): where on the body picture the hands lie; it stops if it finds none.

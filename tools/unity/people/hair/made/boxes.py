@@ -5,7 +5,7 @@ import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import numpy as np
 from hairline import *
 from scipy.spatial import cKDTree
-rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 4); SIZE=float(os.environ.get('BOX',25)); RB=float(os.environ.get('BRAID',4.5)); LOW=float(os.environ.get('LOW',-122)); TAIL=float(os.environ.get('TAIL',-168)); FACE=float(os.environ.get('FACE',42)); NR=6; TILE=96/1024; MMT=28.125
+rng=np.random.default_rng(int(sys.argv[2]) if len(sys.argv)>2 else 4); SIZE=float(os.environ.get('BOX',25)); RB=float(os.environ.get('BRAID',4.5)); LOW=float(os.environ.get('LOW',-122)); TAIL=float(os.environ.get('TAIL',-168)); FACE=float(os.environ.get('FACE',42)); NR=6; TILE=96/1024; MMT=28.125; HAND=float(os.environ.get('HAND',0)); hq=np.random.default_rng(77)      # HAND=<0..1>: locs as they grow (own_N14): each of its own thickness, uneven along its length, the end drawn in round instead of cut square; 0 = braids all alike
 nrm=lambda v:v/np.maximum(np.linalg.norm(v,axis=-1,keepdims=True),1e-9); sm=lambda x:np.clip(x,0,1)**2*(3-2*np.clip(x,0,1)); skin=lambda d:f(d.reshape(-1,3)).reshape(d.shape[:-1])
 # the old scalp round the ears goes deeper
 cf=P[T].mean(1); rr=np.linalg.norm(cf-K.C,axis=1); ear=H&~hair&(np.abs(cf[:,0])>66)&(cf[:,1]>58)&(cf[:,1]<108)&(cf[:,2]<22)&(cf[:,2]>-42)&(rr>f((cf-K.C)/rr[:,None])+2.5); te=cKDTree(K.sample(P,T[ear],20000))
@@ -99,7 +99,7 @@ for b in range(nb):
     s=(g_/g_[-1])[:,None]; al=g_; LN[b]=g_[-1]      # rings where it bends
     t_=np.stack([np.interp(g_,fine,np.gradient(y_[:,i])) for i in range(3)],1); t_=nrm(t_); a_=np.zeros_like(t_); a_[0]=nrm(np.cross(t_[0],[.31,.2,.93])); 
     for i in range(1,Q): a_[i]=nrm(a_[i-1]-t_[i]*(a_[i-1]@t_[i]))
-    b_=np.cross(t_,a_); nr=np.interp(g_,np.linspace(0,al0,M),near[b])[:,None]; c_=c_-nrm(c_[:1]-K.C)*(1.6*np.clip(1-g_/12,0,1))[:,None]; r=RB*nr*(.24+.76*sm((g_+1)/19))[:,None]*(1-.18*s)*(1-.5*np.clip((s-.93)/.07,0,1)); w=np.linspace(0,2*np.pi,G+1)[None]+rng.uniform(0,6); p=(c_[:,None]+(a_[:,None]*np.cos(w)[...,None]+b_[:,None]*np.sin(w)[...,None])*r[...,None]).reshape(-1,3)
+    b_=np.cross(t_,a_); nr=np.interp(g_,np.linspace(0,al0,M),near[b])[:,None]; c_=c_-nrm(c_[:1]-K.C)*(1.6*np.clip(1-g_/12,0,1))[:,None]; r=RB*nr*(.24+.76*sm((g_+1)/19))[:,None]*(1-.18*s)*(1-.5*np.clip((s-.93)/.07,0,1)); r=r*(1 if not HAND else (1+HAND*(hq.uniform(-.26,.20)+.09*np.sin(g_/hq.uniform(4,7)+hq.uniform(0,6))+.06*np.sin(g_/2.6+hq.uniform(0,6))))[:,None]*(1-HAND*.62*np.clip(1-(g_[-1]-g_)/11,0,1)**1.7)[:,None]); w=np.linspace(0,2*np.pi,G+1)[None]+rng.uniform(0,6); p=(c_[:,None]+(a_[:,None]*np.cos(w)[...,None]+b_[:,None]*np.sin(w)[...,None])*r[...,None]).reshape(-1,3)
     i=np.arange((Q-1)*(G+1)).reshape(Q-1,G+1)[:,:G]; i=(np.delete(i,jq,0) if jq else i).ravel(); f_=np.r_[np.c_[i,i+1,i+G+2],np.c_[i,i+G+2,i+G+1]]; j=int(rng.integers(6)) if b not in wire else 6; fold=np.array([.06,.5,.94,.5,.06,.5]);      # five sides, each with half the braid's width on it (folded evenly, the middle side had no width at all and showed as bars)
     ln=al[-1]-(al[jq] if jq else 0); vm=294-ln+(g_-(al[jq] if jq else 0)); vm=np.where(np.arange(Q)<=jq,g_+1,vm) if jq else vm; vv=np.broadcast_to(np.maximum(vm,0)[:,None],(Q,G+1)); put(p,f_,np.stack([(576+j*40+3+(.5+(fold[None]-.5)*np.interp(vm,[278,293],[1,.55])[:,None])*34)/1024,1-vv/300-.008],-1),p[f_[0,0]]-c_[0])
 # the tie

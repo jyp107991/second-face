@@ -1,0 +1,5 @@
+"""croplay.py: after close.py (LAY=1 in braids.sh): what the old moulded hairdo left standing off the skull (the step of its hairline, its rim above the ears) is laid down on it, or a hole shows through the rows at the temple (own_N14): HAIR_WORK/pressed.npz is rewritten. Ears and face are not touched."""
+import os,sys; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from fit import *
+z=dict(np.load(WORK+'pressed.npz')); P=z['P'].copy(); v=np.unique(T[H]); hv=np.unique(T[H&hair]); q=P[v]-K.C; r=np.linalg.norm(q,axis=1); u=q/r[:,None]; e=r-f(u); s=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1))
+w=s(40,56,P[v][:,2]); hs=np.isin(v,hv); ear=(np.abs(P[v][:,0])>66)&(P[v][:,1]>48)&(P[v][:,1]<112)&(P[v][:,2]<26); w=np.where(hs&~ear&(P[v][:,2]>-60),1,w)*(~ear); t=np.clip(e,-1.2,.5); d=(t-e)*w; P[v]+=u*d[:,None]; z['P']=P; np.savez(WORK+'pressed.npz',**z); print('laid down: points',int((d<-.5).sum()),'most mm',(-d).max().round(1),'raised most',d.max().round(1),'stood off before, hair, mm 95th',np.percentile(e[hs],95).round(1))
