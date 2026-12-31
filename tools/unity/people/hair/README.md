@@ -473,3 +473,12 @@ Five women of the town wear her. Her old head was Business_Female_03's photograp
 - **`browfull.py`:** brows photographed plucked and drawn on are grown back along their own line in short slanting strokes; `browgain.py` only made the line blacker.
 - **`shell.py`, `meet` (default 179):** the two halves of the joined sheet stopped a degree short of each other behind, a row of pinholes down from the whorl. 184 lets them overlap. Only own_P13 uses it.
 - **A fresh reader, told nothing:** a woman, 95 %; about 35; southern European first, the Levant second; the hair 2 out of 5 beside Cyberpunk 2077, for the hard edge at the parting that all our loose hair has. The reader found the forehead huge: the hairline stands at about 61 mm, as on real women.
+
+## Long hair behind: it hangs from the back of the head to the shoulders (`slip`, `hang`, `clear` in shell.py)
+
+Seen in the game (run 52881267208): from behind, own_F5's and own_F6's long hair made a shelf at the collar, and own_F2's a line. In the workshop there was none, because the
+stance tried there was milder than the game's. **Look at every head whose hair reaches the shoulders with `ARMS=42 TURN=0,-20,0,30` (the shelf shows), then with the head down
+(`0,14,0,20`) and turned (`22,4,0,20`).** The cause: the hair at the nape went with the head down to 112 mm under the eyes and with the clothes from 167 on, so when the head
+leans back the 5 cm between folded. Hung on the skin under it, it was no better: that skin leans ahead with the neck. Behind the neck long hair touches nothing: it hangs
+between the back of the head and the shoulders. `slip=15` begins that 15 mm over the eyes, `hang=.72` is the share it goes with the chest at the nape; `clear` (mm, 3) is
+how far it lies off the cloth: 7 to 9 where the collar's edge showed through. own_F2, own_F5, own_F6 and own_F7 have it (own_F7's had never been seen in the game: in this stance it folded worst).

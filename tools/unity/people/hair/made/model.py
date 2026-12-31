@@ -78,7 +78,7 @@ for i in np.where(rim)[0]:
     if len(nb): q_=Vi[nb]-Vi[i]; l_=np.linalg.norm(q_,axis=1); j_=l_.argmin(); Vi[i]=Vi[i]+q_[j_]*min(5/l_[j_],.8)
 low=np.r_[np.arange(nh)<cap_,np.ones(len(vi),bool)]; g['F']=np.r_[g['F'],iv[:,::-1]+nh]; g['V']=np.r_[g['V'],Vi-g['N'][vi]*.3]; dk=(577/1024,1-300/1024) if 'neck' in g or 'rows' in g else (352/1024,1-352/1024); g['uv']=np.r_[g['uv'],np.tile(np.array([dk]),(len(vi),1))];      # (its picture: plain hair in shadow, a spot of either sheet that is closed)
 g['N']=np.r_[g['N'],g['N'][vi]]; print('IN inner side, triangles',len(fi))
-if 'neck' in g: g['neck']=np.r_[g['neck'],np.zeros(len(vi))]; g['chest']=np.r_[g['chest'],np.zeros(len(vi))] if 'chest' in g else np.zeros(len(g['neck']))
+if 'neck' in g: g['free']=np.r_[g['free'],np.zeros(len(vi))] if 'free' in g else np.zeros(len(g['neck'])+len(vi)); g['neck']=np.r_[g['neck'],np.zeros(len(vi))]; g['chest']=np.r_[g['chest'],np.zeros(len(vi))] if 'chest' in g else np.zeros(len(g['neck']))
 hd=bpy.data.meshes.new('hair'); hd.from_pydata(own(g['V']).tolist(),[],g['F'].tolist()); u=hd.uv_layers.new(name=uvn); u.data.foreach_set('uv',g['uv'][g['F']].astype('f4').ravel()); mt=bpy.data.materials.new(slot+'_hair'); hd.materials.append(mt); hd.polygons.foreach_set('use_smooth',[True]*len(hd.polygons)); hd.normals_split_custom_set_from_vertices(toL(g['N']).tolist())
 o=bpy.data.objects.new('hair',hd); bpy.context.collection.objects.link(o); o.matrix_world=me.matrix_world; skin=[i for i in np.where(used[:nv])[0]]; ks=KDTree(len(skin)); [ks.insert(P[i],int(i)) for i in skin]; ks.balance(); src_w={}
 arm_=bpy.data.objects.get('Bip01'); W=np.load(hn)
@@ -87,6 +87,7 @@ mvw=[{names[a.group]:a.weight for a in v.groups} for v in md.vertices]; bp=[tupl
 for i,q in enumerate(own(g['V'])):
     if not low[i]:                  # free braids hang from the head; the low ends of long ones go partly with the neck
         c_=float(g['chest'][i]) if 'neck' in g else 0.; k_=(float(g['neck'][i]) if 'neck' in g else 0.)*(1-c_); w_={'Bip01 Head':1.-k_-c_,'Bip01 Neck':k_}
+        if c_>.01 and g['free'][i]>0: w_['Bip01 Spine2']=c_*float(g['free'][i]); c_-=w_['Bip01 Spine2']
         if c_>.01:      # (hair that lies on her shoulders goes with whatever moves the skin there: hung on the chest's bone alone it sank into her own coat as soon as the arms hung down, own_F5 and own_F6 in run 52872630480)
             at_,_,t_,_=bk.find_nearest(Vector(q)); V3=bp[t_]      # (the very spot of the triangle under it: these are centimetres wide, and by the nearest points it left the cloth between the shoulder blades)
             for j,b_ in zip(V3,poly_3d_calc([Vector(co[v]) for v in V3],at_)):

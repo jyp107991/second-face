@@ -76,7 +76,9 @@ namespace SecondFace.Tests
                     {
                         // (what hangs down lies on the chest however the neck leans: on the neck's bone alone the goggles stood a hand before her)
                         Mesh a = new Mesh(), b = new Mesh(); hung.BakeMesh(a, true); var own = go.GetComponentInChildren<RbLayerSet>(true).Body(); own.BakeMesh(b, true);
-                        var cups = a.vertices.Select(p => hung.transform.TransformPoint(p)).OrderByDescending(p => Vector3.Dot(p, ahead)).Take(a.vertexCount / 4).ToList();
+                        var all = a.vertices.Select(p => hung.transform.TransformPoint(p)).ToList(); var glass = all.OrderByDescending(p => Vector3.Dot(p, ahead)).Take(all.Count / 4).ToList();
+                        // (the backs of the cups, not their glass: the glass stands off the chest by the depth of a cup, 4.5 cm where the cups lie on her in every picture, run 52881267208)
+                        var cups = all.Where(p => glass.Any(c => Vector3.ProjectOnPlane(p - c, ahead).magnitude < 0.004f)).ToList();
                         var chest = b.vertices.Select(p => own.transform.TransformPoint(p)).Where(p => Vector3.Distance(p, neck) < 0.3f).ToList();
                         var off = cups.Min(c => chest.Min(p => Vector3.Distance(c, p)));
                         Debug.Log($"EyewearTests: person {n} {kind}: {off * 100f:0.0} cm off the chest");
