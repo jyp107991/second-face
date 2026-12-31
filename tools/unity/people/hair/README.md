@@ -544,6 +544,9 @@ What every reader named, in every version, is still there: a smooth closed dome 
 The two halves `shell.py` builds end at the whorl with nothing beneath them, on all nine heads that wear it. The scalp lies 5 mm and more lower there, so from the game's height a chip of sky stood on the outline of the
 head, and behind the seam between the halves was open as a dark slit. `whorl.py` lays a small round of hair over the whorl, its rim under the sheets and its tone taken from the hair it meets, and a strip of hair just under the
 seam: 152 triangles, the same pictures, everything else in the model unchanged (`lay_in.py`). Run it after `model.py` on every head cut with `shell.py`; not twice on the same model.
+**Room for what they wear.** Hair that lies on the shoulders needs `clear` for the garments of `RbWritten.cs` too, which the workshop does not show: a bomber stands 9 mm off the body, a vest 10, straps 17, a cape 19. Iskra
+(own_F2) wears a vest and had `clear` 7: in the game (run 52901206633) the ends of her hair sank into it and came out again as scraps. Now 16.
+
 In own_F1 to F8 and own_P13. Looked at in the workshop from three sides each, near the crown; not judged by a reader and not seen in the game yet.
 
 ## Lio's hair is browned by the sun
