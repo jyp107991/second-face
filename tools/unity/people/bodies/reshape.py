@@ -59,6 +59,12 @@ def face(P):
     O[:,0]+=x*(g('jaw')-1)*np.exp(-((z+14)/26.)**2)*smooth(14,40,y)*np.exp(-(np.clip(y-75,0,None)/20.)**2)
     return O/10+mm
 isface=(W[:,5]>.02)&(abs(P[:,0]-mm[0])<9)&(P[:,2]>mm[2]-11)&(P[:,2]<mm[2]+4.5)&(P[:,1]<mm[1]+11); Q=P.copy(); Q[isface]+=(face(P[isface])-P[isface])*np.clip(W[isface,5]*1.6,0,1)[:,None]
+if g('hairin',0) or g('crown',0):      # hairin: the ends drawn in to the neck (.5 = half as far from it); crown: cm more over the top, none at the hairline
+    hv=np.zeros(n,bool)
+    for q in me.data.polygons:
+        if mats[q.material_index].endswith('_hair'): hv[list(q.vertices)]=True
+    ax=J('Bip01 Neck')[:2]*.4+J('Bip01 Head')[:2]*.6; r=Q[hv][:,:2]-ax; l=np.linalg.norm(r,axis=1); z=Q[hv][:,2]; k=1-(1-g('hairin',1.))*smooth(mm[2]+4,mm[2]-5.5,z); l2=np.where(l>6.3,6.3+(l-6.3)*k,l); Q[hv,:2]=ax+r*(l2/np.maximum(l,1e-6))[:,None]
+    tz=P[np.unique(T)][:,2].max(); Q[hv,2]+=g('crown',0)*smooth(tz-7,tz,Q[hv,2])*smooth(mm[1]+1,mm[1]+7,Q[hv,1])
 top=P[np.unique(T)][:,2].max(); sole=2.4; piv=J('Bip01 Head')
 pv=body(piv[None],np.array([[1.,0,0,0,0,0]]))[0]; crown=top-piv[2]; H=K.get('height',top-sole)+sole; s=H/top
 for _ in range(20): h=s**.25; s=(H-crown*h)/pv[2]
